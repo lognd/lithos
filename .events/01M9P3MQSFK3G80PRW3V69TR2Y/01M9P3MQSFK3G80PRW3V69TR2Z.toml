@@ -1,0 +1,13 @@
+kind = "create"
+title = "Scaffold Cargo workspace and CI"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["no-story"]
+scope = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*"]
+acceptance = ["Given a clean clone, when CI runs, then fmt clippy nextest and frob check pass"]
+body = "Wave 1; parallel agent with exclusive scope."
+at = "2026-12-12T21:48:14Z"
+actor = "logandapp"
+rev = 1

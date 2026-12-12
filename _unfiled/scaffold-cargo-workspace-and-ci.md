@@ -1,0 +1,19 @@
++++
+id = "01M9P3MQSFK3G80PRW3V69TR2Y"
+title = "Scaffold Cargo workspace and CI"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T21:48:14Z"
+updated = "2026-12-12T21:48:14Z"
+labels = ["no-story"]
+scope = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*"]
+
+[[acceptance]]
+text = "Given a clean clone, when CI runs, then fmt clippy nextest and frob check pass"
+bound = false
++++
+
+Wave 1; parallel agent with exclusive scope.
