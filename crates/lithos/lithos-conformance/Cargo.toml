@@ -1,0 +1,20 @@
+[package]
+name = "lithos-conformance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+lithos-protocol = { path = "../lithos-protocol" }
+regolith-diag = { path = "../../regolith/regolith-diag" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+toml = { workspace = true }
+
+[lints]
+workspace = true
