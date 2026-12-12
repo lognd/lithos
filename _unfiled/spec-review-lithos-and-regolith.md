@@ -1,0 +1,19 @@
++++
+id = "01M9P3MR7JXG2BSJ3ZZST650DQ"
+title = "Spec review: lithos and regolith"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T21:48:14Z"
+updated = "2026-12-12T21:48:14Z"
+labels = ["no-story"]
+scope = ["docs/spec_review/lithos/**"]
+
+[[acceptance]]
+text = "Given the slice, when reviewed, then S0 and S1 findings have a concrete scenario and a minimal edit"
+bound = false
++++
+
+Wave 1; parallel agent with exclusive scope.
