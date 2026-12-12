@@ -37,6 +37,4 @@ New to electronics? Read the Hardware words table ([chapter 1, 1.5](../lithos/01
 | 7.22 | [7_22_decision_index.md](7_22_decision_index.md) | decision index |
 | cards | [cards/CARDS.md](cards/CARDS.md) | rationale cards and conformance cases; every cuprite code has a full case or a generated stub ([lithos 11.11](../lithos/11_testing/11_11_conformance_suite.md)) |
 
-Pending decision rows for N14-C36..C48 (not yet in DECISIONS.md): [spec_review/D2JEP74/ROWS.md](../../spec_review/D2JEP74/ROWS.md).
-
 Next: [7.1 Thesis](7_1_thesis.md)
