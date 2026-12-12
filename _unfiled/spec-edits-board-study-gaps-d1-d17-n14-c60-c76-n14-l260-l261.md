@@ -7,6 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:56:20Z"
-updated = "2026-12-12T22:56:20Z"
-scope = ["docs/spec/cuprite/**"]
+updated = "2026-12-12T22:56:23Z"
+labels = ["creates:docs/spec_review/89FYZG0/**", "creates:changelog.d/**"]
+scope = ["docs/spec/cuprite/**", "conformance/cuprite/**", "docs/spec/lithos/03_syntax/3_6_shared_forms.md", "docs/spec_review/89FYZG0/**", "changelog.d/**"]
 +++
