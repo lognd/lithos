@@ -446,10 +446,12 @@ One order over outcomes and codes: 5, 4, 3, 2, 1, 0. A run that raises codes of 
 | release summary | `v`, `release_summary: true`, `selector`, `verdict` (`passed \| refused`), `lowest` (`<code>` or `null`), `expired` [`<code>`], `expires_first` (`<date>` or `none`), `unchecked` [`thermal` \| `layout` \| `geometry` \| `system`] (the record fields whose value is `unchecked` or `none`); one per refused selector of `check --release` that read a lapsed `expires:`, and one per passing selector whose `unchecked` list is not empty (the text form then ends `passed  unchecked: thermal, geometry`); changes no exit code |
 
 ```text
-{"v":1,"code":"R25201","slug":"dimensionless_literal","severity":"error","span":{"file":"board/src/sensor.cup","line":41,"col":12,"end_line":41,"end_col":16},"message":"`4700` has no unit where a resistance is expected","fixit":{"text":"4700ohm","replace":{"line":41,"col":12,"end_col":16,"with":"4700ohm"}},"notes":[]}
+{"v":1,"code":"R25201","slug":"dimensionless_literal","severity":"error","span":{"file":"board/src/sensor.cup","line":41,"col":12,"end_line":41,"end_col":16},"message":"`4700` has no unit where a resistance is expected","fixit":{"text":"4700ohm","replace":{"line":41,"col":12,"end_line":41,"end_col":16,"with":"4700ohm"}},"emitter":"kernel(type_spine)","subject":null,"witness":{},"notes":[]}
 {"v":1,"verdict":"pass","test":"blink_toggles","level":"sim","backend":"host","subject":"quartzite:blinky.test.blink_toggles.sim.host.1","run":0}
 {"v":1,"summary":true,"verb":"check","selector":null,"counts":{"error":1,"report":0,"proved":12,"graded":3,"unproved":1,"open_obligations":0},"exit":1}
 ```
+
+The diagnostic object's fields: `code`, `slug`, `severity` (`error`, `report` or `note`; the `level` of an 11.11 slice entry), `span`, `message` (template plus fix-it text), `fixit` (`text`, and `replace` with `line`, `col`, `end_line`, `end_col`, `with`), `emitter` (the 11.11 emitter value), `subject` (the CANON K1 id of the row or carry the diagnostic judges, `null` when none), `witness` (the code's structured witness fields, each rendered as the printer renders it, `{}` when none) and `notes`; an 11.11 slice entry's `count` is the number of objects matching it.
 
 The text form of a diagnostic is `<code> <slug>: <message>`, then `  --> <file>:<line>:<col>`, then `  = fix: <fix-it>`, then optional `  = note: <note>` lines; a code never prints bare (CANON K13).
 
