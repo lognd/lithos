@@ -7,15 +7,15 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:19:44Z"
-updated = "2026-12-12T23:19:50Z"
+updated = "2026-12-12T23:47:37Z"
 labels = ["creates:changelog.d/**"]
 scope = ["board_study/**", "conformance/cuprite/_fixtures/**", "changelog.d/**"]
 
 [[acceptance]]
-text = "conformance_lint passes on the worktree corpus"
+text = "board_study cup files use only current-spec forms (no FET-pin rails without series path, no net_tie rails, closed dielectric enum, EIA or package sizes)"
 bound = false
 
 [[acceptance]]
-text = "board_study cup files use only current-spec forms (no FET-pin rails without series path, no net_tie rails, closed dielectric enum, EIA or package sizes)"
+text = "ascii_check passes on board_study; the fx_fpga facet of conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp equals its CARDS listing; conformance_lint adds no finding over main (it fails repo-wide on other tickets' cases)"
 bound = false
 +++

@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["conformance_lint passes on the worktree corpus", "board_study cup files use only current-spec forms (no FET-pin rails without series path, no net_tie rails, closed dielectric enum, EIA or package sizes)"]
+new = ["board_study cup files use only current-spec forms (no FET-pin rails without series path, no net_tie rails, closed dielectric enum, EIA or package sizes)", "ascii_check passes on board_study; the fx_fpga facet of conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp equals its CARDS listing; conformance_lint adds no finding over main (it fails repo-wide on other tickets' cases)"]
+moved = [0, 1]
+at = "2026-12-12T23:47:37Z"
+actor = "logandapp"
+rev = 1
