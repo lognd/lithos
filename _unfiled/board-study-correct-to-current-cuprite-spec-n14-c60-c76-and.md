@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:19:44Z"
-updated = "2026-12-12T23:47:43Z"
+updated = "2026-12-12T23:47:44Z"
 labels = ["creates:changelog.d/**"]
 scope = ["board_study/**", "conformance/cuprite/_fixtures/**", "changelog.d/**"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "ascii_check passes on board_study; the fx_fpga facet of conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp equals its CARDS listing; conformance_lint adds no finding over main (it fails repo-wide on other tickets' cases)"
-bound = false
+bound = true
 +++

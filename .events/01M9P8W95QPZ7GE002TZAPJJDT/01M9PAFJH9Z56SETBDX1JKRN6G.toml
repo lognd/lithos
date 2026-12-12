@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-12T23:47:44Z"
+digest = "a0c3838c28af92c01fc51eb6854f37e9b5b9a374043f0fe9c928b9410adb6d27"
+exit_code = 0
+head = "63a5e08365bf1ba2e4d3913eaa06fa52bb3eacc2"
+inline = """
+ascii 0 em_dash 0 ctrl 0 odd_fences 0 bad_utf8 0 files 50\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/ascii_check.py board_study"
+size = 71
+status = "measured"
+at = "2026-12-12T23:47:44Z"
+actor = "logandapp"
+rev = 1
