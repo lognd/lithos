@@ -34,6 +34,9 @@ require_reports = true
 namespaces = ["frob", "grimble", "crunk"]
 
 [evidence]
+# Programs a `command` evidence provider may run: the defaults plus python (repository tooling
+# runs as `python3 -I`, lithos 14.1.1).
+allowed_tools = ["cargo", "git", "pytest", "vitest", "jest", "dotnet", "python", "python3"]
 # Identities (git `user.email`) that may attest a criterion; `frob init` and `config sync` write the repository owner's email, and an empty list means nobody may.
 attesters = ["logandapp@gmail.com"]
 
@@ -111,6 +114,8 @@ products = []
 preview = []
 
 [tickets]
+# A small repository worked by agents: no good-first queue (PM032 off by its own knob).
+good_first_min = 0
 # Ref holding the ledger; the ledger merge driver and `doctor` resolve it.
 ref = "refs/heads/main"
 # Name of the orphan branch `frob ticket branch init` creates for the ledger (`tickets.md` section 2.1).

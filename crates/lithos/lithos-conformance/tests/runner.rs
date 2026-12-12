@@ -5,7 +5,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use lithos_conformance::runner::{Invocation, Invoker, Outcome, Raw, find_cases, run_case};
+use lithos_conformance::runner::{
+    Invocation, Invoker, Outcome, Raw, Scratch, find_cases, run_case,
+};
 
 const STANZA: &str = r#"schema = 1
 code = "Q25508"
@@ -84,7 +86,7 @@ fn lithos_path(root: &Path) -> PathBuf {
 
 #[test]
 fn a_conforming_product_passes_and_is_invoked_as_the_spec_says() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "Q25508_nonfinite_into_state", STANZA);
     let fake = Fake::new((1, &format!("{REFUSAL}\n{CLEAN}")), (0, CLEAN));
     let lithos = lithos_path(tmp.path());
@@ -116,7 +118,7 @@ fn a_conforming_product_passes_and_is_invoked_as_the_spec_says() {
 
 #[test]
 fn a_nonconforming_product_fails_with_reasons() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "Q25508_nonfinite_into_state", STANZA);
     let fake = Fake::new((0, CLEAN), (0, CLEAN));
     match run_case(&dir, &lithos_path(tmp.path()), &fake) {
@@ -127,7 +129,7 @@ fn a_nonconforming_product_fails_with_reasons() {
 
 #[test]
 fn unparsable_output_fails_the_case() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "c", STANZA);
     let fake = Fake::new((1, "garbage"), (0, CLEAN));
     assert!(matches!(
@@ -138,7 +140,7 @@ fn unparsable_output_fails_the_case() {
 
 #[test]
 fn a_stub_is_uncased_and_never_run() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "c", &format!("status = \"stub\"\n{STANZA}"));
     let fake = Fake::new((1, ""), (0, ""));
     assert!(matches!(
@@ -150,7 +152,7 @@ fn a_stub_is_uncased_and_never_run() {
 
 #[test]
 fn a_kind_the_runner_does_not_implement_is_not_run_never_passed() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let report = "schema = 1\nkind = \"report\"\ncode = \"Q25508\"\nslug = \"s\"\nemitter = \"quartzite\"\nstage = 2\n";
     let dir = case(tmp.path(), "c", report);
     let fake = Fake::new((0, CLEAN), (0, CLEAN));
@@ -162,7 +164,7 @@ fn a_kind_the_runner_does_not_implement_is_not_run_never_passed() {
 
 #[test]
 fn a_short_carry_fixture_form_is_not_run_until_expansion_exists() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "c", STANZA);
     fs::create_dir_all(dir.join("refuse").join("carries")).expect("mkdir");
     fs::write(dir.join("refuse").join("carries").join("carries.toml"), "").expect("carries");
@@ -175,7 +177,7 @@ fn a_short_carry_fixture_form_is_not_run_until_expansion_exists() {
 
 #[test]
 fn an_invalid_stanza_is_reported_and_not_run() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let dir = case(tmp.path(), "c", &STANZA.replace("schema = 1", "schema = 2"));
     let fake = Fake::new((1, REFUSAL), (0, CLEAN));
     assert!(matches!(
@@ -185,38 +187,49 @@ fn an_invalid_stanza_is_reported_and_not_run() {
     assert!(fake.calls.borrow().is_empty());
 }
 
-#[test]
-fn the_build_line_runs_first_in_the_scratch_case_root_and_a_failure_fails_the_case() {
-    let tmp = tempfile::tempdir().expect("tmp");
-    let dir = case(
-        tmp.path(),
+fn build_case(root: &Path) -> PathBuf {
+    case(
+        root,
         "c",
         &format!("build = \"python3 build_fixture.py out\"\n{STANZA}"),
-    );
+    )
+}
+
+#[test]
+fn the_build_line_runs_first_in_the_scratch_case_root() {
+    let tmp = Scratch::new().expect("tmp");
+    let dir = build_case(tmp.path());
     let fake = Fake::new((1, &format!("{REFUSAL}\n{CLEAN}")), (0, CLEAN));
     assert_eq!(
         run_case(&dir, &lithos_path(tmp.path()), &fake),
         Outcome::Pass
     );
-    {
-        let calls = fake.calls.borrow();
-        assert_eq!(calls.len(), 3);
-        assert_eq!(calls[0].program, PathBuf::from("python3"));
-        assert_eq!(calls[0].args, ["build_fixture.py", "out"]);
-        assert!(!calls[0].cwd.starts_with(&dir));
-    }
-    let mut failing = Fake::new((1, REFUSAL), (0, CLEAN));
-    failing.build_exit = 1;
-    assert!(matches!(
-        run_case(&dir, &lithos_path(tmp.path()), &failing),
-        Outcome::Fail(_)
-    ));
-    assert_eq!(failing.calls.borrow().len(), 1);
+    let calls = fake.calls.borrow();
+    assert_eq!(calls.len(), 3);
+    assert_eq!(calls[0].program, PathBuf::from("python3"));
+    assert_eq!(calls[0].args, ["build_fixture.py", "out"]);
+    assert!(!calls[0].cwd.starts_with(&dir));
+}
+
+#[test]
+fn a_failing_build_line_fails_the_case_before_any_run() {
+    let tmp = Scratch::new().expect("tmp");
+    let dir = build_case(tmp.path());
+    let failing = Fake {
+        build_exit: 1,
+        ..Fake::new((1, REFUSAL), (0, CLEAN))
+    };
+    let outcome = run_case(&dir, &lithos_path(tmp.path()), &failing);
+    let calls = failing.calls.borrow().len();
+    assert!(
+        matches!(outcome, Outcome::Fail(_)) && calls == 1,
+        "{outcome:?}, {calls} calls"
+    );
 }
 
 #[test]
 fn case_discovery_skips_underscore_directories_and_sorts() {
-    let tmp = tempfile::tempdir().expect("tmp");
+    let tmp = Scratch::new().expect("tmp");
     let root = tmp.path().join("conformance");
     case(&root.join("quartzite"), "Q2", STANZA);
     case(&root.join("quartzite"), "Q1", STANZA);
@@ -226,14 +239,30 @@ fn case_discovery_skips_underscore_directories_and_sorts() {
         STANZA,
     );
     let found = find_cases(&root).expect("walk");
-    let names: Vec<String> = found
-        .iter()
-        .map(|p| {
-            p.strip_prefix(&root)
-                .expect("under root")
-                .to_string_lossy()
-                .replace('\\', "/")
-        })
-        .collect();
-    assert_eq!(names, ["quartzite/Q1", "quartzite/Q2"]);
+    let want = [
+        root.join("quartzite").join("Q1"),
+        root.join("quartzite").join("Q2"),
+    ];
+    assert_eq!(found, want);
+}
+
+#[test]
+fn outcome_labels_are_the_printed_words() {
+    let labels = [
+        Outcome::Pass.label(),
+        Outcome::Fail(vec![]).label(),
+        Outcome::Uncased(String::new()).label(),
+        Outcome::NotRun(String::new()).label(),
+        Outcome::Invalid(vec![]).label(),
+    ];
+    assert_eq!(labels, ["pass", "fail", "uncased", "not_run", "invalid"]);
+}
+
+#[test]
+fn a_scratch_directory_is_removed_when_dropped() {
+    let scratch = Scratch::new().expect("scratch");
+    let path = scratch.path().to_path_buf();
+    fs::write(path.join("f"), b"x").expect("write");
+    drop(scratch);
+    assert!(!path.exists());
 }

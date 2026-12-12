@@ -41,11 +41,16 @@ fn rendered(d: &Diagnostic) -> String {
     }
 }
 
-/// A TOML witness value as the printer renders it: strings bare, anything else as TOML prints it.
+/// A TOML witness value as the printer renders it: strings bare, scalars as written; an array or
+/// table (which no witness field holds) in debug form, so it never equals a rendered value.
 fn render_toml(v: &toml::Value) -> String {
     match v {
         toml::Value::String(s) => s.clone(),
-        other => other.to_string(),
+        toml::Value::Integer(i) => i.to_string(),
+        toml::Value::Float(f) => f.to_string(),
+        toml::Value::Boolean(b) => b.to_string(),
+        toml::Value::Datetime(d) => d.to_string(),
+        other => format!("{other:?}"),
     }
 }
 

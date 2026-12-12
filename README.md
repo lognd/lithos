@@ -18,7 +18,7 @@ crates of the first vertical slice (lithos 14.5) as empty scaffolds. Only `litho
 | `crates/lithos/` | `lithos-protocol`, `lithos-io`, `magnetite`, `lithos-cli` (binary `lithos`), `lithos-conformance` |
 | `crates/quartzite/`, `crates/cuprite/` | product binaries `qz`, `cup` and their internal crates |
 | `crates/sim/`, `crates/feldspar/` | `lithos-sim` and the producer pack `feldspar-stats` |
-| `conformance/` | conformance cases (lithos 11.11, 14.1.7) |
+| `conformance/` | conformance cases (lithos 11.11, 14.1.7; [conformance/README.md](conformance/README.md)) |
 | `design/` | grimble models (`.grmb`) |
 | `docs/` | spec, notes, spec reviews ([index](docs/README.md)) |
 

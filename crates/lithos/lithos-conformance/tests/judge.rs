@@ -135,20 +135,24 @@ fn the_code_must_appear_exactly_once() {
 }
 
 #[test]
-fn other_errors_and_reports_fail_unless_allowed() {
+fn another_error_in_the_refuse_run_fails() {
     let other = diag("R25201", "dimensionless_literal", "error", None, "m", "");
     assert!(!judge(&run(1, &[primary(), other]), &run(0, &[])).is_empty());
+}
+
+#[test]
+fn also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run() {
     let also = diag("C53723", "regen_latency_unproved", "report", None, "m", "");
     let allowed = diag("R26301", "export_unproved", "report", None, "m", "");
-    assert_eq!(
-        judge(&run(1, &[primary(), also, allowed]), &run(0, &[])),
-        Vec::<String>::new()
-    );
+    let refuse = run(1, &[primary(), also, allowed]);
+    assert_eq!(judge(&refuse, &run(0, &[])), Vec::<String>::new());
+}
+
+#[test]
+fn level_off_is_ignored() {
     let off = diag("R25201", "dimensionless_literal", "off", None, "m", "");
-    assert_eq!(
-        judge(&run(1, &[primary(), off]), &run(0, &[])),
-        Vec::<String>::new()
-    );
+    let refuse = run(1, &[primary(), off]);
+    assert_eq!(judge(&refuse, &run(0, &[])), Vec::<String>::new());
 }
 
 #[test]
