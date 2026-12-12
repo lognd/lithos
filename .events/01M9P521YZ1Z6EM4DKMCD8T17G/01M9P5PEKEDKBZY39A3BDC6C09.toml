@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:24:07Z"
+digest = "371a5f7f6d62dee712167576bd0bf33f1d661b909378bd4675f67875f39b2649"
+head = "abfe794ba4b368b57ee8e19b7594bbec6598033a"
+provider = "file"
+ref = "docs/spec_review/CD8T17G/ROWS.md"
+size = 21991
+status = "measured"
+at = "2026-12-12T22:24:07Z"
+actor = "logandapp"
+rev = 1
