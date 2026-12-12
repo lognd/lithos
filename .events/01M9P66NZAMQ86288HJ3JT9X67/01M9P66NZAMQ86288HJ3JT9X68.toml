@@ -1,0 +1,11 @@
+kind = "create"
+title = "Spec: append editor P rows (CD8T17G)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
+acceptance = ["Given CD8T17G ROWS.md, when appended, then gates pass"]
+at = "2026-12-12T22:32:59Z"
+actor = "logandapp"
+rev = 1
