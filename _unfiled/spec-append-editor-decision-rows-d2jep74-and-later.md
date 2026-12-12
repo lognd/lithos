@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-12T22:28:16Z"
-updated = "2026-12-12T22:28:20Z"
+updated = "2026-12-12T22:28:39Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "Given a landed editor ROWS.md, when appended, then gates pass"
-bound = false
+bound = true
 +++
