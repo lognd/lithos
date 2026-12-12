@@ -1,0 +1,16 @@
++++
+id = "01M9P5Y1FSCVYM9V35MNTCM0FX"
+title = "Spec: append editor decision rows (D2JEP74 and later)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+reporter = "logandapp"
+created = "2026-12-12T22:28:16Z"
+updated = "2026-12-12T22:28:16Z"
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
+
+[[acceptance]]
+text = "Given a landed editor ROWS.md, when appended, then gates pass"
+bound = false
++++
