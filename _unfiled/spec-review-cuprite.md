@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:15Z"
-updated = "2026-12-12T22:15:53Z"
+updated = "2026-12-12T22:15:57Z"
 labels = ["no-story", "creates:docs/spec_review/cuprite/**"]
 scope = ["docs/spec_review/cuprite/**", "docs/README.md"]
 
