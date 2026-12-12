@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/regolith/regolith-rng/**", "crates/regolith/regolith-hash/src/lib.rs", "Cargo.lock", "design/model.grmb"]
+new = ["crates/regolith/regolith-rng/**", "crates/regolith/regolith-hash/src/lib.rs", "Cargo.lock"]
+at = "2026-12-12T23:17:45Z"
+actor = "logandapp"
+rev = 1
