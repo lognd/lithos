@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q17203_policy_relaxation_unwaived/
+schema = 1
+code = "Q17203"
+slug = "policy_relaxation_unwaived"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:72"
+message_contains = ["supervision.watchdog", "assumed"]
+witness = {}
+[accept]
+allow = []

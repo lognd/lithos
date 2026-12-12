@@ -2887,6 +2887,44 @@ witness = {}
 allow = []
 ```
 
+### A84b. `G90101 target_cannot_honor` (second case, note `part_family`)
+- Bug class: A `target:` kit for a family other than the board's FPGA part, so the flow would build a bitstream for a die the board does not mount.
+- Evidence: (no mined commit; rule from 6.7, Target kit, kit fact `parts`, decision GA-37)
+- Naive galena (`refuse/src/main.gln`):
+```galena
+use cuprite:esc_f@r1.board_netlist as board;
+fabric {
+    clocks: { sys: board.osc at 125MHz via pll buffer global },
+    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    target: lattice.ice40up@0,                                       // esc_f mounts an ECP5 part
+}
+```
+- Expected: `G90101 target_cannot_honor` note `part_family`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:5:13`.
+- Correct galena (`accept/src/main.gln`):
+```galena
+use cuprite:esc_f@r1.board_netlist as board;
+fabric {
+    clocks: { sys: board.osc at 125MHz via pll buffer global },
+    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    target: lattice.ecp5@0,
+}
+```
+- Why better: the part comes from the board carry (Q413) and `target:` names only the family kit, so a kit that cannot build that part is refused before any flow runs.
+- Test stanza (`conformance/galena/G90101_target_cannot_honor__part_family/expect.toml`; a qualified case, not listed in `CODES.md`):
+```toml
+schema = 1
+code = "G90101"
+slug = "target_cannot_honor"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:5:13"
+message_contains = ["part_family", "lattice.ice40up@0"]
+witness = {}
+[accept]
+allow = []
+```
+
 ### A85. `G90102 clock_region`
 - Bug class: A regional clock reaching loads outside its clock region.
 - Evidence: (no mined commit; rule from 6.7, typed clock buffers)

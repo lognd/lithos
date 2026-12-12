@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07106_fact_enables_set_missing/
+schema = 1
+code = "Q07106"
+slug = "fact_enables_set_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "20.2"
+message_contains = []

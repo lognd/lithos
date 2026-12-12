@@ -1,0 +1,5 @@
+shared count: u16 = 0;
+test reads_state runs [sim] {
+    let local: u16 = 0;
+    expect zero: local == 0;
+}

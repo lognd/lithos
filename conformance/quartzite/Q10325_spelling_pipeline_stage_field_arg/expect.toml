@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10325_spelling_pipeline_stage_field_arg/
+schema = 1
+code = "Q10325"
+slug = "spelling_pipeline_stage_field_arg"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:34"
+message_contains = ["$."]
+witness = {}
+[accept]
+allow = []

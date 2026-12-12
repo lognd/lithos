@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10309_spelling_poll_timeout/
+schema = 1
+code = "Q10309"
+slug = "spelling_poll_timeout"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:88"
+message_contains = ["within"]
+witness = {}
+[accept]
+allow = []

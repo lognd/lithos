@@ -1,6 +1,6 @@
 //! The keyword tables of `registry/keywords.tsv` (grammar.ebnf.md, Registry tables).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 /// A product whose files the grammar parses; `kernel` words belong to all of them.
@@ -51,7 +51,8 @@ impl Product {
         }
     }
 
-    fn from_name(s: &str) -> Option<Self> {
+    /// The product named `s` as written in `keywords.tsv` (`quartzite`).
+    pub fn from_name(s: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|p| p.name() == s)
     }
 }
@@ -95,6 +96,41 @@ pub struct KeywordTable {
     near: Vec<(Row, Vec<String>)>,
     /// Heads whose `naming` is `nameless` or `either` (`<NAMELESS>`).
     nameless: HashSet<(Option<Product>, String)>,
+    /// `body_kind` of `head` and `head2` rows; the first row of a word wins.
+    body_kinds: HashMap<(Option<Product>, String), BodyKind>,
+}
+
+/// The `body_kind` column of a head row (grammar.ebnf.md Terminators; 3.1 principle 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BodyKind {
+    /// `record` or `-`: entries end with `,`, the last may omit it.
+    Record,
+    /// `statements`: every entry ends with `;`.
+    Statements,
+    /// `rows`: every `name: ..` line is a statement and ends with `;`.
+    Rows,
+    /// `code`: assignments end with `;`; a `key: value` entry is refused.
+    Code,
+}
+
+impl BodyKind {
+    /// The registry spelling.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Record => "record",
+            Self::Statements => "statements",
+            Self::Rows => "rows",
+            Self::Code => "code",
+        }
+    }
+
+    /// The terminator rule T wants for a non-declaration entry of this body.
+    pub const fn terminator(self) -> char {
+        match self {
+            Self::Record => ',',
+            _ => ';',
+        }
+    }
 }
 
 const BUILTIN_TSV: &str = include_str!("../../../../docs/spec/lithos/registry/keywords.tsv");
@@ -106,6 +142,7 @@ impl KeywordTable {
         let mut rows = HashSet::new();
         let mut near = Vec::new();
         let mut nameless = HashSet::new();
+        let mut body_kinds = HashMap::new();
         for line in tsv.lines().skip(1) {
             let cols: Vec<&str> = line.split('\t').collect();
             if cols.len() < 4 {
@@ -137,6 +174,18 @@ impl KeywordTable {
             {
                 nameless.insert((product, word.clone()));
             }
+            if matches!(pos, Position::Head | Position::Head2) {
+                let kind = match cols.get(6).map(|c| c.trim()) {
+                    Some("statements") => Some(BodyKind::Statements),
+                    Some("rows") => Some(BodyKind::Rows),
+                    Some("code") => Some(BodyKind::Code),
+                    Some("record") => Some(BodyKind::Record),
+                    _ => None,
+                };
+                if let Some(k) = kind {
+                    body_kinds.entry((product, word.clone())).or_insert(k);
+                }
+            }
             if !misses.is_empty() {
                 near.push(((product, word.clone(), pos), misses));
             }
@@ -146,7 +195,19 @@ impl KeywordTable {
             rows,
             near,
             nameless,
+            body_kinds,
         }
+    }
+
+    /// The body kind of head `word` (one word, or a `<HEAD2>` joined by one space) for
+    /// `product`: its registered `body_kind`, the product row before the kernel row; `Record`
+    /// when the row says `-` or there is no row.
+    pub fn body_kind(&self, product: Product, word: &str) -> BodyKind {
+        self.body_kinds
+            .get(&(Some(product), word.to_owned()))
+            .or_else(|| self.body_kinds.get(&(None, word.to_owned())))
+            .copied()
+            .unwrap_or(BodyKind::Record)
     }
 
     /// The table built into this crate from `docs/spec/lithos/registry/keywords.tsv`.

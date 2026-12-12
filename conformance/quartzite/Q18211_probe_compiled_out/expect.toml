@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q18211_probe_compiled_out/
+schema = 1
+code = "Q18211"
+slug = "probe_compiled_out"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "28.4"
+message_contains = []

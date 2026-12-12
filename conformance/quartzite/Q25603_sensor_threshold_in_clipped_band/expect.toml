@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25603_sensor_threshold_in_clipped_band/
+schema = 1
+code = "Q25603"
+slug = "sensor_threshold_in_clipped_band"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "12.2"
+message_contains = []

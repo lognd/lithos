@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25710_vec_row_literal_name_unknown/
+schema = 1
+code = "Q25710"
+slug = "vec_row_literal_name_unknown"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:36"
+message_contains = ["omegaa"]
+witness = {}
+[accept]
+allow = []

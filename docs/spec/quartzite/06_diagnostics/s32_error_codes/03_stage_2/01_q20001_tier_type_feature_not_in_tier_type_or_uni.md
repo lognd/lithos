@@ -153,6 +153,7 @@
 | `Q26705 private_reexported` | `pub use` of an item that is not `pub` in its own module | error | 2 THIR | 16.1 | row |
 | `Q26706 variant_gated_name_used` | reference to a name imported by a `use` gated to another variant (names the gating variant) | error | 2 THIR | 16.1 | row |
 | `Q27001 pin_initial_restated` | program restates a pin initial its net's `safe` clause gives | error | 2 THIR | 5.1, 16.3 | row |
+| `Q27002 pin_pull_cleared` | program reconfigures, or writes the pull or mode field of, a pin the board binds `as gpio.in_pu` or `as gpio.in_pd` | error | 2 THIR | 5.1, 16.1 | row |
 | `Q27201 decision_adc_rails_missing` | adc rails undecided | error | 2 THIR | 12.2, 27.5 | row |
 | `Q27202 decision_compound_assign_mode_missing` | x += e on a binding with no store mode while policy.int.compound_assign is unset | error | 2 THIR | 3.1, 27.5 | row |
 | `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | error | 2 THIR | 14.3, 27.5 | row |

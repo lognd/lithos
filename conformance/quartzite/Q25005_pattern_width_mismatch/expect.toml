@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25005_pattern_width_mismatch/
+schema = 1
+code = "Q25005"
+slug = "pattern_width_mismatch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:18"
+message_contains = ["0x1F0"]
+witness = {}
+[accept]
+allow = []

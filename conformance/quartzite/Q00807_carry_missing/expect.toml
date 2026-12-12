@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00807_carry_missing/
+schema = 1
+code = "Q00807"
+slug = "carry_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.6"
+message_contains = []

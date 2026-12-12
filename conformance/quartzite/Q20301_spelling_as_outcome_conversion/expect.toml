@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20301_spelling_as_outcome_conversion/
+schema = 1
+code = "Q20301"
+slug = "spelling_as_outcome_conversion"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["as_outcome"]
+witness = {}
+[accept]
+allow = []

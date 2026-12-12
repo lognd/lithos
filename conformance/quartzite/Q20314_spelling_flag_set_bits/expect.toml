@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20314_spelling_flag_set_bits/
+schema = 1
+code = "Q20314"
+slug = "spelling_flag_set_bits"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:33"
+message_contains = ["|"]
+witness = {}
+[accept]
+allow = []

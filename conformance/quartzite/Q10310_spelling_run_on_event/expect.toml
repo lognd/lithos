@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10310_spelling_run_on_event/
+schema = 1
+code = "Q10310"
+slug = "spelling_run_on_event"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:1"
+message_contains = ["->"]
+witness = {}
+[accept]
+allow = []

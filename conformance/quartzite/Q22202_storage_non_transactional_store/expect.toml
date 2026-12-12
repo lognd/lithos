@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q22202_storage_non_transactional_store/
+schema = 1
+code = "Q22202"
+slug = "storage_non_transactional_store"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v1"
+section = "25"
+message_contains = []

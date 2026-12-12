@@ -1,0 +1,4 @@
+board t rev a {
+    derating: none,
+    part u1: fx_out;
+}

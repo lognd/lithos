@@ -139,7 +139,7 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
-| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
+| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms; note `part_family`: the board's FPGA part `<part>` is not in kit `<kit>`'s `parts` list, select the kit of that part's family (decision GA-37) | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
 | `G90102 clock_region` | regional clock `<c>` reaches `<load>` outside region `<r>`; fix site cuprite pin `<pin>` | error, not waivable | galena stage 9 (clock regions) | 6.7 | A85 |
 | `G90103 raw_constraint` | hand-written constraint `<file or directive>` in the source set | error, not waivable | galena stage 9 (constraints) | 6.7 | A86 |
 | `G90104 powerup_init_unsupported` | initial value at `<site>` cannot be loaded at power-up on kit `<kit>` (`powerup_init: <value>`) | error, not waivable | galena stage 9 (target kit) | 6.7, 6.15 | A87 |

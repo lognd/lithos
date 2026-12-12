@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q01201_channel_clear_by_read_same_transaction/
+schema = 1
+code = "Q01201"
+slug = "channel_clear_by_read_same_transaction"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.3"
+message_contains = []

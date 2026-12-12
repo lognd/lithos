@@ -1,0 +1,1 @@
+fn step(r: rot3<f32, repr: quat>, d: so3<f32>) -> rot3<f32, repr: quat> { r + d }

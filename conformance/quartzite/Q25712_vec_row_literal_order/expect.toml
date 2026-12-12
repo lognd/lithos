@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25712_vec_row_literal_order/
+schema = 1
+code = "Q25712"
+slug = "vec_row_literal_order"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:22"
+message_contains = ["order"]
+witness = {}
+[accept]
+allow = []
