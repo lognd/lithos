@@ -169,7 +169,7 @@ proto Apb3 {
                 rsp: in  { pready: bool, prdata: u32, pslverr: bool } }
         rules {
             always penable implies psel;
-            always (penable and not pready) implies stable(req);
+            always past(penable and not pready, 1) implies stable(req);
         }
         transactions { write(a: u12, d: u32), read(a: u12) -> u32 }
         wave write = "psel    _/~~\\_ ; penable __/~\\_ ; pwrite  _/~~\\_ ; paddr<-a x=...x ; pwdata<-d x=...x ; pready __/~\\_";

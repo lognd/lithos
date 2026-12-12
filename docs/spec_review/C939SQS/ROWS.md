@@ -3,8 +3,8 @@
 Status: current
 
 Scope applied in this ticket: lithos 1, 2, 3 (not keywords.md, registry/), 13, 14 (not 14.5), 10.3-10.5,
-11.6-11.8. Inputs: audits lithos_front.md (Parts A, B, C), lithos_crates.md, crates_design.md,
-security.md (parts touching these files), regolith_s0_design.md 1.7 and 2.3 (consequential edits).
+11.6-11.8. Inputs: audits the front audit (Parts A, B, C), the crates audit, the crates design (audit crates_design, scratchpad),
+the security audit (parts touching these files), the regolith S0 design 1.7 and 2.3 (consequential edits).
 Back: [spec review index](../lithos/REVIEW.md).
 
 Everything below that is not in the scope above is for the editor who owns DECISIONS.md, CODES.md
@@ -61,7 +61,7 @@ Paired spec text, to land with the two rows (held back here because codes_lint r
 
 ## 3. Out-of-scope edits (exact old -> new)
 
-1. 04_regolith/4_10_module_inventory.md: apply crates_design.md section 4.2 (E-4.10-1 .. E-4.10-18) verbatim, with IP-X<n> -> N14-L(209+n); it is copied below. It moves `fmt`, `ObligationRow`, `Lock`, `scan_proof_files`' types into 4.10. Until it lands, 14.4 (this ticket) no longer prints those names, so they have no Rust block.
+1. 04_regolith/4_10_module_inventory.md: apply the crates design (audit crates_design, scratchpad) section 4.2 (E-4.10-1 .. E-4.10-18) verbatim, with IP-X<n> -> N14-L(209+n); it is copied below. It moves `fmt`, `ObligationRow`, `Lock`, `scan_proof_files`' types into 4.10. Until it lands, 14.4 (this ticket) no longer prints those names, so they have no Rust block.
 2. DECISIONS.md: rows of section 1; IP-9 old `is a kernel crate at layer L5` new `is a kernel crate above `regolith-tir``; IP-10 old `the blocks of 14.4` new `the blocks of 4.10 and 14.4`; IP-11 amended by N14-L213; U-D16 amended by N14-L216 (`in code` -> `as data rows, and in code for grammars`); U-D26 narrowed by N14-L204; U-D36, U-D37 amended by N14-L214, N14-L219; Q136 retired by N14-L223; U-D47 link to `14_4_interface_contracts.md#ic-ledger-regolith-obligation-t15` still resolves (an `<a id>` kept in the 14.4 index) but should move to `04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation`.
 3. CANON K1 (N14-L208): after `the seven cuprite keywords;` add `a named export (`require <name>: .. proved_by ..`, 2.4.5) is also an `Obligation@1`, id `<exporter subject>.<name>`, with no `bounds` or `named_carries`;`. CANON K8 `Obligation@1` row: same sentence. (N14-L206): K1 add ``board.<x>` in an id abbreviates `cuprite:<board>[@<rev>].<x>`; its subject is the board, its writer is `producer`.`
 4. GLOSSARY.md:904 old `an exported or keyworded row with no proof because its prover is not in the workspace; counted in `open_obligations`` new `an exported or keyworded row with no proof at level `report` in plain `check`: its prover is not in the workspace, or it returned `unproved: missing_evidence`; counted in `open_obligations``; :906 old `exported or keyworded rows with no proof because their prover is not in the workspace (level `report`)` new as 1.5 now reads (`at level `report` in plain `check`: the prover is not in the workspace (`no_prover(..)`), or it returned `unproved: missing_evidence` for a test result not yet in the tree (lithos 10.1, Workspace check step 3)`) (CH1-F02 S0).
@@ -77,7 +77,7 @@ Paired spec text, to land with the two rows (held back here because codes_lint r
 
 - IP-X6 (N14-L215), the `design/` half: whether `design/*.grmb` is authored (the repo instructions) and U-D39 (`lithos.arch.md` normative, `.grmb` generated) is reversed. Applied here: the rest of the layout (`docs/spec/` the one normative copy, flat `crates/`, data files in their crate). Kept as U-D39 says: the `design/` line of 14.1.2, `tools/arch_to_grmb.py`, T40's products, 14.7.6.
 - security S7 (producer isolation by OS sandbox, fail closed with `M00129 isolation_unavailable`): a real policy choice (it stops producers on hosts without a sandbox). Not applied.
-- security S8 (symlinks under `--out`, `M00130 path_refused`) and S14 (producer table authoritative over a response's claims, `R00814 posture_exceeds_producer`) in 10.5:55: fail-closed text is ready in security.md; held back only because both need new CODES rows. Recommend apply with the rows.
+- security S8 (symlinks under `--out`, `M00130 path_refused`) and S14 (producer table authoritative over a response's claims, `R00814 posture_exceeds_producer`) in 10.5:55: fail-closed text is ready in the security audit; held back only because both need new CODES rows. Recommend apply with the rows.
 - security S13 (a source `policy { }` may only tighten `[policy]`; 2.2:39 says it overrides): policy choice; touches 2.2 (mine), 10.2, 4.7.
 - 14.4 IC-COSIM framing (N14-L222) is new text; the chapter 11 owner should confirm.
 
