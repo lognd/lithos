@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00811_search_not_total_unpinned/
+schema = 1
+code = "Q00811"
+slug = "search_not_total_unpinned"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.5, 27.6"
+message_contains = []

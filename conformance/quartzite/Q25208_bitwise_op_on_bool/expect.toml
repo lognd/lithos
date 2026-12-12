@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25208_bitwise_op_on_bool/
+schema = 1
+code = "Q25208"
+slug = "bitwise_op_on_bool"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:41"
+message_contains = ["bool"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07211_decision_tx_queue_missing/
+schema = 1
+code = "Q07211"
+slug = "decision_tx_queue_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "19.1"
+message_contains = []

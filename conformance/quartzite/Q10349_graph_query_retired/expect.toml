@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10349_graph_query_retired/
+schema = 1
+code = "Q10349"
+slug = "graph_query_retired"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:5:14"
+message_contains = ["select"]
+witness = {}
+[accept]
+allow = []

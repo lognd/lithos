@@ -1,0 +1,2 @@
+layout Hdr: be { kind: u8, len: u8 }
+fn kind_of(buf: [2]u8) -> u8 { let h = buf !> parse(Hdr) orelse return 0; h.kind }

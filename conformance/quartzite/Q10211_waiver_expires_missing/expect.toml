@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10211_waiver_expires_missing/
+schema = 1
+code = "Q10211"
+slug = "waiver_expires_missing"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:115"
+message_contains = ["expires"]
+witness = {}
+[accept]
+allow = []

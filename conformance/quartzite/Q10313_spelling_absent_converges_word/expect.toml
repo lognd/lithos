@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10313_spelling_absent_converges_word/
+schema = 1
+code = "Q10313"
+slug = "spelling_absent_converges_word"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:4:5"
+message_contains = ["converges"]
+witness = {}
+[accept]
+allow = []

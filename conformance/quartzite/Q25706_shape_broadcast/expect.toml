@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25706_shape_broadcast/
+schema = 1
+code = "Q25706"
+slug = "shape_broadcast"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:45"
+message_contains = ["broadcast"]
+witness = {}
+[accept]
+allow = []

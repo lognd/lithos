@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10209_try_on_right_of_operator/
+schema = 1
+code = "Q10209"
+slug = "try_on_right_of_operator"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:47"
+message_contains = ["try"]
+witness = {}
+[accept]
+allow = []

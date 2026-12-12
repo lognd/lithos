@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25713_vec_entry_name_is_member/
+schema = 1
+code = "Q25713"
+slug = "vec_entry_name_is_member"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["len"]
+witness = {}
+[accept]
+allow = []

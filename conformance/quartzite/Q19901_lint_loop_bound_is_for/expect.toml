@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q19901_lint_loop_bound_is_for/
+schema = 1
+code = "Q19901"
+slug = "lint_loop_bound_is_for"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:4:5"
+message_contains = ["for"]
+witness = {}
+[accept]
+allow = []

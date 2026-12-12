@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20305_spelling_flag_has/
+schema = 1
+code = "Q20305"
+slug = "spelling_flag_has"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:33"
+message_contains = ["in"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07114_pin_netlist_mismatch/
+schema = 1
+code = "Q07114"
+slug = "pin_netlist_mismatch"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "5.1a"
+message_contains = []

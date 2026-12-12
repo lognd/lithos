@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q20307_spelling_sensor_shared_mux/
+# prelude: pwm
+schema = 1
+code = "Q20307"
+slug = "spelling_sensor_shared_mux"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["std.publish"]
+witness = {}
+[accept]
+allow = []

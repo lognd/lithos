@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10316_spelling_match_vs/
+schema = 1
+code = "Q10316"
+slug = "spelling_match_vs"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["cmp"]
+witness = {}
+[accept]
+allow = []

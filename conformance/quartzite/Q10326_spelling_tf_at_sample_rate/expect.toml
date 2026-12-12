@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10326_spelling_tf_at_sample_rate/
+schema = 1
+code = "Q10326"
+slug = "spelling_tf_at_sample_rate"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:16"
+message_contains = ["ts"]
+witness = {}
+[accept]
+allow = []

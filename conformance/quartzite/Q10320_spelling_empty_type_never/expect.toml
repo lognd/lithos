@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10320_spelling_empty_type_never/
+schema = 1
+code = "Q10320"
+slug = "spelling_empty_type_never"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:17"
+message_contains = ["noreturn"]
+witness = {}
+[accept]
+allow = []

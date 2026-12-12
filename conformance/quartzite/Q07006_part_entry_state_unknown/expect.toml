@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07006_part_entry_state_unknown/
+schema = 1
+code = "Q07006"
+slug = "part_entry_state_unknown"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.3"
+message_contains = []
