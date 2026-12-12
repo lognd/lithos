@@ -2,7 +2,7 @@
 id = "01M9P8QVNT537HJDV0KN02V00V"
 title = "regolith-store: content-addressed blob store, BlobRef, gc_plan (T06, IC-STORE)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
