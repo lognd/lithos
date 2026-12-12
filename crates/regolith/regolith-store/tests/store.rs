@@ -217,3 +217,24 @@ fn gc_plan_never_lists_a_pinned_blob() {
         assert_eq!(listed, want);
     }
 }
+
+#[test]
+fn the_remote_is_carried_verbatim() {
+    let store: Store = Store::new(fresh("remote"), Some(Uri::new("s3://bucket/p")));
+    let remote: &Uri = Store::remote(&store).unwrap();
+    assert_eq!(Uri::as_str(remote), "s3://bucket/p");
+    assert!(Store::remote(&Store::new(store.root(), None)).is_none());
+}
+
+#[test]
+fn errors_carry_their_code_and_witness() {
+    let e: StoreError = StoreError::HashMismatch {
+        cited: sha256(b"a"),
+        found: sha256(b"b"),
+        uri: None,
+    };
+    assert_eq!(StoreError::code(&e).to_string(), "M00118");
+    let d = StoreError::to_diag(&e);
+    assert_eq!(d.code(), StoreError::code(&e));
+    assert!(e.to_string().starts_with("M00118 store_hash_mismatch"));
+}
