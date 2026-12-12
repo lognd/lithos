@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q38001_recursion_in_firmware/
+schema = 1
+code = "Q38001"
+slug = "recursion_in_firmware"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:12"
+message_contains = ["walk", "recursion"]
+witness = {}
+[accept]
+allow = []

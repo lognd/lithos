@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45909_dispatch_open_set_pattern/
+schema = 1
+code = "Q45909"
+slug = "dispatch_open_set_pattern"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:5:15"
+message_contains = ["{.ht, ..}", "f"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37210_unsupervised_context/
+schema = 1
+code = "Q37210"
+slug = "unsupervised_context"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:1"
+message_contains = ["logger", "leaf"]
+witness = {}
+[accept]
+allow = []

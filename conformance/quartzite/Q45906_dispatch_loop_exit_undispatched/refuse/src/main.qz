@@ -1,0 +1,5 @@
+fn half() { }
+fn full() { }
+fn on_dma() {
+    for x in dma.status() { match x { .ht => { half(); return; }, .tc => full() } }
+}
