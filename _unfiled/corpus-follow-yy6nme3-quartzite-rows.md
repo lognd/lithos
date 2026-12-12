@@ -2,7 +2,7 @@
 id = "01M9P6VW0TZMRCQ8Z6GAJP1XX0"
 title = "Corpus: follow YY6NME3 quartzite rows"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
