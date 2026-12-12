@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P8W75SFSZV93G00C1C7QPC"
+committed = 167
+text = "T03 crate wave, dispatched by main session"
+capacity = 100
+at = "2026-12-12T23:19:49Z"
+actor = "logandapp"
+rev = 1
