@@ -47,13 +47,13 @@ fn stage1_refuse(path: &Path) -> bool {
     })
 }
 
-fn baseline() -> BTreeMap<String, String> {
+fn baseline() -> BTreeMap<PathBuf, String> {
     let text = include_str!("corpus_baseline.tsv");
     text.lines()
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
         .map(|l| {
             let (p, why) = l.split_once('\t').unwrap_or((l, ""));
-            (p.trim().to_owned(), why.trim().to_owned())
+            (PathBuf::from(p.trim()), why.trim().to_owned())
         })
         .collect()
 }
@@ -73,13 +73,8 @@ fn conformance_sources_parse() {
     let mut problems = Vec::new();
     let mut failing = 0usize;
     for path in &files {
-        let rel = path
-            .strip_prefix(&root)
-            .unwrap()
-            .components()
-            .map(|c| c.as_os_str().to_string_lossy())
-            .collect::<Vec<_>>()
-            .join("/");
+        let rel_path = path.strip_prefix(&root).unwrap();
+        let rel = rel_path.display();
         let Ok(src) = fs::read_to_string(path) else {
             problems.push(format!("{rel}: not UTF-8"));
             continue;
@@ -109,7 +104,7 @@ fn conformance_sources_parse() {
         if fails {
             failing += 1;
         }
-        match (fails, base.contains_key(&rel)) {
+        match (fails, base.contains_key(rel_path)) {
             (true, false) => {
                 let ix = LineIndex::new(&src);
                 problems.push(format!("{rel}:{}", r.diagnostics[0].render(&ix)));

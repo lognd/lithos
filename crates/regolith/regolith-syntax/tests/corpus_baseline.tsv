@@ -1,2 +1,2 @@
 # Conformance sources the generic parser refuses outside a stage-1 refuse workspace.
-# path<TAB>reason (file wrong / grammar wrong / parser gap)
+# path (relative to the repo root)<TAB>reason (file wrong / grammar wrong / parser gap)
