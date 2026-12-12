@@ -6,7 +6,7 @@ A new project starts at [1.7 Starting a new design](1_7_starting_a_new_design.md
 
 lithos is adopted one unit at a time only as far as this table says. Each row is a promise of a tier, not a goal.
 
-| Direction | v0 (toolchain 0.1, 0.2) | v0.5 (toolchain 0.3) | v1 | Never |
+| Direction | v0 (toolchain 0.1, 0.2) | v0.5 (toolchain 0.3; the evidence verbs of the tools row, 0.2) | v1 | Never |
 |---|---|---|---|---|
 | out (export, "eject") | every emitted artefact is plain and builds without lithos: the stage-7 C, link script and map of `qz build`; the SystemVerilog of `gln build`; the KiCad netlist and SPICE deck of `cup export`; a team that leaves keeps these and loses the ledger | the ledger as JSON (`lithos show ledger --format json`) for a PLM or a requirements tool | a signed ledger export in a PLM exchange form; drawings and PMI from hematite | -- |
 | in, as checked design source | none: a design fact is written in a lithos language | quartzite `extern "C"`: calling existing C functions that own no vector from a quartzite image, and C callbacks into the same image through `export "C"`, each with an authored contract (leaf class `authored`, cause `extern`); galena block export: one galena design as a module under a Vivado or Quartus top level (stable port list and a constraint fragment) | a VHDL wrapper; an RTOS port layer; a quartzite program as a guest library inside an existing C image | linking a foreign object file into a proof without a contract |

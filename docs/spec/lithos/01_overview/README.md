@@ -7,7 +7,7 @@ lithos is a family of typed engineering languages that share one kernel, regolit
 | Section | File | Contents |
 |---|---|---|
 | 1.1 | [1_1_family.md](1_1_family.md) | the family in one picture: products, binaries, code letters, what each is for, what is not in the family |
-| 1.2 | [1_2_design_values.md](1_2_design_values.md) | the eight design values and what each means for a build; the premises a firmware proof rests on |
+| 1.2 | [1_2_design_values.md](1_2_design_values.md) | the nine design values and what each means for a build; the premises a firmware proof rests on |
 | 1.3 | [1_3_tour.md](1_3_tour.md) | a battery sensor board traced through galena, cuprite, quartzite, hematite, fluorite and the join, in final syntax, with expected reports and edits |
 | 1.4 | [1_4_tiers.md](1_4_tiers.md) | tier words and version kinds; the toolchain plan (0.1, 0.2, 0.3, later); the v0 / v0.5 / later table for all six facets and the tools |
 | 1.5 | [1_5_words_met_early.md](1_5_words_met_early.md) | the seed of the glossary: words met early, words with several senses, hardware words, programming words, with final spellings and retired ones |
