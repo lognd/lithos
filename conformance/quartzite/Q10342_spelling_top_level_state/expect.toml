@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10342_spelling_top_level_state/
+schema = 1
+code = "Q10342"
+slug = "spelling_top_level_state"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["shared"]
+witness = {}
+[accept]
+allow = []

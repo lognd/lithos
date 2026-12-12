@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q02101_entry_fact_destroyed/
+schema = 1
+code = "Q02101"
+slug = "entry_fact_destroyed"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.2"
+message_contains = []

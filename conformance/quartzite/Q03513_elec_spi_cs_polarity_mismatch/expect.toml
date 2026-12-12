@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03513_elec_spi_cs_polarity_mismatch/
+schema = 1
+code = "Q03513"
+slug = "elec_spi_cs_polarity_mismatch"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

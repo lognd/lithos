@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18214_step_cycle/
+schema = 1
+code = "Q18214"
+slug = "step_cycle"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:28"
+message_contains = ["cycle"]
+witness = {}
+[accept]
+allow = []

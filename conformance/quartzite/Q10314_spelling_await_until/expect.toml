@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10314_spelling_await_until/
+schema = 1
+code = "Q10314"
+slug = "spelling_await_until"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:31"
+message_contains = ["await"]
+witness = {}
+[accept]
+allow = []

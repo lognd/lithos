@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q08103_release_panic_step_missing/
+schema = 1
+code = "Q08103"
+slug = "release_panic_step_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "23.3, 28"
+message_contains = []

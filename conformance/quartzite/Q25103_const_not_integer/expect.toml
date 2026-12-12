@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25103_const_not_integer/
+schema = 1
+code = "Q25103"
+slug = "const_not_integer"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:22"
+message_contains = ["1600/3"]
+witness = {}
+[accept]
+allow = []

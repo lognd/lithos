@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00812_baseline_choice_changed/
+schema = 1
+code = "Q00812"
+slug = "baseline_choice_changed"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.6"
+message_contains = []

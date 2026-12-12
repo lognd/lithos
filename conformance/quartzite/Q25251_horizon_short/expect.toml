@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25251_horizon_short/
+schema = 1
+code = "Q25251"
+slug = "horizon_short"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "27.1"
+message_contains = []

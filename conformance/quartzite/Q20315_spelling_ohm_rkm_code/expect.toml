@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20315_spelling_ohm_rkm_code/
+schema = 1
+code = "Q20315"
+slug = "spelling_ohm_rkm_code"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:16"
+message_contains = ["4.7kohm"]
+witness = {}
+[accept]
+allow = []

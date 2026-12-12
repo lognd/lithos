@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20302_spelling_kelvin_as_delta/
+schema = 1
+code = "Q20302"
+slug = "spelling_kelvin_as_delta"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:26"
+message_contains = ["ddegC"]
+witness = {}
+[accept]
+allow = []

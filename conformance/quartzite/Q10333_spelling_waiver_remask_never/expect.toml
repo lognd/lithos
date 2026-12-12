@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10333_spelling_waiver_remask_never/
+schema = 1
+code = "Q10333"
+slug = "spelling_waiver_remask_never"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "2.6, 0.1"
+message_contains = []

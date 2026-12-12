@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q21301_layout_packed_not_byte_multiple/
+schema = 1
+code = "Q21301"
+slug = "layout_packed_not_byte_multiple"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:18"
+message_contains = ["byte"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,2 @@
+layout Ctrl: u8 { mode: u2, en: bool, _: u5 }
+fn mode_of(c: Ctrl) -> u2 { c |> field(.mode) }

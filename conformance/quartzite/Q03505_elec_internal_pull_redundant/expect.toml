@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03505_elec_internal_pull_redundant/
+schema = 1
+code = "Q03505"
+slug = "elec_internal_pull_redundant"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []
