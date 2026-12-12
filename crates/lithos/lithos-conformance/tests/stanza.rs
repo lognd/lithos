@@ -38,7 +38,7 @@ fn lint(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn the_spec_stanzas_parse_and_lint_clean() {
+fn the_q25508_stanza_of_14_1_7_parses_and_lints_clean() {
     let s = Stanza::parse(Q25508).expect("Q25508");
     assert_eq!(s.code.as_deref(), Some("Q25508"));
     assert_eq!(s.kind, Kind::Diagnostic);
@@ -48,7 +48,10 @@ fn the_spec_stanzas_parse_and_lint_clean() {
     assert_eq!(s.refuse[0].message_contains, ["q_ref", "to(f32, .check)"]);
     assert!(s.accept.as_ref().expect("accept").allow.is_empty());
     assert_eq!(s.lint(), Vec::<String>::new());
+}
 
+#[test]
+fn the_runner_stanza_of_t50405_parses_and_lints_clean() {
     let t = Stanza::parse(T50405).expect("T50405");
     assert_eq!(t.also_allow, ["C53723", "C53905", "R26301"]);
     assert_eq!(t.lint(), Vec::<String>::new());
@@ -178,13 +181,21 @@ fn an_unknown_top_level_verb_fails() {
 }
 
 #[test]
-fn slice_and_report_cases_carry_no_primary_code() {
+fn a_slice_case_carries_no_primary_code() {
     // lithos 14.5.6 lists the slice fields; 11.11 names `schema = 1, kind = "report", verb, args`
     // for a report case. Neither has a primary code.
     let slice = "schema = 1\nkind = \"slice\"\nexit = 0\n[run]\nverb = \"check\"\nargs = []\n[[ledger]]\nrow = \"cuprite:esc_a.hard_fault\"\noutcome = \"proved\"\n";
     assert_eq!(lint(slice), Vec::<String>::new());
+}
+
+#[test]
+fn a_report_case_carries_no_primary_code() {
     let report = "schema = 1\nkind = \"report\"\nverb = \"check\"\nargs = []\n";
     assert_eq!(lint(report), Vec::<String>::new());
+}
+
+#[test]
+fn a_diagnostic_case_needs_its_code() {
     let diagnostic_without_code = Q25508.replace("code = \"Q25508\"\n", "");
     assert!(
         lint(&diagnostic_without_code)

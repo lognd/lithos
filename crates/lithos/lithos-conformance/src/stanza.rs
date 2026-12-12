@@ -96,80 +96,58 @@ pub enum Build {
     PerMember(BTreeMap<String, String>),
 }
 
-/// One `expect.toml`, schema 1. Field names are the keys of the lithos 11.11 schema table.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
+/// One `expect.toml`, schema 1. Field names are the keys of the lithos 11.11 schema table. Every
+/// key may be absent at parse time; [`Stanza::lint`] says which ones a case of its kind needs.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
 pub struct Stanza {
-    /// Always 1.
+    /// Always 1 (0 when absent).
     pub schema: i64,
     /// The primary code (absent in slice and report cases, which have none).
-    #[serde(default)]
     pub code: Option<String>,
     /// The code's registered slug.
-    #[serde(default)]
     pub slug: Option<String>,
     /// Who emits the code.
-    #[serde(default)]
     pub emitter: Option<String>,
     /// The code's stage digit.
-    #[serde(default)]
     pub stage: Option<i64>,
     /// The emitting product's own pipeline stage, when it emits outside the code's stage.
-    #[serde(default)]
     pub emitter_stage: Option<i64>,
     /// The verb (default `check`).
-    #[serde(default)]
     pub verb: Option<String>,
     /// Further arguments.
-    #[serde(default)]
     pub args: Vec<String>,
     /// Codes the refuse run may also print.
-    #[serde(default)]
     pub also_allow: Vec<String>,
     /// The case kind.
-    #[serde(default)]
     pub kind: Kind,
     /// The fault name of a defect case.
-    #[serde(default)]
     pub inject: Option<String>,
     /// The fixture-building command line.
-    #[serde(default)]
     pub build: Option<Build>,
     /// `[run]` of slice and differential cases.
-    #[serde(default)]
     pub run: Option<Run>,
     /// The expected diagnostics of the refuse run.
-    #[serde(default)]
     pub refuse: Vec<Refuse>,
     /// `[accept]`.
-    #[serde(default)]
     pub accept: Option<Accept>,
     /// `full` or `stub`.
-    #[serde(default)]
     pub status: Status,
     /// The CANON K80 edit of a differential case.
-    #[serde(default)]
     pub edit: Option<String>,
     /// The argument sets of edit `e`.
-    #[serde(default)]
     pub flags: Option<Vec<Vec<String>>>,
     /// Stub only: the registry row's tier.
-    #[serde(default)]
     pub tier: Option<String>,
     /// Stub only: the defining section.
-    #[serde(default)]
     pub section: Option<String>,
     /// Stub only: always `[]`.
-    #[serde(default)]
     pub message_contains: Option<Vec<String>>,
     /// Slice: the expected exit.
-    #[serde(default)]
     pub exit: Option<i64>,
     /// Slice: the expected ledger rows.
-    #[serde(default)]
     pub ledger: Option<Vec<toml::Table>>,
     /// Slice: the expected diagnostics.
-    #[serde(default)]
     pub diagnostic: Option<Vec<toml::Table>>,
 }
 

@@ -15,6 +15,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::judge::{RunOutput, judge_diagnostic};
 use crate::stanza::{Build, Kind, Stanza, Status};
@@ -101,17 +102,70 @@ impl Outcome {
     }
 }
 
-/// Copy `from` into `to` recursively.
-fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
-    fs::create_dir_all(to)?;
-    for entry in fs::read_dir(from)? {
-        let entry = entry?;
-        let target = to.join(entry.file_name());
-        if entry.file_type()?.is_dir() {
-            copy_tree(&entry.path(), &target)?;
-        } else {
-            fs::copy(entry.path(), &target)?;
+/// A scratch directory under the system temporary directory, removed when dropped.
+#[derive(Debug)]
+pub struct Scratch {
+    path: PathBuf,
+}
+
+impl Scratch {
+    /// Create a fresh, empty scratch directory.
+    ///
+    /// # Errors
+    /// The directory cannot be created.
+    pub fn new() -> io::Result<Scratch> {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        // Uniqueness: process id and a per-process counter; `create_dir` refuses a leftover.
+        let path =
+            std::env::temp_dir().join(format!("lithos-conformance-{}-{n}", std::process::id()));
+        if path.exists() {
+            fs::remove_dir_all(&path)?;
         }
+        fs::create_dir(&path)?;
+        Ok(Scratch { path })
+    }
+
+    /// The directory.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        // Best effort: Drop cannot report, and a scratch directory left behind holds only a
+        // copy of the corpus; the next run with the same name removes it first.
+        fs::remove_dir_all(&self.path).ok();
+    }
+}
+
+/// Every directory and file under `from`, relative to it, directories first in walk order.
+fn list_tree(from: &Path) -> io::Result<(Vec<PathBuf>, Vec<PathBuf>)> {
+    let (mut dirs, mut files) = (Vec::new(), Vec::new());
+    let mut pending = vec![PathBuf::new()];
+    while let Some(rel) = pending.pop() {
+        for entry in fs::read_dir(from.join(&rel))? {
+            let entry = entry?;
+            let child = rel.join(entry.file_name());
+            let is_dir = entry.file_type()?.is_dir();
+            let bucket = if is_dir { &mut dirs } else { &mut files };
+            bucket.push(child.clone());
+            pending.extend(is_dir.then_some(child));
+        }
+    }
+    Ok((dirs, files))
+}
+
+/// Copy `from` into `to` recursively: list first, then create every directory, then copy.
+fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
+    let (dirs, files) = list_tree(from)?;
+    fs::create_dir_all(to)?;
+    for d in &dirs {
+        fs::create_dir_all(to.join(d))?;
+    }
+    for f in &files {
+        fs::copy(from.join(f), to.join(f))?;
     }
     Ok(())
 }
@@ -220,7 +274,7 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
         }
     }
 
-    let scratch = match tempfile::tempdir() {
+    let scratch = match Scratch::new() {
         Ok(d) => d,
         Err(e) => return Outcome::Fail(vec![format!("scratch directory: {e}")]),
     };

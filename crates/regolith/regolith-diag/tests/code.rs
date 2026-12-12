@@ -36,3 +36,12 @@ fn codes_order_by_letter_then_digits() {
     let b: Code = "R26302".parse().expect("b");
     assert!(a < b);
 }
+
+#[test]
+fn every_letter_round_trips_through_its_char() {
+    for c in "RTMPCQGHF".chars() {
+        let letter = Letter::from_char(c).expect("a code letter");
+        assert_eq!(letter.as_char(), c);
+    }
+    assert_eq!(Letter::from_char('X'), None);
+}
