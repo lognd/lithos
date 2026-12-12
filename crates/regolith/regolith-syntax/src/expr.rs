@@ -1,4 +1,4 @@
-//! Expressions and precedence (grammar.ebnf.md section 4, rule X7) over the token trees of one
+//! Expressions and precedence (grammar.ebnf.md, the `peg` block part 4, rule X7) over the token trees of one
 //! entry or bracket group.
 //!
 //! A precedence-climbing parser reads the longest expression that starts at an item and stops at

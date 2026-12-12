@@ -1,4 +1,4 @@
-//! Expressions and precedence (grammar.ebnf.md section 4, rule X7) and the stage-1 refusals of
+//! Expressions and precedence (grammar.ebnf.md, the `peg` block part 4, rule X7) and the stage-1 refusals of
 //! `R101xx` / `R102xx`: one `<code>_<slug>__refuse` and one `__accept` test per code the parser
 //! emits (unit exit of decision N14-L214), each refuse test pinned to its `line:col`.
 
@@ -262,4 +262,12 @@ fn R10212_keyword_near_miss__refuse() {
 #[test]
 fn R10212_keyword_near_miss__accept() {
     accept("task blink { }", QZ);
+}
+
+#[test]
+fn diagnostics_convert_to_regolith_diag() {
+    let src = "const x = 1;\nconst y = a and b or c;\n";
+    let r = parse(src, QZ);
+    let d = r.diagnostics[0].to_diag("src/main.qz", &LineIndex::new(src));
+    assert_eq!(d.code(), Code::from_str("R10205").unwrap());
 }
