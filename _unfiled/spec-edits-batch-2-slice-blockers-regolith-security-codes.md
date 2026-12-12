@@ -2,7 +2,8 @@
 id = "01M9P51FM0RQ3NFZB8RQ4KVG3M"
 title = "Spec edits batch 2: slice blockers, regolith, security, codes"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
