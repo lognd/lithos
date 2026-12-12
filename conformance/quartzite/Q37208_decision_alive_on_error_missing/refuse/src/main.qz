@@ -1,0 +1,7 @@
+shared errs: u16 sat = 0;
+task monitor(batt: Sensor<auto>) {
+    let r = try batt.read();
+    alive;
+}
+run monitor(batt) every 1s deadline 1s budget 3ms on_error count(errs, max: 5 consecutive, then: reset_system);
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; }

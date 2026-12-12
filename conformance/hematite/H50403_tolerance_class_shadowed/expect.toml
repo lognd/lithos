@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50403_tolerance_class_shadowed/
+schema = 1
+code = "H50403"
+slug = "tolerance_class_shadowed"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:24:55"
+message_contains = ["f7", "pin.shank"]
+witness = {}
+[accept]
+allow = []

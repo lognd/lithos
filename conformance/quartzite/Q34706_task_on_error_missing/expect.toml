@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34706_task_on_error_missing/
+schema = 1
+code = "Q34706"
+slug = "task_on_error_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:5:1"
+message_contains = ["monitor", "on_error"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q39004"
+slug = "priv_op_from_unprivileged"
+stage = 3
+emitter = "quartzite"
+tier = "v1"
+section = "quartzite/06_diagnostics/s32_error_codes/04_stage_3/01_q30001_tier_context_feature_not_in_tier_context_.md"
+message_contains = []

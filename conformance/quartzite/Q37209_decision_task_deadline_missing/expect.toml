@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37209_decision_task_deadline_missing/
+schema = 1
+code = "Q37209"
+slug = "decision_task_deadline_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["thermo", "deadline"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q65101"
+slug = "width_budget_exceeded_lowered"
+stage = 6
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/07_stage_6.md"
+message_contains = []

@@ -2,7 +2,7 @@
 
 | Code | Message | Severity | Layer | Sec | Card |
 |---|---|---|---|---|---|
-| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
+| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
 | `Q20302 spelling_kelvin_as_delta` | K used as a temperature delta | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
@@ -153,6 +153,7 @@
 | `Q26705 private_reexported` | `pub use` of an item that is not `pub` in its own module | error | 2 THIR | 16.1 | row |
 | `Q26706 variant_gated_name_used` | reference to a name imported by a `use` gated to another variant (names the gating variant) | error | 2 THIR | 16.1 | row |
 | `Q27001 pin_initial_restated` | program restates a pin initial its net's `safe` clause gives | error | 2 THIR | 5.1, 16.3 | row |
+| `Q27002 pin_pull_cleared` | program reconfigures, or writes the pull or mode field of, a pin the board binds `as gpio.in_pu` or `as gpio.in_pd` | error | 2 THIR | 5.1, 16.1 | row |
 | `Q27201 decision_adc_rails_missing` | adc rails undecided | error | 2 THIR | 12.2, 27.5 | row |
 | `Q27202 decision_compound_assign_mode_missing` | x += e on a binding with no store mode while policy.int.compound_assign is unset | error | 2 THIR | 3.1, 27.5 | row |
 | `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | error | 2 THIR | 14.3, 27.5 | row |
