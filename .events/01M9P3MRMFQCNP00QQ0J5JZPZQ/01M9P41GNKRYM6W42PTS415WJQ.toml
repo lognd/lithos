@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:55:12Z"
+digest = "d82183acacb5279021a204108a8b4f54e784d75cc40250c62233d9fce7a89be9"
+head = "ec34a6a989dcebef9ea63fdb392e3e834b043043"
+provider = "file"
+ref = "docs/spec_review/products_02/REVIEW.md"
+size = 14173
+status = "measured"
+at = "2026-12-12T21:55:12Z"
+actor = "logandapp"
+rev = 1
