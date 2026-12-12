@@ -6,7 +6,7 @@ The scenario grammar lives in regolith; every language binds its own nouns. Four
 
 | Declaration | Spelling | Content |
 |---|---|---|
-| `world name { }` | `latent temp_amb: degC = ou(mean: 24degC, sigma: 3degC, tau: 20min);` `latent sun: W/m2 = trace("data/sun.csv", sha256: "..");` `plant bed = dynamics(hematite:frame.bed.dynamics#fit=1);` | the truth, a hidden true process (statistics sense; not a latent defect, not latency): latent processes (`const(v)`, `ou(..)`, `norm(..)`, `uniform(..)`, `trace(..)`, `piecewise(..)`), correlations (`correlated(a, rho: ..)`), plants from `dynamics` or `plant` carries, read with a literal `#fit=` pin (`R26332 fit_unpinned`) |
+| `world name { }` | `latent temp_amb: degC = ou(mean: 24degC, sigma: 3degC, tau: 20min);` `latent sun: W/m2 = trace("data/sun.csv", sha256: "..");` `plant bed = dynamics(hematite:frame.bed.dynamics#fit=1);` `plant drive = plant(cuprite:esc_a.drive_a#fit=0);` | the truth, a hidden true process (statistics sense; not a latent defect, not latency): latent processes (`const(v)`, `ou(..)`, `norm(..)`, `uniform(..)`, `trace(..)`, `piecewise(..)`), correlations (`correlated(a, rho: ..)`), plants, each `plant <name> = <ctor>(<subject>#fit=<n>);` with `<ctor>` the CANON K8 row name of the carry read (`dynamics` for a `Dynamics@1`, `plant` for a `Plant@1`; no other constructor), read with a literal `#fit=` pin (`R26332 fit_unpinned`) |
 | `bind name { }` | `bind bench_imu { board.u3: transducer(from: facet, noise: .declared, latent: world.rate); }` | transducer and actuator models attached to design objects; anything the facet does not declare is `not modelled: ..` in the result |
 | `test` | 11.2 | one scenario |
 | `suite name { }` | `scenarios: [..], world: w, bind: b, seed: 0x1d2c, runs: 3000, cost: [bcet, wcet], backends: [host, renode], levels: [sim, twin], mutate: faults` | a run set |
@@ -27,6 +27,21 @@ The suite fields (decision Q675):
 In v0 a suite is read by `lithos test --mutate <suite>` and by `lithos coverage`, and no verb runs a suite block as authored; the unit `lithos test [subject]` runs is the `test` (11.8). From v0.5 `lithos test --suite <name>` runs the block as authored, and each flag (`--seed`, `--runs`, `--level`, `--backend`) may narrow its field but never widen it: a widening flag is `T10104 suite_flag_widens` (decision Q282).
 
 **Worlds and binds at bench.** At `sim` and `twin` the world generates every latent and every applicable `bind` attaches its models. At `bench` the article is real, so neither is generated unless a rig is present (11.6, HIL): a `bind` is not applied (the real transducer and supply stand in), a `plant` is the article itself, and a `world` latent is inert, printed in the result as `world bench_room: temp_amb, rate, vbat not generated at bench`. A latent a bench run would have to generate is `T50101 level_cannot_run` naming it: a test-local `latent` clause, a `drive` or `fault` whose value reads `world.<latent>`, or an `expect` conditioned on one; with a rig the `rig` backend generates it, and a test `drive` on the same port as the latent's `bind` source supplies it instead. A world latent the test never names (the example's `rate` and `vbat`, which only `bench_imu` consumes) therefore does not stop a test from running at bench, and `i2c_rise_on_bench` plans as sheet steps 12 and 13.
+
+In toolchain 0.1 a `sim` or `twin` run generates `const`, `piecewise`, `trace` and `uniform` latents; a test whose run would draw a `norm`, `lognorm`, `trunc` or `ou` latent is `T50101 level_cannot_run` naming the latent, until the quantile member is in the profile.
+
+**World plants and program pins.** When the tested program pins a plant
+(`plant drive = cuprite:esc_a.drive_a#fit=0;`, quartzite s28), the world of a `sim` or `twin`
+test of that program holds a `plant` line of the same subject and the same `#fit`; the local
+names need not agree. A pin with no such world line has no model in the world:
+`T50503 world_model_absent` naming the pin. The run reads the world line; both read sites
+enter `fidelity` as one `(subject, #fit, rate contract)` triple.
+
+**What a world plant models.** A `Plant@1` is the world's model of: the take behind each
+`input .. from <unit>.<port>` binding, the ADC channel of each chain in `sense`, and the
+counter timer on the nets of its `encoder` connector. Any other resource the program takes
+needs its own model, or the test is `T50503 world_model_absent`. Timers that only tick, the
+watchdog and memory are modelled by the backend, never by the world.
 
 **A world with no model of a taken resource.** A test at `sim` or `twin` whose world has no model of a resource the program takes does not run and is not a pass: `T50503 world_model_absent`; the release entry it would close stays `T50202 level_not_satisfied`.
 

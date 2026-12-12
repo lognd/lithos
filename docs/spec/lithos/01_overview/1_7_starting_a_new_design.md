@@ -30,7 +30,7 @@ The first errors and the change that clears each are [lithos 10.1](../10_tools/1
 | one of several known parts, one package | `part u1: any_of(a, b);` | by the intersection | cuprite 7.12 |
 | a mechanical dimension | `dist(floor): 25mm..=35mm` | `sketch`; the report prints where each claim holds | hematite 4.11 |
 | a pump | `sizing: { head: >= 20kPa, flow: >= 0.1[L/s] }` | `sketch` | fluorite 3.2 |
-| a cooling design | a `demand` with no `refines` | `unspecified` | fluorite 3, lithos 4.6 |
+| a cooling design | a `demand` with no `refines` | `unspecified`; the `temp_assumed` and `part_temp` rows it would prove stay open obligations (reason `no_prover`, a report) until a net `refines` it (decision N14-L227) | fluorite 3, lithos 4.6 |
 | an FPGA block body | `impl todo;` | `contract` | galena 6.4 |
 | a board another team owns | a board with ports and `todo;` | `contract` | cuprite 7.2 |
 | a firmware task | leave the task and its `run` line out (quartzite has no `todo` body), and write each row it will prove with `proved_by quartzite:<program>.<task>`: the task unit is absent, so the row is `unproved: no_prover(..)` and reports | open obligation (report) | quartzite s20.1, lithos 4.6 |

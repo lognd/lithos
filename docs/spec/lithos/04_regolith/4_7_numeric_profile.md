@@ -13,8 +13,10 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | interval DFT | radix-2 for powers of two, rational twiddle enclosures, `N` bounded by fuel | radix-2 v0; Bluestein for other `N` v0.5 |
 | table interpolation | method per table, admitted only with a declared derivative or Lipschitz bound | v0 |
 | bisection solvers | interval bisection on a monotone residual: `op_point_split` steps (fluorite single-cycle operating point), `colebrook_split` steps (Colebrook root) | v0 |
-| RNG | Philox4x32-10 (4.9) | v0 |
-| distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0 |
+| elementary enclosures | `pi`, `sqrt`, `exp`, `ln`, `sin`, `cos` of an exact argument: the correctly rounded outward dyadic pair at `dyadic_precision_bits` (Elementary enclosures, below); no other function is a member | v0 |
+| affine nonlinear forms | `*`: exact first-order terms plus the radius product; `/`, `sqrt`, `exp`, `ln`: min-range form with the slope rounded toward zero to `affine_slope_bits`; `sin`, `cos`: range form (Affine forms, below) | v0 |
+| RNG | Philox4x32-10 with the `lithos.rng.v1` key derivation and the exact uniform variate (4.9); the non-uniform variates enter with the distribution set | v0 |
+| distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0 (`uniform`: exact, no quantile needed); `norm`, `lognorm`, `trunc` quantiles enter the profile when their member passes the bit-identity gate (toolchain 0.2) |
 | semantic-hash normaliser | the CANON K7 rule list, versioned with the profile so a normaliser change stales exactly the hashes that used it | v0 |
 
 **Profile v1 constants.** One data file, `crates/regolith-profile/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. The values are decided here and change only by a profile bump:
@@ -28,6 +30,44 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | `colebrook_split` | 64 | fluorite friction factor (CANON K72) |
 | `narrowing_passes` | 2 | fluorite property narrowing (CANON K72) |
 | `lower_edge_combos_max` | 8 | fluorite merge hull (CANON K72) |
+| `affine_slope_bits` | 64 (mantissa bits of a min-range slope) | affine nonlinear forms |
+| `elementary_work_bits` | the ladder 320, 512, 1024, 2048 (working mantissa bits tried in order) | elementary enclosures |
+
+**Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`
+reduced through the `pi` enclosure) the enclosure of `f(x)` is the pair `(lo, hi)`: `lo` the
+greatest dyadic with `dyadic_precision_bits` mantissa bits that is `<= f(x)`, `hi` the least
+such dyadic `>= f(x)`. The pair is a property of `f(x)`, so any routine that produces it
+conforms. Exact cases are a point, never rounded: `sqrt` of a rational whose reduced numerator
+and denominator are both squares, `exp(0) = 1`, `ln(1) = 0`, `sin(0) = 0`, `cos(0) = 1`. At
+every other rational argument `exp`, `ln`, `sin` and `cos` are irrational, and `pi` is, so the
+pair is two adjacent dyadics. `sqrt` is decided by integer comparison. The others are computed
+at each working precision of `elementary_work_bits` in turn until the computed interval lies
+strictly between two adjacent dyadics; a routine that exhausts the ladder is a kernel defect
+(it stops the build as an internal error, exit class 5; it never returns a wider pair). For an
+interval argument `a..=b`: a monotone function takes `lo` of one end and `hi` of the other;
+`sin` and `cos` take the hull of the two endpoint pairs and add `1` or `-1` when the `pi`
+enclosure does not exclude an extremum inside `a..=b`. A function outside this list (`tan`,
+`atan`, `asin`, a non-integer power) is not inline: it reads a `derived` carry or is the
+language's own not-constant refusal.
+
+**Affine forms.** Notation: `x = x0 + sum_k x_k e_k + rx e_fresh`,
+`rad(x) = sum_k abs(x_k) + sum_disc hi(sqrt(x_u^2 + x_v^2)) + rx`, `a..=b = x.wc`.
+- `z = x * y`: `z0 = x0 * y0`; `z_k = x0 * y_k + y0 * x_k` for every named source (exact);
+  `rz = abs(x0) * ry + abs(y0) * rx + rad(x) * rad(y)`.
+- `z = f(x)`, `f` one of `1/x`, `sqrt`, `exp`, `ln` (so `x / y` is `x * (1/y)`; division by an
+  exact value is a scale): with `rad(x) = 0` the result is the elementary enclosure as a fresh
+  source. Otherwise the slope `s` is `f'` at the end of `a..=b` where `abs(f')` is least
+  (`exp`: `a`; `ln`, `sqrt`: `b`; `1/x`: the end of greater magnitude), taken as the enclosure
+  end nearer zero and then rounded toward zero to `affine_slope_bits` mantissa bits. Then
+  `g(t) = f(t) - s * t` is monotone on `a..=b`; with `G` the hull of the enclosures of `g(a)`
+  and `g(b)`: `z0 = s * x0 + mid(G)`, `z_k = s * x_k`, `rz = abs(s) * rx + rad(G)`.
+  No further rounding is taken: `mid(G)` and `rad(G)` are exact.
+- `z = sin(x)`, `cos(x)`: `s = 0`; `z0 = mid(R)`, `rz = rad(R)`, `R` the interval enclosure
+  of the function over `a..=b`. Shared sources do not cancel through `sin` and `cos` in
+  profile v1.
+- `x^n`, `n` a literal integer `>= 2`: the left fold of `*`.
+Every form marks the band `conservative`. A partial operation whose `a..=b` leaves its domain
+is `R25414 operand_outside_domain` before any form is taken (4.4).
 | `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
 | `transition_re` | `2300..=4000` | fluorite regime check, a registry constant with source (CANON K72) |
 | `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |

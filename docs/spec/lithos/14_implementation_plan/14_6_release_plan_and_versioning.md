@@ -13,7 +13,7 @@ Everything is 0.x. Each version kind exists because some hash or compatibility r
 | product tier | `[quartzite] version = "0"` (`0`, `0.5`, `1`) | the product's cut table says so; one tier per compiler per toolchain release (decision Q115); a mismatch is `M00113 toolchain_mismatch` |
 | carry format | first header line `lart 1` | a header or section change; readers read one older version and print "re-derive to upgrade"; carries with a `---custody` section are read at every format version of the 0.x line (14.6.6) |
 | lock format | first line `lithos-lock 1` | a section change; same read-one-back rule |
-| numeric profile | `profile v1` inside every `request_hash` | any pinned parameter change; a toolchain keeps every profile version it shipped and evaluates an older one (decision Q635) |
+| numeric profile | `regolith-profile 1` inside every `request_hash` (short form `v1`, decision N14-L220) | any pinned parameter change; a toolchain keeps every profile version it shipped and evaluates an older one (decision Q635) |
 | kind schema | `SenseChain@1` | a schema change; the old registry row stays readable for one edition, and for carries with a `---custody` section for the whole 0.x line (14.6.6) |
 | record stream | `"v": 1` on every protocol object | any schema change of IC-RECORDS, IC-PRODUCER or IC-COSIM |
 | K-rule numbers | `K1` .. `K48`, `K60` .. `K72`, `K80` (`K49` .. `K59` and `K73` .. `K79` reserved) | never renumbered; a retired K keeps its number with the word "retired" |
@@ -36,7 +36,7 @@ Every release ships its "rules added / codes retired / grades moved" change repo
 1. Freeze: the release branch takes no feature PR; every gate of 14.6.5 green on both hosts.
 2. Slice and tour: the release's acceptance workspaces print every expected line.
 3. Tag: one workspace tag `v0.N.0`; the install tree is built per host and its manifest hash published (it is the `[toolchain].build` value users pin, decision Q188).
-4. Archive per release: install trees, their manifest hashes, the conformance report, the parity report, the change report, the spec as shipped (`spec/` byte-identical to `handoff/`).
+4. Archive per release: install trees, their manifest hashes, the conformance report, the parity report, the change report, the spec at the release tag (`docs/spec/`).
 5. No GPL artifact is in any archive (14.7.3).
 
 A user's own release follows the CI recipe of [10 Tools](../10_tools/README.md) (`check --release --readonly`, release build, `R26311 release_image_mismatch` on any difference, archive per selector).
@@ -51,10 +51,10 @@ A user's own release follows the CI recipe of [10 Tools](../10_tools/README.md) 
 
 | Gate | Contents | Owner |
 |---|---|---|
-| 1 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo deny` (licences, advisories), `tools/layer_lint.py` (rules R-a to R-e of 14.2), the root-lock grep for the GPL adapter | T42, T40 |
+| 1 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo deny` (licences, advisories), `tools/layer_lint.py` (rules R-a, R-b, R-d, R-e of 14.2), `tools/write_lint.py` (R-c), `tools/ic_lint.py`, the generated-file checks (14.1.2), the root-lock grep for the GPL adapter | T42, T40 |
 | 2 | `lithos fmt --check` over every corpus and example workspace | T08 |
-| 3 | unit tests per crate; property tests: `uncertain` containment, `num` round trip, `syntax` lossless, `carry` parse/print idempotence and hash vectors | every kernel task |
-| 4 | conformance cases for every registered code; registry completeness lint; `tools/codes_lint.py` over `spec/`, `conformance/` and every diagnostic template | T30 |
+| 3 | unit tests per crate, the unit-exit name check (`tools/conformance_lint.py --unit`, 14.3.1); property tests: `uncertain` containment, `num` round trip, `syntax` lossless, `carry` parse/print idempotence and hash vectors | every kernel task |
+| 4 | conformance cases for every registered code; registry completeness lint; `tools/codes_lint.py` over `docs/spec/`, `conformance/` and every diagnostic template | T30 |
 | 5 | numeric-profile bit-identity: `conformance/profile/` output bytes equal on both hosts; a failure blocks the kernel release | T11 |
 | 6 | determinism, on each host: every example and shared workspace checked twice from a clean clone; the two runs of one host give identical record streams and carry bytes (dated fields masked); nothing is compared between the hosts, by this gate or any other beyond gates 4 and 5: no carry byte and no image byte (lithos 11.15, 13.10) | T42 |
 | 7 | double run of every producer and every emitter (C, SV, netlist): byte-identical bodies | T23, T29, T35, T36, T44, T45 |
