@@ -7,12 +7,12 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:17:16Z"
-updated = "2026-12-12T23:17:28Z"
+updated = "2026-12-12T23:27:16Z"
 idempotency_key = "regolith-syntax-stage3"
 labels = ["creates:conformance/lithos/R25415*/**"]
 scope = ["crates/regolith/regolith-syntax/**", "Cargo.lock", "conformance/lithos/R101*/**", "conformance/lithos/R102*/**", "conformance/lithos/R25415*/**"]
 
 [[acceptance]]
 text = "CST checks and AST lowering per IC-CST/IC-AST; R10107, R25415, R10211 and directive codes as the spec supports; tests green"
-bound = false
+bound = true
 +++

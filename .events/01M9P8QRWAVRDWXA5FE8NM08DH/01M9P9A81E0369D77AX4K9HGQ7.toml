@@ -1,0 +1,93 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:27:16Z"
+digest = "78728746797e4afd0193de9377da56ca96084fa373abaa501fcfa8ee38c8d6a4"
+exit_code = 0
+head = "fdf78da86fc7fd2be0de32de765d02f2a7364d6d"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e205de92-3e5b-4f90-b5bc-717e600e06b9 with nextest profile: default
+    Starting 69 tests across 6 binaries
+        PASS [   0.065s] regolith-syntax::expr R10101_lexical_invalid__refuse
+        PASS [   0.107s] regolith-syntax::expr R10105_literal_prefix_case_confusable__refuse
+        PASS [   0.143s] regolith-syntax::expr R10103_unit_bare_si_prefix__refuse
+        PASS [   0.143s] regolith-syntax::expr R10106_name_case_invalid__accept
+        PASS [   0.143s] regolith-syntax::expr R10102_reserved_word_as_name__accept
+        PASS [   0.143s] regolith-syntax::expr R10105_literal_prefix_case_confusable__accept
+        PASS [   0.172s] regolith-syntax::expr R10102_reserved_word_as_name__refuse
+        PASS [   0.197s] regolith-syntax::expr R10104_unit_compound_suffix__refuse
+        PASS [   0.229s] regolith-syntax::expr R10104_unit_compound_suffix__accept
+        PASS [   0.121s] regolith-syntax::expr R10201_syntax_unexpected__accept
+        PASS [   0.229s] regolith-syntax::expr R10103_unit_bare_si_prefix__accept
+        PASS [   0.077s] regolith-syntax::expr R10205_precedence_undefined_between_groups__refuse
+        PASS [   0.106s] regolith-syntax::expr R10201_syntax_unexpected__refuse
+        PASS [   0.113s] regolith-syntax::expr R10204_keyword_foreign__accept
+        PASS [   0.108s] regolith-syntax::expr R10205_precedence_undefined_between_groups__accept
+        PASS [   0.209s] regolith-syntax::expr R10106_name_case_invalid__refuse
+        PASS [   0.274s] regolith-syntax::expr R10101_lexical_invalid__accept
+        PASS [   0.137s] regolith-syntax::expr R10204_keyword_foreign__refuse
+        PASS [   0.083s] regolith-syntax::expr R10206_comparison_chained__accept
+        PASS [   0.071s] regolith-syntax::expr R10206_comparison_chained__refuse
+        PASS [   0.107s] regolith-syntax::expr R10207_operator_whitespace_asymmetric__accept
+        PASS [   0.117s] regolith-syntax::expr R10207_operator_whitespace_asymmetric__refuse
+        PASS [   0.097s] regolith-syntax::expr R10208_unit_type_parens__refuse
+        PASS [   0.120s] regolith-syntax::expr R10209_elab_list_empty__refuse
+        PASS [   0.162s] regolith-syntax::expr R10209_elab_list_empty__accept
+        PASS [   0.163s] regolith-syntax::expr clause_arguments_are_not_operators
+        PASS [   0.188s] regolith-syntax::expr R10210_argument_positional_after_named__refuse
+        PASS [   0.214s] regolith-syntax::expr R10208_unit_type_parens__accept
+        PASS [   0.116s] regolith-syntax::expr precedence_loosest_first
+        PASS [   0.195s] regolith-syntax::expr R10212_keyword_near_miss__refuse
+        PASS [   0.139s] regolith-syntax::expr diagnostics_convert_to_regolith_diag
+        PASS [   0.106s] regolith-syntax::lexer date_only_after_at
+        PASS [   0.189s] regolith-syntax::expr syntax_codes_are_registered_with_their_slugs
+        PASS [   0.261s] regolith-syntax::expr R10210_argument_positional_after_named__accept
+        PASS [   0.086s] regolith-syntax::lexer member_after_dot_may_start_with_a_digit
+        PASS [   0.087s] regolith-syntax::lexer operators_take_the_longest_match
+        PASS [   0.103s] regolith-syntax::lexer line_col_counts_lines_and_chars
+        PASS [   0.185s] regolith-syntax::lexer bytes_outside_the_table_are_error_tokens
+        PASS [   0.286s] regolith-syntax::expr R10212_keyword_near_miss__accept
+        PASS [   0.082s] regolith-syntax::parser entries_end_at_separator_or_closing_brace
+        PASS [   0.143s] regolith-syntax::lexer ranges_split_from_numbers
+        PASS [   0.089s] regolith-syntax::lexer strings_and_refused_strings
+        PASS [   0.096s] regolith-syntax::parser print_of_parse_is_identity
+        PASS [   0.082s] regolith-syntax::parser record_body_with_nested_block_and_optional_last_comma
+        PASS [   0.237s] regolith-syntax::lexer lossless_on_mixed_source
+        PASS [   0.151s] regolith-syntax::parser error_tokens_are_lexical_invalid
+        PASS [   0.168s] regolith-syntax::parser keyword_tables_and_products
+        PASS [   0.073s] regolith-syntax::parser unclosed_brace_is_syntax_unexpected_with_position
+        PASS [   0.117s] regolith-syntax::parser stray_and_mismatched_closers
+        PASS [   0.213s] regolith-syntax::parser continuation_words_after_a_block
+        PASS [   0.273s] regolith-syntax::lexer quantity_literals_are_one_token
+        PASS [   0.238s] regolith-syntax::parser groups_are_balanced_and_hold_blocks
+        PASS [   0.121s] regolith-syntax::stage3 R10201_syntax_unexpected__code_body_key_value
+        PASS [   0.086s] regolith-syntax::stage3 R10202_directive_unknown__accept
+        PASS [   0.204s] regolith-syntax::parser resumes_after_a_diagnostic
+        PASS [   0.255s] regolith-syntax::parser head_word_used_as_key_is_not_an_item
+        PASS [   0.110s] regolith-syntax::stage3 R10211_terminator_mismatch__accept
+        PASS [   0.159s] regolith-syntax::stage3 R10107_line_end_or_tab_noncanonical__refuse
+        PASS [   0.140s] regolith-syntax::stage3 R10202_directive_unknown__refuse
+        PASS [   0.118s] regolith-syntax::stage3 R10211_terminator_mismatch__refuse
+        PASS [   0.112s] regolith-syntax::stage3 lower_directives_waivers_and_docs
+        PASS [   0.199s] regolith-syntax::stage3 R10203_directive_target_invalid__accept
+        PASS [   0.112s] regolith-syntax::stage3 level_of_errors_is_error
+        PASS [   0.238s] regolith-syntax::stage3 R10107_line_end_or_tab_noncanonical__accept
+        PASS [   0.202s] regolith-syntax::stage3 R10203_directive_target_invalid__refuse
+        PASS [   0.145s] regolith-syntax::stage3 lower_items_names_bodies_and_spans
+        PASS [   0.108s] regolith-syntax::stage3 lower_use_headers
+        PASS [   0.158s] regolith-syntax::stage3 body_kinds_come_from_the_registry
+        PASS [   3.639s] regolith-syntax::corpus conformance_sources_parse
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   3.640s] 69 tests run: 69 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p regolith-syntax"
+size = 6202
+status = "measured"
+test_count = 69
+tests_digest = "2c1c3d8874aac6a6adbd9b8a62b717be90415334c2a33d9f5e6c769f58ce92f5"
+at = "2026-12-12T23:27:16Z"
+actor = "logandapp"
+rev = 1
