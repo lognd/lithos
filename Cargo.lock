@@ -126,6 +126,10 @@ dependencies = [
 [[package]]
 name = "regolith-hash"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "serde_json",
+]
 
 [[package]]
 name = "regolith-lti"

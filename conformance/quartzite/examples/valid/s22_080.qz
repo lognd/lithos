@@ -3,7 +3,7 @@ board.tim3.update(1kHz)
     -> pack_buf: ring<vec<4, Counts<adc1>>, 64> align(4)       // stream
            { half -> pack_half; error -> adc_fault; };         // signals: completion arrows nested on the stream (a clause, 22.2)
 
-event pack_half; event adc_fault;
+event pack_half; event adc_fault; event btn_event;
 pack_half -> run dsp(pack_buf, pack_out) budget 400us;
 board.usart1.rxne -> on_rx(rx, rx_q) budget 2us;               // vector
 board.btn.falling -> btn_event every >= 10ms;                  // signal; a pin edge is rate-bounded (22.3)
