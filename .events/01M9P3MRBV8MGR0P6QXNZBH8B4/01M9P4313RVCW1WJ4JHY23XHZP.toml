@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:56:02Z"
+digest = "25cb06ecbdf449207cc64ca4cca07a9328d0e274b67fbf5ba79596c7a4a24910"
+head = "f4b6c5c4d1c01bf3c86e5ea9bcb79e367fb28080"
+provider = "file"
+ref = "docs/spec_review/cuprite/REVIEW.md"
+size = 20034
+status = "measured"
+at = "2026-12-12T21:56:02Z"
+actor = "logandapp"
+rev = 1
