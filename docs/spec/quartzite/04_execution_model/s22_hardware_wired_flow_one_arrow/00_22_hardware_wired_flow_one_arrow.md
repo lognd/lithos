@@ -17,7 +17,7 @@ Peripherals talk to each other without the core: a timer update triggers an ADC 
 | `event` or completion | `run t(..)` | **trigger** | the triggered (`on e`) schedule of that task instance; `e -> run t(..) clauses;` is the one spelling, and `run t(..) on e` is refused (`Q10310 spelling_run_on_event`, fix-it the arrow), since only the arrow can also express a level trigger |
 | a level source, `x.level(.asserted)` | `run t(..)` | **level trigger** | mask the line, signal the task; the task clears the source, then the line is unmasked and its level re-checked (22.3) |
 
-Clauses: on a trigger (`-> run t(..)`), the run-line clauses of 20.1 after the schedule (`deadline`, `budget`, `frame`, `on_fault`, `on_error`, `alive_on_error`, `above` / `below` / `alongside`); otherwise `budget d` (vectors, mandatory), `every >= d` (vectors, inter-arrival override), `in sleep(mode)` (routes), `paced_by gen` (streams whose sink raises no request), `align(k)` (streams into a `ring`), `{ half -> x; full -> y; idle -> z; error -> h; }` (completion arrows nested on a stream), `as name` (names the arrow for claims and the report, section 35). Every arrow also carries the derived rate contract `rate(step:, hold:, edge_res:)` of its run (13), and a vector or trigger from an external-edge source inherits that source's `max_rate` and `on_storm` clause (21.3).
+Clauses: on a trigger or level trigger (`-> run t(..)`), the run-line clauses of 20.1 after the schedule, in the `run_line` order of 20.1 (`every >= d [assumed(..)]` (inter-arrival, 20.1, 22.3), `deadline`, `budget`, `frame`, `on_fault`, `on_error`, `alive_on_error`, `remask ..` (level triggers, 22.3), `above` / `below` / `alongside`, `core <name>` (20.4)); otherwise, in this order, `every >= d [assumed(..)]` (vectors and signals from an external-edge or event source, inter-arrival override, 20.1, 22.3), `deadline d` (vectors; may only tighten the derived one, 20.1), `budget d` (vectors, mandatory), `in sleep(mode)` (routes), `paced_by gen` (streams whose sink raises no request), `align(k)` (streams into a `ring`), `{ half -> x; full -> y; idle -> z; error -> h; }` (completion arrows nested on a stream), `as name` (names the arrow for claims and the report, section 35), `core <name>` (multi-core images, 20.4). Every arrow also carries the derived rate contract `rate(step:, hold:, edge_res:)` of its run (13), and a vector or trigger from an external-edge source inherits that source's `max_rate` and `on_storm` clause (21.3).
 
 An arrow has no leading kind word. An optional `route`, `stream` or `vector` word is refused (`Q10311 spelling_arrow_kind_word`, fix-it: delete the word), since the report prints every arrow's kind and `as name` names an arrow.
 
@@ -29,7 +29,7 @@ board.tim3.update(1kHz)
     -> pack_buf: ring<vec<4, Counts<adc1>>, 64> align(4)       // stream
            { half -> pack_half; error -> adc_fault; };         // signals: completion arrows nested on the stream (a clause, 22.2)
 
-event pack_half; event adc_fault;
+event pack_half; event adc_fault; event btn_event;
 pack_half -> run dsp(pack_buf, pack_out) budget 400us;
 board.usart1.rxne -> on_rx(rx, rx_q) budget 2us;               // vector
 board.btn.falling -> btn_event every >= 10ms;                  // signal; a pin edge is rate-bounded (22.3)
