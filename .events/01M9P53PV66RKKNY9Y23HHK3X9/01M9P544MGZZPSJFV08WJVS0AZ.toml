@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["cargo test -p regolith-diag passes"]
+moved = []
+at = "2026-12-12T22:14:07Z"
+actor = "logandapp"
+rev = 1
