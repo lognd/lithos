@@ -9,7 +9,7 @@ The TIR is the AST after name resolution and type checking against the regolith 
 | Representation | the storage form: exact, fixed, float, restricted range | `R25001 narrowing_without_mode`, `R25006 restricted_unchecked`, `R25008 sat_on_checked_port`, `R25506 float_equality` |
 | Dimension | an exact exponent vector (seven SI bases, angle and count, rational exponents) | `R25201 dimensionless_literal` (a bare literal where a unit is required); `R25314 angle_exponent_mismatch` (CANON K22); two different dimensions combined are `R25301 kind_mismatch` (decision Q286: every kind fixes its dimension, so a dimension mismatch is a missing kind-table row and has no code of its own) |
 | Kind | a lattice tag set by unit symbol or kind word | `R25301 kind_mismatch` to `R25304 angle_exponent_lost`, `R25309 db_ratio_mixed` to `R25312 impedance_band_mismatch`, `R20102 kind_ambiguous_type` |
-| Domain | the transform domain, a phantom parameter (`signal`, `sampled<ts>`, `tf`, `spectrum`) | `R25305 tf_domain_mismatch`, `R25306 signal_domain_mismatch`, `R25307 sample_period_mismatch` |
+| Domain | the transform domain of [lithos 3.5](../03_syntax/3_5_type_spine.md) (`time`, `s`, `z<ts>`, `freq`, `phasor<f0>`, `log`), a phantom parameter of the carriers `signal`, `sampled<ts>`, `tf`, `spectrum` | `R25305 tf_domain_mismatch`, `R25306 signal_domain_mismatch`, `R25307 sample_period_mismatch` |
 | Frame | a frame tag on vectors, poses, loads and geometry | `R25308 frame_mismatch` |
 | Band class | point `Q`, `Interval<Q>`, `Band<Q>`, `Stat` | `R25403 interval_as_number`, `R25407 rss_on_hard_limit`, `R25410 stat_mixed_with_wc` |
 | Shape | matrix and vector shapes | `R25705 shape_mismatch` |
