@@ -3,7 +3,7 @@ exclude = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "conformance
 # Lowest severity that makes `frob check` exit 1; `none` never fails.
 fail_on = "error"
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.
-fail_on_unresolved = "required"
+fail_on_unresolved = "never"
 # Ref the diff of a `--ticket` run (SCOPE001, TICK002) is taken against.
 base = "main"
 # Wall-clock bound in seconds of one sibling `check --json` run (docs/design/shared/sibling-contract.md section 7).

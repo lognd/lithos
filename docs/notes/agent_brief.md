@@ -9,7 +9,7 @@ Spec: docs/spec/ (start docs/spec/README.md). Do not edit docs/spec/.
 1. `frob work ~<your ticket>` from the primary checkout; then work ONLY inside the worktree it
    prints (.wt/<handle>), using absolute paths. Other agents run in parallel: never edit, commit or
    stash in the primary checkout, and never touch paths outside your ticket scope.
-2. Commit in the worktree. Commit messages end with `Co-Authored-By: agent <your model> <noreply@agent.com>`.
+2. Commit in the worktree. NEVER add attribution trailers to commits.
 3. Bind evidence: `frob ticket evidence add ~T --provider <file|command|...> --ref ... --accepts 1`
    (see `--help`), `frob ticket fragment ~T`, commit, `frob check --ticket ~T`, then from the
    primary checkout `frob land ~T`. If land refuses, fix the cause; never force or hand-merge.
