@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/regolith/regolith-syntax/**"]
+new = ["crates/regolith/regolith-syntax/**", "Cargo.lock"]
+at = "2026-12-12T23:06:45Z"
+actor = "logandapp"
+rev = 1
