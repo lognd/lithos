@@ -1,2 +1,4 @@
 [package]
 name = "firmware"
+version = "0.1"
+products = ["quartzite"]

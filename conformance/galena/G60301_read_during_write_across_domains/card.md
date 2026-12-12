@@ -14,7 +14,7 @@ module xbuf_m(q: out u8) on sys {
 }
 ```
 - Fixtures: the fabric fixture (`sys` 100MHz, `cap` 200MHz, reset group `all_rst`).
-- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:86`.
+- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:88`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module xbuf_m(q: out u8) on sys {

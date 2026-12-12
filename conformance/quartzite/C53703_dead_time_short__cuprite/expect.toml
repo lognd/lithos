@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53703_dead_time_short__cuprite/
+schema = 1
+code = "C53703"
+slug = "dead_time_short"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:3:74"
+message_contains = ["cuprite:t.dead_time", "t_dead_ctl"]
+witness = { row = "cuprite:t.dead_time" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

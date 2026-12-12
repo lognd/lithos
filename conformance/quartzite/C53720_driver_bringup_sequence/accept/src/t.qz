@@ -1,0 +1,3 @@
+use cuprite:t@a as board;
+let en = board.drv_en;
+init { await board.v_bus.read() > 6V; en.set(true); wait drv.t_wake.hi; drv.configure(readback: all); }

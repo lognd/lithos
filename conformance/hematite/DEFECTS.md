@@ -6,9 +6,9 @@ Gaps found while transcribing [hematite cards](../../docs/spec/hematite/cards/CA
 
 ## Manifest
 
-The cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
+RESOLVED by N14-L175 (lithos 11.11 Case manifest): the runner writes the case manifest and merges the keys a printed `lithos.toml` writes, so the two-line manifests below are compatible with it (ticket CB4ZWRM). Was: the cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
 
-## Fixture packages are prose only (61 cases use them)
+## Fixture packages are prose only (60 cases use them)
 
 `shop.example.materials`, `shop.example.process`, `std.tol.iso`, `std.fasteners` and `std.bearings` are described at the head of the cards but no package files or lock entries are printed, so `_fixtures/` is empty.
 
@@ -35,7 +35,6 @@ The cards print no `lithos.toml`. Each runnable case carries the two-line form t
 - `H51501_vector_without_frame`
 - `H51502_position_without_drf`
 - `H51503_part_root_frames_mixed`
-- `H51601_material_row_split`
 - `H51701_out_of_plane_unmodelled`
 - `H51801_datum_cycle`
 - `H51802_datum_overconstrained`
@@ -91,3 +90,7 @@ The cards print no `lithos.toml`. Each runnable case carries the two-line form t
 ## Weak checks
 
 `message_contains` values are mostly the filled-in placeholders of the CODES.md templates, so they could not be checked against CODES.md; only literal template text is checkable before a compiler exists. `at` positions were checked to fall inside the named file.
+
+## Stub
+
+`H51601_material_row_split` is `status = "stub"` (decision N14-H39: v0.5, no fluorite v0 carry records a material row): `expect.toml` is the card stanza and `refuse/` and `accept/` were removed (ticket CB4ZWRM).

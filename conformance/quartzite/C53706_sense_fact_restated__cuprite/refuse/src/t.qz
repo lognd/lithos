@@ -1,0 +1,2 @@
+use cuprite:t@a as board;
+sensor ia: adc board.adc1.ch(1) from board.i_a { map: 0.0122[A/count] }

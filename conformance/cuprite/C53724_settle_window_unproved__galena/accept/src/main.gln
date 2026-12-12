@@ -1,0 +1,7 @@
+use cuprite:esc_f@r1.board_netlist as board;
+use cuprite:esc_f@r1.power_modes as modes;
+module foc() on sys side controller {
+    inst pwm = std.carrier#(mode: modes.drive)();
+    inst loop = std.sampler#(carrier: pwm, lead: 0s)(done: false);
+    inst adc = std.spi_adc#(facet: board.adc0, f_sck: 20MHz)(.., start: loop.sample);
+}

@@ -9,4 +9,4 @@ at = "src/board.cup:8:12"
 message_contains = ["br", "t_sc_withstand"]
 witness = { bridge = "br" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

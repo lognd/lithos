@@ -6,7 +6,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A16. `C53703
 
 - Bug class: Fabric dead time shorter than the gate driver and FET corners require (brake chopper included).
 - Evidence: [A] odriverobotics/ODrive@1734f86 and @f3a484d (brake-resistor dead-time violation check and a polarity bug on the chopper leg).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 99 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/galena/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 99 replaced by:
 ```galena
         inst br_b = std.half_bridge#(carrier: pwm, dead_time: 20ns, off_level: .low)(duty: regs.brake_duty, kill: wd.trip, enable: regs.enable == .enabled);
 ```
