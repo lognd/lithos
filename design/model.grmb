@@ -2,6 +2,8 @@ grimble = "2";
 module lithos;
 
 use "caps/*.grmb";
+use "requirements.grmb";
+use "usecases/*.grmb";
 
 // The lithos code model (ticket ~T5KXVE3): components, crates, interfaces and layers of
 // docs/spec/lithos/14_implementation_plan 14.1 (crates), 14.2 (layers, edges) and 14.4 (IC blocks).
@@ -470,7 +472,7 @@ node repo_support : trusted {
   clearance Internal;
   owns "*";
   owns ".*";
-  owns "{.github,COMMS,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
+  owns "{.github,COMMS,board_study,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
 }
 
 /// cuprite-board -> cup (14.1.4).
