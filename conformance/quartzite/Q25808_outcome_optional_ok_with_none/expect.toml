@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25808"
+slug = "outcome_optional_ok_with_none"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:21"
+message_contains = ["two none cases"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26406"
+slug = "lti_tustin_prewarp_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["prewarp"]
+witness = {}
+[accept]
+allow = []

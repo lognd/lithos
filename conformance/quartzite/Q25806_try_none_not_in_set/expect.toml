@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25806"
+slug = "try_none_not_in_set"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:13"
+message_contains = ["none", "read_cfg"]
+witness = {}
+[accept]
+allow = []
