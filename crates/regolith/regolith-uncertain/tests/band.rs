@@ -406,3 +406,22 @@ fn pi_powers_mix_soundly() {
     let w = a.add(&b).wc();
     assert!(w.lo() <= &d("4.1415926535897933") && w.hi() >= &d("4.1415926535897932"));
 }
+
+#[test]
+fn source_identity_and_fresh_forms() {
+    let s = SourceId::new("u1", "vout");
+    assert_eq!((s.instance(), s.site()), ("u1", "vout"));
+    // an authored interval is a design source under its own id: it cancels with itself
+    let a = Source::authored(id("auth"), d("0.5"));
+    let ba: Band<()> = Band::from_source(d("2"), &a);
+    wc_is(&ba, "1.5", "2.5");
+    wc_is(&ba.sub(&ba), "0", "0");
+    let au: Band<()> = Band::authored(id("auth2"), &iv("1", "3"));
+    wc_is(&au, "1", "3");
+    // an enclosure source enters the remainder and never cancels
+    let e = Source::enclosure(id("enc"), d("0.5"));
+    let be: Band<()> = Band::from_source(d("2"), &e);
+    wc_is(&be.sub(&be), "-1", "1");
+    let g = correlate(&[id("b"), id("a"), id("b")]);
+    assert_eq!(g.members(), &[id("a"), id("b")]);
+}
