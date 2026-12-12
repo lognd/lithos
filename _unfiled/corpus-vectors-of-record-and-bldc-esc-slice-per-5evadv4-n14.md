@@ -1,0 +1,21 @@
++++
+id = "01M9P73C91Z5CWNRA8CA7CB70Z"
+title = "Corpus: vectors of record and bldc_esc slice per 5EVADV4 (N14-L190..L193, M214)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T22:48:39Z"
+updated = "2026-12-12T22:48:39Z"
+idempotency_key = "corpus-5evadv4-follow-1"
+scope = ["conformance/**", "examples/**"]
+
+[[links]]
+kind = "blocked-by"
+target = "01M9P6YC9KWYZABRED95EVADV4"
+
+[[acceptance]]
+text = "case lint passes over conformance/"
+bound = false
++++

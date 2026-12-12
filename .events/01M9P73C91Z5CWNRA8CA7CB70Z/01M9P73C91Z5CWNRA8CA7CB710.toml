@@ -1,0 +1,16 @@
+kind = "create"
+title = "Corpus: vectors of record and bldc_esc slice per 5EVADV4 (N14-L190..L193, M214)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+idempotency_key = "corpus-5evadv4-follow-1"
+scope = ["conformance/**", "examples/**"]
+acceptance = ["case lint passes over conformance/"]
+at = "2026-12-12T22:48:39Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01M9P6YC9KWYZABRED95EVADV4"
