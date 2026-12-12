@@ -1,0 +1,9 @@
+kind = "create"
+object = "cycle"
+goal = "spec, corpus, models, workspace skeleton"
+start = "2026-12-12"
+end = "2026-12-19"
+capacity_points = 100
+at = "2026-12-12T21:48:14Z"
+actor = "logandapp"
+rev = 1
