@@ -202,7 +202,11 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
         return Outcome::Invalid(lint);
     }
     if stanza.status == Status::Stub {
-        return Outcome::Uncased(format!("{} {} is a stub", stanza.code, stanza.slug));
+        return Outcome::Uncased(format!(
+            "{} {} is a stub",
+            stanza.code.as_deref().unwrap_or("(no code)"),
+            stanza.slug.as_deref().unwrap_or_default()
+        ));
     }
     if stanza.kind != Kind::Diagnostic {
         return Outcome::NotRun(format!(

@@ -40,7 +40,7 @@ fn lint(text: &str) -> Vec<String> {
 #[test]
 fn the_spec_stanzas_parse_and_lint_clean() {
     let s = Stanza::parse(Q25508).expect("Q25508");
-    assert_eq!(s.code, "Q25508");
+    assert_eq!(s.code.as_deref(), Some("Q25508"));
     assert_eq!(s.kind, Kind::Diagnostic);
     assert_eq!(s.status, Status::Full);
     assert_eq!(s.refuse.len(), 1);
@@ -175,4 +175,30 @@ fn an_unknown_top_level_verb_fails() {
     let errs = lint(&format!("verb = \"frobnicate\"\n{Q25508}"));
     assert!(errs.iter().any(|e| e.contains("verb")), "{errs:?}");
     assert!(lint(&format!("verb = \"check --release\"\n{Q25508}")).is_empty());
+}
+
+#[test]
+fn slice_and_report_cases_carry_no_primary_code() {
+    // lithos 14.5.6 lists the slice fields; 11.11 names `schema = 1, kind = "report", verb, args`
+    // for a report case. Neither has a primary code.
+    let slice = "schema = 1\nkind = \"slice\"\nexit = 0\n[run]\nverb = \"check\"\nargs = []\n[[ledger]]\nrow = \"cuprite:esc_a.hard_fault\"\noutcome = \"proved\"\n";
+    assert_eq!(lint(slice), Vec::<String>::new());
+    let report = "schema = 1\nkind = \"report\"\nverb = \"check\"\nargs = []\n";
+    assert_eq!(lint(report), Vec::<String>::new());
+    let diagnostic_without_code = Q25508.replace("code = \"Q25508\"\n", "");
+    assert!(
+        lint(&diagnostic_without_code)
+            .iter()
+            .any(|e| e.contains("code"))
+    );
+}
+
+#[test]
+fn a_differential_stub_needs_no_run_yet() {
+    let stub = "schema = 1\nkind = \"differential\"\nstatus = \"stub\"\ncode = \"R26345\"\nslug = \"erasure_violated\"\nstage = 2\nemitter = \"kernel(ledger_join)\"\nedit = \"e\"\n";
+    assert_eq!(lint(stub), Vec::<String>::new());
+    let full = stub.replace("status = \"stub\"\n", "");
+    let errs = lint(&full);
+    assert!(errs.iter().any(|e| e.contains("[run]")), "{errs:?}");
+    assert!(errs.iter().any(|e| e.contains("flags")), "{errs:?}");
 }

@@ -57,13 +57,13 @@ fn mismatches(stanza: &Stanza, i: usize, d: &Diagnostic) -> Vec<String> {
     if d.slug != slug {
         why.push(format!("slug `{}`, expected `{slug}`", d.slug));
     }
-    if d.emitter.as_deref() != Some(stanza.emitter.as_str()) {
+    if d.emitter != stanza.emitter {
         why.push(format!(
             "emitter {}, expected `{}`",
             d.emitter
                 .as_deref()
                 .map_or("absent".to_owned(), |e| format!("`{e}`")),
-            stanza.emitter
+            stanza.emitter.as_deref().unwrap_or_default()
         ));
     }
     match (parse_at(&entry.at), &d.span) {
