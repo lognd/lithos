@@ -19,3 +19,8 @@ Spec: docs/spec/ (start docs/spec/README.md). Do not edit docs/spec/.
 5. Every friction point or bug in frob/grimble (with the command and exact output) goes in your
    final report; do not edit COMMS/ yourself.
 6. Do not spawn subagents. Final report: under 300 words, numbers, what was not verified.
+
+## Rust on this machine
+
+No ARM64 MSVC linker here: set `RUSTUP_TOOLCHAIN=1.98.0-x86_64-pc-windows-gnu` for every cargo and evidence run.
+Commits carry no Co-Authored-By or session trailers.
