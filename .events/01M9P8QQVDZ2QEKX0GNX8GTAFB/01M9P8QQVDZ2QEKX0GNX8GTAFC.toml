@@ -1,0 +1,12 @@
+kind = "create"
+title = "regolith-time: Instant, Ticks, clock kinds, ClockTree, events, windows, waveform records (T31a, IC-TIME)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+idempotency_key = "t31a-regolith-time"
+scope = ["crates/regolith/regolith-time/**"]
+acceptance = ["cargo test -p regolith-time passes: Ticks serial-number wrap property and R25216 epoch_mismatch unit exit"]
+at = "2026-12-12T23:17:15Z"
+actor = "logandapp"
+rev = 1

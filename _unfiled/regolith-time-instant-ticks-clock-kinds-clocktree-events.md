@@ -1,0 +1,17 @@
++++
+id = "01M9P8QQVDZ2QEKX0GNX8GTAFB"
+title = "regolith-time: Instant, Ticks, clock kinds, ClockTree, events, windows, waveform records (T31a, IC-TIME)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T23:17:15Z"
+updated = "2026-12-12T23:17:15Z"
+idempotency_key = "t31a-regolith-time"
+scope = ["crates/regolith/regolith-time/**"]
+
+[[acceptance]]
+text = "cargo test -p regolith-time passes: Ticks serial-number wrap property and R25216 epoch_mismatch unit exit"
+bound = false
++++
