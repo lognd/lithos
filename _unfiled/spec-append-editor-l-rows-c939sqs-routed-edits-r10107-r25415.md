@@ -2,7 +2,7 @@
 id = "01M9P7G6X77A54A1W3FSAR552V"
 title = "Spec: append editor L rows (C939SQS), routed edits, R10107/R25415"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
