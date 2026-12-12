@@ -155,3 +155,20 @@ fn resumes_after_a_diagnostic() {
     assert!(!r.diagnostics.is_empty());
     assert_eq!(r.cst.entries().count(), 2, "{:#?}", r.cst);
 }
+
+#[test]
+fn keyword_tables_and_products() {
+    use regolith_syntax::{KeywordTable, Position, Span};
+    let t = KeywordTable::builtin();
+    assert!(!t.is_empty() && t.len() > 500);
+    assert_eq!(Product::from_extension("qzp"), Some(Product::Quartzite));
+    assert_eq!(Product::from_extension("cupp"), Some(Product::Cuprite));
+    assert_eq!(Product::from_extension("rs"), None);
+    assert!(t.has(Product::Quartzite, "pure fn", Position::Head2));
+    assert!(t.is_foreign_head(Product::Quartzite, "board"));
+    assert!(!t.is_foreign_head(Product::Cuprite, "board"));
+    let small = KeywordTable::from_tsv("h\nkernel\tlet\tK\thead\ncuprite\tnet\tR\thead\n");
+    assert_eq!(small.len(), 2);
+    assert_eq!(Span::new(2, 5).len(), 3);
+    assert!(Span::new(4, 4).is_empty());
+}
