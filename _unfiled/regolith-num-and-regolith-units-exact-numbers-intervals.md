@@ -2,7 +2,8 @@
 id = "01M9P55VQ8QBVJG5WGJXKCXE7M"
 title = "regolith-num and regolith-units: exact numbers, intervals, dimensions, unit table"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
