@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:01:32Z"
-updated = "2026-12-12T23:21:27Z"
+updated = "2026-12-12T23:21:29Z"
 
 [[acceptance]]
 text = "every code of the last third of the missing quartzite codes and every non-quartzite missing code has a case directory; spec problems recorded in conformance/quartzite/DEFECTS_gap3.md"

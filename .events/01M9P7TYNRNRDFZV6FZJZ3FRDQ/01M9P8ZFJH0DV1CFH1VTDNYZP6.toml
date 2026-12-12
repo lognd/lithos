@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:21:29Z"
+digest = "e03dc03deb24ce85bbba16ea74bdebf9889f9e3df02e989d43e81d12354a261c"
+head = "2c08bde57b5e9f17a0e3b5fb3555626b5d3b65a3"
+provider = "file"
+ref = "conformance/quartzite/DEFECTS_gap3.md"
+size = 3043
+status = "measured"
+at = "2026-12-12T23:21:29Z"
+actor = "logandapp"
+rev = 1
