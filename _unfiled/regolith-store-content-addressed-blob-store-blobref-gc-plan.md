@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-12T23:17:19Z"
-updated = "2026-12-12T23:21:11Z"
+updated = "2026-12-12T23:22:58Z"
 scope = ["crates/regolith/regolith-store/**", "Cargo.lock", "design/model.grmb"]
 
 [[acceptance]]
