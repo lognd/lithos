@@ -2,7 +2,8 @@
 id = "01M9P6D6FP0JW9R9SS4RHEFST7"
 title = "Spec: append editor Q rows (YY6NME3), D1 code retirement, F37 move"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
