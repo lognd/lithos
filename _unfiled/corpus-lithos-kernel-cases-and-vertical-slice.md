@@ -2,7 +2,8 @@
 id = "01M9P3MS5SGJ5XF9R41J02HADM"
 title = "Corpus: lithos kernel cases and vertical slice"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
