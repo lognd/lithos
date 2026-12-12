@@ -15,7 +15,10 @@ pub const SYNTAX_CODES: &[(&str, &str)] = &[
     ("R10104", "unit_compound_suffix"),
     ("R10105", "literal_prefix_case_confusable"),
     ("R10106", "name_case_invalid"),
+    ("R10107", "line_end_or_tab_noncanonical"),
     ("R10201", "syntax_unexpected"),
+    ("R10202", "directive_unknown"),
+    ("R10203", "directive_target_invalid"),
     ("R10204", "keyword_foreign"),
     ("R10205", "precedence_undefined_between_groups"),
     ("R10206", "comparison_chained"),
@@ -23,8 +26,21 @@ pub const SYNTAX_CODES: &[(&str, &str)] = &[
     ("R10208", "unit_type_parens"),
     ("R10209", "elab_list_empty"),
     ("R10210", "argument_positional_after_named"),
+    ("R10211", "terminator_mismatch"),
     ("R10212", "keyword_near_miss"),
 ];
+
+/// The level a finding is raised at (lithos 4.11): an error refuses the file, a report does not.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Level {
+    /// Not waivable; the file does not compile.
+    Error,
+    /// Level `report`: printed, the file still compiles.
+    Report,
+}
+
+/// The stage-1 codes raised at level `report` (4.11).
+const REPORT_CODES: &[&str] = &["R10107"];
 
 /// One stage-1 finding: a registered code and slug at a span.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,6 +93,15 @@ impl Diagnostic {
                 end_col: b.col,
             })
             .note(self.message.clone())
+    }
+
+    /// The level of this finding's code.
+    pub fn level(&self) -> Level {
+        if REPORT_CODES.contains(&self.code) {
+            Level::Report
+        } else {
+            Level::Error
+        }
     }
 
     /// `R10101 lexical_invalid` at `span`.

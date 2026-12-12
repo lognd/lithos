@@ -104,9 +104,9 @@ fn R10101_lexical_invalid__accept() {
 
 #[test]
 fn R10102_reserved_word_as_name__refuse() {
-    // refuse_reserved := <HEAD> KW: the refusal, and so the diagnostic, starts at the head
-    refuse("let and = 1;", QZ, "R10102", 1, 1);
-    refuse("task in { }", QZ, "R10102", 1, 1);
+    // refuse_reserved := <HEAD> KW: the span is the KW, not the head (N14-M215)
+    refuse("let and = 1;", QZ, "R10102", 1, 5);
+    refuse("task in { }", QZ, "R10102", 1, 6);
 }
 
 #[test]
@@ -144,6 +144,9 @@ fn R10105_literal_prefix_case_confusable__refuse() {
 #[test]
 fn R10105_literal_prefix_case_confusable__accept() {
     accept("let a = 1mV;\nlet b = 2mV;", QZ);
+    // numbers differ: not confusable (N14-M215, cuprite 7.19 sensor board)
+    accept("let a = 1Mohm;\nlet b = 100mohm;", QZ);
+    accept("let a = 1mV;\nlet b = 2MV;", QZ);
 }
 
 #[test]
