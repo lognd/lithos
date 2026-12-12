@@ -425,3 +425,16 @@ fn source_identity_and_fresh_forms() {
     let g = correlate(&[id("b"), id("a"), id("b")]);
     assert_eq!(g.members(), &[id("a"), id("b")]);
 }
+
+#[test]
+fn expr_neg_flips_witness_side() {
+    let x = BandExpr::neg(BandExpr::leaf(boxed("2", "n", "1")));
+    // -x in -3..=-1; -x <= -2 refuted at p+ where the coefficient -1 gives e = -1
+    match compare(&x, CmpOp::Le, &d("-2")).unwrap() {
+        Verdict::Refuted { point, value } => {
+            assert_eq!(value, d("-1"));
+            assert_eq!(point, vec![(id("n"), d("-1"))]);
+        }
+        v => panic!("{v:?}"),
+    }
+}
