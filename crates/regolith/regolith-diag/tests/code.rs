@@ -13,7 +13,9 @@ fn a_code_parses_into_letter_stage_family_and_seq() {
 
 #[test]
 fn a_code_prints_back_as_it_was_written() {
-    for s in ["Q25508", "R26301", "T50405", "M00106", "P00201", "C53723", "G22105", "H52402", "F50608"] {
+    for s in [
+        "Q25508", "R26301", "T50405", "M00106", "P00201", "C53723", "G22105", "H52402", "F50608",
+    ] {
         let c: Code = s.parse().expect(s);
         assert_eq!(c.to_string(), s);
     }
@@ -21,7 +23,9 @@ fn a_code_prints_back_as_it_was_written() {
 
 #[test]
 fn malformed_codes_are_refused() {
-    for s in ["", "Q2550", "Q255081", "X25508", "q25508", "Q2550a", "25508", "Q 5508"] {
+    for s in [
+        "", "Q2550", "Q255081", "X25508", "q25508", "Q2550a", "25508", "Q 5508",
+    ] {
         assert!(s.parse::<Code>().is_err(), "{s:?} must not parse");
     }
 }
