@@ -1,0 +1,93 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:42:51Z"
+digest = "91242bd97140a4477a5db3eb316da48444be55ade36db8335a4bf48b973f8c0b"
+exit_code = 0
+head = "74f7af3f1de3ea0898803f793e3fc051292027a2"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test k7_text_refuses_malformed ... ok
+test k7_domain_tag_matters ... ok
+test k8_length_prefix_separates_parts ... ok
+test k8_computed_from_order_is_irrelevant_but_membership_is_not ... ok
+test cn_mutations_of_every_published_spelling_are_refused ... ok
+test k8_every_bit_of_every_part_matters ... ok
+test k7_every_local_edit_moves_the_hash ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 11 tests
+test hex_spelling ... ok
+test cn_extremes ... ok
+test jcs_string_escapes ... ok
+test jcs_key_order_is_utf16 ... ok
+test jcs_shapes ... ok
+test jcs_never_emits_numbers ... ok
+test len_prefixed_frames_each_part ... ok
+test sha256_padding_boundaries ... ok
+test sha256_fips_examples ... ok
+test cn_reader_exhaustive_short_strings ... ok
+test cn_round_trip_property ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.56s
+
+
+running 4 tests
+test vector_01_has_its_two_cases ... ok
+test vector_01_len_prefixed_bytes ... ok
+test vector_01_parts_a_b_c ... ok
+test vector_01_k8_hash ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test body_number_leaves_are_cn ... ok
+test body_canonical_bytes ... ok
+test cn_refused_list ... ok
+test body_k8_hashes ... ok
+test body_variants ... ok
+test cn_number_list_prints_and_reads ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+test k7_built_tree_matches_text ... ok
+test k7_vector_has_27_cases ... ok
+test k7_text_round_trips ... ok
+test k7_enc_bytes ... ok
+test k7_hash_values ... ok
+test k7_equal_and_distinct_pairs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src\lib.rs (target\debug\deps\regolith_hash-4eacb165a25d27cd.exe)
+     Running tests\mutation.rs (target\debug\deps\mutation-9d5bf071ff5b2cc9.exe)
+     Running tests\primitives.rs (target\debug\deps\primitives-5dca0993b7ea214c.exe)
+     Running tests\vector_01.rs (target\debug\deps\vector_01-1dc0776702db7fc3.exe)
+     Running tests\vector_02.rs (target\debug\deps\vector_02-bddbdc5dff3e52f9.exe)
+     Running tests\vector_k7.rs (target\debug\deps\vector_k7-d5dc847e3c33aee4.exe)
+   Doc-tests regolith_hash
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-hash --locked"
+size = 2652
+status = "measured"
+at = "2026-12-12T22:42:51Z"
+actor = "logandapp"
+rev = 1
