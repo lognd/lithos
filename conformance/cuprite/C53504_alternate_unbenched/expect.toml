@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53504"
+slug = "alternate_unbenched"
+stage = 5
+emitter = "kernel(ledger_join)"
+tier = "v0"
+section = "cuprite/7_12_netlist_demand_select.md"
+message_contains = []

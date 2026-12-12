@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45902_dispatch_exit_skips_test/
+schema = 1
+code = "Q45902"
+slug = "dispatch_exit_skips_test"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:5:27"
+message_contains = [".tc", "return"]
+witness = {}
+[accept]
+allow = []

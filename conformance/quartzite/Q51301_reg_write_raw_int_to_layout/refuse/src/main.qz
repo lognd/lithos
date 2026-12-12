@@ -1,0 +1,3 @@
+fn frame_8n1() {
+    ucsr0c.write(0x06);
+}

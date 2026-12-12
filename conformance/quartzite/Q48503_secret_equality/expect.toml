@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q48503_secret_equality/
+schema = 1
+code = "Q48503"
+slug = "secret_equality"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:3:8"
+message_contains = ["==", "secret", "ct_eq"]
+witness = {}
+[accept]
+allow = []

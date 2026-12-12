@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34504_deadline_exceeds_period/
+schema = 1
+code = "Q34504"
+slug = "deadline_exceeds_period"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:24"
+message_contains = ["slow", "115ms", "100ms"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,3 @@
+fn ack_overflow() {
+    tifr0.modify(|r| r | .tov0);
+}

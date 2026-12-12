@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45201_noreturn_fn_returns/
+schema = 1
+code = "Q45201"
+slug = "noreturn_fn_returns"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["halt", "return"]
+witness = {}
+[accept]
+allow = []

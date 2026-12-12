@@ -13,4 +13,9 @@ workspace = true
 
 [dependencies]
 regolith-diag = { path = "../regolith-diag" }
+regolith-hash = { path = "../regolith-hash" }
+regolith-num = { path = "../regolith-num" }
 regolith-units = { path = "../regolith-units" }
+
+[dev-dependencies]
+serde_json = { workspace = true }

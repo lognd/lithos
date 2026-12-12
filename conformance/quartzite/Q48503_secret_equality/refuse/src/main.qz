@@ -1,0 +1,4 @@
+fn accept() { }
+fn verify(mac: [16]u8, expected: secret [16]u8) {
+    if mac == expected { accept(); }
+}

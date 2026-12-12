@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q43206"
+slug = "stream_element_not_plain_bit"
+stage = 4
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
+message_contains = []

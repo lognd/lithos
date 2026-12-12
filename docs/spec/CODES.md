@@ -15,13 +15,13 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (744 codes)
+- [quartzite](#quartzite) (745 codes)
 - [galena](#galena) (82 codes)
 - [cuprite](#cuprite) (129 codes)
 - [hematite](#hematite) (65 codes)
 - [fluorite](#fluorite) (54 codes)
 - [regolith](#regolith) (158 codes)
-- [tools](#tools) (26 codes)
+- [tools](#tools) (27 codes)
 - [testing](#testing) (58 codes)
 - [producers](#producers) (8 codes)
 
@@ -192,7 +192,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q18215 observe_text_missing` | `observe` with no text | v0 | [02_stage_1.md](quartzite/06_diagnostics/s32_error_codes/02_stage_1.md) | `conformance/quartzite/Q18215_observe_text_missing/` |
 | `Q19901 lint_loop_bound_is_for` | loop bound n with a counter where for fits | v0 | [02_stage_1.md](quartzite/06_diagnostics/s32_error_codes/02_stage_1.md) | `conformance/quartzite/Q19901_lint_loop_bound_is_for/` |
 | `Q19902 lint_naming` | naming convention | v0 | [02_stage_1.md](quartzite/06_diagnostics/s32_error_codes/02_stage_1.md) | `conformance/quartzite/Q19902_lint_naming/` |
-| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (width, softfloat, units stub) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q20001_tier_type_feature_not_in_tier/` |
+| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q20001_tier_type_feature_not_in_tier/` |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q20301_spelling_as_outcome_conversion/` |
 | `Q20302 spelling_kelvin_as_delta` | K used as a temperature delta | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q20302_spelling_kelvin_as_delta/` |
 | `Q20303 spelling_static_immutable` | immutable static | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q20303_spelling_static_immutable/` |
@@ -343,6 +343,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q26705 private_reexported` | `pub use` of an item that is not `pub` in its own module | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q26705_private_reexported/` |
 | `Q26706 variant_gated_name_used` | reference to a name imported by a `use` gated to another variant (names the gating variant) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q26706_variant_gated_name_used/` |
 | `Q27001 pin_initial_restated` | program restates a pin initial its net's `safe` clause gives | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q27001_pin_initial_restated/` |
+| `Q27002 pin_pull_cleared` | program reconfigures, or writes the pull or mode field of, a pin the board binds `as gpio.in_pu` or `as gpio.in_pd` | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q27002_pin_pull_cleared/` |
 | `Q27201 decision_adc_rails_missing` | adc rails undecided | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q27201_decision_adc_rails_missing/` |
 | `Q27202 decision_compound_assign_mode_missing` | x += e on a binding with no store mode while policy.int.compound_assign is unset | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q27202_decision_compound_assign_mode_missing/` |
 | `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q27203_decision_rot3_err_bound_missing/` |
@@ -1317,6 +1318,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `M00124 fmt_noncanonical` | `lithos fmt --check` found a file `fmt` would change | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00124_fmt_noncanonical/` |
 | `M00125 manifest_incomplete` | 10. Tools (a required `lithos.toml` key, lithos 10.2, or the member `lithos.toml` of a listed member is missing; exit class 1); emitter `cli`; not waivable; template: "`<file>`: missing `<key>`"; fix-it: "add `<line>`; `lithos init --member <dir> --product <product>` writes a member's" | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00125_manifest_incomplete/` |
 | `M00126 run_cache_absent_or_old` | 10. Tools (a verb that reads the run cache, `<prod> build`, `lithos test`, `why`, `view`, `lock`, `identify`, `vary` or `diff --with`, finds no `.lithos/run/` or one whose recorded `sources` hash or committed-carry list differs from the tree; exit class 1); emitter `cli`; not waivable; template: "`<verb>` reads the carries of the last `lithos check`, and `<reason>`" (`<reason>`: none was run in this clone; the sources or a committed carry changed since it ran); fix-it: "run `lithos check`, then `<verb>` again" | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00126_run_cache_absent_or_old/` |
+| `M00127 flash_port_unsupported` | 10. Tools (`qz flash` on a board whose `board_netlist.boot` `debug` field is `.isp`, `.updi` or `none(because: ..)`; v0 drives only `.swd` and `.jtag`; exit class 1); emitter `cli`; not waivable; template: "`qz flash` cannot program `<variant>`: board `<board>` names `debug: <kind>`, which `qz flash` does not drive in v0. Program the image file with the part maker's programmer. Nothing was written." | v0 | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) | `conformance/lithos/M00127_flash_port_unsupported/` |
 
 ## testing
 

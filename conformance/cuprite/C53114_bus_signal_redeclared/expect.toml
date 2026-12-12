@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53114"
+slug = "bus_signal_redeclared"
+stage = 5
+emitter = "cuprite"
+tier = "v0.5"
+section = "cuprite/7_21_v0_cut_and_tiers.md"
+message_contains = []
