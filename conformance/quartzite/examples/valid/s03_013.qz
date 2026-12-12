@@ -1,0 +1,1 @@
+let sample_point = (1 + bs1).mul_div(1000, 1 + bs1 + bs2, .round);

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q27303"
+slug = "claim_cal_dependent"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["i_bound", "ki"]
+witness = {}
+[accept]
+allow = []

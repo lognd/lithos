@@ -1,0 +1,5 @@
+task speed(cmd: Latest<pct<u16>>) {
+    let d = cmd.get() orelse return;
+    ph_a.duty(d);
+}
+run speed(duty_cmd) every 1ms deadline 1ms budget 50us;

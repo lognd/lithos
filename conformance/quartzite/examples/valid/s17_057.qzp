@@ -1,0 +1,12 @@
+peripheral tca0: TCA_SINGLE @ 0x0A00 {
+    register CTRLA: Ctrla { ENABLE: bool rw, CLKSEL: ClkSel rw, RUNSTDBY: bool rw, _: u3 }
+    register CTRLB: Ctrlb { WGMODE: WgMode rw, ALUPD: bool rw, CMP0EN, CMP1EN, CMP2EN: bool rw, _: u1 }
+    register CTRLC: Ctrlc { CMP0OV, CMP1OV, CMP2OV: bool rw, _: u5 }
+    register PER: u16 rw via(TEMP);
+    group config: [CTRLA, CTRLB, CTRLC] {
+        enable: CTRLA.ENABLE, clksel: CTRLA.CLKSEL,
+        wgmode: CTRLB.WGMODE requires(enable == false),
+        cmp_en: [CTRLB.CMP0EN, CTRLB.CMP1EN, CTRLB.CMP2EN],
+        write_order [CTRLB, CTRLC, CTRLA];        // enable goes last
+    }
+}

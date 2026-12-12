@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26503"
+slug = "aw_kind_reserved"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:107"
+message_contains = ["conditional"]
+witness = {}
+[accept]
+allow = []

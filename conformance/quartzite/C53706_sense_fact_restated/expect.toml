@@ -1,0 +1,11 @@
+schema = 1
+code = "C53706"
+slug = "sense_fact_restated"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:1:52"
+message_contains = ["range", "v_bus"]
+witness = {}
+[accept]
+allow = []

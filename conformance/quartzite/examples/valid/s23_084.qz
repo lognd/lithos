@@ -1,0 +1,5 @@
+let cfg = match read_cfg() {
+    ok(c) => c,
+    error.Timeout => return,                  // retry next release; never use defaults on a slow bus
+    _ => Cfg.default,
+};

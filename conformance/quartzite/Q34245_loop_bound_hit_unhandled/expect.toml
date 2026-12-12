@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34245"
+slug = "loop_bound_hit_unhandled"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["bound 16"]
+witness = {}
+[accept]
+allow = []

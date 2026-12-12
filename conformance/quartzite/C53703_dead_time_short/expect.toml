@@ -1,0 +1,12 @@
+# board: esc_a + cuprite:esc_a.brake_a.dead_time
+schema = 1
+code = "C53703"
+slug = "dead_time_short"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:77"
+message_contains = ["brake_a", "t_dead_ctl"]
+witness = {}
+[accept]
+allow = []

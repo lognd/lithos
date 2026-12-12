@@ -1,0 +1,2 @@
+hdr.length = payload_len;                   // field declared be16
+if hdr.length > max { }  // ..

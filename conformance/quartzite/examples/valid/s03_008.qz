@@ -1,0 +1,1 @@
+board.wdt.enable_tick(board.xosc.freq.to(MHz<u8>, .exact));   // exact, else compile error

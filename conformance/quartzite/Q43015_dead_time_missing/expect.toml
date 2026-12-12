@@ -1,0 +1,11 @@
+schema = 1
+code = "Q43015"
+slug = "dead_time_missing"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:2:46"
+message_contains = ["out_n", "dead_time"]
+witness = {}
+[accept]
+allow = []

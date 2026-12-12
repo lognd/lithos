@@ -1,0 +1,13 @@
+test thermo_times_out_on_hung_part runs [sim] {
+    let clock = fake.clock(start: 0s);
+    var i2c = fake.i2c(strict, clock) {
+        expect write(0x44, [0x24, 0x00]) -> ack;
+        expect read(0x44, 6) -> hang(.scl_low, until: .recovery);
+        expect recovery(clock_pulses(9), .stop);
+    };
+    let sht = fake.part(sht31, on: &mut i2c);
+    let r = thermo_step(sht, clock);
+    expect timed_out: r == err(Timeout);
+    expect within_bound: clock.now() <= sht.read.bound;   // the compiler's transaction bound (12.3)
+    i2c.done();                                            // a strict fake is linear: omitting done() is Q18204 test_strict_fake_not_done
+}

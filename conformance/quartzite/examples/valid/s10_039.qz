@@ -1,0 +1,1 @@
+state low: bool hyst(on_below: 3100mV, off_above: 3500mV, trip_within: 300mV) = false;

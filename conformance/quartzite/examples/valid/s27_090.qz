@@ -1,0 +1,7 @@
+budget {
+    flash: 28KiB, ram: 2KiB, stack: 1KiB,
+    width: 32bit, width.intermediate: 64bit,
+    softfloat: 0, eeprom_writes: 10 per hour, panic_sites: 0,
+    mission: 720h, duty: { boot: 0.1%, active: 1%, standby: 98.9% }, energy: board.j1.capacity,
+    transition: 5ms, probes: [imu_latency],
+}

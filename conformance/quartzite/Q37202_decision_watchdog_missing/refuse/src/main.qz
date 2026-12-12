@@ -1,0 +1,2 @@
+task sampler() { }
+run sampler() every 1ms deadline 1ms budget 20us;

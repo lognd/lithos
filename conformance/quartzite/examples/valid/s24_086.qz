@@ -1,0 +1,6 @@
+// illustrative regions of several parts, not one part (App E); a region is written only in a part facet (16.1)
+region sram1: data[0x2000_0000..0x2001_4000] { rw, cacheable, dma(dma1, dma2) }
+region ccm:   data[0x1000_0000..0x1000_8000] { rwx, fast, dma(none) }
+region bkp:   data[0x4002_4000..0x4002_5000] { rw, retained(standby, vbat) when(pwr_bre_on), requires(pwr.bkp_access) }
+region sdram: data[0xC000_0000..0xC100_0000] { rw, cacheable, mapped(sequence: fmc_sdram_init) }
+region split flexram: data { banks: 16 * 32KiB, of: [itcm, dtcm, ocram] }

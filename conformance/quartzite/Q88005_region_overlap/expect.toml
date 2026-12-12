@@ -1,0 +1,11 @@
+schema = 1
+code = "Q88005"
+slug = "region_overlap"
+emitter = "quartzite"
+stage = 8
+[[refuse]]
+at = "src/boot.qzp:1:1"
+message_contains = ["boot_cfg", "overlap"]
+witness = {}
+[accept]
+allow = []

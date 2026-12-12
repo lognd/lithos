@@ -1,0 +1,8 @@
+use cuprite:tiny_blink@r1.board_netlist as board;
+policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), waivers: 1 }
+fuses { wdt: off }
+runtime { tick: board.tmr0 at 31.25kHz polled }
+unused pins: input pull_down;
+let cause = board.reset_cause;
+task main(led: Output<GP2>) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
+run main(board.led) background;

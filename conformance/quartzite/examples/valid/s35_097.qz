@@ -1,0 +1,6 @@
+require console_isolated: not console.reaches(motor);                 // no path of arrows, shared writes or holds from console to motor
+require imu_feeds_attitude: imu.reaches(attitude);
+require batt_fresh: age(shutdown.batt_mv) <= 2s;                      // 21.5
+require cpu_headroom: utilization <= 70%;
+require tim1_owned: owner(board.tim1) == attitude;
+require no_direct_arrow: (select a in arrows where a.from == console and a.to == motor).empty();

@@ -1,0 +1,6 @@
+var v: u8 = 0;
+for i in 0..60 { v +|= x[i]; }             // x: [60]int<5..=10>; unclamped: v in 300..=600 (false); clamped: v in 255..=255
+let k = 1000 /_ (v - 255);                 // Q45301 divisor_may_be_zero divisor v - 255: int<0..=0> is zero
+var hits: int<0..=100> = 0;
+for i in 0..100 { hits = hits + 1; if s[i] > t { break; } }
+let m = y /_ (hits - 1);                   // hits after the loop is in 0..=100 (break: any exit count); Q45301 divisor_may_be_zero

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25508"
+slug = "nonfinite_into_state"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:26"
+message_contains = ["q_ref", "to(f32, .check)"]
+witness = {}
+[accept]
+allow = []
