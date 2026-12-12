@@ -62,7 +62,7 @@ The Rust block, the invariants and the code list of each row are in 4.10 under t
 | IC-SYM | [4.10](../04_regolith/4_10_module_inventory.md#ic-sym-regolith-sym) | `regolith-sym` | T12 | `R26339 dynamics_algebraic_loop`, `R26340 sym_fuel_exceeded`; `parity/sym` |
 | IC-LTI | [4.10](../04_regolith/4_10_module_inventory.md#ic-lti-regolith-lti) | `regolith-lti` | T13 | `R25305 tf_domain_mismatch`, `R25307 sample_period_mismatch`; `parity/lti` |
 | IC-NET | [4.10](../04_regolith/4_10_module_inventory.md#ic-net-regolith-network) | `regolith-network` | T14 | the node-kind refusal test; `parity/network` |
-| IC-LEDGER | [4.10](../04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation) | `regolith-obligation` | T15 | the T15 codes (`R262xx`, `R263xx`); the 0.1 absence codes from a records fixture; slice outputs 3 and 4 |
+| <a id="ic-ledger-regolith-obligation-t15"></a>IC-LEDGER | [4.10](../04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation) | `regolith-obligation` | T15 | the T15 codes (`R262xx`, `R263xx`); the 0.1 absence codes from a records fixture; slice outputs 3 and 4 |
 | IC-TIME | [4.10](../04_regolith/4_10_module_inventory.md#ic-time-ic-struct-ic-sched-ic-query-ic-proto) | `regolith-time` | T31a | `R25216 epoch_mismatch`; the wrap property |
 | IC-STRUCT | same block | `regolith-structured` | T31b | `R25308 frame_mismatch`; the frame-cycle refusal test; the row and column unit mismatch test |
 | IC-SCHED, IC-QUERY | same block | `regolith-sched`, `regolith-query` | T32 | the s01 RTA, ceiling and data-age numbers; the `select` totality fuzz |
