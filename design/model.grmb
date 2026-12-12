@@ -1654,7 +1654,7 @@ contract ic_net {
 
 /// IC-NUM: the frozen public shape of regolith-num (14.4.3; IC-x bumps per 14.4.2).
 contract ic_num {
-  shape "crates/regolith/regolith-num/src/lib.rs";
+  shape "crates/regolith/regolith-num/src/exact.rs::Exact";
   attr owner_task = "T01";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -1752,7 +1752,7 @@ contract ic_tir {
 
 /// IC-UNITS: the frozen public shape of regolith-units (14.4.3; IC-x bumps per 14.4.2).
 contract ic_units {
-  shape "crates/regolith/regolith-units/src/lib.rs";
+  shape "crates/regolith/regolith-units/src/table.rs::UnitTable";
   attr owner_task = "T02";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
