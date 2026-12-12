@@ -2,7 +2,8 @@
 id = "01M9P521YZ1Z6EM4DKMCD8T17G"
 title = "spec: apply products_rest + corpus_02 findings to galena/hematite/fluorite"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
