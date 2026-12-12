@@ -25,8 +25,11 @@ conformance/
     card.md                       bug-class card, else the three-line card
   <dir>/<code>_<slug>__<qualifier>/   a second case of the same code in the same <dir>
   <dir>/reports/<name>/           report case: workspace + expect_report.txt (+ optional expect.toml)
-  lithos/hash/vector_01.json      CANON K8 len_prefixed test vector
-  lithos/slice_bldc/out_<n>/      vertical-slice outputs: edits.patch over examples/bldc_esc + expect.toml (kind "slice")
+  lithos/hash/vector_01.json      CANON K8 len_prefixed test vector (byte copy of docs/spec/lithos/04_regolith/vectors/)
+  lithos/hash/vector_02_canonical.json  lithos/hash/vector_k7_01.json   CANON K8 CN and K7 semantic-hash vectors (copies)
+  lithos/compare/vector_01.json  lithos/debt/vector_01.json      4.4 comparison and CANON K35 debt vectors (copies)
+  lithos/_fixtures/slice_prep/prep.py   the `build` script of every slice case (14.5.6)
+  lithos/slice_bldc/out_<n>[a|b]/ one run of a vertical-slice output: edits.patch over examples/bldc_esc + expect.toml (kind "slice", build = "python3 -I prep.py <steps>")
   lithos/differential/<name>/     differential case: a/, b/, expect.toml (kind "differential")
   shared/<name>/                  multi-product workspace case (ws/, fixtures/, expect_<verb>.json, expect.toml)
   profile/                        numeric profile corpus (gate 5)
@@ -59,16 +62,16 @@ TOML; top-level keys first, then tables. Comment lines (`# case: ..`) are inform
 | Key | Required | Meaning |
 |---|---|---|
 | `schema` | yes | `1` |
-| `code`, `slug` | yes | primary code and its registered slug |
-| `emitter` | yes | `quartzite`, `galena`, `cuprite`, `hematite`, `fluorite`, `kernel(<step>)` (`syntax`, `names`, `carry_io`, `type_spine`, `relation_check`, `ledger_join`, `registry`, `conformance`), `producer`, `runner` or `cli` |
-| `stage` | yes | the code's first digit (CANON K30) |
+| `code`, `slug` | diagnostic, defect | primary code and its registered slug |
+| `emitter` | diagnostic, defect | `quartzite`, `galena`, `cuprite`, `hematite`, `fluorite`, `kernel(<step>)` (`syntax`, `names`, `carry_io`, `type_spine`, `relation_check`, `ledger_join`, `registry`, `conformance`), `producer`, `runner` (default of every `T` code) or `cli` (default of every `M` code) |
+| `stage` | diagnostic, defect | the code's first digit (CANON K30) |
 | `emitter_stage` | no | the emitting product's own stage, when emitted outside its stage |
-| `verb` | no | `check` (default), `check --release`, `check --ladder`, `test`, `bench import`, `bench plan`, `derive`, `lock` |
+| `verb` | no | `check` (default), `check --release`, `check --ladder`, `test`, `bench import`, `bench plan`, `derive`, `lock`, `identify` |
 | `args` | no | further arguments (`["--level", "sim", "--seed", "0x1d2c"]`, `["--readonly", "--as-of", "2027-03-02"]`) |
 | `also_allow` | no | codes the refuse run may also print |
 | `kind` | no | `diagnostic` (default), `report`, `slice`, `differential`, `defect` |
 | `inject` | defect, unless stub | the fault name (closed list per code, 11.11) |
-| `build` | differential with a non-executing member | command line run with no shell in the scratch copy |
+| `build` | differential with a non-executing member | command line run with no shell in the scratch copy; in a slice case `python3 -I prep.py <steps>` |
 | `[run]` | slice, differential | `verb` and `args` |
 | `[[refuse]]` | diagnostic, unless stub | entry 1 = primary (no `code`/`slug`); `at` = `<path>:<line>:<col>` 1-based relative to `refuse/`; `message_contains` = substrings of the rendered message; `witness` = inline table (`{}` for none); later entries carry `code` and `slug` |
 | `[accept]` | diagnostic, unless stub | `allow` = codes tolerated in the accept run (`[]` for none) |
@@ -81,7 +84,7 @@ Any other key fails the stanza lint.
 
 ## How a case passes
 
-The runner copies the case to scratch, runs `lithos <verb> --format json <args>` in `refuse/` and
+A case workspace with no `lithos.toml` runs with a manifest the runner writes (10.2 Smallest manifest, `members = ["."]`, the install under test, `[<product>] version = "0"`, one path dependency per `_fixtures/pkgs/` package); a printed `lithos.toml` replaces only the keys it writes. The runner copies the case to scratch, runs `lithos <verb> --format json <args>` in `refuse/` and
 `accept/` with every environment variable cleared except `PATH` (install `bin/` first) and
 `LITHOS`, and compares record streams:
 
@@ -90,8 +93,8 @@ The runner copies the case to scratch, runs `lithos <verb> --format json <args>`
   `report` code unless in `also_allow` or `accept.allow`; exit by the code's exit class (11.8);
 - accept: no diagnostic of any `[[refuse]]` code; every other `error`/`report` code is in `accept.allow`.
 
-Report case: human output with dated fields masked equals `expect_report.txt`. Slice case: exit and
-each `[[ledger]]`/`[[diagnostic]]` entry match the stream, dated fields (`as_of`, `vcs_revision`,
+Report case: human output with dated fields masked equals `expect_report.txt`. Slice case (run in a git repository the runner makes, after `build`): exit and
+each `[[ledger]]`/`[[diagnostic]]` entry match the stream, no unmatched `error` or `report` is printed, dated fields (`as_of`, `vcs_revision`,
 `lock_hash`) masked. Defect case: the fault-injected test build emits the code; a toolchain with no
 injection hook reports `uncased`, never pass. A `stub` is always `uncased`, never a pass.
 

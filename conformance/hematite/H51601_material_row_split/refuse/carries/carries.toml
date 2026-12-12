@@ -1,1 +1,0 @@
-thermal_result_cool_t = { nodes = { blk = { material_row = "shop.example.materials@b7c1.al_6061_t6_plate" } } }
