@@ -2,7 +2,7 @@
 id = "01M9P70QDW2MP32J8MFWV53ZHP"
 title = "regolith-num: public CN to_canonical/from_canonical; regolith-hash drops Debug parsing"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
