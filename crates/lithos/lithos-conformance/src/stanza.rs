@@ -102,14 +102,18 @@ pub enum Build {
 pub struct Stanza {
     /// Always 1.
     pub schema: i64,
-    /// The primary code.
-    pub code: String,
+    /// The primary code (absent in slice and report cases, which have none).
+    #[serde(default)]
+    pub code: Option<String>,
     /// The code's registered slug.
-    pub slug: String,
+    #[serde(default)]
+    pub slug: Option<String>,
     /// Who emits the code.
-    pub emitter: String,
+    #[serde(default)]
+    pub emitter: Option<String>,
     /// The code's stage digit.
-    pub stage: i64,
+    #[serde(default)]
+    pub stage: Option<i64>,
     /// The emitting product's own pipeline stage, when it emits outside the code's stage.
     #[serde(default)]
     pub emitter_stage: Option<i64>,
@@ -263,20 +267,7 @@ impl Stanza {
                 self.schema
             ));
         }
-        match self.code.parse::<Code>() {
-            Ok(code) if i64::from(code.stage()) != self.stage => out.push(format!(
-                "stage = {} is not the first digit of code {}",
-                self.stage, self.code
-            )),
-            Ok(_) => {}
-            Err(e) => out.push(format!("code: {e}")),
-        }
-        if !emitter_is_valid(&self.emitter) {
-            out.push(format!(
-                "emitter `{}` is not in the schema's list",
-                self.emitter
-            ));
-        }
+        self.lint_identity(&mut out);
         if let Some(verb) = &self.verb
             && !VERBS.contains(&verb.as_str())
         {
@@ -301,6 +292,38 @@ impl Stanza {
         out
     }
 
+    /// `code`, `slug`, `emitter` and `stage`: required except in slice and report cases (lithos
+    /// 14.5.6 lists the slice keys and 11.11 the report keys; neither names a primary code), and
+    /// checked whenever present.
+    fn lint_identity(&self, out: &mut Vec<String>) {
+        if !matches!(self.kind, Kind::Slice | Kind::Report) {
+            for (key, set) in [
+                ("code", self.code.is_some()),
+                ("slug", self.slug.is_some()),
+                ("emitter", self.emitter.is_some()),
+                ("stage", self.stage.is_some()),
+            ] {
+                if !set {
+                    out.push(format!("a {} case needs `{key}`", self.kind.as_str()));
+                }
+            }
+        }
+        if let Some(code) = &self.code {
+            match (code.parse::<Code>(), self.stage) {
+                (Ok(c), Some(stage)) if i64::from(c.stage()) != stage => out.push(format!(
+                    "stage = {stage} is not the first digit of code {code}"
+                )),
+                (Ok(_), _) => {}
+                (Err(e), _) => out.push(format!("code: {e}")),
+            }
+        }
+        if let Some(emitter) = &self.emitter
+            && !emitter_is_valid(emitter)
+        {
+            out.push(format!("emitter `{emitter}` is not in the schema's list"));
+        }
+    }
+
     /// The keys a kind requires.
     fn lint_kind(&self, out: &mut Vec<String>) {
         let full = self.status == Status::Full;
@@ -316,7 +339,7 @@ impl Stanza {
             Kind::Defect if full && self.inject.is_none() => {
                 out.push("a full defect case needs `inject`".to_owned());
             }
-            Kind::Slice | Kind::Differential if self.run.is_none() => {
+            Kind::Slice | Kind::Differential if full && self.run.is_none() => {
                 out.push(format!("a {} case needs [run]", self.kind.as_str()));
             }
             _ => {}
@@ -325,7 +348,7 @@ impl Stanza {
             match self.edit.as_deref() {
                 None => out.push("a differential case needs `edit`".to_owned()),
                 Some(e) if !EDITS.contains(&e) => out.push(format!("edit `{e}` is not a K80 edit")),
-                Some("e") if self.flags.is_none() => {
+                Some("e") if full && self.flags.is_none() => {
                     out.push("edit `e` needs `flags`".to_owned());
                 }
                 Some(_) => {}
@@ -358,11 +381,15 @@ impl Stanza {
         }
     }
 
-    /// The code and slug of `[[refuse]]` entry `i` (0-based).
+    /// The code and slug of `[[refuse]]` entry `i` (0-based); empty strings where the stanza
+    /// names none (a stanza that passed [`Stanza::lint`] always names them).
     pub fn refuse_code(&self, i: usize) -> (&str, &str) {
         let r = &self.refuse[i];
         match (i, &r.code, &r.slug) {
-            (0, _, _) | (_, None, _) | (_, _, None) => (self.code.as_str(), self.slug.as_str()),
+            (0, _, _) | (_, None, _) | (_, _, None) => (
+                self.code.as_deref().unwrap_or_default(),
+                self.slug.as_deref().unwrap_or_default(),
+            ),
             (_, Some(c), Some(s)) => (c.as_str(), s.as_str()),
         }
     }
