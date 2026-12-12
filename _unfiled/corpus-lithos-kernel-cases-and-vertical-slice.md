@@ -7,13 +7,13 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:15Z"
-updated = "2026-12-12T21:52:05Z"
+updated = "2026-12-12T21:58:32Z"
 labels = ["no-story", "creates:conformance/lithos/**", "creates:conformance/README.md", "creates:examples/**"]
 scope = ["conformance/lithos/**", "conformance/README.md", "examples/**"]
 
 [[acceptance]]
 text = "Given 11.11 and 14.5, when extracted, then kernel cases and slice_bldc inputs and outputs exist"
-bound = false
+bound = true
 +++
 
 Wave 1; parallel agent with exclusive scope.
