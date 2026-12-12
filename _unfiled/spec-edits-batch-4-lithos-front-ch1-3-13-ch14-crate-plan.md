@@ -2,7 +2,7 @@
 id = "01M9P5CCHSN8PVYCM7WC939SQS"
 title = "Spec edits batch 4: lithos front (ch1-3, 13), ch14 crate plan, tools 10.3-10.5, testing 11.6-11.8"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
