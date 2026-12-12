@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["conformance/quartzite/Q344*/**", "conformance/quartzite/Q345*/**", "conformance/quartzite/Q346*/**", "conformance/quartzite/Q347*/**", "conformance/quartzite/Q348*/**", "conformance/quartzite/Q349*/**", "conformance/quartzite/Q35*/**", "conformance/quartzite/Q36*/**", "conformance/quartzite/Q37*/**", "conformance/quartzite/Q38*/**", "conformance/quartzite/Q39*/**", "conformance/quartzite/Q4*/**", "conformance/quartzite/Q5*/**", "conformance/quartzite/Q6*/**", "conformance/quartzite/Q7*/**", "conformance/quartzite/Q8*/**", "conformance/quartzite/Q9*/**", "conformance/quartzite/T50403*/**", "conformance/cuprite/C50303*/**", "conformance/cuprite/C53111*/**", "conformance/cuprite/C53112*/**", "conformance/cuprite/C53113*/**", "conformance/cuprite/C53114*/**", "conformance/cuprite/C53306*/**", "conformance/cuprite/C53504*/**", "conformance/quartzite/DEFECTS_gap3.md", "conformance/hematite/H50403*/**"]
+at = "2026-12-12T23:49:06Z"
+actor = "logandapp"
+rev = 1

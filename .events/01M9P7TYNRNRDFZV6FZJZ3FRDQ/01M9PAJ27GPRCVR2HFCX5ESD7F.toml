@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/quartzite/Q344*/**", "creates:conformance/quartzite/Q345*/**", "creates:conformance/quartzite/Q346*/**", "creates:conformance/quartzite/Q347*/**", "creates:conformance/quartzite/Q348*/**", "creates:conformance/quartzite/Q349*/**", "creates:conformance/quartzite/Q35*/**", "creates:conformance/quartzite/Q36*/**", "creates:conformance/quartzite/Q37*/**", "creates:conformance/quartzite/Q38*/**", "creates:conformance/quartzite/Q39*/**", "creates:conformance/quartzite/Q4*/**", "creates:conformance/quartzite/Q5*/**", "creates:conformance/quartzite/Q6*/**", "creates:conformance/quartzite/Q7*/**", "creates:conformance/quartzite/Q8*/**", "creates:conformance/quartzite/Q9*/**", "creates:conformance/quartzite/T50403*/**", "creates:conformance/cuprite/C50303*/**", "creates:conformance/cuprite/C53111*/**", "creates:conformance/cuprite/C53112*/**", "creates:conformance/cuprite/C53113*/**", "creates:conformance/cuprite/C53114*/**", "creates:conformance/cuprite/C53306*/**", "creates:conformance/cuprite/C53504*/**", "creates:conformance/quartzite/DEFECTS_gap3.md", "creates:conformance/hematite/H50403*/**"]
+at = "2026-12-12T23:49:06Z"
+actor = "logandapp"
+rev = 1
