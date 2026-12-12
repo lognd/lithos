@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:29:46Z"
+updated = "2026-12-12T22:30:04Z"
 labels = ["creates:docs/spec_review/YY6NME3/**"]
 scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "every audit finding is applied, amended, rejected or listed open, with decision rows and out-of-scope old/new in docs/spec_review/YY6NME3/ROWS.md"
-bound = false
+bound = true
 +++
