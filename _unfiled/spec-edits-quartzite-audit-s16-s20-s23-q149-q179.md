@@ -7,7 +7,15 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:13:03Z"
+updated = "2026-12-12T22:29:45Z"
 labels = ["creates:docs/spec_review/YY6NME3/**"]
 scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**"]
+
+[[acceptance]]
+text = "spec gates pass on the edited spec (tools/gates.py, baseline 730)"
+bound = false
+
+[[acceptance]]
+text = "every audit finding is applied, amended, rejected or listed open, with decision rows and out-of-scope old/new in docs/spec_review/YY6NME3/ROWS.md"
+bound = false
 +++
