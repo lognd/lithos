@@ -205,6 +205,9 @@ fn pow_is_fold_of_mul() {
 fn disc_radius_is_euclidean() {
     let s = Source::design_disc(id("pos"), d("1"));
     let b: Band<()> = Band::from_disc(d("0"), &s, &d("3"), &d("4"));
+    assert_eq!(b.disc_coefficients(&id("pos")), Some((d("3"), d("4"))));
+    assert_eq!(b.disc_coefficients(&id("none")), None);
+    assert_eq!(b.coefficient(&id("pos")), d("0"));
     wc_is(&b, "-5", "5");
 }
 
