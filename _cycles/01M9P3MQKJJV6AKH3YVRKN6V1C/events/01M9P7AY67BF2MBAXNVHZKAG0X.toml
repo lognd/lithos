@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P7ASQH034E6F52XWJRGM1H"
+text = "dispatched stage 2 of regolith-syntax"
+at = "2026-12-12T22:52:47Z"
+actor = "logandapp"
+rev = 1
