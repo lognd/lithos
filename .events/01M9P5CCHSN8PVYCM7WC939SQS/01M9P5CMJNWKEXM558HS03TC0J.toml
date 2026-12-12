@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the lithos_front, lithos_crates and security audits, when each finding in scope is verified and applied or rejected with reasons, then every change has a decision row in docs/spec_review/batch4/ROWS.md and the spec gates hold the baseline"]
+new = ["Given the lithos_front, lithos_crates and security audits, when each finding in scope is verified and applied or rejected with reasons, then every change has a decision row in docs/spec_review/C939SQS/ROWS.md and the spec gates hold the baseline"]
+moved = [0]
+at = "2026-12-12T22:18:46Z"
+actor = "logandapp"
+rev = 1
