@@ -1,0 +1,2 @@
+task spin() { }
+run spin() every 10ms budget 5us;

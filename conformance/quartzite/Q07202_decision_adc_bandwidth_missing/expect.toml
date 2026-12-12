@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07202_decision_adc_bandwidth_missing/
+schema = 1
+code = "Q07202"
+slug = "decision_adc_bandwidth_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["vbus", "bandwidth"]
+witness = {}
+[accept]
+allow = []

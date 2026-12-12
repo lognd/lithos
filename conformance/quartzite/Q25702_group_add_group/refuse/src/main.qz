@@ -1,0 +1,1 @@
+fn sum(a: rot2<u16>, b: rot2<u16>) -> rot2<u16> { a + b }

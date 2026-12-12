@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07215_decision_adc_alias_margin_missing/
+schema = 1
+code = "Q07215"
+slug = "decision_adc_alias_margin_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["vbus", "alias_margin"]
+witness = {}
+[accept]
+allow = []

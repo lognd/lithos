@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03305_dma_streams_exhausted/
+schema = 1
+code = "Q03305"
+slug = "dma_streams_exhausted"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "22.2"
+message_contains = []

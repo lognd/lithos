@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25405_anytime_target_unreachable/
+schema = 1
+code = "Q25405"
+slug = "anytime_target_unreachable"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "15.6"
+message_contains = []

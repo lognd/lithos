@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q17202_policy_remask_bus_retries_below_min/
+schema = 1
+code = "Q17202"
+slug = "policy_remask_bus_retries_below_min"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:72"
+message_contains = ["remask_bus_retries"]
+witness = {}
+[accept]
+allow = []

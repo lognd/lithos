@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07125_security_state_not_fixed/
+schema = 1
+code = "Q07125"
+slug = "security_state_not_fixed"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "31.2.32"
+message_contains = []

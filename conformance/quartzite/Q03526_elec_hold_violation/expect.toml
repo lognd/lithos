@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03526_elec_hold_violation/
+schema = 1
+code = "Q03526"
+slug = "elec_hold_violation"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3, 16.4"
+message_contains = []

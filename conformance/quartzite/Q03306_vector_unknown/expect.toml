@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q03306_vector_unknown/
+# prelude: pwm
+schema = 1
+code = "Q03306"
+slug = "vector_unknown"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["updat", "update"]
+witness = {}
+[accept]
+allow = []

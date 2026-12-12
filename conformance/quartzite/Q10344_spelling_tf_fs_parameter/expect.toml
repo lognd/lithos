@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10344_spelling_tf_fs_parameter/
+schema = 1
+code = "Q10344"
+slug = "spelling_tf_fs_parameter"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:17"
+message_contains = ["ts"]
+witness = {}
+[accept]
+allow = []
