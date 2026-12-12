@@ -1,0 +1,14 @@
+# case: conformance/lithos/R10107_line_end_or_tab_noncanonical/
+schema = 1
+code = "R10107"
+slug = "line_end_or_tab_noncanonical"
+emitter = "kernel(syntax)"
+stage = 1
+tier = "v0"
+section = "lithos/13_compiler/13_11_diagnostics.md"
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["lithos fmt"]
+witness = {}
+[accept]
+allow = []

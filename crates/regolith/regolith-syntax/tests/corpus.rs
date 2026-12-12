@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use regolith_syntax::{LineIndex, Product, SYNTAX_CODES, parse};
+use regolith_syntax::{Level, LineIndex, Product, SYNTAX_CODES, parse};
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -153,7 +153,8 @@ fn conformance_sources_parse() {
             }
             continue;
         }
-        let fails = !r.diagnostics.is_empty() && !stage1;
+        // a `report`-level finding (R10107) does not refuse the file
+        let fails = r.diagnostics.iter().any(|d| d.level() == Level::Error) && !stage1;
         if fails {
             failing += 1;
         }
