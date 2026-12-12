@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:56:20Z"
-updated = "2026-12-12T23:08:50Z"
+updated = "2026-12-12T23:08:51Z"
 labels = ["creates:docs/spec_review/89FYZG0/**", "creates:changelog.d/**"]
 scope = ["docs/spec/cuprite/**", "docs/spec_review/89FYZG0/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/lithos/03_syntax/3_6_shared_forms.md", "docs/spec/lithos/03_syntax/grammar.ebnf.md", "docs/spec/lithos/03_syntax/keywords.md", "docs/spec/lithos/registry/keywords.tsv"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "ROWS.md lists N14-C60..C76, N14-L260..L261, CODES old/new and follow-ups"
-bound = false
+bound = true
 +++
