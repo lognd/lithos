@@ -1,0 +1,2 @@
+P = ((I - K * H) * P).sym();
+P = ((I - K*H) * P * (I - K*H).T + K * R * K.T) |> $.to_spd() orelse { reset_filter(); return; };

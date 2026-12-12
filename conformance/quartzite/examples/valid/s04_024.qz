@@ -1,0 +1,2 @@
+layout TempReg: u16 { _: u4, temp: i12 }
+if TempReg.from_bits(raw).temp < 0 { alarm(); }

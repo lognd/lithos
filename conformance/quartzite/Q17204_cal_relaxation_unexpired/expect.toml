@@ -1,0 +1,11 @@
+schema = 1
+code = "Q17204"
+slug = "cal_relaxation_unexpired"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:94"
+message_contains = ["i_bound", "on mode_exit"]
+witness = {}
+[accept]
+allow = []

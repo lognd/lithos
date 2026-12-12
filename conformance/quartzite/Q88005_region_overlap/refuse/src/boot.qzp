@@ -1,0 +1,1 @@
+extern region boot_cfg: flash[0x0800_0000..0x0800_0800] owner external("bootloader") { read }

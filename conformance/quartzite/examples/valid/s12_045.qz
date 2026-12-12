@@ -1,0 +1,2 @@
+shared batt_readings: mV<u16> +/- auto = 0mV;
+run std.publish(batt, batt_readings, wait: 2ms) every 100ms deadline 100ms budget 50us;

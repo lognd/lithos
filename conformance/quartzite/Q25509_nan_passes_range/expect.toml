@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25509"
+slug = "nan_passes_range"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:8"
+message_contains = ["x", "nan"]
+witness = {}
+[accept]
+allow = []

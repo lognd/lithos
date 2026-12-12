@@ -1,0 +1,2 @@
+shared rx_q: queue<u8, 64> = .empty;
+task console(q: shared queue<u8, 64>) { loop { await not q.is_empty(); let b = q.pop() orelse continue; echo(b); } }

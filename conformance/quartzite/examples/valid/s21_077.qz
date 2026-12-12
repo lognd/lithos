@@ -1,0 +1,2 @@
+event tick_ev coalesce;                      // "the latest tick is all I need", said once
+// or, when every signal is work: shared ticks: queue<Instant, 16> = .empty;

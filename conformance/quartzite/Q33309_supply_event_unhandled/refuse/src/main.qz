@@ -1,0 +1,3 @@
+mode boot entry { on .arm -> drive; }
+mode drive { on .disarm -> boot; }
+mode safe_m safe { }

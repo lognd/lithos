@@ -1,0 +1,12 @@
+# board: esc_a + cuprite:esc_a.progress.vbus_clamp
+schema = 1
+code = "C53702"
+slug = "regen_latency"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:11:1"
+message_contains = ["vbus_clamp", "vbus_f"]
+witness = {bound = "125us"}
+[accept]
+allow = []

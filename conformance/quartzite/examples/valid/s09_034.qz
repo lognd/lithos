@@ -1,0 +1,4 @@
+gps.hdop = match aux.hdop {
+    .finite(h)  => (h * 100).to(u16, .round, .sat),
+    .inf | .nan => .unknown,                   // hdop: ?u16 or an enum with an unknown variant
+}

@@ -1,0 +1,1 @@
+sensor ibus: adc board.adc1.ch(3) from board.i_a;

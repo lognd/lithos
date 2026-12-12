@@ -1,0 +1,7 @@
+task buttons(btn: Input, n: shared u16) {
+    state pressed: bool debounce(20ms) = false;
+    let was = pressed;
+    pressed = btn.pressed();
+    if pressed and not was { lock n { n +|= 1; } }
+}
+run buttons(board.btn, press_count) every 5ms deadline 5ms budget 5us;

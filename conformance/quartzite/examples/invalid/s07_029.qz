@@ -1,0 +1,1 @@
+let cutoff: Hz<f32> = min(cutoff_setting, gyro.looptime * 0.5);   // looptime: nonzero us<u32>

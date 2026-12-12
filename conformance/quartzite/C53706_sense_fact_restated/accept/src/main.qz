@@ -1,0 +1,3 @@
+sensor vbus: adc board.adc2.ch(3) from board.v_bus;
+task mon(vbus: Sensor<auto>) { let v = vbus.read() orelse return; }
+run mon(vbus) every 1ms deadline 1ms budget 20us;

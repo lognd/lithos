@@ -1,0 +1,2 @@
+unmodelled rel_eps { a6: param on i_dq = band(+-0.001A) source("authored") retire: twin }
+variant release within(rel_eps);       // fixture TestResult@2: twin vs sim differ by 0.004 A

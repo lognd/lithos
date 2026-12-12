@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25409"
+slug = "clamp_bounds_unproved"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:24"
+message_contains = ["clamp", "lo <= hi"]
+witness = {}
+[accept]
+allow = []

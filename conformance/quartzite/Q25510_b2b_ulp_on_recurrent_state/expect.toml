@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25510"
+slug = "b2b_ulp_on_recurrent_state"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:39"
+message_contains = ["q_ref", "recurrent"]
+witness = {}
+[accept]
+allow = []

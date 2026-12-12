@@ -1,0 +1,1 @@
+init { ga.signal(); }          // one token: a token ring (21.1), live by C1

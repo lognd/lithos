@@ -1,0 +1,12 @@
+# prelude: pwm
+schema = 1
+code = "Q26502"
+slug = "saturation_unobserved"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:11"
+message_contains = ["integ", "Saturating"]
+witness = {}
+[accept]
+allow = []
