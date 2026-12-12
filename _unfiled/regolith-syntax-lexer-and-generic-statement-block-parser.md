@@ -2,7 +2,8 @@
 id = "01M9P54QW7PRZAP19SXPWF6PQN"
 title = "regolith-syntax: lexer and generic statement/block parser"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
