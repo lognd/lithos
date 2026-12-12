@@ -1,4 +1,4 @@
-# board: esc_a_btn
+# board: esc_a_io
 schema = 1
 code = "Q27002"
 slug = "pin_pull_cleared"
