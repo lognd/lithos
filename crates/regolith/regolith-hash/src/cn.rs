@@ -31,7 +31,8 @@ pub fn to_canonical(x: &Exact) -> String {
     // terms for a rational, which is the CN `frac` spelling when the decimal does not exist.
     let mut out = r.to_shortest_decimal().unwrap_or_else(|_| format!("{r:?}"));
     if k != 0 {
-        out.push_str(&format!("*pi^{k}"));
+        out.push_str("*pi^");
+        out.push_str(&k.to_string());
     }
     out
 }
@@ -77,9 +78,8 @@ fn parse(s: &str) -> Option<Exact> {
         }
         dec(p)?.checked_div(&dec(q)?).ok()?
     } else if let Some((int, frac)) = mag.split_once('.') {
-        let frac_ok = !frac.is_empty()
-            && frac.bytes().all(|c| c.is_ascii_digit())
-            && !frac.ends_with('0');
+        let frac_ok =
+            !frac.is_empty() && frac.bytes().all(|c| c.is_ascii_digit()) && !frac.ends_with('0');
         if !is_int(int) || !frac_ok {
             return None;
         }

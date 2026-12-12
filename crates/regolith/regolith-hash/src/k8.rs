@@ -18,5 +18,9 @@ pub fn k8_hash(type_at_schema: &str, canonical_body: &[u8], computed_from: &[Sha
     let mut sorted = computed_from.to_vec();
     sorted.sort_unstable();
     let c: Vec<u8> = sorted.iter().flat_map(|h| h.0).collect();
-    sha256(&len_prefixed(&[type_at_schema.as_bytes(), canonical_body, &c]))
+    sha256(&len_prefixed(&[
+        type_at_schema.as_bytes(),
+        canonical_body,
+        &c,
+    ]))
 }
