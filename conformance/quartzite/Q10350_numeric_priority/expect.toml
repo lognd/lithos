@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10350_numeric_priority/
+schema = 1
+code = "Q10350"
+slug = "numeric_priority"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["priority"]
+witness = {}
+[accept]
+allow = []

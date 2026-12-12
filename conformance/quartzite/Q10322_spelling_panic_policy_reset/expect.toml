@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10322_spelling_panic_policy_reset/
+schema = 1
+code = "Q10322"
+slug = "spelling_panic_policy_reset"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "2.6, 23.3"
+message_contains = []

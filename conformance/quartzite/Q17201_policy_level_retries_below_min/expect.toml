@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q17201_policy_level_retries_below_min/
+schema = 1
+code = "Q17201"
+slug = "policy_level_retries_below_min"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:72"
+message_contains = ["level_retries"]
+witness = {}
+[accept]
+allow = []

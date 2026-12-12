@@ -1,0 +1,3 @@
+shared ready: bool = false;
+task waiter(r: shared bool) { await r.read(); }
+run waiter(ready) every 10ms budget 5us;

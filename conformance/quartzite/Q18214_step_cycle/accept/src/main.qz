@@ -1,0 +1,4 @@
+test bringup for board {
+    step a observe "first" { }
+    step b observe "second" needs [a] { }
+}

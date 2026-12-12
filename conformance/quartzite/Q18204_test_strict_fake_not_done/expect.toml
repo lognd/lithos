@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18204_test_strict_fake_not_done/
+schema = 1
+code = "Q18204"
+slug = "test_strict_fake_not_done"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["done"]
+witness = {}
+[accept]
+allow = []

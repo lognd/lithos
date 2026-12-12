@@ -1,0 +1,1 @@
+fn ReadRaw(v: u8) -> u8 { v }

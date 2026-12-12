@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10317_spelling_divmod_operator/
+schema = 1
+code = "Q10317"
+slug = "spelling_divmod_operator"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:39"
+message_contains = ["divmod"]
+witness = {}
+[accept]
+allow = []
