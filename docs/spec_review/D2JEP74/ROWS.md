@@ -2,8 +2,6 @@
 
 Status: current
 
-<!-- frob:waive DOC007 docs/README.md is leased by ~ACPN3EY; the dispatcher links this page when it applies the rows -->
-
 Source findings: the cuprite rest audit (R1-R6, S2.1-S2.9; scratchpad `audits/cuprite_rest.md`, not in the repo) and
 `docs/spec_review/cuprite/REVIEW.md` of ~NZBH8B4 (F8, S2.1-S2.9). Edits are in `docs/spec/cuprite/` on branch
 `ticket/D2JEP74`. This file holds what is outside that scope: decision rows for `docs/spec/DECISIONS.md` and the
