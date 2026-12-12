@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50801_datum_unbound/
+schema = 1
+code = "H50801"
+slug = "datum_unbound"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:18:9"
+message_contains = ["blk.b", "0.02mm", "+2.000mm"]
+witness = { datum = "blk.b", nearest = "s2,+,0", offset = "+2.000mm" }
+[accept]
+allow = []

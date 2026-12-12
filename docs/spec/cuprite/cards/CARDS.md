@@ -2,7 +2,7 @@
 
 Replaces the v21 card list. Two parts: (1) rationale cards for the bug classes behind cuprite rules, in the B-card form (title; evidence with `owner/repo@commit (date: subject)` or a datasheet locator; naive design; the lithos form that is refused with `<code> <slug>`; the correct form; why); (2) one conformance case per cuprite diagnostic code, one per product for a code a role emits (CANON K3). Licence: card text CC BY 4.0, case files MIT.
 
-Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `.qz` source is compiled after the quartzite case prelude generated for it (quartzite cards, Prelude), with the prelude's `use` line naming the case board (`cuprite:t@a`) in place of `esc_a`; a fence that writes its own `use cuprite:t@a.board_netlist as board;` line replaces that prelude line. A block titled `refuse/carries/carries.toml` or `accept/carries/carries.toml` is the fixture carry file of that workspace, one inline table per carry naming its fields (the `carries.toml` form of lithos 11.11, a `temp_assumed_*` table loaded as the fluorite cards preamble says; a `proofs` key holds no carry, lithos 11.11; a `facet_<name>` key gives sections of the fixture part facet `<name>`, each in place of the package's section of that name (the package's other sections kept), holding only the rows its case reads, its `dissipation` one row of a band per power mode whose box covers every operating point); part facets named in a source (`drv8323rs`, `fet_40v_2m5`, `stm32g4`) come from the fixture packages of [7.3b, What ships](../7_3b_facet_files.md#what-ships) (`lib.ti.drv8323rs`, `lib.example.fet_40v_2m5`, the `lib.st` STM32G4 identity the cases name), and `generic.*` parts are the std generics (decision Q250: `generic.gpio_out` is one push-pull output pin `o`); every other facet a case names (`fx_*`, `cap_470u_35v`, `vin_hdr`, `vin_hdr_kb`) is a fixture facet of the block at the head of this part, copied into `carries/` of every case workspace, and carries only the pins and rows its cases read. `at` is `file:line:col` of the primary span, relative to `refuse/`. Every case board that declares a bridge authors CU-B2 row 1 (`C53813 hard_fault_row_missing` otherwise; a row 1 `proved_by galena:<unit>` makes the case's PWM RTL, that unit the commit owner, CANON K6a, K37), and a case whose rule reads no bridge uses a board with none; a case of a v0.5 code, and the tier-gate case, carries a `lithos.toml` block pinning the cuprite tier (`[cuprite] version`, lithos 1.4); a case whose verb is not `check` names it in `verb` (lithos 11.11); absence codes of rows whose prover is not part of a case's workspace are listed in `allow`. A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
+Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `.qz` source is compiled after the quartzite case prelude generated for it (quartzite cards, Prelude), with the prelude's `use` line naming the case board (`cuprite:t@a`) in place of `esc_a`; a fence that writes its own `use cuprite:t@a.board_netlist as board;` line replaces that prelude line. A block titled `refuse/carries/carries.toml` or `accept/carries/carries.toml` is the fixture carry file of that workspace, one inline table per carry naming its fields (the `carries.toml` form of lithos 11.11, a `temp_assumed_*` table loaded as the fluorite cards preamble says; a `proofs` key holds no carry, lithos 11.11; a `facet_<name>` key gives sections of the fixture part facet `<name>`, each in place of the package's section of that name (the package's other sections kept), holding only the rows its case reads, its `dissipation` one row of a band per power mode whose box covers every operating point); part facets named in a source (`drv8323rs`, `fet_40v_2m5`, `stm32g4`) come from the fixture packages of [7.3b, What ships](../7_3b_facet_files.md#what-ships) (`lib.ti.drv8323rs`, `lib.example.fet_40v_2m5`, the `lib.st` STM32G4 identity the cases name), and `generic.*` parts are the std generics (decision Q250: `generic.gpio_out` is one push-pull output pin `o`); every other facet a case names (`fx_*`, `cap_470u_35v`, `vin_hdr`, `vin_hdr_kb`) is a fixture facet of the block at the head of this part (package `lib.fx`, `conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp`), and carries only the pins and rows its cases read. A case workspace has the case manifest of lithos 11.11 (one path `[dependencies]` entry per fixture package: `lib.fx`, `lib.st`, `lib.ti`, `lib.example`, `lib.generic`), and the conformance tool heads each `.cup` source with one `use` line per bare facet name the source writes and does not bind itself (`use lib.fx.fx_out;`, `use lib.st.stm32g474ceu6 as stm32g4;`, `use lib.ti.drv8323rs;`, `use lib.example.fet_40v_2m5;`), since a `use` binds in its own file only (lithos 3.6); `at` lines count from the first line of the printed fence, the generated head not counted. `at` is `file:line:col` of the primary span, relative to `refuse/`. Every case board that declares a bridge authors CU-B2 row 1 (`C53813 hard_fault_row_missing` otherwise; a row 1 `proved_by galena:<unit>` makes the case's PWM RTL, that unit the commit owner, CANON K6a, K37), and a case whose rule reads no bridge uses a board with none; a case of a v0.5 code, and the tier-gate case, carries a `lithos.toml` block pinning the cuprite tier (`[cuprite] version`, lithos 1.4); a case whose verb is not `check` names it in `verb` (lithos 11.11); absence codes of rows whose prover is not part of a case's workspace are listed in `allow`. A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
 
 ## 1. Rationale cards
 
@@ -79,6 +79,10 @@ Why: the bound is a board fact every bridge inherits; no revision can opt out.
 Case: `conformance/galena/C53807_panic_path_slow/`.
 
 ## 2. Conformance cases
+
+### Fixture event table
+
+`tables.fx_events` is a fixture package (`conformance/cuprite/_fixtures/pkgs/tables/`) in the `std.tables` pack schema of [7.4](../7_4_case_space.md), two rows in the `surge` record grammar of 7.2: `load_dump_58v = { level: 58Vdc, duration: 400ms, z_src: 1ohm, source "case fixture" }` and `load_dump_58v_unsourced`, the same record without `source` (the refusing row of `C53806 supply_event_unsourced`).
 
 ### Fixture facets
 
@@ -314,7 +318,7 @@ facet fx_spi_m0_18 {
 facet fx_fpga {
     mpn: "FX-FPGA", maker: "fixture", class: fpga, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
-    pins: { b0_1: { pads: [1], kind: signal, bank: bank0 }, b0_2: { pads: [2], kind: signal, bank: bank0 }, vccio0_a: { pads: [3], kind: power_in, bank: bank0 }, vccio0_b: { pads: [4], kind: power_in, bank: bank0 }, gnd: { pads: [5], kind: ground } },
+    pins: { b0_1: { pads: [1], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, bank: bank0 }, b0_2: { pads: [2], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, bank: bank0 }, vccio0_a: { pads: [3], kind: power_in, bank: bank0 }, vccio0_b: { pads: [4], kind: power_in, bank: bank0 }, gnd: { pads: [5], kind: ground } },
     io_standards: { bank0: [ { vccio: 1.8V, standards: [LVCMOS18] }, { vccio: 2.5V, standards: [LVCMOS25] }, { vccio: 3.3V, standards: [LVCMOS33] } ] },
 } source datasheet(page: 1, table: "fixture")
 facet fx_mcu_rg {
@@ -2467,7 +2471,7 @@ at = "src/board.cup:11:40"
 message_contains = ["r_gain", "drv.gain", "decode window"]
 witness = { setting = "gain", part = "r_gain" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -2516,11 +2520,11 @@ slug = "bridge_netlist_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:24"
-message_contains = ["br", "q[3]", "gate_hi_out[1]"]
-witness = { bridge = "br", pin = "drv.gate_hi_out[1]", net = "g_bl" }
+at = "src/board.cup:13:27"
+message_contains = ["br", "q[2]", "gate_lo_out[1]"]
+witness = { bridge = "br", pin = "drv.gate_lo_out[1]", net = "g_bh" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -2535,7 +2539,12 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net g_bl: analog { drv.gate_hi_out[1], q[3].gate }
+    net g_ah: push_pull { drv.gha, q[0].g }
+    net g_al: push_pull { drv.gla, q[1].g }
+    net g_bh: push_pull { drv.glb, q[2].g }
+    net g_bl: push_pull { drv.ghb, q[3].g }
+    net g_ch: push_pull { drv.ghc, q[4].g }
+    net g_cl: push_pull { drv.glc, q[5].g }
 }
 ```
 
@@ -2551,7 +2560,12 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net g_bl: analog { drv.gate_lo_out[1], q[3].gate }
+    net g_ah: push_pull { drv.gha, q[0].g }
+    net g_al: push_pull { drv.gla, q[1].g }
+    net g_bh: push_pull { drv.ghb, q[2].g }
+    net g_bl: push_pull { drv.glb, q[3].g }
+    net g_ch: push_pull { drv.ghc, q[4].g }
+    net g_cl: push_pull { drv.glc, q[5].g }
 }
 ```
 
@@ -2887,7 +2901,7 @@ at = "src/board.cup:11:17"
 message_contains = ["progress", "reserved"]
 witness = { name = "progress", object = "sense_chain" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5068,7 +5082,7 @@ at = "src/t.qz:3:74"
 message_contains = ["cuprite:t.dead_time", "t_dead_ctl"]
 witness = { row = "cuprite:t.dead_time" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5122,7 +5136,7 @@ accept/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
 ```
 
 ### C53704 family_variant_unresolved (cuprite)
@@ -5141,7 +5155,7 @@ at = "src/board.cup:5:15"
 message_contains = ["drv8323", "drv8323rs", "drv8323rh"]
 witness = { part = "drv", candidates = ["drv8323rs", "drv8323rh", "drv8323s", "drv8323h"] }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5190,7 +5204,7 @@ at = "src/board.cup:11:86"
 message_contains = ["i_a", "linear range", "gain"]
 witness = { chain = "i_a", gain = "40" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5241,7 +5255,7 @@ at = "src/t.qz:2:50"
 message_contains = ["map", "board.i_a"]
 witness = { field = "map", chain = "board.i_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5306,7 +5320,7 @@ at = "src/board.cup:7:39"
 message_contains = ["i_a", "range"]
 witness = { chain = "i_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5357,7 +5371,7 @@ at = "src/board.cup:11:112"
 message_contains = ["i_a", "t_sample", "source impedance"]
 witness = { chain = "i_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5408,7 +5422,7 @@ at = "src/t.qz:6:43"
 message_contains = ["i_a", "coast", "in_modes"]
 witness = { chain = "board.i_a", mode = "coast" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5487,7 +5501,7 @@ at = "src/board.cup:11:86"
 message_contains = ["drv.csa_ctrl.gain", "register"]
 witness = { setting = "gain", part = "drv" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -5547,7 +5561,7 @@ at = "src/board.cup:5:10"
 message_contains = ["pwm_mode", "6x", "3x"]
 witness = { part = "drv" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -5606,7 +5620,7 @@ at = "src/board.cup:5:10"
 message_contains = ["pwm_mode", "1x"]
 witness = { part = "drv", mode = "1x" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -5664,7 +5678,7 @@ at = "src/board.cup:12:167"
 message_contains = ["i_a", "i_b", "drive"]
 witness = { read = "i_a", calibrating = "i_b" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5717,7 +5731,7 @@ at = "src/board.cup:11:240"
 message_contains = ["i_a", "drive", "bridge"]
 witness = { chain = "i_a", mode = "drive" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5768,7 +5782,7 @@ at = "src/board.cup:11:96"
 message_contains = ["i_a", "bidirectional"]
 witness = { chain = "i_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -5819,7 +5833,7 @@ at = "src/board.cup:11:5"
 message_contains = ["nfault", "retry", "storm"]
 witness = { net = "nfault", fault = "VDS_OCP" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -5845,7 +5859,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
 
@@ -5861,7 +5875,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
 
@@ -5881,7 +5895,7 @@ at = "src/board.cup:11:5"
 message_contains = ["drv", "latched", "fault_recovery"]
 witness = { part = "drv", fault = "VDS_OCP" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -5905,7 +5919,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
 
@@ -5921,7 +5935,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
     fault_recovery drv: spi_clear source "CLR_FLT write by task current";
 }
 ```
@@ -5966,7 +5980,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
 
@@ -5982,7 +5996,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net nfault: analog { drv.fault_out, mcu.pa3 }
+    net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
     require progress ocp_fw: on fault within 2us when drv.fault proved_by quartzite:t.current;
 }
 ```
@@ -6003,7 +6017,7 @@ at = "src/board.cup:11:5"
 message_contains = ["sn_a", "VDS"]
 witness = { net = "sn_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -6168,9 +6182,9 @@ let en = board.drv_en;
 task brake_bridge(en: Output, pwm: Saturating<Pwm3>) { en.set(false); pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(en, pwm) every 10ms budget 20us;
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns, duty: 50%);
-let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 100ns..=120ns, duty: 50%);
-let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 100ns..=120ns, duty: 50%);
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns, duty: 50%);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns, duty: 50%);
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 ```
 
@@ -6209,9 +6223,9 @@ let en = board.drv_en;
 task brake_bridge(pwm: Saturating<Pwm3>) { pwm.duty([0%, 0%, 0%]) commit at tim1.update; }
 run brake_bridge(pwm) every 10ms budget 20us;
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns, duty: 50%);
-let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 100ns..=120ns, duty: 50%);
-let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 100ns..=120ns, duty: 50%);
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns, duty: 50%);
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns, duty: 50%);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns, duty: 50%);
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 ```
 
@@ -6291,7 +6305,7 @@ at = "src/board.cup:11:5"
 message_contains = ["cuprite:t.progress.vbus_clamp"]
 witness = { row = "cuprite:t.progress.vbus_clamp" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -6351,7 +6365,7 @@ at = "src/board.cup:13:5"
 message_contains = ["cuprite:t.duty_max.i_a"]
 witness = { row = "cuprite:t.duty_max.i_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -6470,7 +6484,7 @@ at = "src/board.cup:6:16"
 message_contains = ["fet_40v_onepoint", "qg"]
 witness = { part = "q", polarity = "idrive_n", strength = "60mA", corner = "hot" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -6519,7 +6533,7 @@ at = "src/board.cup:11:38"
 message_contains = ["drv", "t_rst", "8us..=40us"]
 witness = { part = "drv", t = "50us", band = "8us..=40us" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -6642,7 +6656,7 @@ at = "src/board.cup:8:12"
 message_contains = ["br", "rds_on", "v_ds_trip"]
 witness = { bridge = "br" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -6700,7 +6714,20 @@ at = "src/board.cup:11:5"
 message_contains = ["enc_a"]
 witness = { net = "enc_a" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
+```
+
+refuse/lithos.toml:
+```toml
+edition = "0.1"
+[cuprite]
+version = "0.5"
+```
+accept/lithos.toml:
+```toml
+edition = "0.1"
+[cuprite]
+version = "0.5"
 ```
 
 refuse/src/board.cup:
@@ -6753,7 +6780,7 @@ at = "src/board.cup:12:15"
 message_contains = ["tvs", "load_dump_5b"]
 witness = { event = "load_dump_5b", part = "tvs" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -6810,7 +6837,7 @@ at = "src/board.cup:11:5"
 message_contains = ["reverse", "vin"]
 witness = { event = "reverse", port = "vin" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -6862,7 +6889,7 @@ at = "src/board.cup:11:75"
 message_contains = ["pulse_4_crank", "uvlo"]
 witness = { event = "pulse_4_crank" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -6914,7 +6941,7 @@ at = "src/board.cup:11:5"
 message_contains = ["vin", "source"]
 witness = { port = "vin" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -6929,7 +6956,7 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    port vin: Power.dc.in { supply_event from tables.fx_events [load_dump_58v] }
+    port vin: Power.dc.in { supply_event from tables.fx_events [load_dump_58v_unsourced] }
 }
 ```
 
@@ -6965,7 +6992,7 @@ at = "src/t.qz:2:82"
 message_contains = ["hard_fault", "break"]
 witness = { row = "cuprite:t.hard_fault" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7084,7 +7111,7 @@ at = "src/board.cup:15:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C51501", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -7112,7 +7139,7 @@ board t rev a {
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ground gnd { r_hb.p2 }
-    net hb: analog { mcu.pb1, fpga_if.hb, fpga.b0_1, r_hb.p1 }   // fpga_if.hb is the foc module's role heartbeat port; r_hb pulls it low
+    net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }   // fpga_if.hb is the foc module's role heartbeat port; r_hb pulls it low
     require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
 }
 ```
@@ -7133,7 +7160,7 @@ board t rev a {
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ground gnd { r_hb.p2 }
-    net hb: analog { mcu.pb1, fpga_if.hb, fpga.b0_1, r_hb.p1 }
+    net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
     require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
@@ -7155,7 +7182,7 @@ at = "src/board.cup:17:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C51501", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -7184,7 +7211,7 @@ board t rev a {
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ground gnd { r_hb.p2 }
-    net hb: analog { mcu.pb1, fpga.b0_2, r_hb.p1 }
+    net hb: push_pull { mcu.pb1 as gpio.out, fpga.b0_2, r_hb.p1 }
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
 ```
@@ -7206,7 +7233,7 @@ board t rev a {
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
     ground gnd { r_hb.p2 }
-    net hb: analog { mcu.pb1, fpga_if.hb, fpga.b0_1, r_hb.p1 }
+    net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
 ```
@@ -7227,7 +7254,7 @@ at = "src/board.cup:10:5"
 message_contains = ["hard_fault", "br", "v0"]
 witness = { board = "t" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7276,7 +7303,7 @@ at = "src/board.cup:8:5"
 message_contains = ["br", "hard_fault"]
 witness = { board = "t", bridge = "br" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7324,7 +7351,7 @@ at = "src/board.cup:8:12"
 message_contains = ["br", "t_sc_withstand"]
 witness = { bridge = "br" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/carries/carries.toml:
@@ -7382,7 +7409,7 @@ at = "src/board.cup:13:9"
 message_contains = ["pulse_4_crank", "inha", "off"]
 witness = { port = "vin", event = "pulse_4_crank", net = "inha" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7440,7 +7467,7 @@ at = "src/board.cup:11:100"
 message_contains = ["j_rotor", "hematite:arm.rotor.dynamics"]
 witness = { field = "inertia" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7491,7 +7518,7 @@ at = "src/board.cup:11:5"
 message_contains = ["p", "valid"]
 witness = { plant = "p" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 ```
 
 refuse/src/board.cup:
@@ -7602,7 +7629,7 @@ at = "src/board.cup:12:5"
 message_contains = ["cuprite:t.temp_assumed.drv"]
 witness = { row = "cuprite:t.temp_assumed.drv" }
 [accept]
-allow = ["C53722", "C53808", "R26301"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]
 ```
 
 refuse/carries/carries.toml:
@@ -7666,7 +7693,7 @@ at = "src/board.cup:12:35"
 message_contains = ["drv", "theta_jp"]
 witness = { part = "drv", missing = "thermal.theta_jp" }
 [accept]
-allow = ["C53722", "C53808", "R26301"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]
 ```
 
 refuse/carries/carries.toml:

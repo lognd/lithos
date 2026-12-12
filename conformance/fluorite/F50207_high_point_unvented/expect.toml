@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50207_high_point_unvented/
+schema = 1
+code = "F50207"
+slug = "high_point_unvented"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:21:12"
+message_contains = ["up", "air_vent"]
+witness = { pipe = "up" }
+[accept]
+allow = []

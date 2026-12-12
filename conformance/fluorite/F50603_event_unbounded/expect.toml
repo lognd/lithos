@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50603_event_unbounded/
+schema = 1
+code = "F50603"
+slug = "event_unbounded"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:8:19"
+message_contains = ["slam", "cooler", "passage"]
+witness = { event = "slam", element = "cooler" }
+[accept]
+allow = []

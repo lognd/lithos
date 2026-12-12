@@ -1,0 +1,12 @@
+schema = 1
+code = "C53701"
+slug = "settle_window"
+emitter = "galena"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:45:37"
+message_contains = ["duty_lim", "window"]
+witness = { window = "1.136us", needed = "2.76us" }
+[accept]
+allow = []

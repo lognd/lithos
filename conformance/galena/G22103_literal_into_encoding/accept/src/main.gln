@@ -1,0 +1,5 @@
+module gcount(q: out gray<4>) on sys {
+    state g: gray<4> = gray.encode(0);
+    g = g.next();
+    q = g;
+}

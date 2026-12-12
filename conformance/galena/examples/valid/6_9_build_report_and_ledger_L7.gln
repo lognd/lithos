@@ -1,0 +1,3 @@
+// policy and budget { .. } as declared in 6.7 and 6.11
+require fmax_met: timing.slack(sys) >= 0.5ns evidence derived vendor.pnr(top);   // the ECP5 kit timing_margin at 100 MHz
+// no hold_met line: on the ECP5 kit hold is a derived report-level claim (hold_reported: unsupported, below)

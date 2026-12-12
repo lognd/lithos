@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52302_instrument_uncalibrated/
+schema = 1
+code = "H52302"
+slug = "instrument_uncalibrated"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:25:5"
+message_contains = ["rad_g", "2026-01-01"]
+witness = { instrument = "rad_g", expired = "2026-01-01" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52104_bend_below_min/
+schema = 1
+code = "H52104"
+slug = "bend_below_min"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:9"
+message_contains = ["bend_1", "0.5mm", "bend_r_min(1.5mm)"]
+witness = { edge = "bracket_s.bend_1", r = "0.4mm..=0.6mm", min = "1.5mm" }
+[accept]
+allow = []

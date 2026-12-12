@@ -1,0 +1,17 @@
+schema = 1
+code = "G40302"
+slug = "comb_path_unassigned"
+emitter = "galena"
+stage = 4
+[[refuse]]
+at = "src/main.gln:1:62"
+message_contains = ["x"]
+witness = {}
+[[refuse]]
+code = "G40302"
+slug = "comb_path_unassigned"
+at = "src/main.gln:1:77"
+message_contains = ["x"]
+witness = {}
+[accept]
+allow = []

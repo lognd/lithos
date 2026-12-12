@@ -1,0 +1,11 @@
+schema = 1
+code = "G20401"
+slug = "model_type_in_impl"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:24"
+message_contains = ["list<u8, 4>", "impl"]
+witness = {}
+[accept]
+allow = []

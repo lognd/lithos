@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52502_field_unsourced/
+schema = 1
+code = "F52502"
+slug = "field_unsourced"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:20:92"
+message_contains = ["p1.speed", "source"]
+witness = { field = "p1.speed" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51405_sink_path_unguaranteed/
+schema = 1
+code = "F51405"
+slug = "sink_path_unguaranteed"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:13:9"
+message_contains = ["tab", "coast", "below_box"]
+witness = { node = "tab", state = "coast" }
+[accept]
+allow = []

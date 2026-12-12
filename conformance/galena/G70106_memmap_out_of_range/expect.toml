@@ -1,0 +1,11 @@
+schema = 1
+code = "G70106"
+slug = "memmap_out_of_range"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:7:5"
+message_contains = ["uart0", "12"]
+witness = {}
+[accept]
+allow = []

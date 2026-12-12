@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50902_barometric_pressure_missing/
+schema = 1
+code = "F50902"
+slug = "barometric_pressure_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:18:63"
+message_contains = ["res", "p_ref"]
+witness = { use = "res.vented" }
+[accept]
+allow = []

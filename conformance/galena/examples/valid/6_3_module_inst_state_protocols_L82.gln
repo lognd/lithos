@@ -1,0 +1,2 @@
+mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw] read_during_write .old;
+mem xbuf: mem<u8, 512> kind .block read_latency 1cycles ports [w at a, r at b] read_during_write .refused;

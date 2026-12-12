@@ -200,7 +200,7 @@ module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step
     encloses within(derived);
 ```
 - Fixtures: `refuse/carries/cuprite_esc_f_drive_a_fit2.json` (`Plant@1`, `Fit@1`); `step_dom` at 100 MHz.
-- Expected: `G50301 solver_step_overrun`, layer galena stage 5 (solver lowering budget), emitter `galena`, at `src/main.gln:2:82`.
+- Expected: `G50301 solver_step_overrun`, layer galena stage 5 (solver lowering budget), emitter `galena`, at `src/main.gln:2:85`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step_dom side plant
@@ -216,7 +216,7 @@ slug = "solver_step_overrun"
 emitter = "galena"
 stage = 5
 [[refuse]]
-at = "src/main.gln:2:82"
+at = "src/main.gln:2:85"
 message_contains = ["latency", "ts"]
 witness = { latency_cycles = "40", budget_cycles = "10" }
 [accept]
@@ -2332,7 +2332,7 @@ module xbuf_m(q: out u8) on sys {
 }
 ```
 - Fixtures: the fabric fixture (`sys` 100MHz, `cap` 200MHz, reset group `all_rst`).
-- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:86`.
+- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:88`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module xbuf_m(q: out u8) on sys {
@@ -2349,7 +2349,7 @@ slug = "read_during_write_across_domains"
 emitter = "galena"
 stage = 6
 [[refuse]]
-at = "src/main.gln:2:86"
+at = "src/main.gln:2:88"
 message_contains = ["xbuf", "read_during_write .refused"]
 witness = {}
 [accept]

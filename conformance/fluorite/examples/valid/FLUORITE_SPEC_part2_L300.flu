@@ -1,0 +1,14 @@
+system chip_check {
+    boundary {
+        temp_amb: 0degC..=40degC source "room spec r1",
+        states: [on],
+    }
+    demand keep: Demand over boundary.states {
+        hold: <= 85degC at chip;
+        sink: boundary.temp_amb;
+    }
+    thermal path refines keep {
+        node chip { q: 0W..=5W source "regulator datasheet, worst-case dissipation" };
+        chip -> g(0.4166[W/K]..=0.5556[W/K] source "heatsink datasheet: 1.8..2.4 K/W, natural convection") -> boundary.temp_amb;
+    }
+}

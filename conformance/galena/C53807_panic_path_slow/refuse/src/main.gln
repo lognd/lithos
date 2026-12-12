@@ -1,0 +1,176 @@
+use cuprite:esc_f@r1.board_netlist as board;     // a board subject always carries its revision (lithos 2.4)
+use cuprite:esc_f@r1.pin_map as pins;            // read by the generated constraints (6.10); the program names no pin
+use cuprite:esc_f@r1.power_modes as modes;       // drive(f_pwm 20kHz, align .center) (CANON K2, K14)
+use esc_f_bus.{Axil, link};                      // workspace package: proto Axil (with its model, 6.5) and the register-link slave
+use esc_f_math.{clarke, park, ipark, svm};       // workspace package: four combinational `fn`s, signatures below the program
+use std.Enable;
+
+carry interface: Interface role value {          // an authored literal: computed_from [] (CANON K8, K36)
+    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
+    btn_rst: in bool io_standard lvcmos33 role reset source "reset supervisor output",
+    hb: in bool io_standard lvcmos33 role heartbeat source "MCU heartbeat, CANON K37",
+    bus_sck: in bool io_standard lvcmos33, bus_cs_n: in bool io_standard lvcmos33, bus_mosi: in bool io_standard lvcmos33,
+    bus_miso: out bool io_standard lvcmos33 drive 8mA,
+    adc_sck: out bool io_standard lvcmos33 drive 8mA, adc_cs_n: out bool io_standard lvcmos33, adc_mosi: out bool io_standard lvcmos33,
+    adc_miso: in bool io_standard lvcmos33,
+    enc_a: in bool io_standard lvcmos33, enc_b: in bool io_standard lvcmos33,
+    gates: out bits<6> io_standard lvcmos33 drive 8mA source "bit 2k = leg k high, bit 2k+1 = leg k low",
+    brake: out bits<2> io_standard lvcmos33 drive 8mA source "bit 0 = chopper high, bit 1 = chopper low",
+    irq: out bool io_standard lvcmos33,
+    source "esc_f ICD r1",
+}
+
+fabric {
+    clocks: { sys: board.osc at 100MHz via pll buffer global,
+              cap: board.osc at 200MHz via pll buffer global },   // one PLL: related (recorded), still crossed (6.7)
+    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles,
+             cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    target: lattice.ecp5@0,
+}
+reset_group all_rst { sys_rst, cap_rst }
+policy { ..std.policy, transfer.on_full: explicit, waivers: 0, dep_waivers: 0 }
+budget { lut: 12_000, ff: 9000, bram: 8, dsp: 16, fmax: 100MHz }
+
+enum Step { .idle, .clarke, .park, .err, .prod, .acc, .out, .ipark, .svm, .clamp }
+
+module foc_current(bus: Axil, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b),
+                   hb: bool at async(hb) role heartbeat,
+                   adc_sck: out bool, adc_cs_n: out bool, adc_mosi: out bool, adc_miso: bool at async(adc_miso),
+                   gates: out bits<6>, brake: out bits<2>,
+                   irq: out bool irq level clear regs.flags) on sys side controller {
+    regmap regs on bus {
+        id_ref, iq_ref: rw q<3,12> commit at loop.sample group refs reset_on wd.trip;
+        kp, ki:         rw q<4,12> commit at loop.sample group gains reset_on wd.trip;
+        theta_off:      rw dturn<16> commit at loop.sample reset_on wd.trip;                      // electrical zero, written by firmware after alignment
+        duty_lim:       rw uq<0,16> in 0.0..=0.88 = 0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
+        brake_duty:     rw uq<0,16> = 0.0 commit at pwm.valley reset_on wd.trip;
+        enable:         rw Enable = .disabled commit at pwm.valley reset_on wd.trip;              // CANON K37: reset .disabled, returned there by the trip
+        flags:          rw Flags;                                                                // w1c: tripped, enc_skip, overrun
+    }
+    model {                                                                      // the algorithm as two atomic actions; no sequencing
+        state meas: [2]q<3,12> = [0.0, 0.0] reset_on [wd.trip];                  // i_a, i_b of the last conversion
+        state sn, cs: q<2,14> = 0.0 reset_on [wd.trip];                          // sine and cosine latched with it
+        state integ_d, integ_q: q<8,24> = 0.0 reset_on [wd.trip] sat(-4.0, 4.0); // init 0 at domain reset; the trip is the loop's mode entry (6.4 state lifecycle)
+        action hold when wd.trip or regs.enable != .enabled { meas = [0.0, 0.0]; sn = 0.0; cs = 0.0; integ_d = 0.0; integ_q = 0.0; }   // bridge off: G70303 state_runs_while_off
+        action step when adc.sample.valid and regs.enable == .enabled and not wd.trip {                                        // a written PI law per axis (its integrator narrows with `.trunc`), anti-windup clamp by the saturation `sat(-4.0, 4.0)` of its state
+            let m = adc.sample orelse meas; meas = m; sn = trig.sin; cs = trig.cos; let i_dq = park(clarke(m), trig.sin, trig.cos);
+            integ_d = (integ_d + regs.ki * (regs.id_ref - i_dq[0])).to(q<8,24>, .sat, .trunc);
+            integ_q = (integ_q + regs.ki * (regs.iq_ref - i_dq[1])).to(q<8,24>, .sat, .trunc);
+        }
+        invariant integ_bounded: integ_d.abs() <= 4.0 and integ_q.abs() <= 4.0;
+    }
+    impl refines model map { meas = i_ab, sn = sin_h, cs = cos_h, integ_d = acc_d, integ_q = acc_q } at loop.step_done {
+        inst pwm  = std.carrier#(mode: modes.drive)();                           // events pwm.valley, pwm.peak
+        inst wd   = std.heartbeat_watchdog#(t_wd: 900_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);   // 9 ms at 100 MHz
+        inst adc  = std.spi_adc#(facet: board.adc0, f_sck: 20MHz)(sck: adc_sck, cs_n: adc_cs_n, mosi: adc_mosi, miso: adc_miso, start: loop.sample);   // the part facet through the board_netlist alias
+        inst loop = std.sampler#(carrier: pwm, lead: 0s)(done: st == .clamp);   // loop.sample, loop.step_done
+        inst enc  = std.quadrature#(shift: 2)(a: enc_a, b: enc_b);               // 4096-line encoder; enc.theta: turn<16> mechanical
+        let theta_e = enc.theta * 7 + regs.theta_off;                            // electrical angle: 7 pole pairs, wraps; turn<16> + dturn<16>
+        inst trig = std.sincos#(addr_bits: 10)(theta: theta_e);                       // trig.sin, trig.cos: q<2,14>, one cycle behind theta_e
+
+        state st: Step = .idle;                                                  // the step sequencer: at most one multiplier layer or one add-and-saturate per state
+        state i_ab, i_albe, i_dq: [2]q<3,12> = [0.0, 0.0];
+        state sin_h, cos_h: q<2,14> = 0.0;
+        state acc_d, acc_q: q<8,24> = 0.0;
+        state e_dq: [2]q<4,12> = [0.0, 0.0]; state prod_i, prod_p: [2]q<8,24> = [0.0, 0.0];
+        state v_dq, v_albe: [2]q<2,14> = [0.0, 0.0];
+        state duty_raw, duty: [3]uq<0,16> = [0.0, 0.0, 0.0];
+        state irq_q: bool = false;
+
+        match st {
+            .idle   => { if adc.sample.valid { i_ab = adc.sample orelse i_ab; sin_h = trig.sin; cos_h = trig.cos; st = .clarke; } },
+            .clarke => { i_albe = clarke(i_ab); st = .park; },
+            .park   => { i_dq = park(i_albe, sin_h, cos_h); st = .err; },
+            .err    => { e_dq = [regs.id_ref - i_dq[0], regs.iq_ref - i_dq[1]]; st = .prod; },   // q<3,12> - q<3,12> is q<4,12>
+            .prod   => { prod_i = [regs.ki * e_dq[0], regs.ki * e_dq[1]]; prod_p = [regs.kp * e_dq[0], regs.kp * e_dq[1]]; st = .acc; },   // q<4,12> * q<4,12> is q<8,24>
+            .acc    => { acc_d = (acc_d + prod_i[0]).to(q<8,24>, .sat, .trunc).max(-4.0).min(4.0);   // q<8,24> + q<8,24> is q<9,24>; narrowed, then the anti-windup clamp
+                         acc_q = (acc_q + prod_i[1]).to(q<8,24>, .sat, .trunc).max(-4.0).min(4.0); st = .out; },
+            .out    => { v_dq = [(prod_p[0] + acc_d).to(q<2,14>, .sat, .round_half_even), (prod_p[1] + acc_q).to(q<2,14>, .sat, .round_half_even)]; st = .ipark; },
+            .ipark  => { v_albe = ipark(v_dq, sin_h, cos_h); st = .svm; },
+            .svm    => { duty_raw = svm(v_albe); st = .clamp; },
+            .clamp  => { for k in 0..3 { duty[k] = duty_raw[k].min(regs.duty_lim); } st = .idle; },   // the clamp the K2 proof reads; `done` is true in this cycle
+        }
+        if wd.trip or regs.enable != .enabled { st = .idle; i_ab = [0.0, 0.0]; i_albe = [0.0, 0.0]; i_dq = [0.0, 0.0]; sin_h = 0.0; cos_h = 0.0; e_dq = [0.0, 0.0]; prod_i = [0.0, 0.0]; prod_p = [0.0, 0.0];
+            acc_d = 0.0; acc_q = 0.0; v_dq = [0.0, 0.0]; v_albe = [0.0, 0.0]; duty_raw = [0.0, 0.0, 0.0]; duty = [0.0, 0.0, 0.0]; }   // bridge off: the duty cone holds its reset values (G70303 state_runs_while_off); last assignment wins
+
+        inst ph_a = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: duty[0], kill: wd.trip, enable: regs.enable == .enabled);
+        inst ph_b = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: duty[1], kill: wd.trip, enable: regs.enable == .enabled);
+        inst ph_c = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: duty[2], kill: wd.trip, enable: regs.enable == .enabled);
+        inst br_b = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.brake_duty, kill: wd.trip, enable: regs.enable == .enabled);
+        gates = ph_c.lo.as_bits() ++ ph_c.hi.as_bits() ++ ph_b.lo.as_bits() ++ ph_b.hi.as_bits() ++ ph_a.lo.as_bits() ++ ph_a.hi.as_bits();   // bit 0 = ph_a.hi (6.2 `++`, MSB first); wiring, so the outputs stay registered (6.10)
+        brake = br_b.hi.as_bits() ++ br_b.lo.as_bits();   // bit 1 (chopper low, the sinking switch) = br_b.hi, the duty output; bit 0 (chopper high) = its complement (cuprite 7.3, net role brake_sink)
+        regs.flags.tripped.hw_set(wd.trip);
+        regs.flags.enc_skip.hw_set(enc.skips);
+        regs.flags.overrun.hw_set(loop.overrun and regs.enable == .enabled and not wd.trip);   // no step runs while off (6.11.1.5): not an overrun
+        irq_q = regs.flags.tripped.value or regs.flags.enc_skip.value or regs.flags.overrun.value;
+        irq = irq_q;                                                             // a pin-bound output is driven by a register (6.10)
+    }
+}
+layout Flags: u32 { tripped: bool w1c, enc_skip: bool w1c, overrun: bool w1c, _: u29 }
+
+inst bus_link = link#(f_sck_max: 10MHz)(sck: board.bus_sck, cs_n: board.bus_cs_n, mosi: board.bus_mosi, miso: board.bus_miso) on sys;   // oversampled in sys, every input through ff_sync (6.7, 6.10)
+inst ctl = foc_current(bus: bus_link.bus, enc_a: board.enc_a, enc_b: board.enc_b, hb: board.hb,
+                       adc_sck: board.adc_sck, adc_cs_n: board.adc_cs_n, adc_mosi: board.adc_mosi, adc_miso: board.adc_miso,
+                       gates: board.gates, brake: board.brake, irq: board.irq) on sys;
+carry regmap = ctl.regs.schema();           // galena:foc_current.regmap (quartzite: `use galena:foc_current.regmap as regs;`)
+
+require fmax_met: timing.slack(sys) >= 0.5ns evidence derived vendor.pnr(foc_current);   // the kit's timing_margin, 5 percent of 10 ns (6.9); hold is a derived report-level claim on this kit
+
+test loop_steps for ctl runs [twin(impl)] {
+    drive regs.enable: step(.disabled -> .enabled, at: 1us); expect stepped: count(loop.step_done) in 1..=2 within (6000cycles at sys);   // enable commits at the first valley after 1us (at most 4998 cycles); the step ends adc.t_frame plus 10 cycles later
+}
+
+test pi_step for ctl runs [twin(model), twin(impl)] {        // covers action `step`: an expectation on the state it writes (6.4)
+    drive regs.id_ref: seq(1.0);
+    drive regs.ki: seq(0.5);
+    drive regs.enable: step(.disabled -> .enabled, at: 1us);   // the .wr pulse of the change clears wd (6.8; a `for ctl` run is out of reset from edge 0, 6.9); a disabled loop holds
+    expect integ_two_steps: model.integ_d == 1.0 within (11000cycles at sys);         // undriven adc_miso reads 0 A, so each step adds ki * (1.0 - 0) = 0.5
+}
+
+test integ_held_while_disabled for ctl runs [twin(model), twin(impl)] {   // covers action `hold`: enable never written; on twin(impl) the refinement monitor at loop.step_done refutes a sequencer that runs while off; the reset after an enabled period is the one-step check of G70303 state_runs_while_off (6.11.1.5)
+    drive regs.id_ref: seq(1.0);
+    drive regs.ki: seq(0.5);
+    expect held: count((model.integ_d != 0.0).rose()) in 0..=0 within (11000cycles at sys);
+}
+
+test reset_skew_safe runs [twin(impl)] {                     // closes the reset_skew entry of reset_group all_rst (chapter 11, 11.4)
+    fault all_rst: reset_skew(3cycles at sys) at (50cycles at sys);
+    expect gates_stay_off: count((ctl.gates != 0b000000).rose()) in 0..=0 within (400cycles at sys);
+}
+
+test loop_inputs_survive_faults for ctl runs [twin(impl)] {   // closes glitch and metastable of the synchronizers in wd, enc and adc (N14-L56: each fault changes a first-stage sample)
+    drive hb: step(false -> true, at: 0.4us);                 // a beat at edge 40: wd's counter restarts
+    drive regs.enable: step(.disabled -> .enabled, at: 0.5us);  // edge 50: the .wr pulse clears the trip (6.11.1.4); commit waits for the first valley, after the run
+    drive enc_a: step(false -> true, at: 0.6us);              // edge 60: one count up (a leads b, 6.11.1.7)
+    drive enc_b: step(false -> true, at: 0.8us);              // edge 80: a second count up, so the unfaulted theta is 2 x 2^2 = 8 LSB
+    drive adc_miso: step(false -> true, at: 1us);             // edge 100: the latest drive edge, the anchor of every within bound
+    fault hb: metastable(settle: 1cycles at sys) at (40cycles at sys);
+    fault enc_a: metastable(settle: 1cycles at sys) at (60cycles at sys);
+    fault enc_b: metastable(settle: 1cycles at sys) at (80cycles at sys);
+    fault adc_miso: metastable(settle: 1cycles at sys) at (100cycles at sys);
+    fault hb: glitch(width: 1.5cycles at sys) at (120cycles at sys);        // 1.5 cycles: present at one or two edges whatever the seed
+    fault enc_a: glitch(width: 1.5cycles at sys) at (140cycles at sys);     // a low pulse on a high pin (6.9): one count and the opposite count
+    fault enc_b: glitch(width: 1.5cycles at sys) at (160cycles at sys);
+    fault adc_miso: glitch(width: 1.5cycles at sys) at (180cycles at sys);
+    expect theta_kept: enc.theta.as_bits() == 0x0008 after 3us;            // the unfaulted angle, from edge 300 to the end
+    expect trip_low: not wd.trip after 1us;                                 // the unfaulted trip: low from the enable write on
+    expect gates_off: count((gates != 0b000000).rose()) in 0..=0 within (400cycles at sys);   // the unfaulted gates: enable has not committed (adc_miso reaches them through the duty cone)
+}
+
+test trip_holds_through_bus_and_reset_faults runs [twin(impl)] {   // whole design: closes glitch and metastable of the bus_link synchronizers and the sys reset synchronizer on btn_rst (the cap one has no reader and no entry, 6.9)
+    drive board.btn_rst: step(true -> false, at: 0.3us);      // reset released at edge 30
+    drive board.bus_sck: step(false -> true, at: 0.5us);
+    drive board.bus_mosi: step(false -> true, at: 0.6us);
+    drive board.bus_cs_n: step(false -> true, at: 0.7us);     // edge 70: the anchor; no frame has the bits of a transfer
+    fault board.btn_rst: metastable(settle: 1cycles at sys) at (30cycles at sys);
+    fault board.bus_sck: metastable(settle: 1cycles at sys) at (50cycles at sys);
+    fault board.bus_mosi: metastable(settle: 1cycles at sys) at (60cycles at sys);
+    fault board.bus_cs_n: metastable(settle: 1cycles at sys) at (70cycles at sys);
+    fault board.bus_sck: glitch(width: 1.5cycles at sys) at (120cycles at sys);
+    fault board.bus_mosi: glitch(width: 1.5cycles at sys) at (140cycles at sys);
+    fault board.bus_cs_n: glitch(width: 1.5cycles at sys) at (160cycles at sys);
+    fault board.btn_rst: glitch(width: 0.3cycles at sys) at (200cycles at sys);   // a reset-role glitch always asserts reset_sync for its stretch (6.9)
+    expect no_write: count(ctl.regs.enable.wr.rose()) in 0..=0 within (400cycles at sys);   // the unfaulted bus: no register write
+    expect stays_tripped: count(ctl.wd.trip.fell()) in 0..=0 within (400cycles at sys);    // the unfaulted trip: asserted from reset, no enable written
+    expect gates_stay_off: count((ctl.gates != 0b000000).rose()) in 0..=0 within (400cycles at sys);
+}

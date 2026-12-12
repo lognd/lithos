@@ -1,0 +1,3 @@
+module enc_any(a: bool at async(enc_a), b: bool at async(enc_b), q: out bool) on sys {
+    q = ff_sync#(stages: 2, dst: sys)(a, init: false, reset: dst) or ff_sync#(stages: 2, dst: sys)(b, init: false, reset: dst);
+}

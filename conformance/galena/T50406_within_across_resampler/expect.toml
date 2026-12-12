@@ -1,0 +1,12 @@
+schema = 1
+code = "T50406"
+slug = "within_across_resampler"
+emitter = "galena"
+stage = 5
+emitter_stage = 3
+[[refuse]]
+at = "src/main.gln:1:20"
+message_contains = ["resampler"]
+witness = {}
+[accept]
+allow = []

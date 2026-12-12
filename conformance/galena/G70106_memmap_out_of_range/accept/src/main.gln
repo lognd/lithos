@@ -1,0 +1,8 @@
+layout Ctrl: u32 { enable: bool, _: u31 }
+regmap Uart {
+    ctrl: rw Ctrl;
+    data: wo u8 @ 0x10;
+}
+memmap soc on Apb3 {
+    uart0: Uart base 0x400;
+}

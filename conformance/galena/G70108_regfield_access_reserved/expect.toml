@@ -1,0 +1,11 @@
+schema = 1
+code = "G70108"
+slug = "regfield_access_reserved"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:1:30"
+message_contains = ["w1s", "kick"]
+witness = {}
+[accept]
+allow = []

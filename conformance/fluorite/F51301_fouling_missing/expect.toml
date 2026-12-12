@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51301_fouling_missing/
+schema = 1
+code = "F51301"
+slug = "fouling_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:22:12"
+message_contains = ["cooler", "fouling"]
+witness = { element = "cooler" }
+[accept]
+allow = []

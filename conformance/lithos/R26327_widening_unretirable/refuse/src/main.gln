@@ -1,0 +1,1 @@
+unmodelled sw_eps { intra: dyn on i_abc = band(0..=ts * slew.wc) source("step boundary") retire: closed(derived) }   // authored by hand

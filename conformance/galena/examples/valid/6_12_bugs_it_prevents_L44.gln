@@ -1,0 +1,55 @@
+layout Ctrl: u32 { enable: bool, _: u31 }
+layout Status: u32 { running: bool, tripped: bool, _: u30 }
+layout Irq: u32 { tripped: bool w1c, _: u31 }
+regmap Pwm { ctrl: rw Ctrl; status: ro Status; duty: rw u16; irq: rw Irq; }   // duty sits in a u32 stride, upper 16 bits read zero; fields are declarations and end with `;` (6.8)
+
+enum Phase { .idle, .run, .trip }
+
+module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool irq level clear regs.irq.tripped) on sys {
+    model {
+        state running: bool = false;
+        state tripped: bool = false;
+        action enable  when regs.ctrl.enable and not running and not tripped { running = true; }
+        action disable when not regs.ctrl.enable and (running or tripped) { running = false; tripped = false; }
+        action trip    when running and fault                            { running = false; tripped = true; }
+        invariant exclusive: not (running and tripped);
+    }
+    impl refines model map { running = phase == .run, tripped = phase == .trip, } {
+        state phase: Phase = .idle;
+        state count: u16 wrap = 0;
+        count +%= 1;
+        match phase {
+            .idle => { if regs.ctrl.enable { phase = .run; } },
+            .run  => { if fault { phase = .trip; } else if not regs.ctrl.enable { phase = .idle; } },
+            .trip => { if not regs.ctrl.enable { phase = .idle; } },
+        }
+        regs.status = Status(running: phase == .run, tripped: phase == .trip);
+        regs.irq.tripped.hw_set(phase == .trip);
+        trip_irq = regs.irq.tripped.value;
+        out_a = (phase == .run) and (count < regs.duty) and (not fault);
+    }
+}
+
+test trip_trips for p runs [sim, twin(model), twin(impl)] {
+    drive regs.ctrl.enable: seq(true);
+    drive fault: seq(false, false, true);
+    expect tripped: model.tripped == true within 3cycles;
+}
+
+test trip_stops_pwm for p runs [twin(impl)] {
+    drive regs.ctrl.enable: seq(true);
+    drive regs.duty: seq(60000);
+    drive fault: seq(false, false, true);
+    expect stops: out_a == false within 1cycles;
+}
+
+test disable_stops for p runs [sim, twin(model), twin(impl)] {
+    drive regs.ctrl.enable: seq(true, true, false);
+    expect off: model.running == false within 2cycles;
+}
+
+test disable_stops_pwm for p runs [twin(impl)] {
+    drive regs.duty: seq(60000);
+    drive regs.ctrl.enable: seq(true, true, false);
+    expect off: out_a == false within 2cycles;
+}

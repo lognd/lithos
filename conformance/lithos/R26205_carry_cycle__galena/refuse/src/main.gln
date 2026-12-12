@@ -1,0 +1,1 @@
+carry t_after_valley: Register computed_from [cuprite:esc_f.i_a.duty_max_allowed] = 1.5us;   // duty_max_allowed lists board.t_after_valley

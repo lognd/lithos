@@ -1,0 +1,3 @@
+module kick_x(kick: bool at cap, kick_s: out bool) on sys {
+    kick_s = pulse_sync#(stages: 2, dst: sys)(kick, reset: group);   // spacing of a port input is not provable
+}

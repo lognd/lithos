@@ -1,0 +1,5 @@
+# The pinned toolchain is the MSRV (lithos 14.1.1, U-D6); `rust-version` in Cargo.toml equals it.
+[toolchain]
+channel = "1.98.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -1,0 +1,11 @@
+schema = 1
+code = "G22107"
+slug = "bool_compared"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:9"
+message_contains = ["==", "not a"]
+witness = {}
+[accept]
+allow = []

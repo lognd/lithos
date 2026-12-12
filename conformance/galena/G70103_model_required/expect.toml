@@ -1,0 +1,11 @@
+schema = 1
+code = "G70103"
+slug = "model_required"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:1:8"
+message_contains = ["ctrl", "regmap", "model"]
+witness = {}
+[accept]
+allow = ["G70102"]

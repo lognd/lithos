@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50601_op_point_not_unique/
+schema = 1
+code = "F50601"
+slug = "op_point_not_unique"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:18:13"
+message_contains = ["loop", "run", "unique", "head_not_falling"]
+witness = { flownet = "loop", state = "run" }
+[accept]
+allow = []

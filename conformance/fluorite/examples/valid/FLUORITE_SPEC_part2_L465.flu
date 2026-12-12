@@ -1,0 +1,33 @@
+use cuprite:esc_a@r1.temp_assumed as ta;
+use hematite:esc_sink.conductances as k_mech;
+use hematite:esc_sink.part_temp as pt;
+
+system esc_cooling {
+    boundary {
+        temp_amb: -20degC..=50degC source "product spec 4.2 (outside air)",
+        absorbed_flux: 0[W/m^2] source "product spec 4.2: shaded mounting, no direct sun and no hot neighbour",
+        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+    }
+    demand keep_cool: Demand over boundary.states {
+        cool: ta[q] at tab;           // the six FETs (the cuprite part array is named q, for transistor; not the heat field q: of 8.0) lumped on the node tab (hypothesis lumped(tab)); each is read at tab.q[k], which coincides with tab
+        cool: ta[drv, mcu] at pcb;    // board parts on the board node
+        hold: pt.pad at [k_mech.q0_to_sink.nodes, k_mech.q1_to_sink.nodes, k_mech.q2_to_sink.nodes,
+                         k_mech.q3_to_sink.nodes, k_mech.q4_to_sink.nodes, k_mech.q5_to_sink.nodes];
+        sink: boundary.temp_amb;
+    }
+    thermal housing refines keep_cool {
+        node tab;  node hs;  node pcb;  node air;  node wall;
+        assumed(thermally_isolated, nodes: [tab, pcb], because: "power copper and logic copper are separated by a routed slot, layout r1; lateral path under 0.02 W/K by hand estimate", expires: "2027-06-30");
+        ta[q] -> tab;
+        tab -> k_mech.q0_to_sink -> hs;  tab -> k_mech.q1_to_sink -> hs;  tab -> k_mech.q2_to_sink -> hs;   // six parallel paths,
+        tab -> k_mech.q3_to_sink -> hs;  tab -> k_mech.q4_to_sink -> hs;  tab -> k_mech.q5_to_sink -> hs;   // one per FET column
+        hs -> g(0.30[W/K]..=0.50[W/K] source "heatsink datasheet fig 2, natural convection, vertical fins, 5..80 K rise", valid: { d_temp: 5ddegC..=80ddegC }) -> boundary.temp_amb;
+        hs -> k_mech.sink_to_wall -> wall;
+        ta[drv, mcu] -> pcb;
+        pcb -> g(0.8[W/K]..=1.2[W/K] source "board 60x80 mm both faces, h 2..3 W/(m^2*K), vendor app note", valid: { d_temp: 1ddegC..=40ddegC }) -> air;
+        pcb -> k_mech.pcb_to_wall -> wall;
+        air -> convect(area: 0.06[m^2], h: 1.0[W/(m^2*K)]..=7.0[W/(m^2*K)] source "natural convection, vertical plate band; enclosure drawing r1 (area)", valid: { d_temp: 0.5ddegC..=40ddegC }) -> wall;
+        wall -> convect(area: 0.08[m^2], h: 1.0[W/(m^2*K)]..=7.0[W/(m^2*K)] source "as above", valid: { d_temp: 0.5ddegC..=40ddegC }) -> boundary.temp_amb;
+        wall -> radiate(area: 0.08[m^2], emissivity: 0.85..=0.90, view: 1.0 source "black anodised, hematite finish row; convex wall with no facing surface, enclosure drawing r1", to: boundary.temp_amb) -> boundary.temp_amb;
+    }
+}

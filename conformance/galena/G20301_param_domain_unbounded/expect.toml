@@ -1,0 +1,11 @@
+schema = 1
+code = "G20301"
+slug = "param_domain_unbounded"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:21"
+message_contains = ["n", "where"]
+witness = {}
+[accept]
+allow = []

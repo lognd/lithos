@@ -1,0 +1,3 @@
+edition = "0.1"
+[fluorite]
+version = "0.5"

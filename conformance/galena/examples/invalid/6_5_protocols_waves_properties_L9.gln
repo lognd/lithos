@@ -1,0 +1,2 @@
+let v_b = ff_sync#(stages: 2, dst: b)(src.fwd.valid, init: false, reset: none);   // G30103 protocol_split_crossing: src is Stream<u8> at a
+let q_b = async_fifo#(T: u8, depth: 16, stages: 2, dst: b)(src, reset: write_side);  // ok: the transfer crosses whole

@@ -1,0 +1,11 @@
+schema = 1
+code = "G30303"
+slug = "commit_group_split_domains"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:4:9"
+message_contains = ["g1", "sys", "cap"]
+witness = {}
+[accept]
+allow = []

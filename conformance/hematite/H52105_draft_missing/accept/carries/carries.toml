@@ -1,0 +1,1 @@
+body_housing_c = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0", type = "plane", params = "z=0mm normal=-z", area = "1200[mm^2]" }, { id = "s2,-,0", type = "plane", params = "x=0mm normal=-x tilted 1.5deg about y", area = "300[mm^2]" }, { id = "s3,+,0", type = "cylinder", params = "axis z at x=20mm y=15mm, r=4mm", area = "250[mm^2]" } ] }

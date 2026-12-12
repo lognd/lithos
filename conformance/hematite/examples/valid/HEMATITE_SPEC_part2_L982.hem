@@ -1,0 +1,195 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+use cuprite:esc_a@r1.board_mech as pcb;
+
+assembly esc_sink {
+    boundary {
+        temp_op: -20degC..=70degC source "enclosure ICD r1 (authored; CANON K45 admits it beside the part_temp row)",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 3 }
+    frame base;
+    frame lid_f;                                    // placed by the lid's mates
+    assume(board_flat, board: pcb, because: "four M3 screws and the pad preload flatten the board; flatness confirmed at first article", expires: "2027-06-30");
+
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 3mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row r2 (assumed)",
+        conductivity: 150[W/(m*K)]..=167[W/(m*K)] basis .min_spec source "shop row r2 (assumed)",
+        density: 2.66[g/cm^3]..=2.72[g/cm^3] basis .min_spec source "shop row r2 (assumed)" }
+    material gp: Elastomer from mat.gap_pad_r2 { condition: .as_supplied, product_form: .sheet, thickness: 0.5mm..=1.0mm,
+        valid: { temp: -40degC..=120degC },
+        conductivity: 5.0[W/(m*K)]..=6.0[W/(m*K)] basis .min_spec source "gap pad datasheet r2" }
+
+    part base: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum floor: Plane in frame.base { pos: z = 0mm, normal: z }                  // inner floor
+        datum floor_out: Plane { parallel: floor, dist(floor): -3.0mm +/- 0.1mm, normal: -z }     // outer face
+        datum boss_top: Plane { parallel: floor, dist(floor): +6.0mm +/- 0.05mm ~ norm(3sigma) }
+        datum x_lo: Plane { perpendicular: floor, pos: x = 0mm, normal: -x }
+        datum y_lo: Plane { perpendicular: floor, pos: y = 0mm, normal: -y }
+        datum boss_ax_1: Axis { perpendicular: floor, pos: x = 7mm basic, pos: y = 7mm basic, position: 0.1mm rfs in base.drf,
+                                tapped: m3, drill_depth: 7.0mm, tap_chamfer: 0.4mm, made_by: .tap }
+        datum boss_ax_2: Axis { perpendicular: floor, pos: x = 77mm basic, pos: y = 7mm basic, position: 0.1mm rfs in base.drf,
+                                tapped: m3, drill_depth: 7.0mm, tap_chamfer: 0.4mm, made_by: .tap }
+        datum boss_ax_3: Axis { perpendicular: floor, pos: x = 7mm basic, pos: y = 47mm basic, position: 0.1mm rfs in base.drf,
+                                tapped: m3, drill_depth: 7.0mm, tap_chamfer: 0.4mm, made_by: .tap }
+        datum boss_ax_4: Axis { perpendicular: floor, pos: x = 77mm basic, pos: y = 47mm basic, position: 0.1mm rfs in base.drf,
+                                tapped: m3, drill_depth: 7.0mm, tap_chamfer: 0.4mm, made_by: .tap }
+        body: block(on: floor_out, size: [84mm, 54mm, 3.0mm], from: [x_lo, y_lo])          // 3.0mm spans floor_out..floor: takes +/- 0.1mm
+            - block(between: [floor_out, floor], size: [28.6mm, 28.6mm], from: [x_lo, y_lo], offset: [17.7mm, 12.7mm])   // window for the sink
+            + cylinder(axis: boss_ax_1, between: [floor, boss_top], d: 6mm) + cylinder(axis: boss_ax_2, between: [floor, boss_top], d: 6mm)
+            + cylinder(axis: boss_ax_3, between: [floor, boss_top], d: 6mm) + cylinder(axis: boss_ax_4, between: [floor, boss_top], d: 6mm)
+            on skeleton;
+    }
+    frame base.drf from datums(base.floor, base.x_lo, base.y_lo);
+
+    part lid: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum lip: Plane in frame.lid_f { pos_window: z = -1mm..=1mm, normal: -z }
+        datum inner: Plane { parallel: lip, dist(lip): +20.0mm +/- 0.1mm ~ norm(3sigma) }      // first attempt
+        datum x_lo: Plane { perpendicular: lip, pos_window: x = -1mm..=1mm, normal: -x }
+        datum y_lo: Plane { perpendicular: lip, pos_window: y = -1mm..=1mm, normal: -y }
+        datum cut_vin: Axis { perpendicular: x_lo, dist(y_lo): +27.0mm +/- 0.10mm, dist(lip): +7.6mm +/- 0.15mm, d: 16mm +/- 0.2mm }
+        body: feldspar.cad.step("cad/lid.step", units: .mm, shape_tol: 0.01mm)
+            bounding block(on: lip, size: [84.4mm, 54.4mm, 22.2mm], from: [x_lo, y_lo], offset: [-0.2mm, -0.2mm])
+                   - block(on: lip, size: [79.6mm, 49.6mm, 19.8mm], from: [x_lo, y_lo], offset: [2.2mm, 2.2mm])
+                   - cylinder(axis: cut_vin, from: x_lo, span: 81.0mm..=86.0mm, d: 15.8mm)
+            on skeleton;
+    }
+    part sink: Solid {                              // heatsink: flange on the inner floor, core up to the pad, fin envelope down through the window
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum seat: Plane in frame.base { normal: -z }                                      // flange underside, on base.floor
+        datum flange_top: Plane { parallel: seat, dist(seat): +2.0mm +/- 0.1mm }
+        datum base: Plane { parallel: seat, dist(seat): +5.6mm +/- 0.05mm ~ norm(3sigma) }  // core top, under the pad
+        datum fin_tip: Plane { parallel: seat, dist(seat): -25.0mm +/- 0.3mm, normal: -z }
+        datum x_lo: Plane { perpendicular: seat, pos: x = 7mm, normal: -x }
+        datum y_lo: Plane { perpendicular: seat, pos: y = 10.5mm, normal: -y }
+        body: block(on: seat, size: [50mm, 32mm, 2.0mm], from: [x_lo, y_lo])                // flange; 2.0mm takes flange_top; 32mm clears boss 3
+            + block(between: [fin_tip, base], size: [28mm, 28mm], from: [x_lo, y_lo], offset: [11mm, 2.5mm])   // core and fin envelope
+            on skeleton;
+    }
+    part pad: Solid {                               // one gap pad sheet; the six FET footprints bear on it
+        material: gp, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.die_cut),
+        datum bottom: Plane in frame.base { normal: -z }
+        datum top: Plane { parallel: bottom, dist(bottom): +0.6mm +/- 0.05mm }               // free thickness; compressed to sink_gap
+        datum x_lo: Plane { perpendicular: bottom, pos: x = 18mm, normal: -x }
+        datum y_lo: Plane { perpendicular: bottom, pos: y = 13mm, normal: -y }
+        body: plate(on: bottom, size: [28mm, 28mm], t: 0.6mm, from: [x_lo, y_lo]) on skeleton;
+    }
+    part standoff: Solid {                          // thermal standoff under the board, clear of the flange and the bosses
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_lathe),
+        datum bottom: Plane in frame.base { normal: -z }
+        datum top: Plane { parallel: bottom, dist(bottom): +5.6mm +/- 0.05mm ~ norm(3sigma) }
+        datum ax: Axis { perpendicular: bottom, pos: x = 68.5mm, pos: y = 27mm }
+        body: cylinder(axis: ax, between: [bottom, top], d: 21mm) on skeleton;
+    }
+
+    mate pcb_base_1: Fastened { a: pcb.far_face, b: base.boss_top, axis: base.boss_ax_1, hole: pcb.mh1, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack, load], engagement_min: 1.5 * 3mm source "shop standard r3" }
+    mate pcb_base_2: Fastened { a: pcb.far_face, b: base.boss_top, axis: base.boss_ax_2, hole: pcb.mh2, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack, load], engagement_min: 1.5 * 3mm source "shop standard r3" }
+    mate pcb_base_3: Fastened { a: pcb.far_face, b: base.boss_top, axis: base.boss_ax_3, hole: pcb.mh3, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack, load], engagement_min: 1.5 * 3mm source "shop standard r3" }
+    mate pcb_base_4: Fastened { a: pcb.far_face, b: base.boss_top, axis: base.boss_ax_4, hole: pcb.mh4, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack, load], engagement_min: 1.5 * 3mm source "shop standard r3" }
+    mate lid_base: Fixed { a: lid.lip, b: base.floor, paths: [stack] }
+    mate lid_x: Fixed { a: lid.x_lo, b: base.x_lo, paths: [stack], align: 0mm +/- 0.05mm source "assembly instruction r1: lid edges set flush on two stops" }
+    mate lid_y: Fixed { a: lid.y_lo, b: base.y_lo, paths: [stack], align: 0mm +/- 0.05mm source "assembly instruction r1: lid edges set flush on two stops" }
+    mate fet_pad_0: Fixed { a: pcb.q[0].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate fet_pad_1: Fixed { a: pcb.q[1].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate fet_pad_2: Fixed { a: pcb.q[2].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate fet_pad_3: Fixed { a: pcb.q[3].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate fet_pad_4: Fixed { a: pcb.q[4].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate fet_pad_5: Fixed { a: pcb.q[5].thermal_pad.opposite, b: pad.top, paths: [heat],
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_0: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[0]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_1: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[1]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_2: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[2]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_3: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[3]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_4: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[4]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate pad_sink_5: Fixed { a: pad.bottom, b: sink.base, paths: [heat],                     // the column under q[5]
+        contact: { area: 30[mm^2], overlap: 30[mm^2]..=30[mm^2] source "layout r1 and esc_sink skeleton: each FET footprint (6mm x 5mm about its pose) lies 1.0mm or more inside the 28mm pad sheet and the sink core at nominal and 0.1mm or more inside at every placement limit", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .dry(h_contact: 50000[W/(m^2*K)]..=100000[W/(m^2*K)]) } source "gap pad datasheet r2 (h_contact = 1 / r_contact, r_contact 0.1e-4..=0.2e-4 m^2*K/W)" }
+    mate sink_floor: Fixed { a: sink.seat, b: base.floor, paths: [stack, heat],               // flange ring around the window
+        contact: { area: 700[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=3MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 3000[W/(m^2*K)]..=6000[W/(m^2*K)]) } source "shop contact test r1 (illustrative)" }
+    mate so_base: Fixed { a: standoff.bottom, b: base.floor, paths: [stack, heat],
+        contact: { area: 300[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=3MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 3000[W/(m^2*K)]..=6000[W/(m^2*K)]) } source "shop contact test r1 (illustrative)" }
+    mate pcb_so: Fixed { a: pcb.far_face, b: standoff.top, paths: [heat],
+        contact: { area: 300[mm^2], overlap: 300[mm^2]..=300[mm^2] source "layout r1: the board covers the 20.8mm standoff face, no hole or cutout inside it", roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
+                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: so_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
+
+    stack lid_gap = gap(pcb.mount_face, lid.inner) along z in frame.base through [pcb_base_1, lid_base] over boundary.temp_op;
+    stack sink_gap = gap(sink.base, pcb.far_face) along z in frame.base through [sink_floor, pcb_base_1]
+        over { base: -20degC..=70degC, sink: -20degC..=120degC };      // sink_floor carries heat: per-part bands (sink up to the pad limit)
+    stack so_gap = gap(standoff.top, pcb.far_face) along z in frame.base through [so_base, pcb_base_1]
+        over { base: -20degC..=70degC, standoff: -20degC..=85degC };   // so_base carries heat; the standoff reads the board (mcu limit)
+    heat_path q0_to_sink = from pcb.q[0].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_0,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_0];             // ends at sink.base
+    heat_path q1_to_sink = from pcb.q[1].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_1,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_1];
+    heat_path q2_to_sink = from pcb.q[2].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_2,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_2];
+    heat_path q3_to_sink = from pcb.q[3].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_3,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_3];
+    heat_path q4_to_sink = from pcb.q[4].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_4,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_4];
+    heat_path q5_to_sink = from pcb.q[5].thermal_pad
+        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_5,
+         conduct(pad, len: sink_gap.wc, area: 30[mm^2], source_area: 30[mm^2]), pad_sink_5];
+    heat_path sink_to_wall = from sink.flange_top
+        [conduct(sink, len: 1.9mm..=2.1mm, area: 700[mm^2], source_area: 700[mm^2]), sink_floor];   // the flange column over the contact ring; ends at base.floor
+    heat_path pcb_to_wall = [pcb_so, conduct(standoff, len: 5.55mm..=5.65mm, area: 300[mm^2], source_area: 300[mm^2]), so_base];
+    check tall: stack(lid_gap) { require parts_clear: lid_gap.wc.lo >= pcb.height_max.mount_face; }
+    check pad_gap: stack(sink_gap) { require pad_fits: sink_gap.wc within 0.25mm..=0.55mm; }
+    check vin: cutout(lid.cut_vin, pcb.connector(j_vin)) {
+        require aligned_y: offset_y.wc within -0.65mm..=0.65mm over boundary.temp_op;    // bezel bound: the 16mm cut leaves 3mm around the 10mm-wide access box
+        require aligned_z: offset_z.wc within -0.5mm..=0.5mm over boundary.temp_op;
+    }
+    check vin_access: access(pcb.connector(j_vin)) { require reachable: clear; }
+    check base_mass: mass(base) { require light: mass.wc.hi <= 45g; }
+
+    part_temp pad: -40degC..=120degC proved_by fluorite:esc_cooling at assumed source "gap pad datasheet r2";
+
+    carry conductances: Conductances role value { q0_to_sink: q0_to_sink.conductance(), q1_to_sink: q1_to_sink.conductance(),
+        q2_to_sink: q2_to_sink.conductance(), q3_to_sink: q3_to_sink.conductance(), q4_to_sink: q4_to_sink.conductance(),
+        q5_to_sink: q5_to_sink.conductance(), sink_to_wall: sink_to_wall.conductance(), pcb_to_wall: pcb_to_wall.conductance() }
+    carry mech_intent: MechIntent role value {
+        outline: box(0mm..=84mm, 0mm..=54mm, -25.3mm..=22mm) in frame.base,
+        height_zones: [zone { region: box(2mm..=82mm, 2mm..=52mm, 7.6mm..=20mm) in frame.base, max: lid_gap.wc.lo, from: .mount_face }],
+        pd: 2, ip: .ip40, altitude: 0m..=2000m,
+        mounts: { boss_top: { conductive: true source "bare machined 6061, no finish", board_loads: 0N..=20N source "M3 clamp calc r1",
+                              spacing_to_chassis: { far_face: sink_gap.wc } } },
+        source "enclosure ICD r1",
+    }
+}

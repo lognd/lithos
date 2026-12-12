@@ -1,0 +1,3 @@
+module integ(e: q<3,12>, step_done: event<sys>, y: out q<4,12>) on sys side controller {
+    model { state acc: q<4,12> = 0 sat(-8.0, 8.0); action step when step_done { acc = (acc + e).to(q<4,12>, .sat, .trunc); } }
+}

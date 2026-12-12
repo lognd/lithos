@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52016_fastened_hole_missing/
+schema = 1
+code = "H52016"
+slug = "fastened_hole_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:35:5"
+message_contains = ["pcb_enc", "hole:"]
+witness = { mate = "pcb_enc", query = "vin.aligned_y" }
+[accept]
+allow = []

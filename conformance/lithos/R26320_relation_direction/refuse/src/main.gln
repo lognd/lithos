@@ -1,0 +1,3 @@
+module foc_current() on sys side controller {
+    impl encloses model within(derived) { }   // ..
+}

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52103_below_min_hole/
+schema = 1
+code = "H52103"
+slug = "below_min_hole"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:76"
+message_contains = ["blk.bore", "0.8mm", "min_hole"]
+witness = { datum = "blk.bore", d = "0.75mm..=0.85mm", min_hole = "1.0mm" }
+[accept]
+allow = []

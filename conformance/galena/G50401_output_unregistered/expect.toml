@@ -1,0 +1,11 @@
+schema = 1
+code = "G50401"
+slug = "output_unregistered"
+emitter = "galena"
+stage = 5
+[[refuse]]
+at = "src/main.gln:3:12"
+message_contains = ["out_a", "register"]
+witness = {}
+[accept]
+allow = []

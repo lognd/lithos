@@ -1,0 +1,5 @@
+module blink(led: out bool) on sys {
+    state phase: bool noreset init true;      // needs powerup_init
+    phase = not phase;
+    led = phase;
+}

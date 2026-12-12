@@ -1,0 +1,5 @@
+module inv(a: bool, q: out bool) on sys { q = not a; }
+test inv_t for inv runs [sim] {               // workspace has no fabric: no runner default for sys
+    drive a: seq(true, false);
+    expect follows: q == false within 1cycles;
+}

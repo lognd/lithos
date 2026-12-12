@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52203_route_bend_below_min/
+schema = 1
+code = "H52203"
+slug = "route_bend_below_min"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:23:128"
+message_contains = ["w1", "p1", "11mm", "25mm"]
+witness = { route = "w1", waypoint = "p1", bend_r = "11mm", min_bend_r = "25mm" }
+[accept]
+allow = []

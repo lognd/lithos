@@ -1,0 +1,11 @@
+schema = 1
+code = "G22102"
+slug = "sign_mismatch"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:9"
+message_contains = ["a", "s", "to_signed"]
+witness = {}
+[accept]
+allow = []

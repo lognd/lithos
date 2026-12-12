@@ -244,7 +244,7 @@ Layer names are labels: in v0 and v0.5 they bind no ref or rail; binding a layer
 
 ## BLDC three-phase inverter
 
-`esc_a rev r1` drives one BLDC motor from a 24V bus through a three-phase bridge (`bridge_a`, six FETs behind the SPI gate driver `drv`) and dissipates regeneration in a brake chopper (`brake_a`, one half-bridge behind its own gate driver `drv_b`). Its PWM is an MCU timer, so quartzite is the K6a commit owner of both bridges (CANON K6a, K37) and proves every row the board routes to firmware. The listing is an excerpt, not a complete board: it gives every declaration the drive rules read and the nets of the power stage. It omits the gate driver's charge-pump, regulator and decoupling parts, the MCU supply pins, decoupling and debug connector, and the logic rail, so typed as printed it refuses with `C50101 unconnected_pin` on each unlisted pin of `mcu` and `drv` and on `j_enc.3`, `C50402 power_in_unrailed` on their supply pins and `C51501 rail_unprobed` on the logic rail it lacks; no other refusal is expected from the printed text. The complete board is the conformance fixture `conformance/cuprite/_fixtures/esc_a/` (this listing plus the module `esc_a_support` holding the omitted parts, with the fixture facets of [7.3b](7_3b_facet_files.md#what-ships)); its acceptance test is the Expected-results table below, and the vertical slice builds from it ([chapter 14, 14.5](../lithos/14_implementation_plan/README.md)). Pin names are the facets'. In v0 every net is written as a member set, as here; the v0.5 `series`, `bus` and indexed forms of [7.21](7_21_v0_cut_and_tiers.md) write the same nets in about a third of the lines. The drive rules are specified in [7.3](7_3_board_model.md) (drive power modes, gate-driver and CSA facts, bridges and the dead-time row, board obligation rows, `temp_assumed`, `mech { }`), [7.4](7_4_case_space.md) (`supply_event`), [7.5](7_5_erc_obligations.md) (sense chains, H1, H9, H14, E26) and [7.13](7_13_spice_as_producer.md) (the plant).
+`esc_a rev r1` drives one BLDC motor from a 24V bus through a three-phase bridge (`bridge_a`, six FETs behind the SPI gate driver `drv`) and dissipates regeneration in a brake chopper (`brake_a`, one half-bridge behind its own gate driver `drv_b`). Its PWM is an MCU timer, so quartzite is the K6a commit owner of both bridges (CANON K6a, K37) and proves every row the board routes to firmware. The listing is an excerpt, not a complete board: it gives every declaration the drive rules read and the nets of the power stage. It omits the gate driver's charge-pump, regulator and decoupling parts, the MCU supply pins, decoupling and debug connector, and the logic rail, so typed as printed it refuses with `C50101 unconnected_pin` on each unlisted pin of `mcu` and `drv` and on `j_enc.3`, `C50402 power_in_unrailed` on their supply pins and `C51501 rail_unprobed` on the logic rail it lacks; no other refusal is expected from the printed text. The complete board is the conformance fixture `conformance/cuprite/_fixtures/esc_a/` (this listing with the omitted parts, nets and members added in place as board entries, with the fixture facets of [7.3b](7_3b_facet_files.md#what-ships)); its acceptance test is the Expected-results table below, and the vertical slice builds from it ([chapter 14, 14.5](../lithos/14_implementation_plan/README.md)). Pin names are the facets'. In v0 every net is written as a member set, as here; the v0.5 `series`, `bus` and indexed forms of [7.21](7_21_v0_cut_and_tiers.md) write the same nets in about a third of the lines. The drive rules are specified in [7.3](7_3_board_model.md) (drive power modes, gate-driver and CSA facts, bridges and the dead-time row, board obligation rows, `temp_assumed`, `mech { }`), [7.4](7_4_case_space.md) (`supply_event`), [7.5](7_5_erc_obligations.md) (sense chains, H1, H9, H14, E26) and [7.13](7_13_spice_as_producer.md) (the plant).
 
 ```cuprite
 use lib.st.stm32g474ceu6 as stm32g474;
@@ -327,7 +327,7 @@ board esc_a rev r1 {
     testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
     testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
     testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
-    // not in this excerpt (module esc_a_support of the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
+    // not in this excerpt (added in place in the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
     // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`), SWD and a `boot` line
     // `strap(boot0) -> .flash` whose strap holds BOOT0 (PB8) low, so `firmware_absent` is the facet reset row only (7.3; this part's
     // system-bootloader row would drive PA9 and PA10, `pwm_bh` and `pwm_ch`)
@@ -387,7 +387,7 @@ board esc_a rev r1 {
         input b: chopper_gate from quartzite:esc.current.brake;  // brake_a's gate pair; a port binding, not a carry
         input e: supply_event at board.vin;
         compose rotor = hematite:arm.rotor.dynamics#fit=2;
-        compose load = fluorite:chiller_loop.p1.dynamics#fit=1;   // the chiller pump the motor drives (fluorite 8.1)
+        compose load = fluorite:chiller_loop.p1.dynamics#fit=0;   // the chiller pump the motor drives (fluorite 8.1)
         electrical {
             winding = motor_a.motor;
             bridge = bridge_a(averaged);
@@ -407,7 +407,7 @@ board esc_a rev r1 {
 }
 ```
 
-The phase nets reach `motor_a` through terminals in module `esc_a_support` (`connector j_mot: ..`); an `.off_board` part on a net with no on-board connector member is listed by the layout comparison as `off-board net <net>`.
+The phase nets reach `motor_a` through the fixture's `connector j_mot`, a member of each phase net; an `.off_board` part on a net with no on-board connector member is listed by the layout comparison as `off-board net <net>`.
 
 The `mounting_holes` record carries one record-level `source` covering its four `d` bands (the record-level rule stated for `stackup` above).
 

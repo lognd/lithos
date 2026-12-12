@@ -1,0 +1,11 @@
+schema = 1
+code = "G30106"
+slug = "async_sources_combined"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:39"
+message_contains = ["enc_a", "enc_b"]
+witness = {}
+[accept]
+allow = []

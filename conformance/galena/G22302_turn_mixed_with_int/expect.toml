@@ -1,0 +1,11 @@
+schema = 1
+code = "G22302"
+slug = "turn_mixed_with_int"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:11"
+message_contains = ["turn<16>", "int"]
+witness = {}
+[accept]
+allow = []

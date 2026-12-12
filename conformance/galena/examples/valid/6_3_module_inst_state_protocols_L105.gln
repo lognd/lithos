@@ -1,0 +1,4 @@
+shared dropped: u16 sat = 0;
+// uart: the std.uart instance of 6.11; its byte-stream port `link` carries received bytes on face `recv`
+// and bytes to send on face `send`
+uart.link.recv -> echo_q: fifo#(depth: 64) on_full drop(count: dropped) -> uart.link.send;
