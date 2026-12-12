@@ -1,4 +1,4 @@
-use galena:foc_current.regmap as regs;                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
+use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a)
 sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;    // free-running MCU ADC: no window row (CANON K2)
 task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
