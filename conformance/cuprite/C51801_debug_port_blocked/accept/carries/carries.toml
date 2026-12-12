@@ -1,0 +1,1 @@
+mech_intent = { writer = "hematite:mount", keepouts = [ { side = "top", box = "0mm 0mm 0mm .. 40mm 30mm 25mm" } ], cutouts = [ { side = "top", box = "4mm 5mm 0mm .. 16mm 15mm 25mm" } ], connector_faces = [] }

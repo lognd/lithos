@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53813_hard_fault_row_missing/
+schema = 1
+code = "C53813"
+slug = "hard_fault_row_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:5"
+message_contains = ["br", "hard_fault"]
+witness = { board = "t", bridge = "br" }
+[accept]
+allow = ["C53722", "C53808"]

@@ -1,0 +1,7 @@
+harness link rev a {
+    cable c1: fx_cable_1p { length: 2m +/- 5cm }
+    port p1: Signal.in on fx_sma2.plug(2);
+    port p2: Signal.out on fx_sma2.plug(2);
+    route c1.pair1.a: p1.sig -> p2.sig;
+    route c1.pair1.b: p1.gnd -> p2.gnd;
+}

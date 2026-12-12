@@ -1,0 +1,9 @@
+use lib.amass.xt60;
+
+board motor_board rev a {
+    port j_in: Power.dc.in on xt60.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=8A,
+                                                 inrush: 0A..=25A for 0ms..=2ms,
+                                                 surge: { level: 40Vdc, duration: 1ms, z_src: 2ohm } source "illustrative, not ISO 7637-2",
+                                                 esd: { contact: 8kV, air: 15kV } source "IEC 61000-4-2 table 1, level 4" }
+    todo;
+}

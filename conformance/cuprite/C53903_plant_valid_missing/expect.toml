@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53903_plant_valid_missing/
+schema = 1
+code = "C53903"
+slug = "plant_valid_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["p", "valid"]
+witness = { plant = "p" }
+[accept]
+allow = ["C53722", "C53808"]

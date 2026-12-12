@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53707_sense_range/
+schema = 1
+code = "C53707"
+slug = "sense_range"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:39"
+message_contains = ["i_a", "range"]
+witness = { chain = "i_a" }
+[accept]
+allow = ["C53722", "C53808"]

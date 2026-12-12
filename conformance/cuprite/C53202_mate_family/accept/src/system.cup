@@ -1,0 +1,8 @@
+use cuprite:t@a as t;
+use cuprite:psu@a as psu;
+
+system s rev a {
+    board main: t;
+    board src: psu;
+    mate m1: src.out <-> main.j_vin;
+}

@@ -1,0 +1,3 @@
+port vin: Power.dc.in on j_vin {              // the port's bands (v_oc, i, z_src, surge, esd, pins) are omitted in this fragment
+  supply_event from std.tables.auto12v@snoaa13 [pulse_1, pulse_2a, pulse_4_crank, load_dump_5b, reverse, jump_start],
+}

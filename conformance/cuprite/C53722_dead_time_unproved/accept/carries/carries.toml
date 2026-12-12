@@ -1,0 +1,1 @@
+proofs = [{ id = "quartzite:t.current.proof.dead_time.dead_time", proves = "cuprite:t.dead_time", outcome = "proved" }]

@@ -1,0 +1,6 @@
+bringup {
+    step unpowered;
+    step vbat;
+    step v3v3;
+    step firmware_absent;
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53304_barrier_crossed/
+schema = 1
+code = "C53304"
+slug = "barrier_crossed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["r9", "iso1"]
+witness = { what = "r9", b = "iso1" }
+[accept]
+allow = []

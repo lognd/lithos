@@ -1,0 +1,10 @@
+use cuprite:panel@a as control_panel;
+
+system cell rev a {
+    port grid: Ac3ph.out on fx_tb4.receptacle(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .acb,
+                          z_src: 20mohm..=50mohm @ 60Hz,
+                          surge: { level: 2kV, duration: 50us, z_src: 2ohm, waveform: .combination_1_2_50, coupling .line_to_line } source "project surge spec: IEC 61000-4-5 level 3",
+                          esd: none(because: "a hand-contact test for equipment, not a facility feed") }
+    board panel: control_panel;
+    mate m1: grid <-> panel.x1;
+}

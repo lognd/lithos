@@ -1,0 +1,2 @@
+part s3v3: Supply { v: 3.3Vdc +/- 3%, i: auto }     // i: the summed load bands of the rail
+rail v3v3 from s3v3 { u2.vdd, u2.vdda, u3.vdd }

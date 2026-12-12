@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53302_reference_loop/
+schema = 1
+code = "C53302"
+slug = "reference_loop"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:3"
+message_contains = ["gnd", "chassis", "mh1", "mh2"]
+witness = { a = "gnd", b = "chassis" }
+[accept]
+allow = []

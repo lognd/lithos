@@ -1,0 +1,7 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_i2c_t2;
+  no_connect { u3.sda, u3.scl, u3.a0 }
+}

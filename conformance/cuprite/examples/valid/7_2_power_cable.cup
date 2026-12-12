@@ -1,0 +1,10 @@
+use lib.generic.cable_2c_12awg as pwr_cable;            // two 12 AWG (American Wire Gauge) conductors, red and black; illustrative, the facet is authoritative
+use lib.amass.xt60;
+
+harness power_harness rev a {
+    cable c1: pwr_cable { length: 1.2m +/- 5cm }
+    port p1: Power.dc.in on xt60.receptacle(2);
+    port p2: Power.dc.out on xt60.plug(2);
+    route c1.red: p1.vin -> p2.vin;                        // roles, never pad indexes; not hematite's geometric route
+    route c1.black: p1.gnd -> p2.gnd;
+}

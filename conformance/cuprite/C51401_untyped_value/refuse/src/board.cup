@@ -1,0 +1,7 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part r1: generic.resistor { r: "2.2k", size: 0402 }
+  no_connect { r1.p1, r1.p2 }
+}

@@ -1,0 +1,11 @@
+module rc(r_val: Resistance) {
+  part r1: generic.resistor { r: r_val, size: 0402 }
+  no_connect { r1.p1, r1.p2 }
+}
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  inst f1 = rc(r_val: 10kohm +/- 1% ~ norm(3sigma));
+}

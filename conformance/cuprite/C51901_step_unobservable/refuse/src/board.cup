@@ -1,0 +1,9 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_out;
+  part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
+  net led: push_pull { u2.o, r_led.p1 }
+  no_connect { r_led.p2 }
+}

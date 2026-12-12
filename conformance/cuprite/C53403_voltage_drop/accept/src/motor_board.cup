@@ -1,0 +1,4 @@
+board motor_board rev a {
+    port j_in: Power.dc.in on fx_xt60.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=8A, transient: none(because: "bench supply, case fixture") }
+    todo;
+}

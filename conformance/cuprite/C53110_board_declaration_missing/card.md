@@ -1,0 +1,7 @@
+Status: current
+
+Rule: 7.3 Objects: a board declares `ambient`, `derating` and at least one `power_mode`.
+
+Refused, `C53110 board_declaration_missing`: `board t rev a {` (src/board.cup)
+
+Fix: `ambient { temp: -20degC..=60degC source "case fixture" }` (src/board.cup)

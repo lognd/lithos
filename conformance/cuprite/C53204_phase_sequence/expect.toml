@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53204_phase_sequence/
+schema = 1
+code = "C53204"
+slug = "phase_sequence"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:9:5"
+message_contains = ["m1", "abc", "acb", "Swap two phases"]
+witness = { m = "m1", sa = ".acb", sb = ".abc" }
+[accept]
+allow = []

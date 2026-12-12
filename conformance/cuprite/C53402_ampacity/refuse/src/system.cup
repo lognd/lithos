@@ -1,0 +1,11 @@
+use cuprite:pack@a as pack;
+use cuprite:motor_board@a as motor_board;
+use cuprite:power_harness@a as power_harness;
+
+system rover rev a {
+    board src: pack;
+    board motor: motor_board;
+    harness h1: power_harness;
+    mate m1: src.out <-> h1.p1;
+    mate m2: h1.p2 <-> motor.j_in;
+}

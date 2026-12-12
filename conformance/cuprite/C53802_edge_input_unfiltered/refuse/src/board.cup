@@ -1,0 +1,12 @@
+board t rev a {
+    ambient { temp: -20degC..=60degC source "case fixture" }
+    derating: none;
+    part mcu: stm32g4;
+    part drv: drv8323rs;
+    part q[6]: fet_40v_2m5;
+    part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
+    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
+    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    net enc_a: analog { enc.a, mcu.pa0 }  // no filter, 2MHz signal
+}

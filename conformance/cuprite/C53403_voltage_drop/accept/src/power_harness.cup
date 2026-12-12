@@ -1,0 +1,7 @@
+harness power_harness rev a {
+    cable c1: fx_cable_2c_12awg { length: 2m +/- 5cm }
+    port p1: Power.dc.in on fx_xt60.receptacle(2);
+    port p2: Power.dc.out on fx_xt60.plug(2);
+    route c1.red: p1.vin -> p2.vin;
+    route c1.black: p1.gnd -> p2.gnd;
+}

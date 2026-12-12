@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51501_rail_unprobed/
+schema = 1
+code = "C51501"
+slug = "rail_unprobed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:8"
+message_contains = ["v3v3", "testpoint"]
+witness = { rail = "v3v3" }
+[accept]
+allow = []

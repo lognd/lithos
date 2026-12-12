@@ -1,0 +1,1 @@
+provision_readback = { board = "cuprite:t@a", unit = "SN0001", option_word = { nSWBOOT0 = 1, nBOOT0 = 1 } }

@@ -1,0 +1,9 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_af;
+  part b: fx_in;
+  net n: push_pull { u2.pb9 as spi1.mosi, b.i }
+  no_connect { u2.pa7, u2.pb7 }
+}

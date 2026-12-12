@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53305_bond_on_insulated_finish/
+schema = 1
+code = "C53305"
+slug = "bond_on_insulated_finish"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:3"
+message_contains = ["mh1", "conductive", "Mask the finish"]
+witness = { datum = "mh1" }
+[accept]
+allow = []

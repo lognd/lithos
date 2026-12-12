@@ -1,0 +1,5 @@
+use cuprite:t@a.board_netlist as board;
+test bus_clear_on_bench runs [twin, bench] {
+    duration 1s;
+    fault i2c1.sda: stuck_low after 2 for 20ms;
+}

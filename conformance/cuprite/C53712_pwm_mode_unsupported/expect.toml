@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53712_pwm_mode_unsupported/
+schema = 1
+code = "C53712"
+slug = "pwm_mode_unsupported"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C53711"]
+[[refuse]]
+at = "src/board.cup:5:10"
+message_contains = ["pwm_mode", "1x"]
+witness = { part = "drv", mode = "1x" }
+[accept]
+allow = ["C53722", "C53808"]

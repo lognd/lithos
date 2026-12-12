@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53727_recovery_pulse_out_of_band/
+schema = 1
+code = "C53727"
+slug = "recovery_pulse_out_of_band"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:38"
+message_contains = ["drv", "t_rst", "8us..=40us"]
+witness = { part = "drv", t = "50us", band = "8us..=40us" }
+[accept]
+allow = ["C53722", "C53808"]

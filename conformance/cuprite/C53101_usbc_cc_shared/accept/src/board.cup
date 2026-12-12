@@ -1,0 +1,17 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part r_rd1: generic.resistor { r: 5.1kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  part r_rd2: generic.resistor { r: 5.1kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  part u2: fx_load5;
+  port usb: Usb.C.sink on fx_usbc.receptacle(6) { v_oc: 4.75Vdc..=5.25Vdc, i: 0A..=0.5A, z_src: 0ohm..=0.2ohm source "USB 2.0 host port, case fixture",
+                                                  esd: { contact: 8kV, air: none } source "IEC 61000-4-2 table 1, level 4" }
+  ground gnd { usb.gnd, r_rd1.p2, r_rd2.p2, u2.gnd }
+  rail v5 from usb.vbus { u2.vdd }
+  net cc1: analog { usb.cc1, r_rd1.p1 }
+  net cc2: analog { usb.cc2, r_rd2.p1 }
+  no_connect { usb.dp, usb.dn }
+  testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

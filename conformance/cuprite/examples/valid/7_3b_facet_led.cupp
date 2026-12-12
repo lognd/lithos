@@ -1,0 +1,19 @@
+facet led_green_0603 {
+    mpn: "FX-LED-G-0603", maker: "fixture", class: led, package: "0603",
+    footprint: "LED_SMD:LED_0603_1608Metric",
+    origin: .vendor, author: "t43",
+    document: { name: "docs/fx_led_g_0603.pdf", rev: "A", sha256: "3b7e..a41c" },     // hash abbreviated in this listing
+    reviewed: { by: "slice", on: "2026-11-15" },
+    pins: {
+        a: { pads: [2], kind: passive },                  // anode
+        k: { pads: [1], kind: passive },                  // cathode
+    },
+    ratings: {
+        i_f: { abs_max: 0mA..=30mA, operating: 0mA..=20mA },
+        v_r: { abs_max: 0V..=5V },
+    } source datasheet(page: 2, table: "absolute maximum ratings"),
+    models: {
+        forward: pwl(a -> k, [ { i: 1mA, v: 1.8V..=2.1V }, { i: 5mA, v: 1.9V..=2.2V }, { i: 20mA, v: 2.0V..=2.4V }, { i: 30mA, v: 2.0V..=2.6V } ])
+                 source datasheet(page: 3, table: "electrical characteristics"),
+    },
+}

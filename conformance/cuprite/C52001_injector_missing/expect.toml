@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C52001_injector_missing/
+schema = 1
+code = "C52001"
+slug = "injector_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:4:5"
+message_contains = ["sda1", "stuck_low", "inject"]
+witness = { step = "bus_clear_on_bench", net = "sda1" }
+[accept]
+allow = []

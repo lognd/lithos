@@ -1,0 +1,210 @@
+# Fenced cuprite examples, verbatim. `complete = false` marks a fragment that does not build alone.
+# `codes` lists the refusals the source section states. Not listed: the abridged mech block of 7.3
+# (not compilable) and the 7.3b FET excerpt (fields omitted).
+schema = 1
+
+[[example]]
+file = "valid/7_2_ports.cup"
+source = "docs/spec/cuprite/7_2_system_scope.md"
+section = "Ports"
+lines = "32-37"
+complete = false
+
+[[example]]
+file = "valid/7_2_power_cable.cup"
+source = "docs/spec/cuprite/7_2_system_scope.md"
+section = "Cables and harnesses"
+lines = "77-86"
+complete = false
+
+[[example]]
+file = "valid/7_2_signal_harness.cup"
+source = "docs/spec/cuprite/7_2_system_scope.md"
+section = "Cables and harnesses"
+lines = "92-105"
+complete = false
+
+[[example]]
+file = "valid/7_2_system.cup"
+source = "docs/spec/cuprite/7_2_system_scope.md"
+section = "Systems"
+lines = "113-149"
+complete = false
+
+[[example]]
+file = "valid/7_2_interface_only_board.cup"
+source = "docs/spec/cuprite/7_2_system_scope.md"
+section = "Stub boards"
+lines = "163-171"
+complete = false
+
+[[example]]
+file = "valid/7_3_drive_power_modes.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Power modes and boot"
+lines = "143-143"
+complete = false
+
+[[example]]
+file = "valid/7_3_temp_assumed.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Thermal assumption"
+lines = "165-167"
+complete = false
+
+[[example]]
+file = "valid/7_3_bridge_parts.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Bridges and the dead-time row"
+lines = "216-222"
+complete = false
+
+[[example]]
+file = "valid/7_3_hard_fault.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Board obligation rows"
+lines = "254-256"
+complete = false
+
+[[example]]
+file = "valid/7_3_drive_limit.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Board obligation rows"
+lines = "262-262"
+complete = false
+
+[[example]]
+file = "valid/7_3_phase_limit.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Board obligation rows"
+lines = "274-274"
+complete = false
+
+[[example]]
+file = "valid/7_3b_facet_led.cupp"
+source = "docs/spec/cuprite/7_3b_facet_files.md"
+section = "A two-pin LED"
+lines = "56-74"
+complete = false
+
+[[example]]
+file = "valid/7_3b_facet_header.cupp"
+source = "docs/spec/cuprite/7_3b_facet_files.md"
+section = "A two-position header that can carry a supply"
+lines = "82-95"
+complete = false
+
+[[example]]
+file = "valid/7_3b_facet_ldo.cupp"
+source = "docs/spec/cuprite/7_3b_facet_files.md"
+section = "A linear regulator"
+lines = "103-137"
+complete = false
+
+[[example]]
+file = "valid/7_4_supply_event.cup"
+source = "docs/spec/cuprite/7_4_case_space.md"
+section = "Form"
+lines = "28-30"
+complete = false
+
+[[example]]
+file = "valid/7_5_sense_chain.cup"
+source = "docs/spec/cuprite/7_5_erc_obligations.md"
+section = "Form"
+lines = "66-75"
+complete = false
+
+[[example]]
+file = "valid/7_6_fpga_if_net.cup"
+source = "docs/spec/cuprite/7_6_interface_protos.md"
+section = "7.6 Interface protos"
+lines = "22-22"
+complete = false
+
+[[example]]
+file = "valid/7_8_rf_port.cup"
+source = "docs/spec/cuprite/7_8_port_bands_impedance.md"
+section = "7.8 Port bands and impedance"
+lines = "16-17"
+complete = false
+
+[[example]]
+file = "valid/7_9_facility_cell.cup"
+source = "docs/spec/cuprite/7_9_facility_power.md"
+section = "7.9 Facility power"
+lines = "22-35"
+complete = false
+
+[[example]]
+file = "valid/7_12_supply_part.cup"
+source = "docs/spec/cuprite/7_12_netlist_demand_select.md"
+section = "Sketch first"
+lines = "12-13"
+complete = false
+
+[[example]]
+file = "invalid/7_12_select_facet_mismatch.cup"
+source = "docs/spec/cuprite/7_12_netlist_demand_select.md"
+section = "Selecting parts from pinned supply data"
+lines = "25-28"
+complete = false
+codes = ["C51301"]
+
+[[example]]
+file = "valid/7_13_plant.cup"
+source = "docs/spec/cuprite/7_13_spice_as_producer.md"
+section = "Form"
+lines = "41-63"
+complete = false
+
+[[example]]
+file = "valid/7_15_bringup.cup"
+source = "docs/spec/cuprite/7_15_bring_up_plan.md"
+section = "7.15 Bring-up plan"
+lines = "19-24"
+complete = false
+
+[[example]]
+file = "valid/7_19_blink.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "First board"
+lines = "12-38"
+complete = true
+
+[[example]]
+file = "invalid/7_19_sensor_board.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "Sensor board"
+lines = "66-197"
+complete = false
+codes = ["C10001"]
+
+[[example]]
+file = "valid/7_19_stackup_four_layer.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "Sensor board"
+lines = "233-234"
+complete = false
+
+[[example]]
+file = "valid/7_19_stackup_two_layer.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "Sensor board"
+lines = "240-240"
+complete = false
+
+[[example]]
+file = "invalid/7_19_esc_a.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "BLDC three-phase inverter"
+lines = "250-407"
+complete = false
+codes = ["C50101", "C50402", "C51501"]
+
+[[example]]
+file = "valid/7_19_esc_f_rows.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "Variant `esc_f`"
+lines = "478-483"
+complete = false

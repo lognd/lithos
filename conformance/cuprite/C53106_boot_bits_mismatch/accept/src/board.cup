@@ -1,0 +1,12 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_swd;
+  connector j2: fx_tc2030 { side: .top }
+  net swdio: push_pull { u2.swdio, j2.swdio }
+  net swclk: push_pull { u2.swclk, j2.swclk }
+  net nrst: open_drain { u2.nrst, j2.nrst }
+  testpoint tp_nrst: Probe { net: nrst, class: .pad, side: .top }
+  boot { mode: option_bytes(nSWBOOT0: 0, nBOOT0: 1) -> .flash, debug: .swd on { u2.swdio, u2.swclk }, reset: u2.nrst }
+}

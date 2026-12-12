@@ -1,0 +1,8 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: generic.gpio_out;
+  part u3: fx_rst_in;
+  net imu_nrst: push_pull { u2.o, u3.nreset }
+}

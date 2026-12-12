@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53106_boot_bits_mismatch/
+schema = 1
+code = "C53106"
+slug = "boot_bits_mismatch"
+emitter = "cli"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:3"
+message_contains = ["SN0001", "nSWBOOT0", "Re-run provisioning"]
+witness = { serial = "SN0001" }
+[accept]
+allow = []

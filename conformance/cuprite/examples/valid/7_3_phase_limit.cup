@@ -1,0 +1,1 @@
+require phase_limit: i_phase(bridge_a) <= 30A source "FET and shunt sizing r1" proved_by quartzite:esc.current at assumed;   // esc_a

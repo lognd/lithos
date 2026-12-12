@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53404_coordination_overlap/
+schema = 1
+code = "C53404"
+slug = "coordination_overlap"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/panel.cup:7:8"
+message_contains = ["q1", "q2", "overlap"]
+witness = { up = "q1", down = "q2" }
+[accept]
+allow = []

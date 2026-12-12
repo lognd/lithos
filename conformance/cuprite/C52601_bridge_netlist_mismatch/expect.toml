@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C52601_bridge_netlist_mismatch/
+schema = 1
+code = "C52601"
+slug = "bridge_netlist_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:24"
+message_contains = ["br", "q[3]", "gate_hi_out[1]"]
+witness = { bridge = "br", pin = "drv.gate_hi_out[1]", net = "g_bl" }
+[accept]
+allow = ["C53722", "C53808"]

@@ -1,0 +1,1 @@
+regset_drv = { writer = "quartzite:t.current", ocp_mode = "report_only" }

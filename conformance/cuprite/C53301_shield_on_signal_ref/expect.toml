@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53301_shield_on_signal_ref/
+schema = 1
+code = "C53301"
+slug = "shield_on_signal_ref"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/sense_harness.cup:9:40"
+message_contains = ["c1.pair1.shield", "chassis"]
+witness = { s = "c1.pair1.shield", ref = "p1.gnd" }
+[accept]
+allow = []

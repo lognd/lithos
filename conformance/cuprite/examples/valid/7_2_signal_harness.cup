@@ -1,0 +1,14 @@
+use lib.belden.b8723;                          // two shielded pairs plus drain (a bare wire touching the shield)
+use lib.molex.microfit3 as microfit;
+
+harness sense_harness rev a {
+    cable c1: b8723 { length: 0.8m +/- 5cm }
+    port p1: I2c.target on microfit.receptacle(4) { pins { sda: 1, scl: 2, gnd: 4, shield: 3 } }      // faces the controller board's I2c.controller port
+    port p2: I2c.controller on microfit.plug(4) { pins { sda: 1, scl: 2, gnd: 4, shield: 3 } }         // faces the target board's I2c.target port
+    route c1.pair1.a: p1.sda -> p2.sda;                    // each signal travels with its own return in one pair
+    route c1.pair1.b: p1.gnd -> p2.gnd;
+    route c1.pair2.a: p1.scl -> p2.scl;
+    route c1.pair2.b: p1.gnd -> p2.gnd;
+    terminate c1.pair1.shield at p1 -> p1.shield at p2 -> open(because: "single-end drain to the source chassis; low-frequency loop avoidance");
+    terminate c1.pair2.shield at p1 -> p1.shield at p2 -> open(because: "single-end drain to the source chassis; low-frequency loop avoidance");
+}

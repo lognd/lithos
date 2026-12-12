@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53801_ocp_window/
+schema = 1
+code = "C53801"
+slug = "ocp_window"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:12"
+message_contains = ["br", "rds_on", "v_ds_trip"]
+witness = { bridge = "br" }
+[accept]
+allow = ["C53722", "C53808"]

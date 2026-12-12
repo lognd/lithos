@@ -1,0 +1,4 @@
+board pack rev a {
+    port out: Power.dc.out on fx_xt60.plug(2) { v_oc: 18Vdc..=25.2Vdc, z_src: 40mohm..=120mohm @ 0Hz..=10kHz, i: 0A..=20A, transient: none(because: "bench supply, case fixture") }
+    todo;
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53501_at_risk/
+schema = 1
+code = "C53501"
+slug = "at_risk"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u1", "at_risk", "2027-06-30"]
+witness = { part = "u1", carry = "vendor.lcsc@2026-10-01" }
+[accept]
+allow = []

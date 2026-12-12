@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53724_settle_window_unproved/
+schema = 1
+code = "C53724"
+slug = "settle_window_unproved"
+emitter = "kernel(ledger_join)"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:5"
+message_contains = ["cuprite:t.duty_max.i_a"]
+witness = { row = "cuprite:t.duty_max.i_a" }
+[accept]
+allow = ["C53722", "C53808"]

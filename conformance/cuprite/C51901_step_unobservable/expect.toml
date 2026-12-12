@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51901_step_unobservable/
+schema = 1
+code = "C51901"
+slug = "step_unobservable"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:4:5"
+message_contains = ["blink", "board.led", "LED"]
+witness = { step = "blink", obs = "board.led" }
+[accept]
+allow = []

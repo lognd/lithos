@@ -1,0 +1,1 @@
+regset_drv = { writer = "quartzite:t.current", vds_lvl = "0.06V" }

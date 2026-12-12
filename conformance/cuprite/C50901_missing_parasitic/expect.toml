@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50901_missing_parasitic/
+schema = 1
+code = "C50901"
+slug = "missing_parasitic"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:7"
+message_contains = ["sda1", "parasitic", "pcb_extract"]
+witness = { net = "sda1" }
+[accept]
+allow = []

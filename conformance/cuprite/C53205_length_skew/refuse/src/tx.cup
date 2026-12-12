@@ -1,0 +1,4 @@
+board tx rev a {
+    port out: Signal.out on fx_sma2.jack(2) { kind: pair, skew: 0ps..=50ps source "receiver deskew budget, case fixture", transient: none(because: "bench supply, case fixture") }
+    todo;
+}

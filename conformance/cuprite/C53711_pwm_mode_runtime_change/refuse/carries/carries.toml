@@ -1,0 +1,1 @@
+regset_drv = { writer = "quartzite:t.current", pwm_mode = [".pwm6x", ".pwm3x"] }
