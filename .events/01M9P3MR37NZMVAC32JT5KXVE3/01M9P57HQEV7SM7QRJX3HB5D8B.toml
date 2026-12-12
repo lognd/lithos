@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:15:59Z"
+digest = "870618e7f8b23bde65a8a04cb4bf73fa6d2aa33bd0375097fada4b302ffca4cc"
+head = "5115c9b124c73396c1319acdb250668e106c1402"
+provider = "file"
+ref = "design/model.grmb"
+size = 82413
+status = "measured"
+at = "2026-12-12T22:15:59Z"
+actor = "logandapp"
+rev = 1

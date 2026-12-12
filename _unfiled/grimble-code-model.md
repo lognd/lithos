@@ -7,13 +7,13 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T21:48:45Z"
+updated = "2026-12-12T22:15:59Z"
 labels = ["no-story"]
 scope = ["design/model.grmb", "design/caps/**"]
 
 [[acceptance]]
 text = "Given chapter 14, when grimble check runs, then crates layers and interfaces are modelled"
-bound = false
+bound = true
 +++
 
 Wave 1; parallel agent with exclusive scope.
