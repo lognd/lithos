@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P8W95QPZ7GE002TZAPJJDT"
+committed = 175
+text = "dispatcher wave: board_study correction after N14-C60..C76"
+capacity = 100
+at = "2026-12-12T23:19:49Z"
+actor = "logandapp"
+rev = 1
