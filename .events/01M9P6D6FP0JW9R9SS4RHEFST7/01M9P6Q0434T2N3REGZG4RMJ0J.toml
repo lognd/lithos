@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/registry/RENUMBER.md", "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/**", "crates/regolith/regolith-diag/tests/registry.rs", "frob-baseline.toml"]
+new = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/registry/RENUMBER.md", "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/**", "crates/regolith/regolith-diag/tests/registry.rs", "frob-baseline.toml", "docs/spec_review/YY6NME3/ROWS.md"]
+at = "2026-12-12T22:41:53Z"
+actor = "logandapp"
+rev = 1
