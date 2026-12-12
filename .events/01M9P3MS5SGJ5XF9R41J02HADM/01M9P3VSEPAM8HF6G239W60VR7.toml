@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["no-story"]
+new = ["no-story", "creates:conformance/lithos/**", "creates:conformance/README.md", "creates:examples/**"]
+at = "2026-12-12T21:52:05Z"
+actor = "logandapp"
+rev = 1
