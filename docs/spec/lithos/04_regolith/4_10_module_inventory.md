@@ -64,7 +64,9 @@ Responsibility: exact magnitudes `p/q * pi^k`; closed intervals; dyadic outward 
 pub struct Exact { num: BigInt, den: BigUint /* > 0, lowest terms */, pi_pow: i16 }
 impl Exact {
     pub fn from_decimal(s: &str) -> Result<Exact, NumError>;
-    pub fn to_shortest_decimal(&self) -> String;
+    pub fn to_shortest_decimal(&self) -> String;                    // pi_pow == 0 and a power-of-ten denominator only (4.2)
+    pub fn to_canonical(&self) -> String;                           // CANON K8 CN; total (rationals and pi powers)
+    pub fn from_canonical(s: &str) -> Result<Exact, NumError>;      // accepts CN only; R00805 number_not_exact otherwise
     pub fn checked_add(&self, o: &Exact) -> Result<Exact, MixedPiPowers>;   // equal pi powers only
 }
 pub struct Dyadic { mant: BigInt, exp: i32 }                    // mant * 2^exp
@@ -73,11 +75,11 @@ impl<T: Ord> Interval<T> { pub fn contains(&self, x: &T) -> bool; pub fn within(
 pub fn round_outward(x: &Exact, prec_bits: u32) -> Interval<Dyadic>;   // the caller marks the result conservative
 pub fn enclose(x: &ExactExpr, prec_bits: u32) -> Interval<Dyadic>;     // mixed pi powers and irrational values; never a float
 pub enum Mode { Trap, Wrap, Sat }
-pub enum Cmp { Holds, Fails(Exact), Indeterminate }              // interval vs number reads every point (4.2)
+pub enum Cmp { Holds, Fails(Exact), Indeterminate }              // interval primitive: the interval is an enclosure (no design source), so Fails(x.lo) only when x.lo > c; a claim calls regolith_uncertain::compare (4.2, 4.4)
 pub fn compare_le(x: &Interval<Exact>, c: &Exact) -> Cmp;
 ```
 
-Invariants: `Exact == Exact` is total; `Interval` implements no `==`; mixed pi powers never collapse to a float, they become an `Interval` only through `enclose`; `from_decimal(to_shortest_decimal(x)) == x` and the reverse byte for byte (golden corpus); no `f32` or `f64` appears in any public signature. CANON: none (K15 spelling lives in `syntax`). Tier v0. Conformance: decimal golden corpus, property tests of interval containment.
+Invariants: `Exact == Exact` is total; `Interval` implements no `==`; mixed pi powers never collapse to a float, they become an `Interval` only through `enclose`; `from_canonical(to_canonical(x)) == x` for every `Exact`, and `to_canonical(from_canonical(s)) == s` for every accepted `s` (CANON K8 CN; `conformance/lithos/hash/vector_02_canonical.json`); `to_shortest_decimal` is defined only for `pi_pow == 0` and a power-of-ten denominator (a producer's binary64 result, 4.2), where `from_decimal(to_shortest_decimal(x)) == x`; no `f32` or `f64` appears in any public signature. CANON: none (K15 spelling lives in `syntax`). Tier v0. Conformance: decimal golden corpus, property tests of interval containment.
 
 ### IC-UNITS: `regolith-units`
 
@@ -109,8 +111,13 @@ Responsibility: the affine engine (4.4): `Band<Q>`, sources with identity, propa
 ```rust
 pub struct SourceId { instance: InstancePath, site: ContentAddress }   // identity = (instance path, declaring site); two instances of one facet are two sources (4.4)
 pub enum SourceForm { Box, Disc, Fresh }
+pub enum SourceClass { Design, Enclosure }                        // 4.4 source table
 pub enum Dist { Norm { k: Exact }, LogNorm { k: Exact }, Uniform, Trunc(Box<Dist>, Interval<Exact>) }
-pub struct Source { id: SourceId, form: SourceForm, bound: Exact, dist: Option<Dist> }
+pub struct Source { id: SourceId, form: SourceForm, class: SourceClass, bound: Exact, dist: Option<Dist> }
+pub enum CmpOp { Le, Lt, Ge, Gt }
+pub enum Verdict { Proved, Refuted { point: Vec<(SourceId, Exact)>, value: Exact }, Unproved(Interval<Exact>) }
+pub fn compare(expr: &BandExpr, op: CmpOp, limit: &Exact) -> Verdict;           // 4.4 Comparison at `at wc`; one witness point, no search
+pub fn compare_within(expr: &BandExpr, range: &Interval<Exact>) -> Verdict;     // upper side first
 pub struct Band<Q> { x0: Exact, terms: Vec<(SourceId, Exact)>, remainder: Exact, kinks: Vec<Kink>, conservative: bool, unit: Unit, _q: PhantomData<Q> }
 impl<Q> Band<Q> {
     pub fn nominal(&self) -> Exact;
@@ -118,7 +125,7 @@ impl<Q> Band<Q> {
     pub fn sens(&self) -> Vec<Sens>;
     pub fn stat(&self, k_sigma: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;   // R25409 stat_without_distribution, R25411 ksigma_on_asymmetric, R25412 rss_confidence_missing
     pub fn q(&self, p: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;            // inline for all-norm or all-lognorm
-    pub fn coefficient(&self, s: &SourceId) -> Exact;                // dObs/ds_k, read by K35
+    pub fn coefficient(&self, s: &SourceId) -> Exact;                // a_k, unit of the band (normalised source)
     pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
 }
 pub fn narrows_ok(new: &Band<Q>, old: &Band<Q>, instrument_res: &Interval<Exact>, serial_hull: &Interval<Exact>, covered_box: &SourceBox) -> Result<(), NarrowBreach /* R26330 narrow_not_enclosed */>;
@@ -148,7 +155,7 @@ pub fn semantic_hash(node: &AstNode, ctx: &ResolveCtx, profile: ProfileVersion) 
 pub fn parse_term(cst: &CstNode) -> Result<TermDecl, Diagnostic>; // CANON K34
 ```
 
-Invariants: `print(parse(lex(b))) == b` for every input; `lithos fmt` changes trivia only (and applies exactly the retired-spelling fix-its); `semantic_hash` is the one normaliser for `body_hash`, `term_hash`, `expr_hash` and `bounds.when` (CANON K7): comments, whitespace and `source`/`because` strings dropped, unit literals to base SI magnitude plus unit exponent vector, identifiers as canonical paths (`board.` explicit inside a board body), precedence explicit, sha256 over the canonical S-expression, length-prefixed; the normaliser version is part of the profile version (decision U-D8), so a normaliser change stales exactly the hashes it produced. CANON K7, K15, K34. Codes: `R10101 lexical_invalid`, `R10102 reserved_word_as_name`, `R10201 syntax_unexpected` to `R10204 keyword_foreign`, `R10317 bracket_as_interval` to `R10320 wave_lanes_ragged`. Tier v0.
+Invariants: `print(parse(lex(b))) == b` for every input; `lithos fmt` changes trivia only (and applies exactly the retired-spelling fix-its); `semantic_hash` is the one normaliser for `body_hash`, `term_hash`, `expr_hash` and `bounds.when` (CANON K7): the six steps of CANON K7 over the K7 Tag table: unit literals as `(qty (num <CN triple>) (dim ..) (kind ..))`, consts inlined, other names as canonical paths, no folding and no reordering, `sha256(lp("lithos.k7.sexp") enc(root))`; `conformance/lithos/hash/vector_k7_01.json` passes on both hosts; the normaliser version is part of the profile version (decision U-D8), so a normaliser change stales exactly the hashes it produced. CANON K7, K15, K34. Codes: `R10101 lexical_invalid`, `R10102 reserved_word_as_name`, `R10201 syntax_unexpected` to `R10204 keyword_foreign`, `R10317 bracket_as_interval` to `R10320 wave_lanes_ragged`. Tier v0.
 
 ### IC-TIR: `regolith-tir`
 
@@ -258,7 +265,8 @@ Invariants: every member is bit-identical on both gated hosts (the `conformance/
 ```rust
 pub fn sha256(bytes: &[u8]) -> Sha256;
 pub struct Sha256(pub [u8; 32]);
-pub fn canonical_json(value: &CanonValue) -> Vec<u8>;             // RFC 8785 with every number an exact decimal or rational string
+pub enum CanonValue { Object(BTreeMap<String, CanonValue>), Array(Vec<CanonValue>), String(String) }   // no number, bool or null
+pub fn canonical_json(value: &CanonValue) -> Vec<u8>;             // RFC 8785 over CanonValue; ASCII keys
 pub fn len_prefixed(parts: &[&[u8]]) -> Vec<u8>;                  // u64_le(len(p)) p, for each part in order
 pub fn k8_hash(type_at_schema: &str, canonical_body: &[u8], computed_from: &[Sha256]) -> Sha256;   // CANON K8; computed_from sorted as raw bytes
 ```
@@ -272,7 +280,7 @@ pub struct Carry { header: Header, request: Option<Section>, values: Option<Sect
 pub struct Envelope { computed_from: Option<Vec<CarryRef>>, inputs: Option<Vec<CarryRef>>, captured_by: Option<CarryRef> }
 pub fn parse(bytes: &[u8], registry: &KindRegistry, profiles: &[ProfileVersion]) -> Result<Carry, AcceptError>;   // R00801 format_version_unsupported-R00813 platform_scope_mismatch
 pub fn print(c: &Carry) -> Vec<u8>;                               // canonical; print(parse(x)) == canonical(x)
-pub fn canonical_body(c: &Carry) -> Vec<u8>;                      // JCS projection without hash and envelope fields
+pub fn canonical_body(c: &Carry) -> Vec<u8>;                      // canonical_json(PJ(c)), CANON K8 Canonical text and projection
 pub fn hash(c: &Carry) -> Sha256;                                 // CANON K8
 pub fn self_hash(c: &Carry) -> Sha256;
 pub fn request_hash(req: &Request, producer: &ProducerId, env: &NumericEnv, profile: ProfileVersion) -> Sha256;
@@ -328,7 +336,10 @@ pub fn rederive(p: &ProofView, stage: &dyn ProvingStage) -> Result<(), Diagnosti
 pub fn absence(rows: &[ObligationRow], proofs: &[ProofView]) -> Vec<Diagnostic>;   // K3 owner codes, emitter kernel(ledger_join)
 pub fn check_relation(r: &RelationRow, ctx: &RelationCtx) -> Vec<Diagnostic>;      // R26320 relation_direction-R26329 structure_change_in_fit_chain, R26336 premise_reason_unchecked
 pub fn transfer_grade(claim: &Claim, via: &[RefinesRow]) -> (Grade, Vec<OpenResidual>);   // K5 G1 with the retire-row cap
-pub fn hil_debt(claim: &Claim, terms: &[Term], obs: &Band<()>) -> Debt;                   // K35; Debt::Inf when margin <= 0
+pub enum Debt { Finite(Exact), Inf }
+pub struct ClaimDebt { margin: Exact, swings: Vec<(Symbol, Exact)>, hil: Debt, premise: Debt, gating: Debt }
+pub fn debt_partial(slack: &BandExpr, term: &SourceId, at: &DebtPoint) -> Interval<Exact>;   // d_k = dS/ds_k, K35; a point when exact
+pub fn hil_debt(claim: &Claim, terms: &[Term], slack: &BandExpr) -> ClaimDebt;            // K35; slack per comparison form; inf rules at margin <= 0
 pub fn ladder(ledger: &Ledger) -> LadderPrint;   // bench_residuals, hil_debt, gating_debt, premises, latent_exceptions, retired_by_waiver
 pub fn engine_check(result: &ResultView, lock: &LockView) -> Result<(), Diagnostic>;      // K20; M00120 engine_missing at release
 ```
