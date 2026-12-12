@@ -7,9 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:30:04Z"
+updated = "2026-12-12T22:33:43Z"
 labels = ["creates:docs/spec_review/YY6NME3/**"]
-scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**"]
+scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**", "docs/README.md"]
 
 [[acceptance]]
 text = "spec gates pass on the edited spec (tools/gates.py, baseline 730)"
