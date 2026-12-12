@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q51006_reg_modify_on_flag_field/
+schema = 1
+code = "Q51006"
+slug = "reg_modify_on_flag_field"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["TIFR0", "w1c", "clear"]
+witness = {}
+[accept]
+allow = []

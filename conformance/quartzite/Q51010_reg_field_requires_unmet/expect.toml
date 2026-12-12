@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q51010_reg_field_requires_unmet/
+schema = 1
+code = "Q51010"
+slug = "reg_field_requires_unmet"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["word_len", "enable"]
+witness = {}
+[accept]
+allow = []

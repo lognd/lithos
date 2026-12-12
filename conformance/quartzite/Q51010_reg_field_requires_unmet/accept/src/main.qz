@@ -1,0 +1,4 @@
+fn nine_bit() {
+    usart1.config.modify(enable: false, word_len: .bits9);
+    usart1.config.modify(enable: true);
+}
