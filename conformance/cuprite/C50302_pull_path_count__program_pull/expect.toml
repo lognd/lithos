@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C50302_pull_path_count__program_pull/
+schema = 1
+code = "C50302"
+slug = "pull_path_count"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50201"]
+[[refuse]]
+at = "src/board.cup:12:7"
+message_contains = ["btn", "pull path"]
+witness = { net = "btn", n = "0" }
+[accept]
+allow = ["C50201"]

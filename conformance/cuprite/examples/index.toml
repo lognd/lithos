@@ -42,42 +42,42 @@ complete = false
 file = "valid/7_3_drive_power_modes.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Power modes and boot"
-lines = "143-143"
+lines = "173-173"
 complete = false
 
 [[example]]
 file = "valid/7_3_temp_assumed.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Thermal assumption"
-lines = "165-167"
+lines = "197-199"
 complete = false
 
 [[example]]
 file = "valid/7_3_bridge_parts.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Bridges and the dead-time row"
-lines = "216-222"
+lines = "248-254"
 complete = false
 
 [[example]]
 file = "valid/7_3_hard_fault.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Board obligation rows"
-lines = "254-256"
+lines = "286-288"
 complete = false
 
 [[example]]
 file = "valid/7_3_drive_limit.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Board obligation rows"
-lines = "262-262"
+lines = "294-294"
 complete = false
 
 [[example]]
 file = "valid/7_3_phase_limit.cup"
 source = "docs/spec/cuprite/7_3_board_model.md"
 section = "Board obligation rows"
-lines = "274-274"
+lines = "306-306"
 complete = false
 
 [[example]]
@@ -105,7 +105,7 @@ complete = false
 file = "valid/7_4_supply_event.cup"
 source = "docs/spec/cuprite/7_4_case_space.md"
 section = "Form"
-lines = "30-32"
+lines = "31-33"
 complete = false
 
 [[example]]
@@ -119,7 +119,7 @@ complete = false
 file = "valid/7_6_fpga_if_net.cup"
 source = "docs/spec/cuprite/7_6_interface_protos.md"
 section = "7.6 Interface protos"
-lines = "22-22"
+lines = "47-47"
 complete = false
 
 [[example]]
@@ -207,4 +207,18 @@ file = "valid/7_19_esc_f_rows.cup"
 source = "docs/spec/cuprite/7_19_complete_example.md"
 section = "Variant `esc_f`"
 lines = "479-484"
+complete = false
+
+[[example]]
+file = "valid/7_3_module_two_channels.cup"
+source = "docs/spec/cuprite/7_3_board_model.md"
+section = "Objects"
+lines = "50-63"
+complete = false
+
+[[example]]
+file = "valid/7_6_can_usb_ports.cup"
+source = "docs/spec/cuprite/7_6_interface_protos.md"
+section = "Shipped protos"
+lines = "34-39"
 complete = false

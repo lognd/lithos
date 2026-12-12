@@ -7,7 +7,8 @@ This section is the cuprite delta over the shared grammar ([lithos 3, consolidat
 ## Files
 
 ```
-cup_file      := (use_decl | board_decl | module_decl | harness_decl | system_decl | test_decl)*      // file extension .cup
+cup_file      := (use_decl | proto_decl | board_decl | module_decl | harness_decl | system_decl | test_decl)*      // file extension .cup
+proto_decl    := "proto" type_ident "{" "electrical" record "}"      // record keys faces, roles, optional: 7.6 Shipped protos (decisions N14-C41, N14-C61)
 cupp_file     := facet_decl*                                                                          // file extension .cupp, 7.3b
 ```
 
@@ -53,7 +54,7 @@ ambient_decl  := "ambient" "{" "temp" ":" band source_cl "}"         // exactly 
 derating_decl := "derating" ":" ("none" | package_path) ";"       // exactly one per board (`C53110 board_declaration_missing`)
 layout_decl   := "layout" ":" ("none" source_cl | "kicad_pcb" "(" string "," "origin" ":" "[" quantity "," quantity "]" ")") ";"   // 7.20
 
-part_decl     := "part" ident ["[" digits "]"] ":" part_kind [record] [assumed_sfx] [";"]    // ";" required when there is no record
+part_decl     := "part" ident ["[" digits "]"] ":" part_kind [record [source_cl]] [assumed_sfx] [";"]    // ";" required when there is no record; a source after the record covers every field of it (rule 4, decisions Q791, N14-C68)
                | "part" ident "=" "select" set_ref "where" expr ["rank" "by" expr] ["from" subject_ref] ["explain"] ";"
 part_kind     := ident                                             // a facet alias bound by `use .. as`
                | package_path                                      // a facet named by path (lib.generic.led_green_0603); a first segment bound by `use .. as` (px.r_2k2_0402) resolves through that binding before the package roots (decision N14-C48)
@@ -69,20 +70,22 @@ port_decl     := "port" ident ":" proto_path ["on" (facet_ref | ident)] [port_re
 proto_path    := type_ident ("." ident)*                             // Power.dc.in, I2c.target, Usb.C.sink; a proto takes no "( )" argument
 port_record   := "{" (port_field ",")* [port_field] "}"
 port_field    := ident ":" value [source_cl]                         // the proto's fields (7.2, 7.6, 7.8): v_oc, v_in, i, i_pulse, inrush, z_src, z_in, capacity, surge, esd, transient
-               | "pins" "{" ident ":" (digits | ident) ("," ident ":" (digits | ident))* "}"
+               | "pins" "{" pin_bind ("," pin_bind)* [","] "}"
+pin_bind      := ident ":" (pos | "[" pos ("," pos)* "]")    // one role on one position, or on several joined positions (decision N14-C60)
+pos           := digits | ident                              // a position name of the connector facet: 1, a5, a4b9, shell
                | "supply_event" "from" package_path ["@" ident] "[" ident ("," ident)* "]"
 
 net_decl      := "net" ident ":" net_type ["edge" band] ["arbitrated_by" (subject_ref | ident)] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // an empty body only when `series` lines place every pin (v0.5); edge: the required edge rate, documentation (7.3); arbitrated_by: E3, 7.11 (before the body)
 net_type      := "push_pull" | "open_drain" | "analog" | "strap"
 rail_decl     := "rail" ident "from" qualified "{" member_ref ("," member_ref)* [","] "}" trailer*
-               | "rail" ident "from" "[" qualified ("," qualified)+ "]" "arbitrated_by" qualified "{" member_ref* "}"   // v0.5 (CU-N1)
+               | "rail" ident "from" "[" qualified ("," qualified)+ "]" ["arbitrated_by" qualified] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // without arbitrated_by: a diode-OR, v0 (decision N14-C65); with it: v0.5 (CU-N1)
 ground_decl   := "ground" ident "{" member_ref ("," member_ref)* [","] "}"
 series_decl   := "series" qualified ("->" series_part "->" qualified)+ ";"          // v0.5 (7.21); each qualified is a declared net
 series_part   := indexed ["(" ident "," ident ")"]                                  // pins named in order; required for a polar part
 bus_decl      := "bus" ident ":" proto_path record ["except" "[" ident ("," ident)* "]"] ";"   // v0.5 (7.21)
 member_ref    := qualified ["as" qualified] ["active_low"]            // u2.pb9 as i2c1.sda; j3.1 (connector position)
 no_connect_decl := "no_connect" "{" qualified ("," qualified)* "}"
-unused_decl   := "unused" ident ":" ("analog" | "pull_down" | "drive_low") ";"
+unused_decl   := "unused" ident ["{" ident ("," ident)* [","] "}"] ":" ("analog" | "pull_down" | "drive_low") ";"   // with a pin list, exactly those pins (decision N14-C70)
 ref_decl      := "ref" ident ":" ("chassis" | "pe" | "shield") ";"   // 7.7
 bond_decl     := "bond" qualified "->" qualified "at" qualified ";"   // 7.7
 parasitic_decl := "parasitic" qualified record [source_cl] [";"]
@@ -90,7 +93,13 @@ sequence_decl := "sequence" ident "before" ident source_cl ";"
 power_mode_decl := "power_mode" mode_head (record | ";")             // power_mode run { u2: run(sysclk: 170MHz), u3: normal }
                | "power_mode" mode_head (mode_head)+ ";"             // several bodiless modes on one line (the drive modes, CU-B1)
 mode_head     := ident ["(" named_args ")"]
-boot_decl     := "boot" record
+boot_decl     := "boot" "{" boot_field ("," boot_field)* [","] "}"           // mode, debug and reset, each exactly once (C53117 boot_incomplete; decision N14-C66)
+boot_field    := "mode" ":" boot_mode
+               | "debug" ":" (enum_value "on" "{" qualified ("," qualified)* "}" | "none" "(" "because" ":" string ")")
+               | "reset" ":" (qualified | "none")
+boot_mode     := "strap" "(" ident ("," ident)* ")" "->" enum_value          // strap nets, or the rail or ground a boot pin is tied to
+               | "option_bytes" "(" named_args ")" "->" enum_value
+               | "fixed" "(" enum_value ")"                                  // a part with no boot pin and no boot option word
 identity_decl := "identity" ":" ( "strap" "(" "[" qualified ("," qualified)* "]" "," "levels" ":" "[" ("low" | "high") ("," ("low" | "high"))* "]" ")"
                                 | "otp" "(" ident "," qualified "," expr ")"
                                 | "none" "(" "because" ":" string ")" ) ";"      // at most one per board; exported in board_netlist (7.3 Board identity)

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50303_net_type_mismatch__series_path/
+schema = 1
+code = "C50303"
+slug = "net_type_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:7"
+message_contains = ["rx_in", "open_drain", "push_pull"]
+witness = { net = "rx_in", type = "open_drain" }
+[accept]
+allow = []

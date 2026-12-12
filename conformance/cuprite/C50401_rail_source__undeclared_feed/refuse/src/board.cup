@@ -1,0 +1,18 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  rail va from j1.vin { d1.a }
+  rail vb from j2.vin { d2.a }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from d1.k { d2.k, u1.vdd }
+}

@@ -1,0 +1,10 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d: fx_out;
+  part c: fx_in;
+  part r1: generic.resistor { r: 1kohm +/- 1%, size: 0402 } source "case fixture"
+  net tx: push_pull { d.o, r1.p1 }
+  net rx_in: open_drain { r1.p2, c.i }
+}

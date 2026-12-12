@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53115_port_pin_map/
+schema = 1
+code = "C53115"
+slug = "port_pin_map"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:29"
+message_contains = ["usb", "position_bound", "j1.a4b9"]
+witness = { port = "usb", what = "position_bound", position = "j1.a4b9" }
+[accept]
+allow = ["C50101", "C53101"]
