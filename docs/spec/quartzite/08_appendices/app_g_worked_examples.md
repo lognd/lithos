@@ -147,12 +147,13 @@ The ledger prices the choice: here `busy` is 3 words smaller and has no phase te
 
 ### G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)
 
-The program is two files. `firmware/prelude.qz`, G.1 (prelude), declares every name the program uses and does not define; `firmware/esc.qz` is the program. `i_dq`, `duty_abc`, `fault` and `v_bus` are observables of the `plant drive` model (35); `vbus` is the sensor bound to the chain that observes `v_bus`. From the board carry `cuprite:esc_a` (16.2, cuprite 7.19) the program reads: `identity: strap([mcu.pc13, mcu.pc14], levels: [low, low])` (for `startup.identity: check`), the encoder pins `mcu.pb4 as tim3.ch1` and `mcu.pb5 as tim3.ch2` (for `sensor enc: count board.tim3`), and the chains and nets named below; G.1b additionally reads the derived role `fabric_done` of `esc_f` (17.2a).
+The program is two files. `firmware/prelude.qz`, G.1 (prelude), declares every name the program uses and does not define; `firmware/esc.qz` is the program. `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins, and a name two pins export is written `<pin>.<observable>` (35); `vbus` is the sensor bound to the chain that observes `v_bus`. From the board carry `cuprite:esc_a` (16.2, cuprite 7.19) the program reads: `identity: strap([mcu.pc13, mcu.pc14], levels: [low, low])` (for `startup.identity: check`), the encoder pins `mcu.pb4 as tim3.ch1` and `mcu.pb5 as tim3.ch2` (for `sensor enc: count board.tim3`), and the chains and nets named below; G.1b additionally reads the derived role `fabric_done` of `esc_f` (17.2a).
 
 G.1 (prelude):
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
+const v_bus_nom: V<fixed<i16, 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
 const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
 const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
 layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
@@ -213,14 +214,14 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf 
 require i_bound: norm(i_dq) <= 30A observe [i_dq, duty_abc, fault] evidence i_bound_sweep proves cuprite:esc_a.phase_limit;   // closes at the posture of the sim test's result (lithos 11.3); the same line as lithos 14.5.4
 progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;             // regen path, H14; matches cuprite 7.19's row (same bound, observable `v_bus`, same `when` arm, CANON K7)
 unmodelled rel_eps {
-    a1a_on:  dyn     on i_dq = band(board.profile.periph_tol) source(board.profile) retire: twin,
-    a1a_off: dyn     on i_dq = band(cuprite:esc_a.parts.tol) source("cuprite:esc_a.parts") retire: bench(conform),
+    a1a_on:  dyn     on i_dq = band(+-0.5%) source("lib.st.stm32g474ceu6 timer and adc rows, authored") retire: twin,
+    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: bench(conform),
     a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: bench(fault_inject),   // excepting it is 1 against `waivers` (CANON K10)
     a2       = board.i_a.terms.offset,                                  // cited, owned by cuprite (CANON K3)
     t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
     a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row
     a6:      param   on i_dq = exact source(proof(a6_manifest)) retire: proof,   // Proof@1 from the lowering_manifest derivation plus the zero-mismatch b2b run of this image (CANON K9, K32, K33)
-    a7:      delay   on duty_abc = band(board.osc.ppm_period) source(cuprite:esc_a.osc) retire: bench(clock)
+    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock)
 }
 variant release within(rel_eps);
 requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_debt: 0.2 }
@@ -234,7 +235,7 @@ Ladder (derived, printed by `lithos check --ladder`): SIL (`sim`, `host`) closes
 ### G.1b The same drive with PWM in fabric (`esc_f`)
 Fragment: the board `use` line (`use cuprite:esc_f@r1.board_netlist as board;`), `policy` and `runtime` are G.1's. Board `esc_f` (cuprite 7.19): the gates are FPGA pins, so this program has no PWM take; galena's `foc_current` is the K6a commit owner and quartzite is the bus master, the H14 prover and the CU-B2 row 2 prover.
 ```quartzite
-use galena:foc_current.regmap as regs;                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
+use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a)
 sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;    // free-running MCU ADC: no window row (CANON K2)
 task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5

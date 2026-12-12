@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "rule": "CANON K8 Composite hashes, part lists",
+ "cases": {
+  "request": {
+   "tag": "lithos.request.v1",
+   "parts": [
+    [
+     "canonical request bytes (text)",
+     "{\"corner\":\"wc\",\"subject\":\"cuprite:esc_a.i_a\",\"temp\":\"25\"}"
+    ],
+    [
+     "producer id",
+     "cup"
+    ],
+    [
+     "producer version",
+     "0.1.0"
+    ],
+    [
+     "profile version",
+     "regolith-profile 1"
+    ],
+    [
+     "numeric environment",
+     "exact-rational/dyadic256"
+    ]
+   ],
+   "hash": "7fb839276e1fffe53e8d7e93eae925ebad96e5d5b99e778359fbd669b23c1cfd"
+  },
+  "expr": {
+   "tag": "lithos.expr.v1",
+   "k7": "9a680f4a155e2c9f19b174613852a8a7eac88e05d2ff421ac144ccb4e16c4d41",
+   "named_carries": [
+    [
+     "cuprite:esc_a.drv.driver_config",
+     "89e395b22ca279b1203ed190c579797555a9b63b635a996c3742d8343b78705b"
+    ],
+    [
+     "cuprite:esc_a.i_a.duty_max_allowed",
+     "475738a76e6944ec97452e9a4c4154eeaa22bd21b4a05f4724b53e08f3b4ee86"
+    ]
+   ],
+   "bounds": [
+    [
+     "ambient",
+     "{\"ambient\":\"-20..=50 degC\"}",
+     "5389f5474b0daccf785491741fba5441bf06c24fbbb36db4930fa6e7e76392a1"
+    ],
+    [
+     "ref",
+     "{\"ref\":\".pad\"}",
+     "0d1ee5270f894ee1a162d632c017dc9828b35e8a582b2d81736bf43f273ab788"
+    ]
+   ],
+   "hash": "d4d6e2ad2e577b80a8ee74a3a7a34715746e78c613d06c93fd1aaa966d9a2ecc"
+  },
+  "expr_empty": {
+   "tag": "lithos.expr.v1",
+   "k7": "9a680f4a155e2c9f19b174613852a8a7eac88e05d2ff421ac144ccb4e16c4d41",
+   "named_carries": [],
+   "bounds": [],
+   "hash": "9b235b0077a45498cc217b710510e0e5fe5f32e00656eae535ffe5e0bb1122a1"
+  },
+  "term": {
+   "tag": "lithos.term.v1",
+   "k7": "f715eef05bc8d1723eece4c6808506c79ab57c56e9eb6fa3691ed0983f862791",
+   "inputs": [
+    [
+     "quartzite:esc.lowering_manifest",
+     "fd992204ce90873db84fffec37b9b74feab3e717e48053ef37f306c705076026"
+    ]
+   ],
+   "hash": "f85910d902114ad48e441c8dd49bf76a8e6cac1c67cc86982d6cd0ace0a90a11"
+  },
+  "proofreq": {
+   "tag": "lithos.proofreq.v1",
+   "proves": "d4d6e2ad2e577b80a8ee74a3a7a34715746e78c613d06c93fd1aaa966d9a2ecc",
+   "inputs": [
+    [
+     "cuprite:esc_a.board_netlist",
+     "4caa71845cdfefcaf17ab69eb84870c58fc8ac8f7ec9fa1a13ec77cb7ca61068"
+    ],
+    [
+     "cuprite:esc_a.i_a.duty_max_allowed",
+     "475738a76e6944ec97452e9a4c4154eeaa22bd21b4a05f4724b53e08f3b4ee86"
+    ]
+   ],
+   "unit_source_hash": "7a2a6588fd5a1eaf38cd64ee8605769d014a4894bb5e75531134df94b428a66b",
+   "facet_set_hash": "2e507a7dc80cabcc1e5ee7a12665b0629dd3aef058ef2f36e9867f78d72f2964",
+   "lock_hash": "0c030586945fe504b604ecc2e875c38ede400cd5cd73da9730302162e6b02c6f",
+   "hash": "c2dbd1bd43cd6d82c54b384f5d2124964135c7183f8f7dbaee33c365a646a7d3"
+  },
+  "_labels": {
+   "k7:norm(i_dq) <= 30A": "9a680f4a155e2c9f19b174613852a8a7eac88e05d2ff421ac144ccb4e16c4d41",
+   "carry:dma_i_a": "475738a76e6944ec97452e9a4c4154eeaa22bd21b4a05f4724b53e08f3b4ee86",
+   "carry:drv_cfg": "89e395b22ca279b1203ed190c579797555a9b63b635a996c3742d8343b78705b",
+   "carry:lm": "fd992204ce90873db84fffec37b9b74feab3e717e48053ef37f306c705076026",
+   "carry:netlist": "4caa71845cdfefcaf17ab69eb84870c58fc8ac8f7ec9fa1a13ec77cb7ca61068",
+   "unit_source": "7a2a6588fd5a1eaf38cd64ee8605769d014a4894bb5e75531134df94b428a66b",
+   "facet_set": "2e507a7dc80cabcc1e5ee7a12665b0629dd3aef058ef2f36e9867f78d72f2964",
+   "lock": "0c030586945fe504b604ecc2e875c38ede400cd5cd73da9730302162e6b02c6f",
+   "k7:a5: delay on duty_abc = band(expr(..)) retire: twin": "f715eef05bc8d1723eece4c6808506c79ab57c56e9eb6fa3691ed0983f862791"
+  }
+ }
+}
