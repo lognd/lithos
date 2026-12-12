@@ -42,7 +42,7 @@ A `source` written after a record's closing brace covers every number in that re
 | `reviewed` | no | `{ by, on }`: a second reader who checked the rows against the document, and the date |
 | `silicon_rev` | when revisions differ | the list of revisions the facet covers; the case axis quartzite and galena read |
 
-Class list: `resistor`, `capacitor`, `inductor`, `ferrite`, `fuse`, `diode`, `led`, `tvs`, `fet`, `bjt`, `gate_driver`, `mcu`, `fpga`, `opamp`, `regulator`, `adc`, `sensor`, `ic`, `crystal`, `switch`, `connector`, `cable`, `testpoint`, `mounting_hole`, `net_tie`, `motor`. A facet of a class not in the list writes `class: ic`.
+Class list: `resistor`, `capacitor`, `inductor`, `ferrite`, `fuse`, `diode`, `led`, `tvs`, `fet`, `bjt`, `gate_driver`, `mcu`, `fpga`, `opamp`, `regulator`, `adc`, `sensor`, `ic`, `crystal`, `switch`, `connector`, `cable`, `testpoint`, `mounting_hole`, `net_tie`, `motor`. A facet of a class not in the list writes `class: ic`. A solder jumper or 0 ohm option link that is closed in the build is a `resistor`-class part (`mpn: none` for a pad-only jumper, its resistance band with `source`); between two references it is the `at` site of a `bond` ([7.7](7_7_reference_layer.md)). One left open in the build is no cuprite part: its footprint carries `lithos.unfitted_option` or `dnp` ([7.20](7_20_interchange.md#the-layout-comparison)). Its reference prefix is R, not the layout's `SB` or `JP` (decision N14-C44).
 
 ## What a facet row is worth
 

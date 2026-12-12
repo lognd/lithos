@@ -1,0 +1,234 @@
+{
+ "v": 1,
+ "rule": "CANON K35 hil_debt (approx values are informative floats)",
+ "cases": [
+  {
+   "name": "11.10 ladder example: i_track <= 2.0A, S0.wc.lo = 0.60A",
+   "terms_d_w_class": [
+    [
+     "4",
+     "0.04",
+     "bench"
+    ],
+    [
+     "1",
+     "0.06",
+     "bench"
+    ],
+    [
+     "1",
+     "0.03",
+     "premise"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "0.6",
+   "swings": [
+    "0.16",
+    "0.06",
+    "0.03"
+   ],
+   "hil_debt": "5/12",
+   "premise_debt": "0.05",
+   "gating_debt": "11/30",
+   "approx": [
+    0.416667,
+    0.05,
+    0.366667
+   ],
+   "exceeds": false
+  },
+  {
+   "name": "hematite lug (HEMATITE_SPEC.md line 620): margin >= 0, gain band(1.0..=1.10), d = -1.155",
+   "terms_d_w_class": [
+    [
+     "-1.155",
+     "0.1",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "0.155",
+   "swings": [
+    "0.1155"
+   ],
+   "hil_debt": "231/310",
+   "premise_debt": "0",
+   "gating_debt": "231/310",
+   "approx": [
+    0.745161,
+    0.0,
+    0.745161
+   ],
+   "exceeds": true
+  },
+  {
+   "name": "hematite lug widened: margin 0.31, d = -1.31",
+   "terms_d_w_class": [
+    [
+     "-1.31",
+     "0.1",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "0.31",
+   "swings": [
+    "0.131"
+   ],
+   "hil_debt": "131/310",
+   "premise_debt": "0",
+   "gating_debt": "131/310",
+   "approx": [
+    0.422581,
+    0.0,
+    0.422581
+   ],
+   "exceeds": false
+  },
+  {
+   "name": "audit scenario: v_bus 11..=12 V >= 9V, add_out band(+-0.2V)",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.4",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": null,
+   "margin": "2",
+   "swings": [
+    "0.4"
+   ],
+   "hil_debt": "0.2",
+   "premise_debt": "0",
+   "gating_debt": "0.2",
+   "approx": [
+    0.2,
+    0.0,
+    0.2
+   ],
+   "exceeds": null
+  },
+  {
+   "name": "margin exactly 0",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.4",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "0",
+   "hil_debt": "inf",
+   "premise_debt": "0",
+   "gating_debt": "inf",
+   "exceeds": true
+  },
+  {
+   "name": "margin negative",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.1",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "-0.076",
+   "hil_debt": "inf",
+   "premise_debt": "0",
+   "gating_debt": "inf",
+   "exceeds": true
+  },
+  {
+   "name": "within(0V..=1.2V), S0 x.wc 0.3..=1.0 V: lo margin 0.3, hi margin 0.2, hi side governs",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.05",
+     "identify"
+    ]
+   ],
+   "max_hil_debt": null,
+   "margin": "0.2",
+   "swings": [
+    "0.05"
+   ],
+   "hil_debt": "0.25",
+   "premise_debt": "0",
+   "gating_debt": "0.25",
+   "approx": [
+    0.25,
+    0.0,
+    0.25
+   ],
+   "exceeds": null
+  },
+  {
+   "name": "gating exactly at max (not exceeded)",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.5",
+     "bench"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "1",
+   "swings": [
+    "0.5"
+   ],
+   "hil_debt": "0.5",
+   "premise_debt": "0",
+   "gating_debt": "0.5",
+   "approx": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "exceeds": false
+  },
+  {
+   "name": "premise only",
+   "terms_d_w_class": [
+    [
+     "2",
+     "0.3",
+     "premise"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "1",
+   "swings": [
+    "0.6"
+   ],
+   "hil_debt": "0.6",
+   "premise_debt": "0.6",
+   "gating_debt": "0",
+   "approx": [
+    0.6,
+    0.6,
+    0.0
+   ],
+   "exceeds": false
+  },
+  {
+   "name": "margin negative, premise term only",
+   "terms_d_w_class": [
+    [
+     "1",
+     "0.1",
+     "premise"
+    ]
+   ],
+   "max_hil_debt": "0.5",
+   "margin": "-0.1",
+   "hil_debt": "inf",
+   "premise_debt": "inf",
+   "gating_debt": "0",
+   "exceeds": false
+  }
+ ]
+}
