@@ -1,21 +1,8 @@
 //! CN, the canonical number (CANON K8, Canonical text and projection).
 
-use std::fmt;
-
 use regolith_num::Exact;
 
-/// A string that is not a number in CN. The carry reader reports it as
-/// `R00805 number_not_exact`; this crate emits no diagnostic.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CnError(pub String);
-
-impl fmt::Display for CnError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "not a canonical number (CN): {:?}", self.0)
-    }
-}
-
-impl std::error::Error for CnError {}
+use crate::error::TextError;
 
 /// The one CN spelling of `x`.
 ///
@@ -51,11 +38,11 @@ fn rational_part(x: &Exact) -> Exact {
 /// Read a CN string; every other spelling of a number is refused.
 ///
 /// # Errors
-/// `CnError` when `s` is not in CN.
-pub fn from_canonical(s: &str) -> Result<Exact, CnError> {
+/// `TextError::NotCanonical` when `s` is not in CN.
+pub fn from_canonical(s: &str) -> Result<Exact, TextError> {
     parse(s)
         .filter(|x| to_canonical(x) == s)
-        .ok_or_else(|| CnError(s.to_owned()))
+        .ok_or_else(|| TextError::NotCanonical(s.to_owned()))
 }
 
 /// The `cn` grammar, loosely in one respect (lowest terms, the dec/frac choice and the zero
