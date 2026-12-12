@@ -2,7 +2,7 @@
 id = "01M9P8QRWAVRDWXA5FE8NM08DH"
 title = "regolith-syntax: stage 3 CST checks, AST lowering, R10107/R25415/R10202/R10203/R10211"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
