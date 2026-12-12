@@ -1,0 +1,17 @@
+grimble = "2";
+part of lithos;
+
+/// Capability grants of the lithos workspace crates. Everything not granted here is denied (CAP001).
+///
+/// R-c (14.2.3): lithos-io is the one writer of every lithos file; no kernel or product crate is
+/// granted fs.write. lithos-io gets its grant when T17 lands the writer. lithos-conformance is
+/// L7 tooling, not a kernel or product crate: it builds scratch case workspaces and runs `lithos`
+/// as a process (14.2.2), so it writes outside lithos-io by design.
+extend node lithos.conformance {
+  may env.read at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner passes the case environment to the lithos process it spawns (runner.rs:176)";
+  may fs.read at "crates/lithos/lithos-conformance/src/**" because="the runner reads case directories, expect.toml stanzas and run output (main.rs:35, runner.rs:148-356)";
+  may fs.write at "crates/lithos/lithos-conformance/src/runner.rs" because="each case runs in a scratch copy of its refuse/ or accept/ workspace, removed on drop (runner.rs:123-168)";
+  may fs.write at "crates/lithos/lithos-conformance/tests/**" because="the runner tests build fixture case trees in a temp dir (tests/runner.rs)";
+  may process.spawn at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner executes `lithos check --format json` per case (14.1.3; runner.rs:62)";
+  may stdio.write at "crates/lithos/lithos-conformance/src/log.rs" because="prints per-case results and totals (log.rs:14-40)";
+}
