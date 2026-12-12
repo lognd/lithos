@@ -207,12 +207,12 @@ What the compile does with this file:
 |---|---|
 | delete `parasitic sda1` | v0: `i2c_rise` and `i2c_rise_yield` read `unproved: missing_fact <sda1.c>` and E10 reads the same for the sda1 rise time; from v0.5 E9 reports it as `C50901 missing_parasitic: unproved: missing_fact <sda1.c>; the i2c1 rise-time check needs sda1 capacitance; declare parasitic sda1 { c: lo..=hi } or derive from pcb_extract` |
 | delete `parasitic scl1` | E10 checks every net of the bus whether or not a `require` names it (7.5), so the scl1 rise time reads `unproved: missing_fact <scl1.c>` (from v0.5 `C50901 missing_parasitic`), although no `require` names `scl1` |
-| delete `tp_3v3` | `C51501 rail_unprobed: rail v3v3 has no testpoint` |
+| delete `tp_3v3` | E15 still passes: `j2.vref`, a position of the declared connector `j2`, counts as a `.pad` probe (decision N14-C71); with `j2.vref` also moved off `v3v3`, `C51501 rail_unprobed: rail v3v3 has no testpoint` |
 | delete `r_rst` and its pin references | E2 `C50201 undriven_input` refuted in `firmware_absent`: `imu_nrst` floats while `u3` requires a defined level; witness `u2.pb7` in both `firmware_absent` rows (reset state and bootloader; high-Z in each, 7.3) |
 | swap `u1` for a 50 mA regulator | E6 `C50601 current_rating` refuted in `power_mode run`, summed loads as witness |
 | delete `r_addr` and its pin references | `C51001 bus_conflict: net imu_addr is a strap held by no resistor, so u3's address is undriven`; and `C50101 unconnected_pin: net imu_addr has the single member u3.com3` (E1 and E10 both report) |
 | add `net boot0: strap { u2.boot0, .. }` and write `boot { mode: strap(boot0) -> .flash, .. }` (the board has no boot0 strap as written; `scl1` is on `u2.pb8`) | `C52202 af_conflict: pad pb8 is also the boot0 pad (one pad, two roles in the stm32g474ceu6 pin table)` (the `option_bytes` boot above avoids this) |
-| delete `c_out` and its pin references | the [7.10](7_10_inline_versus_producer.md) envelope of `u1` is refuted with a witness, not unproved: rail capacitance is `c_d2 + c_d3` = 160nF..=220nF, below the facet's `c_out` window (`22uF` class); witness `c_d2`, `c_d3` |
+| delete `c_out` and its pin references | `C53116 regulator_envelope` (note `c_out`): the [7.10](7_10_inline_versus_producer.md) envelope of `u1` is refuted with a witness, not unproved: rail capacitance is `c_d2 + c_d3` = 160nF..=220nF, below the facet's `c_out` window (`22uF` class); witness `c_d2`, `c_d3` |
 | write `r_sda: r: "2.2k"` | `C51401 untyped_value: r_sda.r has no unit or tolerance` (E14) |
 | use `u3`'s `typ` current in a hand budget | `unproved: missing_fact <u3.i_q.max>`; `typ` never enters a proof |
 | delete `net imu_addr` | `C53102 addr_unstrapped: u3 (I2c.target) address pins com3 sit on no strap net` |
@@ -382,7 +382,7 @@ board esc_a rev r1 {
     }
 
     plant drive_a: Plant<s> side plant {
-        interface O = [i_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
+        interface O = [i_abc, v_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
         input u: duty_abc from quartzite:esc.current.pwm;        // a port binding, not a carry (CANON K4)
         input b: chopper_gate from quartzite:esc.current.brake;  // brake_a's gate pair; a port binding, not a carry
         input e: supply_event at board.vin;
