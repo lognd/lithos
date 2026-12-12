@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10303_spelling_pipeline_stage_method_arg/
+schema = 1
+code = "Q10303"
+slug = "spelling_pipeline_stage_method_arg"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:47"
+message_contains = ["$.parse"]
+witness = {}
+[accept]
+allow = []

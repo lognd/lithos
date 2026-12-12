@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03519_elec_analog_net_digital_buffer_on/
+schema = 1
+code = "Q03519"
+slug = "elec_analog_net_digital_buffer_on"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

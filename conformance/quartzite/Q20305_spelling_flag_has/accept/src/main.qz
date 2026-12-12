@@ -1,0 +1,2 @@
+flags Errs: u8 { ovr = 0, fe, ne }
+fn overrun(e: Errs) -> bool { .ovr in e }

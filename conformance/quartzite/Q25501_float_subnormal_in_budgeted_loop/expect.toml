@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25501_float_subnormal_in_budgeted_loop/
+schema = 1
+code = "Q25501"
+slug = "float_subnormal_in_budgeted_loop"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "9.1"
+message_contains = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03518_elec_analog_net_digital_output/
+schema = 1
+code = "Q03518"
+slug = "elec_analog_net_digital_output"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

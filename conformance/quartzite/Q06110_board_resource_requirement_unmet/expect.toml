@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q06110_board_resource_requirement_unmet/
+schema = 1
+code = "Q06110"
+slug = "board_resource_requirement_unmet"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.1, 16.2"
+message_contains = []

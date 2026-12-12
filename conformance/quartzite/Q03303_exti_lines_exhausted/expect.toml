@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03303_exti_lines_exhausted/
+schema = 1
+code = "Q03303"
+slug = "exti_lines_exhausted"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "5.2, 22.2"
+message_contains = []

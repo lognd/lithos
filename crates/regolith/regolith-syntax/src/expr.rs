@@ -89,7 +89,7 @@ pub enum OpGroup {
 
 impl OpGroup {
     /// Left binding power: larger binds tighter.
-    const fn bp(self) -> u8 {
+    pub(crate) const fn bp(self) -> u8 {
         match self {
             Self::Orelse => 1,
             Self::Within => 2,

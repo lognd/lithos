@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18215_observe_text_missing/
+schema = 1
+code = "Q18215"
+slug = "observe_text_missing"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:24"
+message_contains = ["observe"]
+witness = {}
+[accept]
+allow = []

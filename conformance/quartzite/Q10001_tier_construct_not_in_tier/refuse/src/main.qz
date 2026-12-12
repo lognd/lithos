@@ -1,0 +1,1 @@
+sequence led_pulse(pin) { steps { pin.set(true); pin.set(false); } }

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10301_spelling_outcome_none_member/
+schema = 1
+code = "Q10301"
+slug = "spelling_outcome_none_member"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:23"
+message_contains = ["none"]
+witness = {}
+[accept]
+allow = []

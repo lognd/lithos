@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25803_chain_plain_mark_adds_member/
+schema = 1
+code = "Q25803"
+slug = "chain_plain_mark_adds_member"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:29"
+message_contains = ["!>"]
+witness = {}
+[accept]
+allow = []

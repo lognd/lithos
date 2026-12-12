@@ -28,10 +28,13 @@ pub fn parse(src: &str, product: Option<Product>) -> Parse {
 }
 
 /// Parse `src` with an explicit keyword table: the generic entry/block parse, then the stage-1
-/// checks of [`crate::check`] (expressions, refusal productions, token checks).
+/// checks of [`crate::check`] (expressions, refusal productions, token checks) and those of
+/// AST lowering ([`crate::lower`]: rule T, directives).
 pub fn parse_with(src: &str, product: Option<Product>, table: &KeywordTable) -> Parse {
     let mut p = parse_generic(src, product, table);
     crate::check::run(src, &p.cst, product, table, &mut p.diagnostics);
+    let (_, mut lowered) = crate::ast::lower(src, &p.cst, product, table);
+    p.diagnostics.append(&mut lowered);
     p.diagnostics.sort_by_key(|d| d.span.start);
     p
 }

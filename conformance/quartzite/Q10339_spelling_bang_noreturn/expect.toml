@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10339_spelling_bang_noreturn/
+schema = 1
+code = "Q10339"
+slug = "spelling_bang_noreturn"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:22"
+message_contains = ["noreturn"]
+witness = {}
+[accept]
+allow = []
