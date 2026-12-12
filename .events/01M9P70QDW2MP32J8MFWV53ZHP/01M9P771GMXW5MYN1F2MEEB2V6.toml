@@ -1,0 +1,156 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:50:27Z"
+digest = "5e583e9ac824e089e5d6f9d7c4b00719ab53b7219e9ca1c6669264baf6d733da"
+exit_code = 0
+head = "a8c2b4f74557ca1fe293b756e81621cb5bf08148"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test k7_domain_tag_matters ... ok
+test k8_length_prefix_separates_type_and_body ... ok
+test k7_text_refuses_malformed ... ok
+test k8_length_prefix_separates_body_and_computed_from ... ok
+test k8_computed_from_order_is_irrelevant_but_membership_is_not ... ok
+test cn_mutations_of_every_published_spelling_are_refused ... ok
+test k8_every_bit_of_every_part_matters ... ok
+test k7_every_local_edit_moves_the_hash ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 12 tests
+test jcs_string_escapes ... ok
+test len_prefixed_frames_each_part ... ok
+test sha256_padding_boundaries ... ok
+test jcs_key_order_is_utf16 ... ok
+test jcs_never_emits_numbers ... ok
+test jcs_shapes ... ok
+test cn_pi_power_limits ... ok
+test cn_large_and_plain ... ok
+test hex_spelling ... ok
+test sha256_fips_examples ... ok
+test cn_reader_exhaustive_short_strings ... ok
+test cn_round_trip_property ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+
+running 4 tests
+test vector_01_has_its_two_cases ... ok
+test vector_01_len_prefixed_bytes ... ok
+test vector_01_parts_a_b_c ... ok
+test vector_01_k8_hash ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 6 tests
+test body_number_leaves_are_cn ... ok
+test cn_refused_list ... ok
+test body_canonical_bytes ... ok
+test cn_number_list_prints_and_reads ... ok
+test body_variants ... ok
+test body_k8_hashes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 6 tests
+test k7_built_tree_matches_text ... ok
+test k7_vector_has_27_cases ... ok
+test k7_text_round_trips ... ok
+test k7_enc_bytes ... ok
+test k7_hash_values ... ok
+test k7_equal_and_distinct_pairs ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 1 test
+test big::tests::decimal_round_trip_and_ops ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+test cn_prints_the_one_spelling ... ok
+test cn_refuses_every_other_spelling ... ok
+test cn_reads_accepted_spellings ... ok
+test cn_round_trips_both_ways ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+
+running 14 tests
+test angular_frequency_is_pi_power_one ... ok
+test pi_powers ... ok
+test ratio_normalises_to_lowest_terms ... ok
+test big_values_do_not_overflow ... ok
+test decimal_syntax_errors ... ok
+test arithmetic ... ok
+test pi_power_rules ... ok
+test decimal_literals_are_exact_rationals ... ok
+test non_canonical_spellings_print_canonically ... ok
+test powers_and_roots ... ok
+test shortest_decimal ... ok
+test order_is_total_across_pi_powers ... ok
+test decimal_round_trip_both_directions_10k ... ok
+test round_trip_of_arithmetic_results ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+
+
+running 9 tests
+test mode_enum ... ok
+test compare_le_reads_every_point ... ok
+test dyadic_values ... ok
+test interval_is_closed_and_ordered ... ok
+test round_outward_of_dyadic_is_a_point ... ok
+test round_outward_encloses_pi_multiples_and_inverses ... ok
+test round_outward_is_deterministic ... ok
+test round_outward_encloses_pi_powers ... ok
+test round_outward_contains_x_and_is_tight ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.88s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates\regolith\regolith-num\src\interval.rs - interval::Interval (line 83) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.71s
+     Running unittests src\lib.rs (target\debug\deps\regolith_hash-4eacb165a25d27cd.exe)
+     Running tests\mutation.rs (target\debug\deps\mutation-9d5bf071ff5b2cc9.exe)
+     Running tests\primitives.rs (target\debug\deps\primitives-5dca0993b7ea214c.exe)
+     Running tests\vector_01.rs (target\debug\deps\vector_01-1dc0776702db7fc3.exe)
+     Running tests\vector_02.rs (target\debug\deps\vector_02-bddbdc5dff3e52f9.exe)
+     Running tests\vector_k7.rs (target\debug\deps\vector_k7-d5dc847e3c33aee4.exe)
+     Running unittests src\lib.rs (target\debug\deps\regolith_num-7fad4210f6cca708.exe)
+     Running tests\canonical.rs (target\debug\deps\canonical-35d1e311025d7733.exe)
+     Running tests\exact.rs (target\debug\deps\exact-e2435913dd289b45.exe)
+     Running tests\interval.rs (target\debug\deps\interval-ccb30e11a6981e05.exe)
+   Doc-tests regolith_hash
+   Doc-tests regolith_num
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-num -p regolith-hash"
+size = 5059
+status = "measured"
+at = "2026-12-12T22:50:27Z"
+actor = "logandapp"
+rev = 1
