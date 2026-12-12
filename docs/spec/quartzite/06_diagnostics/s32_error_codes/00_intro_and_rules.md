@@ -66,6 +66,9 @@ Their cases live under `conformance/lithos/<code>_<slug>/` and use a quartzite p
 A retired number is never reused. Each predicate below has exactly one code, the one on the right; `lithos explain` prints it for the retired number for one edition (CANON K30 rule 8).
 
 - `Q03523 elec_dead_time_below_switching` -> `C53703 dead_time_short`
+- Board ERC rows owned by cuprite (16.3, N14-Q149): `Q03502 elec_push_pull_contention` -> `C50301 driver_contention`; `Q03503 elec_open_drain_no_pull_up` -> `C50302 pull_path_count`; `Q03506 elec_net_over_pin_voltage` and `Q03520 elec_adc_input_overvoltage` -> `C50501 pin_voltage`; `Q03508 elec_led_pin_current_exceeded`, `Q03509 elec_led_if_max_exceeded` and `Q03510 elec_port_current_exceeded` -> `C50601 current_rating`; `Q03507 elec_output_over_input_voltage` and `Q03521 elec_gate_drive_below_rating` -> `C50801 logic_level`; `Q03515 elec_i2c_address_collision` -> `C51001 bus_conflict`; `Q07212 decision_net_parasitics_missing` -> `C50901 missing_parasitic`
+- `Q03522 elec_gate_ringing`, `Q03524 elec_rail_droop`, `Q03525 elec_ldo_stability`, `Q03527 elec_rail_settle` -> (no successor code: cuprite network and rail claims, PDN analysis a later cuprite tier; 16.3, N14-Q149)
+- `Q07107 fact_fet_rds_on_rating_missing` -> (no successor code: the rating voltage is a cuprite part facet the E8 `C50801 logic_level` row reads; 16.3, N14-Q149)
 - `Q07201 decision_dead_time_missing` -> `Q43015 dead_time_missing`
 - `Q07213 decision_net_edge_rate_missing` -> (no successor: the cuprite `edge` clause is optional)
 - `Q25006 restricted_from_raw` -> `R25006 restricted_unchecked`
