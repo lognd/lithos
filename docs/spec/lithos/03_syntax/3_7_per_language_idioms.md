@@ -137,7 +137,7 @@ use lib.jst.ph as jst_ph;
 // decoupling, IMU support pins, debug, UART, LED and battery-divider nets are in 7.19 and are omitted here; E1 would
 // refuse this excerpt as a whole board. The board's ambient band (cuprite 7.3) is omitted; it reaches fluorite inlined
 // in every temp_assumed row as bounds.ambient (CANON K61).
-board sensor_board rev b {
+board sensor_board rev c {
     derating: lib.policy.org_derating_v2;                 // must be written; none is legal
 
     part u1: bbreg;
@@ -212,9 +212,9 @@ use shop.example.materials as mat;              // rows at origin .assumed (2 re
 use shop.example.process as acme;
 use std.tol.iso;                                 // ISO 286 / ISO 2768 rows, origin .handbook
 use std.fasteners as fast;
-use cuprite:sensor_board@b.board_mech as pcb;   // the board's mech { } block
+use cuprite:sensor_board@c.board_mech as pcb;   // the board's mech { } block
 
-assembly sensor_mount {
+assembly bracket {
     boundary {
         temp_op: -40degC..=85degC source "ECSS-Q-ST-70-04 cycle B",
         temp_ref: 20degC source "drawing dimensions hold at 20degC (ISO 1)",
@@ -272,7 +272,7 @@ assembly sensor_mount {
     }
     check pad: stack(pad_gap) { require pad_fits: pad_gap.wc within 0.15mm..=0.65mm; }   // proof: the installed range of the gap pad
 
-    part_temp lug: -40degC..=85degC proved_by fluorite:chiller_loop at assumed source "thermal ICD r1";   // Obligation@1 hematite:sensor_mount.part_temp.lug (CANON K45)
+    part_temp lug: -40degC..=85degC proved_by fluorite:chiller_loop at assumed source "thermal ICD r1";   // Obligation@1 hematite:bracket.part_temp.lug (CANON K45)
     carry conductances: Conductances role value { die_to_plate: die_to_plate.conductance() }
 }
 ```
