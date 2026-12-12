@@ -1,0 +1,1 @@
+fit_cooler = { generation = 1, serials = 3, covered_box = { temp = "20degC..=50degC" }, ua = "118[W/K]..=126[W/K]" }

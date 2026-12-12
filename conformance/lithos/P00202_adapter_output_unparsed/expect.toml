@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "P00202"
+slug = "adapter_output_unparsed"
+stage = 0
+emitter = "producer"
+tier = "v0"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []

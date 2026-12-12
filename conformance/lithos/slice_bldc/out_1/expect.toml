@@ -1,0 +1,127 @@
+# case: conformance/lithos/slice_bldc/out_1/
+# lithos 14.5.6 out_1. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 0
+
+[run]
+verb = "check"
+args = []
+# summary open_obligations: 11 (not a slice key)
+
+[[ledger]]
+row = "cuprite:esc_a.duty_max.i_a"
+outcome = "proved"
+grade = "assumed"
+cause = "premise; estimated: sourced"
+by = "quartzite:esc.current.proof.settle_window.duty_max.i_a"
+
+[[ledger]]
+row = "cuprite:esc_a.duty_max.i_b"
+outcome = "proved"
+grade = "assumed"
+cause = "premise; estimated: sourced"
+by = "quartzite:esc.current.proof.settle_window.duty_max.i_b"
+
+[[ledger]]
+row = "cuprite:esc_a.bridge_a.dead_time"
+outcome = "proved"
+grade = "assumed"
+cause = "premise; estimated: sourced"
+by = "quartzite:esc.current.proof.dead_time.bridge_a.dead_time"
+
+[[ledger]]
+row = "cuprite:esc_a.brake_a.dead_time"
+outcome = "proved"
+grade = "assumed"
+cause = "premise; estimated: sourced"
+by = "quartzite:esc.current.proof.dead_time.brake_a.dead_time"
+
+[[ledger]]
+row = "cuprite:esc_a.hard_fault"
+outcome = "proved"
+grade = "assumed"
+cause = "premise"
+by = "quartzite:esc.current.proof.panic_path.hard_fault"
+
+[[ledger]]
+row = "cuprite:esc_a.progress.vbus_clamp"
+outcome = "unproved"
+cause = "missing_evidence"
+
+[[ledger]]
+row = "cuprite:esc_a.phase_limit"
+outcome = "unproved"
+cause = "missing_evidence"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[0]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[1]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[2]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[3]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[4]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.q[5]"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.drv"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.mcu"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[ledger]]
+row = "cuprite:esc_a.drive_limit.motor_a.port"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[diagnostic]]
+code = "C53723"
+slug = "regen_latency_unproved"
+subject = "cuprite:esc_a.progress.vbus_clamp"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "R26301"
+slug = "export_unproved"
+subject = "cuprite:esc_a.phase_limit"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+count = 9
+level = "report"
+message_contains = []
+witness = {}

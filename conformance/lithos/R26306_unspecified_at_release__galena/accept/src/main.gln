@@ -1,0 +1,12 @@
+module pulse_count(tick: bool, clear: bool, count: out u16) on sys {
+    model {
+        state n: u16 = 0;
+        action clr when clear { n = 0; }
+        action inc when tick and not clear { n = n +% 1; }
+    }
+    impl refines model map { n = c } {
+        state c: u16 = 0;
+        if clear { c = 0; } else if tick { c +%= 1; }
+        count = c;
+    }
+}

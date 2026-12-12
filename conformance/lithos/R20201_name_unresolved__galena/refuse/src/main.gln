@@ -1,0 +1,3 @@
+module pass(x: u8, q: out u8) on sys {
+    q = x_in;                                 // x_in is declared nowhere
+}

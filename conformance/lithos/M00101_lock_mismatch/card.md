@@ -1,0 +1,3 @@
+M00101 lock_mismatch
+an authoritative line of `lithos.lock` differs from the resolved package, engine or locked carry (a locked carry absent from `derived/` included), or was edited by hand, or a `[dependencies]` entry has no `[packages]` line (reason `unpinned`), or the `[engines]` lines of one id carry the word `release` more than once, or the marked lines name two platform keys (reason `release_mark`); never an update
+fix: `lithos update <package>`, `lithos update engine:<id> [--release]`, `lithos derive --relock <subject>`, or restore the pinned version (an absent locked carry: from version control)
