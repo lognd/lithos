@@ -27,8 +27,17 @@ pub fn parse(src: &str, product: Option<Product>) -> Parse {
     parse_with(src, product, KeywordTable::builtin())
 }
 
-/// Parse `src` with an explicit keyword table.
+/// Parse `src` with an explicit keyword table: the generic entry/block parse, then the stage-1
+/// checks of [`crate::check`] (expressions, refusal productions, token checks).
 pub fn parse_with(src: &str, product: Option<Product>, table: &KeywordTable) -> Parse {
+    let mut p = parse_generic(src, product, table);
+    crate::check::run(src, &p.cst, product, table, &mut p.diagnostics);
+    p.diagnostics.sort_by_key(|d| d.span.start);
+    p
+}
+
+/// The generic entry/block parse alone (lexical and bracket diagnostics only).
+pub(crate) fn parse_generic(src: &str, product: Option<Product>, table: &KeywordTable) -> Parse {
     let mut p = Parser {
         src,
         toks: lex(src),
@@ -177,9 +186,18 @@ impl Parser<'_> {
     fn entry(&mut self) -> Node {
         let mut c = Vec::new();
         let mut first = true;
+        // token index of the `>` closing type arguments: a `,` before it does not end the entry
+        let mut angle_end: Option<usize> = None;
         while let Some(t) = self.peek() {
             let text = t.text(self.src);
+            let idx = self.next_sig().unwrap_or(self.pos);
+            if text == "<" && angle_end.is_none_or(|e| idx > e) {
+                angle_end = self.type_args_end(idx);
+            }
             match text {
+                "," if angle_end.is_some_and(|e| idx < e) => {
+                    self.bump(&mut c);
+                }
                 ";" | "," => {
                     self.bump(&mut c);
                     break;
@@ -230,6 +248,37 @@ impl Parser<'_> {
         }
         let kind = self.classify(&c);
         node(NodeKind::Entry(kind), c)
+    }
+
+    /// The token index of the `>` that closes type arguments opened by the `<` at `open`, when
+    /// that `<` is tight after a word (rule X3) and the brackets balance before a `;`, `=`, `{`
+    /// or `}`.
+    fn type_args_end(&self, open: usize) -> Option<usize> {
+        let prev = self.toks.get(open.checked_sub(1)?)?;
+        if prev.kind != TokenKind::Word {
+            return None;
+        }
+        let mut depth: i32 = 0;
+        let mut nest: i32 = 0;
+        for k in open..self.toks.len() {
+            let t = self.toks[k];
+            match t.text(self.src) {
+                "(" | "[" => nest += 1,
+                ")" | "]" => nest -= 1,
+                "<" if nest == 0 => depth += 1,
+                ">" if nest == 0 => depth -= 1,
+                ">>" if nest == 0 => depth -= 2,
+                ";" | "=" | "{" | "}" => return None,
+                _ => {}
+            }
+            if nest < 0 || depth < 0 {
+                return None;
+            }
+            if depth == 0 {
+                return Some(k);
+            }
+        }
+        None
     }
 
     /// True when token `n` continues an entry after a `}` that ends at byte `end`.

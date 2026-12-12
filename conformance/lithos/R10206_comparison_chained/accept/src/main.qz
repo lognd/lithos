@@ -1,0 +1,4 @@
+const lo = 1V;
+const hi = 3V;
+const v = 2V;
+const ok = lo < v and v < hi;
