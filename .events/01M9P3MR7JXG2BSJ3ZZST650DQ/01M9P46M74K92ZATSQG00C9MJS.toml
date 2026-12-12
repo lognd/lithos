@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:58:00Z"
+digest = "d3e65961d3c1e374834fe247e7db27fcb1fb21e2c21173e0e6a4ffcb21d9ea06"
+head = "d6670be6afabc2f38daae7850ec5450052908d47"
+provider = "file"
+ref = "docs/spec_review/lithos/REVIEW.md"
+size = 19944
+status = "measured"
+at = "2026-12-12T21:58:00Z"
+actor = "logandapp"
+rev = 1
