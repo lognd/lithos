@@ -1,0 +1,21 @@
+# Agent brief (wave agents)
+Status: current
+
+Repo: C:\Users\logan\Projects\Personal\lithos (primary checkout, branch main). Windows 11 ARM64.
+Read first: the repo instructions, then docs/notes/CODE_AGENT_HANDOFF.md sections 0, 3, 7.
+Spec: docs/spec/ (start docs/spec/README.md). Do not edit docs/spec/.
+
+## Workflow (frob; frob and grimble are on PATH)
+1. `frob work ~<your ticket>` from the primary checkout; then work ONLY inside the worktree it
+   prints (.wt/<handle>), using absolute paths. Other agents run in parallel: never edit, commit or
+   stash in the primary checkout, and never touch paths outside your ticket scope.
+2. Commit in the worktree. Commit messages end with `Co-Authored-By: agent <your model> <noreply@agent.com>`.
+3. Bind evidence: `frob ticket evidence add ~T --provider <file|command|...> --ref ... --accepts 1`
+   (see `--help`), `frob ticket fragment ~T`, commit, `frob check --ticket ~T`, then from the
+   primary checkout `frob land ~T`. If land refuses, fix the cause; never force or hand-merge.
+   If your work is incomplete, do not bind false evidence: commit, leave the ticket open, say so.
+4. Do not push. ASCII only, `--` not em dash. Markdown you write needs a `Status: current` line
+   near the top and should be linked from somewhere.
+5. Every friction point or bug in frob/grimble (with the command and exact output) goes in your
+   final report; do not edit COMMS/ yourself.
+6. Do not spawn subagents. Final report: under 300 words, numbers, what was not verified.
