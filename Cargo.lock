@@ -198,6 +198,10 @@ dependencies = [
 [[package]]
 name = "regolith-time"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "regolith-units",
+]
 
 [[package]]
 name = "regolith-tir"
