@@ -1,0 +1,3 @@
+fn tick() {
+	let a = 1;
+}
