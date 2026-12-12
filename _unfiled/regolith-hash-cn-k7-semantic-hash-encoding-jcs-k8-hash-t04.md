@@ -2,7 +2,8 @@
 id = "01M9P6CEAV0626ZWFCWRW50NXZ"
 title = "regolith-hash: CN, K7 semantic hash encoding, JCS, K8 hash (T04)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
