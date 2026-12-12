@@ -1,0 +1,13 @@
+# case: conformance/quartzite/C53720_driver_bringup_sequence/
+schema = 1
+code = "C53720"
+slug = "driver_bringup_sequence"
+emitter = "quartzite"
+stage = 5
+also_allow = ["C53721"]
+[[refuse]]
+at = "src/t.qz:3:8"
+message_contains = ["drv_en", "UVLO", "t_wake"]
+witness = { step = "enable_before_uvlo" }
+[accept]
+allow = ["C53721", "C53722", "C53808"]

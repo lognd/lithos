@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53710_driver_setting_restated/
+schema = 1
+code = "C53710"
+slug = "driver_setting_restated"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:86"
+message_contains = ["drv.csa_ctrl.gain", "register"]
+witness = { setting = "gain", part = "drv" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

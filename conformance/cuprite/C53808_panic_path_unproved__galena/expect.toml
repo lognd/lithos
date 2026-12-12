@@ -1,0 +1,12 @@
+schema = 1
+code = "C53808"
+slug = "panic_path_unproved"
+emitter = "kernel(ledger_join)"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:1:8"
+message_contains = ["no_supervision_root", "hard_fault"]
+witness = {}
+[accept]
+allow = []

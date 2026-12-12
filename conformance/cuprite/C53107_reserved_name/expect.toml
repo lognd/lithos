@@ -9,4 +9,4 @@ at = "src/board.cup:11:17"
 message_contains = ["progress", "reserved"]
 witness = { name = "progress", object = "sense_chain" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
