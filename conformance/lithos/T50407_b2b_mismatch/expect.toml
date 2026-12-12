@@ -1,0 +1,13 @@
+# case: conformance/lithos/T50407_b2b_mismatch/
+schema = 1
+code = "T50407"
+slug = "b2b_mismatch"
+emitter = "runner"
+stage = 5
+also_allow = ["C53723", "C53905", "R26301"]
+[[refuse]]
+at = "firmware/tests/current_step.qz:1:1"
+message_contains = ["i_dq", "bitexact", "412"]
+witness = {}
+[accept]
+allow = ["C53723", "C53905", "R26301"]

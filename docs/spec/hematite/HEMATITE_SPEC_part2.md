@@ -245,7 +245,7 @@ Severity is `error` for every code; `H52501 characteristics_uncited` and `H52502
 | `H51501` | `vector_without_frame` | "`<vector>` at `<span>` names no frame, or `<case>` has no `at:`. Write `in frame.<f>` / `at: <datum>`." | hematite | v0 | 3.1 |
 | `H51502` | `position_without_drf` | "`position:` on `<datum>` has no `in <drf>`, or `<datum>` has no basic location. Write `dist(<d>): <v> basic` and `position: <z> <mod> in <part>.drf`." | hematite | v0 | 4.6 |
 | `H51503` | `part_root_frames_mixed` | "`<part>` roots datums in `frame.<a>` and `frame.<b>`. One root frame per part; relate the others by `dist` or `pos`." | hematite | v0 | 3.1 |
-| `H51601` | `material_row_split` | "`<part>` reads `<pkg@hash>.<row>` in hematite and `<pkg@hash>.<row2>` in `<fluorite carry>`. One record per part: name the same row." | kernel ledger join | v0 | 11.9 |
+| `H51601` | `material_row_split` | "`<part>` reads `<pkg@hash>.<row>` in hematite and `<pkg@hash>.<row2>` in `<fluorite carry>`. One record per part: name the same row." | kernel ledger join | v0.5 | 11.9 |
 | `H51701` | `out_of_plane_unmodelled` | "`<case>` has an out-of-plane component `<f>` on lug `<part>` and `method:` has no `transverse`. Add `+ transverse` and `transverse_efficiency: <band> source ..`." | hematite | v0 | 7.4 |
 | `H51801` | `datum_cycle` | "datum relations form a cycle: `<a> -> <b> -> .. -> <a>` (or a DRF of `<feature>` contains a datum the feature places). Point a relation at a datum outside the loop." | hematite | v0 | 3.2 |
 | `H51802` | `datum_overconstrained` | "`<datum>` fixes `<n>` degrees of freedom with `<relations>`; a `<kind>` has `<m>`. Drop `<last relation>`." | hematite | v0 | 3.2 |

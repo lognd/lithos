@@ -1,0 +1,11 @@
+schema = 1
+kind = "defect"
+status = "stub"
+code = "R26310"
+slug = "proof_stale"
+stage = 2
+emitter = "kernel(ledger_join)"
+inject = "unrecorded_read"
+tier = "v0"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []

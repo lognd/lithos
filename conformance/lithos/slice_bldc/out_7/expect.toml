@@ -1,0 +1,45 @@
+# case: conformance/lithos/slice_bldc/out_7/
+# lithos 14.5.6 out_7. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 1
+
+[run]
+verb = "check"
+args = ["--release", "--readonly"]
+
+[[diagnostic]]
+code = "C53723"
+slug = "regen_latency_unproved"
+subject = "cuprite:esc_a.progress.vbus_clamp"
+count = 1
+level = "error"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "R26301"
+slug = "export_unproved"
+subject = "cuprite:esc_a.phase_limit"
+count = 1
+level = "error"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+count = 9
+level = "error"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "R26302"
+slug = "export_refuted_or_undergraded"
+subject = "cuprite:esc_a.progress.vbus_clamp.bus_bound"
+count = 1
+level = "error"
+message_contains = []
+witness = {}

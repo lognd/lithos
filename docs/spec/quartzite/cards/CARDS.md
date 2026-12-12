@@ -6,8 +6,8 @@ Every bug class quartzite is built to catch has a card, and every code quartzite
 
 - Path: `conformance/quartzite/<code>_<slug>/` holding `refuse/` (a minimal workspace that `lithos check` refuses with exactly the expected diagnostic), `accept/` (the same workspace with the one fix applied; `lithos check` emits no diagnostic of that code), `expect.toml` (the stanza below) and `card.md` (the card text).
 - Source: `refuse/src/main.qz` is exactly the fence headed "Naive quartzite" (or "Refusing source"), and `accept/src/main.qz` is the fence headed "Correct quartzite" (or "Fix" applied to it). Line and column in `at` count from the first line of that fence. The workspace compiles `src/prelude.qz` before `main.qz`.
-- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check }`, `unused pins: input pull_down;`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: board.tim6 at 100kHz periodic` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `leaf injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare leaf, which would raise `Q34311 wdt_event_task_window_missing`, and never left out, which would raise `Q37210 unsupervised_context`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2.0)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), and its `supervise` line when `main.qz` writes a `supervise` root, when `main.qz` has no `every` or `on e` task and no handler that needs a leaf (21.4: the root would have no leaf, `Q37223 mode_without_live_leaf` on the implicit mode), or when the stanza comment says `# prelude: no root` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `leaf keepalive;` in its root, so that no mode is without a live leaf except in the `Q37223 mode_without_live_leaf` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
-- Prelude `pwm` (named in the stanza comment `# prelude: pwm`): the prelude plus, in this order, `let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);`, `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);` and the same for `ph_b` (`g_bh`, `g_bl`, ch 2) and `ph_c` (`g_ch`, `g_cl`, ch 3), `let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);`, `sensor ia: adc adc1.ch(1) from board.i_a;`, `sensor ib: adc adc1.ch(2) from board.i_b;`.
+- Prelude (`src/prelude.qz`, generated per workspace by the conformance tool from this list and that workspace's `main.qz`; the list is shared, the file is not): the lines `use cuprite:esc_a@r1.board_netlist as board;`, `policy { ..std.policy, task.deadline: period, startup.identity: check }`, `unused pins: input pull_down;`, `let cause = board.reset_cause;`, the G.1 `runtime { .. }` block with its tick entry written `tick: board.tim6 at 100kHz periodic` (10 us, so every `every`, `deadline` and `within` a card writes is a whole number of ticks, 13.1) and `supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { .. }` whose leaves the conformance author fills from the case's run lines (a task released by an event or an event source for which 21.4 derives no maximum inter-arrival, such as `injection` of the `Q34815 event_rate_unbounded` case, is filled as a counted waiver, `leaf injection within 100ms assumed(because: "conformance fixture: the case drives the source while it runs", expires: "2099-12-31")`, never as a bare leaf, which would raise `Q34311 wdt_event_task_window_missing`, and never left out, which would raise `Q37210 unsupervised_context`; lithos 4.6 sets no horizon on `expires:`; decision N14-Q64), then naming the fixture board carry `refuse/carries/esc_a.json` (the cuprite `esc_a` example board with its netlist, chains `i_a`, `i_b`, `v_bus`, bridges `bridge_a`, `brake_a`, parts, `adc1`, `adc2`, `tim1` at a 170 MHz timer clock, `iwdg`, and no `require` row); the consts `cfg_d` (a `PidCfg`, 34.0, with `aw: back_calc(2Hz)` and `limits: -12V..=12V`), `kp`, `ki_ts`, `id_ref`, `theta`; the helpers a fence calls or names and does not define, bodiless as in G.1 (prelude): `fn svm(v: V<fixed<i16, 11>>) -> Duty3;`, `fn slerp(a: rot3<f32, repr: quat>, b: rot3<f32, repr: quat>, t: f32) -> rot3<f32, repr: quat>;`, `fn use_alt(alt: m<f32>);`, `fn refine(e: A<f32>) -> A<f32>;`, `layout Stamped<T> { value: T, t: Instant<tick> }` and `layout QuatMsg { att: rot3<ieee f32, repr: quat> }`, and in its `policy` line `rot3.err_bound: 8ulp` (14); the input ports a task parameter names, with the element type the card states. No mode is declared (the program is the implicit single mode) unless `main.qz` declares modes. The prelude adapts to `main.qz`: it omits its `policy` line when `main.qz` writes a `policy` block (which then spreads `..std.policy` itself), and its `supervise` line when `main.qz` writes a `supervise` root, when `main.qz` has no `every` or `on e` task and no handler that needs a leaf (21.4: the root would have no leaf, `Q37223 mode_without_live_leaf` on the implicit mode), or when the stanza comment says `# prelude: no root` (both runs); when `main.qz` declares modes it adds `task keepalive() { }`, `run keepalive() every 250ms budget 2us;` and `leaf keepalive;` in its root, so that no mode is without a live leaf except in the `Q37223 mode_without_live_leaf` case, and one `event <e>;` for each event that an `on` or `ignore` item of `main.qz` names, other than `fault_clear`. The mode fences write no `power` clause: no case writes `budget { duty: }` or an `energy` claim (20.6).
+- Prelude `pwm` (named in the stanza comment `# prelude: pwm`): the prelude plus, in this order, `let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);`, `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);` and the same for `ph_b` (`g_bh`, `g_bl`, ch 2) and `ph_c` (`g_ch`, `g_cl`, ch 3), `let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);`, `sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;`, `sensor ib: adc adc1.ch(2) from board.i_b bandwidth 2kHz alias_margin 20dB;` (the G.1 lines).
 - Board variants: a case that needs another board or a row names it in the stanza comment `# board: <board> + <row id>`; `<board>` is `esc_a` (default), `esc_f` (the cuprite example with gates on FPGA pins and heartbeat net `board.hb`, t_hb_max 2.1 ms, t_hb_hold_off 20 ms) or `chiller_a` (a two-pump board for the fluorite `twin_pump` example (fluorite 8.5), timer `tim3`, net `pump_pwm` with `safe(off: low)`), and the fixture adds exactly that row with `proved_by quartzite:case.<unit>` (the case program is named `case`). A case whose source names `board.tim2` uses the `esc_a` variant that adds a capture timer `tim2`.
 - Layer names the compiler stage of the base stage table (29.1: 0 fact DB, 1 CST/AST, 2 THIR typed, 3 context graph, 4 QMIR, 5 HAIR, 6 LIR, 8 link, 9 binary verifier) or the proving step of a CANON K3 role. `stage` in the stanza is the code's stage digit (CANON K30).
 - Runner rule ([lithos 11.11](../../lithos/11_testing/11_11_conformance_suite.md)): a case passes when the refuse run emits exactly one diagnostic with that code at `at`, whose message contains every `message_contains` entry and whose witness fields match, and the accept run emits none of that code; other codes may appear in `accept/` only if listed in `allow`.
@@ -42,7 +42,7 @@ let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
     state st_d: PidState<V<fixed<i16, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
     let e = id_ref - (ia.read() orelse return);
-    let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2.0)
+    let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
 }
 run current(ia, pwm) every 50us deadline 40us budget 18us;
@@ -140,10 +140,10 @@ void on_setpoint(const float q[4]) { slerp(q_ref, q_ref, q, 0.1f); }   // a NaN 
 ```
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
-task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: Quat<ieee f32> from the bus
-    state q_ref: Quat<f32> = .identity;
+task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
+    state q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    q_ref = slerp(q_ref, m.att, 0.1);
+    q_ref = slerp(q_ref, m.att, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
 ```
@@ -152,10 +152,10 @@ Expected: `Q25508 nonfinite_into_state`, layer: quartzite stage 2 (THIR, typed: 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {
-    state q_ref: Quat<f32> = .identity;
+    state q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    let a = m.att.to(Quat<f32>, .check) orelse return;   // the trust-boundary gate (5 item 3)
-    q_ref = slerp(q_ref, a, 0.1);
+    let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
+    q_ref = slerp(q_ref, a, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
 ```
@@ -509,7 +509,7 @@ if (vbus_f > V_OV) brake_on();       /* the filter delays the trip past the bus 
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
-let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 100ns..=120ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
     state vbus_f: V<f32> = 0V;
@@ -525,7 +525,7 @@ Expected: `C53702 regen_latency`, layer: quartzite proving step as the prover of
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
-let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 100ns..=120ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us); sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running, as G.1 (one line, so the stanza's `at` keeps its line)
 task regen(vbus: Sensor<auto>, brake: Pwm) {
     let v = vbus.read() orelse return;
@@ -576,7 +576,7 @@ Expected: `C53703 dead_time_short`, layer: quartzite proving step as the CANON K
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
-let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 100ns..=120ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
 task regen(brake: Pwm) { brake.duty(0%) commit at tim1.update; }
 run regen(brake) every 20us deadline 20us budget 4us;
 ```
@@ -825,9 +825,9 @@ Rule: a sensor bound `from board.<chain>` that authors a field the cuprite `sens
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-sensor vbus: adc board.adc2.ch(3) from board.v_bus range 0V..=60V;
+sensor vbus: adc board.adc2.ch(3) from board.v_bus range 0V..=60V bandwidth 5kHz alias_margin 20dB;
 task mon(vbus: Sensor<auto>) { let v = vbus.read() orelse return; }
-run mon(vbus) every 1ms deadline 1ms budget 20us;
+run mon(vbus) every 20us deadline 20us budget 4us;
 ```
 Fix (`accept/`): delete `range 0V..=60V`; the range is read from the chain.
 
@@ -1005,7 +1005,7 @@ Refusing source (`refuse/src/main.qz`):
 unmodelled rel_eps { a6: param on i_dq = band(+-0.001A) source("authored") retire: twin }
 variant release within(rel_eps);       // fixture TestResult@2: twin vs sim differ by 0.004 A
 ```
-Fix (`accept/`): the band of the error analysis: `band(+-0.005A) source "rounding analysis, f32 ulp x op count"`.
+Fix (`accept/`): the band of the error analysis: `band(+-0.005A) source("rounding analysis, f32 ulp x op count")`.
 
 Test:
 ```toml
@@ -1029,7 +1029,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 const cfg_c: PidCfg<A, V> = PidCfg(kp: 0.8[V/A], ki: 120[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: conditional, limits: -12V..=12V);
 ```
-Fix (`accept/`): `aw: back_calc(2.0)` or `aw: clamp`.
+Fix (`accept/`): `aw: back_calc(2Hz)` or `aw: clamp`.
 
 Test:
 ```toml
@@ -1051,7 +1051,7 @@ Rule: `b2b within n ulp` on a recurrent f32 observable (CANON K19) (28.1). Layer
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-task att() { state q_ref: Quat<f32> = .identity; }
+task att() { state q_ref: rot3<f32, repr: quat> = .identity; }
 suite numerics { b2b within 4 ulp on [att.q_ref] }
 ```
 Fix (`accept/`): `b2b within(a6) on [att.q_ref]` with an authored `a6` band (28.1).
@@ -1132,8 +1132,10 @@ Rule: CU-B2 row 1 refuted: with `break: .idle_levels` no break path is admitted,
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .idle_levels);
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);
-supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { }
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);
+task current(ph_a: Pwm) { ph_a.duty(0%) commit at tim1.update; }
+run current(ph_a) every 50us deadline 40us budget 18us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf current; }
 ```
 Fix (`accept/`): `break: .outputs_disabled`.
 
@@ -1218,7 +1220,7 @@ Refusing source (`refuse/src/main.qz`):
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh);
 ```
-Fix (`accept/`): add `dead_time: 100ns..=120ns`.
+Fix (`accept/`): add `dead_time: 95ns..=105ns`.
 
 Test:
 ```toml
@@ -1267,7 +1269,7 @@ Refusing source (`refuse/src/main.qz`):
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 2ns..=3ns);
 ```
-Fix (`accept/`): `dead_time: 100ns..=120ns`.
+Fix (`accept/`): `dead_time: 95ns..=105ns`.
 
 Test:
 ```toml

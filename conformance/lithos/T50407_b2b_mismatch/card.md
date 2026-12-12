@@ -1,0 +1,1 @@
+refuse: `carries/` holds the out_5 `sim` result of `current_step` and a `twin` result (backend `target(stm32g474)`) whose `compares[]` entry `b2b bitexact` on `i_dq` against that reference records the first difference at step 412 (`i_dq` is fixed point, so the mode is `bitexact`, quartzite s28). accept: the same `twin` result with a zero-mismatch compare.
