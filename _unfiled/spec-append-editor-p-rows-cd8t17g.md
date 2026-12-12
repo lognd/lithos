@@ -2,7 +2,7 @@
 id = "01M9P66NZAMQ86288HJ3JT9X67"
 title = "Spec: append editor P rows (CD8T17G)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
