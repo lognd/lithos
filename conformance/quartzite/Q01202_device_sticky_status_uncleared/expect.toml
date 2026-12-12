@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q01202_device_sticky_status_uncleared/
+schema = 1
+code = "Q01202"
+slug = "device_sticky_status_uncleared"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.3"
+message_contains = []

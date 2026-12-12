@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00001_tier_profile_feature_not_in_tier/
+schema = 1
+code = "Q00001"
+slug = "tier_profile_feature_not_in_tier"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "0.5"
+message_contains = []
