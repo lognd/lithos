@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:19:44Z"
-updated = "2026-12-12T23:47:44Z"
+updated = "2026-12-12T23:47:45Z"
 labels = ["creates:changelog.d/**"]
 scope = ["board_study/**", "conformance/cuprite/_fixtures/**", "changelog.d/**"]
 
