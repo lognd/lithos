@@ -1,0 +1,264 @@
+{
+ "v": 1,
+ "rule": "lithos 4.4, Comparison at `at wc` (affine expressions, base SI, exact)",
+ "cases": [
+  {
+   "name": "i = 20mA +/- 10%; i <= 21mA (the audit scenario)",
+   "x0": "0.02",
+   "design_box": [
+    "0.002"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "0.021",
+   "wc": "0.018..=0.022",
+   "outcome": "refuted",
+   "witness_value": "0.022"
+  },
+  {
+   "name": "same band, i <= 22mA (touches)",
+   "x0": "0.02",
+   "design_box": [
+    "0.002"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "0.022",
+   "wc": "0.018..=0.022",
+   "outcome": "proved",
+   "witness_value": null
+  },
+  {
+   "name": "same band, i < 22mA",
+   "x0": "0.02",
+   "design_box": [
+    "0.002"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "<",
+   "limit": "0.022",
+   "wc": "0.018..=0.022",
+   "outcome": "refuted",
+   "witness_value": "0.022"
+  },
+  {
+   "name": "enclosure only 18..=22 mA, <= 21mA",
+   "x0": "0.02",
+   "design_box": [],
+   "design_disc": [],
+   "enclosure": [
+    "0.002"
+   ],
+   "op": "<=",
+   "limit": "0.021",
+   "wc": "0.018..=0.022",
+   "outcome": "unproved",
+   "witness_value": null
+  },
+  {
+   "name": "enclosure only 28..=32 mA, <= 21mA",
+   "x0": "0.03",
+   "design_box": [],
+   "design_disc": [],
+   "enclosure": [
+    "0.002"
+   ],
+   "op": "<=",
+   "limit": "0.021",
+   "wc": "0.028..=0.032",
+   "outcome": "refuted",
+   "witness_value": "0.028"
+  },
+  {
+   "name": "design 1mA + enclosure 0.5mA, <= 20.8mA",
+   "x0": "0.02",
+   "design_box": [
+    "0.001"
+   ],
+   "design_disc": [],
+   "enclosure": [
+    "0.0005"
+   ],
+   "op": "<=",
+   "limit": "0.0208",
+   "wc": "0.0185..=0.0215",
+   "outcome": "unproved",
+   "witness_value": null
+  },
+  {
+   "name": "design 1mA + enclosure 0.5mA, <= 20.4mA",
+   "x0": "0.02",
+   "design_box": [
+    "0.001"
+   ],
+   "design_disc": [],
+   "enclosure": [
+    "0.0005"
+   ],
+   "op": "<=",
+   "limit": "0.0204",
+   "wc": "0.0185..=0.0215",
+   "outcome": "refuted",
+   "witness_value": "0.0205"
+  },
+  {
+   "name": "v_bus 11..=12 V design, >= 9V",
+   "x0": "11.5",
+   "design_box": [
+    "0.5"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": ">=",
+   "limit": "9",
+   "wc": "11..=12",
+   "outcome": "proved",
+   "witness_value": null
+  },
+  {
+   "name": "v_bus 11..=12 V design, >= 11.2V",
+   "x0": "11.5",
+   "design_box": [
+    "0.5"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": ">=",
+   "limit": "11.2",
+   "wc": "11..=12",
+   "outcome": "refuted",
+   "witness_value": "11"
+  },
+  {
+   "name": "v_bus 11..=12 V design, > 11V",
+   "x0": "11.5",
+   "design_box": [
+    "0.5"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": ">",
+   "limit": "11",
+   "wc": "11..=12",
+   "outcome": "refuted",
+   "witness_value": "11"
+  },
+  {
+   "name": "v_adc 0.95..=1.25 V design, within(0V..=1.2V)",
+   "x0": "1.1",
+   "design_box": [
+    "0.15"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "within",
+   "limit": [
+    "0",
+    "1.2"
+   ],
+   "wc": "0.95..=1.25",
+   "outcome": "refuted",
+   "witness_value": "1.25"
+  },
+  {
+   "name": "v_adc 0.95..=1.15 V design, within(0V..=1.2V)",
+   "x0": "1.05",
+   "design_box": [
+    "0.1"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "within",
+   "limit": [
+    "0",
+    "1.2"
+   ],
+   "wc": "0.95..=1.15",
+   "outcome": "proved",
+   "witness_value": null
+  },
+  {
+   "name": "two design sources, one negative coefficient, <= 1",
+   "x0": "0.5",
+   "design_box": [
+    "0.3",
+    "-0.3"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "1",
+   "wc": "-0.1..=1.1",
+   "outcome": "refuted",
+   "witness_value": "1.1"
+  },
+  {
+   "name": "disc (3,4), <= 4",
+   "x0": "0",
+   "design_box": [],
+   "design_disc": [
+    [
+     "3",
+     "4"
+    ]
+   ],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "4",
+   "wc": "-5..=5",
+   "outcome": "unproved",
+   "witness_value": null
+  },
+  {
+   "name": "disc (3,4), <= 3.5",
+   "x0": "0",
+   "design_box": [],
+   "design_disc": [
+    [
+     "3",
+     "4"
+    ]
+   ],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "3.5",
+   "wc": "-5..=5",
+   "outcome": "refuted",
+   "witness_value": "25/7"
+  },
+  {
+   "name": "disc (3,0), <= 2",
+   "x0": "0",
+   "design_box": [],
+   "design_disc": [
+    [
+     "3",
+     "0"
+    ]
+   ],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "2",
+   "wc": "-3..=3",
+   "outcome": "refuted",
+   "witness_value": "3"
+  },
+  {
+   "name": "zero coefficient source, <= 1",
+   "x0": "2",
+   "design_box": [
+    "0"
+   ],
+   "design_disc": [],
+   "enclosure": [],
+   "op": "<=",
+   "limit": "1",
+   "wc": "2..=2",
+   "outcome": "refuted",
+   "witness_value": "2"
+  }
+ ]
+}
