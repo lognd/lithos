@@ -2,7 +2,7 @@
 id = "01M9P8JBKAF9SWHKX8E2WFCDZG"
 title = "Spec: R10105 narrowing, R10205 example, R10102 span (parser feedback)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
