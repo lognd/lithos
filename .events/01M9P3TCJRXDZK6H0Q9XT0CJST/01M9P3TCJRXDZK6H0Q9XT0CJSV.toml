@@ -1,0 +1,13 @@
+kind = "create"
+title = "BoardRepo pilots: reimplement real boards in lithos"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["no-story"]
+scope = ["board_study/**"]
+acceptance = ["Given selected boards, when pilots finish, then each has sources and a findings table and SUMMARY ranks gaps"]
+body = "Handoff section 5."
+at = "2026-12-12T21:51:19Z"
+actor = "logandapp"
+rev = 1
