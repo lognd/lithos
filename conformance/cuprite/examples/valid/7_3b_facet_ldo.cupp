@@ -1,0 +1,35 @@
+facet ldo_3v3_150ma {
+    mpn: "FX-LDO-33-150", maker: "fixture", class: regulator, package: "SOT-23-5",
+    footprint: "Package_TO_SOT_SMD:SOT-23-5",
+    origin: .vendor, author: "t43",
+    document: { name: "docs/fx_ldo_33_150.pdf", rev: "B", sha256: "51aa..0f3d" },
+    reviewed: { by: "slice", on: "2026-11-15" },
+    pins: {
+        in:  { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        en:  { pads: [3], kind: signal, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },
+        nc:  { pads: [4], kind: nc },
+        out: { pads: [5], kind: power_out },
+    } source datasheet(page: 4, table: "pin functions"),
+    ratings: {
+        in:  { abs_max: -0.3V..=6.5V, operating: 2.7V..=5.5V },
+        en:  { abs_max: -0.3V..=6.5V },
+        out: { abs_max: -0.3V..=6.5V },
+    } source datasheet(page: 5, table: "absolute maximum ratings"),
+    regulator: {
+        kind: linear,
+        v_out: 3.3V +/- 2%,                               // over line, load and temperature
+        i_max: 0mA..=150mA,
+        dropout: 0mV..=250mV,                             // at i_max
+        i_q: 20uA..=60uA,
+        c_out: 1uF..=22uF, esr: 5mohm..=500mohm,          // the stable output-capacitor window
+    } source datasheet(page: 6, table: "electrical characteristics"),
+    power_states: {
+        on:  { in: 20uA..=60uA },                         // quiescent; the load current is added by the budget (7.11)
+        off: { in: 0uA..=1uA },                           // en low
+    } source datasheet(page: 6, table: "electrical characteristics"),
+    thermal: {
+        t_j_max: 125degC,
+        theta_jp: 0.02[W/K],                              // datasheet junction-to-pad 50 K/W written as a conductance (1 / 50 K/W), read as a lower bound; 1 / (a K/W band) swaps .lo and .hi
+    } source datasheet(page: 5, table: "thermal information"),
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51001_bus_conflict/
+schema = 1
+code = "C51001"
+slug = "bus_conflict"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:20:7"
+message_contains = ["0x28", "u3", "u4", "Change a strap"]
+witness = { bus = "i2c1", addr = "0x28", a = "u3", b = "u4" }
+[accept]
+allow = []

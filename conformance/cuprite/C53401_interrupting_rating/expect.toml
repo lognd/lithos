@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53401_interrupting_rating/
+schema = 1
+code = "C53401"
+slug = "interrupting_rating"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:10:5"
+message_contains = ["q1", "interrupting rating", "fault current"]
+witness = { device = "panel.q1" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50102_dnc_connected/
+schema = 1
+code = "C50102"
+slug = "dnc_connected"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:32"
+message_contains = ["dnc1", "Disconnect it"]
+witness = { pin = "dnc1", part = "u", net = "n" }
+[accept]
+allow = []

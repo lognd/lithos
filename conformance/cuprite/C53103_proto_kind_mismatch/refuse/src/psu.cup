@@ -1,0 +1,4 @@
+board psu rev a {
+    port out: I2c.controller on vin_hdr.plug(2) { transient: none(because: "bench supply, case fixture"), pins { sda: 1, scl: 2 } }
+    todo;
+}

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53603_layout_netlist_mismatch/
+schema = 1
+code = "C53603"
+slug = "layout_netlist_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["led_a", "d1", "gnd"]
+witness = { net = "led_a", part = "d1" }
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+net g_ah: push_pull { fpga_if.gate_ah, fpga.c4, drv.inha }   // illustrative ball and pin names

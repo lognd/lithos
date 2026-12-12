@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53601_bringup_order_conflict/
+schema = 1
+code = "C53601"
+slug = "bringup_order_conflict"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:16:5"
+message_contains = ["v3v3", "vbat", "derived"]
+witness = { step = "v3v3" }
+[accept]
+allow = []

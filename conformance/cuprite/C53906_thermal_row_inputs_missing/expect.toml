@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53906_thermal_row_inputs_missing/
+schema = 1
+code = "C53906"
+slug = "thermal_row_inputs_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:35"
+message_contains = ["drv", "theta_jp"]
+witness = { part = "drv", missing = "thermal.theta_jp" }
+[accept]
+allow = ["C53722", "C53808", "R26301"]

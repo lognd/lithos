@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53303_unterminated_shield/
+schema = 1
+code = "C53303"
+slug = "unterminated_shield"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/sense_harness.cup:10:5"
+message_contains = ["c1.pair2.shield", "p2", "open because"]
+witness = { s = "c1.pair2.shield", end = "p2" }
+[accept]
+allow = []

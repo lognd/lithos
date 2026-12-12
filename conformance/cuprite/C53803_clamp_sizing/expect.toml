@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53803_clamp_sizing/
+schema = 1
+code = "C53803"
+slug = "clamp_sizing"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50601"]
+[[refuse]]
+at = "src/board.cup:12:15"
+message_contains = ["tvs", "load_dump_5b"]
+witness = { event = "load_dump_5b", part = "tvs" }
+[accept]
+allow = ["C53722", "C53808"]

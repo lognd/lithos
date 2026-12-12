@@ -1,0 +1,1 @@
+interface = { writer = "galena:foc", ports = { hb = { dir = "in", role = "heartbeat", io_standard = "LVCMOS33" } } }

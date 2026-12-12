@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53901_plant_restates_foreign/
+schema = 1
+code = "C53901"
+slug = "plant_restates_foreign"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:100"
+message_contains = ["j_rotor", "hematite:arm.rotor.dynamics"]
+witness = { field = "inertia" }
+[accept]
+allow = ["C53722", "C53808"]

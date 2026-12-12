@@ -1,0 +1,14 @@
+system cell rev a {
+    port grid: Ac3ph.out on lib.generic.terminal_block_5p { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc,
+                          z_src: 20mohm..=50mohm @ 60Hz,
+                          surge: { level: 2kV, duration: 50us, z_src: 2ohm, waveform: .combination_1_2_50, coupling .line_to_line } source "project surge spec: IEC 61000-4-5 level 3",
+                          esd: none(because: "a hand-contact test for equipment, not a facility feed") }   // the facility source: an .out face on a terminal block
+    board panel: control_panel;
+    mate m1: grid <-> panel.x1;
+    require q1_breaks: panel.q1.icu >= panel.q1.i_fault.k3.wc.hi;
+    require q1_makes: panel.q1.icm >= panel.q1.i_fault.ip.wc.hi;
+    // q1 feeds the panel bus, a distribution circuit: 5 s in TN under IEC 60364-4-41 411.3.2.3, read from the table
+    // (a final circuit at Uo 277 V would read 0.2 s from the same table); the time is never typed
+    require q1_disconnects: panel.q1.trip.clears_below(panel.q1.i_fault.k1.wc.lo, tables.iec60364_4_41.t_max(scheme: .tn_s, circuit: .distribution));
+    require feeder_drop: panel.x1.v.to(Vln, .balanced(3)).wc.lo >= 240Vln;
+}

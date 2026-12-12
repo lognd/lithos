@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50201_undriven_input/
+schema = 1
+code = "C50201"
+slug = "undriven_input"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:7"
+message_contains = ["n", "run", "floating_ok"]
+witness = { net = "n", mode = "run" }
+[accept]
+allow = []

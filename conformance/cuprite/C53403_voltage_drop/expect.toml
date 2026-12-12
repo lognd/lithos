@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53403_voltage_drop/
+schema = 1
+code = "C53403"
+slug = "voltage_drop"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:10:5"
+message_contains = ["motor.j_in", "drop"]
+witness = { port = "motor.j_in" }
+[accept]
+allow = []

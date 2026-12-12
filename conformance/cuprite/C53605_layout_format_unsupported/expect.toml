@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53605_layout_format_unsupported/
+schema = 1
+code = "C53605"
+slug = "layout_format_unsupported"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["20261031", "covered"]
+witness = { version = "20261031" }
+[accept]
+allow = []

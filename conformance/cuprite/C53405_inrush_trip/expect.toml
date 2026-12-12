@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53405_inrush_trip/
+schema = 1
+code = "C53405"
+slug = "inrush_trip"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["f1", "inrush"]
+witness = { device = "f1" }
+[accept]
+allow = []

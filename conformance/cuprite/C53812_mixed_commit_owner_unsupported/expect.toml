@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53812_mixed_commit_owner_unsupported/
+schema = 1
+code = "C53812"
+slug = "mixed_commit_owner_unsupported"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:10:5"
+message_contains = ["hard_fault", "br", "v0"]
+witness = { board = "t" }
+[accept]
+allow = ["C53722", "C53808"]

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51101_bank_rule/
+schema = 1
+code = "C51101"
+slug = "bank_rule"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:27"
+message_contains = ["bank0", "fpga", "VCCIO"]
+witness = { bank = "bank0", part = "fpga" }
+[accept]
+allow = []

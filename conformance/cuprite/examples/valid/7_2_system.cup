@@ -1,0 +1,37 @@
+use cuprite:main_board@b as main_board;
+use cuprite:motor_board@a as motor_board;
+use cuprite:power_harness@a as power_harness;
+
+use lib.amass.xt60;                              // genders here are illustrative: a real pack puts the receptacle on the live source side
+
+system rover rev a {
+    // 6S Li-ion pack: 18.0 V empty to 25.2 V full, inside both boards' 18..30 V bands
+    port pack: Power.dc.out on xt60.plug(2) { v_oc: 18Vdc..=25.2Vdc, z_src: 40mohm..=120mohm @ 0Hz..=10kHz, i: 0A..=20A,
+                                              i_pulse: 0A..=40A for 10ms,
+                                              surge: { level: 40Vdc, duration: 1ms, z_src: 2ohm } source "illustrative, not ISO 7637-2",
+                                              esd: { contact: 8kV, air: 15kV } source "IEC 61000-4-2 table 1, level 4" }
+    board main: main_board;
+    board motor: motor_board;
+    harness h1: power_harness;
+    harness h2: power_harness;
+
+    mate m1: pack <-> h1.p1;
+    mate m2: h1.p2 <-> main.j_pwr;
+    mate m3: main.j_mot <-> h2.p1;
+    mate m4: h2.p2 <-> motor.j_in;
+
+    ref chassis: chassis;
+    bond main.gnd -> chassis at main.mh1;
+    bond motor.gnd -> chassis at motor.mh1;
+    assume(reference_loop, because: "gnd returns through the h2 black conductor and both boards bond at mh1; loop area < 40cm2", expires: "2027-06-30");
+
+    // steady state: pack floor 18.0 V, less 12 A x 120 mohm (1.44 V), less 12 AWG at 6.1 mohm/m hot over the worst-case loop
+    // per harness (the length band 1.2 m +/- 5 cm gives 2 x 1.25 m = 2.5 m, 15.25 mohm; 12 A x 15.25 mohm on h1 = 0.18 V,
+    // 8 A x 15.25 mohm on h2 = 0.12 V) -> 16.25 V (rounded down), above 16 V. The hand sum stops there; the compiler's z_src chain also
+    // carries the four mates' contact-resistance rows (facets), the main board's fuse and its j_pwr-to-j_mot copper
+    // (board_netlist), so the 0.25 V shown is the margin before those terms and the claim may still refute
+    require motor_supply: motor.j_in.v.during(steady).wc.lo >= 16Vdc;
+    // inrush segment: 29 A x 120 mohm (3.48 V) + 29 A x 15.25 mohm (0.44 V) + 25 A x 15.25 mohm (0.38 V) -> 13.69 V (rounded down), above the
+    // driver's 12 V undervoltage lockout (motor_board facet)
+    require motor_inrush: motor.j_in.v.during(inrush).wc.lo >= 12Vdc;
+}

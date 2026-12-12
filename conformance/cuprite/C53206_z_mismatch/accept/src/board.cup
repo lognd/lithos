@@ -1,0 +1,10 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part rx: fx_rx;
+  port rf_in: Signal.in on fx_sma.plug(2) { kind: .rf, z_in: 45ohm..=55ohm @ 1MHz..=1GHz, transient: none(because: "bench supply, case fixture") }
+  net s: analog { rf_in.sig, rx.i }
+  ground gnd { rf_in.gnd, rx.gnd }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

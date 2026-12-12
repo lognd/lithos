@@ -1,0 +1,1 @@
+proofs = [{ id = "quartzite:t.current.proof.settle_window.duty_max.i_a", proves = "cuprite:t.duty_max.i_a", outcome = "proved" }]

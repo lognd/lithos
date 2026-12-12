@@ -1,0 +1,2 @@
+proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.temp_assumed.drv", proves = "cuprite:t.temp_assumed.drv", outcome = "proved" }]
+facet_drv8323rs = { thermal = { t_j_max = "150degC" }, dissipation = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" } }

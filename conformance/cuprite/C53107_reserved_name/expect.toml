@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53107_reserved_name/
+schema = 1
+code = "C53107"
+slug = "reserved_name"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:17"
+message_contains = ["progress", "reserved"]
+witness = { name = "progress", object = "sense_chain" }
+[accept]
+allow = ["C53722", "C53808"]

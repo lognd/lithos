@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53203_mate_keying/
+schema = 1
+code = "C53203"
+slug = "mate_keying"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["m1", "key"]
+witness = { m = "m1", ka = "b", kb = "a" }
+[accept]
+allow = []

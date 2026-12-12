@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53730_regen_bus_overvoltage/
+schema = 1
+code = "C53730"
+slug = "regen_bus_overvoltage"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/esc_a.cup:1:1"
+message_contains = ["vbus_clamp", "35.94", "c_bus"]
+witness = { claim = "vbus_clamp", part = "c_bus" }
+[accept]
+allow = []

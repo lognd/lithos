@@ -1,0 +1,11 @@
+use cuprite:t@a as t;
+use cuprite:tx@a as tx;
+use cuprite:link@a as link;
+
+system s rev a {
+    board main: t;
+    board src: tx;
+    harness h: link;
+    mate m1: src.out <-> h.p1;
+    mate m2: h.p2 <-> main.lvds;
+}

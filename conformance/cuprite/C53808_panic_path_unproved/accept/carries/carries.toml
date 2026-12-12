@@ -1,0 +1,1 @@
+proofs = [{ id = "quartzite:t.current.proof.panic_path.hard_fault", proves = "cuprite:t.hard_fault", outcome = "proved" }]

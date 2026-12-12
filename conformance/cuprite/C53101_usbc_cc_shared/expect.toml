@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53101_usbc_cc_shared/
+schema = 1
+code = "C53101"
+slug = "usbc_cc_shared"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:7"
+message_contains = ["usb", "Rd"]
+witness = { port = "usb", r = "r_rd" }
+[accept]
+allow = []

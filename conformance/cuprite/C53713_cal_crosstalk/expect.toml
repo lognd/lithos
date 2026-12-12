@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53713_cal_crosstalk/
+schema = 1
+code = "C53713"
+slug = "cal_crosstalk"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:167"
+message_contains = ["i_a", "i_b", "drive"]
+witness = { read = "i_a", calibrating = "i_b" }
+[accept]
+allow = ["C53722", "C53808"]

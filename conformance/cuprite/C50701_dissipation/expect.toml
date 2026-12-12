@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C50701_dissipation/
+schema = 1
+code = "C50701"
+slug = "dissipation"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C53905"]
+[[refuse]]
+at = "src/board.cup:14:3"
+message_contains = ["u1", "run", "temp_assumed"]
+witness = { part = "u1", mode = "run" }
+[accept]
+allow = ["C53905"]

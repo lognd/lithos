@@ -1,0 +1,12 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_i2c_t2;
+  part r_addr: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }
+  ground gnd { r_addr.p2 }
+  net u3_addr: strap { u3.a0, r_addr.p1 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  testpoint tp_a: Probe { net: u3_addr, class: .pad, side: .top }
+  no_connect { u3.sda, u3.scl }
+}

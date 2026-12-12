@@ -1,0 +1,1 @@
+power_mode drive(f_pwm: 20kHz, align: .center, modulation: .svm) brake coast fault_safe;

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C52301_errata_triggered/
+schema = 1
+code = "C52301"
+slug = "errata_triggered"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:19"
+message_contains = ["fx_e1", "u2", "silicon_rev"]
+witness = { id = "fx_e1", part = "u2", rev = "a" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53104_transient_undeclared/
+schema = 1
+code = "C53104"
+slug = "transient_undeclared"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["j1", "transient"]
+witness = { port = "j1" }
+[accept]
+allow = []

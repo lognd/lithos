@@ -1,0 +1,2 @@
+regset_drv = { writer = "quartzite:t.current", ocp_mode = "retry", t_retry = "50us" }
+edge_input_pa3 = { storm = "mask_for(10ms)" }

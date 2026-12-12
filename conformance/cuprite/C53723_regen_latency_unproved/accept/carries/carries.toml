@@ -1,0 +1,1 @@
+proofs = [{ id = "quartzite:t.regen.proof.regen_latency.progress.vbus_clamp", proves = "cuprite:t.progress.vbus_clamp", outcome = "proved" }]

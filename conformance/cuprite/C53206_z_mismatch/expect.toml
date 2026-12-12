@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53206_z_mismatch/
+schema = 1
+code = "C53206"
+slug = "z_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["m1", "impedance"]
+witness = { m = "m1", za = "45ohm..=55ohm", zb = "70ohm..=80ohm" }
+[accept]
+allow = []

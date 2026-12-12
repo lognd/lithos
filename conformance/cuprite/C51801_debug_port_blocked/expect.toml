@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51801_debug_port_blocked/
+schema = 1
+code = "C51801"
+slug = "debug_port_blocked"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:13"
+message_contains = ["j2", "access cutout"]
+witness = { j = "j2" }
+[accept]
+allow = []

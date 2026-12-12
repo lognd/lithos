@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53718_report_only_unbudgeted/
+schema = 1
+code = "C53718"
+slug = "report_only_unbudgeted"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["report", "t_sc_withstand"]
+witness = { part = "drv" }
+[accept]
+allow = ["C53722", "C53723", "C53808"]

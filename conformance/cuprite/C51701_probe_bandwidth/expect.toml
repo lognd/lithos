@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C51701_probe_bandwidth/
+schema = 1
+code = "C51701"
+slug = "probe_bandwidth"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:18:13"
+message_contains = ["tp_sda", "sda1", "63.2MHz"]
+witness = { tp = "tp_sda", net = "sda1" }
+[accept]
+allow = []

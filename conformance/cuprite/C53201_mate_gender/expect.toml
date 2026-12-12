@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53201_mate_gender/
+schema = 1
+code = "C53201"
+slug = "mate_gender"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["m1", "gender"]
+witness = { m = "m1", a = "src.out", b = "main.j_vin" }
+[accept]
+allow = []

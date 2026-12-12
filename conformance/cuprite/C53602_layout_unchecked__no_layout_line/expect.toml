@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53602_layout_unchecked__no_layout_line/
+schema = 1
+code = "C53602"
+slug = "layout_unchecked"
+emitter = "cuprite"
+stage = 5
+verb = "check --release"
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["has no `layout:` line"]
+witness = { board = "t" }
+[accept]
+allow = []

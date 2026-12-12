@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50402_power_in_unrailed/
+schema = 1
+code = "C50402"
+slug = "power_in_unrailed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:27"
+message_contains = ["vdd", "ld", "Connect it to a rail"]
+witness = { pin = "vdd", part = "ld" }
+[accept]
+allow = []

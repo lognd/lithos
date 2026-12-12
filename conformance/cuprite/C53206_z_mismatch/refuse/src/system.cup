@@ -1,0 +1,8 @@
+use cuprite:t@a as t;
+use cuprite:gen@a as gen;
+
+system s rev a {
+    board main: t;
+    board src: gen;
+    mate m1: src.out <-> main.rf_in;
+}

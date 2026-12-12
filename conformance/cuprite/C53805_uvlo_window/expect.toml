@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53805_uvlo_window/
+schema = 1
+code = "C53805"
+slug = "uvlo_window"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:75"
+message_contains = ["pulse_4_crank", "uvlo"]
+witness = { event = "pulse_4_crank" }
+[accept]
+allow = ["C53722", "C53808"]

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53802_edge_input_unfiltered/
+schema = 1
+code = "C53802"
+slug = "edge_input_unfiltered"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["enc_a"]
+witness = { net = "enc_a" }
+[accept]
+allow = ["C53722", "C53808"]

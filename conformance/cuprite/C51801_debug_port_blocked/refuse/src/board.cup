@@ -1,0 +1,17 @@
+use hematite:mount.mech_intent as mech_env;
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_swd;
+  connector j2: fx_tc2030 { side: .top }
+  net swdio: push_pull { u2.swdio, j2.swdio }
+  net swclk: push_pull { u2.swclk, j2.swclk }
+  boot { mode: fixed(.flash), debug: .swd on { u2.swdio, u2.swclk }, reset: none }
+  mech {
+    outline: rect(40mm, 30mm) in frame.board source "layout rev a (authored)",
+    thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
+    connectors: { j2: { pose: [10mm, 10mm, 0mm] facing +z, access_box: box(12mm, 10mm, 20mm), facet: fx_tc2030@fixture } },
+  }
+}

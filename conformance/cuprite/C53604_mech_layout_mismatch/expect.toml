@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53604_mech_layout_mismatch/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.outline", "25mm"]
+witness = { field = "outline" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53502_sole_source/
+schema = 1
+code = "C53502"
+slug = "sole_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "one manufacturer"]
+witness = { part = "u1" }
+[accept]
+allow = []

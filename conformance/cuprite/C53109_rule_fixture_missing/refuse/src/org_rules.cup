@@ -1,0 +1,5 @@
+rule cap_size_min per part(generic.capacitor) {
+    require size >= 0603;
+    why "org assembly rule 4: no capacitor smaller than 0603";
+    expect fail { board f rev a { part c1: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 } } }
+}

@@ -1,0 +1,4 @@
+board gen rev a {
+    port out: Signal.out on fx_sma.jack(2) { kind: .rf, z_src: 45ohm..=55ohm @ 1MHz..=1GHz, transient: none(because: "bench supply, case fixture") }
+    todo;
+}

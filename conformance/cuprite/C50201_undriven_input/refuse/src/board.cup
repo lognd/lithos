@@ -1,0 +1,8 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part b: fx_in;
+  part c: fx_in;
+  net n: push_pull { b.i, c.i }
+}

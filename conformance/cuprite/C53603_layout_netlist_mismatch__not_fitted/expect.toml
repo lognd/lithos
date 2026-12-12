@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53603_layout_netlist_mismatch__not_fitted/
+schema = 1
+code = "C53603"
+slug = "layout_netlist_mismatch"
+status = "stub"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["d1", "dnp", "not_fitted"]
+witness = { part = "d1" }
+[accept]
+allow = []

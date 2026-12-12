@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53202_mate_family/
+schema = 1
+code = "C53202"
+slug = "mate_family"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["m1", "fx.xt60", "fx.hdr2"]
+witness = { m = "m1", fa = "fx.xt60", fb = "fx.hdr2" }
+[accept]
+allow = []

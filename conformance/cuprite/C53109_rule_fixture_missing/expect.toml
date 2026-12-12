@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53109_rule_fixture_missing/
+schema = 1
+code = "C53109"
+slug = "rule_fixture_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/org_rules.cup:1:1"
+message_contains = ["cap_size_min", "org_rules", "pass"]
+witness = { rule = "cap_size_min", pack = "org_rules" }
+[accept]
+allow = []

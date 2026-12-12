@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C50702_junction_rise_unbounded/
+schema = 1
+code = "C50702"
+slug = "junction_rise_unbounded"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C53905"]
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u1", "theta_jp"]
+witness = { part = "u1" }
+[accept]
+allow = ["C53905"]

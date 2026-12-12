@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53704_family_variant_unresolved/
+schema = 1
+code = "C53704"
+slug = "family_variant_unresolved"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:15"
+message_contains = ["drv8323", "drv8323rs", "drv8323rh"]
+witness = { part = "drv", candidates = ["drv8323rs", "drv8323rh", "drv8323s", "drv8323h"] }
+[accept]
+allow = ["C53722", "C53808"]

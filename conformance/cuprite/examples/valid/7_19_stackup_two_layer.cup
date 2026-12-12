@@ -1,0 +1,1 @@
+stackup { layers: [sig, sig], copper: [1oz, 1oz], dielectric: [fr4 at 1.5mm], dk: [4.4 +/- 0.2], tg: 150degC, finish: .enig } source "fab stackup sheet <id>"

@@ -1,0 +1,9 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_err;
+  part s: fx_vsrc;
+  net n: analog { u2.pa0 as adc1.in1, s.o }
+  no_connect { u2.pa1 }
+}

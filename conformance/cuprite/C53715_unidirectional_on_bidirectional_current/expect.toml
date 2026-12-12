@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53715_unidirectional_on_bidirectional_current/
+schema = 1
+code = "C53715"
+slug = "unidirectional_on_bidirectional_current"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:96"
+message_contains = ["i_a", "bidirectional"]
+witness = { chain = "i_a" }
+[accept]
+allow = ["C53722", "C53808"]

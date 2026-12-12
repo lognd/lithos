@@ -1,0 +1,10 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part rx: fx_rx;
+  port lvds: Signal.in on fx_sma2.jack(2) { kind: pair, skew: 0ps..=50ps source "receiver deskew budget, case fixture", transient: none(because: "bench supply, case fixture") }
+  net s: analog { lvds.sig, rx.i }
+  ground gnd { lvds.gnd, rx.gnd }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

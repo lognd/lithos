@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53402_ampacity/
+schema = 1
+code = "C53402"
+slug = "ampacity"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:10:5"
+message_contains = ["c1", "ampacity"]
+witness = { c = "h1.c1" }
+[accept]
+allow = []

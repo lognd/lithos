@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53103_proto_kind_mismatch/
+schema = 1
+code = "C53103"
+slug = "proto_kind_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["src.out", "main.j_vin", "I2c"]
+witness = { a = "src.out", b = "main.j_vin" }
+[accept]
+allow = []

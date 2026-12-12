@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53205_length_skew/
+schema = 1
+code = "C53205"
+slug = "length_skew"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:10:5"
+message_contains = ["skew", "Match the lengths"]
+witness = { pair = "c1.pair1" }
+[accept]
+allow = []

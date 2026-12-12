@@ -1,0 +1,10 @@
+sense_chain i_a: Current {
+  stage shunt  = rs_a;                        // R, tol, tempco, L_par, power rating
+  stage amp    = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20));     // CSA facet CU-F1 (7.3)
+  stage filter = rc(r: r_fa, c: c_fa);        // or none
+  stage adc    = mcu.adc1.ch(3);              // ADC facet CU-F2 (7.3)
+  ref vref     = mcu.vrefa;
+  in_modes     [drive, brake];                // modes in which the chain may be read (C53709 sense_chain_mode_invalid)
+  cal          { driver: auto at [boot, fault_safe.entry] hold 100us; zero_current window >= 64 samples in coast when omega_m <= 5[rad/s]; }   // calibration protocol, 7.3
+  plant        drive_a;                       // primary plant for identify(..) fits; optional when exactly one plant cites the chain (CANON K2)
+}

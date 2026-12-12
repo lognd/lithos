@@ -1,0 +1,6 @@
+use lib.amass.xt60;                              // illustrative part facet; the library facet is authoritative
+port j_pwr: Power.dc.in on xt60.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=12A, inrush: 0A..=29A for 0ms..=2ms,
+                                              z_in: 1.3ohm..=60ohm @ 0Hz..=1kHz,
+                                              surge: { level: 40Vdc, duration: 1ms, z_src: 2ohm } source "illustrative, not ISO 7637-2",
+                                              esd: { contact: 8kV, air: 15kV } source "IEC 61000-4-2 table 1, level 4" }
+port usb: Usb.C.sink on lib.gct.usb4105 { v_oc: 4.75Vdc..=5.5Vdc, i: 0A..=0.5A, z_src: 0ohm..=0.4ohm source "illustrative: the author cites the charger and cable", esd: { contact: 8kV, air: none } source "illustrative: the author cites the test plan" }  // the proto refuses a shared Rd (7.6)

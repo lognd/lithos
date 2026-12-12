@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50801_logic_level/
+schema = 1
+code = "C50801"
+slug = "logic_level"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:7"
+message_contains = ["voh_min", "vih_min", "level shifter"]
+witness = { a = "a.o", b = "b.i" }
+[accept]
+allow = []

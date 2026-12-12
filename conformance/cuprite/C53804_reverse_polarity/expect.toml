@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53804_reverse_polarity/
+schema = 1
+code = "C53804"
+slug = "reverse_polarity"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["reverse", "vin"]
+witness = { event = "reverse", port = "vin" }
+[accept]
+allow = ["C53722", "C53808"]

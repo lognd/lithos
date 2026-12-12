@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53729_regen_trip_in_supply_band/
+schema = 1
+code = "C53729"
+slug = "regen_trip_in_supply_band"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/esc_a.cup:1:1"
+message_contains = ["vbus_clamp", "29.87", "30"]
+witness = { claim = "vbus_clamp", port = "vin" }
+[accept]
+allow = []

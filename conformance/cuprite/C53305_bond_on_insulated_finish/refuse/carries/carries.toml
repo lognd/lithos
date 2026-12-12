@@ -1,0 +1,1 @@
+mech_intent = { writer = "hematite:mount", mounts = { mh1 = { conductive = false, finish = "anodized" } } }
