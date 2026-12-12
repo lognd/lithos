@@ -11,7 +11,7 @@ Galena uses the shared spine of chapter 3, section 3.5. Representation and domai
 | `bool` | one logical wire; `true` means asserted | `and or not` only; `==` and `!=` between a `bool` and a literal `true` or `false` are `G22107 bool_compared` (fix-it: write `a` or `not a`); `a != b` on two `bool` signals is exclusive-or and `a == b` its complement; a test expectation that compares a `bool` observable by value (chapter 11, 11.2) is outside this rule |
 | `bits<w>` | signless bit pattern | `& \| ^ ~ << >>` (constant shift), `==`, `!=`, slices (bit slices: a range of a value, not an FPGA logic slice), `++` |
 | `u<w>`, `i<w>` | unsigned and two's-complement integers (`u8` is `u<8>`) | arithmetic families, comparisons |
-| `int<a..=b>` | integer range, `a <= b`, both ends const; width is `clog2(b - a + 1)` (a one-value range is zero-width); stored as the unsigned offset `value - a`, so a negative `a` needs no sign bit | as `u`/`i`, with interval facts (known lower and upper bounds on the integer); `wrap` and `+%` wrap inside `[a, b]`, that is modulo `b - a + 1` shifted by `a` (`int<0..=9>` counts 0 to 9 and back to 0) |
+| `int<a..=b>` | integer range, `a <= b`, both ends const; width is `clog2(b - a + 1)` (a one-value range is zero-width); stored as the unsigned offset `value - a`, so a negative `a` needs no sign bit | as `u`/`i`, with interval facts (known lower and upper bounds on the integer); `+` and `-` of two ranges give the range of the result (`int<a..=b> + int<c..=d>` is `int<a+c..=b+d>`, `-` is `int<a-d..=b-c>`), and a range with a `u` or `i` operand is converted with `.to(u<w> \| i<w>, .exact)` first; `wrap` and `+%` wrap inside `[a, b]`, that is modulo `b - a + 1` shifted by `a` (`int<0..=9>` counts 0 to 9 and back to 0) |
 | `q<m, n>`, `uq<m, n>` | fixed point, signed (`q`) and unsigned (`uq`): `m` integer bits (including the sign bit for `q`), `n` fraction bits; representation `bits<m+n>`; an optional third argument is a `regolith::units` dimension (`q<3,12, A>`) | `+`, `-`, `*` with the result types of No width inference below; narrowing only by `.to(q<m,n>, overflow, round)`; `.si()` on a per-unit value (below) |
 | `turn<n>`, `dturn<n>` | binary angle of `n` bits (`turn`) and signed angle difference (`dturn`) | `+` and `-` on `turn<n>` wrap by definition (no `.wrap` is written); `a - b` on two `turn<n>` gives `dturn<n>`; `turn<n> + dturn<n>` and `turn<n> - dturn<n>` give `turn<n>`; a `dturn<n>` is a legal regmap field type (an offset register, 6.11.2); `turn * int` is defined (an electrical angle from pole pairs); conversion to fixed point is explicit, `.rad(q<..>, round)`; a plain integer added to or subtracted from a `turn` is `G22302 turn_mixed_with_int` |
 | `vec<T, n>`, `mat<T, r, c>` | static vectors and matrices whose elements are `q` (v0.5) | `+`, `.scale`; a matrix-vector product is the std module `matvec` (below), not an operator |
@@ -99,7 +99,7 @@ Operators widen so they never lose information; narrowing is a named call with i
 
 | Spelling | Result |
 |---|---|
-| `a + b`, `a - b` on `u<wa>`, `u<wb>` | `u<max+1>`; `u - u` is `i<max+1>` |
+| `a + b`, `a - b` on `u<wa>`, `u<wb>` | `u<max+1>`; `u - u` is `i<max+1>`; `i<wa> + i<wb>` and `i - i` are `i<max+1>` |
 | `a * b` | `u<wa+wb>` for `u * u`, `i<wa+wb>` for `i * i`; operands of mixed signedness are `G22102 sign_mismatch` (write `u.to_signed()` first); the same holds for `+` and `-` |
 | `a +% b`, `a -% b` | identical operand types, same result type, modular (mod `2^w`; for `int<a..=b>` mod `b - a + 1`) |
 | `a +\| b`, `a -\| b` | identical types, saturating |
@@ -113,7 +113,7 @@ Operators widen so they never lose information; narrowing is a named call with i
 | `x.to(T, .wrap \| .sat \| .check \| .exact)` | `T` (an integer type); `.check` gives `?T`; `.exact` costs no hardware and is refused unless the regolith integer interval facts prove the fit (core in v0) |
 | `x[hi:lo]`, `x.chunk(n)[i]` | `bits<..>`; `x` is a `bits<w>` (a `u` or `i` value is sliced after `.as_bits()`); `hi` and `lo` are const, a variable single-bit index `x[i]` gives `bits<1>` (index type `int<0..=width-1>` or `u<w>` with `2^w == width`, else `G22106 index_range_mismatch`, the array rule), and `bits<1>` converts to `bool` with `.bool()` and a `bool` to `bits<1>` with `b.as_bits()` |
 | `a ++ b` | `bits<wa+wb>` |
-| comparisons | value semantics across widths; `bits` compares only `==`/`!=` at equal width |
+| comparisons | value semantics across widths; a `u` against an `i` is `G22102 sign_mismatch` (write `.to_signed()`); `bits` compares only `==`/`!=` at equal width |
 | comparisons on `q`, `uq` | value semantics across formats (`q<3,12> < q<8,24>` compares the values); a `q` against a `uq` is `G22102 sign_mismatch` |
 | `-a` on `i<w>`, `q<m,n>` | `i<w+1>`, `q<m+1,n>` (the most negative value has a negation); `-a` on `u` or `uq` is `G22102 sign_mismatch` (write `.to_signed()` first) |
 | `a.abs()` on `i<w>`, `q<m,n>` | `u<w>`, `uq<m,n>` |
@@ -152,7 +152,7 @@ Decimal literals are exact constants checked for fit at the typed boundary. A de
 | `.rad(q<..>, round)` | `turn<n>`, `dturn<n>` | the angle in radians as the named fixed-point type, rounding mode required |
 | `.si()` | a per-unit value | the value in SI units of the family's base |
 | `.asserted()` | a foreign pin level | `bool` read at the owner's declared polarity |
-| `.rose()`, `.fell()` | `bool` | `bool`, true for one cycle on the edge (the only spelling, in logic and in properties; there is no free function `rose(a)`). The hidden previous-value register resets to the deasserted level (`true` for `.rose()`, `false` for `.fell()`: the level at which the edge cannot be seen), so neither fires in the first cycle after reset |
+| `.rose()`, `.fell()` | `bool` | `bool`, true for one cycle on the edge (the only spelling, in logic and in properties; there is no free function `rose(a)`). The hidden previous-value register resets to the level at which the edge cannot be seen (`true` for `.rose()`, `false` for `.fell()`), so neither fires in the first cycle after reset |
 
 ### Polarity, encoding, validity
 
