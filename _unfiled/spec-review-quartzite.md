@@ -2,7 +2,7 @@
 id = "01M9P3MRG5QEVCK6NVPACPN3EY"
 title = "Spec review: quartzite"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
