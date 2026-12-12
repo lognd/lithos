@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:29:46Z"
+digest = "16464084a9bd7ffbc06c01b3cf614927d1612c9dc1e0c94b15e6525385eed274"
+exit_code = 0
+head = "a10353db3dd5e1b7f45f8929dfffc357076efc61"
+inline = """
+codes_lint rc=0 SUMMARY {}\r
+codes_index rc=0 SUMMARY {}\r
+link_check rc=0 SUMMARY {}\r
+ascii_check rc=0 SUMMARY {}\r
+keywords_check rc=0 SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I ../V9SX60Y/tools/gates.py docs/spec --baseline 730"
+size = 146
+status = "measured"
+at = "2026-12-12T22:29:46Z"
+actor = "logandapp"
+rev = 1
