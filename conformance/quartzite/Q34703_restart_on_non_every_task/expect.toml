@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34703_restart_on_non_every_task/
+schema = 1
+code = "Q34703"
+slug = "restart_on_non_every_task"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:35"
+message_contains = ["console", "restart"]
+witness = {}
+[accept]
+allow = []

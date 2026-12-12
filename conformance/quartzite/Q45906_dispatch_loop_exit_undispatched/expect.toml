@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45906_dispatch_loop_exit_undispatched/
+schema = 1
+code = "Q45906"
+slug = "dispatch_loop_exit_undispatched"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:4:56"
+message_contains = [".ht", ".tc", "return"]
+witness = {}
+[accept]
+allow = []

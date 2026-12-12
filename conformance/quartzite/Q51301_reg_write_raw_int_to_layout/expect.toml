@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q51301_reg_write_raw_int_to_layout/
+schema = 1
+code = "Q51301"
+slug = "reg_write_raw_int_to_layout"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:18"
+message_contains = ["UCSR0C", "layout"]
+witness = {}
+[accept]
+allow = []
