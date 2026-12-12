@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50303_phase_kind_mismatch/
+schema = 1
+code = "F50303"
+slug = "phase_kind_mismatch"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:22:12"
+message_contains = ["cooler", "two_phase"]
+witness = { element = "cooler", kind = "two_phase" }
+[accept]
+allow = []

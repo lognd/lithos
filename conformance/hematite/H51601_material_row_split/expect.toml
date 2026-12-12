@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51601_material_row_split/
+schema = 1
+code = "H51601"
+slug = "material_row_split"
+emitter = "kernel(ledger_join)"
+stage = 5
+[[refuse]]
+at = "src/t.hem:16:9"
+message_contains = ["blk", "shop.example.materials@a3f0", "shop.example.materials@b7c1"]
+witness = { part = "blk", hematite = "shop.example.materials@a3f0.al_6061_t6_plate", fluorite = "shop.example.materials@b7c1.al_6061_t6_plate" }
+[accept]
+allow = []

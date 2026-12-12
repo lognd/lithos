@@ -1,0 +1,12 @@
+schema = 1
+code = "C53807"
+slug = "panic_path_slow"
+emitter = "galena"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:64:45"
+message_contains = ["t_bridge_off_max", "t_trip"]
+witness = { lhs = "11.15048ms", bound = "8ms" }
+[accept]
+allow = []

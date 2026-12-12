@@ -1,0 +1,2 @@
+inst pwm = std.carrier#(mode: modes.drive)();    // modes: `use cuprite:<board>@<rev>.power_modes as modes;`
+// () binds no input; the outputs are read as members: pwm.valley, pwm.peak: out event<d>; pwm.count: out u<w> at d; pwm.period: Band<s> (compile-time constant)

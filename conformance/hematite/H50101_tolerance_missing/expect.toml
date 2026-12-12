@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50101_tolerance_missing/
+schema = 1
+code = "H50101"
+slug = "tolerance_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:18:39"
+message_contains = ["blk.b", "general_tolerance"]
+witness = { datum = "blk.b", relation = "dist(a)" }
+[accept]
+allow = []

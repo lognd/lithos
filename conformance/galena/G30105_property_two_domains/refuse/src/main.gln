@@ -1,0 +1,4 @@
+module flags(a: bool at cap, b: bool, q: out bool) on sys {
+    q = b;
+    require no_glitch: always (a and b) implies q;   // a at cap, b and q at sys
+}

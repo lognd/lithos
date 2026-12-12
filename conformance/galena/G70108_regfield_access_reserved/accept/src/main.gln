@@ -1,0 +1,6 @@
+layout Irq: u32 { kick: bool w1c, _: u31 }
+module irqs(bus: Apb3, q: out bool) on sys {
+    regmap regs on bus { irq: rw Irq; }
+    regs.irq.kick.hw_set(false);
+    q = regs.irq.kick.value;
+}

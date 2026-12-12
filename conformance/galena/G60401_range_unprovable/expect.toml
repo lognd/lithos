@@ -1,0 +1,11 @@
+schema = 1
+code = "G60401"
+slug = "range_unprovable"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:66"
+message_contains = ["acc", "width"]
+witness = {}
+[accept]
+allow = []

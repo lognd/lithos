@@ -1,0 +1,3 @@
+module add8(a: u8, b: u8, sum: out u8) on sys {
+    sum = a + b;                              // u<9> into u8
+}

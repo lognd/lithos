@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51403_thermal_edge_missing/
+schema = 1
+code = "F51403"
+slug = "thermal_edge_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:14:18"
+message_contains = ["tab", "hs"]
+witness = { a = "tab", b = "hs" }
+[accept]
+allow = []

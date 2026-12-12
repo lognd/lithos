@@ -1,0 +1,2 @@
+module dly(d: bool, q: out bool) on sys { state s: bool = false; s = d; q = s; }
+module t(bus: Apb3, go: bool, y: out bool) on sys side controller { regmap regs on bus { k: rw u8; } model { state c: u8 = 0; action a when u.q { c = regs.k; } } impl refines model map { c = r } { state st: u2 wrap = 0; state r: u8 = 0; inst u = dly(d: st == 3); st +%= 1; if u.q { r = regs.k; } y = u.q; } }

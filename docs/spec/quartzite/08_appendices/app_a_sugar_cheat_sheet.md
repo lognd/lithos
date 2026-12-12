@@ -70,7 +70,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | You mean | Write | Not |
 | --- | --- | --- |
 | a PWM timer | `let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);` (frequency an interval, solved to the grid and printed, 5) | prescaler, `ARR` and `BDTR` writes |
-| a complementary PWM channel with dead time | `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);` | a `DTG` value worked out by hand; `out_n:` without `dead_time:` (`Q43015 dead_time_missing`) |
+| a complementary PWM channel with dead time | `let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);` | a `DTG` value worked out by hand; `out_n:` without `dead_time:` (`Q43015 dead_time_missing`) |
 | a simple PWM pin | `board.led.pwm(at: 1kHz)` (a take of the pin's netlist timer) | a second `at:` on a taken timer (`Q43001 resource_taken_twice`) |
 | a duty that lands at a period boundary | `ph_a.duty(37.5%) commit at tim1.update;` | a compare-register write from a slower task (`T20202 commit_point_missing`), a bare `0.375` (`R25218 bare_int_to_port`) |
 | three phases at once, clamped | `let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);` + `pwm.duty(svm(v)) commit at tim1.update;` | three compare writes (`Q33601 commit_group_split`), a `DUTY_MAX` recomputed by hand |

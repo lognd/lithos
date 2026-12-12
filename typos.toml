@@ -1,0 +1,17 @@
+# typos configuration. Every exclusion and word carries a reason.
+[files]
+extend-exclude = [
+  # The normative spec and the imported notes are edited only through decision rows; their
+  # spelling (codes, slugs, part numbers) is checked by the spec gates, not here.
+  "docs/spec/",
+  "archive/",
+  # Conformance cases and board studies hold foreign identifiers (part numbers, KiCad names).
+  "conformance/",
+  "board_study/",
+  # Lockfiles hold hashes and crate names we do not control.
+  "Cargo.lock",
+]
+
+# ULID fragment names under changelog.d/ are random; a ULID can spell a word.
+[default]
+extend-ignore-identifiers-re = ["[0-9A-HJKMNP-TV-Z]{26}"]

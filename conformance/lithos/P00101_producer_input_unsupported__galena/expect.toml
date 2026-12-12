@@ -1,0 +1,12 @@
+schema = 1
+code = "P00101"
+slug = "producer_input_unsupported"
+emitter = "producer"
+stage = 0
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:4:53"
+message_contains = ["flag_x", "clock"]
+witness = {}
+[accept]
+allow = []

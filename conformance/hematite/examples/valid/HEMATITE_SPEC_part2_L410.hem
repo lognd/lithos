@@ -1,0 +1,96 @@
+use shop.example.materials as mat;              // rows at origin .assumed (2 read: 2 waivers)
+use shop.example.process as acme;               // ream .shop_measured, mill and turn .handbook
+use std.tol.iso;                         // ISO 286 / ISO 2768 rows, origin .handbook
+use std.fasteners as fast;
+use cuprite:sensor_board@b.board_mech as pcb;   // authored mech { } block
+
+assembly sensor_mount {
+    boundary {
+        temp_op: -40degC..=85degC source "ECSS-Q-ST-70-04 cycle B",
+        temp_ref: 20degC source "drawing dimensions hold at 20degC (ISO 1)",
+    }
+    policy { waivers: 3 }
+    assume(board_flat, board: pcb, because: "clamped at the standoff and bedded on the pad; flatness confirmed at first article", expires: "2027-06-30");
+    frame base;
+
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row al-6061-t6 r2 (assumed)",
+        conductivity: 150[W/(m*K)]..=167[W/(m*K)] basis .min_spec source "shop row al-6061-t6 r2 (assumed)" }
+    material st: Alloy from mat.steel_4140_qt_bar { condition: .qt, product_form: .bar, thickness: 0mm..=50mm,
+        valid: { temp: -60degC..=200degC },
+        cte: 11.0[ppm/K]..=12.5[ppm/K] basis .min_spec source "shop row 4140-qt r1 (assumed)" }
+
+    part lug: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum slot_l: Plane { perpendicular: a, pos_window: x = 3mm..=5mm }
+        datum slot_r: Plane { parallel: slot_l, dist(slot_l): +16.2mm +/- 0.1mm ~ norm(3sigma) }
+        datum end: Plane { perpendicular: a, pos_window: y = 0mm..=2mm }
+        datum relief_floor: Plane { parallel: slot_r, dist(slot_r): +4.0mm +/- 0.1mm ~ norm(3sigma) }
+        datum boss: Plane { parallel: slot_l, dist(slot_l): +13.9mm +/- 0.1mm ~ norm(3sigma) }
+        datum hole_a: Axis { perpendicular: a, d: 10mm +/- H7 ~ norm(3sigma), dist(slot_l): +8.1mm basic, dist(end): +12.5mm basic,
+                             position: 0.1mm mmc in lug.drf, made_by: .ream }
+        body: feldspar.cad.step("cad/lug.step", units: .mm, shape_tol: 0.01mm) on skeleton;
+    }
+    part pin: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_f, process: any_of(acme.cnc_lathe),
+        datum shank: Axis in frame.base { d: 10mm +/- f7 ~ norm(3sigma) }
+        body: cylinder(axis: shank, l: 30mm) on skeleton;
+    }
+    part spacer: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_f, process: any_of(acme.cnc_lathe),
+        datum top: Plane in frame.base;
+        datum bottom: Plane { parallel: top, dist(top): 7.0mm +/- 0.05mm ~ norm(3sigma) }
+        body: cylinder(between: [top, bottom], d: 12mm) on skeleton;
+    }
+    part standoff: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_f, process: any_of(acme.cnc_lathe),
+        datum top: Plane in frame.base;
+        datum bottom: Plane { parallel: top, dist(top): 7.3mm +/- 0.08mm ~ norm(3sigma) }
+        datum thread: Axis { perpendicular: top, tapped: m3, drill_depth: 6.0mm, tap_chamfer: 0.4mm }
+        body: cylinder(between: [top, bottom], d: 6mm) on skeleton;
+    }
+    part cold_plate: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum face: Plane in frame.base;
+        body: block(on: face, size: [60mm, 40mm, 10mm]) on skeleton;
+    }
+    frame lug.drf from datums(lug.a, lug.slot_l, lug.end);
+
+    fit pin_in_lug: Clearance over boundary.temp_op { hole: lug.hole_a, shaft: pin.shank }
+    mate pin_lug: Pinned { a: pin.shank, b: lug.hole_a, fit: pin_in_lug, paths: [load] }
+    mate sp_lug: Fixed { a: spacer.bottom, b: lug.slot_l, paths: [stack, heat],
+        contact: { area: 110[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=3MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 3000[W/(m^2*K)]..=6000[W/(m^2*K)]) } source "shop contact test r1 (illustrative)" }
+    mate so_sp: Fixed { a: standoff.bottom, b: spacer.top, paths: [stack, heat],
+        contact: { area: 27[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=3MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 3000[W/(m^2*K)]..=6000[W/(m^2*K)]) } source "shop contact test r1 (illustrative)" }
+    mate pcb_so: Fastened { a: pcb.mount_face, b: standoff.top, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3], paths: [stack, load, heat],
+        engagement_min: 1.0 * 3mm source "shop standard r3: steel screw in 6061, strip calc",
+        contact: { area: 20[mm^2], roughness: Ra(1.6um), pressure: 1MPa..=3MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 3000[W/(m^2*K)]..=6000[W/(m^2*K)]) } source "shop contact test r1 (illustrative)" }
+    mate die_pad: Fixed { a: pcb.u1.thermal_pad, b: lug.boss, paths: [heat],
+        contact: { area: 400[mm^2], overlap: 400[mm^2]..=400[mm^2] source "layout rev b and lug drawing r3: the pad lies inside the boss face at every placement limit", roughness: Ra(0.8um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r2, deflection curve",
+                   interface: .filler(k: 5.0[W/(m*K)]..=6.0[W/(m*K)], t: pad_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad datasheet r2" }
+    mate lug_plate: Fixed { a: lug.a, b: cold_plate.face, paths: [heat],
+        contact: { area: 400[mm^2], overlap: 400[mm^2]..=400[mm^2] source "cold plate ICD r1: the lug foot lies inside the plate face", roughness: Ra(0.8um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r1, deflection curve",
+                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.25mm..=0.30mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad datasheet r1" }
+
+    heat_path die_to_plate = [die_pad, conduct(lug, len: 10mm, area: 400[mm^2], source_area: 400[mm^2]), lug_plate];
+    stack slot_gap = gap(pcb.far_face, lug.slot_r) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
+    stack head_gap = gap(pcb.far_face, lug.relief_floor) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
+    stack pad_gap = gap(lug.boss, pcb.u1.thermal_pad) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
+
+    check pin_fit: fit(pin_in_lug) {
+        require runs_free: c_min >= 0.005mm over boundary.temp_op;
+        require not_sloppy: c_max <= 0.060mm over boundary.temp_op;
+    }
+    check gap: stack(slot_gap) {                    // gap inside the braces is the stack, not this check's name
+        require assembles: gap >= 0mm at rss(3sigma);
+        require rattle: gap.wc.hi <= 0.75mm;
+    }
+    check head: stack(head_gap) { require head_clear: head_gap.wc.lo >= fast.iso4762.m3x6.head_h.hi + fast.iso7089.m3.t.hi; }
+    check pad: stack(pad_gap) { require pad_fits: pad_gap.wc within 0.15mm..=0.65mm; }
+    carry conductances: Conductances role value { die_to_plate: die_to_plate.conductance() }
+}

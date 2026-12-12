@@ -1,0 +1,5 @@
+msrv = "1.98"
+# Tests may print and use dbg! (libtest captures it).
+allow-print-in-tests = true
+allow-dbg-in-tests = true
+doc-valid-idents = ["lithos", "regolith", "quartzite", "galena", "cuprite", "hematite", "fluorite", "magnetite", "feldspar", "frob", "grimble", "KiCad", "NDJSON", ".."]

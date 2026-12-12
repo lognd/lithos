@@ -1,0 +1,12 @@
+schema = 1
+code = "R26337"
+slug = "computed_from_missing"
+emitter = "kernel(ledger_join)"
+stage = 2
+emitter_stage = 6
+[[refuse]]
+at = "src/main.gln:1:1"
+message_contains = ["computed_from", "regmap"]
+witness = {}
+[accept]
+allow = []

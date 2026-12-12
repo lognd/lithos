@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R26301"
+slug = "export_unproved"
+stage = 2
+emitter = "kernel(ledger_join)"
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = []

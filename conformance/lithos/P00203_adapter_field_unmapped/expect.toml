@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "P00203"
+slug = "adapter_field_unmapped"
+stage = 0
+emitter = "producer"
+tier = "v0"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []

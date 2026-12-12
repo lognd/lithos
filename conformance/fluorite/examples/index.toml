@@ -1,0 +1,34 @@
+# Fenced examples of the product spec chapters, transcribed verbatim (cards excluded).
+# Many are fragments, not complete programs. class = "invalid": a comment in the fence
+# declares a refusal (codes); such a fence may also hold accepted lines.
+schema = 1
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L300.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.0 The smallest system: one chip, one heatsink, no imports"
+line = 300
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L336.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.1 Liquid-cooled board through a cold plate"
+line = 336
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L465.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.2 BLDC inverter heatsink in a sealed enclosure (thermal only)"
+line = 465
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L541.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.4 Transient: pump trip with a check valve and a `holds_for` state"
+line = 541
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L582.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.5 Parallel pumps, shared speed and pump dynamics"
+line = 582

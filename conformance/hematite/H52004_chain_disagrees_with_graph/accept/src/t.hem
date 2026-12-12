@@ -1,0 +1,30 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part blk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum b: Plane { parallel: a, dist(a): +10mm +/- 0.1mm }
+        body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
+    }
+    part cap: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum bot: Plane in frame.base { normal: -z }
+        datum top: Plane { parallel: bot, dist(bot): +5mm +/- 0.05mm }
+        body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
+    }
+    mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
+    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a), cap.top.dist(bot)];
+    check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
+}

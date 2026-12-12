@@ -1,0 +1,11 @@
+schema = 1
+code = "G90102"
+slug = "clock_region"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:3:101"
+message_contains = ["io", "led"]
+witness = {}
+[accept]
+allow = []

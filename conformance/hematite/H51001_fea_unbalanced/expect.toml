@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51001_fea_unbalanced/
+schema = 1
+code = "H51001"
+slug = "fea_unbalanced"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:5"
+message_contains = ["lug_fea", "-9.2kN", "lithos derive"]
+witness = { carry = "lug_fea", reactions = "[0N, -9.2kN, 0N]" }
+[accept]
+allow = []

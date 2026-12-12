@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51201_theta_ja_unwaived/
+schema = 1
+code = "F51201"
+slug = "theta_ja_unwaived"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:14:25"
+message_contains = ["theta_ja", "to263"]
+witness = { edge = "tab__temp_amb" }
+[accept]
+allow = []

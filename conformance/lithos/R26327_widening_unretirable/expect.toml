@@ -1,0 +1,12 @@
+schema = 1
+code = "R26327"
+slug = "widening_unretirable"
+emitter = "kernel(relation_check)"
+stage = 2
+emitter_stage = 4
+[[refuse]]
+at = "src/main.gln:1:98"
+message_contains = ["retire", "intra", "closed(derived)"]
+witness = {}
+[accept]
+allow = []

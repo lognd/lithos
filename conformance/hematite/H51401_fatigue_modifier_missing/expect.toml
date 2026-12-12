@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51401_fatigue_modifier_missing/
+schema = 1
+code = "H51401"
+slug = "fatigue_modifier_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:5"
+message_contains = ["life", "mean_stress"]
+witness = { check = "life", key = "mean_stress" }
+[accept]
+allow = []

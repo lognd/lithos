@@ -1,0 +1,1 @@
+design/model.grmb models the lithos code: 39 crate nodes with layers, 137 dependency flows, 29 IC contracts and 249 generated layer claims (spec 14.1, 14.2, 14.4); design/caps holds the capability grants.

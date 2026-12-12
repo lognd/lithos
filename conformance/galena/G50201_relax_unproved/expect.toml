@@ -1,0 +1,11 @@
+schema = 1
+code = "G50201"
+slug = "relax_unproved"
+emitter = "galena"
+stage = 5
+[[refuse]]
+at = "src/main.gln:9:5"
+message_contains = ["acc", "div_en"]
+witness = {}
+[accept]
+allow = []

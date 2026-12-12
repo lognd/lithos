@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52202_access_blocked/
+schema = 1
+code = "H52202"
+slug = "access_blocked"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:39:22"
+message_contains = ["j1", "enc"]
+witness = { connector = "pcb.connector(j1)", part = "enc" }
+[accept]
+allow = []

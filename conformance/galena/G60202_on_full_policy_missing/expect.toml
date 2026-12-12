@@ -1,0 +1,11 @@
+schema = 1
+code = "G60202"
+slug = "on_full_policy_missing"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:14"
+message_contains = ["q", "on_full"]
+witness = {}
+[accept]
+allow = []

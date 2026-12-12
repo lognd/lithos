@@ -1,0 +1,51 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly walkway {
+    boundary {
+        walk4: load_case { f: [0kN, 0kN, -90kN] in frame.base, at: box4.web_hole, factor: 1.6 source "load table r1 (illustrative)" } source "load table r1 (illustrative)",
+        walk2: load_case { f: [0kN, 0kN, -90kN] in frame.base, at: box2.web_hole, factor: 1.6 source "load table r1 (illustrative)" } source "load table r1 (illustrative)",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material st: Alloy from mat.a36_plate { condition: .as_rolled, product_form: .plate, thickness: 6mm..=40mm,
+        valid: { temp: -20degC..=50degC },
+        bearing_ultimate: 486MPa basis .min_spec source "shop row a36 r1 (assumed)" }
+
+    part roof: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_c, process: any_of(acme.structural),
+        datum anchor_a: Plane in frame.base { pos: z = 12000mm, normal: -z }
+        body: plate(on: anchor_a, size: [400mm, 400mm], t: 30mm) on skeleton;
+    }
+    part rod_u: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_c, process: any_of(acme.structural),
+        datum top: Plane in frame.base { normal: z }
+        datum axis: Axis { perpendicular: top, d: 32mm +/- 0.5mm }
+        body: cylinder(axis: axis, l: 4000mm) on skeleton;
+    }
+    part box4: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_c, process: any_of(acme.structural),
+        datum web: Plane in frame.base { normal: z }
+        datum web_hole: Axis { perpendicular: web, pos: x = 100mm, pos: y = 1500mm, d: 34mm +/- 0.5mm }
+        body: plate(on: web, size: [200mm, 3000mm], t: 10mm +/- 0.1mm) - cylinder(axis: web_hole, l: 12mm) on skeleton;
+    }
+    part box2: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_c, process: any_of(acme.structural),
+        datum web: Plane in frame.base { normal: z }
+        datum web_hole: Axis { perpendicular: web, pos: x = 100mm, pos: y = 1500mm, d: 34mm +/- 0.5mm }
+        body: plate(on: web, size: [200mm, 3000mm], t: 10mm +/- 0.1mm) - cylinder(axis: web_hole, l: 12mm) on skeleton;
+    }
+
+    mate roof_rod: Fastened { a: roof.anchor_a, b: rod_u.top, fasteners: fast.nut_washer.m32, paths: [load] }
+    mate box4_rod: Fastened { a: box4.web_hole, b: rod_u.axis, fasteners: fast.nut_washer.m32, paths: [load] }
+    mate box2_rod: Fastened { a: box2.web_hole, b: rod_u.axis, fasteners: fast.nut_washer.m32, paths: [load] }
+
+    load_path p4 = path(box4.web_hole -> roof.anchor_a);
+    check box4_conn: static(part: box4, case: p4.ultimate) {
+        method: bearing_stress,
+        bearing_diameter: 33.5mm..=34.5mm source "bearing taken on the hole diameter; stands in for the nut-and-washer bearing (illustrative)",
+        require positive: margin >= 0.0;
+    }
+}

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50401_tolerance_class_case/
+schema = 1
+code = "H50401"
+slug = "tolerance_class_case"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:24:55"
+message_contains = ["H7", "pin.shank", "shaft"]
+witness = { datum = "pin.shank", class = "H7", side = "shaft" }
+[accept]
+allow = []

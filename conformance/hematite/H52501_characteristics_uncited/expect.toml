@@ -1,0 +1,20 @@
+# case: conformance/hematite/H52501_characteristics_uncited/
+schema = 1
+code = "H52501"
+slug = "characteristics_uncited"
+status = "stub"
+emitter = "hematite"
+stage = 5
+verb = "check --release"
+[[refuse]]
+at = "src/first.hem:18:5"
+message_contains = ["brk", "drawing:"]
+witness = { part = "brk" }
+[[refuse]]
+code = "H52501"
+slug = "characteristics_uncited"
+at = "src/first.hem:25:5"
+message_contains = ["pin", "drawing:"]
+witness = { part = "pin" }
+[accept]
+allow = []

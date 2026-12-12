@@ -1,0 +1,1 @@
+test dt_check for rig_top runs [bench(rig(ecp5_rig))] at fidelity covers [dead_time] { }   // ..; plant omits dead_time

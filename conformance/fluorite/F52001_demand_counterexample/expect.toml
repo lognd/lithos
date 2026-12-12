@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52001_demand_counterexample/
+schema = 1
+code = "F52001"
+slug = "demand_counterexample"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:14:9"
+message_contains = ["power", "run", "150W"]
+witness = { row = "power", state = "run" }
+[accept]
+allow = []

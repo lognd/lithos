@@ -1,0 +1,26 @@
+# cargo-deny for the root workspace (lithos 14.7.3 item 2, CI gate 1 of 14.6.5).
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+# Every ignore carries a reason.
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+# 14.7.3: only MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode licences and
+# MPL-2.0 (file-level copyleft, used unmodified only); anything else fails gate 1. No GPL.
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "MPL-2.0"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies carry no version requirement (nothing is published).
+allow-wildcard-paths = true
+# 14.7.3 item 3: the GPL simavr adapter never enters the root graph.
+deny = [{ name = "lithos-sim-simavr" }]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

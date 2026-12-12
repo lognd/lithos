@@ -1,0 +1,11 @@
+schema = 1
+code = "G20501"
+slug = "port_unbound"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:1"
+message_contains = ["clear", "wd"]
+witness = {}
+[accept]
+allow = []

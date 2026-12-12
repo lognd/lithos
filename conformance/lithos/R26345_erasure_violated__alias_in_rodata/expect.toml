@@ -1,0 +1,11 @@
+schema = 1
+kind = "defect"
+status = "stub"
+code = "R26345"
+slug = "erasure_violated"
+stage = 2
+emitter = "kernel(conformance)"
+inject = "alias_in_rodata"
+tier = "v0"
+section = "lithos/registry/CANON.md"
+message_contains = []

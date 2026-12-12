@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52002_stack_path_ambiguous/
+schema = 1
+code = "H52002"
+slug = "stack_path_ambiguous"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:5"
+message_contains = ["s", "cap_blk", "cap_blk_2", "through"]
+witness = { query = "s", paths = [["cap_blk"], ["cap_blk_2"]] }
+[accept]
+allow = []

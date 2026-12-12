@@ -1,0 +1,1 @@
+The Cargo workspace holds the toolchain 0.1 crates of the first vertical slice as empty scaffolds, CI runs fmt, clippy, docs, nextest, deny, shear, typos and frob check, and lithos-conformance lints expect.toml stanzas and runs diagnostic cases against a lithos binary.

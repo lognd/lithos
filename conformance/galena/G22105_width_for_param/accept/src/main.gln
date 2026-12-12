@@ -1,0 +1,3 @@
+module low_half#(w: pos where w in 2..=32)(x: i<w>, q: out i<w - 1>) on sys {
+    q = x.shr(1).to(i<w - 1>, .sat);
+}

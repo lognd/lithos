@@ -1,0 +1,9 @@
+    part rod_l: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_c, process: any_of(acme.structural),
+        datum top: Plane in frame.base { normal: z }
+        datum axis: Axis { perpendicular: top, d: 32mm +/- 0.5mm }
+        datum bottom: Plane { parallel: top, dist(top): -4000mm +/- 5mm }
+        body: cylinder(axis: axis, between: [top, bottom]) on skeleton;
+    }
+    mate rod_splice: Fastened { a: box4.web_hole, b: rod_l.top, fasteners: fast.nut_washer.m32, paths: [load] }   // new
+    mate box2_rod: Fastened { a: box2.web_hole, b: rod_l.bottom, fasteners: fast.nut_washer.m32, paths: [load] }  // b changed

@@ -1,0 +1,3 @@
+test apb_write for slave runs [sim] {
+    drive bus.req: Apb3.write.wave;           // paddr and pwdata lanes unbound
+}
