@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q23501_pin_drive_mode_unsupported/
+schema = 1
+code = "Q23501"
+slug = "pin_drive_mode_unsupported"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "5.1"
+message_contains = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25205_quantity_type_mismatch/
+schema = 1
+code = "Q25205"
+slug = "quantity_type_mismatch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:23"
+message_contains = ["MHz<u8>", "Hz<u32>"]
+witness = {}
+[accept]
+allow = []

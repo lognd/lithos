@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25212_adc_counts_arithmetic/
+schema = 1
+code = "Q25212"
+slug = "adc_counts_arithmetic"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "12.1"
+message_contains = []

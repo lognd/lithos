@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10003_runtime_key_missing/
+schema = 1
+code = "Q10003"
+slug = "runtime_key_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "20.4"
+message_contains = []

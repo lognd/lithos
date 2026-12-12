@@ -1,0 +1,3 @@
+test bringup for board {
+    step blink observe "LED blinks at 1 Hz" needs [panic_path] { }
+}

@@ -1,0 +1,2 @@
+let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;

@@ -1,0 +1,1 @@
+policy { ..std.policy, task.deadline: period, startup.identity: check, input.level_retries: 1 }

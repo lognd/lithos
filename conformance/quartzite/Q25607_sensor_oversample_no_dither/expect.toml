@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25607_sensor_oversample_no_dither/
+schema = 1
+code = "Q25607"
+slug = "sensor_oversample_no_dither"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "12.2"
+message_contains = []

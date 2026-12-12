@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10206_pipeline_binder_multiple/
+schema = 1
+code = "Q10206"
+slug = "pipeline_binder_multiple"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:45"
+message_contains = ["$"]
+witness = {}
+[accept]
+allow = []

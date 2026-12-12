@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00808_producer_call_not_derived/
+schema = 1
+code = "Q00808"
+slug = "producer_call_not_derived"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.6"
+message_contains = []

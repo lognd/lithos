@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25219_noreturn_on_task/
+schema = 1
+code = "Q25219"
+slug = "noreturn_on_task"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:16"
+message_contains = ["noreturn", "task"]
+witness = {}
+[accept]
+allow = []

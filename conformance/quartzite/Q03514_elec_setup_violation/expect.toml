@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03514_elec_setup_violation/
+schema = 1
+code = "Q03514"
+slug = "elec_setup_violation"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3, 16.4"
+message_contains = []

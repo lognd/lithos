@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07113_fact_noreturn_assumption_missing/
+schema = 1
+code = "Q07113"
+slug = "fact_noreturn_assumption_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "3.0"
+message_contains = []
