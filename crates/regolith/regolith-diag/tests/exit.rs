@@ -50,6 +50,10 @@ fn a_run_exits_by_the_highest_class_of_its_error_codes() {
         (code("M00108"), Severity::Report),
     ];
     assert_eq!(run_exit(run), ExitClass::Infrastructure);
+}
+
+#[test]
+fn a_design_refusal_never_hides_an_integrity_finding() {
     let run = [
         (code("R26311"), Severity::Error),
         (code("M00112"), Severity::Error),
