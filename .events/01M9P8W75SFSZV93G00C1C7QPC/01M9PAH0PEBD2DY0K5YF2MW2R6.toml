@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:48:31Z"
+digest = "cae6fe6a248a18c44ff6a5e1b3c8ff5106b70ca7e572574dd9afddcaf053a31a"
+exit_code = 0
+head = "7820b62dabb1adef2814b1510bc84d11509b32b7"
+inline = '''
+    Checking regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy -p regolith-uncertain --all-targets --locked -- -D warnings"
+size = 159
+status = "measured"
+at = "2026-12-12T23:48:31Z"
+actor = "logandapp"
+rev = 1
