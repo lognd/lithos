@@ -2,8 +2,6 @@
 
 Status: current
 
-<!-- frob:waive DOC007 -- read by the registry editor from the ticket; no index page is in this ticket's scope -->
-
 Ticket ~CD8T17G, 2026-12-12. Sources: audit `products_rest.md` (galena 6.2 -- 6.7, 6.9, 6.13, 6.15;
 hematite 0 -- 10; fluorite 3 -- 5), audit `corpus_02.md`, and the S2 left in
 products_02 REVIEW.md (ticket ~J5JZPZQ, not on main). Applied text is in
