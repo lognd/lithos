@@ -15,6 +15,8 @@ Every page under `docs/` is reachable from this index (frob rule `DOC007 orphan-
 ## Spec reviews
 Findings and proposed edits of the spec review tickets, one directory per area under
 `docs/spec_review/`.
+- [spec_review/lithos/REVIEW.md](spec_review/lithos/REVIEW.md): lithos umbrella and regolith kernel.
+- [spec_review/cuprite/REVIEW.md](spec_review/cuprite/REVIEW.md): cuprite.
 
 ## Repository
 - [../README.md](../README.md): repository overview, layout, build and CI.
