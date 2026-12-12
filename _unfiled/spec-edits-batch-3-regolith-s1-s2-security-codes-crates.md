@@ -2,7 +2,8 @@
 id = "01M9P5AAJHA086C6N6SJH46VE0"
 title = "Spec edits batch 3: regolith S1/S2, security, codes, crates audits"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
