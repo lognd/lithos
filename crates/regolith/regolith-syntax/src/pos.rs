@@ -48,7 +48,8 @@ pub struct LineCol {
 
 impl fmt::Display for LineCol {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}:{}", self.line, self.col)
+        let Self { line, col } = *self;
+        write!(f, "{line}:{col}")
     }
 }
 
