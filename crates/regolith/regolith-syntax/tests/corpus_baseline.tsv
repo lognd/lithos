@@ -1,2 +1,5 @@
 # Conformance sources the generic parser refuses outside a stage-1 refuse workspace.
 # path (relative to the repo root)<TAB>reason (file wrong / grammar wrong / parser gap)
+conformance/quartzite/Q20304_spelling_set_bits_update/accept/src/main.qz	parser gap: `c with { .. }` record update in a `{ }` body reads `c` as an item head (R10201)
+conformance/quartzite/Q20307_spelling_sensor_shared_mux/refuse/src/main.qz	stage-2 refusal; the generic parse refuses the head `mux` first (R10201), expected code is the product spelling code
+conformance/quartzite/Q20315_spelling_ohm_rkm_code/refuse/src/main.qz	stage-2 refusal; `4k7` is also R10103 unit_bare_si_prefix at stage 1
