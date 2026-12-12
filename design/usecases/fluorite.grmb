@@ -1,0 +1,30 @@
+grimble = "2";
+part of lithos;
+
+/// fluorite (`flu`): fluid and thermal networks. Toolchain 0.2 (slice 2); modelled at goal level only, scenarios are whole-body sorry.
+/// Sources: lithos 1.3 step 6, 13.9.2 seams 14-19, 13.9.3, 14.5.7; fluorite 8.2.
+system fluorite_product;
+
+system fluorite_product {
+  ambient terminate {
+    verified_by "crates/fluorite/flu/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+  }
+}
+
+/// An engineer who states cooling demands and refines them into thermal and hydraulic nets.
+actor thermal_engineer : human;
+
+goal thermal_engineer {
+  close_thermal_rows {
+    verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::fluorite_proves_every_esc_a_temp_assumed_row";
+  }
+  size_a_pump_loop {
+    verified_by "crates/lithos/lithos-conformance/tests/fluorite_cards.rs::chiller_loop_proves_drive_limit";
+  }
+}
+
+/// flu check reads temp_assumed rows (seam 14), conductances (15) and part_temp (16); returns thermal_intent proofs (17, 18) and ThermalResult@1 (19).
+scenario cool_the_esc realizes thermal_engineer.close_thermal_rows sorry because = "fluorite is toolchain 0.2" ticket = "T28";
+
+/// fluorite 8.1 chiller_loop: a pump that binds the motor shaft proves the board's drive_limit row (CANON K61).
+scenario size_the_chiller_loop realizes thermal_engineer.size_a_pump_loop sorry because = "fluorite is toolchain 0.2" ticket = "T28";
