@@ -1,0 +1,12 @@
+schema = 1
+code = "R26306"
+slug = "unspecified_at_release"
+emitter = "kernel(ledger_join)"
+stage = 2
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:1:8"
+message_contains = ["pulse_count", "unspecified"]
+witness = {}
+[accept]
+allow = ["G70102"]

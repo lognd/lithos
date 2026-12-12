@@ -153,8 +153,8 @@ G.1 (prelude):
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
-const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
-const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5), limits: -12V..=12V);
+const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
+const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
 layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
 shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the command path; zero until armed
 fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
@@ -180,10 +180,10 @@ runtime {
 let cause = board.reset_cause;
 plant drive = cuprite:esc_a.drive_a#fit=2;            // day 1 may pin cuprite:esc_a.drive_a_avg#fit=1 (CANON K1); one line changes
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // 5.1a; CANON K2 carrier premise; K37 break path admitted
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
-let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 100ns..=120ns);
-let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 100ns..=120ns);
-let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 100ns..=120ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
