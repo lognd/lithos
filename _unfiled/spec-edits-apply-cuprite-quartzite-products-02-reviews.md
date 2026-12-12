@@ -2,7 +2,7 @@
 id = "01M9P4C8E4AJQTJG67K25WMAS4"
 title = "Spec edits: apply cuprite, quartzite, products_02 reviews"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
