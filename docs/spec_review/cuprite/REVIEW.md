@@ -7,7 +7,7 @@ Scope: `docs/spec/cuprite/` at r51, read against `docs/spec/lithos/14_implementa
 (a finding needs a scenario from the text as written; prefer deletion or narrowing). Items of
 `docs/notes/KNOWN_GAPS_r51.md` are not repeated, except F5 where the text makes a listed item worse.
 
-Counts: S0 = 0, S1 = 7, S2 = 9. No tool exists, so every finding is a reading of the text, not a run.
+Counts: S0 = 0, S1 = 8, S2 = 9. No tool exists, so every finding is a reading of the text, not a run.
 
 ## What was read, and what was not
 
