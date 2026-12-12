@@ -2,7 +2,7 @@
 id = "01M9P8RDC8FFK0SX46SHYMVAM9"
 title = "regolith-rng: Philox4x32-10 keyed streams (T34a, IC-RNG)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
