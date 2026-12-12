@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/lithos/R25415*/**"]
+at = "2026-12-12T23:17:27Z"
+actor = "logandapp"
+rev = 1

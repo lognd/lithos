@@ -7,8 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:17:16Z"
-updated = "2026-12-12T23:17:16Z"
+updated = "2026-12-12T23:17:27Z"
 idempotency_key = "regolith-syntax-stage3"
+labels = ["creates:conformance/lithos/R25415*/**"]
 scope = ["crates/regolith/regolith-syntax/**", "Cargo.lock", "conformance/lithos/R101*/**", "conformance/lithos/R102*/**", "conformance/lithos/R25415*/**"]
 
 [[acceptance]]
