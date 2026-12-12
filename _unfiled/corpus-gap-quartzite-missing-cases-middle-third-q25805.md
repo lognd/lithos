@@ -7,9 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:01:47Z"
-updated = "2026-12-12T23:01:47Z"
+updated = "2026-12-12T23:15:21Z"
 idempotency_key = "gap2-mid-q"
-scope = ["conformance/quartzite/"]
 
 [[acceptance]]
 text = "every code of the middle third of the quartzite missing list has a full case or a stub with a reason; conformance runner lint clean"

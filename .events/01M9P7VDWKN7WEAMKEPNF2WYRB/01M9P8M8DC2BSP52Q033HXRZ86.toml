@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance/quartzite/"]
+reason = "scope overlapped ~NNB7KZH's conformance/quartzite/** lease; the case directories of the thirds are disjoint (like ~JZ3FRDQ, which has no scope)"
+at = "2026-12-12T23:15:21Z"
+actor = "logandapp"
+rev = 1
