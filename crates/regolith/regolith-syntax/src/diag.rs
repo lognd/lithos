@@ -23,12 +23,22 @@ pub struct Diagnostic {
 impl Diagnostic {
     /// `R10101 lexical_invalid` at `span`.
     pub fn lexical_invalid(span: Span, message: impl Into<String>) -> Self {
-        Self { code: "R10101", slug: "lexical_invalid", span, message: message.into() }
+        Self {
+            code: "R10101",
+            slug: "lexical_invalid",
+            span,
+            message: message.into(),
+        }
     }
 
     /// `R10201 syntax_unexpected` at `span`.
     pub fn syntax_unexpected(span: Span, message: impl Into<String>) -> Self {
-        Self { code: "R10201", slug: "syntax_unexpected", span, message: message.into() }
+        Self {
+            code: "R10201",
+            slug: "syntax_unexpected",
+            span,
+            message: message.into(),
+        }
     }
 
     /// `<line>:<col>: <code> <slug>: <message>`.

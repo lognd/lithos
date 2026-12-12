@@ -20,8 +20,13 @@ pub enum Product {
 
 impl Product {
     /// Every product.
-    pub const ALL: [Self; 5] =
-        [Self::Quartzite, Self::Galena, Self::Cuprite, Self::Hematite, Self::Fluorite];
+    pub const ALL: [Self; 5] = [
+        Self::Quartzite,
+        Self::Galena,
+        Self::Cuprite,
+        Self::Hematite,
+        Self::Fluorite,
+    ];
 
     /// The product of a source file extension (without the dot).
     pub fn from_extension(ext: &str) -> Option<Self> {
@@ -107,7 +112,9 @@ impl KeywordTable {
             } else {
                 continue;
             };
-            let Some(pos) = Position::from_column(cols[3]) else { continue };
+            let Some(pos) = Position::from_column(cols[3]) else {
+                continue;
+            };
             let word = cols[1].split_whitespace().collect::<Vec<_>>().join(" ");
             rows.insert((product, word, pos));
         }
@@ -130,10 +137,10 @@ impl KeywordTable {
     /// (`<FOREIGN_HEAD>`).
     pub fn is_foreign_head(&self, product: Product, word: &str) -> bool {
         !self.has(product, word, Position::Head)
-            && Product::ALL
-                .into_iter()
-                .filter(|p| *p != product)
-                .any(|p| self.rows.contains(&(Some(p), word.to_owned(), Position::Head)))
+            && Product::ALL.into_iter().filter(|p| *p != product).any(|p| {
+                self.rows
+                    .contains(&(Some(p), word.to_owned(), Position::Head))
+            })
     }
 
     /// Number of rows loaded.
