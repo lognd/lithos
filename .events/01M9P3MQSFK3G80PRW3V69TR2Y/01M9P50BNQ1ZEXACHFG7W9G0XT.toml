@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:12:03Z"
+digest = "2a46d14dd3e96382a297491fbd04e393c91a5261db96d1a96f51f80cb958fe48"
+exit_code = 0
+head = "13c7ecb2704b53c0c0af43f8d086a439c8c52bad"
+inline = """
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+"""
+passed = true
+provider = "command"
+ref = "cargo clippy --workspace --all-targets --locked -- -D warnings"
+size = 72
+status = "measured"
+at = "2026-12-12T22:12:03Z"
+actor = "logandapp"
+rev = 1
