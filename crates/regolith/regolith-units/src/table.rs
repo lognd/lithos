@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use regolith_num::Exact;
 
-use crate::{Base, Dim, KindId, Op, Quantity, TableError, Unit, UnitError};
+use crate::{Base, Dim, KindId, Op, Quantity, Unit, UnitError};
 
 /// SI prefixes (lithos 4.3): no `c`, `d`, `da` or `h`.
 const SI_PREFIXES: [(char, i64); 13] = [
@@ -61,6 +61,19 @@ struct Parsed {
     kind: KindId,
     simple: bool,
 }
+
+/// The table failed to build (bad TOML, duplicate symbol, inconsistent kind); carries the reason.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TableError(pub String);
+
+impl std::fmt::Display for TableError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("unit table: ")?;
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for TableError {}
 
 fn table_err(m: impl Into<String>) -> TableError {
     TableError(m.into())
