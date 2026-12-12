@@ -2,7 +2,8 @@
 id = "01M9P53PV66RKKNY9Y23HHK3X9"
 title = "regolith-diag: diagnostic object, exit classes, text/JSON rendering, code registry"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
