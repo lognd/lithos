@@ -17,7 +17,7 @@ pipe mac#(w: pos where w in 1..=32)(a: Stream<u<w>>, b: Stream<u<w>>, c: Stream<
 | Rule | Statement |
 |---|---|
 | Stage index | `x @ k` is `x` at stage `k`; it is a postfix operator that binds tighter than every binary operator (the regmap offset `@` of [6.8](6_8_register_map.md) is a different position, a field declaration); a value defined at stage `k` from operands at stage `k - 1` gets a register at the boundary; operands of one expression share one stage, else `G22201 stage_mismatch` |
-| Stage binding | `let name @ k = e;` defines `name` at stage `k` (and `y.data @ k = e;` drives an output at stage `k`); `e` must be at stage `k - 1` (a register sits at the boundary) or at `k` (no register); it declares the stage, it does not index an existing value, and later uses write `name @ k` |
+| Stage binding | in a pipe body `p.data` names the payload `p.fwd.data` of the proto port `p` (`Stream<T>`, 6.3) at the stage it transfers; `let name @ k = e;` defines `name` at stage `k` (and `y.data @ k = e;` drives an output at stage `k`); `e` must be at stage `k - 1` (a register sits at the boundary) or at `k` (no register); it declares the stage, it does not index an existing value, and later uses write `name @ k` |
 | Latency | the output stage must equal the declared `latency`; `y.data @ 3` under `latency 2` is `G22202 latency_mismatch` |
 | Throughput | `ii 1` accepts a transfer every cycle; a larger `ii` is checked against the stage resource sharing |
 | Backpressure | the whole pipe stalls while the output is not ready; inputs transfer together when all are valid and the pipe is not stalled; per-stage stall models are v1 |
