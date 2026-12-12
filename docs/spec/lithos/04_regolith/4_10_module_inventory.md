@@ -410,7 +410,8 @@ pub struct FaultClass { site_class: SiteClass, owner: Product, values: Vec<Fault
 pub fn parse_test(cst: &CstNode) -> Result<TestDecl, Vec<Diagnostic>>;   // R26611 evidence_below_proved-R26615 expect_unbounded
 pub fn counts_toward_release(v: &Verdict) -> bool;                       // Pass and PassNoted only
 // regolith-rng
-pub fn stream(seed: u64, run: u32, name: &str) -> Philox4x32_10;         // stream_id = sha256(name)
+pub fn stream(seed: u64, run: u32, name: &str) -> Philox4x32_10;         // key and counter prefix per 4.9 (lithos.rng.v1)
+pub fn draw_u(s: &mut Philox4x32_10) -> Exact;                           // (w + 1/2) / 2^32
 ```
 
 Invariants: no retry of identical inputs, no quarantine, no warning channel; a stream depends only on `(seed, run, name)`; event ties order by `(time, stable_id)`. CANON K12, K16. Tier v0.

@@ -28,3 +28,11 @@ No channel to the frob session yet (Remote Control is off here).
 5. `crates/*/*` workspace members trigger REL002.
 6. `evidence --statement` works only with the attestation provider.
 7. grimble: `noflow` cannot target a namespace (MDL006); contract `shape` on a whole file goes SYS003 ambiguous-singleton once the file has items; `fmt` moves a trailing comment block away from its items; `may net.connect` needs a host and a host grant on shell `scp` stays unresolved.
+
+## 2026-12-12 batch 4
+1. `frob check` advises `frob:waive DOC007`, then rejects it: DSL001 unknown directive.
+2. BASE002 (baseline names a closed ticket) cannot be fixed: re-adopting under a live ticket is refused by BASE001 "changed its ticket against the base tip". Deadlock.
+3. File evidence on a CRLF working copy fails E-EVIDENCE-FILE-UNCOMMITTED.
+4. `--accepts` fails unless the ticket already has acceptance criteria.
+5. `cycle assign` needs `--over-commit` at 100 points; printed `planned` for an active cycle.
+6. `land` flagged a file under an excluded path (conformance/** prep.py).

@@ -1,0 +1,36 @@
+grimble = "2";
+part of lithos;
+
+/// hematite (`hem`): mechanical design. Toolchain 0.2 (slice 2); modelled at goal level only, scenarios are whole-body sorry.
+/// Sources: lithos 1.3 step 5, 1.6 (STEP bodies), 13.9.2 seams 11-13, 15, 16, 13.9.4, 14.5.7.
+system hematite_product;
+
+system hematite_product {
+  ambient terminate {
+    verified_by "crates/hematite/hem/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+  }
+}
+
+/// An engineer who binds STEP bodies to datum skeletons and writes stacks, mates, fits and heat paths.
+actor mechanical_engineer : human;
+
+goal mechanical_engineer {
+  hold_the_board {
+    verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::parts_clear_refuted_then_proved_after_the_lid_edit";
+  }
+  publish_conductances requires hold_the_board {
+    verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::conductances_republish_on_a_board_thickness_edit";
+  }
+  publish_rotor_dynamics {
+    verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::hem_publishes_arm_rotor_dynamics";
+  }
+}
+
+/// hem check reads board_mech (seam 11), checks stacks and mates, returns claim rows with sensitivities and fix-its (13.9.4).
+scenario check_the_enclosure realizes mechanical_engineer.hold_the_board sorry because = "hematite is toolchain 0.2" ticket = "T27";
+
+/// Conductances@1 to fluorite (seam 15) and the part_temp row (seam 16).
+scenario publish_the_heat_paths realizes mechanical_engineer.publish_conductances sorry because = "hematite is toolchain 0.2" ticket = "T27";
+
+/// Dynamics@1 of hematite:arm.rotor, composed by the board plant (seam 13); replaces the adopted slice-1 fixture.
+scenario publish_the_rotor realizes mechanical_engineer.publish_rotor_dynamics sorry because = "hematite is toolchain 0.2" ticket = "T27";

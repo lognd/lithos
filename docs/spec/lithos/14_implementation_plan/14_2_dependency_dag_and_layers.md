@@ -4,72 +4,75 @@ Up: [14 Implementation plan](README.md) | Prev: [14.1 Repository and crates](14_
 
 ## 14.2.1 Build-order layers
 
-A crate may depend only on crates of a strictly lower layer. Within a layer there is no dependency.
+The dependency table of 14.2.2 is the authored text. A layer is derived from it: a crate with no workspace dependency is in L0, any other crate is one layer above its highest dependency. The fence below is the output of `tools/layer_lint.py --print`, and the lint fails when it differs (N14-L211). No other section assigns a layer number.
 
 ```
-L0  regolith-num  regolith-diag  regolith-rng  lithos-protocol
-L1  regolith-units  regolith-hash  regolith-time
-L2  regolith-uncertain  regolith-syntax  regolith-records  regolith-store  regolith-proto
-L3  regolith-profile  regolith-sym  regolith-structured  regolith-carry
-L4  regolith-lti  regolith-network  regolith-checkers  regolith-tir  regolith-sched  regolith-query  regolith-scenario
-L5  regolith-obligation  regolith-lsp  lithos-io  magnetite
-L6  qz + quartzite-*   gln + galena-*   cup + cuprite-*   hem + hematite-*   flu + fluorite-*
-    lithos-sim  lithos-sim-renode  lithos-sim-verilator   feldspar-*
-L7  lithos-cli  lithos-conformance
-    (examples/ and conformance/ are data, built by L7 binaries)
+L0  regolith-num  regolith-diag  lithos-protocol
+L1  regolith-units  regolith-hash
+L2  regolith-uncertain  regolith-syntax  regolith-store  regolith-rng
+L3  regolith-structured  regolith-records  regolith-time  regolith-carry
+L4  regolith-profile  regolith-sym  regolith-proto  regolith-sched  regolith-scenario  regolith-query  regolith-tir  lithos-io  magnetite
+L5  regolith-lti  regolith-lsp
+L6  regolith-network  regolith-checkers
+L7  regolith-obligation
+L8  product groups (qz, gln, cup, hem, flu)   simulator group   feldspar-* (one group per pack)
+L9  lithos-cli  lithos-conformance
+    (examples/ and conformance/ are data)
 ```
 
-Product-internal crates (`hematite-tol`, `fluorite-thermal`, ...) sit in L6 with their binary and may depend on each other inside one product group, in the order their product specification lists ([hematite 18](../../hematite/HEMATITE_SPEC_part3.md), [fluorite 11.1](../../fluorite/FLUORITE_SPEC_part3.md)); the group as a whole obeys every L6 rule below.
+A group is a set of crates the table names in one row. Crates of one group may depend on each other in any acyclic way; the group as a whole has the dependencies of its row. The groups: one per product (the binary and its `<product>-*` crates, in the order its specification lists: [hematite 18](../../hematite/HEMATITE_SPEC_part3.md), [fluorite 11.1](../../fluorite/FLUORITE_SPEC_part3.md)); the simulator group (`lithos-sim`, `lithos-sim-*`); one per producer pack.
 
 ## 14.2.2 Direct dependencies (the edges)
 
-| Crate | Depends on |
+The table is exhaustive: a normal or build dependency between workspace crates that it does not list fails gate 1. A listed edge a crate does not use is not an error. A dev-dependency may name any workspace crate that does not itself depend on the crate under test (`regolith-uncertain` tests use `regolith-rng`).
+
+| Crate or group | Depends on |
 |---|---|
 | `regolith-num` | (bigint, serde) |
 | `regolith-diag` | (serde, toml) |
-| `regolith-rng` | (none) |
-| `lithos-protocol` | (serde only) |
-| `regolith-units` | num |
-| `regolith-hash` | num (exact decimals in the canonical projection) |
-| `regolith-time` | num |
-| `regolith-uncertain` | num, units |
-| `regolith-syntax` | units (unit tokens in literals), diag |
-| `regolith-records` | units, diag |
-| `regolith-store` | hash |
-| `regolith-proto` | units, time |
-| `regolith-profile` | num, uncertain |
-| `regolith-sym` | num, units, uncertain |
-| `regolith-structured` | num, units, uncertain |
-| `regolith-carry` | hash, store, diag |
-| `regolith-lti` | sym, profile, structured, uncertain |
-| `regolith-network` | profile, uncertain, units |
-| `regolith-checkers` | profile, uncertain, carry |
-| `regolith-tir` | syntax, units, uncertain, carry, records, structured |
-| `regolith-sched` | time, uncertain |
-| `regolith-query` | records, units |
-| `regolith-scenario` | time, rng, uncertain, syntax |
-| `regolith-obligation` | carry, uncertain, diag, syntax (semantic hash), tir, checkers |
+| `lithos-protocol` | (serde) |
+| `regolith-units` | num, diag |
+| `regolith-hash` | num |
+| `regolith-uncertain` | num, units, hash, diag |
+| `regolith-syntax` | units, hash, diag |
+| `regolith-store` | hash, diag |
+| `regolith-rng` | hash |
+| `regolith-structured` | num, units, uncertain, diag |
+| `regolith-records` | num, units, uncertain, diag |
+| `regolith-time` | num, units, uncertain, diag |
+| `regolith-carry` | num, hash, store, diag |
+| `regolith-profile` | num, units, hash, uncertain, structured, diag |
+| `regolith-sym` | num, units, uncertain, structured, diag |
+| `regolith-proto` | units, time, diag |
+| `regolith-sched` | num, uncertain, time, diag |
+| `regolith-scenario` | uncertain, syntax, rng, time, diag |
+| `regolith-query` | num, units, records, carry, diag |
+| `regolith-tir` | num, units, hash, uncertain, syntax, structured, records, time, carry, diag |
+| `lithos-io` | hash, store, carry, diag |
+| `magnetite` | hash, carry, diag (IP-11, N14-L213) |
+| `regolith-lti` | num, units, uncertain, structured, profile, sym, diag |
 | `regolith-lsp` | syntax, tir, diag |
-| `lithos-io` | carry, store, hash |
-| `magnetite` | hash, diag (IP-11) |
-| product crates | the regolith crates they use, `lithos-protocol`, `lithos-io`, `magnetite` (read-only resolver) |
-| `lithos-sim`, adapters | scenario, rng, uncertain, time, lti, network, carry, `lithos-protocol` |
-| `feldspar-*` | num, units, uncertain, profile, `lithos-protocol` (and their engine library, 14.1.5) |
-| `lithos-cli` | obligation, magnetite, `lithos-io`, `lithos-protocol`, diag, carry, store |
-| `lithos-conformance` | `lithos-protocol`, diag (it runs `lithos` as a process) |
+| `regolith-network` | num, units, uncertain, structured, profile, lti, diag |
+| `regolith-checkers` | num, units, uncertain, structured, carry, profile, lti, diag |
+| `regolith-obligation` | num, units, hash, uncertain, syntax, records, carry, tir, checkers, diag, `lithos-protocol` |
+| a product group | any `regolith-*` crate, `lithos-protocol`, `lithos-io`, `magnetite` |
+| the simulator group | num, units, hash, uncertain, time, rng, scenario, carry, lti, network, diag, `lithos-protocol` |
+| a `feldspar-*` group | num, units, hash, uncertain, structured, carry, profile, sym, lti, network, checkers, diag, `lithos-protocol` (and its engine library, 14.1.5) |
+| `lithos-cli` | num, hash, diag, syntax (`fmt`), store, carry, obligation, magnetite, `lithos-io`, `lithos-protocol` |
+| `lithos-conformance` | diag, `lithos-protocol` (it runs `lithos` as a process) |
 
 ## 14.2.3 Rules (U-D3), each enforced in CI
 
 | Rule | Enforcement |
 |---|---|
-| R-a. A crate depends only on strictly lower layers. | `tools/layer_lint.py` reads `cargo metadata` and a layer table in `design/lithos.arch.md`; any upward or same-layer edge fails gate 1 (14.6.5) |
-| R-b. No product crate depends on another product's crates; products meet only through carries on disk and records over `lithos-protocol`. | same lint; product groups are named in the layer table |
-| R-c. `lithos-io` is the one implementation of every file write; a product `build` writes its image and `build_report` by linking `lithos-io` (closes decision Q133). | a lint greps product and kernel crates for `std::fs::write`, `File::create`, `OpenOptions` outside `lithos-io` and fails |
+| R-a. The workspace dependency graph is a subgraph of the table of 14.2.2, and that table is acyclic. | `tools/layer_lint.py` reads `cargo metadata` and the table of 14.2.2 in this file; an unlisted edge, a cycle, or a 14.2.1 fence that differs from its `--print` output fails gate 1 (14.6.5) |
+| R-b. No product crate depends on another product's crates; products meet only through carries on disk and records over `lithos-protocol`. | same lint; the groups are the group rows of 14.2.2 |
+| R-c. `lithos-io` is the one implementation of every file write; a product `build` writes its image and `build_report` by linking `lithos-io` (closes decision Q133). | `tools/write_lint.py` (gate 1) fails on `std::fs::write`, `File::create`, `OpenOptions`, `fs::rename`, `fs::remove_file` in `crates/*/src/` of every crate except `lithos-io` and the `feldspar-*` packs (a pack writes only under its `--out` directory, 10.5); test fixtures are written from `crates/*/tests/`, which the lint does not read |
 | R-d. Regolith crates never depend on a product crate, on `lithos-io` or on `magnetite`. | layer lint |
 | R-e. `lithos-sim` and `feldspar-*` never link a compiler or the CLI. | layer lint |
 | R-f. The GPL workspace never appears in the root workspace: not a member, not a dependency, not in `Cargo.lock`. | `cargo deny` licence allow-list (14.7.3); a grep of the root `Cargo.lock` for the adapter crate name |
 | R-g. Regolith grows no feature only one product calls: a PR adding a public regolith function names two callers or moves the code to a product crate. | review rule, checked by `tools/trace_lint.py` (every public kernel item cites two IC consumers or a CANON K-rule) |
-| R-h. A product keyword that collides with a kernel word or another product's registered keyword fails the kernel build (U-D16). | the keyword-table merge in `regolith-syntax` |
+| R-h. A product word that collides with a kernel word, or with another product's word without a homonym row (3.2), fails the kernel build (U-D16, N14-L216). | `regolith_syntax::merge_words`, called by the crate's `build.rs` over `data/keywords/<letter>.toml`; the same function has a unit test with a colliding pair |
 
 ## 14.2.4 Run-time process graph
 
@@ -93,4 +96,4 @@ The join lives in `lithos check` only (U-D18); `magnetite` decides nothing. The 
 
 - The process boundary between `lithos` and each product is the parallelism boundary: products build, test and release independently, and a product's stream is diffable against a golden file.
 - A single writer crate (not a daemon) makes "compilers write nothing" implementable: every product binary links the same writer, so the file formats have one implementation.
-- Layering the kernel lets the first tasks (L0-L2) start on day one with no dependency, and lets every L6 task start against stub crates once the L4 shapes freeze (14.4.2).
+- An acyclic table lets the lowest crates start with no dependency and lets every product task start against stub crates once the `regolith-tir` shape freezes (14.4.2).

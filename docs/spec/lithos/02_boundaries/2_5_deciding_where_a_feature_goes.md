@@ -4,10 +4,10 @@ Up: [2. Boundaries](README.md) | Prev: [2.4 Interface catalogue](2_4_interface_c
 
 Run these six questions in order; each takes seconds.
 
-1. **Does it cross a product line?** No -> it stays a local binding; go to 2. Yes -> it is a carry; pick the role: authored and relied on -> `intent` (an `Obligation@1` row if another product must prove it, owned by the product whose user writes it); proves someone else's obligation -> `proof` via `proves`; otherwise `value`. Then go on.
-2. **Could two implementations disagree, and would a proof see it?** Yes -> regolith (spec plus pinned routine; numeric profile member if numeric). No -> go on.
+1. **Does it cross a product line?** No -> it stays a local binding; go to 2. Yes -> it is a carry; pick the role: a statement another product must prove, or an assumption that cuts a physical feedback loop -> `intent` (an `Obligation@1` row, owned by the product whose user writes it); an authored fact others read as data -> `value` with `computed_from: []`; proves someone else's obligation -> `proof` via `proves`; otherwise `value`. Then go on.
+2. **If two products each implemented it, could they disagree, and would a proof see it?** Yes -> regolith (spec plus pinned routine; numeric profile member if numeric). No -> go on.
 3. **Whose source would a human edit to change it?** That product owns it and is the exporter. If the answer is two products, split the concept until each part has one owner; the shared part becomes a regolith schema with product-owned rows.
-4. **What is its kind?** A spine type registered as a `Kind@n` with owner, role, `computed_from` rule and card (CANON K8; an unregistered kind is `R00803 kind_unregistered`); the route must already be in 2.4.7, or the carry goes over an existing route or becomes `intent`. A new keyworded obligation needs a new keyword in its owner's partition of the closed `Obligation@1` set (CANON K1), so prefer a named export.
+4. **What is its kind?** A spine type registered as a `Kind@n` with owner, role, `computed_from` rule and card (CANON K8; an unregistered kind is `R00803 kind_unregistered`); prefer a new field of a kind already routed between the two products (a schema bump); a new name needs a new row in 2.4.7 and CANON K4 (a decision row); producer results reach their requester by row 48. A new keyworded obligation needs a new keyword in its owner's partition of the closed `Obligation@1` set (CANON K1), so prefer a named export.
 5. **Is the computation U and T?** Both -> a const in the owner's compiler. Either fails -> a producer (a feldspar pack or the owner's out-of-process tool), a checker if one exists, and a `value` carry with `computed_from`. Needs cross-product bit stability -> add it to the numeric profile.
 6. **Does a default appear?** If the default would silently choose a behaviour that is not a strict superset of the alternatives, it becomes a required declaration and its absence is an error.
 
@@ -16,8 +16,8 @@ Run these six questions in order; each takes seconds.
 Cuprite wants quartzite to know that SWDIO is also a GPIO.
 1. It crosses, and it is a demand owed by the firmware: an export closed by a `proof`.
 2. No: two implementations cannot disagree over it, so it is not regolith.
-3. The exclusion is owned by quartzite, because the firmware decides when it drives.
-4. No new carry and no new keyword: `board_netlist` carries `net swdio: push_pull arbitrated_by quartzite:sensor_fw { .. }`, a named export; quartzite already reads `board_netlist` and emits a `Proof@1`. The grant is usable only by a variant whose debug policy is `.open` and which requires no `bench` test level (a locked debug port in the image is `Q52003 lock_in_image`).
+3. The demand is owned by cuprite (the board states it); quartzite is the prover, because the firmware decides when it drives.
+4. No new kind and no new keyword: the board source states `net swdio: push_pull arbitrated_by quartzite:sensor_fw { .. }`, a named export (`<board subject>.swdio.arbitrated_by`, 2.4.5); quartzite already reads `board_netlist` and emits a `Proof@1`. The grant is usable only by a variant whose debug policy is `.open` and which requires no `bench` test level (a locked debug port in the image is `Q52003 lock_in_image`).
 5. "Never two drivers active in any power mode" is total over the program's finite mode set: a const check.
 6. A shared net with no `arbitrated_by` is a contention error in cuprite (`C50301 driver_contention`).
 
