@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:16Z"
-updated = "2026-12-12T22:26:24Z"
+updated = "2026-12-12T22:41:27Z"
 labels = ["no-story", "creates:tools/**"]
 scope = ["tools/**"]
 
