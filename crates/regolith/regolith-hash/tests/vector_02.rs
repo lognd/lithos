@@ -148,7 +148,7 @@ fn project(carry: &str) -> CanonValue {
     let mut top = BTreeMap::new();
     let mut header = BTreeMap::new();
     let mut section: Option<(String, BTreeMap<String, CanonValue>)> = None;
-    let mut flush = |sec: Option<(String, BTreeMap<String, CanonValue>)>,
+    let flush = |sec: Option<(String, BTreeMap<String, CanonValue>)>,
                      top: &mut BTreeMap<String, CanonValue>| {
         if let Some((name, recs)) = sec {
             if name != "notes" {
