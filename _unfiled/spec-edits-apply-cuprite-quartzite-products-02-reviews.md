@@ -1,0 +1,18 @@
++++
+id = "01M9P4C8E4AJQTJG67K25WMAS4"
+title = "Spec edits: apply cuprite, quartzite, products_02 reviews"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-12T22:01:05Z"
+updated = "2026-12-12T22:01:05Z"
+scope = ["docs/spec/**"]
+
+[[acceptance]]
+text = "Given the three finished reviews, when S1 then S2 findings are verified and applied, then each change has a numbered DECISIONS row"
+bound = false
++++
+
+Single spec editor. Applies NZBH8B4, ACPN3EY, J5JZPZQ review findings; ST650DQ later.
