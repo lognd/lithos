@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-12T23:11:43Z"
-updated = "2026-12-12T23:11:55Z"
+updated = "2026-12-12T23:12:24Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "crates/regolith/regolith-diag/tests/registry.rs"]
 
 [[acceptance]]
 text = "Given 89FYZG0 ROWS.md, when appended, then gates and regolith-diag tests pass"
-bound = false
+bound = true
 +++
