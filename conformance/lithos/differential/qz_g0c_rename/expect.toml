@@ -1,0 +1,9 @@
+# case: conformance/lithos/differential/qz_g0c_rename/
+schema = 1
+kind = "differential"
+status = "stub"
+code = "R26345"
+slug = "erasure_violated"
+stage = 2
+emitter = "kernel(ledger_join)"
+edit = "a"

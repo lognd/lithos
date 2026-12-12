@@ -1,0 +1,12 @@
+schema = 1
+code = "R26205"
+slug = "carry_cycle"
+emitter = "kernel(ledger_join)"
+stage = 2
+emitter_stage = 6
+[[refuse]]
+at = "src/main.gln:1:32"
+message_contains = ["cycle", "t_after_valley"]
+witness = {}
+[accept]
+allow = []

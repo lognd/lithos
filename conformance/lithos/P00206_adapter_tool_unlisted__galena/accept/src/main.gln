@@ -1,0 +1,2 @@
+policy { ..std.policy, admit_attested: [vivado] }
+require fmax_met: timing.slack(sys) >= 0ns evidence derived vendor.pnr(top);

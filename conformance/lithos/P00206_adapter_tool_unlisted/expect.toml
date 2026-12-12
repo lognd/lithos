@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "P00206"
+slug = "adapter_tool_unlisted"
+stage = 0
+emitter = "producer"
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = []

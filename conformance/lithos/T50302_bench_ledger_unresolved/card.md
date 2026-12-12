@@ -1,0 +1,3 @@
+T50302 bench_ledger_unresolved
+the ledger index recorded in `lithos.lock` lists index entry `sha256:9b0e..` (an index entry is a ledger entry, [lithos 10.1](lithos/10_tools/10_1_lithos_cli.md), The artifact store, Append protocol, which is why the message says "bench ledger entry"; or a sequence number above the store head) but the artifact store does not hold it; message: `bench ledger entry sha256:9b0e.. not found (or hash mismatch) in ledger store lab (file:///srv/lithos-bench); fetch it or rerun the bench step; meas cells fall back to est`
+fix: run the step, sync or disposition the message names (`lithos bench ..`, `lithos sync`)

@@ -1,0 +1,1 @@
+refuse: `carries/` holds a `twin` result of `current_step` (backend `target(stm32g474)`) whose recorded `LoweringManifest@1` for `esc.release` has an `fp_env` with no `libm` member (CANON K19). accept: the same result with the complete manifest. The span is the variant line the manifest belongs to.

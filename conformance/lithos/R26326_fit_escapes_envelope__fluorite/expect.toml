@@ -1,0 +1,12 @@
+# case: conformance/lithos/R26326_fit_escapes_envelope__fluorite/
+schema = 1
+code = "R26326"
+slug = "fit_escapes_envelope"
+emitter = "kernel(relation_check)"
+stage = 2
+[[refuse]]
+at = "src/sys.flu:22:327"
+message_contains = ["cooler", "valid"]
+witness = { fit = "fluorite:loop1.cooler#fit=1" }
+[accept]
+allow = []
