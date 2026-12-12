@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T21:58:00Z"
+updated = "2026-12-12T22:14:20Z"
 labels = ["no-story", "creates:docs/spec_review/lithos/**"]
-scope = ["docs/spec_review/lithos/**"]
+scope = ["docs/spec_review/lithos/**", "docs/README.md"]
 
 [[acceptance]]
 text = "Given the slice, when reviewed, then S0 and S1 findings have a concrete scenario and a minimal edit"
