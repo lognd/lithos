@@ -1,0 +1,11 @@
+kind = "create"
+title = "Spec docs debt: DOC003/DOC007 on docs/spec (Status lines, link reachability)"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["docs/spec/**"]
+acceptance = ["Given docs/spec pages without Status or unreachable, when fixed or excluded by rule, then the baseline tables are pruned"]
+at = "2026-12-12T22:38:33Z"
+actor = "logandapp"
+rev = 1
