@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P8RDC8FFK0SX46SHYMVAM9"
+committed = 159
+text = "T34a wave crate"
+capacity = 100
+at = "2026-12-12T23:17:40Z"
+actor = "logandapp"
+rev = 1
