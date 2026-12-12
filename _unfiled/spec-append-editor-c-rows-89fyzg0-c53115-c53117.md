@@ -2,7 +2,8 @@
 id = "01M9P8DKMQDZE2GZT3NXJDWXZZ"
 title = "Spec: append editor C rows (89FYZG0), C53115..C53117"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
