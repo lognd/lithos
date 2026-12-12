@@ -1,0 +1,12 @@
+# board: esc_a_btn
+schema = 1
+code = "Q27002"
+slug = "pin_pull_cleared"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:12"
+message_contains = ["btn", "gpio.in_pu"]
+witness = {}
+[accept]
+allow = []

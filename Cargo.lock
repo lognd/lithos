@@ -200,7 +200,10 @@ name = "regolith-syntax"
 version = "0.1.0"
 dependencies = [
  "regolith-diag",
+ "regolith-hash",
+ "regolith-num",
  "regolith-units",
+ "serde_json",
 ]
 
 [[package]]
