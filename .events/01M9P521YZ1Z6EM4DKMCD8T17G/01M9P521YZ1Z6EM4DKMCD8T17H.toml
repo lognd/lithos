@@ -1,0 +1,9 @@
+kind = "create"
+title = "spec: apply products_rest + corpus_02 findings to galena/hematite/fluorite"
+type = "docs"
+category = "todo"
+priority = "medium"
+scope = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/products_rest/**"]
+at = "2026-12-12T22:12:59Z"
+actor = "logandapp"
+rev = 1
