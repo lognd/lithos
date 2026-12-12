@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P3MRRT2KJCM5F5BG6ZDXZH"
+text = "dispatched wave agent: cuprite conformance corpus"
+at = "2026-12-12T21:48:55Z"
+actor = "logandapp"
+rev = 1
