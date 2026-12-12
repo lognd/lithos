@@ -1,5 +1,5 @@
 plant drive_a: Plant<s> side plant {
-  interface O = [i_abc, v_bus, omega_m, fault: class fault];  // observables claims may reference; `class: fault | protection` tag per CANON K10
+  interface O = [i_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];  // observables claims may reference; `class: fault | protection` tag per CANON K10
   input  u: duty_abc from quartzite:esc.current.pwm;       // controller side; a port binding, not a carry (CANON K4 footnote)
   input  b: chopper_gate from quartzite:esc.current.brake; // brake_a's gate pair (chopper below; H14 chopper_edge); a port binding, not a carry; the `brake` take handle is addressed under esc.current, the commit owner of tim1, whichever task writes it (quartzite App G)
   input  e: supply_event at board.vin;                      // the 7.4 supply_event set of port vin
@@ -12,6 +12,7 @@ plant drive_a: Plant<s> side plant {
     bus      = c_bus + vin.z_src;
     chopper  = brake_a;                          // its `driver` (drv_b) supplies `chopper_edge` t_pd (H14) and brake_a's `pd_skew` (H9)
     sense    = [i_a, i_b, v_bus];                // sense_chain refs; their terms join by reference (CANON K3)
+    encoder  = j_enc;                            // the connector the winding part's encoder mates; models the counter timer on its nets
   }
   unmodelled drive_a_eps {
     dead_time_distortion: add_out on v_abc = band(expr(t_dead_eff.hi * v_bus.hi * f_pwm * 2)) source("cuprite H9 t_dead_eff") retire: bench(dyno_article),
