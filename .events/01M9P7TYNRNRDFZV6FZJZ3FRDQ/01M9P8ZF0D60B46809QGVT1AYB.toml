@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:21:27Z"
+digest = "1270606955b1f7b7f4090d0698a1a664068ff11ba3e2c424806f71c276adcada"
+exit_code = 0
+head = "2c08bde57b5e9f17a0e3b5fb3555626b5d3b65a3"
+inline = """
+ascii 0 em_dash 0 ctrl 0 odd_fences 0 bad_utf8 0 files 2390\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/ascii_check.py conformance"
+size = 73
+status = "measured"
+at = "2026-12-12T23:21:27Z"
+actor = "logandapp"
+rev = 1

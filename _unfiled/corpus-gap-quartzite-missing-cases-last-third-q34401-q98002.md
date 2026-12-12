@@ -11,5 +11,5 @@ updated = "2026-12-12T23:21:27Z"
 
 [[acceptance]]
 text = "every code of the last third of the missing quartzite codes and every non-quartzite missing code has a case directory; spec problems recorded in conformance/quartzite/DEFECTS_gap3.md"
-bound = false
+bound = true
 +++
