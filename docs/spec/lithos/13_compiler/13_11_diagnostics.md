@@ -61,14 +61,14 @@ Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/R
 | `R10102` | `reserved_word_as_name` | one of the 14 G words or the four expression words `orelse`, `try`, `else`, `within` in a name position; there is no raw-identifier escape in v0; a quartzite source file is an implicit module, so `module` is not a G word and is unreserved there (quartzite s02, decision Q51); in galena and cuprite it is an R item head | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10103` | `unit_bare_si_prefix` | a number with a bare SI prefix and no unit (`100k`, `4u7`) outside an importer slot | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10104` | `unit_compound_suffix` | a compound unit written as a bare suffix (`0.5L/s`, `400mm^2`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
-| `R10105` | `literal_prefix_case_confusable` | two literals in one file that differ only in the case of a prefix (`1mV`, `1MV`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10105` | `literal_prefix_case_confusable` | two literals in one file with the same number and the same unit symbol that differ only in the case of the prefix (`1mV` beside `1MV`); literals whose numbers differ (`1Mohm` beside `100mohm`) are not confusable | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10106` | `name_case_invalid` | a declared value name that is not `[a-z][a-z0-9_]*`, a declared type name that is not capitalized or a registered builtin, or a name with a leading `_` | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10201` | `syntax_unexpected` | a token the registered grammar does not allow, including a doc comment attached to no item; the CST error node | [lithos 3.3](../03_syntax/3_3_declaration_grammar.md) |
 | `R10202` | `directive_unknown` | a directive name registered by no language in scope | [lithos 3.2.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10203` | `directive_target_invalid` | a known directive on a target it does not declare | [lithos 3.2.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10204` | `keyword_foreign` | an item head registered by another product at item start | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10321` | `sugar_core_spelling_refused` | the core spelling of a fact where a registered sugar has exclusive territory | [lithos 3.1](../03_syntax/3_1_principles.md) |
-| `R10205` | `precedence_undefined_between_groups` | two operators of unrelated precedence groups with no parentheses (`a and b or c`, `a & b == c`, `a | b & c`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10205` | `precedence_undefined_between_groups` | two operators of unrelated precedence groups with no parentheses (`a and b or c`, `a & b == c`); a bitwise chain of two operator kinds (`a | b & c`) is `R10201 syntax_unexpected` (one operator kind per chain, grammar `bitwise`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10206` | `comparison_chained` | a chained comparison (`a < b < c`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10207` | `operator_whitespace_asymmetric` | a binary operator with trivia on one side only (`a* b`, `a -b`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10208` | `unit_type_parens` | `()` in a type or value position (`-> ()`, `?()`, `push(())`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
