@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T22:48:39Z"
-updated = "2026-12-12T22:48:39Z"
+updated = "2026-12-12T22:50:14Z"
 idempotency_key = "corpus-5evadv4-follow-1"
 scope = ["conformance/**", "examples/**"]
 
