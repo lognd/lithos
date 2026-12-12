@@ -1,0 +1,19 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_avr;
+  part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  part c: fx_rx;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u3.gnd, c.gnd }
+  rail v5 from j1.vin { u3.vcc, r_rst.p1 }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net nrst: open_drain { u3.pb3, r_rst.p2 }
+  net rx: push_pull { u3.pa5 as usart1.rx, d.o }
+  net tx: push_pull { u3.pa6 as usart1.tx, c.i }
+  no_connect { u3.pa4 }
+  boot { reset: u3.pb3 }
+}

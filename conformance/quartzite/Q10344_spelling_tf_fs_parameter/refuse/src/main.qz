@@ -1,0 +1,1 @@
+type Lp = tf<z, fs: 1kHz>;

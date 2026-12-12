@@ -1,0 +1,13 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u5: fx_sr;
+  part l: fx_in;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u5.gnd }
+  rail v3v3 from j1.vin { u5.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net heater_en: push_pull { u5.q0, l.i } safe(off: low);
+}

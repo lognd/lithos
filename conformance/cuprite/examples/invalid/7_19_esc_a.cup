@@ -133,7 +133,7 @@ board esc_a rev r1 {
     }
 
     plant drive_a: Plant<s> side plant {
-        interface O = [i_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
+        interface O = [i_abc, v_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
         input u: duty_abc from quartzite:esc.current.pwm;        // a port binding, not a carry (CANON K4)
         input b: chopper_gate from quartzite:esc.current.brake;  // brake_a's gate pair; a port binding, not a carry
         input e: supply_event at board.vin;

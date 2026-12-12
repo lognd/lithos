@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53103_proto_kind_mismatch__uart_face/
+schema = 1
+code = "C53103"
+slug = "proto_kind_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["probe.uart", "main.uart", "Uart"]
+witness = { a = "probe.uart", b = "main.uart" }
+[accept]
+allow = ["C50101"]

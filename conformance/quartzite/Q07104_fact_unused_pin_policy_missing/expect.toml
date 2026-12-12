@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07104_fact_unused_pin_policy_missing/
+schema = 1
+code = "Q07104"
+slug = "fact_unused_pin_policy_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.2"
+message_contains = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07214_decision_search_objective_missing/
+schema = 1
+code = "Q07214"
+slug = "decision_search_objective_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "29"
+message_contains = []

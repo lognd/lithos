@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07105_fact_effect_latency_missing/
+schema = 1
+code = "Q07105"
+slug = "fact_effect_latency_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "17.1"
+message_contains = []

@@ -1,0 +1,1 @@
+fn widen(x: u32) -> f32 { x.to(f32, .round) }

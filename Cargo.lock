@@ -166,6 +166,10 @@ version = "0.1.0"
 [[package]]
 name = "regolith-rng"
 version = "0.1.0"
+dependencies = [
+ "regolith-hash",
+ "serde_json",
+]
 
 [[package]]
 name = "regolith-scenario"
@@ -190,6 +194,10 @@ version = "0.1.0"
 [[package]]
 name = "regolith-syntax"
 version = "0.1.0"
+dependencies = [
+ "regolith-diag",
+ "regolith-units",
+]
 
 [[package]]
 name = "regolith-time"

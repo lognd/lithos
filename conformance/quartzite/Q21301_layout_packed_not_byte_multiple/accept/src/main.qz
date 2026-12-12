@@ -1,0 +1,2 @@
+layout Bits8: u8 { a: bool, b: bool, _: u6 }
+layout Pkt: be { hdr: Bits8, len: u8 }

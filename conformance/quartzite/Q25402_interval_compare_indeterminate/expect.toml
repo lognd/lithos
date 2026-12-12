@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25402_interval_compare_indeterminate/
+schema = 1
+code = "Q25402"
+slug = "interval_compare_indeterminate"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:22"
+message_contains = ["1V..=3V"]
+witness = {}
+[accept]
+allow = []

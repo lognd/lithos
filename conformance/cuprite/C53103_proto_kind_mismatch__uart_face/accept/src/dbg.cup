@@ -1,0 +1,4 @@
+board dbg rev a {
+    port uart: Uart.dce on fx_hdr3.plug(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
+    todo;
+}

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25215_wrapping_division/
+schema = 1
+code = "Q25215"
+slug = "wrapping_division"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:36"
+message_contains = ["wrapping"]
+witness = {}
+[accept]
+allow = []
