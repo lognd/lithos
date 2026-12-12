@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P8JBKAF9SWHKX8E2WFCDZG"
+committed = 140
+text = "spec editor: parser feedback"
+capacity = 100
+at = "2026-12-12T23:14:23Z"
+actor = "logandapp"
+rev = 1
