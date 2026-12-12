@@ -2,7 +2,8 @@
 id = "01M9P5Y1FSCVYM9V35MNTCM0FX"
 title = "Spec: append editor decision rows (D2JEP74 and later)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
