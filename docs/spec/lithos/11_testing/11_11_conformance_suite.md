@@ -63,7 +63,11 @@ conformance/
     <name>/fixtures/                fixture data copied into ws/ before the runs (the tour: pkgs/, cad/, the layout, lithos.lock, build_tour.py)
     <name>/edit_<n>/                one edit row: edits.patch and expect.toml (kind = "slice")
   lithos/hash/vector_01.json        the CANON K8 len_prefixed test vector
-  lithos/hash/semantic_*.json       the CANON K7 semantic-hash vectors (T09)
+  lithos/hash/vector_02_canonical.json  CANON K8 canonical number and projection vectors
+  lithos/hash/vector_k7_01.json     the CANON K7 semantic-hash vectors (T09)
+  lithos/compare/vector_01.json     4.4 comparison verdicts
+  lithos/debt/vector_01.json        CANON K35 debt values
+                                    (every vector file is a byte copy of lithos/04_regolith/vectors/)
   lithos/slice_bldc/out_<n>[a|b]/   one slice case (one run of an output, 14.5.6): edits.patch over examples/bldc_esc at the commit under test and expect.toml (kind = "slice")
   profile/                          the numeric profile corpus of gate 5 (11.15)
   parity/                           the parity suites (11.12): engines.toml and one directory per suite
@@ -123,7 +127,7 @@ Runner rule. The runner copies the case to a scratch directory outside the corpu
 
 A report case passes when the verb's human output, with the dated fields masked (`as_of`, `vcs_revision`, `lock_hash`, wall times), equals `expect_report.txt` line for line; a report case without `expect.toml` runs `lithos check`. A shared workspace case runs, on a fresh copy of `ws/` with `fixtures/` copied in, the verb of each `expect_<verb>.json` it holds (`derive` first, then `check`, then any other by name), then `build`, then the stanza's `[run]`; it passes when the stanza passes as a slice case and each stream equals its file with the dated fields masked, on each gated host gate 4 runs it on (one file serves both hosts, 11.14; 11.15); each `edit_<n>/` is a slice case run on a fresh copy of `ws/` with its patch applied.
 
-A differential case runs one `lithos` verb in v0: `lithos check` in `a/` and in `b/`, which publishes the carries the builds read (lithos 10.1, Scheduling; its exit must be 0 and its stream is not compared; decision N14-L78). Then, for each member of the case workspace, in manifest order, the runner runs that product's build in `a/` and in `b/` (`qz build <variant>` with the `<variant>` of `[run].verb`, `gln build`, or for a non-executing member its entry of the `[build]` table), and the case passes by the comparison its `edit` selects (CANON K80 Conformance); a difference is printed as `R26345 erasure_violated`. A defect case passes when the refuse run of the fault-injected test build emits the case's code. A slice case passes when its exit and each `[[ledger]]` and `[[diagnostic]]` entry match the run's record stream with the dated fields masked (lithos 14.5.6).
+A differential case runs one `lithos` verb in v0: `lithos check` in `a/` and in `b/`, which publishes the carries the builds read (lithos 10.1, Scheduling; its exit must be 0 and its stream is not compared; decision N14-L78). Then, for each member of the case workspace, in manifest order, the runner runs that product's build in `a/` and in `b/` (`qz build <variant>` with the `<variant>` of `[run].verb`, `gln build`, or for a non-executing member its entry of the `[build]` table), and the case passes by the comparison its `edit` selects (CANON K80 Conformance); a difference is printed as `R26345 erasure_violated`. A defect case passes when the refuse run of the fault-injected test build emits the case's code. A slice case passes when its exit equals `exit`, each `[[ledger]]` and `[[diagnostic]]` entry matches the run's record stream with the dated fields masked, and the run emits no `error` or `report` diagnostic no entry matches (lithos 14.5.6). For a slice or shared case the runner makes the scratch workspace a git repository with one commit of its files before `build` (10.1 `lithos init` needs a clone).
 
 ### How a card maps to a case
 
