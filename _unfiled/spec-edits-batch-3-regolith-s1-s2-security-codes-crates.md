@@ -7,10 +7,10 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:17:30Z"
-updated = "2026-12-12T22:17:32Z"
+updated = "2026-12-12T22:19:28Z"
 scope = ["docs/spec/lithos/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/GLOSSARY.md", "docs/spec/README.md"]
 
 [[acceptance]]
 text = "Given the regolith, security, codes and crates audits, when verified and applied, then each change has a numbered DECISIONS row"
-bound = false
+bound = true
 +++
