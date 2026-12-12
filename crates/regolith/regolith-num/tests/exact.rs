@@ -57,7 +57,10 @@ fn arithmetic() {
     assert_eq!(-a.clone(), Exact::ratio(-1, 3).unwrap());
     assert_eq!(Exact::from_int(-7).signum(), -1);
     assert!(Exact::zero().is_zero());
-    // Big values do not overflow.
+}
+
+#[test]
+fn big_values_do_not_overflow() {
     let big = d("123456789012345678901234567890");
     let sq = big.checked_mul(&big).unwrap();
     assert_eq!(sq.checked_div(&big).unwrap(), big);
@@ -79,6 +82,10 @@ fn pi_powers() {
             .unwrap()
     );
     assert_eq!(a.pi_pow(), 1);
+}
+
+#[test]
+fn angular_frequency_is_pi_power_one() {
     // 2*pi*50 = 100*pi.
     let w = Exact::from_int(2)
         .checked_mul(&Exact::pi(1))
@@ -86,6 +93,14 @@ fn pi_powers() {
         .checked_mul(&Exact::from_int(50))
         .unwrap();
     assert_eq!(w.pi_pow(), 1);
+}
+
+#[test]
+fn pi_power_rules() {
+    let deg = Exact::ratio(1, 180)
+        .unwrap()
+        .checked_mul(&Exact::pi(1))
+        .unwrap();
     // pi / pi = 1, pi^0.
     assert_eq!(
         Exact::pi(1).checked_div(&Exact::pi(1)).unwrap(),
