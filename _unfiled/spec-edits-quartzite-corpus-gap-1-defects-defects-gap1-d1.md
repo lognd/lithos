@@ -7,8 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T23:32:25Z"
-updated = "2026-12-12T23:32:25Z"
-scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "conformance/quartzite/**", "conformance/README.md", "changelog.d/**"]
+updated = "2026-12-12T23:32:28Z"
+labels = ["creates:docs/spec_review/NV9PZ5T/**"]
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "conformance/quartzite/**", "conformance/README.md", "changelog.d/**", "docs/spec_review/NV9PZ5T/**"]
 
 [[acceptance]]
 text = "spec gates (codes_lint, codes_index, link_check, ascii_check, keywords_check) pass on the worktree spec"
