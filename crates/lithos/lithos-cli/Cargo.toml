@@ -1,0 +1,16 @@
+[package]
+name = "lithos-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "lithos"
+path = "src/main.rs"
+
+[lints]
+workspace = true
