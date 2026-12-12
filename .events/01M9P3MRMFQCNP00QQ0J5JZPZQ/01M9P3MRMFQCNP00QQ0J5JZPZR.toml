@@ -1,0 +1,13 @@
+kind = "create"
+title = "Spec review: galena hematite fluorite"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["no-story"]
+scope = ["docs/spec_review/products_02/**"]
+acceptance = ["Given the slice, when reviewed, then S0 and S1 findings have a concrete scenario and a minimal edit"]
+body = "Wave 1; parallel agent with exclusive scope."
+at = "2026-12-12T21:48:15Z"
+actor = "logandapp"
+rev = 1

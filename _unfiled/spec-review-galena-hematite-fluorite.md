@@ -1,0 +1,19 @@
++++
+id = "01M9P3MRMFQCNP00QQ0J5JZPZQ"
+title = "Spec review: galena hematite fluorite"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T21:48:15Z"
+updated = "2026-12-12T21:48:15Z"
+labels = ["no-story"]
+scope = ["docs/spec_review/products_02/**"]
+
+[[acceptance]]
+text = "Given the slice, when reviewed, then S0 and S1 findings have a concrete scenario and a minimal edit"
+bound = false
++++
+
+Wave 1; parallel agent with exclusive scope.
