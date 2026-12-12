@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:54:23Z"
+digest = "f8aa0ab0650556d5eb66b8ca9d2f1c14caa48e668d5d8b350b55cf3ae961ca09"
+head = "cd7286f3ee30e008b8682d62c671df45dc18bbee"
+provider = "file"
+ref = "conformance/galena/DEFECTS.md"
+size = 10749
+status = "measured"
+at = "2026-12-12T21:54:23Z"
+actor = "logandapp"
+rev = 1
