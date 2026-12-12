@@ -7,10 +7,10 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:14:27Z"
-updated = "2026-12-12T22:14:35Z"
+updated = "2026-12-12T22:22:10Z"
 scope = ["crates/regolith/regolith-syntax/**"]
 
 [[acceptance]]
 text = "lossless lexer with line:col positions; generic entry/block parser; conformance corpus parse report"
-bound = false
+bound = true
 +++
