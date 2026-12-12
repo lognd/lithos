@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25703_group_times_scalar/
+schema = 1
+code = "Q25703"
+slug = "group_times_scalar"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:41"
+message_contains = ["scalar"]
+witness = {}
+[accept]
+allow = []

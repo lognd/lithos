@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25602_hyst_filter_on_bool/
+schema = 1
+code = "Q25602"
+slug = "hyst_filter_on_bool"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "10.2, 34"
+message_contains = []

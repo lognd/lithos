@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25704_rotation_plus_non_tangent/
+schema = 1
+code = "Q25704"
+slug = "rotation_plus_non_tangent"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:83"
+message_contains = ["so3"]
+witness = {}
+[accept]
+allow = []

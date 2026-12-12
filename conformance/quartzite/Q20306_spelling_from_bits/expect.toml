@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20306_spelling_from_bits/
+schema = 1
+code = "Q20306"
+slug = "spelling_from_bits"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:40"
+message_contains = [".to("]
+witness = {}
+[accept]
+allow = []
