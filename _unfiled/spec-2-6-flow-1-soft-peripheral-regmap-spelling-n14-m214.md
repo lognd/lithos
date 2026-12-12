@@ -1,0 +1,16 @@
++++
+id = "01M9P783H594DGQFQ1YQ1ZWXKA"
+title = "Spec: 2.6 Flow 1 soft-peripheral regmap spelling (N14-M214)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 1
+reporter = "logandapp"
+created = "2026-12-12T22:51:14Z"
+updated = "2026-12-12T22:51:14Z"
+scope = ["docs/spec/lithos/02_boundaries/2_6_cross_product_flows.md"]
+
+[[acceptance]]
+text = "Given row N14-M214, when 2.6 Flow 1 uses the galena 6.8 regmap use form, then gates stay green"
+bound = false
++++
