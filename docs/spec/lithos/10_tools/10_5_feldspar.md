@@ -45,7 +45,7 @@ Nothing else is passed. stdin is closed; the environment is cleared except `PATH
 | `v` | integer | protocol version, `1` |
 | `producer` | string | the producer id (`feldspar-stats`) |
 | `version` | string | the producer's exact version; must equal its `[engines]` line |
-| `profile` | string | the numeric profile version (`v1`) |
+| `profile` | string | the short form of the numeric profile version (`v1` for `regolith-profile 1`, 4.7; decision N14-L220) |
 | `numeric_env` | object | the numeric environment fields of the profile ([lithos 4](../04_regolith/README.md)) |
 | `request` | object | the canonical, value-level request: every number an exact decimal or rational string |
 | `inputs` | array of `{name, carry, digest}` | each input carry by K1 id and K8 hash; its body is supplied as a file under `inputs/` in the scratch directory, named by digest |
