@@ -150,7 +150,7 @@ A failed run of the same two measure steps on another serial reads:
 
 The run goes on past both steps: no later step needs 12 or 13, so none is skipped; had step 11 failed, steps 12, 13 and 14 would each print `blocked(by(11))` and record no reading. The `bench_result` carries `verdict: fail(model_fault)` for step 12 and `verdict: inconclusive(uncertainty)` for step 13, and `lithos check` then prints the refuted claim as under Flow back to the design, below. `lithos bench run` exits class 1 after a run that recorded any `fail` or `inconclusive` step, so a script cannot read a failed lot as success (decision Q187). Step 13 is inconclusive because its reading interval straddles the band edge (Uncertainty budget, above). The runner prints a next action per cause: for a reading interval that straddles a band edge, re-measure with an instrument whose interval fits inside the band; for an instrument model with no accuracy entry, add the entry to the `instrument` row (decision Q357). The inconclusive entry neither passes nor blocks once a later passing entry for the same key exists (decision Q216).
 
-The sheet has 16 steps (1, 2, 2a, 3 to 15). The counter prints the step's ordinal over the step count and then its id (`[5/16 step 4]`, `[13/16 step 12]`), so the last step prints `[16/16 step 15]` and 2a prints as `[3/16 step 2a]`. The result carry of the passing run (excerpt; header fields as in [lithos 2.4.2](../02_boundaries/2_4_interface_catalogue.md); the `---values` section shows steps 4, 10, 12, 13 and 14; every `closes`, `conforms` and `evidence` item carries the id of the step that produced it after `@`). In the `instruments` list, `entered_by_hand: true` marks an instrument whose readings did not come through a driver (the scope of step 12, read by the operator as `manual entry`; the full meaning is under `bench import`, 11.8):
+The sheet has 16 steps (1, 2, 2a, 3 to 15). The counter prints the step's ordinal over the step count and then its id (`[5/16 step 4]`, `[13/16 step 12]`), so the last step prints `[16/16 step 15]` and 2a prints as `[3/16 step 2a]`. The result carry of the passing run (excerpt, numbers in the canonical form CN of CANON K8; header fields as in [lithos 2.4.2](../02_boundaries/2_4_interface_catalogue.md); the `---values` section shows steps 4, 10, 12, 13 and 14; every `closes`, `conforms` and `evidence` item carries the id of the step that produced it after `@`). In the `instruments` list, `entered_by_hand: true` marks an instrument whose readings did not come through a driver (the scope of step 12, read by the operator as `manual entry`; the full meaning is under `bench import`, 11.8):
 
 ```text
 lart 1
@@ -161,16 +161,18 @@ origin: measured
 posture: measured
 status: ok
 ---request
-procedure: quartzite:sensor_fw.bench_procedure sha256:7c1e...
+procedure: [quartzite:sensor_fw.bench_procedure, sha256:7c1e...]
 image: sha256:41ab...
 h_phys: sha256:b70e...
-serial: 0042
+serial: "0042"
 lot: none
 ---custody
-operator: "l.d."           signed_by: key:ed25519:3f9a...   board_serial: 0042
+operator: "l.d."
+signed_by: key:ed25519:3f9a...
+board_serial: "0042"
 instruments: [ { class: dmm, id: "MY5812", model: "keysight 34465a", cal: "2026-03-02" },
                { class: scope, id: "DS1ZA2201", model: "rigol ds1104z", cal: "2025-11-14", entered_by_hand: true } ]
-tool_version: lithos 0.2.0
+tool_version: "lithos 0.2.0"
 ---values
 engine_hash: { bench: sha256:<toolchain build hash> }
 step_4:  { overlay: none, read: 3.3004V..=3.3016V, band_wc: 3.220V..=3.366V, verdict: pass }
@@ -178,11 +180,11 @@ step_10: { overlay: sha256:9d03..., verdict: pass, regmaps: [ stm32g474.i2c1, st
            not_read_back: [ written_by_harness: rcc.<clock-enable field per map>, access: <ro, wo, w1c and read-to-clear fields> ] }
 step_12: { overlay: none, read: 88ns..=92ns, band_wc: 27ns..=113ns, band_stat: 75ns..=100ns, verdict: pass }
 step_13: { overlay: none, read: 61.1mA..=61.5mA, band_wc: 28.3mA..=83.8mA, conditioned_over: "j1.vin 3.69V..=3.71V", verdict: pass }
-step_14: { overlay: none, verdict: pass, witness: scl_pulses: 9 }
+step_14: { overlay: none, verdict: pass, witness: { scl_pulses: 9 } }
 ---claims
 closes: [ requires.tests.bench.panic_path@7, requires.tests.bench.uart@9, requires.tests.bench.conform@10, requires.tests.bench.imu_id@11 ]
 conforms: [ cuprite:sensor_board@b.i2c_rise@12, cuprite:sensor_board@b.run_draw@13 ]
-evidence: [ A1a: stm32g474.i2c1@10, A1a: stm32g474.usart1@10, A1a: stm32g474.lptim1@10, A1a: stm32g474.tim7@10 ]
+evidence: [ { premise: A1a, map: stm32g474.i2c1@10 }, { premise: A1a, map: stm32g474.usart1@10 }, { premise: A1a, map: stm32g474.lptim1@10 }, { premise: A1a, map: stm32g474.tim7@10 } ]
 ```
 
 - **Flow back to the design.** `lithos check` joins the result. Every step has a `step_key`: the sha256 of its kind, probes, stimulus (setpoints with declared accuracy), trigger thresholds (the levels an instrument is set to that start or stop a capture, such as edge and trigger levels; never the band a `measure` step conforms to), instrument classes, the `step_key` of every step in its `needs` closure, and the hash slice it runs on: `H_phys` (cuprite 7.12) for a step that runs no firmware; `(H_phys, H_rel, H_ovl | none)` for a step that runs firmware (recorded calibration contents condition the step's band, below, never its key; decision N14-L28); the system or geometry slice a commissioning or inspection step's claim reads. A recorded step entry is fresh when its `step_key` equals the freshly planned one. A fresh entry is re-judged at every `check` against the current band from its recorded reading interval: the verdict printed is the re-judged one, the entry records nothing new, and a verdict that turns from pass to fail is `fail(model_fault)` as if measured today. A `bench_result` step entry closes or conforms only when it is fresh and its re-judged verdict passes; an entry whose `step_key` changed is `stale(procedure)` ([lithos 4.8](../04_regolith/4_8_carries.md) freshness) and `T50214 bench_procedure_stale`, attaches as history only, and the step must be rerun under the current procedure (only the steps whose `step_key` changed are rerun; a band edit alone stales nothing and re-judges everything; decision N14-L8 replaces the whole-hash key of decision Q779). Every entry records the `H_phys` of the board revision it was planned for (`h_phys:` in `---request`); `T50209 rev_netlist_changed` compares it with the current `H_phys`, and a `Fit@1`'s `h_phys` is copied from its `from[]` entries (all equal, else `R26326 fit_escapes_envelope` with note `mixed_hardware`). `lithos check` regenerates each procedure with the flag set its `---request` records; the end-of-line sheet is the named sub-procedure `bench_procedure.eol` with its own hash, so an EOL result is compared with a freshly generated `bench_procedure.eol` (decision Q656). Each `step` step closes a `requires: tests [bench(..)]` entry (each `closes` and `evidence` item carries its step id after `@`, so the join knows which step, hence which overlay, produced it); each `measure` step with `conforms` is compared to the band it names: inside `.wc` and `.stat` is `pass`; inside `.wc` only is `pass(noted)` and the row is listed under "unlikely but inside"; outside `.wc` is `fail(model_fault)` and `lithos check` prints the claim it refutes (`cuprite:sensor_board@b.i2c_rise refuted by bench_result serial 0042 step 12: 140ns outside 27ns..=113ns; sources: r_sda.r, parasitic sda1.c`), so the next action is a facet, parasitic or netlist fix, never a retest of the same setup (a production unit whose failure is an assembly defect is dispositioned as a nonconformance, Unit defects). When the reading itself was wrong (scope thresholds other than the printed ones, a long probe ground, a wrong range), the operator records `lithos bench dispose <entry> --retest measurement_setup --instrument <id>`, naming the faulty instrument or fixture, and measures again; a measurement-setup retest does not count against `retests`, and a design timing failure is never a measurement-setup reason; between the fail and the retest the claim prints `refuted (retest pending)` (decision Q187). Both entries stay in the bench ledger; the release record counts them in its `grades:` line and `--pack` lists each retest per serial (decisions Q230, Q260). Turning a bench failure into a `sim` or `twin` regression test is manual in v0; the link from that test to the `bench_result` and step it reproduces is the v0.5 trace tag of 11.3 (decision Q314). A `conforms` step against a population band (`.stat`, an `at rss(..)` claim) attaches as evidence only and never closes that claim (`T50206 sample_insufficient`, 11.3, Population claims).

@@ -134,7 +134,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
 | out-of-process math (fits, operating points, eig and Riccati, design searches, FEA, heuristic symbolic search) | feldspar packs (implement the kernel producer signature; own nothing) | `value` carries under the requester's subject, request-hashed, `engine_hash` recorded | K8, K20 |
-| test verdicts, counterexamples, coverage (an obligation list, each entry covered, waived or open; not a percentage), traces | lithos-sim (sim and twin levels), the compiler (proof level), the bench runner (bench level); `lithos` stores them, it does not author them | `TestResult@2`, `Trace@1`, `counterexample`, `coverage` (value) | K1, K8, K12 |
+| test verdicts, counterexamples, coverage (an obligation list, each entry covered, waived or open; not a percentage), traces | lithos-sim (sim and twin levels), the bench runner (bench level); `lithos` stores them, it does not author them | `TestResult@2` (ledger record, no `computed_from`), `Trace@1`, `counterexample`, `coverage` (value) | K1, K8, K12 |
 | bench evidence | the bench runner (signed custody) | a `TestResult@2` of level `bench` with its `Trace@1` captures | K8, K12 |
 | third-party evidence (vendor timing or DRC, static analyser, lab report) | an external evidence adapter registered in the workspace manifest | a carry of an already registered kind, posture `attested(tool, version)` at most | |
 | build report (claims, waivers, solved consts, FSM tables) | every compiler | `build_report` (value), one kernel kind | |
