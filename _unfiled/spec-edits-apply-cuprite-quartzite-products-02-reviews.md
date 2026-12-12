@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:01:05Z"
-updated = "2026-12-12T22:11:40Z"
+updated = "2026-12-12T22:11:56Z"
 scope = ["docs/spec/**"]
 
 [[acceptance]]
