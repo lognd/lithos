@@ -769,7 +769,7 @@ Material, table, fastener and capability rows are not carries: a carry that read
 
 ### 11.9 Lock, ledger and seal (H-D45)
 - Bodies: section 3.5 (lock); seal and release: lithos 10.1.
-- Rows: material, fit-table, fastener and capability rows live in magnetite packages pinned by hash in the lock (`use std.materials@<hash> as mat;`). One record per part across products is a ledger-join check: the material row hematite reads for a part and every material row a fluorite carry records for a node standing for that part MUST be the same `(package@hash, row_id)`, else `H51601 material_row_split` (owner hematite, emitter kernel ledger join). Rows are never hand-edited in place: a new row is a new package version (`lithos update`); a `.shop_measured` row names its inspection report in `source`.
+- Rows: material, fit-table, fastener and capability rows live in magnetite packages pinned by hash in the lock (`use std.materials@<hash> as mat;`). One record per part across products (`H51601 material_row_split`, kernel ledger join) is v0.5: no fluorite v0 carry records a material row. Rows are never hand-edited in place: a new row is a new package version (`lithos update`); a `.shop_measured` row names its inspection report in `source`.
 - Expiry and validity: `R25902 capability_expired` for a row read after `expires:`; `R25903 row_without_source`; `R25901 outside_validity_domain` for a read outside `valid`; `R25904 waiver_expired` for an expired waiver.
 - `board_mech` is read at the revision in the `use cuprite:<board>@<rev>.board_mech` line.
 
