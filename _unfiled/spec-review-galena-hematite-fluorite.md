@@ -2,7 +2,8 @@
 id = "01M9P3MRMFQCNP00QQ0J5JZPZQ"
 title = "Spec review: galena hematite fluorite"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
