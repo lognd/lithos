@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:08:50Z"
+digest = "9cdb52c69ed14e82da940f0a00aae57f9fe448596c6394d5241fed71377e8d56"
+exit_code = 0
+head = "82be4490d4523ac89be031f3e38298d583b989b7"
+inline = """
+rows 1444 (active 1321, retired 123); parse problems 0; regenerated index equals CODES.md\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I ~/Projects/Personal/lithos/tools/codes_index.py check <worktree>/docs/spec"
+size = 103
+status = "measured"
+at = "2026-12-12T23:08:50Z"
+actor = "logandapp"
+rev = 1
