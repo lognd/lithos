@@ -179,6 +179,38 @@ impl Exact {
         Ok(out)
     }
 
+    /// The one CN spelling of `self` (CANON K8): `dec` iff the denominator divides a power of
+    /// ten, else `p/q` in lowest terms; `*pi^k` iff `k != 0`; zero is `0` whatever `k`. Total.
+    pub fn to_canonical(&self) -> String {
+        if self.is_zero() {
+            return "0".to_owned();
+        }
+        let mut out = self.rational().to_shortest_decimal().unwrap_or_else(|_| {
+            let sign = if self.num.is_neg() { "-" } else { "" };
+            format!(
+                "{sign}{}/{}",
+                self.num.mag().to_decimal(),
+                self.den.to_decimal()
+            )
+        });
+        if self.pi_pow != 0 {
+            out.push_str("*pi^");
+            out.push_str(&self.pi_pow.to_string());
+        }
+        out
+    }
+
+    /// Read a CN string (CANON K8); every other spelling of a number is refused, so
+    /// `to_canonical(from_canonical(s)) == s` for every accepted `s`.
+    ///
+    /// # Errors
+    /// `NumError::NotCanonical` when `s` is not in CN (`R00805 number_not_exact` at the caller).
+    pub fn from_canonical(s: &str) -> Result<Exact, NumError> {
+        parse_canonical(s)
+            .filter(|x| x.to_canonical() == s)
+            .ok_or_else(|| NumError::NotCanonical(s.to_owned()))
+    }
+
     /// `self + o`.
     ///
     /// # Errors
@@ -439,4 +471,64 @@ fn parse_decimal(s: &str) -> Option<Exact> {
         (mag, ten.pow(pow))
     };
     Some(Exact::from_parts(Int::new(neg, num), den, 0))
+}
+
+/// The `cn` grammar of CANON K8, loosely in one respect: lowest terms, the dec/frac choice and
+/// the zero rule are enforced by the round trip in `from_canonical`.
+fn parse_canonical(s: &str) -> Option<Exact> {
+    if s == "0" {
+        return Some(Exact::zero());
+    }
+    let (neg, rest) = match s.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, s),
+    };
+    let (mag, k) = match rest.split_once("*pi^") {
+        Some((m, sint)) => (m, cn_sint(sint)?),
+        None => (rest, 0),
+    };
+    let m = if let Some((p, q)) = mag.split_once('/') {
+        if !cn_pos(p) || !cn_pos(q) {
+            return None;
+        }
+        cn_dec(p)?.checked_div(&cn_dec(q)?).ok()?
+    } else if let Some((int, frac)) = mag.split_once('.') {
+        let frac_ok =
+            !frac.is_empty() && frac.bytes().all(|c| c.is_ascii_digit()) && !frac.ends_with('0');
+        if !cn_int(int) || !frac_ok {
+            return None;
+        }
+        cn_dec(mag)?
+    } else {
+        if !cn_int(mag) {
+            return None;
+        }
+        cn_dec(mag)?
+    };
+    let num = if neg { m.num.neg() } else { m.num };
+    Some(Exact::from_parts(num, m.den, k))
+}
+
+fn cn_dec(digits: &str) -> Option<Exact> {
+    Exact::from_decimal(digits).ok()
+}
+
+/// `pos := nz digit*`.
+fn cn_pos(s: &str) -> bool {
+    let b = s.as_bytes();
+    matches!(b.first(), Some(b'1'..=b'9')) && b.iter().all(u8::is_ascii_digit)
+}
+
+/// `int := "0" | pos`.
+fn cn_int(s: &str) -> bool {
+    s == "0" || cn_pos(s)
+}
+
+/// `sint := [ "-" ] pos`, within `i16`.
+fn cn_sint(s: &str) -> Option<i16> {
+    let digits = s.strip_prefix('-').unwrap_or(s);
+    if !cn_pos(digits) {
+        return None;
+    }
+    s.parse().ok()
 }
