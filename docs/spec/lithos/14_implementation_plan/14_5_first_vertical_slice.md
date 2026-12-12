@@ -74,12 +74,15 @@ The rows the board publishes (ids per CANON K1): `cuprite:esc_a.duty_max.i_a`, `
 
 ## 14.5.4 The firmware
 
-`firmware/esc.qz` is the program below (program `esc`; units `esc.current` and `esc.regen`), compiled after `firmware/prelude.qz`. Both files are the two fences of quartzite appendix G.1 (QZ-009). The prelude declares `pole_pairs`, `cfg_d`, `cfg_q`, `DqRef`, `refs`, `clarke_park`, `inv_park`, `svm`; the workspace's `firmware/prelude.qz` is the fence below with the three function bodies of the quartzite G.1 workspace `conformance/quartzite/_fixtures/g1_workspace/firmware/prelude.qz` in place of the three bodiless lines (T43 writes them; an image needs them); `i_dq`, `duty_abc`, `fault` and `v_bus` are observables of the `plant drive` model; no other name in the two fences below is defined anywhere else. It uses the PWM and ADC takes of [quartzite s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md), sensors bound to cuprite chains ([s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md)), commit points ([s20](../../quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md)), the supervision root ([s21](../../quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/00_intro.md)), `std.control` ([s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md)) and the release relation ([s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md)).
+`firmware/esc.qz` is the program below (program `esc`; units `esc.current` and `esc.regen`), compiled after `firmware/prelude.qz`. Both files are the two fences of quartzite appendix G.1 (QZ-009). The prelude declares `pole_pairs`, `cfg_d`, `cfg_q`, `DqRef`, `refs`, `clarke_park`, `inv_park`, `svm`; the workspace's `firmware/prelude.qz` is the fence below with the three function bodies of the quartzite G.1 workspace `conformance/quartzite/_fixtures/g1_workspace/firmware/prelude.qz` in place of the three bodiless lines (T43 writes them; an image needs them); `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins, and a name two pins export is written `<pin>.<observable>`; no other name in the two fences below is defined anywhere else. It uses the PWM and ADC takes of [quartzite s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md), sensors bound to cuprite chains ([s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md)), commit points ([s20](../../quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md)), the supervision root ([s21](../../quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/00_intro.md)), `std.control` ([s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md)) and the release relation ([s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md)).
+
+The bodies compute, in the program's fixed-point types (rounding is quartzite's, s07): `clarke_park(ia, ib, theta)`: `alpha = ia`, `beta = (ia + 2 * ib) / sqrt(3)`, `d = alpha * cos(theta) + beta * sin(theta)`, `q = beta * cos(theta) - alpha * sin(theta)`; `inv_park([vd, vq], theta)`: `alpha = vd * cos(theta) - vq * sin(theta)`, `beta = vd * sin(theta) + vq * cos(theta)`; `svm(v)`: `u_a = alpha`, `u_b = -alpha / 2 + sqrt(3) / 2 * beta`, `u_c = -alpha / 2 - sqrt(3) / 2 * beta`, `u_0 = -(max(u_a, u_b, u_c) + min(u_a, u_b, u_c)) / 2`, `duty_x = 1/2 + (u_x + u_0) / v_bus_nom`. `svm` does not clamp; `std.pwm3(.., max: 88%)` does, and reports saturation through `pwm.sat`.
 
 `firmware/prelude.qz` (quartzite G.1 (prelude), verbatim; the workspace file adds the three bodies):
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
+const v_bus_nom: V<fixed<i16, 10>> = 24V;                 // svm normalises by this, not by the measured bus (lithos 14.5.4)
 const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
 const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
 layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
@@ -138,14 +141,14 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf 
 require i_bound: norm(i_dq) <= 30A observe [i_dq, duty_abc, fault] evidence i_bound_sweep proves cuprite:esc_a.phase_limit;   // closes at the posture of the sim test's result (11.3); slice 1 holds no result (4.6 absence)
 progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;             // regen path, H14; matches cuprite 7.19's row (same bound, observable `v_bus`, same `when` arm, CANON K7)
 unmodelled rel_eps {
-    a1a_on:  dyn     on i_dq = band(board.profile.periph_tol) source(board.profile) retire: twin,
-    a1a_off: dyn     on i_dq = band(cuprite:esc_a.parts.tol) source("cuprite:esc_a.parts") retire: bench(conform),
+    a1a_on:  dyn     on i_dq = band(+-0.5%) source("lib.st.stm32g474ceu6 timer and adc rows, authored") retire: twin,
+    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: bench(conform),
     a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: bench(fault_inject),   // not excepted in slice 1 (IP-7)
     a2       = board.i_a.terms.offset,                                  // cited, owned by cuprite (CANON K3)
     t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
     a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row
     a6:      param   on i_dq = exact source(proof(a6_manifest)) retire: proof,   // Proof@1 from the lowering_manifest derivation plus the zero-mismatch b2b run of this image (CANON K9, K32, K33)
-    a7:      delay   on duty_abc = band(board.osc.ppm_period) source(cuprite:esc_a.osc) retire: bench(clock)
+    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock)
 }
 variant release within(rel_eps);
 ```
@@ -155,12 +158,13 @@ The `requires: ladder [..] envelope { .. }` line of the full program is not part
 `firmware/tests/current_step.qz` holds `test current_step for esc runs [sim]` in the test grammar of [11 Testing](../11_testing/README.md): world `drive_avg` declared in the test file over the plant `drive` at its averaged rung (11.4; a literal `#fit=0` pin), `refs.id` steps from 0 A to 5 A at t = 1 ms, the run lasts 5 ms, expectation `abs(i_dq.d - refs.id) <= 0.5A` from t = 3 ms on, seed 1.
 
 ```quartzite
-world drive_avg { plant drive = plant(cuprite:esc_a.drive_a#fit=0); latent vsup: V = const(24V); }
+world drive_avg { plant drive = plant(cuprite:esc_a.drive_a#fit=0); }
 
 test current_step for esc runs [sim] {
     world drive_avg;
     duration 5ms;
     seed 1;
+    drive board.vin: 24Vdc;                       // the bus source of the plant (bus = c_bus + vin.z_src)
     drive refs.id: step(0A -> 5A, at: 1ms);
     expect settle: (abs(i_dq.d - refs.id) <= 0.5A) after 3ms;
 }
@@ -180,7 +184,8 @@ The `lib.example` facets are fixture data written by T43 (values illustrative, e
 - `tim1` runs from a 170 MHz timer clock, so the solved dead time is 17 ticks = 100.0 ns exactly and `board.bridge_a.t_dead_ctl` = `board.brake_a.t_dead_ctl` = 100.0 ns (a point band).
 - `lib.st.stm32g474ceu6` states the timing example values quartzite G.1 lists (tick body 1.0 us, `adc1.eos` epilogue 0.5 us, `c_dispatch` 0.5 us, `hi` 0.1 us, `lo` 0, `c_bt` 0.125 us, `c_exp` 0.125 us, `c_mode` 0.125 us, generated section 0.25 us, `q` 0.006 us), so the RTA rows of G.1 are the ones printed there and out_1 exits 0.
 - Every sealed fixture (the three bench carries, the rotor `Dynamics@1`) has operator `slice` and `expires: 2099-12-31`; the seals are made once by T43 and committed, so no slice output depends on the run date.
-- `cfg_d` and the `lib.example` motor facet are chosen so the closed current loop has a bandwidth of at least 1 kHz at every corner; the slice review checks that the `current_step` response is inside +/- 0.5 A within 1 ms of the step.
+- `lib.example.bldc_24v` carries `motor.pole_pairs: 7` and `motor.encoder.per_rev: 4096` (both `.vendor`, exact), the values `pole_pairs` and `per_rev 4096` of the firmware; the fixture oscillator is a 50 ppm part (term `a7`).
+- `cfg_d` and the `lib.example` motor facet are chosen so the closed current loop has a bandwidth of at least 1 kHz at every corner (the corners include the `svm` gain `v_bus / v_bus_nom` over `v_bus` 18 V..=30 V, 0.75..=1.25); the slice review checks that the `current_step` response is inside +/- 0.5 A within 1 ms of the step.
 - `lib.example.fet_40v_2m5.dissipation` carries `valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] }`, the box the `phase_limit` export is checked against.
 - Every `lib.example`, `lib.st` and `lib.ti` row the slice reads has origin `.vendor` and a min or max limit, except the typ-only rows cuprite 7.19 names (`t_settle_1pct` behind `csa_settle`, `pd_skew`), which grade `estimated`; the composed rotor (`derived/hematite/arm/rotor.dynamics.lart`, sealed) is leaf class `authored`, so a row that reads plant `drive` prints cause `authored` beside `premise`.
 - Method grades of the proofs the slice reads (lithos 2.4.3; quartzite s39 table): `settle_window` and `dead_time` are inline `at wc` inequalities over the register and RTA carries, and `panic_path` is the exhaustive reachability of every architecture exception no context survives to the generated prologue over the compiled image: method grade `proved`; `i_bound` closes on a sim test result: `estimated`. The limit `duty_max_allowed` is a carry field, so its typ-only leaf counts (2.4.3, `scope`; decision N14-L42).

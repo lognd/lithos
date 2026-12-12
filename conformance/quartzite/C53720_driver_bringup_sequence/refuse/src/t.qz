@@ -1,0 +1,3 @@
+use cuprite:t@a as board;
+let en = board.drv_en;
+init { en.set(true); }

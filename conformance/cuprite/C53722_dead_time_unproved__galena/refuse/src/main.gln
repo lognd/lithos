@@ -1,0 +1,3 @@
+module bridge(gates: out bits<2>) on sys side controller {
+    impl { gates = 0b01; }                       // hand PWM, no std.half_bridge: no dead_time proof
+}

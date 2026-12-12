@@ -9,4 +9,4 @@ at = "src/board.cup:5:10"
 message_contains = ["pwm_mode", "6x", "3x"]
 witness = { part = "drv" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

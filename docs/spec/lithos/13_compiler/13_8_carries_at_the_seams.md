@@ -32,16 +32,6 @@ A product binary is invoked by `lithos` as a subprocess (decision U-D12):
 
 It writes newline-delimited JSON records to stdout, logs to stderr, and exits by the exit classes of [lithos 10.1](../10_tools/10_1_lithos_cli.md) (six classes, ordered `5 > 4 > 3 > 2 > 1 > 0`, decision U-D22). Every object carries `"v": 1`; the schema is `lithos-protocol/records.schema.json`.
 
-| Record kind | Holds | Consumed by |
-|---|---|---|
-| `carry` | a full carry body with its kind, subject, role, `computed_from` (v) or `inputs` (proof), `request` | `lithos-io`, which serialises it to `.lart` and computes `hash` and `self_hash` (CANON K8) |
-| `request` | a compiler-formed request (lithos 4.8), returned by a refusing run too | `lithos derive`, `lithos rebind`, `lithos lock` |
-| `claim_row` | one claim: id, outcome, marker, grade, posture, witness or `unproved: <what>`, sensitivity list | the ledger |
-| `proof` | one `Proof@1` body (equivalently a `carry` record of kind `Proof@1`) | the ledger |
-| `view` | the view records `lithos view` renders | `lithos view` |
-| `build_report` | the build report of a `build` | `lithos-io` |
-| `diagnostic` | one diagnostic object (13.11) | the printer, the exit class |
-| `dependency_set` | per claim, the nodes and edges its query crossed (13.6) | incremental re-runs (13.10), `lithos why` |
-| `summary` | one per run, with counts; a clean run prints it with zeros (decision Q160) | the CLI |
+The record kinds (`carry`, `request`, `claim_row`, `proof`, `view`, `build_report`, `diagnostic`, `dependency_set`, `summary`) and their fields are the records table of [lithos 10.1](../10_tools/10_1_lithos_cli.md), The records protocol: one schema, stated there only (decision N14-L200). A proof is sent only as a `proof` record, never also as a `carry` record of kind `Proof@1` (two records with one id are `R26207 carry_id_duplicate`). This chapter says what each record means: a `claim_row` is one claim of the claim IR (13.7), a `dependency_set` the nodes its query crossed (13.6), a `diagnostic` one object of 13.11.
 
 A product's own `check` without `--format records` prints the same stream rendered as text by the same printer; there is no second text format. The process boundary is the parallelism boundary: no product links another, and each is tested by diffing its record stream against a golden stream.

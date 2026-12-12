@@ -6,7 +6,7 @@ Gaps found while transcribing [fluorite cards](../../docs/spec/fluorite/cards/CA
 
 ## Manifest
 
-The cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
+RESOLVED by N14-L175 (lithos 11.11 Case manifest): the runner writes the case manifest and merges the keys a printed `lithos.toml` writes, so the two-line manifests below are compatible with it (ticket CB4ZWRM). Was: the cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
 
 ## Std fixture has no stated workspace layout (38 cases name `std` rows)
 
@@ -64,3 +64,8 @@ The cards' case format gives `carries.toml` loader defaults (`board_heat`, `rows
 ## Weak checks
 
 `message_contains` values are mostly the filled-in placeholders of the CODES.md templates, so they could not be checked against CODES.md; only literal template text is checkable before a compiler exists. `at` positions were checked to fall inside the named file.
+
+## After ticket CD8T17G
+
+- N14-F53 adds the `F50602 no_steady_state` reason `hold_chained`; the spec names a corpus stanza
+  for it but gives no sources, so `F50602_no_steady_state__hold_chained` is not written.

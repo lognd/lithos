@@ -36,7 +36,7 @@ Refusals (each a registered code with a fix-it):
 | `R25307 sample_period_mismatch` | `h1.to(z, ts: 1ms) * h2.to(z, ts: 2ms)` | `tf<z, ts: 1ms> * tf<z, ts: 2ms>: sample periods differ; resample one with .to(z, ts: 1ms, .zoh) after .to(s)` |
 | `R25308 frame_mismatch` | `let m = std.mech.moment(arm, f);` with `arm in frame.base`, `f in frame.tool` | `frames differ: base vs tool; write f.to(frame.base)` |
 | `R25309 db_ratio_mixed` | `let gain = 20dB + 2.5;` | `dB view + dimensionless ratio; write 20dB + 2.5.db() or 20dB.linear() * 2.5` |
-| `R25310 rms_peak_mismatch` | `let v: V<f32, rms> = 3.3V;` | `peak literal where an rms value is expected; write 3.3V.to(rms, .sine) or declare the literal rms: 3.3Vrms` |
+| `R25310 rms_peak_mismatch` | `let v: V<f32, rms> = 3.3V;` | `kind-free literal where an rms value is expected; write 3.3V.to(rms, .sine) or declare the literal rms: 3.3Vrms` |
 | `R25311 voltage_kind_mismatch` | `let v: V<f32, Vln> = mains.v_ll;` with `mains.v_ll: 480Vll` | `voltage kind mismatch: line-to-line where a line-to-neutral value is expected; write mains.v_ll.to(Vln, .balanced(3))` |
 | `R25312 impedance_band_mismatch` | `require z_match: port.z_src.wc.hi <= cable.z0.wc.lo;` with `z_src: Band<Z> @ 60Hz`, `z0: Band<Z> @ 1MHz..=100MHz` | `impedance band mismatch: frequency supports do not overlap; compare over a shared support or write .at(f)` |
 
