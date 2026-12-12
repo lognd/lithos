@@ -2,7 +2,8 @@
 id = "01M9P92BGFW6G2KG0564WFE9R6"
 title = "Spec edits: 89FYZG0 follow-ups, quartzite pulls and qz flash debug kinds, galena iCE40 kit, with corpus cases"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
