@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25303_sensor_map_rounding_missing/
+schema = 1
+code = "Q25303"
+slug = "sensor_map_rounding_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "12.1"
+message_contains = []

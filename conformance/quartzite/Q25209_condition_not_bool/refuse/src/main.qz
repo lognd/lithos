@@ -1,0 +1,1 @@
+fn nonzero(x: u8) -> bool { if x { return true; } false }

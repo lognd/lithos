@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25708_matrix_structure_word_missing/
+schema = 1
+code = "Q25708"
+slug = "matrix_structure_word_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:70"
+message_contains = ["to_spd"]
+witness = {}
+[accept]
+allow = []

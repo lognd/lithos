@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20310_spelling_as_option_conversion/
+schema = 1
+code = "Q20310"
+slug = "spelling_as_option_conversion"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["as_option"]
+witness = {}
+[accept]
+allow = []

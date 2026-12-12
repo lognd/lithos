@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q22204_storage_version_regressed/
+schema = 1
+code = "Q22204"
+slug = "storage_version_regressed"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0.5"
+section = "25"
+message_contains = []
