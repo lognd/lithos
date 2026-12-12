@@ -29,8 +29,7 @@ carry interface: Interface role value {
 
 ```quartzite
 use cuprite:dev_board@b.board_netlist as board;
-use galena:top.memmap as soc_map;
-let soc = soc_map.attach(link: uart, speaks: UartRegbridge.txn);   // uart: the MCU UART wired to the bridge (galena 6.8)
+use galena:top.uart0.regmap as soc over <driver>;   // the bridge's driver: the MCU UART wired to it (galena 6.8, quartzite 17.2a; decision N14-M214)
 ```
 
 The MCU is a separate chip, so it reaches the FPGA's map through a bridge in the attached form, not as MMIO ([galena 6.8](../../galena/6_8_register_map.md)). No cycle: `interface -> board_netlist -> pin_map -> constraints` is a chain in the CANON K36 graph, because `interface` has `computed_from: []` and so no in-edge. On a board not designed in cuprite, step 4 is an adopted or hand-written `board_netlist` (posture `authored`, sealed) in the same format.
