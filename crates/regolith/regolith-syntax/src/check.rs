@@ -51,6 +51,7 @@ pub(crate) fn run(
     cx.walk(cst);
     let toks = cst.tokens();
     cx.tokens(&toks);
+    cx.noncanonical(&toks);
     out.append(&mut cx.out);
 }
 
@@ -271,8 +272,8 @@ impl Ctx<'_> {
             if !(expr_start && nameless) {
                 self.diag(
                     "R10102",
-                    t0.span,
-                    format!("`{w1}` is reserved and is never a name; rename it"),
+                    t1.span,
+                    format!("`{w1}` is reserved and is never a name: a reserved word in a name position; rename it"),
                 );
             }
             return;
@@ -343,6 +344,38 @@ impl Ctx<'_> {
                 "R10212",
                 t0.span,
                 format!("`{w0}` is not an item head; did you mean {list}?"),
+            );
+        }
+    }
+
+    /// `R10107 line_end_or_tab_noncanonical`: the first CR before LF or TAB outside strings
+    /// (comments included), once per file (3.2, Encoding).
+    fn noncanonical(&mut self, toks: &[Token]) {
+        let hit = toks.iter().find_map(|t| {
+            let scan = matches!(
+                t.kind,
+                TokenKind::Whitespace
+                    | TokenKind::Newline
+                    | TokenKind::Comment
+                    | TokenKind::DocComment
+                    | TokenKind::InnerDocComment
+            );
+            if !scan {
+                return None;
+            }
+            let k = t.text(self.src).find(['\t', '\r'])?;
+            let at = t.span.start + u32::try_from(k).expect("short");
+            Some((
+                Span::new(at, at + 1),
+                self.src.as_bytes()[at as usize] == b'\t',
+            ))
+        });
+        if let Some((span, tab)) = hit {
+            let what = if tab { "a TAB" } else { "a CR before LF" };
+            self.diag(
+                "R10107",
+                span,
+                format!("{what} outside strings: the canonical layout is LF and four spaces; run `lithos fmt`"),
             );
         }
     }
@@ -457,8 +490,9 @@ impl Ctx<'_> {
                 );
             return;
         }
+        // N14-M215: the same number and unit symbol, the prefix differing only in case
         if unit.len() >= 2 {
-            let key = unit.to_ascii_lowercase();
+            let key = format!("{}{}", &text[..u], unit.to_ascii_lowercase());
             if let Some(prev) = seen_units.get(&key)
                 && prev.text(self.src) != unit
                 && prev.text(self.src)[1..] == unit[1..]
