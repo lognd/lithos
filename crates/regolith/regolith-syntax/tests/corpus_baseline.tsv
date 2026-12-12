@@ -1,2 +1,3 @@
 # Conformance sources the generic parser refuses outside a stage-1 refuse workspace.
 # path (relative to the repo root)<TAB>reason (file wrong / grammar wrong / parser gap)
+conformance/cuprite/examples/invalid/7_19_sensor_board.cup	spec: R10105 literal_prefix_case_confusable as CODES.md states it refuses `1Mohm` beside `100mohm` (cuprite 7.19 sensor board); rule or example to be narrowed

@@ -1,10 +1,12 @@
+# case: conformance/lithos/R10106_name_case_invalid/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "R10106"
 slug = "name_case_invalid"
-stage = 1
 emitter = "kernel(syntax)"
-tier = "v0"
-section = "lithos/13_compiler/13_11_diagnostics.md"
-message_contains = []
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:7"
+message_contains = ["leading"]
+witness = {}
+[accept]
+allow = []

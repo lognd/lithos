@@ -91,6 +91,10 @@ type Row = (Option<Product>, String, Position);
 #[derive(Debug, Clone, Default)]
 pub struct KeywordTable {
     rows: HashSet<Row>,
+    /// `near_miss` column: (row, the words blind readers wrote for it).
+    near: Vec<(Row, Vec<String>)>,
+    /// Heads whose `naming` is `nameless` or `either` (`<NAMELESS>`).
+    nameless: HashSet<(Option<Product>, String)>,
 }
 
 const BUILTIN_TSV: &str = include_str!("../../../../docs/spec/lithos/registry/keywords.tsv");
@@ -100,6 +104,8 @@ impl KeywordTable {
     /// are product, word and position. Rows of other positions and malformed rows are skipped.
     pub fn from_tsv(tsv: &str) -> Self {
         let mut rows = HashSet::new();
+        let mut near = Vec::new();
+        let mut nameless = HashSet::new();
         for line in tsv.lines().skip(1) {
             let cols: Vec<&str> = line.split('\t').collect();
             if cols.len() < 4 {
@@ -116,9 +122,31 @@ impl KeywordTable {
                 continue;
             };
             let word = cols[1].split_whitespace().collect::<Vec<_>>().join(" ");
+            let misses: Vec<String> = cols
+                .get(10)
+                .map(|c| {
+                    c.split('|')
+                        .map(str::trim)
+                        .filter(|w| !w.is_empty() && *w != "-")
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default();
+            if pos == Position::Head
+                && matches!(cols.get(13).map(|c| c.trim()), Some("nameless" | "either"))
+            {
+                nameless.insert((product, word.clone()));
+            }
+            if !misses.is_empty() {
+                near.push(((product, word.clone(), pos), misses));
+            }
             rows.insert((product, word, pos));
         }
-        Self { rows }
+        Self {
+            rows,
+            near,
+            nameless,
+        }
     }
 
     /// The table built into this crate from `docs/spec/lithos/registry/keywords.tsv`.
@@ -143,6 +171,58 @@ impl KeywordTable {
             })
     }
 
+    /// True when `word` is a `<NAMELESS>` head of `product` or the kernel.
+    pub fn is_nameless(&self, product: Product, word: &str) -> bool {
+        self.nameless.contains(&(Some(product), word.to_owned()))
+            || self.nameless.contains(&(None, word.to_owned()))
+    }
+
+    /// True when `word` is the first word of a `<HEAD2>` of `product` or the kernel.
+    pub fn is_head2_first(&self, product: Product, word: &str) -> bool {
+        self.rows.iter().any(|(p, w, q)| {
+            *q == Position::Head2
+                && (p.is_none() || *p == Some(product))
+                && w.split(' ').next() == Some(word)
+        })
+    }
+
+    /// The registered words of `pos` that `word` is a near miss of (grammar.ebnf.md Refusals
+    /// step 4): listed in a row's `near_miss` column, else within one edit (words of up to six
+    /// letters) or two (longer), case ignored; words of one or two letters never take part. At
+    /// most three, a word sharing the first two letters first, then alphabetical.
+    pub fn near_misses(&self, product: Product, word: &str, pos: Position) -> Vec<String> {
+        let ours = |p: &Option<Product>| p.is_none() || *p == Some(product);
+        let mut out: Vec<String> = self
+            .near
+            .iter()
+            .filter(|((p, _, q), misses)| ours(p) && *q == pos && misses.iter().any(|m| m == word))
+            .map(|((_, w, _), _)| w.clone())
+            .collect();
+        if out.is_empty() && word.len() > 2 {
+            let lw = word.to_ascii_lowercase();
+            let max = if word.len() > 6 { 2 } else { 1 };
+            out = self
+                .rows
+                .iter()
+                .filter(|(p, w, q)| {
+                    ours(p) && *q == pos && w.len() > 2 && !w.contains(' ') && w != word
+                })
+                .filter(|(_, w, _)| osa_distance(&lw, &w.to_ascii_lowercase()) <= max)
+                .map(|(_, w, _)| w.clone())
+                .collect();
+        }
+        out.sort();
+        out.dedup();
+        let pre: String = word
+            .chars()
+            .take(2)
+            .collect::<String>()
+            .to_ascii_lowercase();
+        out.sort_by_key(|w| !w.to_ascii_lowercase().starts_with(&pre));
+        out.truncate(3);
+        out
+    }
+
     /// Number of rows loaded.
     pub fn len(&self) -> usize {
         self.rows.len()
@@ -152,4 +232,30 @@ impl KeywordTable {
     pub fn is_empty(&self) -> bool {
         self.rows.is_empty()
     }
+}
+
+/// Optimal string alignment distance: insertion, deletion, substitution, adjacent transposition.
+fn osa_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let mut d = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+    for (i, row) in d.iter_mut().enumerate() {
+        row[0] = i;
+    }
+    for (j, cell) in d[0].iter_mut().enumerate() {
+        *cell = j;
+    }
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            let cost = usize::from(a[i - 1] != b[j - 1]);
+            let mut v = (d[i - 1][j] + 1)
+                .min(d[i][j - 1] + 1)
+                .min(d[i - 1][j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                v = v.min(d[i - 2][j - 2] + 1);
+            }
+            d[i][j] = v;
+        }
+    }
+    d[a.len()][b.len()]
 }
