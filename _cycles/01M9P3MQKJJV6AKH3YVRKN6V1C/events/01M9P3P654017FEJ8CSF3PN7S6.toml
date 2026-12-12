@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P3MRMFQCNP00QQ0J5JZPZQ"
+text = "wave 1 spec review dispatched by main session; ticket not assigned to cycle"
+at = "2026-12-12T21:49:01Z"
+actor = "logandapp"
+rev = 1
