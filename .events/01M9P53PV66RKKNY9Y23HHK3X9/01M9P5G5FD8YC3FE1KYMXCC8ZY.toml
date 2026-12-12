@@ -1,0 +1,90 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:20:40Z"
+digest = "45398a969bbc8d00f3567fb1522146ddcf2c2ba7856d97591dbc5f2238fce6d8"
+exit_code = 0
+head = "ac64647aa4ddfd341409e880c508fb649e6501de"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test a_code_parses_into_letter_stage_family_and_seq ... ok
+test codes_order_by_letter_then_digits ... ok
+test a_code_prints_back_as_it_was_written ... ok
+test every_letter_round_trips_through_its_char ... ok
+test malformed_codes_are_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test a_design_refusal_never_hides_an_integrity_finding ... ok
+test a_run_with_no_error_exits_zero ... ok
+test a_run_exits_by_the_highest_class_of_its_error_codes ... ok
+test exit_numbers_are_zero_to_five ... ok
+test listed_codes_take_their_class ... ok
+test every_other_code_is_a_design_refusal ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 17 tests
+test a_code_whose_letter_is_not_the_section_owner_fails_the_build ... ok
+test emitter_spellings_round_trip ... ok
+test a_duplicate_code_fails_the_build ... ok
+test a_bad_slug_or_tier_fails_the_build ... ok
+test a_duplicate_slug_within_one_letter_fails_the_build ... ok
+test severity_spells_off_report_error_and_never_warn ... ok
+test the_builtin_registry_loads_every_row_of_codes_md ... ok
+test a_row_carries_slug_tier_section_owner_and_case ... ok
+test a_role_code_lists_one_case_per_emitter ... ok
+test a_quoted_template_in_the_meaning_column_becomes_the_row_template ... ok
+test a_non_waivable_code_is_always_error ... ok
+test explain_finds_a_row_by_code_or_by_slug ... ok
+test a_fixit_in_the_meaning_column_becomes_the_row_fixit ... ok
+test a_row_that_states_its_emitter_keeps_it ... ok
+test a_slug_shared_by_two_letters_is_ambiguous_for_explain_but_legal ... ok
+test the_retired_table_is_not_registered ... ok
+test family_default_emitters_follow_lithos_11_11 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 9 tests
+test an_unregistered_code_is_never_printed_bare ... ok
+test no_span_prints_no_arrow_line_and_a_row_fixit_is_used_when_none_is_given ... ok
+test json_line_keeps_the_field_order_of_lithos_10_1 ... ok
+test text_form_is_code_slug_message_then_span_fix_and_notes ... ok
+test the_message_is_sentence_case_with_a_closing_period ... ok
+test a_diagnostic_emitter_overrides_the_row_default ... ok
+test severity_is_rendered_and_a_non_waivable_code_cannot_be_lowered ... ok
+test json_object_has_the_fields_of_lithos_10_1_plus_emitter_and_witness ... ok
+test json_null_span_and_fixit_and_empty_witness ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src\lib.rs (target\debug\deps\regolith_diag-2360a34445dbefc2.exe)
+     Running tests\code.rs (target\debug\deps\code-006ece7c30637bdc.exe)
+     Running tests\exit.rs (target\debug\deps\exit-9478a1052358471b.exe)
+     Running tests\registry.rs (target\debug\deps\registry-e84529e030ea1ab0.exe)
+     Running tests\render.rs (target\debug\deps\render-453c2da295ca9ccc.exe)
+   Doc-tests regolith_diag
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-diag"
+size = 3290
+status = "measured"
+at = "2026-12-12T22:20:40Z"
+actor = "logandapp"
+rev = 1
