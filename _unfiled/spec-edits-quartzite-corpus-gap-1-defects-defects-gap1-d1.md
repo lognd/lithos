@@ -1,0 +1,20 @@
++++
+id = "01M9P9KG3EPP4AHZFMHNV9PZ5T"
+title = "Spec edits: quartzite corpus gap 1 defects (DEFECTS_gap1 D1-D18 triage)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T23:32:25Z"
+updated = "2026-12-12T23:32:25Z"
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "conformance/quartzite/**", "conformance/README.md", "changelog.d/**"]
+
+[[acceptance]]
+text = "spec gates (codes_lint, codes_index, link_check, ascii_check, keywords_check) pass on the worktree spec"
+bound = false
+
+[[acceptance]]
+text = "ROWS.md triages D1-D18 and lists the decision rows applied"
+bound = false
++++
