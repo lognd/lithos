@@ -2,12 +2,13 @@
 id = "01M9P6R8KMN4CFNJ0KS88SYAC9"
 title = "Design model: use requirements, generator into tools, shape and grant fixes"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-12T22:42:35Z"
-updated = "2026-12-12T22:42:35Z"
+updated = "2026-12-12T22:45:52Z"
 labels = ["no-story"]
 scope = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "frob.toml"]
 

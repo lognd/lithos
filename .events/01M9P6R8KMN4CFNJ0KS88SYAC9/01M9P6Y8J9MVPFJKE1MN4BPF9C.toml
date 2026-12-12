@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "cycle is over its point capacity; the design edits are folded into the in-progress tickets that need them"
+at = "2026-12-12T22:45:52Z"
+actor = "logandapp"
+rev = 1
