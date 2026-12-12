@@ -127,3 +127,15 @@ fn a_waveform_record_has_strictly_increasing_ticks() {
         WaveformError::NotIncreasing { index: 1 }
     );
 }
+
+#[test]
+fn readings_and_windows_expose_their_parts() {
+    let t = Instant::<Tim2>::new(7, EpochId(3));
+    assert_eq!((t.ticks(), t.epoch()), (7, EpochId(3)));
+    let w = Window::new(t, Ticks::new(4));
+    assert_eq!(w.start().ticks(), 7);
+    assert_eq!(w.len(), Ticks::new(4));
+    assert!(!w.is_empty());
+    assert!(Window::new(t, Ticks::new(0)).is_empty());
+    assert_eq!(Mask::new(vec![w]).windows().len(), 1);
+}
