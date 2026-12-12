@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:51:19Z"
-updated = "2026-12-12T22:52:32Z"
+updated = "2026-12-12T22:57:05Z"
 labels = ["no-story"]
 scope = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml", "design/caps/**"]
 
