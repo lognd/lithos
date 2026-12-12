@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["no-story", "creates:Cargo.toml", "creates:Cargo.lock", "creates:crates/**", "creates:.github/**", "creates:rust-toolchain.toml", "creates:deny.toml", "creates:clippy.toml", "creates:rustfmt.toml", "creates:typos.toml", "creates:README.md", "creates:docs/README.md", "creates:LICENSE*", "creates:grimble-vet.toml"]
+new = ["no-story", "creates:Cargo.toml", "creates:Cargo.lock", "creates:crates/**", "creates:.github/**", "creates:rust-toolchain.toml", "creates:deny.toml", "creates:clippy.toml", "creates:rustfmt.toml", "creates:typos.toml", "creates:README.md", "creates:docs/README.md", "creates:LICENSE*", "creates:grimble-vet.toml", "creates:frob-baseline.toml"]
+at = "2026-12-12T22:09:59Z"
+actor = "logandapp"
+rev = 1

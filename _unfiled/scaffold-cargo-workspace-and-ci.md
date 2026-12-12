@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T22:09:52Z"
-labels = ["no-story", "creates:Cargo.toml", "creates:Cargo.lock", "creates:crates/**", "creates:.github/**", "creates:rust-toolchain.toml", "creates:deny.toml", "creates:clippy.toml", "creates:rustfmt.toml", "creates:typos.toml", "creates:README.md", "creates:docs/README.md", "creates:LICENSE*", "creates:grimble-vet.toml"]
-scope = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*", "grimble-vet.toml"]
+updated = "2026-12-12T22:09:59Z"
+labels = ["no-story", "creates:Cargo.toml", "creates:Cargo.lock", "creates:crates/**", "creates:.github/**", "creates:rust-toolchain.toml", "creates:deny.toml", "creates:clippy.toml", "creates:rustfmt.toml", "creates:typos.toml", "creates:README.md", "creates:docs/README.md", "creates:LICENSE*", "creates:grimble-vet.toml", "creates:frob-baseline.toml"]
+scope = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*", "grimble-vet.toml", "frob-baseline.toml"]
 
 [[acceptance]]
 text = "Given a clean clone, when CI runs, then fmt clippy nextest and frob check pass"

@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*", "grimble-vet.toml"]
+new = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*", "grimble-vet.toml", "frob-baseline.toml"]
+at = "2026-12-12T22:09:59Z"
+actor = "logandapp"
+rev = 1
