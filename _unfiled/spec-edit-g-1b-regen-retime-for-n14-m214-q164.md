@@ -2,7 +2,8 @@
 id = "01M9P78F90RGXV8CAR941Q73AQ"
 title = "Spec edit: G.1b regen retime for N14-M214 (Q164)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
