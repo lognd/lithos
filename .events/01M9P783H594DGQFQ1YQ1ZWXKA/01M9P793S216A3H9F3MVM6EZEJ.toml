@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:51:47Z"
+digest = "802dfe7d3e58767f46778ea0f669abcdaa1ec70b23c47d18ce3633482b15ebba"
+head = "13c4dadcf1f6e76869595f82b8728f61fa55b529"
+provider = "file"
+ref = "docs/spec/lithos/02_boundaries/2_6_cross_product_flows.md"
+size = 19693
+status = "measured"
+at = "2026-12-12T22:51:47Z"
+actor = "logandapp"
+rev = 1
