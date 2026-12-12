@@ -1,0 +1,2 @@
+flags Errs: u8 { ovr = 0, fe, ne }
+fn add_two(e: Errs) -> Errs { e | .ovr | .fe }

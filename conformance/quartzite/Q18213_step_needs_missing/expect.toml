@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18213_step_needs_missing/
+schema = 1
+code = "Q18213"
+slug = "step_needs_missing"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:52"
+message_contains = ["panic_path"]
+witness = {}
+[accept]
+allow = []

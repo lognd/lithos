@@ -166,6 +166,10 @@ version = "0.1.0"
 [[package]]
 name = "regolith-rng"
 version = "0.1.0"
+dependencies = [
+ "regolith-hash",
+ "serde_json",
+]
 
 [[package]]
 name = "regolith-scenario"

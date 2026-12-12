@@ -1,0 +1,2 @@
+layout Ctrl: u8 { mode: u2, en: bool, _: u5 }
+fn ctrl_of(raw: u8) -> Ctrl!auto { try raw.to(Ctrl, .check) }

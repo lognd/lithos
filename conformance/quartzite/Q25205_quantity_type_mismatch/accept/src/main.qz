@@ -1,0 +1,3 @@
+fn set_tick(f: MHz<u8>) { }
+const xosc: Hz<u32> = 12MHz;
+fn start() { set_tick(xosc.to(MHz<u8>, .exact)); }

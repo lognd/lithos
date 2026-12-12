@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25801_pipe_head_fallible/
+schema = 1
+code = "Q25801"
+slug = "pipe_head_fallible"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:33"
+message_contains = ["!>"]
+witness = {}
+[accept]
+allow = []

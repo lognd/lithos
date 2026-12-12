@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q01203_device_bank_select_missing/
+schema = 1
+code = "Q01203"
+slug = "device_bank_select_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.3"
+message_contains = []

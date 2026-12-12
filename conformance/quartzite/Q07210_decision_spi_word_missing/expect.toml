@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07210_decision_spi_word_missing/
+schema = 1
+code = "Q07210"
+slug = "decision_spi_word_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.4, 19.1"
+message_contains = []

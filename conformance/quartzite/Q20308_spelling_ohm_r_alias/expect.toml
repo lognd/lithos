@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20308_spelling_ohm_r_alias/
+schema = 1
+code = "Q20308"
+slug = "spelling_ohm_r_alias"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:16"
+message_contains = ["ohm"]
+witness = {}
+[accept]
+allow = []

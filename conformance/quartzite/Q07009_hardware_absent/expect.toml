@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07009_hardware_absent/
+schema = 1
+code = "Q07009"
+slug = "hardware_absent"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:9"
+message_contains = ["bod", "has no"]
+witness = {}
+[accept]
+allow = []

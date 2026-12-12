@@ -1,0 +1,2 @@
+fn keep(v: u8) -> u8 { v }
+fn same(raw: u8) -> u8 { raw |> keep }
