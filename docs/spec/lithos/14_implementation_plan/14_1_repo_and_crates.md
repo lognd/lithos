@@ -1,0 +1,173 @@
+# 14.1 Repository and crates
+
+Up: [14 Implementation plan](README.md) | Prev: [14 README](README.md) | Next: [14.2 Dependency DAG and layers](14_2_dependency_dag_and_layers.md)
+
+## 14.1.1 Implementation language and workspace rules
+
+- Rust, one root Cargo workspace, edition 2024, MSRV pinned in `rust-toolchain.toml` (U-D6). Arbitrary precision through a pure-Rust bigint; no GMP, no C or C++ compiled into any MIT crate. `#![forbid(unsafe_code)]` is a workspace lint; an exception is a decision row naming the crate and the reason.
+- Python, run as `python3 -I` from `tools/`, is allowed for repository tooling only (card checker, code lint, conformance lint, parity oracles, index generators); no shipped verb runs Python.
+- Naming (U-D7): kernel crates `regolith-<module>` (Rust path `regolith_<module>`; the specifications write `regolith::units`); product binaries by their short name; product-internal crates `<product>-<module>` (IP-1); producer packs `feldspar-<pack>` (IP-2). Public types CamelCase, functions and fields snake_case, kind schema names CamelCase with a version (`SenseChain@1`, `DriverConfig@1`, `LoweringManifest@1`).
+- The two gated hosts are x86_64-linux and aarch64-macos (U-D51); every CI determinism and bit-identity gate runs on both.
+
+## 14.1.2 Monorepo layout (U-D35)
+
+```
+lithos/
+  Cargo.toml                 root workspace: every crates/** member; never test-only/**
+  rust-toolchain.toml        MSRV and components
+  deny.toml                  cargo-deny: licence allow-list, advisories, banned crates (14.7)
+  LICENSE                    MIT (text in 14.7)
+  LICENSE-DOCS               CC BY 4.0 notice for text and cards (text in 14.7)
+  crates/
+    regolith/                kernel crates, one directory per crate (14.1.3)
+    lithos/                  lithos-protocol, lithos-io, magnetite, lithos-cli, lithos-conformance
+    quartzite/  galena/  cuprite/  hematite/  fluorite/    product binary + product-internal crates (14.1.4)
+    sim/                     lithos-sim, lithos-sim-renode, lithos-sim-verilator
+    feldspar/                producer packs (14.1.5)
+  packages/                  std data packages, shipped inside the toolchain install (14.1.6)
+  conformance/               conformance cases, parity corpora, profile corpus, hash vectors, the vertical slice (14.1.7)
+  examples/                  bldc_esc (the vertical slice), tour (the chapter 1 tour, 0.2), blinky
+  spec/                      the handoff text as shipped, byte-identical to handoff/ (hash-checked in CI); cards; generated error-code index
+  design/                    lithos.arch.md (architecture graph, normative) and lithos.grmb (generated mirror, 14.7.6)
+  tools/                     python3 -I scripts: cards.py, codes_lint.py, conformance_lint.py, trace_lint.py, codes_index.py, arch_to_grmb.py, parity oracles
+  test-only/
+    lithos-sim-simavr/       GPL-3.0-or-later; own Cargo.toml and Cargo.lock; never a member of the root workspace
+  .github/workflows/         the CI gates of 14.6.5; ci-avr is a separate job
+```
+
+One repository and one root workspace: quartzite depends on the workspace regolith crates at the workspace version, and a toolchain release is one workspace release tag ([quartzite s36](../../quartzite/07_systems_and_kernel/s36_the_engineering_kernel_regolith/00_36_the_engineering_kernel_regolith.md)).
+
+## 14.1.3 Kernel and workspace crates
+
+Layer numbers are those of [14.2](14_2_dependency_dag_and_layers.md); the IC column names the interface contract of [14.4](14_4_interface_contracts.md); the task column the owning task of [14.3](14_3_work_breakdown.md). Tier is the first toolchain release that ships the crate.
+
+| Crate | Layer | Responsibility | IC | Task | Ships |
+|---|---|---|---|---|---|
+| `regolith-num` | L0 | exact magnitudes `p/q * pi^k`, dyadic rationals, closed intervals with no `==`, outward rounding, the arithmetic-mode enum (`Trap`, `Wrap`, `Sat`), shortest-decimal round trip | IC-NUM | T01 | 0.1 |
+| `regolith-diag` | L0 | the code registry (one TOML file per product letter, merged at kernel build; duplicate code or slug fails the build), the one text printer, the JSON stream object, the edition RENUMBER table | IC-DIAG | T07 | 0.1 |
+| `regolith-rng` | L0 | Philox4x32-10 keyed `(seed, run, stream_id)`, `stream_id = sha256(stable name)` | IC-RNG | T34 | 0.1 |
+| `lithos-protocol` | L0 | JSON schemas and serde types for the record stream, the producer request and response, the cosim wire frames; every object carries `"v"` | IC-RECORDS, IC-PRODUCER, IC-COSIM | T16 | 0.1 |
+| `regolith-units` | L1 | dimension vectors (7 SI exponents, angle, extensible bases), the unit table `data/units.toml` (CANON K22, `seeded_from` provenance line), prefixes, log views, affine temperature, the kind lattice and kind-op table | IC-UNITS | T02 | 0.1 |
+| `regolith-hash` | L1 | SHA-256, `len_prefixed`, the canonical-JSON projection (JCS with numbers as exact decimal strings), the K8 hash, the published test vectors | IC-HASH | T04 | 0.1 |
+| `regolith-time` | L1 | `Instant`, `Ticks` with serial-number ordering, clock kinds, `ClockTree`, events, windows, waveform records | IC-TIME | T31 | 0.1 |
+| `regolith-uncertain` | L2 | `Band<Q>` affine forms over sources with identity (box, disc, fresh), propagation, kinks, accessors `.nominal .wc .sens .stat .q`, distributions, drift, the K5 E1 narrowing predicate, the K35 `hil_debt` formula | IC-BAND | T03 | 0.1 |
+| `regolith-syntax` | L2 | the one lexer, lossless CST, AST lowering, keyword-table registration and merge, word classes, retired-spelling rewrites, `fmt`, the K7 semantic-hash normaliser, the K34 term grammar | IC-LEX, IC-CST, IC-AST, IC-FRONTEND | T08, T09 | 0.1 |
+| `regolith-records` | L2 | record schemas: part-identity header, material, medium, boundary, capability row, instrument row, `plant_terms` facet section; schema validation | IC-RECORDS-SCHEMA | T33 | 0.1 |
+| `regolith-store` | L2 | content-addressed blob store `.lithos/store`, blob refs `{sha256, bytes, uri}`, `gc` with the CANON K21 pin rule | IC-STORE | T06 | 0.1 |
+| `regolith-proto` | L2 | `proto` and `wave` records with owner-checked layers | IC-PROTO | T33 | 0.1 |
+| `regolith-profile` | L3 | the numeric profile v1: pinned routines (Van Loan expm, Krawczyk, interval solve, PWL regions, quantiles, interval DFT, table interpolation), precision per member, the profile version string | IC-PROFILE | T11 | 0.1 |
+| `regolith-sym` | L3 | expression trees in canonical form, exact differentiation, substitution, guarded rewrites, Euler-Lagrange, Hamilton, Legendre, first-order reduction, linearisation with the trusted residual bound, `root_of`, fuel | IC-SYM | T12 | 0.1 |
+| `regolith-structured` | L3 | unit-carrying vectors and matrices, the structure lattice, Lie groups `rot2 rot3 pose sphere`, the frames forest | IC-STRUCT | T31 | 0.1 |
+| `regolith-carry` | L3 | the `.lart` file (header, sections, canonical print), the kinds registry `registry/kinds.toml`, the acceptance matrix, integrity and freshness | IC-CARRY | T05 | 0.1 |
+| `regolith-lti` | L4 | `Tf<S>`, `Tf<Z>`, `Ss` with band entries, discretisation, Routh-Hurwitz and Jury certificates, closed-loop certificate, the transform definitions, interval DFT, `discrete_plant` (the K4 galena view) | IC-LTI | T13 | 0.1 |
+| `regolith-network` | L4 | kind-typed MNA, exact `net.tf(a, b)`, PWL regions under a cap, DC solve, trapezoidal stepping for producers | IC-NET | T14 | 0.1 |
+| `regolith-checkers` | L4 | Krawczyk, interval solve, Riccati residual, outward Cholesky, closed-loop certificate, fit recheck (K5 E1), certificate kinds; Krawczyk and root isolation at v0.5 | IC-CHECK | T11 | 0.1 |
+| `regolith-tir` | L4 | name resolution, the typed IR over the type spine, `use` resolution and freshness, noise-symbol creation | IC-TIR | T10 | 0.1 |
+| `regolith-sched` | L4 | SRP ceilings, response-time analysis bounded by the deadline, data age, the stack bound | IC-SCHED | T32 | 0.1 |
+| `regolith-query` | L4 | the total `select` engine, `any_of`, `explain` | IC-QUERY | T32 | 0.1 |
+| `regolith-scenario` | L4 | the shared `test` grammar core, test levels (`sim`, `twin`, `bench` for results), the fault registry, the verdict enum, the `T` codes shared with lithos-sim and bench | IC-SCENARIO | T34 | 0.1 |
+| `regolith-obligation` | L5 | claims, outcomes, the grade chain, terms and retire levels, waivers and ceilings, the ledger join, K32 staleness, K33 re-derivation, K36 cycle check, K35 debt, K5 G1 transfer grade, the ladder print | IC-LEDGER | T15 | 0.1 |
+| `regolith-lsp` | L5 | diagnostics, go-to-definition, hover with spine type and unit, fix-its over `syntax`, `tir` and `diag`; embedded by each product binary as `<prod> lsp` (IP-9) | IC-LSP | T39 | 0.3 |
+| `lithos-io` | L5 | the single writer of every file: `derived/`, `.view`, `lithos.lock` (write protocol, advisory lock, temp-and-rename, merge driver), release records, store blobs | IC-IO | T17 | 0.1 |
+| `magnetite` | L5 | manifest grammar `lithos.toml`, package resolution by path and hash, `[toolchain]`, `[adapters]`, keys; a read-only resolver for products (IP-5); returns lock entries as data, never writes (IP-11) | IC-MAGNETITE | T18 | 0.1 |
+| `lithos-cli` | L7 | the `lithos` binary: core verbs (v0), evidence verbs (v0.5, with `test --level sim` and `identify` in v0), the workspace join, release record, key management | -- | T19 | 0.1 |
+| `lithos-conformance` | L7 | the case runner: executes `lithos check --format json` (or `lithos test`) in each case workspace and compares against `expect.toml`; not installed with the toolchain | -- | T30 | 0.1 |
+
+IP-11: `magnetite` depends on `regolith-hash` and `regolith-diag` only; it returns lock entries as data and the caller writes them through `lithos-io`. Rationale: products read packages through `magnetite` (IP-5), so `magnetite` must not pull the writer into a product's dependency set.
+
+## 14.1.4 Product crates (IP-1)
+
+Every product crate depends on regolith crates, `lithos-protocol`, `lithos-io` and the read-only `magnetite` resolver; never on another product's crates, a producer, `lithos-sim` or `lithos-cli` ([14.2](14_2_dependency_dag_and_layers.md)).
+
+| Product | Binary crate | Internal crates (in build order) | Spec | Tasks |
+|---|---|---|---|---|
+| quartzite | `qz` (`check`, `build`, `test`, `flash`, `lsp` at 0.3) | `quartzite-front` (keyword table and `impl FrontEnd`, part and board profile compiler `.qzp`, stage 0-2 bindings), `quartzite-mid` (stages 3-6: context graph, QMIR, HAIR, LIR), `quartzite-emit` (stages 7-9: emit C, link, binary verifier, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`) | [quartzite](../../quartzite/README.md), stage table [s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) | T21, T22, T23 |
+| galena | `gln` (`check`, `build`, `test`) | `galena-front` (keyword table, stages 0-2 bindings), `galena-ir` (galena IR, its normative semantics, domains, crossings, register maps, protocols, properties), `galena-emit` (SV view, constraints, `rtl_netlist`, the Yosys / nextpnr / ecppack first-party flow driver) | [galena](../../galena/README.md) | T26, T44 |
+| cuprite | `cup` (`check`, `export`) | `cuprite-front` (keyword table, stage 0-2 bindings, facet parsing), `cuprite-board` (board model, netlist, rails, power modes, ERC rows, case space, interface protocols), `cuprite-obligations` (sense chains, `SenseChain@1`, `DutyMaxAllowed@1`, `Obligation@1` rows, dead-time rows, K37 rows, the plant composer, `Plant@1`), `cuprite-interchange` (KiCad export and compare, manufacturing hand-off, views) | [cuprite](../../cuprite/README.md) | T20, T45 |
+| hematite | `hem` (`check`) | `hematite-syntax`, `hematite-skeleton`, `hematite-tol`, `hematite-mates`, `hematite-checks`, `hematite-process`, `hematite-carries`, `hematite-views` (contents and order: [hematite 18](../../hematite/HEMATITE_SPEC_part3.md)) | [hematite](../../hematite/HEMATITE_SPEC.md) | T27 |
+| fluorite | `flu` (`check`) | `fluorite-kinds`, `fluorite-syntax`, `fluorite-model`, `fluorite-media`, `fluorite-thermal`, `fluorite-hydraulic`, `fluorite-surge`, `fluorite-demand`, `fluorite-carries`, `fluorite-views` (contents and order: [fluorite 11.1](../../fluorite/FLUORITE_SPEC_part3.md)) | [fluorite](../../fluorite/FLUORITE_SPEC.md) | T28 |
+
+The affine engine is the crate `regolith-uncertain` in every specification (one engine, one crate name; hematite 18 and lithos 4.10 spell it so).
+
+## 14.1.5 Simulator and producer packs
+
+| Crate | Layer | Contents | Task | Ships |
+|---|---|---|---|---|
+| `lithos-sim` | L6 | event kernel, cosim master, shrinker, `host` backend, `TestResult@2`, `Trace@1`, `counterexample`, `coverage` records | T24 | 0.1 |
+| `lithos-sim-verilator` | L6 | Verilator process adapter (`verilator` backend) | T25 | 0.1 |
+| `lithos-sim-renode` | L6 | Renode process adapter (`renode` backend) | T25 | 0.2 |
+| `test-only/lithos-sim-simavr` | none (separate workspace) | AVR instruction-level backend over simavr, GPL-3.0-or-later, speaks the cosim wire over stdio | T41 | CI only, never released |
+
+Producer packs (IP-2). Each pack is one binary implementing the producer protocol (IC-PRODUCER); each producer id is answered by exactly one pack. Producer ids are the spellings the specifications use in `derived <producer id>(..)`.
+
+| Pack crate | Producer ids | Consumers | Tier (toolchain) | Licence note | Task |
+|---|---|---|---|---|---|
+| `feldspar-stats` | `feldspar.stats.fit` (`Fit@1` with serials, spent, covered box, for `lithos identify`) | every product's `identify` | v0 (0.1) | MIT | T29 |
+| `feldspar-net` | `feldspar.network.dc_op`, `feldspar.network.ac_result` (cuprite), `feldspar.network.op_point` (fluorite `NetworkOp@1`), `sim.transient` (cuprite SPICE `trace`) | cuprite, fluorite | v0 (`dc_op`, `ac_result` 0.1; `op_point` 0.2); `sim.transient` v0.5 | MIT | T29, T36 |
+| `feldspar-cad` | `feldspar.cad.step` (`Body@1`: STEP read, face table with probe points, surface ids) | hematite | v0 (0.2) | MIT binary dynamically linking OCCT (LGPL-2.1) | T35 |
+| `feldspar-mech` | `feldspar.mech.mass_props` (`MassProps@1`), `feldspar.mech.eom` (`Dynamics@1` from an assembly, graded `model_derived`) | hematite | v0 (0.2) | MIT; OCCT or Manifold | T35 |
+| `feldspar-fea` | `feldspar.fea.linear_static` (`FeaResult@1`, graded), `feldspar.fea_lite` (v0.5) | hematite | v0 (0.2) | MIT; CalculiX and Code_Aster run as separate processes, never linked | T35 |
+| `feldspar-tol` | `feldspar.tol.monte_carlo` (`TolResult@1`) | hematite | v0.5 (0.3) | MIT | T35 |
+| `feldspar-alloc` | `feldspar.alloc.choose`, `feldspar.alloc.tolerances` (`Allocation@1`) | hematite | v0.5 (0.3) | MIT | T35 |
+| `feldspar-media` | `feldspar.media.envelope` (`PropertyEnvelope@1`) | fluorite | v0 (0.2) | MIT binary linking CoolProp (MIT); never linked by a compiler | T36 |
+| `feldspar-trace` | `feldspar.hydraulic.trace` (method of characteristics), `feldspar.thermal.trace` (RC) | fluorite | v0 (0.2) | MIT | T36 |
+| `feldspar-lti` | the producers of quartzite 34: eigenvalue and Riccati solves, `gains.*`, `lyapunov`, `roots`, `filter_coeffs` | quartzite s34 | v0.5 (0.3) | MIT | T38 |
+| `feldspar-linalg` | condition numbers and bounded pseudo-inverse (`cond(A) <= k`) | quartzite s09 | v0.5 (0.3) | MIT | T38 |
+| `feldspar-sym` | `feldspar.sym.solve`, heuristic simplification and integration, `generated_source` | quartzite, hematite | v1 (later) | MIT | T38 |
+| `feldspar-cfd` | `feldspar.cfd.wrap` | fluorite | later | MIT wrapper; solver as a process | T36 |
+
+The pack name `feldspar-fe` used in older text is retired: its FEA, geometry and mass-property jobs are `feldspar-fea`, `feldspar-cad` and `feldspar-mech`, at the tiers of the hematite cut ([hematite 16.1](../../hematite/HEMATITE_SPEC_part3.md)). A cuprite loss producer is a v1 item of the cuprite cut ([cuprite 7.21](../../cuprite/7_21_v0_cut_and_tiers.md)) and has no pack before then.
+
+## 14.1.6 Std data packages
+
+Packages are directories with a manifest, rows pinned by hash, each imported row carrying `source` (no compiler ships a number; no NEC, IEC or IPC table text ships, decision Q6). They ship inside the toolchain install and are covered by `[toolchain].build` (decision Q188). Owner task T37 unless named.
+
+| Package | Contents | Consumers | Ships |
+|---|---|---|---|
+| `std.materials` | `Material@1` schema (regolith-owned, CANON K39) and illustrative `.assumed` rows | hematite, fluorite | 0.1 schema, 0.2 rows |
+| `std.tol.iso`, `std.fasteners` | ISO 286 and ISO 2768 rows, fastener rows, each with the licensed-copy note | hematite | 0.2 |
+| `std.bearings` | bearing facets | hematite | 0.3 (v0.5) |
+| `std.media`, `std.pumps`, `std.fittings`, `std.meters`, `std.valves`, `std.jedec`, `std.faults.fluorite`, `std.sites` | fluorite data rows (fluorite 11.1 item 11) | fluorite | 0.2 |
+| `std.instruments` | instrument rows (CANON K5) | every bench flow | 0.2 |
+| `std.tables` | supply-event tables (`std.tables.dc24`) and other public tables | cuprite | 0.1 |
+| `std.process` | capability rows | hematite | 0.2 |
+| `std.policy.*` | opt-in policy packs (`std.policy.derating`) | cuprite | 0.1 |
+| `std.control` | the CANON K28 spec (`PidCfg`, `PidState`, `clamp`, `back_calc`, `rate_limit`, `limiter`, `SatFace`) as regolith-checked sources; quartzite ships the impl in its std | quartzite | 0.1 (spec + qz impl) |
+| `std.mech` | CANON K48 moment and mechanical std module | hematite, quartzite | 0.2 |
+
+## 14.1.7 Conformance tree (IP-4)
+
+```
+conformance/
+  README.md                          case format, how to add a code, parity suites
+  quartzite/<code>_<slug>/           one case per quartzite code (cards: ../../quartzite/cards/CARDS.md)
+  galena/<code>_<slug>/              one case per galena code
+  cuprite/<code>_<slug>/             one case per cuprite code
+  hematite/<code>_<slug>/            one case per hematite code
+  fluorite/<code>_<slug>/            one case per fluorite code
+  lithos/<code>_<slug>/              one case per R, T, M and P code (kernel, tests, workspace, producers)
+  lithos/hash/vector_01.json         the K8 hash test vector (S-Q281)
+  lithos/slice_bldc/out_<n>/         the eight expected outputs of the vertical slice (14.5)
+  <product>/_fixtures/<name>/        shared fixtures several cases of one product name (11.11); never a case
+  parity/<suite>/                    parity corpora; parity/engines.toml pins every oracle version
+  profile/                           the numeric-profile golden corpus (bit-identity gate)
+```
+
+A case directory holds `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; no diagnostic of that code), `expect.toml` and `card.md`. The `expect.toml` fields are fixed ([lithos 11.11](../11_testing/11_11_conformance_suite.md) owns the schema); the annotated copy below is the quartzite card stanza of `Q25508 nonfinite_into_state`, shown as text because every case has exactly one stanza and the card holds it:
+
+```text
+# case: conformance/quartzite/Q25508_nonfinite_into_state/
+schema = 1
+code = "Q25508"
+slug = "nonfinite_into_state"
+emitter = "quartzite"            # product, or "kernel(ledger_join)", or a K6a role
+stage = 2                         # the code's stage digit (CANON K30)
+[[refuse]]
+at = "src/main.qz:4:26"           # file:line:col of the primary span, relative to refuse/
+message_contains = ["q_ref", "to(f32, .check)"]
+witness = {}                      # structured witness fields the code defines
+[accept]
+allow = []                        # codes tolerated in accept/
+```
+
+A case passes when the refuse run emits exactly one diagnostic with that code at `at`, whose message contains every `message_contains` entry and whose witness fields match, and the accept run emits none of that code. A code emitted by a role (the K6a commit owner, a reader) has one case per product that can fill the role (CANON K3). A cross-product code (the K3 absence codes, `R26205 carry_cycle`, `R26310 proof_stale`, `R26204 proof_hand_written`) has a two-product workspace under `refuse/` and `accept/`, or one product's workspace with a `proofs` fixture (lithos 11.11); a `T` code names a `lithos test` run with a seed in a `[run]` table (`verb = "test"`, `level`, `seed`). The registry build fails when a registered code has no case (`tools/conformance_lint.py`). The test chapter ([11 Testing](../11_testing/README.md)) owns the runner semantics and the parity suites; this section fixes the paths.

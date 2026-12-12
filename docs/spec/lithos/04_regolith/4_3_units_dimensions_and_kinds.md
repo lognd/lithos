@@ -1,0 +1,55 @@
+Up: [4. regolith](README.md) | Prev: [4.2 Number model](4_2_number_model.md) | Next: [4.4 The affine engine and the two bounds](4_4_affine_engine_and_two_bounds.md)
+
+## 4.3 Units, dimensions and the kind lattice
+
+`regolith::units` is the single unit table (CANON K22). Every front end, every importer and the carry reader tokenize unit literals with it; no product keeps a second table. The table is one data file, `crates/regolith-units/data/units.toml`, loaded once per kernel build; its header carries the provenance line `seeded_from: github.com/lognd/cadetta@<commit>` (the table was seeded from that unit kernel; lithos has no cadetta dependency). Products contribute kind and unit rows as fragments under their own crates (4.1); the merge refuses a duplicate symbol. A unit symbol not in the table is `R25313 unit_unknown`.
+
+**Dimension** is a vector of rational exponents over the bases:
+
+| Base group | Bases | Note |
+|---|---|---|
+| SI | m, kg, s, A, K, mol, cd | rational exponents, so `V/sqrt(Hz)` is a dimension |
+| Angle | rad | `Hz` has angle exponent 0, `rad/s` has +1; a mismatch is `R25314 angle_exponent_mismatch` |
+| Count | `Sa`, `count`, `cycles`, `levels`, `bit` | `Sa` is the sample base; `fs` is the view `1/ts`; `levels` counts logic levels, a dimensionless measure of combinational depth |
+| Extensible | registered per kernel version (`op`, `currency`) | a product may add a base through its table |
+
+**Kind** (a quantity kind; not the type-theory kind, the type of a type) separates quantities of equal dimension that must never mix. The lattice (a partial order: some pairs rank, some do not) is extensible per kernel version: products register kinds such as `stress` or `Ticks<tim6>`, and the registry closes when the kernel is built.
+
+| Kind family | Members | Allowed cross-member operations |
+|---|---|---|
+| Work-like | `torque` (`N*m`), `energy` (`J`) | none; `.to(J)` only where one radian is meant |
+| Temperature | absolute (`degC`, `K`), delta (`ddegC`) | absolute - absolute = delta; absolute + delta = absolute |
+| Pressure | absolute (`Pa`, `bar`, `psi`), delta (`dPa`, `dbar`, `dpsi`), gauge (`Pag`, `barg`, `psig`) | gauge to absolute only through `boundary.p_ref` |
+| Frequency | `Hz` (cycles per second), `rad/s` (angular) | `.to([rad/s])` multiplies by an exact `2*pi rad` |
+| Amplitude | `rms`, `peak`, `pk_pk` | `.to(rms, .sine)` and similar named waveform factors, the same `.to(kind, method)` form as voltage kinds |
+| Voltage | `Vdc`, `Vrms`, `Vpk`, `Vln` (line to neutral), `Vll` (line to line) | `.to(kind, method)` only: `.to(Vln, .balanced(3))` divides by an exact `sqrt(3)` enclosure, `.to(Vpk, .sine)` multiplies by `sqrt(2)`; a mismatch is `R25311 voltage_kind_mismatch`; plain `V` is the kind-free form a facet row may carry |
+| Impedance | `Band<Z>`: complex, affine in its sources, indexed by frequency over a declared support `f_lo..=f_hi` | `+`, `-`, `*`, `/` and series or parallel combination only where the frequency supports overlap; the result's support is the intersection; disjoint supports are `R25312 impedance_band_mismatch` |
+| Ratio | linear, `dB` view, `dBV`, `dBm` | `.db(ref:)`, `.linear()`; at most one referenced term in a sum (`R25206 db_in_sum`) |
+| Flow coefficient | `Cv`, `Kv` | `.to(Kv)` |
+| Flow | volumetric, standard volumetric | the standard form is refused without declared reference conditions (`R25301 kind_mismatch`, note `reference_conditions`) |
+| Standard volume | `Nm^3` (normal cubic metre, kind `standard_volume`, dimension `m^3`), so `Nm^3/h` is a standard volumetric flow | `Nm^3` is one whole unit symbol, looked up before the prefix split, so `Nm` alone is not a unit symbol (torque is written `[N*m]`) (grammar.ebnf.md `<UNIT>`); conversion to `m^3` or to mass needs declared reference conditions (`R25301 kind_mismatch`, note `reference_conditions`; in fluorite `F50201 flow_reference_missing`) |
+
+Rules:
+
+- **Absolutes do not scale.** `2 * 80degC` and `80degC + 60degC` are errors (`R25303 absolute_in_delta_position`). Only differences of absolutes are deltas.
+- **Equal dimension and kind compare.** Units whose dimension and kind match compare and add after exact scaling: `V/ohm` against `mA`, `V*A` against `W`. Unequal dimensions in a sum or comparison are `R25301 kind_mismatch`, printed with both exponent vectors (every kind fixes its dimension; decision Q286).
+- **No bare kind-ambiguous types.** `Hz` alone as a type is `R20102 kind_ambiguous_type`; write `[Hz]<u32>` or `[rad/s]<f32>` with the kind explicit. An angle without a unit is `R20103 angle_untyped`; a rotation without a representation is `R20104 rotation_representation_missing`.
+- **Angle exponents are checked.** An angular rate passed where a cyclic frequency is expected (or the reverse) is `R25314 angle_exponent_mismatch`; an operation that drops the exponent (`rpm * m` against `m/s`) is `R25304 angle_exponent_lost`, whose fix-it is `.tangential(r)`, the regolith call that consumes one radian explicitly (CANON K22).
+- **One Fourier convention.** The continuous-time transform is defined in `Hz` (`exp(-j*2*pi*f*t)`). No product defines another (4.9 `lti`, Transforms).
+- **Prefixes and the symbol list.** The symbols the front ends resolve are listed in `registry/units.tsv` (symbol, kind, prefix family); units.toml contains at least them. SI prefixes `y z a f p n u m k M G T P` apply to a symbol of family `si`, binary prefixes `Ki Mi Gi Ti` to `bit` and `B`; there is no `c`, `d`, `da` or `h` prefix (`cm` is a whole symbol; `d` is the day and the delta marker). A whole symbol shadows its prefix split (`min`, `cd`, `dB`, `mil`), so no symbol has two readings.
+- **Prefixes are case-sensitive; time units are fixed.** `mohm` is milliohm and `Mohm` megaohm, `mV` millivolt and `MV` megavolt; the case decides and a wrong case is a unit error (`R25313 unit_unknown`, or `R25301 kind_mismatch` at the use), never a coercion. The time units are `ns us ms s min h d` with `d` exactly 86400 s; `m` is never a minute.
+- **A leading `d` on a pressure delta is a kind marker, not SI deci.** `dbar` and `kdPa` are pressure differences; `kdPa` is kilo-delta-pascal, never a deci-prefixed unit.
+- **Log units are views.** `dB` is dimensionless; `x.db(ref: 1V)` is a `dBV` view over a `V` quantity. A `dB` view added to a linear ratio is `R25309 db_ratio_mixed`.
+- **Voltage kinds are facility facts.** A three-phase source states `v_ll` or `v_ln` and a waveform states `rms` or `pk`; a 480Vll bus read where `Vln` is expected is the facility analogue of a unit error and is refused, never coerced. The family is shared: cuprite registers the port fields that carry it, and hematite and fluorite read it for motor and heater loads.
+- **Complex bands are shared.** `Band<Z>` serves cuprite (PDN, filters, cable impedance), hematite (mechanical impedance, `Band<N*s/m>` over frequency) and fluorite (acoustic and hydraulic impedance); no product defines its own complex band.
+- **Leaving and entering the unit system.** `x.value_in(u)` is the number of `u` in `x`, in `x`'s representation; `x.value_in(u, <rounding>)` where the scale is not exact or the result is not representable in the integer or fixed-point value it lands in (`x`'s representation, or a galena `params` integer, galena 6.4) (the rounding words of the reading language: quartzite 8.1, galena 6.2); `u.of(r)` is `r` units of `u`. These are the explicit exits and entries; formatting and literal compares stay in units.
+
+```fluorite
+boundary { p_ref: 101.3kPa source "site survey", }
+const p_tank = 250kPag;                         // gauge kind
+const p_abs = p_tank.absolute_from(boundary.p_ref);
+const dt = 85degC - 60degC;                     // 25ddegC, a delta
+require margin: t_max + 5ddegC <= 90degC;       // delta + absolute is the one mixed form
+```
+
+Expected diagnostics: none. Writing `p_tank + 101.3kPa` would be `R25302 gauge_absolute_mixed`; writing `85degC + 60degC` would be `R25303 absolute_in_delta_position`.

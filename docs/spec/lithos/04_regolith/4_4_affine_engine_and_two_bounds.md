@@ -1,0 +1,95 @@
+Up: [4. regolith](README.md) | Prev: [4.3 Units, dimensions and the kind lattice](4_3_units_dimensions_and_kinds.md) | Next: [4.5 The type spine](4_5_type_spine.md)
+
+## 4.4 The affine engine and the two bounds
+
+The `uncertain` module (crate `regolith-uncertain`, interface contract IC-BAND, 4.10) is the engine behind every `+/-`, every `.tol(..)`, every `+/- auto`, every float error bound, every cycle-count range and every measurement uncertainty. They are one mechanism. Every product calls it; no product implements its own affine arithmetic.
+
+### Representation
+
+In plain words: a value with a tolerance is stored as its nominal plus one term per named source of error, so the same source read twice can cancel. A `Band<Q>` is `x0 + sum_k a_k * e_k + r * e_fresh` in the unit of `Q`, plus a kink list (a kink is a point inside a source's range where `min`, `max`, `abs`, saturation or rounding changes branch, so the band is not affine there; table below). `x0` and every `a_k` are exact. Each `e_k` is a named source variable. An interval is a band with one fresh source.
+
+| Source form | Domain | Produced by |
+|---|---|---|
+| box | `e_k` in `-1..=1` | `x +/- d`, `x.tol(-a, +b)` (asymmetric bounds shift `x0` and scale `a_k`), `+/- H7` |
+| disc | `(u, v)` with `u^2 + v^2 <= 1` | positional tolerance, a radial runout |
+| fresh | one new variable, no identity | a plain interval `lo..=hi`, a nonlinear remainder, a float rounding step |
+
+A source has an identity, a bound `t_k`, and optionally a distribution. The identity is the pair (instance path of the object that carries the value, declaring site): one part instance, one lot field of one instance, or one `tolerance` declaration is one source wherever it is read; two instances of one facet are two sources. That is how a shared reference voltage cancels in a ratiometric reading without a correlation statement. An `unmodelled` term of the obligation spine (4.6, CANON K9, K34) is a source of the same kind, so its coefficient in a claim observable is the `dObs/ds_k` that `hil_debt` reads (CANON K35).
+
+### Propagation
+
+| Operation | wc (affine) | Sensitivity pass |
+|---|---|---|
+| `+`, `-`, scale by exact | coefficients add exactly; shared sources cancel | derivative slots add |
+| `*`, `/`, `sqrt`, `exp`, smooth functions | first-order affine term plus a remainder bound into a fresh variable, marked conservative | dual-number pass at nominal (one evaluation that carries each value's rate of change beside it), one derivative slot per source |
+| any partial operation (`/`, `sqrt`, `log`) whose operand band leaves the operation's domain | `R25414 operand_outside_domain` (never a finite enclosure) | the same refusal |
+| `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of both branches as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
+| `correlated { a, b }` | no effect: `a` and `b` stay independent in `.wc` (lot correlation is a statistical statement); a worst-case cancellation needs one physical source (a matched-network facet with a `ratio_tol` field, or one part read twice) | one fully correlated term: the group's partials add before squaring |
+| conversion to a representation | the rounding word's error enters as a fresh source | none (no distribution) |
+
+Containment is the engine's one correctness property and a kernel test: for every expression of the engine's conformance corpus and every vertex of its source box and every point of a pinned 4096-point Philox sample of its interior (seed in the case file), the expression evaluated exactly at the vertex lies inside `band.wc()` (4.10, IC-BAND).
+
+### Accessors
+
+| Accessor | Computation |
+|---|---|
+| `.nominal` | `x0` evaluated with every source at nominal (the asymmetric shift included) |
+| `.wc` | `x0 +/- (sum_k \|a_k\| + sum_disc sqrt(a_u^2 + a_v^2) + \|r\|)` as `lo..=hi`; marked conservative when any remainder or kink hull was taken; the disc square root is enclosed outward by the profile |
+| `.sens` | `s_k = (dy/dx_k) * t_k` for every source, ordered by `\|s_k\|`, kinks listed |
+| `.stat(k sigma)` (k standard deviations) | `k * sqrt(sum_g (sum_{j in g} (dy/dx_j) * sigma_j)^2)` over correlated groups `g` (singletons for independent sources); `sigma_j = t_j / k_j` for `norm(k_j sigma)`, `t_j / sqrt(3)` for `uniform`; admitted only when every source is symmetric (`R25411 ksigma_on_asymmetric`, fix-it a quantile, for example `.q(99.87%)`) |
+| `.q(p)` | the `p` quantile of the value; inline only when every source is `norm` (sum form) or every source is `lognorm` (product of powers), from the pinned quantile functions (4.7); otherwise it reads a `feldspar-stats` value carry |
+
+The fresh remainder of a nonlinear step has no distribution. `.stat` is the first-order model by definition and excludes it, and the report prints the remainder magnitude beside the statistical band as `linearization_error`. A bare `.nominal` in a proof position is `R25413 nominal_in_proof` (decision Q78: refused, not graded).
+
+**Distributions.** The distribution set is closed and is a numeric profile member (4.7); adding a distribution is a profile bump.
+
+| Spelling | Meaning | Symmetric |
+|---|---|---|
+| `~ norm(k sigma)` | gaussian with `sigma = t / k`, truncated at the written bound | yes |
+| `~ lognorm(k sigma)` | lognormal in the log of the value, truncated at the written bound | no |
+| `~ uniform` | uniform over the written bound | yes |
+| `~ trunc(norm(..), lo..=hi)` | a distribution truncated to a narrower interval inside the bound | when the interval is centered |
+
+Every distribution is truncated at the written bound, so declaring one never changes `.wc`. `gauss(..)` is a retired spelling (`R10318 retired_distribution_word`, fix-it `norm(..)`). Fitting a distribution to data, Monte Carlo (many runs with random inputs), Sobol indices (the share of the output spread each input causes) and FORM (the first-order reliability method, a fast estimate of the chance of failure) are `feldspar-stats` producers: each emits a value carry, lockable with `lithos lock`, and its result is graded, never proved. Parameter fits for `lithos identify` ship in v0; Monte Carlo, Sobol and FORM ship in v0.5.
+
+### The two bounds
+
+The two bounds are a `Band`'s worst-case interval `.wc` and its statistical band `.stat` (`.q` is the quantile form of the second). Which bound a claim compares sets the claim's posture on the evidence lattice ([2.4.3](../02_boundaries/2_4_interface_catalogue.md)); a bound is not a posture.
+
+| | `at wc` (default) | `at rss(k sigma)` | `at q(p)` |
+|---|---|---|---|
+| Compares | `.wc` interval against the limit | `.stat(k sigma)` band, shifted by the bound-only terms, against the limit | `.q(p)` against the limit |
+| Outcome and grade | `proved`, `refuted(witness)`, or `unproved` with the straddling interval (4.2) | grade `estimated` (posture `statistical(k sigma)`), never `proved` | grade `estimated` (posture `statistical(q(p))`), never `proved` |
+| Requires | nothing beyond bounds | a distribution on every tolerance source (`R25409 stat_without_distribution`); every source symmetric (`R25411 ksigma_on_asymmetric`) | a distribution on every source (`R25409 stat_without_distribution`) |
+| Refused when | never | a kink is not waived with `assumed(rss_kink, because:, expires:)` (`R25408 rss_kink`); the claim is `hard_limit` or a `Stat` reaches a bound position (`R25407 rss_on_hard_limit`); `k sigma` is missing (`R25412 rss_confidence_missing`) | the claim is `hard_limit` (`R25407 rss_on_hard_limit`); the sources mix distribution families and no `feldspar-stats` carry is used (`R25409 stat_without_distribution`) |
+| Witness | the vertex of the source box that violates, evaluated exactly; when the band is marked conservative and no vertex violates, the row is `unproved`, never `refuted` | the top sensitivities and the worst-case value printed beside | the top sensitivities and the worst-case value printed beside |
+
+**Bound-only terms.** A noise symbol is a tolerance source when it is a toleranced dimension written `~ dist`. A material-row interval (`alpha`) and an operating-point set (`over boundary.temp_op`) are bounds, not distributions: they are not tolerance sources, never raise `R25409 stat_without_distribution`, and enter `at rss` as an interval shift. The `at rss` band is `x0 +/- .stat(k sigma)` summed (interval addition) with the enclosure of the bound-only terms, so a shift `lo_s..=hi_s` gives `x0 + lo_s - stat .. x0 + hi_s + stat`; `.wc` already contains them. `R25409 stat_without_distribution` applies to tolerance sources only ([hematite 4.3](../../hematite/HEMATITE_SPEC.md) works one case).
+
+A statistical grade is admitted only where the claim reads no `hard_limit` field and the workspace policy names the grade for that claim.
+
+- **Hard limits.** A schema marks a field `hard_limit`. The flagged fields of v0 are a closed list: in a cuprite part facet, every `abs_max` row of `ratings` (pin and part-level; cuprite 7.3); in a hematite `Material@1` record, the strength fields `yield_strength`, `ultimate_strength`, `bearing_yield`, `bearing_ultimate`, `shear_yield` and `shear_ultimate` (hematite 12.1); fluorite, galena and quartzite flag none in v0 (fluorite CUT-FL-5). A claim whose expression reads one is a hard-limit row (2.4.3): the kernel refuses `at rss` on it, and the release refuses a simulated, attested or unproved closing of it. `hard_limit` is a schema flag on a facet or record field, never a carry (CANON K10 reads it for `unsafe_to_excite`).
+- **No mixing.** `a.wc + b.stat(3sigma)` is `R25410 stat_mixed_with_wc`. The bound is chosen at the accessor or the claim and nowhere else. There is no program-wide switch.
+- **Yield form.** `yield(expr) >= p at rss(k sigma)` evaluates the first-order gaussian model and grades `estimated` (posture `statistical(k sigma)`); `at q(p)` is the form for an asymmetric source. The printed tail rounds toward the refuting side.
+- **Storage.** Carries store sources as `affine` records (identity, bound, distribution) and enclosures as `enclosure lo..=hi`. A `Stat` is a report value and is never stored.
+
+```cuprite
+part u1: ldo { vout: 3.3V +/- 1.5% ~ norm(3sigma) source "datasheet table 7.5", }
+const r_top = 100kohm +/- 1% ~ norm(3sigma);
+const r_bot = 47kohm +/- 1% ~ norm(3sigma);
+correlated { r_top, r_bot }                           // one reel, one lot
+const v_adc = u1.vout * r_bot / (r_top + r_bot);      // Band<V>
+require adc_range: v_adc.wc.within(0V..=1.2V);        // proved or refuted
+require adc_typ: v_adc.stat(3sigma).within(1.0V..=1.1V) at rss(3sigma);   // statistical(3sigma)
+require clamp: max(v_adc, 0V) <= u2.ain_abs_max;      // hard_limit: wc only
+```
+
+Expected diagnostics: none (the three claims resolve; `adc_typ` grades `estimated`). Writing `at rss(3sigma)` on `clamp` would be `R25407 rss_on_hard_limit` (`ain_abs_max` is a `hard_limit` field); dropping `~ norm(3sigma)` from `r_bot` would make `adc_typ` `R25409 stat_without_distribution`.
+
+### Narrowing (CANON K5 E1)
+
+A fit narrows an `estimated` or `model_derived` band inside the old band widened by instrument resolution and the serial hull (CANON K5 E1); it never widens one, never moves one outside that enclosure, and never narrows a `measured` interval or a `valid` box (the one `identify` rule, [lithos 10.1](../10_tools/10_1_lithos_cli.md), Identification) and never rewrites the past. The rule is CANON K5 E1 (monotone narrowing) with K17 (serials): a `#fit=n+1` band for term `k` must lie inside the old band widened by the instrument resolution and the serial hull, pointwise over the fit's `covered_box`; outside `covered_box` a reader sees the pre-fit band; a short fit narrows nothing. The kernel implements it as one predicate, `regolith_uncertain::narrows_ok` (IC-BAND, 4.10), called by `lithos identify` before a `Fit@1` is written and by the ledger join when it reads one. A breach is `R26330 narrow_not_enclosed` and the verdict `fail(model_fault)` lands on the plant envelope, never on a controller claim; a fit outside the plant's `valid` box is `R26326 fit_escapes_envelope`; a fit with `serials < min_serials` is written with `R26331 fit_serials_short` and narrows nothing (CANON K17). A structure change inside a `#fit` chain is `R26329 structure_change_in_fit_chain`: a new structure is a new subject related to the old by `encloses` (4.6, Relations).
+
+**Correction (authored generation).** When a bench result refutes a term's band (`R26330 narrow_not_enclosed`, or `fail(model_fault)` on the plant envelope), the author corrects the row in source and publishes it as the next generation with `corrects`: `l_phase: param on drive_a.l = band(31uH..=34uH) source("bench serials 0001-0003") retire: identify(rl_step) corrects #fit=2 because "datasheet band refuted";` (the CANON K34 term with its `corrects` suffix). The kernel writes `#fit=n+1` with `origin: authored`, `corrects: n` and the hashes of the refuting `bench_result` entries in `computed_from`; a correction with no refuting entry on the ledger is `R26346 correction_without_refutation`. E1 is not applied to a correcting generation. Every read site re-pins (`R26332 fit_unpinned`), every claim that read generation n is re-proved, and the corrected term is a leaf of class `authored` until a later `identify` generation with `serials >= min_serials` narrows it.
+
+**Fits and hardware.** A `Fit@1` records the `H_phys` (cuprite 7.12) of the board its captures were taken on. At a read site whose board has another `H_phys` the fit is `stale(hardware)` (`R26005 carry_stale`) and readers see the authored band; `lithos rebind <fit> --because ".."` (lithos 10.1) keeps it by hand (origin `rebound`, leaf class `authored`).

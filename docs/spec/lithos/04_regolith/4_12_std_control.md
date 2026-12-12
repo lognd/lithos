@@ -1,0 +1,65 @@
+Up: [4. regolith](README.md) | Prev: [4.11 The diagnostic registry](4_11_diagnostic_registry.md) | Next: [10. Tools](../10_tools/README.md)
+
+## 4.12 `std.control` specification
+
+CANON K28 places the specification of the control primitives here; quartzite ships the implementation in its std (quartzite s34.0); galena ships none (galena 6.4 rule R5). The specification is the package `packages/std.control`: regolith-checked source holding the types, the update laws below as total functions over exact values, and their lifecycle defaults. An implementation conforms when, on every step, it computes the law below in the order stated; the conformance corpus holds the implementation against this package by the CANON K19 compare modes (fixed point `bitexact`; `f32` as below).
+
+### Types
+
+```text
+type PidCfg<Q, U> = {
+    kp: U/Q,                     // proportional gain
+    ki: U/(Q*s),                 // integral gain
+    kd: U*s/Q,                   // derivative gain
+    ts: derived,                 // the run-line period of the calling context; never a measured dt
+    d_filter: tf<z, ts: ts>,     // derivative filter, unit gain at DC; .identity for none
+    setpoint_weight: SetpointWeight = SetpointWeight(b: 1, c: 1),   // weights on the reference in P and D; the default is the plain error form
+    aw: clamp | back_calc(kb),   // anti-windup kind; kb in 1/s
+    limits: Band<U>,             // the output and integrator bound
+};
+type SetpointWeight = { b: ratio, c: ratio };   // dimensionless weights, each in 0..=1
+type PidState<U> lifecycle { init = .zero; on_nonfinite to init; } = {
+    i: U,                        // integrator
+    e_d_prev: Q,                 // previous derivative error
+    d_state: filter state of d_filter,
+};
+type SatFace = { saturated_pos: bool, saturated_neg: bool };   // the face of a Saturating<T> output
+```
+
+`Saturating<T>` is an output port type whose face is a `SatFace`, one pair of bools per axis, produced by whatever clamps downstream (an allocator, a PWM limit, a current limit). Every integrating state downstream-connected to a `Saturating` output consumes the face through an anti-windup kind, or the program is refused by the language (quartzite `Q26502 saturation_unobserved`). Anti-windup kinds in v0 are `clamp` and `back_calc(kb)`; `conditional` is reserved, and writing it is quartzite `Q26503 aw_kind_reserved` (CANON K28).
+
+### `pid(e, cfg, st, sat [, r: <reference>]) -> U`
+
+Inputs per step `k`: the error `e = r - y`, the configuration `cfg`, the state `st`, the face `sat`, and, only when `setpoint_weight` is not its default `SetpointWeight(b: 1, c: 1)`, the reference `r` (then `y = r - e`). The error form without `r:` is the law with `b = c = 1`; a `PidCfg` whose `setpoint_weight` is not the default called without `r:` is refused by the language at compile time. The law, in this order:
+
+1. `e_p = b * r - y`; `e_d = c * r - y`, with `b = cfg.setpoint_weight.b` and `c = cfg.setpoint_weight.c`.
+2. `p = kp * e_p`.
+3. `d = kd * d_filter.step((e_d - st.e_d_prev) / ts)`; on the first step after `init` or a reset, `st.e_d_prev` is taken equal to `e_d` (no derivative kick).
+4. `u_raw = p + st.i + d`.
+5. `u = clamp(u_raw, limits.wc.lo, limits.wc.hi)`.
+6. `u_applied = limits.wc.hi` when `sat.saturated_pos`, `limits.wc.lo` when `sat.saturated_neg`, otherwise `u`.
+7. Integrator update:
+   - `clamp`: `st.i = clamp(st.i + ki * ts * e, limits.wc.lo, limits.wc.hi)`. `clamp` bounds the integrator to `limits`, not only the output: public stacks differ on which one a clamp means, so the meaning is stated here.
+   - `back_calc(kb)`: `st.i = st.i + ki * ts * e + kb * ts * (u_applied - u_raw)` ([C] K. J. Astrom and R. M. Murray, Feedback Systems, 2nd ed., Princeton University Press, chapter 11, section on integrator windup; vetting: standard control textbook, the back-calculation form is the one taught there).
+8. `st.e_d_prev = e_d`; return `u`.
+
+`pi_aw` is `pid` with `kd = 0` and `aw: back_calc(kb)`.
+
+### `rate_limit(x, up, down) -> U`
+
+State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down * ts, up * ts)`, with `up` and `down` in `U/s`, both positive; return `y` and store it.
+
+### `limiter(x, max, rate, override) -> U`
+
+`max: Band<U>` (the allowed range), `rate: U/s`, `override: optional U` (a driver command; an omitted argument is absent). When `override` is present, `y = clamp(override, max.wc.lo, max.wc.hi)` and the rate state is set to `y` (the driver's command wins at once, still inside `max`); otherwise `y = rate_limit(clamp(x, max.wc.lo, max.wc.hi), rate, rate)`.
+
+### Numeric rules for implementations
+
+- Every product in the laws is computed exactly in a widened type, and each assignment narrows once, rounding to nearest with ties to even and saturating at the target type's range; an implementation whose types cannot hold an intermediate is refused by its language at compile time, never wrapped.
+- A `f32` implementation compares `within n ulp` on non-recurrent observables only, and the integrator, a recurrent state, compares `within(<term>)` against an authored A6 band (CANON K9, K19).
+- `ts` is the period of the run line that calls the primitive, read as an exact rational; a primitive called from a context with no period is refused by its language.
+- Lifecycle defaults are part of the specification: `init` zeroes every state; the program names its resets (`reset_on [..]`, quartzite 10.2); a non-finite value entering a state returns it to `init` (`on_nonfinite`). Fixed point cannot hold a non-finite value, so a fixed-point state has no non-finite obligation.
+
+### Tier
+
+v0: every type and law above, in quartzite std. Producers that compute gains (`lqr`, `lqe`, `invariant_set`) are the `feldspar-lti` pack, v0.5 (quartzite s34.0); in v0 gains are authored consts checked by the total certificates of 4.9.

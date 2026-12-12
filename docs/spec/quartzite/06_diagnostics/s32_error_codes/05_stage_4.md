@@ -1,0 +1,86 @@
+**Stage 4.** Layer: stage 4, QMIR (linearity, typestate, takes, DMA buffers, refinement, release relation, secrets, kernel objects). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
+
+| Code | Message | Severity | Layer | Sec | Card |
+|---|---|---|---|---|---|
+| `Q40001 tier_obligation_not_in_tier` | proof obligation outside tier (e.g. refinement) | error | 4 QMIR | 0.5, 3.1 | row |
+| `Q41201 snapshot_incoherent_refinement` | refinement across members of an incoherent snapshot group | error | 4 QMIR | 17.2 | row |
+| `Q43001 resource_taken_twice` | <r> taken twice (first take at <site>); use the first handle, or `release` it before the second take | error | 4 QMIR | 19.1 | row |
+| `Q43002 resource_consumed_by_runtime` | resource owned by the `runtime` or by the supervision root taken by the program | error | 4 QMIR | 20.3, 20.4 | row |
+| `Q43003 resource_complementary_pair_split` | complementary pair taken separately | error | 4 QMIR | 5.1 | row |
+| `Q43004 sensor_shared_by_two_contexts` | one sensor wanted by two contexts | error | 4 QMIR | 12.1 | row |
+| `Q43005 linear_value_used_twice` | linear value used more than once | error | 4 QMIR | 19.1 | row |
+| `Q43006 static_lent_twice` | second borrower of a lent static | error | 4 QMIR | 20.1 | row |
+| `Q43007 linear_value_leaked` | linear value not consumed on a path | error | 4 QMIR | 19.1 | row |
+| `Q43008 linear_value_live_across_try` | linear value live across try without errdefer | error | 4 QMIR | 19.1, 23.2 | row |
+| `Q43009 linear_value_live_across_wait` | linear value live across a wait without errdefer | error | 4 QMIR | 19.1 | row |
+| `Q43010 linear_handle_live_at_exit` | linear handle not released at exit to a bootloader | error | 4 QMIR | 16.2 | row |
+| `Q43011 restart_drops_lend` | lend a restart can cross without a reclaim (fix-it `errdefer ch.abort() within d;`) | error | 4 QMIR | 19.1 | row |
+| `Q43012 state_unassigned_in_init` | linear `state` item not assigned on every path of its `init` | error | 4 QMIR | 10.2 | row |
+| `Q43013 lend_unreachable` | lend of a buffer outside a DMA-reachable region, or in an `incoherent` region with no cache-maintenance operation | error | 4 QMIR | 19.1 | row |
+| `Q43014 retained_without_type` | item under `#[place(retained)]` whose type is not `Retained<T>`, or a `Retained<T>` outside that place | error | 4 QMIR | 25.2 | row |
+| `Q43015 dead_time_missing` | PWM channel take with `out_n:` and no `dead_time:` | error | 4 QMIR | 5.1, 19.1 | B |
+| `Q43016 pwm_rate_unrepresentable` | no representable PWM frequency of timer `<t>` inside `at: <interval>` | error | 4 QMIR | 19.1 | B |
+| `Q43017 dead_time_unrepresentable` | no representable dead time inside `dead_time: <interval>` | error | 4 QMIR | 19.1 | B |
+| `Q43018 sample_time_not_in_facet` | ADC take `sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
+| `Q43101 handle_op_wrong_typestate` | operation not admitted by the handle typestate | error | 4 QMIR | 19.1 | row |
+| `Q43102 part_used_before_init` | part used before its init completes | error | 4 QMIR | 12.3 | row |
+| `Q43103 typestate_exit_state_mismatch` | &mut H<S> parameter not in S at some exit (error exits included) | error | 4 QMIR | 19.1 | row |
+| `Q43201 dma_buffer_not_plain_bit` | DMA buffer not plain-bit | error | 4 QMIR | 19.2 | row |
+| `Q43202 dma_buffer_region_not_dma` | `buf is in sram1; bdma (serving lpuart1.rxd) reaches only sram4; place it there: #[place(sram4)]` | error | 4 QMIR | 19.2 | row |
+| `Q43203 dma_buffer_cacheable` | DMA buffer in a cacheable region without fencing | error | 4 QMIR | 19.2 | row |
+| `Q43204 dma_buffer_in_stack_frame` | DMA buffer in a task frame | error | 4 QMIR | 19.2 | row |
+| `Q43205 dma_half_not_frame_aligned` | DMA half not frame-aligned | error | 4 QMIR | 19.2 | row |
+| `Q43206 stream_element_not_plain_bit` | stream element not plain-bit | error | 4 QMIR | 22.2 | row |
+| `Q43207 dma_buffer_device_owned` | read of a streaming DMA buffer while DeviceOwned | error | 4 QMIR | 41.9 | row |
+| `Q43301 level_task_member_uncleared` | level-source task leaves a found-set member uncleared | error | 4 QMIR | 22.3 | row |
+| `Q43302 handler_returns_flag_set` | handler can return with an observed enabled flag still set | error | 4 QMIR | 20.2 | row |
+| `Q44101 shared_refinement_outside_lock` | refinement of a shared value outside its lock | error | 4 QMIR | 3.1, 21.1 | row |
+| `Q44102 shared_copy_out` | copy of a `shared` value out of its lock for a type that is not plain data | error | 4 QMIR | 21.1 | row |
+| `Q44201 reader_sustained_exit_no_rearm` | reader-sustained release has an exit path (error exits included) that does not perform the reader action | error | 4 QMIR | 12.3 | row |
+| `Q44301 refines_counterexample` | counterexample to `impl <program> refines <model>` on observable `<o>` | error, emitted from v0.5 | 4 QMIR | 35 | C (v0.5) |
+| `Q44302 release_eps_breach` | release image differs from the host build by more than the `<eps>` terms allow | error | 4 QMIR | 39 | B |
+| `Q44303 model_mode_unreachable` | model mode `<m>` unreachable in `impl <program> refines <model>` | error, emitted from v0.5 | 4 QMIR | 35 | C (v0.5) |
+| `Q44801 age_across_snapshots` | Instant difference across different snapshots | error | 4 QMIR | 13.1, 21.5 | row |
+| `Q44802 age_across_reset` | `.rebase(..)` of a retained `Instant` across a reset epoch | error | 4 QMIR | 25 | A |
+| `Q45201 noreturn_fn_returns` | return in a fn declared -> noreturn | error | 4 QMIR | 3.0 | row |
+| `Q45202 noreturn_fn_path_completes` | path of a -> noreturn fn that can complete | error | 4 QMIR | 3.0 | row |
+| `Q45301 divisor_may_be_zero` | divisor interval may contain zero | error | 4 QMIR | 3.2 | row |
+| `Q45801 fallible_unconsumed` | fallible value never consumed | error | 4 QMIR | 23.1 | row |
+| `Q45802 must_use_field_unread` | must-use field never read on some path | error | 4 QMIR | 2.1, 20.2 | row |
+| `Q45901 dispatch_subset_to_wildcard` | subset sent to a wildcard arm (not exhaustive with exact patterns) | error | 4 QMIR | 6.1 | row |
+| `Q45902 dispatch_exit_skips_test` | early exit skips a later member test | error | 4 QMIR | 6.1 | row |
+| `Q45903 dispatch_member_untested` | dispatch member not tested on some path | error | 4 QMIR | 6.1, 20.2 | row |
+| `Q45904 dispatch_second_read` | second read of the status register in one dispatch | error | 4 QMIR | 6.1 | row |
+| `Q45905 dispatch_snapshot_escapes` | snapshot escapes the dispatch body | error | 4 QMIR | 6.1 | row |
+| `Q45906 dispatch_loop_exit_undispatched` | return/break in for x in f leaves members undispatched | error | 4 QMIR | 6.1 | row |
+| `Q45907 dispatch_clear_inside` | program clear of a dispatch member inside its dispatch | error | 4 QMIR | 6.1 | row |
+| `Q45908 dispatch_clear_unobserved` | clear of a member the path did not observe (level-source task) | error | 4 QMIR | 20.2, 22.3 | row |
+| `Q45909 dispatch_open_set_pattern` | open set pattern | error | 4 QMIR | 6.1 | row |
+| `Q45910 errata_rev_uncovered` | part revision in the cuprite part facet not covered by an errata row | error | 4 QMIR | 16.1 | row |
+| `Q47201 decision_dma_coherence_missing` | #[place(dma)] on a part offering both a non-cacheable region and fences, no coherent: written | error | 4 QMIR | 19 | row |
+| `Q48101 unreachable_unproved` | unreachable the compiler cannot prove, with no unreachable(because:) | error | 4 QMIR | 23.2 | row |
+| `Q48501 secret_branch` | branch on a secret | error | 4 QMIR | 26 | row |
+| `Q48502 secret_index` | index by a secret | error | 4 QMIR | 26 | row |
+| `Q48503 secret_equality` | == on a secret | error | 4 QMIR | 26 | row |
+| `Q48504 secret_trap` | trap on a secret | error | 4 QMIR | 26 | row |
+| `Q48505 secret_division` | division on a secret | error | 4 QMIR | 26 | row |
+| `Q48506 secret_non_ct_op` | non-constant-time operation on a secret | error | 4 QMIR | 26 | row |
+| `Q48507 secret_load_not_debug_locked` | secret load not dominated by DebugLocked | error | 4 QMIR | 26 | row |
+| `Q48508 secret_copied_out` | secret copied out of secret storage | error | 4 QMIR | 26 | row |
+| `Q48509 unverified_used` | unverified value used as verified | error | 4 QMIR | 26 | row |
+| `Q48511 unauthenticated_update` | `Slots` with no `anchor` or no `rollback` in a `--release` build | error, emitted from v1 | 4 QMIR | 26 | row |
+| `Q48512 rollback_counter_written` | rollback counter, or a flash or OTP write, reachable from a context other than the update path (including any context live in `safe_hold`) | error, emitted from v1 | 4 QMIR | 26 | row |
+| `Q48513 secret_to_plain_place` | `secret` value flows into a binding or buffer outside `#[place(secret)]` (a plain copy, a port, a print) | error | 4 QMIR | 26 | row |
+| `Q48514 secure_boot_debug_open` | release of a program whose `Slots` has an `anchor` keeps `debug: .open` | error, emitted from v1 | 4 QMIR | 26 | row |
+| `Q48515 version_beyond_counter` | image version above the rollback counter's capacity | error, emitted from v1 | 4 QMIR | 26 | row |
+| `Q48516 handoff_by_jump` | application image whose `Slots` has an `anchor` exits to an image slot of the same `Slots` | error, emitted from v1 | 4 QMIR | 26 | row |
+| `Q48517 secret_variable_time` | variable-time operation on a `secret` value | error | 4 QMIR | 26 | row |
+| `Q48518 double_check_missing` | `hardened if` without its redundant double check | error | 4 QMIR | 26 | row |
+| `Q48519 image_version_not_increased` | image version `<v>` is not above the locked `<w>`; raise it | error, emitted from v0.5 | 4 QMIR | 25 | row |
+| `Q49001 sys_mmu_maintenance_unproved` | page-table or MPU object mutated with no proved maintenance | error | 4 QMIR | 37 | row |
+| `Q49002 arena_value_escapes` | arena value escapes its block | error, emitted from v1 | 4 QMIR | 41 | row |
+| `Q49101 dependency_chain_broken` | address or data dependency of a Dep value broken before the dependent access | error | 4 QMIR | 41.5 | row |
+| `Q49103 rcu_borrow_escapes_read` | borrow from an rcu_read region outlives it | error | 4 QMIR | 41.7 | row |
+| `Q49104 rcu_retired_released_early` | retired RCU object released without its grace period | error | 4 QMIR | 41.7 | row |
+| `Q49105 percpu_borrow_escapes` | borrow from a percpu region outlives it | error | 4 QMIR | 41.6 | row |
+| `Q49201 intrusive_released_while_linked` | node released while still linked in an intrusive list | error | 4 QMIR | 41.8 | row |

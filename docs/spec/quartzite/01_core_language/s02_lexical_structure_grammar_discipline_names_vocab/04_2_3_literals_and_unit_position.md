@@ -1,0 +1,31 @@
+### 2.3 Literals and unit position
+
+A unit name is read only in **unit position**: the suffix of a number, the inside of `[..]` after a number, the head of a quantity type (`Hz<u32>`, `[rad/s]<f32>`), a format spec (`{v:mV}`), and the right side of a `unit` declaration. Everywhere else `s`, `m`, `V`, `k` are identifiers. The lexer needs no unit table: it tokenizes `number + unit-chars` as one QUANTITY token; an unknown suffix is `R25313 unit_unknown` (lithos grammar.ebnf.md, CST check 10).
+
+```
+number    := dec | hex | bin
+dec       := digits ['_' digits]* ['.' digits] [('e'|'E') ['+'|'-'] digits]   // exponent requires digits: 2eV is 2 + suffix eV
+hex       := '0x' hexdigits          // a bit PATTERN, width = 4 * digits; no suffix
+bin       := '0b' bindigits          // a bit PATTERN, width = digits (leading zeros count); no suffix
+quantity  := dec suffix              // 16MHz 3.3V 500ms 5% 30ppm 2KiB 0.1dps 1ulp
+           | dec '[' unit_expr ']'   // 9.81[m/s^2] 3[V/K] 100[rad/s] 1e-3[V*s/rad]; compound units only: 3[V] is fmt'd to 3V
+suffix    := unit_chars              // everything up to whitespace or a non-unit character; a '/' or '^' inside is a
+                                     // compound suffix and is R10104 unit_compound_suffix with the bracket form as the fix-it
+unit_expr := term ('*' term | '/' term)* ;  term := [prefix] unit ['^' int] | '(' unit_expr ')'   // '.' for '*' is Q10304 spelling_unit_product_dot
+```
+
+Rules:
+- `..` after a number ends it: `1..=3`, `75..80degC`. Each end of an interval carries its own unit: `1..=3`, `75degC..=80degC`, `0V..=3.3V` (lithos 3.2).
+- `5%` is percent with no whitespace; `5 % 3` is modulo; `5%3` is a parse error (rule 19.4).
+- Hex and binary literals are **patterns** with a width (4 bits per hex digit, 1 per binary digit, leading zeros counted). A pattern stores into a target at least as wide, or into a narrower one when every dropped high bit is 0 (`0x28` into a 7-bit address); otherwise `Q25005 pattern_width_mismatch`. In arithmetic a pattern is the `uN` of its width (`0x0800_0000` is a `u32` value), so `+ - *` and shifts treat it as any integer.
+- Decimal literals are **values**: untyped exact rationals until stored. A literal stores without a written rounding only when the stored value is exact: `0.5` into `f32` and `0.25` into `q15` are silent; `0.1` into `f32` is `Q25008 literal_inexact_float_store: 0.1 is not exact in f32 (nearest 0.100000001490116); write 0.1.to(f32, .round)` and `0.1` into `q15` is `R25009 fixed_precision_lost: 0.1 is not exact in q15; write 0.1.to(q15, .round)` (fix-its; a const expression stored into a parameter is the same store, so `pow(x, 1/3)` with an `f32` parameter is `Q25008 literal_inexact_float_store`). Rule 1 puts loss where it is written, and a literal is no exception (B2.6). `.exact` is what every literal store means and stays legal as a redundant word. Hex and binary literals are **patterns** with a width: `c.bits() == 0b0000_0101` compares `u8` with `u8`; `var x: u4 = 0x0F` is `Q25005 pattern_width_mismatch: pattern is 8 bits wide; write 0xF`. A pattern stores into a narrower type when every dropped high bit is zero *and* the target width is not a multiple of four (so no shorter hex spelling exists): `0x28` into a 7-bit I2C address and `0x3FF` into `u10` are legal; `0x0F` into `u4` is still `Q25005 pattern_width_mismatch` with the fix-it. A leading zero on a decimal literal is a lex error (`0755`).
+- **Case-sensitive**, as SI is. Bare SI prefixes (`100k`, `4.7u`) are **illegal in `.qz`** (`R10103 unit_bare_si_prefix: bare prefix; write 100kohm`: the message names one fix, the prefixed unit, and the exponent form only for a dimensionless value) and **legal in a netlist slot whose unit is fixed by position** (`series 220`, `pull_up 4.7k`, `c 100n`), where the slot supplies the unit. A netlist slot (a passive part's value, defined in 16.3) has one form, the bare decimal with an optional prefix (`4.7k`, `2.2`), and a unit suffix there is rewritten by `lithos fmt`; RKM codes (`4k7`, `2R2`) and an `R` suffix are accepted only when importing a netlist and `lithos fmt` rewrites them. In `.qz` the ohm is `ohm` only: the former std alias `R` is removed, `Q20308 spelling_ohm_r_alias` with the fix-it `ohm`, and an RKM code in `.qz` is `Q20315 spelling_ohm_rkm_code` with the fix-it the prefixed unit (`4k7` becomes `4.7kohm`); both fix-its preserve meaning.
+- **Confusable pairs.** `1mV` and `1MV` are both voltages and differ by 10^9; integer representations catch the mistake at the store, `f32` does not. A literal whose only difference from another literal or named constant in the same expression is prefix case is `R10105 literal_prefix_case_confusable`, asking for the exponent form.
+- Exponent vs suffix: `1e3V` is 1000 V; `2eV` is two electron-volts (CSS's "a digit must follow `e`" rule). Canonical: the prefixed unit where the unit takes prefixes (`1kV`, `100kohm`), the exponent only for a dimensionless value or a unit whose `prefixes` column is `none`; `lithos fmt` rewrites `1e3V` to `1kV`.
+- Prefixability is the `prefixes` column of registry/units.tsv (`rev`: none), so `mrev`, `kdps`, `k%` do not exist.
+- Temperature: `80degC` is absolute; a delta is `5ddegC`, standalone or in a delta slot (`+/- x`, a `hyst` band width, a noise declaration); a `degC` literal in a delta slot is refused with the compiler fix-it `ddegC` (same value; not an fmt rewrite). In a compound unit the temperature factor is a degree of difference by construction (a gain per degree), and its one spelling is `K` (`[V/K]`, `[ppm/K]`): `lithos fmt` rewrites `[V/degC]` and `[ppm/ddegC]` to `[V/K]` and `[ppm/K]` (same value; lithos 3.2, decision N14-S8); as a literal outside a compound `K` stays absolute-only. `K` is absolute kelvin only, so `300K` and a delta cannot be confused: a `K` literal in a delta slot or as a standalone delta is `Q20302 spelling_kelvin_as_delta` (fix-it `5ddegC`).
+- Time: `1min`, never `1m`. No compound time literals; `1h + 30min` is exact const arithmetic.
+- `ulp` is legal only in a tolerance position; `%` and `ppm` are dimensionless units of magnitude 1e-2 and 1e-6; `dB` family units are views of linear quantities (section 7.3).
+
+Declarations: `unit dps = deg/s;` (an alias; a new unit is a row of registry/units.tsv). Adding a unit never touches the lexer.
+

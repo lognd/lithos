@@ -1,0 +1,7 @@
+### 20.3 The vector table
+
+- Generated from arrows, driver-owned vectors and the dispatcher vectors named in `runtime { dispatch: }`. Geometry (entry count, reserved slots, alignment: Cortex-M `VTOR` offset aligned to the table size rounded up to a power of two, minimum 128 words; whether relocation exists) is architecture and part fact.
+- **Relocation.** `runtime { vectors: board.image.app }` places the table (the image names its address space; `flash @ ..` is `Q10307 spelling_at_not_address`, since `@` is an address only); startup writes `VTOR` (or installs the RAM copy) before interrupts are unmasked, or *verifies* it when the bootloader profile says `sets vector_table`. Misplacement is `Q82102 vector_table_misaligned: vector table at 0x08004100 is not 512B-aligned` (stage 8). This closes rust-embedded/cortex-m-rt#55.
+- AVR and fixed-jump-table architectures: `jmp` table at image start; `IVSEL` relocation is a protected sequence owned by startup. Reserved slots come from the profile; omitting one is unwritable.
+- The vector table, startup and every handler are linker roots by construction: there is no `--gc-sections` that can drop one, because the linker script is generated from the same declarations. [I-83]
+

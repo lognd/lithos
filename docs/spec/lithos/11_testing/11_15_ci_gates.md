@@ -1,0 +1,21 @@
+Up: [11. Testing](README.md) | Prev: [11.14 Golden-file policy](11_14_goldens.md) | Next: [13. Compiler](../13_compiler/README.md)
+
+## 11.15 CI gates, fuzzing and mutation
+
+Eleven gates run in the lithos repository, in order of cost (decision U-D30). A red gate on any of 1 to 7 blocks a merge; a red gate on any of 8 to 11 blocks a release tag. The gated hosts are x86_64-linux and aarch64-macos (decision U-D51). Tool pins: `cargo-fuzz` 0.13.2 and `cargo-mutants` 27.1.0 in `tools/`, the Rust toolchain in `rust-toolchain.toml` (decision L6-D7).
+
+| Gate | Runs | Blocks |
+|---|---|---|
+| 1 | `cargo fmt --check`; `cargo clippy -D warnings` (the repository's Rust, not lithos sources); `cargo deny` (licences per 11.13, advisories); the grep of the root `Cargo.lock` for the GPL harness crate | merge |
+| 2 | `lithos fmt --check` over every corpus and example workspace | merge |
+| 3 | unit tests per crate; property tests: `uncertain` containment, `num` round trip, `syntax` lossless print, `carry` parse and print idempotence and the CANON K8 hash test vector | merge |
+| 4 | the conformance suite (11.11): every case of every registered code (a case any of whose workspaces, as cloned, commits a firmware result, any quartzite `TestResult@2` (its request holds `H_rel`, quartzite s28; lithos 13.10), runs only on x86_64-linux, where the corpus runs its release job, and is listed as not run on the other host); the registry completeness lint (`tools/conformance_lint.py`); `tools/cards.py check`; `tools/codes_lint.py` (no bare code in any `.md` or template) | merge |
+| 5 | numeric profile bit identity: the golden corpus of every profile member run on both hosts, output bytes compared; a failure also blocks the kernel release | merge |
+| 6 | determinism, on each of the two hosts: every example and shared workspace checked twice from a clean clone; the two runs of one host give identical record streams and carry bytes except the masked dated fields. Nothing is compared between the hosts in this gate (lithos 13.10): they agree through gate 4, which runs on both hosts against one set of goldens (some of its cases on x86_64-linux only), and gate 5; no gate compares a carry byte or an image byte between the hosts | merge |
+| 7 | double run of every producer and every emitter (SystemVerilog, C, netlist): byte-identical bodies | merge |
+| 8 | parity suites (11.12): fast suites on every pull request (reported there), slow suites nightly | release tag |
+| 9 | fuzzing, nightly, `cargo-fuzz`: the lexer and parser of every product, the carry parser, the lock parser, the records protocol decoder, the cosim wire decoder and the units parser; 10 minutes per target per night; seeds from the conformance sources; any panic, hang over 10 s or out-of-memory is a defect, minimised and added to the corpus as a regression input | release tag |
+| 10 | mutation, nightly: `cargo-mutants` on `regolith-uncertain`, `regolith-obligation`, `regolith-hash` and `regolith-carry`, gate at an 80 percent kill rate with a 90 percent target printed as a warning below it; `lithos test --mutate faults` over the example workspaces, where every injected fault must be caught by some non-golden expectation, and every quartzite program mutation suite (`Q18208 mutant_survived`) | release tag |
+| 11 | `ci-avr`: builds the GPL harness in its own workspace, runs `lithos update engine:simavr --release` in each scratch workspace of the quartzite AVR corpus (a scratch copy, never a committed lock; lithos 10.2, Engines) and runs that corpus through the harness; never produces a release artifact | release tag |
+
+No job retries a failed gate: a verdict that changes on identical inputs is a tool defect (principle 7), and a CI owner never re-runs a job that failed with exit class 1, 3 or 4 to make it pass (decision Q499). CI holds no write credential and never runs `derive`, `lock`, `adopt`, `seal`, `sync` or a `bench` verb ([lithos 10.1](../10_tools/10_1_lithos_cli.md), What CI never does). The one `update` call of these gates is `lithos update engine:simavr --release` in gate 11, on a scratch copy that is never committed; the list of lithos 10.1 is the recipe for a project's own CI, which commits its lock.

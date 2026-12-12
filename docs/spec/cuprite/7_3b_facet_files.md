@@ -1,0 +1,167 @@
+# 7.3b Facet files
+
+Up: [cuprite index](README.md) | Prev: [7.3a Grammar](7_3a_grammar.md) | Next: [7.4 Case space](7_4_case_space.md)
+
+A facet is the typed electrical datasheet of one part identity ([7.3, Typed part facts](7_3_board_model.md#typed-part-facts)). It is written in a `.cupp` file, in a magnetite package ([chapter 10, 10.2](../lithos/10_tools/10_2_magnetite.md)), and a board reads it with `use <package>.<identity> as <alias>;`. This section gives the file form, the header, the rule that decides what a facet row is worth as evidence, three complete facets and the excerpt of a bridge FET.
+
+## Form
+
+A `.cupp` file uses the shared lexer (quantities, bands, strings, comments) and holds one `facet` item per identity. A facet body is a record: `key: value` entries separated by `,`. A value is a literal, a band, an enum value (`.vendor`), a bare word from the fixed vocabulary of its field (`class`, pin `kind`, `reset` (`high_z`, `low`, `high`, or `pull_down` / `pull_up` for an input an internal pull holds in the part's reset, which E2, E3 and the 7.3 safe-load rule read as a pull), `regulator.kind`, connector `pin_one`, `order`, `direction`, `genders`, and the `modulation` list of a `dissipation` box are bare; the header enums `origin` and `placement` are dotted), a package path (`family: fx.hdr2`), a list `[ .. ]`, a record `{ .. }` or a table call (`pwl(a -> k, [ .. ])`). There are no expressions, no names bound to other names and no `use` inside a facet.
+
+```
+facet_decl    := "facet" ident "{" (facet_field ",")* [facet_field] "}" [source_cl]     // a source after the facet's "}" covers every number of the facet
+facet_field   := map_key ":" facet_value [source_cl]
+map_key       := ident | digits | size_code | proto_path
+facet_value   := quantity | band | string | digits | enum_value | ident | package_path
+               | "[" [list_item ("," list_item)* [","]] "]"
+               | "{" (facet_field ",")* [facet_field] "}"
+               | "pwl" "(" ident "->" ident "," "[" pwl_point ("," pwl_point)* "]" ")"
+               | (digits | ident) "<->" (digits | ident)               // a mate_table pair, by position number or position name
+               | ("+" | "-") ("x" | "y" | "z")                         // an axis direction (mate_frame facing)
+pwl_point     := "{" "i" ":" quantity "," "v" ":" band "}"
+list_item     := facet_value [source_cl]                                   // a `dissipation` row carries its own source
+// source_cl is the shared `"source" locator` (lithos 3); a facet row is `sourced` only with the locator `datasheet(page: <n>[, table: "<t>"])` (below)
+```
+
+A `source` written after a record's closing brace covers every number in that record; a field-level `source` overrides it (the record-level rule of 7.3); a `source` after the facet's own closing brace covers every number of the facet. A quantity or band with no covering `source` (pad and position numbers are names, not numbers) is `R25903 row_without_source` and cannot enter a proof.
+
+## Header
+
+| Field | Required | Meaning |
+|---|---|---|
+| `mpn`, `maker` | yes | the manufacturer part number and manufacturer; `mpn: none` for a pad pattern with no fitted component |
+| `class` | yes | one word of the class list below; it selects the reference-designator prefix ([7.20](7_20_interchange.md)), the derating row ([7.11](7_11_power_budget_by_mode.md)) and the fields a `generic.<class>` spec may bound |
+| `package` | yes | the package string; `any_of` members and the facets of one identity must agree on it (E13) |
+| `footprint` | no | one opaque layout-library id string (`"Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"`). Cuprite parses nothing in it. It is exported as the component footprint and compared with the footprint placed in the layout ([7.20](7_20_interchange.md)); it is never read back as a design fact. A part with none exports none and is listed in the export report |
+| `mech_pads` | no | for a connector or a part with mechanical pads: the pad names that carry no net (`[MP]`); the layout comparison does not compare them ([7.20](7_20_interchange.md)) |
+| `mate_frame` | for a connector compared by position | `{ pos: [x, y, z], facing: <+x \| -x \| +y \| -y \| +z \| -z> }` (a record key, so written with `:`; the board's `mech` pose writes the same direction as the clause `facing +x`): the mating face in footprint coordinates, the face the `mechanical.mate_datum` of [7.2](7_2_system_scope.md) names; the layout comparison checks `mech.connectors.<name>.pose` against the footprint origin offset by it ([7.20](7_20_interchange.md)) |
+| `placement` | no | `.on_board` (default) or `.off_board`: an off-board part (a motor, a fan on a lead) is in `board_netlist` for claims and the plant, has no pads, and is neither exported to the layout nor compared |
+| `origin` | yes | `.vendor`, `.handbook` or `.assumed`: where the numbers come from ([chapter 10, 10.2](../lithos/10_tools/10_2_magnetite.md)) |
+| `author` | yes | who typed the facet |
+| `document` | for `.vendor`, `.handbook` | `{ name, rev, sha256 }`: the datasheet file, its revision string and its hash; `source datasheet(page:, table:)` locators point into this document. `sha256: generated` is legal only in a conformance fixture package: the fixture build computes the hash of `name` and writes it in place; outside `conformance/` a facet with `generated` has no hash and none of its rows is `sourced`. A `name` that is not a file of the package, or a `sha256` that is not that file's hash, leaves the facet without a document: none of its rows is `sourced`, and each grades as an `authored` row does ([What a facet row is worth](#what-a-facet-row-is-worth)) |
+| `reviewed` | no | `{ by, on }`: a second reader who checked the rows against the document, and the date |
+| `silicon_rev` | when revisions differ | the list of revisions the facet covers; the case axis quartzite and galena read |
+
+Class list: `resistor`, `capacitor`, `inductor`, `ferrite`, `fuse`, `diode`, `led`, `tvs`, `fet`, `bjt`, `gate_driver`, `mcu`, `fpga`, `opamp`, `regulator`, `adc`, `sensor`, `ic`, `crystal`, `switch`, `connector`, `cable`, `testpoint`, `mounting_hole`, `net_tie`, `motor`. A facet of a class not in the list writes `class: ic`.
+
+## What a facet row is worth
+
+The grade function of [chapter 2, 2.4.3](../lithos/02_boundaries/2_4_interface_catalogue.md) classes each value a proof reads. Cuprite adds these conditions to the kernel's `sourced` class (decision N14-C10):
+
+A facet row is `sourced` (it can carry a claim to `proved`) only when all of these hold: the header `origin` is `.vendor` or `.handbook`; the header names a `document` with `sha256`; the row's `source` is `datasheet(page:, ..)`; the row's band is a guaranteed limit (a min, a max or both; a typ-only row is the CANON K31 form and never `sourced`); and the header carries `reviewed` with `by` different from `author`. A row that fails any of them, a row whose `source` is a string or `derived(<ident>)` (a loss sheet or a calculation) included, is `authored`: every claim that reads it grades `assumed`, and the ledger prints the cause as `facet_undocumented <part>` (no document hash or locator), `facet_unreviewed <part>` (no second reader) or `typ_only <row>`. Nothing here checks that the row matches the document: the hash pins which document was read and the review record names who read it. Register reset values and access kinds are the one facet content checked from silicon (`conform`, [quartzite, qz s28](../quartzite/README.md)).
+
+## A two-pin LED
+
+```cuprite
+facet led_green_0603 {
+    mpn: "FX-LED-G-0603", maker: "fixture", class: led, package: "0603",
+    footprint: "LED_SMD:LED_0603_1608Metric",
+    origin: .vendor, author: "t43",
+    document: { name: "docs/fx_led_g_0603.pdf", rev: "A", sha256: "3b7e..a41c" },     // hash abbreviated in this listing
+    reviewed: { by: "slice", on: "2026-11-15" },
+    pins: {
+        a: { pads: [2], kind: passive },                  // anode
+        k: { pads: [1], kind: passive },                  // cathode
+    },
+    ratings: {
+        i_f: { abs_max: 0mA..=30mA, operating: 0mA..=20mA },
+        v_r: { abs_max: 0V..=5V },
+    } source datasheet(page: 2, table: "absolute maximum ratings"),
+    models: {
+        forward: pwl(a -> k, [ { i: 1mA, v: 1.8V..=2.1V }, { i: 5mA, v: 1.9V..=2.2V }, { i: 20mA, v: 2.0V..=2.4V }, { i: 30mA, v: 2.0V..=2.6V } ])
+                 source datasheet(page: 3, table: "electrical characteristics"),
+    },
+}
+```
+
+`pwl(a -> k)` is the forward characteristic from pin `a` to pin `k`: at each listed current the forward voltage lies in the band; between two points each end of the band is interpolated linearly; below the first point the device is taken as open at the first point's voltage; above the last point the model is not defined, and a case that lands there is `unproved: missing_fact <part>.<key>` (the row's key: `models.forward`, `models.pass`, `pins.<p>.drive`). A diode or LED with such a row is solved inline (7.10); only a nonlinear part with no PWL row needs a `dc_op` carry. The same form under `models.pass` is a pass path (`pass: pwl(in -> out, [..])`: a reverse block, an e-fuse, a load switch) and under `pins.<p>.drive` a drive model referenced to pin `q` (`drive: pwl(gha -> sha, [..])`); 7.10 reads each as a DC element.
+
+## A two-position header that can carry a supply
+
+```cuprite
+facet hdr_2p {
+    mpn: "FX-HDR-1X02", maker: "fixture", class: connector, package: "HDR-1x02-P2.54",
+    footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    origin: .vendor, author: "t43",
+    document: { name: "docs/fx_hdr_1x02.pdf", rev: "C", sha256: "c09d..77e2" },
+    reviewed: { by: "slice", on: "2026-11-15" },
+    family: fx.hdr2, genders: [plug, receptacle], keying: [a], pin_one: left,
+    positions: {
+        1: { pads: [1], current: 0A..=3A, voltage: 0V..=60V, order: normal, direction: bidir },
+        2: { pads: [2], current: 0A..=3A, voltage: 0V..=60V, order: normal, direction: bidir },
+    } source datasheet(page: 1, table: "ratings"),
+    contact_r: 0mohm..=20mohm source datasheet(page: 1, table: "ratings"),
+    mate_table: { hdr_2p: [1 <-> 1, 2 <-> 2] },
+}
+```
+
+A connector facet has no `pins` section: its `positions` are its pins, addressed on a board as `<connector>.<position>` (`j3.1`) or, on a port, by the role the port's `pins { }` map gives the position (`j1.vin`). `hdr_2p.plug(2)` names the plug gender with two positions. The proto (`Power.dc.in`) and its bands are written on the board's `port`, not in the facet: the facet says what the contacts can carry, the port says what the board asks of them, and E6 checks one against the other. A connector facet may carry a default role map per proto, `Power.dc.in: { vin: 1, gnd: 2 }` (the only use of a proto key in a facet): a port placed `on` this facet with no `pins { }` map takes it; the bands stay on the port.
+
+## A linear regulator
+
+```cuprite
+facet ldo_3v3_150ma {
+    mpn: "FX-LDO-33-150", maker: "fixture", class: regulator, package: "SOT-23-5",
+    footprint: "Package_TO_SOT_SMD:SOT-23-5",
+    origin: .vendor, author: "t43",
+    document: { name: "docs/fx_ldo_33_150.pdf", rev: "B", sha256: "51aa..0f3d" },
+    reviewed: { by: "slice", on: "2026-11-15" },
+    pins: {
+        in:  { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        en:  { pads: [3], kind: signal, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },
+        nc:  { pads: [4], kind: nc },
+        out: { pads: [5], kind: power_out },
+    } source datasheet(page: 4, table: "pin functions"),
+    ratings: {
+        in:  { abs_max: -0.3V..=6.5V, operating: 2.7V..=5.5V },
+        en:  { abs_max: -0.3V..=6.5V },
+        out: { abs_max: -0.3V..=6.5V },
+    } source datasheet(page: 5, table: "absolute maximum ratings"),
+    regulator: {
+        kind: linear,
+        v_out: 3.3V +/- 2%,                               // over line, load and temperature
+        i_max: 0mA..=150mA,
+        dropout: 0mV..=250mV,                             // at i_max
+        i_q: 20uA..=60uA,
+        c_out: 1uF..=22uF, esr: 5mohm..=500mohm,          // the stable output-capacitor window
+    } source datasheet(page: 6, table: "electrical characteristics"),
+    power_states: {
+        on:  { in: 20uA..=60uA },                         // quiescent; the load current is added by the budget (7.11)
+        off: { in: 0uA..=1uA },                           // en low
+    } source datasheet(page: 6, table: "electrical characteristics"),
+    thermal: {
+        t_j_max: 125degC,
+        theta_jp: 0.02[W/K],                              // datasheet junction-to-pad 50 K/W written as a conductance (1 / 50 K/W), read as a lower bound; 1 / (a K/W band) swaps .lo and .hi
+    } source datasheet(page: 5, table: "thermal information"),
+}
+```
+
+The `regulator` section holds the envelope a regulator is checked against inline (7.10): the output band, the current limit, the dropout, the quiescent current and the stable `c_out` / `esr` window. A linear regulator's loss is computed inline from it and has no `dissipation` section.
+
+The `pin_roles` section is a record from role to pin name, and an indexed role maps to a list of pin names in channel order: `pin_roles: { gate: g, drain: d, source: s }` (a FET); `pin_roles: { gate_hi_out: [gha, ghb, ghc], gate_lo_out: [gla, glb, glc], pwm_hi_in: [inha, inhb, inhc], pwm_lo_in: [inla, inlb, inlc], csa_in_p: [spa, spb, spc], csa_in_n: [sna, snb, snc], csa_out: [soa, sob, soc] }` (part of the `drv8323rs` fixture); `pin_roles: { force: [p1, p2], kelvin: [s1, s2] }` (a four-terminal shunt: `kelvin[k]` senses `force[k]`). A channel that a board names by letter (`csa(ch: a)`) is index 0 for `a`, 1 for `b`, in alphabet order.
+
+## Excerpt: a bridge FET with its loss rows
+
+```cuprite
+facet fet_40v_2m5 {
+    // header, pins (g, d, s), pin_roles (gate, drain, source; the drain tab is the pin of kind exposed_pad) and ratings omitted in this excerpt
+    switching: {
+        rds_on: { at_25degc: 1.9mohm..=2.5mohm, at_100degc: 2.4mohm..=3.6mohm },
+        qg: 0nC..=62nC, v_th: 1.2V..=2.2V, t_sc_withstand: 3us..=10us,
+    } source datasheet(page: 3, table: "electrical characteristics"),
+    dissipation: [
+        { drive: 0W..=2.5W, brake: 0W..=2.5W, coast: 0W..=0.05W, fault_safe: 0W..=0W,
+          valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] } }
+        source "loss sheet fx-40v r2, 100degC tab",
+    ],
+}
+```
+
+A `dissipation` section is a list of rows; each row gives a `Band<W>` per power mode and the `valid` box it was derived for: `i_phase`, `v_bus`, `f_pwm`, a temperature axis named by its reference (`t_pad` or `t_j`, the temperatures the row's losses hold over) and an optional `modulation` list. A board reads the rows whose box covers its operating point, its `temp_assumed` limit and its `drive` mode's `modulation`, taking per mode the largest `hi` of the covering rows (7.3, Loss box); no covering row is `R25901 outside_validity_domain`, and raising `temp_assumed` above every row's temperature axis is the same refusal until the facet gains a hotter row (decision N14-C20). The rows are steady losses per mode: in a Hi-Z mode (`coast`, `fault_safe`) body-diode conduction while regeneration charges the bus is a transient bounded by H14, not a steady loss. A second board at another PWM frequency adds a row; it does not edit the first. Adding a row changes no board's `H_phys` ([7.12](7_12_netlist_demand_select.md)). A row sourced by a loss sheet (a string or `derived(..)` source) is `authored` (above).
+
+## What ships
+
+No part library ships. The facets that this specification's examples and the conformance cases cite ship as fixture packages in the conformance tree (`conformance/cuprite/_fixtures/pkgs/`): `lib.generic` (the LED, header and mounting hole of 7.19 and the 12 AWG cable of 7.2), `lib.example` (the regulator above, the FET, gate driver, four-terminal shunt, bus capacitor, motor, input and encoder headers, brake resistor, reverse block (its `out` a `power_out` pin with no `v`, its pass path a `models.pass` row, 7.10) and clock supervisor of `esc_a` and `esc_f`), and the real parts the examples place (`lib.st`, `lib.ti`, `lib.bosch`, `lib.jst`, `lib.tag_connect`, `lib.amass`, `lib.belden`, `lib.molex`), each row with `source`, each fixture part with a document file in the package and a review record. A workspace uses them by path dependency. They are the example set, written to show the form and to run the cases; a team authors the facets of its own bill of materials, and no other facet ships. `generic.<class>` specs ([7.3](7_3_board_model.md#quantities-and-tolerance)) stand in for any part not yet chosen. Importers are v0.5 ([7.21](7_21_v0_cut_and_tiers.md)): `cup import kicad <file>` writes a board skeleton and one facet stub per MPN, and `cup facet new --from kicad_sym:<library>:<symbol>` writes one stub, each with pins and pads filled, every number absent and every row over it graded `sketch`.
+
+Up: [cuprite index](README.md) | Prev: [7.3a Grammar](7_3a_grammar.md) | Next: [7.4 Case space](7_4_case_space.md)

@@ -1,0 +1,88 @@
+symbol	kind	prefixes	section
+m	length	si	lithos 4.3
+cm	length (the one centi form)	none	lithos 4.3
+g	mass	si	lithos 4.3
+s	time	si	lithos 4.3
+min	time	none	lithos 4.3
+h	time	none	lithos 4.3
+d	time (86400 s)	none	lithos 4.3
+A	current	si	lithos 4.3
+K	temperature (absolute; delta inside a compound)	si	lithos 4.3
+mol	amount	si	lithos 4.3
+cd	luminous intensity	si	lithos 4.3
+rad	angle	si	lithos 4.3
+sr	solid angle	si	lithos 4.3
+deg	angle	none	lithos 4.3
+rev	angle (one turn)	none	lithos 4.3
+rpm	angular rate	none	lithos 4.3
+Hz	frequency	si	lithos 4.3
+N	force	si	lithos 4.3
+Pa	pressure absolute	si	lithos 4.3
+dPa	pressure delta	si	lithos 4.3
+Pag	pressure gauge	si	lithos 4.3
+bar	pressure absolute	si	lithos 4.3
+dbar	pressure delta	none	lithos 4.3
+barg	pressure gauge	none	lithos 4.3
+psi	pressure absolute	none	lithos 4.3
+dpsi	pressure delta	none	lithos 4.3
+psig	pressure gauge	none	lithos 4.3
+atm	pressure absolute	none	lithos 4.3
+J	energy	si	lithos 4.3
+Wh	energy	si	lithos 4.3
+W	power	si	lithos 4.3
+VA	apparent power	si	lithos 4.3
+var	reactive power	si	lithos 4.3
+C	charge	si	lithos 4.3
+Ah	charge	si	lithos 4.3
+V	voltage (kind-free)	si	lithos 4.3
+Vdc	voltage dc	si	lithos 4.3
+Vac	voltage ac	si	lithos 4.3
+Vrms	voltage rms	si	lithos 4.3
+Vpk	voltage peak	si	lithos 4.3
+Vpp	voltage peak to peak	si	lithos 4.3
+Vln	voltage line to neutral	si	lithos 4.3
+Vll	voltage line to line	si	lithos 4.3
+F	capacitance	si	lithos 4.3
+ohm	resistance	si	lithos 4.3
+S	conductance	si	lithos 4.3
+H	inductance	si	lithos 4.3
+Wb	magnetic flux	si	lithos 4.3
+T	flux density	si	lithos 4.3
+L	volume	si	lithos 4.3
+Nm^3	standard volume (one symbol)	none	lithos 4.3
+lm	luminous flux	si	lithos 4.3
+lx	illuminance	si	lithos 4.3
+degC	temperature absolute	none	lithos 4.3
+ddegC	temperature delta	none	lithos 4.3
+rms	amplitude kind	none	lithos 4.3
+peak	amplitude kind	none	lithos 4.3
+pk_pk	amplitude kind	none	lithos 4.3
+dB	ratio view	none	lithos 4.3
+dBV	ratio view	none	lithos 4.3
+dBm	ratio view	none	lithos 4.3
+dBc	ratio view	none	lithos 4.3
+Cv	flow coefficient	none	lithos 4.3
+Kv	flow coefficient	none	lithos 4.3
+%	ratio	none	lithos 3.2
+ppm	ratio	none	lithos 3.2
+ppb	ratio	none	lithos 3.2
+Sa	count (sample)	si	lithos 4.3
+count	count	none	lithos 4.3
+cycles	count	none	lithos 4.3
+levels	count (logic depth)	none	lithos 4.3
+bit	count	si,binary	lithos 4.3
+B	count (byte)	si,binary	lithos 3.2
+op	count	none	lithos 4.3
+baud	symbol rate	si	lithos 4.3
+bps	bit rate	si	lithos 4.3
+ulp	count (tolerance position only)	none	lithos 3.2
+sigma	confidence (confidence position only)	none	lithos 3.2
+step	count (cosimulation master tick)	none	lithos 11.5
+LSB	count (converter code)	none	quartzite 12.2
+mil	length	none	lithos 4.3
+in	length	none	lithos 4.3
+ft	length	none	lithos 4.3
+oz	mass	none	lithos 4.3
+lb	mass	none	lithos 4.3
+lbf	force	none	lithos 4.3
+kgf	force	none	lithos 4.3

@@ -1,0 +1,190 @@
+**Stage 2.** Layer: stage 2, THIR (types, units, numerics, stores, LTI, models, modules, ordering). Columns and card letters: [00_intro_and_rules.md](../00_intro_and_rules.md).
+
+| Code | Message | Severity | Layer | Sec | Card |
+|---|---|---|---|---|---|
+| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
+| `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
+| `Q20302 spelling_kelvin_as_delta` | K used as a temperature delta | error | 2 THIR | 2.6, 7 | row |
+| `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
+| `Q20304 spelling_set_bits_update` | layout field update x.set_bits(k: v) | error | 2 THIR | 2.6, 15.4 | row |
+| `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
+| `Q20306 spelling_from_bits` | from_bits(raw, .check) | error | 2 THIR | 2.6, 4.1 | row |
+| `Q20307 spelling_sensor_shared_mux` | `mux N: shared T from S every d` instead of std.publish | error | 2 THIR | 2.6, 12.5 | row |
+| `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R) | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20309 spelling_round_half_up` | .round_half_up | error | 2 THIR | 2.6, 8.1 | row |
+| `Q20310 spelling_as_option_conversion` | .as_option() | error | 2 THIR | 2.6 | row |
+| `Q20314 spelling_flag_set_bits` | f.set_bits(..) on flags | error | 2 THIR | 2.6, 6.1 | row |
+| `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
+| `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
+| `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
+| `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
+| `Q22203 storage_layout_changed_same_version` | layout `<n>` differs from the locked release at version `<v>`; bump `version` and add `migrate(from: <v>)` | error, emitted from v0.5 | 2 THIR | 25 | row |
+| `Q22204 storage_version_regressed` | layout `<n>` version `<v>` is below the locked `<w>`; versions only rise | error, emitted from v0.5 | 2 THIR | 25 | row |
+| `Q22205 storage_history_unlocked` | `storage_history` of `<program>` is not locked; run `lithos lock quartzite:<program>.storage_history` and commit before tagging the next release | error, emitted from v0.5 | 2 THIR | 25 | row |
+| `Q23501 pin_drive_mode_unsupported` | drive mode unsupported by the pin's output type | error | 2 THIR | 5.1 | row |
+| `Q24801 instant_narrow_stored` | narrow Instant stored in shared or static | error | 2 THIR | 13 | row |
+| `Q25002 store_loop_carried_not_affine` | loop-carried store whose step is not affine | error | 2 THIR | 3.1 | row |
+| `Q25003 store_trap_under_zero_panic_budget` | trap mode from a written int.compound_assign: trap under panic_sites: 0 | error | 2 THIR | 3.1, 27.1 | row |
+| `Q25005 pattern_width_mismatch` | hex/binary pattern wider than the target | error | 2 THIR | 2.3 | row |
+| `Q25007 transmute_to_restricted` | transmute to a restricted type | error | 2 THIR | 4.1 | row |
+| `Q25008 literal_inexact_float_store` | decimal or const literal not exact in a float destination, no rounding written | error | 2 THIR | 2.3, 9 | row |
+| `Q25102 const_not_fit_destination` | const does not fit its destination | error | 2 THIR | 3.1 | row |
+| `Q25103 const_not_integer` | const is not an integer | error | 2 THIR | 2.3, 3.1 | row |
+| `Q25203 instant_clock_mismatch` | Instants or ticks of different clocks combined | error | 2 THIR | 7, 13, 14.3 | row |
+| `Q25204 angle_electrical_as_mechanical` | electrical angle used where a mechanical angle is expected | error | 2 THIR | 7, 13, 14.3 | row |
+| `Q25205 quantity_type_mismatch` | quantity type mismatch at a store | error | 2 THIR | 7 | row |
+| `Q25207 logic_op_non_bool` | and/or/not on a non-bool | error | 2 THIR | 2.0, 4 | row |
+| `Q25208 bitwise_op_on_bool` | bitwise operator on bool | error | 2 THIR | 2.0, 4 | row |
+| `Q25209 condition_not_bool` | condition has type <T>, not bool; compare it (`x != 0`, `.a in f`, `pin.asserted()`) | error | 2 THIR | 2.0 | row |
+| `Q25212 adc_counts_arithmetic` | arithmetic on ADC counts with a bare integer | error | 2 THIR | 12.1 | row |
+| `Q25213 deadline_from_wall_clock` | deadline computed from Wall | error | 2 THIR | 13 | row |
+| `Q25215 wrapping_division` | division on a wrapping type | error | 2 THIR | 4.1 | row |
+| `Q25216 wire_int_order` | order on a wire integer | error | 2 THIR | 4.1 | row |
+| `Q25219 noreturn_on_task` | noreturn on a task, which has no return type | error | 2 THIR | 3.0 | row |
+| `Q25251 horizon_short` | counter, timer or `Instant` width wraps inside `budget { mission: d }` | error | 2 THIR | 27.1 | row |
+| `Q25303 sensor_map_rounding_missing` | sensor map without a rounding word | error | 2 THIR | 12.1 | row |
+| `Q25304 int_runtime_slash` | runtime / on integers | error | 2 THIR | 3.2 | row |
+| `Q25305 duration_runtime_slash` | runtime / of a duration by a tick period or duration | error | 2 THIR | 3.1, 13.2 | row |
+| `Q25306 calibrate_without_residual` | calibrate field `<f>` states no residual, so the reading's bound is unchanged; add `residual +/-<e> source ".."` | report | 2 THIR | 12.1 | row |
+| `Q25402 interval_compare_indeterminate` | indeterminate interval comparison | error | 2 THIR | 11.1 | row |
+| `Q25404 anytime_zero_steps` | anytime within d leaves zero steps | error | 2 THIR | 15.6 | row |
+| `Q25405 anytime_target_unreachable` | anytime until-target unreachable within the budget | error | 2 THIR | 15.6 | row |
+| `Q25409 clamp_bounds_unproved` | `clamp(x, lo, hi)` with `lo <= hi` not proved | error | 2 THIR | 9 | A |
+| `Q25501 float_subnormal_in_budgeted_loop` | loop reaching subnormals under a budget without flush | error | 2 THIR | 9.1 | row |
+| `Q25502 implicit_int_float_conversion` | implicit int/float conversion | error | 2 THIR | 9.1 | row |
+| `Q25504 int_to_float_rounding_missing` | int.to(f32) without rounding where the interval exceeds the mantissa | error | 2 THIR | 9.1 | row |
+| `Q25505 fixed_scales_mixed` | mixed runtime fixed scales in one operation | error | 2 THIR | 8.1 | row |
+| `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `state` update without `.to(f32, .check)` | error | 2 THIR | 9 | A |
+| `Q25509 nan_passes_range` | range check `not (x in lo..=hi)` on `f32 \| nan` (use `match` with a `nan` arm) | error | 2 THIR | 9 | A |
+| `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
+| `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
+| `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
+| `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | error | 2 THIR | 12.2 | row |
+| `Q25604 hyst_band_empty` | hyst band empty | error | 2 THIR | 10.2 | row |
+| `Q25605 hyst_edge_unreachable` | hyst edge the reading cannot decide | error | 2 THIR | 10.2 | row |
+| `Q25606 sensor_rails_below_noise` | rails(k) narrower than the declared noise | error | 2 THIR | 12.2 | row |
+| `Q25607 sensor_oversample_no_dither` | oversampling without dither | error | 2 THIR | 12.2 | row |
+| `Q25608 debounce_below_bounce` | debounce shorter than the declared bounce | error | 2 THIR | 10.2 | row |
+| `Q25609 store_mode_period_unknown` | period-dependent store mode with unknown period | error | 2 THIR | 10.2, 34 | row |
+| `Q25611 hyst_trip_outside_tolerance` | a solved true trip point of a bounded hyst lies beyond its trip_within | error | 2 THIR | 10.2 | row |
+| `Q25701 store_orthonormality_bound_exceeded` | store exceeds an orthonormality or error bound | error | 2 THIR | 14.3 | row |
+| `Q25702 group_add_group` | group + group | error | 2 THIR | 14.3 | row |
+| `Q25703 group_times_scalar` | group * scalar (incl. rot2 * scalar) | error | 2 THIR | 14.3 | row |
+| `Q25704 rotation_plus_non_tangent` | rotation + non-tangent (rot3 + mat) | error | 2 THIR | 14.3 | row |
+| `Q25706 shape_broadcast` | broadcasting | error | 2 THIR | 14.1 | row |
+| `Q25707 slice_notation_wrong` | wrong slice notation for the operand kind | error | 2 THIR | 4.1, 14 | row |
+| `Q25708 matrix_structure_word_missing` | store into a structured matrix type without a structure word | error | 2 THIR | 14.2 | row |
+| `Q25709 vec_entry_name_duplicate` | name used twice in one vec units list | error | 2 THIR | 40.1 | row |
+| `Q25710 vec_row_literal_name_unknown` | row literal names an entry the target type lacks | error | 2 THIR | 40.1 | row |
+| `Q25711 vec_row_literal_row_missing` | row literal omits an entry of the target type | error | 2 THIR | 40.1 | row |
+| `Q25712 vec_row_literal_order` | row literal names out of the target type's order | error | 2 THIR | 40.1 | row |
+| `Q25713 vec_entry_name_is_member` | vec units entry named like a member of vec | error | 2 THIR | 40.1 | row |
+| `Q25801 pipe_head_fallible` | fallible value at the head of a \|> chain | error | 2 THIR | 15.3 | row |
+| `Q25802 fallible_used_as_plain` | fallible value used as a plain value | error | 2 THIR | 15.3, 23.1 | row |
+| `Q25803 chain_plain_mark_adds_member` | \|> step that adds a member (head or mid-chain) | error | 2 THIR | 15.3 | row |
+| `Q25804 chain_error_mark_adds_nothing` | !> on a step that adds nothing (marks exact) | error | 2 THIR | 15.3 | row |
+| `Q25805 try_member_not_in_set` | try propagates a member the declared set lacks | error | 2 THIR | 15.5 | row |
+| `Q25806 try_none_not_in_set` | try propagates none into a set or signature without it | error | 2 THIR | 15.5 | row |
+| `Q25807 try_in_no_set_function` | try in a function whose signature declares no set | error | 2 THIR | 15.5 | row |
+| `Q25808 outcome_optional_ok_with_none` | none variant written in an outcome with an optional ok type | error | 2 THIR | 15.3 | row |
+| `Q25809 chain_step_none_into_optional_ok` | none variant produced by a chain step into an optional ok | error | 2 THIR | 15.3 | row |
+| `Q25810 try_none_into_optional_ok` | none variant produced by try widening into an optional ok | error | 2 THIR | 15.3, 15.5 | row |
+| `Q25811 error_set_inferred_at_boundary` | bare inferred ! on a boundary item | error | 2 THIR | 23.1 | row |
+| `Q25812 error_set_name_clash` | error-set name clashes with a member or another set | error | 2 THIR | 23.1 | row |
+| `Q25813 error_set_undeclared` | set expression names an undeclared set | error | 2 THIR | 23.1 | row |
+| `Q25814 error_member_payload_restated` | error member payload stated differently from the owner module declaration | error | 2 THIR | 23.1 | row |
+| `Q25815 outcome_op_on_non_outcome` | try, orelse or outcome match applied to a value with no outcome type | error | 2 THIR | 15.5 | row |
+| `Q25817 error_member_bare_name_ambiguous` | bare member name that two modules members share, in a set or signature | error | 2 THIR | 23.1 | row |
+| `Q25901 dispatch_else_if_chain` | else-if chain over a non-exclusive snapshot | error | 2 THIR | 6.1 | row |
+| `Q25902 dispatch_single_member_match` | single-member match patterns on a set | error | 2 THIR | 6.1 | row |
+| `Q26001 lti_domain_mixed` | s-domain and z-domain mixed | error | 2 THIR | 34.1 | row |
+| `Q26002 lti_discretization_word_missing` | discretization without its word | error | 2 THIR | 34.2 | row |
+| `Q26003 lti_foh_on_actuator` | foh discretization applied to an actuator path | error | 2 THIR | 34.2 | row |
+| `Q26004 filter_quantized_unstable` | filter unstable after coefficient quantization | error | 2 THIR | 34.3 | row |
+| `Q26005 filter_discretization_destabilizes` | discretization moves a stable pole outside the unit circle | error | 2 THIR | 34.2 | row |
+| `Q26006 filter_direct_form_high_order` | direct form above order 2 in fixed point | error | 2 THIR | 34.3 | row |
+| `Q26007 filter_state_wrap` | wrap on a recursive filter state | error | 2 THIR | 34.3 | row |
+| `Q26008 filter_deadband_above_tolerance` | dead-band bound above the declared tolerance | error | 2 THIR | 34.3 | row |
+| `Q26009 filter_overflow` | filter internal node can overflow | error | 2 THIR | 34.3 | row |
+| `Q26010 filter_accumulator_width` | filter accumulator width bound exceeded | error | 2 THIR | 34.3 | row |
+| `Q26101 timer_arm_below_minimum` | arm_in below the profile minimum | error | 2 THIR | 13.1 | row |
+| `Q26201 require_refuted` | require refuted | error | 2 THIR | 27.4 | row |
+| `Q26202 require_unproved` | require unproved | error | 2 THIR | 27.4 | row |
+| `Q26203 const_fn_error` | const fn error at compile time | error | 2 THIR | 27.4 | row |
+| `Q26204 kernel_certificate_refused` | kernel pack refuses to build a certificate | error | 2 THIR | 34.4, 36 | row |
+| `Q26205 const_eval_fuel_exceeded` | compile-time evaluation exceeded policy.const_eval.fuel steps | error | 2 THIR | 15.1 | row |
+| `Q26301 model_box_malformed` | box names a row twice, omits one, or gives an open or wrong-unit interval | error | 2 THIR | 40.2 | row |
+| `Q26302 model_point_malformed` | at names a row twice, omits one, or lies outside the box, or at_tol names an unknown row or one twice | error | 2 THIR | 40.2 | row |
+| `Q26303 model_not_equilibrium` | sup \|f(at)\| over the parameter box exceeds at_tol for a row | error | 2 THIR | 40.3 | row |
+| `Q26304 model_not_differentiable_at_point` | kink or switching point of the model at the linearization point | error | 2 THIR | 40.3 | row |
+| `Q26305 model_residual_unboundable` | the trusted check cannot bound the residual | error | 2 THIR | 40.3 | row |
+| `Q26306 model_discontinuity_unwaived` | discontinuous primitive in the box without assume(discontinuous) | error | 2 THIR | 40.3 | row |
+| `Q26307 model_closed_loop_gap` | closed-loop gap over its bound | error | 2 THIR | 40.4 | row |
+| `Q26308 model_hand_residual_below_bound` | hand residual smaller than the proved bound | error | 2 THIR | 40.6 | row |
+| `Q26309 model_hand_plant_unlinked` | hand ss feeding a certificate with no link or waiver under plant_must_be_derived | error | 2 THIR | 40.6 | row |
+| `Q26310 model_algebraic_loop` | closed kinematic chain or DAE model | error | 2 THIR | 40.0 | row |
+| `Q26311 model_deriv_element_not_real` | d_dt of a fixed or non-numeric element | error | 2 THIR | 40.2 | row |
+| `Q26312 model_fidelity_waiver_missing` | certificate rests on a derived plant with no model_fidelity assumption | error | 2 THIR | 40.5 | row |
+| `Q26313 model_option_out_of_range` | split below 1 or a negative at_tol in linearize | error | 2 THIR | 40.2 | row |
+| `Q26314 model_function_not_pure` | f or h of a model not declared pure fn | error | 2 THIR | 40.2 | row |
+| `Q26401 filter_realization_missing` | filter binding with no realization word and no program-named policy.filter.realization | error | 2 THIR | 34.3 | row |
+| `Q26402 filter_rounding_missing` | fixed-point filter binding with no rounding word | error | 2 THIR | 34.3 | row |
+| `Q26403 filter_state_sat_missing` | recursive filter state with no written sat | error | 2 THIR | 34.3 | row |
+| `Q26404 filter_sections_missing` | sos realization with neither sections([..]) nor sections(derived) | error | 2 THIR | 34.3 | row |
+| `Q26405 filter_output_timing_missing` | filter binding with no output(.end_of_release \| .next_release) | error | 2 THIR | 34.2, 34.3 | row |
+| `Q26406 lti_tustin_prewarp_missing` | .tustin without prewarp: f or prewarp: none | error | 2 THIR | 34.2 | row |
+| `Q26407 lti_matched_dc_correct_missing` | .matched without dc_correct: yes or no | error | 2 THIR | 34.2 | row |
+| `Q26408 control_margin_bound_missing` | margin require with no written bound | error | 2 THIR | 34.5 | row |
+| `Q26409 control_loop_without_net` | margin require on a loop with no net.tf factor and no loop_nets waiver | error | 2 THIR | 34.5 | row |
+| `Q26410 dft_sample_interval_missing` | dft with no ts: | error | 2 THIR | 34.7 | row |
+| `Q26411 lti_roots_inline` | .poles() or .zeros() used inline before the root isolator lands | error | 2 THIR | 34.1 | row |
+| `Q26412 control_producer_inline` | producer (lqr, lqe, invariant_set) called as a const fn, not derived | error | 2 THIR | 34.0 | row |
+| `Q26413 lti_frequency_above_nyquist` | z-domain response read at a frequency outside 0Hz..=fs/2 | error | 2 THIR | 34.7 | row |
+| `Q26414 dft_window_missing` | dft with no window: | error | 2 THIR | 34.7 | row |
+| `Q26415 dft_norm_missing` | `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct_density`) | error | 2 THIR | 34.7 | row |
+| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither `reset_on` nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
+| `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
+| `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
+| `Q26701 module_cycle` | `use` cycle between local modules | error | 2 THIR | 16.1 | row |
+| `Q26702 private_item_used` | use of an item that is not `pub` in another module | error | 2 THIR | 16.1 | row |
+| `Q26703 import_shadowed` | local item with the name of an imported item | error | 2 THIR | 16.1 | row |
+| `Q26704 init_order_cycle` | top-level `let` reads another through a cycle | error | 2 THIR | 16.1 | row |
+| `Q26705 private_reexported` | `pub use` of an item that is not `pub` in its own module | error | 2 THIR | 16.1 | row |
+| `Q26706 variant_gated_name_used` | reference to a name imported by a `use` gated to another variant (names the gating variant) | error | 2 THIR | 16.1 | row |
+| `Q27001 pin_initial_restated` | program restates a pin initial its net's `safe` clause gives | error | 2 THIR | 5.1, 16.3 | row |
+| `Q27201 decision_adc_rails_missing` | adc rails undecided | error | 2 THIR | 12.2, 27.5 | row |
+| `Q27202 decision_compound_assign_mode_missing` | x += e on a binding with no store mode while policy.int.compound_assign is unset | error | 2 THIR | 3.1, 27.5 | row |
+| `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | error | 2 THIR | 14.3, 27.5 | row |
+| `Q27205 decision_anytime_diverges_after_missing` | contract-free anytime fn without diverges_after while the policy entry is unset | error | 2 THIR | 15.6, 27.5 | row |
+| `Q27206 decision_debounce_rounding_missing` | debounce duration not a whole number of store periods and no rounding written | error | 2 THIR | 10.2 | row |
+| `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via hw \| mean | error | 2 THIR | 12.2 | row |
+| `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no ready via | error | 2 THIR | 12.3 | row |
+| `Q27209 decision_part_mode_missing` | part with a mode register and no mode on its sensor line | error | 2 THIR | 12.3 | row |
+| `Q27210 decision_store_strategy_missing` | persistent layout with two legal store strategies and none written | error | 2 THIR | 25 | row |
+| `Q27211 decision_hyst_trip_tolerance_missing` | hyst storing a bounded value without trip_within | error | 2 THIR | 10.2 | row |
+| `Q27212 part_mode_not_legal` | sensor line names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
+| `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on_invalid`; write `on_invalid <mode>`, or `on_invalid defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
+| `Q27214 cal_field_unsourced` | calibration field `<f>` has no source; write `from measure(<step>, map: .., neutral: <v>)` or `from external("<who>")` | report (error under `--release`) | 2 THIR | 25.1 | row |
+| `Q27302 setting_range_missing` | stored tunable field with no `where` range | error | 2 THIR | 25 | row |
+| `Q27303 claim_cal_dependent` | claim `<c>` holds for only part of the declared interval of calibration field `<f>` | error | 2 THIR | 25 | B |
+| `Q28001 pointer_cross_space_assign` | cross-space pointer assignment | error | 2 THIR | 24.1 | row |
+| `Q28501 untrusted_used_unparsed` | untrusted value used unparsed | error | 2 THIR | 26 | row |
+| `Q28502 hardened_if_on_bool` | hardened if on a plain bool | error | 2 THIR | 26 | row |
+| `Q28503 secret_literal_in_source` | secret literal in source | error | 2 THIR | 26 | row |
+| `Q29001 sys_asm_clobber_undeclared` | inline intrinsic with an undeclared clobber | error | 2 THIR | 37 | row |
+| `Q29002 pool_exhaustion_unhandled` | pool or slab take whose none outcome is not handled | error | 2 THIR | 37 | row |
+| `Q29101 ordering_unspecified` | operation on a lockfree object without an ordering word | error | 2 THIR | 41.5 | row |
+| `Q29102 ordering_word_not_admitted` | ordering word the operation does not admit | error | 2 THIR | 41.5 | row |
+| `Q29103 mixed_plain_marked_access` | plain access to a lockfree object | error | 2 THIR | 41.5 | row |
+| `Q29104 rcu_domain_mismatch` | rcu_read region domain differs from the slot's domain | error | 2 THIR | 41.7 | row |
+| `Q29105 ordering_no_hw_lowering` | fence or marked access of a lockfree object reachable from two cores, no ordering lowering fact in the profile | error | 2 THIR | 41.5 | row |
+| `Q29106 ordering_table_row_unverified` | lowering would come from a fence-table row with no passing litmus evidence | error | 2 THIR | 41.5 | row |
+| `Q29107 ordering_single_core_lowering_missing` | marked access, RMW or fence on a single-core profile without ordering_lowering: compiler_barrier | error | 2 THIR | 41.5 | row |
+| `Q29201 extern_convention_missing` | extern wrapper with no errno or errptr convention | error | 2 THIR | 41.10 | row |
+| `Q29202 provenance_from_integer` | raw pointer made from an integer outside region.at | error | 2 THIR | 41.8 | row |
+| `Q29203 extern_contract_incomplete` | `<fn or block>` states no `<budget \| stack \| effects \| uses>`, or writes `<clause>` twice; write `<clause>` once | error, emitted from v0.5 | 2 THIR | 41.10a | row |
+| `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error, emitted from v0.5 | 2 THIR | 41.10a | row |
+| `Q29901 lint_decided_compare` | decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "..")]` | error | 2 THIR | 4.2, 27.5 | row |
+| `Q29902 lint_error_absorb` | an error set or none absorbed by a default arm | lint (std: report) | 2 THIR | 23.1 | row |
+| `Q29903 error_set_gained_member_absorbed` | a member an error set gained is absorbed by an existing orelse or _ arm | error | 2 THIR | 23.1 | row |

@@ -1,0 +1,59 @@
+## 8. Scaled numbers
+
+### 8.1 Rules
+
+- `fixed<iN, f>` and `fixed<uN, f>` have scale 2^-f; `fixed<iN | uN, dec: k>` has scale 10^-k. `q15`, `q31` aliases.
+- Same-scale add and subtract: exact (interval widens). Multiply: exact; mantissas multiply, scales multiply (`q15 * q15` is `fixed<i32, 30>`).
+- Coarser scale needs a rounding word `.floor .ceil .trunc .round .round_even` (`R25009 fixed_precision_lost`; `.round` is nearest with ties away from zero, as `/~` is, and `.round_even` ties to even; `.round_half_up` is removed (its tie rule was never stated), `Q20309 spelling_round_half_up`, with `.round` as a suggestion that `lithos fmt` never applies, since a negative tie changes), then a range word if the interval does not fit: `.to(q15, .round, .sat)`. Finer scale (`.to(scale)`) is exact.
+- Mixed runtime scales in one operation: `Q25505 fixed_scales_mixed`. A literal into fixed that is not exact is `R25009 fixed_precision_lost` (2.3); the rounding is written, `0.1.to(q15, .round)`.
+- Division: `a.div(b, .round, to: T)`; or `/_ /^ /~` when the target scale is the dividend's.
+- Accumulation: `sum` over `fixed<iN, f>` has type `fixed<int<..>, f>` wide enough for `len` terms.
+- Part profiles declare register fields as `fixed<iN, f>`; the conversion rule is what makes `imu.gyro.read()` return a typed quantity (section 12.3).
+- Rounding mode is part of the type's store: `.trunc` (toward zero) and `.floor` (toward -inf) are different words because they are different filters: two's-complement floor truncation adds a DC bias and sustains limit cycles where magnitude truncation does not (section 34.4).
+
+### 8.2 Cards
+
+**B8.1 -- the accumulator in the element width.** ARM-software/CMSIS-DSP@d2b8728b (2022), FastLED@15393b83.
+
+C:
+```c
+q15_t sum = 0;
+for (i = 0; i < n; i++) sum += src[i];       // wraps after a few hundred samples
+```
+Quartzite, naive: `var sum: q15 = 0; for s in src { sum += s; }` -- `Q27202 decision_compound_assign_mode_missing: sum += s: sum has no store mode and policy.int.compound_assign is unset`; a program that writes `int.compound_assign: trap` gets a counted trap site that panics at the first overflow, and under `budget { panic_sites: 0 }` (the `release` variant) that is `Q25003 store_trap_under_zero_panic_budget: store of sum + s: fixed<int<-65_536..=65_534>, 15> into q15 without mode (stage 2)`.
+
+Quartzite, correct:
+```quartzite
+let sum = src.sum();                          // fixed<int<..>, 15>, exact; width from len
+let avg = sum.div(src.len, .round, to: q15);
+```
+C, correct (shipped): `q63_t sum = 0; ...`
+
+Why: C picks a width by hand (`q63_t` is overkill for 16 elements and wrong for 2^48). The width is computed from `len`'s interval; a too-long array gives `R25101 intermediate_over_64` instead of a wrap.
+
+**B8.2 -- the shift that is the format.** zephyr@fdd6b088 (2026-08-20): a Q31 encoded with `value << shift` instead of `<< (31 - shift)`.
+
+C: `val->val1 = raw << shift;`
+Quartzite, naive: `let q: q31 = raw << shift;` -- `Q25505 fixed_scales_mixed: raw: fixed<i16, 7> and q31 have different scales; shifting does not change scale. Write raw.to(q31) (stage 2)`.
+Quartzite, correct: `let q = raw.to(q31);`
+C, correct: `val->val1 = (int32_t)raw << (31 - 7);`
+Why: the scale is a comment in C and the shift is derived by hand. The part profile declares the field `fixed<i16, 7>`; the conversion is `.to`.
+
+**B8.3 -- `(int16_t)(x * 32700 / 2048 + 0.5)`.** ArduPilot@e293c65e (2016), Smoothieware@338beb48, Marlin@d5bc5547.
+
+C: `out.x = (int16_t)(in.x * 32700 / 2048 + 0.5f);`
+Quartzite, naive: `let out_x: i16 = in_x * 32_700 / 2048 + 0.5;` -- `Q25502 implicit_int_float_conversion: implicit float -> int (stage 2)`.
+Quartzite, correct: `let out_x = (in_x * 32_700 / 2048).to(i16, .round, .sat);`
+C, correct: `out.x = constrain_int16(roundf(in.x * 32700.0f / 2048.0f), INT16_MIN, INT16_MAX);`
+Why: `.round, .sat` replace `roundf` and `constrain` and cannot be omitted. The naive version is three characters shorter than the correct one and does not compile.
+
+**B8.4 -- the Patriot clock.** [I-4] GAO IMTEC-92-26: time in tenths of a second stored in a 24-bit fixed-point register; 0.1 is not representable in binary; the truncation accumulated to 0.34 s after 100 hours and the range gate missed.
+
+C: `float t = ticks * 0.1f;   /* 0.1 truncated to 24 bits */`
+Quartzite, naive: `let t: s<fixed<i24, 20>> = ticks.to(s<fixed<i24, 20>>, .trunc);` -- the tick period 0.1 s is not exact in the target format: `R25009 fixed_precision_lost: 0.1 is not exact in fixed<i24, 20>; write .round or change the format`, and the resulting `.ferr` is a static bound the engine carries into every equality and `require`.
+Quartzite, correct: time stays in ticks; the conversion to seconds happens once at the display, with its error bound printed.
+C, correct: integer ticks everywhere, convert at the edge.
+Why: the bug is a type confusion (time as a decimal float) plus an unbounded accumulation of a bounded error; the type forbids the first and the engine bounds the second.
+
+---
+
