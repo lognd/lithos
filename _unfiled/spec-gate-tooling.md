@@ -2,7 +2,7 @@
 id = "01M9P3MSA55RN9BJZBMV9SX60Y"
 title = "Spec gate tooling"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
