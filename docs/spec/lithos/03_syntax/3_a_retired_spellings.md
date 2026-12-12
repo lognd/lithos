@@ -90,7 +90,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | one flat keyword list reserved everywhere | three word classes: the 18 reserved words everywhere (the 14 G words and `orelse try else within`, `R10102 reserved_word_as_name`), item heads at item start in their own product (`R10204 keyword_foreign`), clause words after their introducer (3.2) | lexical word classes |
 | one word `profile` for the numeric setting, a quartzite language mode, a fact-layer package and a galena vendor package | regolith `numeric profile`; quartzite language profile `#![profile(bringup)]`; fact layers for packages; galena `target kit` (`vendor:<family>@<version>`) | one meaning per word |
 | the straddle reason of `inconclusive(..)` named after quanta | `inconclusive(uncertainty)` | metrology word |
-| the model-fit verb named after metrology | `lithos identify`; a fit outside its box is `R26326 fit_escapes_envelope` (`F52201` is retired, see the retired table of [CODES.md](../../CODES.md#retired-dropped-and-vacant-numbers)) | metrology keeps its own verb |
+| the model-fit verb named after metrology | `lithos identify`; a fit outside its box is `R26326 fit_escapes_envelope` (`F52201 identify_valid_box` is retired, see the retired table of [CODES.md](../../CODES.md#retired-dropped-and-vacant-numbers)) | metrology keeps its own verb |
 | `cal: none` as an instrument row | not legal; an on-target counter at PIL is `simulated(target(<mcu>), runs)` | CANON K16 |
 
 ### quartzite

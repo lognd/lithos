@@ -1,0 +1,13 @@
+grimble = "2";
+part of lithos;
+
+/// Capability grants of repository support code: spec fixture builders and the mailbox script.
+extend node repo_support {
+  may exit at "docs/spec/hematite/fixtures/pdf_text.py" because="pdf_text.py exits with a status on a bad argument (pdf_text.py:78)";
+  may fs.read at "docs/spec/hematite/fixtures/**" because="the hematite DWG fixture builders read their inputs (build_dwg_fixtures.py:16, pdf_text.py:72)";
+  may fs.write at "COMMS/frob_pipe.sh" because="the mailbox script records seen messages in COMMS/.pipe_seen (frob_pipe.sh:7)";
+  may fs.write at "docs/spec/hematite/fixtures/**" because="build_dwg_fixtures.py writes the generated fixtures (build_dwg_fixtures.py:12-15)";
+  may net.connect("100.75.220.34") at "COMMS/frob_pipe.sh" because="the mailbox script copies messages to and from the frob session host over ssh and scp (frob_pipe.sh:9-16)";
+  may process.spawn at "COMMS/frob_pipe.sh" because="watch re-runs the script itself to poll (frob_pipe.sh:17)";
+  may stdio.write at "docs/spec/hematite/fixtures/**" because="the fixture scripts print progress and extracted text (pdf_text.py:73-76)";
+}
