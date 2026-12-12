@@ -1,7 +1,7 @@
 proto Stream<T> {
     cycle {
         faces { fwd: out { valid: bool, data: T }, back: in { ready: bool } }
-        rules { always (fwd.valid and not back.ready) implies stable(fwd); }
+        rules { always past(fwd.valid and not back.ready, 1) implies stable(fwd); }
         transactions { transfer(x: T) when fwd.valid and back.ready }
     }
 }
