@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25502_implicit_int_float_conversion/
+schema = 1
+code = "Q25502"
+slug = "implicit_int_float_conversion"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:26"
+message_contains = ["float"]
+witness = {}
+[accept]
+allow = []

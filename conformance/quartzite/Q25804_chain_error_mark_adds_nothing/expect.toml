@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25804_chain_error_mark_adds_nothing/
+schema = 1
+code = "Q25804"
+slug = "chain_error_mark_adds_nothing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:30"
+message_contains = ["|>"]
+witness = {}
+[accept]
+allow = []

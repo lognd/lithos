@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q08102_release_debug_policy_missing/
+schema = 1
+code = "Q08102"
+slug = "release_debug_policy_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "26, 27.2"
+message_contains = []

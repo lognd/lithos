@@ -1,0 +1,8 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part c1: generic.capacitor { c: 100nF +/- 10%, v: 16V, dielectric: .x5r, size: 0402 }
+  part c2: generic.capacitor { c: 10uF +/- 10%, v: 50V, dielectric: .x7r, size: 1812 } source "BOM r3"
+  no_connect { c1.p1, c1.p2, c2.p1, c2.p2 }
+}

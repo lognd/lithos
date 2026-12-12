@@ -1,0 +1,1 @@
+policy { ..std.policy, task.deadline: period, startup.identity: check, lint.loop_bound_is_for: warn }

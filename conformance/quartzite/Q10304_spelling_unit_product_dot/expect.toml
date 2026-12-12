@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10304_spelling_unit_product_dot/
+schema = 1
+code = "Q10304"
+slug = "spelling_unit_product_dot"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:20"
+message_contains = ["*"]
+witness = {}
+[accept]
+allow = []

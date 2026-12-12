@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25709_vec_entry_name_duplicate/
+schema = 1
+code = "Q25709"
+slug = "vec_entry_name_duplicate"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:46"
+message_contains = ["theta"]
+witness = {}
+[accept]
+allow = []

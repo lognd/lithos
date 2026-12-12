@@ -1,0 +1,8 @@
+fn first_guess(x: f32) -> f32 { x }
+fn next_guess(y: f32, x: f32) -> f32 { y }
+anytime fn root(x: f32 in 0..=1e6) -> f32
+    residual |y| abs(y * y - x)
+{
+    var y = first_guess(x);
+    loop { yield y; y = next_guess(y, x); }
+}

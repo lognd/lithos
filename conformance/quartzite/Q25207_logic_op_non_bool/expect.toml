@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25207_logic_op_non_bool/
+schema = 1
+code = "Q25207"
+slug = "logic_op_non_bool"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:35"
+message_contains = ["and"]
+witness = {}
+[accept]
+allow = []

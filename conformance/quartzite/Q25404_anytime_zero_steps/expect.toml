@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25404_anytime_zero_steps/
+schema = 1
+code = "Q25404"
+slug = "anytime_zero_steps"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:6:79"
+message_contains = ["steps", "refine"]
+witness = {}
+[accept]
+allow = []

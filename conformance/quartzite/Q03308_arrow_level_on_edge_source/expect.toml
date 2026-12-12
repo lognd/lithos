@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03308_arrow_level_on_edge_source/
+schema = 1
+code = "Q03308"
+slug = "arrow_level_on_edge_source"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "22.2"
+message_contains = []

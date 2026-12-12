@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q04201_sequence_await_unbounded/
+schema = 1
+code = "Q04201"
+slug = "sequence_await_unbounded"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "18, 12.3"
+message_contains = []

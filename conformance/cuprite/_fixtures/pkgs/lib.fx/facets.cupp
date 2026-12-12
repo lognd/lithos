@@ -427,3 +427,77 @@ facet fx_fuse_5a_t {
     ratings: { i: 0A..=5A, v_dc_interrupt: 0V..=60V },
     trip: [ { i: 29A, t: 50ms..=200ms } ],
 } source datasheet(page: 1, table: "fixture")
+// board-study fixtures (decisions N14-C60..C74)
+facet fx_usbc16 {
+    mpn: "FX-USBC16", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    family: fx.usbc,
+    genders: [receptacle],
+    positions: { a1b12: { current: 0A..=3A, voltage: 0V..=20V, direction: bidir }, a4b9: { current: 0A..=3A, voltage: 0V..=20V, direction: sink }, a5: { direction: bidir }, a6: { direction: bidir }, a7: { direction: bidir }, a8: { direction: bidir }, b1a12: { current: 0A..=3A, voltage: 0V..=20V, direction: bidir }, b4a9: { current: 0A..=3A, voltage: 0V..=20V, direction: sink }, b5: { direction: bidir }, b6: { direction: bidir }, b7: { direction: bidir }, b8: { direction: bidir }, shell: { direction: bidir } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_hdr3 {
+    mpn: "FX-HDR3", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    family: fx.hdr3,
+    genders: [plug, receptacle],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir }, 2: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir }, 3: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir } },
+    mate_table: { fx_hdr3: [1 <-> 1, 2 <-> 2, 3 <-> 3] },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sw2 {
+    mpn: "FX-SW2", maker: "fixture", class: switch, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r_on: 0mohm..=100mohm,
+    ratings: { i: 0mA..=50mA, v: 0V..=12V },
+} source datasheet(page: 1, table: "fixture")
+facet fx_mcu_pu {
+    mpn: "FX-MCU_PU", maker: "fixture", class: mcu, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, pa0: { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, reset: high_z, pull_up: 30kohm..=50kohm } },
+    power_states: { run: { vdd: 5mA..=10mA } },
+    ratings: { vdd: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_diode {
+    mpn: "FX-DIODE", maker: "fixture", class: diode, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
+    ratings: { i_f: { abs_max: 0A..=1A }, v_r: { abs_max: 0V..=30V } },
+    models: { forward: pwl(a -> k, [ { i: 1mA, v: 0.15V..=0.25V }, { i: 100mA, v: 0.3V..=0.4V }, { i: 1A, v: 0.4V..=0.5V } ]) },
+} source datasheet(page: 1, table: "fixture")
+facet fx_reg5 {
+    mpn: "FX-REG5", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 5.0V +/- 2% }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 5.4V..=12V }, out: { i_max: 0mA..=500mA } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_avr {
+    mpn: "FX-AVR", maker: "fixture", class: mcu, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vcc: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, pb3: { pads: [3], kind: signal, input: true, role: reset, reset: pull_up }, pa4: { pads: [4], kind: signal, reset: high_z }, pa5: { pads: [5], kind: signal, reset: high_z }, pa6: { pads: [6], kind: signal, reset: high_z } },
+    af: { pa4: ["spi.sck"], pa5: ["usart1.rx", "spi.miso"], pa6: ["usart1.tx", "spi.mosi"] },
+    power_states: { run: { vcc: 2mA..=8mA } },
+    ratings: { vcc: { operating: 1.8V..=5.5V, abs_max: -0.5V..=6.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sr {
+    mpn: "FX-SR", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, q0: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V } },
+    power_states: { run: { vdd: 0mA..=1mA } },
+    ratings: { vdd: { operating: 2.0V..=5.5V, abs_max: -0.5V..=7.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sr_rst {
+    mpn: "FX-SR_RST", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, q0: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: low } },
+    power_states: { run: { vdd: 0mA..=1mA } },
+    ratings: { vdd: { operating: 2.0V..=5.5V, abs_max: -0.5V..=7.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_ldo_env {
+    mpn: "FX-LDO_ENV", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 2.7V..=5.5V, abs_max: -0.3V..=6.5V } },
+    regulator: { kind: linear, v_out: 3.3V +/- 2%, i_max: 0mA..=150mA, dropout: 0mV..=250mV, i_q: 20uA..=60uA, c_out: 1uF..=22uF, esr: 5mohm..=500mohm },
+} source datasheet(page: 1, table: "fixture")

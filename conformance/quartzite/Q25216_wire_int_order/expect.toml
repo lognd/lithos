@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25216_wire_int_order/
+schema = 1
+code = "Q25216"
+slug = "wire_int_order"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:41"
+message_contains = ["to_native"]
+witness = {}
+[accept]
+allow = []

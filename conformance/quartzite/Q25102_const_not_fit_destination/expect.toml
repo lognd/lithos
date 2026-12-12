@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25102_const_not_fit_destination/
+schema = 1
+code = "Q25102"
+slug = "const_not_fit_destination"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:15"
+message_contains = ["300"]
+witness = {}
+[accept]
+allow = []

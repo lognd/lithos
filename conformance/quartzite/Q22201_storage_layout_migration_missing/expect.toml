@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q22201_storage_layout_migration_missing/
+schema = 1
+code = "Q22201"
+slug = "storage_layout_migration_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "25"
+message_contains = []

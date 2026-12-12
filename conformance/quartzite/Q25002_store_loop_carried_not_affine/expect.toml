@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25002_store_loop_carried_not_affine/
+schema = 1
+code = "Q25002"
+slug = "store_loop_carried_not_affine"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:24"
+message_contains = ["acc", "8_190_000"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+fn wait_ready(flag: shared bool) -> void!Timeout { poll_until(flag.read(), every: 1us) within 100us }
