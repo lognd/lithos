@@ -1,0 +1,96 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:26:13Z"
+digest = "0e88852a3711c249dedb3886e6fa96668aa7ac7d2fedcc1106c243b59085bd89"
+exit_code = 0
+head = "7ae0487b934fea9694605b88753ce4050ce47fc5"
+inline = '''
+
+running 1 test
+test big::tests::decimal_round_trip_and_ops ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test ratio_normalises_to_lowest_terms ... ok
+test decimal_literals_are_exact_rationals ... ok
+test non_canonical_spellings_print_canonically ... ok
+test decimal_syntax_errors ... ok
+test arithmetic ... ok
+test pi_powers ... ok
+test shortest_decimal ... ok
+test powers_and_roots ... ok
+test order_is_total_across_pi_powers ... ok
+test decimal_round_trip_both_directions_10k ... ok
+test round_trip_of_arithmetic_results ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.80s
+
+
+running 7 tests
+test dyadic_values ... ok
+test compare_le_reads_every_point ... ok
+test interval_is_closed_and_ordered ... ok
+test round_outward_of_dyadic_is_a_point ... ok
+test mode_enum ... ok
+test round_outward_encloses_pi_powers ... ok
+test round_outward_contains_x_and_is_tight ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.08s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 17 tests
+test delta_marker_on_pressure ... ok
+test kinds_of_equal_dimension_do_not_mix ... ok
+test m_is_metre_never_minute ... ok
+test angle_exponent_mismatch ... ok
+test affine_temperature ... ok
+test provenance_line ... ok
+test kind_op_is_table_lookup ... ok
+test imperial_units_exact ... ok
+test angles_are_exact_through_pi ... ok
+test compound_units ... ok
+test every_registry_symbol_resolves ... ok
+test fragments_add_rows ... ok
+test no_centi_deci_deca_hecto ... ok
+test unequal_dimension_is_kind_mismatch ... ok
+test prefixes_are_case_sensitive ... ok
+test whole_symbol_shadows_prefix_split ... ok
+test duplicate_symbol_is_a_build_failure ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test crates\regolith\regolith-num\src\interval.rs - interval::Interval (line 83) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\regolith_num-7fad4210f6cca708.exe)
+     Running tests\exact.rs (target\debug\deps\exact-e2435913dd289b45.exe)
+     Running tests\interval.rs (target\debug\deps\interval-ccb30e11a6981e05.exe)
+     Running unittests src\lib.rs (target\debug\deps\regolith_units-15a164da21a259c8.exe)
+     Running tests\units.rs (target\debug\deps\units-72846797249a5ae5.exe)
+   Doc-tests regolith_num
+   Doc-tests regolith_units
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-num -p regolith-units --locked"
+size = 2826
+status = "measured"
+at = "2026-12-12T22:26:13Z"
+actor = "logandapp"
+rev = 1
