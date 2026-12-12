@@ -33,11 +33,14 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// True when `rel` lies in the `refuse/` workspace of a case whose `expect.toml` says `stage = 1`.
-fn stage1_refuse(root: &Path, rel: &str) -> bool {
-    let Some(i) = rel.find("/refuse/") else {
+fn stage1_refuse(path: &Path) -> bool {
+    let Some(case) = path
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == "refuse"))
+        .and_then(Path::parent)
+    else {
         return false;
     };
-    let case = root.join(&rel[..i]);
     fs::read_to_string(case.join("expect.toml")).is_ok_and(|t| {
         t.lines()
             .any(|l| l.split_whitespace().collect::<String>() == "stage=1")
@@ -73,8 +76,10 @@ fn conformance_sources_parse() {
         let rel = path
             .strip_prefix(&root)
             .unwrap()
-            .to_string_lossy()
-            .replace('\\', "/");
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("/");
         let Ok(src) = fs::read_to_string(path) else {
             problems.push(format!("{rel}: not UTF-8"));
             continue;
@@ -87,7 +92,7 @@ fn conformance_sources_parse() {
         if r.cst.print(&src) != src {
             problems.push(format!("{rel}: print(parse(b)) != b"));
         }
-        let stage1 = stage1_refuse(&root, &rel);
+        let stage1 = stage1_refuse(path);
         if stage1 {
             let first = r
                 .diagnostics
