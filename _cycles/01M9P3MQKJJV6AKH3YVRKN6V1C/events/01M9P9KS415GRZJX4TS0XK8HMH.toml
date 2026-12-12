@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P9KN1AQ2DK27WFAQ3WTP4P"
+committed = 183
+text = "parallel dispatch wave; regolith-syntax T08/T09 continuation"
+capacity = 100
+at = "2026-12-12T23:32:34Z"
+actor = "logandapp"
+rev = 1
