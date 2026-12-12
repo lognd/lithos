@@ -2,7 +2,7 @@
 
 | Code | Message | Severity | Layer | Sec | Card |
 |---|---|---|---|---|---|
-| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
+| `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
 | `Q20302 spelling_kelvin_as_delta` | K used as a temperature delta | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
