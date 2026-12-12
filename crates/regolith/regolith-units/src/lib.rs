@@ -10,7 +10,7 @@ use std::fmt;
 
 use regolith_num::Exact;
 
-pub use table::UnitTable;
+pub use table::{TableError, UnitTable};
 
 /// The dimension bases: 7 SI, the angle, and the count bases (lithos 4.3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -276,15 +276,3 @@ impl fmt::Display for UnitError {
 }
 
 impl std::error::Error for UnitError {}
-
-/// The table failed to build (bad TOML, duplicate symbol, inconsistent kind).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TableError(pub String);
-
-impl fmt::Display for TableError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unit table: {}", self.0)
-    }
-}
-
-impl std::error::Error for TableError {}
