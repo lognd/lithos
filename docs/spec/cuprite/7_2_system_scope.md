@@ -26,7 +26,7 @@ The three mechanical exports are value carries (v) whose only reader in v0 is he
 
 ## Ports
 
-A `port` is a proto instance with a face ([chapter 3, 3.6, Protocols](../lithos/03_syntax/3_6_shared_forms.md)). The proto noun is chapter 3's; cuprite owns only its `electrical` layer, whose complete field list (`i_pulse` included) is the table in chapter 3 (3.6, Protocols); this chapter does not keep a second list. The `std.ports` kinds (`Power.dc.in`, `Usb.C.sink`, `I2c.target`, and so on) are the shipped protos; writing a `cycle` or `driver` layer in cuprite is `R10319 proto_layer_foreign`.
+A `port` is a proto instance with a face ([chapter 3, 3.6, Protocols](../lithos/03_syntax/3_6_shared_forms.md)). The proto noun is chapter 3's; cuprite owns only its `electrical` layer, whose complete field list (`i_pulse` included) is the table in chapter 3 (3.6, Protocols); this chapter does not keep a second list. The `std.ports` kinds (the list of chapter 3, 3.6) are the shipped protos; a kind not in it (SWD, UART, SPI, CAN, a USB 2.0 device on a micro-B receptacle, an RF feed) is a project `proto` with an `electrical` layer, or a `Signal<T>` port per line with its electrical `kind` (`signal`, `pair`, `rf`) written in the port body (decision N14-C41); writing a `cycle` or `driver` layer in cuprite is `R10319 proto_layer_foreign`.
 
 ```cuprite
 use lib.amass.xt60;                              // illustrative part facet; the library facet is authoritative

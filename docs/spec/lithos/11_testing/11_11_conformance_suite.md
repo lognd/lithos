@@ -63,7 +63,11 @@ conformance/
     <name>/fixtures/                fixture data copied into ws/ before the runs (the tour: pkgs/, cad/, the layout, lithos.lock, build_tour.py)
     <name>/edit_<n>/                one edit row: edits.patch and expect.toml (kind = "slice")
   lithos/hash/vector_01.json        the CANON K8 len_prefixed test vector
-  lithos/hash/semantic_*.json       the CANON K7 semantic-hash vectors (T09)
+  lithos/hash/vector_02_canonical.json  CANON K8 canonical number and projection vectors
+  lithos/hash/vector_k7_01.json     the CANON K7 semantic-hash vectors (T09)
+  lithos/compare/vector_01.json     4.4 comparison verdicts
+  lithos/debt/vector_01.json        CANON K35 debt values
+                                    (every vector file is a byte copy of lithos/04_regolith/vectors/)
   lithos/slice_bldc/out_<n>[a|b]/   one slice case (one run of an output, 14.5.6): edits.patch over examples/bldc_esc at the commit under test and expect.toml (kind = "slice")
   profile/                          the numeric profile corpus of gate 5 (11.15)
   parity/                           the parity suites (11.12): engines.toml and one directory per suite
