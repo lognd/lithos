@@ -15,17 +15,19 @@ Slice 1 (toolchain 0.1) is MCU-timer PWM: cuprite plus quartzite, no galena, hem
 ```
 examples/bldc_esc/
   lithos.toml
-  lithos.lock                        committed: [packages] for the three [dependencies] entries; [engines] feldspar-stats (out_6), one line per gated platform, the x86_64-linux line marked release; written by lithos update
-  board/esc_a.cup                    cuprite 7.19 board esc_a rev r1 with the four slice edits (14.5.3)
+  lithos.lock                        committed: [packages] for the four [dependencies] entries; [engines] feldspar-stats (out_6), one line per gated platform, the x86_64-linux line marked release; written by lithos update
+  board/esc_a.cup                    cuprite 7.19 board esc_a rev r1 with the five slice edits (14.5.3)
+  board/esc_a.kicad_pcb              the layout of slice edit 4 (14.5.3)
   board/lithos.toml                  member manifest: [package] name = "board"
   firmware/lithos.toml               member manifest: [package] name = "firmware"
   firmware/prelude.qz                consts, the `DqRef` layout, `refs` and the helper signatures the program names (quartzite G.1 prelude; 14.5.4)
   firmware/esc.qz                    the quartzite program (14.5.4)
+  fixtures/forged/proof.thermal_intent.temp_assumed.mcu.lart   the forged `Proof@1` out_3 copies (written by T43)
   fixtures/keys/slice.pub            the public half of operator `slice`; the private half is a CI secret, never in the tree
   firmware/tests/current_step.qz     the sim-level test of output 5
   fixtures/arm.rotor.dynamics.lart   Dynamics@1 for hematite:arm.rotor.dynamics, fit 0, adopted (IP-6)
   fixtures/bench/s1.lart s2.lart s3.lart   sealed `bench_result` carries (TestResult@2, level bench), serials s1..s3 (output 6)
-  pkgs/                              fixture packages lib.st.stm32g474ceu6, lib.ti.drv8323rs, lib.example.* (14.5.5)
+  pkgs/                              fixture packages lib.st.stm32g474ceu6, lib.ti.drv8323rs, lib.example.*, lib.generic.mounting_hole_m3 (14.5.5)
 ```
 
 `lithos.toml` (edition 0.1 grammar, [10 Tools](../10_tools/README.md)):
@@ -34,7 +36,7 @@ examples/bldc_esc/
 edition = "0.1"
 [workspace]
 members = ["board", "firmware"]
-operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31", signs = ["bench_result", "dynamics"] } }
+operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31" } }
 [toolchain]
 lithos = "0.1.0"
 build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
@@ -43,6 +45,7 @@ cc = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 =
 "lib.st"      = { version = "0.1", path = "pkgs/lib.st" }
 "lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
 "lib.example" = { version = "0.1", path = "pkgs/lib.example" }
+"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
 [quartzite]
 version = "0"
 [cuprite]
@@ -60,11 +63,12 @@ The `<... hash>` fields of the manifest are computed by `lithos init` from the i
 
 ## 14.5.3 The board
 
-The board is the conformance fixture `conformance/cuprite/_fixtures/esc_a/` (the [cuprite 7.19, BLDC three-phase inverter](../../cuprite/7_19_complete_example.md) listing plus module `esc_a_support`; `esc_a rev r1`), with four edits (IP-6):
+The board is the conformance fixture `conformance/cuprite/_fixtures/esc_a/` (the [cuprite 7.19, BLDC three-phase inverter](../../cuprite/7_19_complete_example.md) listing completed in place; `esc_a rev r1`), with five edits (IP-6):
 
 1. `compose rotor = hematite:arm.rotor.dynamics#fit=2;` becomes `compose rotor = hematite:arm.rotor.dynamics#fit=0;`. The carry is `fixtures/arm.rotor.dynamics.lart`, a `Dynamics@1` with the fields of [hematite 15.6](../../hematite/HEMATITE_SPEC_part2.md) (inertia posture `model_derived`), committed with `lithos adopt` (origin `adopted`). In slice 2 `hem check` publishes it.
-2. The line `compose load = fluorite:chiller_loop.p1.dynamics#fit=1;` is removed.
+2. The line `compose load = fluorite:chiller_loop.p1.dynamics#fit=0;` is removed.
 3. The `supply_event from std.tables.dc24@snoaa13 [reverse, crank],` entry of port `vin` is removed; the port keeps its bands and its `on j_vin` binding; in `plant drive_a` the line `input e: supply_event at board.vin;` and the term `supply_sink` are removed with it.
+5. The parts `r_vt`, `r_vb` and `r_id[2]` name `lib.example` resistor facets of the values their `generic.resistor` specs write (`part r_vt: lib.example.r_100k_0603_0p1pct;`, `part r_vb: lib.example.r_10k_0603_0p1pct;`, `part r_id[2]: lib.example.r_10k_0402_1pct;`), so no row of the slice grades `sketch` and the release of slice 2 meets no `R26308 sketch_at_release` (cuprite 7.12).
 4. The board gains `layout: kicad_pcb("board/esc_a.kicad_pcb", origin: [0mm, 0mm]);` after `derating:`; the file is the parity-corpus fixture `conformance/cuprite/_fixtures/kicad/10.0/esc_a.kicad_pcb` (imported from `cup export kicad esc_a`, placed per `mech { }`), so the release of slice 2 carries `layout: kicad_pcb sha256:..` (cuprite 7.20 Release) and slices 1 and 2 run the layout comparison.
 
 The rows the board publishes (ids per CANON K1): `cuprite:esc_a.duty_max.i_a`, `cuprite:esc_a.duty_max.i_b` (K2), `cuprite:esc_a.bridge_a.dead_time`, `cuprite:esc_a.brake_a.dead_time` (K6b, derived, margin 20 ns, `proved_by quartzite:esc.current` copied from row 1), `cuprite:esc_a.hard_fault` (K37 row 1, `bridge_off within 8ms`), `cuprite:esc_a.progress.vbus_clamp` (H14), `cuprite:esc_a.temp_assumed.q[0]` .. `q[5]`, `.temp_assumed.drv`, `.temp_assumed.mcu` (CU-B4), `cuprite:esc_a.drive_limit.motor_a.port` (CU-B3), and the named export `cuprite:esc_a.phase_limit` (`require phase_limit: i_phase(bridge_a) <= 30A source "FET and shunt sizing r1" proved_by quartzite:esc.current at assumed;`, the link from the firmware current limit to the FET loss band, cuprite 7.3). The board row `progress vbus_clamp` reads `within 125us` (the firmware path, quartzite G.1: period 20 us + deadline 20 us + commit wait 50 us + `v_bus` chain delay 31.8 us + conversion age 1.1 us = 122.9 us; python 20 + 20 + 50 + 31.831 + 1.1 = 122.931). Carries: `board_netlist`, `SenseChain@1` for `i_a`, `i_b`, `v_bus`, `DutyMaxAllowed@1` for `i_a`, `i_b`, `DriverConfig@1` for `drv`, `drv_b`, `Plant@1` for `drive_a`, `board_mech`.
@@ -77,8 +81,8 @@ The rows the board publishes (ids per CANON K1): `cuprite:esc_a.duty_max.i_a`, `
 
 ```quartzite
 const pole_pairs: int<1..=32> = 7;
-const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
-const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5), limits: -12V..=12V);
+const cfg_d: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);   // example values; a constructor call (2.5) with the fields of lithos 4.12 (ts derived; setpoint_weight not written: the error form)
+const cfg_q: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);
 layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }
 shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the command path; zero until armed
 fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
@@ -102,10 +106,10 @@ runtime {
 let cause = board.reset_cause;
 plant drive = cuprite:esc_a.drive_a#fit=0;            // slice 1 pins fit 0 (IP-6); quartzite G.1 pins #fit=2
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);   // 5.1a; CANON K2 carrier premise; K37 break path admitted
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
-let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 100ns..=120ns);
-let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 100ns..=120ns);
-let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 100ns..=120ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);   // solved dead time -> board.bridge_a.t_dead_ctl (CANON K6b)
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
+let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);   // chopper brake_a (cuprite 7.19): the main output drives the low, sinking switch (net role brake_sink, cuprite 7.3); board.brake_a.t_dead_ctl; its break joins the prologue (CANON K37 (a))
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, quartzite 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
@@ -149,11 +153,10 @@ variant release within(rel_eps);
 
 The `requires: ladder [..] envelope { .. }` line of the full program is not part of slice 1 (IP-7). Proofs the program emits (CANON K1): `quartzite:esc.current.proof.settle_window.duty_max.i_a`, `.settle_window.duty_max.i_b`, `quartzite:esc.current.proof.dead_time.bridge_a.dead_time`, `.dead_time.brake_a.dead_time`, `quartzite:esc.current.proof.panic_path.hard_fault`, `quartzite:esc.regen.proof.regen_latency.progress.vbus_clamp`, `quartzite:esc.current.proof.i_bound` (proves `cuprite:esc_a.phase_limit`), `quartzite:esc.current.proof.a6_manifest`. Register carries (`Register@1`): `board.bridge_a.t_dead_ctl`, `board.brake_a.t_dead_ctl`, `board.t_after_valley`, `board.i_a.t_sample`, `board.i_b.t_sample`.
 
-`firmware/tests/current_step.qz` holds `test current_step runs [sim]` in the test grammar of [11 Testing](../11_testing/README.md): world = the plant `drive` at its averaged rung, `refs.id` steps from 0 A to 5 A at t = 1 ms, the run lasts 5 ms, expectation `abs(i_dq.d - refs.id) <= 0.5A` from t = 3 ms on, seed 1.
+`firmware/tests/current_step.qz` holds `test current_step for esc runs [sim]` in the test grammar of [11 Testing](../11_testing/README.md): the model is the program's `plant drive` (averaged, cuprite 7.19; no `world` line), `refs.id` steps from 0 A to 5 A at t = 1 ms, the run lasts 5 ms, expectation `abs(i_dq.d - refs.id) <= 0.5A` from t = 3 ms on, seed 1.
 
 ```quartzite
 test current_step for esc runs [sim] {
-    world drive_avg;                               // the plant `drive` at its averaged rung
     duration 5ms;
     seed 1;
     drive refs.id: step(0A -> 5A, at: 1ms);
@@ -166,7 +169,7 @@ The expectation is named `settle`, so the golden is accepted as `current_step.se
 ## 14.5.5 Fixture constraints
 
 The `lib.example` facets are fixture data written by T43 (values illustrative, every row with `source`), constrained so each expected line has one cause:
-- `lib.example.fet_40v_2m5` has `t_d_on`, `t_d_off` and `t_f` bands at every `idrive_p` / `idrive_n` setting the `drv` register reaches and at every corner (so `C53726 switching_band_missing` passes), with `t_d_off.max + t_f.max - t_d_on.min + pd_skew.hi + margin` at most 95 ns (so both dead-time rows are proved at `t_dead_ctl.lo` = 100 ns and `t_dead_drv.lo` = 0).
+- `lib.example.fet_40v_2m5` has `qg` and no switching bands (cuprite 7.19; `C53726 switching_band_missing` passes by the gate-charge bound of cuprite 7.3), with `qg.hi / idrive_n.lo + pd_skew.hi + margin` at most 95 ns at every `idrive_n` setting the `drv` register and `drv_b` reach (so both dead-time rows are proved at `t_dead_ctl.lo` = 100 ns and `t_dead_drv.lo` = 0).
 - The CSA and ADC facets give the K14 numbers: `t_valid` model 1.13 us, `.wc` 2.26 us with `csa_settle` r = 1.0, hence, with the hold instant `board.t_after_valley` = 0.5 us the take exports, `duty_max_allowed` = 1 - (2.26 + 0.5 - 0.5 + 0.1) us x 2 x 20 kHz = 0.906 (`.wc`) and 1 - (1.13 + 0.1) us x 40 kHz = 0.951 (model).
 - The motor, bus and chopper facets give the H14 numbers of cuprite 7.19 (`v_bus.max` = 31.2 V + 10 A x 125.1 us / 376 uF = 34.5 V, inside 35 V within `d_det` 125 us; the lowest true trip 30.06 V lies above the 30 V supply band, and the clamp releases below 30.5 V, `C53729 regen_trip_in_supply_band` passes).
 - `fixtures/bench/s1..s3.lart` are sealed `bench_result` carries (`TestResult@2`, level `bench`), one per serial, each with a `Trace@1` of the CSA step whose settling is the model value, so `identify` narrows `csa_settle` to r = 0 inside `covered_box`.
@@ -179,9 +182,9 @@ The `lib.example` facets are fixture data written by T43 (values illustrative, e
 - Every `lib.example`, `lib.st` and `lib.ti` row the slice reads has origin `.vendor` and a min or max limit, except the typ-only rows cuprite 7.19 names (`t_settle_1pct` behind `csa_settle`, `pd_skew`), which grade `estimated`; the composed rotor (`fixtures/arm.rotor.dynamics.lart`, adopted) is leaf class `authored`, so a row that reads plant `drive` prints cause `authored` beside `premise`.
 - Method grades of the proofs the slice reads (lithos 2.4.3; quartzite s39 table): `settle_window` and `dead_time` are inline `at wc` inequalities over the register and RTA carries, and `panic_path` is the exhaustive reachability of every architecture exception no context survives to the generated prologue over the compiled image: method grade `proved`; `i_bound` closes on a sim test result: `estimated`. The limit `duty_max_allowed` is a carry field, so its typ-only leaf counts (2.4.3, `scope`; decision N14-L42).
 
-## 14.5.6 The eight expected outputs (`conformance/lithos/slice_bldc/out_<n>/`)
+## 14.5.6 The eight expected outputs (`conformance/lithos/slice_bldc/`)
 
-Each output is a directory with the workspace delta (`edits.patch`, empty for out_1) and an `expect.toml` of `kind = "slice"` in the case format of [lithos 11.11](../11_testing/11_11_conformance_suite.md) (the format owner; 14.1.7 cites it), with the slice fields `kind = "slice"`, `[run]` (`verb`, `args`), `exit`, `[[ledger]]` (`row`, `outcome`, `grade`, `cause`, `by`) and `[[diagnostic]]` (`code`, `slug`, `subject`, `count`, `message_contains`, `witness`). Record streams are compared with the dated fields masked (`as_of`, `vcs_revision`, `lock_hash`).
+Each run of an output is one case directory (`out_3a` forged file, `out_3b` file removed and bound moved; `out_5a` test, `out_5b` accept and second run; `out_6a` three serials, `out_6b` two serials; one directory `out_<n>` for every other output) with the workspace delta (`edits.patch`, empty for out_1) and an `expect.toml` of `kind = "slice"` in the case format of [lithos 11.11](../11_testing/11_11_conformance_suite.md) (the format owner of every field; 14.1.7 cites it). A run that needs an earlier run's files writes them with `build` (11.11): out_5b runs one `python3 -I` script of the case that runs the out_5a command and then `lithos test --accept current_step.settle`, its `[run]` the second `test`; out_7 one script that runs the out_5a and out_6a commands. out_8 has no directory: it is gates 4 and 6 (11.15). Record streams are compared with the dated fields masked (`as_of`, `vcs_revision`, `lock_hash`).
 
 **out_1. `lithos check` on the slice as written.** Exit 0, the scheduling rounds of 10.1 (the round count is on stderr and is not compared), summary `open_obligations: 11`. The `hard_fault` row prints `proved [assumed: premise]` (grade `assumed`, cause `premise`; it passes the premise clause because its grade without the premise leaves is `proved`, 4.6); the two `duty_max` rows and the two `dead_time` rows print `proved [assumed: premise; estimated: sourced]` (they read the typ-only rows of 14.5.5, so they leave the premise clause) and are admitted by their `at assumed` (cuprite 7.19); none counts under `proved` in the summary line. The fixture's package rows and their grades are fixed in 14.5.5.
 
@@ -202,7 +205,7 @@ No refusal code prints, and no report other than the eleven open rows and the `u
 
 **out_3. A proof nobody derived:** copy `fixtures/forged/proof.thermal_intent.temp_assumed.mcu.lart` (a well-formed `Proof@1`, `outcome: proved`, subject `quartzite:esc.current`) into `derived/firmware/` (the committed tree). `lithos check` exit 1: `R26204 proof_hand_written` naming the file (a `Proof@1` file outside `.lithos/`, where the run cache every run rebuilds lives; fix-it: delete the file); the row `cuprite:esc_a.temp_assumed.mcu` stays open as in out_1. Then change the board bound `require hard_fault: bridge_off within 10ms ..` (was 8 ms) with the forged file removed: `lithos check` exit 0; the row prints `proved [assumed: premise]`, its proof `quartzite:esc.current.proof.panic_path.hard_fault` re-derived in the same run against the moved `expr_hash` of `cuprite:esc_a.hard_fault`. (`R26310 proof_stale` is a `defect` case, lithos 11.11.)
 
-**out_4. Make a cycle:** the `bridge_a` dead time becomes a function of the window bound, `dead_time: 100ns..=(120ns * board.i_a.duty_max_allowed)` on `ph_a`. `lithos check` exit 1: `R26205 carry_cycle` naming the loop `board.bridge_a.t_dead_ctl -> board.i_a.duty_max_allowed -> board.bridge_a.t_dead_ctl` (the carry ids of CANON K1 and K2) over `computed_from` (CANON K36); no proof in the loop is evaluated.
+**out_4. Make a cycle:** the `bridge_a` dead time becomes a function of the window bound, `dead_time: 95ns..=(105ns * board.i_a.duty_max_allowed)` on `ph_a`. `lithos check` exit 1: `R26205 carry_cycle` naming the loop `board.bridge_a.t_dead_ctl -> board.i_a.duty_max_allowed -> board.bridge_a.t_dead_ctl` (the carry ids of CANON K1 and K2) over `computed_from` (CANON K36); no proof in the loop is evaluated.
 
 **out_5. `lithos test --level sim firmware`** runs `current_step` on the `host` backend. Exit 0. One `TestResult@2` with verdict pass, level `sim`, backend `host`, seed 1, `fidelity` printed `avg@50us/fit0`, and one `Trace@1` held inline (under 64 KiB). `lithos test --accept current_step.settle` writes the `golden` line for the trace in `lithos.lock` ([10 Tools](../10_tools/README.md)); a second run compares against it and passes.
 
