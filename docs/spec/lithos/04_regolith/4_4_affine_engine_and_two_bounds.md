@@ -24,7 +24,7 @@ A source has an identity, a bound `t_k`, and optionally a distribution. The iden
 | Operation | wc (affine) | Sensitivity pass |
 |---|---|---|
 | `+`, `-`, scale by exact | coefficients add exactly; shared sources cancel | derivative slots add |
-| `*`, `/`, `sqrt`, `exp`, smooth functions | first-order affine term plus a remainder bound into a fresh variable, marked conservative | dual-number pass at nominal (one evaluation that carries each value's rate of change beside it), one derivative slot per source |
+| `*`, `/`, `sqrt`, `exp`, smooth functions | the profile's affine form for the operation (4.7, Affine forms): first-order terms plus a remainder in a fresh variable, marked conservative; a function with no profile form is not inline | dual-number pass at nominal (one evaluation that carries each value's rate of change beside it), one derivative slot per source |
 | any partial operation (`/`, `sqrt`, `log`) whose operand band leaves the operation's domain | `R25414 operand_outside_domain` (never a finite enclosure) | the same refusal |
 | `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of every branch the operand's range reaches, as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
 | `correlated { a, b }` | no effect: `a` and `b` stay independent in `.wc` (lot correlation is a statistical statement); a worst-case cancellation needs one physical source (a matched-network facet with a `ratio_tol` field, or one part read twice) | one fully correlated term: the group's partials add before squaring |
@@ -37,7 +37,7 @@ Containment is the engine's one correctness property and a kernel test: for ever
 | Accessor | Computation |
 |---|---|
 | `.nominal` | `x0` evaluated with every source at nominal (the asymmetric shift included) |
-| `.wc` | `x0 +/- (sum_k \|a_k\| + sum_disc sqrt(a_u^2 + a_v^2) + \|r\|)` as `lo..=hi`; marked conservative when any remainder or kink hull was taken; the disc square root is enclosed outward by the profile |
+| `.wc` | `x0 +/- (sum_k \|a_k\| + sum_disc sqrt(a_u^2 + a_v^2) + \|r\|)` as `lo..=hi`; marked conservative when any remainder or kink hull was taken; the disc square root is the `hi` of the profile's `sqrt` enclosure (4.7) |
 | `.sens` | `s_k = (dy/dx_k) * t_k` for every source, ordered by `\|s_k\|`, kinks listed |
 | `.stat(k sigma)` (k standard deviations) | `k * sqrt(sum_g (sum_{j in g} (dy/dx_j) * sigma_j)^2)` over correlated groups `g` (singletons for independent sources); `sigma_j = t_j / k_j` for `norm(k_j sigma)`, `t_j / sqrt(3)` for `uniform`; admitted only when every source is symmetric (`R25411 ksigma_on_asymmetric`, fix-it a quantile, for example `.q(99.87%)`) |
 | `.q(p)` | the `p` quantile of the value; inline only when every source is `norm` (sum form) or every source is `lognorm` (product of powers), from the pinned quantile functions (4.7); otherwise it reads a `feldspar-stats` value carry |
