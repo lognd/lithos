@@ -148,6 +148,9 @@ fn compound_units() {
     assert_eq!(conv(&t, "1", "1/ms", "Hz").unwrap(), d("1000"));
     assert_eq!(conv(&t, "2", "(m/s)/s", "m/s^2").unwrap(), d("2"));
     // Rational exponents: V/sqrt(Hz) is a dimension.
+    assert!(t.parse_unit("m/m").unwrap().dim().is_dimensionless());
+    assert!(!t.parse_unit("m").unwrap().dim().is_dimensionless());
+    assert!(Dim::dimensionless().is_dimensionless());
     let vrthz = t.parse_unit("V/Hz^(1/2)").unwrap();
     let e = vrthz.dim().exponent(Base::S);
     assert_eq!(e, (-5, 2));
@@ -240,6 +243,12 @@ fn affine_temperature() {
     assert_eq!(conv(&t, "25", "degC", "K").unwrap(), d("298.15"));
     assert_eq!(conv(&t, "0", "K", "degC").unwrap(), d("-273.15"));
     assert_eq!(conv(&t, "1", "mK", "K").unwrap(), d("0.001"));
+    let c = t.parse_unit("degC").unwrap();
+    assert_eq!(c.symbol(), "degC");
+    assert_eq!(c.offset(), Some(&d("273.15")));
+    assert_eq!(t.parse_unit("K").unwrap().offset(), None);
+    // A compound has no offset.
+    assert_eq!(t.parse_unit("degC/s").unwrap().offset(), None);
     // A delta never converts to an absolute.
     assert_eq!(
         conv(&t, "25", "ddegC", "degC").unwrap_err().code(),

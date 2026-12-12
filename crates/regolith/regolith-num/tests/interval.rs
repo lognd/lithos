@@ -122,6 +122,10 @@ fn round_outward_encloses_pi_powers() {
     assert!(pi_lo.checked_sub(&r.lo().to_exact()).unwrap() < d("1e-70"));
     assert!(r.hi().to_exact().checked_sub(&pi_hi).unwrap() < d("1e-70"));
     assert!(width(&r) < d("1e-70"));
+}
+
+#[test]
+fn round_outward_encloses_pi_multiples_and_inverses() {
     // -pi/12 (= -15deg) and 1/pi^2.
     let x = Exact::ratio(-1, 12)
         .unwrap()
@@ -138,7 +142,10 @@ fn round_outward_encloses_pi_powers() {
         r.lo().to_exact() < d("0.10132118364233778")
             && d("0.10132118364233777") < r.hi().to_exact()
     );
-    // Deterministic: the same call gives the same bits.
+}
+
+#[test]
+fn round_outward_is_deterministic() {
     let a = round_outward(&Exact::pi(3), 128);
     let b = round_outward(&Exact::pi(3), 128);
     assert_eq!(a.lo(), b.lo());
