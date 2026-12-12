@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07109_fact_error_set_always_empty/
+schema = 1
+code = "Q07109"
+slug = "fact_error_set_always_empty"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "23.1, 23.4"
+message_contains = []

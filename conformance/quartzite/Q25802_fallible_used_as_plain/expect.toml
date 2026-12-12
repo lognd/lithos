@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25802_fallible_used_as_plain/
+schema = 1
+code = "Q25802"
+slug = "fallible_used_as_plain"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:25"
+message_contains = ["orelse"]
+witness = {}
+[accept]
+allow = []

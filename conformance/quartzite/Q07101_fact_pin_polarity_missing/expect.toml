@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07101_fact_pin_polarity_missing/
+schema = 1
+code = "Q07101"
+slug = "fact_pin_polarity_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "5.1"
+message_contains = []

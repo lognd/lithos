@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07008_fuses_remove_debug_unacked/
+schema = 1
+code = "Q07008"
+slug = "fuses_remove_debug_unacked"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.1"
+message_contains = []

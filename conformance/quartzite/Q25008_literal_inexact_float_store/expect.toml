@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25008_literal_inexact_float_store/
+schema = 1
+code = "Q25008"
+slug = "literal_inexact_float_store"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:19"
+message_contains = ["0.1", "f32"]
+witness = {}
+[accept]
+allow = []

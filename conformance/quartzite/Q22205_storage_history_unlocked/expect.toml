@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q22205_storage_history_unlocked/
+schema = 1
+code = "Q22205"
+slug = "storage_history_unlocked"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0.5"
+section = "25"
+message_contains = []

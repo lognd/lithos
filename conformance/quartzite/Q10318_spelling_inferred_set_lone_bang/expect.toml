@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10318_spelling_inferred_set_lone_bang/
+schema = 1
+code = "Q10318"
+slug = "spelling_inferred_set_lone_bang"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:24"
+message_contains = ["!auto"]
+witness = {}
+[accept]
+allow = []

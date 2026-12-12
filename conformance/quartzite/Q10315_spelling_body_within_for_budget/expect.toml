@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10315_spelling_body_within_for_budget/
+schema = 1
+code = "Q10315"
+slug = "spelling_body_within_for_budget"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:23"
+message_contains = ["budget"]
+witness = {}
+[accept]
+allow = []

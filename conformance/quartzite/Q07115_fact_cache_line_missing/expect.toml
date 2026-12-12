@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07115_fact_cache_line_missing/
+schema = 1
+code = "Q07115"
+slug = "fact_cache_line_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "24.1a"
+message_contains = []
