@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03516_elec_i2c_speed_above_part_max/
+schema = 1
+code = "Q03516"
+slug = "elec_i2c_speed_above_part_max"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

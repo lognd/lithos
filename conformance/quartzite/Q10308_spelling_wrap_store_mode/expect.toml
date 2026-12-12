@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10308_spelling_wrap_store_mode/
+schema = 1
+code = "Q10308"
+slug = "spelling_wrap_store_mode"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:29"
+message_contains = ["wrapping u16", "+%"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03512_elec_spi_clock_above_max/
+schema = 1
+code = "Q03512"
+slug = "elec_spi_clock_above_max"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

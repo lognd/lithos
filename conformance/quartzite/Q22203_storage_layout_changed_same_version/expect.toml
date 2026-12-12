@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q22203_storage_layout_changed_same_version/
+schema = 1
+code = "Q22203"
+slug = "storage_layout_changed_same_version"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0.5"
+section = "25"
+message_contains = []

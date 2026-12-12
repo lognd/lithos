@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10328_spelling_same_bits_operator/
+schema = 1
+code = "Q10328"
+slug = "spelling_same_bits_operator"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:37"
+message_contains = ["same_bits"]
+witness = {}
+[accept]
+allow = []

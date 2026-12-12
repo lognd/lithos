@@ -1,0 +1,6 @@
+task watch(temp: Latest<degC<i16>>) {
+    state hot: bool hyst(on_above: 75degC, off_below: 80degC) = false;
+    let t = temp.get() orelse return;
+    hot = t;
+}
+run watch(t_motor) every 100ms budget 10us;

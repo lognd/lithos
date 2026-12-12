@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10311_spelling_arrow_kind_word/
+schema = 1
+code = "Q10311"
+slug = "spelling_arrow_kind_word"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:1"
+message_contains = ["route"]
+witness = {}
+[accept]
+allow = []

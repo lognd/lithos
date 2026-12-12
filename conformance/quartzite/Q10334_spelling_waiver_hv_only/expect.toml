@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10334_spelling_waiver_hv_only/
+schema = 1
+code = "Q10334"
+slug = "spelling_waiver_hv_only"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:16"
+message_contains = ["assumed"]
+witness = {}
+[accept]
+allow = []

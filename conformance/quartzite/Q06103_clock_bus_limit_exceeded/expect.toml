@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q06103_clock_bus_limit_exceeded/
+schema = 1
+code = "Q06103"
+slug = "clock_bus_limit_exceeded"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16"
+message_contains = []

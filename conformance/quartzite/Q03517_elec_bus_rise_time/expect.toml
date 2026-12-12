@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03517_elec_bus_rise_time/
+schema = 1
+code = "Q03517"
+slug = "elec_bus_rise_time"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.4"
+message_contains = []
