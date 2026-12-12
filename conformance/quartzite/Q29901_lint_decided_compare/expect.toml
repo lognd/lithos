@@ -1,0 +1,11 @@
+schema = 1
+code = "Q29901"
+slug = "lint_decided_compare"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:12"
+message_contains = ["t < 0"]
+witness = {}
+[accept]
+allow = []

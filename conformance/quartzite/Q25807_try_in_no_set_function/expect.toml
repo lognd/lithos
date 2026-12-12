@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25807"
+slug = "try_in_no_set_function"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:13"
+message_contains = ["read_cfg"]
+witness = {}
+[accept]
+allow = []

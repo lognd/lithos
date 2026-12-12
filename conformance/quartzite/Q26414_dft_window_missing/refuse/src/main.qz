@@ -1,0 +1,2 @@
+const samples: [mV<i16>; 4] = [0mV, 1mV, 0mV, -1mV];
+const spec = dft(samples, ts: 1ms, norm: .sum);
