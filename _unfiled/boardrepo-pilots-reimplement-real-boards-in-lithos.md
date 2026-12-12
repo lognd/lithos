@@ -2,7 +2,8 @@
 id = "01M9P3TCJRXDZK6H0Q9XT0CJST"
 title = "BoardRepo pilots: reimplement real boards in lithos"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
