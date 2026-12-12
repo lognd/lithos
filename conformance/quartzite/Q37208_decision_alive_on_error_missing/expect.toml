@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37208_decision_alive_on_error_missing/
+schema = 1
+code = "Q37208"
+slug = "decision_alive_on_error_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:6:1"
+message_contains = ["monitor", "alive_on_error"]
+witness = {}
+[accept]
+allow = []

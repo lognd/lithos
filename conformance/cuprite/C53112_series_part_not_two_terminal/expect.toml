@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "C53112"
+slug = "series_part_not_two_terminal"
+stage = 5
+emitter = "cuprite"
+tier = "v0.5"
+section = "cuprite/7_21_v0_cut_and_tiers.md"
+message_contains = []

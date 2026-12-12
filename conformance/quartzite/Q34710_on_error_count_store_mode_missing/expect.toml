@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34710_on_error_count_store_mode_missing/
+schema = 1
+code = "Q34710"
+slug = "on_error_count_store_mode_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:8"
+message_contains = ["errs", "sat"]
+witness = {}
+[accept]
+allow = []
