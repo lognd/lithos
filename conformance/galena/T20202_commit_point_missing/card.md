@@ -6,7 +6,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A21. `T20202
 
 - Bug class: A PWM duty register applied mid-period (no commit event).
 - Evidence: [A] lowRISC/opentitan@b2a422bb (a new duty could land mid-pulse; fixed by switching only at a legal boundary).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/galena/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
 ```galena
         duty_lim:       rw uq<0,16> in 0.0..=0.88 = 0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
 ```

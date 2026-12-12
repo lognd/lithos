@@ -64,3 +64,8 @@ The cards' case format gives `carries.toml` loader defaults (`board_heat`, `rows
 ## Weak checks
 
 `message_contains` values are mostly the filled-in placeholders of the CODES.md templates, so they could not be checked against CODES.md; only literal template text is checkable before a compiler exists. `at` positions were checked to fall inside the named file.
+
+## After ticket CD8T17G
+
+- N14-F53 adds the `F50602 no_steady_state` reason `hold_chained`; the spec names a corpus stanza
+  for it but gives no sources, so `F50602_no_steady_state__hold_chained` is not written.
