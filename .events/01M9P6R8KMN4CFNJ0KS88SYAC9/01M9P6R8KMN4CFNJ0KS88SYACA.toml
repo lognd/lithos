@@ -1,0 +1,12 @@
+kind = "create"
+title = "Design model: use requirements, generator into tools, shape and grant fixes"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+labels = ["no-story"]
+scope = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "frob.toml"]
+acceptance = ["grimble check reports no SYS001, SYS003, CAP001 or MDL019 finding for the files of this change"]
+at = "2026-12-12T22:42:35Z"
+actor = "logandapp"
+rev = 1
