@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/regolith/regolith-uncertain/**", "Cargo.lock", "design/model.grmb"]
+new = ["crates/regolith/regolith-uncertain/**"]
+at = "2026-12-12T23:19:55Z"
+actor = "logandapp"
+rev = 1
