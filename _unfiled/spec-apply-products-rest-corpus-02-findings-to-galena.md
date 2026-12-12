@@ -7,7 +7,11 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T22:12:59Z"
-updated = "2026-12-12T22:13:10Z"
+updated = "2026-12-12T22:24:07Z"
 labels = ["creates:docs/spec_review/CD8T17G/**"]
 scope = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/CD8T17G/**"]
+
+[[acceptance]]
+text = "Each products_rest, corpus_02 and products_02 S2 finding verified, applied or rejected with reasons; decision and CODES rows in docs/spec_review/CD8T17G/ROWS.md; gates no worse than baseline"
+bound = false
 +++

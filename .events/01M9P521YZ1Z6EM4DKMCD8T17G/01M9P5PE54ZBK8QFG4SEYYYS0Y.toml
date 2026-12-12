@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Each products_rest, corpus_02 and products_02 S2 finding verified, applied or rejected with reasons; decision and CODES rows in docs/spec_review/CD8T17G/ROWS.md; gates no worse than baseline"]
+moved = []
+at = "2026-12-12T22:24:07Z"
+actor = "logandapp"
+rev = 1
