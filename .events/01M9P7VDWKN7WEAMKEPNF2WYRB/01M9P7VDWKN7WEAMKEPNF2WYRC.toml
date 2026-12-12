@@ -1,0 +1,12 @@
+kind = "create"
+title = "Corpus gap: quartzite missing cases, middle third (Q25805..Q34313)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "gap2-mid-q"
+scope = ["conformance/quartzite/"]
+acceptance = ["every code of the middle third of the quartzite missing list has a full case or a stub with a reason; conformance runner lint clean"]
+at = "2026-12-12T23:01:47Z"
+actor = "logandapp"
+rev = 1
