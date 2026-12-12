@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53807_panic_path_slow__cuprite/
+schema = 1
+code = "C53807"
+slug = "panic_path_slow"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:2:82"
+message_contains = ["hard_fault", "break"]
+witness = { row = "cuprite:t.hard_fault" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

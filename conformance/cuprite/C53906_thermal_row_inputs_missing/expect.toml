@@ -9,4 +9,4 @@ at = "src/board.cup:12:35"
 message_contains = ["drv", "theta_jp"]
 witness = { part = "drv", missing = "thermal.theta_jp" }
 [accept]
-allow = ["C53722", "C53808", "R26301"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]

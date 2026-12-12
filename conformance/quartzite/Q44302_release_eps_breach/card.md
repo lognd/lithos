@@ -6,7 +6,7 @@ Refusing source (`refuse/src/main.qz`):
 unmodelled rel_eps { a6: param on i_dq = band(+-0.001A) source("authored") retire: twin }
 variant release within(rel_eps);       // fixture TestResult@2: twin vs sim differ by 0.004 A
 ```
-Fix (`accept/`): the band of the error analysis: `band(+-0.005A) source "rounding analysis, f32 ulp x op count"`.
+Fix (`accept/`): the band of the error analysis: `band(+-0.005A) source("rounding analysis, f32 ulp x op count")`.
 
 Test:
 ```toml

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53709_sense_chain_mode_invalid/
+schema = 1
+code = "C53709"
+slug = "sense_chain_mode_invalid"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:6:43"
+message_contains = ["i_a", "coast", "in_modes"]
+witness = { chain = "board.i_a", mode = "coast" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

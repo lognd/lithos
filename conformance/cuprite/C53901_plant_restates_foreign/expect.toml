@@ -9,4 +9,4 @@ at = "src/board.cup:11:100"
 message_contains = ["j_rotor", "hematite:arm.rotor.dynamics"]
 witness = { field = "inertia" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

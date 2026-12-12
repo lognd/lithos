@@ -1,0 +1,11 @@
+# case: conformance/lithos/slice_bldc/out_6a/
+# lithos 14.5.6 out_6a: `lithos identify` over three serials. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 0
+build = "python3 -I prep.py base check"
+
+[run]
+verb = "identify"
+args = ["cuprite:esc_a.drive_a", "--from", "fixtures/bench/s1.lart", "fixtures/bench/s2.lart", "fixtures/bench/s3.lart"]
