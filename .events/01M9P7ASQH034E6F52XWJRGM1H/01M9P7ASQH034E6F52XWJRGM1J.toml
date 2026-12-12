@@ -1,0 +1,12 @@
+kind = "create"
+title = "regolith-syntax: stage 2 expressions, precedence, R101xx/R102xx refusals"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "regolith-syntax-stage2"
+scope = ["crates/regolith/regolith-syntax/**", "conformance/**"]
+acceptance = ["expression parser with precedence per grammar.ebnf.md peg; R101xx/R102xx refusals with line:col; corpus report"]
+at = "2026-12-12T22:52:43Z"
+actor = "logandapp"
+rev = 1
