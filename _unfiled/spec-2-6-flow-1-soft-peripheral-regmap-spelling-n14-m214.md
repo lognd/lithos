@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-12T22:51:14Z"
-updated = "2026-12-12T22:51:14Z"
+updated = "2026-12-12T22:51:30Z"
 scope = ["docs/spec/lithos/02_boundaries/2_6_cross_product_flows.md"]
 
 [[acceptance]]
