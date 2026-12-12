@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P7TYNRNRDFZV6FZJZ3FRDQ"
+committed = 132
+text = "corpus gap split in three parallel agents"
+capacity = 100
+at = "2026-12-12T23:01:38Z"
+actor = "logandapp"
+rev = 1
