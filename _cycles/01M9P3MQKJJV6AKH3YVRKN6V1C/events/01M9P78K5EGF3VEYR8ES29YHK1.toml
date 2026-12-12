@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P783H594DGQFQ1YQ1ZWXKA"
+text = "coordinator-requested one-line follow-up of C939SQS (N14-M214); cycle at capacity"
+at = "2026-12-12T22:51:30Z"
+actor = "logandapp"
+rev = 1
