@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:19:45Z"
+digest = "915f0474acb995c38c3f88488ade7e5174218a52100f2d6de8120365de0ca3b0"
+exit_code = 0
+head = "3c62027bb6ab523465e8fa1e3476214e5a2c4a46"
+inline = """
+.....................................\r
+----------------------------------------------------------------------\r
+Ran 37 tests in 4.735s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -B -m unittest discover -s tools/tests -t tools/tests"
+size = 141
+status = "measured"
+at = "2026-12-12T22:19:45Z"
+actor = "logandapp"
+rev = 1
