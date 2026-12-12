@@ -19,6 +19,7 @@ Findings and proposed edits of the spec review tickets, one directory per area u
 - [spec_review/cuprite/REVIEW.md](spec_review/cuprite/REVIEW.md): cuprite.
 - [spec_review/quartzite/REVIEW.md](spec_review/quartzite/REVIEW.md): quartzite.
 - [spec_review/CD8T17G/ROWS.md](spec_review/CD8T17G/ROWS.md): galena, hematite, fluorite rows (products_rest, corpus_02, products_02 S2).
+- [spec_review/YY6NME3/ROWS.md](spec_review/YY6NME3/ROWS.md): quartzite s16, s20-s23 audit rows (N14-Q149..Q163, CODES moves).
 
 ## Repository
 - [../README.md](../README.md): repository overview, layout, build and CI.
