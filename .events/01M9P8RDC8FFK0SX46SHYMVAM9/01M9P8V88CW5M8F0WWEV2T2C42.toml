@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:19:09Z"
+digest = "55e4de188b0c336aaf915fbb5d97b86911863bb6871d1e424a2278b6141de5b3"
+exit_code = 0
+head = "a481fab691d8de5579779366670fdc5a79a3a2ef"
+inline = '''
+
+running 3 tests
+test tests::draws_walk_the_block_counter_low_word_first ... ok
+test tests::random123_known_answers ... ok
+test tests::stream_derivation_matches_vectors_of_record ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test a_cloned_stream_forks_at_the_same_draw ... ok
+test each_key_part_separates_streams ... ok
+test draws_match_vectors_of_record ... ok
+test streams_are_stable_under_reordering_of_unrelated_streams ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src\lib.rs (target\debug\deps\regolith_rng-56fdedaf40dacc12.exe)
+     Running tests\vectors.rs (target\debug\deps\vectors-03f4d6b34a26e890.exe)
+   Doc-tests regolith_rng
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-rng --locked"
+size = 980
+status = "measured"
+at = "2026-12-12T23:19:09Z"
+actor = "logandapp"
+rev = 1
