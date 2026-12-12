@@ -1,0 +1,208 @@
+{
+ "v": 1,
+ "rule": "CANON K8, Canonical text and projection (CN, leaves, PJ)",
+ "number": [
+  {
+   "note": "1/2",
+   "p": "1",
+   "q": "2",
+   "pi_pow": 0,
+   "canonical": "0.5"
+  },
+  {
+   "note": "2/4 (same value)",
+   "p": "1",
+   "q": "2",
+   "pi_pow": 0,
+   "canonical": "0.5"
+  },
+  {
+   "note": "100",
+   "p": "100",
+   "q": "1",
+   "pi_pow": 0,
+   "canonical": "100"
+  },
+  {
+   "note": "1e3",
+   "p": "1000",
+   "q": "1",
+   "pi_pow": 0,
+   "canonical": "1000"
+  },
+  {
+   "note": "1e-9",
+   "p": "1",
+   "q": "1000000000",
+   "pi_pow": 0,
+   "canonical": "0.000000001"
+  },
+  {
+   "note": "-1/4",
+   "p": "-1",
+   "q": "4",
+   "pi_pow": 0,
+   "canonical": "-0.25"
+  },
+  {
+   "note": "1/3",
+   "p": "1",
+   "q": "3",
+   "pi_pow": 0,
+   "canonical": "1/3"
+  },
+  {
+   "note": "22/7",
+   "p": "22",
+   "q": "7",
+   "pi_pow": 0,
+   "canonical": "22/7"
+  },
+  {
+   "note": "3/8",
+   "p": "3",
+   "q": "8",
+   "pi_pow": 0,
+   "canonical": "0.375"
+  },
+  {
+   "note": "1/1024",
+   "p": "1",
+   "q": "1024",
+   "pi_pow": 0,
+   "canonical": "0.0009765625"
+  },
+  {
+   "note": "-0",
+   "p": "0",
+   "q": "1",
+   "pi_pow": 0,
+   "canonical": "0"
+  },
+  {
+   "note": "0*pi^3",
+   "p": "0",
+   "q": "1",
+   "pi_pow": 3,
+   "canonical": "0"
+  },
+  {
+   "note": "15deg in rad",
+   "p": "1",
+   "q": "12",
+   "pi_pow": 1,
+   "canonical": "1/12*pi^1"
+  },
+  {
+   "note": "100*pi",
+   "p": "100",
+   "q": "1",
+   "pi_pow": 1,
+   "canonical": "100*pi^1"
+  },
+  {
+   "note": "-1/3*pi^-2",
+   "p": "-1",
+   "q": "3",
+   "pi_pow": -2,
+   "canonical": "-1/3*pi^-2"
+  },
+  {
+   "note": "5/9",
+   "p": "5",
+   "q": "9",
+   "pi_pow": 0,
+   "canonical": "5/9"
+  },
+  {
+   "note": "1/6",
+   "p": "1",
+   "q": "6",
+   "pi_pow": 0,
+   "canonical": "1/6"
+  },
+  {
+   "note": "0.1",
+   "p": "1",
+   "q": "10",
+   "pi_pow": 0,
+   "canonical": "0.1"
+  },
+  {
+   "note": "298.15",
+   "p": "5963",
+   "q": "20",
+   "pi_pow": 0,
+   "canonical": "298.15"
+  },
+  {
+   "note": "3.3/4096",
+   "p": "33",
+   "q": "40960",
+   "pi_pow": 0,
+   "canonical": "0.0008056640625"
+  },
+  {
+   "note": "1e21",
+   "p": "1000000000000000000000",
+   "q": "1",
+   "pi_pow": 0,
+   "canonical": "1000000000000000000000"
+  },
+  {
+   "note": "1/7*pi^2",
+   "p": "1",
+   "q": "7",
+   "pi_pow": 2,
+   "canonical": "1/7*pi^2"
+  },
+  {
+   "note": "1.5*pi^-1",
+   "p": "3",
+   "q": "2",
+   "pi_pow": -1,
+   "canonical": "1.5*pi^-1"
+  }
+ ],
+ "number_refused": [
+  "0.50",
+  "1/2",
+  "5e-1",
+  "+1",
+  "01",
+  ".5",
+  "1.",
+  "-0",
+  "0.0",
+  "2/4",
+  "3/1",
+  "1/3 ",
+  "1 /3",
+  "1*pi^0",
+  "0*pi^1",
+  "1*pi",
+  "pi",
+  "1/3*pi^+1",
+  "1/3*pi^01",
+  "1_000",
+  "1E3",
+  "0x10",
+  "-1/-3",
+  "1/0"
+ ],
+ "body": {
+  "carry_text_lf": "lart 1\nkind: Register@1\nsubject: quartzite:esc.t_sample\nrole: value\norigin: derived\nposture: proved\nstatus: ok\nclaim_mode: describes\nproducer: quartzite 0.1.0\nrequest_hash: sha256:1f58b9145b24d108d7ac38887338b3ea3229833b9c1e418250343f907bfd1047\nhash: sha256:@@HASH@@\nself_hash: sha256:@@LITHOS_SELF@@\ncomputed_from: []\n---request\nsource: sha256:41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d\n---values\ngain: 1/3\nmask: 0x0f\nratio: 0.5\nspan: enclosure 3.22V..=3.366V\nt_sample: 0.0000015s\ntags: [adc1, \"l.d.\", none]\nverdict: fail(model_fault)\nw: 100*pi^1[rad/s]\nwindow: { hi: 1.2V, lo: 0V }\n---notes\nhost: \"ci-7\"\n",
+  "note": "synthetic shape vector, not a schema-valid Register@1; @@HASH@@ stands for the hash field (removed by the projection); notes and the three hash/envelope header lines are outside canonical_body",
+  "canonical_body_utf8": "{\"header\":{\"claim_mode\":\"describes\",\"kind\":\"Register@1\",\"origin\":\"derived\",\"posture\":\"proved\",\"producer\":\"quartzite 0.1.0\",\"request_hash\":\"sha256:1f58b9145b24d108d7ac38887338b3ea3229833b9c1e418250343f907bfd1047\",\"role\":\"value\",\"status\":\"ok\",\"subject\":\"quartzite:esc.t_sample\"},\"request\":{\"source\":\"sha256:41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d\"},\"values\":{\"gain\":\"1/3\",\"mask\":\"0x0f\",\"ratio\":\"0.5\",\"span\":\"enclosure 3.22V..=3.366V\",\"t_sample\":\"0.0000015s\",\"tags\":[\"adc1\",\"\\\"l.d.\\\"\",\"none\"],\"verdict\":\"fail(model_fault)\",\"w\":\"100*pi^1[rad/s]\",\"window\":{\"hi\":\"1.2V\",\"lo\":\"0V\"}}}",
+  "canonical_body_hex": "7b22686561646572223a7b22636c61696d5f6d6f6465223a22646573637269626573222c226b696e64223a2252656769737465724031222c226f726967696e223a2264657269766564222c22706f7374757265223a2270726f766564222c2270726f6475636572223a2271756172747a69746520302e312e30222c22726571756573745f68617368223a227368613235363a31663538623931343562323464313038643761633338383837333338623365613332323938333362396331653431383235303334336639303762666431303437222c22726f6c65223a2276616c7565222c22737461747573223a226f6b222c227375626a656374223a2271756172747a6974653a6573632e745f73616d706c65227d2c2272657175657374223a7b22736f75726365223a227368613235363a34316366363739346261343230306238333963353335333135353566306633393938646634636262303161346435636230623934653363613565323339343764227d2c2276616c756573223a7b226761696e223a22312f33222c226d61736b223a2230783066222c22726174696f223a22302e35222c227370616e223a22656e636c6f7375726520332e3232562e2e3d332e33363656222c22745f73616d706c65223a22302e3030303030313573222c2274616773223a5b2261646331222c225c226c2e642e5c22222c226e6f6e65225d2c2276657264696374223a226661696c286d6f64656c5f6661756c7429222c2277223a223130302a70695e315b7261642f735d222c2277696e646f77223a7b226869223a22312e3256222c226c6f223a223056227d7d7d",
+  "canonical_body_sha256": "1d677d45ce94b8b1e1d4e2f61cdfdb105beea10110055ddfe955004b5a132f16",
+  "hash_empty_computed_from": "sha256:43868ff19029ba2a700b8e03be2ce1adeac5f5ec805354e4bd1a5e3fad578a06",
+  "computed_from_unsorted": [
+   "bccf09a554b1e0d2ac281a8bf5125c9865b471130b20cea6555cf1e6e4b0b19c",
+   "407dba614c518d28adfb75a7587b71c81f3d3c9b2fcaf20af1af0d80e82c639b"
+  ],
+  "hash_two_computed_from": "sha256:a8a540edd0ac074a1410e910cb6e584e78277847755274dc533081d5178cda65",
+  "variant_ratio_0.25_hash": "sha256:4dcb798f0e4acb48c753bc3eac7f8c2df962381edd548f3c02fa2671d58df444",
+  "variant_notes_edit_hash": "sha256:43868ff19029ba2a700b8e03be2ce1adeac5f5ec805354e4bd1a5e3fad578a06"
+ }
+}

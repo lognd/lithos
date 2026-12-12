@@ -20,6 +20,8 @@ The hot end of the temperature axis is the part's own assumed temperature, not t
 
 ## Supply events
 
+`supply_event from ..` is a port-body line of the cuprite grammar ([7.3a](7_3a_grammar.md), `port_field`), not a field of the proto's electrical layer, so the field list of chapter 3 (3.6) does not hold it (decision N14-C45).
+
 ### Form
 
 `supply_event` is the case axis over every `Power.dc.in` port that declares one. Each event is a record in the `surge` record grammar of 7.2, `{ level, duration, z_src, waveform?, source }`; `source` is mandatory, and an event without one is `C53806 supply_event_unsourced`. Events come from a `std.tables` pack. std ships the pack schema and the rows of `std.tables.auto12v@snoaa13` and `std.tables.dc24@snoaa13`, each row labelled "as quoted by TI SNOAA13, not the standard" ([B] TI SNOAA13; the ISO 7637 and ISO 16750 values are quoted from it and labelled so). These are the only std rows that quote a standard's numbers; every other standard's numbers come from a user-supplied pack (decision Q6, 7.5).
