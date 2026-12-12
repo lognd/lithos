@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50501_condition_vs_heat_input/
+schema = 1
+code = "H50501"
+slug = "condition_vs_heat_input"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:16:112"
+message_contains = ["al", ".t6", "acme.tig_weld"]
+witness = { material = "al", condition = ".t6", process = "acme.tig_weld" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51903_as_made_differs/
+schema = 1
+code = "H51903"
+slug = "as_made_differs"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:37"
+message_contains = ["runs_free", "-0.196mm", "hole_comp"]
+witness = { claim = "t.pin_fit.runs_free", nominal = "0.054mm", as_made = "-0.196mm" }
+[accept]
+allow = []

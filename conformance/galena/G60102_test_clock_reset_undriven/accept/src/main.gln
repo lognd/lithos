@@ -1,0 +1,5 @@
+module inv(a: bool, q: out bool) on sys { q = not a; }
+test inv_t for inv runs [sim] {               // sys and sys_rst from the fabric fixture
+    drive a: seq(true, false);
+    expect follows: q == false within 1cycles;
+}

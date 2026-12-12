@@ -1,0 +1,11 @@
+schema = 1
+code = "G90104"
+slug = "powerup_init_unsupported"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:2:23"
+message_contains = ["phase", "powerup_init"]
+witness = {}
+[accept]
+allow = []

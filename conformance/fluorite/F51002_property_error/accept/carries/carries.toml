@@ -1,0 +1,1 @@
+property_envelope_cw = { formulation = "iapws95", implementation = "coolprop 6.6.0", subbox_errors = [] }

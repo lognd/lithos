@@ -1,0 +1,4 @@
+module scale(x: q<3,12>, y: out q<2,8>) on sys side controller {
+    let acc = x * x;                          // q<6,24>
+    y = acc.to(q<2,8>, .sat);                 // round argument missing
+}

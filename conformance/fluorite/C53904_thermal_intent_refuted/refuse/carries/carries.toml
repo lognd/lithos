@@ -1,0 +1,1 @@
+temp_assumed_q = { rows = ["q[0]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=60degC", ref = "pad" }

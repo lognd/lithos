@@ -1,0 +1,11 @@
+schema = 1
+code = "G22301"
+slug = "fixed_point_rounding_missing"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:3:9"
+message_contains = ["round", ".trunc", ".round_half_even"]
+witness = {}
+[accept]
+allow = []

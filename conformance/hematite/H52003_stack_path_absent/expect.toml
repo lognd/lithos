@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52003_stack_path_absent/
+schema = 1
+code = "H52003"
+slug = "stack_path_absent"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:27:5"
+message_contains = ["blk.a", "cap.top", "z"]
+witness = { query = "s" }
+[accept]
+allow = []

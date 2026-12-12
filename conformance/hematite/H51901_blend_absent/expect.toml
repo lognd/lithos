@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51901_blend_absent/
+schema = 1
+code = "H51901"
+slug = "blend_absent"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:20:9"
+message_contains = ["rim", "blk.b", "blk.x_lo"]
+witness = { edge = "blk.rim" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52301_dynamics_inputs_missing/
+schema = 1
+code = "F52301"
+slug = "dynamics_inputs_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:27:5"
+message_contains = ["p1", "inertia"]
+witness = { pump = "p1" }
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "G60402"
+slug = "step_too_coarse"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:60"
+message_contains = ["carrier", "ts", "10"]
+witness = { ratio = "5" }
+[accept]
+allow = []

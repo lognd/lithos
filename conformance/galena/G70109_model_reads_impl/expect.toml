@@ -1,0 +1,11 @@
+schema = 1
+code = "G70109"
+slug = "model_reads_impl"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:2:141"
+message_contains = ["u.q", "st"]
+witness = {}
+[accept]
+allow = []

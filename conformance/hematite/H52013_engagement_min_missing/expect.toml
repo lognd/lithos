@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52013_engagement_min_missing/
+schema = 1
+code = "H52013"
+slug = "engagement_min_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:5"
+message_contains = ["cv_so", "standoff.thread", "engagement_min"]
+witness = { mate = "cv_so", tapped = "standoff.thread" }
+[accept]
+allow = []

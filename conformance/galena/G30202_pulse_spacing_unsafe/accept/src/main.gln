@@ -1,0 +1,3 @@
+module kick_x(kick: bool at cap, kick_s: out bool) on sys {
+    kick_s = pulse_sync#(stages: 2, dst: sys)(kick, reset: group, min_gap: 5cycles);   // k_min = ceil(2 x 10.0005ns / 4.99975ns) = 5
+}

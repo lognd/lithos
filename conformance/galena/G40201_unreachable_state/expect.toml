@@ -1,0 +1,11 @@
+schema = 1
+code = "G40201"
+slug = "unreachable_state"
+emitter = "galena"
+stage = 4
+[[refuse]]
+at = "src/main.gln:1:24"
+message_contains = [".dead", "unreachable"]
+witness = {}
+[accept]
+allow = []

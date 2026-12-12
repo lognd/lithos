@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52005_hold_nodes_incomplete/
+schema = 1
+code = "F52005"
+slug = "hold_nodes_incomplete"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:12:9"
+message_contains = ["pad", "fets_to_sink"]
+witness = { part = "pad", node = "pad" }
+[accept]
+allow = []

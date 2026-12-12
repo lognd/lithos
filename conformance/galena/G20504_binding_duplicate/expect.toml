@@ -1,0 +1,11 @@
+schema = 1
+code = "G20504"
+slug = "binding_duplicate"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:55"
+message_contains = ["a", "twice"]
+witness = {}
+[accept]
+allow = []

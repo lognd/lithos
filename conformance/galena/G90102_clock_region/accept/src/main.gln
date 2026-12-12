@@ -1,0 +1,9 @@
+use cuprite:esc_f@r1.board_netlist as board;
+fabric {
+    clocks: { sys: board.osc at 100MHz via pll buffer global, io: board.osc at 25MHz via pll buffer global },
+    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, io_rst: board.btn_rst release_sync io stretch 16cycles },
+    target: lattice.ecp5@0,
+}
+reset_group all_rst { sys_rst, io_rst }
+module blink(led: out bool) on io { state t: u24 wrap = 0; t +%= 1; led = t[23:23] == 0b1; }
+inst b = blink(led: board.led) on io;

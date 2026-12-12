@@ -1,0 +1,11 @@
+schema = 1
+code = "G30107"
+slug = "reset_group_root_mismatch"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:7:1"
+message_contains = ["all_rst", "board.btn_rst", "power_on"]
+witness = {}
+[accept]
+allow = []

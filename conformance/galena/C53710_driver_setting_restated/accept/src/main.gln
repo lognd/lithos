@@ -1,0 +1,2 @@
+use cuprite:esc_f@r1.board_netlist as board;
+const t_dead_drv = board.drv.driver_config.t_dead_drv;   // the K6b dead-time proof reads the same carry

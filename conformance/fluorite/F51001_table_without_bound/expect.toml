@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51001_table_without_bound/
+schema = 1
+code = "F51001"
+slug = "table_without_bound"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:10:75"
+message_contains = ["cw", "table"]
+witness = { medium = "cw" }
+[accept]
+allow = []

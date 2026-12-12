@@ -1,0 +1,11 @@
+schema = 1
+code = "G70105"
+slug = "todo_at_release"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:2:5"
+message_contains = ["todo", "release"]
+witness = {}
+[accept]
+allow = []

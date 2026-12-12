@@ -1,0 +1,12 @@
+schema = 1
+code = "T50405"
+slug = "fidelity_requirement_unmet"
+emitter = "galena"
+stage = 5
+emitter_stage = 8
+[[refuse]]
+at = "src/main.gln:1:67"
+message_contains = ["dead_time", "omits"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52009_connector_datum_missing/
+schema = 1
+code = "H52009"
+slug = "connector_datum_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:5"
+message_contains = ["plug", "face_j", "hdr_b@22bb"]
+witness = { part = "plug", datum = "face_j" }
+[accept]
+allow = []

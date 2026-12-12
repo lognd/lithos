@@ -1,0 +1,11 @@
+schema = 1
+code = "G30201"
+slug = "sync_stages_unsafe"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:18"
+message_contains = ["stages", "2"]
+witness = {}
+[accept]
+allow = []

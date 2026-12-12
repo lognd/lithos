@@ -1,0 +1,4 @@
+module lim(x: u8, q: out u8) on sys {
+    assert x < 200;                           // an immediate check: simulation and formal evaluate it
+    q = x;
+}

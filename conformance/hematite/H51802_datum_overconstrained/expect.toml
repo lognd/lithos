@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51802_datum_overconstrained/
+schema = 1
+code = "H51802"
+slug = "datum_overconstrained"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:18:39"
+message_contains = ["blk.b", "angle(a)"]
+witness = { datum = "blk.b", relations = ["parallel", "angle", "dist"] }
+[accept]
+allow = []

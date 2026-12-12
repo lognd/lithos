@@ -1,0 +1,10 @@
+module divx(a: u16, y: out u16) on sys {
+    state div_en: bool = false;
+    state acc: u16 = 0;
+    state y_q: u16 = 0;
+    div_en = not div_en;                      // asserts every other cycle
+    acc = a;                                  // loads every cycle
+    if div_en { y_q = acc; }
+    y = y_q;
+    relax 2cycles when div_en for path acc -> y_q;
+}

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52014_heat_path_end_unnamed/
+schema = 1
+code = "H52014"
+slug = "heat_path_end_unnamed"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:30:5"
+message_contains = ["h", "to <datum>"]
+witness = { heat_path = "h", end = "last" }
+[accept]
+allow = []

@@ -1,0 +1,69 @@
+use std.media.water;
+use cuprite:sensor_board@c.temp_assumed as ta;   // row ta.u1: limit 85degC at assumed, ref .pad, heat { run: 0W..=45W, sleep: 0W..=3W }, board_heat { run: 0W..=46W, sleep: 0W..=4W } (1 W above u1's row in each mode, listed on no row: `ta.rest`, placed below), ambient 15degC..=35degC
+use hematite:bracket.conductances as k_mech;     // path die_to_plate: g 1.07[W/K]..=2.01[W/K], bound: .lower, nodes [lug], to: cold_plate.face
+use hematite:bracket.part_temp as pt;            // rows pt.lug, pt.cold_plate: limit -40degC..=85degC at assumed, proved_by fluorite:chiller_loop
+use hematite:bracket.mass_props as m_mech;       // lug: c 450[J/K]
+use cuprite:esc_a@r1.drive_limit as dl;          // row dl.motor_a.port: shaft power of motor_a (the esc_a BLDC motor that turns p1), limit 0W..=160W at assumed
+
+system chiller_loop {
+    boundary {
+        p_ref: 101.3kPa source "site survey 2026-05",
+        temp_amb: 15degC..=35degC source "enclosure spec r1 (floor); ASHRAE 2021 2A cooling design day (ceiling)",
+        states: [idle, full, shut: { throttle.pos: 0, ta: run, holds_for: 8s source "valve restart procedure r2" }],
+        events: { slam: full -> shut { throttle.pos: 0.8 -> 0 within 6s source "actuator datasheet r3" } },
+        life: 0h..=80_000h source "service plan r2",
+    }
+    medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
+        valid: { temp: 5degC..=40degC, p: 20kPa..=600kPa }, }
+
+    demand cool_board: Demand over boundary.states {
+        cool: ta cases { run: full, sleep: idle } at die;            // proves cuprite:sensor_board.temp_assumed.u1; shut maps by its ta: run key
+        sink: boundary.temp_amb;
+        dp: <= 360kdPa;
+        power: <= 1.2kW;
+        power: dl.motor_a.port at p1;                                 // proves cuprite:esc_a.drive_limit.motor_a.port
+        surge: <= 10dbar over boundary.events;
+        hold: pt at [k_mech.die_to_plate.nodes, plate.wall];         // proves hematite:bracket.part_temp.lug and .cold_plate
+        medium: cw;
+    }
+
+    flownet primary: Hydraulic(medium: cw, p_kind: .gauge) refines cool_board {
+        res: Tank { level: 1.5m..=1.8m source "tank drawing r1", vented: true }
+        -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "motor nameplate",
+                      shaft: cuprite:esc_a@r1.motor_a.port, inertia: 2.0e-4[kg*m^2]..=3.2e-4[kg*m^2] source "pump ds r2",
+                      passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
+        -> pg1: Meter { kind: .pressure_gauge, measures: .pressure, accuracy: 1% source "gauge datasheet", dp: 0kdPa..=0.1kdPa source "gauge datasheet",
+                        passage: { length: 0.1m, area: 5.5e-4[m^2] } source "gauge datasheet" }
+        -> fm: Meter { kind: .magnetic, measures: .flow, accuracy: 0.5% source "meter datasheet", dp: 0kdPa..=2kdPa source "meter datasheet",
+                       passage: { length: 0.3m, area: 5.5e-4[m^2] } source "meter datasheet" }
+        -> supply: Pipe { length: 12m +/- 0.1m ~ uniform source "layout r2", d_inner: 26.6mm +/- 0.1mm ~ norm(3sigma) source "ASME B36.10 DN25 sch40",
+                          roughness: 0.0015mm..=0.007mm source "new commercial steel, Moody chart range", fittings: [elbow90 * 4, air_vent],
+                          rise: 2m source "layout r2", direction: .forward, rating: 16barg source "pipe spec r1",
+                          wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water, Wylie-Streeter table" }
+        -> throttle: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { idle: 0.3, full: 0.8 } source "commissioning plan r1",
+                             fl: 0.90 source "valve datasheet", xt: 0.70 source "valve datasheet", fd: 0.46 source "valve datasheet", size: 25mm source "valve datasheet" }
+        -> plate: Exchanger { dp: { rated: 4kdPa..=6kdPa, at: 0.5[L/s] } source "cold plate datasheet", ua: { rated: 200[W/K] +/- 10% ~ norm(2sigma), valid: { flow: 0.2[L/s]..=1.0[L/s] } } source "cold plate datasheet", area: 0.05[m^2] source "cold plate datasheet", heat: wall -> out,
+                              passage: { length: 0.4m, area: 3.0e-4[m^2], wave_speed: 1000[m/s]..=1400[m/s] } source "cold plate datasheet",
+                              fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "TEMA closed-loop treated water" }
+        -> ret: Pipe { length: 12m +/- 0.1m ~ uniform source "layout r2", d_inner: 26.6mm +/- 0.1mm ~ norm(3sigma) source "ASME B36.10 DN25 sch40",
+                       roughness: 0.0015mm..=0.007mm source "new commercial steel, Moody chart range", rise: -2m source "layout r2",
+                       rating: 16barg source "pipe spec r1", wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water, Wylie-Streeter table" }
+        -> dry_cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "dry cooler datasheet", ua: { rated: 120[W/K] +/- 10% ~ norm(2sigma), valid: { flow: 0.2[L/s]..=1.0[L/s] } } source "dry cooler datasheet, water-to-air at rated fan speed", sink_capacity: 300[W/K]..=400[W/K] source "dry cooler datasheet, air side at rated fan speed",
+                                   area: 2.0[m^2] source "dry cooler datasheet", heat: out -> wall,
+                                   passage: { length: 1.5m, area: 4.0e-4[m^2] } source "dry cooler datasheet",
+                                   fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "TEMA closed-loop treated water" }
+        -> pg2: Meter { kind: .pressure_gauge, measures: .pressure, accuracy: 1% source "gauge datasheet", dp: 0kdPa..=0.1kdPa source "gauge datasheet",
+                        passage: { length: 0.1m, area: 5.5e-4[m^2] } source "gauge datasheet" }
+        -> res;
+        rule npsh: npsh_a(res -> p1.in) - p1.npsh_r >= 1.0m;
+        rule fast: velocity(supply) <= 2.5[m/s];
+        rule sub: subcooling(plate.out) >= 5ddegC;
+        rule cv_margin: throttle.cv_required <= 0.8 * throttle.cv;
+        rule not_choked: throttle.choked == false;
+    }
+    thermal plate_path { node die; ta -> die -> k_mech.die_to_plate -> plate.wall -> plate.ua -> primary@plate.out;  ta.rest -> plate.wall; }
+    thermal reject { primary@dry_cooler.out -> dry_cooler.ua -> boundary.temp_amb; }
+
+    carry instruments: Instruments role value = primary.meters();
+    carry p1.dynamics: Dynamics role value = pump_dynamics(primary.p1);
+}

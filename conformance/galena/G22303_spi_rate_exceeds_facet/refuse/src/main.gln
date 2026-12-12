@@ -1,0 +1,6 @@
+use cuprite:esc_f@r1.board_netlist as board;
+use cuprite:esc_f@r1.power_modes as modes;
+module adc_rd(sck: out bool, cs_n: out bool, mosi: out bool, miso: bool at async(miso)) on sys side controller {
+    inst pwm = std.carrier#(mode: modes.drive)();
+    inst adc = std.spi_adc#(facet: board.adc0, f_sck: 50MHz)(sck: sck, cs_n: cs_n, mosi: mosi, miso: miso, start: pwm.valley);
+}

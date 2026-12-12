@@ -1,0 +1,3 @@
+module inv(a: bool, q: out bool) on sys {
+    q = a == false;
+}

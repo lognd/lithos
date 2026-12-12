@@ -1,0 +1,11 @@
+schema = 1
+code = "G60404"
+slug = "capture_overflow_unhandled"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:16"
+message_contains = ["overflow"]
+witness = {}
+[accept]
+allow = []

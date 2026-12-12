@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50203_datum_element_missing/
+schema = 1
+code = "F50203"
+slug = "datum_element_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:18:13"
+message_contains = ["loop", "Tank"]
+witness = { flownet = "loop" }
+[accept]
+allow = []

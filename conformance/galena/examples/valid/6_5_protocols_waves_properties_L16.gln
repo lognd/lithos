@@ -1,0 +1,6 @@
+// slave: the Apb3 slave under test, an `inst` of the design; its port is `bus: Apb3`,
+// so under `for slave` the faces are `bus.req` and `bus.rsp`
+test apb_write for slave runs [sim, twin(impl)] {
+    drive bus.req: Apb3.write(0x400, 1).wave;
+    expect acks: bus.rsp.wave matches Apb3.write.wave;
+}
