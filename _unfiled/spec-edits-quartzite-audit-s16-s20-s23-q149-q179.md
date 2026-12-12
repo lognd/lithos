@@ -7,6 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:12:56Z"
-scope = ["docs/spec/quartzite/**"]
+updated = "2026-12-12T22:13:03Z"
+labels = ["creates:docs/spec_review/YY6NME3/**"]
+scope = ["docs/spec/quartzite/**", "docs/spec_review/YY6NME3/**"]
 +++
