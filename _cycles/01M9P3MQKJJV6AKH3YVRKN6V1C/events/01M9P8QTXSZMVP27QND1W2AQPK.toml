@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P8QQVDZ2QEKX0GNX8GTAFB"
+committed = 145
+text = "T31a IC-TIME dispatched by Logan's loop"
+capacity = 100
+at = "2026-12-12T23:17:18Z"
+actor = "logandapp"
+rev = 1
