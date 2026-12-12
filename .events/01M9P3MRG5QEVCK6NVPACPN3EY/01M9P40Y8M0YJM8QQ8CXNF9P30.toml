@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:54:53Z"
+digest = "3eea86c93ddf96b5ce57d9f043b69e3844792c2d0b6c2237d29f3330a04bbbee"
+head = "b291b8c69603e50fb4d960c1d53933b3ae2758e4"
+provider = "file"
+ref = "docs/spec_review/quartzite/REVIEW.md"
+size = 11101
+status = "measured"
+at = "2026-12-12T21:54:53Z"
+actor = "logandapp"
+rev = 1
