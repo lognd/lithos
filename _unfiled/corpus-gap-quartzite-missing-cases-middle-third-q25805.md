@@ -2,12 +2,12 @@
 id = "01M9P7VDWKN7WEAMKEPNF2WYRB"
 title = "Corpus gap: quartzite missing cases, middle third (Q25805..Q34313)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:01:47Z"
-updated = "2026-12-12T23:41:46Z"
+updated = "2026-12-12T23:55:28Z"
 idempotency_key = "gap2-mid-q"
 
 [[acceptance]]
