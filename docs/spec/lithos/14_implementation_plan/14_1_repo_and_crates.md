@@ -13,67 +13,76 @@ Up: [14 Implementation plan](README.md) | Prev: [14 README](README.md) | Next: [
 
 ```
 lithos/
-  Cargo.toml                 root workspace: every crates/** member; never test-only/**
+  Cargo.toml                 root workspace: members = ["crates/*"]; never test-only/**
   rust-toolchain.toml        MSRV and components
   deny.toml                  cargo-deny: licence allow-list, advisories, banned crates (14.7)
   LICENSE                    MIT (text in 14.7)
   LICENSE-DOCS               CC BY 4.0 notice for text and cards (text in 14.7)
-  crates/
-    regolith/                kernel crates, one directory per crate (14.1.3)
-    lithos/                  lithos-protocol, lithos-io, magnetite, lithos-cli, lithos-conformance
-    quartzite/  galena/  cuprite/  hematite/  fluorite/    product binary + product-internal crates (14.1.4)
-    sim/                     lithos-sim, lithos-sim-renode, lithos-sim-verilator
-    feldspar/                producer packs (14.1.5)
+  crates/                    one directory per crate, flat: regolith-*, lithos-protocol, lithos-io, magnetite,
+                             lithos-cli, lithos-conformance, the product binaries and <product>-* crates (14.1.4),
+                             lithos-sim, lithos-sim-*, feldspar-* (14.1.5)
+    regolith-units/data/     units.toml, fragments/<letter>.toml   (generated from docs/spec/lithos/registry/units.tsv)
+    regolith-syntax/data/    keywords/core.toml, keywords/<letter>.toml   (generated from docs/spec/lithos/registry/keywords.tsv)
+    regolith-diag/registry/  <letter>.toml   (generated from docs/spec/CODES.md)
+    regolith-carry/data/     kinds.toml   (the kinds registry of 2.4, tables A and B)
+    regolith-profile/data/   profile_v1.toml (4.7)
   packages/                  std data packages, shipped inside the toolchain install (14.1.6)
   conformance/               conformance cases, parity corpora, profile corpus, hash vectors, the vertical slice (14.1.7)
   examples/                  bldc_esc (the vertical slice), tour (the chapter 1 tour, 0.2), blinky
-  spec/                      the handoff text as shipped, byte-identical to handoff/ (hash-checked in CI); cards; generated error-code index
-  design/                    lithos.arch.md (architecture graph, normative) and lithos.grmb (generated mirror, 14.7.6)
-  tools/                     python3 -I scripts: cards.py, codes_lint.py, conformance_lint.py, trace_lint.py, codes_index.py, arch_to_grmb.py, parity oracles
+  docs/spec/                 this text, the one normative copy; changed only through a decision row (DECISIONS.md)
+  docs/spec/lithos/registry/ CANON, RENUMBER, the seeds units.tsv and keywords.tsv, the generated code_owner.tsv
+  docs/notes/                working notes; not normative
+  design/                    lithos.arch.md (architecture graph, normative) and lithos.grmb (generated mirror, 14.7.6); grimble models (.grmb)
+  tools/                     python3 -I scripts: layer_lint.py, ic_lint.py, write_lint.py, trace_lint.py, cards.py,
+                             codes_lint.py, codes_index.py, code_owner.py, conformance_lint.py, case_stub.py,
+                             registry_gen.py, registry_fill.py, gen_decimal.py, arch_to_grmb.py, parity oracles
+  changelog.d/               one fragment per change
   test-only/
     lithos-sim-simavr/       GPL-3.0-or-later; own Cargo.toml and Cargo.lock; never a member of the root workspace
-  .github/workflows/         the CI gates of 14.6.5; ci-avr is a separate job
+  .github/workflows/         ci.yml (gates 1-7), nightly.yml (gates 8-10), release.yml, ci-avr.yml (gate 11) (14.6.5)
 ```
+
+A generated data file is committed, and gate 1 fails when its generator's output differs from it byte for byte. The repository also holds process files that are not part of the toolchain (`frob.toml`, `grimble.toml`, `archive/`, `board_study/`, `COMMS/`); nothing in `crates/` reads them (decision N14-L215).
 
 One repository and one root workspace: quartzite depends on the workspace regolith crates at the workspace version, and a toolchain release is one workspace release tag ([quartzite s36](../../quartzite/07_systems_and_kernel/s36_the_engineering_kernel_regolith/00_36_the_engineering_kernel_regolith.md)).
 
 ## 14.1.3 Kernel and workspace crates
 
-Layer numbers are those of [14.2](14_2_dependency_dag_and_layers.md); the IC column names the interface contract of [14.4](14_4_interface_contracts.md); the task column the owning task of [14.3](14_3_work_breakdown.md). Tier is the first toolchain release that ships the crate.
+Layers are derived in [14.2](14_2_dependency_dag_and_layers.md); the IC column names the interface contract of [14.4](14_4_interface_contracts.md); the task column the owning task of [14.3](14_3_work_breakdown.md). Tier is the first toolchain release that ships the crate.
 
-| Crate | Layer | Responsibility | IC | Task | Ships |
-|---|---|---|---|---|---|
-| `regolith-num` | L0 | exact magnitudes `p/q * pi^k`, dyadic rationals, closed intervals with no `==`, outward rounding, the arithmetic-mode enum (`Trap`, `Wrap`, `Sat`), shortest-decimal round trip | IC-NUM | T01 | 0.1 |
-| `regolith-diag` | L0 | the code registry (one TOML file per product letter, merged at kernel build; duplicate code or slug fails the build), the one text printer, the JSON stream object, the edition RENUMBER table | IC-DIAG | T07 | 0.1 |
-| `regolith-rng` | L0 | Philox4x32-10 keyed `(seed, run, stream_id)`, `stream_id = sha256(stable name)` | IC-RNG | T34 | 0.1 |
-| `lithos-protocol` | L0 | JSON schemas and serde types for the record stream, the producer request and response, the cosim wire frames; every object carries `"v"` | IC-RECORDS, IC-PRODUCER, IC-COSIM | T16 | 0.1 |
-| `regolith-units` | L1 | dimension vectors (7 SI exponents, angle, extensible bases), the unit table `data/units.toml` (CANON K22, `seeded_from` provenance line), prefixes, log views, affine temperature, the kind lattice and kind-op table | IC-UNITS | T02 | 0.1 |
-| `regolith-hash` | L1 | SHA-256, `len_prefixed`, the canonical-JSON projection (JCS with numbers as exact decimal strings), the K8 hash, the published test vectors | IC-HASH | T04 | 0.1 |
-| `regolith-time` | L1 | `Instant`, `Ticks` with serial-number ordering, clock kinds, `ClockTree`, events, windows, waveform records | IC-TIME | T31 | 0.1 |
-| `regolith-uncertain` | L2 | `Band<Q>` affine forms over sources with identity (box, disc, fresh), propagation, kinks, accessors `.nominal .wc .sens .stat .q`, distributions, drift, the K5 E1 narrowing predicate, the K35 `hil_debt` formula | IC-BAND | T03 | 0.1 |
-| `regolith-syntax` | L2 | the one lexer, lossless CST, AST lowering, keyword-table registration and merge, word classes, retired-spelling rewrites, `fmt`, the K7 semantic-hash normaliser, the K34 term grammar | IC-LEX, IC-CST, IC-AST, IC-FRONTEND | T08, T09 | 0.1 |
-| `regolith-records` | L2 | record schemas: part-identity header, material, medium, boundary, capability row, instrument row, `plant_terms` facet section; schema validation | IC-RECORDS-SCHEMA | T33 | 0.1 |
-| `regolith-store` | L2 | content-addressed blob store `.lithos/store`, blob refs `{sha256, bytes, uri}`, `gc` with the CANON K21 pin rule | IC-STORE | T06 | 0.1 |
-| `regolith-proto` | L2 | `proto` and `wave` records with owner-checked layers | IC-PROTO | T33 | 0.1 |
-| `regolith-profile` | L3 | the numeric profile v1: pinned routines (Van Loan expm, Krawczyk, interval solve, PWL regions, quantiles, interval DFT, table interpolation), precision per member, the profile version string | IC-PROFILE | T11 | 0.1 |
-| `regolith-sym` | L3 | expression trees in canonical form, exact differentiation, substitution, guarded rewrites, Euler-Lagrange, Hamilton, Legendre, first-order reduction, linearisation with the trusted residual bound, `root_of`, fuel | IC-SYM | T12 | 0.1 |
-| `regolith-structured` | L3 | unit-carrying vectors and matrices, the structure lattice, Lie groups `rot2 rot3 pose sphere`, the frames forest | IC-STRUCT | T31 | 0.1 |
-| `regolith-carry` | L3 | the `.lart` file (header, sections, canonical print), the kinds registry `registry/kinds.toml`, the acceptance matrix, integrity and freshness | IC-CARRY | T05 | 0.1 |
-| `regolith-lti` | L4 | `Tf<S>`, `Tf<Z>`, `Ss` with band entries, discretisation, Routh-Hurwitz and Jury certificates, closed-loop certificate, the transform definitions, interval DFT, `discrete_plant` (the K4 galena view) | IC-LTI | T13 | 0.1 |
-| `regolith-network` | L4 | kind-typed MNA, exact `net.tf(a, b)`, PWL regions under a cap, DC solve, trapezoidal stepping for producers | IC-NET | T14 | 0.1 |
-| `regolith-checkers` | L4 | Krawczyk, interval solve, Riccati residual, outward Cholesky, closed-loop certificate, fit recheck (K5 E1), certificate kinds; Krawczyk and root isolation at v0.5 | IC-CHECK | T11 | 0.1 |
-| `regolith-tir` | L4 | name resolution, the typed IR over the type spine, `use` resolution and freshness, noise-symbol creation | IC-TIR | T10 | 0.1 |
-| `regolith-sched` | L4 | SRP ceilings, response-time analysis bounded by the deadline, data age, the stack bound | IC-SCHED | T32 | 0.1 |
-| `regolith-query` | L4 | the total `select` engine, `any_of`, `explain` | IC-QUERY | T32 | 0.1 |
-| `regolith-scenario` | L4 | the shared `test` grammar core, test levels (`sim`, `twin`, `bench` for results), the fault registry, the verdict enum, the `T` codes shared with lithos-sim and bench | IC-SCENARIO | T34 | 0.1 |
-| `regolith-obligation` | L5 | claims, outcomes, the grade chain, terms and retire levels, waivers and ceilings, the ledger join, K32 staleness, K33 re-derivation, K36 cycle check, K35 debt, K5 G1 transfer grade, the ladder print | IC-LEDGER | T15 | 0.1 |
-| `regolith-lsp` | L5 | diagnostics, go-to-definition, hover with spine type and unit, fix-its over `syntax`, `tir` and `diag`; embedded by each product binary as `<prod> lsp` (IP-9) | IC-LSP | T39 | 0.3 |
-| `lithos-io` | L5 | the single writer of every file: `derived/`, `.view`, `lithos.lock` (write protocol, advisory lock, temp-and-rename, merge driver), release records, store blobs | IC-IO | T17 | 0.1 |
-| `magnetite` | L5 | manifest grammar `lithos.toml`, package resolution by path and hash, `[toolchain]`, `[adapters]`, keys; a read-only resolver for products (IP-5); returns lock entries as data, never writes (IP-11) | IC-MAGNETITE | T18 | 0.1 |
-| `lithos-cli` | L7 | the `lithos` binary: core verbs (v0), evidence verbs (v0.5, with `test --level sim` and `identify` in v0), the workspace join, release record, key management | -- | T19 | 0.1 |
-| `lithos-conformance` | L7 | the case runner: executes `lithos check --format json` (or `lithos test`) in each case workspace and compares against `expect.toml`; not installed with the toolchain | -- | T30 | 0.1 |
+| Crate | Responsibility | IC | Task | Ships |
+|---|---|---|---|---|
+| `regolith-num` | exact magnitudes `p/q * pi^k`, dyadic rationals, closed intervals with no `==`, outward rounding, the arithmetic-mode enum (`Trap`, `Wrap`, `Sat`), shortest-decimal round trip | IC-NUM | T01 | 0.1 |
+| `regolith-diag` | the code registry (`registry/<letter>.toml`, merged by `build.rs`; a duplicate code or slug fails the build), the shared vocabulary types `Span`, `Symbol`, `ProductLetter`, the one text printer, the JSON stream object, the edition RENUMBER table | IC-DIAG | T07 | 0.1 |
+| `regolith-rng` | Philox4x32-10 keyed `(seed, run, stream_id)`, `stream_id = sha256(stable name)` | IC-RNG | T34a | 0.1 |
+| `lithos-protocol` | JSON schemas and serde types for the record stream, the producer request and response, the cosim wire frames; every object carries `"v"` | IC-RECORDS, IC-PRODUCER, IC-COSIM | T16a (records), T16b (producer, cosim) | 0.1 |
+| `regolith-units` | dimension vectors (7 SI exponents, angle, extensible bases), the unit table `data/units.toml` and the product fragments `data/fragments/<letter>.toml` (CANON K22, `seeded_from` provenance line), prefixes, log views, affine temperature, the kind lattice and kind-op table | IC-UNITS | T02 | 0.1 |
+| `regolith-hash` | SHA-256, `len_prefixed`, the canonical-JSON projection (JCS with numbers as exact decimal strings), the K8 hash, the published test vectors | IC-HASH | T04 | 0.1 |
+| `regolith-time` | `Instant`, `Ticks` with serial-number ordering, clock kinds, `ClockTree`, events, windows, waveform records | IC-TIME | T31a | 0.1 |
+| `regolith-uncertain` | `Band<Q>` affine forms over sources with identity (box, disc, fresh), propagation, kinks, accessors `.nominal .wc .sens .stat .q`, distributions, drift, the K5 E1 narrowing predicate, the K35 coefficient (`Band::coefficient`) | IC-BAND | T03 | 0.1 |
+| `regolith-syntax` | the one lexer, lossless CST, AST lowering, the merged word table (data rows, `build.rs`), front-end registration of grammars, word classes, retired-spelling rewrites, `fmt`, the K7 semantic-hash normaliser, the K34 term grammar | IC-LEX, IC-CST, IC-AST, IC-FRONTEND | T08, T09 | 0.1 |
+| `regolith-records` | record schemas: part-identity header, material, medium, boundary, capability row, instrument row, `plant_terms` facet section; schema validation | IC-RECORDS-SCHEMA | T33 | 0.1 |
+| `regolith-store` | content-addressed blob store `.lithos/store`, blob refs `{sha256, bytes, uri}`, `gc_plan` with the CANON K21 pin rule; opens no file for writing | IC-STORE | T06 | 0.1 |
+| `regolith-proto` | `proto` and `wave` records with owner-checked layers | IC-PROTO | T33 | 0.1 |
+| `regolith-profile` | the numeric profile v1: pinned routines (Van Loan expm, monotone bisection, quantiles, table interpolation), the constants, `fp_env` validation, the profile version value `PROFILE` | IC-PROFILE | T11a | 0.1 |
+| `regolith-sym` | expression trees in canonical form, exact differentiation, substitution, guarded rewrites, Euler-Lagrange, Hamilton, Legendre, first-order reduction, linearisation with the trusted residual bound, `root_of`, fuel | IC-SYM | T12 | 0.1 |
+| `regolith-structured` | `Mat<T>`, `Poly<T>`, unit-carrying vectors and matrices, the structure lattice, Lie groups `rot2 rot3 pose sphere`, the frames forest | IC-STRUCT | T31b | 0.1 |
+| `regolith-carry` | the `.lart` file (header, sections, canonical print), the kinds registry `data/kinds.toml`, the lock type `Lock` (parse, print, `lock_hash`), the acceptance matrix, integrity and freshness | IC-CARRY | T05 | 0.1 |
+| `regolith-lti` | `Tf<S>`, `Tf<Z>`, `Ss` with band entries, discretisation, Routh-Hurwitz, Jury, Kharitonov and edge-theorem certificates, the closed-loop certificate, the `Certificate` type, the transform definitions, the interval DFT, `discrete_plant` (the K4 galena view) | IC-LTI | T13 | 0.1 |
+| `regolith-network` | kind-typed MNA, exact `net.tf(a, b)`, PWL regions under a cap (the one home of PWL regions), DC solve, trapezoidal stepping for producers | IC-NET | T14 | 0.1 |
+| `regolith-checkers` | interval solve, Riccati residual, outward Cholesky, fit recheck (K5 E1), the `Checker` trait and `Verification`; Krawczyk and root isolation at v0.5 | IC-CHECK | T11b | 0.1 |
+| `regolith-tir` | name resolution, the typed IR over the type spine, `use` resolution and freshness, noise-symbol creation | IC-TIR | T10 | 0.1 |
+| `regolith-sched` | SRP ceilings, response-time analysis bounded by the deadline, data age, the stack bound | IC-SCHED | T32 | 0.1 |
+| `regolith-query` | the total `select` engine, `any_of`, `explain` | IC-QUERY | T32 | 0.1 |
+| `regolith-scenario` | the shared `test` grammar core, test levels (`sim`, `twin`, `bench` for results), the fault registry, the verdict enum, the `T` codes shared with lithos-sim and bench | IC-SCENARIO | T34b | 0.1 |
+| `regolith-obligation` | claims, outcomes, the grade chain, terms and retire levels, waivers and ceilings, the ledger join, K32 staleness, K33 re-derivation, K36 cycle check, K35 debt, K5 G1 transfer grade, the ladder print | IC-LEDGER | T15 | 0.1 |
+| `regolith-lsp` | diagnostics, go-to-definition, hover with spine type and unit, fix-its over `syntax`, `tir` and `diag`; embedded by each product binary as `<prod> lsp` (IP-9) | IC-LSP | T39 | 0.3 |
+| `lithos-io` | the single writer of every file: `derived/`, `.view`, `lithos.lock` (the file protocol: advisory lock, temp-and-rename, merge driver; the lock type is `regolith_carry::Lock`), release records, store blobs, build artifacts, the run cache | IC-IO | T17 | 0.1 |
+| `magnetite` | manifest grammar `lithos.toml`, package resolution by path and hash, `[toolchain]`, `[adapters]`, keys; a read-only resolver for products (IP-5); returns lock entries as data, never writes (IP-11) | IC-MAGNETITE | T18 | 0.1 |
+| `lithos-cli` | the `lithos` binary: core verbs, `test --level sim` and `identify` (0.1), evidence verbs (0.2), the workspace join, release record, key management | -- | T19 | 0.1 |
+| `lithos-conformance` | the case runner: runs `lithos <verb> --format json` in each case workspace by the Runner rule of 11.11; not installed with the toolchain | -- | T30 | 0.1 |
 
-IP-11: `magnetite` depends on `regolith-hash` and `regolith-diag` only; it returns lock entries as data and the caller writes them through `lithos-io`. Rationale: products read packages through `magnetite` (IP-5), so `magnetite` must not pull the writer into a product's dependency set.
+IP-11, N14-L213: `magnetite` depends on `regolith-hash`, `regolith-diag` and `regolith-carry` only (`regolith-carry` for the lock type `Lock`; it pulls no writer); it reads bytes the caller passes, returns lock entries as data, and the caller writes them through `lithos-io`. Rationale: products read packages through `magnetite` (IP-5), so `magnetite` must not pull the writer into a product's dependency set.
 
 ## 14.1.4 Product crates (IP-1)
 
@@ -91,12 +100,12 @@ The affine engine is the crate `regolith-uncertain` in every specification (one 
 
 ## 14.1.5 Simulator and producer packs
 
-| Crate | Layer | Contents | Task | Ships |
-|---|---|---|---|---|
-| `lithos-sim` | L6 | event kernel, cosim master, shrinker, `host` backend, `TestResult@2`, `Trace@1`, `counterexample`, `coverage` records | T24 | 0.1 |
-| `lithos-sim-verilator` | L6 | Verilator process adapter (`verilator` backend) | T25 | 0.1 |
-| `lithos-sim-renode` | L6 | Renode process adapter (`renode` backend) | T25 | 0.2 |
-| `test-only/lithos-sim-simavr` | none (separate workspace) | AVR instruction-level backend over simavr, GPL-3.0-or-later, speaks the cosim wire over stdio | T41 | CI only, never released |
+| Crate | Contents | Task | Ships |
+|---|---|---|---|
+| `lithos-sim` | event kernel, cosim master, shrinker, `host` backend, `TestResult@2`, `Trace@1`, `counterexample`, `coverage` records | T24 | 0.1 |
+| `lithos-sim-verilator` | Verilator process adapter (`verilator` backend) | T25 | 0.2 |
+| `lithos-sim-renode` | Renode process adapter (`renode` backend) | T25 | 0.2 |
+| `test-only/lithos-sim-simavr` | AVR instruction-level backend over simavr, GPL-3.0-or-later, speaks the cosim wire over stdio | T41 | CI only, never released |
 
 Producer packs (IP-2). Each pack is one binary implementing the producer protocol (IC-PRODUCER); each producer id is answered by exactly one pack. Producer ids are the spellings the specifications use in `derived <producer id>(..)`.
 
@@ -147,10 +156,13 @@ conformance/
   fluorite/<code>_<slug>/            one case per fluorite code
   lithos/<code>_<slug>/              one case per R, T, M and P code (kernel, tests, workspace, producers)
   lithos/hash/vector_01.json         the K8 hash test vector (S-Q281)
+  lithos/hash/semantic_<n>.json      the K7 semantic-hash vectors (T09)
+  lithos/lock/                       lock parse and print corpus; lock/merge/ the merge-driver corpus (T05, T17)
+  shared/<name>/                     multi-product workspace cases (11.11)
   lithos/slice_bldc/out_<n>[a|b]/    one run of an expected output of the vertical slice (14.5.6)
   <product>/_fixtures/<name>/        shared fixtures several cases of one product name (11.11); never a case
   parity/<suite>/                    parity corpora; parity/engines.toml pins every oracle version
-  profile/                           the numeric-profile golden corpus (bit-identity gate)
+  profile/                           the numeric-profile golden corpus (bit-identity gate); decimal_10k.txt; checkers/
 ```
 
 A case directory holds `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; no diagnostic of that code), `expect.toml` and `card.md`. The `expect.toml` fields are fixed ([lithos 11.11](../11_testing/11_11_conformance_suite.md) owns the schema); the annotated copy below is the quartzite card stanza of `Q25508 nonfinite_into_state`, shown as text because every case has exactly one stanza and the card holds it:
