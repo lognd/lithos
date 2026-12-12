@@ -1,0 +1,254 @@
+//! `lithos fmt` (lithos 3.2 canonical layout, 10.1 `lithos fmt`): a function of the CST alone.
+//!
+//! Applied: LF line ends; no trailing whitespace (comments included); four-space indent by
+//! bracket depth (openers on one line count once; a line led by closers drops their levels);
+//! one space where trivia separated two tokens on a line (no hand alignment); at most one
+//! blank line, none at the file start, exactly one LF at the end; one blank line before a
+//! top-level item; upper-case hex digits; decimals of five or more integer digits grouped by
+//! three (fewer: no `_` in the integer part); the `;` after a `}` that closes a declaration
+//! body dropped (U-D67). Never two tokens glued that trivia separated, so the token stream is
+//! unchanged but for those canonical forms.
+//!
+//! Not applied yet (each needs the body grammar or the type): trailing commas of multi-line
+//! record bodies, redundant parentheses, simple-unit brackets, prefix for exponent, `source`
+//! without parentheses, `require` clause order, the retired-spelling fix-its of 3.A.
+
+use std::collections::BTreeSet;
+
+use crate::cst::{Element, EntryKind, Node, NodeKind};
+use crate::keywords::{KeywordTable, Product};
+use crate::lexer::{Token, TokenKind};
+
+const OPENERS: &[&str] = &["{", "(", "[", "#(", "#[", "#!["];
+const CLOSERS: &[&str] = &["}", ")", "]"];
+
+/// Format `src` (a source file of `product`) to the canonical layout. `fmt(fmt(b)) == fmt(b)`.
+pub fn fmt(src: &str, product: Option<Product>) -> String {
+    let parsed = crate::parser::parse_generic(src, product, KeywordTable::builtin());
+    let cst = &parsed.cst;
+    let mut drop = BTreeSet::new();
+    collect_drops(src, cst, &mut drop);
+    let blank_gaps = top_level_gaps(cst);
+    let toks = cst.tokens();
+    Writer::new(src, &toks, &drop, &blank_gaps).run()
+}
+
+/// The `;` (by start offset) after a `}` that ends an item entry, at any depth.
+fn collect_drops(src: &str, node: &Node, out: &mut BTreeSet<u32>) {
+    if node.kind == NodeKind::Entry(EntryKind::Item) {
+        let sig: Vec<&Element> = node
+            .children
+            .iter()
+            .filter(|c| !matches!(c, Element::Token(t) if t.kind.is_trivia()))
+            .collect();
+        if let [.., Element::Node(b), Element::Token(t)] = sig.as_slice()
+            && b.kind == NodeKind::Block
+            && t.kind == TokenKind::Punct
+            && t.text(src) == ";"
+        {
+            out.insert(t.span.start);
+        }
+    }
+    for n in node.nodes() {
+        collect_drops(src, n, out);
+    }
+}
+
+/// `(end of an entry, start of the next top-level attribute or item)`: a blank line goes
+/// between them when they sit on different lines.
+fn top_level_gaps(cst: &Node) -> Vec<(u32, u32)> {
+    let mut out = Vec::new();
+    let mut prev: Option<&Node> = None;
+    for n in cst.nodes() {
+        let starts_item = matches!(n.kind, NodeKind::Attr | NodeKind::Entry(EntryKind::Item));
+        if let Some(p) = prev
+            && matches!(p.kind, NodeKind::Entry(_))
+            && starts_item
+        {
+            out.push((p.span.end, n.span.start));
+        }
+        prev = Some(n);
+    }
+    out
+}
+
+/// The canonical text of a number token: integer-part digit groups.
+fn canon_number(text: &str) -> String {
+    let int_len = text
+        .bytes()
+        .take_while(|b| b.is_ascii_digit() || *b == b'_')
+        .count();
+    let digits: String = text[..int_len].chars().filter(|c| *c != '_').collect();
+    let mut int = String::new();
+    if digits.len() >= 5 {
+        for (i, c) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                int.push('_');
+            }
+            int.push(c);
+        }
+    } else {
+        int = digits;
+    }
+    int + &text[int_len..]
+}
+
+fn canon_token(t: Token, src: &str) -> String {
+    let text = t.text(src);
+    match t.kind {
+        TokenKind::Hex if text.len() >= 2 => {
+            format!("{}{}", &text[..2], text[2..].to_ascii_uppercase())
+        }
+        TokenKind::Number => canon_number(text),
+        TokenKind::Comment | TokenKind::DocComment | TokenKind::InnerDocComment => {
+            text.trim_end_matches([' ', '\t', '\r']).to_owned()
+        }
+        _ => text.to_owned(),
+    }
+}
+
+struct Writer<'a> {
+    src: &'a str,
+    toks: &'a [Token],
+    drop: &'a BTreeSet<u32>,
+    gaps: &'a [(u32, u32)],
+    gap: usize,
+    out: String,
+    /// The line id of each open bracket.
+    stack: Vec<usize>,
+    line: usize,
+    at_line_start: bool,
+    pending_space: bool,
+}
+
+impl<'a> Writer<'a> {
+    fn new(
+        src: &'a str,
+        toks: &'a [Token],
+        drop: &'a BTreeSet<u32>,
+        gaps: &'a [(u32, u32)],
+    ) -> Self {
+        Self {
+            src,
+            toks,
+            drop,
+            gaps,
+            gap: 0,
+            out: String::new(),
+            stack: Vec::new(),
+            line: 0,
+            at_line_start: true,
+            pending_space: false,
+        }
+    }
+
+    fn text(&self, i: usize) -> &'a str {
+        self.toks[i].text(self.src)
+    }
+
+    fn is_punct(&self, i: usize, set: &[&str]) -> bool {
+        self.toks[i].kind == TokenKind::Punct && set.contains(&self.text(i))
+    }
+
+    /// Indent depth of the line whose first token is `i`.
+    fn depth_at(&self, i: usize) -> usize {
+        let mut closers = 0;
+        let mut k = i;
+        while k < self.toks.len() {
+            let t = self.toks[k];
+            if t.kind == TokenKind::Whitespace {
+                k += 1;
+                continue;
+            }
+            if self.is_punct(k, CLOSERS) && !self.drop.contains(&t.span.start) {
+                closers += 1;
+                k += 1;
+                continue;
+            }
+            break;
+        }
+        let open = &self.stack[..self.stack.len().saturating_sub(closers)];
+        let mut depth = 0;
+        let mut last = None;
+        for &l in open {
+            if last != Some(l) {
+                depth += 1;
+                last = Some(l);
+            }
+        }
+        depth
+    }
+
+    /// Before a visible token at `start`: the blank line a top-level item wants.
+    fn gap_before(&mut self, start: u32) {
+        while let Some(&(end, next)) = self.gaps.get(self.gap) {
+            if start < end {
+                return;
+            }
+            if self.at_line_start {
+                if !self.out.is_empty() && !self.out.ends_with("\n\n") {
+                    self.out.push('\n');
+                }
+                self.gap += 1;
+                return;
+            }
+            if start >= next {
+                // the item starts on the entry's line: no blank line
+                self.gap += 1;
+                continue;
+            }
+            return;
+        }
+    }
+
+    fn run(mut self) -> String {
+        for i in 0..self.toks.len() {
+            let t = self.toks[i];
+            match t.kind {
+                TokenKind::Whitespace => {
+                    if !self.at_line_start {
+                        self.pending_space = true;
+                    }
+                }
+                TokenKind::Newline => {
+                    self.line += 1;
+                    self.pending_space = false;
+                    if self.out.is_empty() || self.out.ends_with("\n\n") {
+                        continue;
+                    }
+                    self.out.push('\n');
+                    self.at_line_start = true;
+                }
+                _ => {
+                    if self.drop.contains(&t.span.start) {
+                        continue;
+                    }
+                    self.gap_before(t.span.start);
+                    if self.at_line_start {
+                        let depth = self.depth_at(i);
+                        for _ in 0..depth {
+                            self.out.push_str("    ");
+                        }
+                    } else if self.pending_space {
+                        self.out.push(' ');
+                    }
+                    self.out.push_str(&canon_token(t, self.src));
+                    if self.is_punct(i, CLOSERS) {
+                        self.stack.pop();
+                    } else if self.is_punct(i, OPENERS) {
+                        self.stack.push(self.line);
+                    }
+                    self.at_line_start = false;
+                    self.pending_space = false;
+                }
+            }
+        }
+        while self.out.ends_with('\n') {
+            self.out.pop();
+        }
+        if !self.out.is_empty() {
+            self.out.push('\n');
+        }
+        self.out
+    }
+}

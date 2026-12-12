@@ -200,12 +200,19 @@ name = "regolith-syntax"
 version = "0.1.0"
 dependencies = [
  "regolith-diag",
+ "regolith-hash",
+ "regolith-num",
  "regolith-units",
+ "serde_json",
 ]
 
 [[package]]
 name = "regolith-time"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "regolith-units",
+]
 
 [[package]]
 name = "regolith-tir"
