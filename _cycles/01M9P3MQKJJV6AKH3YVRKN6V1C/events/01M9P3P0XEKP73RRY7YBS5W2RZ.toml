@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P3MRX2MN97D3W8CRCGHNQR"
+text = "wave 1 agent dispatch; ticket not in active cycle"
+at = "2026-12-12T21:48:56Z"
+actor = "logandapp"
+rev = 1
