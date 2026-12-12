@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "conformance/quartzite/**", "conformance/README.md", "changelog.d/**", "docs/spec_review/NV9PZ5T/**"]
+new = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/quartzite/**", "docs/spec/lithos/11_testing/11_11_conformance_suite.md", "conformance/README.md", "changelog.d/**", "docs/spec_review/NV9PZ5T/**", "conformance/quartzite/Q27002_pin_pull_cleared/**"]
+at = "2026-12-12T23:42:00Z"
+actor = "logandapp"
+rev = 1
