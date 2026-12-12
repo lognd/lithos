@@ -1,5 +1,5 @@
 //! Stage-1 checks over the generic CST: expressions ([`crate::expr`]), the refusal productions
-//! of grammar.ebnf.md section 7 that the generic parse can see, and the token checks of the CST
+//! of grammar.ebnf.md (`peg` block part 7, Refusals) that the generic parse can see, and the token checks of the CST
 //! checks list (units, name case, dot numbers).
 //!
 //! Each check fires only on a shape the accepting grammar refuses, so a file the PEG accepts
