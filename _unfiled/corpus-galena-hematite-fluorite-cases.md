@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:15Z"
-updated = "2026-12-12T21:51:52Z"
-labels = ["no-story"]
+updated = "2026-12-12T21:52:00Z"
+labels = ["no-story", "creates:conformance/galena/**", "creates:conformance/hematite/**", "creates:conformance/fluorite/**"]
 scope = ["conformance/galena/**", "conformance/hematite/**", "conformance/fluorite/**"]
 
 [[acceptance]]
