@@ -133,7 +133,7 @@ board esc_a rev r1 {
     }
 
     plant drive_a: Plant<s> side plant {
-        interface O = [i_abc, v_bus, omega_m, fault: class fault];
+        interface O = [i_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
         input u: duty_abc from quartzite:esc.current.pwm;        // a port binding, not a carry (CANON K4)
         input b: chopper_gate from quartzite:esc.current.brake;  // brake_a's gate pair; a port binding, not a carry
         input e: supply_event at board.vin;
@@ -146,6 +146,7 @@ board esc_a rev r1 {
             bus = c_bus + vin.z_src;
             chopper = brake_a;
             sense = [i_a, i_b, v_bus];
+            encoder = j_enc;
         }
         unmodelled drive_a_eps {
             dead_time_distortion: add_out on v_abc = band(expr(t_dead_eff.hi * v_bus.hi * f_pwm * 2)) source("cuprite H9 t_dead_eff") retire: bench(dyno_article),

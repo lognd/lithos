@@ -1,0 +1,30 @@
+{
+ "v": 1,
+ "rule": "lithos 4.7 Elementary enclosures (dyadic_precision_bits 256; hi = lo + 1 ulp)",
+ "cases": {
+  "pi": {
+   "lo": "0xc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22*2^-254",
+   "hi": "0xc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b23*2^-254"
+  },
+  "ln(100)": {
+   "lo": "0x935d8dddaaa8ac16ea56d62b82d30a28e28fecf9da5df90e83c61e8201f02d72*2^-253",
+   "hi": "0x935d8dddaaa8ac16ea56d62b82d30a28e28fecf9da5df90e83c61e8201f02d73*2^-253"
+  },
+  "exp(1)": {
+   "lo": "0xadf85458a2bb4a9aafdc5620273d3cf1d8b9c583ce2d3695a9e13641146433fb*2^-254",
+   "hi": "0xadf85458a2bb4a9aafdc5620273d3cf1d8b9c583ce2d3695a9e13641146433fc*2^-254"
+  },
+  "sqrt(5)": {
+   "lo": "0x8f1bbcdcbfa53e0af9ce60302e76e41a084113b5f9d13928fc363508e860c74a*2^-254",
+   "hi": "0x8f1bbcdcbfa53e0af9ce60302e76e41a084113b5f9d13928fc363508e860c74b*2^-254"
+  },
+  "sqrt(3)": {
+   "lo": "0xddb3d742c265539d92ba16b83c5c1dc492ec1a6629ed23cc639053243722d371*2^-255",
+   "hi": "0xddb3d742c265539d92ba16b83c5c1dc492ec1a6629ed23cc639053243722d372*2^-255"
+  },
+  "sqrt(9/4)": {
+   "lo": "3/2",
+   "hi": "3/2"
+  }
+ }
+}

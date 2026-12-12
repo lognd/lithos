@@ -4,9 +4,9 @@ Up: [4. regolith](README.md) | Prev: [4.9 Kernel libraries](4_9_kernel_libraries
 
 regolith is built as the crates below, in one Cargo workspace with every product (Rust, edition 2024, MSRV pinned in `rust-toolchain.toml`; decision U-D6). Every crate is MIT, `#![forbid(unsafe_code)]`, has no C or C++ compiled into it, and uses a pure-Rust bigint. Crates are named `regolith-<module>`, Rust paths `regolith_<module>`, public types `CamelCase`, functions and fields `snake_case` (decision U-D7). The repository layout, the work breakdown and the critical path are the [implementation plan](../14_implementation_plan/README.md); this section is the kernel's interface.
 
-**Relation to the work breakdown.** The [implementation plan, 14.4](../14_implementation_plan/14_4_interface_contracts.md) lists the same contracts with the task that produces each and the tasks that consume it; the shapes there and here are one contract, and a change to either is the same contract bump.
+**Relation to the work breakdown.** The [implementation plan, 14.4](../14_implementation_plan/14_4_interface_contracts.md) indexes these contracts with the task that produces each, the tasks that consume it and its cases, and holds the wire and workspace contracts; it prints no kernel signature. The blocks below are the only text of the kernel contracts (N14-L210).
 
-**How to read an interface contract.** Each `IC-<module>` block gives the public API as Rust signatures. The blocks are the shape: binding on names, argument roles, return kinds and invariants, not on exact generic bounds or lifetimes. A task may start against a frozen shape before the producing crate is finished, using a stub crate whose bodies are `todo!()` (allowed only in the stub crate, never in a shipped crate); a shape freeze is a pull request that lands the `pub` signatures with a doc test per signature. A changed signature after freeze is a documented contract bump.
+**How to read an interface contract.** Each `IC-<module>` block gives the public API as Rust signatures. The blocks are the shape: binding on names, argument roles, return kinds and invariants, not on exact generic bounds or lifetimes. A task may start against a frozen shape before the producing crate is finished, using a stub crate whose bodies are `todo!()` (allowed only in the stub crate, never in a shipped crate); a shape freeze is a pull request that lands the `pub` signatures with a doc test per signature. A changed signature after freeze is a documented contract bump. An error type a block annotates with a code implements `Into<Diagnostic>`, and that conversion is the only place the code is named. A type name used by two or more crates has its home in the Shared types table below; every other type a block names without defining is the owning task's (IP-10).
 
 ### Inventory at a glance
 
@@ -15,7 +15,7 @@ regolith is built as the crates below, in one Cargo workspace with every product
 | `regolith-num` | IC-NUM | exact `p/q * pi^k`, dyadic intervals, outward rounding, decimal round trip, the arithmetic-mode enum | -- | v0 |
 | `regolith-units` | IC-UNITS | dimension vectors, the unit table, prefixes, log views, affine temperature, the kind lattice, `.tangential`, `.to(kind, method)` | K22 | v0 |
 | `regolith-uncertain` | IC-BAND | `Band<Q>`, sources, propagation, kinks, accessors, distributions, correlation, drift, narrowing predicate, debt coefficient | K5 E1, K9 (band forms), K17, K35 | v0 (Monte Carlo, Sobol and FORM stay in `feldspar-stats`, v0.5) |
-| `regolith-syntax` | IC-LEX, IC-CST, IC-AST | the one lexer, the lossless CST, AST lowering, word classes, directives, retired-spelling rewrites, the K7 semantic hash, the K34 term grammar, `impl FrontEnd` | K7, K15, K34 | v0 |
+| `regolith-syntax` | IC-LEX, IC-CST, IC-AST | the one lexer, the lossless CST, AST lowering, word classes, directives, retired-spelling rewrites, the K7 semantic hash, the K34 term grammar, the merged word table, `trait FrontEnd` | K7, K15, K34 | v0 |
 | `regolith-tir` | IC-TIR | name resolution, the typed IR over the type spine, `use` resolution checks, noise-symbol creation | K3 (provenance), K4 (edges at `use`) | v0 |
 | `regolith-sym` | IC-SYM | canonical expressions, exact derivatives, guarded rewrites, forward AD, Euler-Lagrange, Hamilton, Legendre, first-order reduction, linearisation with residual bound, `root_of` | -- | v0; `root_of` evaluation v0.5 |
 | `regolith-lti` | IC-LTI | `tf<s>`, `tf<z, ts>`, `ss`, discretisation, realization, certificates, transforms, interval DFT, `discrete_plant` | K4 (discrete plant view) | v0; Bluestein, bilateral Laplace v0.5 |
@@ -37,24 +37,25 @@ regolith is built as the crates below, in one Cargo workspace with every product
 | `regolith-rng` | IC-RNG | Philox4x32-10 keyed streams | -- | v0 |
 | `regolith-lsp` | IC-LSP | one language server over `syntax` and `tir`, embedded by each product binary as `<prod> lsp` | -- | v0.5 |
 
-Neighbours that are not regolith and that regolith never depends on: `lithos-protocol` (the NDJSON record, producer and cosim wire schemas, [13. Compiler](../13_compiler/README.md)), `lithos-io` (the one file writer), `magnetite` (manifest, packages, keys) and `lithos-cli` ([10. Tools](../10_tools/README.md)).
+Neighbours that are not regolith: `lithos-protocol` (the NDJSON record, producer and cosim wire schemas, [13. Compiler](../13_compiler/README.md); serde types only, read by `regolith-obligation`), and three that regolith never depends on: `lithos-io` (the one file writer), `magnetite` (manifest, packages, keys) and `lithos-cli` ([10. Tools](../10_tools/README.md)).
 
 ### Build layers
 
-A crate depends only on crates of lower layers; CI enforces it with a dependency lint, and a `regolith-*` crate that names a layer-L5-or-higher crate fails the build.
+The dependency table and the layers derived from it are [14.2](../14_implementation_plan/14_2_dependency_dag_and_layers.md); this section repeats neither. No `regolith-*` crate depends on a product crate, on `lithos-io` or on `magnetite` (rule R-d), and no product crate depends on another product's crates (decision U-D3).
 
-```
-L0  regolith-num, regolith-diag, regolith-rng, lithos-protocol
-L1  regolith-units, regolith-hash, regolith-time
-L2  regolith-uncertain, regolith-syntax, regolith-records, regolith-store, regolith-proto
-L3  regolith-profile, regolith-sym, regolith-structured, regolith-carry
-L4  regolith-lti, regolith-network, regolith-checkers, regolith-tir, regolith-sched, regolith-query, regolith-scenario
-L5  regolith-obligation, lithos-io, magnetite
-L6  cup, qz, gln, hem, flu, lithos-sim, feldspar-*, regolith-lsp
-L7  lithos-cli (joins), the conformance runner, examples
-```
+### Shared types
 
-`regolith-syntax` depends on `regolith-units` (unit tokens in literals); `regolith-diag` depends on nothing but serde; `regolith-store` depends on `regolith-hash`; `regolith-obligation` depends on `regolith-carry`, `regolith-uncertain`, `regolith-diag` and `regolith-syntax` (for `semantic_hash`). No product crate depends on another product crate (decision U-D3).
+| Type | Home crate | Used by |
+|---|---|---|
+| `Span`, `Symbol`, `ProductLetter`, `Letter` | `regolith-diag` | every crate that names a source position, an identifier or a product |
+| `Sha256`, `ProfileVersion` | `regolith-hash` | syntax (`semantic_hash`), carry (`request_hash`, `parse`), profile (the value `PROFILE`) |
+| `SourceId`, `SourceBox`, `Dist` | `regolith-uncertain` | sym, records, checkers, profile |
+| `Mat<T>`, `Poly<T>` | `regolith-structured` | profile, sym, lti, checkers |
+| `Tf<D>`, `Ss`, `Certificate` | `regolith-lti` | network, checkers |
+| `BlobRef` | `regolith-store` | carry, lithos-io |
+| `Carry`, `CarryRef`, `Lock`, `LockEntry` | `regolith-carry` | tir, query, obligation, lithos-io, magnetite |
+| `FactBase` | `regolith-tir` | products, lsp |
+| `Diagnostic`, `Code` | `regolith-diag` | every crate that reports |
 
 ### IC-NUM: `regolith-num`
 
@@ -73,7 +74,8 @@ pub struct Dyadic { mant: BigInt, exp: i32 }                    // mant * 2^exp
 pub struct Interval<T> { pub lo: T, pub hi: T }                  // closed; lo <= hi always
 impl<T: Ord> Interval<T> { pub fn contains(&self, x: &T) -> bool; pub fn within(&self, o: &Interval<T>) -> bool; pub fn overlaps(&self, o: &Interval<T>) -> bool; }
 pub fn round_outward(x: &Exact, prec_bits: u32) -> Interval<Dyadic>;   // the caller marks the result conservative
-pub fn enclose(x: &ExactExpr, prec_bits: u32) -> Interval<Dyadic>;     // mixed pi powers and irrational values; never a float
+pub fn enclose(x: &ExactExpr, prec_bits: u32) -> Interval<Dyadic>;     // mixed pi powers; never a float
+pub struct ExactExpr { terms: Vec<Exact> }                       // a sum with at most one term per pi power
 pub enum Mode { Trap, Wrap, Sat }
 pub enum Cmp { Holds, Fails(Exact), Indeterminate }              // interval primitive: the interval is an enclosure (no design source), so Fails(x.lo) only when x.lo > c; a claim calls regolith_uncertain::compare (4.2, 4.4)
 pub fn compare_le(x: &Interval<Exact>, c: &Exact) -> Cmp;
@@ -90,7 +92,7 @@ pub struct Dim { exp: [Ratio<i32>; N_BASES] }                    // rational exp
 pub struct Unit { symbol: Symbol, dim: Dim, scale: Exact, offset: Option<Exact> /* affine: degC */ }
 pub struct KindId(u32);
 pub struct Kind { id: KindId, family: FamilyId, dim: Dim, ops: OpTable, absolute: bool }
-pub struct UnitTable { .. }                                      // from data/units.toml plus product fragments, merged at kernel build
+pub struct UnitTable { .. }                                      // from data/units.toml plus data/fragments/<letter>.toml, merged by build.rs through UnitTable::load (N14-L216)
 impl UnitTable {
     pub fn load(core: &str, fragments: &[(&str, &str)]) -> Result<UnitTable, TableError>;   // duplicate symbol = build failure
     pub fn parse_unit(&self, s: &str) -> Result<Unit, UnitError>;                         // R25313 unit_unknown
@@ -119,39 +121,56 @@ pub enum Verdict { Proved, Refuted { point: Vec<(SourceId, Exact)>, value: Exact
 pub fn compare(expr: &BandExpr, op: CmpOp, limit: &Exact) -> Verdict;           // 4.4 Comparison at `at wc`; one witness point, no search
 pub fn compare_within(expr: &BandExpr, range: &Interval<Exact>) -> Verdict;     // upper side first
 pub struct Band<Q> { x0: Exact, terms: Vec<(SourceId, Exact)>, remainder: Exact, kinks: Vec<Kink>, conservative: bool, unit: Unit, _q: PhantomData<Q> }
+pub struct SourceBox { axes: Vec<(SourceId, Interval<Exact>)> }      // a box over named sources; sorted by SourceId
+pub struct SourceTable { .. }                                        // SourceId -> Source; one per compilation
+pub enum ElemFn { Recip, Sqrt, Exp, Ln, Sin, Cos, Atan, Abs, Pow(i32) }   // the engine's own partials (4.4); nothing here calls regolith-sym
 impl<Q> Band<Q> {
+    pub fn exact(x: Exact, unit: Unit) -> Band<Q>;
+    pub fn from_source(x0: Exact, s: &Source, unit: Unit) -> Band<Q>;
+    pub fn add(&self, o: &Band<Q>) -> Band<Q>;  pub fn sub(&self, o: &Band<Q>) -> Band<Q>;   // shared sources cancel exactly
+    pub fn scale(&self, k: &Exact) -> Band<Q>;
+    pub fn mul<R, S>(&self, o: &Band<R>) -> Band<S>;  pub fn div<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;   // fresh remainder, conservative
+    pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError>;                         // fresh remainder, conservative
+    pub fn linear<R>(x0: Exact, partials: &[(Band<()>, Exact)], remainder: Exact, unit: Unit) -> Band<R>;   // a caller that has exact partials (regolith-sym) builds the band
     pub fn nominal(&self) -> Exact;
     pub fn wc(&self) -> Interval<Exact>;
     pub fn sens(&self) -> Vec<Sens>;
     pub fn stat(&self, k_sigma: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;   // R25409 stat_without_distribution, R25411 ksigma_on_asymmetric, R25412 rss_confidence_missing
     pub fn q(&self, p: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;            // inline for all-norm or all-lognorm
     pub fn coefficient(&self, s: &SourceId) -> Exact;                // a_k, unit of the band (normalised source)
-    pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
 }
-pub fn narrows_ok(new: &Band<Q>, old: &Band<Q>, instrument_res: &Interval<Exact>, serial_hull: &Interval<Exact>, covered_box: &SourceBox) -> Result<(), NarrowBreach /* R26330 narrow_not_enclosed */>;
-pub fn drift(a: Interval<Exact>, life: &CaseAxis) -> Band<Q>;
+pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
+pub fn narrows_ok<Q>(new: &Band<Q>, old: &Band<Q>, instrument_res: &Interval<Exact>, serial_hull: &Interval<Exact>, covered_box: &SourceBox) -> Result<(), NarrowBreach /* R26330 narrow_not_enclosed */>;
+pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>) -> Band<Q>;   // life: the boundary.life axis as a span
 ```
 
 Invariants: every `+` and `-` cancels shared sources exactly; a nonlinear step adds a fresh remainder marked conservative; declaring a distribution never changes `.wc`; `.stat` requires every tolerance source symmetric; a `Stat` is never stored; containment property: for every corpus expression `f` and every vertex `v` of its source box, `f(v)` lies inside `wc()`. CANON K5 E1, K9 (band forms of terms), K17 (short fits narrow nothing), K35 (coefficients). Codes: the `R254nn` band codes of 4.4 (`R25403 interval_as_number` to `R25413 nominal_in_proof`), `R26330 narrow_not_enclosed`, `R26326 fit_escapes_envelope`. Tier v0.
 
 ### IC-LEX, IC-CST, IC-AST: `regolith-syntax`
 
-Responsibility: the one lexer (the lexical table of 3.2, Encoding; decimal literals exact; quantity literals carry unit tokens; `a..=b` and `a..b` intervals; `[..]` vectors), the lossless CST, AST lowering, directive attachment, doc comments, word classes (R item heads, C clause words, the 14 G words), retired-spelling rewrites, the CANON K7 semantic hash, the CANON K34 term grammar, front-end registration.
+Responsibility: the one lexer (the lexical table of 3.2, Encoding; decimal literals exact; quantity literals carry unit tokens; `a..=b` and `a..b` intervals; `[..]` vectors), the lossless CST, AST lowering, directive attachment, doc comments, word classes (R item heads, C clause words, the 14 G words), retired-spelling rewrites, the CANON K7 semantic hash, the CANON K34 term grammar, the merged word table (data rows per product, N14-L216) and front-end registration of grammars.
 
 ```rust
+// owned by T08 (IC-LEX, IC-CST)
 pub enum WordClass { ItemHead, ClauseWord { introducer: Symbol }, Reserved /* the 14 G words and orelse try else within */ }
-pub struct KeywordTable { items: Vec<(Symbol, WordClass)>, grammars: Vec<BodyGrammar> }
-pub trait FrontEnd {
-    fn product(&self) -> ProductLetter;  fn extension(&self) -> &str;  fn keywords(&self) -> &KeywordTable;
-    fn unit_rows(&self) -> &str;  fn check_kinds(&self) -> &[CheckKindRow];  fn relation_restrictions(&self) -> &RelationTable;
-    fn registry_rows(&self) -> &str;  fn producers(&self) -> &[ProducerSig];  fn checkers(&self) -> &[CheckerSig];
-}
-pub fn register(front_ends: &[&dyn FrontEnd]) -> Result<Kernel, RegistrationError>;   // keyword or G-word collision = build failure
+pub struct WordRow { word: Symbol, class: WordClass, product: Option<ProductLetter> /* None: a kernel word */ }
+pub fn merge_words(core: &str, fragments: &[(ProductLetter, &str)]) -> Result<Vec<WordRow>, RegistrationError>;   // called by build.rs over data/keywords/; a collision without a homonym row (3.2) is Err, so a build failure
+pub fn words() -> &'static [WordRow];                             // the merged table of this kernel build
+pub struct KeywordTable { items: Vec<WordRow>, grammars: Vec<BodyGrammar> }   // one product's view: kernel rows, its own rows, its grammars
 pub fn lex(src: &[u8]) -> TokenStream;                            // never fails: bad bytes become error tokens (R10101 lexical_invalid)
 pub fn parse(tokens: &TokenStream, table: &KeywordTable) -> Cst;  // error-tolerant; error nodes span bad tokens; resumes at the next item keyword
-pub fn lower(cst: &Cst) -> (Ast, Vec<Diagnostic>);                // spans kept; retired spellings reported with a machine-applicable fix-it
 pub fn print(cst: &Cst) -> Vec<u8>;                               // byte-identical to the source
-pub fn semantic_hash(node: &AstNode, ctx: &ResolveCtx, profile: ProfileVersion) -> Sha256;   // CANON K7 rules (1)-(6)
+pub fn fmt(cst: &Cst, layout: &LayoutTable) -> Vec<u8>;           // trivia only; applies exactly the retired-spelling fix-its
+// owned by T09 (IC-AST, IC-FRONTEND)
+pub trait FrontEnd {
+    fn product(&self) -> ProductLetter;  fn extension(&self) -> &str;  fn grammars(&self) -> &[BodyGrammar];
+    fn check_kinds(&self) -> &[CheckKindRow];  fn relation_restrictions(&self) -> &RelationTable;
+    fn producers(&self) -> &[ProducerSig];  fn checkers(&self) -> &[CheckerSig];
+}
+pub fn register(front: &dyn FrontEnd) -> Result<KeywordTable, RegistrationError>;   // at product start: every head word of the product's rows has exactly one grammar
+pub fn lower(cst: &Cst) -> (Ast, Vec<Diagnostic>);                // spans kept; retired spellings reported with a machine-applicable fix-it
+pub trait ResolveCtx { fn qualify(&self, name: &Path, at: Span) -> Option<CanonicalPath>; }   // implemented by regolith-tir; a test implements it over a map
+pub fn semantic_hash(node: &AstNode, ctx: &dyn ResolveCtx, profile: ProfileVersion) -> Sha256;   // CANON K7 rules (1)-(6); ProfileVersion is regolith_hash's
 pub fn parse_term(cst: &CstNode) -> Result<TermDecl, Diagnostic>; // CANON K34
 ```
 
@@ -162,9 +181,18 @@ Invariants: `print(parse(lex(b))) == b` for every input; `lithos fmt` changes tr
 Responsibility: name resolution and the typed IR over the type spine (4.5); the `use` checks of [2.4.6](../02_boundaries/2_4_interface_catalogue.md); noise-symbol creation for every toleranced literal and imported source.
 
 ```rust
+pub struct FactBase { .. }                                        // stage 0 (13.3): accepted carries, narrowed records, the unit and kind tables, the profile, the lock
+impl FactBase { pub fn load(carries: &[Carry], records: &[Record], units: &UnitTable, lock: &Lock) -> Result<FactBase, Vec<Diagnostic>>; }
+pub struct ValueId(u32);  pub struct ItemId(u32);
 pub struct TirValue { repr: Repr, dim: Dim, kind: KindId, domain: Domain, frame: Option<FrameId>, band: BandClass, shape: Shape, span: Span }
-pub fn resolve_and_type(ast: &Ast, facts: &FactBase, table: &UnitTable, spine: &SpineRules) -> Result<Tir, Vec<Diagnostic>>;
-pub fn resolve_use(u: &UseHeader, facts: &FactBase) -> Result<Binding, Vec<Diagnostic>>;   // R26001 no_edge-R26007 carry_failed, R26101 case_space_unmapped, R26201 intent_reads_use-R26205 carry_cycle
+pub struct TirItem { id: ItemId, head: Symbol, name: CanonicalPath, values: Vec<ValueId>, children: Vec<ItemId>, span: Span }
+pub struct Tir { .. }
+impl Tir {
+    pub fn items(&self) -> &[TirItem];  pub fn item(&self, id: ItemId) -> &TirItem;  pub fn value(&self, id: ValueId) -> &TirValue;
+    pub fn band(&self, id: ValueId) -> Option<&Band<()>>;  pub fn uses(&self) -> &[Binding];  pub fn sources(&self) -> &SourceTable;
+}
+pub fn resolve_and_type(ast: &Ast, facts: &FactBase, spine: &SpineRules) -> Result<Tir, Vec<Diagnostic>>;
+pub fn resolve_use(u: &UseHeader, facts: &FactBase) -> Result<Binding, Vec<Diagnostic>>;   // R26001 no_edge-R26007 carry_failed, R26101 case_space_unmapped
 pub fn freshness_all(uses: &[UseHeader], facts: &FactBase) -> Vec<Diagnostic>;           // one batched R26005 carry_stale before other stage-2 work
 ```
 
@@ -191,7 +219,7 @@ pub struct Linearization { pub a: Mat<Band<()>>, pub b: Mat<Band<()>>, pub c: Ma
 pub fn root_of(p: &Poly<Exact>, index: u32) -> AlgebraicNumber;   // a value; evaluation v0.5
 ```
 
-Invariants: every function is total under `fuel` (exceeded fuel is `SymError::Fuel`, printed `R26340 sym_fuel_exceeded`, never a producer call); the residual bound holds over the whole box measured against the returned matrices; units are carried on every `Sym` and every matrix entry. Codes: `R26338 dynamics_hand_unlinked`, `R26339 dynamics_algebraic_loop`, `R26340 sym_fuel_exceeded`. Tier: v0 (everything except `root_of` evaluation, v0.5). Conformance: the derivative rule set against SymPy as parity oracle; the residual containment property by random sampling inside the box. Callers in v0: the compilers that emit `Dynamics@1` (hematite, fluorite, the cuprite plant composer) and `regolith-uncertain` (closed-form partials); quartzite's surface (`std.control.model`, `linearize`) is quartzite v0.5 and its Lagrangian model layer quartzite later (quartzite s40.0).
+Invariants: every function is total under `fuel` (exceeded fuel is `SymError::Fuel`, printed `R26340 sym_fuel_exceeded`, never a producer call); the residual bound holds over the whole box measured against the returned matrices; units are carried on every `Sym` and every matrix entry. Codes: `R26339 dynamics_algebraic_loop`, `R26340 sym_fuel_exceeded` (`R26338 dynamics_hand_unlinked` compares two plants and a `computed_from` link, which this crate never sees: it is `regolith-obligation::check_relation`). Tier: v0 (everything except `root_of` evaluation, v0.5). Conformance: the derivative rule set against SymPy as parity oracle; the residual containment property by random sampling inside the box. Callers in v0: the compilers that emit `Dynamics@1` (hematite, fluorite, the cuprite plant composer) and `regolith-lti`; `regolith-uncertain` never calls this crate (a caller with exact partials builds the band through `Band::linear`); quartzite's surface (`std.control.model`, `linearize`) is quartzite v0.5 and its Lagrangian model layer quartzite later (quartzite s40.0).
 
 ### IC-LTI: `regolith-lti`
 
@@ -248,7 +276,7 @@ Invariants: a checker recomputes from the carry's request inputs, never from its
 ### IC-PROFILE: `regolith-profile`
 
 ```rust
-pub const PROFILE: ProfileVersion = ProfileVersion("regolith-profile 1");
+pub const PROFILE: ProfileVersion = ProfileVersion("regolith-profile 1");   // the type is regolith_hash::ProfileVersion; these bytes enter every request_hash; short form "v1" (N14-L220)
 pub struct ProfileConstants { /* every field of data/profile_v1.toml, 4.7 */ }
 pub fn constants() -> &'static ProfileConstants;
 pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>>;
@@ -285,9 +313,16 @@ pub fn hash(c: &Carry) -> Sha256;                                 // CANON K8
 pub fn self_hash(c: &Carry) -> Sha256;
 pub fn request_hash(req: &Request, producer: &ProducerId, env: &NumericEnv, profile: ProfileVersion) -> Sha256;
 pub fn integrity(c: &Carry) -> Integrity;                         // Intact | HandEdited | Malformed
-pub fn freshness(c: &Carry, recomputed_request: Sha256, lock: &LockView) -> Freshness;   // Fresh | Stale(Vec<Reason>) | Orphaned
+pub fn freshness(c: &Carry, recomputed_request: Sha256, lock: &Lock) -> Freshness;   // Fresh | Stale(Vec<Reason>) | Orphaned
 pub struct KindRegistry { .. }                                    // from registry/kinds.toml
 impl KindRegistry { pub fn lookup(&self, kind: &str) -> Result<&KindRow, AcceptError /* R00803 kind_unregistered */>; }
+// the lock (CANON K21; text form: 10.1, lithos.lock). The one lock type of the workspace (N14-L213).
+pub struct Lock { locked: Vec<LockedLine>, packages: Vec<LockEntry>, engines: Vec<EngineLine>, store: Option<StoreLine>, computed: Vec<ComputedLine> }   // `lithos-lock 1`
+impl Lock {
+    pub fn parse(bytes: &[u8]) -> Result<Lock, Vec<Diagnostic>>;    // M00108 lock_conflict_markers; a function of bytes
+    pub fn print(&self) -> Vec<u8>;                                // canonical: sections in order, each sorted, one entry per line; parse(print(l)) == l
+    pub fn lock_hash(&self) -> Sha256;                             // sha256 of the lines from `[locked]` to the line before `[computed]` (decision Q795)
+}
 ```
 
 Invariants: an inline body is at most 64 KiB; a value carry without `computed_from` is accepted by `parse` and refused by the ledger join (`R26337 computed_from_missing`, CANON K36); the registry is closed per kernel build. CANON K8, K36. Tier v0.
@@ -298,9 +333,9 @@ Invariants: an inline body is at most 64 KiB; a value carry without `computed_fr
 pub struct BlobRef { pub sha256: Sha256, pub bytes: u64, pub uri: Option<Uri> }
 pub struct Store { root: PathBuf /* .lithos/store */, remote: Option<Uri> }
 impl Store {
-    pub fn put(&self, bytes: &[u8]) -> BlobRef;                    // the only writer is lithos-io, which calls this
+    pub fn path_of(&self, h: &Sha256) -> PathBuf;                  // where lithos_io::Writer::put_blob writes; this crate opens no file for writing (N14-L217)
     pub fn get(&self, r: &BlobRef) -> Result<Vec<u8>, StoreError>; // M00106 store_ref_missing, M00118 store_hash_mismatch
-    pub fn gc(&self, pinned: &HashSet<Sha256>) -> GcReport;        // refuses blobs in any spent set or retire row
+    pub fn gc_plan(&self, pinned: &HashSet<Sha256>) -> GcPlan;     // never lists a member of `pinned`; the caller fills `pinned` from every spent set and retire row (K21)
 }
 ```
 
@@ -312,6 +347,7 @@ Responsibility: claim records, the claim IR, outcomes and grades, the posture la
 
 ```rust
 pub struct Claim { subject: SubjectId, name: Symbol, expr_hash: Sha256, case_set: CaseSpace, posture: Posture, span: Span }
+pub struct ObligationRow { id: SubjectId, keyword: Symbol, expr_hash: Sha256, named_carries: Vec<CarryRef>, bounds: Bounds, proved_by: ProverRef, at: Option<Grade>, hard_limit: bool }  // Obligation@1 (K8)
 pub enum Outcome { Proved(Option<Marker /* Bound | Linearised */>), Refuted(Witness), Unproved(What) }
 pub enum Grade { Unspecified, Sketch, Allocated, Contract, Assumed, Estimated, Measured, Proved }   // one chain
 pub enum LeafClass { Scope, Spec, Rechecked, Sourced, SourcedTyp, Measured, Model, Authored, Waiver, Premise, Placeholder }   // 2.4.3
@@ -327,7 +363,7 @@ pub enum RetireLevel { Proof, Sim, Twin, Bench(Scope), Identify(Symbol), Premise
 pub enum PremiseReason { Destructive, OneShot, UnsafeToExcite, Unobservable }
 pub struct Term { ident: Symbol, kind: TermKind, observable: ObsRef, band: BandExpr, source: SourceRef, retire: RetireLevel, term_hash: Sha256 }
 pub struct Waiver { slug: Symbol, site: SiteAddress, because: String, expires: Expiry }   // Expiry = On(Date) | ModeExit | Unset (3.6; Unset: an unsafe site, 4.6); R25904 waiver_expired reads On only
-pub struct LedgerInput { records: Vec<ProductRecords>, carries: Vec<Carry>, lock: LockView, policy: Policy, as_of: Date, release: Option<Selector> }
+pub struct LedgerInput { records: Vec<ProductRecords> /* ProductRecords: the lithos-protocol record set of one product run */, carries: Vec<Carry>, lock: Lock, policy: Policy, as_of: Date, release: Option<Selector> }
 pub struct Ledger { rows: Vec<Row>, diagnostics: Vec<Diagnostic>, summary: Summary }
 pub fn join(input: &LedgerInput) -> Ledger;                       // one pass; never iterates to a fixed point
 pub fn cycle_check(carries: &[CarryNode]) -> Vec<Diagnostic>;     // Tarjan SCC over computed_from only: R26205 carry_cycle, R26337 computed_from_missing
@@ -341,7 +377,7 @@ pub struct ClaimDebt { margin: Exact, swings: Vec<(Symbol, Exact)>, hil: Debt, p
 pub fn debt_partial(slack: &BandExpr, term: &SourceId, at: &DebtPoint) -> Interval<Exact>;   // d_k = dS/ds_k, K35; a point when exact
 pub fn hil_debt(claim: &Claim, terms: &[Term], slack: &BandExpr) -> ClaimDebt;            // K35; slack per comparison form; inf rules at margin <= 0
 pub fn ladder(ledger: &Ledger) -> LadderPrint;   // bench_residuals, hil_debt, gating_debt, premises, latent_exceptions, retired_by_waiver
-pub fn engine_check(result: &ResultView, lock: &LockView) -> Result<(), Diagnostic>;      // K20; M00120 engine_missing at release
+pub fn engine_check(result: &ResultView, lock: &Lock) -> Result<(), Diagnostic>;      // K20; M00120 engine_missing at release
 ```
 
 Invariants: every row ends with exactly one outcome and one grade; a `proof` carry terminates in the ledger and is never a graph edge; the join is the same function the compilers link; the join reads only its `LedgerInput` (no file, no clock: `as_of` is read once by the caller); `estimated` and the grade chain stay (CANON K23 D4 rejected). CANON K3, K5 G1, K8-K12, K17, K20, K32-K36. Codes: `R26101 case_space_unmapped`, `R26201 intent_reads_use` to `R26205 carry_cycle`, `R26301 export_unproved` to `R26311 release_image_mismatch`, `R26320 relation_direction` to `R26337 computed_from_missing`, `R26341 ledger_not_released`, `R25221 posture_waiver_misplaced`, `R25904 waiver_expired` to `R25906 waiver_binding_changed`, and the product absence codes it emits on the owner's behalf. Tier v0. Conformance: the BLDC slice ledger ([implementation plan](../14_implementation_plan/README.md)) and one two-product fixture per kernel-emitted absence code.
@@ -354,10 +390,11 @@ Responsibility: the registry (4.11), the one printer, the JSON object, levels.
 pub struct Code { letter: Letter, stage: u8, family: u8, seq: u8 }   // prints R25411 ksigma_on_asymmetric
 pub enum Severity { Off, Report, Error }                             // never "warn"
 pub struct Row { code: Code, slug: Symbol, template: String, fixit: Option<String>, waivable: bool, emitter: Emitter, owner: Product, card: Option<CardId>, since: Edition, renumbered_from: Option<Code> }
+pub struct Span { file: Symbol, line: u32, col: u32, len: u32 }  pub struct Symbol(..);  pub enum ProductLetter { Q, G, C, H, F }   // the shared vocabulary (Shared types)
 pub struct Registry { rows: Vec<Row> }                                // registry/<letter>.toml, merged at kernel build; duplicate code or slug = build failure
-pub struct Diagnostic { code: Code, args: Vec<Arg>, span: Option<Span>, severity: Severity, notes: Vec<String>, fixit: Option<FixIt> }
+pub struct Diagnostic { code: Code, args: Vec<(Symbol, Arg)> /* the witness fields, by name */, emitter: Emitter, span: Option<Span>, severity: Severity, notes: Vec<String>, fixit: Option<FixIt> }
 pub fn render_text(d: &Diagnostic, r: &Registry) -> String;          // "R25411 ksigma_on_asymmetric: <message>" then "  --> file:line:col", "  = fix: ..", "  = note: .."
-pub fn render_json(d: &Diagnostic, r: &Registry) -> serde_json::Value;   // {"v":1,"code":..,"slug":..,"severity":..,"span":{..},"message":..,"fixit":{"text":..,"replace":{..}},"notes":[..]}
+pub fn render_json(d: &Diagnostic, r: &Registry) -> serde_json::Value;   // {"v":1,"code":..,"slug":..,"severity":..,"emitter":..,"span":{..},"message":..,"witness":{<name>:<rendered value>,..},"fixit":{"text":..,"replace":{..}},"notes":[..]}
 pub fn explain(key: &str, r: &Registry) -> Option<Explanation>;      // by code or slug; an old code prints its new one for one edition
 ```
 
@@ -420,6 +457,10 @@ Invariants: no retry of identical inputs, no quarantine, no warning channel; a s
 
 One shared crate over `syntax` and `tir`: diagnostics, go-to-definition, hover with the spine type and unit, fix-its; embedded by each product binary as `<prod> lsp` (one server per product binary; decision U-D15). It uses the in-memory caches of [13. Compiler](../13_compiler/README.md) and writes no file. Not in v0: `lithos fmt`, `--format json` diagnostics with spans and fix-its, and `lithos explain` cover editors until then.
 
+```rust
+pub fn serve(front: &dyn FrontEnd, check: &dyn Fn(&WorkspaceView) -> Vec<Diagnostic>, io: LspIo) -> Result<(), LspError>;   // `check` is the product's own check entry; the server calls no product crate
+```
+
 ### CANON rows the kernel implements
 
 | CANON row | Crate and function |
@@ -434,7 +475,7 @@ One shared crate over `syntax` and `tir`: diagnostics, go-to-definition, hover w
 | K16 PIL posture, K19 b2b and `fp_env` | `regolith-scenario` (posture of target counters), `regolith-profile::validate_fp_env` |
 | K17 serials | `regolith-uncertain::narrows_ok`, `regolith-obligation` (`retire: identify`) |
 | K20 engine hash | `regolith-obligation::engine_check` |
-| K21 store and lock format | `regolith-store`; the lock reader `LockView` in `regolith-carry` (the writer is `lithos-io`) |
+| K21 store and lock format | `regolith-store`; the lock type `Lock` (parse, print, `lock_hash`) in `regolith-carry`; the lock file protocol in `lithos-io` |
 | K22 unit table | `regolith-units` |
 | K23 D3 certificate kinds, `R26335 rev_incoherent` | `regolith-checkers`, `regolith-obligation` |
 | K28 `std.control` specification | 4.12 (a regolith-checked source package, `packages/std.control`) |
