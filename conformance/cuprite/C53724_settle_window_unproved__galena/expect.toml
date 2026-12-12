@@ -1,0 +1,12 @@
+schema = 1
+code = "C53724"
+slug = "settle_window_unproved"
+emitter = "kernel(ledger_join)"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:5:66"
+message_contains = ["duty_max", "i_a"]
+witness = {}
+[accept]
+allow = []

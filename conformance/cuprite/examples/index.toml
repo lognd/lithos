@@ -105,7 +105,7 @@ complete = false
 file = "valid/7_4_supply_event.cup"
 source = "docs/spec/cuprite/7_4_case_space.md"
 section = "Form"
-lines = "28-30"
+lines = "30-32"
 complete = false
 
 [[example]]

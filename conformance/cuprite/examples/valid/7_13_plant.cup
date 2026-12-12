@@ -4,7 +4,7 @@ plant drive_a: Plant<s> side plant {
   input  b: chopper_gate from quartzite:esc.current.brake; // brake_a's gate pair (chopper below; H14 chopper_edge); a port binding, not a carry; the `brake` take handle is addressed under esc.current, the commit owner of tim1, whichever task writes it (quartzite App G)
   input  e: supply_event at board.vin;                      // the 7.4 supply_event set of port vin
   compose rotor = hematite:arm.rotor.dynamics#fit=2;        // CANON K1 dynamics subject, pinned (hematite 15.6)
-  compose load  = fluorite:chiller_loop.p1.dynamics#fit=1;  // CANON K64 pump dynamics subject, pinned (fluorite 8.1: the pump the motor drives)
+  compose load  = fluorite:chiller_loop.p1.dynamics#fit=0;  // CANON K64 pump dynamics subject, pinned (fluorite 8.1: the pump the motor drives)
   electrical {
     winding  = motor_a.motor;                    // R, L, k_e from the cuprite part facet
     bridge   = bridge_a(averaged);               // averaged over f_pwm; bridge_a is the board's bridge declaration (CU-B5)
