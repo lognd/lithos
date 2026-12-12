@@ -8,34 +8,28 @@
 use crate::Code;
 use crate::level::Severity;
 
-/// One exit class.
+/// One exit class; the discriminant is the process exit code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(i32)]
 pub enum ExitClass {
     /// 0: a clean run.
-    Success,
+    Success = 0,
     /// 1: a design refusal; fix the workspace.
-    Design,
+    Design = 1,
     /// 2: infrastructure; retry after the environment is repaired.
-    Infrastructure,
+    Infrastructure = 2,
     /// 3: a tool defect; report against the toolchain.
-    ToolDefect,
+    ToolDefect = 3,
     /// 4: a readonly run would write.
-    ReadonlyWouldWrite,
+    ReadonlyWouldWrite = 4,
     /// 5: integrity; never retried.
-    Integrity,
+    Integrity = 5,
 }
 
 impl ExitClass {
     /// The process exit code.
     pub fn code(self) -> i32 {
-        match self {
-            ExitClass::Success => 0,
-            ExitClass::Design => 1,
-            ExitClass::Infrastructure => 2,
-            ExitClass::ToolDefect => 3,
-            ExitClass::ReadonlyWouldWrite => 4,
-            ExitClass::Integrity => 5,
-        }
+        self as i32
     }
 }
 

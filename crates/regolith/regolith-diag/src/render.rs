@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
-use std::fmt::Write as _;
 
 use serde::Serialize;
 
@@ -228,17 +227,19 @@ fn resolve<'a>(d: &Diagnostic, r: &'a Registry) -> Result<Resolved<'a>, Unregist
 /// [`Unregistered`] when the code has no row.
 pub fn render_text(d: &Diagnostic, r: &Registry) -> Result<String, Unregistered> {
     let x = resolve(d, r)?;
-    let mut out = format!("{} {}: {}\n", d.code, x.row.slug(), x.message);
-    if let Some(s) = &d.span {
-        let _ = writeln!(out, "  --> {}:{}:{}", s.file, s.line, s.col);
-    }
-    if let Some(f) = &x.fixit {
-        let _ = writeln!(out, "  = fix: {}", f.text);
-    }
-    for n in &d.notes {
-        let _ = writeln!(out, "  = note: {n}");
-    }
-    Ok(out)
+    let head = format!("{} {}: {}", d.code, x.row.slug(), x.message);
+    let span = d
+        .span
+        .iter()
+        .map(|s| format!("  --> {}:{}:{}", s.file, s.line, s.col));
+    let fix = x.fixit.iter().map(|f| format!("  = fix: {}", f.text));
+    let notes = d.notes.iter().map(|n| format!("  = note: {n}"));
+    Ok(std::iter::once(head)
+        .chain(span)
+        .chain(fix)
+        .chain(notes)
+        .map(|l| l + "\n")
+        .collect())
 }
 
 fn json_object<'a>(d: &'a Diagnostic, x: &Resolved<'a>) -> JsonDiagnostic<'a> {

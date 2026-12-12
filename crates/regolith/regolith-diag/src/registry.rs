@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::OnceLock;
 
+use crate::Code;
 use crate::level::{Emitter, Product, Severity, Tier};
-use crate::{Code, Letter};
 
 /// One registered code (IC-DIAG `Row`). Fields that `CODES.md` does not carry (`card`, `since`,
 /// `renumbered_from`) are left out until the per-letter registry TOML exists.
@@ -329,11 +329,4 @@ fn take_clause(s: &str) -> String {
 fn quoted(s: &str) -> String {
     let body = &s[1..];
     body.find('"').map_or(body, |j| &body[..j]).to_owned()
-}
-
-impl Letter {
-    /// The owner of this letter's code block.
-    pub fn owner(self) -> Product {
-        Product::of_letter(self)
-    }
 }
