@@ -60,7 +60,9 @@ NON_CASE = {'reports', 'hash', 'slice_bldc', 'differential'}
 AT_RE = re.compile(r'^(.+):(\d+):(\d+)$')
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def card_codes(spec):
+    """Codes declared by toml blocks in the case cards."""
     codes = set()
     files = [f for f in L.walk_files(spec, ('.md',)) if os.path.basename(f) == 'CARDS.md']
     files.append(os.path.join(spec, 'lithos', '11_testing', '11_11_conformance_suite.md'))
@@ -75,20 +77,26 @@ def card_codes(spec):
     return codes
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def emitter_ok(e):
+    """True when an emitter is a product, a known other or kernel(<step>)."""
     if e in PRODUCTS or e in OTHER_EMITTERS:
         return True
     m = re.match(r'^kernel\(([a-z_]+)\)$', e or '')
     return bool(m and m.group(1) in STEPS)
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def expected_dirs(code, emitter):
+    """Conformance directories a case of this code may live in."""
     if emitter in PRODUCTS:
         return {emitter}
     return {L.LETTER_OWNER[code[0]]}
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def load_toml(path, err):
+    """Parse a TOML file, reporting failure through err."""
     if tomllib is None:
         err('toml_invalid', '%s: tomllib unavailable (Python >= 3.11 needed)' % path)
         return None
@@ -100,12 +108,16 @@ def load_toml(path, err):
         return None
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def count_lines(path):
+    """Lines of a file, split on newline."""
     with open(path, 'rb') as f:
         return f.read().decode('utf-8', errors='replace').split('\n')
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def check_at(case, ws, at, err, where):
+    """Check that an at position names a real line and column."""
     m = AT_RE.match(at) if isinstance(at, str) else None
     if not m:
         err('at_invalid', '%s at %r' % (where, at))
@@ -122,7 +134,9 @@ def check_at(case, ws, at, err, where):
         err('at_out_of_range', '%s at %s (file has %d lines)' % (where, at, len(lines)))
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def check_case(case, rel, reg, st, err, warn, dir_name=None, differential=False):
+    """Check one conformance case directory against expect.toml schema 1."""
     exp = os.path.join(case, 'expect.toml')
     if not os.path.isfile(os.path.join(case, 'card.md')):
         err('card_missing', rel)
@@ -232,7 +246,9 @@ def check_case(case, rel, reg, st, err, warn, dir_name=None, differential=False)
     return t
 
 
+# frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def main(argv):
+    """Run the conformance corpus lint; return the exit code."""
     args = [a for a in argv if not a.startswith('--')]
     if len(args) != 2:
         print(__doc__)

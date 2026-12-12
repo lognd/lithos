@@ -19,7 +19,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
 
 
+# frob:tests tools/tests/test_ascii_links.py::Ascii.test_bad_utf8
 def check_file(path):
+    """Count the ASCII-rule violations of one file and locate them."""
     with open(path, 'rb') as f:
         b = f.read()
     res = {'non_ascii': 0, 'em_dash': 0, 'ctrl': 0, 'odd_fences': 0, 'bad_utf8': 0}
@@ -53,7 +55,9 @@ def check_file(path):
     return res, where
 
 
+# frob:tests tools/tests/test_ascii_links.py::Ascii.test_bad_utf8
 def main(argv):
+    """Run the ASCII check over a directory; return the exit code."""
     if not argv or argv[0].startswith('-'):
         print(__doc__)
         return 2

@@ -18,15 +18,20 @@ SECTION_LETTERS = {'quartzite': 'Q', 'galena': 'G', 'cuprite': 'C', 'hematite': 
 TEXT_EXT = ('.md', '.tsv', '.py', '.toml', '.txt', '.json', '.ebnf')
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def read_text(path):
+    """Read a file as UTF-8, replacing undecodable bytes."""
     with open(path, 'rb') as f:
         return f.read().decode('utf-8', errors='replace')
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def rel(path, root):
+    """Path relative to root with forward slashes."""
     return os.path.relpath(path, root).replace('\\', '/')
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def walk_files(root, exts=('.md',)):
     """Sorted list of files under root with one of exts (dirs starting with '.' skipped)."""
     out = []
@@ -38,6 +43,7 @@ def walk_files(root, exts=('.md',)):
     return out
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def fence_lines(text):
     """Yield (lineno, line, in_fence, fence_tag) for each line; fence marker lines report in_fence=None."""
     fence = None  # (char, len, tag)
@@ -57,6 +63,7 @@ def fence_lines(text):
         yield n, line, fence is not None, fence[2] if fence else None
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def split_row(line):
     """Split a markdown table row on unescaped pipes, outside inline code is not special-cased
     (CODES.md escapes pipes inside cells as \\|)."""
@@ -89,6 +96,7 @@ RETIRED_ROW = re.compile(r'^\| `([A-Z]\d{5})` \| `([^`]*)` \|')
 class Registry:
     """The code registry as CODES.md states it."""
 
+    # frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
     def __init__(self):
         self.active = {}      # code -> dict(slug, section, meaning, tier, defining, cases, line)
         self.retired = {}     # code -> dict(slug, status, note, line)
@@ -97,12 +105,16 @@ class Registry:
         self.problems = []    # (line, kind, text) parse-level problems
         self.sections = []
 
+    # frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
     def all_codes(self):
+        """Every registered code, active and retired."""
         s = set(self.active)
         s.update(self.retired)
         return s
 
+    # frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
     def slug_of(self, code):
+        """Slug of a code, or None when unknown, vacant or slugless."""
         if code in self.active:
             return self.active[code]['slug']
         if code in self.retired:
@@ -111,7 +123,9 @@ class Registry:
         return None
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def parse_codes(path):
+    """Parse CODES.md into a Registry, collecting row problems."""
     reg = Registry()
     sec = None
     text = read_text(path)
@@ -154,6 +168,7 @@ def parse_codes(path):
     return reg
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def case_paths(cell):
     """Case paths of a CODES.md conformance cell (`a`; `b` joined by ';')."""
     out = []

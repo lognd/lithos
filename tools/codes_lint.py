@@ -36,7 +36,9 @@ CASE_PATH = re.compile(r'^conformance/([a-z]+)/([A-Z]\d{5})_([a-z0-9_]+)/$')
 DEFAULT_ALLOW = ('lithos/registry/RENUMBER.md',)
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def defining_files(spec, cell):
+    """Files named by the links of a defining-section cell."""
     out = []
     for target in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', cell):
         p = os.path.normpath(os.path.join(spec, target))
@@ -47,7 +49,9 @@ def defining_files(spec, cell):
     return out
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def check_registry(reg, spec=None):
+    """Registry well-formedness errors of CODES.md."""
     errs = []
     cache = {}
     if spec:
@@ -98,7 +102,9 @@ def check_registry(reg, spec=None):
     return errs
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def classify(line, m, in_fence, reg):
+    """Classify one code citation on a line."""
     code = m.group(1)
     if code not in reg.all_codes():
         return 'unregistered', None
@@ -124,7 +130,9 @@ def classify(line, m, in_fence, reg):
     return 'bare', None
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def scan(spec, reg, allow):
+    """Classify every code citation in the spec markdown."""
     res = {'cites': 0, 'by_kind': {}, 'bare_by_file': {},
            'items': {'bare': [], 'unregistered': [], 'unregistered_allowed': [], 'slug_mismatch_allowed': [], 'slug_mismatch': [], 'vacant': [], 'retired_cite': []}}
     for path in L.walk_files(spec, ('.md',)):
@@ -150,7 +158,9 @@ def scan(spec, reg, allow):
     return res
 
 
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
 def main(argv):
+    """Run the code citation lint; return the exit code."""
     args = list(argv)
     if not args or args[0].startswith('-'):
         print(__doc__)

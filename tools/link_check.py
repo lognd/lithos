@@ -25,6 +25,7 @@ IMG_RE = re.compile(r'!\[(?:[^\[\]])*\]\(\s*([^)\s]+)')
 ANCHOR_TAG = re.compile(r'<a\s+(?:id|name)="([^"]+)"', re.I)
 
 
+# frob:tests tools/tests/test_ascii_links.py::Links.test_links
 def strip_code_spans(line):
     """Blank out inline code spans (backtick runs of equal length)."""
     out, i = [], 0
@@ -49,7 +50,9 @@ def strip_code_spans(line):
     return ''.join(out)
 
 
+# frob:tests tools/tests/test_ascii_links.py::Links.test_links
 def gh_slug(heading):
+    """GitHub heading anchor slug."""
     h = heading.strip().lower()
     h = re.sub(r'<[^>]+>', '', h)
     h = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', h)  # link text only
@@ -61,7 +64,9 @@ def gh_slug(heading):
 _anchor_cache = {}
 
 
+# frob:tests tools/tests/test_ascii_links.py::Links.test_links
 def anchors_of(path):
+    """Anchors a markdown file defines, cached."""
     if path in _anchor_cache:
         return _anchor_cache[path]
     seen, out = {}, set()
@@ -80,7 +85,9 @@ def anchors_of(path):
     return out
 
 
+# frob:tests tools/tests/test_ascii_links.py::Links.test_links
 def links_in(text):
+    """Yield (line, target) for links outside code."""
     for n, line, in_fence, _tag in L.fence_lines(text):
         if in_fence is not False:
             continue
@@ -90,7 +97,9 @@ def links_in(text):
                 yield n, m.group(1).strip('<>')
 
 
+# frob:tests tools/tests/test_ascii_links.py::Links.test_links
 def main(argv):
+    """Run the relative link check; return the exit code."""
     if not argv or argv[0].startswith('-'):
         print(__doc__)
         return 2

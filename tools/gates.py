@@ -14,7 +14,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+# frob:tests tools/tests/test_gates.py::Gates.test_runs_every_gate_and_fails_on_any
 def main(argv):
+    """Run every gate as a subprocess; return 1 if any failed."""
     if not argv or argv[0].startswith('-'):
         print(__doc__)
         return 2
