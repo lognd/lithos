@@ -1,0 +1,11 @@
+kind = "create"
+title = "Corpus gap: quartzite missing cases, first third (Q00001..Q25804)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["conformance/quartzite/"]
+acceptance = ["every code of the first third of the quartzite missing list has a full case or a stub with a reason; conformance runner lint clean"]
+at = "2026-12-12T23:00:55Z"
+actor = "logandapp"
+rev = 1
