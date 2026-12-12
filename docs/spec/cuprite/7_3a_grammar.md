@@ -56,7 +56,7 @@ layout_decl   := "layout" ":" ("none" source_cl | "kicad_pcb" "(" string "," "or
 part_decl     := "part" ident ["[" digits "]"] ":" part_kind [record] [assumed_sfx] [";"]    // ";" required when there is no record
                | "part" ident "=" "select" set_ref "where" expr ["rank" "by" expr] ["from" subject_ref] ["explain"] ";"
 part_kind     := ident                                             // a facet alias bound by `use .. as`
-               | package_path                                      // a facet named by path (lib.generic.led_green_0603)
+               | package_path                                      // a facet named by path (lib.generic.led_green_0603); a first segment bound by `use .. as` (px.r_2k2_0402) resolves through that binding before the package roots (decision N14-C48)
                | "generic" "." ident                               // a spec (7.3 Quantities); its record is the spec
                | "Supply"                                          // a power source not yet chosen (7.12); record { v, i, ref? } (ref: the return ground when the board has several)
                | any_of
@@ -64,7 +64,7 @@ part_kind     := ident                                             // a facet al
 // `part q[6]: fet;` places q[0] .. q[5]. A generic record: `{ r: 2.2kohm +/- 1%, size: 0402 }`; a bound field is `i_sat: >= 1.5A`.
 
 connector_decl := "connector" ident ":" facet_ref "{" "side" ":" enum_value "}"
-facet_ref     := (ident | package_path) ["." ident "(" digits ")"]  // jst_ph.receptacle(3): variant and position count
+facet_ref     := (ident | package_path) ["." ident ["(" digits ")"]]  // jst_ph.receptacle(3): variant and position count; xt30.receptacle: a variant with one position count; a final segment naming a variant of the facet before it is that variant (name resolution, not the parser; decision N14-C48)
 port_decl     := "port" ident ":" proto_path ["on" (facet_ref | ident)] [port_record] [";"]   // `on <connector name>` binds a declared connector
 proto_path    := type_ident ("." ident)*                             // Power.dc.in, I2c.target, Usb.C.sink; a proto takes no "( )" argument
 port_record   := "{" (port_field ",")* [port_field] "}"
@@ -122,7 +122,7 @@ cal_stmt      := "driver" ":" ("none" | "auto" "at" "[" qualified ("," qualified
 plant_decl    := "plant" ident ":" "Plant" "<" unit_symbol ">" "side" "plant" "{" plant_entry* "}"      // 7.13
 plant_entry   := "interface" type_ident "=" "[" obs ("," obs)* "]" ";"
                | "input" ident ":" ident ("from" subject_ref "." ident | "at" qualified) ";"
-               | "compose" ident "=" subject_ref "." ident ";"          // subject_ref carries "#fit=<n>"
+               | "compose" ident "=" subject_ref ("." ident)+ ["#fit=" digits] ";"   // the pin follows the final ident: hematite:arm.rotor.dynamics#fit=2 (decision N14-C48); absent, R26332 fit_unpinned; the line itself is optional, 7.13
                | "electrical" "{" (ident "=" expr ";")* "}"
                | "unmodelled" ident "{" (term ",")* "}"                // term: CANON K34, verbatim (lithos 3 grammar section 7)
                | "valid" "{" (ident "in" (range | qualified) ";")* "}"

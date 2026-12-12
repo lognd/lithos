@@ -162,7 +162,7 @@ test current_step for esc runs [sim] {
     duration 5ms;
     seed 1;
     drive refs.id: step(0A -> 5A, at: 1ms);
-    expect settle: abs(i_dq.d - refs.id) <= 0.5A after 3ms;
+    expect settle: (abs(i_dq.d - refs.id) <= 0.5A) after 3ms;
 }
 ```
 
