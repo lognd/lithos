@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:conformance/cuprite/C50401_rail_source__catch_diode/**", "creates:conformance/cuprite/C50401_rail_source__dual_diode_or/**", "creates:conformance/cuprite/C50303_net_type_mismatch__resistor_array/**", "creates:conformance/cuprite/C50303_net_type_mismatch__level_shifter/**", "creates:conformance/cuprite/C50302_pull_path_count__peripheral_pull/**", "creates:conformance/cuprite/C50101_unconnected_pin__port_role/**", "creates:conformance/cuprite/C50601_current_rating__project_power_role/**", "creates:conformance/cuprite/C53207_mate_role_mismatch__crossed_roles/**", "creates:conformance/cuprite/C50101_unconnected_pin__module_signal_role/**", "creates:changelog.d/**"]
+new = ["creates:conformance/cuprite/C50401_rail_source__catch_diode/**", "creates:conformance/cuprite/C50401_rail_source__dual_diode_or/**", "creates:conformance/cuprite/C50303_net_type_mismatch__resistor_array/**", "creates:conformance/cuprite/C50303_net_type_mismatch__level_shifter/**", "creates:conformance/cuprite/C50302_pull_path_count__peripheral_pull/**", "creates:conformance/cuprite/C50101_unconnected_pin__port_role/**", "creates:conformance/cuprite/C50601_current_rating__project_power_role/**", "creates:conformance/cuprite/C53207_mate_role_mismatch__crossed_roles/**", "creates:conformance/cuprite/C50101_unconnected_pin__module_signal_role/**", "creates:changelog.d/**", "creates:docs/spec_review/5E5KJS4/**"]
+at = "2026-12-12T23:58:45Z"
+actor = "logandapp"
+rev = 1
