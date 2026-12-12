@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:54:24Z"
+digest = "e83a3982caba9fcc8d4c7aef168831c872fff1313ec60f512e48b67543f0db7d"
+head = "cd7286f3ee30e008b8682d62c671df45dc18bbee"
+provider = "file"
+ref = "conformance/hematite/DEFECTS.md"
+size = 4240
+status = "measured"
+at = "2026-12-12T21:54:24Z"
+actor = "logandapp"
+rev = 1
