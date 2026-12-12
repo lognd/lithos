@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:12:02Z"
+digest = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+exit_code = 0
+head = "13c7ecb2704b53c0c0af43f8d086a439c8c52bad"
+inline = ""
+passed = true
+provider = "command"
+ref = "cargo fmt --all --check"
+size = 0
+status = "measured"
+at = "2026-12-12T22:12:02Z"
+actor = "logandapp"
+rev = 1
