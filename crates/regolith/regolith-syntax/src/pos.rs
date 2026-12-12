@@ -72,7 +72,10 @@ impl LineIndex {
                 starts.push(u32::try_from(i + 1).expect("source under 4 GiB"));
             }
         }
-        Self { starts, src: src.to_owned() }
+        Self {
+            starts,
+            src: src.to_owned(),
+        }
     }
 
     /// The `line:col` of byte `offset`; an offset past the end is clamped to the end.

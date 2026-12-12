@@ -109,6 +109,7 @@ impl Node {
 
     /// The entries directly under this node (a file or block).
     pub fn entries(&self) -> impl Iterator<Item = &Node> {
-        self.nodes().filter(|n| matches!(n.kind, NodeKind::Entry(_)))
+        self.nodes()
+            .filter(|n| matches!(n.kind, NodeKind::Entry(_)))
     }
 }

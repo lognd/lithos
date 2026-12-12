@@ -38,13 +38,19 @@ fn print_of_parse_is_identity() {
     let src = "//! doc\n#![profile(bringup)]\nuse std.units;\n\n/// f\n#[test]\npure fn f(a: u8) -> u8 { a + 1 }\n";
     let cst = clean(src, Some(Product::Quartzite));
     assert_eq!(cst.kind, NodeKind::File);
-    assert_eq!(cst.nodes().filter(|n| n.kind == NodeKind::InnerAttr).count(), 1);
+    assert_eq!(
+        cst.nodes()
+            .filter(|n| n.kind == NodeKind::InnerAttr)
+            .count(),
+        1
+    );
     assert_eq!(entry_kinds(&cst), [EntryKind::Use, EntryKind::Item]);
 }
 
 #[test]
 fn entries_end_at_separator_or_closing_brace() {
-    let src = "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }\nlet x = 1;";
+    let src =
+        "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }\nlet x = 1;";
     let cst = clean(src, Some(Product::Quartzite));
     assert_eq!(entry_kinds(&cst).len(), 2);
     assert_eq!(first_block(&cst).entries().count(), 3);
@@ -63,7 +69,10 @@ fn continuation_words_after_a_block() {
     let cst = clean(src, Some(Product::Quartzite));
     let body = first_block(&cst);
     let kinds = entry_kinds(body);
-    assert_eq!(kinds, [EntryKind::Control, EntryKind::Other, EntryKind::Other]);
+    assert_eq!(
+        kinds,
+        [EntryKind::Control, EntryKind::Item, EntryKind::Other]
+    ); // `let` is a kernel head
 }
 
 #[test]
@@ -83,7 +92,10 @@ fn groups_are_balanced_and_hold_blocks() {
 
 #[test]
 fn head_word_used_as_key_is_not_an_item() {
-    let cst = clean("board b rev a { state: 1; derating: none; }", Some(Product::Cuprite));
+    let cst = clean(
+        "board b rev a { state: 1; derating: none; }",
+        Some(Product::Cuprite),
+    );
     assert_eq!(entry_kinds(&cst), [EntryKind::Item]);
 }
 
@@ -106,7 +118,11 @@ fn stray_and_mismatched_closers() {
     let r = parse(src, None);
     assert_eq!(r.cst.print(src), src);
     let ix = LineIndex::new(src);
-    let at: Vec<String> = r.diagnostics.iter().map(|d| format!("{} {}", ix.line_col(d.span.start), d.code)).collect();
+    let at: Vec<String> = r
+        .diagnostics
+        .iter()
+        .map(|d| format!("{} {}", ix.line_col(d.span.start), d.code))
+        .collect();
     assert_eq!(at, ["1:11 R10201", "2:1 R10201"]);
 }
 
@@ -123,7 +139,11 @@ fn error_tokens_are_lexical_invalid() {
         .collect();
     assert_eq!(
         at,
-        ["2:9 R10101 lexical_invalid", "3:9 R10101 lexical_invalid", "4:11 R10201 syntax_unexpected"]
+        [
+            "2:9 R10101 lexical_invalid",
+            "3:9 R10101 lexical_invalid",
+            "4:11 R10201 syntax_unexpected"
+        ]
     );
 }
 

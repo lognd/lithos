@@ -3,11 +3,17 @@
 use regolith_syntax::{LineIndex, Span, TokenKind, lex};
 
 fn kinds_texts(src: &str) -> Vec<(TokenKind, String)> {
-    lex(src).into_iter().map(|t| (t.kind, t.text(src).to_owned())).collect()
+    lex(src)
+        .into_iter()
+        .map(|t| (t.kind, t.text(src).to_owned()))
+        .collect()
 }
 
 fn significant(src: &str) -> Vec<(TokenKind, String)> {
-    kinds_texts(src).into_iter().filter(|(k, _)| !k.is_trivia()).collect()
+    kinds_texts(src)
+        .into_iter()
+        .filter(|(k, _)| !k.is_trivia())
+        .collect()
 }
 
 fn assert_lossless(src: &str) {
@@ -35,7 +41,17 @@ fn lossless_on_mixed_source() {
 
 #[test]
 fn quantity_literals_are_one_token() {
-    for lit in ["16MHz", "3.3V", "9.81[m/s^2]", "1e-3[V*s/rad]", "1e-3", "2eV", "115_200", "5%", "-40degC"] {
+    for lit in [
+        "16MHz",
+        "3.3V",
+        "9.81[m/s^2]",
+        "1e-3[V*s/rad]",
+        "1e-3",
+        "2eV",
+        "115_200",
+        "5%",
+        "-40degC",
+    ] {
         let s = significant(lit);
         let s: Vec<_> = s.into_iter().filter(|(_, t)| t != "-").collect();
         assert_eq!(s.len(), 1, "{lit}: {s:?}");
@@ -52,23 +68,38 @@ fn quantity_literals_are_one_token() {
 fn ranges_split_from_numbers() {
     let s = significant("1..2 75degC..=80degC buf[..n]");
     let texts: Vec<&str> = s.iter().map(|(_, t)| t.as_str()).collect();
-    assert_eq!(texts, ["1", "..", "2", "75degC", "..=", "80degC", "buf", "[", "..", "n", "]"]);
+    assert_eq!(
+        texts,
+        [
+            "1", "..", "2", "75degC", "..=", "80degC", "buf", "[", "..", "n", "]"
+        ]
+    );
 }
 
 #[test]
 fn operators_take_the_longest_match() {
     let s = significant("a +|= b <-> c ..= #( #![x] #[y] -> => := +/- != |> +% /_");
-    let texts: Vec<&str> = s.iter().filter(|(k, _)| *k == TokenKind::Punct).map(|(_, t)| t.as_str()).collect();
+    let texts: Vec<&str> = s
+        .iter()
+        .filter(|(k, _)| *k == TokenKind::Punct)
+        .map(|(_, t)| t.as_str())
+        .collect();
     assert_eq!(
         texts,
-        ["+|=", "<->", "..=", "#(", "#![", "]", "#[", "]", "->", "=>", ":=", "+/-", "!=", "|>", "+%", "/_"]
+        [
+            "+|=", "<->", "..=", "#(", "#![", "]", "#[", "]", "->", "=>", ":=", "+/-", "!=", "|>",
+            "+%", "/_"
+        ]
     );
 }
 
 #[test]
 fn strings_and_refused_strings() {
     assert_eq!(significant(r#""batt {v:mV}\n""#)[0].0, TokenKind::String);
-    assert_eq!(significant(r#""a {x.y:.2mV} \{ \x41""#)[0].0, TokenKind::String);
+    assert_eq!(
+        significant(r#""a {x.y:.2mV} \{ \x41""#)[0].0,
+        TokenKind::String
+    );
     // unclosed on its line: error token up to the line end, next line lexes normally
     let s = significant("\"abc\nx;");
     assert_eq!(s[0], (TokenKind::Error, "\"abc".into()));
@@ -94,7 +125,10 @@ fn bytes_outside_the_table_are_error_tokens() {
 fn date_only_after_at() {
     let s = significant("use std@2026-01;");
     assert_eq!(s[3], (TokenKind::Date, "2026-01".into()));
-    assert_eq!(significant("2026-01")[0], (TokenKind::Number, "2026".into()));
+    assert_eq!(
+        significant("2026-01")[0],
+        (TokenKind::Number, "2026".into())
+    );
 }
 
 #[test]

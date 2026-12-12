@@ -21,7 +21,12 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         let p = e.path();
         if p.is_dir() {
             walk(&p, out);
-        } else if p.extension().and_then(|e| e.to_str()).and_then(Product::from_extension).is_some() {
+        } else if p
+            .extension()
+            .and_then(|e| e.to_str())
+            .and_then(Product::from_extension)
+            .is_some()
+        {
             out.push(p);
         }
     }
@@ -29,10 +34,14 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// True when `rel` lies in the `refuse/` workspace of a case whose `expect.toml` says `stage = 1`.
 fn stage1_refuse(root: &Path, rel: &str) -> bool {
-    let Some(i) = rel.find("/refuse/") else { return false };
+    let Some(i) = rel.find("/refuse/") else {
+        return false;
+    };
     let case = root.join(&rel[..i]);
-    fs::read_to_string(case.join("expect.toml"))
-        .is_ok_and(|t| t.lines().any(|l| l.split_whitespace().collect::<String>() == "stage=1"))
+    fs::read_to_string(case.join("expect.toml")).is_ok_and(|t| {
+        t.lines()
+            .any(|l| l.split_whitespace().collect::<String>() == "stage=1")
+    })
 }
 
 fn baseline() -> BTreeMap<String, String> {
@@ -52,22 +61,46 @@ fn conformance_sources_parse() {
     let mut files = Vec::new();
     walk(&root.join("conformance"), &mut files);
     files.sort();
-    assert!(files.len() > 500, "corpus not found under {}", root.display());
+    assert!(
+        files.len() > 500,
+        "corpus not found under {}",
+        root.display()
+    );
     let base = baseline();
     let mut problems = Vec::new();
     let mut failing = 0usize;
     for path in &files {
-        let rel = path.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
+        let rel = path
+            .strip_prefix(&root)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
         let Ok(src) = fs::read_to_string(path) else {
             problems.push(format!("{rel}: not UTF-8"));
             continue;
         };
-        let product = path.extension().and_then(|e| e.to_str()).and_then(Product::from_extension);
+        let product = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .and_then(Product::from_extension);
         let r = parse(&src, product);
         if r.cst.print(&src) != src {
             problems.push(format!("{rel}: print(parse(b)) != b"));
         }
-        let fails = !r.diagnostics.is_empty() && !stage1_refuse(&root, &rel);
+        let stage1 = stage1_refuse(&root, &rel);
+        if stage1 {
+            let first = r
+                .diagnostics
+                .first()
+                .map(|d| d.render(&LineIndex::new(&src)));
+            println!(
+                "stage-1 refuse {rel}: {}",
+                first
+                    .as_deref()
+                    .unwrap_or("parses (refusal needs the full PEG or a CST check)")
+            );
+        }
+        let fails = !r.diagnostics.is_empty() && !stage1;
         if fails {
             failing += 1;
         }
@@ -76,10 +109,21 @@ fn conformance_sources_parse() {
                 let ix = LineIndex::new(&src);
                 problems.push(format!("{rel}:{}", r.diagnostics[0].render(&ix)));
             }
-            (false, true) => problems.push(format!("{rel}: in the baseline but parses clean; delete the entry")),
+            (false, true) => problems.push(format!(
+                "{rel}: in the baseline but parses clean; delete the entry"
+            )),
             _ => {}
         }
     }
-    println!("corpus: {} files, {failing} failing (baseline {})", files.len(), base.len());
-    assert!(problems.is_empty(), "{} corpus problems:\n{}", problems.len(), problems.join("\n"));
+    println!(
+        "corpus: {} files, {failing} failing (baseline {})",
+        files.len(),
+        base.len()
+    );
+    assert!(
+        problems.is_empty(),
+        "{} corpus problems:\n{}",
+        problems.len(),
+        problems.join("\n")
+    );
 }
