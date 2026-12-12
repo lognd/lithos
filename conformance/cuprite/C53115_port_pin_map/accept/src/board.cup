@@ -1,0 +1,13 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part ld: fx_load5;
+  connector j1: fx_usbc16 { side: .top }
+  port usb: Usb.C.sink on j1 { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture"), pins { vbus: [a4b9, b4a9], gnd: [a1b12, b1a12, shell], cc1: a5, cc2: b5 } }
+  ground gnd { usb.gnd, ld.gnd }
+  rail vbus from usb.vbus { ld.vdd }
+  no_connect { j1.a6, j1.a7, j1.a8, j1.b6, j1.b7, j1.b8 }
+  testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

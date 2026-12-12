@@ -97,3 +97,25 @@ Every design question this chapter once left open is decided below, or cut to a 
 | Q231, Q768 boards with no layout, and layout tools with no adapter | `layout: none`; an unchecked `layout_check` row is waivable per row | v0 (`layout: none` and the board-level `C53602 layout_unchecked`, decision N14-C39); v0.5 (the per-row waiver) | visible, never silent | [7.21](7_21_v0_cut_and_tiers.md), [7.14](7_14_pcb_intent_layout.md) |
 | Q118 binding a galena `interface` port to an FPGA pin | the `fpga_if.<port>` net member, v0; E11 bank legality v0.5 | v0 / v0.5 | `esc_f` and the CU-B2 row-2 predicate need the binding in v0 | [7.21](7_21_v0_cut_and_tiers.md) |
 | Q240 derating packs and `C53904 thermal_intent_refuted` | changing the pack changes which ratings E7 accepts and never answers a refuted thermal row | v0.5 | the pack is a rating policy, not a temperature | [7.21](7_21_v0_cut_and_tiers.md) |
+
+## Board-study gaps (N14-C60..C76)
+
+| Item | Decision | Tier | Rationale | Rule in |
+|---|---|---|---|---|
+| N14-C60 port pin maps | a role binds one position or a list; unbound positions keep `<connector>.<position>`; several ports per connector; `C53115 port_pin_map` | v0 | USB-C doubled contacts, shared headers | [7.2](7_2_system_scope.md), [7.3a](7_3a_grammar.md) |
+| N14-C61 shipped protos | `Spi`, `Uart`, `Can.node`, `Usb.device`/`.host` electrical-only; role table; project `proto` record (amends N14-C41) | v0 | E16 and 7.6 named protos that did not ship | [7.6](7_6_interface_protos.md#shipped-protos), [7.3a](7_3a_grammar.md) |
+| N14-C62 net typing | strongest driver along a series path; `open_drain` both polarities; bus lines `analog`; a connector is no E3 driver | v0 | CAN, USB, RS-485 lines and nets behind series parts had no legal type | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C63 switches | two-terminal `switch` parts and the `switch` case axis; multi-throw v0.5; not-fitted stays Q329 | v0 | buttons and option jumpers had no conduction | [7.4](7_4_case_space.md), [7.3b](7_3b_facet_files.md) |
+| N14-C64 rails through series parts | switch, FET channel, converter inductor; E4 counts undeclared feeds | v0 | load switches and external-inductor bucks; diode-OR refusal had no trigger | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C65 diode-OR | `rail .. from [d1.k, d2.k]` in v0; other multi-source rails v0.5 (amends Q61) | v0 / v0.5 | USB-or-external diode pairs are common | [7.3](7_3_board_model.md#objects), [7.11](7_11_power_budget_by_mode.md) |
+| N14-C66 boot | `boot_decl` production; `fixed`, `.isp`, `.updi`, `.jtag`, `reset: none`, `debug: none(..)`; `C53117 boot_incomplete` | v0 | AVR and nRF52 boards had no legal line | [7.3](7_3_board_model.md#power-modes-and-boot), [7.3a](7_3a_grammar.md) |
+| N14-C67 straps and settings | a strap pin on a rail or ground is strapped; fixed I2C address; internal `Rd`; settings are facet forms; one identity per configuration | v0 | tied address pins read as unstrapped | [7.3](7_3_board_model.md), [7.6](7_6_interface_protos.md) |
+| N14-C68 generic classes | class pin and field table; `source` after a generic record; `size` optional; `dielectric` enum | v0 | polar pins and provenance had no spelling | [7.3](7_3_board_model.md#quantities-and-tolerance) |
+| N14-C69 off-board loads | a `.out` port loads its rail; connector positions print `unbudgeted` | v0 | budgets proved with the off-board load left out | [7.11](7_11_power_budget_by_mode.md), [7.2](7_2_system_scope.md) |
+| N14-C70 program-chosen pins | `gpio.in_pu`, `gpio.in_pd`, `gpio.any`, facet `any:`; `unused` pin list | v0 | internal pulls and breakout pins had no binding | [7.3](7_3_board_model.md#typed-part-facts), [7.3a](7_3a_grammar.md) |
+| N14-C71 probes | E15 counts a `connector` position, not a port role; E1 accepts a one-pin net with a testpoint | v0 | header-probed rails and pad-only nets | [7.5](7_5_erc_obligations.md) |
+| N14-C72 FPGA pins | an unbound ball is at reset; an output on a rail or ground is contention | v0 | tied balls could be bound as outputs | [7.6](7_6_interface_protos.md), [7.5](7_5_erc_obligations.md) |
+| N14-C73 regulator envelope | `C53116 regulator_envelope`; linear `i_in = i_load + i_q` | v0 | the envelope check had no code | [7.10](7_10_inline_versus_producer.md) |
+| N14-C74 soundness | gate-charge bound sums paralleled FETs, undefined with a gate capacitor; a driver with no reset state is not off | v0 | the bound was not an upper bound | [7.3](7_3_board_model.md#bridges-and-the-dead-time-row) |
+| N14-C75 module ports | instance roles are parent members `<inst>.<port>.<role>`; no `inst` binding list | v0 | instance binding was unstated | [7.3](7_3_board_model.md) |
+| N14-C76 waiting | the remaining board-study groups (v0.5 / v1 / no change) | v0.5 / v1 | none blocks an ordinary MCU board | [7.21](7_21_v0_cut_and_tiers.md) |
