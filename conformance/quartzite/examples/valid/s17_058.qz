@@ -1,4 +1,4 @@
-use galena:foc_current.regmap as regs;              // field reset values, commit events and groups are galena's
+use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it              // field reset values, commit events and groups are galena's
 task bus(cmd: Latest<DriveCmd>) {
     let c = cmd.get() orelse return;
     regs.refs.write(id_ref: c.id_ref, iq_ref: c.iq_ref);   // galena commit group `refs`: one grouped write

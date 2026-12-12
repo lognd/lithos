@@ -246,12 +246,12 @@ task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
 task regen(vbus: Sensor<auto>) {
     let v = vbus.read() orelse return;
     unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }
-    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, 16>, .floor); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, 16>, .floor); }             // H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, 16> (galena uq<0,16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
+    if v.hi > 31.2V { (regs.brake_duty := 0.99.to(fixed<u16, 16>, .floor)) within 10us orelse fault(.brake_link); } else if v.lo < 30.5V { (regs.brake_duty := 0.0.to(fixed<u16, 16>, .floor)) within 10us orelse fault(.brake_link); }             // one fpga_link transaction each (17.2a, N14-M214): a 32-bit frame, 3.2us at the 10MHz f_sck_max of galena 6.11, at most 6.1us at the MCU's 5.3MHz divider; the driver never retries, so a failed write faults regen; H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, 16> (galena uq<0,16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
 }
 run bus(cmd) every 1ms deadline 1ms budget 100us;
-run regen(vbus) every 20us deadline 20us budget 4us;
+run regen(vbus) every 20us deadline 20us budget 4us;                // the transaction is a `waits` suspension (S_i <= 6.1us, 21.3), charged in R_i, not in the budget
 supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { leaf bus; leaf regen; }   // RTL PWM: CU-B2 row 2 is due and proved by the root (21.4)
-progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;            // cuprite esc_f's H14 row, proved_by quartzite:esc_f.regen (the G.1 bound, 12.7; the commit wait is galena's frame)
+progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;            // cuprite esc_f's H14 row, proved_by quartzite:esc_f.regen: 12.7's sum is G.1's 122.9us, since the register write ends inside regen's response (<= D = 20us), so the frame adds no term; the commit wait is galena's commit event (N14-Q164)
 ```
 A write to a `regs` field needs no `commit at` in quartzite: the field's own `commit at` (galena 6.8) meets `T20202 commit_point_missing`, and its commit event is galena's (20.1). Proofs this program emits (CANON K1): `quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat` (`2 * 1ms + hb_jitter <= 2.1ms`, `1.5s >= 20ms`, premise `iwdg.start: software`; 21.4) and `quartzite:esc_f.regen.proof.regen_latency.progress.vbus_clamp`.
 
