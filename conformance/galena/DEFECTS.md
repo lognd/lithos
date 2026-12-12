@@ -153,3 +153,11 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 ## Weak checks
 
 `message_contains` values are mostly the filled-in placeholders of the CODES.md templates, so they could not be checked against CODES.md; only literal template text is checkable before a compiler exists. `at` positions were checked to fall inside the named file.
+
+## After ticket CD8T17G (applied by ticket CB4ZWRM)
+
+- corpus_02 F3: five galena `card.md` links to `6_11_complete_program.md` named `docs/spec/` and not
+  `docs/spec/galena/`; repaired (with two hematite and two lithos card links).
+- N14-M200: the example `6_3_module_inst_state_protocols_L91.gln` re-copied (`past(.., 1)`).
+- Open for a later pass: N14-M209 makes `G50101 comb_depth_exceeded` v0.5, but CODES still says v0
+  (registry row pending), so its case is not yet tier-pinned.
