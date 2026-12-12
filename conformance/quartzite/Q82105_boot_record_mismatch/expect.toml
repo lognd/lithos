@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q82105"
+slug = "boot_record_mismatch"
+stage = 8
+emitter = "quartzite"
+tier = "v1"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []
