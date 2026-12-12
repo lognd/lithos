@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:08:34Z"
+digest = "6b92b3021579bf993e3fef5d284e2491930c2edc705186c601cc557bb1cb1b4e"
+exit_code = 0
+head = "8ee53fe2fa76ea9972d836316034a92c380056be"
+inline = '''
+    Checking regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy -p regolith-syntax --all-targets --locked -- -D warnings"
+size = 153
+status = "measured"
+at = "2026-12-12T23:08:34Z"
+actor = "logandapp"
+rev = 1
