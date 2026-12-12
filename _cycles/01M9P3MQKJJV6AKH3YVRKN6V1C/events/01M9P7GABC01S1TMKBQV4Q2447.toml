@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P7G6X77A54A1W3FSAR552V"
+committed = 116
+text = "spec editor: routed rows of editor L"
+capacity = 100
+at = "2026-12-12T22:55:43Z"
+actor = "logandapp"
+rev = 1
