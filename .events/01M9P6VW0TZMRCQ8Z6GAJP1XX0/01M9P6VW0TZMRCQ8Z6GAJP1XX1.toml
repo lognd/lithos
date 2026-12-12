@@ -1,0 +1,12 @@
+kind = "create"
+title = "Corpus: follow YY6NME3 quartzite rows"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+idempotency_key = "corpus-yy6nme3-follow"
+scope = ["conformance/**"]
+acceptance = ["case lint passes over conformance/"]
+at = "2026-12-12T22:44:33Z"
+actor = "logandapp"
+rev = 1
