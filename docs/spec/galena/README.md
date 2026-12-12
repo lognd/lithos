@@ -18,7 +18,7 @@ Galena is the lithos hardware description language, FPGA first. This folder is t
 | 6.12 | [6_12_bugs_it_prevents.md](6_12_bugs_it_prevents.md) | bugs it prevents |
 | 6.13 | [6_13_diagnostics.md](6_13_diagnostics.md) | diagnostics |
 | 6.14 | [6_14_evidence_and_prior_art.md](6_14_evidence_and_prior_art.md) | evidence and prior art: mined bugs, primary documents, the former research targets with their decisions |
-| 6.15 | [6_15_v0_cut_and_tiers.md](6_15_v0_cut_and_tiers.md) | v0 cut and tiers (v0 / v0.5 / v1), the v0 ECP5 kit |
+| 6.15 | [6_15_v0_cut_and_tiers.md](6_15_v0_cut_and_tiers.md) | v0 cut and tiers (v0 / v0.5 / v1), the v0 ECP5 and iCE40 UltraPlus kits |
 | 6.16 | [6_16_decision_index.md](6_16_decision_index.md) | decision index (every former open question with its rule, tier and rationale) |
 | cards | [cards/CARDS.md](cards/CARDS.md) | conformance cards: one per diagnostic galena emits, fills a role for, or is the subject of |
 

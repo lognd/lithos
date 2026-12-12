@@ -1,0 +1,1 @@
+let held = board.btn.output(initial: false);     // re-takes a pin the board binds as gpio.in_pu
