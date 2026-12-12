@@ -1,0 +1,10 @@
+kind = "create"
+title = "Spec edits: quartzite audit s16 s20-s23 (Q149..Q179)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["docs/spec/quartzite/**"]
+at = "2026-12-12T22:12:56Z"
+actor = "logandapp"
+rev = 1

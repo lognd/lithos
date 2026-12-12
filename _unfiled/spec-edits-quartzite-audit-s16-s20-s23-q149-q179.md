@@ -1,0 +1,12 @@
++++
+id = "01M9P51Z5151B5YGPV1YY6NME3"
+title = "Spec edits: quartzite audit s16 s20-s23 (Q149..Q179)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-12T22:12:56Z"
+updated = "2026-12-12T22:12:56Z"
+scope = ["docs/spec/quartzite/**"]
++++
