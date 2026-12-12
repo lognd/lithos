@@ -2,7 +2,8 @@
 id = "01M9P3MR7JXG2BSJ3ZZST650DQ"
 title = "Spec review: lithos and regolith"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
