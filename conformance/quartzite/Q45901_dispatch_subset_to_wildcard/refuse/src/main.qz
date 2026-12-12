@@ -1,0 +1,6 @@
+fn half() { }
+fn full() { }
+fn on_dma() {
+    let f = dma.status();
+    match f { {.ht} => half(), {.tc} => full(), _ => {} }
+}

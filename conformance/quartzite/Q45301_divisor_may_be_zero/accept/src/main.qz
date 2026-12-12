@@ -1,0 +1,3 @@
+fn ratio(total: int<0..=1000>, hits: int<1..=100>) -> int<0..=1000> {
+    return total /_ hits;
+}
