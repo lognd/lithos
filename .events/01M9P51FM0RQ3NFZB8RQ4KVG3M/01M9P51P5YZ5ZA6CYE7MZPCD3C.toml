@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/Q4KVG3M; scope: docs/spec/lithos/**, docs/spec/CODES.md, docs/spec/DECISIONS.md, docs/spec/GLOSSARY.md, docs/spec/README.md; ttl 7200s"
+at = "2026-12-12T22:12:42Z"
+actor = "logandapp"
+rev = 1
