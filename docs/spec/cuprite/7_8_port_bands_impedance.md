@@ -13,7 +13,7 @@ Every power and signal port carries Thevenin bands (a source modelled as one vol
 | PDN | the rail's `z_src` seen by a load over frequency against `dv_allowed / di_step` | `require pdn: v3v3.z_src.over(1kHz..=10MHz).max <= 50mohm;` (v1, 7.21) |
 
 ```cuprite
-port rf_out: Rf.out on lib.amphenol.sma_edge { z_src: 45ohm..=55ohm @ 900MHz..=930MHz }
+port rf_out: Signal.out on lib.amphenol.sma_edge { kind: rf, z_src: 45ohm..=55ohm @ 900MHz..=930MHz }
 require match: rf_out.return_loss(over: 900MHz..=930MHz, z_ref: 50ohm) >= 15dB;
 ```
 

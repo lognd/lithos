@@ -14,6 +14,8 @@ For a board that does not exist yet, the order is (decision Q766; each step is s
 5. After every layout change run `cup check <board>` (through `lithos check`): with a `layout: kicad_pcb(..)` line it reads the `.kicad_pcb` file itself and runs the layout comparison below; `cup check <board> --compare kicad_pcb:<path>` runs it against another file. Fix each difference in the cuprite source, never in KiCad alone.
 6. Hand off as [7.20a](7_20a_manufacturing_handoff.md) states.
 
+A board laid out before its cuprite source exists (a KiCad board written in a board study, a legacy design) has none of the three links of [Matching](#the-layout-comparison) (UUID, `lithos.path`, a reference the map holds), and its references follow its own annotation, not the derived prefix order: compared as it stands it prints `C53603 layout_netlist_mismatch` per part. In v0 it is re-linked once by hand as a derivative board is ([Layout edits](#layout-edits-no-back-annotation): set each footprint's reference from `refdes.tsv`, then import the netlist once with KiCad's link-by-reference method), which re-annotates the layout copy; or it releases `unchecked` under the counted `C53602 layout_unchecked` waiver. Keeping the original references needs the declared `refdes` scheme (v1, decision Q106; decision N14-C40).
+
 ## Paths
 
 | Path | Lossless | Rule for what is lost |
