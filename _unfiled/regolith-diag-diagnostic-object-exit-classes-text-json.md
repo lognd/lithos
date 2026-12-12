@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T22:13:53Z"
-updated = "2026-12-12T22:19:55Z"
+updated = "2026-12-12T22:20:04Z"
 idempotency_key = "regolith-diag-impl-1"
-scope = ["crates/regolith/regolith-diag/**"]
+scope = ["crates/regolith/regolith-diag/**", "Cargo.lock"]
 
 [[acceptance]]
 text = "cargo test -p regolith-diag passes"
