@@ -1,0 +1,11 @@
+schema = 1
+code = "G30108"
+slug = "pin_as_clock"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:68"
+message_contains = ["bus_sck", "clock"]
+witness = {}
+[accept]
+allow = []

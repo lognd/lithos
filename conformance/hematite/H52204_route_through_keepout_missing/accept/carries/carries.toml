@@ -1,0 +1,1 @@
+cable_mech_harness_a = { w1 = { od = "6mm", min_bend_r = "25mm", mass_per_m = "40g", length = "1m", ends = [] } }

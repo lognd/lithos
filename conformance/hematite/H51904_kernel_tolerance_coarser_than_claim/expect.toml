@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51904_kernel_tolerance_coarser_than_claim/
+schema = 1
+code = "H51904"
+slug = "kernel_tolerance_coarser_than_claim"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:23:45"
+message_contains = ["e1", "0.01mm", "0.02mm"]
+witness = { claim = "t.e1.r_ok", width = "0.01mm", shape_tol = "0.01mm" }
+[accept]
+allow = []

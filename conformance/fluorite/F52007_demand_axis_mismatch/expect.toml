@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52007_demand_axis_mismatch/
+schema = 1
+code = "F52007"
+slug = "demand_axis_mismatch"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:9:36"
+message_contains = ["hot", "boundary.states"]
+witness = { state = "hot" }
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "G70303"
+slug = "state_runs_while_off"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:74:15"
+message_contains = ["acc_d", "enable", "wd.trip"]
+witness = {}
+[accept]
+allow = []

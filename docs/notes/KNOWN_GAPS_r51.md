@@ -1,4 +1,5 @@
 # lithos handoff r51 -- known gaps and stated costs (for implementers)
+Status: current
 
 Companion to lithos_handoff_r51.zip (350 files under handoff/). This file is not in the zip. Source: _work/nov14/apply51/R51_ADDENDUM.md (round 51; round 50 had S0 = 0, S1 = 1 (a one-string card defect) and D51 closed it; D51 itself was not re-audited, so two consecutive clean rounds were never reached). Everything below is a choice the spec states or a known open item; none is a hidden bug. Section numbers are the spec's.
 

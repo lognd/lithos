@@ -1,0 +1,11 @@
+schema = 1
+code = "G20302"
+slug = "param_domain_unchecked"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:14"
+message_contains = ["n", "elab_steps"]
+witness = { values = "2000000", elab_steps = "1000000" }
+[accept]
+allow = []

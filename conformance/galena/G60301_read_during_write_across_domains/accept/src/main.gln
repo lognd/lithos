@@ -1,0 +1,4 @@
+module xbuf_m(q: out u8) on sys {
+    mem xbuf: mem<u8, 512> kind .block read_latency 1cycles ports [w at cap, r at sys] read_during_write .refused;
+    // ..
+}

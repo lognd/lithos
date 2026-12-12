@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51103_ambient_uncovered/
+schema = 1
+code = "F51103"
+slug = "ambient_uncovered"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:5:9"
+message_contains = ["-10degC", "-20degC", "ambient"]
+witness = { board = "cuprite:t" }
+[accept]
+allow = []

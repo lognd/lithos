@@ -1,0 +1,4 @@
+crossing module flag_x#(src: domain, dst: domain)(d: bool at src, q: out bool at dst)
+    assumed(domain_crossing, because: "board-proven synchronizer", expires: "2027-06-01")
+    impl vendor "flag_x";
+test flag_t for flag_x runs [sim] { expect follows: always (q or not d); }   // BMC over src and dst

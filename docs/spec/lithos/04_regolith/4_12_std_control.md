@@ -14,7 +14,7 @@ type PidCfg<Q, U> = {
     ts: derived,                 // the run-line period of the calling context; never a measured dt
     d_filter: tf<z, ts: ts>,     // derivative filter, unit gain at DC; .identity for none
     setpoint_weight: SetpointWeight = SetpointWeight(b: 1, c: 1),   // weights on the reference in P and D; the default is the plain error form
-    aw: clamp | back_calc(kb),   // anti-windup kind; kb in 1/s
+    aw: clamp | back_calc(kb),   // anti-windup kind; kb in 1/s, written with its unit (`back_calc(0.5Hz)`; a bare number is `R25201 dimensionless_literal`)
     limits: Band<U>,             // the output and integrator bound
 };
 type SetpointWeight = { b: ratio, c: ratio };   // dimensionless weights, each in 0..=1

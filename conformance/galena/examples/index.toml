@@ -1,0 +1,214 @@
+# Fenced examples of the product spec chapters, transcribed verbatim (cards excluded).
+# Many are fragments, not complete programs. class = "invalid": a comment in the fence
+# declares a refusal (codes); such a fence may also hold accepted lines.
+schema = 1
+
+[[example]]
+path = "valid/6_11_complete_program_L29.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.1 `std.carrier`"
+line = 29
+
+[[example]]
+path = "valid/6_11_complete_program_L39.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.2 `std.sampler`"
+line = 39
+
+[[example]]
+path = "valid/6_11_complete_program_L51.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.3 `std.half_bridge`"
+line = 51
+
+[[example]]
+path = "valid/6_11_complete_program_L64.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.4 `std.heartbeat_watchdog` (the CANON K37 counter)"
+line = 64
+
+[[example]]
+path = "valid/6_11_complete_program_L86.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.6 `std.spi_adc` (an off-chip ADC mastered from fabric)"
+line = 86
+
+[[example]]
+path = "valid/6_11_complete_program_L100.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.7 `std.quadrature`"
+line = 100
+
+[[example]]
+path = "valid/6_11_complete_program_L125.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.1.11 `std.sincos`"
+line = 125
+
+[[example]]
+path = "valid/6_11_complete_program_L140.gln"
+source = "docs/spec/galena/6_11_complete_program.md"
+section = "6.11.2 The program: BLDC current loop in fabric"
+line = 140
+
+[[example]]
+path = "valid/6_12_bugs_it_prevents_L44.gln"
+source = "docs/spec/galena/6_12_bugs_it_prevents.md"
+section = "Rationale card: firmware disable ignored while the block runs"
+line = 44
+
+[[example]]
+path = "invalid/6_2_type_spine_L47.gln"
+source = "docs/spec/galena/6_2_type_spine.md"
+section = "Parameter domains"
+line = 47
+codes = ["G22105"]
+
+[[example]]
+path = "invalid/6_2_type_spine_L85.gln"
+source = "docs/spec/galena/6_2_type_spine.md"
+section = "Domains are types"
+line = 85
+codes = ["G30101"]
+
+[[example]]
+path = "invalid/6_2_type_spine_L126.gln"
+source = "docs/spec/galena/6_2_type_spine.md"
+section = "No width inference"
+line = 126
+codes = ["G22101", "G22301", "G22302"]
+
+[[example]]
+path = "invalid/6_3_module_inst_state_protocols_L14.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "6.3 Module, inst, state, protocols"
+line = 14
+codes = ["R10209"]
+
+[[example]]
+path = "valid/6_3_module_inst_state_protocols_L18.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "6.3 Module, inst, state, protocols"
+line = 18
+
+[[example]]
+path = "valid/6_3_module_inst_state_protocols_L82.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "Memories"
+line = 82
+
+[[example]]
+path = "valid/6_3_module_inst_state_protocols_L91.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "Protocol ports and transfers"
+line = 91
+
+[[example]]
+path = "valid/6_3_module_inst_state_protocols_L105.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "Protocol ports and transfers"
+line = 105
+
+[[example]]
+path = "valid/6_3_module_inst_state_protocols_L122.gln"
+source = "docs/spec/galena/6_3_module_inst_state_protocols.md"
+section = "State machines: `enum` plus `match`, one form"
+line = 122
+
+[[example]]
+path = "valid/6_4_model_and_impl_L42.gln"
+source = "docs/spec/galena/6_4_model_and_impl.md"
+section = "Tolerance refinement"
+line = 42
+
+[[example]]
+path = "valid/6_4_model_and_impl_L63.gln"
+source = "docs/spec/galena/6_4_model_and_impl.md"
+section = "Vendor IP and wrapped SystemVerilog"
+line = 63
+
+[[example]]
+path = "valid/6_4_model_and_impl_L83.gln"
+source = "docs/spec/galena/6_4_model_and_impl.md"
+section = "Vendor IP and wrapped SystemVerilog"
+line = 83
+
+[[example]]
+path = "valid/6_4_model_and_impl_L120.gln"
+source = "docs/spec/galena/6_4_model_and_impl.md"
+section = "Plant-solver lowering"
+line = 120
+
+[[example]]
+path = "invalid/6_5_protocols_waves_properties_L9.gln"
+source = "docs/spec/galena/6_5_protocols_waves_properties.md"
+section = "6.5 Protocols, waves and properties"
+line = 9
+codes = ["G30103"]
+
+[[example]]
+path = "valid/6_5_protocols_waves_properties_L16.gln"
+source = "docs/spec/galena/6_5_protocols_waves_properties.md"
+section = "6.5 Protocols, waves and properties"
+line = 16
+
+[[example]]
+path = "valid/6_5_protocols_waves_properties_L31.gln"
+source = "docs/spec/galena/6_5_protocols_waves_properties.md"
+section = "6.5 Protocols, waves and properties"
+line = 31
+
+[[example]]
+path = "valid/6_6_pipes_L7.gln"
+source = "docs/spec/galena/6_6_pipes.md"
+section = "6.6 Pipes"
+line = 7
+
+[[example]]
+path = "invalid/6_6_pipes_L27.gln"
+source = "docs/spec/galena/6_6_pipes.md"
+section = "6.6 Pipes"
+line = 27
+codes = ["G22201"]
+
+[[example]]
+path = "valid/6_7_clocks_resets_crossings_L7.gln"
+source = "docs/spec/galena/6_7_clocks_resets_crossings.md"
+section = "6.7 Clocks, resets and crossings"
+line = 7
+
+[[example]]
+path = "valid/6_7_clocks_resets_crossings_L98.gln"
+source = "docs/spec/galena/6_7_clocks_resets_crossings.md"
+section = "The six crossing primitives"
+line = 98
+
+[[example]]
+path = "valid/6_7_clocks_resets_crossings_L120.gln"
+source = "docs/spec/galena/6_7_clocks_resets_crossings.md"
+section = "Constraints are derived"
+line = 120
+
+[[example]]
+path = "valid/6_8_register_map_L7.gln"
+source = "docs/spec/galena/6_8_register_map.md"
+section = "6.8 Register map and memory map: one source"
+line = 7
+
+[[example]]
+path = "valid/6_8_register_map_L56.gln"
+source = "docs/spec/galena/6_8_register_map.md"
+section = "Commit holds"
+line = 56
+
+[[example]]
+path = "valid/6_8_register_map_L81.gln"
+source = "docs/spec/galena/6_8_register_map.md"
+section = "Commit holds"
+line = 81
+
+[[example]]
+path = "valid/6_9_build_report_and_ledger_L7.gln"
+source = "docs/spec/galena/6_9_build_report_and_ledger.md"
+section = "6.9 Build report and ledger"
+line = 7

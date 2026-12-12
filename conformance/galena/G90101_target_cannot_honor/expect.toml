@@ -1,0 +1,11 @@
+schema = 1
+code = "G90101"
+slug = "target_cannot_honor"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:3:30"
+message_contains = ["123.456MHz", "pll"]
+witness = {}
+[accept]
+allow = []

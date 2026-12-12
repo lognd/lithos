@@ -1,0 +1,11 @@
+schema = 1
+code = "G30203"
+slug = "sync_source_unregistered"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:45"
+message_contains = ["a and b", "state"]
+witness = {}
+[accept]
+allow = []

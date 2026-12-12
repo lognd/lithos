@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50601_product_form_mismatch/
+schema = 1
+code = "H50601"
+slug = "product_form_mismatch"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:16:112"
+message_contains = ["al", ".plate", "acme.am_fdm"]
+witness = { material = "al", form = ".plate", process = "acme.am_fdm" }
+[accept]
+allow = []

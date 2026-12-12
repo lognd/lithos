@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52101_demand_uninspectable/
+schema = 1
+code = "F52101"
+slug = "demand_uninspectable"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:13:9"
+message_contains = ["dp", "Meter"]
+witness = { row = "dp" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50301_allowable_without_basis/
+schema = 1
+code = "H50301"
+slug = "allowable_without_basis"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:16:25"
+message_contains = ["y", "yield_strength", ".b_basis"]
+witness = { check = "y", field = "yield_strength" }
+[accept]
+allow = []

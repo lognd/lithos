@@ -1,0 +1,26 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part blk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum b: Plane { parallel: a, dist(a): +10mm +/- 0.1mm }
+        datum x_lo: Plane { perpendicular: a, pos: x = 0mm, normal: -x }
+        edge rim: Blend { between: [b, x_lo], r: 1mm +/- 0.2mm }
+        body: feldspar.cad.step("cad/blk.step", units: .mm, shape_tol: 0.01mm) on skeleton;
+    }
+    check e1: edge(blk.rim) { require r_ok: r within 0.8mm..=1.2mm; }
+    check insp: inspectable(e1.r_ok) { }
+    part rad_g: Instrument { measures: blk.rim.r, u: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 1102", expires: "2026-01-01" }
+}

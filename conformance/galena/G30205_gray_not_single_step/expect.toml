@@ -1,0 +1,11 @@
+schema = 1
+code = "G30205"
+slug = "gray_not_single_step"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:13"
+message_contains = ["gray.encode", ".next()"]
+witness = {}
+[accept]
+allow = []

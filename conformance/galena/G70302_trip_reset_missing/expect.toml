@@ -1,0 +1,12 @@
+schema = 1
+code = "G70302"
+slug = "trip_reset_missing"
+emitter = "galena"
+stage = 7
+also_allow = ["G70303"]
+[[refuse]]
+at = "src/main.gln:7:13"
+message_contains = ["integ", "wd.trip", "reset_on"]
+witness = {}
+[accept]
+allow = []

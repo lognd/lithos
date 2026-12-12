@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52002_demand_row_unbound/
+schema = 1
+code = "F52002"
+slug = "demand_row_unbound"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:9:21"
+message_contains = ["hs"]
+witness = { node = "hs" }
+[accept]
+allow = []

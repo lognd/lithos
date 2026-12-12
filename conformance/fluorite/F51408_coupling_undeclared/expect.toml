@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51408_coupling_undeclared/
+schema = 1
+code = "F51408"
+slug = "coupling_undeclared"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:13:5"
+message_contains = ["tab", "pcb", "cuprite:t"]
+witness = { a = "tab", b = "pcb", t = "net", board = "cuprite:t@a" }
+[accept]
+allow = []

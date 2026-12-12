@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50801_medium_without_mixer/
+schema = 1
+code = "F50801"
+slug = "medium_without_mixer"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:22:9"
+message_contains = ["gly", "cw", "Mixer"]
+witness = { node = "res.out" }
+[accept]
+allow = []

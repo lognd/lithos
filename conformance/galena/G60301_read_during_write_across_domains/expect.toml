@@ -1,0 +1,11 @@
+schema = 1
+code = "G60301"
+slug = "read_during_write_across_domains"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:86"
+message_contains = ["xbuf", "read_during_write .refused"]
+witness = {}
+[accept]
+allow = []

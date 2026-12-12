@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52012_heat_path_skips_board/
+schema = 1
+code = "H52012"
+slug = "heat_path_skips_board"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:25:44"
+message_contains = ["h", "pad", "pcb.q1.thermal_pad.opposite", "conduct(pcb"]
+witness = { heat_path = "h", mate = "pad" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52011_conduct_footprint_exceeds_contact/
+schema = 1
+code = "H52011"
+slug = "conduct_footprint_exceeds_contact"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:39:29"
+message_contains = ["cap", "500[mm^2]", "400[mm^2]", "cap_blk"]
+witness = { heat_path = "h", part = "cap", source_area = "500[mm^2]", contact = "400[mm^2]" }
+[accept]
+allow = []

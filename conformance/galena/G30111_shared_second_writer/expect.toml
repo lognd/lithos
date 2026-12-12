@@ -1,0 +1,11 @@
+schema = 1
+code = "G30111"
+slug = "shared_second_writer"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:51"
+message_contains = ["dropped", "writer"]
+witness = {}
+[accept]
+allow = []

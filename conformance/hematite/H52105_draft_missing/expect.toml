@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52105_draft_missing/
+schema = 1
+code = "H52105"
+slug = "draft_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:9"
+message_contains = ["housing_c.wall", "angle(pull)"]
+witness = { datum = "housing_c.wall" }
+[accept]
+allow = []

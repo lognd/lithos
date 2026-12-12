@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51101_fea_in_proof/
+schema = 1
+code = "H51101"
+slug = "fea_in_proof"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:31:21"
+message_contains = ["lug_fea", "model_derived", "evidence lug_fea"]
+witness = { carry = "lug_fea", position = "require ok" }
+[accept]
+allow = []

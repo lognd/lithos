@@ -1,0 +1,1 @@
+module t(go: bool, led: out bool) on sys { state x: bool = false; x = not x; led = go and x; }

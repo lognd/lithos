@@ -1,0 +1,3 @@
+module rx(src: Stream<u8> at cap, y: out Stream<u8>) on sys {
+    src -> q: async_fifo#(depth: 12, stages: 2, dst: sys)(reset: write_side) on_full block -> y;
+}

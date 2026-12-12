@@ -1,0 +1,11 @@
+schema = 1
+code = "G22103"
+slug = "literal_into_encoding"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:24"
+message_contains = ["gray<4>", "gray.encode"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,3 @@
+R10101 lexical_invalid
+a token the lexical rules refuse: a byte outside the lexical table (lithos 3.2, Encoding), a decimal literal with a leading zero before another digit (`007`; `0.5` and `0.0` are legal), a decimal of four or five digits with a leading zero outside a `size` position, a date outside an `@` pin, a string the 3.2 Strings row refuses (3. Syntax; grammar.ebnf.md Refusals step 5 selects the byte and string cases); not waivable
+fix: write the token as lithos 3.2 states it: `<expected>` (only the bytes of the lexical table, lithos 3.2 Encoding; a literal brace in a string is `\{` or `\}`; no leading zero; one unit symbol or a bracketed compound; a value name in lower_snake case)

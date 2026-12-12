@@ -1,0 +1,6 @@
+const table: [4]u8 = [1, 2, 4, 8];
+module ctl(go: bool at a, sel: u2 at b, q: out u8) on b {
+    state r: u8 = 0;
+    if go { r = 1; }        // G30101 domain_crossing: path condition `go` is at a, block is on b
+    q = table[sel];         // ok: table is const, sel is at b and indexes the full [4]u8
+}

@@ -216,7 +216,7 @@ Twenty-one of T01-T30 start on day one (U-D36); with T31-T45, thirty-two of the 
 ### T30 conformance corpus, runner and generators (`lithos-conformance`, `conformance/`, `tools/`)
 - Consumes: IC-DIAG, every IC. Produces: the corpus, the runner, `tools/conformance_lint.py`, `tools/codes_lint.py`, `tools/codes_index.py`, `tools/cards.py`. Layer L7. Tier 0.1. Day one.
 - Read: [14.1.7](14_1_repo_and_crates.md#1417-conformance-tree-ip-4); [11 Testing](../11_testing/README.md); every product `cards/CARDS.md`.
-- Done when: `tools/conformance_lint.py` reports a case directory for every registered code, `full` for every code a card stanza or a slice output names and a generated stub (`tools/case_stub.py`) otherwise; the runner reproduces the pass/fail rule of 14.1.7 on a self-test corpus (a deliberately wrong case fails); `tools/codes_index.py` regenerates the code index byte-identically to [CODES.md](../../CODES.md).
+- Done when: `tools/conformance_lint.py` reports a case directory for every registered code, `full` for every code a card stanza or a slice output names and a generated stub (`tools/case_stub.py`) otherwise; the runner reproduces the Runner rule of 11.11 on a self-test corpus (a deliberately wrong case fails); `tools/codes_index.py` regenerates the code index byte-identically to [CODES.md](../../CODES.md).
 
 ### T31 time and structured values (`regolith-time`, `regolith-structured`)
 - Consumes: IC-NUM, IC-UNITS, IC-BAND. Produces: IC-TIME, IC-STRUCT. Layer L1/L3. Tier 0.1. Day one.
@@ -279,7 +279,7 @@ Twenty-one of T01-T30 start on day one (U-D36); with T31-T45, thirty-two of the 
 - Done when: every gate of 14.6.5 is wired and blocks as stated; a release dry run of the slice produces the full archive per selector.
 
 ### T43 example workspaces and the slice expectations (`examples/`, `conformance/lithos/slice_bldc/`)
-- Consumes: every product spec. Produces: `examples/bldc_esc` (with its adopted fixture carry and bench stubs), `examples/blinky`, `examples/tour`, and `conformance/lithos/slice_bldc/out_1` to `out_8`. Tier 0.1 (slice), 0.2 (tour). Day one.
+- Consumes: every product spec. Produces: `examples/bldc_esc` (with its adopted fixture carry and bench stubs), `examples/blinky`, `examples/tour`, and the `conformance/lithos/slice_bldc/` cases of out_1 to out_7 (14.5.6). Tier 0.1 (slice), 0.2 (tour). Day one.
 - Read: [14.5](14_5_first_vertical_slice.md); [cuprite 7.19](../../cuprite/7_19_complete_example.md); [galena 6.11](../../galena/6_11_complete_program.md); [hematite 15.5, 15.6](../../hematite/HEMATITE_SPEC_part2.md); [fluorite 8.2](../../fluorite/FLUORITE_SPEC_part2.md); [1.3 Tour](../01_overview/1_3_tour.md).
 - Done when: the eight slice expectations exist and are reviewed against the specs before any compiler runs; at 0.1 they pass; at 0.2 the tour expectations pass.
 

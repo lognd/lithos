@@ -1,0 +1,11 @@
+schema = 1
+code = "G22101"
+slug = "width_overflow"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:11"
+message_contains = ["u<9>", "u8", ".to("]
+witness = {}
+[accept]
+allow = []

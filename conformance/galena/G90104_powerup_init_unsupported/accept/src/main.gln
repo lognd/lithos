@@ -1,0 +1,5 @@
+module blink(led: out bool) on sys {
+    state phase: bool = true;                 // reset value, loaded by the domain reset
+    phase = not phase;
+    led = phase;
+}

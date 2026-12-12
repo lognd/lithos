@@ -1,0 +1,11 @@
+schema = 1
+code = "G60101"
+slug = "require_failed"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:5:5"
+message_contains = ["c <= 9"]
+witness = {}
+[accept]
+allow = []
