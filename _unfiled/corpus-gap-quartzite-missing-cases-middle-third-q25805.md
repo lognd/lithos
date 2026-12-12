@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T23:01:47Z"
-updated = "2026-12-12T23:15:21Z"
+updated = "2026-12-12T23:15:22Z"
 idempotency_key = "gap2-mid-q"
 
 [[acceptance]]
