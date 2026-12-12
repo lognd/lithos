@@ -2,7 +2,8 @@
 id = "01M9P783H594DGQFQ1YQ1ZWXKA"
 title = "Spec: 2.6 Flow 1 soft-peripheral regmap spelling (N14-M214)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
