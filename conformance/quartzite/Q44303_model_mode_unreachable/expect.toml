@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q44303"
+slug = "model_mode_unreachable"
+stage = 4
+emitter = "quartzite"
+tier = "v0.5"
+section = "quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
+message_contains = []

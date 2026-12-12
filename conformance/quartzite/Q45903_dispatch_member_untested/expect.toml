@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45903_dispatch_member_untested/
+schema = 1
+code = "Q45903"
+slug = "dispatch_member_untested"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:4:13"
+message_contains = [".tc", "f"]
+witness = {}
+[accept]
+allow = []

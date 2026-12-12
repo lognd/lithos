@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q37204_decision_fault_restart_escalate_missing/
+schema = 1
+code = "Q37204"
+slug = "decision_fault_restart_escalate_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:63"
+message_contains = ["restart", "max"]
+witness = {}
+[accept]
+allow = []

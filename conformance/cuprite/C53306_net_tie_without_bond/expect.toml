@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53306_net_tie_without_bond/
+schema = 1
+code = "C53306"
+slug = "net_tie_without_bond"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["fb2", "bond"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,5 @@
+fn half() { }
+fn full() { }
+fn on_dma() {
+    if .ht in dma.status() { half(); } else if .tc in dma.status() { full(); }
+}
