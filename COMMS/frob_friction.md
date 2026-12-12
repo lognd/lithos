@@ -5,3 +5,5 @@ No channel to the frob session yet (Remote Control is off here).
 - 2026-12-12: no aarch64-pc-windows-msvc release asset (x86_64 runs under emulation).
 - 2026-12-12: `[check] exclude = [... "docs/spec/**"]` shows in `config show`, but DOC003/DOC007 still report 694 errors under docs/spec (expected: no rule inspects excluded paths). Under investigation by ticket "scaffold".
 - 2026-12-12: `frob init --agent --text | head` logs "WARN writing stdout failed (broken pipe)" (cosmetic).
+- 2026-12-12: `frob land` of a docs/corpus-only ticket in a repo with no code fails E-LAND-CHECK-RED on `DUP004 examined zero subjects` (must_measure). Workaround: fail_on_unresolved = "never" until crates have code.
+- 2026-12-12: `[evidence] allowed_tools` default lacks `python` (Windows has `python`, not `python3`).
