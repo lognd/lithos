@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03528_elec_digital_read_in_threshold_band/
+schema = 1
+code = "Q03528"
+slug = "elec_digital_read_in_threshold_band"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3, 31"
+message_contains = []

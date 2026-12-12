@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07124_core_not_held/
+schema = 1
+code = "Q07124"
+slug = "core_not_held"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "31.1.31"
+message_contains = []

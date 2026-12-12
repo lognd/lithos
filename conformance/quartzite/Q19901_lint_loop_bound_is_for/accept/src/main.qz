@@ -1,0 +1,5 @@
+fn sum8(xs: [8]u8) -> u16 {
+    var s: u16 = 0;
+    for i in 0..8 { s = s +| xs[i].to(u16); }
+    s
+}

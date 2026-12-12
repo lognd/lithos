@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10324_spelling_outcome_bang_question/
+schema = 1
+code = "Q10324"
+slug = "spelling_outcome_bang_question"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:23"
+message_contains = ["?u8"]
+witness = {}
+[accept]
+allow = []

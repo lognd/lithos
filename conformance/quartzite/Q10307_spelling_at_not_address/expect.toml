@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10307_spelling_at_not_address/
+schema = 1
+code = "Q10307"
+slug = "spelling_at_not_address"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "2.6"
+message_contains = []

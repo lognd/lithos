@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25611_hyst_trip_outside_tolerance/
+schema = 1
+code = "Q25611"
+slug = "hyst_trip_outside_tolerance"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "10.2"
+message_contains = []

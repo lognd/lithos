@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q06108_adc_sampling_time_unreachable/
+schema = 1
+code = "Q06108"
+slug = "adc_sampling_time_unreachable"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.1, 16.4"
+message_contains = []

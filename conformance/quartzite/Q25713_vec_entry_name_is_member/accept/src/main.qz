@@ -1,0 +1,1 @@
+type Arm = vec<2, f32, units: [reach: m, angle: rad]>;

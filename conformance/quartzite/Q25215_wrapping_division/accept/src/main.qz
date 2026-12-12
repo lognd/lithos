@@ -1,0 +1,1 @@
+fn half(a: wrapping u16) -> u16 { a.to_int() /_ 2 }

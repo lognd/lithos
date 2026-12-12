@@ -1,0 +1,2 @@
+layout Bits4: u4 { a: bool, b: bool, _: u2 }
+layout Pkt: be { hdr: Bits4, len: u8 }
