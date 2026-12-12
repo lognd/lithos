@@ -6,13 +6,29 @@ The electrical layer of a proto states what every instance must satisfy, so an i
 
 | Proto rule | Check | Refusal |
 |---|---|---|
-| `Usb.C.sink` needs one `Rd` per CC pin | two CC pins sharing one pull-down resistor is not a sink | `C53101 usbc_cc_shared` |
-| `I2c.target.addr` binds to a strap | the address is derived from the strap nets the facet names; a target whose address pins sit on no strap net has no address | `C53102 addr_unstrapped` (an `unproved: missing_fact` naming the strap) |
-| port kinds on one mate or net agree | a `Power.dc.out` face meets a `Power.dc.in` face; a `Can` face meets a `Can` face | `C53103 proto_kind_mismatch` |
+| `Usb.C.sink` needs one `Rd` per CC pin | two CC pins sharing one pull-down resistor is not a sink; a CC pin wired to a part pin whose facet `pin_roles` names it `cc` (a Type-C controller or PMIC with an internal `Rd`) has its `Rd` | `C53101 usbc_cc_shared` |
+| `I2c.target.addr` binds to a strap | the address is derived from the level of each address pin the facet names, held by a `strap` net or by membership of a rail or ground (7.3); a part whose facet states a fixed `addr` has that address; a target with an address pin held by neither has no address (decision N14-C67) | `C53102 addr_unstrapped` (an `unproved: missing_fact` naming the pin) |
+| port kinds on one mate agree; two ports of one board on one net are of one proto kind | a `Power.dc.out` face meets a `Power.dc.in` face; a `Can.node` face meets a `Can.node` face; two ports of one board sharing nets are the same face at two connectors (or the two faces of a pass-through) and are not mated to each other | `C53103 proto_kind_mismatch` |
 | levels, `v_oc`, `z_src`, `z_in` | band checks of 7.8 at every mate and every port-to-part connection | the 7.8 and 7.9 families |
 | every external port of a board or system declares a transient (`surge`, `esd` or `transient: none(because: "..")`); a `todo` stub board is exempt, since its owning team's ICD carries the declaration | an external port with none cannot be checked against what the outside world may do to it | `C53104 transient_undeclared` |
 
 The shipped `Usb.C.sink` proto fixes only the CC rule above. The VBUS band and the current the port accepts are the port's own `v_oc` and `i` fields, written by the author with `source` and checked by 7.8 against whatever the port mates with. v0 checks nothing on the D+ and D- pair beyond the 7.8 bands; differential impedance rows on a board are v0.5 (`pcb_intent`, 7.14). Rationale: the proto states no number it cannot source, and a charger's advertised current is a fact of the mating end.
+
+## Shipped protos
+
+The electrical layer of each `std.ports` kind (lithos 3.6). Roles in brackets are optional. A shipped proto states roles, the face that drives each line and the net type of the role's net; it states no number (decision N14-C61).
+
+| Kind, faces | Roles | Net of the role | Rule beyond 7.8 |
+|---|---|---|---|
+| `Power.dc` `.in` / `.out` | `vin`, `gnd` (both faces use the same names) | rail, ground | 7.8, 7.11 |
+| `I2c` `.controller` / `.target` | `sda`, `scl`, `gnd`, [`shield`] | `open_drain` | E10; `addr` (above) |
+| `Spi` `.controller` / `.target` | `sck`, `mosi`, `cs` (driven by the controller), `miso` (driven by the target), `gnd` | `push_pull` | E10 mode and levels |
+| `Uart` `.dte` / `.dce` | `txd`, [`rts`] (driven by the DTE), `rxd`, [`cts`] (driven by the DCE), `gnd`; lines are named from the DTE side on both faces | `push_pull` | none |
+| `Can` `.node` | `can_h`, `can_l`, [`gnd`], [`shield`] | `analog` (kind `pair`) | none in v0 |
+| `Usb` `.device` / `.host` | `vbus`, `gnd`, `dp`, `dn`, [`id`], [`shield`] | `vbus`: rail (a source role on `.device`, `rail .. from usb.vbus`; a load on `.host`, 7.11); `dp`, `dn`: `analog` (kind `pair`) | none in v0 |
+| `Usb.C` `.sink` | `vbus`, `gnd`, `cc1`, `cc2`, [`dp`], [`dn`], [`sbu1`], [`sbu2`], [`shield`] | as `Usb.device`; `cc1`, `cc2`: `analog` | `C53101 usbc_cc_shared` |
+
+A project proto is written in a `.cup` file as `proto <Name> { electrical { faces: [<face>, ..], roles: { <role>: { kind: power | ground | signal | pair | rf | shield, from: <face> | any, type: push_pull | open_drain | analog }, .. }, optional: [<role>, ..] } }` ([7.3a](7_3a_grammar.md) `proto_decl`; `from` and `type` are written for `signal` roles only; one face name declares a kind that mates with itself). The shipped kinds are this form in the std package, and this table is their content (decisions N14-C41, N14-C61). `Ac3ph`, `Stream<T>` and `Signal<T>` keep the definitions of lithos 3.6 and 7.9.
 
 Galena's `interface` carry (`Interface@1`, role v) imports the FPGA's pin demands as ports (`use galena:top.interface as fpga_if;`): IO standards and drive strengths are galena's statements; pin and bank assignment is cuprite's. Galena's `G90102 clock_region` (a regional clock reaching logic or pins outside its region, chapter 6) names the cuprite pin assignment as the fix site: the diagnostic lists the offending pins in `pin_map` or offers galena's `buffer global`. Galena's `clock_demands` enter cuprite as placeholder parts, `generic.crystal` for a crystal and `generic.ic` for an oscillator or clock generator (a clock-source facet section is v0.5, decision Q726), never as a `Supply` (a `Supply` is a power source, 7.12).
 
@@ -22,4 +38,4 @@ An `fpga_if` port binds to a ball of the FPGA part by net membership: a net that
 net g_ah: push_pull { fpga_if.gate_ah, fpga.c4, drv.inha }   // illustrative ball and pin names
 ```
 
-Each `fpga_if` port is a member of exactly one net. A field of `width` w > 1 is the w ports `fpga_if.<field>[0]` .. `fpga_if.<field>[w-1]`, each bound as above; `pin_map` keys them the same way. A port that is a member of no net is an unconnected pin of the interface under E1 (`C50101 unconnected_pin`, 7.5). The FPGA side of `pin_map`, the generated pin constraints (chapter 6, 6.10) and E11 read these bindings, and a routing pin swap (7.20, Layout edits in v0) edits the ball member of one net line. The CU-B2 row-2 predicate (7.3; CANON K37) reads the same binding: an MCU pin on the net bound to the `fpga_if` port that galena's `Interface@1` marks `role: heartbeat`. Rationale: a net member is the one binding form cuprite already has, so no second pin-assignment surface exists. `board.pins(mcu:, fpga:)` (chapter 1, 1.3) is the derivation of `pin_map` from these nets, not a binding form.
+Each `fpga_if` port is a member of exactly one net. A pin of an `fpga` part that no `fpga_if` port binds is at its facet reset state in every case: no driver, and an input for E5; it is written as a member with no `as` or covered by `unused <fpga>: analog;` (7.3). An `fpga_if` port of direction `out` or `inout` bound to a ball that is a member of a `rail` or `ground` is `C50301 driver_contention` (7.5 E3; decision N14-C72). A field of `width` w > 1 is the w ports `fpga_if.<field>[0]` .. `fpga_if.<field>[w-1]`, each bound as above; `pin_map` keys them the same way. A port that is a member of no net is an unconnected pin of the interface under E1 (`C50101 unconnected_pin`, 7.5). The FPGA side of `pin_map`, the generated pin constraints (chapter 6, 6.10) and E11 read these bindings, and a routing pin swap (7.20, Layout edits in v0) edits the ball member of one net line. The CU-B2 row-2 predicate (7.3; CANON K37) reads the same binding: an MCU pin on the net bound to the `fpga_if` port that galena's `Interface@1` marks `role: heartbeat`. Rationale: a net member is the one binding form cuprite already has, so no second pin-assignment surface exists. `board.pins(mcu:, fpga:)` (chapter 1, 1.3) is the derivation of `pin_map` from these nets, not a binding form.
