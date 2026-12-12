@@ -13,7 +13,7 @@ scope = ["docs/spec/cuprite/**", "docs/spec_review/89FYZG0/**", "changelog.d/**"
 
 [[acceptance]]
 text = "link_check, ascii_check, keywords_check and codes_index pass on the worktree spec (codes_lint waits on the CODES rows in ROWS.md)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "ROWS.md lists N14-C60..C76, N14-L260..L261, CODES old/new and follow-ups"

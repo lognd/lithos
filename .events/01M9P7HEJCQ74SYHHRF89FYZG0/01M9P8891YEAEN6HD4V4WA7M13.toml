@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:08:47Z"
+digest = "17da402936764b6c945bc718f9f132869633477e072194232da8afdbb0f7f670"
+exit_code = 0
+head = "82be4490d4523ac89be031f3e38298d583b989b7"
+inline = """
+links 9597 ok 9597 external 0 missing_file 0 missing_anchor 0 escapes_root 0\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I ~/Projects/Personal/lithos/tools/link_check.py  <worktree>/docs/spec"
+size = 90
+status = "measured"
+at = "2026-12-12T23:08:47Z"
+actor = "logandapp"
+rev = 1
