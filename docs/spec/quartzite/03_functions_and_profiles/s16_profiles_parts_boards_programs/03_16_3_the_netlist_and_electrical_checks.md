@@ -21,7 +21,7 @@ Electrical checks split by the fact they protect (CANON K3, code-owner rule).
 | Check | Cuprite row |
 | --- | --- |
 | every pin connected, in `no_connect`, or covered by an `unused` line | E1 `C50101 unconnected_pin` |
-| two push-pull drivers on one net; an open-drain net with zero or two pull paths | E3 `C50301 driver_contention` |
+| two push-pull drivers on one net; an open-drain net with zero or two pull paths | E3 `C50301 driver_contention`, `C50302 pull_path_count` |
 | a net above a pin's operating or `abs_max` voltage (a 5 V net on a pin that is not 5 V tolerant; over-voltage into an ADC input) | E5 `C50501 pin_voltage` |
 | LED, pin, port and package current against the ratings | E6 `C50601 current_rating` |
 | driver output levels against receiver thresholds, an MCU output into a part input of lower `io_voltage` included; a FET gate's receiver threshold is the voltage its `rds_on` is rated at, not `Vth` | E8 `C50801 logic_level` |
@@ -29,7 +29,7 @@ Electrical checks split by the fact they protect (CANON K3, code-owner rule).
 | I2C address collision on one bus, from strap nets | E10 `C51001 bus_conflict` |
 | gate-net ringing, rail droop and settle on a load step, regulator stability | cuprite network and rail claims (PDN analysis is a later cuprite tier) |
 
-The quartzite codes these checks carried are retired and never reused (32): `Q03502 elec_push_pull_contention`, `Q03503 elec_open_drain_no_pull_up`, `Q03506 elec_net_over_pin_voltage`, `Q03507 elec_output_over_input_voltage`, `Q03508 elec_led_pin_current_exceeded`, `Q03509 elec_led_if_max_exceeded`, `Q03510 elec_port_current_exceeded`, `Q03515 elec_i2c_address_collision`, `Q03520 elec_adc_input_overvoltage`, `Q03521 elec_gate_drive_below_rating`, `Q03522 elec_gate_ringing`, `Q03523 elec_dead_time_below_switching`, `Q03524 elec_rail_droop`, `Q03525 elec_ldo_stability`, `Q03527 elec_rail_settle`, `Q07107 fact_fet_rds_on_rating_missing`, `Q07212 decision_net_parasitics_missing`. The controller dead time of a bridge is not a netlist check: it is the cuprite-derived `dead_time` row the K6a commit owner proves (CANON K6b; refuted `C53703 dead_time_short`, absent `C53722 dead_time_unproved`), with the dead time solved by the PWM channel take (s05).
+The quartzite codes these checks carried are retired and never reused; s32 and the code registry list each with its successor row (N14-Q149): `Q03502 elec_push_pull_contention`, `Q03503 elec_open_drain_no_pull_up`, `Q03506 elec_net_over_pin_voltage`, `Q03507 elec_output_over_input_voltage`, `Q03508 elec_led_pin_current_exceeded`, `Q03509 elec_led_if_max_exceeded`, `Q03510 elec_port_current_exceeded`, `Q03515 elec_i2c_address_collision`, `Q03520 elec_adc_input_overvoltage`, `Q03521 elec_gate_drive_below_rating`, `Q03522 elec_gate_ringing`, `Q03523 elec_dead_time_below_switching`, `Q03524 elec_rail_droop`, `Q03525 elec_ldo_stability`, `Q03527 elec_rail_settle`, `Q07107 fact_fet_rds_on_rating_missing`, `Q07212 decision_net_parasitics_missing`. The controller dead time of a bridge is not a netlist check: it is the cuprite-derived `dead_time` row the K6a commit owner proves (CANON K6b; refuted `C53703 dead_time_short`, absent `C53722 dead_time_unproved`), with the dead time solved by the PWM channel take (s05).
 
 **Firmware checks are quartzite's.** A check whose input includes a choice the program makes (a pin mode, an internal pull, a bus speed, an SPI clock and edge pair, a read) runs at quartzite stage 0 over the carry, the part facets and the program, unless noted:
 

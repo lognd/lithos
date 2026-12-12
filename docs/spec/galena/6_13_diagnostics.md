@@ -9,7 +9,7 @@ Columns:
 - **Severity**: `error, not waivable`; `error, counted waiver` (a waiver is legal and counts as lithos 4.6 states: a waiver whose code no longer fires is itself an error); `report` (printed, does not block). Width, parse and `require` codes are never waivable.
 - **Layer**: the emitting stage and check; for a code owned by another product the emitting role (CANON K3 emitter rule: the prover or reader role galena fills, or the kernel ledger join).
 - **Section**: the galena section whose rule the code enforces.
-- **Card**: the conformance case id. The case lives at `conformance/galena/<code>_<slug>/` when galena emits the code and at `conformance/<directory of the code's letter>/<code>_<slug>/` (lithos 11.11, directory rule 2) when the kernel, the runner or an adapter emits it with a galena subject, with the suffix `__galena` only when another product already cases the code (decision GA-32). Cards A1-A34, A36-A98 and A114 are written out (A35 is withdrawn, decision N14-L46) in [cards/CARDS.md](cards/CARDS.md) (bug class, evidence, naive source, expected `<code> <slug>` with layer and span, corrected source, test stanza); cards A99-A113 and A115 use the three-line form (rule sentence from the Template and Section columns, one refusing line, one fixing line) with the same `expect.toml` fields.
+- **Card**: the conformance case id. The case lives at `conformance/galena/<code>_<slug>/` when galena emits the code and at `conformance/<directory of the code's letter>/<code>_<slug>/` (lithos 11.11, directory rule 2) when the kernel, the runner or an adapter emits it with a galena subject, with the suffix `__galena` only when another product already cases the code (decision GA-32). Cards A1-A21, A23-A34, A36-A98 and A114 are written out (A22 is not assigned) (A35 is withdrawn, decision N14-L46) in [cards/CARDS.md](cards/CARDS.md) (bug class, evidence, naive source, expected `<code> <slug>` with layer and span, corrected source, test stanza); cards A99-A113 and A115 use the three-line form (rule sentence from the Template and Section columns, one refusing line, one fixing line) with the same `expect.toml` fields.
 
 ### Stage 1: tier gate
 
@@ -25,7 +25,7 @@ Columns:
 | `G20102 missing_width_kind` | parameter `<p>` bears a width and has no width kind; write `pos` or `nat` | error, not waivable | galena stage 2 (kinds) | 6.2 | A39 |
 | `G20301 param_domain_unbounded` | parameter `<p>` is used in a width or count and has no finite `where` domain; write `where <p> in a..=b` | error, not waivable | galena stage 2 (parameter domains) | 6.2 | A40 |
 | `G20302 param_domain_unchecked` | parameter domain of `<module>` (`<n>` bodies; widest parameter `<p>`) exceeds `elab_steps` `<bound>` and the interval engine cannot prove the check at `<site>`; narrow the domain with `where <p> in a..=b`, or raise `policy { elab_steps: n }` | error, not waivable | galena stage 2 (parameter domains) | 6.2 | A114 |
-| `G22105 width_for_param` | `<type>` is not representable at `<p> = <v>` | error, not waivable | galena stage 2 (parameter domains) | 6.2 | A41 |
+| `G22105 width_for_param` | `<type>` is not representable at `<p> = <v>`; or `unproved: timeout` within `solver_steps`, narrow the domain of `<p>` | error, not waivable | galena stage 2 (parameter domains) | 6.2 | A41 |
 | `G20401 model_type_in_impl` | model-only type `<T>` used in an impl body | error, not waivable | galena stage 2 (model types) | 6.4 | A42 |
 | `G20402 assume_in_impl` | `assume` outside a `property` block | error, not waivable | galena stage 2 (properties) | 6.5 | A43 |
 | `G20501 port_unbound` | input port `<port>` of `inst <u>` (`<module>`) is not bound; bind it by name, `<port>: <expr>` | error, not waivable | galena stage 2 (inst binding) | 6.3 | A99 |
@@ -41,7 +41,7 @@ Columns:
 | `G22202 latency_mismatch` | declared latency `<n>` of `<pipe>` differs from the derived latency `<m>` | error, not waivable | galena stage 2 (pipes) | 6.6 | A50 |
 | `G22301 fixed_point_rounding_missing` | narrowing `<expr>.to(<q>, ..)` names no round mode; write `.trunc` or `.round_half_even` | error, not waivable | galena stage 2 (types) | 6.2 (fixed point) | A1 |
 | `G22302 turn_mixed_with_int` | integer `<v>` mixed into binary angle `<turn>`; operands must be angle-typed | error, not waivable | galena stage 2 (types) | 6.2 (angles) | A2 |
-| `G22303 spi_rate_exceeds_facet` | `f_sck: <f>` exceeds facet `f_sck_max.lo` `<fmax>`, gives `k = <k> <= s_sync`, or leaves a capture half period shorter than the bound of 6.11.1.6; largest legal `f_sck` is `<f_ok>` | error, not waivable | galena stage 2 (`std.spi_adc` parameters against the cuprite facets) | 6.7, 6.11.1.6 | A3 |
+| `G22303 spi_rate_exceeds_facet` | `f_sck: <f>` exceeds facet `f_sck_max.lo` `<fmax>`, gives `k = <k> <= s_sync`, or leaves a capture half period shorter than the bound of 6.11.1.6 (at stage 8: with the listed `t_in` `<t_in>`); largest legal `f_sck` is `<f_ok>` | error, not waivable | galena stage 2 (`std.spi_adc` parameters against the cuprite facets); re-read at stage 8 with the build's listed `t_in` once an `impl_result` exists (6.11.1.6) | 6.7, 6.11.1.6 | A3 |
 | `G22304 adc_sequential_sampling` | facet of `<part>` has `sampling: .sequential`: one trigger cannot place `<N>` acquisitions in one K2 window; use a simultaneous-sampling part | error, not waivable | galena stage 2 | 6.11.1.6 | A113 |
 | `T20202 commit_point_missing` | field `<f>` is read by periodic consumer `<c>` with no `commit at`; fix-it `commit at <event>` | error, not waivable | galena stage 2 (commit holds; cross-product rule, CANON K25) | 6.8 | A21 |
 
@@ -75,7 +75,7 @@ Columns:
 |---|---|---|---|---|---|
 | `G40101 match_overlap` | arms `<a>` and `<b>` of `match <x>` overlap at `<value>` | error; a counted waiver accepts only the outcome `unproved: timeout`, never a refutation | galena stage 4 (match) | 6.3 | A62 |
 | `G40102 match_not_exhaustive` | `match <x>` does not cover `<value>`; add an arm for it | error; a counted waiver accepts only the outcome `unproved: timeout`, never a refutation | galena stage 4 (match) | 6.3 | A63 |
-| `G40201 unreachable_state` | state `<s>` of `<machine>` is unreachable | report under `std.policy`; error when no parameter value makes the state reachable; waiver as for `G40101 match_overlap` | galena stage 4 (reachability) | 6.3 | A64 |
+| `G40201 unreachable_state` | state `<s>` of `<machine>` is unreachable | report under `std.policy`; error when no parameter value makes the state reachable; a counted waiver with `when: <param predicate>` accepts the state as unreachable for those parameter values only (6.3), never the all-values error | galena stage 4 (reachability) | 6.3 | A64 |
 | `G40301 comb_cycle` | combinational cycle through `<nodes>` (no `state` on it); hold `<node>` in a `state` | error, not waivable | galena stage 4 (combinational structure) | 6.3 | A107 |
 | `G40302 comb_path_unassigned` | `<wire or out port>` is not assigned on the path `<path>`, or is read there before its assignment; assign it on every path, or make it a `state` if it must keep its value | error, not waivable | galena stage 4 (combinational structure) | 6.3 | A108 |
 
@@ -83,7 +83,7 @@ Columns:
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
-| `G50101 comb_depth_exceeded` | combinational depth `<n>` on `<path>` exceeds `<limit>`; fix-it `<stage or register>` | error, counted waiver | galena stage 5 (structural timing) | 6.7 | A65 |
+| `G50101 comb_depth_exceeded` | combinational depth `<n>` on `<path>` exceeds `<limit>`; fix-it `<stage or register>` | error, counted waiver | galena stage 5 (structural timing; v0.5, a `pipe` `depth <=` clause) | 6.6 | A65 |
 | `G50201 relax_unproved` | `relax <n>cycles when <en>` not proved: `<witness or missing term>` | error, not waivable | galena stage 5 (relax) | 6.7 | A66 |
 | `G50301 solver_step_overrun` | `latency(<schedule>) = <n>` exceeds `ts.cycles_in(<d>, .down) = <m>` | error, not waivable | galena stage 5 (solver lowering budget) | 6.4 (plant solvers) | A6 |
 | `G50401 output_unregistered` | pin-bound output `<port>` is driven by combinational logic `<node>`; assign it from a `state` (`state r: T = <off value>; r = <expr>; <port> = r;`) | error, counted waiver | galena stage 5 (I/O rules) | 6.10 | A7 |
@@ -108,7 +108,7 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
-| `G70101 refines_counterexample` | `<module>.refines` refuted at `<test or trace>, cycle <k>`: impl step `<a> -> <b>`, enabled action `<act>` not taken | error, not waivable | galena stage 7 (refinement) | 6.4 | A72 |
+| `G70101 refines_counterexample` | `<module>.refines` refuted at `<test or trace>, cycle <k>`: impl step `<a> -> <b>`, enabled action `<act>` not taken | error, not waivable | galena stage 7 (refinement) | 6.4 | A72, A25 |
 | `G70102 action_uncovered` | action `<module>.model.<act>` fired by no test (`unproved: missing_evidence`) | error, counted waiver | galena stage 7 (coverage) | 6.4, 6.9 | A73 |
 | `G70103 model_required` | `<module>` exports `<regmap\|proto\|carry>` and has no `model`; add `model { .. }` and `impl refines model map { .. } { .. }` | error, not waivable | galena stage 7 (intent) | 6.4 | A74 |
 | `G70104 memmap_overlap` | `<a>` and `<b>` overlap at `<range>` | error, not waivable | galena stage 7 (memory map) | 6.8 | A75 |
@@ -149,6 +149,8 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 
 ### Kernel-registry codes galena emits
 
+An `R` or `T` code here keeps its case in the code's letter directory (lithos 11.11, directory rule 2), not in `conformance/galena/`.
+
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `T50405 fidelity_requirement_unmet` | test `<t>` requires `at fidelity covers [<k>]`; run `<r>` omits `<k>` | error, not waivable | galena fidelity derivation (CANON K34) | 6.9 | A23 |
@@ -169,11 +171,11 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `C53724 settle_window_unproved` | K2 `duty_max` row `<id>` has no `proved` or `refuted(..)` proof (`<what>`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K2, K3) | 6.11.1.2 | A20 |
 | `C53808 panic_path_unproved` | CU-B2 row `<n>` has no `proved` or `refuted(..)` proof (`<what>`, e.g. `no_supervision_root`) | error, not waivable | kernel ledger join (cuprite-owned code, CANON K37) | 6.11.1.2 | A18 |
 | `R26205 carry_cycle` | carry cycle `<a> -> .. -> <a>` among v carries | error, not waivable | kernel carry graph (CANON K36) | 6.10 | A33 |
-| `R26337 computed_from_missing` | v carry `<id>` written without a `computed_from` field | error, not waivable | kernel carry envelope (CANON K36) | 6.10 | A34 |
-| `R26310 proof_stale` | proof `<id>` was computed against an input its prover did not record (`<x>`); a tool defect | error, not waivable | kernel staleness (CANON K32) | 6.10 | - (A35 withdrawn: kernel `defect` case) |
-| `R26204 proof_hand_written` | proof file `<file>` is in the tree; proofs are written only by `lithos check`, to the run cache | error, not waivable | kernel re-derivation (CANON K33) | 6.10 | A36 |
+| `R26337 computed_from_missing` | v carry `<id>` written without a `computed_from` field | error, not waivable | kernel carry envelope (CANON K36) | lithos 4.11 | A34 |
+| `R26310 proof_stale` | proof `<id>` was computed against an input its prover did not record (`<x>`); a tool defect | error, not waivable | kernel staleness (CANON K32) | lithos 4.11 | - (A35 withdrawn: kernel `defect` case) |
+| `R26204 proof_hand_written` | proof file `<file>` is in the tree; proofs are written only by `lithos check`, to the run cache | error, not waivable | kernel re-derivation (CANON K33) | lithos 4.6 | A36 |
 | `R26336 premise_reason_unchecked` | `retire: premise(<reason>)` on term `<t>`: the reason is outside `destructive`, `one_shot`, `unsafe_to_excite`, `unobservable`, or its kernel check fails (CANON K10) | error, not waivable | kernel premise check (CANON K10) | lithos 4.6 | A37 |
-| `R26301 export_unproved` | exported obligation `<id>` (not an `Obligation@1` row) has no proof from `<prover>` | error, not waivable | kernel ledger join | 6.10 | A90 |
+| `R26301 export_unproved` | exported obligation `<id>` (not an `Obligation@1` row) has no proof from `<prover>` | not waivable; a report in plain `check` and an error under `--release` when the proof is `unproved: missing_evidence` or `no_prover` (lithos 4.6, 6.10), else an error | kernel ledger join | 6.10 | A90 |
 | `R26306 unspecified_at_release` | impl-only unit `<u>` named by policy grades `unspecified` | error, not waivable | kernel release check | 6.4 | A91 |
 | `T10103 test_unbounded` | test `<t>` has no run length | error, not waivable | test runner | 6.9 | A92 |
 | `T20103 wave_args_unbound` | bare wave `<w>` in `drive`; apply its transaction arguments | error, not waivable | test runner (waves) | 6.5 | A93 |
@@ -181,11 +183,16 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `R10208 unit_type_parens` | `()` in a type or value position; write `void` (a type) or leave the list out | error, not waivable | parse | 6.2 | lithos 13.11 |
 | `R10209 elab_list_empty` | an empty elaboration list `#()`; leave `#( )` out | error, not waivable | parse | 6.3 | lithos 13.11 |
 | `P00101 producer_input_unsupported` | engine `<e>` refuses `<construct>` (e.g. several clocks) | error, not waivable | engine adapter (formal producers) | 6.9, 6.14 | A95 |
-| `P00206 adapter_tool_unlisted` | `attested` carry from tool `<t>` not in `policy { admit_attested }` | error, not waivable | external evidence adapter | 6.9, 6.15 | A96 |
+| `P00206 adapter_tool_unlisted` | `attested` carry from tool `<t>` not in `policy { admit_attested }` | error, not waivable | external evidence adapter (v0.5, lithos 4.7) | 6.9, 6.15 | A96 |
+| `R10201 syntax_unexpected` | a token the registered grammar does not allow | error, not waivable | parse | 6.4, 6.7 | lithos |
+| `R25301 kind_mismatch` | same dimension, different kind, or unequal dimensions | error, not waivable | regolith kinds | 6.4 | lithos |
+| `R26341 ledger_not_released` | release build whose `ledger@release` record is absent, refused or stale | error, not waivable | kernel release check | 6.9 | lithos |
+| `M00120 engine_missing` | the lock lacks a line of pinned engine `<id>` | error, not waivable | engine lock | 6.4, 6.9 | lithos |
+| `M00122 engine_absent` | engine `<id>` is not installed at its pinned version and hash | error, not waivable | engine lock | 6.4, 6.9 | lithos |
 
 ### Codes galena does not emit
 
-Cuprite publishes and checks the board rows galena proves or reads; these are cuprite's own codes and are not galena diagnostics: `C53810 heartbeat_row_missing`, `C53811 heartbeat_net_unbound`, `C53812 mixed_commit_owner_unsupported`, `C53725 settle_window_no_trigger`. Quartzite's coherence code for a split group write over the bus is `Q33601 commit_group_split` (quartzite); the galena-side group rule is `G30303 commit_group_split_domains`.
+Cuprite publishes and checks the board rows galena proves or reads; these are cuprite's own codes and are not galena diagnostics: `C53810 heartbeat_row_missing`, `C53811 heartbeat_net_unbound`, `C53812 mixed_commit_owner_unsupported`, `C53725 settle_window_no_trigger`, `C51101 bank_rule` (6.2). Quartzite's coherence code for a split group write over the bus is `Q33601 commit_group_split` (quartzite); the galena-side group rule is `G30303 commit_group_split_domains`.
 
 ### Std form lowerings
 
