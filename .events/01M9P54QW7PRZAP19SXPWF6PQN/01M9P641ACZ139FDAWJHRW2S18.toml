@@ -1,0 +1,45 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:31:30Z"
+digest = "53e6a689ee50e96da4784a0aaea63f21cb4dad81f5d49abff90db3ad2e73dd5a"
+exit_code = 0
+head = "87d9080f5c6fefeefd6abce491b36e451a337cff"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7d491026-5c75-40e0-8fc1-9a773e0eafbf with nextest profile: default
+    Starting 21 tests across 4 binaries
+        PASS [   0.036s] regolith-syntax::lexer bytes_outside_the_table_are_error_tokens
+        PASS [   0.043s] regolith-syntax::lexer line_col_counts_lines_and_chars
+        PASS [   0.060s] regolith-syntax::parser entries_end_at_separator_or_closing_brace
+        PASS [   0.069s] regolith-syntax::lexer lossless_on_mixed_source
+        PASS [   0.073s] regolith-syntax::parser continuation_words_after_a_block
+        PASS [   0.075s] regolith-syntax::lexer operators_take_the_longest_match
+        PASS [   0.086s] regolith-syntax::lexer quantity_literals_are_one_token
+        PASS [   0.086s] regolith-syntax::lexer strings_and_refused_strings
+        PASS [   0.092s] regolith-syntax::lexer ranges_split_from_numbers
+        PASS [   0.100s] regolith-syntax::lexer member_after_dot_may_start_with_a_digit
+        PASS [   0.121s] regolith-syntax::lexer date_only_after_at
+        PASS [   0.094s] regolith-syntax::parser error_tokens_are_lexical_invalid
+        PASS [   0.094s] regolith-syntax::parser groups_are_balanced_and_hold_blocks
+        PASS [   0.105s] regolith-syntax::parser head_word_used_as_key_is_not_an_item
+        PASS [   0.097s] regolith-syntax::parser keyword_tables_and_products
+        PASS [   0.098s] regolith-syntax::parser print_of_parse_is_identity
+        PASS [   0.100s] regolith-syntax::parser record_body_with_nested_block_and_optional_last_comma
+        PASS [   0.095s] regolith-syntax::parser resumes_after_a_diagnostic
+        PASS [   0.098s] regolith-syntax::parser stray_and_mismatched_closers
+        PASS [   0.101s] regolith-syntax::parser unclosed_brace_is_syntax_unexpected_with_position
+        PASS [   1.250s] regolith-syntax::corpus conformance_sources_parse
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.250s] 21 tests run: 21 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p regolith-syntax"
+size = 2168
+status = "measured"
+test_count = 21
+tests_digest = "1fa862812aba9f49091ba9a0ddfeb8ad53665ed8cf5e2047407b5caf5cec90a9"
+at = "2026-12-12T22:31:30Z"
+actor = "logandapp"
+rev = 1
