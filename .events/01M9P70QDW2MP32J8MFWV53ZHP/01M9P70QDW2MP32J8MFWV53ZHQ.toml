@@ -1,0 +1,11 @@
+kind = "create"
+title = "regolith-num: public CN to_canonical/from_canonical; regolith-hash drops Debug parsing"
+type = "task"
+category = "todo"
+priority = "medium"
+idempotency_key = "regolith-num-cn-api"
+scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-hash"]
+acceptance = ["Exact::to_canonical/from_canonical per IC-NUM 4.10; regolith-hash uses them, no Debug parsing; spec vectors reproduce"]
+at = "2026-12-12T22:47:13Z"
+actor = "logandapp"
+rev = 1
