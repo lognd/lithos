@@ -1,0 +1,54 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:19:50Z"
+digest = "02dcf6ec11bb8ad4a8af34b47631fcddf7353a73595c46709d8afcba931b4501"
+exit_code = 0
+head = "cdda22f2f85384a8c670109163cbfcfce41cd4a1"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test derived_rate_carries_source_tolerance_through_the_ratios ... ok
+test a_window_is_half_open_across_the_wrap ... ok
+test events_order_by_tick_then_sequence ... ok
+test a_malformed_tree_is_refused ... ok
+test a_mask_is_a_union_of_windows ... ok
+test a_waveform_record_has_strictly_increasing_ticks ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 7 tests
+test distance_is_the_shorter_way_round ... ok
+test epoch_mismatch_is_r25216_for_every_comparison ... ok
+test zero_range_orders_nothing_and_counts_reduce ... ok
+test odd_modulus_is_antisymmetric ... ok
+test equal_and_exact_half_are_unordered ... ok
+test wrap_property_sampled_u32_and_u64 ... ok
+test wrap_property_exhaustive_u8 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src\lib.rs (target\debug\deps\regolith_time-1a2df2c442081965.exe)
+     Running tests\records.rs (target\debug\deps\records-830c93177ff79457.exe)
+     Running tests\serial.rs (target\debug\deps\serial-207d2da82f50a680.exe)
+   Doc-tests regolith_time
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-time --locked"
+size = 1438
+status = "measured"
+at = "2026-12-12T23:19:50Z"
+actor = "logandapp"
+rev = 1
