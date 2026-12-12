@@ -10,3 +10,12 @@ No channel to the frob session yet (Remote Control is off here).
 - 2026-12-12: DOC007 message says "waive with `frob:waive DOC007`" but that yields `DSL001 unknown directive`; `frob:accept DOC007 because=..` then yields `EXC005 unattested` (needs `frob ack`).
 - 2026-12-12: `frob land` prints WARN log lines as JSON before the envelope on stdout (breaks JSON parsing).
 - 2026-12-12: `frob ticket label` is `E-USAGE unrecognized subcommand` (check the docs/help that suggest it).
+- 2026-12-12 grimble gaps (sent to frob):
+1. `grimble fmt` rewrites `verified_by manual because=` on a goal/scenario into a form that fails to parse (MDL000).
+2. `sorry` on a whole impl gives PLAN004 + PLAN005, never PLAN015 (contradicts grmb 15.3).
+3. Placeholder on a whole scenario still gives PLAN005.
+4. `grimble status --sorry` does not exist; PLAN015 is Error though docs say Warn.
+5. Unwritten V-model test is MDL005 error, not `planned` as grmb 8.3 says.
+6. V-model link to a goal or scenario is MDL006, so requirement rows and goals can only be paired via a shared test.
+7. PLAN006 (uncovered outcome arm) never fired.
+8. A scenario cannot chain steps of different systems.
