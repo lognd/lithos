@@ -8,7 +8,7 @@ Rule. A card is rationale, not a rule: the rule it motivates stands on its mecha
 
 ### B.1 Cards with no mined commit
 
-- B4.3 (RIOT@26b3583a "avoid the use of bitfield in periph" is title-only and shows the practice, not a bug); B5.2; B14.1; B16.4; B17.3 (AVR `TEMP` form); B20.3; B22.2; B34.2-B34.4, B34.6; B35.1; B36.1.
+- B4.3 (RIOT@26b3583a "avoid the use of bitfield in periph" is title-only and shows the practice, not a bug); B5.2; B14.1; B16.4; B17.3 (AVR `TEMP` form); B20.3; B22.2; B22.4; B34.2-B34.4, B34.6; B35.1; B36.1.
 - Pessimistic-default and evidence-discipline cards, each header saying so: B2.6, B3.9, B4.5, B7.5, B10.7, B10.8, B12.10-B12.13, B16.7-B16.10, B19.7, B19.8, B20.11-B20.15, B21.17-B21.20, B23.6, B23.7, B24.2, B25.4, B27.2, B27.3, B28.1, B28.2.
 - Symbolic engine, simulator and scenarios, transforms and the family literal rule: B11.6, B34.7-B34.20, B36.2-B36.8.
 

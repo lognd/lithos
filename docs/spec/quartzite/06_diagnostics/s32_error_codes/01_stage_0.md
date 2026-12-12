@@ -23,31 +23,17 @@
 | `Q03309 level_irq_unacked` | level-triggered line whose clearing action the handler never performs | error | 0 fact DB | 22.3 | row |
 | `Q03310 chain_type_mismatch` | arrow chain whose stages disagree on element type or rate | error | 0 fact DB | 22.1 | row |
 | `Q03501 pin_role_unavailable` | pin cannot carry the signal | error | 0 fact DB | 16.1 | row |
-| `Q03502 elec_push_pull_contention` | two push-pull drivers on one net | error | 0 fact DB | 16.3 | row |
-| `Q03503 elec_open_drain_no_pull_up` | open-drain net with no pull-up | error | 0 fact DB | 16.3 | row |
 | `Q03504 elec_pull_up_and_down` | pull-up and pull-down both enabled | error | 0 fact DB | 16.3 | row |
 | `Q03505 elec_internal_pull_redundant` | internal pull on a net with an external pull | error | 0 fact DB | 16.3 | row |
-| `Q03506 elec_net_over_pin_voltage` | net voltage above a pin's io_voltage max | error | 0 fact DB | 16.3 | row |
-| `Q03507 elec_output_over_input_voltage` | MCU output into a part input with lower io_voltage | error | 0 fact DB | 16.3 | row |
-| `Q03508 elec_led_pin_current_exceeded` | LED current above the pin source limit | error | 0 fact DB | 16.3 | row |
-| `Q03509 elec_led_if_max_exceeded` | LED current above the LED's If max | error | 0 fact DB | 16.3 | row |
-| `Q03510 elec_port_current_exceeded` | total port current above package limit | error | 0 fact DB | 16.3 | row |
 | `Q03511 elec_spi_mode_unproducible` | SPI (idle, sample) pair the master cannot produce | error | 0 fact DB | 12.3, 16.3 | row |
 | `Q03512 elec_spi_clock_above_max` | SPI clock above a slave's max | error | 0 fact DB | 16.3 | row |
 | `Q03513 elec_spi_cs_polarity_mismatch` | SPI CS polarity disagrees with the pin's polarity | error | 0 fact DB | 16.3 | row |
 | `Q03514 elec_setup_violation` | setup violated at the slave | error | 0 fact DB | 16.3, 16.4 | row |
-| `Q03515 elec_i2c_address_collision` | I2C address collision on one bus | error | 0 fact DB | 16.3 | row |
 | `Q03516 elec_i2c_speed_above_part_max` | I2C speed above a part's max | error | 0 fact DB | 16.3 | row |
 | `Q03517 elec_bus_rise_time` | bus rise time above the mode limit | error | 0 fact DB | 16.4 | row |
 | `Q03518 elec_analog_net_digital_output` | analog net also used as a digital output | error | 0 fact DB | 16.3 | row |
 | `Q03519 elec_analog_net_digital_buffer_on` | digital input buffer left on for an analog net | error | 0 fact DB | 16.3 | row |
-| `Q03520 elec_adc_input_overvoltage` | over-voltage into an ADC input | error | 0 fact DB | 16.3 | row |
-| `Q03521 elec_gate_drive_below_rating` | gate drive below the FET's rds_on rating voltage | error | 0 fact DB | 16.3 | row |
-| `Q03522 elec_gate_ringing` | gate net ringing (Q above limit) | error | 0 fact DB | 16.4 | row |
-| `Q03524 elec_rail_droop` | rail droop out of limit on a load step | error | 0 fact DB | 16.4 | row |
-| `Q03525 elec_ldo_stability` | LDO/ESR stability window violated | error | 0 fact DB | 16.4 | row |
 | `Q03526 elec_hold_violation` | hold violated at the slave | error | 0 fact DB | 16.3, 16.4 | row |
-| `Q03527 elec_rail_settle` | rail settle time out of limit on a load step | error | 0 fact DB | 16.4 | row |
 | `Q03528 elec_digital_read_in_threshold_band` | digital read of a net whose interval reaches the Vil..Vih band with no .inside handling | error | 0 fact DB | 16.3, 31 | row |
 | `Q03529 elec_output_on_undeclared_pin` | MCU pin configured as output that the board lists in `no_connect` or covers only by its `unused` line | error | 0 fact DB | 16.3 | row |
 | `Q04201 sequence_await_unbounded` | await in a profile sequence without within | error | 0 fact DB | 18, 12.3 | row |
@@ -76,7 +62,6 @@
 | `Q07104 fact_unused_pin_policy_missing` | board lists unused pins and the program states no policy; write `unused pins: input pull_down \| analog` beside `runtime { }` | error | 0 fact DB | 16.2 | row |
 | `Q07105 fact_effect_latency_missing` | effect after missing on a posted bus | error | 0 fact DB | 17.1 | row |
 | `Q07106 fact_enables_set_missing` | interrupt-enable field without an enables set | error | 0 fact DB | 20.2 | row |
-| `Q07107 fact_fet_rds_on_rating_missing` | FET without an rds_on at rating | error | 0 fact DB | 16.3 | row |
 | `Q07108 fact_sequence_bundle_missing` | windowed sequence without a bundle | error | 0 fact DB | 18 | row |
 | `Q07109 fact_error_set_always_empty` | error set empty on every covered part | error | 0 fact DB | 23.1, 23.4 | row |
 | `Q07110 fact_condition_masked_by_missing` | condition member of an or_of set without masked_by | error | 0 fact DB | 22.3 | row |
@@ -102,7 +87,6 @@
 | `Q07209 decision_spi_bit_order_missing` | SPI part with several legal bit orders and none written | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07210 decision_spi_word_missing` | SPI part with several legal word sizes and none written | error | 0 fact DB | 12.4, 19.1 | row |
 | `Q07211 decision_tx_queue_missing` | USART take without tx_queue: | error | 0 fact DB | 19.1 | row |
-| `Q07212 decision_net_parasitics_missing` | net needed by a second-order check without l_trace or a waiver | error | 0 fact DB | 16.4 | row |
 | `Q07214 decision_search_objective_missing` | profile search with several legal solutions and no stated objective | error | 0 fact DB | 29 | row |
 | `Q07215 decision_adc_alias_margin_missing` | alias check with no alias_margin clause while policy.adc.alias_margin is unset | error | 0 fact DB | 12.2, 27.5 | row |
 | `Q07216 decision_startup_identity_missing` | startup identity undecided, or `check` over a board with `identity: none` or no `identity:` line; write `policy { startup.identity: check }` where the board states a `strap` or `otp` identity, else `startup.identity: unchecked assumed(because: "..", expires: "..")` | error | 0 fact DB | 16.2 | row |
@@ -111,3 +95,5 @@
 | `Q08103 release_panic_step_missing` | panic-injection step missing | error | 0 fact DB | 23.3, 28 | row |
 | `Q08104 lock_level_invalid` | `.locked(level: n)` with `n` not 1 or 2 | error | 0 fact DB | 26 | row |
 | `Q08105 lock_step_missing` | release variant with `debug: .locked` and no `provision { lock: after bench }` entry, or a `.locked` policy whose `--release` build resolves to the default build | error | 0 fact DB | 26 | row |
+
+Retired from this table (N14-Q149; 16.3: the board ERC rows are cuprite's): `Q03502 elec_push_pull_contention`, `Q03503 elec_open_drain_no_pull_up`, `Q03506 elec_net_over_pin_voltage`, `Q03507 elec_output_over_input_voltage`, `Q03508 elec_led_pin_current_exceeded`, `Q03509 elec_led_if_max_exceeded`, `Q03510 elec_port_current_exceeded`, `Q03515 elec_i2c_address_collision`, `Q03520 elec_adc_input_overvoltage`, `Q03521 elec_gate_drive_below_rating`, `Q03522 elec_gate_ringing`, `Q03524 elec_rail_droop`, `Q03525 elec_ldo_stability`, `Q03527 elec_rail_settle`, `Q07107 fact_fet_rds_on_rating_missing`, `Q07212 decision_net_parasitics_missing`; each successor is listed under Retired numbers in [00_intro_and_rules.md](00_intro_and_rules.md).
