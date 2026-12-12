@@ -1,8 +1,8 @@
 version = 1
 
 [rules.DOC003]
-reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and many are not reachable by links from docs/spec/README.md. frob reads git-tracked paths for DOC003/DOC007, so the spec findings are baselined; docs outside docs/spec stay gated"
-ticket = "~QF1R0P0"
+reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and 136 are not reachable by links from docs/spec/README.md. [check] exclude does not reach these repo-scope relay rules (frob reads git-tracked paths for DOC003/DOC007), so the spec findings are baselined; docs outside docs/spec stay gated"
+ticket = "~V69TR2Y"
 findings = [
   "00a4e8d88e1b05f88e6263ec34d6e297ee88be0ea7949f56c129bd9900744932",
   "01cf4a64151efb6b80bd895dd7d6eaa969c31e096afb878315ae143e212d469c",
@@ -352,8 +352,8 @@ findings = [
 ]
 
 [rules.DOC007]
-reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and many are not reachable by links from docs/spec/README.md. frob reads git-tracked paths for DOC003/DOC007, so the spec findings are baselined; docs outside docs/spec stay gated"
-ticket = "~QF1R0P0"
+reason = "docs/spec is the imported normative handoff (r51), edited only through decision rows; its pages carry no Status line and 136 are not reachable by links from docs/spec/README.md. [check] exclude does not reach these repo-scope relay rules (frob reads git-tracked paths for DOC003/DOC007), so the spec findings are baselined; docs outside docs/spec stay gated"
+ticket = "~V69TR2Y"
 findings = [
   "0215e2b4bea94cc59cf06ab0e5a0d00f895c92743328ceeb33cfd06139c70674",
   "05c6353a970cfa0f85a243f02f6fb6266a9f9d315b5444341cdc5c84dcd4eee6",

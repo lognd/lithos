@@ -1,5 +1,4 @@
 ### 20.6 Program modes
-
 Status: current
 
 A program mode is a named state of the whole program that says which contexts are released. A program with no `mode` block has the one implicit mode `run`, entered when startup returns (S5 of 20.0). The implicit mode is named only as a `budget { duty: }` key, and a program with a `mode` block has no implicit mode.
