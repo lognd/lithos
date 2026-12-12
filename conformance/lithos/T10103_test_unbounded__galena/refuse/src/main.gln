@@ -1,0 +1,4 @@
+module blink(led: out bool) on sys { state t: u4 wrap = 0; t +%= 1; led = t[3:3] == 0b1; }
+test toggles for blink runs [sim] {
+    expect rises: count(led.rose()) in 1..=10;    // no within, no duration, no finite drive
+}
