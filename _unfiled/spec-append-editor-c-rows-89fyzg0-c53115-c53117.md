@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-12T23:11:43Z"
-updated = "2026-12-12T23:11:43Z"
+updated = "2026-12-12T23:11:55Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "crates/regolith/regolith-diag/tests/registry.rs"]
 
 [[acceptance]]
