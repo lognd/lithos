@@ -2,7 +2,8 @@
 id = "01M9P7ASQH034E6F52XWJRGM1H"
 title = "regolith-syntax: stage 2 expressions, precedence, R101xx/R102xx refusals"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
