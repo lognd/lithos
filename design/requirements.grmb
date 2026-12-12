@@ -1,0 +1,236 @@
+grimble = "2";
+part of lithos;
+
+/// V-model of lithos. Left side: needs (level requirements) and their testable rows (requirement_spec);
+/// middle: the spec design sections (system_spec); the code model (design/model.grmb) adds component_design.
+/// Right side: every requirement_spec names its verifying test with verified_by. No lithos test exists yet. grmb 8.3
+/// says such a clause is `planned`; grimble 0.533.4 instead reports MDL005 on a vmodel (it is `planned` only on
+/// planning entities), so each unwritten test shows as one MDL005 finding here: visible and countable, but under the
+/// wrong rule id (frob gap, reported). Needs are accepted when every requirement_spec that satisfies them has
+/// evidence (frob's own convention, design/requirements.grmb). The derived V-model of grmb 13.3 adds the use cases:
+/// actor goal = requirements, scenario = system_spec, impl = component_design; their unwritten tests are PLAN005 and
+/// their unwritten code is the whole-body `sorry` impls. A requirement_spec row and the goal it tests name the same
+/// test selector; a vmodel link to a planning entity (`refines lithos_product.designer.join_ledger`) is MDL006 in
+/// grimble 0.533.4 although grmb 4.5 allows it (frob gap, reported).
+/// Sources: docs/spec/lithos/01_overview, 13_compiler/13_9, 14_implementation_plan/14_5 (toolchain 0.1 slice: cuprite + quartzite).
+vmodel need_one_ledger {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1395-the-join";
+  manual because="One workspace join (`lithos check`) records every claim of every product with its outcome and grade. Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+vmodel need_owner_proves {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1392-the-seams";
+  manual because="A fact crosses a product line only as a typed, hashed carry, and a row one product publishes is proved only by the product it names; a forged, stale or cyclic proof is refused. Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+vmodel need_plain_outputs {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
+  manual because="Every emitted artefact (C, link script, KiCad netlist, SystemVerilog) builds without lithos. Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+vmodel need_reproducible {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md#bit-reproducibility";
+  manual because="The same inputs give the same record streams and verdicts on every run and on both gated hosts. Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+vmodel need_slice_acceptance {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1451-why-this-slice-u-d38";
+  manual because="The BLDC inverter slice is the acceptance test of the handoff: slice 1 (toolchain 0.1, cuprite + quartzite) and slice 2 (0.2, galena, hematite, fluorite). Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+vmodel need_unknowns_visible {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/01_overview/1_7_starting_a_new_design.md#the-forms-for-not-known-yet";
+  manual because="Every not-yet-known fact is written, graded and counted (open obligations, sketch, placeholder), passes plain check and is refused at release. Accepted when every requirement_spec that satisfies it has evidence.";
+}
+
+/// cuprite 7.20 and lithos 1.6: `cup export kicad` writes a netlist KiCad reads, and `cup check --compare kicad_pcb` reports the transcription diff (slices 1 and 2 run it).
+vmodel r_board_interchange {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
+  verified_by "crates/cuprite/cup/tests/it/interchange.rs::compare_kicad_pcb_reports_a_moved_pad_net";
+  verified_by "crates/cuprite/cup/tests/it/interchange.rs::export_kicad_netlist_parses_in_kicad";
+  satisfies need_plain_outputs;
+}
+
+/// quartzite: `qz build` emits plain C, link script and map that build with the pinned cc and no lithos.
+vmodel r_firmware_plain_c {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
+  verified_by "crates/quartzite/qz/tests/it/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
+  satisfies need_plain_outputs;
+}
+
+/// 14.5.6 out_1: `lithos check` on the slice as written exits 0 with open_obligations 11 and the ledger rows of the table.
+vmodel r_out_1 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written";
+  satisfies need_one_ledger;
+  satisfies need_slice_acceptance;
+  satisfies need_unknowns_visible;
+}
+
+/// out_2: raising the PWM clamp to 95% refutes `C53701 settle_window` for both duty_max rows, prover quartzite.
+vmodel r_out_2 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_2_raised_clamp_refutes_settle_window";
+  satisfies need_owner_proves;
+  satisfies need_slice_acceptance;
+}
+
+/// out_3: a hand-written Proof@1 in derived/ is `R26204 proof_hand_written`; a moved hard_fault bound re-derives its proof in the same run (K33).
+vmodel r_out_3 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_3_hand_written_proof_r26204";
+  satisfies need_owner_proves;
+  satisfies need_slice_acceptance;
+}
+
+/// out_4: a dead time written as a function of duty_max_allowed is `R26205 carry_cycle` (K36); no proof in the loop is evaluated.
+vmodel r_out_4 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_4_carry_cycle_r26205";
+  satisfies need_owner_proves;
+  satisfies need_slice_acceptance;
+}
+
+/// out_5: `lithos test --level sim firmware` passes current_step on host; `--accept` writes the golden line; a second run compares and passes.
+vmodel r_out_5 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step";
+  satisfies need_slice_acceptance;
+}
+
+/// out_6: identify with three serials narrows csa_settle and republishes duty_max_allowed 0.951; two serials is `R26331 fit_serials_short`.
+vmodel r_out_6 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_two_serials_is_r26331";
+  satisfies need_slice_acceptance;
+}
+
+/// out_7: `lithos check --release --readonly` exits 1, the eleven open rows are errors, release.lart records verdict refused(R26301 export_unproved).
+vmodel r_out_7 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly";
+  satisfies need_slice_acceptance;
+  satisfies need_unknowns_visible;
+}
+
+/// out_8: out_1..out_7 twice per gated host give identical record streams (dated fields masked); exits and ledger entries equal across hosts.
+vmodel r_out_8 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams";
+  satisfies need_reproducible;
+  satisfies need_slice_acceptance;
+}
+
+/// 13.9.6: each single edit at a seam gives the stated refusal (settle_window, panic_path_slow, carry_cycle, conductance_not_lower, ...). Toolchain 0.2 (needs galena, hematite, fluorite).
+vmodel r_seam_edits {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1396-edits-at-the-seams";
+  verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::each_seam_edit_gives_its_refusal";
+  satisfies need_owner_proves;
+}
+
+/// The join of 13.9.5 over all six facets prints the stated ledger and exits 1 on the three design refusals; toolchain 0.2.
+vmodel r_six_facet_join {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1395-the-join";
+  verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::join_prints_the_ledger_and_exits_1";
+  satisfies need_one_ledger;
+}
+
+/// 14.5.7 slice 2 (toolchain 0.2): galena, hematite and fluorite close the rows slice 1 leaves open; the esc_a release verdict is passed.
+vmodel r_slice_2 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1457-slice-2-toolchain-02";
+  verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_a_release_verdict_passed";
+  verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_f_heartbeat_and_window_rows_proved";
+  satisfies need_owner_proves;
+  satisfies need_slice_acceptance;
+}
+
+vmodel spec_claim_ir {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/13_compiler/13_7_claim_ir.md#137-the-claim-ir-and-the-obligation-graph";
+  satisfies r_out_1;
+  satisfies r_out_3;
+  satisfies r_out_4;
+}
+
+vmodel spec_determinism {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md#the-eight-inputs";
+  satisfies r_out_8;
+}
+
+vmodel spec_exit_classes {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#exit-codes-and-machine-output";
+  satisfies r_out_1;
+  satisfies r_out_2;
+  satisfies r_out_7;
+}
+
+vmodel spec_seams {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1392-the-seams";
+  satisfies r_out_2;
+  satisfies r_out_3;
+  satisfies r_out_4;
+  satisfies r_seam_edits;
+}
+
+vmodel spec_slice_fixtures {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1455-fixture-constraints";
+  satisfies r_out_1;
+  satisfies r_out_5;
+  satisfies r_out_6;
+}
+
+vmodel spec_stages {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1393-what-each-compiler-does-with-the-stages";
+  satisfies r_six_facet_join;
+  satisfies r_slice_2;
+}

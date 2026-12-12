@@ -1605,7 +1605,7 @@ contract ic_frontend {
 
 /// IC-HASH: the frozen public shape of regolith-hash (14.4.3; IC-x bumps per 14.4.2).
 contract ic_hash {
-  shape "crates/regolith/regolith-hash/src/lib.rs";
+  shape "crates/regolith/regolith-hash/src/k8.rs::k8_hash";
   attr owner_task = "T04";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }

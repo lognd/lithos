@@ -1,0 +1,103 @@
+grimble = "2";
+part of lithos;
+
+/// quartzite (`qz`): MCU firmware. Toolchain 0.1 (slice 1). Sources: lithos 1.6 step 4, 13.9.3, 14.5.4; quartzite s21, s23, s28, s29.
+system quartzite_product;
+
+system quartzite_product {
+  ambient terminate {
+    verified_by "crates/quartzite/qz/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+  }
+}
+
+/// An engineer who writes quartzite programs against a board revision (`use cuprite:<board>@<rev>.board_netlist as board;`).
+actor firmware_engineer : human;
+
+goal firmware_engineer {
+  build_image requires prove_board_rows {
+    verified_by "crates/quartzite/qz/tests/it/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
+  }
+  flash_image requires build_image {
+    verified_by "crates/quartzite/qz/tests/bench/flash.rs::flash_writes_the_slice_image_on_stm32g474";
+  }
+  prove_board_rows {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written";
+  }
+}
+
+/// `qz build`: stages 4-9, emits C for the pinned cc, links, runs the binary verifier, writes LoweringManifest@1 and Register@1.
+step firmware_engineer.runs_qz_build : { ok, design_refusal, tool_defect };
+
+/// `qz check`: binds the board and regmap carries (stages 0-2), builds the context graph with response-time analysis (stage 3), returns Proof@1 for every row naming it as prover.
+step firmware_engineer.runs_qz_check : { ok, design_refusal };
+
+/// `qz flash`: writes a released image to a target; `M00114 flash_failed` is exit 2.
+step firmware_engineer.runs_qz_flash : { ok, design_refusal, infrastructure };
+
+step system.binds_board_carries;
+
+step system.builds_context_graph;
+
+step system.emits_and_links_c;
+
+/// settle_window, dead_time and panic_path proofs for the esc_a rows; regen_latency stays open in slice 1 (`C53723 regen_latency_unproved`).
+step system.returns_row_proofs;
+
+step system.verifies_binary;
+
+step system.writes_target;
+
+scenario build_the_esc_image realizes firmware_engineer.build_image {
+  firmware_engineer.runs_qz_build => {
+    design_refusal => end err(design_refused);
+    ok             => system.emits_and_links_c
+       -> system.verifies_binary
+       -> end ok;
+    tool_defect    => end err(tool_defect);
+  }
+  verified_by "crates/quartzite/qz/tests/it/build.rs::binary_verifier_mismatch_is_tool_defect" for firmware_engineer.runs_qz_build.tool_defect;
+  verified_by "crates/quartzite/qz/tests/it/build.rs::bringup_profile_at_release_is_q10002" for firmware_engineer.runs_qz_build.design_refusal;
+  verified_by "crates/quartzite/qz/tests/it/build.rs::emitted_c_builds_with_the_pinned_cc_alone" for firmware_engineer.runs_qz_build.ok;
+}
+
+scenario flash_the_esc_image realizes firmware_engineer.flash_image {
+  firmware_engineer.runs_qz_flash => {
+    design_refusal => end err(design_refused);
+    infrastructure => end err(retry_after_repair);
+    ok             => system.writes_target
+       -> end ok;
+  }
+  verified_by "crates/quartzite/qz/tests/bench/flash.rs::flash_without_a_probe_is_m00114_exit_2" for firmware_engineer.runs_qz_flash.infrastructure;
+  verified_by "crates/quartzite/qz/tests/bench/flash.rs::flash_writes_the_slice_image_on_stm32g474" for firmware_engineer.runs_qz_flash.ok;
+  verified_by "crates/quartzite/qz/tests/it/flash.rs::flash_of_an_unreleased_image_is_refused" for firmware_engineer.runs_qz_flash.design_refusal;
+}
+
+scenario prove_the_esc_rows realizes firmware_engineer.prove_board_rows {
+  firmware_engineer.runs_qz_check => {
+    design_refusal => end err(design_refused);
+    ok             => system.binds_board_carries
+       -> system.builds_context_graph
+       -> system.returns_row_proofs
+       -> end ok;
+  }
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written" for firmware_engineer.runs_qz_check.ok;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_2_raised_clamp_refutes_settle_window" for firmware_engineer.runs_qz_check.design_refusal;
+}
+
+impl firmware_engineer.runs_qz_build for * sorry because = "qz build not written" ticket = "T23";
+
+impl firmware_engineer.runs_qz_check for * sorry because = "qz binary not written" ticket = "T21";
+
+impl firmware_engineer.runs_qz_flash for * sorry because = "qz flash not written" ticket = "T23";
+
+impl system.binds_board_carries for * sorry because = "quartzite-front stage 0-2 bindings not written" ticket = "T21";
+
+impl system.builds_context_graph for * sorry because = "quartzite-mid stage 3 and regolith-sched not written" ticket = "T22";
+
+impl system.emits_and_links_c for * sorry because = "quartzite-emit not written" ticket = "T23";
+
+impl system.returns_row_proofs for * sorry because = "quartzite prover roles not written" ticket = "T22";
+
+impl system.verifies_binary for * sorry because = "quartzite-emit binary verifier not written" ticket = "T23";
+
+impl system.writes_target for * sorry because = "qz flash not written" ticket = "T23";
