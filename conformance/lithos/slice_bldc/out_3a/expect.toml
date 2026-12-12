@@ -1,0 +1,50 @@
+# case: conformance/lithos/slice_bldc/out_3a/
+# lithos 14.5.6 out_3a: the forged proof file of edits.patch. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 1
+build = "python3 -I prep.py base"
+
+[run]
+verb = "check"
+args = []
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.mcu"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[diagnostic]]
+code = "R26204"
+slug = "proof_hand_written"
+count = 1
+level = "error"
+message_contains = ["proof.thermal_intent.temp_assumed.mcu.lart"]
+witness = {}
+
+[[diagnostic]]
+code = "C53723"
+slug = "regen_latency_unproved"
+subject = "cuprite:esc_a.progress.vbus_clamp"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "R26301"
+slug = "export_unproved"
+subject = "cuprite:esc_a.phase_limit"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+count = 9
+level = "report"
+message_contains = []
+witness = {}

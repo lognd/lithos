@@ -10,4 +10,4 @@ at = "src/board.cup:12:15"
 message_contains = ["tvs", "load_dump_5b"]
 witness = { event = "load_dump_5b", part = "tvs" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

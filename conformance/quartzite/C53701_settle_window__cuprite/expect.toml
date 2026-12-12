@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53701_settle_window__cuprite/
+schema = 1
+code = "C53701"
+slug = "settle_window"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:2:55"
+message_contains = ["carrier_mismatch", "center", "edge"]
+witness = { note = "carrier_mismatch" }
+[accept]
+allow = ["C53722", "C53724", "C53808"]

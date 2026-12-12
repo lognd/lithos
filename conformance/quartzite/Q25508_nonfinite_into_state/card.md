@@ -7,10 +7,10 @@ void on_setpoint(const float q[4]) { slerp(q_ref, q_ref, q, 0.1f); }   // a NaN 
 ```
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
-task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: Quat<ieee f32> from the bus
-    state q_ref: Quat<f32> = .identity;
+task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
+    state q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    q_ref = slerp(q_ref, m.att, 0.1);
+    q_ref = slerp(q_ref, m.att, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
 ```
@@ -19,10 +19,10 @@ Expected: `Q25508 nonfinite_into_state`, layer: quartzite stage 2 (THIR, typed: 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 task setpoint(cmd: Latest<QuatMsg>) {
-    state q_ref: Quat<f32> = .identity;
+    state q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    let a = m.att.to(Quat<f32>, .check) orelse return;   // the trust-boundary gate (5 item 3)
-    q_ref = slerp(q_ref, a, 0.1);
+    let a = m.att.to(rot3<f32, repr: quat>, .check) orelse return;   // the trust-boundary gate (5 item 3)
+    q_ref = slerp(q_ref, a, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
 ```

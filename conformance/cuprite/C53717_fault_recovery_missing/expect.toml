@@ -9,4 +9,4 @@ at = "src/board.cup:11:5"
 message_contains = ["drv", "latched", "fault_recovery"]
 witness = { part = "drv", fault = "VDS_OCP" }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
