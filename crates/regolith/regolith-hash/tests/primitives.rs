@@ -173,14 +173,19 @@ fn cn_round_trip_property() {
 }
 
 #[test]
-fn cn_extremes() {
+fn cn_large_and_plain() {
     let big = "123456789012345678901234567890123456789";
     assert_eq!(to_canonical(&from_canonical(big).unwrap()), big);
+    assert_eq!(to_canonical(&Exact::ratio(-7, 1).unwrap()), "-7");
+    assert_eq!(to_canonical(&Exact::ratio(1, 80).unwrap()), "0.0125");
+}
+
+#[test]
+fn cn_pi_power_limits() {
     let x = from_canonical("-1/3*pi^-32768").unwrap();
     assert_eq!(x.pi_pow(), -32768);
     assert!(from_canonical("1*pi^32768").is_err());
-    assert_eq!(to_canonical(&Exact::ratio(-7, 1).unwrap()), "-7");
-    assert_eq!(to_canonical(&Exact::ratio(1, 80).unwrap()), "0.0125");
+    assert_eq!(to_canonical(&x), "-1/3*pi^-32768");
 }
 
 #[test]

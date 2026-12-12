@@ -2,21 +2,11 @@
 
 use std::fmt;
 
+use crate::error::TextError;
+
 /// A SHA-256 digest. `Ord` is raw byte order (the K8 `computed_from` sort).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Sha256(pub [u8; 32]);
-
-/// A hex digest that is not 64 lower-case hex digits (optionally after `sha256:`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HexError(pub String);
-
-impl fmt::Display for HexError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "not a sha256 hex digest: {:?}", self.0)
-    }
-}
-
-impl std::error::Error for HexError {}
 
 impl Sha256 {
     /// The 64 lower-case hex digits.
@@ -38,10 +28,10 @@ impl Sha256 {
     /// Parse 64 lower-case hex digits, with or without the `sha256:` prefix.
     ///
     /// # Errors
-    /// `HexError` for any other text (upper case included: the carry spelling is lower case).
-    pub fn from_hex(s: &str) -> Result<Sha256, HexError> {
+    /// `TextError::NotHex` for any other text (upper case included: the carry spelling is lower case).
+    pub fn from_hex(s: &str) -> Result<Sha256, TextError> {
         let hex = s.strip_prefix("sha256:").unwrap_or(s).as_bytes();
-        let err = || HexError(s.to_owned());
+        let err = || TextError::NotHex(s.to_owned());
         if hex.len() != 64 {
             return Err(err());
         }

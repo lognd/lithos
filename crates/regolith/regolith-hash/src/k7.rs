@@ -1,8 +1,7 @@
 //! The CANON K7 semantic-hash S-expression: the K7 Tag table leaves and nodes, the byte
 //! encoding `enc` (S-Q281) and `hash = sha256(lp("lithos.k7.sexp") enc(root))`.
 
-use std::fmt;
-
+use crate::error::TextError;
 use crate::sha256::{Sha256, sha256};
 
 /// The K7 domain tag.
@@ -37,27 +36,6 @@ pub enum Sexp {
         children: Vec<Sexp>,
     },
 }
-
-/// A text S-expression that does not read (the vector notation, `(bin (op "+") ..)`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SexpTextError {
-    /// Byte offset of the fault.
-    pub at: usize,
-    /// What was wrong.
-    pub what: &'static str,
-}
-
-impl fmt::Display for SexpTextError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "s-expression text invalid at byte {}: {}",
-            self.at, self.what
-        )
-    }
-}
-
-impl std::error::Error for SexpTextError {}
 
 impl Sexp {
     /// A leaf.
@@ -139,8 +117,8 @@ impl Sexp {
     /// Read the vector notation (the inverse of `to_text`).
     ///
     /// # Errors
-    /// `SexpTextError` for malformed text, a leaf tag used as a node or a node tag given a payload.
-    pub fn parse_text(s: &str) -> Result<Sexp, SexpTextError> {
+    /// `TextError::Sexp` for malformed text, a leaf tag used as a node or a node tag given a payload.
+    pub fn parse_text(s: &str) -> Result<Sexp, TextError> {
         let mut r = Reader {
             b: s.as_bytes(),
             i: 0,
@@ -174,11 +152,11 @@ struct Reader<'a> {
 }
 
 impl Reader<'_> {
-    fn err(&self, what: &'static str) -> SexpTextError {
-        SexpTextError { at: self.i, what }
+    fn err(&self, what: &'static str) -> TextError {
+        TextError::Sexp { at: self.i, what }
     }
 
-    fn expect(&mut self, c: u8, what: &'static str) -> Result<(), SexpTextError> {
+    fn expect(&mut self, c: u8, what: &'static str) -> Result<(), TextError> {
         if self.b.get(self.i) == Some(&c) {
             self.i += 1;
             Ok(())
@@ -187,7 +165,7 @@ impl Reader<'_> {
         }
     }
 
-    fn sexp(&mut self) -> Result<Sexp, SexpTextError> {
+    fn sexp(&mut self) -> Result<Sexp, TextError> {
         self.expect(b'(', "expected '('")?;
         let start = self.i;
         while let Some(&c) = self.b.get(self.i) {
@@ -229,7 +207,7 @@ impl Reader<'_> {
         Ok(Sexp::Node { tag, children })
     }
 
-    fn string(&mut self) -> Result<String, SexpTextError> {
+    fn string(&mut self) -> Result<String, TextError> {
         self.expect(b'"', "expected '\"'")?;
         let mut out = Vec::new();
         loop {

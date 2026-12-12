@@ -8,13 +8,15 @@
 //! parsing a `.lart` file into the projection PJ is `regolith-carry`.
 
 mod cn;
+mod error;
 mod jcs;
 mod k7;
 mod k8;
 mod sha256;
 
-pub use cn::{CnError, from_canonical, to_canonical};
+pub use cn::{from_canonical, to_canonical};
+pub use error::TextError;
 pub use jcs::{CanonValue, canonical_json};
-pub use k7::{K7_DOMAIN_TAG, LEAF_TAGS, Sexp, SexpTextError, is_leaf_tag, k7_hash};
+pub use k7::{K7_DOMAIN_TAG, LEAF_TAGS, Sexp, is_leaf_tag, k7_hash};
 pub use k8::{k8_hash, len_prefixed};
-pub use sha256::{HexError, Sha256, sha256};
+pub use sha256::{Sha256, sha256};

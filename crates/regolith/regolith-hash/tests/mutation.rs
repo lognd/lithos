@@ -66,13 +66,15 @@ fn k8_computed_from_order_is_irrelevant_but_membership_is_not() {
 }
 
 #[test]
-fn k8_length_prefix_separates_parts() {
+fn k8_length_prefix_separates_type_and_body() {
     // Moving a byte across the a|b boundary keeps the concatenation and must move the hash.
     let h1 = k8_hash("Register@1", b"{}", &[]);
-    let h2 = k8_hash("Register@1{", b"}", &[]);
-    let h3 = k8_hash("Register@", b"1{}", &[]);
-    assert_ne!(h1, h2);
-    assert_ne!(h1, h3);
+    assert_ne!(h1, k8_hash("Register@1{", b"}", &[]));
+    assert_ne!(h1, k8_hash("Register@", b"1{}", &[]));
+}
+
+#[test]
+fn k8_length_prefix_separates_body_and_computed_from() {
     // A body that ends in a hash's bytes is not a computed_from entry.
     let x = sha256(b"x");
     let mut b = b"{}".to_vec();
@@ -218,9 +220,8 @@ fn cn_mutations_of_every_published_spelling_are_refused() {
             if e == c {
                 continue;
             }
-            match from_canonical(&e) {
-                Err(_) => {}
-                Ok(y) => panic!("{e:?} accepted as {} (from {c:?}, {x:?})", to_canonical(&y)),
+            if let Ok(y) = from_canonical(&e) {
+                panic!("{e:?} accepted as {} (from {c:?}, {x:?})", to_canonical(&y));
             }
         }
     }
