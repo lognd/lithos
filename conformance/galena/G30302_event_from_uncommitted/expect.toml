@@ -1,0 +1,11 @@
+schema = 1
+code = "G30302"
+slug = "event_from_uncommitted"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:4:15"
+message_contains = ["regs.top", "commit at"]
+witness = {}
+[accept]
+allow = []

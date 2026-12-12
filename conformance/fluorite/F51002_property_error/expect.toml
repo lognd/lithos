@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51002_property_error/
+schema = 1
+code = "F51002"
+slug = "property_error"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:10:5"
+message_contains = ["cw", "mu", "NotConverged"]
+witness = { medium = "cw", error = "NotConverged" }
+[accept]
+allow = []

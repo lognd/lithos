@@ -1,0 +1,44 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+
+assembly bracket_edit {
+    boundary {
+        temp_op: -20degC..=60degC source "ICD r2",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 2 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row al-6061-t6 r2 (assumed)" }
+    material st: Alloy from mat.steel_4140_qt_bar { condition: .qt, product_form: .bar, thickness: 0mm..=50mm,
+        valid: { temp: -60degC..=200degC },
+        cte: 11.0[ppm/K]..=12.5[ppm/K] basis .min_spec source "shop row 4140-qt r1 (assumed)" }
+
+    part brk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum base: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum top: Plane { parallel: base, dist(base): +18mm +/- 0.05mm }      // was +12mm
+        datum boss: Axis { perpendicular: base, d: 8mm +/- H7, made_by: .ream }
+        body: feldspar.cad.step("cad/brk.step", units: .mm, shape_tol: 0.01mm) on skeleton;
+    }
+    part lid: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum rim: Plane in frame.base { normal: -z }
+        datum inner: Plane { parallel: rim, dist(rim): +25mm +/- 0.1mm }
+        body: feldspar.cad.step("cad/lid.step", units: .mm, shape_tol: 0.01mm) on skeleton;
+    }
+    part pin: Solid {
+        material: st, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_f, process: any_of(acme.cnc_lathe),
+        datum shank: Axis in frame.base { d: 8mm +/- f7 }
+        body: cylinder(axis: shank, l: 20mm) on skeleton;
+    }
+
+    fit pin_in_boss: Clearance over boundary.temp_op { hole: brk.boss, shaft: pin.shank }
+    mate lid_brk: Fixed { a: lid.rim, b: brk.base, paths: [stack], align: 0mm +/- 0.05mm source "lid rim set flush with the base plane on assembly fixture r1" }
+    mate pin_brk: Pinned { a: pin.shank, b: brk.boss, fit: pin_in_boss, paths: [load] }
+    stack lid_gap = gap(brk.top, lid.inner) along z in frame.base;
+    check lid_clear: stack(lid_gap) { require clear: lid_gap.wc.lo >= 0.5mm; }
+    check boss_fit: fit(pin_in_boss) { require runs_free: c_min >= 0.005mm over boundary.temp_op; }
+}

@@ -1,0 +1,8 @@
+module echo(a: bool at cap, q: out bool) on sys {
+    q = ff_sync#(stages: 2, dst: sys)(a, init: false, reset: dst);
+}
+test echo_t for echo runs [sim] {
+    wave seen = "a _/~~~~ ; q ___/~~";        // a at cap, q at sys
+    drive a: seq(false, true);
+    expect follows: q.wave matches seen;
+}

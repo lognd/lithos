@@ -1,0 +1,11 @@
+schema = 1
+code = "G50101"
+slug = "comb_depth_exceeded"
+emitter = "galena"
+stage = 5
+[[refuse]]
+at = "src/main.gln:1:100"
+message_contains = ["levels", "6"]
+witness = { limit = "6" }
+[accept]
+allow = []

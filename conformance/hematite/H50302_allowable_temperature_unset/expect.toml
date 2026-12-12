@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50302_allowable_temperature_unset/
+schema = 1
+code = "H50302"
+slug = "allowable_temperature_unset"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:31:9"
+message_contains = ["al.yield_strength", "2", "over boundary.temp_op"]
+witness = { check = "y", rows = 2 }
+[accept]
+allow = []

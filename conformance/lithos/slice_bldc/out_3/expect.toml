@@ -1,0 +1,23 @@
+# case: conformance/lithos/slice_bldc/out_3/
+# lithos 14.5.6 out_3. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 1
+
+[run]
+verb = "check"
+args = []
+
+[[ledger]]
+row = "cuprite:esc_a.temp_assumed.mcu"
+outcome = "unproved"
+cause = "no_prover(fluorite)"
+
+[[diagnostic]]
+code = "R26204"
+slug = "proof_hand_written"
+count = 1
+level = "error"
+message_contains = ["proof.thermal_intent.temp_assumed.mcu.lart"]
+witness = {}

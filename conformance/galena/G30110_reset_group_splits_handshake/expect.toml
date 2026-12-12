@@ -1,0 +1,11 @@
+schema = 1
+code = "G30110"
+slug = "reset_group_splits_handshake"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:8:13"
+message_contains = ["handshake", "sys_rst", "cap_rst"]
+witness = {}
+[accept]
+allow = []

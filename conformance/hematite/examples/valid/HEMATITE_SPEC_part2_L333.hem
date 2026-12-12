@@ -1,0 +1,39 @@
+use shop.example.materials as mat;     // material rows; origin .assumed, so each row read is one counted waiver
+use shop.example.process as acme;      // what the shop's machines hold
+use std.tol.iso;                // ISO 286 class tables (H7, f7) and ISO 2768 general classes
+
+assembly first {
+    boundary {
+        temp_op: -20degC..=60degC source "product spec 2.1",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row r2 (assumed)",
+        density: 2.66[g/cm^3]..=2.72[g/cm^3] basis .min_spec source "shop row r2 (assumed)" }
+
+    part brk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum bottom: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum top: Plane { parallel: bottom, dist(bottom): +12mm +/- 0.1mm, normal: z }
+        datum bore: Axis { perpendicular: bottom, pos: x = 20mm, pos: y = 15mm, d: 10mm +/- H7, made_by: .ream }
+        body: block(on: bottom, size: [40mm, 30mm, 12mm]) - cylinder(axis: bore, between: [bottom, top]) on skeleton;
+    }
+    part pin: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_lathe),
+        datum shank: Axis in frame.base { d: 10mm +/- f7 }
+        body: cylinder(axis: shank, l: 30mm) on skeleton;
+    }
+
+    fit pin_in_bore: Clearance over boundary.temp_op { hole: brk.bore, shaft: pin.shank }
+    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: [] }
+
+    check pin_fit: fit(pin_in_bore) {
+        require runs_free: c_min >= 0.005mm over boundary.temp_op;
+        require not_sloppy: c_max <= 0.050mm over boundary.temp_op;
+    }
+    check brk_mass: mass(brk) { require light: mass.wc.hi <= 40g; }
+}

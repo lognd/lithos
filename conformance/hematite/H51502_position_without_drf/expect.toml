@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51502_position_without_drf/
+schema = 1
+code = "H51502"
+slug = "position_without_drf"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:21:92"
+message_contains = ["blk.bore", "basic"]
+witness = { datum = "blk.bore" }
+[accept]
+allow = []

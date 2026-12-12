@@ -1,0 +1,3 @@
+module any_set#(w where w in 1..=64)(x: bits<w>, q: out bool) on sys {
+    q = x.any(empty: false);
+}

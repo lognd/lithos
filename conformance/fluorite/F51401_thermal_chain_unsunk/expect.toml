@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51401_thermal_chain_unsunk/
+schema = 1
+code = "F51401"
+slug = "thermal_chain_unsunk"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:12:13"
+message_contains = ["net", "sink"]
+witness = { net = "net" }
+[accept]
+allow = []

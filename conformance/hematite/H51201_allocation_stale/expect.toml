@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51201_allocation_stale/
+schema = 1
+code = "H51201"
+slug = "allocation_stale"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:21:5"
+message_contains = ["tol", "lithos derive --stale"]
+witness = { carry = "tol" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+schema = 1
+code = "P00206"
+slug = "adapter_tool_unlisted"
+emitter = "producer"
+stage = 0
+emitter_stage = 8
+[[refuse]]
+at = "src/main.gln:1:24"
+message_contains = ["vivado", "admit_attested"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50901_step_units_mismatch/
+schema = 1
+code = "H50901"
+slug = "step_units_mismatch"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:20:49"
+message_contains = ["cad/blk.step", "inch", ".mm"]
+witness = { file = "cad/blk.step", header = "inch", declared = ".mm" }
+[accept]
+allow = []

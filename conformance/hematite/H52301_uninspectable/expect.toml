@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52301_uninspectable/
+schema = 1
+code = "H52301"
+slug = "uninspectable"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:24:17"
+message_contains = ["t.e1.r_ok", "blk.rim.r"]
+witness = { claim = "t.e1.r_ok", quantity = "blk.rim.r" }
+[accept]
+allow = []

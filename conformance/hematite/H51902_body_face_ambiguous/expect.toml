@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51902_body_face_ambiguous/
+schema = 1
+code = "H51902"
+slug = "body_face_ambiguous"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:18:39"
+message_contains = ["blk.b", "s2,+,0", "s8,+,0"]
+witness = { datum = "blk.b", faces = ["s2,+,0", "s8,+,0"] }
+[accept]
+allow = []

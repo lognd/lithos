@@ -1,0 +1,18 @@
+# case: conformance/fluorite/F52008_obligation_unnamed/
+schema = 1
+code = "F52008"
+slug = "obligation_unnamed"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:9:9"
+message_contains = ["cuprite:t.temp_assumed.drv"]
+witness = { row = "cuprite:t.temp_assumed.drv" }
+[[refuse]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+at = "src/sys.flu:9:9"
+message_contains = ["cuprite:t.temp_assumed.drv"]
+witness = { row = "cuprite:t.temp_assumed.drv" }
+[accept]
+allow = []

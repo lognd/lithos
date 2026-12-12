@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51002_fea_convergence_missing/
+schema = 1
+code = "H51002"
+slug = "fea_convergence_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:5"
+message_contains = ["lug_fea", "convergence", "second mesh"]
+witness = { carry = "lug_fea", meshes = 1 }
+[accept]
+allow = []

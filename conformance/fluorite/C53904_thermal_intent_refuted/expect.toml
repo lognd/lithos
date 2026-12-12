@@ -1,0 +1,12 @@
+# case: conformance/fluorite/C53904_thermal_intent_refuted/
+schema = 1
+code = "C53904"
+slug = "thermal_intent_refuted"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/cool.flu:5:9"
+message_contains = ["cuprite:t.temp_assumed.q[0]", "drive"]
+witness = { row = "cuprite:t.temp_assumed.q[0]", state = "drive" }
+[accept]
+allow = []

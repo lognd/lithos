@@ -1,0 +1,9 @@
+module lane_select#(n: pos where n in 1..=64)(sel: int<0..=n - 1>, lanes: [n]u8, q: out u8) on sys {
+    q = lanes[sel];                       // n == 1: sel is a one-value range, zero-width, no ternary; sel cannot exceed n - 1
+}
+module any_set#(w: nat where w in 0..=64)(x: bits<w>, q: out bool) on sys {
+    q = x.any(empty: false);              // required because the domain contains 0
+}
+module low_half#(w: pos where w in 1..=32)(x: i<w>, q: out i<w - 1>) on sys {
+    // G22105 width_for_param: i<w - 1> is i<0> at w == 1, which is unrepresentable (stage 2 stops the build before the unassigned q is reported)
+}

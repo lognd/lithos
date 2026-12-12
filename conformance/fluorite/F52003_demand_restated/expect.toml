@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52003_demand_restated/
+schema = 1
+code = "F52003"
+slug = "demand_restated"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:25:9"
+message_contains = ["dp", "one place"]
+witness = { rule = "dp", row = "dp" }
+[accept]
+allow = []

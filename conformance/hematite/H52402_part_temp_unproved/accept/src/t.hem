@@ -1,0 +1,33 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part blk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { normal: -z }
+        datum b: Plane { parallel: a, dist(a): +10mm +/- 0.1mm }
+        body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
+    }
+    part sink: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum top: Plane in frame.base { pos: z = 0mm, normal: z }
+        datum bot2: Plane { parallel: top, dist(top): -8mm +/- 0.1mm }
+        body: block(on: top, size: [40mm, 30mm, 8mm]) on skeleton;
+    }
+    mate blk_sink: Fixed { a: blk.a, b: sink.top, paths: [heat],
+        contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
+                   interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
+    heat_path to_sink = from blk.b [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), blk_sink];
+    carry conductances: Conductances role value { to_sink: to_sink.conductance() }
+    part_temp blk: 0degC..=85degC proved_by fluorite:cool_t source "bracket design band r1";
+}

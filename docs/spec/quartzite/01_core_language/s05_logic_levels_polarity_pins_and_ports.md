@@ -52,9 +52,9 @@ Codes (stage 4, family 430): `Q43015 dead_time_missing`, `Q43016 pwm_rate_unrepr
 Example (a three-phase bridge with a chopper on one timer and a synchronised current ADC):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
-let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 100ns..=120ns);   // -> board.bridge_a.t_dead_ctl
-let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 100ns..=120ns);
-let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 100ns..=120ns);
+let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 95ns..=105ns);   // -> board.bridge_a.t_dead_ctl
+let ph_b = tim1.ch(2).pwm(out: board.g_bh, out_n: board.g_bl, dead_time: 95ns..=105ns);
+let ph_c = tim1.ch(3).pwm(out: board.g_ch, out_n: board.g_cl, dead_time: 95ns..=105ns);
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);
 ```

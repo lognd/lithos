@@ -1,0 +1,12 @@
+schema = 1
+code = "T20103"
+slug = "wave_args_unbound"
+emitter = "runner"
+stage = 2
+emitter_stage = 6
+[[refuse]]
+at = "src/main.gln:2:20"
+message_contains = ["Apb3.write", "paddr"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52501_required_field_missing/
+schema = 1
+code = "F52501"
+slug = "required_field_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:22:12"
+message_contains = ["cooler", "area"]
+witness = { element = "cooler", field = "area" }
+[accept]
+allow = []

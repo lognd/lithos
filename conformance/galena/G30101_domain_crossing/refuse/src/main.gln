@@ -1,0 +1,5 @@
+module ctl(go: bool at cap, q: out u8) on sys {
+    state r: u8 = 0;
+    if go { r = 1; }                          // path condition at cap, block on sys
+    q = r;
+}

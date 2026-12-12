@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52006_mate_not_in_system/
+schema = 1
+code = "H52006"
+slug = "mate_not_in_system"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:14"
+message_contains = ["m", "sys.mates.mezz9"]
+witness = { mate = "m", system_mate = "mezz9" }
+[accept]
+allow = []

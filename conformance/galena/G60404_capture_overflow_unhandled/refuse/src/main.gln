@@ -1,0 +1,4 @@
+module hall_cap(hall: bool at async(hall), edges: out ts_edge<step_dom>) on step_dom {
+    inst cap = std.capture#(res: cap_dom, k: 2)(hall);
+    edges = cap.edges;                        // cap.overflow left unconnected
+}

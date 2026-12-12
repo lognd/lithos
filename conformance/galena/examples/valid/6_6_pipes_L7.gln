@@ -1,0 +1,7 @@
+pipe mac#(w: pos where w in 1..=32)(a: Stream<u<w>>, b: Stream<u<w>>, c: Stream<u<2*w>>,
+                                    y: out Stream<u<2*w+1>>)
+    on sys latency 2 ii 1 depth <= 6levels {
+    let p @ 1 = (a.data @ 0) * (b.data @ 0);    // u<2*w>, registered at the stage boundary
+    let c1 @ 1 = c.data @ 0;                // carried to stage 1 beside p
+    y.data @ 2 = p @ 1 + c1 @ 1;            // u<2*w> + u<2*w> is u<2*w+1>
+}

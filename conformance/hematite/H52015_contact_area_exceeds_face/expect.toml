@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52015_contact_area_exceeds_face/
+schema = 1
+code = "H52015"
+slug = "contact_area_exceeds_face"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:20"
+message_contains = ["cap_blk", "1500[mm^2]", "1183.06[mm^2]"]
+witness = { mate = "cap_blk", area = "1500[mm^2]", face_area = "1183.06[mm^2]" }
+[accept]
+allow = []

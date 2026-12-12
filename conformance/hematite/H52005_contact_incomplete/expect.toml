@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52005_contact_incomplete/
+schema = 1
+code = "H52005"
+slug = "contact_incomplete"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:20"
+message_contains = ["cap_blk", "t", "r_contact"]
+witness = { mate = "cap_blk", missing = ["t", "r_contact"] }
+[accept]
+allow = []

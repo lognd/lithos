@@ -1,0 +1,2 @@
+inst rx_q = std.fifo#(T: u8, depth: 64)(w: uart.link.recv, r: parser.rx_in) impl xpm_fifo_sync   // parser: an inst of the design's frame parser; uart: 6.11
+    assumed(vendor_impl, because: "vendor xpm_fifo_sync, UG974", expires: "2027-03-01");

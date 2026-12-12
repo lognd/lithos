@@ -1,0 +1,11 @@
+schema = 1
+code = "G30109"
+slug = "inst_domain_missing"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:7:1"
+message_contains = ["inst", "on"]
+witness = {}
+[accept]
+allow = []

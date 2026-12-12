@@ -1,0 +1,11 @@
+schema = 1
+code = "G80103"
+slug = "impl_flow_failed"
+emitter = "galena"
+stage = 8
+[[refuse]]
+at = "src/main.gln:1:8"
+message_contains = ["nextpnr", "125"]
+witness = { engine = "nextpnr", exit = "125" }
+[accept]
+allow = []

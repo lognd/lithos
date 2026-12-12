@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52001_mate_paths_missing/
+schema = 1
+code = "H52001"
+slug = "mate_paths_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:27:5"
+message_contains = ["s", "cap_blk", "stack"]
+witness = { query = "s", mate = "cap_blk", projection = "stack" }
+[accept]
+allow = []

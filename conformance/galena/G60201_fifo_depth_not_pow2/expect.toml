@@ -1,0 +1,11 @@
+schema = 1
+code = "G60201"
+slug = "fifo_depth_not_pow2"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:27"
+message_contains = ["depth", "12"]
+witness = { depth = "12" }
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "G20102"
+slug = "missing_width_kind"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:17"
+message_contains = ["w", "pos", "nat"]
+witness = {}
+[accept]
+allow = []

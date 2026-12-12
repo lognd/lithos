@@ -1,0 +1,11 @@
+schema = 1
+code = "R10320"
+slug = "wave_lanes_ragged"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.gln:5:9"
+message_contains = ["kick", "lane"]
+witness = {}
+[accept]
+allow = []

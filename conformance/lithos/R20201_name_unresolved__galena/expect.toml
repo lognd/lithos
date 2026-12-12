@@ -1,0 +1,11 @@
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "kernel(names)"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:9"
+message_contains = ["x_in"]
+witness = {}
+[accept]
+allow = []

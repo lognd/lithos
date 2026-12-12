@@ -1,0 +1,24 @@
+# case: conformance/fluorite/F51406_conductance_not_lower/
+schema = 1
+code = "F51406"
+slug = "conductance_not_lower"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:17:25"
+message_contains = ["fets_to_sink", "conductance_upper"]
+witness = { edge = "fets_to_sink" }
+[[refuse]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+at = "src/sys.flu:17:25"
+message_contains = ["cuprite:t.temp_assumed.q[0]"]
+witness = { row = "cuprite:t.temp_assumed.q[0]" }
+[[refuse]]
+code = "H52402"
+slug = "part_temp_unproved"
+at = "src/sys.flu:17:25"
+message_contains = ["hematite:box.part_temp.pad"]
+witness = { row = "hematite:box.part_temp.pad" }
+[accept]
+allow = []

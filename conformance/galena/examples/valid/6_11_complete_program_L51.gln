@@ -1,0 +1,2 @@
+inst ph_a = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: duty[0], kill: wd.trip, enable: regs.enable == .enabled);
+// ph_a.hi, ph_a.lo: out bool at d (registered; bound to the leg's gate nets)

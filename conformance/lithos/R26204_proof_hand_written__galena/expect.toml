@@ -1,0 +1,12 @@
+schema = 1
+code = "R26204"
+slug = "proof_hand_written"
+emitter = "kernel(ledger_join)"
+stage = 2
+emitter_stage = 6
+[[refuse]]
+at = "src/main.gln:1:4"
+message_contains = ["proof", "lithos check"]
+witness = {}
+[accept]
+allow = []

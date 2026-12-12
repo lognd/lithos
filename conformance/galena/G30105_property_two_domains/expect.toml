@@ -1,0 +1,11 @@
+schema = 1
+code = "G30105"
+slug = "property_two_domains"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:13"
+message_contains = ["no_glitch", "cap", "sys"]
+witness = {}
+[accept]
+allow = []
