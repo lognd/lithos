@@ -9,8 +9,8 @@ fn code(s: &str) -> Code {
 #[test]
 fn the_builtin_registry_loads_every_row_of_codes_md() {
     let r = Registry::builtin();
-    // CODES.md active table rows: 1335 less the 16 quartzite codes retired by N14-Q149.
-    assert_eq!(r.rows().len(), 1319);
+    // CODES.md active table rows: 1335, less the 16 quartzite codes retired by N14-Q149, plus R10107 and R25415 (C939SQS).
+    assert_eq!(r.rows().len(), 1321);
 }
 
 #[test]
