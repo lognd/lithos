@@ -2,7 +2,7 @@
 id = "01M9P3MRBV8MGR0P6QXNZBH8B4"
 title = "Spec review: cuprite"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
