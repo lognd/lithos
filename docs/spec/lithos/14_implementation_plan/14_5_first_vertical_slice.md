@@ -148,7 +148,7 @@ unmodelled rel_eps {
     t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
     a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row
     a6:      param   on i_dq = exact source(proof(a6_manifest)) retire: proof,   // Proof@1 from the lowering_manifest derivation plus the zero-mismatch b2b run of this image (CANON K9, K32, K33)
-    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock)
+    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock),
 }
 variant release within(rel_eps);
 ```
@@ -217,7 +217,7 @@ No refusal code prints, and no report other than the eleven open rows and the `u
 
 **out_5. `lithos test --level sim firmware`** runs `current_step` on the `host` backend. Exit 0. One `TestResult@2` with verdict pass, level `sim`, backend `host`, seed 1, `fidelity` printed `avg@50us/fit0`, and one `Trace@1` held inline (under 64 KiB). `lithos test --accept current_step.settle` writes the `golden` line for the trace in `lithos.lock` ([10 Tools](../10_tools/README.md)); a second run compares against it and passes.
 
-**out_6. `lithos identify cuprite:esc_a.drive_a --from fixtures/bench/s1.lart fixtures/bench/s2.lart fixtures/bench/s3.lart`.** Exit 0. `feldspar.stats.fit` writes `Fit@1` `cuprite:esc_a.drive_a.fit.1` with `serials: 3` and the marker `hand_inputs` (sealed inputs, 10.1); nothing is narrowed and `duty_max_allowed` stays 0.906. With only `s1` and `s2`: `Fit@1` written with `R26331 fit_serials_short`, nothing narrowed, exit 1.
+**out_6. `lithos identify cuprite:esc_a.drive_a --from fixtures/bench/s1.lart fixtures/bench/s2.lart fixtures/bench/s3.lart`.** Exit 0. `feldspar.stats.fit` writes `Fit@1` `cuprite:esc_a.drive_a.fit` (generation 1) with `serials: 3` and the marker `hand_inputs` (sealed inputs, 10.1); nothing is narrowed and `duty_max_allowed` stays 0.906. With only `s1` and `s2`: `Fit@1` written with `R26331 fit_serials_short`, nothing narrowed, exit 1.
 
 **out_7. `lithos check --release --readonly`** (state of out_1, with the committed-class carries of out_5 and out_6, as written on the same host and clone, committed: out_5's result then holds that host's `H_rel` in its request, quartzite s28, and that host's build hash, so it is recomputed and never left out, lithos 10.1, Readonly compare; on aarch64-macos this is a determinism run, the slice's release job runs on the `release` platform, 13.10). Exit 1: under `--release` the eleven open obligations are errors, and the inline bus-bound row `cuprite:esc_a.progress.vbus_clamp.bus_bound` (`unproved: bound(..)`) is `R26302 export_refuted_or_undergraded` (decision N14-L91). Writes `derived/ledger/release.lart` (IP-8) with `verdict: refused(..)` naming the lowest code `R26301 export_unproved` (Lowest code rule, 10.1: lowest by the five digits), `grades` counts (`hand_entered: 1`, out_6), `engines`, `numeric_profile`, `lock_hash`, `as_of` and `vcs_revision` recorded. Slice 2 adds the fluorite system proving every `temp_assumed` row and drops the `drive_limit` row (14.5.7); the same command then writes `verdict: passed`.
 

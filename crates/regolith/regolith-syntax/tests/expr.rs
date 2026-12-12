@@ -1,0 +1,273 @@
+//! Expressions and precedence (grammar.ebnf.md, the `peg` block part 4, rule X7) and the stage-1 refusals of
+//! `R101xx` / `R102xx`: one `<code>_<slug>__refuse` and one `__accept` test per code the parser
+//! emits (unit exit of decision N14-L214), each refuse test pinned to its `line:col`.
+
+#![allow(non_snake_case)]
+
+use std::str::FromStr;
+
+use regolith_diag::{Code, Registry};
+use regolith_syntax::{LineIndex, Product, SYNTAX_CODES, parse, parse_expression};
+
+const QZ: Option<Product> = Some(Product::Quartzite);
+const GLN: Option<Product> = Some(Product::Galena);
+
+fn tree(src: &str) -> String {
+    let (e, d) = parse_expression(src, QZ);
+    assert!(d.is_empty(), "{src}: {d:?}");
+    e.expect("an expression").sexpr(src)
+}
+
+/// The first diagnostic of `src` is `code` at `line:col`.
+fn refuse(src: &str, p: Option<Product>, code: &str, line: u32, col: u32) {
+    let r = parse(src, p);
+    assert_eq!(r.cst.print(src), src);
+    let d = r
+        .diagnostics
+        .first()
+        .unwrap_or_else(|| panic!("{src}: parses"));
+    let at = LineIndex::new(src).line_col(d.span.start);
+    assert_eq!(
+        (d.code, at.line, at.col),
+        (code, line, col),
+        "{src}: {}",
+        d.render(&LineIndex::new(src))
+    );
+}
+
+fn accept(src: &str, p: Option<Product>) {
+    let r = parse(src, p);
+    assert_eq!(r.cst.print(src), src);
+    assert!(r.diagnostics.is_empty(), "{src}: {:?}", r.diagnostics);
+}
+
+#[test]
+fn syntax_codes_are_registered_with_their_slugs() {
+    let reg = Registry::builtin();
+    for (code, slug) in SYNTAX_CODES {
+        let row = reg
+            .get(Code::from_str(code).expect("a code"))
+            .unwrap_or_else(|| panic!("{code} is not in CODES.md"));
+        assert_eq!(row.slug(), *slug, "{code}");
+    }
+}
+
+#[test]
+fn precedence_loosest_first() {
+    assert_eq!(tree("a + b * c"), "(+ a (* b c))");
+    assert_eq!(tree("a * b + c"), "(+ (* a b) c)");
+    assert_eq!(tree("a - b - c"), "(- (- a b) c)");
+    assert_eq!(tree("not a and b"), "(and (not a) b)");
+    assert_eq!(tree("a and b and c"), "(and (and a b) c)");
+    assert_eq!(tree("a == b and c != d"), "(and (== a b) (!= c d))");
+    assert_eq!(tree("a .. b ++ c"), "(.. a (++ b c))");
+    assert_eq!(tree("x +/- 1mV"), "(+/- x 1mV)");
+    assert_eq!(tree("lo ..= hi"), "(..= lo hi)");
+    assert_eq!(tree("a |> f |> g"), "(|> (|> a f) g)");
+    assert_eq!(tree("always a implies b"), "(always (implies a b))");
+    assert_eq!(tree("a implies b within d"), "(within (implies a b) d)");
+    assert_eq!(
+        tree("try f() within d orelse g"),
+        "(orelse (try (within f() d)) g)"
+    );
+    assert_eq!(tree("(a | b) & c"), "(& (a | b) c)");
+    assert_eq!(tree("a & b & c"), "(& (& a b) c)");
+    assert_eq!(tree("(flags & mask) == mask"), "(== (flags & mask) mask)");
+    assert_eq!(tree("-40degC + x"), "(+ -40degC x)");
+    assert_eq!(tree("a - -b"), "(- a (- b))");
+    assert_eq!(tree("x.y(1)[2].z * 2"), "(* x.y(1)[2].z 2)");
+    assert_eq!(
+        tree("mat<3, 3, f32>.identity() * v"),
+        "(* mat<3, 3, f32>.identity() v)"
+    );
+    assert_eq!(tree("x in a..b"), "(in x (.. a b))");
+}
+
+#[test]
+fn clause_arguments_are_not_operators() {
+    // `count -1`, `facing +z`, `residual |y| ..`: a clause word and its argument
+    accept("sensor enc: count -1;", QZ);
+    accept("x: T in frame.F;", QZ);
+    accept("let r = a <= b;", QZ);
+}
+
+#[test]
+fn R10101_lexical_invalid__refuse() {
+    refuse("let x = .5;", QZ, "R10101", 1, 9);
+    refuse("let x = 007;", QZ, "R10101", 1, 9);
+}
+
+#[test]
+fn R10101_lexical_invalid__accept() {
+    accept("let x = 0.5;\nlet f = uart.8n1;\nlet p = j3.3;", QZ);
+}
+
+#[test]
+fn R10102_reserved_word_as_name__refuse() {
+    // refuse_reserved := <HEAD> KW: the refusal, and so the diagnostic, starts at the head
+    refuse("let and = 1;", QZ, "R10102", 1, 1);
+    refuse("task in { }", QZ, "R10102", 1, 1);
+}
+
+#[test]
+fn R10102_reserved_word_as_name__accept() {
+    accept("let a = 1;\nlet b = u1.in;", QZ);
+}
+
+#[test]
+fn R10103_unit_bare_si_prefix__refuse() {
+    refuse("let r = 100k;", QZ, "R10103", 1, 9);
+    refuse("let c = 4u7;", QZ, "R10103", 1, 9);
+}
+
+#[test]
+fn R10103_unit_bare_si_prefix__accept() {
+    accept("let r = 100kohm;\nlet l = 5m;\nlet t = 1min;", QZ);
+}
+
+#[test]
+fn R10104_unit_compound_suffix__refuse() {
+    refuse("let a = 400mm^2;", QZ, "R10104", 1, 12);
+    refuse("let q = 0.5L/s;", QZ, "R10104", 1, 12);
+}
+
+#[test]
+fn R10104_unit_compound_suffix__accept() {
+    accept("let a = 400[mm^2];\nlet q = 0.5[L/s];\nlet h = 5mm/2;", QZ);
+}
+
+#[test]
+fn R10105_literal_prefix_case_confusable__refuse() {
+    refuse("let a = 1mV;\nlet b = 1MV;", QZ, "R10105", 2, 9);
+}
+
+#[test]
+fn R10105_literal_prefix_case_confusable__accept() {
+    accept("let a = 1mV;\nlet b = 2mV;", QZ);
+}
+
+#[test]
+fn R10106_name_case_invalid__refuse() {
+    refuse("let _x = 1;", QZ, "R10106", 1, 5);
+}
+
+#[test]
+fn R10106_name_case_invalid__accept() {
+    accept("let x = 1;\nlet _ = r.lost;", QZ);
+}
+
+#[test]
+fn R10201_syntax_unexpected__refuse() {
+    // the PEG reads `a | b` as the bitwise chain and stops before `&`
+    refuse("let x = a | b & c;", QZ, "R10201", 1, 15);
+    refuse("let x = a & b + c;", QZ, "R10201", 1, 15);
+    refuse("let x = c == a & b;", QZ, "R10201", 1, 16);
+    refuse("zzz blink { }", QZ, "R10201", 1, 1);
+}
+
+#[test]
+fn R10201_syntax_unexpected__accept() {
+    accept("let x = (a | b) & c;\nlet y = (a & b) + c;", QZ);
+}
+
+#[test]
+fn R10204_keyword_foreign__refuse() {
+    refuse(
+        "wire board.tim2.update(1kHz) -> board.adc1.start;",
+        QZ,
+        "R10204",
+        1,
+        1,
+    );
+}
+
+#[test]
+fn R10204_keyword_foreign__accept() {
+    accept("wire w: bit;", GLN);
+}
+
+#[test]
+fn R10205_precedence_undefined_between_groups__refuse() {
+    refuse("let x = a and b or c;", QZ, "R10205", 1, 17);
+    refuse("let x = a & b == c;", QZ, "R10205", 1, 9);
+    refuse("require a implies b until c;", QZ, "R10205", 1, 21);
+}
+
+#[test]
+fn R10205_precedence_undefined_between_groups__accept() {
+    accept("let x = (a and b) or c;\nlet y = (a & b) == c;", QZ);
+}
+
+#[test]
+fn R10206_comparison_chained__refuse() {
+    refuse("let x = a < b < c;", QZ, "R10206", 1, 15);
+}
+
+#[test]
+fn R10206_comparison_chained__accept() {
+    accept("let x = a < b and b < c;", QZ);
+}
+
+#[test]
+fn R10207_operator_whitespace_asymmetric__refuse() {
+    refuse("let x = a -b;", QZ, "R10207", 1, 11);
+    refuse("let x = a* b;", QZ, "R10207", 1, 10);
+}
+
+#[test]
+fn R10207_operator_whitespace_asymmetric__accept() {
+    accept("let x = a - b;\nlet y = a*b;\nlet z = -1V;", QZ);
+}
+
+#[test]
+fn R10208_unit_type_parens__refuse() {
+    refuse("fn f() -> () { }", QZ, "R10208", 1, 11);
+    refuse("let x = push(());", QZ, "R10208", 1, 14);
+}
+
+#[test]
+fn R10208_unit_type_parens__accept() {
+    accept("fn f() -> void { y.push(); }", QZ);
+}
+
+#[test]
+fn R10209_elab_list_empty__refuse() {
+    refuse("inst b = blink#()(btn: x);", GLN, "R10209", 1, 15);
+}
+
+#[test]
+fn R10209_elab_list_empty__accept() {
+    accept("inst b = blink(btn: x);", GLN);
+}
+
+#[test]
+fn R10210_argument_positional_after_named__refuse() {
+    refuse("let x = f(a: 1, 2);", QZ, "R10210", 1, 10);
+    refuse("let x = f(a: 1, ..r);", QZ, "R10210", 1, 10);
+}
+
+#[test]
+fn R10210_argument_positional_after_named__accept() {
+    accept(
+        "let x = f(2, a: 1);\nlet y = m.to(rot3<f32, repr: quat>, .check);\nfn g(a: u8, b) { }",
+        QZ,
+    );
+}
+
+#[test]
+fn R10212_keyword_near_miss__refuse() {
+    refuse("tsak blink { }", QZ, "R10212", 1, 1);
+}
+
+#[test]
+fn R10212_keyword_near_miss__accept() {
+    accept("task blink { }", QZ);
+}
+
+#[test]
+fn diagnostics_convert_to_regolith_diag() {
+    let src = "const x = 1;\nconst y = a and b or c;\n";
+    let r = parse(src, QZ);
+    let d = r.diagnostics[0].to_diag("src/main.qz", &LineIndex::new(src));
+    assert_eq!(d.code(), Code::from_str("R10205").unwrap());
+}

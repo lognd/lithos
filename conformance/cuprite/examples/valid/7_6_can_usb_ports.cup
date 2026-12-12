@@ -1,0 +1,6 @@
+port can: Can.node on j_can { transient: none(because: "bench harness, illustrative"), pins { can_h: 1, can_l: 2, gnd: 3 } }
+port usb: Usb.device on j_usb { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench host, illustrative"), pins { vbus: 1, dn: 2, dp: 3, gnd: 5 } }
+net can_h: analog { can.can_h, u4.canh }
+net can_l: analog { can.can_l, u4.canl }
+net usb_dp: analog { usb.dp, u2.pa12 as usb.dp }
+net usb_dn: analog { usb.dn, u2.pa11 as usb.dm }
