@@ -3,6 +3,8 @@ Status: current
 
 Repository tooling of lithos 14.1.1: Python standard library only, run as `python3 -I` (on this
 Windows machine `python3` is the Store alias stub; use `python -I`, 3.11 or later for `tomllib`).
+Latest findings: [REPORT.md](REPORT.md).
+
 These are rebuilds: the handoff's original gate scripts (`_work/`) were not delivered, so a count
 here is this tool's count, not the old gate's.
 
