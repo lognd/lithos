@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-12T22:36:33Z"
-updated = "2026-12-12T22:37:12Z"
+updated = "2026-12-12T22:37:13Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/registry/RENUMBER.md", "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/**", "crates/regolith/regolith-diag/tests/registry.rs", "frob-baseline.toml"]
 
 [[acceptance]]
