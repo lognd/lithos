@@ -17,6 +17,7 @@ Findings and proposed edits of the spec review tickets, one directory per area u
 `docs/spec_review/`.
 - [spec_review/lithos/REVIEW.md](spec_review/lithos/REVIEW.md): lithos umbrella and regolith kernel.
 - [spec_review/cuprite/REVIEW.md](spec_review/cuprite/REVIEW.md): cuprite.
+- [spec_review/quartzite/REVIEW.md](spec_review/quartzite/REVIEW.md): quartzite.
 - [spec_review/products_02/README.md](spec_review/products_02/README.md): galena, hematite, fluorite.
 
 ## Repository
