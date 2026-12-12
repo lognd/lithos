@@ -49,7 +49,11 @@ pub struct SexpTextError {
 
 impl fmt::Display for SexpTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "s-expression text invalid at byte {}: {}", self.at, self.what)
+        write!(
+            f,
+            "s-expression text invalid at byte {}: {}",
+            self.at, self.what
+        )
     }
 }
 
@@ -137,7 +141,10 @@ impl Sexp {
     /// # Errors
     /// `SexpTextError` for malformed text, a leaf tag used as a node or a node tag given a payload.
     pub fn parse_text(s: &str) -> Result<Sexp, SexpTextError> {
-        let mut r = Reader { b: s.as_bytes(), i: 0 };
+        let mut r = Reader {
+            b: s.as_bytes(),
+            i: 0,
+        };
         let e = r.sexp()?;
         if r.i != r.b.len() {
             return Err(r.err("trailing text"));

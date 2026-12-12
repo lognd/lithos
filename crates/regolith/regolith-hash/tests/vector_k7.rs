@@ -29,7 +29,12 @@ fn k7_text_round_trips() {
 fn k7_enc_bytes() {
     for case in cases() {
         let e = Sexp::parse_text(s(&case, "sexp")).unwrap();
-        assert_eq!(hex(&e.encode()), s(&case, "enc_hex"), "{}", s(&case, "source"));
+        assert_eq!(
+            hex(&e.encode()),
+            s(&case, "enc_hex"),
+            "{}",
+            s(&case, "source")
+        );
     }
 }
 
@@ -37,7 +42,12 @@ fn k7_enc_bytes() {
 fn k7_hash_values() {
     for case in cases() {
         let e = Sexp::parse_text(s(&case, "sexp")).unwrap();
-        assert_eq!(k7_hash(&e).to_prefixed(), s(&case, "hash"), "{}", s(&case, "source"));
+        assert_eq!(
+            k7_hash(&e).to_prefixed(),
+            s(&case, "hash"),
+            "{}",
+            s(&case, "source")
+        );
         // hash = sha256(lp(tag) enc(root)).
         let mut framed = len_prefixed(&[K7_DOMAIN_TAG.as_bytes()]);
         framed.extend(e.encode());
@@ -58,7 +68,10 @@ fn k7_equal_and_distinct_pairs() {
     assert_ne!(by_source("a + b"), by_source("b + a"));
     assert_ne!(by_source("2 * 50Hz"), by_source("100Hz"));
     assert_ne!(by_source("(a + b) * c"), by_source("a + b * c"));
-    assert_ne!(by_source("x <= 1V  (also x <= 1000mV)"), by_source("x <= 1.001V"));
+    assert_ne!(
+        by_source("x <= 1V  (also x <= 1000mV)"),
+        by_source("x <= 1.001V")
+    );
 }
 
 #[test]
@@ -70,7 +83,11 @@ fn k7_built_tree_matches_text() {
             Sexp::leaf("nil", ""),
             Sexp::node(
                 "qty",
-                vec![Sexp::leaf("num", "1.5"), Sexp::leaf("dim", "s^1"), Sexp::leaf("kind", "time")],
+                vec![
+                    Sexp::leaf("num", "1.5"),
+                    Sexp::leaf("dim", "s^1"),
+                    Sexp::leaf("kind", "time"),
+                ],
             ),
         ],
     );

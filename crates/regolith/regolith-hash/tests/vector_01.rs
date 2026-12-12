@@ -58,7 +58,12 @@ fn vector_01_len_prefixed_bytes() {
             s(inputs, "canonical_body").as_bytes(),
             &c,
         ]);
-        assert_eq!(hex(&lp), s(&case["intermediate"], "len_prefixed_hex"), "{}", s(&case, "name"));
+        assert_eq!(
+            hex(&lp),
+            s(&case["intermediate"], "len_prefixed_hex"),
+            "{}",
+            s(&case, "name")
+        );
     }
 }
 

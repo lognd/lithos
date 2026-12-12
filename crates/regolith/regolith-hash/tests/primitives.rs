@@ -5,7 +5,9 @@ mod common;
 use std::collections::BTreeMap;
 
 use common::hex;
-use regolith_hash::{CanonValue, Sha256, canonical_json, from_canonical, len_prefixed, sha256, to_canonical};
+use regolith_hash::{
+    CanonValue, Sha256, canonical_json, from_canonical, len_prefixed, sha256, to_canonical,
+};
 use regolith_num::Exact;
 
 #[test]
@@ -32,11 +34,26 @@ fn sha256_fips_examples() {
 fn sha256_padding_boundaries() {
     // 55, 56, 63, 64 and 65 bytes straddle the one-block/two-block padding edge.
     let want = [
-        (55, "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318"),
-        (56, "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a"),
-        (63, "7d3e74a05d7db15bce4ad9ec0658ea98e3f06eeecf16b4c6fff2da457ddc2f34"),
-        (64, "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"),
-        (65, "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0"),
+        (
+            55,
+            "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318",
+        ),
+        (
+            56,
+            "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a",
+        ),
+        (
+            63,
+            "7d3e74a05d7db15bce4ad9ec0658ea98e3f06eeecf16b4c6fff2da457ddc2f34",
+        ),
+        (
+            64,
+            "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+        ),
+        (
+            65,
+            "635361c48bb9eab14198e76ea8ab7f1a41685d6ad62aa9146d301d4f17eb0ae0",
+        ),
     ];
     for (n, h) in want {
         assert_eq!(sha256(&vec![b'a'; n]).to_hex(), h, "len {n}");
@@ -67,7 +84,10 @@ fn hex_spelling() {
 fn len_prefixed_frames_each_part() {
     assert_eq!(hex(&len_prefixed(&[])), "");
     assert_eq!(hex(&len_prefixed(&[b""])), "0000000000000000");
-    assert_eq!(hex(&len_prefixed(&[b"ab", b"c"])), "02000000000000006162010000000000000063");
+    assert_eq!(
+        hex(&len_prefixed(&[b"ab", b"c"])),
+        "02000000000000006162010000000000000063"
+    );
 }
 
 fn st(s: &str) -> CanonValue {
@@ -75,7 +95,11 @@ fn st(s: &str) -> CanonValue {
 }
 
 fn obj(kv: &[(&str, CanonValue)]) -> CanonValue {
-    CanonValue::Object(kv.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect::<BTreeMap<_, _>>())
+    CanonValue::Object(
+        kv.iter()
+            .map(|(k, v)| ((*k).to_owned(), v.clone()))
+            .collect::<BTreeMap<_, _>>(),
+    )
 }
 
 fn j(v: &CanonValue) -> String {
@@ -105,13 +129,24 @@ fn jcs_string_escapes() {
 #[test]
 fn jcs_key_order_is_utf16() {
     // U+FB01 sorts after U+1F600 in UTF-8 bytes but before it in UTF-16 code units.
-    let v = obj(&[("\u{1f600}", st("1")), ("\u{fb01}", st("2")), ("a", st("0"))]);
-    assert_eq!(j(&v), "{\"a\":\"0\",\"\u{1f600}\":\"1\",\"\u{fb01}\":\"2\"}");
+    let v = obj(&[
+        ("\u{1f600}", st("1")),
+        ("\u{fb01}", st("2")),
+        ("a", st("0")),
+    ]);
+    assert_eq!(
+        j(&v),
+        "{\"a\":\"0\",\"\u{1f600}\":\"1\",\"\u{fb01}\":\"2\"}"
+    );
 }
 
 #[test]
 fn jcs_never_emits_numbers() {
-    let out = j(&obj(&[("n", st("100")), ("t", st("true")), ("z", st("null"))]));
+    let out = j(&obj(&[
+        ("n", st("100")),
+        ("t", st("true")),
+        ("z", st("null")),
+    ]));
     assert_eq!(out, r#"{"n":"100","t":"true","z":"null"}"#);
 }
 
@@ -121,7 +156,12 @@ fn cn_round_trip_property() {
     for p in -40i64..=40 {
         for q in 1i64..=40 {
             for k in [-3i16, -1, 0, 1, 2] {
-                xs.push(Exact::ratio(p, q).unwrap().checked_mul(&Exact::pi(k)).unwrap());
+                xs.push(
+                    Exact::ratio(p, q)
+                        .unwrap()
+                        .checked_mul(&Exact::pi(k))
+                        .unwrap(),
+                );
             }
         }
     }
@@ -141,4 +181,30 @@ fn cn_extremes() {
     assert!(from_canonical("1*pi^32768").is_err());
     assert_eq!(to_canonical(&Exact::ratio(-7, 1).unwrap()), "-7");
     assert_eq!(to_canonical(&Exact::ratio(1, 80).unwrap()), "0.0125");
+}
+
+#[test]
+fn cn_reader_exhaustive_short_strings() {
+    // Every string of length <= 4 over the CN alphabet: no panic, and every accepted string is
+    // its own canonical spelling (the bijection of CANON K8 CN).
+    let alphabet: Vec<char> = "0123456789-./*pi^+e_ ".chars().collect();
+    let mut frontier = vec![String::new()];
+    let mut accepted = 0;
+    for _ in 0..4 {
+        let mut next = Vec::new();
+        for s in &frontier {
+            for &c in &alphabet {
+                let t = format!("{s}{c}");
+                if let Ok(x) = from_canonical(&t) {
+                    assert_eq!(to_canonical(&x), t);
+                    accepted += 1;
+                }
+                next.push(t);
+            }
+        }
+        frontier = next;
+    }
+    // 0..9, 10..99 (90), 100..999 (900), 1000..9999 (9000); 1..99 and 1..9 negated;
+    // d/d lowest terms with d > 1 and the decimal not existing; 0.d, d.d, -0.d forms.
+    assert!(accepted > 10_000, "{accepted}");
 }

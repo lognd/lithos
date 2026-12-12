@@ -15,7 +15,11 @@ fn v01_case(i: usize) -> (String, Vec<u8>, Vec<Sha256>) {
         .iter()
         .map(|h| Sha256::from_hex(h.as_str().unwrap()).unwrap())
         .collect();
-    (s(c, "type_schema").to_owned(), s(c, "canonical_body").as_bytes().to_vec(), cf)
+    (
+        s(c, "type_schema").to_owned(),
+        s(c, "canonical_body").as_bytes().to_vec(),
+        cf,
+    )
 }
 
 #[test]
@@ -25,7 +29,11 @@ fn k8_every_bit_of_every_part_matters() {
     for i in 0..t.len() {
         let mut m = t.clone().into_bytes();
         m[i] ^= 0x01;
-        assert_ne!(k8_hash(std::str::from_utf8(&m).unwrap(), &body, &cf), base, "type byte {i}");
+        assert_ne!(
+            k8_hash(std::str::from_utf8(&m).unwrap(), &body, &cf),
+            base,
+            "type byte {i}"
+        );
     }
     for i in 0..body.len() {
         for bit in 0..8 {
@@ -188,7 +196,14 @@ fn cn_mutations_of_every_published_spelling_are_refused() {
         }
         if !c.contains('/') && !c.contains('.') && c != "0" {
             let (m, rest) = c.split_once('*').map_or((c, ""), |(m, r)| (m, r));
-            edits.push(format!("{m}/1{}", if rest.is_empty() { String::new() } else { format!("*{rest}") }));
+            edits.push(format!(
+                "{m}/1{}",
+                if rest.is_empty() {
+                    String::new()
+                } else {
+                    format!("*{rest}")
+                }
+            ));
         }
         if c.contains('/') {
             let (num, rest) = c.split_once('/').unwrap();

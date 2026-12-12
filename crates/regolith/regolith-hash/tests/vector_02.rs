@@ -10,7 +10,9 @@ mod common;
 use std::collections::BTreeMap;
 
 use common::{VECTOR_02, hex, json, s};
-use regolith_hash::{CanonValue, Sha256, canonical_json, from_canonical, k8_hash, sha256, to_canonical};
+use regolith_hash::{
+    CanonValue, Sha256, canonical_json, from_canonical, k8_hash, sha256, to_canonical,
+};
 use regolith_num::Exact;
 
 fn exact(p: &str, q: &str, k: i16) -> Exact {
@@ -50,7 +52,13 @@ fn cn_refused_list() {
 // ---- test-only projector of the canonical `.lart` layout ----
 
 /// Header fields outside `canonical_body` (hash fields and the envelope).
-const HEADER_DROPPED: [&str; 5] = ["hash", "self_hash", "computed_from", "inputs", "captured_by"];
+const HEADER_DROPPED: [&str; 5] = [
+    "hash",
+    "self_hash",
+    "computed_from",
+    "inputs",
+    "captured_by",
+];
 
 struct Cur<'a> {
     b: &'a [u8],
@@ -62,7 +70,11 @@ impl Cur<'_> {
         self.b.get(self.i).copied()
     }
     fn eat(&mut self, lit: &str) {
-        assert!(self.b[self.i..].starts_with(lit.as_bytes()), "expected {lit:?} at {}", self.i);
+        assert!(
+            self.b[self.i..].starts_with(lit.as_bytes()),
+            "expected {lit:?} at {}",
+            self.i
+        );
         self.i += lit.len();
     }
     fn value(&mut self, nested: bool) -> CanonValue {
@@ -149,11 +161,11 @@ fn project(carry: &str) -> CanonValue {
     let mut header = BTreeMap::new();
     let mut section: Option<(String, BTreeMap<String, CanonValue>)> = None;
     let flush = |sec: Option<(String, BTreeMap<String, CanonValue>)>,
-                     top: &mut BTreeMap<String, CanonValue>| {
-        if let Some((name, recs)) = sec {
-            if name != "notes" {
-                top.insert(name, CanonValue::Object(recs));
-            }
+                 top: &mut BTreeMap<String, CanonValue>| {
+        if let Some((name, recs)) = sec
+            && name != "notes"
+        {
+            top.insert(name, CanonValue::Object(recs));
         }
     };
     for line in lines {
@@ -170,7 +182,10 @@ fn project(carry: &str) -> CanonValue {
                 }
             }
             Some((_, recs)) => {
-                let mut cur = Cur { b: v.as_bytes(), i: 0 };
+                let mut cur = Cur {
+                    b: v.as_bytes(),
+                    i: 0,
+                };
                 let val = cur.value(false);
                 assert_eq!(cur.i, v.len(), "trailing text in record {k}");
                 recs.insert(k.to_owned(), val);
@@ -198,7 +213,10 @@ fn cf(list: &serde_json::Value) -> Vec<Sha256> {
 fn body_canonical_bytes() {
     let b = body();
     let got = canonical_json(&project(s(&b, "carry_text_lf")));
-    assert_eq!(String::from_utf8(got.clone()).unwrap(), s(&b, "canonical_body_utf8"));
+    assert_eq!(
+        String::from_utf8(got.clone()).unwrap(),
+        s(&b, "canonical_body_utf8")
+    );
     assert_eq!(hex(&got), s(&b, "canonical_body_hex"));
     assert_eq!(sha256(&got).to_hex(), s(&b, "canonical_body_sha256"));
 }
@@ -206,10 +224,16 @@ fn body_canonical_bytes() {
 #[test]
 fn body_number_leaves_are_cn() {
     let b = body();
-    let CanonValue::Object(top) = project(s(&b, "carry_text_lf")) else { panic!() };
-    let CanonValue::Object(values) = &top["values"] else { panic!() };
+    let CanonValue::Object(top) = project(s(&b, "carry_text_lf")) else {
+        panic!()
+    };
+    let CanonValue::Object(values) = &top["values"] else {
+        panic!()
+    };
     for key in ["gain", "ratio"] {
-        let CanonValue::String(t) = &values[key] else { panic!() };
+        let CanonValue::String(t) = &values[key] else {
+            panic!()
+        };
         assert_eq!(&to_canonical(&from_canonical(t).unwrap()), t);
     }
 }
@@ -219,9 +243,15 @@ fn body_k8_hashes() {
     let b = body();
     let text = s(&b, "carry_text_lf");
     let canon = canonical_json(&project(text));
-    assert_eq!(k8_hash("Register@1", &canon, &[]).to_prefixed(), s(&b, "hash_empty_computed_from"));
+    assert_eq!(
+        k8_hash("Register@1", &canon, &[]).to_prefixed(),
+        s(&b, "hash_empty_computed_from")
+    );
     let two = cf(&b["computed_from_unsorted"]);
-    assert_eq!(k8_hash("Register@1", &canon, &two).to_prefixed(), s(&b, "hash_two_computed_from"));
+    assert_eq!(
+        k8_hash("Register@1", &canon, &two).to_prefixed(),
+        s(&b, "hash_two_computed_from")
+    );
 }
 
 #[test]
@@ -236,5 +266,8 @@ fn body_variants() {
     assert_ne!(notes, text);
     let h = k8_hash("Register@1", &canonical_json(&project(&notes)), &[]);
     assert_eq!(h.to_prefixed(), s(&b, "variant_notes_edit_hash"));
-    assert_eq!(s(&b, "variant_notes_edit_hash"), s(&b, "hash_empty_computed_from"));
+    assert_eq!(
+        s(&b, "variant_notes_edit_hash"),
+        s(&b, "hash_empty_computed_from")
+    );
 }
