@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T21:52:22Z"
-labels = ["no-story"]
+updated = "2026-12-12T21:55:03Z"
+labels = ["no-story", "creates:Cargo.toml", "creates:Cargo.lock", "creates:crates/**", "creates:.github/**", "creates:rust-toolchain.toml", "creates:deny.toml", "creates:clippy.toml", "creates:rustfmt.toml", "creates:typos.toml", "creates:README.md", "creates:docs/README.md", "creates:LICENSE*"]
 scope = ["Cargo.toml", "Cargo.lock", "crates/**", ".github/**", "rust-toolchain.toml", "deny.toml", "clippy.toml", "rustfmt.toml", "typos.toml", "frob.toml", "README.md", "docs/README.md", "docs/notes/**", "LICENSE*"]
 
 [[acceptance]]
