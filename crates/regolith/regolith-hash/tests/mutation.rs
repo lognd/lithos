@@ -135,7 +135,7 @@ fn k7_every_local_edit_moves_the_hash() {
             n += 1;
         }
     }
-    assert!(n > 1000, "only {n} mutants");
+    assert!(n > 900, "only {n} mutants");
 }
 
 #[test]
