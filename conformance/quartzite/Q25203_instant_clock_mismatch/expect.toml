@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25203_instant_clock_mismatch/
+schema = 1
+code = "Q25203"
+slug = "instant_clock_mismatch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:56"
+message_contains = ["tick", "tim1"]
+witness = {}
+[accept]
+allow = []

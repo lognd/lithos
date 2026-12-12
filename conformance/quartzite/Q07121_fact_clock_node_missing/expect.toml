@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07121_fact_clock_node_missing/
+schema = 1
+code = "Q07121"
+slug = "fact_clock_node_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.1"
+message_contains = []

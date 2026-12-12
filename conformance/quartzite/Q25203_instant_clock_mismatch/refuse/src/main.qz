@@ -1,0 +1,1 @@
+fn later(a: Instant<tick>, b: Instant<tim1>) -> bool { b after a }

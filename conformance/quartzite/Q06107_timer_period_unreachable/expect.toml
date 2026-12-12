@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q06107_timer_period_unreachable/
+schema = 1
+code = "Q06107"
+slug = "timer_period_unreachable"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:28"
+message_contains = ["TIM1", "not reachable"]
+witness = {}
+[accept]
+allow = []

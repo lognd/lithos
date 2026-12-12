@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07004_fuse_clock_disagreement/
+schema = 1
+code = "Q07004"
+slug = "fuse_clock_disagreement"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.1"
+message_contains = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25711_vec_row_literal_row_missing/
+schema = 1
+code = "Q25711"
+slug = "vec_row_literal_row_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:33"
+message_contains = ["omega"]
+witness = {}
+[accept]
+allow = []

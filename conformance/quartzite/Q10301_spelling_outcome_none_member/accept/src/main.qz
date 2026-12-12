@@ -1,0 +1,2 @@
+error LookupError = Missing;
+fn find(k: u8) -> ?u8!Missing { if k == 0 { return none; } if k == 0xFF { return error.Missing; } k }

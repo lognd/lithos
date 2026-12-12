@@ -1,0 +1,5 @@
+task console() { }
+task motor() { }
+run console() every 10ms budget 5us;
+run motor() every 10ms budget 5us;
+const assert graph.noflow(console, motor);

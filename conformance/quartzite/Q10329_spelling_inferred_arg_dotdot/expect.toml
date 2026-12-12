@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10329_spelling_inferred_arg_dotdot/
+schema = 1
+code = "Q10329"
+slug = "spelling_inferred_arg_dotdot"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:26"
+message_contains = ["auto"]
+witness = {}
+[accept]
+allow = []

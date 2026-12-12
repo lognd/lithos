@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25707_slice_notation_wrong/
+schema = 1
+code = "Q25707"
+slug = "slice_notation_wrong"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:25"
+message_contains = ["[3:0]"]
+witness = {}
+[accept]
+allow = []

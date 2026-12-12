@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25007_transmute_to_restricted/
+schema = 1
+code = "Q25007"
+slug = "transmute_to_restricted"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "4.1"
+message_contains = []

@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25204_angle_electrical_as_mechanical/
+schema = 1
+code = "Q25204"
+slug = "angle_electrical_as_mechanical"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "7, 13, 14.3"
+message_contains = []

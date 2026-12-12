@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q03529_elec_output_on_undeclared_pin/
+schema = 1
+code = "Q03529"
+slug = "elec_output_on_undeclared_pin"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["pb1", "unused"]
+witness = {}
+[accept]
+allow = []

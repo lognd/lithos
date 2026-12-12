@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10210_grammar_vec_units_mixed_names/
+schema = 1
+code = "Q10210"
+slug = "grammar_vec_units_mixed_names"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:33"
+message_contains = ["units"]
+witness = {}
+[accept]
+allow = []
