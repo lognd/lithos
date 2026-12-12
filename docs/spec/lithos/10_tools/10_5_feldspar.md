@@ -24,7 +24,7 @@ feldspar is the math: application-level solvers the language kernels call as pro
 
 Each producer id is answered by exactly one pack; the id-to-pack table is lithos 14.1 (IP-2). The pack name `feldspar-fe` of older text is retired (its jobs are `feldspar-cad`, `feldspar-mech` and `feldspar-fea`).
 
-The `max_posture` column is the highest posture a claim over the pack's carry may carry. The checkers and `max_posture` of the test-level engines (emulation, FEA, CFD, BMC) are [lithos 11](../11_testing/README.md). A feldspar pack is installed separately from the toolchain and pinned in the `[engines]` section of `lithos.lock` like any engine (10.2, Engines). Non-math producers in the same position (part picker, PCB layout extractor) are also external packs; they emit `part_pick`, `pcb_extract` and similar and are likewise checked, and none has an id in the closed set of 10.2 (Engines), so none is pinned in `[engines]`.
+The `max_posture` column is the highest posture a claim over the pack's carry may carry. The checkers and `max_posture` of the test-level engines (emulation, FEA, CFD, BMC) are [lithos 11](../11_testing/README.md). A feldspar pack is installed separately from the toolchain and pinned in the `[engines]` section of `lithos.lock` like any engine (10.2, Engines). Non-math producers in the same position (part picker, PCB layout extractor) are also external packs; they emit `part_pick`, `pcb_extract` and similar and are likewise checked, and until one has an id in the closed set of 10.2 (Engines) it runs only as an `[adapters.<id>]` entry (pinned `binary` and `parser`, posture at most `attested(..)`); an external pack run any other way is `P00205 adapter_undeclared` (fails closed; decision N14-L228).
 
 ## Producer protocol
 
