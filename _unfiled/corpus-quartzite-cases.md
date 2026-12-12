@@ -2,7 +2,8 @@
 id = "01M9P3MRX2MN97D3W8CRCGHNQR"
 title = "Corpus: quartzite cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
