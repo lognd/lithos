@@ -2,7 +2,7 @@
 id = "01M9PB3K3WF54Z0RNW55E5KJS4"
 title = "Spec edits: board_study re-check findings 1-9 (cuprite) with corpus cases"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
