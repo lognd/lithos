@@ -36,3 +36,8 @@ No channel to the frob session yet (Remote Control is off here).
 4. `--accepts` fails unless the ticket already has acceptance criteria.
 5. `cycle assign` needs `--over-commit` at 100 points; printed `planned` for an active cycle.
 6. `land` flagged a file under an excluded path (conformance/** prep.py).
+
+## 2026-12-12 batch 5 (frob 0.533.4-dev+2f912b87c)
+1. `frob check` SIB001 cannot parse grimble's large JSON ("malformed ... line 1 column 60446"), so grimble findings go unevaluated.
+2. Two tickets with overlapping scope globs wait on each other's leases and both `--wait` time out (mutual wait, broken only by requeue). Lease narrowing is refused while another ticket holds the parent glob.
+3. A blocked `land` did not name the blocking finding.
