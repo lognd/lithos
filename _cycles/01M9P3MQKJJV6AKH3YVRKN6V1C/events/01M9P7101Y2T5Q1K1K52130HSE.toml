@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P70QDW2MP32J8MFWV53ZHP"
+text = "dispatcher-requested fix: regolith-hash parses Exact Debug output"
+at = "2026-12-12T22:47:21Z"
+actor = "logandapp"
+rev = 1
