@@ -1,8 +1,6 @@
 # YY6NME3 -- quartzite audit (s16, s20-s23): decision rows and out-of-scope edits
 Status: current
 
-<!-- frob:waive DOC007 the entry to this page is ticket ~YY6NME3 and the main session's merge of its rows, not a markdown link -->
-
 Ticket ~YY6NME3. Source findings: the quartzite_rest audit (F1-F39, sections 16, 20-23). Edits to
 docs/spec/quartzite/** are applied on the ticket branch. This file holds what the ticket may not
 edit: decision rows for DECISIONS.md, CODES.md changes, and other out-of-scope old/new. Linked from the ticket's changelog fragment.
