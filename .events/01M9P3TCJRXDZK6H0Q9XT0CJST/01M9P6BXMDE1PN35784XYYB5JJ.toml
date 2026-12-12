@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:35:51Z"
+digest = "a5cc5d87f9b7b334f53ac40fbf29af7c4a278d5dc7446f33804cdd3f40b22aed"
+head = "32ba9847a2d79e6743101bb70a4cb67a95dcd8b9"
+provider = "file"
+ref = "board_study/SUMMARY.md"
+size = 11100
+status = "measured"
+at = "2026-12-12T22:35:51Z"
+actor = "logandapp"
+rev = 1

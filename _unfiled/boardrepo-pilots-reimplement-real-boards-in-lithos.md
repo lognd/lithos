@@ -7,13 +7,13 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:51:19Z"
-updated = "2026-12-12T21:51:34Z"
+updated = "2026-12-12T22:35:51Z"
 labels = ["no-story"]
 scope = ["board_study/**"]
 
 [[acceptance]]
 text = "Given selected boards, when pilots finish, then each has sources and a findings table and SUMMARY ranks gaps"
-bound = false
+bound = true
 +++
 
 Handoff section 5.
