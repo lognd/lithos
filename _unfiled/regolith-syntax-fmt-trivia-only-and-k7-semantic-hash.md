@@ -2,7 +2,7 @@
 id = "01M9P9KN1AQ2DK27WFAQ3WTP4P"
 title = "regolith-syntax: fmt (trivia-only) and K7 semantic_hash normaliser (T08/T09)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
