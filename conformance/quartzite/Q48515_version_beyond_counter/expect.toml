@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q48515"
+slug = "version_beyond_counter"
+stage = 4
+emitter = "quartzite"
+tier = "v1"
+section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+message_contains = []

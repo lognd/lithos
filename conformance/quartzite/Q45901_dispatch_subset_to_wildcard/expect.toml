@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45901_dispatch_subset_to_wildcard/
+schema = 1
+code = "Q45901"
+slug = "dispatch_subset_to_wildcard"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:5:5"
+message_contains = ["f", "_"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,3 @@
+fn nine_bit() {
+    usart1.config.modify(word_len: .bits9);
+}

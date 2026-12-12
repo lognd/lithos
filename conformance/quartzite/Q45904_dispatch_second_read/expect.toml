@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q45904_dispatch_second_read/
+schema = 1
+code = "Q45904"
+slug = "dispatch_second_read"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:4:55"
+message_contains = ["status", "bind"]
+witness = {}
+[accept]
+allow = []
