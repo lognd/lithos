@@ -1,0 +1,10 @@
+kind = "create"
+title = "Spec edits: board_study gaps D1-D17 (N14-C60..C76, N14-L260..L261) with corpus cases"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["docs/spec/cuprite/**"]
+at = "2026-12-12T22:56:20Z"
+actor = "logandapp"
+rev = 1
