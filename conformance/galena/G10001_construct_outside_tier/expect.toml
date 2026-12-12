@@ -1,0 +1,11 @@
+schema = 1
+code = "G10001"
+slug = "construct_outside_tier"
+emitter = "galena"
+stage = 1
+[[refuse]]
+at = "src/main.gln:3:10"
+message_contains = ["inout", "v1", "v0"]
+witness = { tier = "v1" }
+[accept]
+allow = []

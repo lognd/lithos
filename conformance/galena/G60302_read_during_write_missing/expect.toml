@@ -1,0 +1,11 @@
+schema = 1
+code = "G60302"
+slug = "read_during_write_missing"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:5"
+message_contains = ["tbl", "read_during_write"]
+witness = {}
+[accept]
+allow = []

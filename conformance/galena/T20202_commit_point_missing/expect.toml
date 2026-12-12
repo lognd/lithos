@@ -1,0 +1,11 @@
+schema = 1
+code = "T20202"
+slug = "commit_point_missing"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:45:9"
+message_contains = ["duty_lim", "commit at pwm.valley"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,2 @@
+module inv(a: bool, q: out bool) on sys { state r: bool = false; r = not a; q = r; }
+require fmax_met: timing.slack(sys) >= 0.5ns evidence derived vendor.pnr(top);

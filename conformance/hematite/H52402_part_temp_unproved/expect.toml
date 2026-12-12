@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52402_part_temp_unproved/
+schema = 1
+code = "H52402"
+slug = "part_temp_unproved"
+emitter = "kernel(ledger_join)"
+stage = 5
+[[refuse]]
+at = "src/t.hem:32:5"
+message_contains = ["hematite:t.part_temp.blk", "fluorite:cool_t"]
+witness = { row = "hematite:t.part_temp.blk" }
+[accept]
+allow = []

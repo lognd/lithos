@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50602_no_steady_state/
+schema = 1
+code = "F50602"
+slug = "no_steady_state"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:7:23"
+message_contains = ["shut", "no_passage"]
+witness = { state = "shut", reason = "no_passage" }
+[accept]
+allow = []

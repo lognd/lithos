@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F10001_construct_outside_tier/
+schema = 1
+code = "F10001"
+slug = "construct_outside_tier"
+emitter = "fluorite"
+stage = 1
+[[refuse]]
+at = "src/sys.flu:21:16"
+message_contains = ["Fan", "v0.5", "v0"]
+witness = { construct = "Fan", tier = "v0.5" }
+[accept]
+allow = []

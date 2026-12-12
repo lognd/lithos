@@ -1,0 +1,11 @@
+schema = 1
+code = "G20502"
+slug = "elab_arg_missing"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:1"
+message_contains = ["baud"]
+witness = {}
+[accept]
+allow = []

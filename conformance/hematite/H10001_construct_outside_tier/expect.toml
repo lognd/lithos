@@ -1,0 +1,12 @@
+# case: conformance/hematite/H10001_construct_outside_tier/
+schema = 1
+code = "H10001"
+slug = "construct_outside_tier"
+emitter = "hematite"
+stage = 1
+[[refuse]]
+at = "src/t.hem:22:13"
+message_contains = ["Instrument", "v0.5", "v0"]
+witness = { construct = "Instrument", tier = "v0.5" }
+[accept]
+allow = []

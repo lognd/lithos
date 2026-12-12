@@ -1,0 +1,11 @@
+schema = 1
+code = "G80102"
+slug = "impl_result_stale"
+emitter = "galena"
+stage = 8
+[[refuse]]
+at = "src/main.gln:2:9"
+message_contains = ["impl_result", "fmax_met"]
+witness = {}
+[accept]
+allow = []

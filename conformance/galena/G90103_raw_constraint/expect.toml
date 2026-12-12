@@ -1,0 +1,11 @@
+schema = 1
+code = "G90103"
+slug = "raw_constraint"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/pins.lpf:1:1"
+message_contains = ["pins.lpf", "raw"]
+witness = {}
+[accept]
+allow = []

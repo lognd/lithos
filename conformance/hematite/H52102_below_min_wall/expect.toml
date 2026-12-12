@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52102_below_min_wall/
+schema = 1
+code = "H52102"
+slug = "below_min_wall"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:48"
+message_contains = ["shell", "0.3mm", "acme.cnc_3axis.min_wall"]
+witness = { part = "shell", wall = "0.25mm..=0.35mm", min_wall = "0.5mm" }
+[accept]
+allow = []

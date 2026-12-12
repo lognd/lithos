@@ -1,0 +1,11 @@
+schema = 1
+code = "G50301"
+slug = "solver_step_overrun"
+emitter = "galena"
+stage = 5
+[[refuse]]
+at = "src/main.gln:2:82"
+message_contains = ["latency", "ts"]
+witness = { latency_cycles = "40", budget_cycles = "10" }
+[accept]
+allow = []

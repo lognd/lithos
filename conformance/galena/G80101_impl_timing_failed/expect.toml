@@ -1,0 +1,11 @@
+schema = 1
+code = "G80101"
+slug = "impl_timing_failed"
+emitter = "galena"
+stage = 8
+[[refuse]]
+at = "src/main.gln:1:9"
+message_contains = ["fmax_met", "slack"]
+witness = { slack = "-0.8ns" }
+[accept]
+allow = []

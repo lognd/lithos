@@ -1,0 +1,13 @@
+module pulse_count(tick: bool, clear: bool, count: out u16) on sys {
+    model {
+        state n: u16 = 0;
+        action clr when clear { n = 0; }
+        action inc when tick and not clear { n = n +% 1; }
+    }
+    impl refines model map { n = c } {
+        state c: u16 = 0;
+        if clear { c = 0; } else if tick { c +%= 1; }
+        count = c;
+    }
+}
+test counts for pulse_count runs [sim] { drive tick: seq(true, true, false, false); drive clear: seq(false, false, false, true); expect zero: count == 0 within 4cycles; }

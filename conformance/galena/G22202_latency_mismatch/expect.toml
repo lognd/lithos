@@ -1,0 +1,11 @@
+schema = 1
+code = "G22202"
+slug = "latency_mismatch"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:85"
+message_contains = ["latency", "2", "3"]
+witness = { declared = "2", derived = "3" }
+[accept]
+allow = []

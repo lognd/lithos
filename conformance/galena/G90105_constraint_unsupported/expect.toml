@@ -1,0 +1,11 @@
+schema = 1
+code = "G90105"
+slug = "constraint_unsupported"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:4:5"
+message_contains = ["led2", "pin_map"]
+witness = {}
+[accept]
+allow = []

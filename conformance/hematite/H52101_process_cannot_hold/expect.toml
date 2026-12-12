@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52101_process_cannot_hold/
+schema = 1
+code = "H52101"
+slug = "process_cannot_hold"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:92"
+message_contains = ["blk.bore", "IT7", "acme.cnc_3axis.drill"]
+witness = { datum = "blk.bore", grade = "IT7", holds = "IT10..=IT12" }
+[accept]
+allow = []

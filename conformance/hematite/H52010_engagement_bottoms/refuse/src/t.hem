@@ -1,0 +1,31 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part standoff: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_f, process: any_of(acme.cnc_lathe),
+        datum top: Plane in frame.base { pos: z = 0mm, normal: z }
+        datum bottom: Plane { parallel: top, dist(top): -10mm +/- 0.1mm }
+        datum thread: Axis { perpendicular: top, pos: x = 0mm, pos: y = 0mm, tapped: m3, drill_depth: 6.0mm, tap_chamfer: 0.4mm }
+        body: cylinder(axis: thread, between: [top, bottom], d: 6mm) on skeleton;
+    }
+    part cover: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum bot: Plane in frame.base { normal: -z }
+        datum top: Plane { parallel: bot, dist(bot): +1.6mm +/- 0.16mm }
+        datum mh: Axis { perpendicular: bot, d: 3.2mm +/- 0.1mm }
+        body: plate(on: bot, size: [20mm, 20mm], t: 1.6mm) - cylinder(axis: mh, l: 1.6mm) on skeleton;
+    }
+    mate cv_so: Fastened { a: cover.bot, b: standoff.top, fasteners: [fast.iso4762.m3x10, fast.iso7089.m3], paths: [stack],
+        engagement_min: 1.0 * 3mm source "shop standard r3" }
+}

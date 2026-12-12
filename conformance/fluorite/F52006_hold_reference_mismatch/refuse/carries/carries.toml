@@ -1,0 +1,1 @@
+temp_assumed_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "1[W/K]..=2[W/K]" }

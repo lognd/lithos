@@ -1,0 +1,11 @@
+schema = 1
+code = "G90106"
+slug = "ip_version_unpinned"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:1:5"
+message_contains = ["dsp_lib", "pinned"]
+witness = {}
+[accept]
+allow = []

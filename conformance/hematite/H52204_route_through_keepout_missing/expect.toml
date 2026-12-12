@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52204_route_through_keepout_missing/
+schema = 1
+code = "H52204"
+slug = "route_through_keepout_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:23:38"
+message_contains = ["w1", "blk.b"]
+witness = { route = "w1", entry = "blk.b" }
+[accept]
+allow = []

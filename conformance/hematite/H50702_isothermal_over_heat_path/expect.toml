@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50702_isothermal_over_heat_path/
+schema = 1
+code = "H50702"
+slug = "isothermal_over_heat_path"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:31:57"
+message_contains = ["s", "cap_blk", "h"]
+witness = { query = "s", mate = "cap_blk", heat_path = "h" }
+[accept]
+allow = []

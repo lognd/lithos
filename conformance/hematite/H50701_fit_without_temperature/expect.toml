@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50701_fit_without_temperature/
+schema = 1
+code = "H50701"
+slug = "fit_without_temperature"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:27:5"
+message_contains = ["f", "over boundary.temp_op"]
+witness = { fit = "f" }
+[accept]
+allow = []

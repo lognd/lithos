@@ -1,0 +1,33 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        limit_1: load_case { f: [1kN, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        yield_strength: 241MPa basis .b_basis source "shop row r2 (assumed)",
+        ultimate_strength: 290MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_yield: 386MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_ultimate: 480MPa basis .b_basis source "shop row r2 (assumed)",
+        shear_yield: 139MPa basis .b_basis source derived("0.577 * yield_strength, von Mises"),
+        shear_ultimate: 186MPa basis .b_basis source "shop row r2 (assumed)" }
+    part lug: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: x = 0mm, normal: -x }
+        datum hole_a: Axis { perpendicular: a, pos: y = 0mm, pos: z = 0mm, d: 10mm +/- H7, made_by: .ream }
+        body: lug(face: a, hole: hole_a, toward: +y, w: 25mm +/- 0.1mm, t: 6.35mm +/- 0.05mm, e: 12.5mm +/- 0.1mm) on skeleton;
+    }
+    check y: static(part: lug, case: boundary.limit_1) {
+        method: net_section_tension + bearing_stress + shear_out,
+        bearing_diameter: 10.000mm..=10.015mm source "close-fit pin: bearing taken on the hole diameter (illustrative)",
+        require positive: margin >= 0.0;
+    }
+}

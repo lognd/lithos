@@ -1,0 +1,2 @@
+use cuprite:esc_f@r1.board_netlist as board;
+carry drv.driver_config: DriverConfig computed_from [] = { t_dead_drv: 50ns..=100ns };   // restates DriverConfig@1

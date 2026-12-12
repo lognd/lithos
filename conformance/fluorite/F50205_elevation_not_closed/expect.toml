@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50205_elevation_not_closed/
+schema = 1
+code = "F50205"
+slug = "elevation_not_closed"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:23:165"
+message_contains = ["loop", "0.5m"]
+witness = { flownet = "loop", sum = "0.5m" }
+[accept]
+allow = []

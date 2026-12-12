@@ -1,0 +1,11 @@
+schema = 1
+code = "G30103"
+slug = "protocol_split_crossing"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:39"
+message_contains = ["src", "async_fifo", "handshake"]
+witness = {}
+[accept]
+allow = []

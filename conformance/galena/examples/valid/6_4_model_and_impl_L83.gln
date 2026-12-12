@@ -1,0 +1,10 @@
+module pulse_count(tick: bool, clear: bool, count: out u16) on sys {
+    model {
+        state n: u16 = 0;
+        action clr when clear { n = 0; }
+        action inc when tick and not clear { n = n +% 1; }
+        invariant count_is_n: count == n;
+    }
+    assumed(vendor_impl, because: "legacy pulse_count.sv rev 4, board-proven", expires: "2027-06-01")
+    impl vendor "pulse_count";
+}

@@ -1,0 +1,2 @@
+inst enc = std.quadrature#(shift: 2)(a: enc_a, b: enc_b);
+// enc.theta: out turn<16> at d; enc.skips: out event<d>

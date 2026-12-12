@@ -1,0 +1,35 @@
+use std.media.water;
+
+system twin_pump {
+    boundary {
+        p_ref: 101.3kPa source "site survey 2026-05",
+        temp_amb: 10degC..=30degC source "plant room spec r1",
+        states: [run],
+        p2_speed: 1450rpm..=2900rpm source "VFD range, drive sheet r2",
+        p3_speed: 1450rpm..=2900rpm source "VFD range, drive sheet r2",
+    }
+    medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
+        valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
+    demand supply: Demand over boundary.states {
+        flow: >= 0.6[L/s] at main;
+        sink: boundary.temp_amb;
+        medium: cw;
+    }
+    flownet loop: Hydraulic(medium: cw, p_kind: .gauge) refines supply {
+        res: Tank { level: 1.0m..=1.2m source "tank drawing r3", vented: true }
+        -> spl: Split
+        -> [p2: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: boundary.p2_speed,
+                       inertia: 2.0e-4[kg*m^2]..=3.2e-4[kg*m^2] source "pump ds r2" },
+            p3: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: boundary.p3_speed,
+                       inertia: 2.0e-4[kg*m^2]..=3.2e-4[kg*m^2] source "pump ds r2" }]
+           share .equal controlled_by quartzite:plant_fw in_modes [pumping]   // quartzite mode names, not fluorite states
+        -> hdr: Join
+        -> main: Pipe { length: 20m..=20.2m source "layout r4", d_inner: 40.9mm..=41.1mm source "ASME B36.10 DN40 sch40",
+                        roughness: 0.0015mm..=0.007mm source "new commercial steel, Moody chart range", regime: .worst_case }
+        -> cooler: Exchanger { dp: { rated: 6kdPa..=9kdPa, at: 1.0[L/s] } source "cooler datasheet", ua: { rated: 300[W/K]..=360[W/K], valid: { flow: 0.5[L/s]..=2.0[L/s] } } source "cooler datasheet", area: 3.0[m^2] source "cooler datasheet", heat: out -> wall, sink_capacity: 800[W/K]..=1000[W/K] source "cooler datasheet, air side",
+                               fouling: 0[m^2*K/W]..=1e-4[m^2*K/W] source "TEMA closed-loop treated water" }
+        -> res;
+    }
+    thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
+    carry p2.dynamics: Dynamics role value = pump_dynamics(loop.p2);
+}

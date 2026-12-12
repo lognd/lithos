@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52007_engagement_short/
+schema = 1
+code = "H52007"
+slug = "engagement_short"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:5"
+message_contains = ["cv_so", "3.45mm..=4.35mm", "4.5mm", "select screw"]
+witness = { mate = "cv_so", engagement = "3.45mm..=4.35mm", engagement_min = "4.5mm" }
+[accept]
+allow = []

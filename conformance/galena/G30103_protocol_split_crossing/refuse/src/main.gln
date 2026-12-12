@@ -1,0 +1,3 @@
+module rx_flag(src: Stream<u8> at cap, v: out bool) on sys {
+    v = ff_sync#(stages: 2, dst: sys)(src.fwd.valid, init: false, reset: dst);   // one face field crosses alone
+}

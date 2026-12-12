@@ -1,0 +1,1 @@
+trace_slam = { nodes = 2, min_p = "61kPa", rerun_nodes = 4, rerun_min_p = "35kPa", grid_tol = "1kPa" }
