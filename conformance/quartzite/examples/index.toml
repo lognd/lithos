@@ -701,16 +701,16 @@ line = 154
 file = "valid/app_g_112.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)"
-line = 170
+line = 171
 
 [[example]]
 file = "valid/app_g_113.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.1b The same drive with PWM in fabric (`esc_f`)"
-line = 236
+line = 237
 
 [[example]]
 file = "valid/app_g_114.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.2 EPS assist torque (v0)"
-line = 259
+line = 260

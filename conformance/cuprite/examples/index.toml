@@ -155,7 +155,7 @@ codes = ["C51301"]
 file = "valid/7_13_plant.cup"
 source = "docs/spec/cuprite/7_13_spice_as_producer.md"
 section = "Form"
-lines = "41-63"
+lines = "41-64"
 complete = false
 
 [[example]]
@@ -198,7 +198,7 @@ complete = false
 file = "invalid/7_19_esc_a.cup"
 source = "docs/spec/cuprite/7_19_complete_example.md"
 section = "BLDC three-phase inverter"
-lines = "250-407"
+lines = "250-408"
 complete = false
 codes = ["C50101", "C50402", "C51501"]
 
@@ -206,5 +206,5 @@ codes = ["C50101", "C50402", "C51501"]
 file = "valid/7_19_esc_f_rows.cup"
 source = "docs/spec/cuprite/7_19_complete_example.md"
 section = "Variant `esc_f`"
-lines = "478-483"
+lines = "479-484"
 complete = false

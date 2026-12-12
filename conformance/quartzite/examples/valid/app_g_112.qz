@@ -43,14 +43,14 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf 
 require i_bound: norm(i_dq) <= 30A observe [i_dq, duty_abc, fault] evidence i_bound_sweep proves cuprite:esc_a.phase_limit;   // closes at the posture of the sim test's result (lithos 11.3); the same line as lithos 14.5.4
 progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;             // regen path, H14; matches cuprite 7.19's row (same bound, observable `v_bus`, same `when` arm, CANON K7)
 unmodelled rel_eps {
-    a1a_on:  dyn     on i_dq = band(board.profile.periph_tol) source(board.profile) retire: twin,
-    a1a_off: dyn     on i_dq = band(cuprite:esc_a.parts.tol) source("cuprite:esc_a.parts") retire: bench(conform),
+    a1a_on:  dyn     on i_dq = band(+-0.5%) source("lib.st.stm32g474ceu6 timer and adc rows, authored") retire: twin,
+    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: bench(conform),
     a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: bench(fault_inject),   // excepting it is 1 against `waivers` (CANON K10)
     a2       = board.i_a.terms.offset,                                  // cited, owned by cuprite (CANON K3)
     t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
     a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row
     a6:      param   on i_dq = exact source(proof(a6_manifest)) retire: proof,   // Proof@1 from the lowering_manifest derivation plus the zero-mismatch b2b run of this image (CANON K9, K32, K33)
-    a7:      delay   on duty_abc = band(board.osc.ppm_period) source(cuprite:esc_a.osc) retire: bench(clock)
+    a7:      delay   on duty_abc = band(0ns..=2.5ns) source("board oscillator 50 ppm x 50 us carrier period, authored") retire: bench(clock)
 }
 variant release within(rel_eps);
 requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_debt: 0.2 }
