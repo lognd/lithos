@@ -1,0 +1,7 @@
+proto Strobe {
+    cycle {
+        faces { fwd: out { go: bool, data: u8 }, back: in { done: bool } }
+        transactions { kick(d: u8) }
+        wave kick = "go _/~\\_ ; data<-d x==.x ; done __/~\\";
+    }
+}

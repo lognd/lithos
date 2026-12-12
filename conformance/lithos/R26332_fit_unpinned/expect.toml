@@ -1,0 +1,12 @@
+schema = 1
+code = "R26332"
+slug = "fit_unpinned"
+emitter = "kernel(carry_io)"
+stage = 2
+emitter_stage = 1
+[[refuse]]
+at = "src/main.gln:1:13"
+message_contains = ["#fit"]
+witness = {}
+[accept]
+allow = []

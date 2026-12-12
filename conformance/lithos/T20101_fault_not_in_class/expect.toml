@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "T20101"
+slug = "fault_not_in_class"
+stage = 2
+emitter = "runner"
+tier = "v0"
+section = "lithos/11_testing/11_4_scenarios_worlds_faults.md"
+message_contains = []
