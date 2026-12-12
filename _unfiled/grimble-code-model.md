@@ -2,7 +2,8 @@
 id = "01M9P3MR37NZMVAC32JT5KXVE3"
 title = "Grimble code model"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
