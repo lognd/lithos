@@ -8,9 +8,9 @@ No compiler exists, so no case was run.
 
 ## Decision rows (DECISIONS.md)
 
-- [N14-Q165](../../spec/DECISIONS.md#n14-q165): `gpio.in_pu` / `gpio.in_pd` pins arrive as `Input` with the pull written in S4. Clearing the pull is `Q27002 pin_pull_cleared` (quartzite 5.1, s32 stage 2).
-- [N14-Q166](../../spec/DECISIONS.md#n14-q166): `qz flash` drives `.swd` and `.jtag` only. `.isp`, `.updi` and `none(..)` are refused by `M00127 flash_port_unsupported` (lithos 10.1).
-- [GA-37](../../spec/DECISIONS.md#ga-37): adds the kit `galena:kit.lattice.ice40up@0` and the kit fact `parts`. A board part outside the kit's `parts` is `G90101 target_cannot_honor` note `part_family` (galena 6.7 kit table column, 6.13, 6.15 new section, 6.16). Q56 and R3-D8 are marked as amended.
+- N14-Q165 ([DECISIONS.md](../../spec/DECISIONS.md#nov14-quartzite-decisions-n14-q)): `gpio.in_pu` / `gpio.in_pd` pins arrive as `Input` with the pull written in S4. Clearing the pull is `Q27002 pin_pull_cleared` (quartzite 5.1, s32 stage 2).
+- N14-Q166 (same section): `qz flash` drives `.swd` and `.jtag` only. `.isp`, `.updi` and `none(..)` are refused by `M00127 flash_port_unsupported` (lithos 10.1).
+- GA-37 ([DECISIONS.md](../../spec/DECISIONS.md#galena-galena-decision-index-ga-n-l2)): adds the kit `galena:kit.lattice.ice40up@0` and the kit fact `parts`. A board part outside the kit's `parts` is `G90101 target_cannot_honor` note `part_family` (galena 6.7 kit table column, 6.13, 6.15 new section, 6.16). Q56 and R3-D8 are marked as amended.
 
 ## CODES rows
 
