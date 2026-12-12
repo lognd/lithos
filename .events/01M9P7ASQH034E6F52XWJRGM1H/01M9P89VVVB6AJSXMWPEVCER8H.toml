@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T23:09:40Z"
+digest = "33b8913e93becfa1c75202da321ab4de0061e72f7b0fcb3bee387a3501ebf0fa"
+exit_code = 0
+head = "109f223878b3d499ba52b826a704db02724b545b"
+inline = """
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+"""
+passed = true
+provider = "command"
+ref = "cargo clippy -p regolith-syntax --all-targets --locked -- -D warnings"
+size = 72
+status = "measured"
+at = "2026-12-12T23:09:40Z"
+actor = "logandapp"
+rev = 1
