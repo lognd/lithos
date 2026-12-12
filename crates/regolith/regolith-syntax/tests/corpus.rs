@@ -1,15 +1,19 @@
 //! Every source file under `conformance/**` is a parse corpus.
 //!
 //! Lossless (`print(parse(b)) == b`) must hold for every file. A file must parse with no
-//! diagnostic unless it is the `refuse/` workspace of a stage-1 case, or it is listed in
-//! `tests/corpus_baseline.tsv` (path, then the reason); a baseline entry that parses clean is
-//! itself a failure, so the baseline only shrinks.
+//! diagnostic unless it is the `refuse/` workspace of a stage-1 case, it carries a `//~ <code>`
+//! line, or it is listed in `tests/corpus_baseline.tsv` (path, then the reason); a baseline
+//! entry that parses clean is itself a failure, so the baseline only shrinks.
+//!
+//! When the expected code is one this crate emits ([`SYNTAX_CODES`]), the first diagnostic must
+//! be that code: at the `[[refuse]]` `at` position of a stage-1 case, on the `//~` line of an
+//! annotated source.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use regolith_syntax::{LineIndex, Product, parse};
+use regolith_syntax::{LineIndex, Product, SYNTAX_CODES, parse};
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -45,6 +49,35 @@ fn stage1_refuse(path: &Path) -> bool {
         t.lines()
             .any(|l| l.split_whitespace().collect::<String>() == "stage=1")
     })
+}
+
+/// The case's primary code and its first `at` (`<path>:<line>:<col>`), from `expect.toml`.
+fn case_expect(path: &Path) -> Option<(String, String)> {
+    let case = path
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == "refuse"))
+        .and_then(Path::parent)?;
+    let t = fs::read_to_string(case.join("expect.toml")).ok()?;
+    let val = |key: &str| {
+        t.lines().find_map(|l| {
+            let (k, v) = l.split_once('=')?;
+            (k.trim() == key).then(|| v.trim().trim_matches('"').to_owned())
+        })
+    };
+    Some((val("code")?, val("at")?))
+}
+
+/// The first `//~ <code>` annotation of `src`: its code and 1-based line.
+fn annotation(src: &str) -> Option<(String, u32)> {
+    src.lines().zip(1u32..).find_map(|(l, n)| {
+        let (_, rest) = l.split_once("//~")?;
+        let code = rest.split_whitespace().next()?;
+        (code != "clean").then(|| (code.to_owned(), n))
+    })
+}
+
+fn ours(code: &str) -> bool {
+    SYNTAX_CODES.iter().any(|(c, _)| *c == code)
 }
 
 fn baseline() -> BTreeMap<PathBuf, String> {
@@ -88,17 +121,37 @@ fn conformance_sources_parse() {
             problems.push(format!("{rel}: print(parse(b)) != b"));
         }
         let stage1 = stage1_refuse(path);
+        let ix = LineIndex::new(&src);
+        let first = r.diagnostics.first();
+        let first_at = first.map(|d| ix.line_col(d.span.start));
         if stage1 {
-            let first = r
-                .diagnostics
-                .first()
-                .map(|d| d.render(&LineIndex::new(&src)));
             println!(
                 "stage-1 refuse {rel}: {}",
-                first
-                    .as_deref()
-                    .unwrap_or("parses (refusal needs the full PEG or a CST check)")
+                first.map_or_else(
+                    || "parses (refusal needs the full PEG or a CST check)".to_owned(),
+                    |d| d.render(&ix)
+                )
             );
+            if let Some((code, at)) = case_expect(path).filter(|(c, _)| ours(c)) {
+                let got = first.zip(first_at).map(|(d, lc)| {
+                    let file = path.file_name().unwrap().to_string_lossy().into_owned();
+                    (d.code.to_owned(), format!("{file}:{}:{}", lc.line, lc.col))
+                });
+                let want_pos = at.rsplit('/').next().unwrap_or(&at).to_owned();
+                if got.as_ref() != Some(&(code.clone(), want_pos.clone())) {
+                    problems.push(format!("{rel}: expected {code} at {want_pos}, got {got:?}"));
+                }
+            }
+        }
+        let annotated = annotation(&src);
+        if let Some((code, line)) = annotated.as_ref().filter(|(c, _)| ours(c)) {
+            let got = first
+                .zip(first_at)
+                .map(|(d, lc)| (d.code.to_owned(), lc.line));
+            if got.as_ref() != Some(&(code.clone(), *line)) {
+                problems.push(format!("{rel}: `//~ {code}` on line {line}, got {got:?}"));
+            }
+            continue;
         }
         let fails = !r.diagnostics.is_empty() && !stage1;
         if fails {
@@ -106,7 +159,6 @@ fn conformance_sources_parse() {
         }
         match (fails, base.contains_key(rel_path)) {
             (true, false) => {
-                let ix = LineIndex::new(&src);
                 problems.push(format!("{rel}:{}", r.diagnostics[0].render(&ix)));
             }
             (false, true) => problems.push(format!(
