@@ -2,7 +2,21 @@
 //! the edition RENUMBER table.
 //!
 //! Specified by lithos 14.1 (interface contract IC-DIAG, task T07); its edges are the rows of
-//! lithos 14.2.2. Toolchain 0.1. Implemented so far: [`Code`], the code identity of IC-DIAG.
+//! lithos 14.2.2. Toolchain 0.1. Implemented so far: [`Code`]; [`Registry`] (from `CODES.md`);
+//! [`Diagnostic`] with [`render_text`] and [`render_json`]; the exit classes of lithos 10.1.
+//! Not yet: the RENUMBER table, the per-letter registry TOML of lithos 4.11.
+
+mod exit;
+mod level;
+mod registry;
+mod render;
+
+pub use exit::{ExitClass, exit_class, run_exit};
+pub use level::{Emitter, KernelStep, Product, Severity, SpellingError, Tier};
+pub use registry::{Registry, RegistryError, Row};
+pub use render::{
+    Diagnostic, FixIt, Replace, Span, Unregistered, render_json, render_json_line, render_text,
+};
 
 use std::fmt;
 use std::str::FromStr;
