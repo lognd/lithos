@@ -2,7 +2,7 @@
 id = "01M9P7VDWKN7WEAMKEPNF2WYRB"
 title = "Corpus gap: quartzite missing cases, middle third (Q25805..Q34313)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
