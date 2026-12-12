@@ -1,0 +1,19 @@
++++
+id = "01M9P3MRBV8MGR0P6QXNZBH8B4"
+title = "Spec review: cuprite"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-12T21:48:15Z"
+updated = "2026-12-12T21:48:15Z"
+labels = ["no-story"]
+scope = ["docs/spec_review/cuprite/**"]
+
+[[acceptance]]
+text = "Given the slice, when reviewed, then S0 and S1 findings have a concrete scenario and a minimal edit"
+bound = false
++++
+
+Wave 1; parallel agent with exclusive scope.
