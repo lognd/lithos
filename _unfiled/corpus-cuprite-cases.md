@@ -2,7 +2,7 @@
 id = "01M9P3MRRT2KJCM5F5BG6ZDXZH"
 title = "Corpus: cuprite cases"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
