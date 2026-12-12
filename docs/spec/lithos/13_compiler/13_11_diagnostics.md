@@ -40,7 +40,7 @@ R25201 dimensionless_literal: a bare literal `4700` where a resistance is requir
 JSON, one object per line on the record stream (13.8) or under `--format json`:
 
 ```json
-{"v":1,"code":"R25201","slug":"dimensionless_literal","severity":"error","span":{"file":"board/src/sensor.cup","line":41,"col":12,"end_line":41,"end_col":16},"message":"..","fixit":{"text":"4700ohm","replace":{"line":41,"col":12,"end_line":41,"end_col":16}},"notes":[]}
+{"v":1,"code":"R25201","slug":"dimensionless_literal","severity":"error","span":{"file":"board/src/sensor.cup","line":41,"col":12,"end_line":41,"end_col":16},"message":"..","fixit":{"text":"4700ohm","replace":{"line":41,"col":12,"end_line":41,"end_col":16,"with":"4700ohm"}},"emitter":"kernel(type_spine)","subject":null,"witness":{},"notes":[]}
 ```
 
 and the summary object, one per run:
