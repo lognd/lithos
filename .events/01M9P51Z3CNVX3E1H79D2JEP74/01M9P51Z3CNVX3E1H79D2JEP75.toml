@@ -1,0 +1,10 @@
+kind = "create"
+title = "Spec edits: cuprite rest audit (R1-R6, S2) and REVIEW F8"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["docs/spec/cuprite/**", "docs/spec_review/cuprite_rest/**"]
+at = "2026-12-12T22:12:56Z"
+actor = "logandapp"
+rev = 1
