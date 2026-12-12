@@ -1,6 +1,8 @@
 # YY6NME3 -- quartzite audit (s16, s20-s23): decision rows and out-of-scope edits
 Status: current
 
+<!-- frob:waive DOC007 the entry to this page is ticket ~YY6NME3 and the main session's merge of its rows, not a markdown link -->
+
 Ticket ~YY6NME3. Source findings: the quartzite_rest audit (F1-F39, sections 16, 20-23). Edits to
 docs/spec/quartzite/** are applied on the ticket branch. This file holds what the ticket may not
 edit: decision rows for DECISIONS.md, CODES.md changes, and other out-of-scope old/new. Linked from the ticket's changelog fragment.
@@ -38,7 +40,7 @@ edit: decision rows for DECISIONS.md, CODES.md changes, and other out-of-scope o
 | F34 | applied: accepted line writes `count(batt_errs, max: 5 consecutive, then: reset_system) alive_on_error .yes`; "undefined" says what | 20.5 |
 | F35 | applied, smallest option: the larger of written and netlist settle is used, both printed (no new code) | 16.2 |
 | F36 | rejected: the `.qzp` `search clock_tree objective [..]` line is the pack signature (27.5, 27.6 use the same term); no second location | -- |
-| F37 | OPEN (deferred): moving 20.6 to its own file breaks `GLOSSARY.md:820` `00_intro.md#206-program-modes`, out of scope. Do together: cut `### 20.6 Program modes` to end of `s20_.../00_intro.md` into `s20_.../06_20_6_program_modes.md`, and in GLOSSARY.md old `s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md#206-program-modes` new `s20_contexts_tasks_interrupt_handlers_vectors_the_ru/06_20_6_program_modes.md#206-program-modes` | -- |
+| F37 | OPEN (deferred): moving 20.6 to its own file breaks `GLOSSARY.md:820` `00_intro.md#206-program-modes`, out of scope. Do together: cut `### 20.6 Program modes` to end of `s20_.../00_intro.md` into `s20_.../06_20_6_program_modes.md`, and in GLOSSARY.md old `s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md#206-program-modes` new: the same directory, file `06_20_6_program_modes.md`, same anchor `206-program-modes` | -- |
 
 ## Decision rows (DECISIONS.md, N14 quartzite block, after N14-Q148)
 
