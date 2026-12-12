@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18212_expect_not_probe/
+schema = 1
+code = "Q18212"
+slug = "expect_not_probe"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:3:18"
+message_contains = ["probe"]
+witness = {}
+[accept]
+allow = []

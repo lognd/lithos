@@ -1,0 +1,3 @@
+test bringup for board {
+    step blink observe "" { }
+}

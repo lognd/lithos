@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10327_spelling_absent_softfloat_none/
+schema = 1
+code = "Q10327"
+slug = "spelling_absent_softfloat_none"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:21"
+message_contains = ["softfloat"]
+witness = {}
+[accept]
+allow = []

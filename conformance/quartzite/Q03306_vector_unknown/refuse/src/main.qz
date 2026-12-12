@@ -1,0 +1,2 @@
+interrupt fn on_upd() { }
+board.tim1.updat -> on_upd() budget 2us;

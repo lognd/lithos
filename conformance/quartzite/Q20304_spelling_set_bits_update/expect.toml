@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20304_spelling_set_bits_update/
+schema = 1
+code = "Q20304"
+slug = "spelling_set_bits_update"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:29"
+message_contains = ["with"]
+witness = {}
+[accept]
+allow = []

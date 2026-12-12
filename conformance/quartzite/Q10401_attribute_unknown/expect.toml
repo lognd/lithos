@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10401_attribute_unknown/
+schema = 1
+code = "Q10401"
+slug = "attribute_unknown"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:3"
+message_contains = ["hot"]
+witness = {}
+[accept]
+allow = []

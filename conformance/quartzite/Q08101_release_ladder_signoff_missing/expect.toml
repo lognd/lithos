@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q08101_release_ladder_signoff_missing/
+schema = 1
+code = "Q08101"
+slug = "release_ladder_signoff_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.2, 28"
+message_contains = []

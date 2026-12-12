@@ -1,0 +1,5 @@
+task console() { }
+task motor() { }
+run console() every 10ms budget 5us;
+run motor() every 10ms budget 5us;
+require no_flow: (select a in arrows where a.from == console and a.to == motor).empty();

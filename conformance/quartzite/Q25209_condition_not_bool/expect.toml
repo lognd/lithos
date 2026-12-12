@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25209_condition_not_bool/
+schema = 1
+code = "Q25209"
+slug = "condition_not_bool"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["bool"]
+witness = {}
+[accept]
+allow = []

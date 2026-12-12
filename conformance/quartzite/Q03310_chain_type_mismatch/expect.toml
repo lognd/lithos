@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03310_chain_type_mismatch/
+schema = 1
+code = "Q03310"
+slug = "chain_type_mismatch"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "22.1"
+message_contains = []

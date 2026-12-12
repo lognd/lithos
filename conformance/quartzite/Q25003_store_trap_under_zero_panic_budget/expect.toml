@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q25003_store_trap_under_zero_panic_budget/
+schema = 1
+code = "Q25003"
+slug = "store_trap_under_zero_panic_budget"
+emitter = "quartzite"
+stage = 2
+also_allow = ["Q68201"]
+[[refuse]]
+at = "src/main.qz:3:59"
+message_contains = ["trap", "panic_sites"]
+witness = {}
+[accept]
+allow = ["Q68201"]

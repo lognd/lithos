@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07108_fact_sequence_bundle_missing/
+schema = 1
+code = "Q07108"
+slug = "fact_sequence_bundle_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "18"
+message_contains = []

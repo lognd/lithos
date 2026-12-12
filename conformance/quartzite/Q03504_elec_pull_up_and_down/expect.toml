@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03504_elec_pull_up_and_down/
+schema = 1
+code = "Q03504"
+slug = "elec_pull_up_and_down"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.3"
+message_contains = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q19902_lint_naming/
+schema = 1
+code = "Q19902"
+slug = "lint_naming"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:4"
+message_contains = ["ReadRaw"]
+witness = {}
+[accept]
+allow = []

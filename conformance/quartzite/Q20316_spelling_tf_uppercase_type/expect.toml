@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20316_spelling_tf_uppercase_type/
+schema = 1
+code = "Q20316"
+slug = "spelling_tf_uppercase_type"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["tf"]
+witness = {}
+[accept]
+allow = []
