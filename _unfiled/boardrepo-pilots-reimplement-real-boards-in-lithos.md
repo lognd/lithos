@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:51:19Z"
-updated = "2026-12-12T22:47:53Z"
+updated = "2026-12-12T22:52:32Z"
 labels = ["no-story"]
-scope = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml"]
+scope = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml", "design/caps/**"]
 
 [[acceptance]]
 text = "Given selected boards, when pilots finish, then each has sources and a findings table and SUMMARY ranks gaps"

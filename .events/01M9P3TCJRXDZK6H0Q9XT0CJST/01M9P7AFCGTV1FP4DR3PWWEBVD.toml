@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml"]
+new = ["board_study/**", "design/model.grmb", "tools/arch_to_grmb.py", "frob.toml", "design/caps/**"]
+at = "2026-12-12T22:52:32Z"
+actor = "logandapp"
+rev = 1
