@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:19:14Z"
+digest = "4dbfde8ac3f1214a3c6c688a41d3cafbe0eb9f5bc97c04e425277783ef63fc80"
+exit_code = 2
+head = "3f02b426d40dad3846e8bfedd0e77156e992c30d"
+inline = """
+C:\\Program Files\\Python312-arm64\\python.exe: can't open file '<worktree>\\\\.wt\\\\V9SX60Y\\\\tools\\\\gates.py': [Errno 2] No such file or directory\r
+"""
+passed = false
+provider = "command"
+ref = "python -I .wt/V9SX60Y/tools/gates.py .wt/D2JEP74/docs/spec --baseline 730"
+size = 143
+status = "measured"
+at = "2026-12-12T22:19:14Z"
+actor = "logandapp"
+rev = 1
