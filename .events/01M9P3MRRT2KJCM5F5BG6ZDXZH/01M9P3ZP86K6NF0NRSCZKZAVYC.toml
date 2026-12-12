@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:54:13Z"
+digest = "c83a843a0b5d4985d811d5da688520249d19bc395d56ae3881ffc78aa31b230c"
+head = "dd7ea77106ab9949ba45a7c5f13668edb0b024b5"
+provider = "file"
+ref = "conformance/cuprite/DEFECTS.md"
+size = 3682
+status = "measured"
+at = "2026-12-12T21:54:13Z"
+actor = "logandapp"
+rev = 1
