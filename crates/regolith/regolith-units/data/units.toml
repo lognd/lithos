@@ -1,0 +1,125 @@
+# seeded_from: github.com/lognd/cadetta@UNKNOWN -- cadetta was not available when this table was written; the symbol set is docs/spec/lithos/registry/units.tsv @ 10fe15fd25fe32501ea75f7e861c0dd85d32c68a and the magnitudes are the exact SI and international-yard-and-pound definitions.
+#
+# The regolith unit table (lithos 4.3, CANON K22). Schema:
+#   [[kind]]    name, dim (unit expression, optional), absolute (bool, default false)
+#   [[unit]]    symbol; base (a base dimension name) or def (a unit expression over earlier rows);
+#               scale (decimal or "a/b", default 1); pi (integer power of pi, default 0);
+#               offset (decimal, affine absolute temperature); kind (absent = kind-free);
+#               prefixes ("si", "si,binary" or "none")
+#   [[kind_op]] a, op (add, sub, mul, div), b, result
+# Value in base units = magnitude * scale * pi^pi * def + offset. A def may reference only rows above it.
+# Product fragments use the same schema; a duplicate symbol is a build failure.
+
+kind = [
+    { name = "temperature_absolute", absolute = true },
+    { name = "temperature_delta" },
+]
+
+kind_op = [
+    { a = "temperature_absolute", op = "sub", b = "temperature_absolute", result = "temperature_delta" },
+    { a = "temperature_absolute", op = "add", b = "temperature_delta", result = "temperature_absolute" },
+    { a = "temperature_delta", op = "add", b = "temperature_absolute", result = "temperature_absolute" },
+    { a = "temperature_absolute", op = "sub", b = "temperature_delta", result = "temperature_absolute" },
+]
+
+unit = [
+    # SI bases
+    { symbol = "m", base = "m", kind = "length", prefixes = "si" },
+    { symbol = "g", base = "kg", scale = "1/1000", kind = "mass", prefixes = "si" },
+    { symbol = "s", base = "s", kind = "time", prefixes = "si" },
+    { symbol = "A", base = "A", kind = "current", prefixes = "si" },
+    { symbol = "K", base = "K", kind = "temperature_absolute", prefixes = "si" },
+    { symbol = "mol", base = "mol", kind = "amount", prefixes = "si" },
+    { symbol = "cd", base = "cd", kind = "luminous_intensity", prefixes = "si" },
+    # angle base
+    { symbol = "rad", base = "rad", kind = "angle", prefixes = "si" },
+    # count bases
+    { symbol = "Sa", base = "Sa", prefixes = "si" },
+    { symbol = "count", base = "count", prefixes = "none" },
+    { symbol = "cycles", base = "cycles", prefixes = "none" },
+    { symbol = "levels", base = "levels", prefixes = "none" },
+    { symbol = "bit", base = "bit", prefixes = "si,binary" },
+    { symbol = "op", base = "op", prefixes = "none" },
+    # length, mass, time
+    { symbol = "cm", def = "m", scale = "1/100", kind = "length", prefixes = "none" },
+    { symbol = "in", def = "m", scale = "0.0254", kind = "length", prefixes = "none" },
+    { symbol = "mil", def = "in", scale = "1/1000", kind = "length", prefixes = "none" },
+    { symbol = "ft", def = "in", scale = "12", kind = "length", prefixes = "none" },
+    { symbol = "lb", def = "kg", scale = "0.45359237", kind = "mass", prefixes = "none" },
+    { symbol = "oz", def = "lb", scale = "1/16", kind = "mass", prefixes = "none" },
+    { symbol = "min", def = "s", scale = "60", kind = "time", prefixes = "none" },
+    { symbol = "h", def = "s", scale = "3600", kind = "time", prefixes = "none" },
+    { symbol = "d", def = "s", scale = "86400", kind = "time", prefixes = "none" },
+    # angle
+    { symbol = "sr", def = "rad^2", kind = "solid_angle", prefixes = "si" },
+    { symbol = "deg", def = "rad", scale = "1/180", pi = 1, kind = "angle", prefixes = "none" },
+    { symbol = "rev", def = "rad", scale = "2", pi = 1, kind = "angle", prefixes = "none" },
+    { symbol = "rpm", def = "rad/s", scale = "1/30", pi = 1, kind = "angular_rate", prefixes = "none" },
+    { symbol = "Hz", def = "1/s", kind = "frequency", prefixes = "si" },
+    # mechanics
+    { symbol = "N", def = "kg*m/s^2", kind = "force", prefixes = "si" },
+    { symbol = "kgf", def = "N", scale = "9.80665", kind = "force", prefixes = "none" },
+    { symbol = "lbf", def = "N", scale = "4.4482216152605", kind = "force", prefixes = "none" },
+    { symbol = "Pa", def = "N/m^2", kind = "pressure_absolute", prefixes = "si" },
+    { symbol = "dPa", def = "N/m^2", kind = "pressure_delta", prefixes = "si" },
+    { symbol = "Pag", def = "N/m^2", kind = "pressure_gauge", prefixes = "si" },
+    { symbol = "bar", def = "Pa", scale = "100000", kind = "pressure_absolute", prefixes = "si" },
+    { symbol = "dbar", def = "Pa", scale = "100000", kind = "pressure_delta", prefixes = "none" },
+    { symbol = "barg", def = "Pa", scale = "100000", kind = "pressure_gauge", prefixes = "none" },
+    { symbol = "psi", def = "lbf/in^2", kind = "pressure_absolute", prefixes = "none" },
+    { symbol = "dpsi", def = "lbf/in^2", kind = "pressure_delta", prefixes = "none" },
+    { symbol = "psig", def = "lbf/in^2", kind = "pressure_gauge", prefixes = "none" },
+    { symbol = "atm", def = "Pa", scale = "101325", kind = "pressure_absolute", prefixes = "none" },
+    { symbol = "J", def = "N*m", kind = "energy", prefixes = "si" },
+    { symbol = "Wh", def = "J", scale = "3600", kind = "energy", prefixes = "si" },
+    { symbol = "W", def = "J/s", kind = "power", prefixes = "si" },
+    { symbol = "VA", def = "W", kind = "apparent_power", prefixes = "si" },
+    { symbol = "var", def = "W", kind = "reactive_power", prefixes = "si" },
+    # electrical
+    { symbol = "C", def = "A*s", kind = "charge", prefixes = "si" },
+    { symbol = "Ah", def = "C", scale = "3600", kind = "charge", prefixes = "si" },
+    { symbol = "V", def = "W/A", prefixes = "si" },
+    { symbol = "Vdc", def = "V", kind = "voltage_dc", prefixes = "si" },
+    { symbol = "Vac", def = "V", kind = "voltage_ac", prefixes = "si" },
+    { symbol = "Vrms", def = "V", kind = "voltage_rms", prefixes = "si" },
+    { symbol = "Vpk", def = "V", kind = "voltage_peak", prefixes = "si" },
+    { symbol = "Vpp", def = "V", kind = "voltage_peak_to_peak", prefixes = "si" },
+    { symbol = "Vln", def = "V", kind = "voltage_line_neutral", prefixes = "si" },
+    { symbol = "Vll", def = "V", kind = "voltage_line_line", prefixes = "si" },
+    { symbol = "F", def = "C/V", kind = "capacitance", prefixes = "si" },
+    { symbol = "ohm", def = "V/A", kind = "resistance", prefixes = "si" },
+    { symbol = "S", def = "A/V", kind = "conductance", prefixes = "si" },
+    { symbol = "Wb", def = "V*s", kind = "magnetic_flux", prefixes = "si" },
+    { symbol = "T", def = "Wb/m^2", kind = "flux_density", prefixes = "si" },
+    { symbol = "H", def = "Wb/A", kind = "inductance", prefixes = "si" },
+    # volume, light
+    { symbol = "L", def = "m^3", scale = "1/1000", kind = "volume", prefixes = "si" },
+    { symbol = "Nm^3", def = "m^3", kind = "standard_volume", prefixes = "none" },
+    { symbol = "lm", def = "cd*sr", kind = "luminous_flux", prefixes = "si" },
+    { symbol = "lx", def = "lm/m^2", kind = "illuminance", prefixes = "si" },
+    # temperature
+    { symbol = "degC", def = "K", offset = "273.15", kind = "temperature_absolute", prefixes = "none" },
+    { symbol = "ddegC", def = "K", kind = "temperature_delta", prefixes = "none" },
+    # amplitude kinds, log views, flow coefficients (markers; their .to(kind, method) is not here)
+    { symbol = "rms", def = "1", kind = "amplitude_rms", prefixes = "none" },
+    { symbol = "peak", def = "1", kind = "amplitude_peak", prefixes = "none" },
+    { symbol = "pk_pk", def = "1", kind = "amplitude_pk_pk", prefixes = "none" },
+    { symbol = "dB", def = "1", kind = "ratio_db", prefixes = "none" },
+    { symbol = "dBV", def = "1", kind = "ratio_dbv", prefixes = "none" },
+    { symbol = "dBm", def = "1", kind = "ratio_dbm", prefixes = "none" },
+    { symbol = "dBc", def = "1", kind = "ratio_dbc", prefixes = "none" },
+    { symbol = "Cv", def = "1", kind = "flow_coefficient_cv", prefixes = "none" },
+    { symbol = "Kv", def = "1", kind = "flow_coefficient_kv", prefixes = "none" },
+    # ratios
+    { symbol = "%", def = "1", scale = "1/100", prefixes = "none" },
+    { symbol = "ppm", def = "1", scale = "1e-6", prefixes = "none" },
+    { symbol = "ppb", def = "1", scale = "1e-9", prefixes = "none" },
+    # counts and rates
+    { symbol = "B", def = "bit", scale = "8", prefixes = "si,binary" },
+    { symbol = "baud", def = "1/s", kind = "symbol_rate", prefixes = "si" },
+    { symbol = "bps", def = "bit/s", kind = "bit_rate", prefixes = "si" },
+    { symbol = "ulp", def = "1", prefixes = "none" },
+    { symbol = "sigma", def = "1", kind = "confidence", prefixes = "none" },
+    { symbol = "step", def = "count", prefixes = "none" },
+    { symbol = "LSB", def = "count", prefixes = "none" },
+]
