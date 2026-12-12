@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P6YC9KWYZABRED95EVADV4"
+committed = 101
+text = "spec editor batch 5 dispatched by the main session after capacity was reached"
+capacity = 100
+at = "2026-12-12T22:46:02Z"
+actor = "logandapp"
+rev = 1
