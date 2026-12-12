@@ -7,11 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-12T22:22:31Z"
-updated = "2026-12-12T22:34:32Z"
+updated = "2026-12-12T22:34:37Z"
 idempotency_key = "corpus-n14-follow-1"
 scope = ["conformance/**", "examples/**"]
 
 [[acceptance]]
 text = "case lint passes over conformance/"
-bound = false
+bound = true
 +++
