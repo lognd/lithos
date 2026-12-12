@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34102"
+slug = "hold_on_isr_shared"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:5:27"
+message_contains = ["m", "on_edge"]
+witness = {}
+[accept]
+allow = []

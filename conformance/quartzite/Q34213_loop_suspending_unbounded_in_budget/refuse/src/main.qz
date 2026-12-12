@@ -1,0 +1,7 @@
+event tick_ev;
+task poll(e: event) {
+    loop { await e within 1ms orelse break; }
+}
+run poll(tick_ev) every 10ms deadline 10ms budget 20us;
+task kick(e: event) { e.signal(); }
+run kick(tick_ev) every 2ms deadline 2ms budget 5us;

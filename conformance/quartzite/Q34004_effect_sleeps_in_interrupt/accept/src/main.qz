@@ -1,0 +1,6 @@
+source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+shared flag: bool = false;
+interrupt fn on_edge(f: shared bool) { f.write(false); }
+rx_edge -> on_edge(flag) budget 2us;
+task setter(f: shared bool) { f.write(true); }
+run setter(flag) every 10ms deadline 10ms budget 5us;

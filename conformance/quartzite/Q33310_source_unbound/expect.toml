@@ -1,0 +1,11 @@
+schema = 1
+code = "Q33310"
+slug = "source_unbound"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["rx_edge"]
+witness = {}
+[accept]
+allow = []
