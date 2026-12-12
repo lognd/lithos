@@ -67,3 +67,9 @@ cards, each with a three-line `card.md`.
 17. Five `examples/index.toml` entries point at indented fences (`s10_035`, `s20_064` to
     `s20_066`, `s20_068`); their `line` values could not be re-checked by a fence reader that
     expects column-0 fences.
+
+## After ticket YY6NME3 (applied by ticket AJP1XX0)
+
+The examples `s22_080` and `s27_092` were re-copied from their fences (N14-Q162 `.level_stuck`;
+the spec writes it in backticks, so the copy follows the spec, not the ROWS.md old/new text). No
+card stanza changed; the 16 codes retired by N14-Q149 had no case directory.

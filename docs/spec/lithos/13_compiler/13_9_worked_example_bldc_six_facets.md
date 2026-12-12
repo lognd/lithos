@@ -65,7 +65,7 @@ Galena reads `board.i_a.duty_max_allowed` (seam 3) and writes `board.bridge_a.t_
 | Compiler | Stage 0 accepts | Stage 2 binds | Domain stages | Returns |
 |---|---|---|---|---|
 | `gln check` | seams 2, 3, 4, 5 | the `use cuprite:esc_f..` lines as typed bindings; the `std.carrier` reads of `f_pwm`, `align` | 2 to 9: fixed-point types (`G22301 fixed_point_rounding_missing`), commit coherence (3, `T20202 commit_point_missing`), safe off and prover roles (7: `settle_window`, `dead_time`, `panic_path`), implementation result (8), ECP5 constraints (9) | `Interface@1`, `Register@1` x5, `regmap`, three proof kinds (5 proofs), `LoweringManifest@1`, claim rows |
-| `cup check` | seams 1, 6, 13 | the `use` lines of the facets and of `hematite:arm` | 5: netlist elaboration, ERC rows, dead-time row derivation per bridge (CU-B5), K2 `DutyMaxAllowed@1`, the plant composer, board publish (`C53810 heartbeat_row_missing`, `C53811 heartbeat_net_unbound` pass: row 2 is authored on the heartbeat net) | `board_netlist`, `pin_map`, `PowerModes@1`, `SupplyEvent@1`, `SenseChain@1` x3, `DutyMaxAllowed@1` x2, `DriverConfig@1` x2, `Plant@1`, `Dynamics@1`, the 14 `Obligation@1` rows of seams 4, 5, 10, 14, `BoardMech@1` |
+| `cup check` | seams 1, 6, 13 | the `use` lines of the facets and of `hematite:arm` | 5: netlist elaboration, ERC rows, dead-time row derivation per bridge (CU-B5), K2 `DutyMaxAllowed@1`, the plant composer, board publish (`C53810 heartbeat_row_missing`, `C53811 heartbeat_net_unbound` pass: row 2 is authored on the heartbeat net) | `board_netlist`, `pin_map`, `PowerModes@1`, `SupplyEvent@1`, `SenseChain@1` x3, `DutyMaxAllowed@1` x2, `DriverConfig@1` x2, `Plant@1`, `Dynamics@1`, the 16 `Obligation@1` rows of seams 4, 5, 10, 14, `BoardMech@1` |
 | `qz check` | seams 5, 7, 10 | the board and regmap bindings; `board.hb` and `board.iwdg` as net and part references | 3: the context graph with the derived `root.heartbeat` step at `d_hb` 1ms inside the tick row, with that row's s21 response-time band; 4 to 9 for the image | `Proof@1 heartbeat_ceases`, `Proof@1 regen_latency`, `LoweringManifest@1`, claim rows |
 | `hem check` | seams 11, 19 (views), the lid `Body@1`, material and fastener rows by hash | `pcb` as a record of `BoardMech@1` with its datums (13.9.4) | 5: skeleton, mate graph, stacks, heat paths, checks | claim rows (not carries, CANON K38), `Conductances@1`, `MechIntent@1`, the `part_temp pad` row, `Dynamics@1` of `arm` |
 | `flu check` | seams 14, 15, 16 | `ta`, `k_mech`, `pt` | 5: boundary record, thermal net with junctions, interval linear solve with the merge hull, `cool` and `hold` refinement | `Proof@1 thermal_intent` x9, `ThermalResult@1` |
@@ -186,6 +186,8 @@ hematite:esc_sink.conductances          exported   q0_to_sink .. q5_to_sink 0.09
 hematite:esc_sink.mech_intent           exported   (read by cuprite from v0.5)
 cycles: none        stale proofs: none        waivers: fluorite esc_cooling 1 (thermally_isolated), hematite esc_sink 3 of 3, arm 1 of 1
 ```
+
+The print leaves out the `cuprite:esc_f.progress.vbus_clamp` row of seam 10, which this example does not follow further (seam 10, above).
 
 The heartbeat row is proved when the s21 response-time band of the tick row that carries the `root.heartbeat` step (the generated 1ms step) is at most 0.1ms wide; a wider band is `C53809 heartbeat_contract_unmet` naming the computed `hb_jitter`. The run exits with class 1 (design refusals: `C53905 thermal_intent_unproved`, `H52007 engagement_short`, and the refuted `parts_clear` row).
 

@@ -2,7 +2,7 @@ Up: [3. One syntax](README.md) | Prev: [3.A Retired spellings](3_a_retired_spell
 
 # Shared grammar (closed PEG)
 
-This file is the grammar of every lithos source file. It is a parsing expression grammar (PEG): every nonterminal is defined in this file, every production is reachable from `file`, none is left-recursive, and the fenced block tagged `peg` below is loaded and run by `tools/grammar/check_grammar.py` on every fenced example of the handoff (Specification checks, below). `regolith-syntax` ([lithos 4](../04_regolith/README.md)) may be written by hand; it must accept and refuse the same strings as this grammar with the same registry tables, and on a refused string it must report the code and position that the Refusals section below selects.
+This file is the grammar of every lithos source file. It is a parsing expression grammar (PEG): every nonterminal is defined in this file, every production is reachable from `file`, none is left-recursive, and the fenced block tagged `peg` below is loaded and run by `tools/grammar/check_grammar.py` on every fenced example of the handoff (Specification checks, below). Status: `tools/grammar/` was not delivered with the handoff; until it is rebuilt (a task before `regolith-syntax`, 14.3), no fence is claimed to parse and the baseline is empty (decision N14-L225). `regolith-syntax` ([lithos 4](../04_regolith/README.md)) may be written by hand; it must accept and refuse the same strings as this grammar with the same registry tables, and on a refused string it must report the code and position that the Refusals section below selects.
 
 The grammar fixes shape and words: tokens, brackets, separators, operators and precedence, and in every head, clause and statement-start position a word of the product's registry tables (never any word). Words come from the registry ([keywords.md](keywords.md), generated from `registry/keywords.tsv`): a product registers its item heads, clause words and type qualifiers, and regolith registers the unit table (CANON K22). A product grammar (quartzite 2, galena 6.3 to 6.8, cuprite 7.3, hematite 13.1, fluorite 5.1) restricts these productions and names its words; it never adds a token, a literal, an operator or a bracket form. Where a product section restates a shared production, the restatement must derive the same strings; the specification checker runs the shared grammar on every tagged fence, and a product grammar section is reviewed against it. The relation and term forms are CANON K34; on any difference CANON wins.
 
@@ -39,7 +39,7 @@ NAME        := !KW WORD
 MEMBER      := /[A-Za-z0-9][A-Za-z0-9_]*/                 // after "." any word; a pin number (j3.3) or frame code (.8n1) may start with a digit
 LABEL       := WORD                                   // before ":" in an argument list and after "." any word is legal, any case
 DIGITS      := /[0-9]+/
-DEC         := /(?:0(?![xb])|[1-9][0-9]*(?:_[0-9]+)*)(?![0-9_])(?:\.[0-9]+(?:_[0-9]+)*)?(?:[eE][+-]?[0-9]+)?/
+DEC         := /(?:0(?!x[0-9A-Fa-f]|b[01])|[1-9][0-9]*(?:_[0-9]+)*)(?![0-9_])(?:\.[0-9]+(?:_[0-9]+)*)?(?:[eE][+-]?[0-9]+)?/
 HEX         := /0x[0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*(?![0-9_])/
 BIN         := /0b[01]+(?:_[01]+)*(?![0-9_])/
 CODE        := /0[0-9]{3,4}(?![A-Za-z0-9_.])/         // EIA package code; value of a `size` key only (checked on the CST)

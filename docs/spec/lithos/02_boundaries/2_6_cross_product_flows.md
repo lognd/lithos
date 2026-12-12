@@ -39,7 +39,7 @@ The MCU is a separate chip, so it reaches the FPGA's map through a bridge in the
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
-| 1 | cuprite | fluorite | `temp_assumed.<part>` rows (`Obligation@1`, text `temp(<part>) <= <limit>`; `bounds`: `limit`, `heat` per `power_mode` computed by cuprite at `limit.hi`, `ambient` inlined, `ref`, `theta_jp` when `ref: .junction`; `named_carries: []`) | K1, K8, K61 | hi |
+| 1 | cuprite | fluorite | `temp_assumed.<part>` rows (`Obligation@1`, text `temp(<part>) <= <limit>`; `bounds`: `limit`, `heat` per `power_mode` computed by cuprite at `limit.hi`, `ambient` inlined, `board_heat` per `power_mode`, `ref`, `theta_jp` when `ref: .junction`; `named_carries: []`) | K1, K8, K61 | hi |
 | 2 | cuprite | fluorite | `drive_limit.<port>` rows (`Obligation@1`, `shaft_power(<port>) <= <limit>`) when a motor port drives a pump | K61 | hi |
 | 3 | hematite | fluorite | `conductances` (`Conductances@1`: per `heat_path` `g`, `bound`, `nodes`, `from`, `to`, `hypotheses`, `origin`, `contact_origins`); `computed_from` = `[cuprite:<board>@<rev>.board_mech]` when a `conduct(pcb, ..)` reads `k_z` | K44, K62 | hv |
 | 4 | hematite | fluorite | `mass_props` (`MassProps@1`, `c` for capacitance); `computed_from = [<body>]` | K41, K62 | hv |
@@ -81,7 +81,7 @@ Cuprite never reads `thermal_result` or a proof; the CANON K36 graph has no edge
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
 | 1 | hematite | cuprite | `dynamics` (`Dynamics@1`, `hematite:arm.rotor.dynamics#fit=2`) | K4, K44 | hv |
-| 2 | cuprite | quartzite, galena, lithos-sim | `plant.arm` (`Plant@1`, `cuprite:arm_drive.arm#fit=2`, composing the rotor by name, pinned) and `dynamics.arm` (`Dynamics@1`, `cuprite:arm_drive.arm.dynamics#fit=2`, `computed_from` = the rotor `dynamics` and the plant) | K1, K4, K8 | hi; hv |
+| 2 | cuprite | quartzite, lithos-sim (both); galena (the plant only) | `plant.arm` (`Plant@1`, `cuprite:arm_drive.arm#fit=2`, composing the rotor by name, pinned) and `dynamics.arm` (`Dynamics@1`, `cuprite:arm_drive.arm.dynamics#fit=2`, `computed_from` = the rotor `dynamics` and the plant) | K1, K4, K8 | hi; hv |
 | 3 | quartzite | -- | requests gains with a producer call bound by `derived` (below); the compiler builds the request from evaluated, unit-normalized arguments and looks for `derived/quartzite/app/attitude/k.gains.lqr.lart`; missing -> `Q00807 carry_missing`, stale -> `R26005 carry_stale` (4.8) | -- | -- |
 | 4 | feldspar control pack (v0.5) | quartzite | `gains.lqr` (`mat<1, 2, [N*m/rad]>`, subject `quartzite:app.attitude.k`) written by `lithos derive` in DAG order | base | hb |
 | 5 | quartzite | -- | re-runs the checkers (Riccati residual, closed-loop stability certificate) and type-checks `k`; verified claims are usable as proofs, unverified ones carry their posture grade | -- | -- |
@@ -126,7 +126,7 @@ One lifecycle for every carry; the role decides which steps apply. The lock file
 | stale | when the value-level request changes (renames and comments do not) | never itself; an edit changes the row's `expr_hash` and K8 `hash`, so the same `check` re-derives every proof on it (K32 (a)) and every value that lists it | when its stored `request_hash` differs from the one recomputed from what it `proves` and its current inputs (`R26310 proof_stale`, K32) |
 | lock | a `[locked]` line of `lithos.lock` pins a value carry at its K8 hash; plain `derive` never selects it (`R26005 carry_stale` when stale); only `derive --relock` (`<subject>` or `--stale`) regenerates one and prints the semantic diff; `lithos lock` and `unlock` create and drop `[locked]` lines, `derive --relock` and `rebind` (of a locked subject) move one; `lithos test --accept` moves the line of a golden; the `[computed]` section is advisory for plain `check` and checked under `--release` (K21); a measured carry is never locked, it is sealed and signed | not applicable | not applicable; a prover's lock on a carry listed in the row's `named_carries` is ignored at release (K32 (b), K33) |
 | rebind | `lithos rebind <subject>`, only `claim_mode: satisfies`: keep values, recompute the request, re-run checkers, set `origin: rebound` with `rebound_from:` or refuse | not applicable | not applicable |
-| hand files | `lithos adopt <subject>` makes a machine carry authored (`origin: adopted`, `adopted_from:`) | `lithos seal <file>` hashes it | forbidden (`R26204 proof_hand_written`) |
+| hand files | `lithos seal <file>` vouches for a hand-written or measured file; `lithos adopt <subject>` makes a machine carry authored (`origin: adopted`, `adopted_from:`) | not applicable (intent is source, not a hand file) | forbidden (`R26204 proof_hand_written`) |
 | merge conflict | keep either side; stale by construction; re-derive | resolve the source, rebuild | rebuild |
 | version bump | exact producer and profile versions are in `request_hash`; bumping stales dependents; an engine change is CANON K20 | none | re-derived (K33) |
 | release | read at its current or locked generation | read at its current generation | re-derived by every `check`, in every mode; a `Proof@1` file in the tree outside `.lithos/` is `R26204 proof_hand_written` (K33) |
