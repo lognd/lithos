@@ -7,11 +7,11 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-12T22:47:13Z"
-updated = "2026-12-12T22:47:21Z"
+updated = "2026-12-12T22:49:26Z"
 idempotency_key = "regolith-num-cn-api"
 scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-hash"]
 
 [[acceptance]]
 text = "Exact::to_canonical/from_canonical per IC-NUM 4.10; regolith-hash uses them, no Debug parsing; spec vectors reproduce"
-bound = false
+bound = true
 +++
