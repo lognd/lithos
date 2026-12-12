@@ -2,7 +2,7 @@
 id = "01M9P5J7STHKSMGAMK2P1JTJC0"
 title = "Spec edits batch 4: regolith S0 design and deferred S1s"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
