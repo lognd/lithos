@@ -1,0 +1,12 @@
+schema = 1
+code = "R26301"
+slug = "export_unproved"
+emitter = "kernel(ledger_join)"
+stage = 2
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:2:67"
+message_contains = ["min_gap", "kick_x"]
+witness = {}
+[accept]
+allow = []

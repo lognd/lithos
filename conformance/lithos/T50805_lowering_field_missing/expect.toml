@@ -1,0 +1,13 @@
+# case: conformance/lithos/T50805_lowering_field_missing/
+schema = 1
+code = "T50805"
+slug = "lowering_field_missing"
+emitter = "runner"
+stage = 5
+also_allow = ["C53723", "C53905", "R26301"]
+[[refuse]]
+at = "firmware/esc.qz:55:1"
+message_contains = ["esc.release", "fp_env.libm"]
+witness = {}
+[accept]
+allow = ["C53723", "C53905", "R26301"]
