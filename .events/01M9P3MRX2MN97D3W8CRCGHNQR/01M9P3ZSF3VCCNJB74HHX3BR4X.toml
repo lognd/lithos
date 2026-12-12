@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "c2d99b17efb5a722c3d0042fb6cc923895b8fe34"
+branch = "ticket/RCGHNQR"
+pushed = false
+at = "2026-12-12T21:54:06Z"
+actor = "logandapp"
+rev = 1
