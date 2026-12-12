@@ -1,0 +1,9 @@
+kind = "create"
+title = "Corpus gap: quartzite missing cases, last third (Q34401..Q98002) and non-quartzite missing (C, H, T)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+at = "2026-12-12T23:01:32Z"
+actor = "logandapp"
+rev = 1
