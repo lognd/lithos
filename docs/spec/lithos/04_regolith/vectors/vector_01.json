@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "rule": "CANON K8: hash = sha256(len_prefixed(type@schema, canonical_body, sorted(computed_from hashes))); len_prefixed(a, b, c) = u64_le(len(a)) a u64_le(len(b)) b u64_le(len(c)) c; c = concatenation of the sorted computed_from hashes as raw 32-byte values (lithos 4.8)",
+ "note": "input values are corpus data, not spec text; the canonical_body strings are RFC 8785 canonical over the CANON K8 projection (every leaf a string, numbers in CN)",
+ "cases": [
+  {
+   "name": "empty_computed_from",
+   "inputs": {
+    "type_schema": "Register@1",
+    "canonical_body": "{\"id\":\"x\",\"value\":\"100\"}",
+    "computed_from": []
+   },
+   "intermediate": {
+    "a_hex": "52656769737465724031",
+    "b_hex": "7b226964223a2278222c2276616c7565223a22313030227d",
+    "c_hex": "",
+    "computed_from_sorted": [],
+    "len_prefixed_hex": "0a000000000000005265676973746572403118000000000000007b226964223a2278222c2276616c7565223a22313030227d0000000000000000"
+   },
+   "hash": "sha256:34ed783727a32b5634b917f2db2818bcbfbfa3d0cfff19b81d6ab21f126997e2"
+  },
+  {
+   "name": "two_computed_from_unsorted",
+   "inputs": {
+    "type_schema": "Register@1",
+    "canonical_body": "{\"id\":\"x\",\"value\":\"100\"}",
+    "computed_from": [
+     "bccf09a554b1e0d2ac281a8bf5125c9865b471130b20cea6555cf1e6e4b0b19c",
+     "407dba614c518d28adfb75a7587b71c81f3d3c9b2fcaf20af1af0d80e82c639b"
+    ]
+   },
+   "intermediate": {
+    "a_hex": "52656769737465724031",
+    "b_hex": "7b226964223a2278222c2276616c7565223a22313030227d",
+    "c_hex": "407dba614c518d28adfb75a7587b71c81f3d3c9b2fcaf20af1af0d80e82c639bbccf09a554b1e0d2ac281a8bf5125c9865b471130b20cea6555cf1e6e4b0b19c",
+    "computed_from_sorted": [
+     "407dba614c518d28adfb75a7587b71c81f3d3c9b2fcaf20af1af0d80e82c639b",
+     "bccf09a554b1e0d2ac281a8bf5125c9865b471130b20cea6555cf1e6e4b0b19c"
+    ],
+    "len_prefixed_hex": "0a000000000000005265676973746572403118000000000000007b226964223a2278222c2276616c7565223a22313030227d4000000000000000407dba614c518d28adfb75a7587b71c81f3d3c9b2fcaf20af1af0d80e82c639bbccf09a554b1e0d2ac281a8bf5125c9865b471130b20cea6555cf1e6e4b0b19c"
+   },
+   "hash": "sha256:5f7b06ab67afbe0914e7256393390cdecb58c394feadf0c287275207d146c942"
+  }
+ ]
+}
