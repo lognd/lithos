@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["link_check, ascii_check, keywords_check and codes_index pass on the worktree spec (codes_lint waits on the CODES rows in ROWS.md)", "ROWS.md lists N14-C60..C76, N14-L260..L261, CODES old/new and follow-ups"]
+moved = []
+at = "2026-12-12T23:08:47Z"
+actor = "logandapp"
+rev = 1
