@@ -50,7 +50,10 @@ fn a_run_exits_by_the_highest_class_of_its_error_codes() {
         (code("M00108"), Severity::Report),
     ];
     assert_eq!(run_exit(run), ExitClass::Infrastructure);
-    let run = [(code("R26311"), Severity::Error), (code("M00112"), Severity::Error)];
+    let run = [
+        (code("R26311"), Severity::Error),
+        (code("M00112"), Severity::Error),
+    ];
     assert_eq!(run_exit(run), ExitClass::Integrity);
 }
 
@@ -58,7 +61,10 @@ fn a_run_exits_by_the_highest_class_of_its_error_codes() {
 fn a_run_with_no_error_exits_zero() {
     assert_eq!(run_exit([]), ExitClass::Success);
     assert_eq!(
-        run_exit([(code("C50101"), Severity::Report), (code("C50101"), Severity::Off)]),
+        run_exit([
+            (code("C50101"), Severity::Report),
+            (code("C50101"), Severity::Off)
+        ]),
         ExitClass::Success
     );
 }
