@@ -2,7 +2,7 @@
 id = "01M9P8QQVDZ2QEKX0GNX8GTAFB"
 title = "regolith-time: Instant, Ticks, clock kinds, ClockTree, events, windows, waveform records (T31a, IC-TIME)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
