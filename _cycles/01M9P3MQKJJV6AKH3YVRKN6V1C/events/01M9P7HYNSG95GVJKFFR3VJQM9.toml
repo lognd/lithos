@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P7HEJCQ74SYHHRF89FYZG0"
+committed = 116
+text = "coordinator dispatched board_study gap designs to the cuprite spec editor"
+capacity = 100
+at = "2026-12-12T22:56:37Z"
+actor = "logandapp"
+rev = 1
