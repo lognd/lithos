@@ -4,9 +4,10 @@ title = "regolith-num: public CN to_canonical/from_canonical; regolith-hash drop
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-12T22:47:13Z"
-updated = "2026-12-12T22:47:13Z"
+updated = "2026-12-12T22:47:19Z"
 idempotency_key = "regolith-num-cn-api"
 scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-hash"]
 
