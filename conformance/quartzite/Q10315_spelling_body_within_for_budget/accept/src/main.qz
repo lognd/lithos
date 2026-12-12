@@ -1,0 +1,2 @@
+task guard() { atomic budget 2us { } }
+run guard() every 10ms budget 5us;

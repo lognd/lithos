@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10343_spelling_modify_with_sugar/
+schema = 1
+code = "Q10343"
+slug = "spelling_modify_with_sugar"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "2.6, 15.4"
+message_contains = []

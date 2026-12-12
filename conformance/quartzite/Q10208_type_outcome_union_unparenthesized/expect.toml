@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10208_type_outcome_union_unparenthesized/
+schema = 1
+code = "Q10208"
+slug = "type_outcome_union_unparenthesized"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:21"
+message_contains = ["T!(A | B)"]
+witness = {}
+[accept]
+allow = []

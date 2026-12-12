@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07007_part_persist_field_unwritten/
+schema = 1
+code = "Q07007"
+slug = "part_persist_field_unwritten"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "12.3"
+message_contains = []

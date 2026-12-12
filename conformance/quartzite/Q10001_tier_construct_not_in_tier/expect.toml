@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10001_tier_construct_not_in_tier/
+schema = 1
+code = "Q10001"
+slug = "tier_construct_not_in_tier"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["sequence", "tier"]
+witness = {}
+[accept]
+allow = []

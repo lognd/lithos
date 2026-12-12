@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25504_int_to_float_rounding_missing/
+schema = 1
+code = "Q25504"
+slug = "int_to_float_rounding_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:29"
+message_contains = ["round"]
+witness = {}
+[accept]
+allow = []

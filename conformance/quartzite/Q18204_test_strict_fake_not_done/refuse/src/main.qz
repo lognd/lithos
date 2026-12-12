@@ -1,0 +1,4 @@
+test fake_done runs [sim] {
+    let clock = fake.clock(start: 0s);
+    var i2c = fake.i2c(strict, clock) { };
+}

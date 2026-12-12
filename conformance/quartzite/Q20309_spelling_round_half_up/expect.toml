@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q20309_spelling_round_half_up/
+schema = 1
+code = "Q20309"
+slug = "spelling_round_half_up"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:50"
+message_contains = [".round"]
+witness = {}
+[accept]
+allow = []

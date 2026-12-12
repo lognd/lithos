@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25608_debounce_below_bounce/
+schema = 1
+code = "Q25608"
+slug = "debounce_below_bounce"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "10.2"
+message_contains = []

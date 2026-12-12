@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10332_spelling_waiver_dc/
+schema = 1
+code = "Q10332"
+slug = "spelling_waiver_dc"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:3:46"
+message_contains = ["bandwidth dc assumed"]
+witness = {}
+[accept]
+allow = []

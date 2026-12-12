@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q08105_lock_step_missing/
+schema = 1
+code = "Q08105"
+slug = "lock_step_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "26"
+message_contains = []

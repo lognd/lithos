@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25601_filter_unit_mismatch/
+schema = 1
+code = "Q25601"
+slug = "filter_unit_mismatch"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "10.2, 34"
+message_contains = []
