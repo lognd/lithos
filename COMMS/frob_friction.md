@@ -19,3 +19,12 @@ No channel to the frob session yet (Remote Control is off here).
 6. V-model link to a goal or scenario is MDL006, so requirement rows and goals can only be paired via a shared test.
 7. PLAN006 (uncovered outcome arm) never fired.
 8. A scenario cannot chain steps of different systems.
+
+## 2026-12-12 batch 3 (scaffold, model, spec work)
+1. DOC003/DOC007 ignore `[check] exclude` (unity::tracked_paths lists git files directly).
+2. `frob work` after `ticket new` fails E-PM-NOT-IN-CYCLE until `cycle assign`; cycle showed `state: planned` right after assign.
+3. `frob land --wait` without a value errors; a default would help.
+4. `land` prints hundreds of lines for baselined findings.
+5. `crates/*/*` workspace members trigger REL002.
+6. `evidence --statement` works only with the attestation provider.
+7. grimble: `noflow` cannot target a namespace (MDL006); contract `shape` on a whole file goes SYS003 ambiguous-singleton once the file has items; `fmt` moves a trailing comment block away from its items; `may net.connect` needs a host and a host grant on shell `scp` stays unresolved.
