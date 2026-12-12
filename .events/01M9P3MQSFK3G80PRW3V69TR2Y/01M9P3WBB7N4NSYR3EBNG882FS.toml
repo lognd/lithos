@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/V69TR2Y; scope: Cargo.toml, Cargo.lock, crates/**, .github/**, rust-toolchain.toml, deny.toml, clippy.toml, rustfmt.toml, typos.toml, frob.toml, README.md, docs/README.md, docs/notes/**, LICENSE*; ttl 7200s"
+at = "2026-12-12T21:52:22Z"
+actor = "logandapp"
+rev = 1

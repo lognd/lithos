@@ -2,7 +2,7 @@
 id = "01M9P3MQSFK3G80PRW3V69TR2Y"
 title = "Scaffold Cargo workspace and CI"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
