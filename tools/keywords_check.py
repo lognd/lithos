@@ -47,17 +47,21 @@ SECTION_PRODUCT = {'Kernel (every product)': 'kernel'}
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def load_tsv(path):
+    """Header and data rows of a tab-separated file."""
     with open(path, encoding='utf-8', newline='') as f:
         rows = list(csv.reader(f, delimiter='\t'))
     return rows[0], rows[1:]
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def tokens(row):
     """The keywords.md words a tsv row stands for: a head2 row stands for each of its words."""
     return row['word'].split() if row['position'] == 'head2' else [row['word']]
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def hand_tables(md_lines):
     """[(product, [words in order])] for each hand-table row above the generated marker."""
     out, sec = [], None
@@ -79,6 +83,7 @@ def hand_tables(md_lines):
     return out
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def homonym_words(path):
     """Words of the 3.A homonym table (first column)."""
     words, on = set(), False
@@ -92,14 +97,19 @@ def homonym_words(path):
     return words
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def esc_raw(s):
+    """Escape pipes for a markdown table cell."""
     return s.replace('|', '\\|')
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def first_meaning(rs):
+    """Escaped meaning of the first row."""
     return esc_raw(rs[0]['meaning'])
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def meanings(rs):
     """`m`, or `[pos, pos] m; [pos] m2` grouping positions by meaning when the rows carry several."""
     groups = []
@@ -116,7 +126,9 @@ def meanings(rs):
     return '; '.join('[%s] %s' % (', '.join(p), esc_raw(m)) for p, m in groups)
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def generate(rows, hand, homonyms):
+    """Build the generated block of keywords.md from the tsv rows."""
     by_pw = {}
     for r in rows:
         for w in tokens(r):
@@ -169,7 +181,9 @@ def generate(rows, hand, homonyms):
     return out
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def check_tsv(header, raw):
+    """Check the keywords.tsv schema; return errors and parsed rows."""
     errs = []
     if header != COLS:
         errs.append(('tsv_header', 'columns %s' % header))
@@ -214,7 +228,9 @@ def check_tsv(header, raw):
     return errs, rows
 
 
+# frob:tests tools/tests/test_keywords.py::Keywords.test_fixture_matches
 def main(argv):
+    """Run the keyword registry check; return the exit code."""
     if not argv or argv[0].startswith('-'):
         print(__doc__)
         return 2

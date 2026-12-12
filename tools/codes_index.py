@@ -26,6 +26,7 @@ import _speclib as L  # noqa: E402
 ACTIVE_HEADER = ['| code and slug | meaning | tier | defining section | conformance case |', '|---|---|---|---|---|']
 
 
+# frob:tests tools/tests/test_codes_index.py::CodesIndex.test_check_finds_stale_contents
 def render(lines, reg):
     """CODES.md with Contents counts and section tables regenerated from reg."""
     counts = {}
@@ -56,15 +57,21 @@ def render(lines, reg):
     return out
 
 
+# frob:tests tools/tests/test_codes_index.py::CodesIndex.test_case_status_column
 def unesc(s):
+    """Undo the markdown table escape of a pipe."""
     return s.replace('\\|', '|')
 
 
+# frob:tests tools/tests/test_codes_index.py::CodesIndex.test_case_status_column
 def link_targets(cell):
+    """Semicolon-joined link targets of a table cell, or "-"."""
     return ';'.join(re.findall(r'\]\(([^)]+)\)', cell)) or '-'
 
 
+# frob:tests tools/tests/test_codes_index.py::CodesIndex.test_case_status_column
 def case_status(conf, cases_cell):
+    """Best conformance status of a row: full, stub or missing."""
     paths = L.case_paths(cases_cell)
     if not paths:
         return 'missing'
@@ -79,7 +86,9 @@ def case_status(conf, cases_cell):
     return best
 
 
+# frob:tests tools/tests/test_codes_index.py::CodesIndex.test_case_status_column
 def main(argv):
+    """Run the check, tsv or explain verb; return the exit code."""
     if len(argv) < 2 or argv[0] not in ('check', 'tsv', 'explain'):
         print(__doc__)
         return 2
