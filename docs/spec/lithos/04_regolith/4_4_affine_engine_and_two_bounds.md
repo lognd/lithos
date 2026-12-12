@@ -8,13 +8,16 @@ The `uncertain` module (crate `regolith-uncertain`, interface contract IC-BAND, 
 
 In plain words: a value with a tolerance is stored as its nominal plus one term per named source of error, so the same source read twice can cancel. A `Band<Q>` is `x0 + sum_k a_k * e_k + r * e_fresh` in the unit of `Q`, plus a kink list (a kink is a point inside a source's range where `min`, `max`, `abs`, saturation or rounding changes branch, so the band is not affine there; table below). `x0` and every `a_k` are exact. Each `e_k` is a named source variable. An interval is a band with one fresh source.
 
-| Source form | Domain | Produced by |
-|---|---|---|
-| box | `e_k` in `-1..=1` | `x +/- d`, `x.tol(-a, +b)` (asymmetric bounds shift `x0` and scale `a_k`), `+/- H7` |
-| disc | `(u, v)` with `u^2 + v^2 <= 1` | positional tolerance, a radial runout |
-| fresh | one new variable, no identity | a plain interval `lo..=hi`, a nonlinear remainder, a float rounding step |
+| Source form | Domain | Produced by | Class |
+|---|---|---|---|
+| box | `e_k` in `-1..=1` | `x +/- d`, `x.tol(-a, +b)` (asymmetric bounds shift `x0` and scale `a_k`), `+/- H7`, the band of an `unmodelled` term | design |
+| disc | `(u, v)` with `u^2 + v^2 <= 1` | positional tolerance, a radial runout | design |
+| fresh, authored | one new variable, no identity | a plain interval `lo..=hi` written in a source file or a facet row | design |
+| fresh, enclosure | one new variable, no identity | a nonlinear remainder, a kink hull, a float rounding step, a dyadic outward rounding (4.2), an `enclosure` record read from a carry, a measured reading interval | enclosure |
 
-A source has an identity, a bound `t_k`, and optionally a distribution. The identity is the pair (instance path of the object that carries the value, declaring site): one part instance, one lot field of one instance, or one `tolerance` declaration is one source wherever it is read; two instances of one facet are two sources. That is how a shared reference voltage cancels in a ratiometric reading without a correlation statement. An `unmodelled` term of the obligation spine (4.6, CANON K9, K34) is a source of the same kind, so its coefficient in a claim observable is the `dObs/ds_k` that `hil_debt` reads (CANON K35).
+The class says what a point of the domain is. Every point of a **design** source's domain is a case the claim must hold at, so one such point that violates refutes the claim. An **enclosure** source bounds one unknown value or over-approximates a set; its points are not known to occur, so they contribute to `.wc` and never to a witness.
+
+A source has an identity, a bound `t_k`, and optionally a distribution. The identity is the pair (instance path of the object that carries the value, declaring site): one part instance, one lot field of one instance, or one `tolerance` declaration is one source wherever it is read; two instances of one facet are two sources. That is how a shared reference voltage cancels in a ratiometric reading without a correlation statement. An `unmodelled` term of the obligation spine (4.6, CANON K9, K34) is a source of the same kind, so the sensitivity pass gives the partial `d_k` of a claim's slack with respect to it, and for an affine slack `2 * abs(a_k)` is the swing that `hil_debt` sums (CANON K35).
 
 ### Propagation
 
@@ -23,7 +26,7 @@ A source has an identity, a bound `t_k`, and optionally a distribution. The iden
 | `+`, `-`, scale by exact | coefficients add exactly; shared sources cancel | derivative slots add |
 | `*`, `/`, `sqrt`, `exp`, smooth functions | first-order affine term plus a remainder bound into a fresh variable, marked conservative | dual-number pass at nominal (one evaluation that carries each value's rate of change beside it), one derivative slot per source |
 | any partial operation (`/`, `sqrt`, `log`) whose operand band leaves the operation's domain | `R25414 operand_outside_domain` (never a finite enclosure) | the same refusal |
-| `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of both branches as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
+| `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of every branch the operand's range reaches, as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
 | `correlated { a, b }` | no effect: `a` and `b` stay independent in `.wc` (lot correlation is a statistical statement); a worst-case cancellation needs one physical source (a matched-network facet with a `ratio_tol` field, or one part read twice) | one fully correlated term: the group's partials add before squaring |
 | conversion to a representation | the rounding word's error enters as a fresh source | none (no distribution) |
 
@@ -59,10 +62,24 @@ The two bounds are a `Band`'s worst-case interval `.wc` and its statistical band
 | | `at wc` (default) | `at rss(k sigma)` | `at q(p)` |
 |---|---|---|---|
 | Compares | `.wc` interval against the limit | `.stat(k sigma)` band, shifted by the bound-only terms, against the limit | `.q(p)` against the limit |
-| Outcome and grade | `proved`, `refuted(witness)`, or `unproved` with the straddling interval (4.2) | grade `estimated` (posture `statistical(k sigma)`), never `proved` | grade `estimated` (posture `statistical(q(p))`), never `proved` |
+| Outcome and grade | `proved`, `refuted(witness)`, or `unproved` with the straddling interval, by the comparison table below (4.2) | grade `estimated` (posture `statistical(k sigma)`), never `proved` | grade `estimated` (posture `statistical(q(p))`), never `proved` |
 | Requires | nothing beyond bounds | a distribution on every tolerance source (`R25409 stat_without_distribution`); every source symmetric (`R25411 ksigma_on_asymmetric`) | a distribution on every source (`R25409 stat_without_distribution`) |
 | Refused when | never | a kink is not waived with `assumed(rss_kink, because:, expires:)` (`R25408 rss_kink`); the claim is `hard_limit` or a `Stat` reaches a bound position (`R25407 rss_on_hard_limit`); `k sigma` is missing (`R25412 rss_confidence_missing`) | the claim is `hard_limit` (`R25407 rss_on_hard_limit`); the sources mix distribution families and no `feldspar-stats` carry is used (`R25409 stat_without_distribution`) |
-| Witness | the vertex of the source box that violates, evaluated exactly; when the band is marked conservative and no vertex violates, the row is `unproved`, never `refuted` | the top sensitivities and the worst-case value printed beside | the top sensitivities and the worst-case value printed beside |
+| Witness | the one witness point of the comparison table below, with the value `V` the expression takes there; a row no witness point refutes is `unproved`, never `refuted` | the top sensitivities and the worst-case value printed beside | the top sensitivities and the worst-case value printed beside |
+
+**Comparison at `at wc`.** `x` is the claim's band, `lo..=hi` its `.wc`, `c` an exact limit, `a_k` the coefficients of `x`'s affine form. The *upper witness point* `p+` sets each design box and authored-interval source to `e_k = sign(a_k)` (`0` when `a_k = 0`) and each design disc source to `(u, v) = (a_u, a_v) / (abs(a_u) + abs(a_v))` (`(0, 0)` when both are zero; an exact point of the disc, on its rim when one coefficient is zero); the *lower witness point* `p-` negates every coordinate. `V(p)` is the `.wc` of the claim expression re-evaluated by the engine with every design source replaced by its exact value at `p`; enclosure sources keep their full range, so `V(p)` is one exact number when the expression has none and is exact at `p`. No other point is searched.
+
+| Form | `proved` when | Witness point | `refuted` when | Witness value |
+|---|---|---|---|---|
+| `x <= c` | `hi <= c` | `p+` | `V(p+).lo > c` | `V(p+).lo` |
+| `x < c` | `hi < c` | `p+` | `V(p+).lo >= c` | `V(p+).lo` |
+| `x >= c` | `lo >= c` | `p-` | `V(p-).hi < c` | `V(p-).hi` |
+| `x > c` | `lo > c` | `p-` | `V(p-).hi <= c` | `V(p-).hi` |
+| `x.within(l..=h)` | `x >= l` and `x <= h` both proved | `p+` against `h` first, then `p-` against `l` | either side is refuted | that of the first refuted side |
+
+Any other case is `unproved` with `lo..=hi` printed. `refuted` is sound because `p` is a point of the design box and the true value there lies in `V(p)`; `unproved` is reachable only through an enclosure source, a conservative step or a disc source whose two coefficients are both non-zero. The outcome is the `Proof@1.outcome` of the row (CANON K8); the printed witness names each design source and its value at `p`.
+
+**Band against band** (S1-5). `a OP b` with both sides bands is the comparison of the band `a - b` against exact `0` by the table above, shared sources cancelling; `a.within(l..=h)` with band ends is `a - l >= 0` and `h - a >= 0`.
 
 **Bound-only terms.** A noise symbol is a tolerance source when it is a toleranced dimension written `~ dist`. A material-row interval (`alpha`) and an operating-point set (`over boundary.temp_op`) are bounds, not distributions: they are not tolerance sources, never raise `R25409 stat_without_distribution`, and enter `at rss` as an interval shift. The `at rss` band is `x0 +/- .stat(k sigma)` summed (interval addition) with the enclosure of the bound-only terms, so a shift `lo_s..=hi_s` gives `x0 + lo_s - stat .. x0 + hi_s + stat`; `.wc` already contains them. `R25409 stat_without_distribution` applies to tolerance sources only ([hematite 4.3](../../hematite/HEMATITE_SPEC.md) works one case).
 
