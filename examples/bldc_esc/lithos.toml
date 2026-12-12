@@ -1,7 +1,7 @@
 edition = "0.1"
 [workspace]
 members = ["board", "firmware"]
-operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31", signs = ["bench_result", "dynamics"] } }
+operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31" } }
 [toolchain]
 lithos = "0.1.0"
 build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
@@ -10,6 +10,7 @@ cc = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 =
 "lib.st"      = { version = "0.1", path = "pkgs/lib.st" }
 "lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
 "lib.example" = { version = "0.1", path = "pkgs/lib.example" }
+"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
 [quartzite]
 version = "0"
 [cuprite]

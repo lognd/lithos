@@ -6,7 +6,7 @@ Gaps found while transcribing [galena cards](../../docs/spec/galena/cards/CARDS.
 
 ## Manifest
 
-The cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
+RESOLVED by N14-L175 (lithos 11.11 Case manifest): the runner writes the case manifest and merges the keys a printed `lithos.toml` writes, so the two-line manifests below are compatible with it (ticket CB4ZWRM). Was: the cards print no `lithos.toml`. Each runnable case carries the two-line form the cuprite cards use (`edition = "0.1"`, `[<product>] version`). It lacks the `[workspace]`, `[toolchain]` and `[policy]` keys that [10.2](../../docs/spec/lithos/10_tools/10_2_magnetite.md) requires (`M00125 manifest_incomplete`), so either the runner supplies them or every case needs them added. No case has a `lithos.lock`.
 
 ## Unrunnable: the card gives no complete source (9)
 
@@ -113,6 +113,9 @@ These sources are not complete programs (undeclared names or `// ..`): `T50805_l
 
 ## Suspect spans
 
+RESOLVED by N14-M194: the card stanzas now read `2:85` and `2:88`; both cases and cards follow (ticket CB4ZWRM). Was:
+
+
 - `G50301_solver_step_overrun`: `src/main.gln:2:82` lands on the `>` closing `q<5,18>`; `schedule` starts at column 84.
 - `G60301_read_during_write_across_domains`: `src/main.gln:2:86` lands on `]`; `read_during_write` starts at column 88.
 
@@ -124,9 +127,9 @@ These sources are not complete programs (undeclared names or `// ..`): `T50805_l
 
 Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or the card is withdrawn.
 
-- `A18. `C53808 panic_path_unproved` -> cuprite/C53808_panic_path_unproved__galena`
-- `A19. `C53722 dead_time_unproved` -> cuprite/C53722_dead_time_unproved__galena`
-- `A20. `C53724 settle_window_unproved` -> cuprite/C53724_settle_window_unproved__galena`
+- `A18. `C53808 panic_path_unproved` -> cuprite/C53808_panic_path_unproved__galena` (built, ticket CB4ZWRM: sources and stanza from the card; the cuprite board fixtures the card names in prose are not given)
+- `A19. `C53722 dead_time_unproved` -> cuprite/C53722_dead_time_unproved__galena` (built, ticket CB4ZWRM: sources and stanza from the card; the cuprite board fixtures the card names in prose are not given)
+- `A20. `C53724 settle_window_unproved` -> cuprite/C53724_settle_window_unproved__galena` (built, ticket CB4ZWRM: sources and stanza from the card; the cuprite board fixtures the card names in prose are not given)
 - `A27. `R26320 relation_direction` -> lithos/R26320_relation_direction`
 - `A28. `R26324 eps_unaccounted` -> lithos/R26324_eps_unaccounted`
 - `A29. `R26327 widening_unretirable` -> lithos/R26327_widening_unretirable`
@@ -150,3 +153,11 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 ## Weak checks
 
 `message_contains` values are mostly the filled-in placeholders of the CODES.md templates, so they could not be checked against CODES.md; only literal template text is checkable before a compiler exists. `at` positions were checked to fall inside the named file.
+
+## After ticket CD8T17G (applied by ticket CB4ZWRM)
+
+- corpus_02 F3: five galena `card.md` links to `6_11_complete_program.md` named `docs/spec/` and not
+  `docs/spec/galena/`; repaired (with two hematite and two lithos card links).
+- N14-M200: the example `6_3_module_inst_state_protocols_L91.gln` re-copied (`past(.., 1)`).
+- Open for a later pass: N14-M209 makes `G50101 comb_depth_exceeded` v0.5, but CODES still says v0
+  (registry row pending), so its case is not yet tier-pinned.

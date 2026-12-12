@@ -8,5 +8,10 @@ board t rev a {
     bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    net g_bl: analog { drv.gate_hi_out[1], q[3].gate }
+    net g_ah: push_pull { drv.gha, q[0].g }
+    net g_al: push_pull { drv.gla, q[1].g }
+    net g_bh: push_pull { drv.glb, q[2].g }
+    net g_bl: push_pull { drv.ghb, q[3].g }
+    net g_ch: push_pull { drv.ghc, q[4].g }
+    net g_cl: push_pull { drv.glc, q[5].g }
 }

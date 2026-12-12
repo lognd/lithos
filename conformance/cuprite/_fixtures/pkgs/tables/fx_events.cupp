@@ -1,0 +1,5 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/tables/fx_events.cupp, the table `tables.fx_events`
+// (cuprite cards, Fixture event table; std.tables pack schema of 7.4). The file form of a
+// std.tables pack is not given by the spec (DEFECTS.md D14): the rows are written as the cards print them.
+load_dump_58v = { level: 58Vdc, duration: 400ms, z_src: 1ohm, source "case fixture" }
+load_dump_58v_unsourced = { level: 58Vdc, duration: 400ms, z_src: 1ohm }
