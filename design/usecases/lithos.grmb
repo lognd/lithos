@@ -1,0 +1,246 @@
+grimble = "2";
+part of lithos;
+
+/// The lithos workspace CLI (`lithos`): init, update, the workspace join (`check`), sim tests, identify and the release record.
+/// Sources: docs/spec/lithos/01_overview (1.6, 1.7), 13_compiler/13_9 (13.9.5), 14_implementation_plan/14_5 (the 0.1 slice) and 10_tools/10_1 (exit classes).
+/// Outcome sets are the exit classes of lithos 10.1 (Exit codes and machine output): 0 ok, 1 design_refusal, 2 infrastructure, 3 tool_defect, 4 readonly_would_write, 5 integrity.
+system lithos_product;
+
+system lithos_product {
+  ambient terminate {
+    verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+  }
+}
+
+/// The pipeline beside the team's build (lithos 1.6 step 3): `lithos fmt --check`, `check --readonly`, `test --readonly --level sim`, two gated hosts.
+actor ci : external;
+
+/// An engineer who holds a lithos workspace: authors sources in any product language and runs the `lithos` verbs.
+actor designer : human;
+
+/// The person who freezes a configuration: runs `lithos check --release` and commits the release record.
+actor release_manager : human;
+
+goal ci {
+  gate_change {
+    verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::stale_carry_is_r26005_on_readonly_check";
+  }
+  reproduce_on_two_hosts {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams";
+  }
+}
+
+goal designer {
+  identify_plant requires join_ledger {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials";
+  }
+  join_ledger requires start_workspace {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written";
+  }
+  run_sim_test requires start_workspace {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step";
+  }
+  start_workspace {
+    verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_writes_manifest_gitattributes_and_merge_driver";
+  }
+}
+
+goal release_manager {
+  release_configuration {
+    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly";
+  }
+}
+
+/// CI runs every slice output twice per gated host and compares record streams with dated fields masked (13.10, out_8).
+step ci.compares_hosts : { ok, mismatch };
+
+/// CI runs `lithos check --readonly`: a committed carry whose inputs changed is `R26005 carry_stale`; one that would change is `M00115 carry_would_change`.
+step ci.runs_readonly_check : { ok, design_refusal, readonly_would_write, integrity };
+
+/// `lithos check`: schedules the product compilers until no carry changes, joins every record stream, writes the ledger carry.
+step designer.runs_check : { ok, design_refusal, infrastructure, tool_defect, readonly_would_write,
+    integrity };
+
+/// `lithos identify <plant> --from <bench carries>`: feldspar.stats.fit writes Fit@1; the kernel accepts or refuses the narrowing (K5 E1).
+step designer.runs_identify : { ok, design_refusal, infrastructure };
+
+/// `lithos init` (and `init --member <dir> --product <p>`): writes .gitattributes, .gitignore, the smallest lithos.toml with [toolchain] filled in.
+step designer.runs_init : { ok, design_refusal, integrity };
+
+/// `lithos test --level sim <member>`: runs sim tests on the `host` backend; `--accept` writes a golden line.
+step designer.runs_sim_test : { ok, design_refusal, tool_defect };
+
+/// `lithos update <package>`: pins a package directory (and `engine:<id>` lines) in lithos.lock.
+step designer.runs_update : { ok, design_refusal, infrastructure };
+
+/// `lithos check --release --readonly`: every open obligation is an error; writes derived/ledger/release.lart in either verdict.
+step release_manager.runs_release_check : { ok, design_refusal, readonly_would_write, integrity };
+
+/// regolith_obligation::join: K32 staleness, K33 re-derivation, K36 cycle check, the K3 absence code per unproved row.
+step system.joins_ledger;
+
+step system.narrows_band;
+
+step system.pins_lock_lines;
+
+/// Rows whose prover is absent print as open obligations (level report), counted in `open_obligations`.
+step system.reports_open_obligations;
+
+/// Slice 1 seam: `cup check` publishes the esc_a Obligation@1 rows and carries (14.5.3).
+step system.runs_cuprite_publish;
+
+/// Slice 1 seam: `qz check` returns Proof@1 for the rows naming `quartzite:esc.current` (settle_window, dead_time, panic_path).
+step system.runs_quartzite_provers;
+
+/// Scheduling rounds of lithos 10.1: gln publishes interface and registers, cup the board carries and rows, gln/qz/hem prove, flu proves.
+step system.schedules_product_runs;
+
+step system.writes_manifest;
+
+step system.writes_release_record;
+
+step system.writes_test_result;
+
+scenario gate_a_pull_request realizes ci.gate_change {
+  ci.runs_readonly_check => {
+    design_refusal       => end err(design_refused);
+    integrity            => end err(integrity);
+    ok                   => end ok;
+    readonly_would_write => end err(commit_derived);
+  }
+  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::a_clean_tree_passes_readonly_check" for ci.runs_readonly_check.ok;
+  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::readonly_carry_would_change_is_m00115" for ci.runs_readonly_check.readonly_would_write;
+  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::stale_carry_is_r26005_on_readonly_check" for ci.runs_readonly_check.design_refusal;
+  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::textual_merge_of_a_carry_is_r26004" for ci.runs_readonly_check.integrity;
+}
+
+scenario identify_the_slice_plant realizes designer.identify_plant {
+  designer.runs_identify => {
+    design_refusal => end err(fit_serials_short);
+    infrastructure => end err(retry_after_repair);
+    ok             => system.narrows_band
+       -> end ok;
+  }
+  verified_by "crates/lithos/lithos-cli/tests/it/identify.rs::engine_absent_is_m00122_exit_2" for designer.runs_identify.infrastructure;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials" for designer.runs_identify.ok;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_two_serials_is_r26331" for designer.runs_identify.design_refusal;
+}
+
+/// The 0.1 slice as written: exit 0, eleven open obligations (14.5.6 out_1); out_2 and out_3 are its refusal arms.
+scenario join_the_slice_ledger realizes designer.join_ledger {
+  designer.runs_check => {
+    design_refusal       => end err(design_refused);
+    infrastructure       => end err(retry_after_repair);
+    integrity            => end err(integrity);
+    ok                   => system.schedules_product_runs
+       -> system.runs_cuprite_publish
+       -> system.runs_quartzite_provers
+       -> system.joins_ledger
+       -> system.reports_open_obligations
+       -> end ok;
+    readonly_would_write => end err(commit_derived);
+    tool_defect          => end err(tool_defect);
+  }
+  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::lock_conflict_markers_exit_5" for designer.runs_check.integrity;
+  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::proof_stale_exits_3" for designer.runs_check.tool_defect;
+  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::readonly_carry_would_change_exits_4" for designer.runs_check.readonly_would_write;
+  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::store_ref_missing_exits_2" for designer.runs_check.infrastructure;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written" for designer.runs_check.ok;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_2_raised_clamp_refutes_settle_window" for designer.runs_check.design_refusal;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_3_hand_written_proof_r26204" for designer.runs_check.design_refusal;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_4_carry_cycle_r26205" for designer.runs_check.design_refusal;
+}
+
+/// Slice 1 release is refused (eleven open obligations are errors, lowest code `R26301 export_unproved`); slice 2 turns the esc_a verdict to passed.
+scenario release_the_slice realizes release_manager.release_configuration {
+  release_manager.runs_release_check => {
+    design_refusal       => system.writes_release_record
+       -> end err(release_refused);
+    integrity            => end err(integrity);
+    ok                   => system.writes_release_record
+       -> end ok;
+    readonly_would_write => end err(commit_derived);
+  }
+  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::toolchain_mismatch_exits_5" for release_manager.runs_release_check.integrity;
+  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::release_readonly_with_absent_result_is_m00115" for release_manager.runs_release_check.readonly_would_write;
+  verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_a_release_verdict_passed" for release_manager.runs_release_check.ok;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly" for release_manager.runs_release_check.design_refusal;
+}
+
+scenario reproduce_the_slice realizes ci.reproduce_on_two_hosts {
+  ci.compares_hosts => {
+    mismatch => end err(tool_defect);
+    ok       => end ok;
+  }
+  verified_by "crates/lithos/lithos-conformance/tests/determinism.rs::a_changed_verdict_on_identical_inputs_is_exit_3" for ci.compares_hosts.mismatch;
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams" for ci.compares_hosts.ok;
+}
+
+scenario run_the_slice_sim_test realizes designer.run_sim_test {
+  designer.runs_sim_test => {
+    design_refusal => end err(test_failed);
+    ok             => system.writes_test_result
+       -> end ok;
+    tool_defect    => end err(tool_defect);
+  }
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step" for designer.runs_sim_test.ok;
+  verified_by "crates/sim/lithos-sim/tests/it/verdicts.rs::a_backend_disagreement_is_tool_defect_exit_3" for designer.runs_sim_test.tool_defect;
+  verified_by "crates/sim/lithos-sim/tests/it/verdicts.rs::a_failed_assertion_is_a_fail_verdict_exit_1" for designer.runs_sim_test.design_refusal;
+}
+
+scenario start_a_workspace realizes designer.start_workspace {
+  designer.runs_init => {
+    design_refusal => end err(manifest_refused);
+    integrity      => end err(integrity);
+    ok             => system.writes_manifest
+       -> designer.runs_update => {
+        design_refusal => end err(manifest_refused);
+        infrastructure => end err(retry_after_repair);
+        ok             => system.pins_lock_lines
+           -> end ok;
+      }
+  }
+  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_refuses_a_key_in_the_workspace_m00112" for designer.runs_init.integrity;
+  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_refuses_an_unknown_manifest_key_m00104" for designer.runs_init.design_refusal;
+  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_writes_manifest_gitattributes_and_merge_driver" for designer.runs_init.ok;
+  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_pins_a_path_package" for designer.runs_update.ok;
+  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_refuses_an_unknown_package" for designer.runs_update.design_refusal;
+  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_with_lock_busy_is_m00109_exit_2" for designer.runs_update.infrastructure;
+}
+
+impl ci.compares_hosts for * sorry because = "determinism gate not written" ticket = "T30";
+
+impl ci.runs_readonly_check for * sorry because = "readonly compare not written" ticket = "T19";
+
+impl designer.runs_check for * sorry because = "lithos-cli check not written" ticket = "T19";
+
+impl designer.runs_identify for * sorry because = "lithos-cli identify not written" ticket = "T19";
+
+/// No lithos code exists yet (handoff 4.C): every step is bound by a whole-body sorry naming the owning task of 14.3.
+impl designer.runs_init for * sorry because = "lithos-cli init not written" ticket = "T19";
+
+impl designer.runs_sim_test for * sorry because = "lithos-cli test verb not written" ticket = "T19";
+
+impl designer.runs_update for * sorry because = "lithos-cli update and magnetite not written" ticket = "T18";
+
+impl release_manager.runs_release_check for * sorry because = "lithos-cli release mode not written" ticket = "T19";
+
+impl system.joins_ledger for * sorry because = "regolith-obligation join not written" ticket = "T15";
+
+impl system.narrows_band for * sorry because = "feldspar-stats fit and K5 E1 narrowing not written" ticket = "T29";
+
+impl system.pins_lock_lines for * sorry because = "lithos-io lock writer not written" ticket = "T17";
+
+impl system.reports_open_obligations for * sorry because = "regolith-obligation report rows not written" ticket = "T15";
+
+impl system.runs_cuprite_publish for * sorry because = "cup check not written" ticket = "T20";
+
+impl system.runs_quartzite_provers for * sorry because = "qz check prover roles not written" ticket = "T22";
+
+impl system.schedules_product_runs for * sorry because = "lithos-cli scheduling rounds not written" ticket = "T19";
+
+impl system.writes_manifest for * sorry because = "lithos-io not written" ticket = "T17";
+
+impl system.writes_release_record for * sorry because = "release record writer not written" ticket = "T17";
+
+impl system.writes_test_result for * sorry because = "lithos-sim host backend not written" ticket = "T24";
