@@ -22,10 +22,7 @@ fn a_row_carries_slug_tier_section_owner_and_case() {
     assert_eq!(row.owner(), Product::Cuprite);
     assert_eq!(row.emitter(), &Emitter::Product(Product::Cuprite));
     assert_eq!(row.section(), "cuprite/7_5_erc_obligations.md");
-    assert_eq!(
-        row.cases(),
-        ["conformance/cuprite/C50101_unconnected_pin/"]
-    );
+    assert_eq!(row.cases(), ["conformance/cuprite/C50101_unconnected_pin/"]);
 }
 
 #[test]
@@ -104,9 +101,12 @@ fn a_quoted_template_in_the_meaning_column_becomes_the_row_template() {
 #[test]
 fn explain_finds_a_row_by_code_or_by_slug() {
     let r = Registry::builtin();
-    assert_eq!(r.explain("R26332").map(|x| x.slug()), Some("fit_unpinned"));
     assert_eq!(
-        r.explain("fit_unpinned").map(|x| x.code()),
+        r.explain("R26332").map(regolith_diag::Row::slug),
+        Some("fit_unpinned")
+    );
+    assert_eq!(
+        r.explain("fit_unpinned").map(regolith_diag::Row::code),
         Some(code("R26332"))
     );
     assert!(r.explain("no_such_slug_anywhere").is_none());
@@ -128,7 +128,10 @@ fn a_duplicate_code_fails_the_build() {
         "{HEAD}| `C50101 a_one` | x | v0 | [s](s.md) | `c/` |\n| `C50101 a_two` | y | v0 | [s](s.md) | `c/` |\n"
     );
     let errs = Registry::from_codes_md(&text).expect_err("duplicate code");
-    assert!(errs.iter().any(|e| e.to_string().contains("C50101")), "{errs:?}");
+    assert!(
+        errs.iter().any(|e| e.to_string().contains("C50101")),
+        "{errs:?}"
+    );
 }
 
 #[test]
@@ -137,7 +140,10 @@ fn a_duplicate_slug_within_one_letter_fails_the_build() {
         "{HEAD}| `C50101 same` | x | v0 | [s](s.md) | `c/` |\n| `C50102 same` | y | v0 | [s](s.md) | `c/` |\n"
     );
     let errs = Registry::from_codes_md(&text).expect_err("duplicate slug");
-    assert!(errs.iter().any(|e| e.to_string().contains("same")), "{errs:?}");
+    assert!(
+        errs.iter().any(|e| e.to_string().contains("same")),
+        "{errs:?}"
+    );
 }
 
 #[test]

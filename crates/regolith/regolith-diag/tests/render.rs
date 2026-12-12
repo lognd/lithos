@@ -1,8 +1,8 @@
 //! IC-DIAG `render_text` and `render_json`: the one printer (lithos 10.1, 13.11; decision U-D14).
 
 use regolith_diag::{
-    Code, Diagnostic, Emitter, FixIt, KernelStep, Registry, Replace, Severity, Span,
-    render_json, render_json_line, render_text,
+    Code, Diagnostic, Emitter, FixIt, KernelStep, Registry, Replace, Severity, Span, render_json,
+    render_json_line, render_text,
 };
 use serde_json::json;
 
@@ -41,7 +41,9 @@ fn text_form_is_code_slug_message_then_span_fix_and_notes() {
     let t = render_text(&d, r).expect("registered");
     let lines: Vec<&str> = t.lines().collect();
     assert!(
-        lines[0].starts_with("R25201 dimensionless_literal: `4700` has no unit where `a resistance` is expected"),
+        lines[0].starts_with(
+            "R25201 dimensionless_literal: `4700` has no unit where `a resistance` is expected"
+        ),
         "{}",
         lines[0]
     );
@@ -61,7 +63,10 @@ fn the_message_is_sentence_case_with_a_closing_period() {
         .arg("part", "u1");
     let t = render_text(&d, r).expect("registered");
     let first = t.lines().next().expect("a line");
-    assert!(first.starts_with("C50101 unconnected_pin: Pin `3` of `u1` is connected to nothing"), "{first}");
+    assert!(
+        first.starts_with("C50101 unconnected_pin: Pin `3` of `u1` is connected to nothing"),
+        "{first}"
+    );
     assert!(first.ends_with('.'), "{first}");
 }
 
@@ -122,8 +127,17 @@ fn json_line_keeps_the_field_order_of_lithos_10_1() {
     let line = render_json_line(&d, r).expect("registered");
     assert!(!line.contains('\n'));
     let keys = [
-        "\"v\":", "\"code\":", "\"slug\":", "\"severity\":", "\"span\":", "\"message\":",
-        "\"fixit\":", "\"notes\":", "\"reason\":", "\"emitter\":", "\"witness\":",
+        "\"v\":",
+        "\"code\":",
+        "\"slug\":",
+        "\"severity\":",
+        "\"span\":",
+        "\"message\":",
+        "\"fixit\":",
+        "\"notes\":",
+        "\"reason\":",
+        "\"emitter\":",
+        "\"witness\":",
     ];
     let pos: Vec<usize> = keys
         .iter()
@@ -136,11 +150,15 @@ fn json_line_keeps_the_field_order_of_lithos_10_1() {
 #[test]
 fn a_diagnostic_emitter_overrides_the_row_default() {
     let r = Registry::builtin();
-    let d = Diagnostic::new(code("C53701")).emitter(Emitter::Product(regolith_diag::Product::Galena));
+    let d =
+        Diagnostic::new(code("C53701")).emitter(Emitter::Product(regolith_diag::Product::Galena));
     let v = render_json(&d, r).expect("registered");
     assert_eq!(v["emitter"], json!("galena"));
     let d = Diagnostic::new(code("R26332")).emitter(Emitter::Kernel(KernelStep::Registry));
-    assert_eq!(render_json(&d, r).expect("registered")["emitter"], json!("kernel(registry)"));
+    assert_eq!(
+        render_json(&d, r).expect("registered")["emitter"],
+        json!("kernel(registry)")
+    );
 }
 
 #[test]
