@@ -2,7 +2,8 @@
 id = "01M9P6YC9KWYZABRED95EVADV4"
 title = "Spec edits batch 5: open items (slice worlds, numeric profile, RNG, composite hashes, regmap over link, stagnant water)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
