@@ -182,6 +182,10 @@ version = "0.1.0"
 [[package]]
 name = "regolith-store"
 version = "0.1.0"
+dependencies = [
+ "regolith-diag",
+ "regolith-hash",
+]
 
 [[package]]
 name = "regolith-structured"
@@ -202,6 +206,10 @@ dependencies = [
 [[package]]
 name = "regolith-time"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "regolith-units",
+]
 
 [[package]]
 name = "regolith-tir"
