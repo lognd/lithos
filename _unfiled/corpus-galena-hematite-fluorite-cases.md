@@ -2,7 +2,7 @@
 id = "01M9P3MS1DY9RJBXAGJG8V6NFK"
 title = "Corpus: galena hematite fluorite cases"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
