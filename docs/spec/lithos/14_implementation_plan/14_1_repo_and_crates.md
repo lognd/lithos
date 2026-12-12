@@ -147,7 +147,7 @@ conformance/
   fluorite/<code>_<slug>/            one case per fluorite code
   lithos/<code>_<slug>/              one case per R, T, M and P code (kernel, tests, workspace, producers)
   lithos/hash/vector_01.json         the K8 hash test vector (S-Q281)
-  lithos/slice_bldc/out_<n>/         the eight expected outputs of the vertical slice (14.5)
+  lithos/slice_bldc/out_<n>[a|b]/    one run of an expected output of the vertical slice (14.5.6)
   <product>/_fixtures/<name>/        shared fixtures several cases of one product name (11.11); never a case
   parity/<suite>/                    parity corpora; parity/engines.toml pins every oracle version
   profile/                           the numeric-profile golden corpus (bit-identity gate)
@@ -170,4 +170,4 @@ witness = {}                      # structured witness fields the code defines
 allow = []                        # codes tolerated in accept/
 ```
 
-A case passes when the refuse run emits exactly one diagnostic with that code at `at`, whose message contains every `message_contains` entry and whose witness fields match, and the accept run emits none of that code. A code emitted by a role (the K6a commit owner, a reader) has one case per product that can fill the role (CANON K3). A cross-product code (the K3 absence codes, `R26205 carry_cycle`, `R26310 proof_stale`, `R26204 proof_hand_written`) has a two-product workspace under `refuse/` and `accept/`, or one product's workspace with a `proofs` fixture (lithos 11.11); a `T` code names a `lithos test` run with a seed in a `[run]` table (`verb = "test"`, `level`, `seed`). The registry build fails when a registered code has no case (`tools/conformance_lint.py`). The test chapter ([11 Testing](../11_testing/README.md)) owns the runner semantics and the parity suites; this section fixes the paths.
+A code emitted by a role (the K6a commit owner, a reader) has one case per product that can fill the role (CANON K3). A cross-product code (the K3 absence codes, `R26205 carry_cycle`, `R26310 proof_stale`, `R26204 proof_hand_written`) has a two-product workspace under `refuse/` and `accept/`, or one product's workspace with a `proofs` fixture (lithos 11.11). The registry build fails when a registered code has no case (`tools/conformance_lint.py`). The test chapter ([11 Testing](../11_testing/README.md)) owns the runner semantics and the parity suites; this section fixes the paths.
