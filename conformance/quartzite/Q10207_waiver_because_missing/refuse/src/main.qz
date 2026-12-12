@@ -1,0 +1,1 @@
+policy { ..std.policy, task.deadline: period, startup.identity: check, waivers: 1, supervision.watchdog: optional assumed(because: "", expires: "2027-06-30") }

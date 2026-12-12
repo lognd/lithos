@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q10002_bringup_at_release/
+schema = 1
+code = "Q10002"
+slug = "bringup_at_release"
+status = "stub"
+emitter = "quartzite"
+stage = 1
+tier = "v0"
+section = "27.3a"
+message_contains = []

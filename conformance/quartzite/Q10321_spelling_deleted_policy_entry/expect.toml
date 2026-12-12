@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10321_spelling_deleted_policy_entry/
+schema = 1
+code = "Q10321"
+slug = "spelling_deleted_policy_entry"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:72"
+message_contains = ["timing.overrun"]
+witness = {}
+[accept]
+allow = []

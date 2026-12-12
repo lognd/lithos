@@ -19,4 +19,7 @@ pub use error::TextError;
 pub use jcs::{CanonValue, canonical_json};
 pub use k7::{K7_DOMAIN_TAG, LEAF_TAGS, Sexp, is_leaf_tag, k7_hash};
 pub use k8::{k8_hash, len_prefixed};
+/// The exact number of IC-NUM, re-exported for crates whose only edge is IC-HASH (lithos 14.2.2:
+/// `regolith-rng`, whose `draw_u` returns it).
+pub use regolith_num::Exact;
 pub use sha256::{Sha256, sha256};

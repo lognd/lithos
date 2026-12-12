@@ -1,0 +1,1 @@
+type PendX = vec<2, f32, units: [theta: rad, theta: rad/s]>;

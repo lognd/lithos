@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25702_group_add_group/
+schema = 1
+code = "Q25702"
+slug = "group_add_group"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:53"
+message_contains = ["+"]
+witness = {}
+[accept]
+allow = []

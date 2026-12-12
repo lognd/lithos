@@ -1,0 +1,1 @@
+fn bigger(x: be16, y: be16) -> bool { x > y }

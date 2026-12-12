@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q24801_instant_narrow_stored/
+schema = 1
+code = "Q24801"
+slug = "instant_narrow_stored"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "13"
+message_contains = []

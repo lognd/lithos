@@ -1,0 +1,2 @@
+error LinkError = Timeout | Crc;
+fn read(raw: u8) -> u8!(Timeout | Crc) { if raw == 0 { return error.Timeout; } if raw == 0xFF { return error.Crc; } raw }

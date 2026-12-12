@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q07111_fact_rx_timeout_source_missing/
+schema = 1
+code = "Q07111"
+slug = "fact_rx_timeout_source_missing"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "20.1"
+message_contains = []

@@ -1,0 +1,5 @@
+fn total(x: [1000]int<0..=4095>, y: [1000]int<0..=4095>) -> int<0..=8_190_000> {
+    var acc: int<0..=8_190_000> = 0;
+    for i in 0..1000 { acc = acc + x[i]; acc = acc + y[i]; }
+    acc
+}

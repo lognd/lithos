@@ -1,0 +1,2 @@
+error ReadError = Timeout;
+fn read(raw: u8) -> u8 ! { if raw == 0 { return error.Timeout; } raw }

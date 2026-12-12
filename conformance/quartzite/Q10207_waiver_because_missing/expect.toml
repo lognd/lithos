@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10207_waiver_because_missing/
+schema = 1
+code = "Q10207"
+slug = "waiver_because_missing"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:123"
+message_contains = ["because"]
+witness = {}
+[accept]
+allow = []
