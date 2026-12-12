@@ -4,9 +4,10 @@ title = "spec: apply products_rest + corpus_02 findings to galena/hematite/fluor
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-12T22:12:59Z"
-updated = "2026-12-12T22:13:05Z"
+updated = "2026-12-12T22:13:09Z"
 labels = ["creates:docs/spec_review/CD8T17G/**"]
 scope = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/CD8T17G/**"]
 +++
