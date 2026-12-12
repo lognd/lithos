@@ -356,6 +356,22 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q00806 | artifact_producer_failed | R26007 carry_failed | carry acceptance is kernel |
 | Q00810 | artifact_outside_platform_scope | R00813 platform_scope_mismatch | carry acceptance is kernel |
 | Q03523 | elec_dead_time_below_switching | C53703 dead_time_short | K6b dead-time row owns the check (q02-2, q04-3) |
+| Q03502 | elec_push_pull_contention | C50301 driver_contention | board ERC is cuprite's E3 (16.3, N14-Q149) |
+| Q03503 | elec_open_drain_no_pull_up | C50302 pull_path_count | board ERC is cuprite's E3 (16.3, N14-Q149) |
+| Q03506 | elec_net_over_pin_voltage | C50501 pin_voltage | board ERC is cuprite's E5 (16.3, N14-Q149) |
+| Q03507 | elec_output_over_input_voltage | C50801 logic_level | board ERC is cuprite's E8 (16.3, N14-Q149) |
+| Q03508 | elec_led_pin_current_exceeded | C50601 current_rating | board ERC is cuprite's E6 (16.3, N14-Q149) |
+| Q03509 | elec_led_if_max_exceeded | C50601 current_rating | board ERC is cuprite's E6 (16.3, N14-Q149) |
+| Q03510 | elec_port_current_exceeded | C50601 current_rating | board ERC is cuprite's E6 (16.3, N14-Q149) |
+| Q03515 | elec_i2c_address_collision | C51001 bus_conflict | board ERC is cuprite's E10 (16.3, N14-Q149) |
+| Q03520 | elec_adc_input_overvoltage | C50501 pin_voltage | board ERC is cuprite's E5 (16.3, N14-Q149) |
+| Q03521 | elec_gate_drive_below_rating | C50801 logic_level | board ERC is cuprite's E8 (16.3, N14-Q149) |
+| Q03522 | elec_gate_ringing | none | cuprite network claim (16.3, N14-Q149); no successor |
+| Q03524 | elec_rail_droop | none | cuprite rail claim; PDN analysis a later cuprite tier (16.3, N14-Q149); no successor |
+| Q03525 | elec_ldo_stability | none | cuprite rail claim (16.3, N14-Q149); no successor |
+| Q03527 | elec_rail_settle | none | cuprite rail claim (16.3, N14-Q149); no successor |
+| Q07107 | fact_fet_rds_on_rating_missing | none | the rating voltage is a cuprite part facet read by E8 (16.3, N14-Q149); no successor |
+| Q07212 | decision_net_parasitics_missing | C50901 missing_parasitic | board ERC is cuprite's E9 (16.3, N14-Q149) |
 | Q07201 | decision_dead_time_missing | Q43015 dead_time_missing | take codes own dead-time absence (q02-2) |
 | Q07213 | decision_net_edge_rate_missing | none | the cuprite `edge` clause is optional documentation; a pin's speed is the fastest the part offers (nov14 N14-Q124); no successor |
 | Q18101 | waiver_review_expired | R25904 waiver_expired | waiver expiry is kernel (q08-D2) |
