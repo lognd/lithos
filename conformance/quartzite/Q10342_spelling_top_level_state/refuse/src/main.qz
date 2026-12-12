@@ -1,0 +1,3 @@
+state count: u16 = 0;
+task tick() { count +%= 1; }
+run tick() every 10ms budget 5us;

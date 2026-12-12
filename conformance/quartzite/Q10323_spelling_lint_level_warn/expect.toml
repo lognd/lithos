@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10323_spelling_lint_level_warn/
+schema = 1
+code = "Q10323"
+slug = "spelling_lint_level_warn"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:96"
+message_contains = ["warn", "report"]
+witness = {}
+[accept]
+allow = []

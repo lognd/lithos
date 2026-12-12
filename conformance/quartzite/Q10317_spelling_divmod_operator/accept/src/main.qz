@@ -1,0 +1,1 @@
+fn tens(a: u8) -> u8 { let (q, _) = a.divmod(10); q }

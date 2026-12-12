@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q10302_spelling_chain_mark_question/
+schema = 1
+code = "Q10302"
+slug = "spelling_chain_mark_question"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:33"
+message_contains = ["?>", "!>"]
+witness = {}
+[accept]
+allow = []

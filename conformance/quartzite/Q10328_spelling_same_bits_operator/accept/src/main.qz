@@ -1,0 +1,1 @@
+fn same(x: f32, y: f32) -> bool { x.same_bits(y) }
