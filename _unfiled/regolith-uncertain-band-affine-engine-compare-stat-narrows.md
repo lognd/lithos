@@ -2,7 +2,7 @@
 id = "01M9P8W75SFSZV93G00C1C7QPC"
 title = "regolith-uncertain: Band affine engine, compare, stat, narrows_ok (T03, IC-BAND)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
