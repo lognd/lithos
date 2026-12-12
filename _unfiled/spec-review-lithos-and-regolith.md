@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T21:51:47Z"
-labels = ["no-story"]
+updated = "2026-12-12T21:51:52Z"
+labels = ["no-story", "creates:docs/spec_review/lithos/**"]
 scope = ["docs/spec_review/lithos/**"]
 
 [[acceptance]]
