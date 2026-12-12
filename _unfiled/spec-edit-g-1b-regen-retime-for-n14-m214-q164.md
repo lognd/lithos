@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-12T22:51:26Z"
-updated = "2026-12-12T22:52:29Z"
+updated = "2026-12-12T22:52:35Z"
 labels = ["creates:docs/spec_review/41Q73AQ/**"]
 scope = ["docs/spec/quartzite/08_appendices/app_g_worked_examples.md", "docs/README.md", "docs/spec_review/41Q73AQ/**"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "decision row and out-of-scope old/new in the ticket ROWS.md"
-bound = false
+bound = true
 +++

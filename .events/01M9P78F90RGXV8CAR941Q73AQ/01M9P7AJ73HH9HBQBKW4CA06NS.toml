@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-12T22:52:35Z"
+digest = "cc497b50d61af1d0cf28d35eedd7b7720b71baf05e8e3f00fc05427030a3df04"
+head = "928ffe2cb24260af3ede2a4a318a4065324b6f38"
+provider = "file"
+ref = "docs/spec_review/41Q73AQ/ROWS.md"
+size = 3262
+status = "measured"
+at = "2026-12-12T22:52:35Z"
+actor = "logandapp"
+rev = 1
