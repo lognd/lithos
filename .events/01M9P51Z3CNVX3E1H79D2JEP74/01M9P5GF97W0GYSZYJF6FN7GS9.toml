@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:20:44Z"
+digest = "16464084a9bd7ffbc06c01b3cf614927d1612c9dc1e0c94b15e6525385eed274"
+exit_code = 0
+head = "ade640098cd99baecb5254f38c8b3d72c0c4482f"
+inline = """
+codes_lint rc=0 SUMMARY {}\r
+codes_index rc=0 SUMMARY {}\r
+link_check rc=0 SUMMARY {}\r
+ascii_check rc=0 SUMMARY {}\r
+keywords_check rc=0 SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I ~/Projects/Personal/lithos/.wt/V9SX60Y/tools/gates.py <worktree>/docs/spec --baseline 730"
+size = 146
+status = "measured"
+at = "2026-12-12T22:20:44Z"
+actor = "logandapp"
+rev = 1
