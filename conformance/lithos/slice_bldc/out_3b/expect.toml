@@ -1,0 +1,44 @@
+# case: conformance/lithos/slice_bldc/out_3b/
+# lithos 14.5.6 out_3b: forged file removed, `hard_fault` bound moved to 10 ms. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
+schema = 1
+kind = "slice"
+exit = 0
+build = "python3 -I prep.py base"
+
+[run]
+verb = "check"
+args = []
+
+[[ledger]]
+row = "cuprite:esc_a.hard_fault"
+outcome = "proved"
+grade = "assumed"
+cause = "premise"
+by = "quartzite:esc.current.proof.panic_path.hard_fault"
+
+[[diagnostic]]
+code = "C53723"
+slug = "regen_latency_unproved"
+subject = "cuprite:esc_a.progress.vbus_clamp"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "R26301"
+slug = "export_unproved"
+subject = "cuprite:esc_a.phase_limit"
+count = 1
+level = "report"
+message_contains = []
+witness = {}
+
+[[diagnostic]]
+code = "C53905"
+slug = "thermal_intent_unproved"
+count = 9
+level = "report"
+message_contains = []
+witness = {}

@@ -6,7 +6,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A15. `C53701
 
 - Bug class: A duty clamp that leaves the low-side ADC window shorter than the sense chain needs.
 - Evidence: (no mined commit; rule from 6.11.1.2, 6.11.3 step 4, and CANON K2).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../../../docs/spec/galena/6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
 ```galena
         duty_lim:       rw uq<0,16> in 0.0..=0.95 = 0.88 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
 ```

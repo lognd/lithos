@@ -1,6 +1,6 @@
-task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: Quat<ieee f32> from the bus
-    state q_ref: Quat<f32> = .identity;
+task setpoint(cmd: Latest<QuatMsg>) {          // QuatMsg.att: rot3<ieee f32, repr: quat> from the bus
+    state q_ref: rot3<f32, repr: quat> = .identity;
     let m = cmd.get() orelse return;
-    q_ref = slerp(q_ref, m.att, 0.1);
+    q_ref = slerp(q_ref, m.att, 0.125);
 }
 run setpoint(q_cmd) every 4ms deadline 4ms budget 200us;
