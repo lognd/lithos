@@ -41,8 +41,8 @@ policy {
     filter.realization: sos,  // 34.3
     filter.rounding: trunc,  // 34.3: magnitude truncation, no granular limit cycles (34.4)
     int.compound_assign: trap,  // Q27202 decision_compound_assign_mode_missing; `trap` here is an operator-level choice (27.4)
-    input.level_retries: 4,  // Q37212 decision_level_retries_missing: consecutive releases that clear no flag before LevelStuck; error-ended releases do not count; confirmed releases only, at least 2; a re-masking after a remask step neither counts nor resets, an acknowledgement still set at its read-back is not a clear
-    input.remask_bus_retries: 24,  // Q37213 decision_remask_bus_retries_missing: consecutive bus-error re-enables of one condition member before LevelStuck; at least 2 (Q17202 policy_remask_bus_retries_below_min)
+    input.level_retries: 4,  // Q37212 decision_level_retries_missing: consecutive releases that clear no flag before `.level_stuck`; error-ended releases do not count; confirmed releases only, at least 2; a re-masking after a remask step neither counts nor resets, an acknowledgement still set at its read-back is not a clear
+    input.remask_bus_retries: 24,  // Q37213 decision_remask_bus_retries_missing: consecutive bus-error re-enables of one condition member before `.level_stuck`; at least 2 (Q17202 policy_remask_bus_retries_below_min)
 }
 ```
 
