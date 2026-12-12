@@ -2,7 +2,8 @@
 id = "01M9P3MQYECRDGBHGG0KPT0J54"
 title = "Grimble use-case and V-model"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
