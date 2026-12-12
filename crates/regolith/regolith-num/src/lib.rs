@@ -33,6 +33,8 @@ pub enum NumError {
     NotExact,
     /// An interval with `lo > hi`.
     InvertedInterval,
+    /// Not a number in CN (CANON K8); carries the text (`R00805 number_not_exact` at the caller).
+    NotCanonical(String),
 }
 
 impl fmt::Display for NumError {
@@ -45,6 +47,7 @@ impl fmt::Display for NumError {
             NumError::NotDecimal => f.write_str("value has no finite decimal"),
             NumError::NotExact => f.write_str("result is not exact"),
             NumError::InvertedInterval => f.write_str("interval with lo > hi"),
+            NumError::NotCanonical(s) => write!(f, "not a canonical number (CN): {s:?}"),
         }
     }
 }
