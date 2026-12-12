@@ -316,7 +316,7 @@ Case: kernel suite (`R25902 capability_expired`).
 
 Naive: `compose load = fluorite:loop.p1.dynamics` with no fit pin.
 Fluorite, refused: `R26332 fit_unpinned` (the reader's site).
-Fluorite, correct: `fluorite:loop.p1.dynamics#fit=1`.
+Fluorite, correct: `fluorite:loop.p1.dynamics#fit=0`.
 Why: every read names the generation it used.
 Case: kernel suite (`R26332 fit_unpinned`).
 

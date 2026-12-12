@@ -2155,6 +2155,7 @@ code = "H51601"
 slug = "material_row_split"
 emitter = "kernel(ledger_join)"
 stage = 5
+status = "stub"
 [[refuse]]
 at = "src/t.hem:16:9"
 message_contains = ["blk", "shop.example.materials@a3f0", "shop.example.materials@b7c1"]
