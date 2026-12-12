@@ -5,7 +5,7 @@ end = "2026-12-19"
 goal = "spec, corpus, models, workspace skeleton"
 capacity_points = 100
 state = "planned"
-tickets = ["01M9P3MQYECRDGBHGG0KPT0J54", "01M9P3MR37NZMVAC32JT5KXVE3"]
+tickets = ["01M9P3MQYECRDGBHGG0KPT0J54", "01M9P3MR37NZMVAC32JT5KXVE3", "01M9P3MR7JXG2BSJ3ZZST650DQ"]
 created = "2026-12-12T21:48:14Z"
-updated = "2026-12-12T21:48:45Z"
+updated = "2026-12-12T21:48:53Z"
 +++
