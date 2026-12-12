@@ -9,4 +9,4 @@ at = "src/board.cup:5:15"
 message_contains = ["drv8323", "drv8323rs", "drv8323rh"]
 witness = { part = "drv", candidates = ["drv8323rs", "drv8323rh", "drv8323s", "drv8323h"] }
 [accept]
-allow = ["C53722", "C53808"]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

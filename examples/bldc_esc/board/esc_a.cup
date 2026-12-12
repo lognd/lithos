@@ -11,7 +11,7 @@ use lib.example.enc_hdr;                   // 4-position motor encoder header fa
 board esc_a rev r1 {
     ambient { temp: -20degC..=50degC source "product spec 4.2" }   // bounds.ambient of every temp_assumed row (CU-B4); not a carry (CANON K61)
     derating: std.policy.derating;
-    layout: kicad_pcb("board/esc_a.kicad_pcb", origin: [0mm, 0mm]);
+    layout: none source "slice 1: the layout comparison starts in slice 2";
 
     part mcu: stm32g474;
     part drv: drv8323rs;
@@ -20,15 +20,15 @@ board esc_a rev r1 {
     part motor_a: bldc_24v;
     part c_bus: cap_470u_35v;
     part q_rev: lib.example.reverse_block_40v;            // ideal-diode reverse block on the input: the `reverse` supply event passes
-    part r_vt: generic.resistor { r: 100kohm +/- 0.1% ~ norm(3sigma), size: 0603 }   // bus divider top
-    part r_vb: generic.resistor { r: 10kohm +/- 0.1% ~ norm(3sigma), size: 0603 }    // bus divider bottom: 30 V reads 2.73 V
+    part r_vt: lib.example.r_100k_0603_0p1pct;   // bus divider top
+    part r_vb: lib.example.r_10k_0603_0p1pct;   // bus divider bottom: 30 V reads 2.73 V
     part drv_b: gate_driver_hb_60v;                       // chopper gate driver
     part r_brake: lib.example.res_2r2_50w;                 // brake resistor, 2.2 ohm +/- 5%: sinks 13.0 A at the lowest true trip voltage 30.06 V (31.2 V trip), above i_regen 10 A
     part brake_a: chopper(r: r_brake, fet: fet_40v_2m5, driver: drv_b);   // bridge brake_a (one half-bridge): row cuprite:esc_a.brake_a.dead_time
     bridge bridge_a: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);   // row cuprite:esc_a.bridge_a.dead_time
     connector j_vin: vin_hdr { side: .bottom }
     connector j_enc: enc_hdr { side: .bottom }               // quadrature encoder of motor_a, read by quartzite G.1 `sensor enc: count board.tim3`
-    part r_id[2]: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }   // revision straps: r1 reads low, low
+    part r_id[2]: lib.example.r_10k_0402_1pct;   // revision straps: r1 reads low, low
     part mh1: lib.generic.mounting_hole_m3;               // the four mech { } holes are parts (H1 .. H4 in KiCad, 7.20)
     part mh2: lib.generic.mounting_hole_m3;
     part mh3: lib.generic.mounting_hole_m3;
@@ -79,7 +79,7 @@ board esc_a rev r1 {
     testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
     testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
     testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
-    // not in this excerpt (module esc_a_support of the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
+    // not in this excerpt (added in place in the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
     // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`), SWD and a `boot` line
     // `strap(boot0) -> .flash` whose strap holds BOOT0 (PB8) low, so `firmware_absent` is the facet reset row only (7.3; this part's
     // system-bootloader row would drive PA9 and PA10, `pwm_bh` and `pwm_ch`)
