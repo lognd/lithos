@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P3MS1DY9RJBXAGJG8V6NFK"
+text = "wave 1 dispatch of corpus ticket; not in active cycle"
+at = "2026-12-12T21:48:59Z"
+actor = "logandapp"
+rev = 1
