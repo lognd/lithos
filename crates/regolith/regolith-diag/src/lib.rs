@@ -80,7 +80,11 @@ pub struct CodeError(String);
 
 impl fmt::Display for CodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "`{}` is not a code (a letter of RTMPCQGHF and five digits)", self.0)
+        write!(
+            f,
+            "`{}` is not a code (a letter of RTMPCQGHF and five digits)",
+            self.0
+        )
     }
 }
 

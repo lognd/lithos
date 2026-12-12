@@ -59,7 +59,10 @@ fn a_key_outside_the_schema_table_fails() {
     // Appended after `[accept]`, `foo` is a key of that table.
     assert!(Stanza::parse(&format!("{Q25508}\nfoo = 1\n")).is_err());
     assert!(Stanza::parse(&format!("foo = 1\n{Q25508}")).is_err());
-    assert!(Stanza::parse(&Q25508.replace("witness = {}", "witness = {}\nseverity = \"error\"")).is_err());
+    assert!(
+        Stanza::parse(&Q25508.replace("witness = {}", "witness = {}\nseverity = \"error\""))
+            .is_err()
+    );
 }
 
 #[test]
@@ -82,13 +85,23 @@ fn a_malformed_code_fails() {
 
 #[test]
 fn emitters_are_checked_against_the_closed_list() {
-    for ok in ["kernel(ledger_join)", "kernel(type_spine)", "cli", "producer", "cuprite"] {
+    for ok in [
+        "kernel(ledger_join)",
+        "kernel(type_spine)",
+        "cli",
+        "producer",
+        "cuprite",
+    ] {
         let errs = lint(&Q25508.replace("emitter = \"quartzite\"", &format!("emitter = \"{ok}\"")));
         assert!(errs.is_empty(), "{ok}: {errs:?}");
     }
     for bad in ["kernel(nothing)", "kernel", "qz", ""] {
-        let errs = lint(&Q25508.replace("emitter = \"quartzite\"", &format!("emitter = \"{bad}\"")));
-        assert!(errs.iter().any(|e| e.contains("emitter")), "{bad}: {errs:?}");
+        let errs =
+            lint(&Q25508.replace("emitter = \"quartzite\"", &format!("emitter = \"{bad}\"")));
+        assert!(
+            errs.iter().any(|e| e.contains("emitter")),
+            "{bad}: {errs:?}"
+        );
     }
 }
 
@@ -96,7 +109,10 @@ fn emitters_are_checked_against_the_closed_list() {
 fn a_full_diagnostic_case_needs_refuse_and_accept() {
     let no_refuse = "schema = 1\ncode = \"Q25508\"\nslug = \"s\"\nemitter = \"quartzite\"\nstage = 2\n[accept]\nallow = []\n";
     assert!(lint(no_refuse).iter().any(|e| e.contains("refuse")));
-    let no_accept = Q25508.replace("[accept]\nallow = []                        # codes tolerated in accept/\n", "");
+    let no_accept = Q25508.replace(
+        "[accept]\nallow = []                        # codes tolerated in accept/\n",
+        "",
+    );
     assert!(lint(&no_accept).iter().any(|e| e.contains("accept")));
 }
 
@@ -116,7 +132,10 @@ fn stub_only_keys_fail_on_a_full_case() {
 
 #[test]
 fn entry_one_takes_code_from_the_top_level_and_later_entries_name_theirs() {
-    let first_with_code = Q25508.replace("at = \"src/main.qz:4:26\"", "code = \"Q25508\"\nat = \"src/main.qz:4:26\"");
+    let first_with_code = Q25508.replace(
+        "at = \"src/main.qz:4:26\"",
+        "code = \"Q25508\"\nat = \"src/main.qz:4:26\"",
+    );
     assert!(lint(&first_with_code).iter().any(|e| e.contains("entry 1")));
     let second_without = Q25508.replace(
         "[accept]",
@@ -132,7 +151,12 @@ fn entry_one_takes_code_from_the_top_level_and_later_entries_name_theirs() {
 
 #[test]
 fn at_must_be_path_line_col_one_based() {
-    for bad in ["src/main.qz:4", "src/main.qz:0:1", "src/main.qz:4:x", ":4:1"] {
+    for bad in [
+        "src/main.qz:4",
+        "src/main.qz:0:1",
+        "src/main.qz:4:x",
+        ":4:1",
+    ] {
         let errs = lint(&Q25508.replace("src/main.qz:4:26", bad));
         assert!(errs.iter().any(|e| e.contains("at")), "{bad}: {errs:?}");
     }

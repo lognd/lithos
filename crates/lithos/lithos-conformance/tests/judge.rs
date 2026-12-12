@@ -19,10 +19,19 @@ allow = ["R26301"]
 "#;
 
 /// One diagnostic line; `extra` is spliced in before the closing brace.
-fn diag(code: &str, slug: &str, severity: &str, at: Option<(&str, u32, u32)>, message: &str, extra: &str) -> String {
+fn diag(
+    code: &str,
+    slug: &str,
+    severity: &str,
+    at: Option<(&str, u32, u32)>,
+    message: &str,
+    extra: &str,
+) -> String {
     let span = at.map_or_else(
         || "null".to_owned(),
-        |(f, l, c)| format!(r#"{{"file":"{f}","line":{l},"col":{c},"end_line":{l},"end_col":{c}}}"#),
+        |(f, l, c)| {
+            format!(r#"{{"file":"{f}","line":{l},"col":{c},"end_line":{l},"end_col":{c}}}"#)
+        },
     );
     format!(
         r#"{{"v":1,"code":"{code}","slug":"{slug}","severity":"{severity}","span":{span},"message":"{message}","fixit":{{"text":"to(f32, .check)","replace":null}},"notes":[]{extra}}}"#
@@ -41,11 +50,21 @@ fn run(exit: i32, lines: &[String]) -> RunOutput {
     let mut text = lines.join("\n");
     text.push('\n');
     text.push_str(&summary(exit));
-    RunOutput { exit, records: parse_stream(text.as_bytes()).expect("stream") }
+    RunOutput {
+        exit,
+        records: parse_stream(text.as_bytes()).expect("stream"),
+    }
 }
 
 fn primary() -> String {
-    diag("Q25508", "nonfinite_into_state", "error", Some(("src/main.qz", 4, 26)), "q_ref may be NaN", GOOD_EXTRA)
+    diag(
+        "Q25508",
+        "nonfinite_into_state",
+        "error",
+        Some(("src/main.qz", 4, 26)),
+        "q_ref may be NaN",
+        GOOD_EXTRA,
+    )
 }
 
 fn judge(refuse: &RunOutput, accept: &RunOutput) -> Vec<String> {
@@ -55,7 +74,10 @@ fn judge(refuse: &RunOutput, accept: &RunOutput) -> Vec<String> {
 #[test]
 fn the_expected_refusal_and_a_clean_accept_pass() {
     // Message substrings may come from the fix-it text (template plus fix-it).
-    assert_eq!(judge(&run(1, &[primary()]), &run(0, &[])), Vec::<String>::new());
+    assert_eq!(
+        judge(&run(1, &[primary()]), &run(0, &[])),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -66,7 +88,14 @@ fn a_missing_refusal_fails() {
 
 #[test]
 fn a_wrong_span_fails() {
-    let moved = diag("Q25508", "nonfinite_into_state", "error", Some(("src/main.qz", 4, 27)), "q_ref", GOOD_EXTRA);
+    let moved = diag(
+        "Q25508",
+        "nonfinite_into_state",
+        "error",
+        Some(("src/main.qz", 4, 27)),
+        "q_ref",
+        GOOD_EXTRA,
+    );
     assert!(!judge(&run(1, &[moved]), &run(0, &[])).is_empty());
 }
 
@@ -80,7 +109,14 @@ fn a_missing_message_substring_fails() {
 fn a_witness_mismatch_or_absence_fails() {
     let wrong = primary().replace(r#""bound":"8ms""#, r#""bound":"9ms""#);
     assert!(!judge(&run(1, &[wrong]), &run(0, &[])).is_empty());
-    let absent = diag("Q25508", "nonfinite_into_state", "error", Some(("src/main.qz", 4, 26)), "q_ref", r#","emitter":"quartzite""#);
+    let absent = diag(
+        "Q25508",
+        "nonfinite_into_state",
+        "error",
+        Some(("src/main.qz", 4, 26)),
+        "q_ref",
+        r#","emitter":"quartzite""#,
+    );
     assert!(!judge(&run(1, &[absent]), &run(0, &[])).is_empty());
 }
 
@@ -104,9 +140,15 @@ fn other_errors_and_reports_fail_unless_allowed() {
     assert!(!judge(&run(1, &[primary(), other]), &run(0, &[])).is_empty());
     let also = diag("C53723", "regen_latency_unproved", "report", None, "m", "");
     let allowed = diag("R26301", "export_unproved", "report", None, "m", "");
-    assert_eq!(judge(&run(1, &[primary(), also, allowed]), &run(0, &[])), Vec::<String>::new());
+    assert_eq!(
+        judge(&run(1, &[primary(), also, allowed]), &run(0, &[])),
+        Vec::<String>::new()
+    );
     let off = diag("R25201", "dimensionless_literal", "off", None, "m", "");
-    assert_eq!(judge(&run(1, &[primary(), off]), &run(0, &[])), Vec::<String>::new());
+    assert_eq!(
+        judge(&run(1, &[primary(), off]), &run(0, &[])),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -122,7 +164,10 @@ fn the_accept_run_must_not_emit_the_code_and_only_allowed_others() {
     let other = diag("R25201", "dimensionless_literal", "error", None, "m", "");
     assert!(!judge(&run(1, &[primary()]), &run(1, &[other])).is_empty());
     let allowed = diag("R26301", "export_unproved", "report", None, "m", "");
-    assert_eq!(judge(&run(1, &[primary()]), &run(0, &[allowed])), Vec::<String>::new());
+    assert_eq!(
+        judge(&run(1, &[primary()]), &run(0, &[allowed])),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -132,8 +177,18 @@ fn a_further_refuse_entry_is_matched_by_its_own_code() {
         "[[refuse]]\ncode = \"Q25509\"\nslug = \"second\"\nat = \"src/main.qz:9:1\"\nmessage_contains = [\"x\"]\nwitness = {}\n[accept]",
     );
     let stanza = Stanza::parse(&two).expect("stanza");
-    let second = diag("Q25509", "second", "error", Some(("src/main.qz", 9, 1)), "x", r#","emitter":"quartzite""#);
-    assert_eq!(judge_diagnostic(&stanza, &run(1, &[primary(), second]), &run(0, &[])), Vec::<String>::new());
+    let second = diag(
+        "Q25509",
+        "second",
+        "error",
+        Some(("src/main.qz", 9, 1)),
+        "x",
+        r#","emitter":"quartzite""#,
+    );
+    assert_eq!(
+        judge_diagnostic(&stanza, &run(1, &[primary(), second]), &run(0, &[])),
+        Vec::<String>::new()
+    );
     assert!(!judge_diagnostic(&stanza, &run(1, &[primary()]), &run(0, &[])).is_empty());
 }
 
@@ -152,5 +207,9 @@ fn a_stream_line_that_is_not_v1_json_is_an_error() {
     assert!(parse_stream(b"not json\n").is_err());
     assert!(parse_stream(br#"{"v":2,"summary":true}"#).is_err());
     assert!(parse_stream(br#"{"v":1,"code":"R1","slug":"s","severity":"warn","span":null,"message":"","fixit":null,"notes":[]}"#).is_err());
-    assert!(parse_stream(b"\n\n").expect("blank lines are skipped").is_empty());
+    assert!(
+        parse_stream(b"\n\n")
+            .expect("blank lines are skipped")
+            .is_empty()
+    );
 }

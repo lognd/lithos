@@ -16,7 +16,10 @@ fn the_spec_diagnostic_example_deserializes() {
     assert_eq!(d.slug, "dimensionless_literal");
     assert_eq!(d.severity, Severity::Error);
     let span = d.span.expect("span");
-    assert_eq!((span.file.as_str(), span.line, span.col), ("board/src/sensor.cup", 41, 12));
+    assert_eq!(
+        (span.file.as_str(), span.line, span.col),
+        ("board/src/sensor.cup", 41, 12)
+    );
     assert_eq!(d.fixit.expect("fixit").text, "4700ohm");
     assert!(d.notes.is_empty());
     assert!(d.emitter.is_none());

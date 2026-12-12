@@ -49,13 +49,20 @@ impl Invoker for Fake {
         self.calls.borrow_mut().push(inv.clone());
         // The double writes into its working directory, as a real tool may; the corpus must not change.
         fs::write(inv.cwd.join("written_by_tool.txt"), b"x")?;
-        let last = inv.cwd.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+        let last = inv
+            .cwd
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default();
         let (exit, out) = match last {
             "refuse" => self.refuse.clone(),
             "accept" => self.accept.clone(),
             _ => (self.build_exit, String::new()),
         };
-        Ok(Raw { exit: Some(exit), stdout: out.into_bytes() })
+        Ok(Raw {
+            exit: Some(exit),
+            stdout: out.into_bytes(),
+        })
     }
 }
 
@@ -88,9 +95,15 @@ fn a_conforming_product_passes_and_is_invoked_as_the_spec_says() {
     assert_eq!(calls.len(), 2);
     for (call, side) in calls.iter().zip(["refuse", "accept"]) {
         assert_eq!(call.program, lithos);
-        assert_eq!(call.args, ["check", "--format", "json", "--as-of", "2027-03-02"]);
+        assert_eq!(
+            call.args,
+            ["check", "--format", "json", "--as-of", "2027-03-02"]
+        );
         assert!(call.cwd.ends_with(side));
-        assert!(!call.cwd.starts_with(&dir), "runs in a scratch copy, never in the corpus");
+        assert!(
+            !call.cwd.starts_with(&dir),
+            "runs in a scratch copy, never in the corpus"
+        );
         let names: Vec<&str> = call.env.iter().map(|(k, _)| k.as_str()).collect();
         assert_eq!(names, ["PATH", "LITHOS"]);
         let path = &call.env[0].1;
@@ -113,11 +126,14 @@ fn a_nonconforming_product_fails_with_reasons() {
 }
 
 #[test]
-fn unparseable_output_fails_the_case() {
+fn unparsable_output_fails_the_case() {
     let tmp = tempfile::tempdir().expect("tmp");
     let dir = case(tmp.path(), "c", STANZA);
     let fake = Fake::new((1, "garbage"), (0, CLEAN));
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::Fail(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::Fail(_)
+    ));
 }
 
 #[test]
@@ -125,7 +141,10 @@ fn a_stub_is_uncased_and_never_run() {
     let tmp = tempfile::tempdir().expect("tmp");
     let dir = case(tmp.path(), "c", &format!("status = \"stub\"\n{STANZA}"));
     let fake = Fake::new((1, ""), (0, ""));
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::Uncased(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::Uncased(_)
+    ));
     assert!(fake.calls.borrow().is_empty());
 }
 
@@ -135,7 +154,10 @@ fn a_kind_the_runner_does_not_implement_is_not_run_never_passed() {
     let report = "schema = 1\nkind = \"report\"\ncode = \"Q25508\"\nslug = \"s\"\nemitter = \"quartzite\"\nstage = 2\n";
     let dir = case(tmp.path(), "c", report);
     let fake = Fake::new((0, CLEAN), (0, CLEAN));
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::NotRun(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::NotRun(_)
+    ));
 }
 
 #[test]
@@ -145,7 +167,10 @@ fn a_short_carry_fixture_form_is_not_run_until_expansion_exists() {
     fs::create_dir_all(dir.join("refuse").join("carries")).expect("mkdir");
     fs::write(dir.join("refuse").join("carries").join("carries.toml"), "").expect("carries");
     let fake = Fake::new((1, REFUSAL), (0, CLEAN));
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::NotRun(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::NotRun(_)
+    ));
 }
 
 #[test]
@@ -153,16 +178,26 @@ fn an_invalid_stanza_is_reported_and_not_run() {
     let tmp = tempfile::tempdir().expect("tmp");
     let dir = case(tmp.path(), "c", &STANZA.replace("schema = 1", "schema = 2"));
     let fake = Fake::new((1, REFUSAL), (0, CLEAN));
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::Invalid(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::Invalid(_)
+    ));
     assert!(fake.calls.borrow().is_empty());
 }
 
 #[test]
 fn the_build_line_runs_first_in_the_scratch_case_root_and_a_failure_fails_the_case() {
     let tmp = tempfile::tempdir().expect("tmp");
-    let dir = case(tmp.path(), "c", &format!("build = \"python3 build_fixture.py out\"\n{STANZA}"));
+    let dir = case(
+        tmp.path(),
+        "c",
+        &format!("build = \"python3 build_fixture.py out\"\n{STANZA}"),
+    );
     let fake = Fake::new((1, &format!("{REFUSAL}\n{CLEAN}")), (0, CLEAN));
-    assert_eq!(run_case(&dir, &lithos_path(tmp.path()), &fake), Outcome::Pass);
+    assert_eq!(
+        run_case(&dir, &lithos_path(tmp.path()), &fake),
+        Outcome::Pass
+    );
     {
         let calls = fake.calls.borrow();
         assert_eq!(calls.len(), 3);
@@ -172,7 +207,10 @@ fn the_build_line_runs_first_in_the_scratch_case_root_and_a_failure_fails_the_ca
     }
     let mut failing = Fake::new((1, REFUSAL), (0, CLEAN));
     failing.build_exit = 1;
-    assert!(matches!(run_case(&dir, &lithos_path(tmp.path()), &failing), Outcome::Fail(_)));
+    assert!(matches!(
+        run_case(&dir, &lithos_path(tmp.path()), &failing),
+        Outcome::Fail(_)
+    ));
     assert_eq!(failing.calls.borrow().len(), 1);
 }
 
@@ -182,11 +220,20 @@ fn case_discovery_skips_underscore_directories_and_sorts() {
     let root = tmp.path().join("conformance");
     case(&root.join("quartzite"), "Q2", STANZA);
     case(&root.join("quartzite"), "Q1", STANZA);
-    case(&root.join("quartzite").join("_fixtures"), "not_a_case", STANZA);
+    case(
+        &root.join("quartzite").join("_fixtures"),
+        "not_a_case",
+        STANZA,
+    );
     let found = find_cases(&root).expect("walk");
     let names: Vec<String> = found
         .iter()
-        .map(|p| p.strip_prefix(&root).expect("under root").to_string_lossy().replace('\\', "/"))
+        .map(|p| {
+            p.strip_prefix(&root)
+                .expect("under root")
+                .to_string_lossy()
+                .replace('\\', "/")
+        })
         .collect();
     assert_eq!(names, ["quartzite/Q1", "quartzite/Q2"]);
 }

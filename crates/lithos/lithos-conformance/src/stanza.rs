@@ -1,49 +1,68 @@
-//! `expect.toml` schema 1.
+//! `expect.toml` schema 1 (lithos 11.11, `expect.toml`, schema 1): the case stanza and its lint.
+//!
+//! Parsing refuses any key that is not a row of the schema table (serde `deny_unknown_fields`);
+//! [`Stanza::lint`] checks the rules a well-typed stanza can still break.
 
+use std::collections::BTreeMap;
+
+use regolith_diag::Code;
 use serde::Deserialize;
 
-/// Case kind.
+/// The case kind (decision N14-L33).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
-    /// Diagnostic case.
+    /// One registered code: refusal, span, message, witness, and the accepted fix.
     #[default]
     Diagnostic,
-    /// Report case.
+    /// The exact rows a verb prints.
     Report,
-    /// Slice case.
+    /// The ledger rows and diagnostics of one vertical-slice output.
     Slice,
-    /// Differential case.
+    /// Two workspaces whose builds must not differ (CANON K80).
     Differential,
-    /// Defect case.
+    /// A fault injected into a test build of the tool.
     Defect,
 }
 
-/// Case status.
+impl Kind {
+    /// The spelling in `expect.toml`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Kind::Diagnostic => "diagnostic",
+            Kind::Report => "report",
+            Kind::Slice => "slice",
+            Kind::Differential => "differential",
+            Kind::Defect => "defect",
+        }
+    }
+}
+
+/// Whether the case is written (`full`) or generated and not yet runnable (`stub`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Status {
-    /// Full.
+    /// Runnable.
     #[default]
     Full,
-    /// Stub.
+    /// Reported as `uncased`, never run (decision N14-L14).
     Stub,
 }
 
-/// A `[[refuse]]` entry.
+/// One `[[refuse]]` entry: a diagnostic the refuse run must emit exactly once.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Refuse {
-    /// Span start.
+    /// `<path>:<line>:<col>` of the primary span start, 1-based, relative to `refuse/`.
     pub at: String,
-    /// Substrings.
+    /// Substrings of the rendered message (template plus fix-it).
     pub message_contains: Vec<String>,
-    /// Witness.
+    /// Witness fields as the printer renders them; empty when the case checks none.
     pub witness: toml::Table,
-    /// Code (entries 2+).
+    /// The code of entry 2 and later; entry 1 takes the top-level code.
     #[serde(default)]
     pub code: Option<String>,
-    /// Slug (entries 2+).
+    /// The slug of entry 2 and later.
     #[serde(default)]
     pub slug: Option<String>,
 }
@@ -52,52 +71,299 @@ pub struct Refuse {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Accept {
-    /// Tolerated codes.
+    /// Codes tolerated in the accept run.
     pub allow: Vec<String>,
 }
 
-/// A stanza.
+/// `[run]`: the verb and arguments of a slice or differential case.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Run {
+    /// The verb.
+    pub verb: String,
+    /// Further arguments.
+    #[serde(default)]
+    pub args: Vec<String>,
+}
+
+/// The `build` key: one command line, or in a differential case one per member.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(untagged)]
+pub enum Build {
+    /// A command line, split on spaces, run with no shell.
+    Line(String),
+    /// Member -> command line (differential cases).
+    PerMember(BTreeMap<String, String>),
+}
+
+/// One `expect.toml`, schema 1. Field names are the keys of the lithos 11.11 schema table.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Stanza {
-    /// Schema.
+    /// Always 1.
     pub schema: i64,
-    /// Code.
+    /// The primary code.
     pub code: String,
-    /// Slug.
+    /// The code's registered slug.
     pub slug: String,
-    /// Emitter.
+    /// Who emits the code.
     pub emitter: String,
-    /// Stage.
+    /// The code's stage digit.
     pub stage: i64,
-    /// Kind.
+    /// The emitting product's own pipeline stage, when it emits outside the code's stage.
     #[serde(default)]
-    pub kind: Kind,
-    /// Status.
+    pub emitter_stage: Option<i64>,
+    /// The verb (default `check`).
     #[serde(default)]
-    pub status: Status,
-    /// Also allowed.
+    pub verb: Option<String>,
+    /// Further arguments.
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// Codes the refuse run may also print.
     #[serde(default)]
     pub also_allow: Vec<String>,
-    /// Refuse entries.
+    /// The case kind.
+    #[serde(default)]
+    pub kind: Kind,
+    /// The fault name of a defect case.
+    #[serde(default)]
+    pub inject: Option<String>,
+    /// The fixture-building command line.
+    #[serde(default)]
+    pub build: Option<Build>,
+    /// `[run]` of slice and differential cases.
+    #[serde(default)]
+    pub run: Option<Run>,
+    /// The expected diagnostics of the refuse run.
     #[serde(default)]
     pub refuse: Vec<Refuse>,
-    /// Accept.
+    /// `[accept]`.
     #[serde(default)]
     pub accept: Option<Accept>,
+    /// `full` or `stub`.
+    #[serde(default)]
+    pub status: Status,
+    /// The CANON K80 edit of a differential case.
+    #[serde(default)]
+    pub edit: Option<String>,
+    /// The argument sets of edit `e`.
+    #[serde(default)]
+    pub flags: Option<Vec<Vec<String>>>,
+    /// Stub only: the registry row's tier.
+    #[serde(default)]
+    pub tier: Option<String>,
+    /// Stub only: the defining section.
+    #[serde(default)]
+    pub section: Option<String>,
+    /// Stub only: always `[]`.
+    #[serde(default)]
+    pub message_contains: Option<Vec<String>>,
+    /// Slice: the expected exit.
+    #[serde(default)]
+    pub exit: Option<i64>,
+    /// Slice: the expected ledger rows.
+    #[serde(default)]
+    pub ledger: Option<Vec<toml::Table>>,
+    /// Slice: the expected diagnostics.
+    #[serde(default)]
+    pub diagnostic: Option<Vec<toml::Table>>,
+}
+
+/// The `<step>` values of `kernel(<step>)`.
+const KERNEL_STEPS: [&str; 8] = [
+    "syntax",
+    "names",
+    "carry_io",
+    "type_spine",
+    "relation_check",
+    "ledger_join",
+    "registry",
+    "conformance",
+];
+
+/// The other emitter spellings.
+const EMITTERS: [&str; 8] = [
+    "quartzite",
+    "galena",
+    "cuprite",
+    "hematite",
+    "fluorite",
+    "producer",
+    "runner",
+    "cli",
+];
+
+/// The top-level `verb` values (`build <variant>` is written in `[run]` only).
+const VERBS: [&str; 8] = [
+    "check",
+    "check --release",
+    "check --ladder",
+    "test",
+    "bench import",
+    "bench plan",
+    "derive",
+    "lock",
+];
+
+/// The `edit` values (`d` is v1).
+const EDITS: [&str; 5] = ["a", "a_aliases", "b", "c", "e"];
+
+/// True when `emitter` is one of the spellings of the schema table.
+pub fn emitter_is_valid(emitter: &str) -> bool {
+    if EMITTERS.contains(&emitter) {
+        return true;
+    }
+    emitter
+        .strip_prefix("kernel(")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .is_some_and(|step| KERNEL_STEPS.contains(&step))
+}
+
+/// A parsed `at`: path, line and column.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct At {
+    /// Path relative to the case workspace.
+    pub path: String,
+    /// 1-based line.
+    pub line: u32,
+    /// 1-based column.
+    pub col: u32,
+}
+
+/// Parse `<path>:<line>:<col>` (1-based); the path may itself hold no other `:`-number suffix.
+pub fn parse_at(at: &str) -> Option<At> {
+    let mut parts = at.rsplitn(3, ':');
+    let col: u32 = parts.next()?.parse().ok()?;
+    let line: u32 = parts.next()?.parse().ok()?;
+    let path = parts.next()?;
+    (line >= 1 && col >= 1 && !path.is_empty()).then(|| At {
+        path: path.to_owned(),
+        line,
+        col,
+    })
 }
 
 impl Stanza {
-    /// Parse.
+    /// Parse one `expect.toml`.
     ///
     /// # Errors
-    /// Not TOML, or a key outside the schema.
+    /// The text is not TOML, a required key is missing, a value has the wrong type, or a key is
+    /// not a row of the schema table.
     pub fn parse(text: &str) -> Result<Stanza, String> {
-        todo!("{text}")
+        toml::from_str(text).map_err(|e| e.to_string())
     }
 
-    /// Lint.
+    /// The stanza lint (`tools/conformance_lint.py` and the runner share these rules): every
+    /// broken rule as one message; empty when the stanza is well-formed.
     pub fn lint(&self) -> Vec<String> {
-        todo!()
+        let mut out = Vec::new();
+        if self.schema != 1 {
+            out.push(format!(
+                "schema = {}: a runner refuses any schema but 1",
+                self.schema
+            ));
+        }
+        match self.code.parse::<Code>() {
+            Ok(code) if i64::from(code.stage()) != self.stage => out.push(format!(
+                "stage = {} is not the first digit of code {}",
+                self.stage, self.code
+            )),
+            Ok(_) => {}
+            Err(e) => out.push(format!("code: {e}")),
+        }
+        if !emitter_is_valid(&self.emitter) {
+            out.push(format!(
+                "emitter `{}` is not in the schema's list",
+                self.emitter
+            ));
+        }
+        if let Some(verb) = &self.verb
+            && !VERBS.contains(&verb.as_str())
+        {
+            out.push(format!(
+                "verb `{verb}` is not a top-level verb of the schema"
+            ));
+        }
+        for (key, set) in [
+            ("tier", self.tier.is_some()),
+            ("section", self.section.is_some()),
+            ("message_contains", self.message_contains.is_some()),
+        ] {
+            if set && self.status != Status::Stub {
+                out.push(format!("`{key}` is a stub-only key"));
+            }
+        }
+        if self.build.is_some() && self.status == Status::Stub {
+            out.push("a case with `build` is never a stub".to_owned());
+        }
+        self.lint_kind(&mut out);
+        self.lint_refuse(&mut out);
+        out
+    }
+
+    /// The keys a kind requires.
+    fn lint_kind(&self, out: &mut Vec<String>) {
+        let full = self.status == Status::Full;
+        match self.kind {
+            Kind::Diagnostic if full => {
+                if self.refuse.is_empty() {
+                    out.push("a full diagnostic case needs [[refuse]]".to_owned());
+                }
+                if self.accept.is_none() {
+                    out.push("a full diagnostic case needs [accept]".to_owned());
+                }
+            }
+            Kind::Defect if full && self.inject.is_none() => {
+                out.push("a full defect case needs `inject`".to_owned());
+            }
+            Kind::Slice | Kind::Differential if self.run.is_none() => {
+                out.push(format!("a {} case needs [run]", self.kind.as_str()));
+            }
+            _ => {}
+        }
+        if self.kind == Kind::Differential {
+            match self.edit.as_deref() {
+                None => out.push("a differential case needs `edit`".to_owned()),
+                Some(e) if !EDITS.contains(&e) => out.push(format!("edit `{e}` is not a K80 edit")),
+                Some("e") if self.flags.is_none() => {
+                    out.push("edit `e` needs `flags`".to_owned());
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    /// Entry 1 takes code and slug from the top level; later entries name theirs.
+    fn lint_refuse(&self, out: &mut Vec<String>) {
+        for (i, r) in self.refuse.iter().enumerate() {
+            let n = i + 1;
+            if parse_at(&r.at).is_none() {
+                out.push(format!(
+                    "[[refuse]] entry {n}: at `{}` is not <path>:<line>:<col>, 1-based",
+                    r.at
+                ));
+            }
+            let named = r.code.is_some() || r.slug.is_some();
+            if n == 1 && named {
+                out.push("[[refuse]] entry 1 takes code and slug from the top level".to_owned());
+            }
+            if n > 1 && (r.code.is_none() || r.slug.is_none()) {
+                out.push(format!("[[refuse]] entry {n} needs its own code and slug"));
+            }
+            if let Some(code) = &r.code
+                && let Err(e) = code.parse::<Code>()
+            {
+                out.push(format!("[[refuse]] entry {n}: code: {e}"));
+            }
+        }
+    }
+
+    /// The code and slug of `[[refuse]]` entry `i` (0-based).
+    pub fn refuse_code(&self, i: usize) -> (&str, &str) {
+        let r = &self.refuse[i];
+        match (i, &r.code, &r.slug) {
+            (0, _, _) | (_, None, _) | (_, _, None) => (self.code.as_str(), self.slug.as_str()),
+            (_, Some(c), Some(s)) => (c.as_str(), s.as_str()),
+        }
     }
 }
