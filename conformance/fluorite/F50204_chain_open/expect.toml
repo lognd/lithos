@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50204_chain_open/
+schema = 1
+code = "F50204"
+slug = "chain_open"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:24:12"
+message_contains = ["loop", "res"]
+witness = { flownet = "loop", tank = "res" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52010_engagement_bottoms/
+schema = 1
+code = "H52010"
+slug = "engagement_bottoms"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:5"
+message_contains = ["cv_so", "7.40mm..=8.40mm", "5.6mm"]
+witness = { mate = "cv_so", engagement = "7.40mm..=8.40mm", tap_depth = "5.6mm" }
+[accept]
+allow = []

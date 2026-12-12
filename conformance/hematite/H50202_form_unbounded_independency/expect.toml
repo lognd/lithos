@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50202_form_unbounded_independency/
+schema = 1
+code = "H50202"
+slug = "form_unbounded_independency"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:17"
+message_contains = ["free", "blk.bore", ".iso_gps(.independency)"]
+witness = { check = "free", datum = "blk.bore" }
+[accept]
+allow = []

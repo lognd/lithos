@@ -1,0 +1,4 @@
+module rx_flag(src: Stream<u8> at cap, v: out bool) on sys {
+    let q = async_fifo#(T: u8, depth: 16, stages: 2, dst: sys)(src, reset: write_side);   // the transfer crosses whole
+    v = q.valid;
+}

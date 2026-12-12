@@ -1,0 +1,23 @@
+# lithos docs index
+Status: current
+
+Every page under `docs/` is reachable from this index (frob rule `DOC007 orphan-doc-page`).
+
+## Specification
+- [docs/spec/README.md](spec/README.md): the normative lithos spec (handoff r51). It changes only
+  through a numbered decision row (see the handoff below, section 3).
+
+## Notes
+- [notes/CODE_AGENT_HANDOFF.md](notes/CODE_AGENT_HANDOFF.md): rules, gates and known traps for agents.
+- [notes/KNOWN_GAPS_r51.md](notes/KNOWN_GAPS_r51.md): stated costs and known-open items of r51.
+- [notes/agent_brief.md](notes/agent_brief.md): the brief every wave agent reads first.
+
+## Spec reviews
+Findings and proposed edits of the spec review tickets, one directory per area under
+`docs/spec_review/`.
+- [spec_review/lithos/REVIEW.md](spec_review/lithos/REVIEW.md): lithos umbrella and regolith kernel.
+- [spec_review/cuprite/REVIEW.md](spec_review/cuprite/REVIEW.md): cuprite.
+- [spec_review/quartzite/REVIEW.md](spec_review/quartzite/REVIEW.md): quartzite.
+
+## Repository
+- [../README.md](../README.md): repository overview, layout, build and CI.

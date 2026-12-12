@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52017_fastened_hole_off_axis/
+schema = 1
+code = "H52017"
+slug = "fastened_hole_off_axis"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:37:5"
+message_contains = ["pcb_enc_2", "0.6mm"]
+witness = { mate = "pcb_enc_2", offset = "0.6mm" }
+[accept]
+allow = []

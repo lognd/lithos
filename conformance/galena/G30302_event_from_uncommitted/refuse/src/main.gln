@@ -1,0 +1,5 @@
+module timer(bus: Apb3, top_hit: out event<sys>) on sys {
+    regmap regs on bus { top: rw u16; }
+    impl { state cnt: u16 wrap = 0; cnt +%= 1; }
+    top_hit = cnt == regs.top;                // regs.top writable without a commit
+}

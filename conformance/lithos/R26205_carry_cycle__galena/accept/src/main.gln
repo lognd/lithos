@@ -1,0 +1,1 @@
+carry t_after_valley: Register computed_from [] = 1.5us;   // the sampler offset is an authored literal

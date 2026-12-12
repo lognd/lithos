@@ -1,0 +1,40 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+use cuprite:b1@r1.board_mech as pcb;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part enc: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum floor: Plane in frame.base { pos: z = 0mm, normal: z }
+        datum floor_out: Plane { parallel: floor, dist(floor): -3.0mm +/- 0.1mm, normal: -z }
+        datum x_lo: Plane { perpendicular: floor, pos: x = 0mm, normal: -x }
+        datum y_lo: Plane { perpendicular: floor, pos: y = 0mm, normal: -y }
+        datum x_wall: Plane { parallel: x_lo, dist(x_lo): +42mm +/- 0.1mm, normal: -x }
+        datum wall_top: Plane { parallel: floor, dist(floor): +15mm +/- 0.1mm }
+        datum boss_top: Plane { parallel: floor, dist(floor): +5.0mm +/- 0.05mm }
+        datum boss_ax: Axis { perpendicular: floor, pos: x = 5mm basic, pos: y = 5mm basic, position: 0.1mm rfs in enc.drf,
+                              tapped: m3, drill_depth: 6.0mm, tap_chamfer: 0.4mm }
+        datum boss_ax_2: Axis { perpendicular: floor, pos: x = 39mm basic, pos: y = 5mm basic, position: 0.1mm rfs in enc.drf,
+                                tapped: m3, drill_depth: 6.0mm, tap_chamfer: 0.4mm }
+        datum cut: Axis { perpendicular: x_lo, pos: y = 15.8mm +/- 0.1mm, pos: z = 6.6mm +/- 0.1mm, d: 12mm +/- 0.2mm }
+        body: block(on: floor_out, size: [45mm, 30mm, 3.0mm], from: [x_lo, y_lo]) + block(between: [floor, wall_top], size: [3mm, 30mm], from: [x_wall, y_lo])
+            + cylinder(axis: boss_ax, between: [floor, boss_top], d: 6mm) + cylinder(axis: boss_ax_2, between: [floor, boss_top], d: 6mm) - cylinder(axis: cut, from: x_lo, span: 41mm..=46mm)
+            on skeleton;
+    }
+    frame enc.drf from datums(enc.floor, enc.x_lo, enc.y_lo);
+    mate pcb_enc: Fastened { a: pcb.far_face, b: enc.boss_top, axis: enc.boss_ax, hole: pcb.mh1, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack], engagement_min: 1.0 * 3mm source "shop standard r3" }
+    mate pcb_enc_2: Fastened { a: pcb.far_face, b: enc.boss_top, axis: enc.boss_ax_2, hole: pcb.mh2, fasteners: [fast.iso4762.m3x6, fast.iso7089.m3],
+        paths: [stack], engagement_min: 1.0 * 3mm source "shop standard r3" }
+    check vin: cutout(enc.cut, pcb.connector(j1)) { require aligned_y: offset_y.wc within -0.5mm..=0.5mm over boundary.temp_op; }
+}

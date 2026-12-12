@@ -1,0 +1,4 @@
+module top(bus: esc_f_bus.Axil, hb: bool at async(hb) role heartbeat, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b), adc_miso: bool at async(adc_miso)) on sys {   // profile release (the default)
+    inst ctl   = foc_current(bus: bus, hb: hb, enc_a: enc_a, enc_b: enc_b, adc_miso: adc_miso);
+    inst plant = pmsm_plant(gates: ctl.gates, brake: ctl.brake);   // rig plant in a release module
+}

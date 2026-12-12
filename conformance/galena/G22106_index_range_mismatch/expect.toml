@@ -1,0 +1,11 @@
+schema = 1
+code = "G22106"
+slug = "index_range_mismatch"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:15"
+message_contains = ["sel", "6"]
+witness = {}
+[accept]
+allow = []

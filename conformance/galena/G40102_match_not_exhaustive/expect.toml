@@ -1,0 +1,11 @@
+schema = 1
+code = "G40102"
+slug = "match_not_exhaustive"
+emitter = "galena"
+stage = 4
+[[refuse]]
+at = "src/main.gln:3:12"
+message_contains = ["match st", ".stop"]
+witness = { value = ".stop" }
+[accept]
+allow = []

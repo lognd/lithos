@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52004_heat_unrejected/
+schema = 1
+code = "F52004"
+slug = "heat_unrejected"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:18:13"
+message_contains = ["loop", "150W", "rejecting"]
+witness = { flownet = "loop", state = "run" }
+[accept]
+allow = []

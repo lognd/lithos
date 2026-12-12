@@ -1,0 +1,3 @@
+system_mech_avionics = { mates = { mezz1 = { a = "t.panel", b = "t.plug", facet_a = "hdr_a@11aa", facet_b = "hdr_b@22bb" } } }
+facet_hdr_a = { mate_datum = "face_j", mated_height = "8.0mm..=8.4mm" }
+facet_hdr_b = { mate_datum = "face_j" }

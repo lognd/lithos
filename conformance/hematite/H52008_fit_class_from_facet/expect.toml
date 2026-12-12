@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52008_fit_class_from_facet/
+schema = 1
+code = "H52008"
+slug = "fit_class_from_facet"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:18:57"
+message_contains = ["shaft.journal", "g6", "k5"]
+witness = { datum = "shaft.journal", typed = "g6", facet = "k5" }
+[accept]
+allow = []

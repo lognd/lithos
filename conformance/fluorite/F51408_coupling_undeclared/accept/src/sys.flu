@@ -1,0 +1,19 @@
+use cuprite:t@a.temp_assumed as ta;
+
+system cool_t {
+    boundary {
+        temp_amb: -20degC..=50degC source "spec",
+        states: [drive: { ta: drive }],
+    }
+    demand keep_cool: Demand over boundary.states {
+        cool: ta.q[0] at tab;
+        cool: ta.drv at pcb;
+        sink: boundary.temp_amb;
+    }
+    thermal net refines keep_cool {
+        node tab;  node pcb;
+        tab -> g(0.05[W/K]..=0.30[W/K] source "fixture, board lateral") -> pcb;
+        ta.q[0] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture") -> boundary.temp_amb;
+        ta.drv -> pcb -> g(1.0[W/K]..=2.0[W/K] source "fixture") -> boundary.temp_amb;
+    }
+}

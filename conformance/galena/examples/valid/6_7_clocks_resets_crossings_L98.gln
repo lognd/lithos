@@ -1,0 +1,5 @@
+crossing module flag_x#(src: domain, dst: domain)(d: bool at src, q: out bool at dst)
+    assumed(domain_crossing, because: "board-proven synchronizer, src/flag_x.sv", expires: "2027-03-01")
+    impl vendor "flag_x";
+let flag_a: bool = btn_sys;                              // a bool at sys; btn_sys is a synchronized input at sys, as in chapter 3, 3.7
+let flag_b = flag_x#(src: sys, dst: io)(d: flag_a);

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50608_speed_sync_unproved/
+schema = 1
+code = "F50608"
+slug = "speed_sync_unproved"
+emitter = "kernel(ledger_join)"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:23:12"
+message_contains = ["fluorite:pp.speed_sync.loop.p2", "plant_fw"]
+witness = { row = "fluorite:pp.speed_sync.loop.p2" }
+[accept]
+allow = []

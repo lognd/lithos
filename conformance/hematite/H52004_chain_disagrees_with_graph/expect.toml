@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52004_chain_disagrees_with_graph/
+schema = 1
+code = "H52004"
+slug = "chain_disagrees_with_graph"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:28:57"
+message_contains = ["s", "cap.top.dist(bot)"]
+witness = { query = "s", chain = ["blk.b.dist(a)"], found = ["blk.b.dist(a)", "cap.top.dist(bot)"] }
+[accept]
+allow = []

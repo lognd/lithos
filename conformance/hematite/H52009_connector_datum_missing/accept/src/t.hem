@@ -1,0 +1,29 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+use cuprite:avionics.system_mech as sys;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part panel: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum face_j: Plane in frame.base { pos: z = 0mm, normal: z }
+        datum back: Plane { parallel: face_j, dist(face_j): -3mm +/- 0.1mm, normal: -z }
+        body: block(on: back, size: [30mm, 20mm, 3mm]) on skeleton;
+    }
+    part plug: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum face_j: Plane in frame.base { normal: -z }
+        datum top: Plane { parallel: face_j, dist(face_j): +5mm +/- 0.1mm }
+        body: block(on: face_j, size: [10mm, 10mm, 5mm]) on skeleton;
+    }
+    mate m = sys.mates.mezz1 as Connector { paths: [stack] }
+}

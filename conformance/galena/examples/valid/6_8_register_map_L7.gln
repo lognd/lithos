@@ -1,0 +1,17 @@
+enum Mode { .off, .tx_only, .rx_only, .loop }
+layout Ctrl: u32 { enable: bool, mode: Mode, _: u29 }
+layout Status: u32 { tx_busy: bool, rx_full: bool, _: u30 }
+layout Irq: u32 { rx_ready: bool w1c, tx_empty: bool w1c, _: u30 }
+
+regmap Uart {
+    ctrl: rw Ctrl;                 // offset 0x0, reset value: the type's zero
+    status: ro Status;             // 0x4
+    irq: rw Irq;                   // 0x8
+    data: wo u8 @ 0x10;            // written offset
+}
+memmap soc on Apb3 {
+    uart0: Uart base 0x400;        // a memmap entry is a declaration with a clause and ends with `;`, as a regmap field does (lithos 3.1, principle 6)
+    uart1: Uart base 0x500;
+}
+carry regmap = Uart.schema();   // one carry per instance whose regs port takes Uart: galena:top.<instance path>.regmap
+carry memmap = soc.schema();    // subject galena:top.memmap

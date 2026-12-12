@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50301_regime_undecided/
+schema = 1
+code = "F50301"
+slug = "regime_undecided"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:22:12"
+message_contains = ["up", "run", "worst_case"]
+witness = { pipe = "up", state = "run" }
+[accept]
+allow = []

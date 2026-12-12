@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51501_vector_without_frame/
+schema = 1
+code = "H51501"
+slug = "vector_without_frame"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:8:33"
+message_contains = ["limit_1", "in frame."]
+witness = { case = "limit_1", field = "f" }
+[accept]
+allow = []

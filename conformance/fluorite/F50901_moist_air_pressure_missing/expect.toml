@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50901_moist_air_pressure_missing/
+schema = 1
+code = "F50901"
+slug = "moist_air_pressure_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:12:9"
+message_contains = ["humidity", "pressure"]
+witness = { use = "humidity" }
+[accept]
+allow = []

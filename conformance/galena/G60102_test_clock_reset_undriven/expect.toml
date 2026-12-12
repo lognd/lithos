@@ -1,0 +1,11 @@
+schema = 1
+code = "G60102"
+slug = "test_clock_reset_undriven"
+emitter = "galena"
+stage = 6
+[[refuse]]
+at = "src/main.gln:2:1"
+message_contains = ["inv_t", "sys"]
+witness = {}
+[accept]
+allow = []

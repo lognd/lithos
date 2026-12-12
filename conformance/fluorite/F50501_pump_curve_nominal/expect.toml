@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50501_pump_curve_nominal/
+schema = 1
+code = "F50501"
+slug = "pump_curve_nominal"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:20:23"
+message_contains = ["p1", "nominal"]
+witness = { pump = "p1" }
+[accept]
+allow = []

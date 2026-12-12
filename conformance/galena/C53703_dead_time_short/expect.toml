@@ -1,0 +1,12 @@
+schema = 1
+code = "C53703"
+slug = "dead_time_short"
+emitter = "galena"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:99:52"
+message_contains = ["brake_a", "t_dead_ctl"]
+witness = { t_dead_ctl_lo = "26.9985ns" }
+[accept]
+allow = []

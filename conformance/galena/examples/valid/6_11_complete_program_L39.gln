@@ -1,0 +1,2 @@
+inst loop = std.sampler#(carrier: pwm, lead: 0s)(done: st == .clamp);
+// loop.sample: out event<d> (the ADC trigger instant); loop.step_done: out event<d>

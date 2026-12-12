@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51402_heat_direction/
+schema = 1
+code = "F51402"
+slug = "heat_direction"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:28:61"
+message_contains = ["heater", "cooler", "out -> wall"]
+witness = { net = "heater", element = "cooler" }
+[accept]
+allow = []

@@ -1,0 +1,4 @@
+module tx(bus: Apb3, q: out u8) on sys {
+    regmap regs on bus { data: wo u8; }
+    q = regs.data.value;                      // .value of a wo field
+}

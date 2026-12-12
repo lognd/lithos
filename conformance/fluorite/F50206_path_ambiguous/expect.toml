@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50206_path_ambiguous/
+schema = 1
+code = "F50206"
+slug = "path_ambiguous"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:29:24"
+message_contains = ["spl", "hdr", "2", "via"]
+witness = { from = "spl", to = "hdr", paths = "2" }
+[accept]
+allow = []

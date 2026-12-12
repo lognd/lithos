@@ -1,0 +1,25 @@
+use shop.example.materials as mat;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+assembly t {
+    boundary {
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC } }
+    part blk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: z = 0mm, normal: -z }
+        datum b: Plane { parallel: a, dist(a): +10mm +/- 0.1mm }
+        datum x_lo: Plane { perpendicular: a, pos: x = 0mm, normal: -x }
+        datum y_lo: Plane { perpendicular: a, pos: y = 0mm, normal: -y }
+        datum bore: Axis { perpendicular: a, pos: x = 20mm, pos: y = 15mm, d: 10mm +/- H7, position: 0.1mm mmc in blk.drf, made_by: .ream }
+        body: block(on: a, size: [40mm, 30mm, 10mm], from: [x_lo, y_lo]) - cylinder(axis: bore, l: 10mm) on skeleton;
+    }
+    frame blk.drf from datums(blk.a, blk.x_lo, blk.y_lo);
+}

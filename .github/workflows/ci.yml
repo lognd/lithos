@@ -1,0 +1,153 @@
+name: ci
+
+# CI gates of lithos 14.6.5, modelled on github.com/lognd/frob. Gates 1 and 3 run here today:
+#   gate 1  cargo fmt --check, cargo clippy -D warnings, cargo deny, cargo shear, typos
+#   gate 3  unit and integration tests (cargo nextest) on both gated hosts
+# plus `frob check` and the conformance stanza lint (`lithos-conformance lint conformance/`).
+# Not yet wired, because their tools do not exist yet: tools/layer_lint.py and the root-lock GPL
+# grep (gate 1), `lithos fmt --check` (gate 2), the conformance runs (gate 4, needs `lithos`),
+# numeric-profile bit identity (5), determinism (6), double-run emitters (7), and the nightly and
+# release gates 8-11. Each lands with the task that builds its tool (14.3).
+# The two gated hosts are x86_64-linux and aarch64-macos (lithos 14.1.1, U-D51).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# No job here publishes anything, so a superseded run is cancelled whole.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  docs:
+    name: docs (spelling)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-docs
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv (runs the prebuilt typos wheel)
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - name: typos (spelling)
+        run: uvx typos==1.50.3
+
+  rust:
+    name: rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-rust-${{ matrix.os }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-latest is x86_64-linux; macos-latest is aarch64-macos.
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --component rustfmt --component clippy
+          rustup default "$channel"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: v1-rust
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: ${{ runner.os == 'Linux' && 'nextest,cargo-deny@0.19.9,cargo-shear@1.14.0' || 'nextest' }}
+      - name: rustfmt
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps --locked
+      - name: nextest
+        run: cargo nextest run --workspace --locked
+      - name: cargo-deny (advisories, licenses, bans, sources; lithos 14.7.3)
+        if: runner.os == 'Linux'
+        run: cargo deny --locked check
+      - name: cargo-shear (unused dependencies)
+        if: runner.os == 'Linux'
+        run: cargo shear
+      - name: conformance stanza lint (lithos 11.11)
+        if: runner.os == 'Linux'
+        run: |
+          if [ -d conformance ]; then
+            cargo run --locked -q -p lithos-conformance -- lint conformance
+          fi
+
+  frob:
+    name: frob check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-frob
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # frob reads the ledger branch and diffs against main.
+          fetch-depth: 0
+      - name: Make the ledger branch resolvable
+        run: |
+          for ref in main frob-tickets; do
+            git rev-parse --verify -q "refs/heads/$ref" >/dev/null \
+              || git fetch --no-tags origin "+refs/heads/$ref:refs/heads/$ref"
+          done
+      # frob runs grimble as a sibling (`require_siblings = true`), so both come from the dev channel.
+      - name: Install frob and grimble (latest dev prerelease of lognd/frob)
+        run: |
+          dir="$RUNNER_TEMP/frob"
+          mkdir -p "$dir"
+          for stem in frob-cli grimble; do
+            gh release download dev --repo lognd/frob \
+              --pattern "$stem-x86_64-unknown-linux-gnu*.tar.xz" --dir "$dir"
+          done
+          for archive in "$dir"/*.tar.xz; do tar -xJf "$archive" -C "$dir"; done
+          for bin in frob grimble; do
+            dirname "$(find "$dir" -name "$bin" -type f | head -n 1)" >> "$GITHUB_PATH"
+          done
+      - name: frob check
+        run: frob check
+
+  ci-required:
+    name: ci required
+    needs: [docs, rust, frob]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a needed job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needed job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) echo "a required job did not pass" >&2; exit 1 ;;
+          esac

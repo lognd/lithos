@@ -1,0 +1,2 @@
+policy { ..std.policy, transfer.on_full: explicit }
+a.send -> q: fifo#(depth: 64) on_full block -> b.recv;

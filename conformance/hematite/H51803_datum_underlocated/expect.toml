@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51803_datum_underlocated/
+schema = 1
+code = "H51803"
+slug = "datum_underlocated"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:24:17"
+message_contains = ["keep", "blk.x_lo", "x"]
+witness = { claim = "t.keep.apart", datum = "blk.x_lo", axis = "x" }
+[accept]
+allow = []

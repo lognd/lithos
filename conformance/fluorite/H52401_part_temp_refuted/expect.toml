@@ -1,0 +1,12 @@
+# case: conformance/fluorite/H52401_part_temp_refuted/
+schema = 1
+code = "H52401"
+slug = "part_temp_refuted"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:12:9"
+message_contains = ["hematite:box.part_temp.pad", "drive"]
+witness = { row = "hematite:box.part_temp.pad", state = "drive" }
+[accept]
+allow = []

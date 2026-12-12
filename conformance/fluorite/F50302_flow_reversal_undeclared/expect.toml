@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50302_flow_reversal_undeclared/
+schema = 1
+code = "F50302"
+slug = "flow_reversal_undeclared"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:21:232"
+message_contains = ["up", "off", ".forward"]
+witness = { element = "up", state = "off" }
+[accept]
+allow = []

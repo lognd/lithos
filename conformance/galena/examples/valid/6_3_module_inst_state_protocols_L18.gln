@@ -1,0 +1,2 @@
+inst b = blink(btn: x, led: y);              // a module with no elaboration parameter writes no `#( )`
+inst pwm = std.carrier#(mode: modes.drive)();   // a port list that binds nothing is written `()`

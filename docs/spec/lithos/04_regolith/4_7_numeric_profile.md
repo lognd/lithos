@@ -6,7 +6,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 
 | Member | Pinned | Tier |
 |---|---|---|
-| matrix exponential | Van Loan scaling and squaring; Pade order 13; squaring count `s = max(0, ceil(log2(norm_1(A) / theta_13)))` with `theta_13 = 537/100` (Higham's bound rounded down); outward remainder | v0 |
+| matrix exponential | Van Loan scaling and squaring; Pade order 13; squaring count `s = max(0, ceil(log2(norm_1(A) / theta_13)))` (`norm_1` over the upper magnitude bound of each entry of the interval matrix `A`) with `theta_13 = 537/100` (Higham's bound rounded down); outward remainder | v0 |
 | interval linear solve | inverse-midpoint preconditioner (`interval_solve_precondition`), Krawczyk iteration count `krawczyk_iterations`, dyadic precision | v0 |
 | PWL region enumeration | region order (lexicographic over element ids), range bounding per region, cap read from policy | v0 |
 | real root isolation | Sturm sequences, canonical root order (ascending), isolation width from the request | v0.5 (a checker of `roots` carries; inline after the cross-architecture gate passes) |
@@ -21,8 +21,8 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 
 | Constant | Value v1 | Read by |
 |---|---|---|
-| `dyadic_precision_bits` | 256 for every member | every member that rounds outward |
-| `krawczyk_iterations` | 16 | interval linear solve; the Krawczyk checker (v0.5) |
+| `dyadic_precision_bits` | 256 for every member: the mantissa bits of each dyadic endpoint (relative precision); a member rounds outward after every `+`, `-`, `*` and `/` of its inner loop | every member that rounds outward |
+| `krawczyk_iterations` | 16, run in full (no early exit at a fixed point) | interval linear solve; the Krawczyk checker (v0.5) |
 | `interval_solve_precondition` | inverse midpoint | interval linear solve (CANON K72) |
 | `op_point_split` | 64 | fluorite single-cycle operating point (CANON K67, K72) |
 | `colebrook_split` | 64 | fluorite friction factor (CANON K72) |
@@ -41,7 +41,7 @@ Rules:
 - **The CI bit-identity gate.** One kernel CI gate runs a golden corpus (`conformance/profile/`) for every member on both gated hosts (x86_64-linux and aarch64-macos) and compares output bytes. A member, or a version of a member, enters the profile only after the gate passes. A failure blocks the kernel release, never a user build.
 - **Roots stay producers in v0.** Roots and eigenvalues are producers (`roots` carries; the root-isolation checker of `regolith-checkers` is v0.5). The symbolic value `root_of(p, index)` evaluates inline from v0.5, when root isolation passes the gate; quartzite `.poles()` and `.zeros()` become inline views then (quartzite s34.0).
 - **No-op reports.** `derived` on a call the profile can evaluate is reported `inline-able` and does nothing.
-- **Inline searches.** Finite searches (baud divisors, PLL settings, CAN bit timing, sampling time) are inline when U+T holds: the kernel states the objective and a total tie-break and the space is bounded; the choice is printed in the build report and is not stored in a carry. `std.periph.uart.baud_error` is one kernel function, read by quartzite and galena alike. When more than one representable value lies inside an interval, the pick is the one nearest the interval's midpoint, ties to the larger, and the pick is printed.
+- **Inline searches.** Finite searches (baud divisors, PLL settings, CAN bit timing, sampling time) are inline when U+T holds: the kernel states the objective and a total tie-break and the space is bounded; the choice is printed in the build report and is not stored in a carry. `std.periph.uart.baud_error` is one kernel function, read by quartzite and galena alike. When more than one representable value lies inside an interval, the pick is the one nearest the interval's midpoint, ties to the greater value, and the pick is printed.
 
 **Producers.** Everything that fails U+T implements one kernel signature, `Producer{request, checker, max_posture, repro_tol, predicts}`: a canonical request (hashed), the checker that re-proves the result on every build (or none), the highest posture a claim over the result may carry, the reproduce tolerance, and the `predicts <observable> within lo..=hi` claims a `conforms` test reads (a `predicts` line is the result's statement that a measurable quantity lies within `lo..=hi`, listed in its `---claims` section, and that band is what `conforms` reads, [11. Testing](../11_testing/README.md)). A producer is a separate binary speaking the producer protocol: it receives the request JSON only, runs in a cleared environment, writes records to stdout, and passes a double-run determinism gate ([10. Tools](../10_tools/README.md) owns the protocol schema, the producer table with each producer's request fields and `max_posture`, and the feldspar packs; the per-language specifications name the producers they call).
 

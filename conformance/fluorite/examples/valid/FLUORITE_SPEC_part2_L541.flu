@@ -1,0 +1,18 @@
+    boundary {
+        p_ref: 101.3kPa source "site survey 2026-05",
+        temp_amb: 15degC..=35degC source "enclosure spec r1 (floor); ASHRAE 2021 2A cooling design day (ceiling)",
+        states: [idle, full,
+                 shut: { throttle.pos: 0, ta: run, holds_for: 8s source "valve restart procedure r2" },
+                 pump_trip: { p1.speed: 0rpm, throttle.pos: 0.8, ta: run, holds_for: 25s source "trip study r1" }],
+        events: { slam: full -> shut { throttle.pos: 0.8 -> 0 within 6s source "actuator datasheet r3" },
+                  trip: full -> pump_trip { p1.speed: 2900rpm -> 0rpm within 3s source "trip study r1" } },
+        life: 0h..=80_000h source "service plan r2",
+    }
+    // ..
+        res: Tank { level: 2.2m..=2.5m source "tank drawing r2", vented: true }   // raised above the 2 m high point (8.1 has 1.5m..=1.8m)
+        -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "motor nameplate",
+                      shaft: cuprite:esc_a@r1.motor_a.port, inertia: 2.0e-4[kg*m^2]..=3.2e-4[kg*m^2] source "pump ds r2",
+                      passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
+        -> cv1: CheckValve { dp: 2kdPa..=5kdPa source "check valve datasheet, cracking", closure: 20ms..=60ms source "swing check, datasheet r2",
+                             passage: { length: 0.12m, area: 5.5e-4[m^2] } source "check valve datasheet" }
+        -> pg1: Meter { }   // ..

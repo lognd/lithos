@@ -1,0 +1,12 @@
+schema = 1
+code = "C53710"
+slug = "driver_setting_restated"
+emitter = "galena"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:2:7"
+message_contains = ["driver_config", "drv"]
+witness = {}
+[accept]
+allow = []

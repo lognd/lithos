@@ -1,0 +1,11 @@
+schema = 1
+code = "G20402"
+slug = "assume_in_impl"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:2:5"
+message_contains = ["assume", "property"]
+witness = {}
+[accept]
+allow = []

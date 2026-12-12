@@ -1,0 +1,11 @@
+schema = 1
+code = "G70102"
+slug = "action_uncovered"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:4:9"
+message_contains = ["clr", "missing_evidence"]
+witness = {}
+[accept]
+allow = []
