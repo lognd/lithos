@@ -2,7 +2,7 @@
 id = "01M9P73C91Z5CWNRA8CA7CB70Z"
 title = "Corpus: vectors of record and bldc_esc slice per 5EVADV4 (N14-L190..L193, M214)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
