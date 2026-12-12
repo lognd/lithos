@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T21:54:24Z"
+digest = "0dd2cb4f6f9774c07330e8c8b9bcf275495552603114d8c9d44ad0843f1b6b7c"
+head = "cd7286f3ee30e008b8682d62c671df45dc18bbee"
+provider = "file"
+ref = "conformance/fluorite/DEFECTS.md"
+size = 3061
+status = "measured"
+at = "2026-12-12T21:54:24Z"
+actor = "logandapp"
+rev = 1
