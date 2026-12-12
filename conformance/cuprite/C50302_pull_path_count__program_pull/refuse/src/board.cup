@@ -1,0 +1,13 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_pu;
+  part sw1: fx_sw2;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, sw1.p2 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v3v3 from j1.vin { u2.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net btn: open_drain { u2.pa0 as gpio.in, sw1.p1 }
+}

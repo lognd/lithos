@@ -1,0 +1,1 @@
+Spec edits: board_study gaps D1-D17 in cuprite and lithos 3.6, with 15 cuprite corpus cases; pending decision rows N14-C60..C76, N14-L260..L261 and CODES rows C53115..C53117 in [docs/spec_review/89FYZG0/ROWS.md](../docs/spec_review/89FYZG0/ROWS.md).

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50201_undriven_input__safe_behind_latch/
+schema = 1
+code = "C50201"
+slug = "undriven_input"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:7"
+message_contains = ["heater_en", "firmware_absent"]
+witness = { net = "heater_en", case = "firmware_absent" }
+[accept]
+allow = []

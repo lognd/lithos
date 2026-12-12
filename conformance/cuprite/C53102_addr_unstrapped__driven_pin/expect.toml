@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53102_addr_unstrapped__driven_pin/
+schema = 1
+code = "C53102"
+slug = "addr_unstrapped"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u3", "a0"]
+witness = { part = "u3", pin = "u3.a0" }
+[accept]
+allow = ["C50101"]

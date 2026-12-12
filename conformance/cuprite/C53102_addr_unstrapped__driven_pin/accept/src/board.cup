@@ -1,0 +1,12 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_i2c_t2;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  no_connect { u3.sda, u3.scl }
+  ground gnd { j1.gnd, u3.a0 }
+  no_connect { d.o }
+}

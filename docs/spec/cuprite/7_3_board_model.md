@@ -46,6 +46,23 @@ Reserved names: a board object (`bridge`, `part`, `sense_chain`, net, port, cont
 
 Sheets are cut at ports: a `module` exposes ports exactly as a board does, the derived schematic draws one sheet per module, and nets cross a sheet boundary only through a module port. In the parent, an instance's port role is a member like a board port's role, `<inst>.<port>.<role>` (`net sda1: open_drain { u2.pb9 as i2c1.sda, imu.bus.sda }`); every role of every port of an instance is a member of one parent net, rail or ground, else E1 reads it as an unconnected pin. The `inst` line carries no binding list (decision N14-C75). A reference design is a module that states what it proves and over which box, `module ldo_ref(c_out: Capacitance) proves [ripple, budget] over { v_in: 3.0Vdc..=5.5Vdc, i_load: 0mA..=150mA }`; instantiating it outside its box re-opens the listed claims instead of inheriting them. A vendor evaluation board's measurements enter as `adopted` evidence carries (`lithos adopt`, [chapter 4, 4.8](../lithos/04_regolith/4_8_carries.md)) bound to the module, never as copied numbers.
 
+```cuprite
+module chan(r_sense: Resistance) {
+  port vin: Power.dc.in { v_oc: 11Vdc..=13Vdc, i: 0A..=1A, transient: none(because: "board-internal, illustrative") }
+  port vout: Power.dc.out { i: 0A..=1A, transient: none(because: "board-internal, illustrative") }
+  part rs: generic.resistor { r: r_sense, size: 1206 } source "illustrative"
+  ground g { vin.gnd, vout.gnd }
+  rail vin_r from vin.vin { rs.p1 }
+  rail vout_r from rs.p2 { vout.vin }
+}
+inst ch_a = chan(r_sense: 50mohm +/- 1%);
+inst ch_b = chan(r_sense: 50mohm +/- 1%);
+rail v12 from j1.vin { ch_a.vin.vin, ch_b.vin.vin }
+ground gnd { j1.gnd, ch_a.vin.gnd, ch_a.vout.gnd, ch_b.vin.gnd, ch_b.vout.gnd, ld_a.gnd, ld_b.gnd }
+rail o_a from ch_a.vout.vin { ld_a.vdd }
+rail o_b from ch_b.vout.vin { ld_b.vdd }
+```
+
 ## Quantities and tolerance
 
 Part values are regolith quantities ([chapter 4](../lithos/04_regolith/README.md)): `r: 4.7kohm +/- 1% ~ norm(3sigma)` is an affine form (a range that tracks its linear dependence on named sources) over a named source, so `divider.ratio` cancels shared sources correctly. Two uses of one part value share its source; independence between different parts is the default, and `correlated { r1.r, r2.r }` declares a shared reel or a tracking tempco. A source written without `~` is legal for worst-case claims and refuses `.stat` and `at rss` (root-sum-square stacking of independent tolerances) over it (`R25409 stat_without_distribution`). Voltage values carry a kind (`Vdc`, `Vrms`, `Vpk`, `Vln`, `Vll`, [chapter 4, 4.3](../lithos/04_regolith/4_3_units_dimensions_and_kinds.md)); converting needs `.to(kind, method)`, and a kind mismatch is `R25311 voltage_kind_mismatch`. Impedances are `Band<Z>` over a frequency support ([chapter 4, 4.3](../lithos/04_regolith/4_3_units_dimensions_and_kinds.md)); comparing two bands with disjoint supports is `R25312 impedance_band_mismatch`. Counts, volts, amps and ratios are distinct quantities (CANON K22): an ADC `lsb` is a `Band<Q per Counts<adc>>`, never a bare float.

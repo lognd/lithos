@@ -518,6 +518,80 @@ facet fx_fuse_5a_t {
     ratings: { i: 0A..=5A, v_dc_interrupt: 0V..=60V },
     trip: [ { i: 29A, t: 50ms..=200ms } ],
 } source datasheet(page: 1, table: "fixture")
+// board-study fixtures (decisions N14-C60..C74)
+facet fx_usbc16 {
+    mpn: "FX-USBC16", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    family: fx.usbc,
+    genders: [receptacle],
+    positions: { a1b12: { current: 0A..=3A, voltage: 0V..=20V, direction: bidir }, a4b9: { current: 0A..=3A, voltage: 0V..=20V, direction: sink }, a5: { direction: bidir }, a6: { direction: bidir }, a7: { direction: bidir }, a8: { direction: bidir }, b1a12: { current: 0A..=3A, voltage: 0V..=20V, direction: bidir }, b4a9: { current: 0A..=3A, voltage: 0V..=20V, direction: sink }, b5: { direction: bidir }, b6: { direction: bidir }, b7: { direction: bidir }, b8: { direction: bidir }, shell: { direction: bidir } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_hdr3 {
+    mpn: "FX-HDR3", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    family: fx.hdr3,
+    genders: [plug, receptacle],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir }, 2: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir }, 3: { current: 0A..=1A, voltage: 0V..=30V, order: normal, direction: bidir } },
+    mate_table: { fx_hdr3: [1 <-> 1, 2 <-> 2, 3 <-> 3] },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sw2 {
+    mpn: "FX-SW2", maker: "fixture", class: switch, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r_on: 0mohm..=100mohm,
+    ratings: { i: 0mA..=50mA, v: 0V..=12V },
+} source datasheet(page: 1, table: "fixture")
+facet fx_mcu_pu {
+    mpn: "FX-MCU_PU", maker: "fixture", class: mcu, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, pa0: { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, reset: high_z, pull_up: 30kohm..=50kohm } },
+    power_states: { run: { vdd: 5mA..=10mA } },
+    ratings: { vdd: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_diode {
+    mpn: "FX-DIODE", maker: "fixture", class: diode, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
+    ratings: { i_f: { abs_max: 0A..=1A }, v_r: { abs_max: 0V..=30V } },
+    models: { forward: pwl(a -> k, [ { i: 1mA, v: 0.15V..=0.25V }, { i: 100mA, v: 0.3V..=0.4V }, { i: 1A, v: 0.4V..=0.5V } ]) },
+} source datasheet(page: 1, table: "fixture")
+facet fx_reg5 {
+    mpn: "FX-REG5", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 5.0V +/- 2% }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 5.4V..=12V }, out: { i_max: 0mA..=500mA } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_avr {
+    mpn: "FX-AVR", maker: "fixture", class: mcu, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vcc: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, pb3: { pads: [3], kind: signal, input: true, role: reset, reset: pull_up }, pa4: { pads: [4], kind: signal, reset: high_z }, pa5: { pads: [5], kind: signal, reset: high_z }, pa6: { pads: [6], kind: signal, reset: high_z } },
+    af: { pa4: ["spi.sck"], pa5: ["usart1.rx", "spi.miso"], pa6: ["usart1.tx", "spi.mosi"] },
+    power_states: { run: { vcc: 2mA..=8mA } },
+    ratings: { vcc: { operating: 1.8V..=5.5V, abs_max: -0.5V..=6.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sr {
+    mpn: "FX-SR", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, q0: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V } },
+    power_states: { run: { vdd: 0mA..=1mA } },
+    ratings: { vdd: { operating: 2.0V..=5.5V, abs_max: -0.5V..=7.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_sr_rst {
+    mpn: "FX-SR_RST", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, q0: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: low } },
+    power_states: { run: { vdd: 0mA..=1mA } },
+    ratings: { vdd: { operating: 2.0V..=5.5V, abs_max: -0.5V..=7.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_ldo_env {
+    mpn: "FX-LDO_ENV", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 2.7V..=5.5V, abs_max: -0.3V..=6.5V } },
+    regulator: { kind: linear, v_out: 3.3V +/- 2%, i_max: 0mA..=150mA, dropout: 0mV..=250mV, i_q: 20uA..=60uA, c_out: 1uF..=22uF, esr: 5mohm..=500mohm },
+} source datasheet(page: 1, table: "fixture")
 ```
 
 ### C10001 construct_outside_tier (cuprite)
@@ -7737,5 +7811,870 @@ board t rev a {
     require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current;
     temp_assumed drv: 105degC ref .pad source "pad limit";
+}
+```
+
+### Board-study cases (decisions N14-C60..C74)
+
+Cases of the board-study designs; the fixture facets they add (`fx_usbc16`, `fx_hdr3`, `fx_sw2`, `fx_mcu_pu`, `fx_diode`, `fx_reg5`, `fx_avr`, `fx_sr`, `fx_sr_rst`, `fx_ldo_env`) are at the end of the fixture block above.
+
+### C53115 port_pin_map (cuprite)
+
+Rule: Port pin map (7.2, decision N14-C60): a role binds one position or a list of joined positions; a position a role binds is written by the role only; positions no role binds keep `<connector>.<position>`.
+
+```toml
+# case: conformance/cuprite/C53115_port_pin_map/
+schema = 1
+code = "C53115"
+slug = "port_pin_map"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:29"
+message_contains = ["usb", "position_bound", "j1.a4b9"]
+witness = { port = "usb", what = "position_bound", position = "j1.a4b9" }
+[accept]
+allow = ["C50101", "C53101"]
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part ld: fx_load5;
+  connector j1: fx_usbc16 { side: .top }
+  port usb: Usb.C.sink on j1 { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture"), pins { vbus: a4b9, gnd: a1b12, cc1: a5, cc2: b5 } }
+  ground gnd { usb.gnd, ld.gnd }
+  rail vbus from usb.vbus { j1.a4b9, ld.vdd }
+  testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part ld: fx_load5;
+  connector j1: fx_usbc16 { side: .top }
+  port usb: Usb.C.sink on j1 { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture"), pins { vbus: [a4b9, b4a9], gnd: [a1b12, b1a12, shell], cc1: a5, cc2: b5 } }
+  ground gnd { usb.gnd, ld.gnd }
+  rail vbus from usb.vbus { ld.vdd }
+  no_connect { j1.a6, j1.a7, j1.a8, j1.b6, j1.b7, j1.b8 }
+  testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+### C53103 proto_kind_mismatch, two DTE faces (cuprite)
+
+Rule: Proto rule (7.6, decision N14-C61): a mate joins complementary faces of one kind; two `Uart.dte` faces do not mate (one side is `Uart.dce`).
+
+```toml
+# case: conformance/cuprite/C53103_proto_kind_mismatch__uart_face/
+schema = 1
+code = "C53103"
+slug = "proto_kind_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/system.cup:7:5"
+message_contains = ["probe.uart", "main.uart", "Uart"]
+witness = { a = "probe.uart", b = "main.uart" }
+[accept]
+allow = ["C50101"]
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
+  todo;
+}
+```
+
+refuse/src/dbg.cup:
+```cuprite
+board dbg rev a {
+    port uart: Uart.dte on fx_hdr3.plug(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
+    todo;
+}
+```
+
+refuse/src/system.cup:
+```cuprite
+use cuprite:t@a as t;
+use cuprite:dbg@a as dbg;
+
+system s rev a {
+    board main: t;
+    board probe: dbg;
+    mate m1: probe.uart <-> main.uart;
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
+  todo;
+}
+```
+
+accept/src/dbg.cup:
+```cuprite
+board dbg rev a {
+    port uart: Uart.dce on fx_hdr3.plug(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
+    todo;
+}
+```
+
+accept/src/system.cup:
+```cuprite
+use cuprite:t@a as t;
+use cuprite:dbg@a as dbg;
+
+system s rev a {
+    board main: t;
+    board probe: dbg;
+    mate m1: probe.uart <-> main.uart;
+}
+```
+
+### C50303 net_type_mismatch, driver behind a series resistor (cuprite)
+
+Rule: E3 net type (7.3, decision N14-C62): a net's type is that of its strongest driver found on the net or along a series path; a push-pull output behind a series resistor makes the far net `push_pull`.
+
+```toml
+# case: conformance/cuprite/C50303_net_type_mismatch__series_path/
+schema = 1
+code = "C50303"
+slug = "net_type_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:7"
+message_contains = ["rx_in", "open_drain", "push_pull"]
+witness = { net = "rx_in", type = "open_drain" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d: fx_out;
+  part c: fx_in;
+  part r1: generic.resistor { r: 1kohm +/- 1%, size: 0402 } source "case fixture"
+  net tx: push_pull { d.o, r1.p1 }
+  net rx_in: open_drain { r1.p2, c.i }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d: fx_out;
+  part c: fx_in;
+  part r1: generic.resistor { r: 1kohm +/- 1%, size: 0402 } source "case fixture"
+  net tx: push_pull { d.o, r1.p1 }
+  net rx_in: push_pull { r1.p2, c.i }
+}
+```
+
+### C50201 undriven_input, button open (cuprite)
+
+Rule: E2 over the `switch` axis (7.4, decision N14-C63): every obligation holds with a two-terminal switch `open` and `closed`; a button to ground with no pull leaves its net undriven when open.
+
+```toml
+# case: conformance/cuprite/C50201_undriven_input__switch_open/
+schema = 1
+code = "C50201"
+slug = "undriven_input"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50302"]
+[[refuse]]
+at = "src/board.cup:12:7"
+message_contains = ["btn", "sw1", "open"]
+witness = { net = "btn", case = "switch.sw1.open" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_pu;
+  part sw1: fx_sw2;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, sw1.p2 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v3v3 from j1.vin { u2.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net btn: open_drain { u2.pa0 as gpio.in, sw1.p1 }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_pu;
+  part sw1: fx_sw2;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, sw1.p2 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  part r_pu: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  rail v3v3 from j1.vin { u2.vdd, r_pu.p1 }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net btn: open_drain { u2.pa0 as gpio.in, sw1.p1, r_pu.p2 }
+}
+```
+
+### C50302 pull_path_count, program-enabled pull (cuprite)
+
+Rule: E3 pull paths (7.3 `af`, decision N14-C70): a pin bound `as gpio.in_pu` counts the facet's internal pull-up outside `firmware_absent`; bound `as gpio.in` the net has no pull path.
+
+```toml
+# case: conformance/cuprite/C50302_pull_path_count__program_pull/
+schema = 1
+code = "C50302"
+slug = "pull_path_count"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50201"]
+[[refuse]]
+at = "src/board.cup:12:7"
+message_contains = ["btn", "pull path"]
+witness = { net = "btn", n = "0" }
+[accept]
+allow = ["C50201"]
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_pu;
+  part sw1: fx_sw2;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, sw1.p2 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v3v3 from j1.vin { u2.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net btn: open_drain { u2.pa0 as gpio.in, sw1.p1 }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_mcu_pu;
+  part sw1: fx_sw2;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, sw1.p2 }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v3v3 from j1.vin { u2.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  net btn: open_drain { u2.pa0 as gpio.in_pu, sw1.p1 }
+}
+```
+
+### C50401 rail_source, undeclared diode feed (cuprite)
+
+Rule: E4 source count (7.5, decision N14-C64): a member diode cathode whose anode is on another rail is a source; a rail whose fed sources differ from its `from` list is refused.
+
+```toml
+# case: conformance/cuprite/C50401_rail_source__undeclared_feed/
+schema = 1
+code = "C50401"
+slug = "rail_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:17:8"
+message_contains = ["v5", "d2.k"]
+witness = { rail = "v5", n = "2" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  rail va from j1.vin { d1.a }
+  rail vb from j2.vin { d2.a }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from d1.k { d2.k, u1.vdd }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  rail va from j1.vin { d1.a }
+  rail vb from j2.vin { d2.a }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from [d1.k, d2.k] { u1.vdd }
+}
+```
+
+### C50401 rail_source, OR entry not a diode (cuprite)
+
+Rule: Diode-OR (7.3, decision N14-C65): a `from [..]` list without `arbitrated_by` names only diode cathodes whose anodes are on rails; any other entry is refused (note `or_entry_not_diode`).
+
+```toml
+# case: conformance/cuprite/C50401_rail_source__or_entry_not_diode/
+schema = 1
+code = "C50401"
+slug = "rail_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:18:8"
+message_contains = ["v5", "or_entry_not_diode", "u2.out"]
+witness = { rail = "v5", note = "or_entry_not_diode" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part u2: fx_reg5;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
+  rail va from j1.vin { d1.a }
+  rail vb from j2.vin { u2.in }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from [u2.out, d1.k] { u1.vdd }
+  no_connect { d2.a, d2.k }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d1: fx_diode;
+  part d2: fx_diode;
+  part u2: fx_reg5;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
+  rail va from j1.vin { d1.a }
+  rail vb from j2.vin { u2.in }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5r from u2.out { d2.a }
+  testpoint tp_5r: Probe { net: v5r, class: .pogo, side: .bottom }
+  rail v5 from [d2.k, d1.k] { u1.vdd }
+}
+```
+
+### C53117 boot_incomplete (cuprite)
+
+Rule: `boot` fields (7.3, decision N14-C66): `mode`, `debug` and `reset` are all required; a part with no boot pin and no boot option word writes `mode: fixed(.flash)`, and an AVR programs over `.isp`.
+
+```toml
+# case: conformance/cuprite/C53117_boot_incomplete/
+schema = 1
+code = "C53117"
+slug = "boot_incomplete"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:18:3"
+message_contains = ["boot", "field_missing", "mode"]
+witness = { what = "field_missing", field = "mode" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_avr;
+  part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  part c: fx_rx;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u3.gnd, c.gnd }
+  rail v5 from j1.vin { u3.vcc, r_rst.p1 }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net nrst: open_drain { u3.pb3, r_rst.p2 }
+  net rx: push_pull { u3.pa5 as usart1.rx, d.o }
+  net tx: push_pull { u3.pa6 as usart1.tx, c.i }
+  no_connect { u3.pa4 }
+  boot { reset: u3.pb3 }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_avr;
+  part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  part c: fx_rx;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u3.gnd, c.gnd }
+  rail v5 from j1.vin { u3.vcc, r_rst.p1 }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net nrst: open_drain { u3.pb3, r_rst.p2 }
+  net rx: push_pull { u3.pa5 as usart1.rx, d.o }
+  net tx: push_pull { u3.pa6 as usart1.tx, c.i }
+  no_connect { u3.pa4 }
+  boot { mode: fixed(.flash), debug: .isp on { u3.pa4, u3.pa5, u3.pa6 }, reset: u3.pb3 }
+}
+```
+
+### C53102 addr_unstrapped, address pin on a driven net (cuprite)
+
+Rule: Address straps (7.6, decision N14-C67): an address pin is held by a `strap` net or by membership of a rail or ground; one on a net an output drives has no derived address.
+
+```toml
+# case: conformance/cuprite/C53102_addr_unstrapped__driven_pin/
+schema = 1
+code = "C53102"
+slug = "addr_unstrapped"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u3", "a0"]
+witness = { part = "u3", pin = "u3.a0" }
+[accept]
+allow = ["C50101"]
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_i2c_t2;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  no_connect { u3.sda, u3.scl }
+  ground gnd { j1.gnd }
+  net a0: push_pull { d.o, u3.a0 }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u3: fx_i2c_t2;
+  part d: fx_out;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  no_connect { u3.sda, u3.scl }
+  ground gnd { j1.gnd, u3.a0 }
+  no_connect { d.o }
+}
+```
+
+### C51401 untyped_value, dielectric outside the enum (cuprite)
+
+Rule: E14 and the generic class table (7.3, decision N14-C68): `dielectric` is one of a closed enum; `1812` is a size row; a `source` may follow a generic record.
+
+```toml
+# case: conformance/cuprite/C51401_untyped_value__dielectric/
+schema = 1
+code = "C51401"
+slug = "untyped_value"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:70"
+message_contains = ["dielectric", ".x9z"]
+witness = { text = ".x9z" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part c1: generic.capacitor { c: 100nF +/- 10%, v: 16V, dielectric: .x9z, size: 0402 }
+  no_connect { c1.p1, c1.p2 }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part c1: generic.capacitor { c: 100nF +/- 10%, v: 16V, dielectric: .x5r, size: 0402 }
+  part c2: generic.capacitor { c: 10uF +/- 10%, v: 50V, dielectric: .x7r, size: 1812 } source "BOM r3"
+  no_connect { c1.p1, c1.p2, c2.p1, c2.p2 }
+}
+```
+
+### C50601 current_rating, off-board load on an output port (cuprite)
+
+Rule: Rail load (7.11, decision N14-C69): a `Power.dc.out` port whose `vin` role is a rail member adds its authored `i` to the rail load in every mode.
+
+```toml
+# case: conformance/cuprite/C50601_current_rating__out_port_load/
+schema = 1
+code = "C50601"
+slug = "current_rating"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u1", "run", "rating"]
+witness = { element = "u1.out", mode = "run" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_reg150;
+  port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port out3v3: Power.dc.out { i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u1.gnd, out3v3.gnd }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { out3v3.vin }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_reg150;
+  port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port out3v3: Power.dc.out { i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u1.gnd, out3v3.gnd }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { out3v3.vin }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+### C51501 rail_unprobed, a port role is no probe (cuprite)
+
+Rule: E15 (7.5, decision N14-C71): a position of a declared `connector` on a rail counts as a `.pad` probe; a port role does not.
+
+```toml
+# case: conformance/cuprite/C51501_rail_unprobed__connector_position/
+schema = 1
+code = "C51501"
+slug = "rail_unprobed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:8"
+message_contains = ["v3v3", "testpoint"]
+witness = { rail = "v3v3" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_load;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u2.gnd }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v3v3 from j1.vin { u2.vdd }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u2: fx_load;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u2.gnd }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  connector j3: fx_hdr3 { side: .top }
+  rail v3v3 from j1.vin { u2.vdd, j3.2 }
+  no_connect { j3.1, j3.3 }
+}
+```
+
+### C50301 driver_contention, FPGA output on a ground (cuprite)
+
+Rule: E3 (7.5, 7.6, decision N14-C72): an `fpga_if` port of direction `out` bound to a ball that is a member of a rail or ground is contention with that rail.
+
+```toml
+# case: conformance/cuprite/C50301_driver_contention__fpga_ball_on_rail/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:45"
+message_contains = ["fpga_if.led0", "gnd"]
+witness = { a = "fpga_if.led0", rail = "gnd" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+use galena:top.interface as fpga_if;
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part fpga: fx_fpga;
+  part a: fx_in18;
+  port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
+  testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  no_connect { fpga.b0_2 }
+  ground gnd { j1.gnd, fpga.gnd, fpga.b0_1, fpga_if.led0 }
+  no_connect { a.i }
+}
+```
+
+refuse/carries/carries.toml:
+```toml
+interface = { writer = "galena:top", ports = { led0 = { dir = "out", io_standard = "LVCMOS18" } } }
+```
+
+accept/src/board.cup:
+```cuprite
+use galena:top.interface as fpga_if;
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part fpga: fx_fpga;
+  part a: fx_in18;
+  port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
+  testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  no_connect { fpga.b0_2 }
+  ground gnd { j1.gnd, fpga.gnd }
+  net led: push_pull { fpga_if.led0, fpga.b0_1, a.i }
+}
+```
+
+accept/carries/carries.toml:
+```toml
+interface = { writer = "galena:top", ports = { led0 = { dir = "out", io_standard = "LVCMOS18" } } }
+```
+
+### C53116 regulator_envelope (cuprite)
+
+Rule: Regulator envelope (7.10, decision N14-C73): a linear regulator needs `v_in.lo - v_out.hi >= dropout.hi` at the rail's load; a 3.0 V cell under a 3.3 V LDO with 250 mV dropout is refused (note `dropout`).
+
+```toml
+# case: conformance/cuprite/C53116_regulator_envelope/
+schema = 1
+code = "C53116"
+slug = "regulator_envelope"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:5:8"
+message_contains = ["u1", "dropout"]
+witness = { part = "u1", note = "dropout" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_ldo_env;
+  part ld: fx_load;
+  part c_o: generic.capacitor { c: 4.7uF +/- 10%, v: 10V, dielectric: .x5r, esr: 5mohm..=50mohm, size: 0805 } source "case fixture"
+  port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { ld.vdd, c_o.p1 }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_ldo_env;
+  part ld: fx_load;
+  part c_o: generic.capacitor { c: 4.7uF +/- 10%, v: 10V, dielectric: .x5r, esr: 5mohm..=50mohm, size: 0805 } source "case fixture"
+  port j1: Power.dc.in { v_oc: 3.7Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { ld.vdd, c_o.p1 }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
+```
+
+### C50201 undriven_input, safe net behind a latch (cuprite)
+
+Rule: Safe loads (7.3, decision N14-C74): a driver whose facet states no `reset` state for its pin is taken as driving the other level in `firmware_absent`, so a `safe` net behind it is not at its off level.
+
+```toml
+# case: conformance/cuprite/C50201_undriven_input__safe_behind_latch/
+schema = 1
+code = "C50201"
+slug = "undriven_input"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:7"
+message_contains = ["heater_en", "firmware_absent"]
+witness = { net = "heater_en", case = "firmware_absent" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u5: fx_sr;
+  part l: fx_in;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u5.gnd }
+  rail v3v3 from j1.vin { u5.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net heater_en: push_pull { u5.q0, l.i } safe(off: low);
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u5: fx_sr_rst;
+  part l: fx_in;
+  port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u5.gnd }
+  rail v3v3 from j1.vin { u5.vdd }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net heater_en: push_pull { u5.q0, l.i } safe(off: low);
 }
 ```

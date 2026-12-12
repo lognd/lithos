@@ -30,6 +30,15 @@ The electrical layer of each `std.ports` kind (lithos 3.6). Roles in brackets ar
 
 A project proto is written in a `.cup` file as `proto <Name> { electrical { faces: [<face>, ..], roles: { <role>: { kind: power | ground | signal | pair | rf | shield, from: <face> | any, type: push_pull | open_drain | analog }, .. }, optional: [<role>, ..] } }` ([7.3a](7_3a_grammar.md) `proto_decl`; `from` and `type` are written for `signal` roles only; one face name declares a kind that mates with itself). The shipped kinds are this form in the std package, and this table is their content (decisions N14-C41, N14-C61). `Ac3ph`, `Stream<T>` and `Signal<T>` keep the definitions of lithos 3.6 and 7.9.
 
+```cuprite
+port can: Can.node on j_can { transient: none(because: "bench harness, illustrative"), pins { can_h: 1, can_l: 2, gnd: 3 } }
+port usb: Usb.device on j_usb { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench host, illustrative"), pins { vbus: 1, dn: 2, dp: 3, gnd: 5 } }
+net can_h: analog { can.can_h, u4.canh }
+net can_l: analog { can.can_l, u4.canl }
+net usb_dp: analog { usb.dp, u2.pa12 as usb.dp }
+net usb_dn: analog { usb.dn, u2.pa11 as usb.dm }
+```
+
 Galena's `interface` carry (`Interface@1`, role v) imports the FPGA's pin demands as ports (`use galena:top.interface as fpga_if;`): IO standards and drive strengths are galena's statements; pin and bank assignment is cuprite's. Galena's `G90102 clock_region` (a regional clock reaching logic or pins outside its region, chapter 6) names the cuprite pin assignment as the fix site: the diagnostic lists the offending pins in `pin_map` or offers galena's `buffer global`. Galena's `clock_demands` enter cuprite as placeholder parts, `generic.crystal` for a crystal and `generic.ic` for an oscillator or clock generator (a clock-source facet section is v0.5, decision Q726), never as a `Supply` (a `Supply` is a power source, 7.12).
 
 An `fpga_if` port binds to a ball of the FPGA part by net membership: a net that lists the member `fpga_if.<port>` also lists exactly one pin of the FPGA part the interface targets (`fpga.<ball>`), and that pin is the port's ball in `pin_map` (7.17).

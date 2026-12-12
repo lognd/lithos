@@ -1,0 +1,8 @@
+use cuprite:t@a as t;
+use cuprite:dbg@a as dbg;
+
+system s rev a {
+    board main: t;
+    board probe: dbg;
+    mate m1: probe.uart <-> main.uart;
+}
