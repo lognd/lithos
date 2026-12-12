@@ -2,7 +2,8 @@
 id = "01M9P9KG3EPP4AHZFMHNV9PZ5T"
 title = "Spec edits: quartzite corpus gap 1 defects (DEFECTS_gap1 D1-D18 triage)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
