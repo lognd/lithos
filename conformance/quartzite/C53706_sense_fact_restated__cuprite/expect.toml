@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53706_sense_fact_restated__cuprite/
+schema = 1
+code = "C53706"
+slug = "sense_fact_restated"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:2:50"
+message_contains = ["map", "board.i_a"]
+witness = { field = "map", chain = "board.i_a" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

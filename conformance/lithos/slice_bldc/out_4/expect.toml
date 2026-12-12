@@ -1,9 +1,10 @@
 # case: conformance/lithos/slice_bldc/out_4/
-# lithos 14.5.6 out_4. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
+# lithos 14.5.6 out_4: a carry cycle. Value encodings of [[ledger]] outcome/grade/cause are transcribed from the
 # printed forms of 14.5.6; see conformance/lithos/DEFECTS.md D-SLICE-1.
 schema = 1
 kind = "slice"
 exit = 1
+build = "python3 -I prep.py base"
 
 [run]
 verb = "check"

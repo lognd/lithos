@@ -1,0 +1,13 @@
+# case: conformance/quartzite/C53721_sleep_with_inputs_high/
+schema = 1
+code = "C53721"
+slug = "sleep_with_inputs_high"
+emitter = "quartzite"
+stage = 5
+also_allow = ["C53720"]
+[[refuse]]
+at = "src/t.qz:3:56"
+message_contains = ["drv_en", "INx"]
+witness = { step = "enable_low_with_inputs_high" }
+[accept]
+allow = ["C53720", "C53722", "C53808"]

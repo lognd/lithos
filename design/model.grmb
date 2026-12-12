@@ -1556,7 +1556,7 @@ flow regolith_units_to_regolith_uncertain : regolith.units -> regolith.uncertain
 
 /// IC-AST: the frozen public shape of regolith-syntax (14.4.3; IC-x bumps per 14.4.2).
 contract ic_ast {
-  shape "crates/regolith/regolith-syntax/src/lib.rs";
+  shape "crates/regolith/regolith-syntax/src/parser.rs::Parse";
   attr owner_task = "T08, T09";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -1584,7 +1584,7 @@ contract ic_check {
 
 /// IC-CST: the frozen public shape of regolith-syntax (14.4.3; IC-x bumps per 14.4.2).
 contract ic_cst {
-  shape "crates/regolith/regolith-syntax/src/lib.rs";
+  shape "crates/regolith/regolith-syntax/src/cst.rs::Node";
   attr owner_task = "T08, T09";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -1598,14 +1598,14 @@ contract ic_diag {
 
 /// IC-FRONTEND: the frozen public shape of regolith-syntax (14.4.3; IC-x bumps per 14.4.2).
 contract ic_frontend {
-  shape "crates/regolith/regolith-syntax/src/lib.rs";
+  shape "crates/regolith/regolith-syntax/src/parser.rs::parse_with";
   attr owner_task = "T08, T09";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
 
 /// IC-HASH: the frozen public shape of regolith-hash (14.4.3; IC-x bumps per 14.4.2).
 contract ic_hash {
-  shape "crates/regolith/regolith-hash/src/lib.rs";
+  shape "crates/regolith/regolith-hash/src/k8.rs::k8_hash";
   attr owner_task = "T04";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -1626,7 +1626,7 @@ contract ic_ledger {
 
 /// IC-LEX: the frozen public shape of regolith-syntax (14.4.3; IC-x bumps per 14.4.2).
 contract ic_lex {
-  shape "crates/regolith/regolith-syntax/src/lib.rs";
+  shape "crates/regolith/regolith-syntax/src/lexer.rs::Token";
   attr owner_task = "T08, T09";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }

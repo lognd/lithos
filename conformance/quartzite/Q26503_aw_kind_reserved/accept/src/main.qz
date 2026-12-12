@@ -1,1 +1,1 @@
-const cfg_c: PidCfg<A, V> = PidCfg(kp: 0.8[V/A], ki: 120[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(2.0), limits: -12V..=12V);
+const cfg_c: PidCfg<A, V> = PidCfg(kp: 0.8[V/A], ki: 120[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, aw: back_calc(2Hz), limits: -12V..=12V);

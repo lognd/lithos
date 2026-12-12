@@ -1,0 +1,28 @@
+--- /dev/null
++++ b/derived/quartzite/esc/current.proof.thermal_intent.temp_assumed.mcu.lart
+@@ -0,0 +1,25 @@
++lart 1
++kind: Proof@1
++subject: quartzite:esc.current
++role: proof
++origin: derived
++posture: proved
++status: ok
++claim_mode: describes
++producer: quartzite 0.1.0
++numeric_env: v1
++platform_scope: any
++request_hash: sha256:cdb25133cb87c2e116a91fb22c452f1018167faf34d30059b53c4495cc0ff679
++hash: sha256:0cee3646c7a2da300ad57b1d0f00004af1466b92f8694b539802543bdf15a47f
++self_hash: sha256:d62c409d886f5c2f8a6de0ecb80fda9354c7b9e55ee9258adf2cb1245d78bfec
++inputs: []
++---request
++unit: quartzite:esc.current
++proves: cuprite:esc_a.temp_assumed.mcu
++---values
++id: quartzite:esc.current.proof.thermal_intent.temp_assumed.mcu
++proves: sha256:b05eb5ad1770a99c30b0b4a603e09857d127e78d90a3b14b99385aec4f75d50c
++outcome: proved
++method: proved
++premises: []
++leaves: []

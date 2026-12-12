@@ -1,0 +1,2 @@
+use cuprite:t@a as board;
+progress vbus_clamp: on v_bus within 1ms when v_bus > 30V;

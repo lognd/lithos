@@ -6,7 +6,7 @@ Each line is refused; where a code exists it is named. CANON rows are binding wh
 
 Kernel and tools
 - The kernel holds a data row, a default number, a front end, or runs a producer.
-- A compiler runs a producer, or behaves differently for a locked vs unlocked carry.
+- A compiler's `check` runs a producer, or a compiler behaves differently for a locked vs unlocked carry (a `build` verb runs the engines its `[engines]` lines pin: `gln build` runs the kit flow, galena 6.9).
 - A compiler embeds or parses another product's source or compiler; a product crate depends on another product crate.
 - A routine that fails U or T runs inline.
 - A producer or compiler writes host, time or path into a hashed section or an image, or claims a compatibility range.
@@ -16,13 +16,13 @@ Kernel and tools
 - Freshness or verification state is stored in a file.
 
 Carries
-- A second transfer mechanism: any cross-product read that is not a `use` of a registered carry kind (`R00803 kind_unregistered`, `R26002 registry_mismatch`).
+- A second transfer mechanism: any cross-product read that is not a `use` (or a pinned read form, 2.1) of a registered carry kind (`R00803 kind_unregistered`, `R26002 registry_mismatch`).
 - A second file format, a per-language lockfile or manifest table beside `lithos.lock`, a `lock` header field, a second name for one kind, or a second hash name for one identity (CANON K8 names four).
-- A file under `derived/` written by anything but the `lithos` CLI.
+- A file under `derived/` or `.lithos/run/` written by anything but `lithos-io`.
 - A subject override, a name outside the registry, or a `#` key other than `#fit=` on a subject (CANON K1).
 - A read of a `#fit` subject without a literal pin (`R26332 fit_unpinned`); a semantic edit of a model body at an existing `#fit` (`R26333 plant_edit_same_fit`).
 - A value carry without `computed_from` (`R26337 computed_from_missing`); a cycle among carry ids (`R26205 carry_cycle`, CANON K36).
-- A galena export of `synth_netlist` or `impl_result`: the open flow is the producer, or a registered adapter returns it at `attested`; galena only names the subject.
+- A galena compiler stage that computes `synth_netlist` or `impl_result`: `gln build` writes them through `lithos-io` from the pinned kit flow (the producer id), or a registered adapter returns them at `attested`.
 - An untyped carry, or a raw number crossing a boundary without unit, kind, domain and frame.
 - A unit, kind, domain or frame conversion performed implicitly at a `use` site.
 - An `intent` carry that reads a `use`d carry (`R26201 intent_reads_use`).
