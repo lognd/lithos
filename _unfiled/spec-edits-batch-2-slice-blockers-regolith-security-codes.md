@@ -1,0 +1,16 @@
++++
+id = "01M9P51FM0RQ3NFZB8RQ4KVG3M"
+title = "Spec edits batch 2: slice blockers, regolith, security, codes"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-12T22:12:40Z"
+updated = "2026-12-12T22:12:40Z"
+scope = ["docs/spec/lithos/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/GLOSSARY.md", "docs/spec/README.md"]
+
+[[acceptance]]
+text = "Given the slice, regolith, security and codes audits, when verified and applied, then each change has a numbered DECISIONS row"
+bound = false
++++
