@@ -1,0 +1,1 @@
+carry regmap = regs.schema();   // producer attests computed_from: [] (authored literals, CANON K36)

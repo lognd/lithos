@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51801_datum_cycle/
+schema = 1
+code = "H51801"
+slug = "datum_cycle"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:19:47"
+message_contains = ["blk.x_lo", "blk.x_hi"]
+witness = { cycle = ["blk.x_lo", "blk.x_hi", "blk.x_lo"] }
+[accept]
+allow = []

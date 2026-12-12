@@ -1,0 +1,11 @@
+schema = 1
+code = "G30104"
+slug = "wave_two_domains"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:5:5"
+message_contains = ["seen", "cap", "sys"]
+witness = {}
+[accept]
+allow = []

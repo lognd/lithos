@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50201_tolerancing_missing/
+schema = 1
+code = "H50201"
+slug = "tolerancing_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:15:5"
+message_contains = ["blk", "tolerancing: .asme_y14_5_2018"]
+witness = { part = "blk" }
+[accept]
+allow = []

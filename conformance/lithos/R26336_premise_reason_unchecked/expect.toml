@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "R26336"
+slug = "premise_reason_unchecked"
+stage = 2
+emitter = "kernel(relation_check)"
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = []

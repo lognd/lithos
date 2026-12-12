@@ -1,0 +1,3 @@
+module mul(a: u8, s: i8, p: out i<17>) on sys {
+    p = a * s;                                // u8 * i8
+}

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50304_mach_exceeds_incompressible/
+schema = 1
+code = "F50304"
+slug = "mach_exceeds_incompressible"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:18:12"
+message_contains = ["duct1", "Mach"]
+witness = { element = "duct1" }
+[accept]
+allow = []

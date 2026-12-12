@@ -1,0 +1,11 @@
+schema = 1
+code = "G22105"
+slug = "width_for_param"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:60"
+message_contains = ["i<w - 1>", "w = 1"]
+witness = { w = "1" }
+[accept]
+allow = []

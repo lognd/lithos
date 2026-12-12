@@ -1,0 +1,5 @@
+module flags(a: bool at cap, b: bool, q: out bool) on sys {
+    q = b;
+    let a_s = ff_sync#(stages: 2, dst: sys)(a, init: false, reset: dst);
+    require no_glitch: always (a_s and b) implies q;
+}

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51404_thermal_reference_mismatch/
+schema = 1
+code = "F51404"
+slug = "thermal_reference_mismatch"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:12:13"
+message_contains = ["q[0]", "theta_jp"]
+witness = { part = "q[0]" }
+[accept]
+allow = []

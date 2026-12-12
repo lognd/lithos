@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50202_gauge_reference_missing/
+schema = 1
+code = "F50202"
+slug = "gauge_reference_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:17:13"
+message_contains = ["loop", "gauge", "p_ref"]
+witness = { flownet = "loop" }
+[accept]
+allow = []

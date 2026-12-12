@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51503_part_root_frames_mixed/
+schema = 1
+code = "H51503"
+slug = "part_root_frames_mixed"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:20:9"
+message_contains = ["blk", "frame.base", "frame.f2"]
+witness = { part = "blk", frames = ["base", "f2"] }
+[accept]
+allow = []

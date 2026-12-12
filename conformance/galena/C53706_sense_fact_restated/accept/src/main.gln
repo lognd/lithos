@@ -1,0 +1,2 @@
+use cuprite:esc_f@r1.board_netlist as board;
+const t_valid_i_a = board.i_a.t_valid;        // read through the board carry, never authored

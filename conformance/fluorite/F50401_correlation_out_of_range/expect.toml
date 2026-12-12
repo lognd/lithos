@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50401_correlation_out_of_range/
+schema = 1
+code = "F50401"
+slug = "correlation_out_of_range"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:14:25"
+message_contains = ["d_temp", "5ddegC", "drive"]
+witness = { edge = "tab__temp_amb", state = "drive" }
+[accept]
+allow = []

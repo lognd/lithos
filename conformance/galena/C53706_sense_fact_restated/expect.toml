@@ -1,0 +1,12 @@
+schema = 1
+code = "C53706"
+slug = "sense_fact_restated"
+emitter = "galena"
+stage = 5
+emitter_stage = 7
+[[refuse]]
+at = "src/main.gln:2:7"
+message_contains = ["t_valid", "i_a"]
+witness = {}
+[accept]
+allow = []

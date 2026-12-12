@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50502_shaft_port_unbound/
+schema = 1
+code = "F50502"
+slug = "shaft_port_unbound"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:15:9"
+message_contains = ["motor_a.port", "shaft"]
+witness = { port = "motor_a.port" }
+[accept]
+allow = []

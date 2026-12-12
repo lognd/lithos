@@ -1,0 +1,30 @@
+use std.media.water;
+
+system loop1 {
+    boundary {
+        p_ref: 101.3kPa source "site survey",
+        temp_amb: 15degC..=35degC source "enclosure spec",
+        states: [run, shut: { v1.pos: 0, holds_for: 8s source "restart procedure" }],
+        events: { slam: run -> shut { v1.pos: 1.0 -> 0 within 6s source "actuator datasheet" } },
+        life: 0h..=80_000h source "service plan",
+    }
+    medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
+        valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
+    demand d: Demand over boundary.states {
+        dp: <= 360kdPa;
+        power: <= 1.2kW;
+        surge: <= 0.1dbar over boundary.events;
+        sink: boundary.temp_amb;
+        medium: cw;
+    }
+    flownet loop: Hydraulic(medium: cw, p_kind: .gauge) refines d {
+        res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
+        -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
+        -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
+        -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
+        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
+        -> res;
+    }
+    thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
+}

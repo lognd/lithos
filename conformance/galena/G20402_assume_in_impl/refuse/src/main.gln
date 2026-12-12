@@ -1,0 +1,4 @@
+module lim(x: u8, q: out u8) on sys {
+    assume x < 200;                           // an assumption inside logic
+    q = x;
+}

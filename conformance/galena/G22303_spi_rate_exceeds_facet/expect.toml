@@ -1,0 +1,11 @@
+schema = 1
+code = "G22303"
+slug = "spi_rate_exceeds_facet"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:5:48"
+message_contains = ["f_sck", "f_sck_max"]
+witness = { f_sck = "50MHz", f_sck_max_lo = "20MHz" }
+[accept]
+allow = []

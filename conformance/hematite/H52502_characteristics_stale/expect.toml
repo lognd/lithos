@@ -1,0 +1,14 @@
+# case: conformance/hematite/H52502_characteristics_stale/
+schema = 1
+code = "H52502"
+slug = "characteristics_stale"
+status = "stub"
+emitter = "hematite"
+stage = 5
+verb = "check --release"
+[[refuse]]
+at = "src/first.hem:18:5"
+message_contains = ["brk", "top.dist(bottom)"]
+witness = { part = "brk", rows = ["top.dist(bottom)"] }
+[accept]
+allow = []

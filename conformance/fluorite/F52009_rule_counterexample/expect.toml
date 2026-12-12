@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F52009_rule_counterexample/
+schema = 1
+code = "F52009"
+slug = "rule_counterexample"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:25:9"
+message_contains = ["fast", "up", "run"]
+witness = { rule = "fast", state = "run" }
+[accept]
+allow = []

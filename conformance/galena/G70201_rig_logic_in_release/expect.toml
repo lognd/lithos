@@ -1,0 +1,11 @@
+schema = 1
+code = "G70201"
+slug = "rig_logic_in_release"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:3:18"
+message_contains = ["pmsm_plant", "test_rig"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,7 @@
+test current_step for esc runs [sim] {
+    world drive_avg;                               // the plant `drive` at its averaged rung
+    duration 5ms;
+    seed 1;
+    drive refs.id: step(0A -> 5A, at: 1ms);
+    expect settle: abs(i_dq.d - refs.id) <= 0.5A after 3ms;
+}

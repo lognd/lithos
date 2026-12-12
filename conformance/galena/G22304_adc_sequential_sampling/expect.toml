@@ -1,0 +1,11 @@
+schema = 1
+code = "G22304"
+slug = "adc_sequential_sampling"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:65:41"
+message_contains = ["adc0", "sequential"]
+witness = {}
+[accept]
+allow = []

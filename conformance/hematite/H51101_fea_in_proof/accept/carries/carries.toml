@@ -1,0 +1,1 @@
+fea_lug = { applied = "[0N, 10kN, 0N]", reactions = "[0N, -10.0kN, 0N]", repro_tol = "1%", convergence = { meshes = ["2mm", "1mm"], delta = "2%" }, max_vm = "131MPa" }

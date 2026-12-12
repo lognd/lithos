@@ -1,0 +1,11 @@
+schema = 1
+code = "G90107"
+slug = "freq_band_unknown"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:2:20"
+message_contains = ["sys", "freq"]
+witness = {}
+[accept]
+allow = []

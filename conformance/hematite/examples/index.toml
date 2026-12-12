@@ -1,0 +1,64 @@
+# Fenced examples of the product spec chapters, transcribed verbatim (cards excluded).
+# Many are fragments, not complete programs. class = "invalid": a comment in the fence
+# declares a refusal (codes); such a fence may also hold accepted lines.
+schema = 1
+
+[[example]]
+path = "valid/HEMATITE_SPEC_L665.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC.md"
+section = "10.4 Characteristic list and the cited drawing (v0; decision N14-H1)"
+line = 665
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L333.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.0 First file: a block with a hole, a pin, one fit, one mass check"
+line = 333
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L410.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.1 Example (a): a hole-shaft fit, three stacks, an engagement and a heat path"
+line = 410
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L544.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.2 Example (b): a lug static check with a ladder term"
+line = 544
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L614.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.3 Example (c): a late change on a load path"
+line = 614
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L671.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.3 Example (c): a late change on a load path"
+line = 671
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L692.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.4 Example (d): a late edit with stable identity"
+line = 692
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L778.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.5 Example (e): an enclosure for the cuprite BLDC board `esc_a`"
+line = 778
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L982.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.5a Example (e'): the heatsink-wall variant esc_sink"
+line = 982
+
+[[example]]
+path = "valid/HEMATITE_SPEC_part2_L1234.hem"
+source = "docs/spec/hematite/HEMATITE_SPEC_part2.md"
+section = "15.6 Example (f): rotor dynamics (the subject cuprite composes)"
+line = 1234

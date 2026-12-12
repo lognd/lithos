@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F51407_lower_records_exceeded/
+schema = 1
+code = "F51407"
+slug = "lower_records_exceeded"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:13:13"
+message_contains = ["net", "9", "8"]
+witness = { net = "net", records = "9" }
+[accept]
+allow = []

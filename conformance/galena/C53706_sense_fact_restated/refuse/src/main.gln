@@ -1,0 +1,2 @@
+use cuprite:esc_f@r1.board_netlist as board;
+carry i_a.t_valid: Register computed_from [] = 2.26us;   // t_valid is a SenseChain field of cuprite:esc_f@r1.i_a

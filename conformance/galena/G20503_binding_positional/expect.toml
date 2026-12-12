@@ -1,0 +1,11 @@
+schema = 1
+code = "G20503"
+slug = "binding_positional"
+emitter = "galena"
+stage = 2
+[[refuse]]
+at = "src/main.gln:1:36"
+message_contains = ["a:"]
+witness = {}
+[accept]
+allow = []

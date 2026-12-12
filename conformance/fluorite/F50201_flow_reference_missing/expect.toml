@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50201_flow_reference_missing/
+schema = 1
+code = "F50201"
+slug = "flow_reference_missing"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:15:18"
+message_contains = ["3.6[Nm^3/h]", "reference"]
+witness = { value = "3.6[Nm^3/h]" }
+[accept]
+allow = []

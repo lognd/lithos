@@ -1,0 +1,3 @@
+module hist(x: u8, q: out u8) on sys {
+    impl { state last: [4]u8 = [0, 0, 0, 0]; q = x; }
+}

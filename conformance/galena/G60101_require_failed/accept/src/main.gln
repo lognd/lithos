@@ -1,0 +1,6 @@
+module bcd(q: out int<0..=9>) on sys {
+    state c: int<0..=9> wrap = 0;             // wraps 9 -> 0 by its type
+    c +%= 1;
+    q = c;
+    assert c <= 9;
+}

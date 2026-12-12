@@ -1,0 +1,18 @@
+# case: conformance/fluorite/F50604_event_from_two_phase/
+schema = 1
+code = "F50604"
+slug = "event_from_two_phase"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:8:19"
+message_contains = ["slam", "two_phase"]
+witness = { event = "slam" }
+[[refuse]]
+code = "F52010"
+slug = "row_unproved"
+at = "src/sys.flu:16:9"
+message_contains = ["d.surge", "bound"]
+witness = {}
+[accept]
+allow = []

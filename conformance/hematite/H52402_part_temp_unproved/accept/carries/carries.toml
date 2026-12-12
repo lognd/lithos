@@ -1,0 +1,1 @@
+proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.part_temp.blk", proves = "hematite:t.part_temp.blk", outcome = "proved" }]

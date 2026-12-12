@@ -1,0 +1,3 @@
+module angle(theta: turn<16>, theta_ref: turn<16>, err: out dturn<16>) on sys side controller {
+    err = theta - 3;                          // int mixed into a binary angle
+}

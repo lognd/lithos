@@ -1,0 +1,12 @@
+# case: conformance/hematite/H52201_cutout_misaligned/
+schema = 1
+code = "H52201"
+slug = "cutout_misaligned"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:39:53"
+message_contains = ["vin", "offset_y", "enc.cut"]
+witness = { check = "vin", offset_y = "0.34mm..=1.26mm" }
+[accept]
+allow = []

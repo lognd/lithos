@@ -1,0 +1,13 @@
+# case: conformance/lithos/T50405_fidelity_requirement_unmet/
+schema = 1
+code = "T50405"
+slug = "fidelity_requirement_unmet"
+emitter = "runner"
+stage = 5
+also_allow = ["C53723", "C53905", "R26301"]
+[[refuse]]
+at = "firmware/esc.qz:43:90"
+message_contains = ["current_step", "dead_time_distortion"]
+witness = {}
+[accept]
+allow = ["C53723", "C53905", "R26301"]

@@ -1,0 +1,12 @@
+# case: conformance/fluorite/F50606_share_unowned/
+schema = 1
+code = "F50606"
+slug = "share_unowned"
+emitter = "fluorite"
+stage = 5
+[[refuse]]
+at = "src/sys.flu:23:12"
+message_contains = ["p2", "p3", "share"]
+witness = { set = "p2, p3" }
+[accept]
+allow = []

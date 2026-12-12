@@ -1,0 +1,2 @@
+network_op_loop = { request = "current", q_p2 = "0.54L/s..=0.81L/s", q_p3 = "0.54L/s..=0.81L/s" }
+proofs = []

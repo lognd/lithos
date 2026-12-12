@@ -1,0 +1,12 @@
+# case: conformance/hematite/H50402_tol_table_missing/
+schema = 1
+code = "H50402"
+slug = "tol_table_missing"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:16:54"
+message_contains = [".iso2768_m", "blk", "tables std.tol.iso"]
+witness = { part = "blk", class = ".iso2768_m" }
+[accept]
+allow = []

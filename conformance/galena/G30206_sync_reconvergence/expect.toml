@@ -1,0 +1,11 @@
+schema = 1
+code = "G30206"
+slug = "sync_reconvergence"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:2:16"
+message_contains = ["s0", "s1", "cap"]
+witness = {}
+[accept]
+allow = []

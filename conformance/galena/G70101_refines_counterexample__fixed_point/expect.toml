@@ -1,0 +1,13 @@
+schema = 1
+code = "G70101"
+slug = "refines_counterexample"
+verb = "test"
+args = ["--level", "twin(impl)", "--seed", "0x1d2c"]
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:1:1"
+message_contains = ["foc_current", "b2b"]
+witness = {}
+[accept]
+allow = []
