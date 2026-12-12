@@ -1,0 +1,2 @@
+let idx = (heading - offset) % 360;        // int<0..=359>: floor modulo
+table[idx];                                 // in bounds by type

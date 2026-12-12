@@ -1,0 +1,34 @@
+policy {
+    ..std.policy,                     // the 14 std entries, listed first below
+    // std entries: each holds the pessimistic end of its range, is a build-failing limit, or is a lint level
+    task.budget: explicit,  // std: explicit. Alternative: period, a relaxation (below)
+    supervision.watchdog: required,
+    startup.reset_cause: must_read,
+    actuator.safe_state: required,
+    input.bounce: required,  // a switch part declares bounce, or the policy names a bound
+    control.plant_must_be_derived: true,  // 40.6: an ss feeding a certificate is linearized, linked by approximates:, or carries because:
+    time.tick_tolerance: 0%,  // deadline vs tick resolution, Q34808 tick_resolution_rounds_deadline: only exact multiples are silent (13.1)
+    fp.contract: off,  // CANON K19: no fused multiply-add contraction
+    fp.ftz: off,  // CANON K19: no flush-to-zero
+    control.residual_splits: 64,  // limit: 40.3 bisection of the trusted residual check
+    const_eval.fuel: 10_000_000,  // limit: compile-time evaluation steps before Q26205 const_eval_fuel_exceeded
+    lint.naming: error,  // 2.1's naming, with a rename fix-it
+    lint.error_absorb: report,  // `_` over an error set or none; a member a set gained is Q29903 error_set_gained_member_absorbed by rule (23.1)
+    lint.loop_bound_is_for: report,  // `loop bound n` with a counter is `for _ in 0..n` (2.6)
+    // ceilings and ladder settings (27.4, 28): 0 or the stated default unless written; not opinions
+    waivers: 0, dep_waivers: 0, retire_waivers: 0,  // CANON K10
+    min_serials: 3,  // CANON K17; a release envelope may override it
+    retire_age_report: 90d,  // CANON K10: lithos show --expiring reports retire rows older than this
+    retests: 2,  // bench retests of one serial before T50211 retest_limit (28.2)
+    // program values: std holds none; a site that needs one while it is unset is its 72nn code
+    task.deadline: period,  // Q37209 decision_task_deadline_missing (20.1)
+    startup.identity: check,  // Q07216 decision_startup_identity_missing (16.2); or unchecked assumed(..)
+    adc.rails: 3,  // below a sensor's noise + 1 counts it is Q25606 sensor_rails_below_noise there (12.2); Q27201 decision_adc_rails_missing
+    rot3.err_bound: 8ulp,  // Q27203 decision_rot3_err_bound_missing
+    anytime.diverges_after: 3,  // Q27205 decision_anytime_diverges_after_missing
+    filter.realization: sos,  // 34.3
+    filter.rounding: trunc,  // 34.3: magnitude truncation, no granular limit cycles (34.4)
+    int.compound_assign: trap,  // Q27202 decision_compound_assign_mode_missing; `trap` here is an operator-level choice (27.4)
+    input.level_retries: 4,  // Q37212 decision_level_retries_missing: consecutive releases that clear no flag before LevelStuck; error-ended releases do not count; confirmed releases only, at least 2; a re-masking after a remask step neither counts nor resets, an acknowledgement still set at its read-back is not a clear
+    input.remask_bus_retries: 24,  // Q37213 decision_remask_bus_retries_missing: consecutive bus-error re-enables of one condition member before LevelStuck; at least 2 (Q17202 policy_remask_bus_retries_below_min)
+}

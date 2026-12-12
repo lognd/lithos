@@ -1,0 +1,10 @@
+use cuprite:blinky@r1.board_netlist as board;
+policy { ..std.policy, task.deadline: period, startup.identity: check }
+runtime { tick: board.tim14 at 1kHz periodic, dispatch: [board.spare(0)], budget_timer: board.tim16,
+          stack: board.sram[0x0E00..0x1000], frames: board.sram.static, init: zero(.bss),
+          idle: wfi, panic: reset_after(blackbox), timing: measured }   // measure_timer defaults to the budget_timer
+unused pins: input pull_down;
+let cause = board.reset_cause;
+task blink(led: Output<PA5>) { state on: bool = false; on = not on; led.set(on); }
+run blink(board.led) every 500ms budget 20us;   // binding cause decides the reset cause (16.2); the report prints it
+supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }

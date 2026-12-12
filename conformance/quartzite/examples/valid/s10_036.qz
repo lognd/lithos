@@ -1,0 +1,3 @@
+state hot: bool hyst(on_above: 80degC, off_below: 75degC, trip_within: 4ddegC) = false;
+hot = temp;
+fan.set(hot);

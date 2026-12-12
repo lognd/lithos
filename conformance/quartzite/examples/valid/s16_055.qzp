@@ -1,0 +1,1 @@
+search clock_tree objective [min_error(usb_48m), min_power, lexicographic];   // in order; the last is the total tie-break

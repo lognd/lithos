@@ -1,0 +1,6 @@
+use cuprite:esc_a@r1.power_modes as pm;   // esc_a's power modes: drive, brake, coast, fault_safe (cuprite 7.19)
+event arm; event aligned; event disarm;
+mode boot entry power pm.brake { dormant [current]; on .arm -> align; }
+mode align power pm.drive { on .aligned -> drive; on .disarm -> boot; }
+mode drive power pm.drive { on .disarm -> boot; }
+mode safe_hold safe power pm.brake { on .disarm -> boot; }   // regen stays live: a coasting motor still pumps the bus, and current stays released to apply the brake (a `safe` mode that makes a bridge-channel holder dormant refutes CU-B2 row 1, CANON K37 (d))

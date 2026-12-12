@@ -1,0 +1,716 @@
+# Status: current
+# Examples transcribed from the quartzite/qzp fences under docs/spec/quartzite (cards/ excluded).
+# Most are fragments, not whole programs: they need the declarations their section assumes.
+# valid = shown by the spec as legal or with no refusal stated; invalid = a refusal code is stated for the fence.
+
+[[example]]
+file = "valid/s01_000.qz"
+source = "docs/spec/quartzite/01_core_language/s01_a_complete_program/00_intro.md"
+section = "1. A complete program"
+line = 5
+
+[[example]]
+file = "valid/s01_001.qz"
+source = "docs/spec/quartzite/01_core_language/s01_a_complete_program/01_1_1_what_tier_v0_5_adds.md"
+section = "1.1 What tier v0.5 adds"
+line = 5
+note = "tier v0.5 (section 1.1)"
+
+[[example]]
+file = "invalid/s02_002.qz"
+source = "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/06_2_5_cards.md"
+section = "2.5 Cards"
+line = 11
+codes = ["Q25008 literal_inexact_float_store", "Q25103 const_not_integer"]
+
+[[example]]
+file = "valid/s02_003.qz"
+source = "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/06_2_5_cards.md"
+section = "2.5 Cards"
+line = 18
+
+[[example]]
+file = "valid/s02_004.qz"
+source = "docs/spec/quartzite/01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/06_2_5_cards.md"
+section = "2.5 Cards"
+line = 92
+
+[[example]]
+file = "valid/s03_005.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 10
+note = "spec: no error without a width budget; under budget { width: 32bit } it is R25104 intermediate_over_budget"
+
+[[example]]
+file = "valid/s03_006.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 16
+
+[[example]]
+file = "invalid/s03_007.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 32
+codes = ["Q25205 quantity_type_mismatch"]
+
+[[example]]
+file = "valid/s03_008.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 38
+
+[[example]]
+file = "valid/s03_009.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 55
+
+[[example]]
+file = "invalid/s03_010.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 72
+codes = ["Q45301 divisor_may_be_zero"]
+
+[[example]]
+file = "valid/s03_011.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 78
+
+[[example]]
+file = "invalid/s03_012.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 96
+codes = ["Q25304 int_runtime_slash"]
+
+[[example]]
+file = "valid/s03_013.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 102
+
+[[example]]
+file = "invalid/s03_014.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 152
+codes = ["Q45301 divisor_may_be_zero"]
+note = "mixed fragment: legal lines and one refused line"
+
+[[example]]
+file = "invalid/s03_015.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 160
+codes = ["Q45301 divisor_may_be_zero"]
+note = "mixed fragment: legal lines and refused lines"
+
+[[example]]
+file = "invalid/s03_016.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 171
+codes = ["Q45301 divisor_may_be_zero"]
+note = "mixed fragment"
+
+[[example]]
+file = "invalid/s03_017.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/00_3_2_cards.md"
+section = "3.2 Cards"
+line = 179
+codes = ["Q45301 divisor_may_be_zero"]
+note = "mixed fragment"
+
+[[example]]
+file = "valid/s03_018.qz"
+source = "docs/spec/quartzite/01_core_language/s03_basic_types_void_noreturn_integers/03_3_2_cards/01_b3_9_the_trap_nobody_wrote_no_mined_evidence_pes.md"
+section = ""
+line = 10
+
+[[example]]
+file = "invalid/s04_019.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 23
+codes = ["R25211 byte_order_store", "Q25216 wire_int_order"]
+
+[[example]]
+file = "valid/s04_020.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 30
+
+[[example]]
+file = "invalid/s04_021.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 48
+codes = ["Q29901 lint_decided_compare"]
+
+[[example]]
+file = "valid/s04_022.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 55
+
+[[example]]
+file = "valid/s04_023.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 73
+
+[[example]]
+file = "valid/s04_024.qz"
+source = "docs/spec/quartzite/01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md"
+section = "4.2 Cards"
+line = 99
+
+[[example]]
+file = "valid/s05_025.qz"
+source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
+section = "5.1a PWM and ADC takes"
+line = 53
+
+[[example]]
+file = "valid/s05_026.qz"
+source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
+section = "5.2 Cards"
+line = 75
+
+[[example]]
+file = "valid/s05_027.qz"
+source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
+section = "5.2 Cards"
+line = 130
+
+[[example]]
+file = "valid/s06_028.qz"
+source = "docs/spec/quartzite/01_core_language/s06_enums_and_flag_sets/01_6_2_cards.md"
+section = "6.2 Cards"
+line = 49
+
+[[example]]
+file = "invalid/s07_029.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s07_quantities_and_units.md"
+section = "7.4 Cards"
+line = 33
+codes = ["R25301 kind_mismatch"]
+
+[[example]]
+file = "valid/s07_030.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s07_quantities_and_units.md"
+section = "7.4 Cards"
+line = 39
+
+[[example]]
+file = "valid/s07_031.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s07_quantities_and_units.md"
+section = "7.4 Cards"
+line = 86
+
+[[example]]
+file = "valid/s08_032.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s08_scaled_numbers.md"
+section = "8.2 Cards"
+line = 26
+
+[[example]]
+file = "valid/s09_033.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s09_floats.md"
+section = "9.2 Cards"
+line = 28
+
+[[example]]
+file = "valid/s09_034.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s09_floats.md"
+section = "9.2 Cards"
+line = 48
+
+[[example]]
+file = "valid/s10_035.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/02_10_2_stateful_store_modes_rule_13.md"
+section = "10.2 Stateful store modes (rule 13)"
+line = 27
+
+[[example]]
+file = "valid/s10_036.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/03_10_3_cards.md"
+section = "10.3 Cards"
+line = 12
+
+[[example]]
+file = "valid/s10_037.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/03_10_3_cards.md"
+section = "10.3 Cards"
+line = 34
+
+[[example]]
+file = "valid/s10_038.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/03_10_3_cards.md"
+section = "10.3 Cards"
+line = 60
+
+[[example]]
+file = "valid/s10_039.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/03_10_3_cards.md"
+section = "10.3 Cards"
+line = 107
+
+[[example]]
+file = "valid/s10_040.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/03_10_3_cards.md"
+section = "10.3 Cards"
+line = 121
+
+[[example]]
+file = "valid/s11_041.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s11_compile_time_intervals_tolerances_and_the_engine.md"
+section = "11.2 Cards"
+line = 39
+
+[[example]]
+file = "valid/s12_042.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/01_12_1_what_a_sensor_is.md"
+section = "12.1 What a sensor is"
+line = 15
+
+[[example]]
+file = "valid/s12_043.qzp"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/03_12_3_parts_on_a_bus/00_12_3_parts_on_a_bus.md"
+section = "12.3 Parts on a bus"
+line = 5
+
+[[example]]
+file = "valid/s12_044.qzp"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/04_12_4_spi_without_mode_numbers.md"
+section = "12.4 SPI without mode numbers"
+line = 5
+
+[[example]]
+file = "valid/s12_045.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/05_12_5_sharing_a_sensor.md"
+section = "12.5 Sharing a sensor"
+line = 5
+
+[[example]]
+file = "valid/s12_046.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/00_12_6_cards.md"
+section = "12.6 Cards"
+line = 12
+
+[[example]]
+file = "valid/s12_047.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/00_12_6_cards.md"
+section = "12.6 Cards"
+line = 29
+
+[[example]]
+file = "valid/s12_048.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/00_12_6_cards.md"
+section = "12.6 Cards"
+line = 102
+
+[[example]]
+file = "valid/s12_049.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/00_12_6_cards.md"
+section = "12.6 Cards"
+line = 123
+
+[[example]]
+file = "valid/s12_050.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/00_12_6_cards.md"
+section = "12.6 Cards"
+line = 139
+
+[[example]]
+file = "valid/s12_051.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/01_b12_12_the_oversampler_and_the_poll_the_compiler.md"
+section = ""
+line = 8
+
+[[example]]
+file = "valid/s12_052.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/06_12_6_cards/01_b12_12_the_oversampler_and_the_poll_the_compiler.md"
+section = ""
+line = 23
+
+[[example]]
+file = "valid/s14_053.qz"
+source = "docs/spec/quartzite/02_numerics_and_measurement/s14_vectors_matrices_and_groups.md"
+section = "14.4 Cards"
+line = 79
+
+[[example]]
+file = "valid/s15_054.qz"
+source = "docs/spec/quartzite/03_functions_and_profiles/s15_functions_purity_effects_pipelines_lambdas_anyti/06_15_6_anytime_solvers.md"
+section = "15.6 Anytime solvers"
+line = 5
+
+[[example]]
+file = "valid/s16_055.qzp"
+source = "docs/spec/quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/05_16_5_cards.md"
+section = "16.5 Cards"
+line = 79
+
+[[example]]
+file = "valid/s17_056.qzp"
+source = "docs/spec/quartzite/03_functions_and_profiles/s17_registers_and_register_groups/00_17_registers_and_register_groups.md"
+section = "17.1 Single registers"
+line = 7
+
+[[example]]
+file = "valid/s17_057.qzp"
+source = "docs/spec/quartzite/03_functions_and_profiles/s17_registers_and_register_groups/00_17_registers_and_register_groups.md"
+section = "17.2 Groups"
+line = 24
+
+[[example]]
+file = "valid/s17_058.qz"
+source = "docs/spec/quartzite/03_functions_and_profiles/s17_registers_and_register_groups/00_17_registers_and_register_groups.md"
+section = "17.2a Registers from a galena `regmap` carry"
+line = 72
+
+[[example]]
+file = "valid/s18_059.qzp"
+source = "docs/spec/quartzite/03_functions_and_profiles/s18_protected_and_timed_sequences.md"
+section = "18. Protected and timed sequences"
+line = 5
+
+[[example]]
+file = "valid/s19_060.qz"
+source = "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/01_19_2_cards.md"
+section = "19.2 Cards"
+line = 42
+
+[[example]]
+file = "valid/s19_061.qz"
+source = "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/01_19_2_cards.md"
+section = "19.2 Cards"
+line = 60
+
+[[example]]
+file = "valid/s19_062.qz"
+source = "docs/spec/quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/01_19_2_cards.md"
+section = "19.2 Cards"
+line = 74
+
+[[example]]
+file = "valid/s20_063.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md"
+section = "20.6 Program modes"
+line = 85
+
+[[example]]
+file = "valid/s20_064.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md"
+section = ""
+line = 4
+
+[[example]]
+file = "valid/s20_065.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md"
+section = ""
+line = 14
+
+[[example]]
+file = "valid/s20_066.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md"
+section = ""
+line = 23
+
+[[example]]
+file = "valid/s20_067.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/04_20_4_the_runtime_block_rule_14/00_20_4_the_runtime_block_rule_14.md"
+section = "20.4 The `runtime` block (rule 14)"
+line = 3
+
+[[example]]
+file = "valid/s20_068.qzp"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/04_20_4_the_runtime_block_rule_14/01_tick_board_lptim1_at_1khz_in_sleep_stop2_states_.md"
+section = ""
+line = 13
+
+[[example]]
+file = "valid/s20_069.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md"
+section = ""
+line = 10
+
+[[example]]
+file = "valid/s20_070.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md"
+section = ""
+line = 27
+
+[[example]]
+file = "valid/s20_071.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md"
+section = ""
+line = 41
+
+[[example]]
+file = "valid/s20_072.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md"
+section = ""
+line = 56
+
+[[example]]
+file = "valid/s20_073.qz"
+source = "docs/spec/quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/05_20_5_cards/01_b20_11_the_dog_fed_by_failures_no_mined_evidence.md"
+section = ""
+line = 70
+
+[[example]]
+file = "valid/s21_074.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/04_21_4_watchdog.md"
+section = "21.4 Watchdog: the supervision root"
+line = 14
+
+[[example]]
+file = "valid/s21_075.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/04_21_4_watchdog.md"
+section = "Heartbeat (CU-B2 row 2)"
+line = 54
+
+[[example]]
+file = "valid/s21_076.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/06_21_6_cards/01_b21_15_the_sleep_that_woke_up_in_reset_mechanism.md"
+section = ""
+line = 16
+
+[[example]]
+file = "valid/s21_077.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/06_21_6_cards/01_b21_15_the_sleep_that_woke_up_in_reset_mechanism.md"
+section = ""
+line = 33
+
+[[example]]
+file = "valid/s21_078.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/06_21_6_cards/01_b21_15_the_sleep_that_woke_up_in_reset_mechanism.md"
+section = ""
+line = 48
+
+[[example]]
+file = "valid/s21_079.qz"
+source = "docs/spec/quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/06_21_6_cards/01_b21_15_the_sleep_that_woke_up_in_reset_mechanism.md"
+section = ""
+line = 72
+
+[[example]]
+file = "valid/s22_080.qz"
+source = "docs/spec/quartzite/04_execution_model/s22_hardware_wired_flow_one_arrow/00_22_hardware_wired_flow_one_arrow.md"
+section = "22.2 The arrow"
+line = 26
+
+[[example]]
+file = "valid/s22_081.qz"
+source = "docs/spec/quartzite/04_execution_model/s22_hardware_wired_flow_one_arrow/02_22_4_the_adc_pipeline_end_to_end.md"
+section = "22.4 The ADC pipeline, end to end"
+line = 5
+
+[[example]]
+file = "invalid/s22_082.qz"
+source = "docs/spec/quartzite/04_execution_model/s22_hardware_wired_flow_one_arrow/02_22_4_the_adc_pipeline_end_to_end.md"
+section = "22.5 Cards"
+line = 41
+codes = ["R10204 keyword_foreign"]
+
+[[example]]
+file = "valid/s23_083.qz"
+source = "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/03_23_3_policy.md"
+section = "23.3 Policy"
+line = 3
+
+[[example]]
+file = "valid/s23_084.qz"
+source = "docs/spec/quartzite/04_execution_model/s23_errors_optionals_cleanup_panics/04_23_4_cards.md"
+section = "23.4 Cards"
+line = 55
+
+[[example]]
+file = "valid/s24_085.qzp"
+source = "docs/spec/quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md"
+section = "24.1 Address spaces"
+line = 7
+
+[[example]]
+file = "valid/s24_086.qz"
+source = "docs/spec/quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md"
+section = "24.1a Regions, placement classes and demands"
+line = 34
+
+[[example]]
+file = "valid/s25_087.qz"
+source = "docs/spec/quartzite/04_execution_model/s25_persistent_storage.md"
+section = "25.1 Calibration regions"
+line = 15
+
+[[example]]
+file = "valid/s25_088.qz"
+source = "docs/spec/quartzite/04_execution_model/s25_persistent_storage.md"
+section = "25.3 Cards"
+line = 68
+
+[[example]]
+file = "valid/s26_089.qz"
+source = "docs/spec/quartzite/04_execution_model/s26_security.md"
+section = "26. Security"
+line = 14
+
+[[example]]
+file = "valid/s27_090.qz"
+source = "docs/spec/quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md"
+section = "27.1 Budgets (rule 8)"
+line = 9
+
+[[example]]
+file = "valid/s27_091.qz"
+source = "docs/spec/quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md"
+section = "27.2 Variants"
+line = 44
+
+[[example]]
+file = "valid/s27_092.qz"
+source = "docs/spec/quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/01_27_5_policy_rule_17.md"
+section = "27.5 Policy (rule 17)"
+line = 12
+
+[[example]]
+file = "valid/s28_093.qz"
+source = "docs/spec/quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md"
+section = "28.3 Host tests"
+line = 63
+
+[[example]]
+file = "valid/s28_094.qz"
+source = "docs/spec/quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md"
+section = "28.4 The bring-up plan"
+line = 89
+
+[[example]]
+file = "valid/s34_095.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/04_34_3_the_filter_store_mode.md"
+section = "34.3 The `filter` store mode"
+line = 3
+
+[[unclassified]]
+source = "docs/spec/quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/06_34_5_a_controller_as_written.md"
+section = "34.5 A controller, as written"
+line = 3
+reason = "34.5: the text after the fence says a hand ss feeding lqr or invariant_set is Q26309 model_hand_plant_unlinked under ..std.policy unless derived by std.control.linearize; the fence shows the hand form and no policy line, so its verdict is not stated"
+
+[[example]]
+file = "valid/s35_097.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md"
+section = "35.1 Derived, not declared"
+line = 12
+
+[[example]]
+file = "valid/s36_098.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s36_the_engineering_kernel_regolith/02_36_8_boundary_the_simulator_and_scenarios.md"
+section = "36.8 Boundary: the simulator and tests"
+line = 15
+
+[[example]]
+file = "valid/s40_099.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s40_derived_linearization/02_40_1_grammar_three_items.md"
+section = "40.1 Grammar: three items"
+line = 3
+
+[[example]]
+file = "valid/s40_100.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s40_derived_linearization/03_40_2_typing_rules.md"
+section = "40.2 Typing rules"
+line = 13
+
+[[example]]
+file = "valid/s41_101.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s41_kernel_capability_and_the_memory_model/11_41_10_the_c_abi_extern_and_export.md"
+section = "41.10a Foreign C in a firmware program (tier v0.5)"
+line = 9
+note = "spec: in v0 this form is Q10001 tier_construct_not_in_tier"
+
+[[example]]
+file = "invalid/s41_102.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s41_kernel_capability_and_the_memory_model/16_41_15_two_worked_shapes.md"
+section = "41.15 Two worked shapes"
+line = 3
+codes = ["Q34116 lock_order_cycle"]
+
+[[example]]
+file = "invalid/s41_103.qz"
+source = "docs/spec/quartzite/07_systems_and_kernel/s41_kernel_capability_and_the_memory_model/16_41_15_two_worked_shapes.md"
+section = "41.15 Two worked shapes"
+line = 19
+codes = ["Q29101 ordering_unspecified", "Q29102 ordering_word_not_admitted"]
+note = "two refused lines"
+
+[[example]]
+file = "valid/app_g_104.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0 The smallest programs (v0)"
+line = 13
+
+[[example]]
+file = "valid/app_g_105.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0 The smallest programs (v0)"
+line = 27
+
+[[example]]
+file = "valid/app_g_106.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0 The smallest programs (v0)"
+line = 45
+
+[[example]]
+file = "valid/app_g_107.qzp"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
+line = 66
+
+[[example]]
+file = "valid/app_g_108.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
+line = 77
+
+[[example]]
+file = "valid/app_g_109.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
+line = 101
+
+[[example]]
+file = "valid/app_g_110.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
+line = 129
+
+[[example]]
+file = "valid/app_g_111.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)"
+line = 154
+
+[[example]]
+file = "valid/app_g_112.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)"
+line = 170
+
+[[example]]
+file = "valid/app_g_113.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.1b The same drive with PWM in fabric (`esc_f`)"
+line = 236
+
+[[example]]
+file = "valid/app_g_114.qz"
+source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
+section = "G.2 EPS assist torque (v0)"
+line = 259

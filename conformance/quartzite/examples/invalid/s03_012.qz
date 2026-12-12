@@ -1,0 +1,1 @@
+let sample_point = 1000 * ((1 + bs1) / (1 + bs1 + bs2));

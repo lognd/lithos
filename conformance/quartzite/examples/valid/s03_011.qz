@@ -1,0 +1,3 @@
+if step_rate == 0 { return .idle; }
+let interval = stepper_timer_rate /_ step_rate;      // refined to int<1..=u32.max>
+// or at the source: var step_rate: nonzero u32

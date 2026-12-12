@@ -1,0 +1,12 @@
+# prelude: pwm
+schema = 1
+code = "Q33601"
+slug = "commit_group_split"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:5:5"
+message_contains = ["ph_a", "pwm"]
+witness = {}
+[accept]
+allow = []

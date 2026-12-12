@@ -1,0 +1,1 @@
+board.wdt.enable_tick(board.xosc.freq);     // Hz<u32> where MHz<u8> expected

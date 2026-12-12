@@ -1,0 +1,4 @@
+mode boot entry { on .arm -> drive; }
+mode drive { on .disarm -> boot; }
+mode safe_m safe { }
+fuses { bod: 2.8V }

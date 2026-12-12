@@ -1,0 +1,9 @@
+task heading(h: Latest<f32 | nan>) {
+    state yaw_ref: f32 = 0.0;
+    let x = h.get() orelse return;
+    match x {
+        nan => return,
+        v => { if v in -3.1416..=3.1416 { yaw_ref = v; } },
+    }
+}
+run heading(hdg) every 10ms deadline 10ms budget 100us;

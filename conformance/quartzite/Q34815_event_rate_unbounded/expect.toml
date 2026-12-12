@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34815"
+slug = "event_rate_unbounded"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["crank", "max_rate"]
+witness = {}
+[accept]
+allow = []

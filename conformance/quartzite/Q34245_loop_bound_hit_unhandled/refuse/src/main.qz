@@ -1,0 +1,5 @@
+task solve() {
+    var err: A = 1A;
+    while err > 1mA bound 16 { err = refine(err); }
+}
+run solve() every 1ms deadline 1ms budget 50us;

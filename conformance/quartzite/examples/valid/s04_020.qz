@@ -1,0 +1,2 @@
+hdr.length = be16.from_native(payload_len);
+if hdr.length.to_native() > max { }  // ..

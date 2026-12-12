@@ -1,0 +1,14 @@
+extern "C" from "vendor/stl_lib.h" lib "vendor/libstl.a" ram 512B uses(board.crc) {
+    fn stl_run_cpu_test() -> u32 symbol "STL_RunCpuTest"   budget 180us stack 96B  effects(mmio) masks <= 12us;
+}
+extern "C" from "cmsis/arm_math.h" lib "cmsis/libarm_cortexM4lf_math.a" ram 0B uses() {
+    fn arm_sin_q15(x: i16) -> i16   budget 2us  stack 24B  effects();
+}
+extern "C" from "vendor/usbd.h" lib "vendor/libusbd.a" ram 1KiB uses(board.usb) {
+    fn usbd_poll() budget 40us stack 64B effects(mmio) calls(on_usb_rx);
+    fn usbd_status() -> i32 as "int" budget 2us stack 16B effects();        // the header says `int`: named, so the call unit converts and checks it
+}
+shared rxq: queue<u8, 256> = .empty;                  // software FIFO (21.1)
+export "C" fn on_usb_rx(b: u8) budget 2us { rxq.push(b) orelse return; }   // called once per received byte; runs in the one context that calls usbd_poll (selftest)
+#[layout(c)] layout PidQ15 symbol "arm_pid_instance_q15" { a0: i16, a1: i16, a2: i16, state: [3]i16, kp: i16, ki: i16, kd: i16 }   // a C record: native order, declaration order
+task selftest() { let r = unsafe { stl_run_cpu_test() }; unsafe { usbd_poll() }; }   // call sites: each `unsafe { }` is a standalone waiver, counted by site (27.4)

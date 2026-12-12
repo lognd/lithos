@@ -1,0 +1,11 @@
+schema = 1
+code = "Q44802"
+slug = "age_across_reset"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:5:16"
+message_contains = ["s.t", "reset"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,3 @@
+board.cs.assert();              // PORTB &= ~(1<<4), because the netlist says active_low
+// .. the SPI transfer (12.4)
+board.cs.release();

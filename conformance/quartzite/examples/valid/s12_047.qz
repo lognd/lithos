@@ -1,0 +1,7 @@
+sensor hotend: adc board.adc0.ch(0) ref board.avcc rails 4 noise 2count { }  // ..
+match hotend.read() {
+    ok(t)                => heater.set(pid.step(t)),
+    error.Clipped(.high) => fault(.thermistor_open),
+    error.Clipped(.low)  => fault(.thermistor_short),
+    error.Timeout        => fault(.adc),
+}

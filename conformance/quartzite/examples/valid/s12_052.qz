@@ -1,0 +1,1 @@
+sensor mic: adc board.adc1.ch(2) ref board.vrefint rails 3 bandwidth 4kHz alias_margin 60dB { }   // no sense_chain on this board; with one, the attenuation comes from the chain's bw and m is still written (12.2)

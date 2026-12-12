@@ -1,0 +1,12 @@
+# board: chiller_a + fluorite:twin_pump.speed_sync.loop.p2 in_modes [pumping]
+schema = 1
+code = "F50607"
+slug = "speed_sync_refuted"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:2:6"
+message_contains = ["speed_sync", "defrost"]
+witness = {}
+[accept]
+allow = []

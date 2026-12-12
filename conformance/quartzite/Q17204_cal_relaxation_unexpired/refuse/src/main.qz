@@ -1,0 +1,8 @@
+mode boot entry { on .cal -> cal; on .arm -> drive; }
+mode cal {
+    relax i_bound: norm(i_dq) <= 45A assumed(cal_relaxation, because: "alignment overshoot", expires: "2027-06-30");
+    on .cal_done -> boot;
+}
+mode drive { on .disarm -> boot; }
+require i_bound: norm(i_dq) <= 30A observe [i_dq];
+policy { ..std.policy, task.deadline: period, startup.identity: check, waivers: 1 }

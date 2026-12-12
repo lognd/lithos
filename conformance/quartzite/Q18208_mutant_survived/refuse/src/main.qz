@@ -1,0 +1,2 @@
+require i_bound: norm(i_dq) <= 30A observe [i_dq];
+suite safety { mutate: [limits, comparisons, constants], kill_min: 100% }    // the fixture's only test drives 10 A

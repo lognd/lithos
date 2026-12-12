@@ -1,0 +1,1 @@
+bus spi { sck: .idle_lo, sample: .rising, max: 10MHz, cs: .active_low, wires: 4, io_voltage: 2.7V..=3.6V }

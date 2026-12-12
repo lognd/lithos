@@ -1,0 +1,6 @@
+interrupts: none;
+call_stack: hardware(depth: 2);
+frames: static;
+vector_table: none;
+peripheral cpu: CORE { time_source: [spin(resolution: 1cycles)]; }
+peripheral tmr0: TMR0_8 @ 0x01 { time_source: [counter(width: 8)]; prescaler: shared(wdt); }

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34713"
+slug = "storm_stamp_unavailable"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["ir_edge", "tick"]
+witness = {}
+[accept]
+allow = []

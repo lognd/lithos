@@ -1,0 +1,4 @@
+enum Mode: u2 { off = 0, pwm, pulse, hold }
+layout Ctrl: u8 { mode: Mode, en: bool, _: u5 }   // LSB first, always
+let c = Ctrl(mode: .pwm, en: true);
+c.bits() == 0b0000_0101                               // guaranteed; u8 pattern vs u8

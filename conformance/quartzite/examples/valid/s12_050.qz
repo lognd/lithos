@@ -1,0 +1,1 @@
+board.tim3.compare -> run sample(imu) budget 200us during_settle .defer;   // the resync of 12.3 is asked for; its arm_at sites are printed
