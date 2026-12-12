@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "yield to ~JZ3FRDQ (mutual lease wait); branch and worktree kept"
+at = "2026-12-12T23:41:46Z"
+actor = "logandapp"
+rev = 1
