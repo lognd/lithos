@@ -198,6 +198,10 @@ version = "0.1.0"
 [[package]]
 name = "regolith-units"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "toml",
+]
 
 [[package]]
 name = "serde"

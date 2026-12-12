@@ -24,7 +24,10 @@ fn decimal_literals_are_exact_rationals() {
 
 #[test]
 fn decimal_syntax_errors() {
-    for bad in ["", "-", "1.", ".5", "1e", "1e+", "007", "1__0", "_1", "1_", "1.5.2", "abc", "1/3", "0x10", "+-1", "1 ", "nan", "inf"] {
+    for bad in [
+        "", "-", "1.", ".5", "1e", "1e+", "007", "1__0", "_1", "1_", "1.5.2", "abc", "1/3", "0x10",
+        "+-1", "1 ", "nan", "inf",
+    ] {
         assert!(
             matches!(Exact::from_decimal(bad), Err(NumError::Syntax(_))),
             "{bad:?} must be a syntax error"
@@ -63,15 +66,31 @@ fn arithmetic() {
 #[test]
 fn pi_powers() {
     // 15deg = pi/12 rad: exact, pi^1.
-    let deg = Exact::ratio(1, 180).unwrap().checked_mul(&Exact::pi(1)).unwrap();
+    let deg = Exact::ratio(1, 180)
+        .unwrap()
+        .checked_mul(&Exact::pi(1))
+        .unwrap();
     let a = Exact::from_int(15).checked_mul(&deg).unwrap();
-    assert_eq!(a, Exact::ratio(1, 12).unwrap().checked_mul(&Exact::pi(1)).unwrap());
+    assert_eq!(
+        a,
+        Exact::ratio(1, 12)
+            .unwrap()
+            .checked_mul(&Exact::pi(1))
+            .unwrap()
+    );
     assert_eq!(a.pi_pow(), 1);
     // 2*pi*50 = 100*pi.
-    let w = Exact::from_int(2).checked_mul(&Exact::pi(1)).unwrap().checked_mul(&Exact::from_int(50)).unwrap();
+    let w = Exact::from_int(2)
+        .checked_mul(&Exact::pi(1))
+        .unwrap()
+        .checked_mul(&Exact::from_int(50))
+        .unwrap();
     assert_eq!(w.pi_pow(), 1);
     // pi / pi = 1, pi^0.
-    assert_eq!(Exact::pi(1).checked_div(&Exact::pi(1)).unwrap(), Exact::one());
+    assert_eq!(
+        Exact::pi(1).checked_div(&Exact::pi(1)).unwrap(),
+        Exact::one()
+    );
     // Mixed pi powers are not exact (R25220 pi_powers_inexact at the caller).
     assert_eq!(Exact::one().checked_add(&deg), Err(NumError::MixedPiPowers));
     assert_eq!(Exact::one().checked_sub(&deg), Err(NumError::MixedPiPowers));
@@ -80,23 +99,53 @@ fn pi_powers() {
     assert_eq!(Exact::zero().checked_mul(&deg).unwrap(), Exact::zero());
     assert_eq!(Exact::zero().checked_mul(&deg).unwrap().pi_pow(), 0);
     // pi power overflow is an error, never a wrap.
-    assert_eq!(Exact::pi(i16::MAX).checked_mul(&Exact::pi(1)), Err(NumError::PiPowerOverflow));
+    assert_eq!(
+        Exact::pi(i16::MAX).checked_mul(&Exact::pi(1)),
+        Err(NumError::PiPowerOverflow)
+    );
 }
 
 #[test]
 fn powers_and_roots() {
     let x = Exact::ratio(4, 9).unwrap();
-    assert_eq!(x.checked_pow_ratio(1, 2).unwrap(), Exact::ratio(2, 3).unwrap());
-    assert_eq!(x.checked_pow_ratio(-3, 2).unwrap(), Exact::ratio(27, 8).unwrap());
-    assert_eq!(x.checked_pow_ratio(2, 1).unwrap(), Exact::ratio(16, 81).unwrap());
+    assert_eq!(
+        x.checked_pow_ratio(1, 2).unwrap(),
+        Exact::ratio(2, 3).unwrap()
+    );
+    assert_eq!(
+        x.checked_pow_ratio(-3, 2).unwrap(),
+        Exact::ratio(27, 8).unwrap()
+    );
+    assert_eq!(
+        x.checked_pow_ratio(2, 1).unwrap(),
+        Exact::ratio(16, 81).unwrap()
+    );
     assert_eq!(x.checked_pow_ratio(0, 1).unwrap(), Exact::one());
-    assert_eq!(Exact::from_int(1000).checked_pow_ratio(1, 2), Err(NumError::NotExact));
-    assert_eq!(Exact::from_int(-8).checked_pow_ratio(1, 3).unwrap(), Exact::from_int(-2));
-    assert_eq!(Exact::from_int(-4).checked_pow_ratio(1, 2), Err(NumError::NotExact));
-    assert_eq!(Exact::zero().checked_pow_ratio(-1, 1), Err(NumError::DivisionByZero));
+    assert_eq!(
+        Exact::from_int(1000).checked_pow_ratio(1, 2),
+        Err(NumError::NotExact)
+    );
+    assert_eq!(
+        Exact::from_int(-8).checked_pow_ratio(1, 3).unwrap(),
+        Exact::from_int(-2)
+    );
+    assert_eq!(
+        Exact::from_int(-4).checked_pow_ratio(1, 2),
+        Err(NumError::NotExact)
+    );
+    assert_eq!(
+        Exact::zero().checked_pow_ratio(-1, 1),
+        Err(NumError::DivisionByZero)
+    );
     assert_eq!(Exact::pi(2).checked_pow_ratio(1, 2).unwrap(), Exact::pi(1));
-    assert_eq!(Exact::pi(1).checked_pow_ratio(1, 2), Err(NumError::NotExact));
-    assert_eq!(Exact::pi(1).checked_pow_ratio(-2, 1).unwrap(), Exact::pi(-2));
+    assert_eq!(
+        Exact::pi(1).checked_pow_ratio(1, 2),
+        Err(NumError::NotExact)
+    );
+    assert_eq!(
+        Exact::pi(1).checked_pow_ratio(-2, 1).unwrap(),
+        Exact::pi(-2)
+    );
 }
 
 #[test]
@@ -129,33 +178,48 @@ fn shortest_decimal() {
     ] {
         assert_eq!(x.to_shortest_decimal().unwrap(), s);
     }
-    assert_eq!(Exact::ratio(1, 3).unwrap().to_shortest_decimal(), Err(NumError::NotDecimal));
-    assert_eq!(Exact::pi(1).to_shortest_decimal(), Err(NumError::NotDecimal));
+    assert_eq!(
+        Exact::ratio(1, 3).unwrap().to_shortest_decimal(),
+        Err(NumError::NotDecimal)
+    );
+    assert_eq!(
+        Exact::pi(1).to_shortest_decimal(),
+        Err(NumError::NotDecimal)
+    );
 }
 
 /// Deterministic generator: no `rand` dependency, same sequence on every host.
 struct Lcg(u64);
 impl Lcg {
     fn next(&mut self) -> u64 {
-        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         self.0 >> 33
     }
     fn digits(&mut self, n: u64) -> String {
-        (0..n).map(|_| char::from(b'0' + u8::try_from(self.next() % 10).unwrap())).collect()
+        (0..n)
+            .map(|_| char::from(b'0' + u8::try_from(self.next() % 10).unwrap()))
+            .collect()
     }
 }
 
 /// Canonical decimal strings: no leading zero, no trailing fractional zero, no exponent, no `-0`.
 fn canonical(g: &mut Lcg) -> String {
     let int_len = g.next() % 25;
-    let mut int = if int_len == 0 { "0".to_owned() } else { format!("{}{}", 1 + g.next() % 9, g.digits(int_len - 1)) };
+    let mut int = if int_len == 0 {
+        "0".to_owned()
+    } else {
+        format!("{}{}", 1 + g.next() % 9, g.digits(int_len - 1))
+    };
     let frac_len = g.next() % 25;
     let mut s = String::new();
     if frac_len > 0 {
         let frac = format!("{}{}", g.digits(frac_len - 1), 1 + g.next() % 9);
         int = format!("{int}.{frac}");
     }
-    if int != "0" && g.next() % 2 == 0 {
+    if int != "0" && g.next().is_multiple_of(2) {
         s.push('-');
     }
     s.push_str(&int);
@@ -170,13 +234,24 @@ fn decimal_round_trip_both_directions_10k() {
         let x = Exact::from_decimal(&s).unwrap();
         let back = x.to_shortest_decimal().unwrap();
         assert_eq!(back, s, "to_shortest_decimal(from_decimal(s)) == s");
-        assert_eq!(Exact::from_decimal(&back).unwrap(), x, "from_decimal(to_shortest_decimal(x)) == x");
+        assert_eq!(
+            Exact::from_decimal(&back).unwrap(),
+            x,
+            "from_decimal(to_shortest_decimal(x)) == x"
+        );
     }
 }
 
 #[test]
 fn non_canonical_spellings_print_canonically() {
-    for (s, c) in [("0.50", "0.5"), ("5e-1", "0.5"), ("1_000", "1000"), ("+3.0", "3"), ("-0.0", "0"), ("12.5e2", "1250")] {
+    for (s, c) in [
+        ("0.50", "0.5"),
+        ("5e-1", "0.5"),
+        ("1_000", "1000"),
+        ("+3.0", "3"),
+        ("-0.0", "0"),
+        ("12.5e2", "1250"),
+    ] {
         assert_eq!(d(s).to_shortest_decimal().unwrap(), c);
     }
 }
@@ -188,7 +263,11 @@ fn round_trip_of_arithmetic_results() {
     for _ in 0..2_000 {
         let a = Exact::from_decimal(&canonical(&mut g)).unwrap();
         let b = Exact::from_decimal(&canonical(&mut g)).unwrap();
-        for x in [a.checked_add(&b).unwrap(), a.checked_sub(&b).unwrap(), a.checked_mul(&b).unwrap()] {
+        for x in [
+            a.checked_add(&b).unwrap(),
+            a.checked_sub(&b).unwrap(),
+            a.checked_mul(&b).unwrap(),
+        ] {
             let s = x.to_shortest_decimal().unwrap();
             assert_eq!(Exact::from_decimal(&s).unwrap(), x);
         }
