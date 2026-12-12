@@ -1,0 +1,5 @@
+event go;
+task waiter(e: event) {
+    await e;
+}
+run waiter(go) background;

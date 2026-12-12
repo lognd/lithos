@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34220"
+slug = "wait_no_wake_action"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["go"]
+witness = {}
+[accept]
+allow = []

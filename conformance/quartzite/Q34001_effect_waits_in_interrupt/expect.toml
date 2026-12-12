@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34001"
+slug = "effect_waits_in_interrupt"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:34"
+message_contains = ["waits", "on_edge"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,5 @@
+fn filter_step();
+task filt() {
+    loop { filter_step(); sleep(1ms); }
+}
+run filt() background;

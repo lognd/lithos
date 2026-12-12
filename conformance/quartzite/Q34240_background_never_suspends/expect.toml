@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34240"
+slug = "background_never_suspends"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["filt"]
+witness = {}
+[accept]
+allow = []
