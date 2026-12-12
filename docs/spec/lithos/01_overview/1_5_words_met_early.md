@@ -346,7 +346,7 @@ These words mean different things in different places. The context names the sen
 | posture | in the compiler's AST listing and in hematite ledger rows, `posture wc` or `posture rss(3sigma)`: the evaluation a claim is written at (`at wc`, `at rss(3sigma)`; main table, wc, rss) | lithos 3.4; lithos chapter 13 |
 | posture | cuprite: an ESD posture `{ contact, air }`, the plain-English ESD test condition a port is rated for; not an evidence kind | cuprite 7.2 |
 | producer | a tool that computes a `derived` carry, never run by the compiler (main table above) | lithos 2.4 |
-| product | one language of the family as the writer of carries (quartzite, galena, cuprite, hematite, fluorite): the `<product>` of a subject `product:subject` and of the paths `derived/<product>/..`, such as `derived/quartzite/blinky/default.bin` | lithos 2.1; lithos 10.1 |
+| product | one language of the family as the writer of carries (quartzite, galena, cuprite, hematite, fluorite): the `<product>` of a subject `product:subject` and of the paths `derived/<product>/..`, such as `derived/quartzite/blinky/@default.bin` for the `<default>` selector (`@` is not legal in a variant name, as for `derived/ledger/@default.lart`, 10.1) | lithos 2.1; lithos 10.1 |
 | product | the ordinary sense: the thing a team builds and ships, as in "an existing product comes in one product at a time" (1.6) | 1.6 |
 | profile | a per-file strictness mode, `#![profile(bringup)]` | lithos 3.2.2 |
 | profile | the numeric profile, the regolith kernel's pinned numeric routines and their CI gate (the release-record field `numeric_profile:`); no language `#[profile(..)]` selects it, so `profile(kernel)` is the quartzite language profile of the kernel row above, not this one | lithos 4.7 |
