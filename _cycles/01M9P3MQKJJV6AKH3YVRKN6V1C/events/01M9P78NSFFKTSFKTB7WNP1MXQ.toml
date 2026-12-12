@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9P78F90RGXV8CAR941Q73AQ"
+committed = 108
+text = "coordinator follow-up to N14-M214 (G.1b retime), dispatched mid-wave"
+capacity = 100
+at = "2026-12-12T22:51:32Z"
+actor = "logandapp"
+rev = 1
