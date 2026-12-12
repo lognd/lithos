@@ -7,6 +7,19 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T23:23:03Z"
-updated = "2026-12-12T23:23:03Z"
-scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/galena/**", "docs/spec/quartzite/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "docs/spec/lithos/registry/RENUMBER.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/01_overview/1_5_words_met_early.md", "conformance/galena/**", "conformance/quartzite/**", "conformance/lithos/M00127_flash_port_unsupported/**", "docs/spec_review/89FYZG0_followups/**", "changelog.d/**", "crates/regolith/regolith-diag/tests/registry.rs"]
+updated = "2026-12-12T23:23:09Z"
+labels = ["creates:conformance/lithos/M00127_flash_port_unsupported/**", "creates:docs/spec_review/4WFE9R6/**"]
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/galena/**", "docs/spec/quartzite/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/04_regolith/4_11_diagnostic_registry.md", "docs/spec/lithos/registry/RENUMBER.md", "docs/spec/GLOSSARY.md", "docs/spec/lithos/01_overview/1_5_words_met_early.md", "conformance/galena/**", "conformance/quartzite/**", "changelog.d/**", "crates/regolith/regolith-diag/tests/registry.rs", "conformance/lithos/M00127_flash_port_unsupported/**", "docs/spec_review/4WFE9R6/**"]
+
+[[acceptance]]
+text = "tools/gates.py passes on the worktree spec and conformance (every gate rc=0 or at its baseline)"
+bound = false
+
+[[acceptance]]
+text = "regolith-diag tests pass"
+bound = false
+
+[[acceptance]]
+text = "ROWS.md lists the decision and code rows applied"
+bound = false
 +++

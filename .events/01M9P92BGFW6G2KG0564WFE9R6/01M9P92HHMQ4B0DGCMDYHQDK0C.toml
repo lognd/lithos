@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["tools/gates.py passes on the worktree spec and conformance (every gate rc=0 or at its baseline)", "regolith-diag tests pass", "ROWS.md lists the decision and code rows applied"]
+moved = []
+at = "2026-12-12T23:23:09Z"
+actor = "logandapp"
+rev = 1

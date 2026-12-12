@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/lithos/M00127_flash_port_unsupported/**", "creates:docs/spec_review/4WFE9R6/**"]
+at = "2026-12-12T23:23:09Z"
+actor = "logandapp"
+rev = 1
