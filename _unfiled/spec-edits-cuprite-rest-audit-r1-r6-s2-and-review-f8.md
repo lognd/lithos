@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-12T22:12:56Z"
-updated = "2026-12-12T22:19:14Z"
+updated = "2026-12-12T22:19:15Z"
 labels = ["creates:docs/spec_review/D2JEP74/**", "creates:changelog.d/**"]
 scope = ["docs/spec/cuprite/**", "docs/spec_review/D2JEP74/**", "changelog.d/**"]
 
@@ -17,5 +17,5 @@ bound = false
 
 [[acceptance]]
 text = "ROWS.md lists decision rows N14-C36..C48, CODES old/new and open items"
-bound = false
+bound = true
 +++

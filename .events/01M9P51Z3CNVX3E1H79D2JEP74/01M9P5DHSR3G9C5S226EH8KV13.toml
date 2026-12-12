@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-12T22:19:15Z"
+digest = "eb205f6d970fba6dda302328990af8ec803ccedbb35213f730ebd590eb423672"
+head = "3f02b426d40dad3846e8bfedd0e77156e992c30d"
+provider = "file"
+ref = "docs/spec_review/D2JEP74/ROWS.md"
+size = 10440
+status = "measured"
+at = "2026-12-12T22:19:15Z"
+actor = "logandapp"
+rev = 1
