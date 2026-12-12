@@ -1,0 +1,12 @@
+# case: conformance/quartzite/C53702_regen_latency__cuprite/
+schema = 1
+code = "C53702"
+slug = "regen_latency"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/t.qz:2:38"
+message_contains = ["vbus_clamp", "bound_mismatch", "50us"]
+witness = { row = "cuprite:t.progress.vbus_clamp", got = "1ms", bound = "50us" }
+[accept]
+allow = ["C53722", "C53723", "C53808"]
