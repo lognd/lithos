@@ -1,0 +1,4 @@
+peripheral tim2: TIM_GP32 @ 0x4000_0000 { time_source: [counter(width: 32), period_irq, compare(4)]; }
+peripheral tim6: TIM_BASIC @ 0x4000_1000 { time_source: [counter(width: 16), period_irq]; }
+peripheral lptim1: LPTIM @ 0x4000_7C00 { time_source: [counter(width: 16), period_irq, compare(1)] in sleep(stop2); }
+peripheral dwt: DWT @ 0xE000_1000 { time_source: [counter(width: 32)]; }

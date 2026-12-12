@@ -1,0 +1,3 @@
+calibration motor_cal at flash.cal_page version 1 compat backward checksum crc32 switch page_flip on_invalid safe_hold {
+    kp: f32 in 0.1..=5.0 from external("tuning"),  ki: f32 in 0..=200 from external("tuning"),  offset_a: A in -0.5A..=0.5A from measure(zero_current.i_a, map: |i| -i, neutral: 0A),
+}

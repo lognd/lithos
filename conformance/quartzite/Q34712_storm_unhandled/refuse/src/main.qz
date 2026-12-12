@@ -1,0 +1,3 @@
+source rx_edge: event(board.exti5) max_rate 9.6kHz;
+interrupt fn on_edge() { }
+rx_edge -> on_edge() budget 2us;

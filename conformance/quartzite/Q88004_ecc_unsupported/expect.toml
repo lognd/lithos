@@ -1,0 +1,11 @@
+schema = 1
+code = "Q88004"
+slug = "ecc_unsupported"
+emitter = "quartzite"
+stage = 8
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["hist", "ECC"]
+witness = {}
+[accept]
+allow = []

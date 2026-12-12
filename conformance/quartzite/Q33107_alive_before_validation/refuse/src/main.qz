@@ -1,0 +1,9 @@
+task offboard(cmd: Latest<SetpointMsg>) {     // SetpointMsg.thrust: ieee f32 from the bus
+    state thrust_ref: f32 = 0.0;
+    let m = cmd.get() orelse return;
+    alive;
+    let t = m.thrust.to(f32, .check) orelse return;
+    thrust_ref = t;
+}
+run offboard(sp_cmd) every 20ms deadline 20ms budget 200us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf offboard within 100ms; }

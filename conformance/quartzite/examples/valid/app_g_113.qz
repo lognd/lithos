@@ -1,0 +1,17 @@
+use galena:foc_current.regmap as regs;                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
+let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a)
+sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;    // free-running MCU ADC: no window row (CANON K2)
+task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
+    let c = cmd.get() orelse return;
+    regs.refs.write(id_ref: c.id_ref, iq_ref: c.iq_ref);   // galena commit group `refs`: one grouped write (Q33601 commit_group_split if split)
+    if c.arm { regs.gains.write(kp: c.kp, ki: c.ki); regs.theta_off := c.theta_off; regs.enable := .enabled; }   // re-arm (17.2a, 23.5): every reset and every trip return enable to .disabled; the trip also returns gains and theta_off to their reset value 0 (galena 6.11 regmap, `reset_on wd.trip`), so they are rewritten before enable, the order galena 6.11.3 step 2 states (theta_off is the electrical zero from re-alignment; refs are rewritten every release above, duty_lim resets to its 0.88 clamp, brake_duty is task regen's)
+}
+task regen(vbus: Sensor<auto>) {
+    let v = vbus.read() orelse return;
+    unmodelled regen_eps { detect: delay on v_bus = band(expr(response_time.hi)) source(wcet.regen) retire: twin }
+    if v.hi > 31.2V { regs.brake_duty := 0.99.to(fixed<u16, 16>, .floor); } else if v.lo < 30.5V { regs.brake_duty := 0.0.to(fixed<u16, 16>, .floor); }             // H14 action on esc_f: the brake chopper's setpoint (galena 6.11; fixed<u16, 16> (galena uq<0,16>) tops out below 1.0); never regs.enable := .disabled, which also gates the chopper (17.2a)
+}
+run bus(cmd) every 1ms deadline 1ms budget 100us;
+run regen(vbus) every 20us deadline 20us budget 4us;
+supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms startup 1.5s window 50% { leaf bus; leaf regen; }   // RTL PWM: CU-B2 row 2 is due and proved by the root (21.4)
+progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;            // cuprite esc_f's H14 row, proved_by quartzite:esc_f.regen (the G.1 bound, 12.7; the commit wait is galena's frame)

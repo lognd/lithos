@@ -1,0 +1,11 @@
+schema = 1
+code = "Q43016"
+slug = "pwm_rate_unrepresentable"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:1:32"
+message_contains = ["at", "20000"]
+witness = {}
+[accept]
+allow = []

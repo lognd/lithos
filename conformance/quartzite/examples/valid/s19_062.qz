@@ -1,0 +1,1 @@
+#[place(dma, coherent: region)] static buf: [64]u8 = undefined;

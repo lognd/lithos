@@ -1,0 +1,2 @@
+let temp: i16 = raw >> 4;                   // raw: u16; compiles, temp: int<0..=4095> by interval
+if temp < 0 { }  // ..

@@ -1,0 +1,2 @@
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check }   // or, per task:
+run thermo(imu, temp_c) every 100ms deadline 20ms budget 400us;

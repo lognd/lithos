@@ -1,0 +1,3 @@
+source crank: event(board.tim2.capture) domain angle(teeth: 60 - 2) on_storm .escalate;
+task injection(crank: event) { }
+run injection(crank) at angle 10deg before tdc budget 40us;

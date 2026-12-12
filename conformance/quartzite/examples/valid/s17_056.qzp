@@ -1,0 +1,1 @@
+register TIFR0 @ 0x35: Tifr0 { TOV0: bool w1c, OCF0A: bool w1c, OCF0B: bool w1c, _: u5 } owner(tim0)

@@ -1,0 +1,2 @@
+let nyquist = 1.div(gyro.looptime, .round, to: Hz<f32>);   // a.div(b, rounding, to: T), 8.1
+let cutoff = min(cutoff_setting, nyquist * 0.5);

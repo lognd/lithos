@@ -1,0 +1,11 @@
+schema = 1
+code = "Q18208"
+slug = "mutant_survived"
+emitter = "quartzite"
+stage = 1
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["i_bound", "30A"]
+witness = {}
+[accept]
+allow = []

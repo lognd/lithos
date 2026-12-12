@@ -1,0 +1,7 @@
+task lateral(cmd: Latest<MpS2>, lim: Latest<MpS2>) {
+    state acc_ref: MpS2 = 0[m/s^2];
+    let a = cmd.get() orelse return;
+    let m = lim.get() orelse return;
+    acc_ref = clamp(a, -m, m);
+}
+run lateral(acc_cmd, acc_lim) every 20ms deadline 20ms budget 100us;

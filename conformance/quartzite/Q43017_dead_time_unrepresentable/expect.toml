@@ -1,0 +1,11 @@
+schema = 1
+code = "Q43017"
+slug = "dead_time_unrepresentable"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:2:77"
+message_contains = ["dead_time", "2ns"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# board: esc_a + cuprite:esc_a.hard_fault
+schema = 1
+code = "C53807"
+slug = "panic_path_slow"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:1:71"
+message_contains = ["hard_fault", "idle_levels"]
+witness = {bound = "8ms"}
+[accept]
+allow = []

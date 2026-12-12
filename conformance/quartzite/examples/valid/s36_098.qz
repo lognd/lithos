@@ -1,0 +1,15 @@
+world thermo_room {
+    latent t_amb: degC = ou(mean: 22degC, sigma: 3degC, tau: 20min);           // the outside world, before any transducer
+}
+bind thermo_imu {
+    board.imu.temp: transducer(from: facet, latent: world.t_amb, noise: ou(mean: 0degC, sigma: 0.3degC, tau: 2s));   // world -> transducer -> MCU
+}
+test thermo_bus_hang for app runs [sim] {
+    seed 0x5EED_0001;
+    world thermo_room;
+    duration 60s;
+    fault i2c(board.imu.addr): nack during 30s..=31s;
+    fault i2c1.sda: stuck_low at 40s for 5ms;
+    expect stuck_reported: eventually (thermo.error == error.BusStuck) within 250ms after i2c1.sda.stuck_low.start;   // event a happens: does the controller respond?
+    expect duty_bounded: always board.heater.duty in 0%..=100%;                                         // actuator side
+}

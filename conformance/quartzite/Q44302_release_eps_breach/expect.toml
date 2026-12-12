@@ -1,0 +1,11 @@
+schema = 1
+code = "Q44302"
+slug = "release_eps_breach"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["rel_eps", "a6"]
+witness = {}
+[accept]
+allow = []

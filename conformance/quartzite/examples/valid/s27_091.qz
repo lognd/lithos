@@ -1,0 +1,8 @@
+variant bench { instrument: [blackbox(64), trace(uart2), panic_detail(full)], budget { flash: 32KiB } }
+variant release {
+    instrument: [blackbox(16)],
+    budget { flash: 28KiB, panic_sites: 0 },
+    requires: tests [bench(panic_path, uart, adc), twin(imu_hang_recovers)],
+}
+variant release within(rel_eps);
+requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_debt: 0.2 }

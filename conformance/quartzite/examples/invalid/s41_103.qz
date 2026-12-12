@@ -1,0 +1,6 @@
+shared head: u32 lockfree;                // SPSC ring index, written by a handler, read by a task
+fn poll(head: shared u32 lockfree) -> u32 {
+    let a = head.load();                  // Q29101 ordering_unspecified: no ordering word; write head.load(.acquire)
+    head.store(a + 1, .acquire);          // Q29102 ordering_word_not_admitted: .acquire is not a store ordering; write .release
+    a
+}

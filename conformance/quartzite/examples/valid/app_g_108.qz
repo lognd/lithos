@@ -1,0 +1,6 @@
+use cuprite:tiny_blink@r1.board_netlist as board;
+policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), waivers: 1 }
+fuses { wdt: off }
+runtime { idle: loop }
+unused pins: input pull_down;
+let cause = board.reset_cause;

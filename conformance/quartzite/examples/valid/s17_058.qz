@@ -1,0 +1,6 @@
+use galena:foc_current.regmap as regs;              // field reset values, commit events and groups are galena's
+task bus(cmd: Latest<DriveCmd>) {
+    let c = cmd.get() orelse return;
+    regs.refs.write(id_ref: c.id_ref, iq_ref: c.iq_ref);   // galena commit group `refs`: one grouped write
+    if c.arm { regs.enable := .enabled; }           // re-arm: every reset and every trip return enable to .disabled
+}

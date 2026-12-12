@@ -1,0 +1,1 @@
+lock (shared_cfg) spin <= 40us { }     // charged in this context's budget; still under A11

@@ -1,0 +1,12 @@
+test bringup for board {
+    let (tx, _) = board.usart1.take(baud: 115_200, frame: .n8_1, tx_queue: 64, tx: board.pa9, rx: board.pa10).split();
+    task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+    step panic_path report probe.blackbox { fault(.selftest); }
+    step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" needs [panic_path] { run blink(board.led) every 500ms budget 20us; }
+    step uart report board.usart1 needs [blink] { tx.print("hello\n"); }
+    step conform report probe.blackbox needs [panic_path] { diff_registers(board.regmaps); }
+    step adc report board.usart1 needs [uart] expect mv in bench.vbat +/- batt.err.wc {
+        let mv = batt.read() within 2ms orelse { tx.print("batt bad timeout\n"); return; };
+        tx.print("batt {mv:mV}\n");
+    }
+}

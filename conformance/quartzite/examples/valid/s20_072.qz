@@ -1,0 +1,1 @@
+spurious_ok board.exti9;      // this program accepts that EXTI9 can fire without cause

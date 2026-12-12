@@ -1,0 +1,6 @@
+sequence ccp_write(reg, val) window 4cycles no_other_store needs_interrupts_masked {
+    steps { CCP = 0xD8; reg = val; }
+    lower avr asm "out CCP, r_sig; sts reg, r_val";
+}
+sequence i2c_recover(bus) { steps { for _ in 0..9 { scl.pulse(); if sda.level() == .hi { break; } } stop(); } }
+sequence adc_calibrate(adc) requires(adc.disabled) settle(2, clock: adc_clock) { steps { adc.ADCAL = 1; await adc.ADCAL == 0 within 10us; } }

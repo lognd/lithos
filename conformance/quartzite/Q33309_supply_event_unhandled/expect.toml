@@ -1,0 +1,12 @@
+# board: esc_a whose `vin` takes `supply_event` from a user-supplied pack with one row, `brownout` (cuprite 7.4)
+schema = 1
+code = "Q33309"
+slug = "supply_event_unhandled"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["brownout"]
+witness = {}
+[accept]
+allow = []

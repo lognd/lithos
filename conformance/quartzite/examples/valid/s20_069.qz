@@ -1,0 +1,2 @@
+run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms on_error count(errs, max: 5 consecutive, then: reset_system)
+                alive_on_error .no;      // the alive bound covers (5 + 1) * 1s + J + R, checked (21.4)

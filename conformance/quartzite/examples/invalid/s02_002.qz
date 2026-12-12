@@ -1,0 +1,2 @@
+let jerk_time = pow(x, 1/3);
+const z_steps: u16 = 200*8/3;

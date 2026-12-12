@@ -1,0 +1,13 @@
+# prelude: pwm
+# board: esc_a + cuprite:esc_a.duty_max.i_a
+schema = 1
+code = "C53701"
+slug = "settle_window"
+emitter = "quartzite"
+stage = 5
+[[refuse]]
+at = "src/main.qz:1:43"
+message_contains = ["duty_max", "i_a"]
+witness = {duty_max = "0.95", window = "1.15us", need = "2.26us"}
+[accept]
+allow = []
