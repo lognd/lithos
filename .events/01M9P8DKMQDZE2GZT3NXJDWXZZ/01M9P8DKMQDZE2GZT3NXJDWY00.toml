@@ -1,0 +1,11 @@
+kind = "create"
+title = "Spec: append editor C rows (89FYZG0), C53115..C53117"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "crates/regolith/regolith-diag/tests/registry.rs"]
+acceptance = ["Given 89FYZG0 ROWS.md, when appended, then gates and regolith-diag tests pass"]
+at = "2026-12-12T23:11:43Z"
+actor = "logandapp"
+rev = 1
