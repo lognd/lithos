@@ -2,7 +2,8 @@
 id = "01M9P8W95QPZ7GE002TZAPJJDT"
 title = "board_study: correct to current cuprite spec (N14-C60..C76) and add fx_fpga fixture rows"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
