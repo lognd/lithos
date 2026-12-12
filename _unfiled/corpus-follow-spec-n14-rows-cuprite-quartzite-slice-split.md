@@ -2,7 +2,8 @@
 id = "01M9P5KGG9E8KVAC8J1CB4ZWRM"
 title = "Corpus: follow spec N14 rows (cuprite, quartzite, slice split, DEFECTS)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
