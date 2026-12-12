@@ -23,7 +23,7 @@ A source has an identity, a bound `t_k`, and optionally a distribution. The iden
 | `+`, `-`, scale by exact | coefficients add exactly; shared sources cancel | derivative slots add |
 | `*`, `/`, `sqrt`, `exp`, smooth functions | first-order affine term plus a remainder bound into a fresh variable, marked conservative | dual-number pass at nominal (one evaluation that carries each value's rate of change beside it), one derivative slot per source |
 | any partial operation (`/`, `sqrt`, `log`) whose operand band leaves the operation's domain | `R25414 operand_outside_domain` (never a finite enclosure) | the same refusal |
-| `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of both branches as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
+| `min`, `max`, `abs`, saturation, rounding (kinks) | if the kink lies inside the operand's range: interval hull of every branch the operand's range reaches, as a fresh variable, marked conservative; otherwise the active branch exactly | the larger one-sided partial; the kink is recorded with its site and the sources that reach it |
 | `correlated { a, b }` | no effect: `a` and `b` stay independent in `.wc` (lot correlation is a statistical statement); a worst-case cancellation needs one physical source (a matched-network facet with a `ratio_tol` field, or one part read twice) | one fully correlated term: the group's partials add before squaring |
 | conversion to a representation | the rounding word's error enters as a fresh source | none (no distribution) |
 
