@@ -1,6 +1,8 @@
 grimble = "2";
 module lithos;
 
+use "caps/*.grmb";
+
 // The lithos code model (ticket ~T5KXVE3): components, crates, interfaces and layers of
 // docs/spec/lithos/14_implementation_plan 14.1 (crates), 14.2 (layers, edges) and 14.4 (IC blocks).
 // One node per crate of toolchain 0.1 and of the 0.2/0.3 crates whose edges 14.2.2 fixes; galena,
@@ -18,6 +20,9 @@ module lithos;
 // an edge changes. SYS013 makes every cross-crate code edge need one of these
 // flows, and CYCLE001 judges cycles in the code. R-c (one writer) is default-deny: no node is granted
 // fs.write yet; lithos-io gets the one grant when T17 lands its writer.
+// Contracts deferred until lithos-protocol holds their types: IC-PRODUCER, IC-COSIM.
+// Capability grants live in caps/*.grmb.
+// Deferred until their directory exists (rerun the generator; edges and claims follow): feldspar-net, feldspar.later, fluorite.product, galena.product, hematite.product, lithos-sim-renode, lithos-sim-verilator, regolith-lsp.
 // Vocabulary (14.7.6 item 4): lithos carry/record -> grimble flow, IC block -> grimble contract.
 
 namespace cuprite {
@@ -73,26 +78,6 @@ namespace cuprite {
 }
 
 namespace feldspar {
-  /// Producer packs after 0.1: feldspar-cad, feldspar-mech, feldspar-fea, feldspar-tol, feldspar-alloc, feldspar-media, feldspar-trace, feldspar-lti, feldspar-linalg, feldspar-sym, feldspar-cfd (14.1.5).
-  node later : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-    attr layer = 6;
-    attr ships = "0.2";
-    attr task = "T35, T36, T38";
-  }
-
-  /// feldspar-net: Producer pack feldspar.network.dc_op, ac_result, op_point, sim.transient.
-  node net : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/feldspar/feldspar-net/**";
-    attr layer = 6;
-    attr ships = "0.1";
-    attr task = "T29, T36";
-  }
-
   /// feldspar-stats: Producer pack feldspar.stats.fit (Fit@1).
   node stats : trusted {
     kind component;
@@ -105,39 +90,12 @@ namespace feldspar {
 }
 
 namespace fluorite {
-  /// The fluorite group: flu binary and fluorite-* crates (fluorite 11.1; not detailed before 0.2).
-  node product : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/fluorite/**";
-    attr layer = 6;
-    attr ships = "0.2";
-    attr task = "T28";
-  }
 }
 
 namespace galena {
-  /// The galena group: gln binary, galena-front, galena-ir, galena-emit (not detailed before 0.2).
-  node product : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/galena/**";
-    attr layer = 6;
-    attr ships = "0.2";
-    attr task = "T26, T44";
-  }
 }
 
 namespace hematite {
-  /// The hematite group: hem binary and hematite-* crates (hematite 18; not detailed before 0.2).
-  node product : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/hematite/**";
-    attr layer = 6;
-    attr ships = "0.2";
-    attr task = "T27";
-  }
 }
 
 namespace lithos {
@@ -280,17 +238,6 @@ namespace regolith {
     attr layer = 1;
     attr ships = "0.1";
     attr task = "T04";
-  }
-
-  /// regolith-lsp: Diagnostics, go-to-definition, hover, fix-its; embedded by each product binary as <prod> lsp.
-  node lsp : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/regolith/regolith-lsp/**";
-    attr ic = ["IC-LSP"];
-    attr layer = 5;
-    attr ships = "0.3";
-    attr task = "T39";
   }
 
   /// regolith-lti: Tf<S>, Tf<Z>, Ss with band entries, discretisation, stability certificates, discrete_plant.
@@ -504,16 +451,6 @@ namespace regolith {
 }
 
 namespace sim {
-  /// lithos-sim-renode: Renode process adapter.
-  node renode : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/sim/lithos-sim-renode/**";
-    attr layer = 6;
-    attr ships = "0.2";
-    attr task = "T25";
-  }
-
   /// lithos-sim: Event kernel, cosim master, shrinker, host backend, TestResult@2, Trace@1.
   node sim : trusted {
     kind component;
@@ -522,16 +459,6 @@ namespace sim {
     attr layer = 6;
     attr ships = "0.1";
     attr task = "T24";
-  }
-
-  /// lithos-sim-verilator: Verilator process adapter.
-  node verilator : trusted {
-    kind component;
-    clearance Internal;
-    owns "crates/sim/lithos-sim-verilator/**";
-    attr layer = 6;
-    attr ships = "0.1";
-    attr task = "T25";
   }
 }
 
@@ -544,10 +471,6 @@ node repo_support : trusted {
   owns "*";
   owns ".*";
   owns "{.github,COMMS,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
-  may exit at "docs/spec/hematite/fixtures/pdf_text.py" because="pdf_text.py exits with a status on a bad argument (pdf_text.py:78)";
-  may fs.read at "docs/spec/hematite/fixtures/**" because="the hematite DWG fixture builders read their inputs (build_dwg_fixtures.py:16, pdf_text.py:72)";
-  may fs.write at "docs/spec/hematite/fixtures/**" because="build_dwg_fixtures.py writes the generated fixtures (build_dwg_fixtures.py:12-15)";
-  may stdio.write at "docs/spec/hematite/fixtures/**" because="the fixture scripts print progress and extracted text (pdf_text.py:73-76)";
 }
 
 /// cuprite-board -> cup (14.1.4).
@@ -614,30 +537,6 @@ flow lithos_io_to_cuprite_interchange : lithos.io -> cuprite.interchange {
   label Internal;
 }
 
-/// lithos-io -> fluorite.product (14.4.1).
-flow lithos_io_to_fluorite_product : lithos.io -> fluorite.product {
-  producer "crates/lithos/lithos-io/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_io;
-  label Internal;
-}
-
-/// lithos-io -> galena.product (14.4.1).
-flow lithos_io_to_galena_product : lithos.io -> galena.product {
-  producer "crates/lithos/lithos-io/src/**";
-  consumer "crates/galena/**";
-  contract ic_io;
-  label Internal;
-}
-
-/// lithos-io -> hematite.product (14.4.1).
-flow lithos_io_to_hematite_product : lithos.io -> hematite.product {
-  producer "crates/lithos/lithos-io/src/**";
-  consumer "crates/hematite/**";
-  contract ic_io;
-  label Internal;
-}
-
 /// lithos-io -> lithos-cli (14.2.2).
 flow lithos_io_to_lithos_cli : lithos.io -> lithos.cli {
   producer "crates/lithos/lithos-io/src/**";
@@ -658,30 +557,6 @@ flow lithos_io_to_quartzite_emit : lithos.io -> quartzite.emit {
 flow lithos_magnetite_to_cuprite_front : lithos.magnetite -> cuprite.front {
   producer "crates/lithos/magnetite/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_magnetite;
-  label Internal;
-}
-
-/// magnetite -> fluorite.product (14.4.1).
-flow lithos_magnetite_to_fluorite_product : lithos.magnetite -> fluorite.product {
-  producer "crates/lithos/magnetite/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_magnetite;
-  label Internal;
-}
-
-/// magnetite -> galena.product (14.4.1).
-flow lithos_magnetite_to_galena_product : lithos.magnetite -> galena.product {
-  producer "crates/lithos/magnetite/src/**";
-  consumer "crates/galena/**";
-  contract ic_magnetite;
-  label Internal;
-}
-
-/// magnetite -> hematite.product (14.4.1).
-flow lithos_magnetite_to_hematite_product : lithos.magnetite -> hematite.product {
-  producer "crates/lithos/magnetite/src/**";
-  consumer "crates/hematite/**";
   contract ic_magnetite;
   label Internal;
 }
@@ -710,51 +585,10 @@ flow lithos_protocol_to_cuprite_front : lithos.protocol -> cuprite.front {
   label Internal;
 }
 
-/// lithos-protocol -> feldspar.later (14.2.2).
-flow lithos_protocol_to_feldspar_later : lithos.protocol -> feldspar.later {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-  contract ic_producer;
-  label Internal;
-}
-
-/// lithos-protocol -> feldspar-net (14.2.2).
-flow lithos_protocol_to_feldspar_net : lithos.protocol -> feldspar.net {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/feldspar/feldspar-net/src/**";
-  contract ic_producer;
-  label Internal;
-}
-
 /// lithos-protocol -> feldspar-stats (14.2.2).
 flow lithos_protocol_to_feldspar_stats : lithos.protocol -> feldspar.stats {
   producer "crates/lithos/lithos-protocol/src/**";
   consumer "crates/feldspar/feldspar-stats/src/**";
-  contract ic_producer;
-  label Internal;
-}
-
-/// lithos-protocol -> fluorite.product (14.4.1).
-flow lithos_protocol_to_fluorite_product : lithos.protocol -> fluorite.product {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_records;
-  label Internal;
-}
-
-/// lithos-protocol -> galena.product (14.4.1).
-flow lithos_protocol_to_galena_product : lithos.protocol -> galena.product {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/galena/**";
-  contract ic_records;
-  label Internal;
-}
-
-/// lithos-protocol -> hematite.product (14.4.1).
-flow lithos_protocol_to_hematite_product : lithos.protocol -> hematite.product {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/hematite/**";
-  contract ic_records;
   label Internal;
 }
 
@@ -782,27 +616,10 @@ flow lithos_protocol_to_quartzite_front : lithos.protocol -> quartzite.front {
   label Internal;
 }
 
-/// lithos-protocol -> lithos-sim-renode (14.2.2).
-flow lithos_protocol_to_sim_renode : lithos.protocol -> sim.renode {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_cosim;
-  label Internal;
-}
-
 /// lithos-protocol -> lithos-sim (14.2.2).
 flow lithos_protocol_to_sim_sim : lithos.protocol -> sim.sim {
   producer "crates/lithos/lithos-protocol/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_cosim;
-  label Internal;
-}
-
-/// lithos-protocol -> lithos-sim-verilator (14.2.2).
-flow lithos_protocol_to_sim_verilator : lithos.protocol -> sim.verilator {
-  producer "crates/lithos/lithos-protocol/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
-  contract ic_cosim;
   label Internal;
 }
 
@@ -845,30 +662,6 @@ flow quartzite_mid_to_quartzite_qz : quartzite.mid -> quartzite.qz {
 flow regolith_carry_to_cuprite_front : regolith.carry -> cuprite.front {
   producer "crates/regolith/regolith-carry/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_carry;
-  label Internal;
-}
-
-/// regolith-carry -> fluorite.product (14.4.1).
-flow regolith_carry_to_fluorite_product : regolith.carry -> fluorite.product {
-  producer "crates/regolith/regolith-carry/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_carry;
-  label Internal;
-}
-
-/// regolith-carry -> galena.product (14.4.1).
-flow regolith_carry_to_galena_product : regolith.carry -> galena.product {
-  producer "crates/regolith/regolith-carry/src/**";
-  consumer "crates/galena/**";
-  contract ic_carry;
-  label Internal;
-}
-
-/// regolith-carry -> hematite.product (14.4.1).
-flow regolith_carry_to_hematite_product : regolith.carry -> hematite.product {
-  producer "crates/regolith/regolith-carry/src/**";
-  consumer "crates/hematite/**";
   contract ic_carry;
   label Internal;
 }
@@ -921,14 +714,6 @@ flow regolith_carry_to_regolith_tir : regolith.carry -> regolith.tir {
   label Internal;
 }
 
-/// regolith-carry -> lithos-sim-renode (14.2.2).
-flow regolith_carry_to_sim_renode : regolith.carry -> sim.renode {
-  producer "crates/regolith/regolith-carry/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_carry;
-  label Internal;
-}
-
 /// regolith-carry -> lithos-sim (14.2.2).
 flow regolith_carry_to_sim_sim : regolith.carry -> sim.sim {
   producer "crates/regolith/regolith-carry/src/**";
@@ -937,42 +722,10 @@ flow regolith_carry_to_sim_sim : regolith.carry -> sim.sim {
   label Internal;
 }
 
-/// regolith-carry -> lithos-sim-verilator (14.2.2).
-flow regolith_carry_to_sim_verilator : regolith.carry -> sim.verilator {
-  producer "crates/regolith/regolith-carry/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
-  contract ic_carry;
-  label Internal;
-}
-
 /// regolith-checkers -> cuprite-front (14.4.1).
 flow regolith_checkers_to_cuprite_front : regolith.checkers -> cuprite.front {
   producer "crates/regolith/regolith-checkers/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_check;
-  label Internal;
-}
-
-/// regolith-checkers -> fluorite.product (14.4.1).
-flow regolith_checkers_to_fluorite_product : regolith.checkers -> fluorite.product {
-  producer "crates/regolith/regolith-checkers/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_check;
-  label Internal;
-}
-
-/// regolith-checkers -> galena.product (14.4.1).
-flow regolith_checkers_to_galena_product : regolith.checkers -> galena.product {
-  producer "crates/regolith/regolith-checkers/src/**";
-  consumer "crates/galena/**";
-  contract ic_check;
-  label Internal;
-}
-
-/// regolith-checkers -> hematite.product (14.4.1).
-flow regolith_checkers_to_hematite_product : regolith.checkers -> hematite.product {
-  producer "crates/regolith/regolith-checkers/src/**";
-  consumer "crates/hematite/**";
   contract ic_check;
   label Internal;
 }
@@ -997,30 +750,6 @@ flow regolith_checkers_to_regolith_obligation : regolith.checkers -> regolith.ob
 flow regolith_diag_to_cuprite_front : regolith.diag -> cuprite.front {
   producer "crates/regolith/regolith-diag/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_diag;
-  label Internal;
-}
-
-/// regolith-diag -> fluorite.product (14.4.1).
-flow regolith_diag_to_fluorite_product : regolith.diag -> fluorite.product {
-  producer "crates/regolith/regolith-diag/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_diag;
-  label Internal;
-}
-
-/// regolith-diag -> galena.product (14.4.1).
-flow regolith_diag_to_galena_product : regolith.diag -> galena.product {
-  producer "crates/regolith/regolith-diag/src/**";
-  consumer "crates/galena/**";
-  contract ic_diag;
-  label Internal;
-}
-
-/// regolith-diag -> hematite.product (14.4.1).
-flow regolith_diag_to_hematite_product : regolith.diag -> hematite.product {
-  producer "crates/regolith/regolith-diag/src/**";
-  consumer "crates/hematite/**";
   contract ic_diag;
   label Internal;
 }
@@ -1061,14 +790,6 @@ flow regolith_diag_to_quartzite_front : regolith.diag -> quartzite.front {
 flow regolith_diag_to_regolith_carry : regolith.diag -> regolith.carry {
   producer "crates/regolith/regolith-diag/src/**";
   consumer "crates/regolith/regolith-carry/src/**";
-  contract ic_diag;
-  label Internal;
-}
-
-/// regolith-diag -> regolith-lsp (14.2.2).
-flow regolith_diag_to_regolith_lsp : regolith.diag -> regolith.lsp {
-  producer "crates/regolith/regolith-diag/src/**";
-  consumer "crates/regolith/regolith-lsp/src/**";
   contract ic_diag;
   label Internal;
 }
@@ -1129,58 +850,10 @@ flow regolith_hash_to_regolith_store : regolith.hash -> regolith.store {
   label Internal;
 }
 
-/// regolith-lsp -> cup (14.4.1).
-flow regolith_lsp_to_cuprite_cup : regolith.lsp -> cuprite.cup {
-  producer "crates/regolith/regolith-lsp/src/**";
-  consumer "crates/cuprite/cup/src/**";
-  contract ic_lsp;
-  label Internal;
-}
-
-/// regolith-lsp -> fluorite.product (14.4.1).
-flow regolith_lsp_to_fluorite_product : regolith.lsp -> fluorite.product {
-  producer "crates/regolith/regolith-lsp/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_lsp;
-  label Internal;
-}
-
-/// regolith-lsp -> galena.product (14.4.1).
-flow regolith_lsp_to_galena_product : regolith.lsp -> galena.product {
-  producer "crates/regolith/regolith-lsp/src/**";
-  consumer "crates/galena/**";
-  contract ic_lsp;
-  label Internal;
-}
-
-/// regolith-lsp -> hematite.product (14.4.1).
-flow regolith_lsp_to_hematite_product : regolith.lsp -> hematite.product {
-  producer "crates/regolith/regolith-lsp/src/**";
-  consumer "crates/hematite/**";
-  contract ic_lsp;
-  label Internal;
-}
-
-/// regolith-lsp -> qz (14.4.1).
-flow regolith_lsp_to_quartzite_qz : regolith.lsp -> quartzite.qz {
-  producer "crates/regolith/regolith-lsp/src/**";
-  consumer "crates/quartzite/qz/src/**";
-  contract ic_lsp;
-  label Internal;
-}
-
 /// regolith-lti -> cuprite-front (14.4.1).
 flow regolith_lti_to_cuprite_front : regolith.lti -> cuprite.front {
   producer "crates/regolith/regolith-lti/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_lti;
-  label Internal;
-}
-
-/// regolith-lti -> galena.product (14.4.1).
-flow regolith_lti_to_galena_product : regolith.lti -> galena.product {
-  producer "crates/regolith/regolith-lti/src/**";
-  consumer "crates/galena/**";
   contract ic_lti;
   label Internal;
 }
@@ -1193,26 +866,10 @@ flow regolith_lti_to_quartzite_front : regolith.lti -> quartzite.front {
   label Internal;
 }
 
-/// regolith-lti -> lithos-sim-renode (14.2.2).
-flow regolith_lti_to_sim_renode : regolith.lti -> sim.renode {
-  producer "crates/regolith/regolith-lti/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_lti;
-  label Internal;
-}
-
 /// regolith-lti -> lithos-sim (14.2.2).
 flow regolith_lti_to_sim_sim : regolith.lti -> sim.sim {
   producer "crates/regolith/regolith-lti/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_lti;
-  label Internal;
-}
-
-/// regolith-lti -> lithos-sim-verilator (14.2.2).
-flow regolith_lti_to_sim_verilator : regolith.lti -> sim.verilator {
-  producer "crates/regolith/regolith-lti/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
   contract ic_lti;
   label Internal;
 }
@@ -1225,26 +882,10 @@ flow regolith_network_to_cuprite_front : regolith.network -> cuprite.front {
   label Internal;
 }
 
-/// regolith-network -> fluorite.product (14.4.1).
-flow regolith_network_to_fluorite_product : regolith.network -> fluorite.product {
-  producer "crates/regolith/regolith-network/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_net;
-  label Internal;
-}
-
 /// regolith-network -> quartzite-front (14.4.1).
 flow regolith_network_to_quartzite_front : regolith.network -> quartzite.front {
   producer "crates/regolith/regolith-network/src/**";
   consumer "crates/quartzite/quartzite-front/src/**";
-  contract ic_net;
-  label Internal;
-}
-
-/// regolith-network -> lithos-sim-renode (14.2.2).
-flow regolith_network_to_sim_renode : regolith.network -> sim.renode {
-  producer "crates/regolith/regolith-network/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
   contract ic_net;
   label Internal;
 }
@@ -1254,30 +895,6 @@ flow regolith_network_to_sim_sim : regolith.network -> sim.sim {
   producer "crates/regolith/regolith-network/src/**";
   consumer "crates/sim/lithos-sim/src/**";
   contract ic_net;
-  label Internal;
-}
-
-/// regolith-network -> lithos-sim-verilator (14.2.2).
-flow regolith_network_to_sim_verilator : regolith.network -> sim.verilator {
-  producer "crates/regolith/regolith-network/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
-  contract ic_net;
-  label Internal;
-}
-
-/// regolith-num -> feldspar.later (14.2.2).
-flow regolith_num_to_feldspar_later : regolith.num -> feldspar.later {
-  producer "crates/regolith/regolith-num/src/**";
-  consumer "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-  contract ic_num;
-  label Internal;
-}
-
-/// regolith-num -> feldspar-net (14.2.2).
-flow regolith_num_to_feldspar_net : regolith.num -> feldspar.net {
-  producer "crates/regolith/regolith-num/src/**";
-  consumer "crates/feldspar/feldspar-net/src/**";
-  contract ic_num;
   label Internal;
 }
 
@@ -1353,30 +970,6 @@ flow regolith_obligation_to_cuprite_front : regolith.obligation -> cuprite.front
   label Internal;
 }
 
-/// regolith-obligation -> fluorite.product (14.4.1).
-flow regolith_obligation_to_fluorite_product : regolith.obligation -> fluorite.product {
-  producer "crates/regolith/regolith-obligation/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_ledger;
-  label Internal;
-}
-
-/// regolith-obligation -> galena.product (14.4.1).
-flow regolith_obligation_to_galena_product : regolith.obligation -> galena.product {
-  producer "crates/regolith/regolith-obligation/src/**";
-  consumer "crates/galena/**";
-  contract ic_ledger;
-  label Internal;
-}
-
-/// regolith-obligation -> hematite.product (14.4.1).
-flow regolith_obligation_to_hematite_product : regolith.obligation -> hematite.product {
-  producer "crates/regolith/regolith-obligation/src/**";
-  consumer "crates/hematite/**";
-  contract ic_ledger;
-  label Internal;
-}
-
 /// regolith-obligation -> lithos-cli (14.2.2).
 flow regolith_obligation_to_lithos_cli : regolith.obligation -> lithos.cli {
   producer "crates/regolith/regolith-obligation/src/**";
@@ -1401,50 +994,10 @@ flow regolith_profile_to_cuprite_front : regolith.profile -> cuprite.front {
   label Internal;
 }
 
-/// regolith-profile -> feldspar.later (14.2.2).
-flow regolith_profile_to_feldspar_later : regolith.profile -> feldspar.later {
-  producer "crates/regolith/regolith-profile/src/**";
-  consumer "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-  contract ic_profile;
-  label Internal;
-}
-
-/// regolith-profile -> feldspar-net (14.2.2).
-flow regolith_profile_to_feldspar_net : regolith.profile -> feldspar.net {
-  producer "crates/regolith/regolith-profile/src/**";
-  consumer "crates/feldspar/feldspar-net/src/**";
-  contract ic_profile;
-  label Internal;
-}
-
 /// regolith-profile -> feldspar-stats (14.2.2).
 flow regolith_profile_to_feldspar_stats : regolith.profile -> feldspar.stats {
   producer "crates/regolith/regolith-profile/src/**";
   consumer "crates/feldspar/feldspar-stats/src/**";
-  contract ic_profile;
-  label Internal;
-}
-
-/// regolith-profile -> fluorite.product (14.4.1).
-flow regolith_profile_to_fluorite_product : regolith.profile -> fluorite.product {
-  producer "crates/regolith/regolith-profile/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_profile;
-  label Internal;
-}
-
-/// regolith-profile -> galena.product (14.4.1).
-flow regolith_profile_to_galena_product : regolith.profile -> galena.product {
-  producer "crates/regolith/regolith-profile/src/**";
-  consumer "crates/galena/**";
-  contract ic_profile;
-  label Internal;
-}
-
-/// regolith-profile -> hematite.product (14.4.1).
-flow regolith_profile_to_hematite_product : regolith.profile -> hematite.product {
-  producer "crates/regolith/regolith-profile/src/**";
-  consumer "crates/hematite/**";
   contract ic_profile;
   label Internal;
 }
@@ -1489,30 +1042,6 @@ flow regolith_proto_to_cuprite_front : regolith.proto -> cuprite.front {
   label Internal;
 }
 
-/// regolith-proto -> fluorite.product (14.4.1).
-flow regolith_proto_to_fluorite_product : regolith.proto -> fluorite.product {
-  producer "crates/regolith/regolith-proto/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_proto;
-  label Internal;
-}
-
-/// regolith-proto -> galena.product (14.4.1).
-flow regolith_proto_to_galena_product : regolith.proto -> galena.product {
-  producer "crates/regolith/regolith-proto/src/**";
-  consumer "crates/galena/**";
-  contract ic_proto;
-  label Internal;
-}
-
-/// regolith-proto -> hematite.product (14.4.1).
-flow regolith_proto_to_hematite_product : regolith.proto -> hematite.product {
-  producer "crates/regolith/regolith-proto/src/**";
-  consumer "crates/hematite/**";
-  contract ic_proto;
-  label Internal;
-}
-
 /// regolith-proto -> quartzite-front (14.4.1).
 flow regolith_proto_to_quartzite_front : regolith.proto -> quartzite.front {
   producer "crates/regolith/regolith-proto/src/**";
@@ -1541,30 +1070,6 @@ flow regolith_query_to_quartzite_front : regolith.query -> quartzite.front {
 flow regolith_records_to_cuprite_front : regolith.records -> cuprite.front {
   producer "crates/regolith/regolith-records/src/**";
   consumer "crates/cuprite/cuprite-front/src/**";
-  contract ic_records_schema;
-  label Internal;
-}
-
-/// regolith-records -> fluorite.product (14.4.1).
-flow regolith_records_to_fluorite_product : regolith.records -> fluorite.product {
-  producer "crates/regolith/regolith-records/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_records_schema;
-  label Internal;
-}
-
-/// regolith-records -> galena.product (14.4.1).
-flow regolith_records_to_galena_product : regolith.records -> galena.product {
-  producer "crates/regolith/regolith-records/src/**";
-  consumer "crates/galena/**";
-  contract ic_records_schema;
-  label Internal;
-}
-
-/// regolith-records -> hematite.product (14.4.1).
-flow regolith_records_to_hematite_product : regolith.records -> hematite.product {
-  producer "crates/regolith/regolith-records/src/**";
-  consumer "crates/hematite/**";
   contract ic_records_schema;
   label Internal;
 }
@@ -1601,30 +1106,6 @@ flow regolith_rng_to_cuprite_front : regolith.rng -> cuprite.front {
   label Internal;
 }
 
-/// regolith-rng -> fluorite.product (14.4.1).
-flow regolith_rng_to_fluorite_product : regolith.rng -> fluorite.product {
-  producer "crates/regolith/regolith-rng/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_rng;
-  label Internal;
-}
-
-/// regolith-rng -> galena.product (14.4.1).
-flow regolith_rng_to_galena_product : regolith.rng -> galena.product {
-  producer "crates/regolith/regolith-rng/src/**";
-  consumer "crates/galena/**";
-  contract ic_rng;
-  label Internal;
-}
-
-/// regolith-rng -> hematite.product (14.4.1).
-flow regolith_rng_to_hematite_product : regolith.rng -> hematite.product {
-  producer "crates/regolith/regolith-rng/src/**";
-  consumer "crates/hematite/**";
-  contract ic_rng;
-  label Internal;
-}
-
 /// regolith-rng -> quartzite-front (14.4.1).
 flow regolith_rng_to_quartzite_front : regolith.rng -> quartzite.front {
   producer "crates/regolith/regolith-rng/src/**";
@@ -1641,26 +1122,10 @@ flow regolith_rng_to_regolith_scenario : regolith.rng -> regolith.scenario {
   label Internal;
 }
 
-/// regolith-rng -> lithos-sim-renode (14.2.2).
-flow regolith_rng_to_sim_renode : regolith.rng -> sim.renode {
-  producer "crates/regolith/regolith-rng/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_rng;
-  label Internal;
-}
-
 /// regolith-rng -> lithos-sim (14.2.2).
 flow regolith_rng_to_sim_sim : regolith.rng -> sim.sim {
   producer "crates/regolith/regolith-rng/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_rng;
-  label Internal;
-}
-
-/// regolith-rng -> lithos-sim-verilator (14.2.2).
-flow regolith_rng_to_sim_verilator : regolith.rng -> sim.verilator {
-  producer "crates/regolith/regolith-rng/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
   contract ic_rng;
   label Internal;
 }
@@ -1673,30 +1138,6 @@ flow regolith_scenario_to_cuprite_front : regolith.scenario -> cuprite.front {
   label Internal;
 }
 
-/// regolith-scenario -> fluorite.product (14.4.1).
-flow regolith_scenario_to_fluorite_product : regolith.scenario -> fluorite.product {
-  producer "crates/regolith/regolith-scenario/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_scenario;
-  label Internal;
-}
-
-/// regolith-scenario -> galena.product (14.4.1).
-flow regolith_scenario_to_galena_product : regolith.scenario -> galena.product {
-  producer "crates/regolith/regolith-scenario/src/**";
-  consumer "crates/galena/**";
-  contract ic_scenario;
-  label Internal;
-}
-
-/// regolith-scenario -> hematite.product (14.4.1).
-flow regolith_scenario_to_hematite_product : regolith.scenario -> hematite.product {
-  producer "crates/regolith/regolith-scenario/src/**";
-  consumer "crates/hematite/**";
-  contract ic_scenario;
-  label Internal;
-}
-
 /// regolith-scenario -> quartzite-front (14.4.1).
 flow regolith_scenario_to_quartzite_front : regolith.scenario -> quartzite.front {
   producer "crates/regolith/regolith-scenario/src/**";
@@ -1705,26 +1146,10 @@ flow regolith_scenario_to_quartzite_front : regolith.scenario -> quartzite.front
   label Internal;
 }
 
-/// regolith-scenario -> lithos-sim-renode (14.2.2).
-flow regolith_scenario_to_sim_renode : regolith.scenario -> sim.renode {
-  producer "crates/regolith/regolith-scenario/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_scenario;
-  label Internal;
-}
-
 /// regolith-scenario -> lithos-sim (14.2.2).
 flow regolith_scenario_to_sim_sim : regolith.scenario -> sim.sim {
   producer "crates/regolith/regolith-scenario/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_scenario;
-  label Internal;
-}
-
-/// regolith-scenario -> lithos-sim-verilator (14.2.2).
-flow regolith_scenario_to_sim_verilator : regolith.scenario -> sim.verilator {
-  producer "crates/regolith/regolith-scenario/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
   contract ic_scenario;
   label Internal;
 }
@@ -1769,14 +1194,6 @@ flow regolith_store_to_regolith_carry : regolith.store -> regolith.carry {
   label Internal;
 }
 
-/// regolith-structured -> hematite.product (14.4.1).
-flow regolith_structured_to_hematite_product : regolith.structured -> hematite.product {
-  producer "crates/regolith/regolith-structured/src/**";
-  consumer "crates/hematite/**";
-  contract ic_struct;
-  label Internal;
-}
-
 /// regolith-structured -> quartzite-front (14.4.1).
 flow regolith_structured_to_quartzite_front : regolith.structured -> quartzite.front {
   producer "crates/regolith/regolith-structured/src/**";
@@ -1809,22 +1226,6 @@ flow regolith_sym_to_cuprite_front : regolith.sym -> cuprite.front {
   label Internal;
 }
 
-/// regolith-sym -> fluorite.product (14.4.1).
-flow regolith_sym_to_fluorite_product : regolith.sym -> fluorite.product {
-  producer "crates/regolith/regolith-sym/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_sym;
-  label Internal;
-}
-
-/// regolith-sym -> hematite.product (14.4.1).
-flow regolith_sym_to_hematite_product : regolith.sym -> hematite.product {
-  producer "crates/regolith/regolith-sym/src/**";
-  consumer "crates/hematite/**";
-  contract ic_sym;
-  label Internal;
-}
-
 /// regolith-sym -> quartzite-front (14.4.1).
 flow regolith_sym_to_quartzite_front : regolith.sym -> quartzite.front {
   producer "crates/regolith/regolith-sym/src/**";
@@ -1849,43 +1250,11 @@ flow regolith_syntax_to_cuprite_front : regolith.syntax -> cuprite.front {
   label Internal;
 }
 
-/// regolith-syntax -> fluorite.product (14.4.1).
-flow regolith_syntax_to_fluorite_product : regolith.syntax -> fluorite.product {
-  producer "crates/regolith/regolith-syntax/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_frontend;
-  label Internal;
-}
-
-/// regolith-syntax -> galena.product (14.4.1).
-flow regolith_syntax_to_galena_product : regolith.syntax -> galena.product {
-  producer "crates/regolith/regolith-syntax/src/**";
-  consumer "crates/galena/**";
-  contract ic_frontend;
-  label Internal;
-}
-
-/// regolith-syntax -> hematite.product (14.4.1).
-flow regolith_syntax_to_hematite_product : regolith.syntax -> hematite.product {
-  producer "crates/regolith/regolith-syntax/src/**";
-  consumer "crates/hematite/**";
-  contract ic_frontend;
-  label Internal;
-}
-
 /// regolith-syntax -> quartzite-front (14.4.1).
 flow regolith_syntax_to_quartzite_front : regolith.syntax -> quartzite.front {
   producer "crates/regolith/regolith-syntax/src/**";
   consumer "crates/quartzite/quartzite-front/src/**";
   contract ic_frontend;
-  label Internal;
-}
-
-/// regolith-syntax -> regolith-lsp (14.2.2).
-flow regolith_syntax_to_regolith_lsp : regolith.syntax -> regolith.lsp {
-  producer "crates/regolith/regolith-syntax/src/**";
-  consumer "crates/regolith/regolith-lsp/src/**";
-  contract ic_ast;
   label Internal;
 }
 
@@ -1910,14 +1279,6 @@ flow regolith_syntax_to_regolith_tir : regolith.syntax -> regolith.tir {
   producer "crates/regolith/regolith-syntax/src/**";
   consumer "crates/regolith/regolith-tir/src/**";
   contract ic_ast;
-  label Internal;
-}
-
-/// regolith-time -> hematite.product (14.4.1).
-flow regolith_time_to_hematite_product : regolith.time -> hematite.product {
-  producer "crates/regolith/regolith-time/src/**";
-  consumer "crates/hematite/**";
-  contract ic_time;
   label Internal;
 }
 
@@ -1953,26 +1314,10 @@ flow regolith_time_to_regolith_sched : regolith.time -> regolith.sched {
   label Internal;
 }
 
-/// regolith-time -> lithos-sim-renode (14.2.2).
-flow regolith_time_to_sim_renode : regolith.time -> sim.renode {
-  producer "crates/regolith/regolith-time/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_time;
-  label Internal;
-}
-
 /// regolith-time -> lithos-sim (14.2.2).
 flow regolith_time_to_sim_sim : regolith.time -> sim.sim {
   producer "crates/regolith/regolith-time/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_time;
-  label Internal;
-}
-
-/// regolith-time -> lithos-sim-verilator (14.2.2).
-flow regolith_time_to_sim_verilator : regolith.time -> sim.verilator {
-  producer "crates/regolith/regolith-time/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
   contract ic_time;
   label Internal;
 }
@@ -1985,42 +1330,10 @@ flow regolith_tir_to_cuprite_front : regolith.tir -> cuprite.front {
   label Internal;
 }
 
-/// regolith-tir -> fluorite.product (14.4.1).
-flow regolith_tir_to_fluorite_product : regolith.tir -> fluorite.product {
-  producer "crates/regolith/regolith-tir/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_tir;
-  label Internal;
-}
-
-/// regolith-tir -> galena.product (14.4.1).
-flow regolith_tir_to_galena_product : regolith.tir -> galena.product {
-  producer "crates/regolith/regolith-tir/src/**";
-  consumer "crates/galena/**";
-  contract ic_tir;
-  label Internal;
-}
-
-/// regolith-tir -> hematite.product (14.4.1).
-flow regolith_tir_to_hematite_product : regolith.tir -> hematite.product {
-  producer "crates/regolith/regolith-tir/src/**";
-  consumer "crates/hematite/**";
-  contract ic_tir;
-  label Internal;
-}
-
 /// regolith-tir -> quartzite-front (14.4.1).
 flow regolith_tir_to_quartzite_front : regolith.tir -> quartzite.front {
   producer "crates/regolith/regolith-tir/src/**";
   consumer "crates/quartzite/quartzite-front/src/**";
-  contract ic_tir;
-  label Internal;
-}
-
-/// regolith-tir -> regolith-lsp (14.2.2).
-flow regolith_tir_to_regolith_lsp : regolith.tir -> regolith.lsp {
-  producer "crates/regolith/regolith-tir/src/**";
-  consumer "crates/regolith/regolith-lsp/src/**";
   contract ic_tir;
   label Internal;
 }
@@ -2041,50 +1354,10 @@ flow regolith_uncertain_to_cuprite_front : regolith.uncertain -> cuprite.front {
   label Internal;
 }
 
-/// regolith-uncertain -> feldspar.later (14.2.2).
-flow regolith_uncertain_to_feldspar_later : regolith.uncertain -> feldspar.later {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-  contract ic_band;
-  label Internal;
-}
-
-/// regolith-uncertain -> feldspar-net (14.2.2).
-flow regolith_uncertain_to_feldspar_net : regolith.uncertain -> feldspar.net {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/feldspar/feldspar-net/src/**";
-  contract ic_band;
-  label Internal;
-}
-
 /// regolith-uncertain -> feldspar-stats (14.2.2).
 flow regolith_uncertain_to_feldspar_stats : regolith.uncertain -> feldspar.stats {
   producer "crates/regolith/regolith-uncertain/src/**";
   consumer "crates/feldspar/feldspar-stats/src/**";
-  contract ic_band;
-  label Internal;
-}
-
-/// regolith-uncertain -> fluorite.product (14.4.1).
-flow regolith_uncertain_to_fluorite_product : regolith.uncertain -> fluorite.product {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_band;
-  label Internal;
-}
-
-/// regolith-uncertain -> galena.product (14.4.1).
-flow regolith_uncertain_to_galena_product : regolith.uncertain -> galena.product {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/galena/**";
-  contract ic_band;
-  label Internal;
-}
-
-/// regolith-uncertain -> hematite.product (14.4.1).
-flow regolith_uncertain_to_hematite_product : regolith.uncertain -> hematite.product {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/hematite/**";
   contract ic_band;
   label Internal;
 }
@@ -2177,26 +1450,10 @@ flow regolith_uncertain_to_regolith_tir : regolith.uncertain -> regolith.tir {
   label Internal;
 }
 
-/// regolith-uncertain -> lithos-sim-renode (14.2.2).
-flow regolith_uncertain_to_sim_renode : regolith.uncertain -> sim.renode {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/sim/lithos-sim-renode/src/**";
-  contract ic_band;
-  label Internal;
-}
-
 /// regolith-uncertain -> lithos-sim (14.2.2).
 flow regolith_uncertain_to_sim_sim : regolith.uncertain -> sim.sim {
   producer "crates/regolith/regolith-uncertain/src/**";
   consumer "crates/sim/lithos-sim/src/**";
-  contract ic_band;
-  label Internal;
-}
-
-/// regolith-uncertain -> lithos-sim-verilator (14.2.2).
-flow regolith_uncertain_to_sim_verilator : regolith.uncertain -> sim.verilator {
-  producer "crates/regolith/regolith-uncertain/src/**";
-  consumer "crates/sim/lithos-sim-verilator/src/**";
   contract ic_band;
   label Internal;
 }
@@ -2209,50 +1466,10 @@ flow regolith_units_to_cuprite_front : regolith.units -> cuprite.front {
   label Internal;
 }
 
-/// regolith-units -> feldspar.later (14.2.2).
-flow regolith_units_to_feldspar_later : regolith.units -> feldspar.later {
-  producer "crates/regolith/regolith-units/src/**";
-  consumer "crates/feldspar/feldspar-{cad,mech,fea,tol,alloc,media,trace,lti,linalg,sym,cfd}/**";
-  contract ic_units;
-  label Internal;
-}
-
-/// regolith-units -> feldspar-net (14.2.2).
-flow regolith_units_to_feldspar_net : regolith.units -> feldspar.net {
-  producer "crates/regolith/regolith-units/src/**";
-  consumer "crates/feldspar/feldspar-net/src/**";
-  contract ic_units;
-  label Internal;
-}
-
 /// regolith-units -> feldspar-stats (14.2.2).
 flow regolith_units_to_feldspar_stats : regolith.units -> feldspar.stats {
   producer "crates/regolith/regolith-units/src/**";
   consumer "crates/feldspar/feldspar-stats/src/**";
-  contract ic_units;
-  label Internal;
-}
-
-/// regolith-units -> fluorite.product (14.4.1).
-flow regolith_units_to_fluorite_product : regolith.units -> fluorite.product {
-  producer "crates/regolith/regolith-units/src/**";
-  consumer "crates/fluorite/**";
-  contract ic_units;
-  label Internal;
-}
-
-/// regolith-units -> galena.product (14.4.1).
-flow regolith_units_to_galena_product : regolith.units -> galena.product {
-  producer "crates/regolith/regolith-units/src/**";
-  consumer "crates/galena/**";
-  contract ic_units;
-  label Internal;
-}
-
-/// regolith-units -> hematite.product (14.4.1).
-flow regolith_units_to_hematite_product : regolith.units -> hematite.product {
-  producer "crates/regolith/regolith-units/src/**";
-  consumer "crates/hematite/**";
   contract ic_units;
   label Internal;
 }
@@ -2365,13 +1582,6 @@ contract ic_check {
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
 
-/// IC-COSIM: the frozen public shape of lithos-protocol (14.4.3; IC-x bumps per 14.4.2).
-contract ic_cosim {
-  shape "crates/lithos/lithos-protocol/src/lib.rs";
-  attr owner_task = "T16";
-  attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
-}
-
 /// IC-CST: the frozen public shape of regolith-syntax (14.4.3; IC-x bumps per 14.4.2).
 contract ic_cst {
   shape "crates/regolith/regolith-syntax/src/lib.rs";
@@ -2381,7 +1591,7 @@ contract ic_cst {
 
 /// IC-DIAG: the frozen public shape of regolith-diag (14.4.3; IC-x bumps per 14.4.2).
 contract ic_diag {
-  shape "crates/regolith/regolith-diag/src/lib.rs";
+  shape "crates/regolith/regolith-diag/src/lib.rs::Code";
   attr owner_task = "T07";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -2421,13 +1631,6 @@ contract ic_lex {
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
 
-/// IC-LSP: the frozen public shape of regolith-lsp (14.4.3; IC-x bumps per 14.4.2).
-contract ic_lsp {
-  shape "crates/regolith/regolith-lsp/src/lib.rs";
-  attr owner_task = "T39";
-  attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
-}
-
 /// IC-LTI: the frozen public shape of regolith-lti (14.4.3; IC-x bumps per 14.4.2).
 contract ic_lti {
   shape "crates/regolith/regolith-lti/src/lib.rs";
@@ -2456,13 +1659,6 @@ contract ic_num {
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
 
-/// IC-PRODUCER: the frozen public shape of lithos-protocol (14.4.3; IC-x bumps per 14.4.2).
-contract ic_producer {
-  shape "crates/lithos/lithos-protocol/src/lib.rs";
-  attr owner_task = "T16";
-  attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
-}
-
 /// IC-PROFILE: the frozen public shape of regolith-profile (14.4.3; IC-x bumps per 14.4.2).
 contract ic_profile {
   shape "crates/regolith/regolith-profile/src/lib.rs";
@@ -2486,7 +1682,7 @@ contract ic_query {
 
 /// IC-RECORDS: the frozen public shape of lithos-protocol (14.4.3; IC-x bumps per 14.4.2).
 contract ic_records {
-  shape "crates/lithos/lithos-protocol/src/lib.rs";
+  shape "crates/lithos/lithos-protocol/src/lib.rs::Diagnostic";
   attr owner_task = "T16";
   attr spec = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
 }
@@ -2569,28 +1765,8 @@ claim layer_cuprite_cup__cuprite_interchange {
   noflow cuprite.cup -> cuprite.interchange;
 }
 
-claim layer_cuprite_front__feldspar_later {
-  noflow cuprite.front -> feldspar.later;
-}
-
-claim layer_cuprite_front__feldspar_net {
-  noflow cuprite.front -> feldspar.net;
-}
-
 claim layer_cuprite_front__feldspar_stats {
   noflow cuprite.front -> feldspar.stats;
-}
-
-claim layer_cuprite_front__fluorite_product {
-  noflow cuprite.front -> fluorite.product;
-}
-
-claim layer_cuprite_front__galena_product {
-  noflow cuprite.front -> galena.product;
-}
-
-claim layer_cuprite_front__hematite_product {
-  noflow cuprite.front -> hematite.product;
 }
 
 claim layer_cuprite_front__quartzite_emit {
@@ -2609,16 +1785,8 @@ claim layer_cuprite_front__quartzite_qz {
   noflow cuprite.front -> quartzite.qz;
 }
 
-claim layer_cuprite_front__sim_renode {
-  noflow cuprite.front -> sim.renode;
-}
-
 claim layer_cuprite_front__sim_sim {
   noflow cuprite.front -> sim.sim;
-}
-
-claim layer_cuprite_front__sim_verilator {
-  noflow cuprite.front -> sim.verilator;
 }
 
 claim layer_cuprite_interchange__cuprite_obligations {
@@ -2627,238 +1795,6 @@ claim layer_cuprite_interchange__cuprite_obligations {
 
 claim layer_cuprite_obligations__cuprite_board {
   noflow cuprite.obligations -> cuprite.board;
-}
-
-claim layer_feldspar_later__cuprite_board {
-  noflow feldspar.later -> cuprite.board;
-}
-
-claim layer_feldspar_later__cuprite_cup {
-  noflow feldspar.later -> cuprite.cup;
-}
-
-claim layer_feldspar_later__cuprite_front {
-  noflow feldspar.later -> cuprite.front;
-}
-
-claim layer_feldspar_later__cuprite_interchange {
-  noflow feldspar.later -> cuprite.interchange;
-}
-
-claim layer_feldspar_later__cuprite_obligations {
-  noflow feldspar.later -> cuprite.obligations;
-}
-
-claim layer_feldspar_later__feldspar_net {
-  noflow feldspar.later -> feldspar.net;
-}
-
-claim layer_feldspar_later__feldspar_stats {
-  noflow feldspar.later -> feldspar.stats;
-}
-
-claim layer_feldspar_later__fluorite_product {
-  noflow feldspar.later -> fluorite.product;
-}
-
-claim layer_feldspar_later__galena_product {
-  noflow feldspar.later -> galena.product;
-}
-
-claim layer_feldspar_later__hematite_product {
-  noflow feldspar.later -> hematite.product;
-}
-
-claim layer_feldspar_later__lithos_io {
-  noflow feldspar.later -> lithos.io;
-}
-
-claim layer_feldspar_later__lithos_magnetite {
-  noflow feldspar.later -> lithos.magnetite;
-}
-
-claim layer_feldspar_later__quartzite_emit {
-  noflow feldspar.later -> quartzite.emit;
-}
-
-claim layer_feldspar_later__quartzite_front {
-  noflow feldspar.later -> quartzite.front;
-}
-
-claim layer_feldspar_later__quartzite_mid {
-  noflow feldspar.later -> quartzite.mid;
-}
-
-claim layer_feldspar_later__quartzite_qz {
-  noflow feldspar.later -> quartzite.qz;
-}
-
-claim layer_feldspar_later__regolith_checkers {
-  noflow feldspar.later -> regolith.checkers;
-}
-
-claim layer_feldspar_later__regolith_lsp {
-  noflow feldspar.later -> regolith.lsp;
-}
-
-claim layer_feldspar_later__regolith_lti {
-  noflow feldspar.later -> regolith.lti;
-}
-
-claim layer_feldspar_later__regolith_network {
-  noflow feldspar.later -> regolith.network;
-}
-
-claim layer_feldspar_later__regolith_obligation {
-  noflow feldspar.later -> regolith.obligation;
-}
-
-claim layer_feldspar_later__regolith_profile {
-  noflow feldspar.later -> regolith.profile;
-}
-
-claim layer_feldspar_later__regolith_query {
-  noflow feldspar.later -> regolith.query;
-}
-
-claim layer_feldspar_later__regolith_scenario {
-  noflow feldspar.later -> regolith.scenario;
-}
-
-claim layer_feldspar_later__regolith_sched {
-  noflow feldspar.later -> regolith.sched;
-}
-
-claim layer_feldspar_later__regolith_tir {
-  noflow feldspar.later -> regolith.tir;
-}
-
-claim layer_feldspar_later__sim_renode {
-  noflow feldspar.later -> sim.renode;
-}
-
-claim layer_feldspar_later__sim_sim {
-  noflow feldspar.later -> sim.sim;
-}
-
-claim layer_feldspar_later__sim_verilator {
-  noflow feldspar.later -> sim.verilator;
-}
-
-claim layer_feldspar_net__cuprite_board {
-  noflow feldspar.net -> cuprite.board;
-}
-
-claim layer_feldspar_net__cuprite_cup {
-  noflow feldspar.net -> cuprite.cup;
-}
-
-claim layer_feldspar_net__cuprite_front {
-  noflow feldspar.net -> cuprite.front;
-}
-
-claim layer_feldspar_net__cuprite_interchange {
-  noflow feldspar.net -> cuprite.interchange;
-}
-
-claim layer_feldspar_net__cuprite_obligations {
-  noflow feldspar.net -> cuprite.obligations;
-}
-
-claim layer_feldspar_net__feldspar_later {
-  noflow feldspar.net -> feldspar.later;
-}
-
-claim layer_feldspar_net__feldspar_stats {
-  noflow feldspar.net -> feldspar.stats;
-}
-
-claim layer_feldspar_net__fluorite_product {
-  noflow feldspar.net -> fluorite.product;
-}
-
-claim layer_feldspar_net__galena_product {
-  noflow feldspar.net -> galena.product;
-}
-
-claim layer_feldspar_net__hematite_product {
-  noflow feldspar.net -> hematite.product;
-}
-
-claim layer_feldspar_net__lithos_io {
-  noflow feldspar.net -> lithos.io;
-}
-
-claim layer_feldspar_net__lithos_magnetite {
-  noflow feldspar.net -> lithos.magnetite;
-}
-
-claim layer_feldspar_net__quartzite_emit {
-  noflow feldspar.net -> quartzite.emit;
-}
-
-claim layer_feldspar_net__quartzite_front {
-  noflow feldspar.net -> quartzite.front;
-}
-
-claim layer_feldspar_net__quartzite_mid {
-  noflow feldspar.net -> quartzite.mid;
-}
-
-claim layer_feldspar_net__quartzite_qz {
-  noflow feldspar.net -> quartzite.qz;
-}
-
-claim layer_feldspar_net__regolith_checkers {
-  noflow feldspar.net -> regolith.checkers;
-}
-
-claim layer_feldspar_net__regolith_lsp {
-  noflow feldspar.net -> regolith.lsp;
-}
-
-claim layer_feldspar_net__regolith_lti {
-  noflow feldspar.net -> regolith.lti;
-}
-
-claim layer_feldspar_net__regolith_network {
-  noflow feldspar.net -> regolith.network;
-}
-
-claim layer_feldspar_net__regolith_obligation {
-  noflow feldspar.net -> regolith.obligation;
-}
-
-claim layer_feldspar_net__regolith_profile {
-  noflow feldspar.net -> regolith.profile;
-}
-
-claim layer_feldspar_net__regolith_query {
-  noflow feldspar.net -> regolith.query;
-}
-
-claim layer_feldspar_net__regolith_scenario {
-  noflow feldspar.net -> regolith.scenario;
-}
-
-claim layer_feldspar_net__regolith_sched {
-  noflow feldspar.net -> regolith.sched;
-}
-
-claim layer_feldspar_net__regolith_tir {
-  noflow feldspar.net -> regolith.tir;
-}
-
-claim layer_feldspar_net__sim_renode {
-  noflow feldspar.net -> sim.renode;
-}
-
-claim layer_feldspar_net__sim_sim {
-  noflow feldspar.net -> sim.sim;
-}
-
-claim layer_feldspar_net__sim_verilator {
-  noflow feldspar.net -> sim.verilator;
 }
 
 claim layer_feldspar_stats__cuprite_board {
@@ -2879,26 +1815,6 @@ claim layer_feldspar_stats__cuprite_interchange {
 
 claim layer_feldspar_stats__cuprite_obligations {
   noflow feldspar.stats -> cuprite.obligations;
-}
-
-claim layer_feldspar_stats__feldspar_later {
-  noflow feldspar.stats -> feldspar.later;
-}
-
-claim layer_feldspar_stats__feldspar_net {
-  noflow feldspar.stats -> feldspar.net;
-}
-
-claim layer_feldspar_stats__fluorite_product {
-  noflow feldspar.stats -> fluorite.product;
-}
-
-claim layer_feldspar_stats__galena_product {
-  noflow feldspar.stats -> galena.product;
-}
-
-claim layer_feldspar_stats__hematite_product {
-  noflow feldspar.stats -> hematite.product;
 }
 
 claim layer_feldspar_stats__lithos_io {
@@ -2927,10 +1843,6 @@ claim layer_feldspar_stats__quartzite_qz {
 
 claim layer_feldspar_stats__regolith_checkers {
   noflow feldspar.stats -> regolith.checkers;
-}
-
-claim layer_feldspar_stats__regolith_lsp {
-  noflow feldspar.stats -> regolith.lsp;
 }
 
 claim layer_feldspar_stats__regolith_lti {
@@ -2965,220 +1877,8 @@ claim layer_feldspar_stats__regolith_tir {
   noflow feldspar.stats -> regolith.tir;
 }
 
-claim layer_feldspar_stats__sim_renode {
-  noflow feldspar.stats -> sim.renode;
-}
-
 claim layer_feldspar_stats__sim_sim {
   noflow feldspar.stats -> sim.sim;
-}
-
-claim layer_feldspar_stats__sim_verilator {
-  noflow feldspar.stats -> sim.verilator;
-}
-
-claim layer_fluorite_product__cuprite_board {
-  noflow fluorite.product -> cuprite.board;
-}
-
-claim layer_fluorite_product__cuprite_cup {
-  noflow fluorite.product -> cuprite.cup;
-}
-
-claim layer_fluorite_product__cuprite_front {
-  noflow fluorite.product -> cuprite.front;
-}
-
-claim layer_fluorite_product__cuprite_interchange {
-  noflow fluorite.product -> cuprite.interchange;
-}
-
-claim layer_fluorite_product__cuprite_obligations {
-  noflow fluorite.product -> cuprite.obligations;
-}
-
-claim layer_fluorite_product__feldspar_later {
-  noflow fluorite.product -> feldspar.later;
-}
-
-claim layer_fluorite_product__feldspar_net {
-  noflow fluorite.product -> feldspar.net;
-}
-
-claim layer_fluorite_product__feldspar_stats {
-  noflow fluorite.product -> feldspar.stats;
-}
-
-claim layer_fluorite_product__galena_product {
-  noflow fluorite.product -> galena.product;
-}
-
-claim layer_fluorite_product__hematite_product {
-  noflow fluorite.product -> hematite.product;
-}
-
-claim layer_fluorite_product__quartzite_emit {
-  noflow fluorite.product -> quartzite.emit;
-}
-
-claim layer_fluorite_product__quartzite_front {
-  noflow fluorite.product -> quartzite.front;
-}
-
-claim layer_fluorite_product__quartzite_mid {
-  noflow fluorite.product -> quartzite.mid;
-}
-
-claim layer_fluorite_product__quartzite_qz {
-  noflow fluorite.product -> quartzite.qz;
-}
-
-claim layer_fluorite_product__sim_renode {
-  noflow fluorite.product -> sim.renode;
-}
-
-claim layer_fluorite_product__sim_sim {
-  noflow fluorite.product -> sim.sim;
-}
-
-claim layer_fluorite_product__sim_verilator {
-  noflow fluorite.product -> sim.verilator;
-}
-
-claim layer_galena_product__cuprite_board {
-  noflow galena.product -> cuprite.board;
-}
-
-claim layer_galena_product__cuprite_cup {
-  noflow galena.product -> cuprite.cup;
-}
-
-claim layer_galena_product__cuprite_front {
-  noflow galena.product -> cuprite.front;
-}
-
-claim layer_galena_product__cuprite_interchange {
-  noflow galena.product -> cuprite.interchange;
-}
-
-claim layer_galena_product__cuprite_obligations {
-  noflow galena.product -> cuprite.obligations;
-}
-
-claim layer_galena_product__feldspar_later {
-  noflow galena.product -> feldspar.later;
-}
-
-claim layer_galena_product__feldspar_net {
-  noflow galena.product -> feldspar.net;
-}
-
-claim layer_galena_product__feldspar_stats {
-  noflow galena.product -> feldspar.stats;
-}
-
-claim layer_galena_product__fluorite_product {
-  noflow galena.product -> fluorite.product;
-}
-
-claim layer_galena_product__hematite_product {
-  noflow galena.product -> hematite.product;
-}
-
-claim layer_galena_product__quartzite_emit {
-  noflow galena.product -> quartzite.emit;
-}
-
-claim layer_galena_product__quartzite_front {
-  noflow galena.product -> quartzite.front;
-}
-
-claim layer_galena_product__quartzite_mid {
-  noflow galena.product -> quartzite.mid;
-}
-
-claim layer_galena_product__quartzite_qz {
-  noflow galena.product -> quartzite.qz;
-}
-
-claim layer_galena_product__sim_renode {
-  noflow galena.product -> sim.renode;
-}
-
-claim layer_galena_product__sim_sim {
-  noflow galena.product -> sim.sim;
-}
-
-claim layer_galena_product__sim_verilator {
-  noflow galena.product -> sim.verilator;
-}
-
-claim layer_hematite_product__cuprite_board {
-  noflow hematite.product -> cuprite.board;
-}
-
-claim layer_hematite_product__cuprite_cup {
-  noflow hematite.product -> cuprite.cup;
-}
-
-claim layer_hematite_product__cuprite_front {
-  noflow hematite.product -> cuprite.front;
-}
-
-claim layer_hematite_product__cuprite_interchange {
-  noflow hematite.product -> cuprite.interchange;
-}
-
-claim layer_hematite_product__cuprite_obligations {
-  noflow hematite.product -> cuprite.obligations;
-}
-
-claim layer_hematite_product__feldspar_later {
-  noflow hematite.product -> feldspar.later;
-}
-
-claim layer_hematite_product__feldspar_net {
-  noflow hematite.product -> feldspar.net;
-}
-
-claim layer_hematite_product__feldspar_stats {
-  noflow hematite.product -> feldspar.stats;
-}
-
-claim layer_hematite_product__fluorite_product {
-  noflow hematite.product -> fluorite.product;
-}
-
-claim layer_hematite_product__galena_product {
-  noflow hematite.product -> galena.product;
-}
-
-claim layer_hematite_product__quartzite_emit {
-  noflow hematite.product -> quartzite.emit;
-}
-
-claim layer_hematite_product__quartzite_front {
-  noflow hematite.product -> quartzite.front;
-}
-
-claim layer_hematite_product__quartzite_mid {
-  noflow hematite.product -> quartzite.mid;
-}
-
-claim layer_hematite_product__quartzite_qz {
-  noflow hematite.product -> quartzite.qz;
-}
-
-claim layer_hematite_product__sim_renode {
-  noflow hematite.product -> sim.renode;
-}
-
-claim layer_hematite_product__sim_sim {
-  noflow hematite.product -> sim.sim;
-}
-
-claim layer_hematite_product__sim_verilator {
-  noflow hematite.product -> sim.verilator;
 }
 
 claim layer_lithos_cli__cuprite_board {
@@ -3201,28 +1901,8 @@ claim layer_lithos_cli__cuprite_obligations {
   noflow lithos.cli -> cuprite.obligations;
 }
 
-claim layer_lithos_cli__feldspar_later {
-  noflow lithos.cli -> feldspar.later;
-}
-
-claim layer_lithos_cli__feldspar_net {
-  noflow lithos.cli -> feldspar.net;
-}
-
 claim layer_lithos_cli__feldspar_stats {
   noflow lithos.cli -> feldspar.stats;
-}
-
-claim layer_lithos_cli__fluorite_product {
-  noflow lithos.cli -> fluorite.product;
-}
-
-claim layer_lithos_cli__galena_product {
-  noflow lithos.cli -> galena.product;
-}
-
-claim layer_lithos_cli__hematite_product {
-  noflow lithos.cli -> hematite.product;
 }
 
 claim layer_lithos_cli__lithos_conformance {
@@ -3245,16 +1925,8 @@ claim layer_lithos_cli__quartzite_qz {
   noflow lithos.cli -> quartzite.qz;
 }
 
-claim layer_lithos_cli__sim_renode {
-  noflow lithos.cli -> sim.renode;
-}
-
 claim layer_lithos_cli__sim_sim {
   noflow lithos.cli -> sim.sim;
-}
-
-claim layer_lithos_cli__sim_verilator {
-  noflow lithos.cli -> sim.verilator;
 }
 
 claim layer_lithos_conformance__cuprite_board {
@@ -3277,28 +1949,8 @@ claim layer_lithos_conformance__cuprite_obligations {
   noflow lithos.conformance -> cuprite.obligations;
 }
 
-claim layer_lithos_conformance__feldspar_later {
-  noflow lithos.conformance -> feldspar.later;
-}
-
-claim layer_lithos_conformance__feldspar_net {
-  noflow lithos.conformance -> feldspar.net;
-}
-
 claim layer_lithos_conformance__feldspar_stats {
   noflow lithos.conformance -> feldspar.stats;
-}
-
-claim layer_lithos_conformance__fluorite_product {
-  noflow lithos.conformance -> fluorite.product;
-}
-
-claim layer_lithos_conformance__galena_product {
-  noflow lithos.conformance -> galena.product;
-}
-
-claim layer_lithos_conformance__hematite_product {
-  noflow lithos.conformance -> hematite.product;
 }
 
 claim layer_lithos_conformance__lithos_cli {
@@ -3339,10 +1991,6 @@ claim layer_lithos_conformance__regolith_checkers {
 
 claim layer_lithos_conformance__regolith_hash {
   noflow lithos.conformance -> regolith.hash;
-}
-
-claim layer_lithos_conformance__regolith_lsp {
-  noflow lithos.conformance -> regolith.lsp;
 }
 
 claim layer_lithos_conformance__regolith_lti {
@@ -3413,16 +2061,8 @@ claim layer_lithos_conformance__regolith_units {
   noflow lithos.conformance -> regolith.units;
 }
 
-claim layer_lithos_conformance__sim_renode {
-  noflow lithos.conformance -> sim.renode;
-}
-
 claim layer_lithos_conformance__sim_sim {
   noflow lithos.conformance -> sim.sim;
-}
-
-claim layer_lithos_conformance__sim_verilator {
-  noflow lithos.conformance -> sim.verilator;
 }
 
 claim layer_lithos_io__lithos_magnetite {
@@ -3435,10 +2075,6 @@ claim layer_lithos_io__regolith_carry {
 
 claim layer_lithos_io__regolith_checkers {
   noflow lithos.io -> regolith.checkers;
-}
-
-claim layer_lithos_io__regolith_lsp {
-  noflow lithos.io -> regolith.lsp;
 }
 
 claim layer_lithos_io__regolith_lti {
@@ -3483,10 +2119,6 @@ claim layer_lithos_magnetite__regolith_checkers {
 
 claim layer_lithos_magnetite__regolith_hash {
   noflow lithos.magnetite -> regolith.hash;
-}
-
-claim layer_lithos_magnetite__regolith_lsp {
-  noflow lithos.magnetite -> regolith.lsp;
 }
 
 claim layer_lithos_magnetite__regolith_lti {
@@ -3585,40 +2217,12 @@ claim layer_quartzite_front__cuprite_obligations {
   noflow quartzite.front -> cuprite.obligations;
 }
 
-claim layer_quartzite_front__feldspar_later {
-  noflow quartzite.front -> feldspar.later;
-}
-
-claim layer_quartzite_front__feldspar_net {
-  noflow quartzite.front -> feldspar.net;
-}
-
 claim layer_quartzite_front__feldspar_stats {
   noflow quartzite.front -> feldspar.stats;
 }
 
-claim layer_quartzite_front__fluorite_product {
-  noflow quartzite.front -> fluorite.product;
-}
-
-claim layer_quartzite_front__galena_product {
-  noflow quartzite.front -> galena.product;
-}
-
-claim layer_quartzite_front__hematite_product {
-  noflow quartzite.front -> hematite.product;
-}
-
-claim layer_quartzite_front__sim_renode {
-  noflow quartzite.front -> sim.renode;
-}
-
 claim layer_quartzite_front__sim_sim {
   noflow quartzite.front -> sim.sim;
-}
-
-claim layer_quartzite_front__sim_verilator {
-  noflow quartzite.front -> sim.verilator;
 }
 
 claim layer_quartzite_mid__quartzite_front {
@@ -3693,22 +2297,6 @@ claim layer_regolith_hash__regolith_units {
   noflow regolith.hash -> regolith.units;
 }
 
-claim layer_regolith_lsp__lithos_io {
-  noflow regolith.lsp -> lithos.io;
-}
-
-claim layer_regolith_lsp__lithos_magnetite {
-  noflow regolith.lsp -> lithos.magnetite;
-}
-
-claim layer_regolith_lsp__regolith_obligation {
-  noflow regolith.lsp -> regolith.obligation;
-}
-
-claim layer_regolith_lsp__regolith_tir {
-  noflow regolith.lsp -> regolith.tir;
-}
-
 claim layer_regolith_lti__regolith_checkers {
   noflow regolith.lti -> regolith.checkers;
 }
@@ -3779,10 +2367,6 @@ claim layer_regolith_obligation__lithos_io {
 
 claim layer_regolith_obligation__lithos_magnetite {
   noflow regolith.obligation -> lithos.magnetite;
-}
-
-claim layer_regolith_obligation__regolith_lsp {
-  noflow regolith.obligation -> regolith.lsp;
 }
 
 claim layer_regolith_profile__regolith_carry {
@@ -4117,90 +2701,6 @@ claim layer_regolith_units__regolith_time {
   noflow regolith.units -> regolith.time;
 }
 
-claim layer_sim_renode__cuprite_board {
-  noflow sim.renode -> cuprite.board;
-}
-
-claim layer_sim_renode__cuprite_cup {
-  noflow sim.renode -> cuprite.cup;
-}
-
-claim layer_sim_renode__cuprite_front {
-  noflow sim.renode -> cuprite.front;
-}
-
-claim layer_sim_renode__cuprite_interchange {
-  noflow sim.renode -> cuprite.interchange;
-}
-
-claim layer_sim_renode__cuprite_obligations {
-  noflow sim.renode -> cuprite.obligations;
-}
-
-claim layer_sim_renode__feldspar_later {
-  noflow sim.renode -> feldspar.later;
-}
-
-claim layer_sim_renode__feldspar_net {
-  noflow sim.renode -> feldspar.net;
-}
-
-claim layer_sim_renode__feldspar_stats {
-  noflow sim.renode -> feldspar.stats;
-}
-
-claim layer_sim_renode__fluorite_product {
-  noflow sim.renode -> fluorite.product;
-}
-
-claim layer_sim_renode__galena_product {
-  noflow sim.renode -> galena.product;
-}
-
-claim layer_sim_renode__hematite_product {
-  noflow sim.renode -> hematite.product;
-}
-
-claim layer_sim_renode__lithos_io {
-  noflow sim.renode -> lithos.io;
-}
-
-claim layer_sim_renode__lithos_magnetite {
-  noflow sim.renode -> lithos.magnetite;
-}
-
-claim layer_sim_renode__quartzite_emit {
-  noflow sim.renode -> quartzite.emit;
-}
-
-claim layer_sim_renode__quartzite_front {
-  noflow sim.renode -> quartzite.front;
-}
-
-claim layer_sim_renode__quartzite_mid {
-  noflow sim.renode -> quartzite.mid;
-}
-
-claim layer_sim_renode__quartzite_qz {
-  noflow sim.renode -> quartzite.qz;
-}
-
-claim layer_sim_renode__regolith_lsp {
-  noflow sim.renode -> regolith.lsp;
-}
-
-claim layer_sim_renode__regolith_obligation {
-  noflow sim.renode -> regolith.obligation;
-}
-
-claim layer_sim_renode__sim_sim {
-  noflow sim.renode -> sim.sim;
-}
-
-claim layer_sim_renode__sim_verilator {
-  noflow sim.renode -> sim.verilator;
-}
-
 claim layer_sim_sim__cuprite_board {
   noflow sim.sim -> cuprite.board;
 }
@@ -4221,28 +2721,8 @@ claim layer_sim_sim__cuprite_obligations {
   noflow sim.sim -> cuprite.obligations;
 }
 
-claim layer_sim_sim__feldspar_later {
-  noflow sim.sim -> feldspar.later;
-}
-
-claim layer_sim_sim__feldspar_net {
-  noflow sim.sim -> feldspar.net;
-}
-
 claim layer_sim_sim__feldspar_stats {
   noflow sim.sim -> feldspar.stats;
-}
-
-claim layer_sim_sim__fluorite_product {
-  noflow sim.sim -> fluorite.product;
-}
-
-claim layer_sim_sim__galena_product {
-  noflow sim.sim -> galena.product;
-}
-
-claim layer_sim_sim__hematite_product {
-  noflow sim.sim -> hematite.product;
 }
 
 claim layer_sim_sim__lithos_io {
@@ -4269,102 +2749,6 @@ claim layer_sim_sim__quartzite_qz {
   noflow sim.sim -> quartzite.qz;
 }
 
-claim layer_sim_sim__regolith_lsp {
-  noflow sim.sim -> regolith.lsp;
-}
-
 claim layer_sim_sim__regolith_obligation {
   noflow sim.sim -> regolith.obligation;
-}
-
-claim layer_sim_sim__sim_renode {
-  noflow sim.sim -> sim.renode;
-}
-
-claim layer_sim_sim__sim_verilator {
-  noflow sim.sim -> sim.verilator;
-}
-
-claim layer_sim_verilator__cuprite_board {
-  noflow sim.verilator -> cuprite.board;
-}
-
-claim layer_sim_verilator__cuprite_cup {
-  noflow sim.verilator -> cuprite.cup;
-}
-
-claim layer_sim_verilator__cuprite_front {
-  noflow sim.verilator -> cuprite.front;
-}
-
-claim layer_sim_verilator__cuprite_interchange {
-  noflow sim.verilator -> cuprite.interchange;
-}
-
-claim layer_sim_verilator__cuprite_obligations {
-  noflow sim.verilator -> cuprite.obligations;
-}
-
-claim layer_sim_verilator__feldspar_later {
-  noflow sim.verilator -> feldspar.later;
-}
-
-claim layer_sim_verilator__feldspar_net {
-  noflow sim.verilator -> feldspar.net;
-}
-
-claim layer_sim_verilator__feldspar_stats {
-  noflow sim.verilator -> feldspar.stats;
-}
-
-claim layer_sim_verilator__fluorite_product {
-  noflow sim.verilator -> fluorite.product;
-}
-
-claim layer_sim_verilator__galena_product {
-  noflow sim.verilator -> galena.product;
-}
-
-claim layer_sim_verilator__hematite_product {
-  noflow sim.verilator -> hematite.product;
-}
-
-claim layer_sim_verilator__lithos_io {
-  noflow sim.verilator -> lithos.io;
-}
-
-claim layer_sim_verilator__lithos_magnetite {
-  noflow sim.verilator -> lithos.magnetite;
-}
-
-claim layer_sim_verilator__quartzite_emit {
-  noflow sim.verilator -> quartzite.emit;
-}
-
-claim layer_sim_verilator__quartzite_front {
-  noflow sim.verilator -> quartzite.front;
-}
-
-claim layer_sim_verilator__quartzite_mid {
-  noflow sim.verilator -> quartzite.mid;
-}
-
-claim layer_sim_verilator__quartzite_qz {
-  noflow sim.verilator -> quartzite.qz;
-}
-
-claim layer_sim_verilator__regolith_lsp {
-  noflow sim.verilator -> regolith.lsp;
-}
-
-claim layer_sim_verilator__regolith_obligation {
-  noflow sim.verilator -> regolith.obligation;
-}
-
-claim layer_sim_verilator__sim_renode {
-  noflow sim.verilator -> sim.renode;
-}
-
-claim layer_sim_verilator__sim_sim {
-  noflow sim.verilator -> sim.sim;
 }
