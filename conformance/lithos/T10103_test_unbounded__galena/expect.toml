@@ -1,0 +1,12 @@
+schema = 1
+code = "T10103"
+slug = "test_unbounded"
+emitter = "runner"
+stage = 1
+emitter_stage = 6
+[[refuse]]
+at = "src/main.gln:2:1"
+message_contains = ["toggles", "run length"]
+witness = {}
+[accept]
+allow = []
