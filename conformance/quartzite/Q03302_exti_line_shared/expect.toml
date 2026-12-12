@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03302_exti_line_shared/
+schema = 1
+code = "Q03302"
+slug = "exti_line_shared"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "5.2"
+message_contains = []

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q06104_clock_peripheral_limit_exceeded/
+schema = 1
+code = "Q06104"
+slug = "clock_peripheral_limit_exceeded"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:60"
+message_contains = ["ADC2", "limit"]
+witness = {}
+[accept]
+allow = []

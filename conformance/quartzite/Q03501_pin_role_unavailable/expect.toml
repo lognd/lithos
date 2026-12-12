@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03501_pin_role_unavailable/
+schema = 1
+code = "Q03501"
+slug = "pin_role_unavailable"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "16.1"
+message_contains = []

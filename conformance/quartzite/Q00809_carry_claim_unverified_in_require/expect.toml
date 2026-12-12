@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q00809_carry_claim_unverified_in_require/
+schema = 1
+code = "Q00809"
+slug = "carry_claim_unverified_in_require"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "27.6"
+message_contains = []
