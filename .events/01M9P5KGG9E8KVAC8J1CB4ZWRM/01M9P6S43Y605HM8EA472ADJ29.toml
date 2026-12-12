@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-12T22:43:02Z"
+digest = "1d840ef2d159e96abc7429a222b6ebdd5ea4a4ec5a0f7dd55a8cacfe61f78cab"
+exit_code = 0
+head = "58d221efa224dc74ca27291f1b58a9e80bdbc8eb"
+passed = true
+provider = "command"
+ref = "cargo run -q -p lithos-conformance -- lint conformance"
+size = 33614
+status = "measured"
+uri = "dir:.git/frob/artifacts/1d840ef2d159e96abc7429a222b6ebdd5ea4a4ec5a0f7dd55a8cacfe61f78cab"
+at = "2026-12-12T22:43:02Z"
+actor = "logandapp"
+rev = 1
