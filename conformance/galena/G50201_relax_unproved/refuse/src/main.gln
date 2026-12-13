@@ -6,5 +6,5 @@ module divx(a: u16, y: out u16) on sys {
     acc = a;                                  // loads every cycle
     if div_en { y_q = acc; }
     y = y_q;
-    relax 2cycles when div_en for path acc -> y_q;
+    require multicycle(acc -> y_q, 2cycles) when div_en;
 }

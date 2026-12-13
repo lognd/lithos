@@ -5,7 +5,7 @@ slug = "pwm_mode_runtime_change"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:10"
+at = "src/board.cup:6:10"
 message_contains = ["pwm_mode", "6x", "3x"]
 witness = { part = "drv" }
 [accept]

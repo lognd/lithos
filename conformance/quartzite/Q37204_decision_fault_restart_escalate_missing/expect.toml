@@ -5,7 +5,7 @@ slug = "decision_fault_restart_escalate_missing"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:2:63"
+at = "src/main.qz:2:67"
 message_contains = ["restart", "max"]
 witness = {}
 [accept]

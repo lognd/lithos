@@ -4,7 +4,7 @@ slug = "powerup_init_unsupported"
 emitter = "galena"
 stage = 9
 [[refuse]]
-at = "src/main.gln:2:23"
+at = "src/main.gln:2:30"
 message_contains = ["phase", "powerup_init"]
 witness = {}
 [accept]

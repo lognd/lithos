@@ -1,1 +1,1 @@
-// refuse/carries/foc_current_verilator_manifest.json: LoweringManifest@1 { profile: verilator, states: 2, delays: ignored }   (x_initial, comb_eval, engine_hash absent)
+// refuse/carries/foc_current_sim_manifest.json: LoweringManifest@1 { profile: galena, states: 2, delays: ignored }   (x_initial, comb_eval, engine_hash absent)

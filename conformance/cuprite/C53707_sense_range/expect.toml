@@ -5,7 +5,7 @@ slug = "sense_range"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:39"
+at = "src/board.cup:8:39"
 message_contains = ["i_a", "range"]
 witness = { chain = "i_a" }
 [accept]

@@ -5,7 +5,7 @@ slug = "ocp_deglitch_slow"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:12"
+at = "src/board.cup:9:10"
 message_contains = ["br", "t_sc_withstand"]
 witness = { bridge = "br" }
 [accept]

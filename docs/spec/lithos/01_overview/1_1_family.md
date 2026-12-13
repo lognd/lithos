@@ -24,7 +24,7 @@ Legend: join: read every product's results and write one ledger; ledger: the tab
 | Product | Binary | Code letter | What it is for | Specification |
 |---|---|---|---|---|
 | regolith | none (the `regolith-*` crates) | `R` | the shared kernel: the number model, units and kinds, the type spine, bands, the carry format and its hashes, the obligation spine and ledger join, checkers, the pinned numeric profile, the symbolic (`sym`) and linear-systems (`lti`) toolboxes, the diagnostic registry | [lithos chapter 4](../04_regolith/README.md); shared rules in [CANON](../registry/CANON.md) |
-| quartzite | `qz` | `Q` | firmware for microcontrollers: tasks with derived priorities, typed sensors and handles, budgets, supervision, persistent storage; emits C for the pinned C compiler | [quartzite](../../quartzite/README.md) |
+| quartzite | `qz` | `Q` | firmware for microcontrollers: tasks with derived priorities, typed sensors and handles, budgets, supervision, persistent storage; builds the image with its own backend and linker, no external compiler | [quartzite](../../quartzite/README.md) |
 | galena | `gln` | `G` | FPGA logic: clock domains are types, crossings are explicit primitives, register maps are one source; emits a normative galena IR and a SystemVerilog view; first-party open flow (Yosys, nextpnr, ecppack) for Lattice ECP5 | [galena](../../galena/README.md) |
 | cuprite | `cup` | `C` | board design: netlist, typed part facts (facets), rails, power modes, ERC obligations, sense chains, the board's plant for drives | [cuprite](../../cuprite/README.md) |
 | hematite | `hem` | `H` | mechanical design: datum skeletons bound to imported STEP bodies, tolerancing, fits, stacks, mates, heat paths, strength checks | [hematite](../../hematite/README.md) |

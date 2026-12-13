@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 [[refuse]]
 at = "src/board.cup:1:1"
-message_contains = ["ambient", "derating: none"]
-witness = { board = "t", what = "ambient" }
+message_contains = ["boundary", "derating: none"]
+witness = { board = "t", what = "boundary" }
 [accept]
 allow = []

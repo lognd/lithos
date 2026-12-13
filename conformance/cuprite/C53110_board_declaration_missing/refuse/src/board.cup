@@ -1,6 +1,7 @@
 board t rev a {
     derating: none;
+    layout: none source "case fixture";
     power_mode on { }
     part a: generic.gpio_out;
-    no_connect { a.o }
+    unused { a.o }: nc;
 }

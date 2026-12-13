@@ -5,7 +5,7 @@ slug = "path_ambiguous"
 emitter = "fluorite"
 stage = 5
 [[refuse]]
-at = "src/sys.flu:29:24"
+at = "src/sys.flu:29:27"
 message_contains = ["spl", "hdr", "2", "via"]
 witness = { from = "spl", to = "hdr", paths = "2" }
 [accept]

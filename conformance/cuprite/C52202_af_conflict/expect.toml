@@ -5,7 +5,7 @@ slug = "af_conflict"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:23"
+at = "src/board.cup:10:23"
 message_contains = ["i2c1.sda", "pb9", "pb7"]
 witness = { sig = "i2c1.sda" }
 [accept]

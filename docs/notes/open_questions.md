@@ -20,6 +20,21 @@ reverses it. Section 1 is what stays open for Logan. Cases the rows touch:
 | O6 | Move `regolith-sym` and `regolith-network` from toolchain 0.1 to 0.2 (the 0.0.x gate itself is decided, N14-L327) | Keep both in 0.1 unless the 0.0.x gate shows 0.1 cannot close; the symbolic library is a feature Logan asked for | Q-AP-8 |
 | O7 | Whether the U+T narrowing of "everything from a solver goes to a lockable artifact" and "total math in regolith, the rest in feldspar" are acceptable readings of Logan's words | Accept both; they were decided under standing delegation and never shown to him | history audit 5.4 |
 
+### Toolchain (2026-12-13; source [toolchain_design.md](toolchain_design.md) section 8)
+
+Not answered. The spec text of ticket PK3D574 depends on none of them: it holds the suggested default only where
+the default is "no change", and says "open" elsewhere.
+
+| # | question | suggested default (not decided) | spec text today |
+|---|---|---|---|
+| T1 | Speed gate: which cycle ratio of native code against gcc `-O2` hand C is acceptable for v0, and does a miss promote the `cc` backend or delay the release? | ratio 1.5 for v0, 1.2 at v0.5; a miss promotes `cc` behind the same `LIR@1 -> Obj@1` interface | no number; `cc` is a test oracle; quartzite 29.1 Stage 7 by tier says open |
+| T2 | May one explicit verb fetch pinned external tools from their publishers (FPGA flow, optional `cc`, probe tool)? It reverses "lithos downloads nothing" (U-D24) for that verb | no: nothing downloads; the FPGA flow stays a manual install | no downloading verb exists (lithos 10.2 Distribution unchanged) |
+| T3 | Flash: may `qz` link a probe library (probe-rs under its MIT arm) if its dependencies carry ISC, Zlib, BSD or Unicode terms, or must the probe tool stay an external process? | external, replaceable process; no licence allowance added | lithos 10.1 `qz flash`: separate process, nothing linked; 14.7.1 list unchanged |
+| T4 | May ATmega328P arrive after the Thumb slice, or is AVR needed in the first slice (which would mean a user-installed avr-gcc through `cc` for a while)? | after the Thumb slice (step T3 of the note) | both native backends are v0; their order is not stated |
+| T5 | Is emitted C a product feature (other architectures, users who read C, the exit path of lithos 1.6) or a test oracle only? | test oracle only | `cc` is test-only; lithos 1.6 and quartzite 29.2 mark the C exit path open |
+| T6 | Should cross-host identical image bytes become a stated guarantee once the chain is first-party? | not before it is measured (gate of step T4) | not claimed (quartzite 29.3, 29.5.2 LK7, lithos 13.10) |
+| T7 | Host simulation with no host C compiler makes the `LIR@1` interpreter the default `sim` engine (slower). Acceptable, with a host `cc` as an optional accelerator? | yes | not written: lithos 10.3 `host` still says "compiled for the host" (seam, ROWS-T) |
+
 ## 2. Decided (delegated decider unless marked owner)
 
 "Differs" marks a decision that is not the recommendation of the earlier list.

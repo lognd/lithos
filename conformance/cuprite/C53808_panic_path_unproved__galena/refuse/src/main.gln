@@ -1,4 +1,4 @@
-module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `role heartbeat` port: no counter
+module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{ role: .heartbeat }` port: no counter
     impl { gates = 0b01; }                       // hand PWM, `gates` bound to no gate net
 }
 // lithos release esc_f

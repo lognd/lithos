@@ -1,13 +1,14 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_in_rail;
   part u3: fx_load;
   part r1: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
   rail va from j1.vin { u1.vdd, r1.p1 }
   rail vb from j2.vin { u3.vdd }
   net sig: analog { r1.p2, u1.i }

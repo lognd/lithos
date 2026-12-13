@@ -5,9 +5,9 @@ Rule: spins in an interrupt context (15.1, 20.2). Layer: quartzite stage 3 (cont
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 fn settle() { var n: u8 = 0; loop { n +|= 1; if n == 200 { break; } } }
-interrupt fn on_edge() { settle(); }
+fn on_edge() inside interrupt { settle(); }
 rx_edge -> on_edge() budget 2us;
 ```
 Expected: `Q34002 effect_spins_in_interrupt` at `src/main.qz:3:26`.

@@ -5,7 +5,7 @@ slug = "dnc_connected"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:32"
+at = "src/board.cup:8:32"
 message_contains = ["dnc1", "Disconnect it"]
 witness = { pin = "dnc1", part = "u", net = "n" }
 [accept]

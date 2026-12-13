@@ -5,7 +5,7 @@ slug = "settle_window_no_trigger"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:5"
+at = "src/board.cup:14:5"
 message_contains = ["i_a", "bridge"]
 witness = { chain = "i_a" }
 [accept]

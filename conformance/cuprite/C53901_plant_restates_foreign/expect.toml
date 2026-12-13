@@ -5,7 +5,7 @@ slug = "plant_restates_foreign"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:100"
+at = "src/board.cup:12:100"
 message_contains = ["j_rotor", "hematite:arm.rotor.dynamics"]
 witness = { field = "inertia" }
 [accept]

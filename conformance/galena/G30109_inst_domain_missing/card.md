@@ -10,7 +10,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A59. `G30109
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 module blink(led: out bool) on sys {
-    state t: u24 wrap = 0;
+    state t: u24 = 0;
     t +%= 1;
     state led_r: bool = false; led_r = t.as_bits()[23:23].bool(); led = led_r;
 }
@@ -22,7 +22,7 @@ inst b = blink(led: board.led);              // two domains in the fabric, no `o
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 module blink(led: out bool) on sys {
-    state t: u24 wrap = 0;
+    state t: u24 = 0;
     t +%= 1;
     state led_r: bool = false; led_r = t.as_bits()[23:23].bool(); led = led_r;
 }

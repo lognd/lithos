@@ -4,7 +4,7 @@ slug = "adc_sequential_sampling"
 emitter = "galena"
 stage = 2
 [[refuse]]
-at = "src/main.gln:65:41"
+at = "src/main.gln:66:41"
 message_contains = ["adc0", "sequential"]
 witness = {}
 [accept]

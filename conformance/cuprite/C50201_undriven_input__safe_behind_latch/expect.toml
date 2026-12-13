@@ -5,7 +5,7 @@ slug = "undriven_input"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["heater_en", "firmware_absent"]
 witness = { net = "heater_en", case = "firmware_absent" }
 [accept]

@@ -6,7 +6,7 @@ emitter = "hematite"
 stage = 5
 [[refuse]]
 at = "src/t.hem:29:9"
-message_contains = ["limit_1", "lug", "+ transverse"]
+message_contains = ["limit_1", "lug", "face normal"]
 witness = { case = "limit_1", part = "lug", component = "1kN" }
 [accept]
 allow = []

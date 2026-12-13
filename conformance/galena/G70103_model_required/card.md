@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A74. `G70103
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module ctrl(bus: esc_f_bus.Axil, led: out bool) on sys {
-    regmap regs on bus { on_off: rw bool; }
+    regmap regs on bus { on_off: bool rw; }
     led = regs.on_off;
 }
 inst bus_link = esc_f_bus.link#(f_sck_max: 10MHz)(sck: board.bus_sck, cs_n: board.bus_cs_n, mosi: board.bus_mosi, miso: board.bus_miso) on sys;   // the 6.11.2 register-link slave
@@ -21,7 +21,7 @@ carry regmap = c.regs.schema();               // published: firmware reads this 
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module ctrl(bus: esc_f_bus.Axil, led: out bool) on sys {
-    regmap regs on bus { on_off: rw bool; }
+    regmap regs on bus { on_off: bool rw; }
     model { state on: bool = false; action set when regs.on_off.wr { on = regs.on_off.wr.data; } }
     impl refines model map { on = regs.on_off.value } { led = regs.on_off; }
 }

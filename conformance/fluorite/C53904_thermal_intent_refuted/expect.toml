@@ -6,7 +6,7 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/cool.flu:5:9"
-message_contains = ["cuprite:t.temp_assumed.q[0]", "drive"]
-witness = { row = "cuprite:t.temp_assumed.q[0]", state = "drive" }
+message_contains = ["cuprite:t.part_temp.q[0]", "drive"]
+witness = { row = "cuprite:t.part_temp.q[0]", state = "drive" }
 [accept]
 allow = []

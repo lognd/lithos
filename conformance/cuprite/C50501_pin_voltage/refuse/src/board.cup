@@ -1,11 +1,12 @@
 board esc_a rev r1 {
-  ambient { temp: -20degC..=50degC source "product spec 4.2" }
+  boundary { temp_amb: -20degC..=50degC source "product spec 4.2" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "events listed in supply_event"),
                                supply_event from tables.fx_events [load_dump_58v] }
-  ground gnd { vin.gnd, c_bus.p2 }
+  ref gnd: ground { vin.gnd, c_bus.p2 }
   rail vbus from vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }

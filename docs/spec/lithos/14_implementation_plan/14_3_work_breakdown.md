@@ -51,7 +51,7 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 | T20b | `cup`, `cuprite-front`, `cuprite-board`, `cuprite-obligations` | `cup check` | IC-TIR, IC-NET, IC-LEDGER, IC-RECORDS, IC-FRONTEND | 0.1 | T10 |
 | T21 | `qz`, `quartzite-front` | `qz` stages 0-2 | IC-TIR, IC-FRONTEND, IC-CARRY | 0.1 | T10 |
 | T22 | `quartzite-mid` | `qz` stages 3-6 | T21, IC-LTI, IC-NET, IC-SCHED, IC-QUERY, IC-LEDGER | 0.1 | T21 |
-| T23 | `quartzite-emit` | `qz build`, sim image | T22, IC-IO | 0.1 | T22 |
+| T23 | `quartzite-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit` | `qz build`, sim image | T22, IC-IO | 0.1 | T22 |
 | T24 | `lithos-sim` | `lithos-sim`, host backend, cosim master | IC-SCENARIO, IC-RNG, IC-RECORDS, IC-COSIM, IC-LTI, IC-NET, IC-CARRY, IC-BAND, IC-TIME | 0.1 | T34b, T14, T16b |
 | T25 | `lithos-sim-verilator`, `lithos-sim-renode` | backends | T24 shape, IC-COSIM | 0.2 verilator, 0.2 renode | T24 |
 | T26 | `gln`, `galena-front`, `galena-ir` | `gln check` | IC-TIR, IC-LEDGER, IC-LTI, IC-FRONTEND | 0.2 | T10 |
@@ -191,10 +191,10 @@ A task with `--` in the last column needs no frozen shape; every other task star
 - Read: [s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) (PWM and ADC takes), [s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md), [s13](../../quartzite/02_numerics_and_measurement/s13_time/00_13_time.md), [04 execution model](../../quartzite/04_execution_model/README.md) (s19-s26), [s30](../../quartzite/05_build_policy_and_semantics/s30_semantic_model.md), [s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md), [s35](../../quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md), [s40](../../quartzite/07_systems_and_kernel/s40_derived_linearization/00_intro.md); [CANON K2, K6, K9, K10, K16, K25, K29, K37](../registry/CANON.md).
 - Done when: every `conformance/quartzite/` case of stages 3-6 passes; the quartzite role cases pass (quartzite as K6a commit owner or prover: `C53701 settle_window`, `C53702 regen_latency`, `C53703 dead_time_short`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `F50607 speed_sync_refuted`, `T20202 commit_point_missing`); slice outputs 1 and 2 print their proof lines.
 
-### T23 quartzite back end and build (`quartzite-emit`)
-- Consumes: T22, IC-IO, the `cc` pin. Produces: `qz build`, image, `build_report`, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`. Tier 0.1. Starts after: the column of 14.3.2.
+### T23 quartzite back end and build (`quartzite-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit`)
+- Consumes: T22, IC-IO, IC-LIR, IC-OBJ (decision N14-L399; steps T0 to T4 of toolchain design note (`docs/notes/toolchain_design.md`) section 5, tests before code). Produces: `qz build`, image, `build_report`, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`. Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [s24](../../quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md), [s27](../../quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md), [s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) (stages 7-9), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md); [10 Tools](../10_tools/README.md) (CI recipe); [CANON K19, K20](../registry/CANON.md).
-- Done when: every `conformance/quartzite/` case of stages 8 and 9 passes; the `R26311 release_image_mismatch` case passes; the double-run gate holds on emitted C and images for one `cc` pin; parity `parity/quartzite` (the 11.12 quartzite GCC / Clang and rustc / Zig rows) at 100 percent.
+- Done when: every `conformance/quartzite/` case of stages 8 and 9 passes; the `R26311 release_image_mismatch` case passes; the `LIR@1` corpus (verifier rules LV1 to LV10, interpreter traces), the `mc` vectors (MC1, MC2) and the link cases of quartzite 29.5 exist and fail before backend code is written, then pass; the double-run gate holds on `LIR@1` text, `Obj@1` records and images; parity `parity/quartzite` (the 11.12 quartzite GCC / Clang and rustc / Zig rows) at 100 percent.
 
 ### T24 simulator (`lithos-sim`)
 - Consumes: IC-SCENARIO, IC-RNG, IC-RECORDS, IC-COSIM. Produces: `lithos-sim`, the `host` backend, the cosim master, `TestResult@2`, `Trace@1`. Tier 0.1. Starts after: the column of 14.3.2.
@@ -204,7 +204,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T25 external simulator adapters (`lithos-sim-verilator`, `lithos-sim-renode`)
 - Consumes: the T24 shape, IC-COSIM, the `[engines]` pins. Produces: the `verilator` (0.2), `renode` (0.2) and `target(<mcu>)` (0.2; the PIL runner over the debug-probe driver, lithos 10.3) backends. Starts after: the column of 14.3.2.
 - Read: [11 Testing](../11_testing/README.md) (backends, harness boundary); [10 Tools](../10_tools/README.md) (`[engines]`); [CANON K20](../registry/CANON.md).
-- Done when: the 11.12 quartzite Renode row passes; the Verilator corpus runs `twin(impl)` with `engine_hash` recorded on every result.
+- Done when: the 11.12 quartzite Renode row passes; the Verilator parity corpus (a test-only oracle, decision GA-55) agrees with the `galena` evaluator.
 
 ### T26 galena compiler front and IR (`gln`, `galena-front`, `galena-ir`)
 - Consumes: IC-TIR, IC-LEDGER, IC-LTI, IC-FRONTEND. Produces: `gln check`, `Interface@1`, `regmap`, `io_timing`, `clock_demands`, proofs. Tier 0.2. Starts after: the column of 14.3.2.

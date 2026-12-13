@@ -99,7 +99,7 @@ elab        := refuse_elab_empty | "#(" elab_arg ("," elab_arg)* [","] ")"      
 elab_arg    := LABEL (":" (type &("," | ")" | "where") | expr) | &"where") ["where" expr]   // a kindless parameter parses; stage 2 refuses it (`G20102 missing_width_kind`)
 type_params := ^"<" NAME [":" type] ("," NAME [":" type])* [","] ">"
 params      := "(" [param ("," param)* [","]] ")"
-param       := ".." [postfix] | refuse_underscore | !SUBJECT LABEL ":" type clause* &("," | ")") | arg
+param       := ".." [postfix] | refuse_underscore | !SUBJECT LABEL ":" type clause* [brace] &("," | ")") | arg   // `[brace]`: a port attribute record in a module parameter list (`hb: bool at async(hb) { role: .heartbeat }`, galena 6.3, GA-40); CST check 3 reads it as a record
 call_args   := refuse_arg_order | "(" [(parg ("," parg)* ("," narg)* | narg ("," narg)*) [","]] ")"   // positional first, then named
 arg         := narg | parg
 parg        := ".." !"=" [postfix] | !(!SUBJECT LABEL ":") (brace | value) clause*      // "..x" spread: positional, so written first
@@ -145,7 +145,7 @@ type_expr   := NAME type_args                           // a "<" tight after a w
 
 // ---- 5. Types ----
 type        := ["?"] type_post ["!" (type_post | "(" type_post ("|" type_post)+ ")" | "auto")]
-type_post   := type_prim ("at" (NAME | "async" "(" NAME ")") | "in" "frame" "." NAME | "+/-" ("auto" | unary) | "@" range)*
+type_post   := type_prim ("at" ("async" "(" NAME ")" | NAME) | "in" "frame" "." NAME | "+/-" ("auto" | unary) | "@" range)*   // `async(..)` is tried before `NAME` (ordered choice): with `NAME` first, `at async` took `async` as a domain name
 type_prim   := refuse_unit_parens | "[" UNIT_EXPR "]" type_args | "[" [expr] "]" type_prim | "&" ["mut"] type_prim | qualifier type_prim
              | "(" type ")" | "void" | path [type_args]
 qualifier   := <QUAL> &/\s*[A-Za-z\[&(?]/

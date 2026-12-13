@@ -5,7 +5,7 @@ slug = "recovery_pulse_out_of_band"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:38"
+at = "src/board.cup:9:119"
 message_contains = ["drv", "t_rst", "8us..=40us"]
 witness = { part = "drv", t = "50us", band = "8us..=40us" }
 [accept]

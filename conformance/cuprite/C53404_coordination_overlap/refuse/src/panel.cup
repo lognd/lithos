@@ -1,11 +1,12 @@
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_cb_1p_main;
   part q2: fx_cb_1p_slow;
   net l1: analog { x1.l1, q1.line }
   net bus1: analog { q1.load, q2.line }
-  no_connect { x1.l2, x1.l3, x1.n, q2.load }
+  unused { x1.l2, x1.l3, x1.n, q2.load }: nc;
 }

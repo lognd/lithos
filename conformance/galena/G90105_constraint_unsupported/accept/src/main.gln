@@ -1,5 +1,4 @@
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    led: out bool io_standard lvcmos33 drive 8mA,
-    source "blink ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    led: out bool { io_standard: .lvcmos33, drive: 8mA },
+} source "blink ICD r1";

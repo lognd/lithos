@@ -5,7 +5,7 @@ slug = "reverse_polarity"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["reverse", "vin"]
 witness = { event = "reverse", port = "vin" }
 [accept]

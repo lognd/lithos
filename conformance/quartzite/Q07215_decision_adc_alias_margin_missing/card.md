@@ -6,7 +6,7 @@ Rule: alias check with no alias_margin clause while policy.adc.alias_margin is u
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
-sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz;
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz);
 ```
 Expected: `Q07215 decision_adc_alias_margin_missing` at `src/main.qz:2:1`.
 

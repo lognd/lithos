@@ -15,17 +15,17 @@ Shared fixtures. "The fabric fixture" is a second source file `src/fabric.gln` h
 - Evidence: (no mined commit; rule from 6.2, No width inference).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module scale(x: q<3,12>, y: out q<2,8>) on sys side controller {
-    let acc = x * x;                          // q<6,24>
-    y = acc.to(q<2,8>, .sat);                 // round argument missing
+module scale(x: sq<3,12>, y: out sq<2,8>) on sys side controller {
+    let acc = x * x;                          // sq<6,24>
+    y = acc.to(sq<2,8>, .sat);                 // round argument missing
 }
 ```
 - Expected: `G22301 fixed_point_rounding_missing`, layer galena stage 2 (types), emitter `galena`, at `src/main.gln:3:9`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module scale(x: q<3,12>, y: out q<2,8>) on sys side controller {
-    let acc = x * x;                          // q<6,24>
-    y = acc.to(q<2,8>, .sat, .round_half_even);
+module scale(x: sq<3,12>, y: out sq<2,8>) on sys side controller {
+    let acc = x * x;                          // sq<6,24>
+    y = acc.to(sq<2,8>, .sat, .round_half_even);
 }
 ```
 - Why better: The rounding direction sets the DC bias of every narrowed sample; naming it makes the bias a reviewed choice instead of a tool default.
@@ -121,8 +121,8 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module timer(bus: Apb3, top_hit: out event<sys>) on sys {
-    regmap regs on bus { top: rw u16; }
-    impl { state cnt: u16 wrap = 0; cnt +%= 1; }
+    regmap regs on bus { top: u16 rw; }
+    impl { state cnt: u16 = 0; cnt +%= 1; }
     top_hit = cnt == regs.top;                // regs.top writable without a commit
 }
 ```
@@ -130,8 +130,8 @@ module timer(bus: Apb3, top_hit: out event<sys>) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module timer(bus: Apb3, top_hit: out event<sys>) on sys {
-    regmap regs on bus { top: rw u16 commit at top_hit; }
-    impl { state cnt: u16 wrap = 0; cnt +%= 1; }
+    regmap regs on bus { top: u16 rw commit at top_hit; }
+    impl { state cnt: u16 = 0; cnt +%= 1; }
     top_hit = cnt == regs.top;                // regs.top loads only at top_hit
 }
 ```
@@ -158,8 +158,8 @@ allow = []
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: rw q<4,12> commit at step_done group g1;
-        ki: rw q<4,12> commit at cap_evt group g1;   // same group, other event and domain
+        kp: sq<4,12> rw commit at step_done group g1;
+        ki: sq<4,12> rw commit at cap_evt group g1;   // same group, other event and domain
     }
 }
 ```
@@ -169,8 +169,8 @@ module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sy
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: rw q<4,12> commit at step_done group g1;
-        ki: rw q<4,12> commit at step_done group g1;
+        kp: sq<4,12> rw commit at step_done group g1;
+        ki: sq<4,12> rw commit at step_done group g1;
     }
 }
 ```
@@ -195,16 +195,16 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, rule L3).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 100ns, num: q<5,18>, schedule: serial(macs: 1), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 100ns, num: sq<5,18>, schedule: serial(macs: 1), modes: table)
     encloses within(derived);
 ```
 - Fixtures: `refuse/carries/cuprite_esc_f_drive_a_fit2.json` (`Plant@1`, `Fit@1`); `step_dom` at 100 MHz.
-- Expected: `G50301 solver_step_overrun`, layer galena stage 5 (solver lowering budget), emitter `galena`, at `src/main.gln:2:85`.
+- Expected: `G50301 solver_step_overrun`, layer galena stage 5 (solver lowering budget), emitter `galena`, at `src/main.gln:2:86`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Why better: A solver that overruns its step silently stretches simulated time; checking latency against `ts.cycles_in(step_dom, .down)` refuses it at build.
@@ -216,7 +216,7 @@ slug = "solver_step_overrun"
 emitter = "galena"
 stage = 5
 [[refuse]]
-at = "src/main.gln:2:85"
+at = "src/main.gln:2:86"
 message_contains = ["latency", "ts"]
 witness = { latency_cycles = "40", budget_cycles = "10" }
 [accept]
@@ -229,7 +229,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
-    impl { state count: u16 wrap = 0; count +%= 1;
+    impl { state count: u16 = 0; count +%= 1;
            out_a = count < duty; }           // comparator straight to the pin
 }
 ```
@@ -237,7 +237,7 @@ module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
-    impl { state count: u16 wrap = 0; count +%= 1;
+    impl { state count: u16 = 0; count +%= 1;
            state out_q: bool = false; out_q = count < duty; out_a = out_q; }
 }
 ```
@@ -262,15 +262,15 @@ allow = []
 - Evidence: [A] chmousset/hmmc@51fbd17 (a float-to-fixed range formula was wrong and was corrected with added asserts; Q-format range bookkeeping by hand fails).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module integ(e: q<3,12>, step_done: event<sys>, y: out q<4,12>) on sys side controller {
-    model { state acc: q<4,12> = 0; action step when step_done { acc = acc + e; } }   // unbounded sum
+module integ(e: sq<3,12>, step_done: event<sys>, y: out sq<4,12>) on sys side controller {
+    model { state acc: sq<4,12> = 0; action step when step_done { acc = acc + e; } }   // unbounded sum
 }
 ```
-- Expected: `G60401 range_unprovable`, layer galena stage 6 (interval widths), emitter `galena`, at `src/main.gln:2:66`.
+- Expected: `G60401 range_unprovable`, layer galena stage 6 (interval widths), emitter `galena`, at `src/main.gln:2:67`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module integ(e: q<3,12>, step_done: event<sys>, y: out q<4,12>) on sys side controller {
-    model { state acc: q<4,12> = 0 sat(-8.0, 8.0); action step when step_done { acc = (acc + e).to(q<4,12>, .sat, .trunc); } }
+module integ(e: sq<3,12>, step_done: event<sys>, y: out sq<4,12>) on sys side controller {
+    model { state acc: sq<4,12> = 0 sat(-8.0, 8.0); action step when step_done { acc = (acc + e).to(sq<4,12>, .sat, .trunc); } }
 }
 ```
 - Why better: The width is either proved from intervals or the compiler names the sufficient width; nothing is guessed.
@@ -282,7 +282,7 @@ slug = "range_unprovable"
 emitter = "galena"
 stage = 6
 [[refuse]]
-at = "src/main.gln:2:66"
+at = "src/main.gln:2:67"
 message_contains = ["acc", "width"]
 witness = {}
 [accept]
@@ -294,16 +294,16 @@ allow = []
 - Evidence: [B] Typhoon HIL documentation, FAQ on the simulation time step (N > 10 acceptable, N > 100 high fidelity).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 10us, num: q<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 10us, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Fixtures: as `G50301 solver_step_overrun`, controller carrier 20 kHz.
 - Expected: `G60402 step_too_coarse`, layer galena stage 6 (solver lowering, carrier/step ratio), emitter `galena`, at `src/main.gln:2:60`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<q<3,12>, 3>) on step_dom side plant
-    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)
+module pmsm_plant(gates: bits<6> at cap_dom, i_abc: out vec<sq<3,12>, 3>) on step_dom side plant
+    lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
     encloses within(derived);
 ```
 - Why better: Below ten steps per carrier period the rig cannot represent the switching ripple the controller is tested against.
@@ -362,7 +362,7 @@ allow = []
 - Evidence: (no mined commit; rule from 6.9, Build profiles, and CANON K26).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module top(bus: esc_f_bus.Axil, hb: bool at async(hb) role heartbeat, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b), adc_miso: bool at async(adc_miso)) on sys {   // profile release (the default)
+module top(bus: esc_f_bus.Axil, hb: bool at async(hb) { role: .heartbeat }, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b), adc_miso: bool at async(adc_miso)) on sys {   // profile release (the default)
     inst ctl   = foc_current(bus: bus, hb: hb, enc_a: enc_a, enc_b: enc_b, adc_miso: adc_miso);
     inst plant = pmsm_plant(gates: ctl.gates, brake: ctl.brake);   // rig plant in a release module
 }
@@ -370,7 +370,7 @@ module top(bus: esc_f_bus.Axil, hb: bool at async(hb) role heartbeat, enc_a: boo
 - Expected: `G70201 rig_logic_in_release`, layer galena stage 7 (build profiles), emitter `galena`, at `src/main.gln:3:18`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-profile test_rig { module rig_top(bus: esc_f_bus.Axil, hb: bool at async(hb) role heartbeat, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b), adc_miso: bool at async(adc_miso)) on sys { inst ctl = foc_current(bus: bus, hb: hb, enc_a: enc_a, enc_b: enc_b, adc_miso: adc_miso); inst plant = pmsm_plant(gates: ctl.gates, brake: ctl.brake); } }
+profile test_rig { module rig_top(bus: esc_f_bus.Axil, hb: bool at async(hb) { role: .heartbeat }, enc_a: bool at async(enc_a), enc_b: bool at async(enc_b), adc_miso: bool at async(adc_miso)) on sys { inst ctl = foc_current(bus: bus, hb: hb, enc_a: enc_a, enc_b: enc_b, adc_miso: adc_miso); inst plant = pmsm_plant(gates: ctl.gates, brake: ctl.brake); } }
 ```
 - Why better: A release image hash that contains rig logic would ship a simulated plant inside a real drive; the profile is a manifest field, so the refusal is mechanical.
 - Test stanza (`conformance/galena/G70201_rig_logic_in_release/expect.toml`):
@@ -394,8 +394,8 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
-module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: rw uq<0,16> commit at pwm.valley reset_on wd.trip; }
+module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: false);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: true);
@@ -408,9 +408,9 @@ module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: rw uq<0,16> commit at pwm.valley reset_on wd.trip;
-                         enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+                         enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: regs.enable == .enabled);
@@ -440,11 +440,11 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module loop1(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
-    model { state integ: q<8,12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
+    model { state integ: sq<8,12> = 0 sat(-4.0, 4.0); action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..; no reset_on wd.trip, no hold
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(uq<0,16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
@@ -455,11 +455,11 @@ module loop1(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module loop1(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
-    model { state integ: q<8,12> = 0 reset_on [wd.trip] sat(-4.0, 4.0); action hold when wd.trip or regs.enable != .enabled { integ = 0.0; } action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..
+    model { state integ: sq<8,12> = 0 reset_on [wd.trip] sat(-4.0, 4.0); action hold when wd.trip or regs.enable != .enabled { integ = 0.0; } action step when pwm.valley and regs.enable == .enabled and not wd.trip { } }   // ..
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: integ.to(uq<0,16>, .sat, .trunc), kill: wd.trip, enable: regs.enable == .enabled);
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
@@ -487,7 +487,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
-fabric { clocks: { sys: board.osc buffer global }, reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles }, target: lattice.ecp5@0 }
+fabric { clocks: { sys: { from: board.osc, buffer: .global } }, reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } }, target: lattice.ecp5@0 }
 module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }
 ```
 - Fixtures: `refuse/carries/cuprite_esc_f_r1_board_netlist.json` whose clock-role net `osc` has no frequency band; `accept/carries/` holds the same carry with `osc` at `100MHz +/- 50ppm` (the source is unchanged: the band is the board fact, never authored in galena).
@@ -495,7 +495,7 @@ module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
-fabric { clocks: { sys: board.osc buffer global }, reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles }, target: lattice.ecp5@0 }
+fabric { clocks: { sys: { from: board.osc, buffer: .global } }, reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } }, target: lattice.ecp5@0 }
 module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }   // the accept board_netlist gives osc the band 100MHz +/- 50ppm
 ```
 - Why better: Dividers and dead-time cycle counts derive from a frequency band; with no band there is no conservative rounding to do, so the build stops.
@@ -517,15 +517,15 @@ allow = []
 ### A15. `C53701 settle_window`
 - Bug class: A duty clamp that leaves the low-side ADC window shorter than the sense chain needs.
 - Evidence: (no mined commit; rule from 6.11.1.2, 6.11.3 step 4, and CANON K2).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 46 replaced by:
 ```galena
-        duty_lim:       rw uq<0,16> in 0.0..=0.95 = 0.88 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
+        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.95 commit at pwm.valley reset_on wd.trip;   // authored range 0..=0.95
 ```
 - Fixtures: cuprite `esc_f` rows: `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`, `t_valid.hi` 2.26 us; `board.i_a.t_sample` 0.5 us.
-- Expected: `C53701 settle_window`, layer galena stage 7, prover of the CANON K2 row (RTL PWM), emitter `galena`, at `src/main.gln:45:37`.
-- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 45 is:
+- Expected: `C53701 settle_window`, layer galena stage 7, prover of the CANON K2 row (RTL PWM), emitter `galena`, at `src/main.gln:46:44`.
+- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 46 is:
 ```galena
-        duty_lim:       rw uq<0,16> in 0.0..=0.88 = 0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
+        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
 ```
 - Why better: The clamp that firmware or fabric enforces is checked against the board's settling numbers, so a duty range that blinds the current sensor is refused before it is measured as noise.
 - Test stanza (`conformance/galena/C53701_settle_window/expect.toml`):
@@ -537,7 +537,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 7
 [[refuse]]
-at = "src/main.gln:45:37"
+at = "src/main.gln:46:44"
 message_contains = ["duty_lim", "window"]
 witness = { window = "1.136us", needed = "2.76us" }
 [accept]
@@ -547,13 +547,13 @@ allow = []
 ### A16. `C53703 dead_time_short`
 - Bug class: Fabric dead time shorter than the gate driver and FET corners require (brake chopper included).
 - Evidence: [A] odriverobotics/ODrive@1734f86 and @f3a484d (brake-resistor dead-time violation check and a polarity bug on the chopper leg).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 99 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 100 replaced by:
 ```galena
         inst br_b = std.half_bridge#(carrier: pwm, dead_time: 20ns, off_level: .low)(duty: regs.brake_duty, kill: wd.trip, enable: regs.enable == .enabled);
 ```
 - Fixtures: cuprite row `cuprite:esc_f.brake_a.dead_time` with `bounds` and `board.drv_b.driver_config` (`DriverConfig@1`).
-- Expected: `C53703 dead_time_short`, layer galena stage 7, prover of the CANON K6b row (RTL PWM), emitter `galena`, at `src/main.gln:99:52`.
-- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 99 is:
+- Expected: `C53703 dead_time_short`, layer galena stage 7, prover of the CANON K6b row (RTL PWM), emitter `galena`, at `src/main.gln:100:52`.
+- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 100 is:
 ```galena
         inst br_b = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.brake_duty, kill: wd.trip, enable: regs.enable == .enabled);
 ```
@@ -567,7 +567,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 7
 [[refuse]]
-at = "src/main.gln:99:52"
+at = "src/main.gln:100:52"
 message_contains = ["brake_a", "t_dead_ctl"]
 witness = { t_dead_ctl_lo = "26.9985ns" }
 [accept]
@@ -577,13 +577,13 @@ allow = []
 ### A17. `C53807 panic_path_slow`
 - Bug class: A heartbeat watchdog too slow to switch the bridge off within the board's bound.
 - Evidence: (no mined commit; rule from 6.11.1.2, 6.11.1.4 and CANON K37).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 64 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 65 replaced by:
 ```galena
         inst wd   = std.heartbeat_watchdog#(t_wd: 900_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);   // 9 ms at 100 MHz
 ```
 - Fixtures: cuprite `esc_f` CU-B2 rows: `t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms; both `carries.toml` hold the row-2 `proofs` record of A12.
-- Expected: `C53807 panic_path_slow`, layer galena stage 7, prover of CU-B2 row 1 (CANON K37, RTL PWM), emitter `galena`, at `src/main.gln:64:45`.
-- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 64 is:
+- Expected: `C53807 panic_path_slow`, layer galena stage 7, prover of CU-B2 row 1 (CANON K37, RTL PWM), emitter `galena`, at `src/main.gln:65:45`.
+- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 65 is:
 ```galena
         inst wd   = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
 ```
@@ -597,7 +597,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 7
 [[refuse]]
-at = "src/main.gln:64:45"
+at = "src/main.gln:65:45"
 message_contains = ["t_bridge_off_max", "t_trip"]
 witness = { lhs = "11.15048ms", bound = "8ms" }
 [accept]
@@ -609,7 +609,7 @@ allow = []
 - Evidence: (no mined commit; rule from 6.11.1.2 and CANON K37).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `role heartbeat` port: no counter
+module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{ role: .heartbeat }` port: no counter
     impl { gates = 0b01; }                       // hand PWM, `gates` bound to no gate net
 }
 // lithos release esc_f
@@ -620,9 +620,9 @@ module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `r
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: rw uq<0,16> commit at pwm.valley reset_on wd.trip;
-                         enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+                         enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: regs.enable == .enabled);
@@ -662,9 +662,9 @@ module bridge(gates: out bits<2>) on sys side controller {
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: rw uq<0,16> commit at pwm.valley reset_on wd.trip;
-                         enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+                         enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: regs.enable == .enabled);
@@ -732,14 +732,14 @@ allow = []
 ### A21. `T20202 commit_point_missing`
 - Bug class: A PWM duty register applied mid-period (no commit event).
 - Evidence: [A] lowRISC/opentitan@b2a422bb (a new duty could land mid-pulse; fixed by switching only at a legal boundary).
-- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 176), with line 45 replaced by:
+- Naive galena (`refuse/src/main.gln`): the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (its line 1, `use cuprite:esc_f@r1.board_netlist as board;`, through the closing `}` of test `trip_holds_through_bus_and_reset_faults`, line 177), with line 46 replaced by:
 ```galena
-        duty_lim:       rw uq<0,16> in 0.0..=0.88 = 0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
+        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 reset_on wd.trip;   // no commit at: read by the periodic duty: inputs of std.half_bridge
 ```
-- Expected: `T20202 commit_point_missing`, layer galena stage 2 (commit holds, cross-product rule), emitter `galena`, at `src/main.gln:45:9`.
-- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 45 is:
+- Expected: `T20202 commit_point_missing`, layer galena stage 2 (commit holds, cross-product rule), emitter `galena`, at `src/main.gln:46:9`.
+- Correct galena (`accept/src/main.gln`): the same release half as printed in 6.11.2, whose line 46 is:
 ```galena
-        duty_lim:       rw uq<0,16> in 0.0..=0.88 = 0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
+        duty_lim:       uq<0,16> rw = 0.88 in 0.0..=0.88 commit at pwm.valley reset_on wd.trip;   // authored range: the K2 clamp (6.11.3 step 4)
 ```
 - Why better: The commit event is a declared fact of the field, so the holding register and its crossing are derived and the duty changes only at the valley.
 - Test stanza (`conformance/galena/T20202_commit_point_missing/expect.toml`):
@@ -750,7 +750,7 @@ slug = "commit_point_missing"
 emitter = "galena"
 stage = 2
 [[refuse]]
-at = "src/main.gln:45:9"
+at = "src/main.gln:46:9"
 message_contains = ["duty_lim", "commit at pwm.valley"]
 witness = {}
 [accept]
@@ -820,12 +820,12 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Relation row).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-impl refines model map { integ_q = acc_q.to(q<8,12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`
+impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..; test `b2b` runs it at `twin(impl)`; the model's `step` narrows `integ_q` with `.round_half_even`
 ```
 - Expected: `G70101 refines_counterexample`, layer galena stage 7 (refinement), emitter `galena`, at `src/main.gln:1:1`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-impl refines model map { integ_q = acc_q.to(q<8,12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does
+impl refines model map { integ_q = acc_q.to(sq<8,12>, .check, .round_half_even) } { }   // ..; the map narrows as the model's `step` does
 ```
 - Why better: Fixed-point values at mapped points must match exactly; a mismatch is a real disagreement, not tolerance noise.
 - Test stanza (`conformance/galena/G70101_refines_counterexample__fixed_point/expect.toml`):
@@ -850,12 +850,12 @@ allow = []
 - Evidence: (no mined commit; rule from 6.9, Backend semantic profile).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-// refuse/carries/foc_current_verilator_manifest.json: LoweringManifest@1 { profile: verilator, states: 2, delays: ignored }   (x_initial, comb_eval, engine_hash absent)
+// refuse/carries/foc_current_sim_manifest.json: LoweringManifest@1 { profile: galena, states: 2, delays: ignored }   (x_initial, comb_eval, engine_hash absent)
 ```
-- Expected: `T50805 lowering_field_missing`, layer galena run manifest (`LoweringManifest@1`), emitter `galena`, at `src/main.gln:1:56`.
+- Expected: `T50805 lowering_field_missing`, layer galena run manifest (`LoweringManifest@1`), emitter `galena`, at `src/main.gln:1:50`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-// LoweringManifest@1 { profile: verilator, states: 2, x_assign, x_initial: random(seed), delays: ignored, specify: ignored, comb_eval: synthesis, engine_hash }
+// LoweringManifest@1 { profile: galena, states: 2, x_assign, x_initial: random(seed), delays: ignored, specify: ignored, comb_eval: synthesis, engine_hash }
 ```
 - Why better: A result whose semantics are not recorded cannot be compared or re-run; the manifest makes the backend's assumptions part of the evidence.
 - Test stanza (`conformance/galena/T50805_lowering_field_missing/expect.toml`):
@@ -867,7 +867,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 8
 [[refuse]]
-at = "src/main.gln:1:56"
+at = "src/main.gln:1:50"
 message_contains = ["x_initial", "LoweringManifest@1"]
 witness = {}
 [accept]
@@ -887,7 +887,7 @@ module foc_current() on sys side controller {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module foc_current() on sys side controller {
-    impl refines model within(derived) map { integ_q = acc_q.to(q<8,12>, .check, .trunc) } { }   // ..
+    impl refines model within(derived) map { integ_q = acc_q.to(sq<8,12>, .check, .trunc) } { }   // ..
 }
 ```
 - Why better: A controller is checked as refining its model and a plant solver as enclosing its dynamics; mixing them inverts the soundness direction.
@@ -918,7 +918,7 @@ impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 - Expected: `R26324 eps_unaccounted`, layer relation check (6.4 rule R2), emitter `kernel(relation_check)`, at `src/main.gln:2:20`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-unmodelled q_eps { q_round: add_out on i_d = derived source("q<3,12> lsb of acc_d") retire: proof }
+unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 ```
 - Why better: Every tolerance is a list of named, sourced, retirable terms; an empty eps would be an unexplained number.
@@ -1001,13 +1001,13 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, and CANON K1, K7).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_a#fit=3) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)   // fit 3 adds the chopper modes
+lower plant(cuprite:esc_f.drive_a#fit=3) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)   // fit 3 adds the chopper modes
 ```
 - Fixtures: `Fit@1` generation 3 of `cuprite:esc_f.drive_a.fit` with a mode set that differs from generation 2.
 - Expected: `R26329 structure_change_in_fit_chain`, layer fit chain check (CANON K1, K7), emitter `kernel(ledger_join)`, at `src/main.gln:1:34`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject
+lower plant(cuprite:esc_f.drive_brake#fit=1) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)   // new structure = new subject
 ```
 - Why better: A fit can tighten numbers inside a fixed structure; a structural change is a new plant, so old evidence cannot silently carry over.
 - Test stanza (`conformance/lithos/R26329_structure_change_in_fit_chain/expect.toml`):
@@ -1031,12 +1031,12 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Plant-solver lowering, and CANON K7).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)
+lower plant(cuprite:esc_f.drive_a) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
 ```
 - Expected: `R26332 fit_unpinned`, layer carry read check (CANON K7), emitter `kernel(carry_io)`, at `src/main.gln:1:13`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: q<5,18>, schedule: serial(macs: 2), modes: table)
+lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(ts: 500ns, num: sq<5,18>, schedule: serial(macs: 2), modes: table)
 ```
 - Why better: A rig built against an unpinned fit changes when someone re-identifies the motor; pinning makes the change one reviewed line.
 - Test stanza (`conformance/lithos/R26332_fit_unpinned/expect.toml`):
@@ -1537,7 +1537,7 @@ allow = []
 - Evidence: (no mined commit; rule from 6.6)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
+module mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     y.data @ 2 = p @ 1 + c.data @ 0;          // operands at stages 1 and 0
 }
@@ -1545,7 +1545,7 @@ pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on 
 - Expected: `G22201 stage_mismatch`, layer galena stage 2 (pipes), emitter `galena`, at `src/main.gln:3:26`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
+module mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;                  // carried to stage 1 beside p
     y.data @ 2 = p @ 1 + c1 @ 1;
@@ -1572,17 +1572,17 @@ allow = []
 - Evidence: (no mined commit; rule from 6.6)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
+module mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 2 ii 1 {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;
     let s @ 2 = p @ 1 + c1 @ 1;
     y.data @ 3 = s @ 2;                       // output at stage 3
 }
 ```
-- Expected: `G22202 latency_mismatch`, layer galena stage 2 (pipes), emitter `galena`, at `src/main.gln:1:85`.
+- Expected: `G22202 latency_mismatch`, layer galena stage 2 (pipes), emitter `galena`, at `src/main.gln:1:87`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 3 ii 1 {
+module mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 3 ii 1 {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;
     let s @ 2 = p @ 1 + c1 @ 1;
@@ -1598,7 +1598,7 @@ slug = "latency_mismatch"
 emitter = "galena"
 stage = 2
 [[refuse]]
-at = "src/main.gln:1:85"
+at = "src/main.gln:1:87"
 message_contains = ["latency", "2", "3"]
 witness = { declared = "2", derived = "3" }
 [accept]
@@ -1650,9 +1650,9 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles,
-             aux_rst: board.btn_rst release_sync sys stretch 64cycles },   // second reset for sys
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles },
+             aux_rst: { from: board.btn_rst, sync: sys, stretch: 64cycles } },   // second reset for sys
     target: lattice.ecp5@0,
 }
 ```
@@ -1661,8 +1661,8 @@ fabric {
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
@@ -1834,8 +1834,8 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: power_on release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: power_on, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, cap_rst }      // roots board.btn_rst and power_on
@@ -1845,8 +1845,8 @@ reset_group all_rst { sys_rst, cap_rst }      // roots board.btn_rst and power_o
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, cap_rst }
@@ -1874,18 +1874,18 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, sck: board.bus_sck buffer global },   // data field as a clock
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, sck_rst: board.btn_rst release_sync sck stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, sck: { from: board.bus_sck, buffer: .global } },   // data field as a clock
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, sck_rst: { from: board.btn_rst, sync: sck, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
-- Expected: `G30108 pin_as_clock`, layer galena stage 3 (clocks), emitter `galena`, at `src/main.gln:3:68`.
+- Expected: `G30108 pin_as_clock`, layer galena stage 3 (clocks), emitter `galena`, at `src/main.gln:3:84`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },   // bus_sck oversampled in sys (f_sys >= 4 * f_sck)
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },   // bus_sck oversampled in sys (f_sys >= 4 * f_sck)
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
@@ -1898,7 +1898,7 @@ slug = "pin_as_clock"
 emitter = "galena"
 stage = 3
 [[refuse]]
-at = "src/main.gln:3:68"
+at = "src/main.gln:3:84"
 message_contains = ["bus_sck", "clock"]
 witness = {}
 [accept]
@@ -1912,7 +1912,7 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 module blink(led: out bool) on sys {
-    state t: u24 wrap = 0;
+    state t: u24 = 0;
     t +%= 1;
     state led_r: bool = false; led_r = t.as_bits()[23:23].bool(); led = led_r;
 }
@@ -1924,7 +1924,7 @@ inst b = blink(led: board.led);              // two domains in the fabric, no `o
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 module blink(led: out bool) on sys {
-    state t: u24 wrap = 0;
+    state t: u24 = 0;
     t +%= 1;
     state led_r: bool = false; led_r = t.as_bits()[23:23].bool(); led = led_r;
 }
@@ -1953,8 +1953,8 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 module xfer(src: Stream<u16> at cap, y: out Stream<u16>) on sys {
@@ -1967,8 +1967,8 @@ module xfer(src: Stream<u16> at cap, y: out Stream<u16>) on sys {
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, cap_rst }
@@ -2134,17 +2134,17 @@ allow = []
 - Evidence: (no mined commit; rule from 6.6, Depth row)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-pipe mac(a: Stream<u32>, b: Stream<u32>, c: Stream<u64>, y: out Stream<u65>) on sys latency 2 ii 1 depth <= 6levels {
+module mac(a: Stream<u32>, b: Stream<u32>, c: Stream<u64>, y: out Stream<u65>) on sys latency 2 ii 1 depth <= 6levels {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;
     y.data @ 2 = p @ 1 + c1 @ 1;              // 64-bit carry chain in one stage
 }
 ```
-- Expected: `G50101 comb_depth_exceeded`, layer galena stage 5 (structural timing), emitter `galena`, at `src/main.gln:1:100`.
+- Expected: `G50101 comb_depth_exceeded`, layer galena stage 5 (structural timing), emitter `galena`, at `src/main.gln:1:102`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 #[galena.retime]                             // retiming spreads the carry chain over the added stage
-pipe mac(a: Stream<u32>, b: Stream<u32>, c: Stream<u64>, y: out Stream<u65>) on sys latency 3 ii 1 depth <= 6levels {
+module mac(a: Stream<u32>, b: Stream<u32>, c: Stream<u64>, y: out Stream<u65>) on sys latency 3 ii 1 depth <= 6levels {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;
     let s @ 2 = p @ 1 + c1 @ 1;
@@ -2160,7 +2160,7 @@ slug = "comb_depth_exceeded"
 emitter = "galena"
 stage = 5
 [[refuse]]
-at = "src/main.gln:1:100"
+at = "src/main.gln:1:102"
 message_contains = ["levels", "6"]
 witness = { limit = "6" }
 [accept]
@@ -2180,10 +2180,10 @@ module divx(a: u16, y: out u16) on sys {
     acc = a;                                  // loads every cycle
     if div_en { y_q = acc; }
     y = y_q;
-    relax 2cycles when div_en for path acc -> y_q;
+    require multicycle(acc -> y_q, 2cycles) when div_en;
 }
 ```
-- Expected: `G50201 relax_unproved`, layer galena stage 5 (relax), emitter `galena`, at `src/main.gln:9:5`.
+- Expected: `G50201 relax_unproved`, layer galena stage 5 (multicycle claim), emitter `galena`, at `src/main.gln:9:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module divx(a: u16, y: out u16) on sys {
@@ -2194,7 +2194,7 @@ module divx(a: u16, y: out u16) on sys {
     if div_en { acc = a; }
     if div_en { y_q = acc; }
     y = y_q;
-    relax 2cycles when div_en for path acc -> y_q;
+    require multicycle(acc -> y_q, 2cycles) when div_en;
 }
 ```
 - Why better: A multicycle path is a claim the compiler proves (enable spacing and both ends loading only under it), never a constraint line pasted on trust.
@@ -2219,7 +2219,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module bcd(q: out u4) on sys {
-    state c: u4 wrap = 0;
+    state c: u4 = 0;
     c +%= 1;
     q = c;
     assert c <= 9;                            // c reaches 10
@@ -2229,7 +2229,7 @@ module bcd(q: out u4) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module bcd(q: out int<0..=9>) on sys {
-    state c: int<0..=9> wrap = 0;             // wraps 9 -> 0 by its type
+    state c: int<0..=9> = 0;             // wraps 9 -> 0 by its type
     c +%= 1;
     q = c;
     assert c <= 9;
@@ -2327,16 +2327,16 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module xbuf_m(q: out u8) on sys {
-    mem xbuf: mem<u8, 512> kind .block read_latency 1cycles ports [w at cap, r at sys] read_during_write .old;
+    mem xbuf: mem<u8, 512> { kind: .block, read_latency: 1cycles, ports: [w at cap, r at sys], read_during_write: .old };
     // ..
 }
 ```
 - Fixtures: the fabric fixture (`sys` 100MHz, `cap` 200MHz, reset group `all_rst`).
-- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:88`.
+- Expected: `G60301 read_during_write_across_domains`, layer galena stage 6 (memories), emitter `galena`, at `src/main.gln:2:96`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module xbuf_m(q: out u8) on sys {
-    mem xbuf: mem<u8, 512> kind .block read_latency 1cycles ports [w at cap, r at sys] read_during_write .refused;
+    mem xbuf: mem<u8, 512> { kind: .block, read_latency: 1cycles, ports: [w at cap, r at sys], read_during_write: .refused };
     // ..
 }
 ```
@@ -2349,7 +2349,7 @@ slug = "read_during_write_across_domains"
 emitter = "galena"
 stage = 6
 [[refuse]]
-at = "src/main.gln:2:88"
+at = "src/main.gln:2:96"
 message_contains = ["xbuf", "read_during_write .refused"]
 witness = {}
 [accept]
@@ -2362,7 +2362,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module tbl_m(q: out u32) on sys {
-    mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw];
+    mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw] };
     // ..
 }
 ```
@@ -2370,7 +2370,7 @@ module tbl_m(q: out u32) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module tbl_m(q: out u32) on sys {
-    mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw] read_during_write .old;
+    mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw], read_during_write: .old };
     // ..
 }
 ```
@@ -2499,7 +2499,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module ctrl(bus: esc_f_bus.Axil, led: out bool) on sys {
-    regmap regs on bus { on_off: rw bool; }
+    regmap regs on bus { on_off: bool rw; }
     led = regs.on_off;
 }
 inst bus_link = esc_f_bus.link#(f_sck_max: 10MHz)(sck: board.bus_sck, cs_n: board.bus_cs_n, mosi: board.bus_mosi, miso: board.bus_miso) on sys;   // the 6.11.2 register-link slave
@@ -2511,7 +2511,7 @@ carry regmap = c.regs.schema();               // published: firmware reads this 
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module ctrl(bus: esc_f_bus.Axil, led: out bool) on sys {
-    regmap regs on bus { on_off: rw bool; }
+    regmap regs on bus { on_off: bool rw; }
     model { state on: bool = false; action set when regs.on_off.wr { on = regs.on_off.wr.data; } }
     impl refines model map { on = regs.on_off.value } { led = regs.on_off; }
 }
@@ -2542,8 +2542,8 @@ allow = ["G70102"]
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;
@@ -2555,8 +2555,8 @@ memmap soc on Apb3 {
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;
@@ -2584,7 +2584,7 @@ allow = []
 - Evidence: (no mined commit; rule from 6.4, Unwritten bodies)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module filt(x: q<3,12>, y: out q<3,12>) on sys {
+module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
     impl todo;
 }
 ```
@@ -2592,7 +2592,7 @@ module filt(x: q<3,12>, y: out q<3,12>) on sys {
 - Expected: `G70105 todo_at_release`, layer galena stage 7 (release), emitter `galena`, at `src/main.gln:2:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module filt(x: q<3,12>, y: out q<3,12>) on sys {
+module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
     impl { y = x; }
 }
 ```
@@ -2619,8 +2619,8 @@ allow = []
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0xFF0;                   // 0xFF0 + 0x14 exceeds the 12-bit Apb3 address
@@ -2631,8 +2631,8 @@ memmap soc on Apb3 {
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;
@@ -2660,7 +2660,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module tx(bus: Apb3, q: out u8) on sys {
-    regmap regs on bus { data: wo u8; }
+    regmap regs on bus { data: u8 wo; }
     q = regs.data.value;                      // .value of a wo field
 }
 ```
@@ -2668,7 +2668,7 @@ module tx(bus: Apb3, q: out u8) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module tx(bus: Apb3, q: out u8) on sys {
-    regmap regs on bus { data: wo u8; }
+    regmap regs on bus { data: u8 wo; }
     state last: u8 = 0;
     if regs.data.wr { last = regs.data.wr.data; }
     q = last;
@@ -2697,7 +2697,7 @@ allow = []
 ```galena
 layout Irq: u32 { kick: bool w1s, _: u31 }
 module irqs(bus: Apb3, q: out bool) on sys {
-    regmap regs on bus { irq: rw Irq; }
+    regmap regs on bus { irq: Irq rw; }
     q = regs.irq.kick.value;
 }
 ```
@@ -2706,7 +2706,7 @@ module irqs(bus: Apb3, q: out bool) on sys {
 ```galena
 layout Irq: u32 { kick: bool w1c, _: u31 }
 module irqs(bus: Apb3, q: out bool) on sys {
-    regmap regs on bus { irq: rw Irq; }
+    regmap regs on bus { irq: Irq rw; }
     regs.irq.kick.hw_set(false);
     q = regs.irq.kick.value;
 }
@@ -2856,18 +2856,18 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 123.456MHz via pll buffer global },   // 123.456 / 100 needs a divider beyond the part's range
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 123.456MHz, buffer: .global } },   // 123.456 / 100 needs a divider beyond the part's range
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
-- Expected: `G90101 target_cannot_honor`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:3:30`.
+- Expected: `G90101 target_cannot_honor`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:3:38`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 125MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 125MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
@@ -2880,7 +2880,7 @@ slug = "target_cannot_honor"
 emitter = "galena"
 stage = 9
 [[refuse]]
-at = "src/main.gln:3:30"
+at = "src/main.gln:3:38"
 message_contains = ["123.456MHz", "pll"]
 witness = {}
 [accept]
@@ -2894,8 +2894,8 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 125MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 125MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ice40up@0,                                       // esc_f mounts an ECP5 part
 }
 ```
@@ -2904,8 +2904,8 @@ fabric {
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 125MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 125MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
@@ -2932,29 +2932,29 @@ allow = []
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, io: board.osc at 25MHz via pll buffer regional(near: board.osc) },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, io_rst: board.btn_rst release_sync io stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, io: { from: board.osc, pll: 25MHz, buffer: .regional(near: board.osc) } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, io_rst: { from: board.btn_rst, sync: io, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, io_rst }
-module blink(led: out bool) on io { state t: u24 wrap = 0; t +%= 1; led = t[23:23] == 0b1; }
+module blink(led: out bool) on io { state t: u24 = 0; t +%= 1; led = t[23:23] == 0b1; }
 inst b = blink(led: board.led) on io;
 ```
 - Fixtures: `pin_map` places `led` in a bank outside the clock region nearest `osc`.
-- Expected: `G90102 clock_region`, layer galena stage 9 (clock regions), emitter `galena`, at `src/main.gln:3:101`.
+- Expected: `G90102 clock_region`, layer galena stage 9 (clock regions), emitter `galena`, at `src/main.gln:3:115`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, io: board.osc at 25MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, io_rst: board.btn_rst release_sync io stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, io: { from: board.osc, pll: 25MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, io_rst: { from: board.btn_rst, sync: io, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, io_rst }
-module blink(led: out bool) on io { state t: u24 wrap = 0; t +%= 1; led = t[23:23] == 0b1; }
+module blink(led: out bool) on io { state t: u24 = 0; t +%= 1; led = t[23:23] == 0b1; }
 inst b = blink(led: board.led) on io;
 ```
-- Why better: Placement belongs to cuprite, so the refusal names the pin assignments that put the load out of region (or offers `buffer global`) instead of failing in place-and-route.
+- Why better: Placement belongs to cuprite, so the refusal names the pin assignments that put the load out of region (or offers `buffer: .global`) instead of failing in place-and-route.
 - Test stanza (`conformance/galena/G90102_clock_region/expect.toml`):
 ```toml
 schema = 1
@@ -2963,7 +2963,7 @@ slug = "clock_region"
 emitter = "galena"
 stage = 9
 [[refuse]]
-at = "src/main.gln:3:101"
+at = "src/main.gln:3:115"
 message_contains = ["io", "led"]
 witness = {}
 [accept]
@@ -3000,17 +3000,17 @@ allow = []
 
 ### A87. `G90104 powerup_init_unsupported`
 - Bug class: A register power-up value on a target kit that cannot load initial values at configuration.
-- Evidence: (no mined commit; rule from 6.3, `noreset init` row, and 6.7, Target kit)
+- Evidence: (no mined commit; rule from 6.3, `= v noreset` row, and 6.7, Target kit)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module blink(led: out bool) on sys {
-    state phase: bool noreset init true;      // needs powerup_init
+    state phase: bool = true noreset;      // needs powerup_init
     phase = not phase;
     led = phase;
 }
 ```
 - Fixtures: the fabric fixture with `target:` naming the conformance kit `conformance.no_init@0`, whose kit fact is `powerup_init: unsupported` (a test kit shipped with the conformance suite; both v0 product kits declare `supported`).
-- Expected: `G90104 powerup_init_unsupported`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:2:23`.
+- Expected: `G90104 powerup_init_unsupported`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:2:30`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module blink(led: out bool) on sys {
@@ -3028,7 +3028,7 @@ slug = "powerup_init_unsupported"
 emitter = "galena"
 stage = 9
 [[refuse]]
-at = "src/main.gln:2:23"
+at = "src/main.gln:2:30"
 message_contains = ["phase", "powerup_init"]
 witness = {}
 [accept]
@@ -3041,21 +3041,19 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    led: out bool io_standard lvcmos33 drive 8mA,
-    led2: out bool io_standard lvcmos33 drive 8mA,       // pin_map binds no ball to led2
-    source "blink ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    led: out bool { io_standard: .lvcmos33, drive: 8mA },
+    led2: out bool { io_standard: .lvcmos33, drive: 8mA },       // pin_map binds no ball to led2
+} source "blink ICD r1";
 ```
 - Fixtures: `pin_map` of `cuprite:esc_f@r1` binds `osc` and `led` only.
 - Expected: `G90105 constraint_unsupported`, layer galena stage 9 (constraints), emitter `galena`, at `src/main.gln:4:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    led: out bool io_standard lvcmos33 drive 8mA,
-    source "blink ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    led: out bool { io_standard: .lvcmos33, drive: 8mA },
+} source "blink ICD r1";
 ```
 - Why better: The ECP5 pin reader ignores lines that name nothing, so the kit checks that every field produced its line; an unbound pin is refused instead of floating.
 - Test stanza (`conformance/galena/G90105_constraint_unsupported/expect.toml`):
@@ -3079,7 +3077,7 @@ allow = []
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // lithos.toml lists dsp_lib with no version
-module filt(x: q<3,12>, y: out q<3,12>) on sys {
+module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```
@@ -3088,7 +3086,7 @@ module filt(x: q<3,12>, y: out q<3,12>) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use dsp_lib.fir;                            // pinned 1.4.2 in lithos.toml and lithos.lock
-module filt(x: q<3,12>, y: out q<3,12>) on sys {
+module filt(x: sq<3,12>, y: out sq<3,12>) on sys {
     inst f = fir#(taps: 16)(x: x, y: y);
 }
 ```
@@ -3194,7 +3192,7 @@ allow = ["G70102"]
 - Evidence: (no mined commit; rule from 6.9, Tests, Run length row)
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module blink(led: out bool) on sys { state t: u4 wrap = 0; t +%= 1; led = t[3:3] == 0b1; }
+module blink(led: out bool) on sys { state t: u4 = 0; t +%= 1; led = t[3:3] == 0b1; }
 test toggles for blink runs [sim] {
     expect rises: count(led.rose()) in 1..=10;    // no within, no duration, no finite drive
 }
@@ -3203,7 +3201,7 @@ test toggles for blink runs [sim] {
 - Expected: `T10103 test_unbounded`, layer test runner, emitter `runner`, at `src/main.gln:2:1`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
-module blink(led: out bool) on sys { state t: u4 wrap = 0; t +%= 1; led = t[3:3] == 0b1; }
+module blink(led: out bool) on sys { state t: u4 = 0; t +%= 1; led = t[3:3] == 0b1; }
 test toggles for blink runs [sim] {
     expect rises: count(led.rose()) in 1..=10 within (100cycles at sys);
 }
@@ -3406,20 +3404,18 @@ allow = ["R26301"]
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    sda: inout bool io_standard lvcmos33,                // inout fields are v1
-    source "i2c_probe ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    sda: inout bool { io_standard: .lvcmos33 },                // inout fields are v1
+} source "i2c_probe ICD r1";
 ```
 - Expected: `G10001 construct_outside_tier`, layer galena stage 1 (parse, tier gate), emitter `galena`, at `src/main.gln:3:10`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    sda_in: in bool io_standard lvcmos33 source "SDA receive, board open-drain buffer",
-    sda_pull: out bool io_standard lvcmos33 source "SDA pull-low enable, board open-drain buffer",
-    source "i2c_probe ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    sda_in: in bool { io_standard: .lvcmos33 } source "SDA receive, board open-drain buffer",
+    sda_pull: out bool { io_standard: .lvcmos33 } source "SDA pull-low enable, board open-drain buffer",
+} source "i2c_probe ICD r1";
 ```
 - Why better: A construct is refused at parse with its tier named, never compiled with guessed semantics; the v0 design states the two directions the board buffer provides.
 - Test stanza (`conformance/galena/G10001_construct_outside_tier/expect.toml`):
@@ -3614,7 +3610,7 @@ allow = []
 ```
 
 ### A109. `G70109 model_reads_impl`
-- Rule: an action, a model guard or a regmap `commit at` reads no signal that depends on impl state (6.4). Refuse (line 1 `module dly(d: bool, q: out bool) on sys { state s: bool = false; s = d; q = s; }`, line 2): `module t(bus: Apb3, go: bool, y: out bool) on sys side controller { regmap regs on bus { k: rw u8; } model { state c: u8 = 0; action a when u.q { c = regs.k; } } impl refines model map { c = r } { state st: u2 wrap = 0; state r: u8 = 0; inst u = dly(d: st == 3); st +%= 1; if u.q { r = regs.k; } y = u.q; } }`. Accept: the same with `inst u = dly(d: go);` (a port input has a model source).
+- Rule: an action, a model guard or a regmap `commit at` reads no signal that depends on impl state (6.4). Refuse (line 1 `module dly(d: bool, q: out bool) on sys { state s: bool = false; s = d; q = s; }`, line 2): `module t(bus: Apb3, go: bool, y: out bool) on sys side controller { regmap regs on bus { k: u8 rw; } model { state c: u8 = 0; action a when u.q { c = regs.k; } } impl refines model map { c = r } { state st: u2 = 0; state r: u8 = 0; inst u = dly(d: st == 3); st +%= 1; if u.q { r = regs.k; } y = u.q; } }`. Accept: the same with `inst u = dly(d: go);` (a port input has a model source).
 - Test stanza (`conformance/galena/G70109_model_reads_impl/expect.toml`):
 ```toml
 schema = 1
@@ -3631,7 +3627,7 @@ allow = []
 ```
 
 ### A110. `G70303 state_runs_while_off`
-- Rule: every `state` of a duty cone holds its reset value while the bridge is off (6.11.1.5). Refuse: the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (line 1 through line 176) with `acc_d = 0.0; ` deleted from the second line of its hold branch (line 94). Accept: the release half as printed.
+- Rule: every `state` of a duty cone holds its reset value while the bridge is off (6.11.1.5). Refuse: the release half of the [6.11.2](../6_11_complete_program.md#6112-the-program-bldc-current-loop-in-fabric) listing (line 1 through line 177) with `acc_d = 0.0; ` deleted from the second line of its hold branch (line 95). Accept: the release half as printed.
 - Test stanza (`conformance/galena/G70303_state_runs_while_off/expect.toml`) (the refuse span is the declaration of `acc_d`):
 ```toml
 schema = 1
@@ -3640,7 +3636,7 @@ slug = "state_runs_while_off"
 emitter = "galena"
 stage = 7
 [[refuse]]
-at = "src/main.gln:74:15"
+at = "src/main.gln:75:15"
 message_contains = ["acc_d", "enable", "wd.trip"]
 witness = {}
 [accept]
@@ -3691,7 +3687,7 @@ slug = "adc_sequential_sampling"
 emitter = "galena"
 stage = 2
 [[refuse]]
-at = "src/main.gln:65:41"
+at = "src/main.gln:66:41"
 message_contains = ["adc0", "sequential"]
 witness = {}
 [accept]
@@ -3744,6 +3740,86 @@ stage = 8
 at = "src/main.gln:1:8"
 message_contains = ["nextpnr", "125"]
 witness = { engine = "nextpnr", exit = "125" }
+[accept]
+allow = []
+```
+
+### A116. `G70110 device_model_guard_overlap`
+- Bug class: A device contract with two register actions that can fire in the same step, so the twin and the firmware checker pick one by declaration order while the hardware does something else.
+- Evidence: (no mined commit; rule from 6.4, Vector observables and device-model guards, decision N14-M223)
+- Fixtures: none. The module has a regmap and a model, so its model actions leave as the `device_model` carry (6.8, Carries and the firmware view); the case assumes that no further export line is needed (6.10 prints no `carry device_model = ..` spelling).
+- Naive galena (`refuse/src/main.gln`):
+```galena
+module ctr(bus: Apb3, y: out u8) on sys side controller {
+    regmap regs on bus { go: bool rw; clr: bool rw; }
+    model {
+        state n: u8 = 0;
+        action inc when regs.go { n = n +% 1; }
+        action zero when regs.clr { n = 0; }    // enabled together with inc when go and clr are both set
+    }
+    impl refines model map { n = c } { state c: u8 = 0; if regs.clr { c = 0; } else if regs.go { c +%= 1; } y = c; }
+}
+```
+- Expected: `G70110 device_model_guard_overlap`, layer galena stage 7 (intent), emitter `galena`, at `src/main.gln:6:9`.
+- Correct galena (`accept/src/main.gln`):
+```galena
+module ctr(bus: Apb3, y: out u8) on sys side controller {
+    regmap regs on bus { go: bool rw; clr: bool rw; }
+    model {
+        state n: u8 = 0;
+        action inc when regs.go and not regs.clr { n = n +% 1; }
+        action zero when regs.clr { n = 0; }    // clear wins, as in the impl
+    }
+    impl refines model map { n = c } { state c: u8 = 0; if regs.clr { c = 0; } else if regs.go { c +%= 1; } y = c; }
+}
+```
+- Why better: The exported contract states which action wins, so the quartzite twin and the register-sequence check read the priority the logic implements instead of the order the actions were typed in.
+- Test stanza (`conformance/galena/G70110_device_model_guard_overlap/expect.toml`):
+```toml
+schema = 1
+code = "G70110"
+slug = "device_model_guard_overlap"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:6:9"
+message_contains = ["inc", "zero"]
+witness = {}
+[accept]
+allow = []
+```
+
+### A117. `G70111 regfield_range_multiword`
+- Bug class: A saturating range on a register wider than the bus word, which a word-at-a-time write cannot apply coherently (one half lands before the other is checked).
+- Evidence: (no mined commit; rule from 6.8, Range on a multi-word field, decision N14-M228)
+- Fixtures: none.
+- Naive galena (`refuse/src/main.gln`):
+```galena
+module lim(bus: Apb3, y: out u64) on sys {
+    regmap regs on bus { limit: u64 rw = 0 in 0..=1_000_000; }   // 64 bits on a 32-bit Apb3 word
+    y = regs.limit;
+}
+```
+- Expected: `G70111 regfield_range_multiword`, layer galena stage 7 (register map), emitter `galena`, at `src/main.gln:2:26`.
+- Correct galena (`accept/src/main.gln`):
+```galena
+module lim(bus: Apb3, y: out u32) on sys {
+    regmap regs on bus { limit: u32 rw = 0 in 0..=1_000_000; }   // one bus word
+    y = regs.limit;
+}
+```
+- Why better: A range is applied to the stored value after the byte-lane merge of one write (6.8); a field split over two words has no single write to apply it to, so the build refuses the range instead of clamping a torn value.
+- Test stanza (`conformance/galena/G70111_regfield_range_multiword/expect.toml`):
+```toml
+schema = 1
+code = "G70111"
+slug = "regfield_range_multiword"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:2:26"
+message_contains = ["limit", "in 0..=1_000_000"]
+witness = {}
 [accept]
 allow = []
 ```

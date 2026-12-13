@@ -1,20 +1,21 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
+
+policy { waivers: 2 }
 
 assembly bracket_edit {
     boundary {
         temp_op: -20degC..=60degC source "ICD r2",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 2 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
-        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row al-6061-t6 r2 (assumed)" }
+        cte: 22.5[ppm/K]..=24.0[ppm/K] source "shop row al-6061-t6 r2 (assumed)" }
     material st: Alloy from mat.steel_4140_qt_bar { condition: .qt, product_form: .bar, thickness: 0mm..=50mm,
         valid: { temp: -60degC..=200degC },
-        cte: 11.0[ppm/K]..=12.5[ppm/K] basis .min_spec source "shop row 4140-qt r1 (assumed)" }
+        cte: 11.0[ppm/K]..=12.5[ppm/K] source "shop row 4140-qt r1 (assumed)" }
 
     part brk: Solid {
         material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
@@ -38,7 +39,7 @@ assembly bracket_edit {
     fit pin_in_boss: Clearance over boundary.temp_op { hole: brk.boss, shaft: pin.shank }
     mate lid_brk: Fixed { a: lid.rim, b: brk.base, paths: [stack], align: 0mm +/- 0.05mm source "lid rim set flush with the base plane on assembly fixture r1" }
     mate pin_brk: Pinned { a: pin.shank, b: brk.boss, fit: pin_in_boss, paths: [load] }
-    stack lid_gap = gap(brk.top, lid.inner) along z in frame.base;
+    stack lid_gap = gap(brk.top, lid.inner) along z in frame.base over boundary.temp_op;
     check lid_clear: stack(lid_gap) { require clear: lid_gap.wc.lo >= 0.5mm; }
     check boss_fit: fit(pin_in_boss) { require runs_free: c_min >= 0.005mm over boundary.temp_op; }
 }

@@ -1,0 +1,35 @@
+// cool/small_loop.flu
+use std.media.water assumed;
+use aq.pumps assumed;                        // binds `pumps`; the row read below is of origin .assumed
+
+policy { waivers: 2 }
+
+system small_loop {
+    boundary {
+        p_ref: 101.3kPa source "weather service, station pressure",
+        temp_amb: 15degC..=30degC source "room spec r1",
+        states: [on],
+    }
+    medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
+        valid: { temp: 5degC..=40degC, p: 20kPa..=600kPa }, }
+
+    demand want: Demand over boundary.states {
+        hold: <= 60degC at chip;
+        flow: >= 0.1[L/s] at block;
+        sink: boundary.temp_amb;
+        medium: cw;
+    }
+    flownet loop: Hydraulic(medium: cw, p_kind: .gauge) refines want {
+        res: Tank { level: 0.05m..=0.10m source "reservoir drawing", vented: true }
+        -> p: Pump { curve: derived pumps.band("d5_12v"), speed: 3000rpm source "pump label" }
+        -> block: Exchanger { dp: { rated: 4kPa..=6kPa, at: 0.1[L/s] }, ua: { rated: 40[W/K]..=50[W/K], valid: { flow: 0.05[L/s]..=0.3[L/s] } },
+                              area: 0.004[m^2], heat: wall -> out, fouling: 0[m^2*K/W]..=2e-5[m^2*K/W] } source "water block datasheet"
+        -> rad: Exchanger { dp: { rated: 2kPa..=3kPa, at: 0.1[L/s] }, ua: { rated: 25[W/K]..=35[W/K], valid: { flow: 0.05[L/s]..=0.3[L/s] } },
+                            area: 0.3[m^2], heat: out -> wall, sink_capacity: 60[W/K]..=80[W/K], fouling: 0[m^2*K/W]..=2e-5[m^2*K/W] } source "radiator datasheet, with its fan"
+        -> res;
+        require npsh: npsh_a(res -> p.in) - p.npsh_r >= 0.5m;
+    }
+    thermal chip_path { node chip { q: 0W..=50W source "chip datasheet, worst-case dissipation" };
+                        chip -> r(0.10[K/W]..=0.20[K/W] source "block datasheet: base and paste") -> block.wall -> block.ua -> loop@block.out; }
+    thermal reject { loop@rad.out -> rad.ua -> boundary.temp_amb; }
+}

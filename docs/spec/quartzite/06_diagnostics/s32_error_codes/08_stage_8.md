@@ -12,6 +12,7 @@
 | `Q84420 runtime_ledger_escape` | generated `<unit>` writes `<register block>`; `<resource>` is not in the runtime ledger; or, note `ram`: the image reserves RAM cell `<symbol>` that is no program static, frame or ledger row (compiler defect; report it) | error (compiler defect) | 8 link | 20.0 | row |
 | `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`); `<fix>` | error | 8 link | 41.10a | row |
 | `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block | error | 8 link | 41.10a | row |
+| `Q84423 extern_relocation_unsupported` | `<object>` is not ELF32 little-endian relocatable or `ar`, or carries relocation `<type>` outside the accepted Arm subset (29.5.2); decision N14-Q222 | error | 8 link | 41.10a | row |
 | `Q88001 placement_no_region` | no region for a placement | error | 8 link | 24.1 | row |
 | `Q88002 placement_region_overlap` | two placement regions of the profile memmap overlap | error | 8 link | 24.1 | row |
 | `Q88003 region_capacity_exceeded` | region capacity exceeded (fit) | error | 8 link | 24.1 | row |

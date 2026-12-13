@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50103_internal_node_split/
+schema = 1
+code = "C50103"
+slug = "internal_node_split"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:10:50"
+message_contains = ["q1", "d4"]
+witness = { part = "q1" }
+[accept]
+allow = []

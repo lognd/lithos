@@ -5,7 +5,7 @@ slug = "rail_group_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:28"
+at = "src/board.cup:11:28"
 message_contains = ["u2", "partly powered"]
 witness = { group = "vdd", part = "u2" }
 [accept]

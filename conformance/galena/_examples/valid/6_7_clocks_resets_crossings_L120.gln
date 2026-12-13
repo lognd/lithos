@@ -1,1 +1,1 @@
-relax 2cycles when div_en for path acc -> y;
+require multicycle(acc -> y, 2cycles) when div_en;

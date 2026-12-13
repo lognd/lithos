@@ -7,6 +7,6 @@ stage = 5
 [[refuse]]
 at = "src/sys.flu:9:25"
 message_contains = ["drv", "junction"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = []

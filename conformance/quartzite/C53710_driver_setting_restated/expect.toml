@@ -5,7 +5,7 @@ slug = "driver_setting_restated"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:86"
+at = "src/board.cup:12:86"
 message_contains = ["drv.csa_ctrl.gain", "register"]
 witness = { setting = "gain", part = "drv" }
 [accept]

@@ -4,4 +4,4 @@ Rule: Switch-node rail (7.3, decisions N14-C64, N14-C77): a converter switch nod
 
 Refused, `C50401 rail_source`: `rail v5 from l1.p2 { u1.fb, ld.vdd }` (src/board.cup)
 
-Fix: `ground gnd { j1.gnd, u1.gnd, ld.gnd, d1.a }` (src/board.cup); `rail v12 from j1.vin { u1.in }` (src/board.cup)
+Fix: `ref gnd: ground { j1.gnd, u1.gnd, ld.gnd, d1.a }` (src/board.cup); `rail v12 from j1.vin { u1.in }` (src/board.cup)

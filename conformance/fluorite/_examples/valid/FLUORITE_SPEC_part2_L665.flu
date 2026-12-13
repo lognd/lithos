@@ -1,0 +1,8 @@
+    boundary {
+        temp_amb: -20degC..=50degC source "product spec 4.2 (outside air)",
+        absorbed_flux: 0[W/m^2] source "product spec 4.2: shaded mounting, no direct sun and no hot neighbour",
+        airflow_fins: 2[m/s]..=4[m/s] source "fan datasheet at the fin stack's pressure drop, 12 V +/- 10%; a hypothesis: nothing in v0 computes it",
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
+    }
+    // ..
+        hs -> r(1.0[K/W]..=1.5[K/W] source "heatsink datasheet fig 3, air through the fins at 2..4 m/s", valid: { airflow: boundary.airflow_fins }) -> boundary.temp_amb;

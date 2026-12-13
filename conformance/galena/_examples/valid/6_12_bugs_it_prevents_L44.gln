@@ -1,11 +1,11 @@
 layout Ctrl: u32 { enable: bool, _: u31 }
 layout Status: u32 { running: bool, tripped: bool, _: u30 }
 layout Irq: u32 { tripped: bool w1c, _: u31 }
-regmap Pwm { ctrl: rw Ctrl; status: ro Status; duty: rw u16; irq: rw Irq; }   // duty sits in a u32 stride, upper 16 bits read zero; fields are declarations and end with `;` (6.8)
+regmap Pwm { ctrl: Ctrl rw; status: Status ro; duty: u16 rw; irq: Irq rw; }   // duty sits in a u32 stride, upper 16 bits read zero; fields are declarations and end with `;` (6.8)
 
 enum Phase { .idle, .run, .trip }
 
-module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool irq level clear regs.irq.tripped) on sys {
+module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool { irq: .level, clear: regs.irq.tripped }) on sys {
     model {
         state running: bool = false;
         state tripped: bool = false;
@@ -16,7 +16,7 @@ module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool irq level
     }
     impl refines model map { running = phase == .run, tripped = phase == .trip, } {
         state phase: Phase = .idle;
-        state count: u16 wrap = 0;
+        state count: u16 = 0;                // stepped by +%= and compared by <, so a plain u16, not `wrapping u16` (6.3)
         count +%= 1;
         match phase {
             .idle => { if regs.ctrl.enable { phase = .run; } },

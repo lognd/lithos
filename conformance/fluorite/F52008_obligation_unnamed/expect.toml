@@ -6,13 +6,13 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:9:9"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [[refuse]]
 code = "C53905"
 slug = "thermal_intent_unproved"
 at = "src/sys.flu:9:9"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = []

@@ -5,7 +5,7 @@ slug = "strap_level_ambiguous"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:40"
+at = "src/board.cup:12:40"
 message_contains = ["r_gain", "drv.gain", "decode window"]
 witness = { setting = "gain", part = "r_gain" }
 [accept]

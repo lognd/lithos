@@ -8,7 +8,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A18. `C53808
 - Evidence: (no mined commit; rule from 6.11.1.2 and CANON K37).
 - Naive galena (`refuse/src/main.gln`):
 ```galena
-module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `role heartbeat` port: no counter
+module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `{ role: .heartbeat }` port: no counter
     impl { gates = 0b01; }                       // hand PWM, `gates` bound to no gate net
 }
 // lithos release esc_f
@@ -19,9 +19,9 @@ module bridge(bus: Apb3, gates: out bits<2>) on sys side controller {   // no `r
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
 use std.Enable;
-module bridge(bus: Apb3, hb: bool at async(hb) role heartbeat, gates: out bits<2>) on sys side controller {
-    regmap regs on bus { duty: rw uq<0,16> commit at pwm.valley reset_on wd.trip;
-                         enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip; }
+module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out bits<2>) on sys side controller {
+    regmap regs on bus { duty: uq<0,16> rw commit at pwm.valley reset_on wd.trip;
+                         enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip; }
     inst pwm = std.carrier#(mode: modes.drive)();
     inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, clear: regs.enable.wr and regs.enable.wr.data == .enabled);
     inst br = std.half_bridge#(carrier: pwm, dead_time: 100ns, off_level: .low)(duty: regs.duty, kill: wd.trip, enable: regs.enable == .enabled);

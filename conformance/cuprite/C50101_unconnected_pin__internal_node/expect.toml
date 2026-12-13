@@ -5,7 +5,7 @@ slug = "unconnected_pin"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:45"
+at = "src/board.cup:10:50"
 message_contains = ["q1", "internal_node_split", "d4"]
 witness = { part = "q1", note = "internal_node_split" }
 [accept]

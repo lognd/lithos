@@ -5,7 +5,7 @@ slug = "untyped_value"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:70"
+at = "src/board.cup:6:70"
 message_contains = ["dielectric", ".x9z"]
 witness = { text = ".x9z" }
 [accept]

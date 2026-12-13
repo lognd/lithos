@@ -4,4 +4,4 @@ Rule: An `Obligation@1` row with no `proved` or `refuted(..)` proof from its pro
 
 Refused, `C53905 thermal_intent_unproved`: `proofs = []` (carries/carries.toml)
 
-Fix: `proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.temp_assumed.drv", proves = "cuprite:t.temp_assumed.drv", outcome = "proved" }]` (carries/carries.toml)
+Fix: `proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.part_temp.drv", proves = "cuprite:t.part_temp.drv", outcome = "proved" }]` (carries/carries.toml)

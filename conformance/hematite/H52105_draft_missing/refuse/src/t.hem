@@ -1,14 +1,14 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.a356_t6_casting { condition: .t6, product_form: .casting, thickness: 2mm..=20mm,
         valid: { temp: -50degC..=100degC } }

@@ -10,8 +10,8 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A60. `G30110
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 module xfer(src: Stream<u16> at cap, y: out Stream<u16>) on sys {
@@ -24,8 +24,8 @@ module xfer(src: Stream<u16> at cap, y: out Stream<u16>) on sys {
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, cap: board.osc at 200MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, cap_rst: board.btn_rst release_sync cap stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, cap: { from: board.osc, pll: 200MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, cap_rst: { from: board.btn_rst, sync: cap, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 reset_group all_rst { sys_rst, cap_rst }

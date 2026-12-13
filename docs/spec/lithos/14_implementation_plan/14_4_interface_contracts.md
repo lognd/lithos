@@ -26,6 +26,7 @@ An interface contract (IC) is the frozen public shape of one crate or one wire f
 | IC-RECORDS, IC-PRODUCER, IC-COSIM | `lithos-protocol` | T16 | lithos-cli, products, producers, lithos-sim, simavr adapter |
 | IC-IO | `lithos-io` | T17 | lithos-cli, product `build` verbs |
 | IC-MAGNETITE | `magnetite` | T18 | lithos-cli, products (read-only) |
+| IC-LIR, IC-OBJ | `quartzite-mid` (`LIR@1`), `quartzite-native` and `quartzite-link` (`Obj@1`, the image annotation) | T23 | the `native` and `cc` backends, the linker, stage 9 |
 | IC-TIME, IC-STRUCT | `regolith-time`, `regolith-structured` | T31a, T31b | sched, scenario, quartzite, hematite |
 | IC-SCHED, IC-QUERY | `regolith-sched`, `regolith-query` | T32 | quartzite, cuprite |
 | IC-RECORDS-SCHEMA, IC-PROTO | `regolith-records`, `regolith-proto` | T33 | tir, products |
@@ -131,3 +132,6 @@ pub fn verify_lock(lock: &Lock, r: &Resolution) -> Vec<Diagnostic>;         // M
 pub fn package_row(r: &Resolution, pkg: &str, row: &str) -> Result<RowRef, Diagnostic>;   // the read-only resolver products use (IP-5)
 ```
 Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
+
+### IC-LIR, IC-OBJ (`quartzite-mid`, `quartzite-native`, `quartzite-link`, T23)
+No Rust block yet: the signatures are owed before backend code (decision N14-L399). Semantics, field sets and rule ids: [quartzite 29.5](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Shape: `parse` and `print` of the `LIR@1` text (LV10), `verify(unit) -> Vec<RuleId>` (LV1 to LV9), `interpret(unit, fn, args, script) -> Trace` (LI1 to LI4), `Backend::lower(unit) -> Obj` (OB1 to OB6), `import_elf(bytes) -> Obj`, `link(objs, regions) -> (Image, Annotation)` (LK1 to LK7, AN1 to AN5). Invariants: pure functions of their arguments; open no file; no backend id in the annotation. Cases: one refused unit per LV rule, interpreter traces, `mc` vectors (MC1, MC2), link cases, `Q84423 extern_relocation_unsupported`; the corpus home is the conformance owner's.

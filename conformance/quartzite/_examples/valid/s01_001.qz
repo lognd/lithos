@@ -1,7 +1,7 @@
-shared att_q: rot3<f32, repr: quat> = rot3.identity reinit_on_fault;
+shared att_q: rot3<f32, repr: quat> = rot3.identity on .fault -> init;
 task attitude(imu: Sensor<auto>, q: shared rot3<f32, repr: quat>) {
     let w = imu.gyro.read() orelse return;                     // (vec<3, dps<fixed<i16, 4>>> +/- e)!(BusError | Stale)
     let dw = (w * period).to(so3<f32>, .round);                // `period` is the run line's `every` (20.1)
     lock q { q = (q + dw).renormalize(); }                     // rot3 + so3: right-plus
 }
-run attitude(imu, att_q) every 10ms budget 400us frame 256B on_fault restart(max: 3 within 10s, then: reset_system);
+run attitude(imu, att_q) every 10ms budget 400us frame 256B on .fault -> restart(max: 3, within: 10s, then: reset_system);

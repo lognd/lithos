@@ -4,7 +4,7 @@ slug = "wdt_kick_from_handler"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:2:26"
+at = "src/main.qz:2:33"
 message_contains = ["on_edge", "leaf"]
 witness = {}
 [accept]

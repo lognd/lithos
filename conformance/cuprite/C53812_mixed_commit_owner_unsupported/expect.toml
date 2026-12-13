@@ -5,7 +5,7 @@ slug = "mixed_commit_owner_unsupported"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:5"
+at = "src/board.cup:11:5"
 message_contains = ["hard_fault", "br", "v0"]
 witness = { board = "t" }
 [accept]

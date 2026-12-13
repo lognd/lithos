@@ -5,7 +5,7 @@ slug = "af_illegal"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:22"
+at = "src/board.cup:8:22"
 message_contains = ["pb7", "gpio.out", "pull"]
 witness = { pin = "pb7", function = "gpio.out", part = "u2" }
 [accept]

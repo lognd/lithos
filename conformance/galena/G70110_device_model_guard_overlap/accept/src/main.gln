@@ -1,0 +1,9 @@
+module ctr(bus: Apb3, y: out u8) on sys side controller {
+    regmap regs on bus { go: bool rw; clr: bool rw; }
+    model {
+        state n: u8 = 0;
+        action inc when regs.go and not regs.clr { n = n +% 1; }
+        action zero when regs.clr { n = 0; }    // clear wins, as in the impl
+    }
+    impl refines model map { n = c } { state c: u8 = 0; if regs.clr { c = 0; } else if regs.go { c +%= 1; } y = c; }
+}

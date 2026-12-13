@@ -1,12 +1,13 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u5: fx_iso;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u5.gnd1 }
-  ground gnd_iso { j2.gnd, u5.gnd2 }
+  ref gnd: ground { j1.gnd, u5.gnd1 }
+  ref gnd_iso: ground { j2.gnd, u5.gnd2 }
   rail v3v3 from j1.vin { u5.vdd1 }
   rail v5_iso from j2.vin { u5.vdd2 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -15,5 +16,5 @@ board t rev a {
   testpoint tp_gnd_iso: Probe { net: gnd_iso, class: .pogo, side: .bottom }
   barrier iso1 { sides: [gnd, gnd_iso], v_work: 250Vrms, v_peak: 400Vpk, f: 50Hz..=60Hz, v_test: 3000Vrms for 60s,
                  grade: .reinforced, ov_category: .ii, material_group: .iiia, coating: .none, parts: [u5] }
-  no_connect { u5.a, u5.b }
+  unused { u5.a, u5.b }: nc;
 }

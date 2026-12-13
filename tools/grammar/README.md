@@ -27,6 +27,13 @@ Patches to the copies (diff against the source is exactly these):
    .flu` file under the conformance root is one more block; the file a stage-1 case's first
    `[[refuse]] at` names must give that code on that line (a step-6 code only through its row, as for
    cards), every other file must parse and pass the CST checks. Corpus counts print on a `CORPUS` line.
+3. `<FACT>` loader (ticket PK3D574, decision N14-L354): `load_facts` reads `lithos/registry/facts.tsv`
+   when present and adds every fact word to `<CLAUSE>` (a `product` column scopes a row; without one a row
+   joins every product); a `FACTS rows=` line prints the count. CST check 14 (fact slot) is not implemented.
+   The galena regmap seed uses the shared register row order once facts are loaded.
+4. `cst_checks.py` check 3: a brace inside a `param` (a galena port attribute record, GA-40) is a record
+   (`,` entries), never the module's body. The PEG side (`param` takes `[brace]`; `type_post` tries
+   `async(..)` before `NAME`) is a grammar.ebnf.md edit proposed in `docs/spec_review/PK3D574/ROWS-C3.md`.
 
 Source sha256 (of the originals):
 

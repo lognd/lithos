@@ -5,7 +5,7 @@ slug = "csa_linear_range"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:86"
+at = "src/board.cup:12:86"
 message_contains = ["i_a", "linear range", "gain"]
 witness = { chain = "i_a", gain = "40" }
 [accept]

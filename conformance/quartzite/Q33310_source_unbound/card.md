@@ -5,9 +5,9 @@ Rule: enabled source bound to no arrow (22.1). Layer: quartzite stage 3 (context
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 ```
-Fix (`accept/`): bind the source: `interrupt fn on_edge() { }` and `rx_edge -> on_edge() budget 2us;`.
+Fix (`accept/`): bind the source: `fn on_edge() inside interrupt { }` and `rx_edge -> on_edge() budget 2us;`.
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 

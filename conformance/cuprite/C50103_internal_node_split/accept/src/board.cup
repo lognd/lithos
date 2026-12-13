@@ -1,0 +1,16 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part q1: fx_nfet_so8;
+  part u1: fx_out;
+  part r_load: generic.resistor { r: 100ohm +/- 5%, size: 2512 } source "case fixture"
+  port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, q1.s1, q1.s2, q1.s3 }
+  rail v12 from j1.vin { r_load.p1 }
+  net sw: analog { r_load.p2, q1.d1, q1.d2, q1.d3, q1.d4 }
+  net gate: push_pull { u1.o, q1.g }
+  testpoint tp_v12: Probe { net: v12, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

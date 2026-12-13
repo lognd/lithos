@@ -20,5 +20,5 @@ plant drive_a: Plant<s> side plant {
     r_winding_temp:       param   on motor_a.r = band(+-30%) source("copper tempco over temp_amb, authored") retire: identify(thermal_run),
     supply_sink:          param   on v_bus = band(vin.supply_event.z_src) source("vin.supply_event") retire: bench(dyno_article),
   }
-  valid { omega_m in 0[rad/s]..=600[rad/s]; v_bus in 9V..=35V; temp_amb in board.ambient.temp; }
+  valid: { omega_m: 0[rad/s]..=600[rad/s], v_bus: 9V..=35V, temp_amb: board.boundary.temp_amb }
 }

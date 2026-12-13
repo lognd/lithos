@@ -5,7 +5,7 @@ slug = "unconnected_pin"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:8"
+at = "src/board.cup:13:8"
 message_contains = ["ch.din.sig", "connected to nothing"]
 witness = { pin = "sig", port = "ch.din" }
 [accept]

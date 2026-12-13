@@ -5,7 +5,7 @@ slug = "usbc_cc_shared"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:7"
+at = "src/board.cup:12:7"
 message_contains = ["usb", "Rd"]
 witness = { port = "usb", r = "r_rd" }
 [accept]

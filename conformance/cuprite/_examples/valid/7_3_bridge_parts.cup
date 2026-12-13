@@ -3,5 +3,5 @@ part q[6]:    fet_40v_2m5;
 part drv_b:   gate_driver_hb_60v;                         // chopper gate driver: fixed dead time, one drive strength
 part r_brake: res_2r2_50w;                                 // brake resistor: the chopper's `r` names a placed part (CU-214)
 part brake_a: chopper(r: r_brake, fet: fet_40v_2m5, driver: drv_b);   // bridge `brake_a`: row cuprite:esc_a.brake_a.dead_time
-bridge bridge_a: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);   // row cuprite:esc_a.bridge_a.dead_time
-dead_time margin 20ns source "gate-loop ringing allowance";
+inst bridge_a = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);   // row cuprite:esc_a.bridge_a.dead_time
+require dead_time: margin >= 20ns source "gate-loop ringing allowance";

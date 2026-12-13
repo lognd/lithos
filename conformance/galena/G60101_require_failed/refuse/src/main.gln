@@ -1,5 +1,5 @@
 module bcd(q: out u4) on sys {
-    state c: u4 wrap = 0;
+    state c: u4 = 0;
     c +%= 1;
     q = c;
     assert c <= 9;                            // c reaches 10

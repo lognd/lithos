@@ -5,7 +5,7 @@ slug = "cal_crosstalk"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:167"
+at = "src/board.cup:13:166"
 message_contains = ["i_a", "i_b", "drive"]
 witness = { read = "i_a", calibrating = "i_b" }
 [accept]

@@ -627,7 +627,7 @@ facet fx_nfet_so8 {
     mpn: "FX-NFET_SO8", maker: "fixture", class: fet, package: "SO-8", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { s1: { pads: [1], kind: passive }, s2: { pads: [2], kind: passive }, s3: { pads: [3], kind: passive }, g: { pads: [4], kind: signal, input: true }, d1: { pads: [5], kind: passive }, d2: { pads: [6], kind: passive }, d3: { pads: [7], kind: passive }, d4: { pads: [8], kind: passive } },
-    internal_nodes: [[s1, s2, s3], [d1, d2, d3, d4]],
+    paths: [ { a: d1, b: s1, gate: g }, { join: [d1, d2, d3, d4] }, { join: [s1, s2, s3] } ],   // 7.3b: `join` rows replace `internal_nodes` (decision N14-C109)
     pin_roles: { gate: g, drain: d1, source: s1 },
     switching: { rds_on: { vgs: 1.8V, at_25degc: 20mohm..=40mohm }, v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
 } source datasheet(page: 1, table: "fixture")

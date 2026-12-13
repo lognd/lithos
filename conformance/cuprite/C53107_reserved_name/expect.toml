@@ -5,7 +5,7 @@ slug = "reserved_name"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:17"
+at = "src/board.cup:12:17"
 message_contains = ["progress", "reserved"]
 witness = { name = "progress", object = "sense_chain" }
 [accept]

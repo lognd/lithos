@@ -84,7 +84,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | Q358, Q722 | fixes on head; maintenance fixes on a branch from the release tag; same recipe | -- | 10.1 |
 | Q388 | the pack prints the record's `self_hash` and reads the store only to `store_head` | the pack describes what the record judged | 10.1 |
 | Q396, Q414 | `geometry` and `system` bind the sorted K8 hashes of the subject's carries; multi-board `board` names the cuprite `system` subject | -- | 10.1 |
-| Q397 | a quartzite workspace with no `cc` table is `M00113 toolchain_mismatch` | -- | 10.2 |
+| Q397 | superseded by N14-L399 (`cc` is optional); was: a quartzite workspace with no `cc` table is `M00113 toolchain_mismatch` | -- | 10.2 |
 | Q412 | First errors ordered by when a copied Blinky meets them | -- | 10.1 |
 | Q550, Q667 | `diff` argument forms; `diff --with <rev>` reads that revision's committed `ledger` carry | -- | 10.1 |
 | Q623 | a failing `TestResult@2` may be committed; the job exits by its verdict | keeps the baseline | 10.1 |

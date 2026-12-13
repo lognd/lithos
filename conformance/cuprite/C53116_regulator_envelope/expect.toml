@@ -5,7 +5,7 @@ slug = "regulator_envelope"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "dropout"]
 witness = { part = "u1", note = "dropout" }
 [accept]

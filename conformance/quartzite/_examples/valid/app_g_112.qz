@@ -1,9 +1,9 @@
 use cuprite:esc_a@r1.board_netlist as board;          // 2.1; the board carry (16.1)
-policy { ..std.policy, startup.identity: check, waivers: 1 }   // a1b excepted: an ordinary exception (CANON K10); retire_waivers stays 0
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 1 }   // a1b excepted: an ordinary exception (CANON K10); retire_waivers stays 0
 runtime {
-    tick: board.tim6 at 50kHz periodic, cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
+    tick: periodic(board.tim6, at: 50kHz), cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
     dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
-    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: zero(.bss) copy(.data from flash),
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: [zero(.bss), copy(.data, from: flash)],
     vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
     panic: reset_after(blackbox), timing: measured,    // every architecture exception no context survives reaches the generated prologue (CANON K37 (a))
 }
@@ -17,10 +17,10 @@ let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
-sensor ib: adc adc1.ch(2) from board.i_b bandwidth 2kHz alias_margin 20dB;
-sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running: no window row (CANON K2)
-sensor enc: count board.tim3 per_rev 4096;            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
+let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
+let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
     state st_d: PidState<V<fixed<i16, 11>>> = .zero;
     state st_q: PidState<V<fixed<i16, 11>>> = .zero;
