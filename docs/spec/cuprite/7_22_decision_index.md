@@ -138,7 +138,7 @@ Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids a
 
 ## r2 audit (N14-C86..C93, proposed)
 
-Proposed rows of ticket ~PHFFRPS (`docs/spec_review/PHFFRPS/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
+Proposed rows of ticket ~PHFFRPS ([docs/spec_review/PHFFRPS/ROWS.md](../../spec_review/PHFFRPS/ROWS.md)); the ids are provisional until the rows land in DECISIONS.md.
 
 | Item | Decision | Tier | Rationale | Rule in |
 |---|---|---|---|---|
