@@ -10,3 +10,10 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-num = { path = "../regolith-num" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+proptest = { version = "1", default-features = false, features = ["std"] }
