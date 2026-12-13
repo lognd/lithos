@@ -2,7 +2,7 @@
 id = "01M9QY442YREPNBZZWMJ57QARQ"
 title = "Slice 3 plan: qz build and qz check on the Blinky workspace, with diagnostics a new user can follow (plan, models)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
