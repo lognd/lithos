@@ -113,6 +113,16 @@ class ConformanceLint(unittest.TestCase):
         rc, r, out = lint(self.spec, add_differentials(corpus(self.spec, cases)))
         self.assertEqual(r['fails'], {'stub_named_by_card': 1}, out)
 
+    def test_declared_stub_stanza_and_vector_dirs(self):
+        write(self.spec, 'quartzite/cards/CARDS.md', CARDS.replace('schema = 1\n', 'schema = 1\nstatus = "stub"\n'))
+        cases = good_cases()
+        cases['quartzite/Q00001_alpha_bad'] = stub('Q00001', 'alpha_bad', 'quartzite', 0)
+        c = add_differentials(corpus(self.spec, cases))
+        for d in ('compare', 'debt', 'numeric'):
+            write(c, 'lithos/%s/vectors.json' % d, '{}\n')
+        rc, r, out = lint(self.spec, c)
+        self.assertEqual(r['fails'], {}, out)
+
     def test_stanza_errors(self):
         bad = (FULL.replace('stage = 0', 'stage = 3').replace('slug = "alpha_bad"', 'slug = "alpha_good"')
                .replace('emitter = "quartzite"', 'emitter = "quartzite"\ncolour = "red"')

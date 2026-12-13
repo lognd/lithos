@@ -1,0 +1,6 @@
+module shift(din: bool, q: out bool) on sys {
+    state sr: bits<64> = 0;
+    sr = sr[62:0] ++ din.as_bits();
+    q = sr[63:63].bool();
+}
+budget { lut: 200_000, ff: 200_000, fmax: 100MHz }

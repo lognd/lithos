@@ -330,8 +330,11 @@ Invariants: an inline body is at most 64 KiB; a value carry without `computed_fr
 ### IC-STORE: `regolith-store`
 
 ```rust
+pub struct Uri(String);   // an RFC 3986 absolute URI, kept as written; schemes `file`, `https` (a ledger or blob store, 10.2); never parsed for identity (N14-L262)
 pub struct BlobRef { pub sha256: Sha256, pub bytes: u64, pub uri: Option<Uri> }
 pub struct Store { root: PathBuf /* .lithos/store */, remote: Option<Uri> }
+pub enum StoreError { Missing /* M00106 store_ref_missing */, Mismatch /* M00118 store_hash_mismatch: the hash, or the length against `bytes` */ }
+pub struct GcPlan { pub delete: Vec<Sha256> /* ascending, local store only */, pub bytes: u64 /* sum of their lengths */ }
 impl Store {
     pub fn path_of(&self, h: &Sha256) -> PathBuf;                  // where lithos_io::Writer::put_blob writes; this crate opens no file for writing (N14-L217)
     pub fn get(&self, r: &BlobRef) -> Result<Vec<u8>, StoreError>; // M00106 store_ref_missing, M00118 store_hash_mismatch
@@ -339,7 +342,7 @@ impl Store {
 }
 ```
 
-Invariants: a blob is named by its hash only; `uri` is a hint. CANON K21. Tier v0.
+Invariants: a blob is named by its hash only; `uri` is a hint. A blob whose length differs from `BlobRef.bytes` is refused like a hash mismatch, `M00118 store_hash_mismatch`, before its hash is computed. `gc_plan` lists only blobs of the local store (`root`), never a remote one. CANON K21. Tier v0.
 
 ### IC-LEDGER: `regolith-obligation`
 
@@ -405,7 +408,12 @@ Invariants: a code is never printed without its slug; a slug is unique family-wi
 ```rust
 // regolith-time
 pub struct Instant<C: Clock> { ticks: u64, epoch: EpochId }  pub struct Ticks<C: Clock>(u64);
-pub fn before<C: Clock>(a: Instant<C>, b: Instant<C>, range: u64) -> Result<bool, TimeError /* R25216 epoch_mismatch */>;   // RFC 1982 order
+pub fn before<C: Clock>(a: Instant<C>, b: Instant<C>, width: u8) -> Result<bool, TimeError /* R25216 epoch_mismatch */>;   // RFC 1982 over 2^width, width in 1..=64 (the clock counter's, quartzite 13.1): (b - a) mod 2^width in 1..=2^(width-1)-1
+pub struct Event<C: Clock> { pub at: Instant<C>, pub source: Symbol }
+pub struct Window<C: Clock> { pub open: Instant<C>, pub close: Instant<C> }          // half-open [open, close), one epoch
+pub struct Mask<C: Clock> { pub windows: Vec<Window<C>> }                            // ascending, disjoint: the instants at which a source's events are masked (quartzite 21.3 storm mask)
+pub enum Hold { Zoh, Foh, None }                                                      // the rate contract `hold:` (quartzite 20.1)
+pub struct Waveform { pub t: Vec<Exact> /* s, strictly ascending */, pub v: Vec<Interval<Exact>> /* same length */, pub unit: Unit, pub hold: Hold }
 pub struct ClockTree { sources: Vec<ClockSource /* Band<Hz> */>, derived: Vec<DerivedClock> }
 // regolith-structured
 pub struct Mat<T> { rows: usize, cols: usize, row_units: Vec<Unit>, col_units: Vec<Unit>, data: Vec<T> }

@@ -53,9 +53,8 @@ The spec names these and does not give their text (7.3b "What ships").
 - D9. Partly resolved by N14-C31: there is no `esc_a_support`; the 7.19 listing is completed in
   place in `_fixtures/esc_a/`. `_fixtures/esc_a/esc_a.cup` holds the listing verbatim; the
   completion needs the facets of D3 to D5 and is not written. C53728, C53729, C53730: the cards edit the `esc_a` fixture
-  workspace. The 7.19 listing is an excerpt and the module
-  `esc_a_support` is not written, so these have `expect.toml` and
-  `card.md` only.
+  workspace. Each now has `refuse/` (the fixture listing with the card's one edit) and `accept/`
+  (unchanged) as `src/esc_a.cup`; both inherit the fixture's incompleteness above.
 
 ## Single cards
 

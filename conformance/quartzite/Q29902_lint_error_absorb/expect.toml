@@ -1,0 +1,11 @@
+schema = 1
+code = "Q29902"
+slug = "lint_error_absorb"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:41"
+message_contains = []
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26405"
+slug = "filter_output_timing_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y", "output"]
+witness = {}
+[accept]
+allow = []

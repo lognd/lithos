@@ -4,8 +4,6 @@ code = "R10203"
 slug = "directive_target_invalid"
 emitter = "kernel(syntax)"
 stage = 1
-tier = "v0"
-section = "lithos/13_compiler/13_11_diagnostics.md"
 [[refuse]]
 at = "src/main.qz:1:3"
 message_contains = ["is legal on"]

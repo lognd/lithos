@@ -1,0 +1,5 @@
+shared level: u8 = 0;
+task show(l: shared u8) {
+    _ = l.read();
+}
+run show(level) every 10ms deadline 10ms budget 5us;
