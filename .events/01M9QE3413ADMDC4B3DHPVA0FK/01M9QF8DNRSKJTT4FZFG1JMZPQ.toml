@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T10:30:27Z"
+digest = "fae365699506098b908cd588c7fb9368f9669a53620db1dee1ef0d7c55c297db"
+exit_code = 0
+head = "620ba4c7d37ef0c0b9fc25504544292efc3a09a0"
+inline = '''
+    Checking regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+    Checking quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Checking quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Checking qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s
+'''
+passed = true
+provider = "command"
+ref = "cargo check -p regolith-tir -p quartzite-front -p quartzite-mid -p qz --all-targets"
+size = 363
+status = "measured"
+at = "2026-12-13T10:30:27Z"
+actor = "logandapp"
+rev = 1
