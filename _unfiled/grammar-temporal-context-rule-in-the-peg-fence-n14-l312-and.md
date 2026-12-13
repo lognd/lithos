@@ -2,7 +2,7 @@
 id = "01M9PMA3MH267FS361SYAWAVAA"
 title = "Grammar: temporal-context rule in the PEG fence (N14-L312) and atomic as a nameless head (N14-Q182)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
