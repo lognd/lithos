@@ -1,90 +1,303 @@
 grimble = "2";
 part of lithos;
 
-/// The lithos workspace CLI (`lithos`): init, update, the workspace join (`check`), sim tests, identify and the release record.
-/// Sources: docs/spec/lithos/01_overview (1.6, 1.7), 13_compiler/13_9 (13.9.5), 14_implementation_plan/14_5 (the 0.1 slice) and 10_tools/10_1 (exit classes).
-/// Outcome sets are the exit classes of lithos 10.1 (Exit codes and machine output): 0 ok, 1 design_refusal, 2 infrastructure, 3 tool_defect, 4 readonly_would_write, 5 integrity.
+/// The lithos workspace CLI (`lithos`), core tier [0.1] (lithos 10.1 Verb index by tier).
+/// Sources: docs/spec/lithos/01_overview (1.6, 1.7), 10_tools/10_1 (command reference, exit classes, CI),
+/// 13_compiler/13_9 (13.9.5) and 14_implementation_plan/14_5 (the 0.1 slice). Rework ~0ZHN9E8 (r2 audit).
+/// Outcomes are named by the refusal (and so by the user's next action), not by exit class; the class of
+/// each is in the step doc. Arms end in a recovery chain where a verb repairs the state (`derive`, `seal`,
+/// a retry after the environment is repaired); a human source edit ends the flow with `end err(<what to do>)`.
+/// Evidence: `python -I tools/verify_links.py` checks every selector. A conformance case cited here exists;
+/// no lithos binary runs it yet (lithos-cli is a stub), so a citation is not a pass. `// planned:` marks a
+/// selector whose test or full case does not exist yet (stub cases have no inputs).
 system lithos_product;
 
 system lithos_product {
   ambient terminate {
-    verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+    // planned: T19a lithos-cli skeleton (panic -> class 3) not written
+    verified_by "crates/lithos/lithos-cli/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
   }
+  // Deferred scope, declared so the model does not under-cover silently (10.1 Verb index by tier):
+  // evidence tier [0.2] verbs and analysis tier [0.3] verbs, and the 0.2 roles (bench technician, shop,
+  // reviewer of 10.1 Inheriting a project).
+  non_goal adapter_pin_verb;
+  non_goal bench_technician_role;
+  non_goal bench_verbs;
+  non_goal build_verb;
+  non_goal cosim_and_coverage_verbs;
+  non_goal diff_with_verb;
+  non_goal gc_verb;
+  non_goal identify_capability_and_estimator;
+  non_goal impact_verb;
+  non_goal reproduce_verb;
+  non_goal shop_handoff_role;
+  non_goal test_levels_beyond_sim;
+  non_goal vary_verb;
+  non_goal view_inspect_verb;
 }
 
-/// The pipeline beside the team's build (lithos 1.6 step 3): `lithos fmt --check`, `check --readonly`, `test --readonly --level sim`, two gated hosts.
+/// The pipeline beside the team's build (10.1 Continuous integration): `lithos fmt --check`,
+/// `lithos check --readonly`, `lithos check`, `lithos test --readonly --level sim`. Holds no key, never derives.
 actor ci : external;
 
 /// An engineer who holds a lithos workspace: authors sources in any product language and runs the `lithos` verbs.
 actor designer : human;
 
-/// The person who freezes a configuration: runs `lithos check --release` and commits the release record.
+/// A named key holder (10.1 `key new`, `seal`, `adopt`; 10.2 Keys): vouches for hand-written and measured files.
+actor operator : human;
+
+/// The person who freezes a configuration: runs `lithos check --release` and archives the release record.
 actor release_manager : human;
 
 goal ci {
   gate_change {
-    verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::stale_carry_is_r26005_on_readonly_check";
+    verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   }
   reproduce_on_two_hosts {
-    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams";
+    // planned: T42 CI gates 4 and 6 (11.15) not written
+    verified_by "crates/lithos/lithos-conformance/tests/determinism.rs::slice_streams_equal_on_two_runs";
   }
 }
 
 goal designer {
+  add_member requires start_workspace {
+    // planned: T19b lithos-cli init --member not written
+    verified_by "crates/lithos/lithos-cli/tests/init.rs::init_member_writes_member_manifest_and_members_entry";
+  }
+  bump_toolchain requires join_ledger {
+    // planned: T19b lithos-cli derive --relock not written
+    verified_by "crates/lithos/lithos-cli/tests/derive.rs::relock_stale_after_a_toolchain_bump";
+  }
+  explain_code {
+    // planned: T19b lithos-cli explain not written
+    verified_by "crates/lithos/lithos-cli/tests/explain.rs::explain_prints_row_and_card";
+  }
+  format_sources {
+    // planned: T19b lithos-cli fmt not written (the formatter itself is tested in regolith-syntax, see c_t08_syntax)
+    verified_by "crates/lithos/lithos-cli/tests/fmt.rs::fmt_then_fmt_check_is_clean";
+  }
+  freeze_carry requires join_ledger {
+    // planned: T19b lithos-cli lock not written
+    verified_by "crates/lithos/lithos-cli/tests/lock.rs::lock_writes_the_locked_line";
+  }
   identify_plant requires join_ledger {
-    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials";
+    verified_by "conformance/lithos/slice_bldc/out_6a/expect.toml";
+  }
+  inspect_row requires join_ledger {
+    // planned: T19b lithos-cli why not written
+    verified_by "crates/lithos/lithos-cli/tests/why.rs::why_prints_the_evidence_chain_of_a_row";
   }
   join_ledger requires start_workspace {
-    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written";
+    verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   }
-  run_sim_test requires start_workspace {
-    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step";
+  read_ladder requires join_ledger {
+    // planned: T19b lithos-cli check --ladder not written; out_1 states the ladder print but runs plain check
+    verified_by "crates/lithos/lithos-cli/tests/check.rs::ladder_lists_the_open_bench_terms_of_the_slice";
+  }
+  rebind_carry requires join_ledger {
+    // planned: T19b lithos-cli rebind not written
+    verified_by "crates/lithos/lithos-cli/tests/rebind.rs::rebind_keeps_values_and_writes_origin_rebound";
+  }
+  refresh_computed requires join_ledger {
+    // planned: T19b lithos-cli sync not written
+    verified_by "crates/lithos/lithos-cli/tests/sync.rs::sync_rewrites_only_computed";
+  }
+  refresh_views requires join_ledger {
+    // planned: T19b lithos-cli view not written
+    verified_by "crates/lithos/lithos-cli/tests/view.rs::view_regenerates_every_sidecar";
+  }
+  review_change {
+    // planned: T19b lithos-cli diff not written
+    verified_by "crates/lithos/lithos-cli/tests/diff.rs::diff_prints_request_delta_before_body_delta";
+  }
+  run_sim_test requires join_ledger {
+    verified_by "conformance/lithos/slice_bldc/out_5a/expect.toml";
+  }
+  show_carry requires join_ledger {
+    // planned: T19b lithos-cli show not written
+    verified_by "crates/lithos/lithos-cli/tests/show.rs::show_prints_value_origin_posture_provenance";
+  }
+  sketch_design requires add_member {
+    verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   }
   start_workspace {
-    verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_writes_manifest_gitattributes_and_merge_driver";
+    // planned: T19b lithos-cli init not written
+    verified_by "crates/lithos/lithos-cli/tests/init.rs::init_writes_gitattributes_gitignore_and_manifest";
+  }
+  take_over_carry requires join_ledger {
+    // planned: T19b lithos-cli adopt not written
+    verified_by "crates/lithos/lithos-cli/tests/adopt.rs::adopt_writes_origin_adopted_and_custody";
+  }
+  thaw_carry requires freeze_carry {
+    // planned: T19b lithos-cli unlock not written
+    verified_by "crates/lithos/lithos-cli/tests/lock.rs::unlock_removes_the_line_and_prints_it";
+  }
+}
+
+goal operator {
+  create_key {
+    // planned: T19b lithos-cli key new not written
+    verified_by "crates/lithos/lithos-cli/tests/custody.rs::key_new_writes_public_half_to_manifest_only";
+  }
+  renew_expiring requires seal_measurement {
+    // planned: T19b lithos-cli show --expiring not written
+    verified_by "crates/lithos/lithos-cli/tests/show.rs::expiring_lists_soonest_first_and_exits_1";
+  }
+  seal_measurement requires create_key {
+    // planned: T19b lithos-cli seal not written
+    verified_by "crates/lithos/lithos-cli/tests/custody.rs::seal_signs_the_custody_record";
   }
 }
 
 goal release_manager {
   release_configuration {
-    verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly";
+    verified_by "conformance/lithos/slice_bldc/out_7/expect.toml";
   }
 }
 
 /// CI runs every slice output twice per gated host and compares record streams with dated fields masked (13.10, out_8).
 step ci.compares_hosts : { ok, mismatch };
 
-/// CI runs `lithos check --readonly`: a committed carry whose inputs changed is `R26005 carry_stale`; one that would change is `M00115 carry_would_change`.
-step ci.runs_readonly_check : { ok, design_refusal, readonly_would_write, integrity };
+/// `lithos fmt --check`: writes nothing; `M00124 fmt_noncanonical` (class 1) names each file `fmt` would change.
+step ci.runs_fmt_check : { ok, fmt_noncanonical } idempotent;
 
-/// `lithos check`: schedules the product compilers until no carry changes, joins every record stream, writes the ledger carry.
-step designer.runs_check : { ok, design_refusal, infrastructure, tool_defect, readonly_would_write,
-    integrity };
+/// `lithos check --readonly`: a committed carry that would change is `M00115 carry_would_change` (class 4); a committed
+/// carry whose inputs changed is `R26005 carry_stale` (1); a textual (hosted) merge of a carry is `R26004 carry_hand_edited`
+/// (1); a wrong install is `M00113 toolchain_mismatch` (5).
+step ci.runs_readonly_check : { ok, carry_hand_edited, carry_stale, carry_would_change,
+    toolchain_mismatch } idempotent;
 
-/// `lithos identify <plant> --from <bench carries>`: feldspar.stats.fit writes Fit@1; the kernel accepts or refuses the narrowing (K5 E1).
-step designer.runs_identify : { ok, design_refusal, infrastructure };
+/// `lithos test --readonly --level sim`: a failing result is committed and the job exits by its verdict (decision Q623);
+/// a result that would change is `M00115 carry_would_change` (4); an absent engine is `M00122 engine_absent` (2).
+step ci.runs_readonly_test : { ok, carry_would_change, engine_absent, test_failed } idempotent;
 
-/// `lithos init` (and `init --member <dir> --product <p>`): writes .gitattributes, .gitignore, the smallest lithos.toml with [toolchain] filled in.
-step designer.runs_init : { ok, design_refusal, integrity };
+/// The second `lithos test --level sim <member>` after an accept (out_5b): compares against the golden line.
+step designer.reruns_sim_test : { ok, golden_differs };
 
-/// `lithos test --level sim <member>`: runs sim tests on the `host` backend; `--accept` writes a golden line.
-step designer.runs_sim_test : { ok, design_refusal, tool_defect };
+/// `lithos adopt <subject> --by <operator> --because "<text>" --expires <date>`: the carry becomes authored with a signed
+/// custody record; `M00111 adopt_custody_incomplete` (1) on a missing `--by` or `--expires` or an empty `--because`.
+step designer.runs_adopt : { ok, adopt_custody_incomplete };
 
-/// `lithos update <package>`: pins a package directory (and `engine:<id>` lines) in lithos.lock.
-step designer.runs_update : { ok, design_refusal, infrastructure };
+/// `lithos check` (plain): the scheduling rounds, the join, the ledger carry. Outcomes by refusal: `C53701 settle_window`
+/// and other refutations (claim_refuted, 1), `C53110 board_declaration_missing` (board_refused, 1), `R26204 proof_hand_written`
+/// (1), `R26205 carry_cycle` (1), `R26005 carry_stale` (1), `R26004 carry_hand_edited` (1), `M00106 store_ref_missing` (2),
+/// `R26310 proof_stale` (3), `M00108 lock_conflict_markers` (5), `M00113 toolchain_mismatch` (5). Same tree, same bytes.
+step designer.runs_check : { ok, board_refused, carry_cycle, carry_hand_edited, carry_stale,
+    claim_refuted, lock_conflict_markers, proof_hand_written, proof_stale, store_ref_missing,
+    toolchain_mismatch } idempotent;
 
-/// `lithos check --release --readonly`: every open obligation is an error; writes derived/ledger/release.lart in either verdict.
-step release_manager.runs_release_check : { ok, design_refusal, readonly_would_write, integrity };
+/// `lithos check --ladder`: also prints the ladder (bench residuals, debts, premises); changes no verdict and no byte.
+step designer.runs_check_ladder : { ok, claim_refuted } idempotent;
+
+/// `lithos check` on a sketch (1.7 The forms for not known yet: sketch, placeholder, `todo`, `proved_by` an absent unit):
+/// exit 0, every unknown printed and counted as an open obligation; a malformed source is `R10201 syntax_unexpected` (1).
+step designer.runs_check_sketch : { ok, syntax_unexpected } idempotent;
+
+/// `lithos derive --stale` (or `lithos derive <subject>`): runs the named producers for unlocked carries in DAG order.
+/// `R26005 carry_stale` (1) is left on a locked carry, `M00120 engine_missing` (1) is a lock line to commit, `M00122 engine_absent`
+/// (2) and `M00109 lock_busy` (2) are retried after repair, `P00101 producer_input_unsupported` (1) needs a request edit.
+step designer.runs_derive : { ok, carry_stale, engine_absent, engine_missing, lock_busy,
+    producer_input_unsupported } idempotent;
+
+/// `lithos derive --relock --stale` after a reviewed `[toolchain]` edit (1.6, 10.2 Toolchain), or `lithos derive --relock <subject>`:
+/// one diff and one confirmation per subject; `declined` writes nothing; `M00107 lock_not_derived` (1) on an unlocked subject.
+step designer.runs_derive_relock : { ok, declined, engine_absent, lock_not_derived } idempotent;
+
+/// `lithos diff <subject> [<rev>]` or `lithos diff <rev_a> <rev_b>`: request delta first, then body delta; `M00104 argument_unresolved` (1).
+step designer.runs_diff : { ok, argument_unresolved };
+
+/// `lithos explain <code | slug>`: the registry row and card; `M00104 argument_unresolved` (1) prints the nearest codes.
+step designer.runs_explain : { ok, argument_unresolved };
+
+/// `lithos fmt [<path>..]`: the single canonical writer; a non-layout difference is refused with its code, e.g.
+/// `R10201 syntax_unexpected` (1), never rewritten.
+step designer.runs_fmt : { ok, syntax_unexpected } idempotent;
+
+/// `lithos identify cuprite:esc_a.drive_a --from <bench_result>..`: feldspar.stats.fit writes Fit@1 (14.5.6 out_6). Refusals:
+/// `R26331 fit_serials_short` (1), `R26326 fit_escapes_envelope` (1), `R26304 fit_as_own_evidence` (1), `M00122 engine_absent` (2),
+/// `M00126 run_cache_absent_or_old` (1).
+step designer.runs_identify : { ok, engine_absent, fit_as_own_evidence, fit_escapes_envelope,
+    fit_serials_short, run_cache_old } idempotent;
+
+/// `lithos init`: .gitattributes, .gitignore, merge driver config, the smallest lithos.toml; `M00121 not_a_clone` (1).
+step designer.runs_init : { ok, not_a_clone } idempotent;
+
+/// `lithos init --member <dir> --product <product>` (1.7 The first five minutes): `<dir>/lithos.toml`, the `members` entry.
+step designer.runs_init_member : { ok, not_a_clone } idempotent;
+
+/// `lithos lock <subject>`: pins a derived, rebound or product-published carry. `R26005 carry_stale`, `R26004 carry_hand_edited`,
+/// `R26007 carry_failed`, `M00107 lock_not_derived`, `M00126 run_cache_absent_or_old` (all 1); `M00109 lock_busy` (2).
+step designer.runs_lock : { ok, carry_failed, carry_hand_edited, carry_stale, lock_busy,
+    lock_not_derived, run_cache_old } idempotent;
+
+/// `lithos rebind <subject>`: keeps values, recomputes the request, re-runs checkers. `M00105 rebind_not_satisfies` (1) for a
+/// `solves`/`describes` carry; `R26004 carry_hand_edited` (1); `M00109 lock_busy` (2).
+step designer.runs_rebind : { ok, carry_hand_edited, lock_busy, rebind_not_satisfies } idempotent;
+
+/// `lithos show <subject>`: value, origin, posture, provenance, custody; `M00104 argument_unresolved` (1),
+/// `M00110 ledger_store_unusable` (2).
+step designer.runs_show : { ok, argument_unresolved, ledger_store_unusable } idempotent;
+
+/// `lithos test --level sim <member>` (core [0.1] part): runs sim tests on the `host` backend; a fail verdict is class 1,
+/// `fail(tool_defect)` class 3; `M00126 run_cache_absent_or_old` (1).
+step designer.runs_sim_test : { ok, run_cache_old, test_failed, tool_defect };
+
+/// `lithos sync`: refreshes only `[computed]` of lithos.lock; `M00110 ledger_store_unusable` (2), `T50304 bench_ledger_diverged`
+/// (5), `M00109 lock_busy` (2).
+step designer.runs_sync : { ok, bench_ledger_diverged, ledger_store_unusable,
+    lock_busy } idempotent;
+
+/// `lithos test --accept <expect>`: prints the semantic diff and writes (first time) or relocks the `sim` golden line.
+step designer.runs_test_accept : { ok, run_cache_old };
+
+/// `lithos unlock <subject>`: removes the `[locked]` line and prints it; `M00107 lock_not_derived` (1), `M00109 lock_busy` (2).
+step designer.runs_unlock : { ok, lock_busy, lock_not_derived } idempotent;
+
+/// `lithos update <package>` or `lithos update engine:<id>`: one lock line. `M00117 package_version_unresolved` (1),
+/// `M00109 lock_busy` (2), `M00122 engine_absent` (2).
+step designer.runs_update : { ok, engine_absent, lock_busy, package_version_unresolved } idempotent;
+
+/// `lithos view`: regenerates every `.view` sidecar from the published run; `M00126 run_cache_absent_or_old` (1).
+step designer.runs_view : { ok, run_cache_old } idempotent;
+
+/// `lithos why <row> [at <point>]`: the evidence chain of a row; `M00104 argument_unresolved` (1), `M00126 run_cache_absent_or_old` (1).
+step designer.runs_why : { ok, argument_unresolved, run_cache_old } idempotent;
+
+/// `lithos key new <name>`: public half into `operators`, private half into the user config (never the workspace);
+/// `M00104 argument_unresolved` (1) when the name exists.
+step operator.runs_key_new : { ok, name_taken };
+
+/// `lithos seal <file> --by <operator> --because "<text>" --expires <date>`: hashes and signs a hand-written or measured
+/// file as found; `M00111 adopt_custody_incomplete` (1).
+step operator.runs_seal : { ok, adopt_custody_incomplete } idempotent;
+
+/// `lithos show --expiring [<date>]`: lists every waiver, adoption, seal and key window ending by the date; `ok` is nothing
+/// listed (exit 0), `items_listed` is exit 1 (a count, not a refusal).
+step operator.runs_show_expiring : { ok, items_listed } idempotent;
+
+/// `lithos check --release --readonly`: every open obligation is an error; writes derived/ledger/release.lart in either
+/// verdict. `R26301 export_unproved` and the rest (release_refused, 1), `R26308 sketch_at_release` (1), `M00115 carry_would_change`
+/// (4), `M00110 ledger_store_unusable` (2), `M00113 toolchain_mismatch` (5).
+step release_manager.runs_release_check : { ok, carry_would_change, ledger_store_unusable,
+    release_refused, sketch_at_release, toolchain_mismatch } idempotent;
 
 /// regolith_obligation::join: K32 staleness, K33 re-derivation, K36 cycle check, the K3 absence code per unproved row.
 step system.joins_ledger;
 
-step system.narrows_band;
-
 step system.pins_lock_lines;
+
+step system.prints_evidence_chain;
+
+step system.prints_ladder;
+
+step system.prints_request_then_body_delta;
+
+step system.regenerates_views;
 
 /// Rows whose prover is absent print as open obligations (level report), counted in `open_obligations`.
 step system.reports_open_obligations;
+
+step system.rewrites_sources;
 
 /// Slice 1 seam: `cup check` publishes the esc_a Obligation@1 rows and carries (14.5.3).
 step system.runs_cuprite_publish;
@@ -95,76 +308,388 @@ step system.runs_quartzite_provers;
 /// Scheduling rounds of lithos 10.1: gln publishes interface and registers, cup the board carries and rows, gln/qz/hem prove, flu proves.
 step system.schedules_product_runs;
 
+step system.writes_custody_record;
+
+step system.writes_fit;
+
+step system.writes_golden_line;
+
+step system.writes_lock_lines;
+
 step system.writes_manifest;
+
+step system.writes_member_manifest;
+
+step system.writes_operator_key;
+
+step system.writes_producer_carries;
 
 step system.writes_release_record;
 
 step system.writes_test_result;
 
-scenario gate_a_pull_request realizes ci.gate_change {
-  ci.runs_readonly_check => {
-    design_refusal       => end err(design_refused);
-    integrity            => end err(integrity);
-    ok                   => end ok;
-    readonly_would_write => end err(commit_derived);
-  }
-  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::a_clean_tree_passes_readonly_check" for ci.runs_readonly_check.ok;
-  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::readonly_carry_would_change_is_m00115" for ci.runs_readonly_check.readonly_would_write;
-  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::stale_carry_is_r26005_on_readonly_check" for ci.runs_readonly_check.design_refusal;
-  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::textual_merge_of_a_carry_is_r26004" for ci.runs_readonly_check.integrity;
-}
-
-scenario identify_the_slice_plant realizes designer.identify_plant {
-  designer.runs_identify => {
-    design_refusal => end err(fit_serials_short);
-    infrastructure => end err(retry_after_repair);
-    ok             => system.narrows_band
+scenario add_a_member realizes designer.add_member {
+  designer.runs_init_member => {
+    not_a_clone => end err(run_inside_the_clone);
+    ok          => system.writes_member_manifest
        -> end ok;
   }
-  verified_by "crates/lithos/lithos-cli/tests/it/identify.rs::engine_absent_is_m00122_exit_2" for designer.runs_identify.infrastructure;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials" for designer.runs_identify.ok;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_two_serials_is_r26331" for designer.runs_identify.design_refusal;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00121_not_a_clone/expect.toml" for designer.runs_init_member.not_a_clone;
+  // planned: T19b lithos-cli init --member not written
+  verified_by "crates/lithos/lithos-cli/tests/init.rs::init_member_writes_member_manifest_and_members_entry" for designer.runs_init_member.ok;
 }
 
-/// The 0.1 slice as written: exit 0, eleven open obligations (14.5.6 out_1); out_2 and out_3 are its refusal arms.
+/// `lithos adopt` of a hand-tuned carry (10.1 example `quartzite:esc.k`): `derive --stale` no longer touches it.
+scenario adopt_a_tuned_carry realizes designer.take_over_carry {
+  designer.runs_adopt => {
+    adopt_custody_incomplete => end err(add_by_expires_because);
+    ok                       => system.writes_custody_record
+       -> end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml" for designer.runs_adopt.adopt_custody_incomplete;
+  // planned: T19b lithos-cli adopt not written
+  verified_by "crates/lithos/lithos-cli/tests/adopt.rs::adopt_writes_origin_adopted_and_custody" for designer.runs_adopt.ok;
+}
+
+/// 1.6 toolchain bump: a reviewed `[toolchain]` edit, then `lithos derive --relock --stale` re-pins every locked carry whose
+/// published body changed; CI never relocks (no `--yes`).
+scenario bump_the_toolchain realizes designer.bump_toolchain {
+  designer.runs_derive_relock => {
+    declined         => end err(left_locked);
+    engine_absent    => retry max 2 else end err(install_pinned_engine);
+    lock_not_derived => end err(subject_not_locked);
+    ok               => system.writes_lock_lines
+       -> end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00107_lock_not_derived/expect.toml" for designer.runs_derive_relock.lock_not_derived;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for designer.runs_derive_relock.engine_absent;
+  // planned: T19b lithos-cli derive --relock not written
+  verified_by "crates/lithos/lithos-cli/tests/derive.rs::relock_declined_writes_nothing" for designer.runs_derive_relock.declined;
+  // planned: T19b lithos-cli derive --relock not written
+  verified_by "crates/lithos/lithos-cli/tests/derive.rs::relock_stale_after_a_toolchain_bump" for designer.runs_derive_relock.ok;
+}
+
+/// `lithos key new`, once per operator (10.2 Keys).
+scenario create_an_operator_key realizes operator.create_key {
+  operator.runs_key_new => {
+    name_taken => end err(pick_another_name);
+    ok         => system.writes_operator_key
+       -> end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for operator.runs_key_new.name_taken;
+  // planned: T19b lithos-cli key new not written
+  verified_by "crates/lithos/lithos-cli/tests/custody.rs::key_new_writes_public_half_to_manifest_only" for operator.runs_key_new.ok;
+}
+
+scenario explain_a_code realizes designer.explain_code {
+  designer.runs_explain => {
+    argument_unresolved => end err(pick_a_listed_code);
+    ok                  => end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_explain.argument_unresolved;
+  // planned: T19b lithos-cli explain not written
+  verified_by "crates/lithos/lithos-cli/tests/explain.rs::explain_prints_row_and_card" for designer.runs_explain.ok;
+}
+
+scenario format_the_sources realizes designer.format_sources {
+  designer.runs_fmt => {
+    ok                => system.rewrites_sources
+       -> end ok;
+    syntax_unexpected => end err(fix_the_syntax);
+  }
+  verified_by "conformance/lithos/R10201_syntax_unexpected/expect.toml" for designer.runs_fmt.syntax_unexpected;
+  // planned: T19b lithos-cli fmt not written
+  verified_by "crates/lithos/lithos-cli/tests/fmt.rs::fmt_then_fmt_check_is_clean" for designer.runs_fmt.ok;
+}
+
+/// `lithos lock`: freeze a derived or product-published carry at its K8 hash.
+scenario freeze_a_carry realizes designer.freeze_carry {
+  designer.runs_lock => {
+    carry_failed      => end err(fix_the_failed_producer);
+    carry_hand_edited => end err(restore_the_carry);
+    carry_stale       => end err(run_derive_stale_first);
+    lock_busy         => retry max 3 else end err(lock_held);
+    lock_not_derived  => end err(authored_carries_are_not_locked);
+    ok                => system.writes_lock_lines
+       -> end ok;
+    run_cache_old     => end err(run_check_first);
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00107_lock_not_derived/expect.toml" for designer.runs_lock.lock_not_derived;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_lock.lock_busy;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_lock.run_cache_old;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26004_carry_hand_edited/expect.toml" for designer.runs_lock.carry_hand_edited;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26005_carry_stale/expect.toml" for designer.runs_lock.carry_stale;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26007_carry_failed/expect.toml" for designer.runs_lock.carry_failed;
+  // planned: T19b lithos-cli lock not written
+  verified_by "crates/lithos/lithos-cli/tests/lock.rs::lock_writes_the_locked_line" for designer.runs_lock.ok;
+}
+
+/// 10.1 Continuous integration, pull-request job. A refusal ends the job; the repair is local (`join_the_slice_ledger`
+/// carry_stale arm: `lithos derive --stale`, then commit), never in CI.
+scenario gate_a_pull_request realizes ci.gate_change {
+  ci.runs_fmt_check => {
+    fmt_noncanonical => end err(run_fmt_locally);
+    ok               => ci.runs_readonly_check => {
+      carry_hand_edited  => end err(restore_the_carry_merged_by_hand);
+      carry_stale        => end err(run_derive_stale_locally);
+      carry_would_change => end err(run_check_locally_and_commit);
+      ok                 => ci.runs_readonly_test => {
+        carry_would_change => end err(run_test_locally_and_commit);
+        engine_absent      => retry max 1 else end err(install_pinned_engine);
+        ok                 => end ok;
+        test_failed        => end err(commit_the_failing_result);
+      }
+      toolchain_mismatch => end err(install_pinned_toolchain);
+    }
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00113_toolchain_mismatch/expect.toml" for ci.runs_readonly_check.toolchain_mismatch;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00115_carry_would_change/expect.toml" for ci.runs_readonly_check.carry_would_change;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00115_carry_would_change/expect.toml" for ci.runs_readonly_test.carry_would_change;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for ci.runs_readonly_test.engine_absent;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00124_fmt_noncanonical/expect.toml" for ci.runs_fmt_check.fmt_noncanonical;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26004_carry_hand_edited/expect.toml" for ci.runs_readonly_check.carry_hand_edited;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26005_carry_stale/expect.toml" for ci.runs_readonly_check.carry_stale;
+  // planned: T19b lithos-cli fmt --check not written
+  verified_by "crates/lithos/lithos-cli/tests/fmt.rs::fmt_then_fmt_check_is_clean" for ci.runs_fmt_check.ok;
+  // planned: T19b lithos-cli check --readonly not written; out_7 is the only readonly slice case and runs --release
+  verified_by "crates/lithos/lithos-cli/tests/readonly.rs::a_committed_slice_tree_passes_readonly_check" for ci.runs_readonly_check.ok;
+  // planned: T19b lithos-cli test --readonly not written
+  verified_by "crates/lithos/lithos-cli/tests/readonly.rs::readonly_sim_test_of_the_slice_passes" for ci.runs_readonly_test.ok;
+  // planned: T24 lithos-sim host backend not written
+  verified_by "crates/sim/lithos-sim/tests/verdicts.rs::a_failed_assertion_is_a_fail_verdict_exit_1" for ci.runs_readonly_test.test_failed;
+}
+
+/// `lithos identify` on the slice plant (14.5.6 out_6): nothing is narrowed in the slice (hand_inputs; F4 of the r2 audit fixed:
+/// the r1 model had `system.narrows_band`, which 14.5.6 contradicts). Recovery of a short fit: the operator seals one more
+/// serial's measurement (a sealed hand-written bench_result is admitted as an identify input only, 10.1 CI Bench half),
+/// then identify runs once more.
+scenario identify_the_slice_plant realizes designer.identify_plant {
+  designer.runs_identify => {
+    engine_absent        => retry max 2 else end err(install_pinned_engine);
+    fit_as_own_evidence  => end err(split_fit_and_validation_data);
+    fit_escapes_envelope => end err(widen_the_envelope_or_refit);
+    fit_serials_short    => operator.runs_seal => {
+      adopt_custody_incomplete => end err(add_by_expires_because);
+      ok                       => retry designer.runs_identify max 1 else end err(still_too_few_serials);
+    }
+    ok                   => system.writes_fit
+       -> end ok;
+    run_cache_old        => end err(run_check_first);
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml" for operator.runs_seal.adopt_custody_incomplete;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for designer.runs_identify.engine_absent;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_identify.run_cache_old;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26304_fit_as_own_evidence/expect.toml" for designer.runs_identify.fit_as_own_evidence;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26326_fit_escapes_envelope/expect.toml" for designer.runs_identify.fit_escapes_envelope;
+  verified_by "conformance/lithos/slice_bldc/out_6a/expect.toml" for designer.runs_identify.ok;
+  verified_by "conformance/lithos/slice_bldc/out_6b/expect.toml" for designer.runs_identify.fit_serials_short;
+  // planned: T43 no slice case seals a third serial and re-runs identify
+  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::short_fit_then_sealed_third_serial_identifies" for operator.runs_seal.ok;
+}
+
+scenario inspect_a_row realizes designer.inspect_row {
+  designer.runs_why => {
+    argument_unresolved => end err(pick_a_listed_row);
+    ok                  => system.prints_evidence_chain
+       -> end ok;
+    run_cache_old       => end err(run_check_first);
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_why.argument_unresolved;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_why.run_cache_old;
+  // planned: T19b lithos-cli why not written
+  verified_by "crates/lithos/lithos-cli/tests/why.rs::why_prints_the_evidence_chain_of_a_row" for designer.runs_why.ok;
+}
+
+/// The 0.1 slice as written (14.5.6 out_1) and its refusal arms (out_2, out_3a, out_4); out_3b is a second ok run. The
+/// carry_stale arm is the local repair of a red pull request: `lithos derive --stale`, then the check once more.
 scenario join_the_slice_ledger realizes designer.join_ledger {
   designer.runs_check => {
-    design_refusal       => end err(design_refused);
-    infrastructure       => end err(retry_after_repair);
-    integrity            => end err(integrity);
-    ok                   => system.schedules_product_runs
+    board_refused         => end err(add_the_board_declaration);
+    carry_cycle           => end err(break_the_cycle);
+    carry_hand_edited     => end err(restore_or_reseal_the_carry);
+    carry_stale           => designer.runs_derive => {
+      carry_stale                => end err(relock_the_locked_carry);
+      engine_absent              => retry max 2 else end err(install_pinned_engine);
+      engine_missing             => end err(commit_the_engine_line);
+      lock_busy                  => retry max 3 else end err(lock_held);
+      ok                         => system.writes_producer_carries
+         -> retry designer.runs_check max 1 else end err(still_stale);
+      producer_input_unsupported => end err(fix_the_request);
+    }
+    claim_refuted         => end err(fix_the_design);
+    lock_conflict_markers => end err(resolve_the_lock_merge);
+    ok                    => system.schedules_product_runs
        -> system.runs_cuprite_publish
        -> system.runs_quartzite_provers
        -> system.joins_ledger
        -> system.reports_open_obligations
        -> end ok;
-    readonly_would_write => end err(commit_derived);
-    tool_defect          => end err(tool_defect);
+    proof_hand_written    => end err(delete_the_forged_proof);
+    proof_stale           => end err(report_a_tool_defect);
+    store_ref_missing     => retry max 2 else end err(restore_the_store_blobs);
+    toolchain_mismatch    => end err(install_pinned_toolchain);
   }
-  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::lock_conflict_markers_exit_5" for designer.runs_check.integrity;
-  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::proof_stale_exits_3" for designer.runs_check.tool_defect;
-  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::readonly_carry_would_change_exits_4" for designer.runs_check.readonly_would_write;
-  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::store_ref_missing_exits_2" for designer.runs_check.infrastructure;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written" for designer.runs_check.ok;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_2_raised_clamp_refutes_settle_window" for designer.runs_check.design_refusal;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_3_hand_written_proof_r26204" for designer.runs_check.design_refusal;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_4_carry_cycle_r26205" for designer.runs_check.design_refusal;
+  verified_by "conformance/cuprite/C53110_board_declaration_missing/expect.toml" for designer.runs_check.board_refused;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00106_store_ref_missing/expect.toml" for designer.runs_check.store_ref_missing;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml" for designer.runs_check.lock_conflict_markers;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_derive.lock_busy;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00113_toolchain_mismatch/expect.toml" for designer.runs_check.toolchain_mismatch;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00120_engine_missing/expect.toml" for designer.runs_derive.engine_missing;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for designer.runs_derive.engine_absent;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/P00101_producer_input_unsupported/expect.toml" for designer.runs_derive.producer_input_unsupported;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26004_carry_hand_edited/expect.toml" for designer.runs_check.carry_hand_edited;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26005_carry_stale/expect.toml" for designer.runs_check.carry_stale;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26005_carry_stale/expect.toml" for designer.runs_derive.carry_stale;
+  // planned: defect stub case, no inputs yet (T30; 11.11 defect cases)
+  verified_by "conformance/lithos/R26310_proof_stale/expect.toml" for designer.runs_check.proof_stale;
+  verified_by "conformance/lithos/slice_bldc/out_1/expect.toml" for designer.runs_check.ok;
+  verified_by "conformance/lithos/slice_bldc/out_2/expect.toml" for designer.runs_check.claim_refuted;
+  verified_by "conformance/lithos/slice_bldc/out_3a/expect.toml" for designer.runs_check.proof_hand_written;
+  verified_by "conformance/lithos/slice_bldc/out_3b/expect.toml" for designer.runs_check.ok;
+  verified_by "conformance/lithos/slice_bldc/out_4/expect.toml" for designer.runs_check.carry_cycle;
+  // planned: T19b lithos-cli derive --stale not written
+  verified_by "crates/lithos/lithos-cli/tests/derive.rs::derive_stale_then_check_is_clean" for designer.runs_derive.ok;
 }
 
-/// Slice 1 release is refused (eleven open obligations are errors, lowest code `R26301 export_unproved`); slice 2 turns the esc_a verdict to passed.
+scenario print_the_ladder realizes designer.read_ladder {
+  designer.runs_check_ladder => {
+    claim_refuted => end err(fix_the_design);
+    ok            => system.prints_ladder
+       -> end ok;
+  }
+  // planned: T19b lithos-cli check --ladder not written
+  verified_by "crates/lithos/lithos-cli/tests/check.rs::ladder_changes_no_verdict" for designer.runs_check_ladder.claim_refuted;
+  // planned: T19b lithos-cli check --ladder not written; out_1 states the ladder print but runs plain check
+  verified_by "crates/lithos/lithos-cli/tests/check.rs::ladder_lists_the_open_bench_terms_of_the_slice" for designer.runs_check_ladder.ok;
+}
+
+/// `lithos rebind` of a `satisfies` carry after a small plant change; a `solves` carry is derived instead.
+scenario rebind_a_carry realizes designer.rebind_carry {
+  designer.runs_rebind => {
+    carry_hand_edited    => end err(restore_the_carry);
+    lock_busy            => retry max 3 else end err(lock_held);
+    ok                   => end ok;
+    rebind_not_satisfies => end err(derive_it_instead);
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00105_rebind_not_satisfies/expect.toml" for designer.runs_rebind.rebind_not_satisfies;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_rebind.lock_busy;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26004_carry_hand_edited/expect.toml" for designer.runs_rebind.carry_hand_edited;
+  // planned: T19b lithos-cli rebind not written
+  verified_by "crates/lithos/lithos-cli/tests/rebind.rs::rebind_keeps_values_and_writes_origin_rebound" for designer.runs_rebind.ok;
+}
+
+scenario refresh_the_computed_lines realizes designer.refresh_computed {
+  designer.runs_sync => {
+    bench_ledger_diverged => end err(restore_the_ledger_store);
+    ledger_store_unusable => retry max 2 else end err(mount_the_ledger_store);
+    lock_busy             => retry max 3 else end err(lock_held);
+    ok                    => end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_sync.lock_busy;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00110_ledger_store_unusable/expect.toml" for designer.runs_sync.ledger_store_unusable;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/T50304_bench_ledger_diverged/expect.toml" for designer.runs_sync.bench_ledger_diverged;
+  // planned: T19b lithos-cli sync not written
+  verified_by "crates/lithos/lithos-cli/tests/sync.rs::sync_rewrites_only_computed" for designer.runs_sync.ok;
+}
+
+scenario refresh_the_views realizes designer.refresh_views {
+  designer.runs_view => {
+    ok            => system.regenerates_views
+       -> end ok;
+    run_cache_old => end err(run_check_first);
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_view.run_cache_old;
+  // planned: T19b lithos-cli view not written
+  verified_by "crates/lithos/lithos-cli/tests/view.rs::view_regenerates_every_sidecar" for designer.runs_view.ok;
+}
+
+/// Slice 1 release is refused (eleven open obligations are errors, lowest code `R26301 export_unproved`); slice 2 (0.2)
+/// turns the esc_a verdict to passed. The record is written in either verdict.
 scenario release_the_slice realizes release_manager.release_configuration {
   release_manager.runs_release_check => {
-    design_refusal       => system.writes_release_record
-       -> end err(release_refused);
-    integrity            => end err(integrity);
-    ok                   => system.writes_release_record
+    carry_would_change    => end err(run_locally_and_commit);
+    ledger_store_unusable => retry max 2 else end err(mount_the_ledger_store);
+    ok                    => system.writes_release_record
        -> end ok;
-    readonly_would_write => end err(commit_derived);
+    release_refused       => system.writes_release_record
+       -> end err(release_refused);
+    sketch_at_release     => system.writes_release_record
+       -> end err(resolve_the_sketch);
+    toolchain_mismatch    => end err(install_pinned_toolchain);
   }
-  verified_by "crates/lithos/lithos-cli/tests/it/exit_classes.rs::toolchain_mismatch_exits_5" for release_manager.runs_release_check.integrity;
-  verified_by "crates/lithos/lithos-cli/tests/it/readonly.rs::release_readonly_with_absent_result_is_m00115" for release_manager.runs_release_check.readonly_would_write;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00110_ledger_store_unusable/expect.toml" for release_manager.runs_release_check.ledger_store_unusable;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00113_toolchain_mismatch/expect.toml" for release_manager.runs_release_check.toolchain_mismatch;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00115_carry_would_change/expect.toml" for release_manager.runs_release_check.carry_would_change;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26308_sketch_at_release/expect.toml" for release_manager.runs_release_check.sketch_at_release;
+  verified_by "conformance/lithos/slice_bldc/out_7/expect.toml" for release_manager.runs_release_check.release_refused;
+  // planned: toolchain 0.2 slice 2; no slice 2 case directory exists
   verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_a_release_verdict_passed" for release_manager.runs_release_check.ok;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly" for release_manager.runs_release_check.design_refusal;
+}
+
+/// `lithos show --expiring` before a release; each listed seal is renewed by sealing again.
+scenario renew_expiring_items realizes operator.renew_expiring {
+  operator.runs_show_expiring => {
+    items_listed => operator.runs_seal => {
+      adopt_custody_incomplete => end err(add_by_expires_because);
+      ok                       => end ok;
+    }
+    ok           => end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml" for operator.runs_seal.adopt_custody_incomplete;
+  // planned: T19b lithos-cli seal not written
+  verified_by "crates/lithos/lithos-cli/tests/custody.rs::reseal_moves_expires_and_resigns" for operator.runs_seal.ok;
+  // planned: T19b lithos-cli show --expiring not written
+  verified_by "crates/lithos/lithos-cli/tests/show.rs::expiring_lists_soonest_first_and_exits_1" for operator.runs_show_expiring.items_listed;
+  // planned: T19b lithos-cli show --expiring not written
+  verified_by "crates/lithos/lithos-cli/tests/show.rs::expiring_with_nothing_due_exits_0" for operator.runs_show_expiring.ok;
 }
 
 scenario reproduce_the_slice realizes ci.reproduce_on_two_hosts {
@@ -172,75 +697,235 @@ scenario reproduce_the_slice realizes ci.reproduce_on_two_hosts {
     mismatch => end err(tool_defect);
     ok       => end ok;
   }
+  // planned: T42 CI gate 6 (11.15) not written
   verified_by "crates/lithos/lithos-conformance/tests/determinism.rs::a_changed_verdict_on_identical_inputs_is_exit_3" for ci.compares_hosts.mismatch;
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams" for ci.compares_hosts.ok;
+  // planned: T42 CI gates 4 and 6 (11.15) not written
+  verified_by "crates/lithos/lithos-conformance/tests/determinism.rs::slice_streams_equal_on_two_runs" for ci.compares_hosts.ok;
 }
 
+scenario review_a_change realizes designer.review_change {
+  designer.runs_diff => {
+    argument_unresolved => end err(name_a_carry_or_revision);
+    ok                  => system.prints_request_then_body_delta
+       -> end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_diff.argument_unresolved;
+  // planned: T19b lithos-cli diff not written
+  verified_by "crates/lithos/lithos-cli/tests/diff.rs::diff_prints_request_delta_before_body_delta" for designer.runs_diff.ok;
+}
+
+/// 14.5.6 out_5: the sim test, `--accept` writes the golden line (out_5b build step), the second run compares (out_5b run).
 scenario run_the_slice_sim_test realizes designer.run_sim_test {
   designer.runs_sim_test => {
-    design_refusal => end err(test_failed);
-    ok             => system.writes_test_result
-       -> end ok;
-    tool_defect    => end err(tool_defect);
+    ok            => system.writes_test_result
+       -> designer.runs_test_accept => {
+        ok            => system.writes_golden_line
+           -> designer.reruns_sim_test => {
+            golden_differs => end err(review_and_accept_again);
+            ok             => end ok;
+          }
+        run_cache_old => end err(run_check_first);
+      }
+    run_cache_old => end err(run_check_first);
+    test_failed   => end err(commit_the_failing_result_or_fix);
+    tool_defect   => end err(report_a_tool_defect);
   }
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step" for designer.runs_sim_test.ok;
-  verified_by "crates/sim/lithos-sim/tests/it/verdicts.rs::a_backend_disagreement_is_tool_defect_exit_3" for designer.runs_sim_test.tool_defect;
-  verified_by "crates/sim/lithos-sim/tests/it/verdicts.rs::a_failed_assertion_is_a_fail_verdict_exit_1" for designer.runs_sim_test.design_refusal;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_sim_test.run_cache_old;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_test_accept.run_cache_old;
+  verified_by "conformance/lithos/slice_bldc/out_5a/expect.toml" for designer.runs_sim_test.ok;
+  verified_by "conformance/lithos/slice_bldc/out_5b/expect.toml" for designer.reruns_sim_test.ok;
+  verified_by "conformance/lithos/slice_bldc/out_5b/expect.toml" for designer.runs_test_accept.ok;
+  // planned: T24 lithos-sim host backend not written
+  verified_by "crates/sim/lithos-sim/tests/verdicts.rs::a_backend_disagreement_is_tool_defect_exit_3" for designer.runs_sim_test.tool_defect;
+  // planned: T24 lithos-sim host backend not written
+  verified_by "crates/sim/lithos-sim/tests/verdicts.rs::a_failed_assertion_is_a_fail_verdict_exit_1" for designer.runs_sim_test.test_failed;
+  // planned: T24 lithos-sim golden compare not written
+  verified_by "crates/sim/lithos-sim/tests/verdicts.rs::a_trace_off_the_golden_fails" for designer.reruns_sim_test.golden_differs;
+}
+
+/// `lithos seal` of a measured bench file as found (the slice's fixtures/bench/s*.lart are sealed hand inputs, 14.5.6 out_6).
+scenario seal_a_measurement realizes operator.seal_measurement {
+  operator.runs_seal => {
+    adopt_custody_incomplete => end err(add_by_expires_because);
+    ok                       => system.writes_custody_record
+       -> end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml" for operator.runs_seal.adopt_custody_incomplete;
+  // planned: T19b lithos-cli seal not written
+  verified_by "crates/lithos/lithos-cli/tests/custody.rs::seal_signs_the_custody_record" for operator.runs_seal.ok;
+}
+
+scenario show_a_carry realizes designer.show_carry {
+  designer.runs_show => {
+    argument_unresolved   => end err(name_a_carry);
+    ledger_store_unusable => retry max 2 else end err(mount_the_ledger_store);
+    ok                    => end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_show.argument_unresolved;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00110_ledger_store_unusable/expect.toml" for designer.runs_show.ledger_store_unusable;
+  // planned: T19b lithos-cli show not written
+  verified_by "crates/lithos/lithos-cli/tests/show.rs::show_prints_value_origin_posture_provenance" for designer.runs_show.ok;
+}
+
+/// 1.7: a member written with the not-yet-known forms passes plain check with every unknown counted as an open obligation;
+/// `--release` refuses them (`release_the_slice` sketch_at_release arm). out_1's eleven open rows are the slice instance of
+/// the `proved_by` an absent unit form (no fluorite member); no case covers sketch or placeholder yet.
+scenario sketch_a_design realizes designer.sketch_design {
+  designer.runs_check_sketch => {
+    ok                => system.reports_open_obligations
+       -> end ok;
+    syntax_unexpected => end err(fix_the_syntax);
+  }
+  verified_by "conformance/lithos/R10201_syntax_unexpected/expect.toml" for designer.runs_check_sketch.syntax_unexpected;
+  verified_by "conformance/lithos/slice_bldc/out_1/expect.toml" for designer.runs_check_sketch.ok;
 }
 
 scenario start_a_workspace realizes designer.start_workspace {
   designer.runs_init => {
-    design_refusal => end err(manifest_refused);
-    integrity      => end err(integrity);
-    ok             => system.writes_manifest
+    not_a_clone => end err(run_inside_the_clone);
+    ok          => system.writes_manifest
        -> designer.runs_update => {
-        design_refusal => end err(manifest_refused);
-        infrastructure => end err(retry_after_repair);
-        ok             => system.pins_lock_lines
+        engine_absent              => retry max 2 else end err(install_pinned_engine);
+        lock_busy                  => retry max 3 else end err(lock_held);
+        ok                         => system.pins_lock_lines
            -> end ok;
+        package_version_unresolved => end err(fix_the_manifest_version);
       }
   }
-  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_refuses_a_key_in_the_workspace_m00112" for designer.runs_init.integrity;
-  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_refuses_an_unknown_manifest_key_m00104" for designer.runs_init.design_refusal;
-  verified_by "crates/lithos/lithos-cli/tests/it/init.rs::init_writes_manifest_gitattributes_and_merge_driver" for designer.runs_init.ok;
-  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_pins_a_path_package" for designer.runs_update.ok;
-  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_refuses_an_unknown_package" for designer.runs_update.design_refusal;
-  verified_by "crates/lithos/lithos-cli/tests/it/update.rs::update_with_lock_busy_is_m00109_exit_2" for designer.runs_update.infrastructure;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_update.lock_busy;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00117_package_version_unresolved/expect.toml" for designer.runs_update.package_version_unresolved;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00121_not_a_clone/expect.toml" for designer.runs_init.not_a_clone;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for designer.runs_update.engine_absent;
+  // planned: T19b lithos-cli init not written
+  verified_by "crates/lithos/lithos-cli/tests/init.rs::init_writes_gitattributes_gitignore_and_manifest" for designer.runs_init.ok;
+  // planned: T19b lithos-cli update not written
+  verified_by "crates/lithos/lithos-cli/tests/update.rs::update_pins_a_path_package" for designer.runs_update.ok;
 }
 
-impl ci.compares_hosts for * sorry because = "determinism gate not written" ticket = "T30";
+scenario thaw_a_carry realizes designer.thaw_carry {
+  designer.runs_unlock => {
+    lock_busy        => retry max 3 else end err(lock_held);
+    lock_not_derived => end err(subject_not_locked);
+    ok               => end ok;
+  }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00107_lock_not_derived/expect.toml" for designer.runs_unlock.lock_not_derived;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_unlock.lock_busy;
+  // planned: T19b lithos-cli unlock not written
+  verified_by "crates/lithos/lithos-cli/tests/lock.rs::unlock_removes_the_line_and_prints_it" for designer.runs_unlock.ok;
+}
 
-impl ci.runs_readonly_check for * sorry because = "readonly compare not written" ticket = "T19";
+impl ci.compares_hosts for * sorry because = "T42: determinism gates 4 and 6 not written";
 
-impl designer.runs_check for * sorry because = "lithos-cli check not written" ticket = "T19";
+impl ci.runs_fmt_check for * sorry because = "T19b: lithos-cli fmt --check not written";
 
-impl designer.runs_identify for * sorry because = "lithos-cli identify not written" ticket = "T19";
+impl ci.runs_readonly_check for * sorry because = "T19b: lithos-cli readonly compare not written";
 
-/// No lithos code exists yet (handoff 4.C): every step is bound by a whole-body sorry naming the owning task of 14.3.
-impl designer.runs_init for * sorry because = "lithos-cli init not written" ticket = "T19";
+impl ci.runs_readonly_test for * sorry because = "T19b, T24: lithos-cli test --readonly not written";
 
-impl designer.runs_sim_test for * sorry because = "lithos-cli test verb not written" ticket = "T19";
+impl designer.reruns_sim_test for * sorry because = "T24: lithos-sim golden compare not written";
 
-impl designer.runs_update for * sorry because = "lithos-cli update and magnetite not written" ticket = "T18";
+impl designer.runs_adopt for * sorry because = "T19b: lithos-cli adopt not written";
 
-impl release_manager.runs_release_check for * sorry because = "lithos-cli release mode not written" ticket = "T19";
+impl designer.runs_check for * sorry because = "T19a, T19b: lithos-cli check not written";
 
-impl system.joins_ledger for * sorry because = "regolith-obligation join not written" ticket = "T15";
+impl designer.runs_check_ladder for * sorry because = "T19b: lithos-cli check --ladder not written";
 
-impl system.narrows_band for * sorry because = "feldspar-stats fit and K5 E1 narrowing not written" ticket = "T29";
+impl designer.runs_check_sketch for * sorry because = "T19b: lithos-cli check not written";
 
-impl system.pins_lock_lines for * sorry because = "lithos-io lock writer not written" ticket = "T17";
+impl designer.runs_derive for * sorry because = "T19b: lithos-cli derive not written";
 
-impl system.reports_open_obligations for * sorry because = "regolith-obligation report rows not written" ticket = "T15";
+impl designer.runs_derive_relock for * sorry because = "T19b: lithos-cli derive --relock not written";
 
-impl system.runs_cuprite_publish for * sorry because = "cup check not written" ticket = "T20";
+impl designer.runs_diff for * sorry because = "T19b: lithos-cli diff not written";
 
-impl system.runs_quartzite_provers for * sorry because = "qz check prover roles not written" ticket = "T22";
+impl designer.runs_explain for * sorry because = "T19b: lithos-cli explain not written";
 
-impl system.schedules_product_runs for * sorry because = "lithos-cli scheduling rounds not written" ticket = "T19";
+impl designer.runs_fmt for * sorry because = "T19b: lithos-cli fmt not written (formatter in regolith-syntax exists)";
 
-impl system.writes_manifest for * sorry because = "lithos-io not written" ticket = "T17";
+impl designer.runs_identify for * sorry because = "T19b, T29: lithos-cli identify and feldspar-stats not written";
 
-impl system.writes_release_record for * sorry because = "release record writer not written" ticket = "T17";
+impl designer.runs_init for * sorry because = "T19b: lithos-cli init not written";
 
-impl system.writes_test_result for * sorry because = "lithos-sim host backend not written" ticket = "T24";
+impl designer.runs_init_member for * sorry because = "T19b: lithos-cli init --member not written";
+
+impl designer.runs_lock for * sorry because = "T19b: lithos-cli lock not written";
+
+impl designer.runs_rebind for * sorry because = "T19b: lithos-cli rebind not written";
+
+impl designer.runs_show for * sorry because = "T19b: lithos-cli show not written";
+
+impl designer.runs_sim_test for * sorry because = "T19b, T24: lithos-cli test and lithos-sim host backend not written";
+
+impl designer.runs_sync for * sorry because = "T19b: lithos-cli sync not written";
+
+impl designer.runs_test_accept for * sorry because = "T19b: lithos-cli test --accept not written";
+
+impl designer.runs_unlock for * sorry because = "T19b: lithos-cli unlock not written";
+
+impl designer.runs_update for * sorry because = "T18, T19b: lithos-cli update and magnetite not written";
+
+impl designer.runs_view for * sorry because = "T19b: lithos-cli view not written";
+
+impl designer.runs_why for * sorry because = "T19b: lithos-cli why not written";
+
+impl operator.runs_key_new for * sorry because = "T19b: lithos-cli key new not written";
+
+impl operator.runs_seal for * sorry because = "T19b: lithos-cli seal not written";
+
+impl operator.runs_show_expiring for * sorry because = "T19b: lithos-cli show --expiring not written";
+
+impl release_manager.runs_release_check for * sorry because = "T19b: lithos-cli release mode not written";
+
+impl system.joins_ledger for * sorry because = "T15: regolith-obligation join not written";
+
+impl system.pins_lock_lines for * sorry because = "T17: lithos-io lock writer not written";
+
+impl system.prints_evidence_chain for * sorry because = "T19b: lithos-cli why not written";
+
+impl system.prints_ladder for * sorry because = "T15, T19b: ladder print not written";
+
+impl system.prints_request_then_body_delta for * sorry because = "T19b: lithos-cli diff not written";
+
+impl system.regenerates_views for * sorry because = "T17, T19b: view writer not written";
+
+impl system.reports_open_obligations for * sorry because = "T15: regolith-obligation report rows not written";
+
+impl system.rewrites_sources for * sorry because = "T17, T19b: fmt writes through lithos-io, not written";
+
+impl system.runs_cuprite_publish for * sorry because = "T20: cup check not written";
+
+impl system.runs_quartzite_provers for * sorry because = "T22: qz check prover roles not written";
+
+impl system.schedules_product_runs for * sorry because = "T19b: lithos-cli scheduling rounds not written";
+
+impl system.writes_custody_record for * sorry because = "T17, T19b: custody writer not written";
+
+impl system.writes_fit for * sorry because = "T29: feldspar-stats fit not written";
+
+impl system.writes_golden_line for * sorry because = "T17: lithos-io lock writer not written";
+
+impl system.writes_lock_lines for * sorry because = "T17: lithos-io lock writer not written";
+
+impl system.writes_manifest for * sorry because = "T17: lithos-io not written";
+
+impl system.writes_member_manifest for * sorry because = "T17: lithos-io not written";
+
+impl system.writes_operator_key for * sorry because = "T19b: key generation not written";
+
+impl system.writes_producer_carries for * sorry because = "T17, T29: producer carry writer not written";
+
+impl system.writes_release_record for * sorry because = "T17: release record writer not written";
+
+impl system.writes_test_result for * sorry because = "T24: lithos-sim host backend not written";

@@ -1,12 +1,15 @@
 grimble = "2";
 part of lithos;
 
-/// cuprite (`cup`): board design. Toolchain 0.1 (slice 1). Sources: lithos 1.6 step 1, 1.7, 13.9.3, 14.5.3; cuprite 7.19, 7.20.
+/// cuprite (`cup`): board design. Toolchain 0.1 (slice 1). Sources: lithos 1.6 step 1, 1.7, 10.1 Per-compiler surface,
+/// 13.9.3, 14.5.3; cuprite 7.19, 7.20. Rework ~0ZHN9E8: outcomes by refusal, the KiCad netlist import path of 1.6 step 1,
+/// evidence checked by tools/verify_links.py (a cited case exists; no `cup` binary runs it yet).
 system cuprite_product;
 
 system cuprite_product {
   ambient terminate {
-    verified_by "crates/cuprite/cup/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+    // planned: T20a cup front stub (panic -> class 3) not written
+    verified_by "crates/cuprite/cup/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
   }
 }
 
@@ -15,20 +18,33 @@ actor board_engineer : human;
 
 goal board_engineer {
   author_board {
-    verified_by "crates/lithos/lithos-conformance/tests/cuprite_cards.rs::first_board_checks_clean";
+    verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
+  }
+  bring_board_in {
+    // planned: T45 cuprite-interchange netlist compare not written; no compare case exists
+    verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_netlist_lists_differing_nets";
   }
   exchange_with_kicad requires author_board {
-    verified_by "crates/cuprite/cup/tests/it/interchange.rs::compare_kicad_pcb_reports_a_moved_pad_net";
+    // planned: T45 cuprite-interchange not written; no export case exists
+    verified_by "crates/cuprite/cup/tests/interchange.rs::export_kicad_netlist_parses_in_kicad";
   }
 }
 
-/// `cup check`: stages 0-2 (facets, use lines), stage 5 (netlist, ERC rows, sense chains, K2 duty_max_allowed, dead-time rows, K37 rows, plant composer, board publish).
-step board_engineer.runs_cup_check : { ok, design_refusal, integrity };
+/// `cup check [<board>]`: stages 0-2 (facets, use lines), stage 5 (netlist, ERC rows, sense chains, K2 duty_max_allowed,
+/// dead-time rows, K37 rows, plant composer, board publish). Refusals: `C53110 board_declaration_missing` (1),
+/// `C53810 heartbeat_row_missing` (1), `R26004 carry_hand_edited` (1).
+step board_engineer.runs_cup_check : { ok, board_refused, carry_hand_edited,
+    heartbeat_row_missing } idempotent;
 
-/// `cup export kicad <board>`: a KiCad netlist with instance-path references; `cup check --compare kicad_pcb:<path>` reads a layout and compares footprints and pad nets.
-step board_engineer.runs_cup_export : { ok, design_refusal };
+/// `cup export kicad <board>`: writes derived/cuprite/<board>@<rev>/kicad.net (`(version "E")`); a board with ERC errors is refused.
+step board_engineer.runs_cup_export : { ok, board_refused } idempotent;
 
-step board_engineer.runs_layout_compare : { ok, design_refusal };
+/// `cup check --compare kicad:<path>` (lithos 1.6 step 1, verify-only): transcribe an existing KiCad board into `.cup` and
+/// list every net that differs from its KiCad netlist; repeated until the transcription matches.
+step board_engineer.runs_kicad_net_compare : { ok, nets_differ } idempotent;
+
+/// `cup check --compare kicad_pcb:<path>`: the layout comparison of cuprite 7.20 (footprints and pad nets).
+step board_engineer.runs_layout_compare : { ok, pads_differ } idempotent;
 
 /// ERC rows (cuprite 7.5), `C53110 board_declaration_missing` for a board without ambient, derating and a power_mode.
 step system.checks_erc_rows;
@@ -38,53 +54,79 @@ step system.elaborates_netlist;
 /// SenseChain@1, DutyMaxAllowed@1, DriverConfig@1, Plant@1, the Obligation@1 rows (duty_max, dead_time, hard_fault, progress, temp_assumed, drive_limit) and board_mech.
 step system.publishes_board_carries;
 
+step system.reports_net_diff;
+
 step system.reports_transcription_diff;
 
 step system.writes_kicad_netlist;
 
+/// lithos 1.6 step 1: the main path of bringing a board in. The transcription loop is the recovery: fix the `.cup` net the
+/// diff names and compare again.
+scenario bring_a_kicad_board_in realizes board_engineer.bring_board_in {
+  board_engineer.runs_kicad_net_compare => {
+    nets_differ => system.reports_net_diff
+       -> retry max 5 else end err(transcription_still_differs);
+    ok          => end ok;
+  }
+  // planned: T45 cuprite-interchange netlist compare not written; no compare case exists
+  verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_netlist_lists_differing_nets" for board_engineer.runs_kicad_net_compare.nets_differ;
+  // planned: T45 cuprite-interchange netlist compare not written; no compare case exists
+  verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_netlist_of_the_slice_board_matches" for board_engineer.runs_kicad_net_compare.ok;
+}
+
 scenario check_a_board realizes board_engineer.author_board {
   board_engineer.runs_cup_check => {
-    design_refusal => end err(design_refused);
-    integrity      => end err(integrity);
-    ok             => system.elaborates_netlist
+    board_refused         => end err(add_the_board_declaration);
+    carry_hand_edited     => end err(restore_the_carry);
+    heartbeat_row_missing => end err(add_the_heartbeat_row);
+    ok                    => system.elaborates_netlist
        -> system.checks_erc_rows
        -> system.publishes_board_carries
        -> end ok;
   }
-  verified_by "crates/cuprite/cup/tests/it/exit_classes.rs::a_hand_edited_carry_is_r26004" for board_engineer.runs_cup_check.integrity;
-  verified_by "crates/lithos/lithos-conformance/tests/cuprite_cards.rs::c53110_board_declaration_missing" for board_engineer.runs_cup_check.design_refusal;
-  verified_by "crates/lithos/lithos-conformance/tests/cuprite_cards.rs::c53810_heartbeat_row_missing" for board_engineer.runs_cup_check.design_refusal;
-  verified_by "crates/lithos/lithos-conformance/tests/cuprite_cards.rs::first_board_checks_clean" for board_engineer.runs_cup_check.ok;
+  verified_by "conformance/cuprite/C53110_board_declaration_missing/expect.toml" for board_engineer.runs_cup_check.board_refused;
+  verified_by "conformance/cuprite/C53810_heartbeat_row_missing/expect.toml" for board_engineer.runs_cup_check.heartbeat_row_missing;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26004_carry_hand_edited/expect.toml" for board_engineer.runs_cup_check.carry_hand_edited;
+  verified_by "conformance/lithos/slice_bldc/out_1/expect.toml" for board_engineer.runs_cup_check.ok;
 }
 
 scenario export_and_compare realizes board_engineer.exchange_with_kicad {
   board_engineer.runs_cup_export => {
-    design_refusal => end err(design_refused);
-    ok             => system.writes_kicad_netlist
+    board_refused => end err(fix_the_erc_errors);
+    ok            => system.writes_kicad_netlist
        -> board_engineer.runs_layout_compare => {
-        design_refusal => end err(transcription_differs);
-        ok             => system.reports_transcription_diff
+        ok          => system.reports_transcription_diff
            -> end ok;
+        pads_differ => end err(fix_the_layout_or_the_board);
       }
   }
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::compare_kicad_pcb_matches_the_slice_layout" for board_engineer.runs_layout_compare.ok;
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::compare_kicad_pcb_reports_a_moved_pad_net" for board_engineer.runs_layout_compare.design_refusal;
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::export_kicad_netlist_parses_in_kicad" for board_engineer.runs_cup_export.ok;
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::export_refuses_a_board_with_erc_errors" for board_engineer.runs_cup_export.design_refusal;
+  // planned: T45 cuprite-interchange compare not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_pcb_matches_the_slice_layout" for board_engineer.runs_layout_compare.ok;
+  // planned: T45 cuprite-interchange compare not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_pcb_reports_a_moved_pad_net" for board_engineer.runs_layout_compare.pads_differ;
+  // planned: T45 cuprite-interchange not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::export_kicad_netlist_parses_in_kicad" for board_engineer.runs_cup_export.ok;
+  // planned: T45 cuprite-interchange not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::export_refuses_a_board_with_erc_errors" for board_engineer.runs_cup_export.board_refused;
 }
 
-impl board_engineer.runs_cup_check for * sorry because = "cup binary not written" ticket = "T20";
+impl board_engineer.runs_cup_check for * sorry because = "T20: cup binary not written";
 
-impl board_engineer.runs_cup_export for * sorry because = "cuprite-interchange not written" ticket = "T45";
+impl board_engineer.runs_cup_export for * sorry because = "T45: cuprite-interchange not written";
 
-impl board_engineer.runs_layout_compare for * sorry because = "cuprite-interchange compare not written" ticket = "T45";
+impl board_engineer.runs_kicad_net_compare for * sorry because = "T45: cuprite-interchange netlist compare not written";
 
-impl system.checks_erc_rows for * sorry because = "cuprite-board ERC rows not written" ticket = "T20";
+impl board_engineer.runs_layout_compare for * sorry because = "T45: cuprite-interchange compare not written";
 
-impl system.elaborates_netlist for * sorry because = "cuprite-board not written" ticket = "T20";
+impl system.checks_erc_rows for * sorry because = "T20: cuprite-board ERC rows not written";
 
-impl system.publishes_board_carries for * sorry because = "cuprite-obligations not written" ticket = "T20";
+impl system.elaborates_netlist for * sorry because = "T20: cuprite-board not written";
 
-impl system.reports_transcription_diff for * sorry because = "cuprite-interchange compare not written" ticket = "T45";
+impl system.publishes_board_carries for * sorry because = "T20: cuprite-obligations not written";
 
-impl system.writes_kicad_netlist for * sorry because = "cuprite-interchange KiCad export not written" ticket = "T45";
+impl system.reports_net_diff for * sorry because = "T45: cuprite-interchange netlist compare not written";
+
+impl system.reports_transcription_diff for * sorry because = "T45: cuprite-interchange compare not written";
+
+impl system.writes_kicad_netlist for * sorry because = "T45: cuprite-interchange KiCad export not written";
