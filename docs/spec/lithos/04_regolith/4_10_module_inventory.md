@@ -35,6 +35,7 @@ regolith is built as the crates below, in one Cargo workspace with every product
 | `regolith-proto` | IC-PROTO | `proto` and `wave` records with owner-checked layers | -- | v0 |
 | `regolith-scenario` | IC-SCENARIO | the test grammar core, result levels, fault registry, verdict enum | K12, K16 | v0 |
 | `regolith-rng` | IC-RNG | Philox4x32-10 keyed streams | -- | v0 |
+| `regolith-solve` | IC-SOLVE | deterministic `F64` cores for the simulator and the producer packs: dense solve, matrix exponential, exact discretization, classical Runge-Kutta, a Newton skeleton; never on a proof path (4.2, decision N14-L363) | -- | v0 |
 | `regolith-lsp` | IC-LSP | one language server over `syntax` and `tir`, embedded by each product binary as `<prod> lsp` | -- | v0.5 |
 
 Neighbours that are not regolith: `lithos-protocol` (the NDJSON record, producer and cosim wire schemas, [13. Compiler](../13_compiler/README.md); serde types only, read by `regolith-obligation`), and three that regolith never depends on: `lithos-io` (the one file writer), `magnetite` (manifest, packages, keys) and `lithos-cli` ([10. Tools](../10_tools/README.md)).
@@ -488,6 +489,26 @@ pub fn draw_u(s: &mut Philox4x32_10) -> Exact;                           // (w +
 ```
 
 Invariants: no retry of identical inputs, no quarantine, no warning channel; a stream depends only on `(seed, run, name)`; event ties order by `(time, stable_id)`. CANON K12, K16. Tier v0.
+
+### IC-SOLVE: `regolith-solve`
+
+```rust
+pub type MatF = Mat<f64>;                                         // regolith-structured
+pub enum SolveError { Singular { pivot: usize }, NonFinite, Shape }
+pub fn solve_dense(a: &MatF, b: &MatF) -> Result<MatF, SolveError>;   // LU with partial pivoting; a tie picks the lowest row
+pub fn expm(a: &MatF) -> Result<MatF, SolveError>;                // Pade of fixed degree 13 with scaling and squaring; the squaring count from the binary exponent of the 1-norm
+pub struct Discrete { pub ad: MatF, pub bd: MatF }
+pub fn discretize_exact(a: &MatF, b: &MatF, dt: f64) -> Result<Discrete, SolveError>;   // one expm of the augmented matrix [[a, b], [0, 0]] * dt
+pub fn step_exact(d: &Discrete, x: &mut [f64], u: &[f64]);        // x := ad x + bd u, rows in order, each row summed left to right
+pub trait Rhs { fn dim(&self) -> usize; fn eval(&mut self, t: f64, x: &[f64], u: &[f64], dx: &mut [f64]); }
+pub fn rk4_step(f: &mut dyn Rhs, t: f64, dt: f64, x: &mut [f64], u: &[f64], scratch: &mut [f64]);   // classical RK4; scratch holds 5 * dim
+pub struct NewtonCfg { pub max_iter: u32, pub tol: f64 }
+pub enum NewtonEnd { Converged { iters: u32 }, MaxIter, Failed(SolveError) }
+pub trait Residual { fn dim(&self) -> usize; fn eval(&mut self, x: &[f64], r: &mut [f64], jac: &mut MatF); }
+pub fn newton(f: &mut dyn Residual, x: &mut [f64], cfg: &NewtonCfg) -> NewtonEnd;   // v0.5: the skeleton only; no v0 caller
+```
+
+Invariants (decision N14-L363, block by N14-L406): only `+ - * /` and `sqrt` on `f64`, one operation per statement in the order the doc test of each function pins; no `mul_add`, no `f64::exp`, `sin`, `powf` or any other platform `libm` call; no sum over an unordered collection; no thread; a non-finite intermediate is `SolveError::NonFinite`, never a returned value; no crate on a proof path depends on this one (R-i of 14.2.3). The results are `F64` readings: none is an enclosure and none reaches a `Proof@1`. Dependencies: `regolith-num`, `regolith-structured`, `regolith-diag` (14.2.2). Cases: bit-pattern goldens `conformance/profile/solve/*.json` (inputs and outputs as hex `f64`), equal on both gated hosts and on two runs. The Pade degree and the tie rule are proposed here and frozen with the first golden. Tier v0 (`newton`: v0.5).
 
 ### IC-LSP: `regolith-lsp` (v0.5)
 

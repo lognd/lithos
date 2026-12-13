@@ -7,7 +7,8 @@ part of lithos;
 /// `qz` binary runs it yet. Design pass ~X0D7M2F: `qz build` runs the toolchain's own stages 6-9 (quartzite 29.5,
 /// N14-Q221: no external compiler, assembler or linker); every step is bound to its node (`in node`), the build and
 /// flash steps to the member nodes of design/toolchain.grmb, so SYS015 checks each hop against the 29.5 flows. Cross-system requires (prove_board_rows needs cuprite author_board) are MDL031 in grimble
-/// 0.533.4, so that dependency is prose only.
+/// 0.533.4, so that dependency is prose only. Ticket ~MMMJC63: the `LIR@1` verifier is its own step and node
+/// (`toolchain.lir`, `quartzite-lir`, N14-L405); rule ids current to LV15, OB7, LK8, AN6.
 system quartzite_product;
 
 system quartzite_product {
@@ -26,8 +27,8 @@ goal firmware_engineer {
     verified_by "crates/quartzite/qz/tests/build.rs::accept_stores_the_build_report";
   }
   build_image requires prove_board_rows {
-    // planned: T23 native backend, linker and stage 9 not written (toolchain step T1)
-    verified_by "crates/quartzite/qz/tests/build.rs::slice_image_builds_with_no_external_tool";
+    // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
+    verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
   }
   build_release_image requires build_image {
     // planned: T23 qz build --release not written
@@ -62,7 +63,7 @@ goal firmware_engineer {
 step firmware_engineer.runs_qz_accept : { ok, no_build_report } idempotent;
 
 /// `qz build [<variant>]`: stages 4-9 with the toolchain's own backend and linker (quartzite 29.5): `LIR@1` units,
-/// `Obj@1` records, the image (ELF, Intel HEX, raw binary, `.map`), its annotation, the LoweringManifest@1 and
+/// `Obj@1` records, the image (ELF; Intel HEX, raw binary and `.map` from S3), its annotation, the LoweringManifest@1 and
 /// Register@1. A unit the `LIR@1` verifier refuses and a binary verifier mismatch are `fail(tool_defect)` (3), never
 /// user diagnostics. User refusals (1): `Q88003 region_capacity_exceeded` (layout, LK3),
 /// `Q94421 image_object_unprovenanced` (AN2), `Q84423 extern_relocation_unsupported` (foreign import, 41.10a).
@@ -103,13 +104,14 @@ step system.binds_board_carries;
 
 step system.builds_context_graph;
 
-/// Stage 7: the `native(<arch>)` backend maps each verified `LIR@1` unit to one `Obj@1` record (OB1 to OB6).
+/// Stage 7: the `native(<arch>)` backend maps each unit of a `VerifiedBuild` to one `Obj@1` record (OB1 to OB7).
 step system.generates_code;
 
-/// Stage 8: roots, layout from the region tables (no link script), veneers, the image writers, the annotation record.
+/// Stage 8: roots, layout from the region table (no link script), the linker-defined symbols (LK8), veneers, the
+/// image writers, the annotation record.
 step system.links_image;
 
-/// Stage 6: one `LIR@1` unit per context, the startup unit and the helper unit; each passes LV1 to LV10 before any backend runs.
+/// Stage 6: one `LIR@1` unit per context; `quartzite-rt` adds the startup unit (and from S3 the helper unit).
 step system.lowers_to_lir;
 
 step system.prints_bringup_plan;
@@ -120,6 +122,10 @@ step system.prints_projection;
 step system.returns_row_proofs;
 
 step system.verifies_binary;
+
+/// `verify_all` (IC-LIR): each unit passes the per-unit rules of LV1 to LV15 and the build passes the whole-build
+/// clauses of LV4, LV11, LV13 before any backend runs; a refusal is a tool defect naming the rule.
+step system.verifies_lir;
 
 step system.writes_est_literal;
 
@@ -143,6 +149,7 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
     image_object_unprovenanced    => end err(name_the_object_in_an_extern_block);
     lir_unit_refused              => end err(report_a_tool_defect);
     ok                            => system.lowers_to_lir
+       -> system.verifies_lir
        -> system.generates_code
        -> system.links_image
        -> system.verifies_binary
@@ -155,12 +162,12 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
   verified_by "conformance/quartzite/Q88003_region_capacity_exceeded/expect.toml" for firmware_engineer.runs_qz_build.region_capacity_exceeded;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml" for firmware_engineer.runs_qz_build.image_object_unprovenanced;
-  // planned: T23 LIR@1 verifier not written (toolchain step T0)
+  // planned: T23 S1 verifier and S2 qz build_units not written
   verified_by "crates/quartzite/qz/tests/build.rs::a_refused_lir_unit_is_a_tool_defect_naming_the_rule" for firmware_engineer.runs_qz_build.lir_unit_refused;
   // planned: T23 quartzite-emit binary verifier not written
   verified_by "crates/quartzite/qz/tests/build.rs::binary_verifier_mismatch_is_tool_defect" for firmware_engineer.runs_qz_build.binary_verifier_mismatch;
-  // planned: T23 native backend, linker and stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/qz/tests/build.rs::slice_image_builds_with_no_external_tool" for firmware_engineer.runs_qz_build.ok;
+  // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
+  verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party" for firmware_engineer.runs_qz_build.ok;
 }
 
 /// 10.1 Release recipe steps 2-3: the release build after a passing `lithos check --release`. `R26311` is never retried.
@@ -168,6 +175,7 @@ scenario build_the_release_image realizes firmware_engineer.build_release_image 
   firmware_engineer.runs_qz_build_release => {
     bringup_at_release     => end err(switch_off_the_bringup_profile);
     ok                     => system.lowers_to_lir
+       -> system.verifies_lir
        -> system.generates_code
        -> system.links_image
        -> system.verifies_binary
@@ -342,7 +350,7 @@ impl system.links_image for * {
 
 impl system.lowers_to_lir for * {
   in node toolchain.mid;
-  sorry because = "T22, T23: quartzite-mid stage 6 and the LIR@1 verifier not written";
+  sorry because = "T22: quartzite-mid stage 6 not written";
 }
 
 impl system.prints_bringup_plan for * {
@@ -358,6 +366,11 @@ impl system.prints_projection for * {
 impl system.returns_row_proofs for * {
   in node quartzite.quartzite;
   sorry because = "T22: quartzite prover roles not written";
+}
+
+impl system.verifies_lir for * {
+  in node toolchain.lir;
+  sorry because = "T23 S1: quartzite-lir not written";
 }
 
 impl system.verifies_binary for * {

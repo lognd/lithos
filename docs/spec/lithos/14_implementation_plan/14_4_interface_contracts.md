@@ -4,7 +4,7 @@ Up: [14 Implementation plan](README.md) | Prev: [14.3 Work breakdown](14_3_work_
 
 ## 14.4.1 What an interface contract is
 
-An interface contract (IC) is the frozen public shape of one crate or one wire format: its purpose, its Rust signatures, its invariants, the rules it implements, the conformance cases that exercise it, and the task that owns it. The blocks are binding on names, field sets and invariants; exact Rust types (borrowing, generics, error enums, lifetimes) are the owning task's choice (IP-10). Semantics are defined by the chapter cited in each block; where a block and its chapter disagree on meaning, the chapter and [CANON](../registry/CANON.md) win. A kernel contract (IC-NUM to IC-LEDGER, IC-TIME to IC-LSP) has its only Rust block in [4.10 Module inventory](../04_regolith/4_10_module_inventory.md); 14.4.3 holds one index row for it and prints no kernel signature (N14-L210). A `pub` name printed in two blocks of this handoff is a defect: `tools/ic_lint.py` (gate 1) fails on a Rust fence under a kernel contract in this file and on a name defined twice. The workspace and wire blocks (IC-RECORDS, IC-PRODUCER, IC-COSIM, IC-IO, IC-MAGNETITE) have their only block here; their semantics are [10 Tools](../10_tools/README.md), [11 Testing](../11_testing/README.md) and [13 Compiler](../13_compiler/README.md).
+An interface contract (IC) is the frozen public shape of one crate or one wire format: its purpose, its Rust signatures, its invariants, the rules it implements, the conformance cases that exercise it, and the task that owns it. The blocks are binding on names, field sets and invariants; exact Rust types (borrowing, generics, error enums, lifetimes) are the owning task's choice (IP-10). Semantics are defined by the chapter cited in each block; where a block and its chapter disagree on meaning, the chapter and [CANON](../registry/CANON.md) win. A kernel contract (IC-NUM to IC-LEDGER, IC-TIME to IC-LSP) has its only Rust block in [4.10 Module inventory](../04_regolith/4_10_module_inventory.md); 14.4.3 holds one index row for it and prints no kernel signature (N14-L210). A `pub` name printed in two blocks of this handoff is a defect: `tools/ic_lint.py` (gate 1) fails on a Rust fence under a kernel contract in this file and on a name defined twice. The workspace and wire blocks (IC-RECORDS, IC-PRODUCER, IC-COSIM, IC-IO, IC-MAGNETITE, IC-LIR, IC-OBJ) have their only block here; their semantics are [10 Tools](../10_tools/README.md), [11 Testing](../11_testing/README.md) and [13 Compiler](../13_compiler/README.md).
 
 | IC | Crate | Owner task | Main consumers |
 |---|---|---|---|
@@ -26,7 +26,8 @@ An interface contract (IC) is the frozen public shape of one crate or one wire f
 | IC-RECORDS, IC-PRODUCER, IC-COSIM | `lithos-protocol` | T16 | lithos-cli, products, producers, lithos-sim, simavr adapter |
 | IC-IO | `lithos-io` | T17 | lithos-cli, product `build` verbs |
 | IC-MAGNETITE | `magnetite` | T18 | lithos-cli, products (read-only) |
-| IC-LIR, IC-OBJ | `quartzite-mid` (`LIR@1`), `quartzite-native` and `quartzite-link` (`Obj@1`, the image annotation) | T23 | the `native` and `cc` backends, the linker, stage 9 |
+| IC-LIR | `quartzite-lir` (`LIR@1`: text, verifier, interpreter) | T23 (stage S1) | `quartzite-mid` (the producer), the `native` and `cc` backends, `quartzite-rt`, the tests of every stage below |
+| IC-OBJ | `quartzite-obj` (`Obj@1`, the image annotation), `quartzite-mc`, `quartzite-native`, `quartzite-link`, `quartzite-rt`, `quartzite-emit` (stage 9), `qz` (`build_units`) | T23 (stage S2) | the linker, stage 9, the driver |
 | IC-TIME, IC-STRUCT | `regolith-time`, `regolith-structured` | T31a, T31b | sched, scenario, quartzite, hematite |
 | IC-SCHED, IC-QUERY | `regolith-sched`, `regolith-query` | T32 | quartzite, cuprite |
 | IC-RECORDS-SCHEMA, IC-PROTO | `regolith-records`, `regolith-proto` | T33 | tir, products |
@@ -66,7 +67,7 @@ The Rust block, the invariants and the code list of each row are in 4.10 under t
 | <a id="ic-ledger-regolith-obligation-t15"></a>IC-LEDGER | [4.10](../04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation) | `regolith-obligation` | T15 | the T15 codes (`R262xx`, `R263xx`); the 0.1 absence codes from a records fixture; slice outputs 3 and 4 |
 | IC-TIME | [4.10](../04_regolith/4_10_module_inventory.md#ic-time-ic-struct-ic-sched-ic-query-ic-proto) | `regolith-time` | T31a | `R25216 epoch_mismatch`; the wrap property |
 | IC-STRUCT | same block | `regolith-structured` | T31b | `R25308 frame_mismatch`; the frame-cycle refusal test; the row and column unit mismatch test |
-| IC-SOLVE | not written yet (decision N14-L363 names the crate and its invariants: deterministic, pure Rust, fixed operation order, no fused multiply-add, no platform `libm`, never on a proof path; the signatures are owed before the crate is built) | `regolith-solve` | with T24 | none yet |
+| IC-SOLVE | [4.10](../04_regolith/4_10_module_inventory.md#ic-solve-regolith-solve) (decisions N14-L363, N14-L406) | `regolith-solve` | with T24 | the bit-pattern goldens `conformance/profile/solve/` (owed with the crate); two-run identity |
 | IC-SCHED, IC-QUERY | same block | `regolith-sched`, `regolith-query` | T32 | the s01 RTA, ceiling and data-age numbers; the `select` totality fuzz |
 | IC-RECORDS-SCHEMA | [4.10](../04_regolith/4_10_module_inventory.md#ic-records-schema-regolith-records) | `regolith-records` | T33 | `R25901 outside_validity_domain`, `R25902 capability_expired`, `R25903 row_without_source` |
 | IC-PROTO | the IC-TIME block | `regolith-proto` | T33 | `R10319 proto_layer_foreign`, `R10320 wave_lanes_ragged` |
@@ -133,5 +134,117 @@ pub fn package_row(r: &Resolution, pkg: &str, row: &str) -> Result<RowRef, Diagn
 ```
 Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
 
-### IC-LIR, IC-OBJ (`quartzite-mid`, `quartzite-native`, `quartzite-link`, T23)
-No Rust block yet: the signatures are owed before backend code (decision N14-L399). Semantics, field sets and rule ids: [quartzite 29.5](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Shape: `parse` and `print` of the `LIR@1` text (LV10), `verify(unit) -> Vec<RuleId>` (LV1 to LV9, LV11 to LV13, decision N14-Q223), `interpret(unit, fn, args, script) -> Trace` (LI1 to LI7, N14-Q224), `Backend::lower(unit) -> Obj` (OB1 to OB7, N14-Q225), `import_elf(bytes) -> Obj` (N14-Q229), `link(objs, regions) -> (Image, Annotation)` (LK1 to LK7, AN1 to AN6, N14-Q226). Build order S1 to S4 (N14-Q228). Invariants: pure functions of their arguments; open no file; no backend id in the annotation. Cases: one refused unit per LV rule, interpreter traces, `mc` vectors (MC1, MC2), link cases, `Q84423 extern_relocation_unsupported`; the corpus home is the conformance owner's.
+### IC-LIR (`quartzite-lir`, T23 stage S1)
+Purpose: `LIR@1`, what stage 6 hands to a backend: the unit type, the canonical text, the verifier, the reference interpreter. Semantics, rule ids and the text grammar: [quartzite 29.5.1 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405 (the crate), N14-Q223, N14-Q224, N14-Q230, N14-Q231. Dependencies: `regolith-diag` (`Symbol`) only; `quartzite-mid` produces `LirUnit` values and depends on this crate, never the reverse.
+```rust
+pub struct LirUnit { pub name: Symbol, pub context: Symbol, pub spaces: Vec<LirSpace>, pub data: Vec<LirData>,
+                     pub fns: Vec<LirFn>, pub bounds: Vec<BoundRow>, pub ranges: Vec<RangeRow>,
+                     pub windows: Vec<WindowRow>, pub spans: Vec<SpanRow> }      // field order is text order (29.5.7)
+pub struct InstrRef { pub func: Symbol, pub block: u32, pub line: u32 }           // `@<fn> b<k>.<i>`
+pub enum LirRule { LV1, LV2, LV3, LV4, LV5, LV6, LV7, LV8, LV9, LV10, LV11, LV12, LV13, LV14, LV15 }
+pub struct Refusal { pub rule: LirRule, pub unit: Symbol, pub at: Option<InstrRef>, pub detail: String }
+pub struct ForeignSym { pub sym: Symbol, pub params: Vec<LirTy>, pub result: Option<LirTy>, pub space_bits: u8 }   // a 41.10a symbol
+
+pub fn parse_unit(text: &[u8]) -> Result<LirUnit, Refusal>;      // LV10 on a text that is not canonical; no other rule is judged here
+pub fn print_unit(unit: &LirUnit) -> Vec<u8>;                    // canonical; print_unit(parse_unit(t)) == t
+pub fn verify_unit(unit: &LirUnit) -> Vec<Refusal>;              // the per-unit clauses of LV1 to LV9, LV11 to LV15
+pub fn verify_build(units: &[LirUnit], foreign: &[ForeignSym]) -> Vec<Refusal>;   // the whole-build clauses of LV4, LV11, LV13; units in unit order
+pub struct VerifiedBuild<'a> { /* private: only verify_all makes one */ }
+impl<'a> VerifiedBuild<'a> { pub fn units(&self) -> &'a [LirUnit]; pub fn foreign(&self) -> &'a [ForeignSym]; }
+pub fn verify_all<'a>(units: &'a [LirUnit], foreign: &'a [ForeignSym]) -> Result<VerifiedBuild<'a>, Vec<Refusal>>;   // verify_unit on each, then verify_build
+
+pub struct Extent { pub lo: u64, pub hi: u64, pub load: Option<u64> }             // LK8
+pub struct AddressMap { pub symbols: BTreeMap<Symbol, u64>, pub stack: Extent,
+                        pub extents: BTreeMap<(Symbol, SectionKind), Extent> }     // LI1; keyed by region and kind
+pub enum SectionKind { Vectors, Code, Rodata, Data, Bss, Noinit }                 // the order of LK4
+pub enum RamMode { Initialised, Reset }                                           // LI1, LI6
+pub struct LirValue { pub ty: LirTy, pub bits: u64 }
+pub struct ForeignCall { pub result: Option<LirValue>, pub writes: Vec<(u64, Vec<u8>)> }
+pub struct InterpRun<'a> { pub build: &'a VerifiedBuild<'a>, pub entry: &'a Symbol, pub args: &'a [LirValue],
+                           pub map: &'a AddressMap, pub ram: RamMode, pub step_limit: u64 }
+pub trait InterpWorld {                                                           // the script of LI1; a fake at `sim` (29.5.6)
+    fn load(&mut self, space: &Symbol, addr: u64, width: u8) -> Option<u64>;     // None: the script is empty, the run ends `script_end`
+    fn store(&mut self, space: &Symbol, addr: u64, width: u8, value: u64);
+    fn foreign(&mut self, sym: &Symbol, args: &[LirValue]) -> Option<ForeignCall>;
+}
+pub enum AccessClass { Volatile, Mmio1 }
+pub enum TraceEvent { Access { class: AccessClass, store: bool, space: Symbol, addr: u64, width: u8, value: u64 },
+                      MaskRaise { level: u32 }, MaskRestore, Wait, Barrier, SpSet { addr: u64 },
+                      Foreign { sym: Symbol, args: Vec<LirValue> }, InvalidOp { at: InstrRef } }
+pub enum FactRow { Range { func: Symbol, value: u32 }, Bound { func: Symbol, block: u32 }, SlotInit, RamInit, AccessOutsideItem }
+pub enum TraceEnd { Ret(Option<LirValue>), Trap(u32), FactViolated(FactRow), ScriptEnd, StepLimit }
+pub struct LirTrace { pub events: Vec<TraceEvent>, pub end: TraceEnd }
+pub enum InterpError { MalformedCase(String), Unsupported(&'static str) }         // `unsupported(float)` until stage S3 (LI7)
+pub fn interpret(run: &InterpRun<'_>, world: &mut dyn InterpWorld) -> Result<LirTrace, InterpError>;
+pub fn print_trace(t: &LirTrace) -> Vec<u8>;                                         // the trace text of 29.5.7
+pub struct ScriptWorld { /* loads, foreign calls: the `script` and `[[foreign]]` of a corpus case */ }
+impl ScriptWorld { pub fn new(loads: Vec<u64>, foreign: Vec<ForeignCall>) -> ScriptWorld; }
+```
+`LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
+
+### IC-OBJ (`quartzite-obj`, `quartzite-mc`, `quartzite-native`, `quartzite-link`, `quartzite-rt`, `quartzite-emit`, `qz`; T23 stage S2)
+Purpose: `Obj@1`, what a backend hands to the linker; the image and its annotation, what stage 9 reads; the instruction table all three share. Semantics and rule ids: [quartzite 29.5.2 to 29.5.5 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405, N14-Q225, N14-Q226, N14-Q229, N14-Q231, N14-Q232.
+```rust
+// quartzite-mc: the instruction tables (29.5.4)
+pub struct McTable { /* rows: name, operand fields with ranges, word patterns, cycle row and its `source`, relocation kinds, pad bytes, veneer */ }
+pub fn thumb() -> &'static McTable;
+pub struct McInstr { pub row: Symbol, pub operands: BTreeMap<Symbol, i64> }
+pub enum McError { RowUnknown, OperandMissing(Symbol), OperandOutOfRange(Symbol) }
+pub enum Decoded { Row { instr: McInstr, words: u8 }, Undefined }
+pub fn encode(table: &McTable, i: &McInstr) -> Result<Vec<u16>, McError>;        // MC1
+pub fn decode(table: &McTable, words: &[u16]) -> Decoded;                         // MC2; reads one or two words
+pub fn cycles(table: &McTable, i: &McInstr) -> Option<CycleRow>;                  // None: the row has no `source`, so no bound that reads it is `proved`
+
+// quartzite-obj: the two records and their encoding (29.5.7 Record encoding)
+pub struct Obj { pub unit: Symbol, pub arch: Symbol, pub context: Option<Symbol>, pub provenance: Provenance,
+                 pub sections: Vec<ObjSection>, pub symbols: Vec<ObjSymbol>, pub relocs: Vec<ObjReloc>,
+                 pub frames: Vec<FrameRow>, pub block_map: Vec<BlockRow>, pub calls: Vec<CallRow>,
+                 pub windows: Vec<ObjWindow>, pub contracts: Vec<ContractSite>, pub lines: Vec<LineRow> }
+pub enum Provenance { FirstParty, Foreign { block: Symbol, sha256: Sha256 } }
+pub enum ObjRule { OB1, OB2, OB4, OB5, OB7 }                                      // OB3 and OB6 are tested properties, not validations
+pub fn obj_to_json(o: &Obj) -> Vec<u8>;                                           // canonical JSON, "v": "1"
+pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String>;
+pub fn validate_obj(o: &Obj, unit: Option<&LirUnit>, table: &McTable) -> Vec<ObjRule>;   // OB2 and OB7 need the unit; a foreign import passes None
+pub struct Annotation { pub image: Sha256, pub functions: Vec<AnnFn>, pub blocks: Vec<AnnBlock>, pub calls: Vec<AnnCall>,
+                        pub windows: Vec<AnnWindow>, pub contracts: Vec<AnnContract>, pub lines: Vec<AnnLine> }   // no ranges, no backend id
+pub fn annotation_to_json(a: &Annotation) -> Vec<u8>;
+pub fn annotation_from_json(bytes: &[u8]) -> Result<Annotation, String>;
+
+// quartzite-native (and the test-only `cc` backend): stage 7
+pub enum BackendDefect { Unsupported(&'static str), Internal(String) }           // never a user diagnostic
+pub trait Backend {
+    fn id(&self) -> Symbol;                                                       // `native(<arch>)` or `cc(<pin>)`
+    fn lower(&self, build: &VerifiedBuild<'_>, unit: &LirUnit, table: &McTable) -> Result<Obj, BackendDefect>;   // OB1 to OB7
+}
+pub fn native_thumb() -> impl Backend;
+
+// quartzite-link: stage 8
+pub struct RegionTable { pub arch: Symbol, pub regions: Vec<Region>, pub place: BTreeMap<Symbol, Symbol>,
+                         pub stack_region: Symbol, pub stack_size: u64 }          // the `regions.toml` of 29.5.7
+pub struct LinkInput<'a> { pub objs: &'a [Obj], pub regions: &'a RegionTable, pub table: &'a McTable }   // objs in unit order (LK4)
+pub struct Image { pub elf: Vec<u8>, pub hex: Option<Vec<u8>>, pub bin: Option<Vec<u8>>, pub map: Option<Vec<u8>> }   // LK6; `elf` alone until stage S3
+pub struct Linked { pub image: Image, pub annotation: Annotation, pub map: AddressMap, pub veneers: u32 }
+pub fn link(input: &LinkInput<'_>) -> Result<Linked, Vec<Diagnostic>>;           // LK1 to LK8; Q88002 placement_region_overlap, Q88003 region_capacity_exceeded, Q88005 region_overlap
+pub fn import_elf(bytes: &[u8], block: &Symbol) -> Result<Vec<Obj>, Vec<Diagnostic>>;   // Q84421 extern_object_escapes, Q84423 extern_relocation_unsupported
+
+// quartzite-rt: startup as a unit (29.5.5)
+pub enum InitStep { Zero { region: Symbol }, Copy { region: Symbol } }
+pub enum Idle { Wait, Spin }
+pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub init: Vec<InitStep>,
+                         pub entry: Symbol, pub idle: Idle }
+pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                              // plain LIR@1; passes verify_all like any unit
+
+// quartzite-emit: stage 9
+pub enum An3 { Undecodable, BranchLeavesRow, TargetNotAStart, EndMismatch, IndirectBranch, PoolLoadOutsidePool, BranchIntoPoolOrPad }
+pub enum An6 { LoopWithoutBound, Irreducible, BoundOnNonLoop }
+pub enum VerifyDefect { AN2 { addr: u64 }, AN3 { addr: u64, why: An3 }, AN4 { func: Symbol, read: u32, stated: u32 },
+                        AN6 { func: Symbol, why: An6 } }
+pub struct VerifiedImage { pub trusted_rows: Vec<Symbol> }                        // AN5: what a grade line must name
+pub fn verify_image(elf: &[u8], ann: &Annotation, table: &McTable) -> Result<VerifiedImage, Vec<VerifyDefect>>;   // takes no Obj and no backend id (AN1)
+
+// qz (library half of the driver): the seam the build tests call in process
+pub enum BuildFailure { LirRefused(Vec<Refusal>), Backend(BackendDefect), Link(Vec<Diagnostic>), Stage9(Vec<VerifyDefect>) }
+pub fn build_units(units: &[LirUnit], foreign: &[ForeignSym], backend: &dyn Backend, regions: &RegionTable, table: &McTable)
+    -> Result<Linked, BuildFailure>;                                              // verify_all, lower each unit, link, verify_image
+```
+`ObjSection`, `ObjSymbol`, `ObjReloc`, `FrameRow`, `BlockRow`, `CallRow`, `ObjWindow`, `ContractSite`, `LineRow`, the `Ann*` rows, `Region` and `CycleRow` hold exactly the fields of their rows in 29.5.2, 29.5.3 and 29.5.7; `AddressMap`, `LirUnit`, `VerifiedBuild`, `Refusal` and `ForeignSym` are IC-LIR's. Invariants: pure functions of their arguments; no function opens a file (the driver passes bytes and writes through `lithos-io`); no process is spawned; `Annotation` has no field that tells one backend from another and `verify_image` takes neither an `Obj` nor a `Backend` (AN1); `Linked.map` is the address map LI5 hands to the interpreter and the emulator; `quartzite-native` and the `cc` backend do not depend on each other; stage 9 in `quartzite-emit` depends on `quartzite-obj` and `quartzite-mc` and imports no backend (the test-only `cc` backend is behind the cargo feature `cc_oracle` of that crate, off in every shipped build, and no stage-9 module names it). The LI5 emulator is the dev-only crate `quartzite-emu` (`pub fn run_image(elf: &[u8], map: &AddressMap, world: &mut dyn InterpWorld, table: &McTable) -> Result<LirTrace, InterpError>`), a dependency of tests only. Cases: `conformance/quartzite/_toolchain/mc/thumb/vectors.tsv` (MC1, MC2), `link/`, `e2e/` (the skeleton first); `Q88003 region_capacity_exceeded`, `Q88005 region_overlap`, `Q84423 extern_relocation_unsupported`, `Q94421 image_object_unprovenanced`.

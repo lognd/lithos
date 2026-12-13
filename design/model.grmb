@@ -114,7 +114,8 @@ namespace lithos {
 
 namespace quartzite {
   /// quartzite: `qz` (`check`, `build`, `test`, `flash`, `lsp` at 0.3). Members (14.1.2, N14-L399): `quartzite-front`
-  /// (stages 0-2), `quartzite-mid` (stages 3-6, exports `LIR@1`), `quartzite-mc`, `quartzite-native` (stage 7),
+  /// (stages 0-2), `quartzite-mid` (stages 3-6, produces `LIR@1`), `quartzite-lir` and `quartzite-obj` (the contract crates, N14-L405),
+  /// `quartzite-mc`, `quartzite-native` (stage 7),
   /// `quartzite-link` (stage 8), `quartzite-rt`, `quartzite-flash`, `quartzite-emit` (stage 9, sim image, the
   /// test-only `cc` backend). A firmware build runs no external compiler, assembler or linker (quartzite 29.5).
   node quartzite : trusted {
