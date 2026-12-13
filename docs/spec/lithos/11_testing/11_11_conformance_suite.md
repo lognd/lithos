@@ -113,7 +113,7 @@ The stanza is TOML. Top-level keys come first, then the tables. Comment lines (`
 | `status` | string | no | `full` (default) or `stub`; a stub may carry the `[[refuse]]` and `[accept]` it will have when full, and the runner never runs them |
 | `edit` | string | yes (differential) | `a`, `a_aliases`, `b`, `c` or `e` (CANON K80 Conformance; `d` is v1); selects the comparison: `a` images only; `a_aliases`, `b` images and canonical bodies; `c` images; `e` images of `a/` built once per entry of `flags` |
 | `flags` | array of arrays of strings | yes (edit e) | the argument sets, each appended to the product build |
-| `tier`, `section` | string | stub only | the registry row's tier and defining section, written by `tools/case_stub.py` |
+| `tier`, `section` | string | `section` stub only; `tier` any case | the registry row's tier (`v0`, `v0.5`, `v1`) and defining section. In a stub `tools/case_stub.py` writes both. In a full case `tier` (default `v0`) is the product tier the runner builds at: it writes `[<product>] version = "0" \| "0.5" \| "1"` in the case manifest it generates, or checks that a written `lithos.toml` states it, so a v0.5 or v1 row has a full case that does not stop at the tier code (`Q10001 tier_construct_not_in_tier`, `C10001 construct_outside_tier`; decision N14-Q169) |
 | `message_contains` (top level) | array | stub only | always `[]` |
 | `exit`, `[[ledger]]`, `[[diagnostic]]` | integer, arrays of tables | yes (slice) | as the schema paragraph above states; their entry keys (`row`, `outcome`, `grade`, `cause`, `by`; `code`, `slug`, `subject`, `count`, `level`, `message_contains`, `witness`) are rows of this table |
 

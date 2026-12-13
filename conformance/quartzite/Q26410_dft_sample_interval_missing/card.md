@@ -5,7 +5,7 @@ Rule: dft with no ts: (34.7). Layer: quartzite stage 2 (THIR, typed: numerics, b
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-const samples: [mV<i16>; 4] = [0mV, 1mV, 0mV, -1mV];
+const samples: [4]mV<i16> = [0mV, 1mV, 0mV, -1mV];
 const spec = dft(samples, window: .hann, norm: .sum);
 ```
 Fix (`accept/`): write the sample interval: `dft(samples, ts: 1ms, window: .hann, norm: .sum)` (B34.19).
