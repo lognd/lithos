@@ -24,3 +24,6 @@ copies at the paths below; a difference between a copy and this directory is a c
 Paths, dimension strings and kind names inside the K7 cases are resolved normaliser inputs, not
 unit-table claims. All values are exact strings; the `approx` floats of the debt file are
 informative only.
+
+The vectors added or changed by ticket ~2GJAT8A, and how each was computed, are listed in
+[spec_review/2GJAT8A/ROWS.md](../../../../spec_review/2GJAT8A/ROWS.md).
