@@ -158,6 +158,12 @@ waits = 2
     );
     assert_eq!(s.facts.len(), 2);
 
+    // The paths are read against the repository root; the source of 29.5.7's example exists.
+    assert!(
+        corpus::repo_root().join(&s.sources[0]).is_file(),
+        "repo_root() joins a source.toml path to an existing file"
+    );
+
     // Refused `source.toml` forms, and a from-source case that holds a hand-written-build file.
     let bad_sources: [(&str, String, &[&str]); 8] = [
         ("unknown_key", format!("{SOURCE}units = []\n"), &[]),

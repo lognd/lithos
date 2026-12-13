@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use quartzite_corpus::{self as corpus, CaseKind};
-use quartzite_emu::Emu;
+use quartzite_emu::{Emu, run_image};
 use quartzite_link::{LinkInput, Linked, Region, RegionTable, link};
 use quartzite_lir::{
     AddressMap, Extent, ForeignCall, ForeignSym, Init, InterpRun, LirMemory, LirTrace, LirTy,
@@ -409,6 +409,15 @@ fn native_trace_equals_interpreter_trace_on_the_corpus() {
             et, it,
             "e2e/{name}: emulator and interpreter traces as values"
         );
+        // `run_image` is the reset run of a fresh `Emu`.
+        let ri = run_image(
+            &linked.image.elf,
+            &linked.map,
+            &mut world(&case, &fs),
+            table(),
+        )
+        .unwrap_or_else(|e| panic!("e2e/{name}: run_image: {e:?}"));
+        assert_eq!(ri, et[0].1, "e2e/{name}: run_image is the reset run");
     }
 }
 
