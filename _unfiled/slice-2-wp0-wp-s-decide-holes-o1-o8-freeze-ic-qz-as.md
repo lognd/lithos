@@ -2,7 +2,7 @@
 id = "01M9QE3413ADMDC4B3DHPVA0FK"
 title = "Slice 2 WP0+WP-S: decide holes O1-O8, freeze IC-QZ as compiling stubs, canonical blinky.qz"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
