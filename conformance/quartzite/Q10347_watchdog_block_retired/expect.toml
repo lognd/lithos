@@ -2,9 +2,11 @@
 schema = 1
 code = "Q10347"
 slug = "watchdog_block_retired"
-status = "stub"
 emitter = "quartzite"
 stage = 1
-tier = "v0"
-section = "21.4, 2.6"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:3:1"
+message_contains = ["watchdog", "supervise"]
+witness = {}
+[accept]
+allow = []

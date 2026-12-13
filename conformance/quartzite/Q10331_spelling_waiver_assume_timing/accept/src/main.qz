@@ -1,0 +1,3 @@
+task beat() {
+}
+run beat() every 10ms deadline 10ms budget 5us;

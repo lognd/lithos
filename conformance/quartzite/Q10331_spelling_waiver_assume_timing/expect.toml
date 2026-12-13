@@ -2,9 +2,11 @@
 schema = 1
 code = "Q10331"
 slug = "spelling_waiver_assume_timing"
-status = "stub"
 emitter = "quartzite"
 stage = 1
-tier = "v0"
-section = "2.6, 0.1"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["assume_timing"]
+witness = {}
+[accept]
+allow = []
