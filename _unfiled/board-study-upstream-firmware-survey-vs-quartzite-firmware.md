@@ -1,0 +1,12 @@
++++
+id = "01M9PNFH0F4C5R8S02ERD44SPW"
+title = "board_study: upstream firmware survey vs quartzite (FIRMWARE.md)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-13T02:59:57Z"
+updated = "2026-12-13T02:59:57Z"
+scope = ["board_study/FIRMWARE.md"]
++++
