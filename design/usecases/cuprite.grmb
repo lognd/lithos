@@ -51,7 +51,7 @@ step system.checks_erc_rows;
 
 step system.elaborates_netlist;
 
-/// SenseChain@1, DutyMaxAllowed@1, DriverConfig@1, Plant@1, the Obligation@1 rows (duty_max, dead_time, hard_fault, progress, temp_assumed, drive_limit) and board_mech.
+/// SenseChain@1, DutyMaxAllowed@1, DriverConfig@1, Plant@1, the Obligation@1 rows (duty_max, dead_time, hard_fault, progress, part_temp, drive_limit) and board_mech.
 step system.publishes_board_carries;
 
 step system.reports_net_diff idempotent;
@@ -111,22 +111,52 @@ scenario export_and_compare realizes board_engineer.exchange_with_kicad {
   verified_by "crates/cuprite/cup/tests/interchange.rs::export_refuses_a_board_with_erc_errors" for board_engineer.runs_cup_export.board_refused;
 }
 
-impl board_engineer.runs_cup_check for * sorry because = "T20: cup binary not written";
+impl board_engineer.runs_cup_check for * {
+  in node cuprite.cuprite;
+  sorry because = "T20: cup binary not written";
+}
 
-impl board_engineer.runs_cup_export for * sorry because = "T45: cuprite-interchange not written";
+impl board_engineer.runs_cup_export for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange not written";
+}
 
-impl board_engineer.runs_kicad_net_compare for * sorry because = "T45: cuprite-interchange netlist compare not written";
+impl board_engineer.runs_kicad_net_compare for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange netlist compare not written";
+}
 
-impl board_engineer.runs_layout_compare for * sorry because = "T45: cuprite-interchange compare not written";
+impl board_engineer.runs_layout_compare for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange compare not written";
+}
 
-impl system.checks_erc_rows for * sorry because = "T20: cuprite-board ERC rows not written";
+impl system.checks_erc_rows for * {
+  in node cuprite.cuprite;
+  sorry because = "T20: cuprite-board ERC rows not written";
+}
 
-impl system.elaborates_netlist for * sorry because = "T20: cuprite-board not written";
+impl system.elaborates_netlist for * {
+  in node cuprite.cuprite;
+  sorry because = "T20: cuprite-board not written";
+}
 
-impl system.publishes_board_carries for * sorry because = "T20: cuprite-obligations not written";
+impl system.publishes_board_carries for * {
+  in node cuprite.cuprite;
+  sorry because = "T20: cuprite-obligations not written";
+}
 
-impl system.reports_net_diff for * sorry because = "T45: cuprite-interchange netlist compare not written";
+impl system.reports_net_diff for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange netlist compare not written";
+}
 
-impl system.reports_transcription_diff for * sorry because = "T45: cuprite-interchange compare not written";
+impl system.reports_transcription_diff for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange compare not written";
+}
 
-impl system.writes_kicad_netlist for * sorry because = "T45: cuprite-interchange KiCad export not written";
+impl system.writes_kicad_netlist for * {
+  in node cuprite.cuprite;
+  sorry because = "T45: cuprite-interchange KiCad export not written";
+}
