@@ -7,7 +7,8 @@ system galena_product;
 
 system galena_product {
   ambient terminate {
-    verified_by "crates/galena/gln/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+    // planned: toolchain 0.2 (T26/T44), no test or case yet
+    verified_by "crates/galena/gln/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
   }
 }
 
@@ -16,26 +17,31 @@ actor fpga_engineer : human;
 
 goal fpga_engineer {
   build_bitstream requires prove_board_rows {
-    verified_by "crates/galena/gln/tests/it/build.rs::slice2_bitstream_builds_with_the_open_flow";
+    // planned: toolchain 0.2 (T26/T44), no test or case yet
+    verified_by "crates/galena/gln/tests/build.rs::slice2_bitstream_builds_with_the_open_flow";
   }
   prove_board_rows requires publish_interface {
+    verified_by "conformance/galena/C53701_settle_window/expect.toml";
+    // planned: toolchain 0.2 (T26/T44), no test or case yet
     verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_f_heartbeat_and_window_rows_proved";
   }
   publish_interface {
+    // planned: toolchain 0.2 (T26/T44), no test or case yet
     verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_f_interface_binds_the_heartbeat_net";
   }
   wrap_vendor_block {
-    verified_by "crates/galena/gln/tests/it/vendor.rs::impl_vendor_is_a_counted_vendor_impl_assumption";
+    // planned: toolchain 0.2 (T26/T44), no test or case yet
+    verified_by "crates/galena/gln/tests/vendor.rs::impl_vendor_is_a_counted_vendor_impl_assumption";
   }
 }
 
 /// gln build: SystemVerilog view, LPF constraints from pin_map, Yosys / nextpnr / ecppack.
-scenario build_the_foc_bitstream realizes fpga_engineer.build_bitstream sorry because = "galena is toolchain 0.2" ticket = "T44";
+scenario build_the_foc_bitstream realizes fpga_engineer.build_bitstream sorry because = "T44: galena is toolchain 0.2";
 
-scenario prove_the_esc_f_rows realizes fpga_engineer.prove_board_rows sorry because = "galena is toolchain 0.2" ticket = "T26";
+scenario prove_the_esc_f_rows realizes fpga_engineer.prove_board_rows sorry because = "T26: galena is toolchain 0.2";
 
 /// gln check: Interface@1, Register@1, regmap; settle_window, dead_time, panic_path proofs (13.9.3).
-scenario publish_the_foc_interface realizes fpga_engineer.publish_interface sorry because = "galena is toolchain 0.2" ticket = "T26";
+scenario publish_the_foc_interface realizes fpga_engineer.publish_interface sorry because = "T26: galena is toolchain 0.2";
 
 /// lithos 1.6 step 2: an existing SystemVerilog module as `impl vendor`, checked against a galena model.
-scenario wrap_an_existing_block realizes fpga_engineer.wrap_vendor_block sorry because = "galena is toolchain 0.2" ticket = "T26";
+scenario wrap_an_existing_block realizes fpga_engineer.wrap_vendor_block sorry because = "T26: galena is toolchain 0.2";

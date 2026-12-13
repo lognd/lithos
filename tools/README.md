@@ -5,8 +5,10 @@ Repository tooling of lithos 14.1.1: Python standard library only, run as `pytho
 Windows machine `python3` is the Store alias stub; use `python -I`, 3.11 or later for `tomllib`).
 Latest findings: [REPORT.md](REPORT.md).
 
-These are rebuilds: the handoff's original gate scripts (`_work/`) were not delivered, so a count
-here is this tool's count, not the old gate's.
+The scripts in the table are rebuilds written before the handoff's original gate scripts were
+found in the research tree (`lithos-research/_work/nov14/tools/`, `_work/nov08/tools/R1/`); a count
+here is this tool's count, not the old gate's. The original strict grammar gate is imported under
+[grammar/](grammar/README.md).
 
 | Script | Checks | Spec |
 |---|---|---|
@@ -27,8 +29,8 @@ Tests (fixtures are built in temp directories; nothing reads docs/spec):
 python -I -m unittest discover -s tools/tests -t tools/tests
 ```
 
-Not built: the strict PEG grammar gate (`tools/grammar/check_grammar.py`, `cst_checks.py`,
-`step6.py`, `check_keywords.py`). Its grammar is the `peg` fence of
-[grammar.ebnf.md](../docs/spec/lithos/03_syntax/grammar.ebnf.md) (126 rules, closed); it needs a
-packrat PEG interpreter, per-product tables from keywords.tsv and units.tsv, the refusal second parse
-with the 17 step-6 predicates, the CST checks, and a re-authored `baseline.tsv` and seed cases.
+Strict PEG grammar gate: [grammar/](grammar/README.md) (`check_grammar.py`, `peg.py`,
+`cst_checks.py`, `step6.py`, `check_keywords.py`, `gen_keywords*.py`), imported from the research
+tree with a Windows stack-size patch and a `--corpus` mode; it loads the `peg` fence of
+[grammar.ebnf.md](../docs/spec/lithos/03_syntax/grammar.ebnf.md) (127 rules, closed). Latest findings:
+[docs/spec_review/QCF4TWP/](../docs/spec_review/QCF4TWP/).
