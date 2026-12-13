@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T02:16:42Z"
-updated = "2026-12-13T02:16:45Z"
+updated = "2026-12-13T02:16:46Z"
 idempotency_key = "cuprite-bldc-fixtures"
 scope = ["conformance/cuprite/**"]
 
