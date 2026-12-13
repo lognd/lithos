@@ -3,6 +3,7 @@ Up: [11. Testing](README.md) | Prev: [11.1 Principles](11_1_principles.md) | Nex
 ## 11.2 The `test` form and the expectation grammar
 
 ```
+probe name: event;                   // a file item, before the tests that read it: what an expect may observe (quartzite s28, Probes)
 test name [for subject] [runs [levels]] [forall x: Domain] [expects slug] [skip assumed(..)] {
     world w;                         // optional: a named world (11.4)
     duration d;                      // for time-domain tests
@@ -11,6 +12,7 @@ test name [for subject] [runs [levels]] [forall x: Domain] [expects slug] [skip 
     latent name: Q = process;        // scenario-local latent
     fault  site: value activation;   // fault injection (11.4)
     let x = ...;                     // ordinary bindings, fakes
+    var f = fake.i2c(..) { .. };     // quartzite: a mutable binding, such as a fake whose state the test reads (`f.done()`)
     const y = derived ..;            // a producer result the test compares against
     forall x in domain { .. }        // a quantified block of expectations (11.4)
     expect name: expectation;        // one or more

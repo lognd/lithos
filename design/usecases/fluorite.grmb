@@ -7,7 +7,8 @@ system fluorite_product;
 
 system fluorite_product {
   ambient terminate {
-    verified_by "crates/fluorite/flu/tests/it/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
+    // planned: toolchain 0.2 (T28), no test or case yet
+    verified_by "crates/fluorite/flu/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
   }
 }
 
@@ -16,15 +17,17 @@ actor thermal_engineer : human;
 
 goal thermal_engineer {
   close_thermal_rows {
+    // planned: toolchain 0.2 (T28), no test or case yet
     verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::fluorite_proves_every_esc_a_temp_assumed_row";
   }
   size_a_pump_loop {
+    // planned: toolchain 0.2 (T28), no test or case yet
     verified_by "crates/lithos/lithos-conformance/tests/fluorite_cards.rs::chiller_loop_proves_drive_limit";
   }
 }
 
 /// flu check reads temp_assumed rows (seam 14), conductances (15) and part_temp (16); returns thermal_intent proofs (17, 18) and ThermalResult@1 (19).
-scenario cool_the_esc realizes thermal_engineer.close_thermal_rows sorry because = "fluorite is toolchain 0.2" ticket = "T28";
+scenario cool_the_esc realizes thermal_engineer.close_thermal_rows sorry because = "T28: fluorite is toolchain 0.2";
 
 /// fluorite 8.1 chiller_loop: a pump that binds the motor shaft proves the board's drive_limit row (CANON K61).
-scenario size_the_chiller_loop realizes thermal_engineer.size_a_pump_loop sorry because = "fluorite is toolchain 0.2" ticket = "T28";
+scenario size_the_chiller_loop realizes thermal_engineer.size_a_pump_loop sorry because = "T28: fluorite is toolchain 0.2";

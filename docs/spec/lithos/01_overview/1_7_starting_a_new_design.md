@@ -11,7 +11,7 @@ git init esc && cd esc
 lithos init                 # writes .gitattributes, .gitignore and, because there is none, the smallest lithos.toml ([toolchain] filled in)
 lithos init --member board --product cuprite   # board/lithos.toml, "board" in members, [cuprite] version
 mkdir -p pkgs/lib.generic   # the two facets First board reads ship only as fixtures (cuprite 7.3b): copy them once
-$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/generic.cupp   # [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p of cuprite 7.3b, copied with their docs/ files from the fixture package conformance/cuprite/_fixtures/pkgs/lib.generic (the 7.3b listing abbreviates the document hash); replace `sha256: generated` by the `sha256sum` of each docs/ file
+$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/generic.cupp   # [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p, typed from their cuprite 7.3b listings; no docs/ file is needed: a `document` whose file is absent or whose sha256 does not match (the listing abbreviates it) leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks
 $EDITOR lithos.toml         # add the table [dependencies] with "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
 lithos update lib.generic   # pins the package directory in lithos.lock (10.1)
 $EDITOR board/esc.cup       # start from cuprite 7.19 First board (ambient, derating, power_mode, a port, parts, nets), then grow it with the forms below

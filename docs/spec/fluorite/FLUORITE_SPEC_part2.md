@@ -181,8 +181,8 @@ Retired spellings (never accepted): `duty` (now `demand`), `remove:` (`cool:`), 
 | cuprite -> fluorite | `temp_assumed.<part>` (`Obligation@1`; text `temp(<part>) <= <limit.hi>`; `bounds: { limit, heat: { <power_mode>: Band<W>, .. }, board_heat: { <power_mode>: Band<W>, .. }, ambient, ref: .pad | .junction [, theta_jp] }`; `named_carries: []`) | i | cuprite | `expr_hash` per the CANON K8 map rule (every `bounds` entry the text does not inline enters `expr_hash` as the hash of its canonical form), so a changed `heat` republishes the row (CANON K61) |
 | cuprite -> fluorite | `drive_limit.<port>` (`Obligation@1`; text `shaft_power(<port>) <= <limit.hi>`; `bounds: { limit }`) | i | cuprite | CANON K8 |
 | fluorite -> cuprite | `Proof@1 thermal_intent` per row, id `fluorite:<system>.proof.thermal_intent.<keyword>.<arg>` | p | fluorite | `proves` = row `expr_hash`; `method` per the 2.10 table; `leaves` = every leaf below `proved` read outside a carry (inline facts, package rows, waivers, hypotheses); `inputs` = `<carry id>@<hash>` of every carry read, each with the sorted field paths read (an obligation row as `<id>@<expr_hash>`); outcome per 3.4 (CANON K8, decision N14-L59) |
-| hematite -> fluorite | `conductances` (`Conductances@1`, schema and producer hematite, CANON K44); fluorite reads `g`, `bound`, `nodes`, `from`, `to`, `hypotheses` and restates no field | v | hematite | hematite's rule: `[cuprite:<board>@<rev>.board_mech]` when a bulk segment reads the board's `k_z`, else `[]` |
-| hematite -> fluorite | `mass_props` (`MassProps@1`: `mass`, `c: Band<J/K>`, ..) | v | hematite (producer feldspar) | `computed_from = [<body>]` (CANON K41) |
+| hematite -> fluorite | `conductances` (`Conductances@1`, schema and producer hematite, CANON K44); fluorite reads `g`, `bound`, `nodes`, `from`, `to`, `valid`, `hypotheses` and restates no field | v | hematite | hematite's rule: `[cuprite:<board>@<rev>.board_mech]` when a bulk segment reads the board's `k_z`, else `[]` |
+| hematite -> fluorite | `mass_props` (`MassProps@1`: `mass`, `c: Band<J/K>`, `valid: { temp }`, ..) | v | hematite (producer feldspar) | `computed_from = [<body>]` (CANON K41) |
 | hematite -> fluorite | `part_temp.<part>` (`Obligation@1`; text `temp(<part>) within <lo>..=<hi>`; `bounds: { limit }` two-sided; `named_carries: []`; `proved_by fluorite:<system>`) | i | hematite | CANON K8, K45 |
 | fluorite -> hematite | `Proof@1 thermal_intent` on each `part_temp.<part>` row | p | fluorite | refuted `H52401 part_temp_refuted` (emitter fluorite), absent `H52402 part_temp_unproved` (kernel ledger join) |
 | fluorite -> hematite | `surge_cases` (`SurgeCases@1`: per event and element of its two surge columns (3.8; the event's own element and a `Tank` have no entry) `{ p_hi, p_lo, marker: proved(bound) \| simulated \| unbounded }`; an element and event whose bound is not proved (3.8) has the entry `{ marker: unbounded }` with no `p_hi`, `p_lo` and no `leaf_grades`: a hematite load case that reads it leaves each row over that case `unproved: missing_evidence` (note `surge_unbounded <element>.<event>`; a path naming no entry of the carry is `R20201 name_unresolved`), and the `surge` row that left it open refuses the release, 2.9), `pressure_envelope` (`PressureEnvelope@1`: per wetted element `{ p: Band }` over states); both record `leaf_grades` per element field, as every inline-derived carry does (lithos 4.8, CANON K8): the leaves the pressure was computed from (2.10), for a `simulated` entry the trace among them (class `model`); a trace sets `simulated` only where it supplies the entry (3.8) | v | fluorite | `computed_from` = `PropertyEnvelope@1`, the operating-point record (`NetworkOp@1` or the inline record), `Trace@1` (CANON K63) |
@@ -233,7 +233,7 @@ Severity: `error` (static refusal), `report` (printed; the row stays `unproved`)
 | `F50302 flow_reversal_undeclared` | "flow through `<e>` is `<band>` at `<state>`, outside its `direction: <word>`; write `direction: .either` if reverse flow is intended, else add a `CheckValve` or a `share` clause" | error | hydraulic, fluorite | v0 |
 | `F50303 phase_kind_mismatch` | "node `<node>` can be `<kind>` at `<state>` (box `<p>`, `<t>`), outside `<e>` `accepts`; narrow `<medium>.valid` or the states until the box stays `.liquid`, or raise the node pressure" | error | phase, fluorite | v0 |
 | `F50304 mach_exceeds_incompressible` | "gas flow at `<e>` reaches Mach `<band>` at `<state>`, above the low-Mach hypothesis" | error | hydraulic, fluorite | v0.5 (gas media) |
-| `F50401 correlation_out_of_range` | "`<row or edge>` is valid over `<box>`; the proved `<Re \| Pr \| d_temp \| airflow \| speed ratio>` is `<band>` at `<state>`; source a band valid over the proved range, or change the design so the range falls inside the box" | error | correlations, fluorite | v0 |
+| `F50401 correlation_out_of_range` | "`<row or edge>` is valid over `<box>`; the proved `<Re \| Pr \| d_temp \| airflow \| speed ratio \| temp>` is `<band>` at `<state>`; source a band valid over the proved range, or change the design so the range falls inside the box" | error | correlations, fluorite | v0 |
 | `F50501 pump_curve_nominal` | "`<pump>` has a nominal curve or a point `sizing`; give a grade, a band, or a bounded `sizing`" | error | pumps, fluorite | v0 |
 | `F50502 shaft_port_unbound` | "`drive_limit <port>` is imported but no `Pump` writes `shaft: <port>`" or "`<pump>.shaft` names `<port>`, which has no imported `drive_limit` row" | error | pumps, fluorite | v0 |
 | `F50601 op_point_not_unique` | "no unique operating point is proved for `<n>` at `<state>` (reason: `head_not_falling`): the pump `<pump>` is stopped beside a running one or its row `<row>` does not fall strictly to zero head; choose a row whose band falls, or run every pump of the cycle in `<state>`" | error | operating point, fluorite | v0 |
@@ -319,7 +319,7 @@ Compile. One state, two `temp_amb` corners. The upper enclosure takes the sink e
 ```text
 keep.hold  proved [assumed: authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)
 ```
-`assumed: authored` because the conductance and the heat are numbers the author typed (2.10); `lithos why` lists them. Expected diagnostics: none.
+`assumed: authored` because the conductance and the heat are numbers the author typed (2.10); `lithos why` lists them. Expected diagnostics: none. To run it: in a git clone, `lithos init` then `lithos init --member cool --product fluorite` (lithos 1.7; it writes `cool/lithos.toml` with the `[fluorite] version` line, whose absence is `M00125 manifest_incomplete`), save the listing as `cool/chip_check.flu`, and run `lithos check`. It imports nothing, so the lock pins no package.
 
 Edits (each applied alone):
 | Edit | Result |
@@ -336,7 +336,7 @@ Edits (each applied alone):
 ```fluorite
 use std.media.water;
 use cuprite:sensor_board@c.temp_assumed as ta;   // row ta.u1: limit 85degC at assumed, ref .pad, heat { run: 0W..=45W, sleep: 0W..=3W }, board_heat { run: 0W..=46W, sleep: 0W..=4W } (1 W above u1's row in each mode, listed on no row: `ta.rest`, placed below), ambient 15degC..=35degC
-use hematite:bracket.conductances as k_mech;     // path die_to_plate: g 1.07[W/K]..=2.01[W/K], bound: .lower, nodes [lug], to: cold_plate.face
+use hematite:bracket.conductances as k_mech;     // path die_to_plate: g 1.07[W/K]..=2.01[W/K], bound: .lower, nodes [lug], to: cold_plate.face, valid.temp -40degC..=85degC
 use hematite:bracket.part_temp as pt;            // rows pt.lug, pt.cold_plate: limit -40degC..=85degC at assumed, proved_by fluorite:chiller_loop
 use hematite:bracket.mass_props as m_mech;       // lug: c 450[J/K]
 use cuprite:esc_a@r1.drive_limit as dl;          // row dl.motor_a.port: shaft power of motor_a (the esc_a BLDC motor that turns p1), limit 0W..=160W at assumed
@@ -355,7 +355,7 @@ system chiller_loop {
     demand cool_board: Demand over boundary.states {
         cool: ta cases { run: full, sleep: idle } at die;            // proves cuprite:sensor_board.temp_assumed.u1; shut maps by its ta: run key
         sink: boundary.temp_amb;
-        dp: <= 360kdPa;
+        dp: <= 360kdPa;                       // kdPa: a pressure difference (a drop) in kPa, like ddegC for a temperature difference (lithos 3.2)
         power: <= 1.2kW;
         power: dl.motor_a.port at p1;                                 // proves cuprite:esc_a.drive_limit.motor_a.port
         surge: <= 10dbar over boundary.events;
@@ -417,7 +417,7 @@ Both inside `valid.temp`. Plate wall at `full` (the 45 W of `u1` and the 1 W of 
 
 `shut` (8 s, no flow, RC bound, 3.6): the net reachable from `ta` is a series chain. `t0.hi` = the `full` steady values (`slam` leaves `full`); `ta: run` in both states, so no step-up term. `q.hi` = 46 W board (`u1` and `ta.rest`) + 150 W pump (running against the closed valve) = 196 W. `c.lo` = 450 J/K (lug, `m_mech`) + plate water `0.4 * 3.0e-4 * 992 * 4178` = 497 J/K, printed 940 J/K (rounded down from 947). Source side: 79.73 + 196 * 8 / 940 = 81.40, printed 81.4degC <= 85degC. Wall side: `c_wall.lo` = 497 J/K (the lug lies inside the path), `q_wall.hi` = 46 W: 37.67 + 46 * 8 / 497 = 38.42degC, inside `valid.temp`. Both bounds credit the plate water under `well_mixed(plate)` (cause `authored well_mixed(plate)`, note `well_mixed_unverified(plate)`); without the credit the source side is 79.73 + 196 * 8 / 450 = 83.21degC. Pump water: `c_pump.lo` = 0.3 * 8.0e-4 * 992 * 4178 = 994 J/K; 37.23 + 150 * 8 / 994 = 38.44, printed 38.5degC, inside `valid.temp`. In `shut` the flow rules (`fast`, `cv_margin`, `not_choked`) are not evaluated; `sub` is, at the wall bound; `npsh` on the running pump at its passage bound.
 
-`hold`: `pt.lug` stands at the interior node `lug` of `die_to_plate` (enclosed by the hull of `die` and `plate.wall`), `pt.cold_plate` at `plate.wall` (the path's `to` datum is on `cold_plate`). Upper enclosures at most 81.4degC (`shut`); lower enclosures `temp_amb.lo` 15degC; both inside -40..=85: proved.
+`hold`: `pt.lug` stands at the interior node `lug` of `die_to_plate` (enclosed by the hull of `die` and `plate.wall`), `pt.cold_plate` at `plate.wall` (the path's `to` datum is on `cold_plate`). Upper enclosures at most 81.4degC (`shut`); lower enclosures `temp_amb.lo` 15degC; both inside -40..=85: proved. The nodes of `die_to_plate` (`die`, `lug`, `plate.wall`) stay inside its `valid.temp` -40..=85 in every state, so the path box rule (3.3) passes.
 
 Surge for `slam` (window law, 3.8). Areas: `d_inner.lo` 26.5 mm gives 5.5155e-4 m^2, `d_inner.hi` 26.7 mm gives 5.599e-4 m^2; meters 5.5e-4, `plate` 3.0e-4, `p1` 8.0e-4 m^2. `dp0` = 1000 * 9.81 * 36 = 353.2 kPa (`g0` rounded up to 9.81, sound for an upper bound; 9.80665 gives 353.1 kPa).
 | Side | Terms `L_i / A_i` (1/m) | Sum | `A_ref` | `L_eff` | `a.lo` | Window |

@@ -9,10 +9,11 @@ Specification checks), from the rules keywords.md states:
           params take the values grammar.ebnf.md lists (class: G K R P C F T std, `/`-joined);
           no two rows share product, word and position (a `qzp`-introduced
           row may shadow the program row); head rows carry a naming, non-head rows `-`;
-          body_kind and params only on head and head2 rows; a control word is never a head
+          body_kind and params only on head and head2 rows, except body_kind `rows` on a key or
+          clause row (a rows line, lithos 3.1 rule T3); a control word is never a head
           (`control_as_head`); every row has a meaning and a guess. Warnings (printed, not failed):
-          a class outside that set; body_kind or params on a row that is not head or head2 (grammar.ebnf.md
-          defines both for head rows only, and CST check 3 reads the head row)
+          a class outside that set; params, or a body_kind other than `rows` on a key or clause row,
+          on a row that is not head or head2 (grammar.ebnf.md, registry columns and CST check 3)
   hand    every word of the hand tables (first cell of each product table above the generated
           marker; identifiers inside backtick spans) has a tsv row for that product (kernel rows
           count for every product)
@@ -220,7 +221,10 @@ def check_tsv(header, raw):
         else:
             if r['naming'] != '-':
                 errs.append(('tsv_naming_on_non_head', 'line %d %s %s' % (n, r['word'], r['naming'])))
-            if r['body_kind'] != '-' or r['params'] != '-':
+            # a key or clause row may carry body_kind `rows`: its `word: ..` line is a row ending with `;`
+            # (hematite `body`, cuprite `pcb_intent`, `cal`; lithos 3.1 rule T3, decision N14-S14)
+            body_ok = r['body_kind'] == '-' or (r['body_kind'] == 'rows' and r['position'] in ('key', 'clause'))
+            if not body_ok or r['params'] != '-':
                 errs.append(('warn_body_on_non_head', 'line %d %s' % (n, r['word'])))
     for r in rows:
         if r['position'] == 'control' and ((r['product'], r['word']) in heads or ('kernel', r['word']) in heads):
