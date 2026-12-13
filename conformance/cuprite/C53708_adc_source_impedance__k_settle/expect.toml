@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53708_adc_source_impedance__k_settle/
+schema = 1
+code = "C53708"
+slug = "adc_source_impedance"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50101"]
+[[refuse]]
+at = "src/board.cup:14:17"
+message_contains = ["v_bus", "t_sample", "source impedance"]
+witness = { chain = "v_bus" }
+[accept]
+allow = ["C50101"]
