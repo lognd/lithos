@@ -1,0 +1,56 @@
+facet mcu_qfn32_min {
+    mpn: "FX-MCU-QFN32", maker: "fixture", class: mcu, package: "QFN-32",
+    origin: .assumed, author: "board author",
+    pins: {
+        vdd:   { pads: [1, 17], kind: power_in },                  // two pads, one pin: joined by the pin itself
+        vdda:  { pads: [5], kind: power_in },
+        vss:   { pads: [16, 32], kind: ground },
+        ep:    { pads: [33], kind: exposed_pad, joins: vss },      // E1: the pad must be on the vss net
+        nrst:  { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: pull_up },
+        swdio: { pads: [23], kind: signal, reset: pull_up },
+        swclk: { pads: [24], kind: signal, reset: pull_down },
+        pa5:   { pads: [11], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA,
+                 vih_min: 2.3V, vil_max: 1.0V, reset: high_z },    // ioh, iol: the current voh_min, vol_max hold at (E8)
+        pa11:  { pads: [21], kind: signal, reset: high_z },
+        pa12:  { pads: [22], kind: signal, reset: high_z },
+    },
+    rail_groups: { vdd: [vdd, vdda] },
+    af: { pa5: [spi1.sck, tim2.ch1], pa11: [usb.dm], pa12: [usb.dp] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },  // against vss, the one ground pin
+        vdda:  { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },
+        nrst:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, // -0.3V ..= V(vdd) + 0.3V
+        swdio: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        swclk: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa5:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa11:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa12:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    power_states: {
+        run:   { vdd: 1mA..=12mA, vdda: 0mA..=1mA },
+        stop1: { vdd: 0uA..=50uA, vdda: 0uA..=5uA },
+    },
+} source "authored from the vendor datasheet rev 3, tables 5, 6 and 21; no file in the package yet"
+
+facet usbc_16p_receptacle {
+    mpn: "FX-USBC-16P", maker: "fixture", class: connector, package: "USB-C-16P",
+    origin: .assumed, author: "board author",
+    family: fx.usbc, genders: [receptacle], pin_one: left,
+    positions: {
+        a4b9:  { pads: [A4, B9], current: 0A..=3A, voltage: 0V..=20V, order: normal, direction: bidir },
+        b4a9:  { pads: [B4, A9], current: 0A..=3A, voltage: 0V..=20V, order: normal, direction: bidir },
+        a1b12: { pads: [A1, B12], current: 0A..=3A, voltage: 0V..=20V, order: first, direction: bidir },
+        b1a12: { pads: [B1, A12], current: 0A..=3A, voltage: 0V..=20V, order: first, direction: bidir },
+        a5:    { pads: [A5], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b5:    { pads: [B5], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a6:    { pads: [A6], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b6:    { pads: [B6], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a7:    { pads: [A7], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b7:    { pads: [B7], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a8:    { pads: [A8], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b8:    { pads: [B8], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        shell: { pads: [S1, S2, S3, S4], current: 0A..=1A, voltage: 0V..=20V, order: first, direction: bidir },
+    },
+    Usb.C.sink: { vbus: [a4b9, b4a9], gnd: [a1b12, b1a12], cc1: a5, cc2: b5, dp: [a6, b6], dn: [a7, b7],
+                  sbu1: a8, sbu2: b8, shield: shell },             // default role map: a port `on` this facet takes it
+} source "authored from the receptacle datasheet, ratings table; no file in the package yet"

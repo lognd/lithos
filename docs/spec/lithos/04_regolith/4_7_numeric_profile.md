@@ -6,8 +6,8 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 
 | Member | Pinned | Tier |
 |---|---|---|
-| matrix exponential | Van Loan scaling and squaring; Pade order 13; squaring count `s = max(0, ceil(log2(norm_1(A) / theta_13)))` (`norm_1` over the upper magnitude bound of each entry of the interval matrix `A`) with `theta_13 = 537/100` (Higham's bound rounded down); outward remainder | v0 |
-| interval linear solve | inverse-midpoint preconditioner (`interval_solve_precondition`), Krawczyk iteration count `krawczyk_iterations`, dyadic precision | v0 |
+| matrix exponential | Van Loan scaling and squaring of an exact matrix `A`; Pade order 13; squaring count `s = max(0, ceil(log2(norm_1(A) / theta_13)))` (`norm_1` over the upper magnitude bound of each entry) with `theta_13 = 537/100` (Higham's bound rounded down); the interval solve below for `Q X = P`; the outward Pade remainder (Pinned algorithms, below); a band matrix through its nominal and a perturbation bound | v0 |
+| interval linear solve | inverse-midpoint preconditioner (`interval_solve_precondition`), contraction test, initial box, `krawczyk_iterations` full steps, dyadic precision (Pinned algorithms, below) | v0 |
 | PWL region enumeration | region order (lexicographic over element ids), range bounding per region, cap read from policy | v0 |
 | real root isolation | Sturm sequences, canonical root order (ascending), isolation width from the request | v0.5 (a checker of `roots` carries; inline after the cross-architecture gate passes) |
 | interval DFT | radix-2 for powers of two, rational twiddle enclosures, `N` bounded by fuel | radix-2 v0; Bluestein for other `N` v0.5 |
@@ -16,7 +16,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | elementary enclosures | `pi`, `sqrt`, `exp`, `ln`, `sin`, `cos` of an exact argument: the correctly rounded outward dyadic pair at `dyadic_precision_bits` (Elementary enclosures, below); no other function is a member | v0 |
 | affine nonlinear forms | `*`: exact first-order terms plus the radius product; `/`, `sqrt`, `exp`, `ln`: min-range form with the slope rounded toward zero to `affine_slope_bits`; `sin`, `cos`: range form (Affine forms, below) | v0 |
 | RNG | Philox4x32-10 with the `lithos.rng.v1` key derivation and the exact uniform variate (4.9); the non-uniform variates enter with the distribution set | v0 |
-| distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0 (`uniform`: exact, no quantile needed); `norm`, `lognorm`, `trunc` quantiles enter the profile when their member passes the bit-identity gate (toolchain 0.2) |
+| distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0: the set and the quantile of `uniform` and of `trunc(uniform, ..)`, exact (`lo + (hi - lo) * p` in normalised source units, a point); the `norm` and `lognorm` quantiles (and `trunc` over them) are not members of profile v1: `.q(p)` over them reads a `feldspar-stats` carry, and they enter by a profile bump when their member passes the bit-identity gate (toolchain 0.2) |
 | semantic-hash normaliser | the CANON K7 rule list, versioned with the profile so a normaliser change stales exactly the hashes that used it | v0 |
 
 **Profile v1 constants.** One data file, `crates/regolith-profile/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. The values are decided here and change only by a profile bump:
@@ -32,23 +32,56 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | `lower_edge_combos_max` | 8 | fluorite merge hull (CANON K72) |
 | `affine_slope_bits` | 64 (mantissa bits of a min-range slope) | affine nonlinear forms |
 | `elementary_work_bits` | the ladder 320, 512, 1024, 2048 (working mantissa bits tried in order) | elementary enclosures |
+| `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
+| `transition_re` | `2300..=4000` | fluorite regime check (CANON K72); a physical value kept here until it moves to a fluorite registry row with a source (proposed, decision 2GJAT8A-4, needs Logan) |
+| `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |
 
-**Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`
-reduced through the `pi` enclosure) the enclosure of `f(x)` is the pair `(lo, hi)`: `lo` the
-greatest dyadic with `dyadic_precision_bits` mantissa bits that is `<= f(x)`, `hi` the least
-such dyadic `>= f(x)`. The pair is a property of `f(x)`, so any routine that produces it
-conforms. Exact cases are a point, never rounded: `sqrt` of a rational whose reduced numerator
-and denominator are both squares, `exp(0) = 1`, `ln(1) = 0`, `sin(0) = 0`, `cos(0) = 1`. At
-every other rational argument `exp`, `ln`, `sin` and `cos` are irrational, and `pi` is, so the
-pair is two adjacent dyadics. `sqrt` is decided by integer comparison. The others are computed
-at each working precision of `elementary_work_bits` in turn until the computed interval lies
-strictly between two adjacent dyadics; a routine that exhausts the ladder is a kernel defect
-(it stops the build as an internal error, exit class 5; it never returns a wider pair). For an
-interval argument `a..=b`: a monotone function takes `lo` of one end and `hi` of the other;
-`sin` and `cos` take the hull of the two endpoint pairs and add `1` or `-1` when the `pi`
-enclosure does not exclude an extremum inside `a..=b`. A function outside this list (`tan`,
-`atan`, `asin`, a non-integer power) is not inline: it reads a `derived` carry or is the
-language's own not-constant refusal.
+**Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`)
+the enclosure of `f(x)` is the pair `(lo, hi)`: `lo` the greatest dyadic with at most
+`dyadic_precision_bits` mantissa bits that is `<= f(x)`, `hi` the least such dyadic `>= f(x)`.
+A dyadic here is `m * 2^e` with `m`, `e` integers; its mantissa bits are the bit length of
+`abs(m)` once `m` is odd; zero is the dyadic `0`. The rule is the same for a negative value:
+`lo` rounds toward minus infinity and `hi` toward plus infinity, so a negative `f(x)` has `lo`
+of larger magnitude. The pair is a property of `f(x)`, so any routine that produces it conforms.
+The vectors write a dyadic as `[-]0x<hex m>*2^<e>`; that is vector notation, not CN, and a carry
+writes the same value in CN (CANON K8).
+
+Exact cases are a point, never rounded (decision 2GJAT8A-1):
+- `sqrt(q * pi^(2j))` with `q` a rational whose reduced numerator and denominator are both
+  squares: the point `sqrt(q) * pi^j`;
+- `exp(0) = 1`, `ln(1) = 0`;
+- `sin(r * pi^1)` and `cos(r * pi^1)` with `r` rational: `r` is first reduced exactly modulo 2
+  into `-1 < r <= 1`; at the twelve Niven points (`r` a multiple of `1/6` or of `1/2` whose value
+  is rational: `sin` at `r` in `{0, 1/6, 1/2, 5/6, 1}` and their negatives, `cos` at `r` in
+  `{0, 1/3, 1/2, 2/3, 1}` and their negatives) the value is one of `0`, `1/2`, `-1/2`, `1`, `-1`,
+  returned as that point (Niven's theorem: these are the only rational values of `sin` and `cos`
+  at a rational multiple of `pi`); `sin(0) = 0` and `cos(0) = 1` are the case `r = 0`.
+
+Every other argument has an irrational value (`exp`, `ln`, `sin`, `cos` at a non-zero rational,
+Lindemann; `sin`, `cos` at any other rational multiple of `pi`, Niven; `pi^k` for `k != 0`), so
+the pair is two adjacent dyadics. `sqrt` is decided by integer comparison. The others are
+computed at each working precision of `elementary_work_bits` in turn until the computed interval
+lies strictly between two adjacent dyadics; an argument `r * pi^k` is evaluated by refining the
+`pi` enclosure on the same ladder step. **Argument range.** `exp(x)` is inline for
+`abs(x) <= 2^10` and `sin(x)`, `cos(x)` for `abs(x) <= 2^10` (after the exact reduction above
+when `x` is `r * pi^1`); `ln` and `sqrt` take any positive (non-negative for `sqrt`) argument.
+An `exp` argument outside the range is `R25414 operand_outside_domain` (the inline domain of
+`exp`); a `sin` or `cos` argument outside it gives the range enclosure `-1..=1`, marked
+`conservative`. Inside the range a routine that exhausts the ladder is a kernel defect (it stops
+the build as an internal error, exit class 5; it never returns a wider pair). `1/x` of a non-zero
+rational is exact and is not an enclosure. For an interval argument `a..=b`: a monotone function
+takes `lo` of one end and `hi` of the other; `sin` and `cos` take the hull of the two endpoint
+pairs and add `1` or `-1` when the `pi` enclosure does not exclude an extremum inside `a..=b`
+(a width `b - a >= 2 * pi` reaches both, so the result is `-1..=1`). A function outside this
+list (`tan`, `atan`, `asin`, a non-integer power) is not inline: it reads a `derived` carry or is
+the language's own not-constant refusal.
+
+**Comparing exact values across pi powers.** `p/q * pi^k` against `r/s * pi^j` with `k != j`
+is decided on the same ladder: both sides are enclosed at each step of `elementary_work_bits`
+until the enclosures are disjoint. Two non-zero values with different pi powers are never equal
+(`pi` is transcendental), so the comparison always ends; its step count is bounded by the
+ladder (four steps), and exhausting the ladder is a kernel defect (exit class 5), never a guess.
+A sign test (one side zero) needs no enclosure.
 
 **Affine forms.** Notation: `x = x0 + sum_k x_k e_k + rx e_fresh`,
 `rad(x) = sum_k abs(x_k) + sum_disc hi(sqrt(x_u^2 + x_v^2)) + rx`, `a..=b = x.wc`.
@@ -56,7 +89,7 @@ language's own not-constant refusal.
   `rz = abs(x0) * ry + abs(y0) * rx + rad(x) * rad(y)`.
 - `z = f(x)`, `f` one of `1/x`, `sqrt`, `exp`, `ln` (so `x / y` is `x * (1/y)`; division by an
   exact value is a scale): with `rad(x) = 0` the result is the elementary enclosure as a fresh
-  source. Otherwise the slope `s` is `f'` at the end of `a..=b` where `abs(f')` is least
+  enclosure source (`1/x` of an exact non-zero `x` is exact: no source, not `conservative`). Otherwise the slope `s` is `f'` at the end of `a..=b` where `abs(f')` is least
   (`exp`: `a`; `ln`, `sqrt`: `b`; `1/x`: the end of greater magnitude), taken as the enclosure
   end nearer zero and then rounded toward zero to `affine_slope_bits` mantissa bits. Then
   `g(t) = f(t) - s * t` is monotone on `a..=b`; with `G` the hull of the enclosures of `g(a)`
@@ -65,12 +98,63 @@ language's own not-constant refusal.
 - `z = sin(x)`, `cos(x)`: `s = 0`; `z0 = mid(R)`, `rz = rad(R)`, `R` the interval enclosure
   of the function over `a..=b`. Shared sources do not cancel through `sin` and `cos` in
   profile v1.
-- `x^n`, `n` a literal integer `>= 2`: the left fold of `*`.
+- `x^n`, `n` a literal integer: `n >= 2` odd is the left fold of `*` (`((x * x) * x) ..`);
+  `n >= 2` even is that fold unless the fold's `.wc.lo` lies below `m`, the least value of
+  `t^n` on `a..=b` (`0` when `a..=b` contains `0`, else `min(a^n, b^n)`), in which case it is
+  the range form with `R = m..=max(a^n, b^n)` (exact), so an even power never has a negative
+  lower bound (decision 2GJAT8A-2); `n = 1` is `x`, `n = 0` is the exact `1`, and `n <= -1` is
+  `1/x^(-n)` by the `1/x` form above.
+- **Coefficient rounding** (decision 2GJAT8A-3). A coefficient or nominal that a form computes
+  as a sum of terms with unequal pi powers (`x0 = 1 + pi/180` from `1rad + 1deg`; a `z_k` of two
+  operands with different pi powers) is not exact. It is replaced by the midpoint of its outward
+  enclosure at `dyadic_precision_bits` (the hull of the elementary enclosures of its terms), and
+  the enclosure's radius is added to the fresh remainder; the band is marked `conservative`.
+  Nothing else is rounded: coefficients that stay rational, or a single power of pi, stay exact
+  whatever their denominators grow to (the step count is bounded by the expression; the size is
+  not a correctness property).
 Every form marks the band `conservative`. A partial operation whose `a..=b` leaves its domain
-is `R25414 operand_outside_domain` before any form is taken (4.4).
-| `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
-| `transition_re` | `2300..=4000` | fluorite regime check, a registry constant with source (CANON K72) |
-| `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |
+is `R25414 operand_outside_domain` before any form is taken (4.4). `vectors/affine_vector_01.json`
+gives inputs and exact outputs for `*`, `1/x`, `sqrt`, `exp`, `ln`, `sin` and an even power.
+
+**Pinned algorithms** (decision 2GJAT8A-5; the order of every loop is part of the member, so two
+conforming builds compute the same bytes). `w` is `dyadic_precision_bits`. An interval operation
+rounds its `lo` toward minus infinity and its `hi` toward plus infinity to `w` mantissa bits after
+every `+`, `-`, `*` and `/` (`round_up` of a non-negative bound likewise). A matrix product
+`(A B)_rc` folds `k = 0, 1, .., n-1` from `0`; `norm_1` is the largest column sum of the upper
+magnitudes of the entries, and bounds every entry's magnitude.
+
+- **Interval linear solve** `A X = B` (`A` square, entries intervals): (1) `M` is the exact
+  midpoint matrix of `A`; `R` is the exact inverse of `M` by Gauss-Jordan elimination taking in
+  each column the first row with a non-zero pivot, each entry then rounded toward minus infinity
+  to `w` bits and used as a point; a singular `M` is a refusal of the solve. (2) `C = I - R A`
+  and `beta = round_up(norm_1(C))`; `beta >= 1` means the preconditioner does not contract, and
+  the solve returns no enclosure (a checker's `unverified`). (3) `Y = R B`; the initial box `X`
+  has every entry `-rho..=rho` with `rho = round_up(norm_1(Y) / (1 - beta))`. (4) Exactly
+  `krawczyk_iterations` steps `X = (Y + C X) intersect X`, entry by entry; an empty intersection
+  is a kernel defect (exit class 5: it cannot occur when `beta < 1`). (5) Each end of `X` is
+  rounded outward to `w` bits.
+- **Matrix exponential** of an exact square `A`: (1) `s` as in the table; `B = A / 2^s`, an entry
+  with a pi power enclosed at `w` bits. (2) The Pade `[13/13]` coefficients
+  `b_k = (26 - k)! 13! / (26! k! (13 - k)!)` (exact, `b_0 = 1`); for `k = 1..=13` in order
+  `B^k = B^(k-1) B`, `P = P + b_k B^k` and `Q = Q + (-1)^k b_k B^k`, from `P = Q = I`.
+  (3) `X` solves `Q X = P` by the interval linear solve above; there `beta >= 1` is a kernel
+  defect (`theta_13` excludes it for `w >= 64`). (4) The remainder: with
+  `nb = round_up(norm_1(B))` and `E` the bound of `norm_1(Q exp(B) - P)`, namely
+  `sum_{k=27..=90} c_k nb^k` with `c_k = abs(sum_j (-1)^j b_j / (k - j)!)` each rounded up to 64
+  bits, plus the tail past `k = 90` bounded by `sum_j b_j nb^j T(nb, 91 - j)`
+  (`T(x, n)` the bound `x^n / n! / (1 - x / (n + 1))` of `sum_{i >= n} x^i / i!`), which for
+  `nb <= 6` is taken as `(nb / 6)^91` times its value at `nb = 6` computed at 64 bits; every
+  entry of `X` widens by `delta = round_up(norm_1(R) / (1 - beta) * E)`. (5) `X = X X`, `s`
+  times. (6) Each end is rounded outward to `w` bits.
+- **Matrix exponential of a band matrix** (`to_z` of an `Ss` whose entries are bands): `A0` is
+  the matrix of nominals (coefficient rounding applies to a pi mix) and `D` the matrix of `.wc`
+  radii; the result is `expm(A0)` with every entry widened by
+  `round_up(norm_1(D) * hi(exp(norm_1(A0) + norm_1(D))))` (the bound
+  `norm(exp(A0 + E) - exp(A0)) <= norm(E) * exp(norm(A0) + norm(E))`); an `exp` argument past
+  the elementary range is `R25414 operand_outside_domain`. The entries are intervals: source
+  identity is dropped, every entry is an enclosure source and the result is `conservative`.
+- **Quantiles.** Profile v1 holds only the exact `uniform` and `trunc(uniform, ..)` quantiles
+  (the distribution-set row above).
 
 Constants are kernel constants, not physical defaults: they fix how a routine computes, never a value of the world. They enter `fidelity` through the lowering-manifest digest (CANON K72, K1). Fuel (`sym.fuel`, the const-evaluation fuel that bounds a DFT length) and region caps are policy values from the `std.policy` package, never kernel constants.
 
