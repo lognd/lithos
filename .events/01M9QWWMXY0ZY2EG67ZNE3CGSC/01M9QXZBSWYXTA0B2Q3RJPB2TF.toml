@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "3a6c4ddf7a4188fc2c606d5f08529fbfe28729f1"
+branch = "ticket/NE3CGSC"
+pushed = false
+at = "2026-12-13T14:42:36Z"
+actor = "logandapp"
+rev = 1
