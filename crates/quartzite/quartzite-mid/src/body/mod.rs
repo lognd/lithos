@@ -1,6 +1,7 @@
 //! Stages 4 to 6 for a program-written body: the unit `ctx.<name>` (package WP-M2; quartzite 29.5.5).
-//! `lower` (WP-M3) is the entry of the build; the functions here are public so that it, and the body
-//! tests of rows 90 and 91, can reach them through `quartzite_mid::body`.
+//! `lower` (WP-M3) is the entry of the build and calls `output_ops` (crate-private: it needs a
+//! compiled `FactDb`); the other functions are public so that the body tests
+//! of rows 90 and 91 can reach them through `quartzite_mid::body`.
 //!
 //! For the slice subset (slice 2 plan 3.1) stage 4's definite assignment is immediate (every `state`
 //! has an initial value) and stage 5's HAIR of a body is the list of its `mmio1` pin operations, so a
@@ -82,7 +83,9 @@ fn internal(what: impl Into<String>) -> MidFailure {
 /// # Errors
 /// `MidDefect::Unsupported` naming a fact the slice cannot lower (a sequence that is not one register
 /// write, a value outside the subset); `MidDefect::Internal` when a fact the front end bound is gone.
-pub fn output_ops(pin: &PinFact, facts: &FactDb) -> Result<OutputOps, MidFailure> {
+// Called by `lower` (WP-M3), which lands after this package.
+#[allow(dead_code)]
+pub(crate) fn output_ops(pin: &PinFact, facts: &FactDb) -> Result<OutputOps, MidFailure> {
     let port = facts.peripheral(&pin.port).ok_or_else(|| {
         internal(format!(
             "pin `{}`: port `{}` has no peripheral row",
