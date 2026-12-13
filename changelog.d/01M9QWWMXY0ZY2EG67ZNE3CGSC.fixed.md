@@ -1,0 +1,1 @@
+Generated startup loads the tick timer's prescaler with an update event (EGR.UG) before enabling it, with URS set and UIF cleared so no tick entry fires at once, and the IWDG start awaits PVU and RVU before its first refresh (N14-Q261).

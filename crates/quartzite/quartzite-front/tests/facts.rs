@@ -322,6 +322,20 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
                 target: t("ARR", None),
                 value: SeqValue::Param(2)
             },
+            // ~NE3CGSC: an update event loads PSC into the active prescaler (RM0440 32.4.7); URS
+            // first, so it sets no UIF (32.3.5), and UIF cleared before UIE.
+            SeqStep::Write {
+                target: t("CR1", Some("URS")),
+                value: SeqValue::Bool(true)
+            },
+            SeqStep::Write {
+                target: t("EGR", Some("UG")),
+                value: SeqValue::Bool(true)
+            },
+            SeqStep::Write {
+                target: t("SR", Some("UIF")),
+                value: SeqValue::Bool(false)
+            },
             SeqStep::Write {
                 target: t("DIER", Some("UIE")),
                 value: SeqValue::Bool(true)
@@ -350,13 +364,19 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
             value: SeqValue::Int(0xAAAA)
         }]
     );
-    assert_eq!(
-        db.sequence(&s("IWDG_V1"), &s("start"))
-            .expect("start")
-            .steps
-            .len(),
-        5
-    );
+    // ~NE3CGSC: the refresh waits for PVU then RVU (RM0440 35.3.2 step 5).
+    let st = &db
+        .sequence(&s("IWDG_V1"), &s("start"))
+        .expect("start")
+        .steps;
+    assert_eq!(st.len(), 7);
+    for (k, f) in [(4, "PVU"), (5, "RVU")] {
+        assert!(
+            matches!(&st[k], SeqStep::Await { target, equals: SeqValue::Bool(false), .. }
+                if *target == t("SR", Some(f))),
+            "start step {k}: await SR.{f} == false"
+        );
+    }
     let pp = db
         .sequence(&s("SCB"), &s("pend_pendsv"))
         .expect("pend_pendsv");

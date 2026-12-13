@@ -112,7 +112,7 @@ register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };
 register PSC @ 0x28: u32 rw;
 register ARR @ 0x2C: u32 rw;
 search period objective [min_error, min(psc), lexicographic];
-sequence start_periodic(t, psc, arr) { steps { t.PSC = psc; t.ARR = arr; t.DIER.UIE = true; t.CR1.CEN = true; } }
+sequence start_periodic(t, psc, arr) { steps { t.PSC = psc; t.ARR = arr; t.CR1.URS = true; t.EGR.UG = true; t.SR.UIF = false; t.DIER.UIE = true; t.CR1.CEN = true; } }
 sequence clear_update(t) { steps { t.SR.UIF = false; } }
 ```
 
@@ -139,6 +139,8 @@ The sequences a generated service calls have fixed names and parameter lists per
 | a flash-interface cache | the sequence its `caches` entry names | S2 |
 | the reset-cause register | none: `reset_cause` names the fields | S1 |
 | a vector with `pend` | the sequence the entry names | a release |
+
+A `start_periodic` sequence returns with the timer counting at the `psc` and `arr` it was passed from its first period, and with no update interrupt pending (decision N14-Q261): where the block buffers the prescaler (ST RM0440 Rev 9 32.4.7: PSC is "loaded into the active prescaler register at each update event"), the sequence raises an update event (`EGR.UG`) before it enables the counter, first selecting counter overflow as the only update request source (`CR1.URS`, 32.3.5) and then clearing the update flag, so the event raises no tick entry. A watchdog `start` whose block reports an ongoing prescaler or reload update (`SR.PVU`, `SR.RVU`, RM0440 35.4.4) awaits both before its first refresh (35.3.2 step 5), so the first timeout is the one the kick window read.
 
 A block that lacks a sequence a service needs is `Q07009 hardware_absent` at the `runtime` entry or take that demands it, naming the block and the sequence.
 
