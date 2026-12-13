@@ -1,10 +1,12 @@
+# case: conformance/cuprite/C53111_series_pin_placed_twice/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C53111"
 slug = "series_pin_placed_twice"
-stage = 5
 emitter = "cuprite"
-tier = "v0.5"
-section = "cuprite/7_21_v0_cut_and_tiers.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/board.cup:14:21"
+message_contains = ["r1.p2", "series", "mid"]
+witness = { pin = "r1.p2", net = "mid" }
+[accept]
+allow = []
