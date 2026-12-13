@@ -70,7 +70,8 @@ fn exact(num: i64, den: i64) -> Exact {
     Exact::ratio(num, den).expect("ratio")
 }
 
-// Row 83, rule 1 of plan section 4: each refused-form file of WP-D names its form.
+// Row 83, rule 1 of plan section 4: each refused-form file of WP-D names its form, at its file,
+// line and column, with a plain-words sentence (decision N14-L417).
 #[test]
 fn each_form_outside_the_subset_is_unsupported_naming_it() {
     let cases = [
@@ -85,13 +86,43 @@ fn each_form_outside_the_subset_is_unsupported_naming_it() {
     assert_eq!(dir.count(), cases.len(), "one case per refused-form file");
     for (file, form) in cases {
         let rel = format!("{UNSUPPORTED}/{file}");
-        let got = check(&rel, &read(&rel));
+        let src = String::from_utf8(read(&rel)).expect("utf-8");
+        let Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) = check(&rel, src.as_bytes())
+        else {
+            panic!("{file}: not a located refusal");
+        };
+        assert_eq!(r.form, form, "{file}");
+        assert_eq!(r.span.file, rel, "{file}");
+        // the line and column of the form's first occurrence outside a comment
+        let (line, col) = src
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.starts_with("//"))
+            .find_map(|(i, l)| {
+                let code = l.split("//").next().unwrap_or(l);
+                code.match_indices(form)
+                    .find(|(k, _)| {
+                        let before = code[..*k].chars().last();
+                        let after = code[k + form.len()..].chars().next();
+                        !before.is_some_and(|c| c.is_alphanumeric() || c == '_')
+                            && !after.is_some_and(|c| c.is_alphanumeric() || c == '_')
+                    })
+                    .map(|(k, _)| (i + 1, k + 1))
+            })
+            .expect("the form is in the file");
         assert_eq!(
-            got.err(),
-            Some(FrontFailure::Defect(FrontDefect::Unsupported(
-                form.to_owned()
-            ))),
-            "{file}"
+            (r.span.line as usize, r.span.col as usize),
+            (line, col),
+            "{file}: {r}"
+        );
+        assert!(
+            r.what.contains(&format!("`{form}")) || r.what.contains(form),
+            "{file}: {}",
+            r.what
+        );
+        assert!(
+            r.to_string().starts_with(&format!("{rel}:{line}:{col}: ")),
+            "{r}"
         );
     }
 }

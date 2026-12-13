@@ -1,11 +1,18 @@
 //! The `policy` item (quartzite 27.5): `..std.policy`, dotted keys, a word, an integer, and
 //! `<word> assumed(because: "..", expires: "..")`, one counted waiver (27.4).
+//!
+//! Every key is one of 27.5 or refused: a deleted entry is `Q10321 spelling_deleted_policy_entry`,
+//! a key this toolchain does not know is a located refusal. A std entry set to a value that
+//! relaxes it without `assumed(..)` is `Q17203 policy_relaxation_unwaived`; a waiver without a
+//! non-empty `because:` is `Q10207 waiver_because_missing`, without `expires:` `Q10211
+//! waiver_expires_missing`. Over the resolved record, [`decisions`] raises `Q07216
+//! decision_startup_identity_missing` (stage 0) and `R26344 waiver_ceiling_exceeded`.
 
 use regolith_diag::Symbol;
 use regolith_syntax::Span;
 
-use super::{R, Rd, Stop, Tt, V, Val, entry_trees, is_punct, unsupported_at, value, word};
-use crate::types::{FrontDefect, Policy, PolicyEntry, PolicyValue};
+use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
+use crate::types::{Policy, PolicyEntry, PolicyValue};
 
 /// The 14 entries of `std.policy`, in the order 27.5 prints them.
 const STD_POLICY: [(&str, StdValue); 14] = [
@@ -23,6 +30,42 @@ const STD_POLICY: [(&str, StdValue); 14] = [
     ("lint.naming", StdValue::Word("error")),
     ("lint.error_absorb", StdValue::Word("report")),
     ("lint.loop_bound_is_for", StdValue::Word("report")),
+];
+
+/// The std entries that are limits: a written value only moves where the build fails (27.5).
+const LIMITS: [&str; 2] = ["control.residual_splits", "const_eval.fuel"];
+
+/// The ceilings and ladder settings, and the program values, of 27.5: no std value, so no
+/// relaxation.
+const OTHER_KEYS: [&str; 17] = [
+    "waivers",
+    "dep_waivers",
+    "retire_waivers",
+    "min_serials",
+    "retire_age_report",
+    "retests",
+    "task.deadline",
+    "startup.identity",
+    "adc.rails",
+    "adc.alias_margin",
+    "rot3.err_bound",
+    "anytime.diverges_after",
+    "filter.realization",
+    "filter.rounding",
+    "int.compound_assign",
+    "input.level_retries",
+    "input.remask_bus_retries",
+];
+
+/// The deleted entries of 27.5, `Q10321 spelling_deleted_policy_entry`.
+const DELETED: [&str; 7] = [
+    "supervision.restart_escalation",
+    "supervision.persistent_error",
+    "part.on_init_error",
+    "adc.bandwidth",
+    "input.condition_remask",
+    "timing.overrun",
+    "lint.decided_compare",
 ];
 
 #[derive(Clone, Copy)]
@@ -50,7 +93,12 @@ fn std_entries() -> Vec<PolicyEntry> {
 /// a new key follows the std entries in source order.
 pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
     let [_, Tt::Block(block)] = ts else {
-        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, "policy").into());
+        return Err(unsupported_at(
+            ts.get(1..).unwrap_or_default(),
+            rd.src,
+            "`policy { ..std.policy, <key>: <value>, .. }`",
+        )
+        .into());
     };
     let mut entries: Vec<PolicyEntry> = Vec::new();
     let mut waivers = 0u32;
@@ -60,18 +108,25 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
         if ets.first().is_some_and(|t| is_punct(t, rd.src, "..")) {
             let v = value(&ets, rd.src)?;
             if v.v != V::Spread(vec!["std".to_owned(), "policy".to_owned()]) {
-                return Err(rd.unsupported_val(&v).into());
+                return Err(rd
+                    .unsupported_val_as(&v, "the spread `..std.policy` only")
+                    .into());
             }
             if !entries.is_empty() {
-                return Err(
-                    FrontDefect::Unsupported("..std.policy after an entry".to_owned()).into(),
-                );
+                return Err(Unsup::new(
+                    "..",
+                    e.span,
+                    "`..std.policy` after an entry; write it first in the record",
+                )
+                .into());
             }
             entries = std_entries();
             continue;
         }
         let (key, v) = keyed(rd, &ets)?;
-        let pv = match entry_value(rd, &v) {
+        let pv = match entry_value(rd, &v)
+            .and_then(|pv| check_entry(rd, &key, &pv, e.span).map(|()| pv))
+        {
             Ok(pv) => pv,
             Err(Stop::User) => {
                 user = true;
@@ -90,9 +145,12 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
         match entries.iter_mut().find(|p| p.key.as_str() == key) {
             Some(slot) if slot.from_std => *slot = entry,
             Some(_) => {
-                return Err(
-                    FrontDefect::Unsupported(format!("policy key {key} written twice")).into(),
-                );
+                return Err(Unsup::new(
+                    key.clone(),
+                    e.span,
+                    format!("the policy key `{key}` written twice; write each key once"),
+                )
+                .into());
             }
             None => entries.push(entry),
         }
@@ -107,13 +165,115 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
     })
 }
 
+/// The key of one entry is one of 27.5, and its value is no unwaived relaxation of a std entry.
+fn check_entry(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()> {
+    if DELETED.contains(&key) {
+        return Err(rd.user_note(
+            "Q10321",
+            span,
+            format!("`{key}` is a deleted policy entry (quartzite 27.5); delete the line"),
+        ));
+    }
+    let std = STD_POLICY.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
+    let Some(std) = std else {
+        if !OTHER_KEYS.contains(&key) {
+            return Err(Unsup::new(
+                key,
+                span,
+                format!(
+                    "the policy key `{key}`; this toolchain reads the 14 `std.policy` entries, \
+                     the ceilings and the program values of quartzite 27.5"
+                ),
+            )
+            .into());
+        }
+        if matches!(pv, PolicyValue::Waived { .. }) && key != "startup.identity" {
+            return Err(Unsup::new(
+                key,
+                span,
+                format!(
+                    "a waiver on `{key}`, which has no std value to relax; quartzite 27.4 lists \
+                     no clause waiver for it"
+                ),
+            )
+            .into());
+        }
+        return Ok(());
+    };
+    if LIMITS.contains(&key) {
+        return match pv {
+            PolicyValue::Int(_) => Ok(()),
+            _ => Err(Unsup::new(
+                key,
+                span,
+                format!("a `{key}` that is not an integer; it is a limit, written as a count"),
+            )
+            .into()),
+        };
+    }
+    let (word, waived) = match pv {
+        PolicyValue::Word(w) => (w.as_str().to_owned(), false),
+        PolicyValue::Waived { word, .. } => (word.as_str().to_owned(), true),
+        PolicyValue::Int(n) => (n.to_string(), false),
+    };
+    let StdValue::Word(std_word) = std else {
+        return Ok(());
+    };
+    if key.starts_with("lint.") {
+        let rank = |w: &str| ["off", "report", "error"].iter().position(|x| *x == w);
+        if word == "warn" {
+            return Err(rd.user_note(
+                "Q10323",
+                span,
+                format!("`{key}: warn`: there is no warning channel; write `report`"),
+            ));
+        }
+        let Some(r) = rank(&word) else {
+            return Err(Unsup::new(
+                word.clone(),
+                span,
+                format!("the lint level `{word}`; the levels are `off`, `report` and `error`"),
+            )
+            .into());
+        };
+        if r >= rank(std_word).unwrap_or(0) {
+            return Ok(()); // raising a lint level is free (27.5)
+        }
+    } else if word == std_word {
+        if waived {
+            return Err(Unsup::new(
+                key,
+                span,
+                format!(
+                    "a waiver on `{key}: {word}`, its std value, which relaxes nothing; delete \
+                     `assumed(..)`"
+                ),
+            )
+            .into());
+        }
+        return Ok(());
+    }
+    if waived {
+        return Ok(()); // a relaxed std entry is a counted clause waiver (27.5)
+    }
+    Err(rd.user_note(
+        "Q17203",
+        span,
+        format!(
+            "`{key}: {word}` relaxes the std value `{std_word}`; write `{key}: {word} \
+             assumed(because: \"..\", expires: \"<yyyy-mm-dd>\")`, which counts against `waivers`"
+        ),
+    ))
+}
+
 /// `<dotted key>: <value>` of a record entry.
 pub(super) fn keyed(rd: &Rd<'_>, ets: &[Tt<'_>]) -> R<(String, Val)> {
+    const ENTRY: &str = "a record entry `<key>: <value>`";
     let mut key = String::new();
     let mut i = 0;
     loop {
         let Some(w) = ets.get(i).and_then(|t| word(t, rd.src)) else {
-            return Err(unsupported_at(&ets[i.min(ets.len())..], rd.src, "record entry").into());
+            return Err(unsupported_at(&ets[i.min(ets.len())..], rd.src, ENTRY).into());
         };
         key.push_str(w);
         i += 1;
@@ -125,22 +285,23 @@ pub(super) fn keyed(rd: &Rd<'_>, ets: &[Tt<'_>]) -> R<(String, Val)> {
         }
     }
     if !ets.get(i).is_some_and(|t| is_punct(t, rd.src, ":")) {
-        return Err(unsupported_at(&ets[i.min(ets.len())..], rd.src, "record entry").into());
+        return Err(unsupported_at(&ets[i.min(ets.len())..], rd.src, ENTRY).into());
     }
     Ok((key, value(&ets[i + 1..], rd.src)?))
 }
 
 fn entry_value(rd: &mut Rd<'_>, v: &Val) -> R<PolicyValue> {
+    const POLICY_VALUE: &str = "a policy value: a word, an integer, a quantity or `<word> assumed(because: .., expires: ..)`";
     match &v.v {
         V::Word(w) => Ok(PolicyValue::Word(Symbol::new(w.clone()))),
         V::Int(n) => Ok(PolicyValue::Int(*n)),
         V::Qty(t) => Ok(PolicyValue::Word(Symbol::new(t.clone()))),
         V::Suffixed(w, call) => {
             let V::Call(f, args) = &call.v else {
-                return Err(rd.unsupported_val(call).into());
+                return Err(rd.unsupported_val_as(call, POLICY_VALUE).into());
             };
             if f != &["assumed"] {
-                return Err(FrontDefect::Unsupported(f.join(".")).into());
+                return Err(rd.unsupported_val_as(call, POLICY_VALUE).into());
             }
             let mut because = None;
             let mut expires = None;
@@ -149,24 +310,47 @@ fn entry_value(rd: &mut Rd<'_>, v: &Val) -> R<PolicyValue> {
                     (Some("because"), V::Str(s)) if because.is_none() => because = Some(s.clone()),
                     (Some("expires"), V::Str(s)) if expires.is_none() => expires = Some(s.clone()),
                     (Some(n), _) => {
-                        return Err(FrontDefect::Unsupported(format!("assumed({n}: ..)")).into());
+                        return Err(Unsup::new(
+                            n,
+                            a.val.span,
+                            format!(
+                                "the waiver argument `{n}:` written this way; this toolchain \
+                                 reads `because: \"..\"` and `expires: \"..\"`, once each"
+                            ),
+                        )
+                        .into());
                     }
-                    (None, _) => return Err(rd.unsupported_val(&a.val).into()),
+                    (None, _) => {
+                        return Err(rd
+                            .unsupported_val_as(&a.val, "named waiver arguments only (no slug)")
+                            .into());
+                    }
                 }
             }
             match (because, expires) {
+                (Some(b), _) if b.trim().is_empty() => Err(rd.user_note(
+                    "Q10207",
+                    call.span,
+                    "`because:` is empty; say why the waiver holds".to_owned(),
+                )),
+                (None, _) => Err(rd.user_note(
+                    "Q10207",
+                    call.span,
+                    "`because:` is missing; write `because: \"..\"`".to_owned(),
+                )),
+                (Some(_), None) => Err(rd.user_note(
+                    "Q10211",
+                    call.span,
+                    "`expires:` is missing; write `expires: \"<yyyy-mm-dd>\"`".to_owned(),
+                )),
                 (Some(because), Some(expires)) => Ok(PolicyValue::Waived {
                     word: Symbol::new(w.clone()),
                     because,
                     expires,
                 }),
-                _ => Err(FrontDefect::Unsupported(
-                    "assumed without because and expires".to_owned(),
-                )
-                .into()),
             }
         }
-        _ => Err(rd.unsupported_val(v).into()),
+        _ => Err(rd.unsupported_val_as(v, POLICY_VALUE).into()),
     }
 }
 
@@ -179,4 +363,55 @@ pub(super) fn word_of<'p>(p: &'p crate::types::Policy, key: &str) -> Option<&'p 
             PolicyValue::Word(w) | PolicyValue::Waived { word: w, .. } => Some(w.as_str()),
             PolicyValue::Int(_) => None,
         })
+}
+
+/// `Q07216 decision_startup_identity_missing` (16.2): `startup.identity` is `check` over a board
+/// that states an identity, or `unchecked assumed(..)`; and `R26344 waiver_ceiling_exceeded`:
+/// the counted waivers are at most `waivers` (0 unless written; 27.4, CANON K10). Both at the
+/// policy item, which carries no entry spans.
+pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {
+    let span = p.span.clone();
+    let identity = p
+        .entries
+        .iter()
+        .find(|e| e.key.as_str() == "startup.identity");
+    let fix = "write `startup.identity: check` where the board states a `strap` or `otp` \
+               identity, else `startup.identity: unchecked assumed(because: \"..\", expires: \
+               \"<yyyy-mm-dd>\")`";
+    let finding = match identity.map(|e| &e.value) {
+        None => Some(format!("`startup.identity` is not decided; {fix}")),
+        Some(PolicyValue::Word(w)) if w.as_str() == "check" => (!rd.board.has_identity())
+            .then(|| format!("`startup.identity: check` over a board with no identity; {fix}")),
+        Some(PolicyValue::Waived { word, .. }) if word.as_str() == "unchecked" => None,
+        Some(PolicyValue::Word(w)) if w.as_str() == "unchecked" => Some(format!(
+            "`startup.identity: unchecked` is a waiver and needs `assumed(..)`; {fix}"
+        )),
+        Some(_) => Some(format!(
+            "`startup.identity` has a value that is no decision; {fix}"
+        )),
+    };
+    if let Some(note) = finding {
+        rd.diag_at("Q07216", span.clone(), note);
+    }
+    let ceiling = p
+        .entries
+        .iter()
+        .find(|e| e.key.as_str() == "waivers")
+        .and_then(|e| match e.value {
+            PolicyValue::Int(n) => Some(n),
+            _ => None,
+        })
+        .unwrap_or(0);
+    if u64::from(p.waivers) > ceiling {
+        rd.diag_at(
+            "R26344",
+            span,
+            format!(
+                "{} counted waiver{} and the ceiling is `waivers: {ceiling}`; raise `waivers` \
+                 in the policy or remove a waiver",
+                p.waivers,
+                if p.waivers == 1 { "" } else { "s" }
+            ),
+        );
+    }
 }

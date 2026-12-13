@@ -1,6 +1,6 @@
 //! The frozen types of IC-QZ that `quartzite-mid` owns (lithos 14.4; decision N14-L412).
 //! No later package edits this file, except to delete a name from [`UNCHECKED_SLICE_2`] in the
-//! commit that implements its check.
+//! commit that implements its check, or to add one by a decision row (N14-Q262).
 
 use quartzite_front::{IdleMode, Init};
 use quartzite_lir::{ForeignSym, LirUnit};
@@ -108,7 +108,7 @@ pub struct Lowered {
     pub boot: BootPlan,
 }
 
-/// The checks slice 2 does not run, in the order of 29.5.5 (decision N14-Q252). `Graph::unchecked`
+/// The checks slice 2 does not run, in the order of 29.5.5 (decisions N14-Q252, N14-Q262). `Graph::unchecked`
 /// returns this list; a package deletes a name in the commit that implements its check.
 pub const UNCHECKED_SLICE_2: &[&str] = &[
     "lock_pins",
@@ -131,4 +131,6 @@ pub const UNCHECKED_SLICE_2: &[&str] = &[
     "budget_estimate",
     "build_report",
     "ledger_escape",
+    "runtime_entry_unused",
+    "waiver_expiry",
 ];

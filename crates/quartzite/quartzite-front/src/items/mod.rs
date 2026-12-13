@@ -2,9 +2,12 @@
 //! here: `check_program` is the one entry.
 //!
 //! The subset is slice 2 plan 3.1: `use`, `policy`, `runtime`, `let`, `task`, `run`,
-//! `supervise`. Every other item head, clause, expression or type is `FrontDefect::Unsupported`
-//! naming it (rule 1 of plan section 4). A name of the board resolves against the board binding
-//! and the fact base, or is `R20201 name_unresolved`.
+//! `supervise`. Every other item head, clause, expression or type is
+//! `FrontDefect::UnsupportedAt`: its form, file, line, column and a plain-words sentence (rule 1 of
+//! plan section 4; decision N14-L417). A form outside the subset that starts a line where an item
+//! or statement could start is read as a missing `;` before it, `R10201 syntax_unexpected` at the
+//! place the `;` belongs. A name of the board resolves against the board binding and the fact
+//! base, or is `R20201 name_unresolved`.
 
 mod policy;
 mod runtime;
@@ -13,19 +16,25 @@ mod tree;
 
 use regolith_diag::{Code, Diagnostic, Symbol};
 use regolith_num::Exact;
-use regolith_syntax::{LineIndex, Node, NodeKind, Span};
+use regolith_syntax::{
+    Element, KeywordTable, LineIndex, Node, NodeKind, Position, Product, Span, Token, TokenKind,
+};
 
 use crate::board::Board;
 use crate::facts::FactDb;
-use crate::types::{FrontDefect, FrontFailure, Items, Let, LetValue, Policy};
+use crate::types::{FrontDefect, FrontFailure, Items, Let, LetValue, Policy, Refusal};
 
-pub(crate) use tree::{Tt, V, Val, describe, entry_trees, is_punct, unsupported_at, value, word};
+pub(crate) use tree::{
+    Tt, Unsup, V, Val, describe, entry_trees, is_punct, unsupported_at, value, word,
+};
 
 /// Why a reader stopped: a tool defect ends the program, a user finding ends the item.
 #[derive(Debug)]
 pub(crate) enum Stop {
-    /// A form outside the subset or a broken invariant.
+    /// A broken invariant.
     Defect(FrontDefect),
+    /// A form outside the subset, before it is located.
+    Unsup(Unsup),
     /// A user diagnostic was pushed to [`Rd::diags`].
     User,
 }
@@ -33,6 +42,12 @@ pub(crate) enum Stop {
 impl From<FrontDefect> for Stop {
     fn from(d: FrontDefect) -> Stop {
         Stop::Defect(d)
+    }
+}
+
+impl From<Unsup> for Stop {
+    fn from(u: Unsup) -> Stop {
+        Stop::Unsup(u)
     }
 }
 
@@ -105,6 +120,21 @@ impl<'a> Rd<'a> {
         Stop::User
     }
 
+    /// Push a finding of `code` at `s` with a plain-words note; returns [`Stop::User`].
+    pub(crate) fn user_note(&mut self, code: &str, s: Span, note: String) -> Stop {
+        let at = self.span(s);
+        self.diag_at(code, at, note);
+        Stop::User
+    }
+
+    /// Push a finding of `code` at a printed span with a plain-words note.
+    pub(crate) fn diag_at(&mut self, code: &str, at: regolith_diag::Span, note: String) {
+        match code.parse::<Code>() {
+            Ok(c) => self.diags.push(Diagnostic::new(c).span(at).note(note)),
+            Err(_) => unreachable!("code literal {code}"),
+        }
+    }
+
     /// `R20201 name_unresolved` for `name` at `s`.
     pub(crate) fn unresolved(&mut self, name: &str, s: Span) -> Stop {
         let at = self.index.line_col(s.start).to_string();
@@ -132,7 +162,7 @@ impl<'a> Rd<'a> {
                 }
             }
             V::Word(w) => Err(self.unresolved(w, v.span)),
-            _ => Err(Stop::Defect(self.unsupported_val(v))),
+            _ => Err(self.unsupported_val(v).into()),
         }
     }
 
@@ -148,17 +178,55 @@ impl<'a> Rd<'a> {
     }
 
     /// The refusal of a value outside the subset, naming its form.
-    pub(crate) fn unsupported_val(&self, v: &Val) -> FrontDefect {
+    pub(crate) fn unsupported_val(&self, v: &Val) -> Unsup {
+        self.unsupported_val_as(v, "a value of another form")
+    }
+
+    /// The refusal of a value outside the subset where `expected` is read (plain words).
+    pub(crate) fn unsupported_val_as(&self, v: &Val, expected: &str) -> Unsup {
         let text = v.span.text(self.src);
         let head: String = text
             .chars()
             .take_while(|c| c.is_alphanumeric() || *c == '_')
             .collect();
-        FrontDefect::Unsupported(if head.is_empty() {
+        let form = if head.is_empty() {
             text.to_owned()
         } else {
             head
-        })
+        };
+        Unsup::new(
+            form,
+            v.span,
+            format!("the value `{text}`; this toolchain reads {expected} here"),
+        )
+    }
+
+    /// The located refusal of `u`, or `R10201 syntax_unexpected` at the end of the token before
+    /// it when `u` starts a line and an item or a statement could start there: the `;` that ends
+    /// the entry before it is missing (lithos 3, Syntax: parsing resumes at an item head that
+    /// starts a line). `item` is the entry the reader was in.
+    pub(crate) fn locate(&mut self, u: Unsup, item: &Node) -> Stop {
+        let at = u.at.unwrap_or(item.span);
+        if let Some(prev) = missing_semicolon(item, at, self.src) {
+            let p = prev.text(self.src).to_owned();
+            let next = describe_at(at, self.src);
+            let gap = Span::new(prev.span.end, prev.span.end);
+            let d = Diagnostic::new(match "R10201".parse::<Code>() {
+                Ok(c) => c,
+                Err(_) => return Stop::Defect(FrontDefect::Internal("code R10201".to_owned())),
+            })
+            .span(self.span(gap))
+            .note(format!(
+                "expected `;` after `{p}`: `{next}` on the next line starts a new item or statement"
+            ));
+            self.diags.push(d);
+            return Stop::User;
+        }
+        Stop::Defect(FrontDefect::UnsupportedAt(Refusal {
+            form: u.form,
+            span: self.span(at),
+            what: u.what,
+        }))
     }
 
     /// A quantity of `kind` in its base unit: seconds or Hz.
@@ -180,7 +248,7 @@ impl<'a> Rd<'a> {
                     ],
                 ));
             }
-            _ => return Err(Stop::Defect(self.unsupported_val(v))),
+            _ => return Err(self.unsupported_val(v).into()),
         };
         let cut = text
             .find(|c: char| c.is_ascii_alphabetic())
@@ -220,6 +288,9 @@ pub(crate) struct Reading {
     runs: Vec<task::RawRun>,
     root: Option<task::RawRoot>,
     first_span: Option<regolith_diag::Span>,
+    /// The `policy` item has a user finding: the checks that read the policy are not run, so its
+    /// finding is the one reported.
+    policy_failed: bool,
 }
 
 impl Reading {
@@ -234,6 +305,7 @@ impl Reading {
             runs: Vec::new(),
             root: None,
             first_span: None,
+            policy_failed: false,
         }
     }
 
@@ -246,14 +318,46 @@ impl Reading {
             self.first_span = Some(rd.span(Span::new(0, 0)));
         }
         for n in cst.nodes() {
-            match n.kind {
-                NodeKind::Entry(_) => {}
-                NodeKind::InnerAttr => return Err(FrontDefect::Unsupported("#![".to_owned())),
-                NodeKind::Attr => return Err(FrontDefect::Unsupported("#[".to_owned())),
-                _ => return Err(FrontDefect::Unsupported(describe(&Tt::Block(n), rd.src))),
-            }
-            match self.item(rd, n) {
+            let u = match n.kind {
+                NodeKind::Entry(_) => None,
+                NodeKind::InnerAttr => Some(Unsup::new(
+                    "#![",
+                    n.span,
+                    "an inner attribute such as `#![profile(bringup)]`; this toolchain builds \
+                     no profile, so delete the line and write each decision the profile would \
+                     default (quartzite 27.3a): `task.deadline`, `startup.identity` and `waivers` \
+                     in the policy, `let cause = board.reset_cause;`, `supervise root: ..`",
+                )),
+                NodeKind::Attr => Some(Unsup::new(
+                    "#[",
+                    n.span,
+                    "an attribute `#[..]` on an item; this toolchain reads items without attributes",
+                )),
+                _ => Some(Unsup::new(
+                    describe(&Tt::Block(n), rd.src),
+                    n.span,
+                    "a block outside an item; this toolchain reads `use`, `policy`, `runtime`, \
+                     `let`, `task`, `run` and `supervise` items",
+                )),
+            };
+            let r = match u {
+                Some(u) => Err(u.into()),
+                None => self.item(rd, n),
+            };
+            match r {
                 Ok(()) | Err(Stop::User) => {}
+                Err(Stop::Unsup(u)) => {
+                    if let Stop::Defect(d) = rd.locate(u, n) {
+                        return Err(d);
+                    }
+                    // a missing `;`: the task the entry starts is reported, not its runs
+                    let ts = entry_trees(n, rd.src);
+                    if ts.first().and_then(|t| word(t, rd.src)) == Some("task")
+                        && let Some(name) = ts.get(1).and_then(|t| word(t, rd.src))
+                    {
+                        self.failed_tasks.push(name.to_owned());
+                    }
+                }
                 Err(Stop::Defect(d)) => return Err(d),
             }
         }
@@ -263,21 +367,35 @@ impl Reading {
     fn item(&mut self, rd: &mut Rd<'_>, n: &Node) -> R<()> {
         let ts = entry_trees(n, rd.src);
         let Some(head) = ts.first().and_then(|t| word(t, rd.src)) else {
-            return Err(unsupported_at(&ts, rd.src, "item").into());
+            return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
         match head {
             "use" => Ok(()), // read from the AST `use` header by `check`
             "policy" => {
-                let p = policy::read(rd, &ts, n.span)?;
+                let p = policy::read(rd, &ts, n.span).inspect_err(|e| {
+                    if matches!(e, Stop::User) {
+                        self.policy_failed = true;
+                    }
+                })?;
                 if self.policy.replace(p).is_some() {
-                    return Err(FrontDefect::Unsupported("a second policy item".to_owned()).into());
+                    return Err(Unsup::new(
+                        "policy",
+                        n.span,
+                        "a second `policy` item; this toolchain reads one per program",
+                    )
+                    .into());
                 }
                 Ok(())
             }
             "runtime" => {
                 let r = runtime::read(rd, &ts, n.span)?;
                 if self.runtime.replace(r).is_some() {
-                    return Err(FrontDefect::Unsupported("a second runtime item".to_owned()).into());
+                    return Err(Unsup::new(
+                        "runtime",
+                        n.span,
+                        "a second `runtime` item; this toolchain reads one per program",
+                    )
+                    .into());
                 }
                 Ok(())
             }
@@ -307,9 +425,12 @@ impl Reading {
             "supervise" => {
                 let r = task::read_root(rd, &ts, n.span)?;
                 if self.root.replace(r).is_some() {
-                    return Err(
-                        FrontDefect::Unsupported("a second supervise root".to_owned()).into(),
-                    );
+                    return Err(Unsup::new(
+                        "supervise",
+                        n.span,
+                        "a second `supervise` root; a program has one root (quartzite 21.4)",
+                    )
+                    .into());
                 }
                 Ok(())
             }
@@ -326,7 +447,12 @@ impl Reading {
                     ),
                 ],
             )),
-            other => Err(FrontDefect::Unsupported(other.to_owned()).into()),
+            other => Err(Unsup::new(
+                other,
+                ts[0].span(),
+                format!("the item `{other}`; this toolchain reads {ITEMS}"),
+            )
+            .into()),
         }
     }
 
@@ -346,13 +472,14 @@ impl Reading {
         let failed = |t: &Symbol| self.failed_tasks.iter().any(|f| f == t.as_str());
         let mut runs = Vec::new();
         for r in self.runs {
-            if failed(r.task()) {
+            if failed(r.task()) || self.policy_failed {
                 continue; // its task's finding is the one reported
             }
             match task::resolve_run(rd, r, &self.tasks, &policy) {
                 Ok(r) => runs.push(r),
                 Err(Stop::User) => {}
                 Err(Stop::Defect(d)) => return Err(FrontFailure::Defect(d)),
+                Err(Stop::Unsup(u)) => return Err(located(rd, u)),
             }
         }
         let root = match self
@@ -363,7 +490,12 @@ impl Reading {
             Ok(r) => r,
             Err(Stop::User) => None,
             Err(Stop::Defect(d)) => return Err(FrontFailure::Defect(d)),
+            Err(Stop::Unsup(u)) => return Err(located(rd, u)),
         };
+        // Stage 0 and kernel rows over the resolved policy (Q07216, R26344).
+        if !self.policy_failed {
+            policy::decisions(rd, &policy);
+        }
         if !rd.diags.is_empty() {
             return Err(FrontFailure::User(std::mem::take(&mut rd.diags)));
         }
@@ -378,22 +510,28 @@ impl Reading {
     }
 }
 
+/// The items a program of this toolchain holds, for a message.
+const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run` and `supervise`";
+
+/// The one `let` of this toolchain, for a message.
+const LET: &str = "`let <name> = board.reset_cause;` only";
+
 /// `let <name> = board.reset_cause;`.
 fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
     let (Some(name), true) = (
         ts.get(1).and_then(|t| word(t, rd.src)),
         ts.get(2).is_some_and(|t| is_punct(t, rd.src, "=")),
     ) else {
-        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, "let").into());
+        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, LET).into());
     };
     let name = Symbol::new(name);
     let v = value(&ts[3..], rd.src)?;
     let V::Path(segs) = &v.v else {
-        return Err(rd.unsupported_val(&v).into());
+        return Err(rd.unsupported_val_as(&v, LET).into());
     };
     let rest = rd.board_path(segs, v.span)?;
     if rest != ["reset_cause"] {
-        return Err(FrontDefect::Unsupported(format!("let of {}", segs.join("."))).into());
+        return Err(rd.unsupported_val_as(&v, LET).into());
     }
     if rd.facts.reset_cause().is_none() {
         let part = rd.facts.part().to_string();
@@ -413,4 +551,70 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
         value: LetValue::ResetCause,
         span: rd.span(span),
     })
+}
+
+/// A refusal found after the items were read: every [`Unsup`] there carries its bytes.
+fn located(rd: &Rd<'_>, u: Unsup) -> FrontFailure {
+    let at = u.at.unwrap_or(Span::new(0, 0));
+    FrontFailure::Defect(FrontDefect::UnsupportedAt(Refusal {
+        form: u.form,
+        span: rd.span(at),
+        what: u.what,
+    }))
+}
+
+/// The token before `at` when the entry `item` lacks a `;` there: `at` is a word that starts a
+/// line, after a token of an earlier line, and is an item head of quartzite, `let`, `const`,
+/// `state`, `var`, or the start of a statement (`<word> =`, `<word>.<word>`).
+fn missing_semicolon(item: &Node, at: Span, src: &str) -> Option<Token> {
+    let mut toks = Vec::new();
+    tokens(item, &mut toks);
+    let i = toks.iter().position(|t| t.span.start >= at.start)?;
+    let tok = toks[i];
+    let prev = *toks.get(i.checked_sub(1)?)?;
+    if tok.span.start != at.start
+        || tok.kind != TokenKind::Word
+        || matches!(prev.text(src), ";" | "," | "{" | "}")
+    {
+        return None;
+    }
+    if !src
+        .get(prev.span.end as usize..tok.span.start as usize)?
+        .contains('\n')
+    {
+        return None;
+    }
+    let w = tok.text(src);
+    let next = toks.get(i + 1).map(|t| t.text(src));
+    let head = KeywordTable::builtin().has(Product::Quartzite, w, Position::Head)
+        || matches!(w, "let" | "const" | "state" | "var");
+    let stmt = matches!(next, Some("=" | "."))
+        && toks
+            .get(i + 1)
+            .is_some_and(|n| n.span.start == tok.span.end || next == Some("="));
+    (head || stmt).then_some(prev)
+}
+
+fn tokens(n: &Node, out: &mut Vec<Token>) {
+    for c in &n.children {
+        match c {
+            Element::Token(t) if !t.kind.is_trivia() => out.push(*t),
+            Element::Token(_) => {}
+            Element::Node(m) => tokens(m, out),
+        }
+    }
+}
+
+/// The word (or first character) at `at`, for a message.
+fn describe_at(at: Span, src: &str) -> String {
+    let rest = src.get(at.start as usize..).unwrap_or_default();
+    let w: String = rest
+        .chars()
+        .take_while(|c| c.is_alphanumeric() || *c == '_')
+        .collect();
+    if w.is_empty() {
+        rest.chars().next().map(String::from).unwrap_or_default()
+    } else {
+        w
+    }
 }

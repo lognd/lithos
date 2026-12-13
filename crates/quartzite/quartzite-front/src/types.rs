@@ -20,10 +20,45 @@ pub struct File<'a> {
 /// A tool defect of stages 0 to 2 (exit class 3); never a user diagnostic.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FrontDefect {
-    /// A construct or fact form outside the slice subset, by name.
+    /// A fact form, a carry field or an input count outside the slice subset, by name.
     Unsupported(String),
+    /// A construct of a program source outside the slice subset, at its place (decision
+    /// N14-L417).
+    UnsupportedAt(Refusal),
     /// A broken invariant of the front end.
     Internal(String),
+}
+
+/// A construct of a program source that this toolchain does not read (decision N14-L417).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    /// The form, as the source writes its first token (`#![`, `const`, `u8`).
+    pub form: String,
+    /// Where it is: file, line and column of its first byte.
+    pub span: Span,
+    /// What is not supported, in plain words, with what the toolchain reads instead.
+    pub what: String,
+}
+
+impl std::fmt::Display for Refusal {
+    /// `<file>:<line>:<col>: not supported by this toolchain: <what>`.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}:{}:{}: not supported by this toolchain: {}",
+            self.span.file, self.span.line, self.span.col, self.what
+        )
+    }
+}
+
+impl std::fmt::Display for FrontDefect {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            FrontDefect::Unsupported(s) => write!(f, "not supported by this toolchain: {s}"),
+            FrontDefect::UnsupportedAt(r) => r.fmt(f),
+            FrontDefect::Internal(s) => write!(f, "internal error of the front end: {s}"),
+        }
+    }
 }
 
 /// Why stages 0 to 2 stopped.

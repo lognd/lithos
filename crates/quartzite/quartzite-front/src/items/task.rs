@@ -8,8 +8,26 @@ use regolith_syntax::{Delim, Span};
 
 use super::policy::word_of;
 use super::runtime::boolean;
-use super::{Kind, R, Rd, Stop, Tt, V, Val, entry_trees, is_punct, unsupported_at, value, word};
+use super::{
+    Kind, R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word,
+};
 use crate::types::{Expr, FrontDefect, Param, ParamTy, Policy, Root, Run, State, Stmt, Task};
+
+/// The task form of this toolchain, for a message.
+const TASK: &str = "`task <name>(<param>: Output, ..) { state ..; <statement>; .. }`";
+/// The parameter form, for a message.
+const PARAM: &str = "a parameter `<name>: Output`";
+/// The state form, for a message.
+const STATE: &str = "`state <name>: bool = <true or false>;`";
+/// The statement forms, for a message.
+const STMT: &str = "a statement `<state> = <expr>;` or `<param>.set(<expr>);`";
+/// The expression forms, for a message.
+const EXPR: &str = "a `bool` expression: `true`, `false`, a `state` or `not <expr>`";
+/// The run form, for a message.
+const RUN: &str = "`run <task>(board.<net>, ..) every <d> [deadline <d>] budget <d>;`";
+/// The supervise form, for a message.
+const ROOT: &str =
+    "`supervise root: Watchdog(board.<w>) every <d> [startup <d>] { leaf <task>; .. }`";
 
 /// A `run` line before its task is resolved.
 pub(super) struct RawRun {
@@ -41,27 +59,30 @@ pub(super) struct RawRoot {
 /// `task <name>(<p>: Output, ..) { state ..; <stmt>; .. }`.
 pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
     let [_, name, Tt::Group(Delim::Paren, ps, _), Tt::Block(block)] = ts else {
-        return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, "task").into());
+        return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, TASK).into());
     };
     let Some(name) = word(name, rd.src) else {
-        return Err(unsupported_at(&ts[1..], rd.src, "task").into());
+        return Err(unsupported_at(&ts[1..], rd.src, TASK).into());
     };
     let mut params = Vec::new();
     for part in super::tree::split_commas(ps, rd.src) {
         let [n, colon, ty] = part else {
-            return Err(
-                unsupported_at(part.get(1..).unwrap_or_default(), rd.src, "parameter").into(),
-            );
+            return Err(unsupported_at(part.get(1..).unwrap_or_default(), rd.src, PARAM).into());
         };
         let (Some(n), true, Some(ty)) = (
             word(n, rd.src),
             is_punct(colon, rd.src, ":"),
             word(ty, rd.src),
         ) else {
-            return Err(unsupported_at(part, rd.src, "parameter").into());
+            return Err(unsupported_at(part, rd.src, PARAM).into());
         };
         if ty != "Output" {
-            return Err(FrontDefect::Unsupported(ty.to_owned()).into());
+            return Err(Unsup::new(
+                ty,
+                part[2].span(),
+                format!("the parameter type `{ty}`; this toolchain reads `Output` only"),
+            )
+            .into());
         }
         let s = Span::new(part[0].span().start, part[2].span().end);
         params.push(Param {
@@ -77,7 +98,12 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
         let ets = entry_trees(e, rd.src);
         let r = if ets.first().and_then(|t| word(t, rd.src)) == Some("state") {
             if !body.is_empty() {
-                return Err(FrontDefect::Unsupported("state after a statement".to_owned()).into());
+                return Err(Unsup::new(
+                    "state",
+                    e.span,
+                    "a `state` after a statement; write every `state` first in the body",
+                )
+                .into());
             }
             state(rd, &ets, e.span).map(|s| states.push(s))
         } else {
@@ -104,7 +130,7 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
 /// `state <name>: bool = <bool>;`.
 fn state(rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<State> {
     let [_, n, colon, ty, eq, rest @ ..] = ets else {
-        return Err(unsupported_at(ets.get(1..).unwrap_or_default(), rd.src, "state").into());
+        return Err(unsupported_at(ets.get(2..).unwrap_or_default(), rd.src, STATE).into());
     };
     let (Some(n), true, Some(ty), true) = (
         word(n, rd.src),
@@ -112,10 +138,15 @@ fn state(rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<State> {
         word(ty, rd.src),
         is_punct(eq, rd.src, "="),
     ) else {
-        return Err(unsupported_at(&ets[1..], rd.src, "state").into());
+        return Err(unsupported_at(&ets[2..], rd.src, STATE).into());
     };
     if ty != "bool" {
-        return Err(FrontDefect::Unsupported(ty.to_owned()).into());
+        return Err(Unsup::new(
+            ty,
+            ets[3].span(),
+            format!("a `state` of type `{ty}`; this toolchain reads `bool` only"),
+        )
+        .into());
     }
     let v = value(rest, rd.src)?;
     Ok(State {
@@ -180,7 +211,12 @@ fn stmt(
                 return Err(rd.unresolved(pname, p.span()));
             };
             if method != "set" {
-                return Err(FrontDefect::Unsupported(method.to_owned()).into());
+                return Err(Unsup::new(
+                    method,
+                    m.span(),
+                    format!("the method `.{method}(..)`; on an `Output` this toolchain reads `.set(<expr>)`"),
+                )
+                .into());
             }
             let v = value(args, rd.src)?;
             Ok(Stmt::PinSet {
@@ -189,7 +225,7 @@ fn stmt(
                 span: rd.span(span),
             })
         }
-        _ => Err(unsupported_at(ets, rd.src, "statement").into()),
+        _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
     }
 }
 
@@ -207,7 +243,16 @@ fn expr(rd: &mut Rd<'_>, v: &Val, states: &[State]) -> R<Expr> {
             None => Err(rd.unresolved(w, v.span)),
         },
         V::Not(inner) => Ok(Expr::Not(Box::new(expr(rd, inner, states)?))),
-        _ => Err(rd.unsupported_val(v).into()),
+        _ => Err(rd.unsupported_val_as(v, EXPR).into()),
+    }
+}
+
+/// The tree a refused statement is named by: its first tree, or for `<word> = ..` and
+/// `<word>.<word>(..)` the first tree after the part that was read.
+fn stmt_rest<'a, 'n>(ets: &'a [Tt<'n>], src: &str) -> &'a [Tt<'n>] {
+    match ets {
+        [n, eq, ..] if word(n, src).is_some() && is_punct(eq, src, "=") => &ets[2..],
+        _ => ets,
     }
 }
 
@@ -217,17 +262,40 @@ fn clauses<'t, 'n>(
     ts: &'t [Tt<'n>],
     allowed: &[&str],
 ) -> R<Vec<(String, &'t Tt<'n>)>> {
+    let list = allowed
+        .iter()
+        .map(|a| format!("`{a} <duration>`"))
+        .collect::<Vec<_>>()
+        .join(", ");
     let mut out: Vec<(String, &Tt<'_>)> = Vec::new();
     let mut i = 0;
     while i < ts.len() {
         let Some(w) = word(&ts[i], rd.src) else {
-            return Err(unsupported_at(&ts[i..], rd.src, "clause").into());
+            return Err(unsupported_at(&ts[i..], rd.src, &format!("the clauses {list}")).into());
         };
-        if !allowed.contains(&w) || out.iter().any(|(k, _)| k == w) {
-            return Err(FrontDefect::Unsupported(w.to_owned()).into());
+        if out.iter().any(|(k, _)| k == w) {
+            return Err(Unsup::new(
+                w,
+                ts[i].span(),
+                format!("the clause `{w}` written twice; write it once"),
+            )
+            .into());
+        }
+        if !allowed.contains(&w) {
+            return Err(Unsup::new(
+                w,
+                ts[i].span(),
+                format!("the clause `{w}`; this toolchain reads the clauses {list}"),
+            )
+            .into());
         }
         let Some(q) = ts.get(i + 1) else {
-            return Err(FrontDefect::Unsupported(format!("{w} without a value")).into());
+            return Err(Unsup::new(
+                w,
+                ts[i].span(),
+                format!("the clause `{w}` without a value; write `{w} <duration>`"),
+            )
+            .into());
         };
         out.push((w.to_owned(), q));
         i += 2;
@@ -243,16 +311,21 @@ fn clause_qty(rd: &mut Rd<'_>, t: &Tt<'_>) -> R<Exact> {
 /// `run <task>(board.<net>, ..) every <d> [deadline <d>] budget <d>;`.
 pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> {
     let [_, t, Tt::Group(Delim::Paren, args, _), rest @ ..] = ts else {
-        return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, "run").into());
+        return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, RUN).into());
     };
     let Some(task) = word(t, rd.src) else {
-        return Err(unsupported_at(&ts[1..], rd.src, "run").into());
+        return Err(unsupported_at(&ts[1..], rd.src, RUN).into());
     };
     let mut nets = Vec::new();
     let mut user = false;
     for a in super::tree::args(args, rd.src)? {
         if a.name.is_some() {
-            return Err(FrontDefect::Unsupported("named run argument".to_owned()).into());
+            return Err(Unsup::new(
+                a.name.clone().unwrap_or_default(),
+                a.val.span,
+                "a named `run` argument; this toolchain reads positional `board.<net>` arguments",
+            )
+            .into());
         }
         match rd.board_name(&a.val) {
             Ok(n) if rd.board.pin(&n).is_some() => nets.push(n),
@@ -288,7 +361,12 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
         return Err(Stop::User);
     }
     let (Some(every_s), Some(budget_s)) = (every, budget) else {
-        return Err(FrontDefect::Unsupported("run without every and budget".to_owned()).into());
+        return Err(Unsup::item(
+            "run",
+            "a `run` line without both `every <d>` and `budget <d>`; this toolchain reads \
+             periodic runs with a written budget",
+        )
+        .into());
     };
     Ok(RawRun {
         task: Symbol::new(task),
@@ -313,13 +391,13 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
         Tt::Block(block),
     ] = ts
     else {
-        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, "supervise").into());
+        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, ROOT).into());
     };
     if word(r, rd.src) != Some("root") || !is_punct(colon, rd.src, ":") {
-        return Err(unsupported_at(&ts[1..], rd.src, "supervise").into());
+        return Err(unsupported_at(&ts[1..], rd.src, ROOT).into());
     }
     if word(wd, rd.src) != Some("Watchdog") {
-        return Err(unsupported_at(&ts[3..], rd.src, "supervise").into());
+        return Err(unsupported_at(&ts[3..], rd.src, ROOT).into());
     }
     let w = value(wargs, rd.src)?;
     let watchdog = rd.peripheral(&w);
@@ -341,7 +419,14 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
             [l, n] if word(l, rd.src) == Some("leaf") && word(n, rd.src).is_some() => {
                 leaves.push((Symbol::new(word(n, rd.src).unwrap_or_default()), n.span()));
             }
-            _ => return Err(unsupported_at(&ets, rd.src, "supervise entry").into()),
+            _ => {
+                return Err(unsupported_at(
+                    &ets,
+                    rd.src,
+                    "a root entry `leaf <task>;` (a `within` bound is not read)",
+                )
+                .into());
+            }
         }
     }
     let watchdog = watchdog?;
@@ -349,7 +434,12 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
         return Err(Stop::User);
     }
     let Some(every_s) = every else {
-        return Err(FrontDefect::Unsupported("supervise root without every".to_owned()).into());
+        return Err(Unsup::item(
+            "supervise",
+            "a `supervise root` without `every <d>`; this toolchain reads a root with a written \
+             kick period",
+        )
+        .into());
     };
     Ok(RawRoot {
         watchdog,
@@ -367,12 +457,17 @@ pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &P
         return Err(rd.unresolved(r.task.as_str(), r.task_span));
     };
     if t.params.len() != r.args.len() {
-        return Err(FrontDefect::Unsupported(format!(
-            "run {} with {} arguments for {} parameters",
-            r.task,
-            r.args.len(),
-            t.params.len()
-        ))
+        return Err(Unsup::new(
+            r.task.as_str(),
+            r.task_span,
+            format!(
+                "`run {}` with {} arguments for {} parameters; this toolchain reads one \
+                 argument per parameter",
+                r.task,
+                r.args.len(),
+                t.params.len()
+            ),
+        )
         .into());
     }
     let deadline_s = match r.deadline_s {

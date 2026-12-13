@@ -4,7 +4,8 @@
 //! board carry, `bind_board`, `check_program`, `context_graph`, `lower`, `startup_unit`,
 //! `region_table` and `build_units`; it opens no file. A construct outside the slice subset (more
 //! than one carry, more than one source, a `use` line without `as`) is a tool defect naming it,
-//! never a silent accept (slice 2 plan section 4, rule 1).
+//! located where it is in a source (N14-L417), never a silent accept (slice 2 plan section 4,
+//! rule 1).
 
 use std::collections::BTreeMap;
 
@@ -83,6 +84,27 @@ impl From<MidFailure> for ProgramFailure {
         match f {
             MidFailure::User(ds) => Self::User(ds),
             MidFailure::Defect(d) => Self::Mid(d),
+        }
+    }
+}
+
+impl std::fmt::Display for ProgramFailure {
+    /// The text a person reads: each user diagnostic in the text form of lithos 10.1, or the tool
+    /// defect with its place and plain words (decision N14-L417).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::User(ds) => {
+                for d in ds {
+                    match regolith_diag::render_text(d, regolith_diag::Registry::builtin()) {
+                        Ok(t) => f.write_str(&t)?,
+                        Err(e) => writeln!(f, "{e}")?,
+                    }
+                }
+                Ok(())
+            }
+            Self::Front(d) => writeln!(f, "{d}"),
+            Self::Mid(d) => writeln!(f, "not supported by this toolchain (stages 3 to 6): {d:?}"),
+            Self::Build(b) => writeln!(f, "build failed: {b:?}"),
         }
     }
 }
@@ -221,20 +243,52 @@ fn use_alias(src: &File<'_>) -> Result<Symbol, ProgramFailure> {
     let q = Some(Product::Quartzite);
     let p = parse(text, q);
     let (ast, _) = lower(text, &p.cst, q, KeywordTable::builtin());
-    let aliases: Vec<&String> = ast
+    let uses: Vec<&regolith_syntax::UseHeader> = ast
         .entries
         .iter()
         .filter_map(|e| e.use_header.as_ref())
-        .filter_map(|u| u.alias.as_ref())
         .collect();
-    match aliases.as_slice() {
-        [a] => Ok(Symbol::new(a.as_str())),
-        _ => Err(front_unsupported(format!(
-            "{}: a program with {} `use .. as` lines",
-            src.path,
-            aliases.len()
-        ))),
+    if let [u] = uses.as_slice() {
+        return match &u.alias {
+            Some(a) => Ok(Symbol::new(a.as_str())),
+            None => Err(front_at(
+                src.path,
+                text,
+                u.span,
+                "a `use` line without `as <alias>`; write `.. as board;`",
+            )),
+        };
     }
+    let at = uses
+        .get(1)
+        .map_or(regolith_syntax::Span::new(0, 0), |u| u.span);
+    Err(front_at(
+        src.path,
+        text,
+        at,
+        &format!(
+            "a program of {} `use` lines; this toolchain reads one, \
+             `use cuprite:<board>@<rev>.board_netlist as <alias>;`",
+            uses.len()
+        ),
+    ))
+}
+
+/// A located refusal of the `use` line (decision N14-L417).
+fn front_at(path: &str, text: &str, s: regolith_syntax::Span, what: &str) -> ProgramFailure {
+    let index = regolith_syntax::LineIndex::new(text);
+    let (a, b) = (index.line_col(s.start), index.line_col(s.end));
+    ProgramFailure::Front(FrontDefect::UnsupportedAt(quartzite_front::Refusal {
+        form: "use".to_owned(),
+        span: Span {
+            file: path.to_owned(),
+            line: a.line,
+            col: a.col,
+            end_line: b.line,
+            end_col: b.col,
+        },
+        what: what.to_owned(),
+    }))
 }
 
 /// IC-OBJ's `StartupSpec` from the boot plan, each `init` step at the region the table places its
@@ -280,6 +334,12 @@ fn startup_spec(boot: &BootPlan, regions: &RegionTable) -> Result<StartupSpec, P
 
 /// `compile_facts`, parse and accept the carry, `bind_board`, `check_program`, `context_graph`,
 /// `lower`, `startup_unit`, `region_table`, `build_units`.
+///
+/// An open decision is refused with its code, never defaulted: `Q07216
+/// decision_startup_identity_missing`, `R26344 waiver_ceiling_exceeded` (stage 0 to 2), `Q37202
+/// decision_watchdog_missing`, `Q37203 decision_reset_cause_unread`, `Q37210 unsupervised_context`
+/// (stage 3). A construct outside the subset is `ProgramFailure::Front(FrontDefect::UnsupportedAt)`
+/// with its file, line, column and plain words.
 ///
 /// # Errors
 /// The first stage that fails, as a [`ProgramFailure`]. A carry that fails acceptance is
