@@ -27,13 +27,6 @@ pub struct Loaded {
     pub(crate) files: BTreeMap<String, Vec<u8>>,
 }
 
-impl Loaded {
-    /// The root directory.
-    pub fn root(&self) -> &Path {
-        &self.root
-    }
-}
-
 /// Why a workspace could not be loaded or a program selected.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoadFailure {

@@ -39,6 +39,7 @@ pub enum IoError {
 
 impl Writer {
     /// The writer of the workspace at `root`. Nothing is read or created.
+    // frob:tests crates/lithos/lithos-io/tests/freeze.rs::the_slice_3_writer_is_the_frozen_one
     pub fn new(root: &Path) -> Writer {
         Writer {
             root: root.to_path_buf(),
@@ -46,6 +47,7 @@ impl Writer {
     }
 
     /// The workspace root this writer writes under.
+    // frob:tests crates/lithos/lithos-io/tests/freeze.rs::the_slice_3_writer_is_the_frozen_one
     pub fn root(&self) -> &Path {
         &self.root
     }
