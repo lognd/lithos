@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QGDZQAAR8QZQ1BHGGF6B5S"
+committed = 329
+text = "slice 2 wave 1 (WP-B), dispatched by owner session"
+capacity = 100
+at = "2026-12-13T10:51:05Z"
+actor = "logandapp"
+rev = 1
