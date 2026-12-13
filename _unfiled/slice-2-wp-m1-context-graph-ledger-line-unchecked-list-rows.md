@@ -2,7 +2,8 @@
 id = "01M9QJG68D6DT0FZPQJ3GMZ890"
 title = "Slice 2 WP-M1: context graph, ledger line, unchecked list (rows 86 to 89)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
