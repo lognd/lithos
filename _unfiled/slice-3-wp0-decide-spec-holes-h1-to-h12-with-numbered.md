@@ -2,7 +2,7 @@
 id = "01M9QZXRZTF0B4JKENBHTW1NZ4"
 title = "Slice 3 WP0: decide spec holes H1 to H12 with numbered decision rows"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
