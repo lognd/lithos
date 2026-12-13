@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T08:08:54Z"
+digest = "b0f6fa292c3d7858545542e1c6582d99b0069eb61266ea625fe2dbec99d8bbd6"
+head = "7d43e348e878487b05b082b922c44396f2a93f2f"
+provider = "file"
+ref = "docs/spec_review/MMMJC63/FINDINGS.md"
+size = 4844
+status = "measured"
+at = "2026-12-13T08:08:54Z"
+actor = "logandapp"
+rev = 1

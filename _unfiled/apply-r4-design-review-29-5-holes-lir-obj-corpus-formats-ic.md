@@ -7,13 +7,13 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T07:42:45Z"
-updated = "2026-12-13T07:42:52Z"
+updated = "2026-12-13T08:08:54Z"
 labels = ["creates:docs/spec_review/MMMJC63/**"]
 scope = ["design/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/MMMJC63/**"]
 
 [[acceptance]]
 text = "Given the r4 design review, when the edits land, then each finding A1 to A6, B1 to B4, C1 is fixed in spec, models or plan, or recorded as an open question"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the models, when grimble check, layer_lint --model, verify_links and the spec gates run, then no finding is new against main except planned selectors"
