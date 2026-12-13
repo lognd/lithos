@@ -1,0 +1,9 @@
+kind = "lease"
+op = "take"
+holder = "logandapp"
+observed = "8720d8f5fef787d88188dc34e9da3355663dcb6c"
+clone_id = "01M9P3NMVKZC1T7TXQDQCJPPNY"
+branch = "ticket/FHZWYR5"
+at = "2026-12-13T00:23:01Z"
+actor = "logandapp"
+rev = 1

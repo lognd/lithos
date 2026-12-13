@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-13T00:22:54Z"
-updated = "2026-12-13T00:22:54Z"
+updated = "2026-12-13T00:23:01Z"
 scope = ["conformance/quartzite/Q26410_dft_sample_interval_missing", "conformance/quartzite/Q26414_dft_window_missing", "conformance/quartzite/Q26415_dft_norm_missing"]
 
 [[acceptance]]
