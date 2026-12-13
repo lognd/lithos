@@ -8,7 +8,8 @@ gaps their writers found ([ROWS.md](../spec_review/ST200V7/ROWS.md), N14-Q235 to
 (`design/usecases/*.grmb`) and the toolchain code model (`design/toolchain.grmb`). Spec: quartzite 29.5
 (rules LV1 to LV15, LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4; forms in 29.5.7), lithos
 14.4 (IC-LIR, IC-OBJ), 4.10 (IC-SOLVE), 14.3 (T19 to T24, T30), 14.5 (slice outputs). No code was written
-and nothing below was run.
+and nothing below was run. Ticket ~W8M4QBE planned row 49 (Blinky from source) in detail:
+[slice2_plan.md](slice2_plan.md), rows 72 to 100, decisions N14-Q241 to N14-Q243, N14-L411.
 
 ## 0. Reading rules
 
@@ -130,6 +131,9 @@ a call that needs a frame, a literal pool; the interpreter's `reset` RAM mode.
 Corpus owed: `e2e/blinky/`: the units stage 6 should write for `examples/blinky/blinky/blinky.qz`, by hand
 (one `data` counter, one `bss` item, a delay loop with a `bound` row, a toggle through `mmio1`, the startup
 unit as `startup_unit` prints it, `ram = "reset"`); `interp/startup_*` cases.
+Correction (ticket ~W8M4QBE): this case was never written, and stage 6 writes no delay loop for `blinky.qz` (the
+language has no busy wait). `e2e/blinky` is now a from-source case (N14-Q243, [slice2_plan.md](slice2_plan.md));
+the back-end coverage this step owed (pool, compare and branch, frame) is package WP-B there.
 
 | # | Selector | State | Rules | Cited by |
 |---|---|---|---|---|
@@ -162,7 +166,7 @@ Unchanged in content from the first plan except where marked. Steps B0 to B3 may
 | 46 | `crates/quartzite/qz/tests/front.rs::binds_board_and_regmap_carries` | new | B2 | c_t21_qz_front |
 | 47 | `conformance/quartzite/Q07114_pin_netlist_mismatch/expect.toml` | stub | B2 | prove_the_esc_rows |
 | 48 | `conformance/quartzite/C53701_settle_window/expect.toml` | case | B2 | prove_the_esc_rows, c_t22_qz_mid |
-| 49 | `crates/quartzite/qz/tests/build.rs::blinky_builds_to_a_verified_image` | new | B2 | r_slice_image |
+| 49 | `crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image` | new | B2 | r_slice_image, r_source_build |
 | 50 | `crates/regolith/regolith-obligation/tests/join.rs::absence_codes_from_a_records_fixture` | new | B3 | sd_ledger, c_t15_obligation |
 | 51 | `crates/lithos/lithos-io/tests/io.rs::one_writer_atomic_rename` | new | B3 | sd_io, c_t17_io |
 | 52 | `conformance/quartzite/Q88005_region_overlap/expect.toml` | case | B4 | c_t23_link |
@@ -174,8 +178,9 @@ Unchanged in content from the first plan except where marked. Steps B0 to B3 may
 | 58 | `conformance/lithos/slice_bldc/out_2/expect.toml` | case | B4 | r_out_2, prove_the_esc_rows |
 
 Notes.
-- Row 49 is Blinky from source: `qz build` on `examples/blinky`, whose output must equal `e2e/blinky` in
-  trace. It needs the board carries of the 7.19 board, so it follows B1 and the Blinky part of B2.
+- Row 49 is Blinky from source: `qz::build_program` on `examples/blinky`, checked against the from-source case
+  `e2e/blinky`. It reads the board as a sealed fixture carry, so it does not wait for B1; its steps, inputs,
+  interfaces and packages are [slice2_plan.md](slice2_plan.md).
 - Rows 52, 53 moved here from the toolchain step: a conformance case runs `qz build` on `.qz` source.
 - Row 55 replaces "the build spawns no process" as a test observation: a `clippy.toml` `disallowed-methods`
   row for `std::process::Command` in the quartzite member crates, and a lint test that the row is present.

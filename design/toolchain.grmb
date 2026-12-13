@@ -12,8 +12,8 @@ part of lithos;
 // annotation), an `mc` table, or a request of the `qz` driver. A claim is a rule of 29.5 that is a
 // statement about who may hand what to whom; the other rules (LV, LI, OB, LK, AN, MC) are vmodel rows
 // of requirements.grmb, since they are judged by tests, not by the shape of the graph.
-// `attr rules` lists the 29.5 rule ids a member implements, current to ticket ~MMMJC63: LV1 to LV15,
-// LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4. `attr stage` is the pipeline stage of 29.1;
+// `attr rules` lists the 29.5 rule ids a member implements, current to ticket ~W8M4QBE: LV1 to LV15,
+// LI1 to LI9, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4. `attr stage` is the pipeline stage of 29.1;
 // `attr build` is the build stage (S1 to S4, N14-Q228 as amended by N14-Q233) in which the code is written;
 // `attr corpus` names the 29.5.7 corpus directories written before that code.
 // Contracts IC-LIR and IC-OBJ have Rust blocks in 14.4 since ~MMMJC63; they are not declared as grimble
@@ -74,6 +74,18 @@ namespace toolchain {
     attr task = "T23";
   }
 
+  /// `quartzite-front`, stages 0-2 of a build from source (docs/notes/slice2_plan.md, ticket ~W8M4QBE): the fact
+  /// compiler for `.qzp` and `.qzf` files, the board binding over the accepted `board_netlist` carry, the item
+  /// readers and the typed items of the program. A form outside the slice's subset is `Unsupported`, a tool defect.
+  node front : trusted {
+    kind component;
+    clearance Internal;
+    attr build = "slice 2 (the Blinky subset), then the slice program";
+    attr member = "quartzite-front";
+    attr stage = "0-2";
+    attr task = "T21";
+  }
+
   /// `quartzite-link`, stage 8: static link (LK1), roots and reachability (LK2), layout from the region
   /// table with no link script (LK3, LK4), veneers (LK5), the image writers (LK6: ELF at S2; Intel HEX, raw
   /// binary and `.map` by S3), the linker-defined symbols and extents (LK8), the annotation record (29.5.3,
@@ -102,7 +114,7 @@ namespace toolchain {
     attr ic = ["IC-LIR"];
     attr member = "quartzite-lir";
     attr rules = ["LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7", "LV8", "LV9", "LV10", "LV11", "LV12",
-        "LV13", "LV14", "LV15", "LI1", "LI2", "LI3", "LI4", "LI6", "LI7"];
+        "LV13", "LV14", "LV15", "LI1", "LI2", "LI3", "LI4", "LI6", "LI7", "LI8", "LI9"];
     attr task = "T23";
   }
 
@@ -124,7 +136,7 @@ namespace toolchain {
   node mid : trusted {
     kind component;
     clearance Internal;
-    attr build = "after S2 (the slice program); not needed by the skeleton or by Blinky from hand-written LIR";
+    attr build = "slice 2 (Blinky from source: the units of docs/notes/slice2_plan.md 3.3), then the slice program";
     attr ic = ["IC-LIR"];
     attr member = "quartzite-mid";
     attr stage = "3-6";
@@ -242,6 +254,28 @@ flow obj_native_to_out : toolchain.native -> toolchain.out {
   label Internal;
 }
 
+/// The boot plan of a build from source (vector list, the early phase of N14-Q241, init steps, entry, idle): its
+/// content is stage 6's; the driver carries it to `startup_unit` as a `StartupSpec`.
+flow plan_mid_to_rt : toolchain.mid -> toolchain.rt {
+  label Internal;
+}
+
+/// The checked program of stages 0-2 (`Checked`), the bound board and the fact database.
+flow program_front_to_mid : toolchain.front -> toolchain.mid {
+  label Internal;
+}
+
+/// The regions, the `place` defaults and the stack reservation of the part's facts and the `runtime` block,
+/// which the driver writes as the region table of the link.
+flow regions_front_to_link : toolchain.front -> toolchain.link {
+  label Internal;
+}
+
+/// `qz build` from source: the `.qz` bytes, the carry bytes and the fact file bytes (`ProgramInput`).
+flow request_driver_to_front : toolchain.driver -> toolchain.front {
+  label Internal;
+}
+
 /// `qz flash`: the built image and the probe request.
 flow request_driver_to_flash : toolchain.driver -> toolchain.flash {
   label Internal;
@@ -317,6 +351,10 @@ claim oracle_native_independent_of_cc {
 }
 
 /// 29 stage order: the stages are forward only; no later stage hands data to an earlier one.
+claim stage_link_not_back_to_front {
+  noflow toolchain.link -> toolchain.front;
+}
+
 claim stage_link_not_back_to_lir {
   noflow toolchain.link -> toolchain.lir;
 }
@@ -329,9 +367,17 @@ claim stage_link_not_back_to_native {
   noflow toolchain.link -> toolchain.native;
 }
 
+claim stage_lir_not_back_to_front {
+  noflow toolchain.lir -> toolchain.front;
+}
+
 /// N14-L405: the contract crate reads nothing of stages 3 to 6.
 claim stage_lir_not_back_to_mid {
   noflow toolchain.lir -> toolchain.mid;
+}
+
+claim stage_mid_not_back_to_front {
+  noflow toolchain.mid -> toolchain.front;
 }
 
 claim stage_native_not_back_to_lir {
@@ -357,6 +403,10 @@ claim table_reads_no_cc {
 
 claim table_reads_no_emulator {
   noflow toolchain.emulator -> toolchain.mc;
+}
+
+claim table_reads_no_front {
+  noflow toolchain.front -> toolchain.mc;
 }
 
 claim table_reads_no_link {
