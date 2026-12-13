@@ -1,0 +1,1 @@
+regset_drv = { writer = "quartzite:t.current", gain = ["20", "40"] }
