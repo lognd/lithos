@@ -1,0 +1,47 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T10:56:30Z"
+digest = "ec9ff3abf435cc0edd4e218b1fe44cb13dfd4781c668c856ab5f655d193f39ba"
+exit_code = 0
+head = "a8e5de7543f765dacb9800f72434658ac25dece5"
+inline = '''
+
+running 7 tests
+test an_image_stage9_cannot_read_is_refused_never_passed ... ok
+test a_pool_load_outside_its_pool_is_an3 ... ok
+test trusted_rows_are_named_for_the_grade_line_an5 ... ok
+test frame_from_every_sp_change_over_the_cfg_equals_frame_bytes ... ok
+test a_loop_without_a_bound_row_or_an_irreducible_graph_is_a_compiler_defect_an6 ... ok
+test every_executable_byte_is_in_a_block_or_a_foreign_extent ... ok
+test each_an3_refusal_names_its_cause ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 1 test
+test native_trace_equals_interpreter_trace_on_the_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 4 tests
+test binary_verifier_mismatch_is_tool_defect ... ok
+test a_refused_lir_unit_is_a_tool_defect_naming_the_rule ... ok
+test a_hand_written_lir_build_becomes_a_verified_image ... ok
+test double_run_gives_identical_lir_obj_and_image_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests\stage9.rs (target\debug\deps\stage9-4335b26c4c9e83f1.exe)
+     Running tests\conform.rs (target\debug\deps\conform-7dbbe39eb459e4c6.exe)
+     Running tests\build.rs (target\debug\deps\build-297f0e8033a6917d.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p qz -p quartzite-native -p quartzite-emit --test build --test conform --test stage9"
+size = 1389
+status = "measured"
+at = "2026-12-13T10:56:30Z"
+actor = "logandapp"
+rev = 1
