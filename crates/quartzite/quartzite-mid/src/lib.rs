@@ -1,4 +1,22 @@
-//! `quartzite-mid` (layer L6): quartzite stages 3-6: context graph, QMIR, HAIR, LIR.
+//! `quartzite-mid` (layer L6): quartzite stages 3 to 6. The context graph, then the `LIR@1` units of
+//! a program and its generated runtime (lithos 14.4 IC-QZ; quartzite 29.1, 29.5.5).
 //!
-//! Specified by lithos 14.1 (tasks T21, T22, T23); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
-//! Nothing is implemented yet: the crate exists so the workspace, its layers and CI are in place.
+//! STUB (ticket ~HPVA0FK, decision N14-L412): every function is `todo!()`. This file holds `mod` lines and
+//! re-exports only and no later package edits it; the frozen types are in `types.rs`. Depends on
+//! `quartzite-front` and `quartzite-lir`, not on `quartzite-rt` or `quartzite-link`.
+//!
+//! Every function is pure in its arguments. A construct outside the slice subset is
+//! [`MidDefect::Unsupported`], never a silent accept.
+
+pub mod body;
+pub mod graph;
+mod lower;
+pub mod rt;
+mod types;
+
+pub use graph::{Graph, context_graph};
+pub use lower::lower;
+pub use types::{
+    BootPlan, Context, ContextKind, Lowered, MidDefect, MidFailure, Release, Taken,
+    UNCHECKED_SLICE_2,
+};

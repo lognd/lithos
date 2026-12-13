@@ -2,7 +2,7 @@ Up: [3. One syntax](README.md) | Prev: [3.8 Decisions applied](3_8_decisions_app
 
 ## 3.A Retired spellings
 
-One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460).
+One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460). A row that names no code of its own is `R10214 spelling_retired` with the row as its argument and the "use" cell as its fix-it (decision N14-L358); a front end with no edition switch reports it as an error at stage 1 and does not go on to read the retired form (decision N14-Q251).
 
 ### Family-wide
 

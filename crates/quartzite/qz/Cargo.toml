@@ -22,6 +22,8 @@ quartzite-mc = { path = "../quartzite-mc" }
 quartzite-obj = { path = "../quartzite-obj" }
 quartzite-link = { path = "../quartzite-link" }
 quartzite-emit = { path = "../quartzite-emit" }
+quartzite-front = { path = "../quartzite-front" }
+quartzite-mid = { path = "../quartzite-mid" }
 
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }
