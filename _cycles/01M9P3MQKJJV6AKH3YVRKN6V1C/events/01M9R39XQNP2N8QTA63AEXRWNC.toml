@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9R39GAA3CG525RMT8VTRG0B"
+text = "slice 3 wave 2 red half, dispatched"
+at = "2026-12-13T16:20:48Z"
+actor = "logandapp"
+rev = 1
