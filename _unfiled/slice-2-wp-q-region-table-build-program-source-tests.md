@@ -7,14 +7,14 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T13:17:59Z"
-updated = "2026-12-13T13:18:06Z"
+updated = "2026-12-13T13:36:38Z"
 idempotency_key = "slice2-wp-q"
 labels = ["creates:crates/quartzite/qz/tests/source.rs"]
 scope = ["crates/**", "conformance/quartzite/**", "changelog.d/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/**", "design/**", "Cargo.lock", "Cargo.toml", "examples/blinky/**"]
 
 [[acceptance]]
 text = "Given rows 97, 98, 49, 99 and 100 of docs/notes/slice2_plan.md, when cargo test -p qz --test source runs, then all five pass and e2e/blinky and e2e/baseline build from source to images that run on the emulator"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the whole workspace, when cargo test --workspace, clippy -D warnings, fmt --check and cargo deny run, then each passes"

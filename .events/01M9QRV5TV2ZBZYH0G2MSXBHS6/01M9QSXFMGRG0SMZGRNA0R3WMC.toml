@@ -1,0 +1,32 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T13:36:38Z"
+digest = "7ad951bdf01db0271bc53f1dc0de5234de8936163df57a97d579f2e2aa0091a0"
+exit_code = 0
+head = "6bb3c8c25e3e049e282e3e9e06d620a091a44111"
+inline = '''
+
+running 5 tests
+test a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic ... ok
+test the_baseline_program_builds_to_a_verified_image ... ok
+test blinky_trace_equals_the_accepted_trace ... ok
+test blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger ... ok
+test blinky_builds_to_a_verified_image ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.20s
+     Running tests\source.rs (target\debug\deps\source-2a30e5ab3af3c880.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p qz --test source"
+size = 886
+status = "measured"
+at = "2026-12-13T13:36:38Z"
+actor = "logandapp"
+rev = 1
