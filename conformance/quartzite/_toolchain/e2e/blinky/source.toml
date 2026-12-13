@@ -1,0 +1,21 @@
+# e2e/blinky: a from-source case (quartzite 29.5.7, N14-Q243), ticket ~MEQPQZ0 (slice 2 WP-D). Paths from the repository root.
+# facts: the G474 fixture set of quartzite 16.1b (N14-Q246): the architecture file and its blocks, the part file, then
+# one block file per peripheral row of the part file, in the order of those rows.
+program = "blinky"
+sources = ["examples/blinky/blinky/blinky.qz"]
+carries = ["conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart"]
+facts = [
+    "conformance/quartzite/_fixtures/g4/cortex_m4.qzp",
+    "conformance/quartzite/_fixtures/g4/scb.qzp",
+    "conformance/quartzite/_fixtures/g4/nvic.qzp",
+    "conformance/quartzite/_fixtures/g4/stm32g474.qzf",
+    "conformance/quartzite/_fixtures/g4/tim_gp32.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
+    "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
+    "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/usart_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/gpio_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/adc_v2.qzp",
+]

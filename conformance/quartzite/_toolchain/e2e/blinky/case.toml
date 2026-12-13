@@ -1,0 +1,34 @@
+# e2e/blinky, ticket ~MEQPQZ0: Blinky from source (slice 2 plan section 7 Q, rows 49, 99, 100).
+# Reset run to the first idle `wait` (LI8), then twice: 500 tick entries and one dispatch entry (LI9), named by
+# vector slot (29.5.7). Reset-run loads read 0xffffffff so every `await` holds at its first read; a dispatch entry's
+# loads (the read-modify-writes of `arm` and `disarm`, tim_basic.qzp) read 0. Script lengths are upper bounds.
+# No trace.txt yet: it is accepted by review after rows 49 and 99 pass (29.5.7).
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 100000
+script = ["0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff"]
+waits = 1
+
+[map]
+stack = ["0x20007000", "0x20008000"]   # board.sram1[0x7000..0x8000], offsets from the region's lo 0x2000_0000
+symbols = { }
+extents = { }
+
+[[then]]                             # 500 entries of the tick vector (tim6, word 70 of the part file)
+vector = 70
+times = 500
+script = []
+
+[[then]]                             # one entry of the dispatch level (pendsv, word 14 of the architecture file)
+vector = 14
+script = ["0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000"]
+
+[[then]]                             # 500 entries of the tick vector (tim6, word 70 of the part file)
+vector = 70
+times = 500
+script = []
+
+[[then]]                             # one entry of the dispatch level (pendsv, word 14 of the architecture file)
+vector = 14
+script = ["0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000"]
