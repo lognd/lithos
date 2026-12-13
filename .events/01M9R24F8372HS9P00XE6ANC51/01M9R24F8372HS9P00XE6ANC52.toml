@@ -1,0 +1,11 @@
+kind = "create"
+title = "Slice 3 WP-X: examples/blinky as a workspace"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["examples/blinky/**"]
+acceptance = ["examples/blinky holds a workspace root, member manifests, fact packages and the board carry per N14-L418 and N14-Q263, copies equal to the conformance fixtures byte for byte"]
+at = "2026-12-13T16:00:21Z"
+actor = "logandapp"
+rev = 1
