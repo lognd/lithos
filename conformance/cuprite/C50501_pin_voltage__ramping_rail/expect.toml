@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50501_pin_voltage__ramping_rail/
+schema = 1
+code = "C50501"
+slug = "pin_voltage"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:13:28"
+message_contains = ["u1.i", "abs_max"]
+witness = { pin = "u1.i", limit = "abs_max" }
+[accept]
+allow = []

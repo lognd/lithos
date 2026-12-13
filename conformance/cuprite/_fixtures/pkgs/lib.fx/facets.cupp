@@ -170,27 +170,27 @@ facet fx_tvs_small {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
     models: { forward: pwl(k -> a, [ { i: 1mA, v: 36V..=40V }, { i: 2000A, v: 53V..=60V } ]) },
-    ratings: { i_pp: { abs_max: 0A..=5A, t_pulse: 400ms } },
+    ratings: { v_r: { abs_max: 0V..=33V }, i_pp: { abs_max: 0A..=5A, t_pulse: 400ms } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_tvs_ld {
     mpn: "FX-TVS-LD", maker: "fixture", class: tvs, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
     models: { forward: pwl(k -> a, [ { i: 1mA, v: 36V..=40V }, { i: 2000A, v: 53V..=60V } ]) },
-    ratings: { i_pp: { abs_max: 0A..=1000A, t_pulse: 400ms } },
+    ratings: { v_r: { abs_max: 0V..=33V }, i_pp: { abs_max: 0A..=1000A, t_pulse: 400ms } },
 } source datasheet(page: 1, table: "fixture")
 // buses
 facet fx_i2c_c {
     mpn: "FX-I2C_C", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
-    pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF }, scl: { pads: [2], kind: signal, drive: open_drain, c_pin: 0pF..=10pF } },
+    pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF, t_f: 12ns..=250ns }, scl: { pads: [2], kind: signal, drive: open_drain, c_pin: 0pF..=10pF, t_f: 12ns..=250ns } },
     af: { sda: ["i2c1.sda"], scl: ["i2c1.scl"] },
     i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_i2c_t {
     mpn: "FX-I2C_T", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
-    pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF }, scl: { pads: [2], kind: signal, input: true, c_pin: 0pF..=10pF } },
+    pins: { sda: { pads: [1], kind: signal, drive: open_drain, c_pin: 0pF..=10pF, t_f: 12ns..=250ns }, scl: { pads: [2], kind: signal, input: true, c_pin: 0pF..=10pF } },
     i2c_target: { addr: "0x28" },
 } source datasheet(page: 1, table: "fixture")
 facet fx_i2c_t2 {
@@ -529,7 +529,7 @@ facet fx_nfet_ls {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
-    switching: { rds_on: { at_25degc: 1ohm..=5ohm }, v_th: 0.5V..=1.0V, qg: 0nC..=1nC },
+    switching: { rds_on: { vgs: 1.2V, at_25degc: 1ohm..=5ohm }, v_th: 0.5V..=1.0V, qg: 0nC..=1nC },
     ratings: { g: { abs_max: -8V..=8V }, d: { abs_max: -0.3V..=20V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_mcu_uart {
@@ -539,4 +539,133 @@ facet fx_mcu_uart {
     af: { pa10: ["usart1.rx"] },
     power_states: { run: { vdd: 5mA..=10mA } },
     ratings: { vdd: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+} source datasheet(page: 1, table: "fixture")
+// ~PHFFRPS: FET gate-drive rows (N14-C86), pair rows (N14-C87), two-terminal voltage ratings (N14-C88),
+// internal nodes (N14-C89), regulator input load (N14-C90), ramping rail (N14-C91), analog contention (N14-C92)
+facet fx_pfet_std {
+    mpn: "FX-PFET_STD", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
+    pin_roles: { gate: g, drain: d, source: s },
+    switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 400mohm..=800mohm }, { vgs: 10V, at_25degc: 20mohm..=40mohm } ], v_th: 1.0V..=2.0V, qg: 0nC..=10nC },
+    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_pfet_ll {
+    mpn: "FX-PFET_LL", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
+    pin_roles: { gate: g, drain: d, source: s },
+    switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 40mohm..=80mohm }, { vgs: 4.5V, at_25degc: 20mohm..=40mohm } ], v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
+    ratings: { vgs: { pins: (g, s), abs_max: -12V..=12V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_pfet_g20 {
+    mpn: "FX-PFET_G20", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
+    pin_roles: { gate: g, drain: d, source: s },
+    switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
+    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V }, d: { abs_max: -0.3V..=40V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_pfet_g30 {
+    mpn: "FX-PFET_G30", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
+    pin_roles: { gate: g, drain: d, source: s },
+    switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
+    ratings: { vgs: { pins: (g, s), abs_max: -30V..=30V }, d: { abs_max: -0.3V..=40V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_load5_1a {
+    mpn: "FX-LOAD5_1A", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground } },
+    power_states: { run: { vdd: 800mA..=1000mA } },
+    ratings: { vdd: { operating: 4.5V..=5.5V, abs_max: -0.3V..=6.0V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_load24 {
+    mpn: "FX-LOAD24", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground } },
+    power_states: { run: { vdd: 10mA..=20mA } },
+    ratings: { vdd: { operating: 18V..=30V, abs_max: -0.3V..=36V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_core18 {
+    mpn: "FX-CORE18", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vcore: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground } },
+    power_states: { run: { vcore: 1mA..=5mA } },
+    ratings: { vcore: { operating: 1.62V..=1.98V, abs_max: -0.3V..=2.1V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_cap_10u_6v3 {
+    mpn: "FX-CAP_10U_6V3", maker: "fixture", class: capacitor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    c: 10uF +/- 10%,
+    ratings: { v: { abs_max: 0V..=6.3V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_cap_10u_25v {
+    mpn: "FX-CAP_10U_25V", maker: "fixture", class: capacitor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    c: 10uF +/- 10%,
+    ratings: { v: { abs_max: 0V..=25V } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_tvs_sa5 {
+    mpn: "FX-TVS_SA5", maker: "fixture", class: tvs, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
+    v_clamp: { i: 10A, v: 6.4V..=9.2V },
+    ratings: { v_r: { abs_max: 0V..=5V }, i_pp: { abs_max: 0A..=40A, t_pulse: 1ms } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_tvs_sa15 {
+    mpn: "FX-TVS_SA15", maker: "fixture", class: tvs, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
+    v_clamp: { i: 10A, v: 16.7V..=24.4V },
+    ratings: { v_r: { abs_max: 0V..=15V }, i_pp: { abs_max: 0A..=16A, t_pulse: 1ms } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_nfet_so8 {
+    mpn: "FX-NFET_SO8", maker: "fixture", class: fet, package: "SO-8", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { s1: { pads: [1], kind: passive }, s2: { pads: [2], kind: passive }, s3: { pads: [3], kind: passive }, g: { pads: [4], kind: signal, input: true }, d1: { pads: [5], kind: passive }, d2: { pads: [6], kind: passive }, d3: { pads: [7], kind: passive }, d4: { pads: [8], kind: passive } },
+    internal_nodes: [[s1, s2, s3], [d1, d2, d3, d4]],
+    pin_roles: { gate: g, drain: d1, source: s1 },
+    switching: { rds_on: { vgs: 1.8V, at_25degc: 20mohm..=40mohm }, v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
+} source datasheet(page: 1, table: "fixture")
+facet fx_reg5_100 {
+    mpn: "FX-REG5_100", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 6V..=15V, abs_max: -0.3V..=18V } },
+    regulator: { kind: linear, v_out: 5.0V +/- 2%, i_max: 0mA..=100mA, dropout: 0mV..=500mV, i_q: 20uA..=60uA },
+} source datasheet(page: 1, table: "fixture")
+facet fx_reg5_200 {
+    mpn: "FX-REG5_200", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 6V..=15V, abs_max: -0.3V..=18V } },
+    regulator: { kind: linear, v_out: 5.0V +/- 2%, i_max: 0mA..=200mA, dropout: 0mV..=500mV, i_q: 20uA..=60uA },
+} source datasheet(page: 1, table: "fixture")
+facet fx_reg33_lin {
+    mpn: "FX-REG33_LIN", maker: "fixture", class: regulator, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 4.0V..=6.0V, abs_max: -0.3V..=6.5V } },
+    regulator: { kind: linear, v_out: 3.3V +/- 2%, i_max: 0mA..=150mA, dropout: 0mV..=300mV, i_q: 20uA..=60uA },
+} source datasheet(page: 1, table: "fixture")
+facet fx_in_rail {
+    mpn: "FX-IN_RAIL", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, i: { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V } },
+    power_states: { run: { vdd: 0mA..=1mA } },
+    ratings: { vdd: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V }, i: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_opamp_out {
+    mpn: "FX-OPAMP_OUT", maker: "fixture", class: opamp, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { out: { pads: [1], kind: analog, drive: push_pull } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_ain {
+    mpn: "FX-AIN", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { i: { pads: [1], kind: analog, input: true, abs_max: -0.3V..=3.6V } },
 } source datasheet(page: 1, table: "fixture")

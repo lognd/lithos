@@ -15,6 +15,6 @@ board t rev a {
   net scl1: open_drain { u2.scl as i2c1.scl, u3.scl, r_scl.p2 }
   parasitic sda1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
   parasitic scl1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
-  testpoint tp_sda: Probe { net: sda1, class: .pad, side: .top, bandwidth: 100MHz }
-  testpoint tp_scl: Probe { net: scl1, class: .pad, side: .top, bandwidth: 100MHz }
+  testpoint tp_sda: Probe { net: sda1, class: .pad, side: .top, bandwidth: 200MHz }
+  testpoint tp_scl: Probe { net: scl1, class: .pad, side: .top, bandwidth: 200MHz }
 }

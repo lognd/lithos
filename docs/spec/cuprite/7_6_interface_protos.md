@@ -31,13 +31,17 @@ The electrical layer of each `std.ports` kind (lithos 3.6). Roles in brackets ar
 A project proto is written in a `.cup` file as `proto <Name> { electrical { faces: [<face>, ..], roles: { <role>: { kind: power | ground | signal | pair | rf | shield, from: <face> | any, type: push_pull | open_drain | analog }, .. }, optional: [<role>, ..] } }` ([7.3a](7_3a_grammar.md) `proto_decl`; `type` is written for `signal` roles only; one face name declares a kind that mates with itself). `from` is written for `signal` roles and for `power` roles. On a `power` role it names the face that supplies the line: on a port of that face the role is a load member of its rail, and 7.11 adds the port's authored `i` band (and `i_pulse` to the inrush row) as for a `Power.dc.out` port; on a port of any other face it is a source role, counted by E4 and legal after a rail's `from`; a `power` role with no `from` is neither, adds nothing to the budget and prints `unbudgeted: <port>.<role> on <rail>` as a connector position does (decision N14-C83). The shipped power roles read the same way: `Power.dc` `vin` is `from: out`, `Usb` `vbus` is `from: host`, and `Usb.C.sink` `vbus` is supplied by the source face, which ships as no kind. In a one-face kind, a `signal` role may be `from: peer` (driven by the mating end), and the record key `cross: { <role>: <role>, .. }` pairs each role this end drives with the role it meets at a mate (a full-duplex link: `cross: { tx_p: rx_p, tx_n: rx_n }`, the roles of a pair of either kind, `signal` or `pair`); a mate of two such ports joins a crossed role to its partner, never to itself (7.2, `C53207 mate_role_mismatch`; decision N14-C84). The shipped kinds are this form in the std package, and this table is their content (decisions N14-C41, N14-C61). `Ac3ph`, `Stream<T>` and `Signal<T>` keep the definitions of lithos 3.6 and 7.9.
 
 ```cuprite
+connector j_can: can_hdr_3p { side: .top }                // illustrative facets; a port `on` a declared connector binds its positions
+connector j_usb: usb_micro_b { side: .top }
 port can: Can.node on j_can { transient: none(because: "bench harness, illustrative"), pins { can_h: 1, can_l: 2, gnd: 3 } }
-port usb: Usb.device on j_usb { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench host, illustrative"), pins { vbus: 1, dn: 2, dp: 3, gnd: 5 } }
+port host: Usb.device on j_usb { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench host, illustrative"), pins { vbus: 1, dn: 2, dp: 3, gnd: 5 } }
 net can_h: analog { can.can_h, u4.canh }
 net can_l: analog { can.can_l, u4.canl }
-net usb_dp: analog { usb.dp, u2.pa12 as usb.dp }
-net usb_dn: analog { usb.dn, u2.pa11 as usb.dm }
+net usb_dp: analog { host.dp, u2.pa12 as usb.dp }         // `host.dp` is the port's role; `usb.dp` is the MCU's peripheral signal (its `af` row)
+net usb_dn: analog { host.dn, u2.pa11 as usb.dm }
 ```
+
+A port role is written `<port>.<role>` and names a line of the cable side; `as <row>` names the function a part pin takes from its facet's `af` table, so the two names never refer to each other. `transient: none(..)` is right only for a port that never leaves the bench; a port a user plugs into states `esd` (7.2) and the board carries the clamp, as in [A USB-C sink](#a-usb-c-sink).
 
 A required role the board leaves unconnected is a member of `no_connect` (`no_connect { usb.vbus }`: a self-powered `Usb.device` that never senses VBUS, or whose VBUS link is not fitted); the role then sources no rail, adds no load and joins no check, while the port's authored fields stay what the mating end is checked against. A required role in no net, rail, ground or `no_connect` is `C50101 unconnected_pin` (E1); an optional role may simply be absent (decision N14-C82).
 
@@ -52,3 +56,37 @@ net g_ah: push_pull { fpga_if.gate_ah, fpga.c4, drv.inha }   // illustrative bal
 ```
 
 Each `fpga_if` port is a member of exactly one net. A pin of an `fpga` part that no `fpga_if` port binds is at its facet reset state in every case: no driver, and an input for E5; it is written as a member with no `as` or covered by `unused <fpga>: analog;` (7.3). An `fpga_if` port of direction `out` or `inout` bound to a ball that is a member of a `rail` or `ground` is `C50301 driver_contention` (7.5 E3; decision N14-C72). A field of `width` w > 1 is the w ports `fpga_if.<field>[0]` .. `fpga_if.<field>[w-1]`, each bound as above; `pin_map` keys them the same way. A port that is a member of no net is an unconnected pin of the interface under E1 (`C50101 unconnected_pin`, 7.5). The FPGA side of `pin_map`, the generated pin constraints (chapter 6, 6.10) and E11 read these bindings, and a routing pin swap (7.20, Layout edits in v0) edits the ball member of one net line. The CU-B2 row-2 predicate (7.3; CANON K37) reads the same binding: an MCU pin on the net bound to the `fpga_if` port that galena's `Interface@1` marks `role: heartbeat`. Rationale: a net member is the one binding form cuprite already has, so no second pin-assignment surface exists. `board.pins(mcu:, fpga:)` (chapter 1, 1.3) is the derivation of `pin_map` from these nets, not a binding form.
+
+## A USB-C sink
+
+A USB 2.0 device powered from a Type-C receptacle, with the facets of [7.3b](7_3b_facet_files.md#a-first-mcu-and-a-usb-c-receptacle) (`ldo_3v3_150ma`, `mcu_qfn32_min`, `usbc_16p_receptacle`). A sink advertises itself with one pull-down `Rd` on each CC pin, 5.1 kohm +/- 10% to ground (USB Type-C specification, table 4-24); the source reads it and offers default USB power. The fragment shows the USB side only: the MCU's other pins, its SWD header and its decoupling are omitted.
+
+```cuprite
+connector j_usb: usbc_16p_receptacle { side: .top }
+port usb: Usb.C.sink on j_usb {                           // no pins { }: the facet's default Usb.C.sink role map binds the positions
+    v_oc: 4.75Vdc..=5.25Vdc source "USB 2.0 default power at the receptacle",
+    i: 0mA..=500mA source "USB 2.0 default current; no PD contract",
+    z_src: 0ohm..=0.4ohm source "authored: host and cable",
+    esd: { contact: 8kV, air: none } source "IEC 61000-4-2 level 4, the test plan",
+}
+part r_cc1: generic.resistor { r: 5.1kohm +/- 1%, size: 0402 }   // Rd on CC1; one per CC pin, never shared (C53101)
+part r_cc2: generic.resistor { r: 5.1kohm +/- 1%, size: 0402 }
+part d_esd: esd_array_4ch;                                // illustrative: four data clamps (io1..io4) to gnd and a vbus clamp
+part u1: ldo_3v3_150ma;
+part u2: mcu_qfn32_min;
+power_mode run { u1: on, u2: run }                        // each part with several power states is mapped in every mode
+
+rail vbus from usb.vbus { u1.in, u1.en, d_esd.vbus }      // en on the input rail: the LDO is on whenever VBUS is
+rail v3v3 from u1.out { u2.vdd, u2.vdda }
+ground gnd { usb.gnd, usb.shield, u1.gnd, u2.vss, u2.ep, r_cc1.p2, r_cc2.p2, d_esd.gnd }
+net cc1: analog { usb.cc1, r_cc1.p1, d_esd.io3 }
+net cc2: analog { usb.cc2, r_cc2.p1, d_esd.io4 }
+net usb_dp: analog { usb.dp, u2.pa12 as usb.dp, d_esd.io1 }
+net usb_dn: analog { usb.dn, u2.pa11 as usb.dm, d_esd.io2 }
+no_connect { usb.sbu1, usb.sbu2, u1.nc }                  // SBU unused by USB 2.0; the LDO's nc pin
+testpoint tp_vbus: Probe { net: vbus, class: .pad, side: .bottom }
+testpoint tp_3v3: Probe { net: v3v3, class: .pad, side: .bottom }
+testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .bottom }
+```
+
+What the rules read here: E4 takes `usb.vbus` as the one source of `vbus`; 7.11 charges `vbus` with the LDO's input current (`v3v3` load plus `i_q`, decision N14-C90) against the port's `i`; `C53101 usbc_cc_shared` refuses one resistor on both CC nets; E5 reads every pin on `vbus` at `v_oc.hi` and each clamp's stand-off against it (decision N14-C88); the `dp` and `dn` roles each bind the two positions A6/B6 and A7/B7 that the board joins (7.3b). Omitting `u1` from `power_mode run` leaves its state `unproved: missing_fact u1.state(run)` (7.3a). The regulator's output capacitor is checked against the facet's `c_out` / `esr` window (7.10): a `generic.capacitor` that states neither a bias curve nor `esr` leaves that check `unproved: missing_fact <c>.esr` and `<c>.bias_curve`; a spec bound closes the ESR half (`generic.capacitor { c: 4.7uF +/- 10%, dielectric: .x7r, esr: <= 50mohm, v: 0V..=10V, size: 0805 } source ".."`, the `v` bound read by E5 too), and the capacitance half closes when a picked facet (`lithos derive`, 7.12) brings its bias curve; until then the board checks with that row `unproved` and grades `sketch`.
