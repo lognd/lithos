@@ -1,0 +1,10 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_opamp_out;
+  part u2: fx_opamp_out;
+  part u3: fx_ain;
+  part u4: fx_ain;
+  net aout: analog { u1.out, u2.out, u3.i, u4.i }
+}
