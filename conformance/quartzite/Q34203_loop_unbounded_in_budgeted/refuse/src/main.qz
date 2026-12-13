@@ -1,0 +1,5 @@
+shared ready: bool = false;
+task poll(r: shared bool) {
+    loop { if r.read() { break; } }
+}
+run poll(ready) every 1ms deadline 1ms budget 20us;

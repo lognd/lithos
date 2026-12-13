@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34005"
+slug = "effect_fpu_in_interrupt_unsaved"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:56"
+message_contains = ["fpu", "on_edge"]
+witness = {}
+[accept]
+allow = []

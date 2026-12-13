@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26401"
+slug = "filter_realization_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y", "realization"]
+witness = {}
+[accept]
+allow = []

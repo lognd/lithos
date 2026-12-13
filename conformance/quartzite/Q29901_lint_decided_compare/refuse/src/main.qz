@@ -1,0 +1,4 @@
+fn below(raw: u16) -> bool {
+    let t: u12 = raw[15:4];
+    return t < 0;
+}

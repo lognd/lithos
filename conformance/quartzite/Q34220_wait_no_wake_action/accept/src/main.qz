@@ -1,0 +1,7 @@
+event go;
+task waiter(e: event) {
+    await e;
+}
+run waiter(go) background;
+task kick(e: event) { e.signal(); }
+run kick(go) every 10ms deadline 10ms budget 5us;

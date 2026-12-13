@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34301"
+slug = "wdt_window_below_alive_gap"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:65"
+message_contains = ["blink"]
+witness = {}
+[accept]
+allow = []
