@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T01:38:25Z"
-updated = "2026-12-13T01:46:29Z"
-scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "docs/spec/hematite/HEMATITE_SPEC_part2.md", "docs/notes/**"]
+updated = "2026-12-13T01:48:32Z"
+scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "docs/spec/hematite/HEMATITE_SPEC_part2.md", "docs/notes/**", "docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/cards/CARDS.md"]
 
 [[acceptance]]
 text = "Spec gates (codes_lint, codes_index, link_check, ascii_check, keywords_check) pass and tools/grammar counts are no worse than the baseline"
