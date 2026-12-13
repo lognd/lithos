@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T11:24:46Z"
-updated = "2026-12-13T11:43:57Z"
+updated = "2026-12-13T11:46:00Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/board.rs"]
-scope = ["crates/regolith/regolith-tir/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-front/tests/freeze.rs", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "Cargo.lock"]
+scope = ["crates/regolith/regolith-tir/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-front/tests/freeze.rs", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "Cargo.lock", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "Given IC-TIR and the kernel carry codes, when FactBase::load is given a carry that fails acceptance, then it returns that carry's R008xx diagnostic before stage 1 (row 81)"
