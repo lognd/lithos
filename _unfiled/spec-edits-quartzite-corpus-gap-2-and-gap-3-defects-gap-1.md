@@ -2,7 +2,7 @@
 id = "01M9PBZ81TK57P1Q4HGXH6SC52"
 title = "Spec edits: quartzite corpus gap 2 and gap 3 defects, gap 1 remainder"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
