@@ -1,0 +1,10 @@
+entry = "f"
+args = ["0x00000006", "0x00000000"]
+ram = "initialised"
+step_limit = 1000
+script = []
+
+[map]
+stack = ["0x2001fc00", "0x20020000"]
+symbols = { f = "0x08000001" }
+extents = { }

@@ -10,3 +10,14 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }
+quartzite-obj = { path = "../quartzite-obj" }
+
+[dev-dependencies]
+quartzite-corpus = { path = "../quartzite-corpus" }
+quartzite-native = { path = "../quartzite-native" }
+quartzite-link = { path = "../quartzite-link" }
+regolith-hash = { path = "../../regolith/regolith-hash" }

@@ -1,0 +1,16 @@
+lir 1
+unit u context main
+space mem bits 32
+fn @g() -> void {
+b0():
+    ret
+}
+fn @f() -> void {
+b0():
+    call @g()
+    ret
+}
+window @f w0 sequence b0.0 ..= b0.0
+span @g b0.0 u.qz:1:5
+span @f b0.0 u.qz:2:5
+span @f b0.1 u.qz:3:5

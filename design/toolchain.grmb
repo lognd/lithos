@@ -13,7 +13,7 @@ part of lithos;
 // statement about who may hand what to whom; the other rules (LV, LI, OB, LK, AN, MC) are vmodel rows
 // of requirements.grmb, since they are judged by tests, not by the shape of the graph.
 // `attr rules` lists the 29.5 rule ids a member implements, current to ticket ~MMMJC63: LV1 to LV15,
-// LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN6, MC1 to MC4. `attr stage` is the pipeline stage of 29.1;
+// LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4. `attr stage` is the pipeline stage of 29.1;
 // `attr build` is the build stage (S1 to S4, N14-Q228 as amended by N14-Q233) in which the code is written;
 // `attr corpus` names the 29.5.7 corpus directories written before that code.
 // Contracts IC-LIR and IC-OBJ have Rust blocks in 14.4 since ~MMMJC63; they are not declared as grimble
@@ -181,7 +181,7 @@ namespace toolchain {
     attr corpus = "e2e/ (mutated in process)";
     attr ic = ["IC-OBJ"];
     attr member = "quartzite-emit";
-    attr rules = ["AN2", "AN3", "AN4", "AN5", "AN6"];
+    attr rules = ["AN2", "AN3", "AN4", "AN5", "AN6", "AN7"];
     attr stage = "9";
     attr task = "T23";
   }

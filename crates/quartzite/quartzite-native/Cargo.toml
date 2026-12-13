@@ -1,0 +1,27 @@
+[package]
+name = "quartzite-native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }
+quartzite-obj = { path = "../quartzite-obj" }
+
+[dev-dependencies]
+quartzite-corpus = { path = "../quartzite-corpus" }
+quartzite-link = { path = "../quartzite-link" }
+quartzite-emu = { path = "../quartzite-emu" }
+qz = { path = "../qz" }
+
+# Pre-added for the slice 1 test writers (ticket ~ST200V7); drop a name here once a test uses it.
+[package.metadata.cargo-shear]
+ignored = ["qz"]

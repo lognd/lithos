@@ -1,0 +1,14 @@
+lir 1
+unit u context main
+space mem bits 32
+fn @f(v0: i1) -> void {
+b0():
+    jump b1()
+b1():
+    br v0, b1(), b2()
+b2():
+    ret
+}
+span @f b0.0 u.qz:1:5
+span @f b1.0 u.qz:2:5
+span @f b2.0 u.qz:3:5

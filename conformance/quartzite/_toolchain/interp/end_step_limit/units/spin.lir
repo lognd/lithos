@@ -1,0 +1,12 @@
+lir 1
+unit spin context main
+space mem bits 32
+fn @f() -> void noreturn {
+b0():
+    jump b1()
+b1():
+    jump b1()
+}
+bound @f b1 unbounded
+span @f b0.0 spin.qz:1:5
+span @f b1.0 spin.qz:2:5

@@ -14,7 +14,7 @@ part of lithos;
 // file as evidence and prints [verified] for unresolved selectors). A cited case is a case directory that
 // exists; no product binary runs it yet, so a case citation is not a pass. A planned selector to a missing file shows as MDL005; a planned
 // selector to a stub case resolves in grimble (it is a file), so only verify_links.py reports it.
-// Ticket ~MMMJC63 (r4 design review): rule ids current to LV15, LI7, OB7, LK8, AN6; `LIR@1` selectors live in
+// Ticket ~MMMJC63 (r4 design review): rule ids current to LV15, LI7, OB7, LK8, AN7 (AN7: ticket ~ST200V7, N14-Q238); `LIR@1` selectors live in
 // `quartzite-lir` (N14-L405); the first slice is the skeleton build of quartzite 29.5.7 (docs/notes/test_plan_v0.md).
 // Design pass ~X0D7M2F (spec r3 wave C): the own toolchain of quartzite 29.5 (N14-Q221, N14-L399) is one column of
 // the V: need_own_toolchain, r_firmware_own_toolchain / r_backend_conforms / r_build_double_run / r_slice_image,
@@ -269,7 +269,7 @@ vmodel c_t22_qz_mid {
   satisfies sd_time_struct_sched;
 }
 
-/// T23 (quartzite-emit, what stays of it): the stage 9 binary verifier (AN2 to AN6), the sim image,
+/// T23 (quartzite-emit, what stays of it): the stage 9 binary verifier (AN2 to AN7), the sim image,
 /// `LoweringManifest@1`, `Register@1`, `RegisterSet@1`, and the test-only `cc` backend (feature `cc_oracle`).
 vmodel c_t23_emit {
   kind artifact;
@@ -869,7 +869,7 @@ vmodel r_slice_image {
   satisfies need_slice_acceptance;
 }
 
-/// 29.5.3: the annotation record the linker writes and stage 9 reads (AN1 to AN6). It names no backend and, in v0,
+/// 29.5.3: the annotation record the linker writes and stage 9 reads (AN1 to AN7). It names no backend and, in v0,
 /// holds no `ranges[]` (N14-Q232).
 vmodel sd_annotation {
   kind artifact;
@@ -1029,7 +1029,7 @@ vmodel sd_num {
 }
 
 /// IC-OBJ (14.4): `Backend::lower(VerifiedBuild, unit, table) -> Obj` (OB1 to OB7), `import_elf`, `link(LinkInput) ->
-/// Linked` (LK1 to LK8), `verify_image` (AN2 to AN6), `startup_unit(StartupSpec)`, `qz::build_units`; records as
+/// Linked` (LK1 to LK8), `verify_image` (AN2 to AN7), `startup_unit(StartupSpec)`, `qz::build_units`; records as
 /// canonical JSON (29.5.7).
 vmodel sd_obj {
   kind artifact;
