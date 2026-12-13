@@ -2,7 +2,8 @@
 id = "01M9PC9H83HD4G4BWW64DZ5DDC"
 title = "regolith-uncertain runtime band units; regolith-time Band<Hz> and N14-L262 shapes (IC-BAND, IC-TIME)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
