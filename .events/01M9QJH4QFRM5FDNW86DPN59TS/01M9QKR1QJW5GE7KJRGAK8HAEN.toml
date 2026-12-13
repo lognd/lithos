@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T11:48:53Z"
+digest = "ce2e8e8515dce2a2f623c836887f74123c6ca31073e05158dc1b2ba093c8ddf0"
+exit_code = 0
+head = "1805b1ed73d35749d9088bea4d1521eeb27ef4d7"
+inline = '''
+
+running 4 tests
+test a_reference_no_file_states_is_hardware_absent ... ok
+test the_g4_fact_files_answer_the_blinky_queries ... ok
+test equal_fact_files_compile_to_equal_answers ... ok
+test a_fact_form_outside_the_subset_is_unsupported_naming_it ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests\facts.rs (target\debug\deps\facts-745e76b565e18249.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-front --test facts"
+size = 497
+status = "measured"
+at = "2026-12-13T11:48:53Z"
+actor = "logandapp"
+rev = 1
