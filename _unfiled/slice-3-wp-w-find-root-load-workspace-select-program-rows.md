@@ -2,7 +2,8 @@
 id = "01M9R39Y13853MXH63VMFY2HXT"
 title = "Slice 3 WP-W: find_root, load_workspace, select_program (rows 115-123, 137)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
