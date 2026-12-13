@@ -5,6 +5,7 @@
 // 16.1b adds for the from-source builds of 29.5.7. Addresses, IRQ numbers and bit positions follow ST RM0440 and
 // the STM32G474 datasheet from memory and were not checked against either document, except where a row cites
 // RM0440 Rev 9 (March 2025), which was read; the source comment on each row names where its value comes from.
+part: lib.st.stm32g474ceu6;   // N14-Q256: the part identities this facet is for, as a board carry's `parts.<name>.identity` names them
 addrspace flash { word: 8bit, pointer: u32, access: ro, exec: yes, latency: 2cycles }   // source: cuprite fixture
 addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }           // source: cuprite fixture
 region flash: flash[0x0800_0000..0x0808_0000] { rx }                    // source: 512 KiB flash of the ceu6 (RM0440 memory map)

@@ -418,10 +418,10 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
             within_s: Exact::ratio(1, 500).expect("2ms")
         }
     );
-    // Not in the step subset of IC-QZ (a register read and `&`, `|`, `~`, `*`; a field passed as a
-    // parameter): not answered, never answered wrong. Reported as an IC-QZ gap by ~DPN59TS.
-    assert!(db.sequence(&s("GPIO_V2"), &s("mode_output")).is_none());
-    assert!(db.sequence(&s("RCC_G4"), &s("enable")).is_none());
+    // A register read and `&`, `|`, `~`, `*`, and a field passed as a parameter, are in the step
+    // subset since the IC-QZ bump ~QN4FGE8 (gap reported by ~DPN59TS); see the test below.
+    assert!(db.sequence(&s("GPIO_V2"), &s("mode_output")).is_some());
+    assert!(db.sequence(&s("RCC_G4"), &s("enable")).is_some());
 
     // Caches, reset cause, the solved clock, the runtime default.
     assert_eq!(
@@ -607,8 +607,14 @@ fn the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence() {
 
     // Every sequence of every g4 block file is answered: none is refused any more.
     for (block, names) in [
-        ("RCC_G4", &["enable", "ahb_div2", "sysclk_pll_170", "ahb_div1"][..]),
-        ("GPIO_V2", &["mode_output", "mode_analog", "set", "clear"][..]),
+        (
+            "RCC_G4",
+            &["enable", "ahb_div2", "sysclk_pll_170", "ahb_div1"][..],
+        ),
+        (
+            "GPIO_V2",
+            &["mode_output", "mode_analog", "set", "clear"][..],
+        ),
         ("PWR_G4", &["boost_on"][..]),
         ("FLASH_G4", &["art_i_on", "art_d_on", "latency_4ws"][..]),
     ] {
@@ -632,11 +638,12 @@ fn the_facet_states_its_part_identity() {
     for (p, bytes) in &mut files {
         if p.ends_with(".qzf") {
             let text = String::from_utf8(bytes.clone()).expect("ASCII");
-            let kept: Vec<&str> = text
-                .lines()
-                .filter(|l| !l.starts_with("part:"))
-                .collect();
-            assert_ne!(kept.len(), text.lines().count(), "the facet has a part line");
+            let kept: Vec<&str> = text.lines().filter(|l| !l.starts_with("part:")).collect();
+            assert_ne!(
+                kept.len(),
+                text.lines().count(),
+                "the facet has a part line"
+            );
             *bytes = kept.join("\n").into_bytes();
         }
     }

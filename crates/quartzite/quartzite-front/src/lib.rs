@@ -18,8 +18,8 @@ pub use board::{Board, bind_board};
 pub use check::check_program;
 pub use facts::{FactDb, compile_facts};
 pub use types::{
-    Access, ArchFacts, CacheFact, Checked, ClockPlan, Expr, FieldFact, FieldRef, File, Fpu,
-    FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue,
+    Access, ArchFacts, CacheFact, Checked, ClockPlan, DivideFact, Expr, FieldFact, FieldRef, File,
+    Fpu, FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue,
     Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry,
     PolicyValue, RegionFact, RegisterFact, ResetCauseFact, Root, Run, Runtime, SeqRef, SeqStep,
     SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel, Tick, TimeCap, Timing,

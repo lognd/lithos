@@ -7,6 +7,12 @@
 //! whole register is one store. An `await c == v within d` is a load in a loop with the bound
 //! `ceil(d * f)`, `f` the upper end of the core clock, and a trap at a generated site when the bound
 //! is reached (29.5.5, decision N14-Q250).
+//!
+//! A sequence value that reads the register it writes (`p.MODER = (p.MODER & ~m) | v`, IC-QZ bump
+//! ~QN4FGE8) is the same read-modify-write: it folds to `(old & keep) | value` with constant `keep`
+//! and `value`, so a register read anywhere else, or a read that no constant mask folds, is
+//! `MidDefect::Unsupported`. A field passed as an argument (`enable(r, field)`) is written as a
+//! field a fact names.
 
 use quartzite_front::{Access, FieldRef, RegisterFact, SeqTarget, SeqValue};
 use quartzite_lir::{
@@ -17,11 +23,19 @@ use super::lir::Func;
 use super::{Ratio, RtFacts, RtStep, internal, unsupported};
 use crate::types::MidFailure;
 
-/// An argument of a sequence: a peripheral or an integer.
+/// An argument of a sequence: a peripheral, an integer or a field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Arg {
     Periph(Symbol),
     Int(u64),
+    Field(FieldRef),
+}
+
+/// A folded sequence value: a constant, or `(old & keep) | or` of the register the step writes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Val {
+    Const(u64),
+    Rmw { keep: u64, or: u64 },
 }
 
 /// One resolved register operation.
@@ -207,33 +221,94 @@ fn field_text(f: &FieldRef) -> String {
     }
 }
 
+/// A constant sequence value.
 fn value(v: &SeqValue, args: &[Arg]) -> Result<u64, MidFailure> {
-    match v {
-        SeqValue::Int(n) => Ok(*n),
-        SeqValue::Bool(b) => Ok(u64::from(*b)),
+    match fold(v, args, None)? {
+        Val::Const(n) => Ok(n),
+        Val::Rmw { .. } => Err(unsupported("a register read outside a read-modify-write")),
+    }
+}
+
+/// Fold a sequence value; `own` is the whole register the step writes, the one register it may read.
+#[allow(clippy::many_single_char_names)] // operands of the 16.1b value grammar: a, b, x, y, c
+fn fold(v: &SeqValue, args: &[Arg], own: Option<&SeqTarget>) -> Result<Val, MidFailure> {
+    let konst = |x: &SeqValue| match fold(x, args, own)? {
+        Val::Const(n) => Ok(n),
+        Val::Rmw { .. } => Err(unsupported("a register read under `<<`, `+` or `*`")),
+    };
+    Ok(match v {
+        SeqValue::Int(n) => Val::Const(*n),
+        SeqValue::Bool(b) => Val::Const(u64::from(*b)),
         SeqValue::Param(i) => match args.get(*i as usize) {
-            Some(Arg::Int(n)) => Ok(*n),
-            Some(Arg::Periph(p)) => Err(unsupported(format!("peripheral `{p}` used as a value"))),
-            None => Err(internal(format!("sequence parameter {i} not bound"))),
+            Some(Arg::Int(n)) => Val::Const(*n),
+            Some(Arg::Periph(p)) => {
+                return Err(unsupported(format!("peripheral `{p}` used as a value")));
+            }
+            Some(Arg::Field(f)) => {
+                return Err(unsupported(format!(
+                    "field `{}` used as a value",
+                    field_text(f)
+                )));
+            }
+            None => return Err(internal(format!("sequence parameter {i} not bound"))),
         },
         SeqValue::Shl(a, b) => {
-            let (a, b) = (value(a, args)?, value(b, args)?);
-            u32::try_from(b)
-                .ok()
-                .and_then(|b| a.checked_shl(b))
-                .ok_or_else(|| unsupported("shift out of a 64-bit value in a sequence"))
+            let (a, b) = (konst(a)?, konst(b)?);
+            Val::Const(
+                u32::try_from(b)
+                    .ok()
+                    .and_then(|b| a.checked_shl(b))
+                    .ok_or_else(|| unsupported("shift out of a 64-bit value in a sequence"))?,
+            )
         }
-        SeqValue::Add(a, b) => value(a, args)?
-            .checked_add(value(b, args)?)
-            .ok_or_else(|| unsupported("overflow in a sequence value")),
-    }
+        SeqValue::Add(a, b) => Val::Const(
+            konst(a)?
+                .checked_add(konst(b)?)
+                .ok_or_else(|| unsupported("overflow in a sequence value"))?,
+        ),
+        SeqValue::Mul(a, b) => Val::Const(
+            konst(a)?
+                .checked_mul(konst(b)?)
+                .ok_or_else(|| unsupported("overflow in a sequence value"))?,
+        ),
+        SeqValue::Not(a) => Val::Const(!konst(a)?),
+        SeqValue::And(a, b) => match (fold(a, args, own)?, fold(b, args, own)?) {
+            (Val::Const(x), Val::Const(y)) => Val::Const(x & y),
+            (Val::Rmw { keep, or }, Val::Const(c)) | (Val::Const(c), Val::Rmw { keep, or }) => {
+                Val::Rmw {
+                    keep: keep & c,
+                    or: or & c,
+                }
+            }
+            _ => return Err(unsupported("`&` of two register reads")),
+        },
+        SeqValue::Or(a, b) => match (fold(a, args, own)?, fold(b, args, own)?) {
+            (Val::Const(x), Val::Const(y)) => Val::Const(x | y),
+            (Val::Rmw { keep, or }, Val::Const(c)) | (Val::Const(c), Val::Rmw { keep, or }) => {
+                Val::Rmw { keep, or: or | c }
+            }
+            _ => return Err(unsupported("`|` of two register reads")),
+        },
+        SeqValue::Read(t) => match own {
+            Some(o) if o.param == t.param && o.reg == t.reg && t.field.is_none() => Val::Rmw {
+                keep: u64::MAX,
+                or: 0,
+            },
+            _ => {
+                return Err(unsupported(format!(
+                    "a read of `{}` other than the whole register the step writes",
+                    t.reg
+                )));
+            }
+        },
+    })
 }
 
 fn target<'a>(facts: &'a dyn RtFacts, t: &SeqTarget, args: &[Arg]) -> Result<Reg<'a>, MidFailure> {
     match args.get(t.param as usize) {
         Some(Arg::Periph(p)) => reg(facts, p, &t.reg, t.field.as_ref()),
-        Some(Arg::Int(_)) => Err(unsupported(format!(
-            "sequence target `{}` through an integer parameter",
+        Some(Arg::Int(_) | Arg::Field(_)) => Err(unsupported(format!(
+            "sequence target `{}` through a parameter that is not a peripheral",
             t.reg
         ))),
         None => Err(internal(format!(
@@ -245,6 +320,7 @@ fn target<'a>(facts: &'a dyn RtFacts, t: &SeqTarget, args: &[Arg]) -> Result<Reg
 
 /// The operations of `sequence <name>` of the block of `args[0]`, its steps in the order written.
 /// `clock_hi` is the upper end of the core clock an `await` is bounded by.
+#[allow(clippy::many_single_char_names)] // `p`, `r`, `t`, `v`, `f`: peripheral, register, target, value, field
 pub(crate) fn sequence(
     facts: &dyn RtFacts,
     name: &str,
@@ -279,8 +355,37 @@ pub(crate) fn sequence(
                 value: v,
             } => {
                 let r = target(facts, t, args)?;
-                out.push(write(&r, value(v, args)?, &format!("{block}.{name}"))?);
+                let what = format!("{block}.{name}");
+                let own = t.field.is_none().then_some(t);
+                match fold(v, args, own)? {
+                    Val::Const(n) => out.push(write(&r, n, &what)?),
+                    Val::Rmw { keep, or } => {
+                        if r.fact.access != Some(Access::Rw) {
+                            return Err(unsupported(format!(
+                                "read-modify-write of `{}` in {what}, not an `rw` register",
+                                t.reg
+                            )));
+                        }
+                        let full = ones(r.fact.bits);
+                        out.push(Mmio::Write {
+                            space: r.space,
+                            addr: r.addr,
+                            ty: ty_of(r.fact.bits)?,
+                            keep: Some(keep & full),
+                            value: or & full,
+                        });
+                    }
+                }
             }
+            RtStep::WriteParam { param, value: v } => match args.get(*param as usize) {
+                Some(Arg::Field(f)) => out.push(field_write(facts, f, value(v, args)?)?),
+                Some(_) => {
+                    return Err(unsupported(format!(
+                        "`{block}.{name}` writes parameter {param}, which is not a field"
+                    )));
+                }
+                None => return Err(internal(format!("sequence parameter {param} not bound"))),
+            },
             RtStep::Await {
                 target: t,
                 equals,
