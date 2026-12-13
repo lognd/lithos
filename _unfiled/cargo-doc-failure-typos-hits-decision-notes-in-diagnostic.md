@@ -1,0 +1,16 @@
++++
+id = "01M9QCE400SCQ54G68S5PYE5ZX"
+title = "cargo doc failure, typos hits, decision notes in diagnostic messages"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-13T09:41:09Z"
+updated = "2026-12-13T09:41:09Z"
+scope = ["crates/**", "typos.toml", "frob-baseline.toml"]
+
+[[acceptance]]
+text = "cargo doc, typos (in scope) and workspace tests pass; no decision ids in rendered messages"
+bound = false
++++

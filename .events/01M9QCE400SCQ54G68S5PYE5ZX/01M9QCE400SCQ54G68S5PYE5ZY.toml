@@ -1,0 +1,11 @@
+kind = "create"
+title = "cargo doc failure, typos hits, decision notes in diagnostic messages"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/**", "typos.toml", "frob-baseline.toml"]
+acceptance = ["cargo doc, typos (in scope) and workspace tests pass; no decision ids in rendered messages"]
+at = "2026-12-13T09:41:09Z"
+actor = "logandapp"
+rev = 1
