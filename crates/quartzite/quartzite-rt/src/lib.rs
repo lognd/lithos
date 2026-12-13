@@ -8,9 +8,10 @@
 //! How a [`StartupSpec`] is read (29.5.5, decision N14-Q239): the unit is named `startup`, context
 //! `boot`, declares the one space `space <space> bits <n> stack`, every span is
 //! `generated(startup)`. `vectors[0]` names the reset function, the one function defined here. It
-//! runs each `init` step as a word loop over its linker-defined extent (step `extent_align`), calls
-//! `entry` once, then idles (`wait` and a jump, or the jump alone). Value and block numbering follow
-//! the canonical text (LV10), so `parse_unit(print_unit(u)) == u`.
+//! calls `early` once where the spec names one (decision N14-Q241), runs each `init` step as a word
+//! loop over its linker-defined extent (step `extent_align`), calls `entry` once, then idles (`wait`
+//! and a jump, or the jump alone). Value and block numbering follow the canonical text (LV10), so
+//! `parse_unit(print_unit(u)) == u`.
 
 use quartzite_lir::{
     ArithOp, Block, BoundKind, BoundRow, DataKind, IcmpPred, Init, Instr, IntMode, LirData, LirFn,
@@ -51,6 +52,10 @@ pub struct StartupSpec {
     pub space: Symbol,
     /// The vector list after the stack pointer word; `None` is an unused slot.
     pub vectors: Vec<Option<Symbol>>,
+    /// The early phase of 24.2 (reset cause, watchdog re-arm, identity): a function `() -> void` of
+    /// another unit, called once before the first `init` step (decision N14-Q241). `None`: the reset
+    /// function is the one of decision N14-Q239, byte for byte.
+    pub early: Option<Symbol>,
     /// The init steps, by region.
     pub init: Vec<InitStep>,
     /// The entry function.
@@ -273,6 +278,17 @@ fn init_loop(
     fb.open(&[]);
 }
 
+/// `call @<callee>()` of a function `() -> void`.
+fn call_void(callee: &Symbol) -> Instr {
+    Instr {
+        result: None,
+        op: Op::Call {
+            callee: callee.clone(),
+            args: Vec::new(),
+        },
+    }
+}
+
 /// The startup unit: plain `LIR@1`, passes `verify_all` like any unit.
 ///
 /// # Panics
@@ -291,16 +307,13 @@ pub fn startup_unit(spec: &StartupSpec) -> LirUnit {
     let mut fb = FnBuilder::new();
     let mut bounds = Vec::new();
     fb.open(&[]);
+    if let Some(early) = &spec.early {
+        fb.push(call_void(early));
+    }
     for step in &spec.init {
         init_loop(&mut fb, &mut bounds, &reset, &spec.space, &facts, step);
     }
-    fb.push(Instr {
-        result: None,
-        op: Op::Call {
-            callee: spec.entry.clone(),
-            args: Vec::new(),
-        },
-    });
+    fb.push(call_void(&spec.entry));
     let idle = fb.next_block() + 1;
     fb.close(Terminator::Jump(target(idle, Vec::new())));
     fb.open(&[]);
