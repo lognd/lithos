@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T00:15:28Z"
+digest = "cc97c43b9ff83665e8a375a126e837083e2df0fae9fa416d69f896646a69f037"
+head = "b3fce0be0d5006083884eca9912b79b3bb377422"
+provider = "file"
+ref = "docs/spec_review/XH6SC52/ROWS.md"
+size = 3602
+status = "measured"
+at = "2026-12-13T00:15:28Z"
+actor = "logandapp"
+rev = 1
