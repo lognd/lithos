@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PB69WAZ8DZZ0PMRB6AV8A5"
+committed = 183
+text = "dispatcher wave: Rust-implementer spec gaps"
+capacity = 100
+at = "2026-12-13T00:00:13Z"
+actor = "logandapp"
+rev = 1
