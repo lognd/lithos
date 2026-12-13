@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QQEM6PYVGKC18TMJND80H7"
+committed = 364
+text = "unblocks land of ~QYS8995 (COV001)"
+capacity = 100
+at = "2026-12-13T12:53:42Z"
+actor = "logandapp"
+rev = 1
