@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T00:00:10Z"
-updated = "2026-12-13T00:06:06Z"
+updated = "2026-12-13T00:06:27Z"
 scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-units/src/**", "crates/regolith/regolith-units/tests/**"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "Dim mul/div public per IC-UNITS with tests"
-bound = false
+bound = true
 +++
