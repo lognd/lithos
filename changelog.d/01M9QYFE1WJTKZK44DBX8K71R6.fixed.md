@@ -1,0 +1,1 @@
+A build from source refuses a program missing the watchdog, reset-cause or startup-identity decision, or over its waiver ceiling, and a refusal names its file, line, column and the construct in plain words.
