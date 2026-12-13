@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:41:00Z"
+digest = "f1821f5a439720dcbee103353bf73a9347dea718dca7eafca6149f2e10cab13e"
+head = "7adee2ca283a170fabe0491f68d29a5ede8f4540"
+provider = "file"
+ref = "docs/notes/languages/cuprite.md"
+size = 18197
+status = "measured"
+at = "2026-12-13T02:41:00Z"
+actor = "logandapp"
+rev = 1

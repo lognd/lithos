@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:38:42Z"
-updated = "2026-12-13T02:38:51Z"
+updated = "2026-12-13T02:41:00Z"
 idempotency_key = "docs-lang-cuprite"
 labels = ["creates:docs/notes/languages/cuprite.md"]
 scope = ["docs/notes/languages/cuprite.md"]
 
 [[acceptance]]
 text = "docs/notes/languages/cuprite.md exists, under 250 lines, cites spec sections"
-bound = false
+bound = true
 +++
