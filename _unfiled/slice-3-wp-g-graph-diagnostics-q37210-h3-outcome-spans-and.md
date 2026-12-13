@@ -2,7 +2,7 @@
 id = "01M9R39GAA3CG525RMT8VTRG0B"
 title = "Slice 3 WP-G: graph diagnostics: Q37210, H3 outcome, spans and filled templates (rows 126, 127, 88)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "high"
 points = 3
 reporter = "logandapp"
