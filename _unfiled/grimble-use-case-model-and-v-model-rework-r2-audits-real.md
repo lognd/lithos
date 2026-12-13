@@ -7,5 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T01:06:58Z"
-updated = "2026-12-13T01:07:08Z"
+updated = "2026-12-13T01:07:42Z"
+labels = ["creates:tools/verify_links.py", "creates:tools/tests/test_verify_links.py"]
+scope = ["design/requirements.grmb", "design/usecases/**", "tools/verify_links.py", "tools/tests/test_verify_links.py"]
+
+[[acceptance]]
+text = "tools/verify_links.py resolves every verified_by selector in design/requirements.grmb and design/usecases/ and exits 0: each selector resolves to a real file (and fn) or carries an explicit planned marker"
+bound = false
 +++

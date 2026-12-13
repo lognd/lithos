@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["tools/verify_links.py resolves every verified_by selector in design/requirements.grmb and design/usecases/ and exits 0: each selector resolves to a real file (and fn) or carries an explicit planned marker"]
+moved = []
+at = "2026-12-13T01:07:42Z"
+actor = "logandapp"
+rev = 1
