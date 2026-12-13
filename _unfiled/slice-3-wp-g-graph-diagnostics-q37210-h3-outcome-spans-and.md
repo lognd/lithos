@@ -7,7 +7,7 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T17:04:27Z"
+updated = "2026-12-13T17:04:33Z"
 idempotency_key = "slice3-wp-g"
 scope = ["crates/quartzite/quartzite-mid/src/graph/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/source.rs"]
 
