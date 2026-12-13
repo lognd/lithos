@@ -1,5 +1,5 @@
 //! IC-MAGNETITE readers (lithos 10.2, 10.1 Spans; decisions N14-L332, N14-L419): rows 41, 101 to 103
-//! of docs/notes/slice3_plan.md section 7. Inputs are the committed `examples/blinky` manifests and
+//! of `docs/notes/slice3_plan.md` section 7. Inputs are the committed `examples/blinky` manifests and
 //! string edits of them (plan 3.3, E1 and E3); no file is written.
 
 use std::fs;
@@ -52,8 +52,12 @@ fn refused_manifest(bytes: &str) -> Vec<Diagnostic> {
     }
 }
 
+/// A dependency as `(name, version, path, (file, line, col))`.
+type DepRow<'a> = (&'a str, &'a str, Option<&'a str>, (String, u32, u32));
+
 // Row 41 (E3; 10.2: an unknown key is `M00104 argument_unresolved` naming the nearest keys; plan D2: one
 // diagnostic, no cascade into a missing `members`).
+
 #[test]
 fn unknown_key_is_m00104() {
     let src = blinky("lithos.toml");
@@ -166,7 +170,7 @@ fn the_blinky_manifests_read_to_their_values() {
             build: vec![("x86_64-linux".to_owned(), ZERO_HASH.to_owned())],
         }
     );
-    let deps: Vec<(&str, &str, Option<&str>, (String, u32, u32))> = m
+    let deps: Vec<DepRow<'_>> = m
         .dependencies
         .iter()
         .map(|d: &Dependency| {

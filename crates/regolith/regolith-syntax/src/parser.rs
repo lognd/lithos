@@ -124,10 +124,11 @@ impl Parser<'_> {
         self.pos += 1;
         match t.kind {
             TokenKind::Error => {
-                let msg = if t.text(self.src).starts_with('"') {
-                    "string refused: unclosed on its line, an escape outside the list, or a brace outside an interpolation"
+                let text = t.text(self.src);
+                let msg = if text.starts_with('"') {
+                    "string refused: unclosed on its line, an escape outside the list, or a brace outside an interpolation".to_owned()
                 } else {
-                    "byte outside the lexical table"
+                    outside_table(text)
                 };
                 self.diags.push(Diagnostic::lexical_invalid(t.span, msg));
             }
@@ -417,4 +418,21 @@ impl Parser<'_> {
         }
         EntryKind::Other
     }
+}
+
+/// The message of a character outside the lexical table (lithos 3.2): it names the character by
+/// its code point, since a CR or a BOM is invisible in an editor (finding W4 of ~04Y1TJR).
+fn outside_table(text: &str) -> String {
+    let Some(c) = text.chars().next() else {
+        return "byte outside the lexical table".to_owned();
+    };
+    let what = match c {
+        '\r' => " (a CR not followed by LF; save the file with LF or CRLF line ends)",
+        '\u{feff}' => " (a byte order mark; save the file as UTF-8 without one)",
+        _ => "",
+    };
+    format!(
+        "`U+{:04X}` is outside the lexical table{what}",
+        u32::from(c)
+    )
 }

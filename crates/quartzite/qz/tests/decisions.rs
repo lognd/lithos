@@ -209,7 +209,16 @@ fn a_relaxed_std_entry_needs_its_waiver() {
         "",
         1,
     );
-    build(&c, &src).unwrap_or_else(|e| panic!("waived: {e}"));
+    // The waiver is read and no code asks for the root; with a budget timer and no watchdog the
+    // panic path would wait forever, so this toolchain refuses it as a form not built
+    // (N14-Q266 (3), ticket ~RKT54G3).
+    match build(&c, &src) {
+        Err(ProgramFailure::Mid(quartzite_mid::MidDefect::UnsupportedAt(r))) => {
+            assert_eq!(r.form.as_str(), "panic", "waived: {r}");
+        }
+        Err(other) => panic!("waived: want the `panic` refusal, got {other:?}"),
+        Ok(_) => panic!("waived: built an image whose panic path waits forever"),
+    }
 }
 
 #[test]
