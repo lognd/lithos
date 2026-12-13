@@ -7,11 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T01:58:03Z"
-updated = "2026-12-13T02:05:50Z"
+updated = "2026-12-13T02:07:12Z"
 idempotency_key = "cuprite-corpus-c77-c93"
 scope = ["conformance/cuprite/**"]
 
 [[acceptance]]
 text = "Cuprite stubs turned full where the spec decides them; accept/refuse cases for 0.1 and N14-C77..C93 rules not yet cased; undetermined points in docs/spec_review/AE2096H/ROWS.md; conformance lint SUMMARY {} and grammar corpus clean"
-bound = false
+bound = true
 +++
