@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T15:05:15Z"
+digest = "46c6e8bc4a932620ad38c44b40aadcf8346474a6663ad219bb674851cb218915"
+head = "a9c711d83488f401646cca1f68aa3de0c65d7ff8"
+provider = "file"
+ref = "docs/notes/slice3_plan.md"
+size = 33013
+status = "measured"
+at = "2026-12-13T15:05:15Z"
+actor = "logandapp"
+rev = 1
