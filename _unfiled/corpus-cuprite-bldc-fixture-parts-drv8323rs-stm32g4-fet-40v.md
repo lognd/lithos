@@ -2,7 +2,8 @@
 id = "01M9PK0A93YP682N53DRT0SAZS"
 title = "Corpus: cuprite BLDC fixture parts drv8323rs, stm32g4, fet_40v_2m5 and N14-C93 strap/H2/H4 cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
