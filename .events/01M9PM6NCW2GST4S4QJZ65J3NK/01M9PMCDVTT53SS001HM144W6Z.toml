@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:40:47Z"
+digest = "551a0caafe066fc700e16e59abc8b8942749d42383e009b0884955b2750098d0"
+head = "3ef501770032b8027c1032ab6348efbfd59d491e"
+provider = "file"
+ref = "docs/notes/languages/core.md"
+size = 18054
+status = "measured"
+at = "2026-12-13T02:40:47Z"
+actor = "logandapp"
+rev = 1
