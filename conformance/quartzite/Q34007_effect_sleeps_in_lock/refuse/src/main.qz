@@ -1,7 +1,7 @@
 shared flag: bool = false;
 shared count: u8 = 0;
 task drain(f: shared bool, c: shared u8) {
-    lock c { sleep_until(f.read()); c +|= 1; }
+    lock c budget 5us { sleep_until(f.read()); c +|= 1; }
 }
 run drain(flag, count) background;
 task setter(f: shared bool) { f.write(true); }

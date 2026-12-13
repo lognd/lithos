@@ -1,0 +1,5 @@
+shared mode: u8 = 0;
+task setter(m: shared u8) {
+    m = 1;
+}
+run setter(mode) every 10ms deadline 10ms budget 5us;

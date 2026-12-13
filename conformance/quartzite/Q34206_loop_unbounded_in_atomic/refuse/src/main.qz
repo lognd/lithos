@@ -1,0 +1,5 @@
+task spin() {
+    var n: u8 = 0;
+    atomic budget 2us { loop { n +|= 1; if n == 200 { break; } } }
+}
+run spin() background;

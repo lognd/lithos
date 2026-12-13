@@ -1,6 +1,6 @@
 source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
 shared m: u8 = 0;
-interrupt fn on_edge(x: shared u8) { lock x { x = 1; } }
+interrupt fn on_edge(x: shared u8) { lock x budget 5us { x = 1; } }
 rx_edge -> on_edge(m) budget 2us;
 task user(x: shared u8) { hold x within 1ms { x = 2; } }
 run user(m) every 10ms deadline 10ms budget 5us;

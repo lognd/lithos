@@ -1,0 +1,6 @@
+shared m: u8 = 0;
+task fill(mm: shared u8) {
+    var n: u8 = 0;
+    lock mm budget 5us { loop { n +|= 1; if n == 200 { break; } } mm = n; }
+}
+run fill(m) background;
