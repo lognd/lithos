@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QTSDB4XG9BKWNK4G1W6MVX"
+text = "second review of landed slice 2 (~MSXBHS6), requested by the dispatcher"
+at = "2026-12-13T13:52:05Z"
+actor = "logandapp"
+rev = 1
