@@ -1,0 +1,26 @@
+lart 1
+kind: BoardNetlist@1
+subject: cuprite:sensor_board@b
+role: value
+origin: authored
+posture: model_derived
+status: ok
+claim_mode: describes
+profile: regolith-profile 1
+numeric_env: exact-rational/dyadic256
+platform_scope: any
+request_hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
+hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
+self_hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
+computed_from: []
+---values
+boot: { u2: { debug: swd, mode: flash, reset: u2.nrst } }
+h_phys: sha256:c00c0f351bc0294e534faeed915c4ab6db72dc99bd357f953ce26eacc58f0c21
+identity: none
+nets: { led: { members: [{ active: high, as: gpio.out, pin: u2.pa5 }, { pin: r_led.p1 }, { pin: r_ledpd.p1 }], safe: { off: low }, type: push_pull } }
+parts: { u2: { class: mcu, facet_hash: sha256:2da20031335c727e16f35458ae2048b164a4f5d958b3688e58cffaf8334a2657, identity: lib.st.stm32g474ceu6 } }
+power_modes: { run: { u2: { state: run, sysclk: 170MHz } } }
+source: "cuprite 7.19 sensor_board rev b (examples/blinky/board/sensor_board.cup), fields of cuprite 7.12 N14-Q247, authored fixture of ticket ~MEQPQZ0"
+unused: { u2: analog }
+---notes
+fixture: "sealed authored stand-in for cup output (cuprite 7.12); h_phys is the sha256 of sensor_board.cup and facet_hash the sha256 of conformance/cuprite/_fixtures/pkgs/lib.st/facets.cupp, fixture hashes, not the Locking rule"
