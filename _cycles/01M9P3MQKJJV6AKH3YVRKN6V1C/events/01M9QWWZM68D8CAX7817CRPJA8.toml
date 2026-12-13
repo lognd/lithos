@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QWWMXY0ZY2EG67ZNE3CGSC"
+text = "bug report from Logan: tick timer PSC not loaded at startup"
+at = "2026-12-13T14:28:53Z"
+actor = "logandapp"
+rev = 1
