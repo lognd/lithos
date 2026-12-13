@@ -2,7 +2,7 @@
 id = "01M9QJDB5ZJ2PDW59AVWHW93QE"
 title = "Slice 2 WP-M2: task body to LIR@1 (rows 90, 91)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
