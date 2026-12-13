@@ -426,8 +426,7 @@ fn judge(c: &Case, d: &Diagnostic, reg: &Registry) -> Vec<String> {
         .ok()
         .filter(|l| (1..=lines.len()).contains(l))
         .is_some_and(|l| {
-            usize::try_from(col)
-                .is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
+            usize::try_from(col).is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
         });
     if !inside {
         bad.push(format!("span {file}:{line}:{col} lies outside the file"));

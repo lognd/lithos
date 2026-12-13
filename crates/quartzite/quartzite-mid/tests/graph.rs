@@ -220,7 +220,10 @@ fn a_task_that_names_board_directly_is_q34018() {
     };
     assert_eq!(codes(&ds), vec![code("Q34018")], "{ds:#?}");
     let d = format!("{:?}", ds[0]);
-    assert!(d.contains(r#"("r", "led")"#), "{d}");
+    // The whole path, and the parameter the run line already binds it to (finding E11 of
+    // ~04Y1TJR).
+    assert!(d.contains(r#"("r", "`board.led`")"#), "{d}");
+    assert!(d.contains("write `led` in place of `board.led`"), "{d}");
 }
 
 // Row 88: an entry a construct needs and the program did not write is `Q34401`, one per entry (20.0 rule 2).
@@ -406,8 +409,7 @@ fn judge(d: &Diagnostic, src: &str) -> Vec<String> {
             .ok()
             .filter(|l| (1..=lines.len()).contains(l))
             .is_some_and(|l| {
-                usize::try_from(col)
-                    .is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
+                usize::try_from(col).is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
             });
     if !inside {
         bad.push(format!("span {file}:{line}:{col} lies outside {BLINKY}"));
@@ -437,7 +439,12 @@ fn a_released_task_no_leaf_names_is_q37210() {
 // Row 127 of slice 3 plan section 7 D (rules D1, D2): one input per code stage 3 raises; one
 // diagnostic, rendered whole, at a place inside the program.
 /// One case of row 127: its name, the code it must raise, the source and what stage 3 gave.
-type GraphCase = (&'static str, &'static str, String, Result<Vec<Diagnostic>, String>);
+type GraphCase = (
+    &'static str,
+    &'static str,
+    String,
+    Result<Vec<Diagnostic>, String>,
+);
 
 #[test]
 #[allow(clippy::too_many_lines)] // one case per code stage 3 raises

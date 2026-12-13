@@ -8,9 +8,16 @@
 use std::io::Write;
 
 fn main() -> std::process::ExitCode {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
     let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-    let r = qz::run(&argv, &cwd);
+    // `args_os`: `std::env::args` panics on an argument that is not Unicode (finding C1).
+    let r = match std::env::args_os()
+        .skip(1)
+        .map(std::ffi::OsString::into_string)
+        .collect::<Result<Vec<String>, _>>()
+    {
+        Ok(argv) => qz::run(&argv, &cwd),
+        Err(bad) => qz::not_unicode(&bad.to_string_lossy()),
+    };
     let mut exit = r.exit.code();
     let printed = std::io::stdout()
         .lock()

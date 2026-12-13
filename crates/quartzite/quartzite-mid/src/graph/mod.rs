@@ -10,10 +10,10 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    Board, Checked, FactDb, FieldRef, Items, LetValue, PolicyValue, Refusal, Runtime, Stmt,
+    Board, Checked, FactDb, FieldRef, Init, Items, LetValue, PolicyValue, Refusal, Runtime, Stmt,
     TaskLevel,
 };
-use regolith_diag::{Code, Diagnostic, Span, Symbol};
+use regolith_diag::{Code, Diagnostic, FixIt, Span, Symbol};
 
 use crate::types::{
     Context, ContextKind, MidDefect, MidFailure, Release, Taken, UNCHECKED_SLICE_2,
@@ -44,7 +44,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     if facts.arch().task_level != TaskLevel::Pended {
         return Err(unsupported("task_level: tail"));
     }
-    resources_not_parameters(items)?;
+    resources_not_parameters(items, board.alias().as_str())?;
     decisions(items, facts)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
@@ -289,18 +289,44 @@ fn empty_runtime(items: &Items) -> Runtime {
 
 /// `Q34018 context_resource_not_parameter`, one per statement of a task body that names a board
 /// resource directly (20.1 rule 11; N14-L416), in source order.
-fn resources_not_parameters(items: &Items) -> Result<(), MidFailure> {
+///
+/// The resource is named by its whole path (`board.led`), and when a `run` line already passes it
+/// to a parameter of the task the fix-it names that parameter (finding E11/W6 of ~04Y1TJR).
+fn resources_not_parameters(items: &Items, alias: &str) -> Result<(), MidFailure> {
     let ds: Vec<Diagnostic> = items
         .tasks
         .iter()
         .flat_map(|t| {
             t.body.iter().filter_map(move |s| match s {
-                Stmt::BoardPath { path, span } => Some(
-                    Diagnostic::new(code("Q34018"))
-                        .arg("c", t.name.as_str())
-                        .arg("r", path.as_str())
-                        .span(span.clone()),
-                ),
+                Stmt::BoardPath { path, span } => {
+                    let whole = format!("{alias}.{path}");
+                    let param = items
+                        .runs
+                        .iter()
+                        .filter(|r| r.task == t.name)
+                        .find_map(|r| r.args.iter().position(|a| a == path))
+                        .and_then(|k| t.params.get(k));
+                    let fix = match param {
+                        Some(p) => format!(
+                            "write `{}` in place of `{whole}`: the run line passes `{whole}` to the parameter `{}` of `{}`",
+                            p.name, p.name, t.name
+                        ),
+                        None => format!(
+                            "add a parameter to `{}` and pass `{whole}` to it on its run line; write the parameter in place of `{whole}`",
+                            t.name
+                        ),
+                    };
+                    Some(
+                        Diagnostic::new(code("Q34018"))
+                            .arg("c", t.name.as_str())
+                            .arg("r", format!("`{whole}`"))
+                            .fixit(FixIt {
+                                text: fix,
+                                replace: None,
+                            })
+                            .span(span.clone()),
+                    )
+                }
                 _ => None,
             })
         })
@@ -439,6 +465,7 @@ fn default_candidates(facts: &FactDb, entry: &str) -> Option<String> {
 /// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2); `cache:`
 /// is required on a part with a cache and is `Q34402 runtime_entry_unused` on a part without one
 /// (20.4, N14-Q259).
+#[allow(clippy::too_many_lines)] // one entry after another, in the key order of 20.4
 fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
     if let Some(r) = items.runs.first() {
@@ -482,7 +509,83 @@ fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), Mi
             ));
         }
     }
+    if let Some(r) = items.runs.first() {
+        // The state of an `every` task lives in task frames and in zeroed runtime state (the
+        // tick phase, the alive flags): `frames:` and `init: [zero(.bss)]` (20.4; N14-Q265).
+        let image = |entry: &str, what: &str| {
+            Diagnostic::new(code("Q34401"))
+                .arg("construct", format!("every {}s", r.every_s.to_canonical()))
+                .arg("context", r.task.as_str())
+                .arg("entry", entry)
+                .arg("n", "S2")
+                .arg("name", "CRT0, a startup step and not a service")
+                .arg("what it takes", what)
+                .arg("resources", "the RAM regions of the part facet")
+                .arg(
+                    "listed alternatives",
+                    "delete the run lines: a program with no every task keeps no task state",
+                )
+                .span(r.span.clone())
+        };
+        if items.runtime.is_some() && rt.frames.is_none() {
+            ds.push(image(
+                "frames",
+                "frames: board.<region>.static, one RAM region for task frames",
+            ));
+        }
+        let zero = rt
+            .init
+            .iter()
+            .any(|i| matches!(i, Init::Zero { kind } if kind.as_str() == "bss"));
+        if items.runtime.is_some() && !zero {
+            ds.push(image(
+                "init",
+                "init: [zero(.bss), copy(.data, from: flash)], zeroed runtime state for each task",
+            ));
+        }
+    }
     if items.runtime.is_some() {
+        // Every image has a reset entry, a stack, a vector table and an idle loop (20.0 S0, S1,
+        // S5; N14-Q265), so these entries are needed by any program that writes `runtime`.
+        let boot = |entry: &str, n: &str, step: &str, what: &str| {
+            Diagnostic::new(code("Q34401"))
+                .arg("construct", "the image")
+                .arg("context", "boot")
+                .arg("entry", entry)
+                .arg("n", n)
+                .arg("name", format!("{step}, a startup step and not a service"))
+                .arg("what it takes", what)
+                .arg("resources", "the regions and slots of the part facet")
+                .arg(
+                    "listed alternatives",
+                    "none: every image has a reset entry, a stack, a vector table and an idle loop",
+                )
+                .span(rt.span.clone())
+        };
+        if rt.stack.is_none() {
+            ds.push(boot(
+                "stack",
+                "S1",
+                "ENTRY",
+                "stack: board.<region>[<lo>..<hi>], one RAM range",
+            ));
+        }
+        if rt.vectors.is_none() {
+            ds.push(boot(
+                "vectors",
+                "S0",
+                "RESET",
+                "vectors: board.image.<slot>, the image slot of the vector table",
+            ));
+        }
+        if rt.idle.is_none() {
+            ds.push(boot(
+                "idle",
+                "S5",
+                "RUN",
+                "idle: wfi, idle: loop or idle: sleep(<mode>), what the core does when no context is ready",
+            ));
+        }
         match (&rt.cache, facts.caches().is_empty()) {
             (None, false) => {
                 let caches = facts

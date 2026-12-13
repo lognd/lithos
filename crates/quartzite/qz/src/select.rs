@@ -3,7 +3,7 @@
 
 use quartzite_front::File;
 use regolith_carry::{KindRegistry, PROFILE_V1};
-use regolith_diag::{Diagnostic, Symbol};
+use regolith_diag::{Diagnostic, FixIt, Symbol};
 
 use crate::source::ProgramInput;
 use crate::workspace::{LoadFailure, Loaded, carry_candidates, carry_uses, code, is_qz, span_at};
@@ -310,27 +310,42 @@ pub fn select_program<'a>(
 
     let member_dirs: Vec<String> = l.members.iter().map(|(d, _)| d.clone()).collect();
     let mut carries: Vec<File<'a>> = Vec::new();
-    let mut diags = Vec::new();
+    // One `R26003 subject_unresolved` per missing carry, at its first `use`, the other `use`
+    // lines as notes (finding E14 of ~04Y1TJR: one cause, one diagnostic).
+    let mut missing: Vec<(String, Diagnostic)> = Vec::new();
     for src in &sources {
         for u in carry_uses(src.bytes) {
             let cands = carry_candidates(&u.rel, &member_dirs);
-            match cands.iter().find_map(|c| l.files.get_key_value(c)) {
-                Some((p, b)) => {
-                    if !carries.iter().any(|f| f.path == p.as_str()) {
-                        carries.push(File { path: p, bytes: b });
-                    }
+            if let Some((p, b)) = cands.iter().find_map(|c| l.files.get_key_value(c)) {
+                if !carries.iter().any(|f| f.path == p.as_str()) {
+                    carries.push(File { path: p, bytes: b });
                 }
-                None => diags.push(
-                    Diagnostic::new(code("R26003"))
-                        .note(format!(
-                            "`use {}`: no carry at `{}`, the committed path read, nor under `.lithos/run/`",
-                            u.text, cands[0]
-                        ))
-                        .span(span_at(src.path, u.line, u.col, u.text.len())),
-                ),
+                continue;
             }
+            let also = format!("also `use`d at {}:{}:{}", src.path, u.line, u.col);
+            if let Some((_, d)) = missing.iter_mut().find(|(r, _)| *r == u.rel) {
+                *d = d.clone().note(also);
+                continue;
+            }
+            missing.push((
+                u.rel.clone(),
+                Diagnostic::new(code("R26003"))
+                    .note(format!(
+                        "`use {}`: no carry at `{}`, the committed path read, nor under `.lithos/run/`",
+                        u.text, cands[0]
+                    ))
+                    .fixit(FixIt {
+                        text: format!(
+                            "restore `{}` from version control (`git checkout -- {}`); this toolchain has no verb that writes a carry",
+                            cands[0], cands[0]
+                        ),
+                        replace: None,
+                    })
+                    .span(span_at(src.path, u.line, u.col, u.text.len())),
+            ));
         }
     }
+    let diags: Vec<Diagnostic> = missing.into_iter().map(|(_, d)| d).collect();
     if !diags.is_empty() {
         return Err(LoadFailure::User(diags));
     }

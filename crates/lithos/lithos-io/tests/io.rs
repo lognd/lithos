@@ -12,7 +12,9 @@ const IMAGE: &str = "derived/quartzite/blinky/@default.bin";
 
 /// A fresh, empty scratch workspace root.
 fn fresh(name: &str) -> PathBuf {
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("lithos_io").join(name);
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("lithos_io")
+        .join(name);
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     root
@@ -56,14 +58,21 @@ fn one_writer_atomic_rename() {
     assert_eq!(files(&root), [IMAGE], "no temp file left beside it");
 
     let second = b"a second, longer image that replaces the first".as_slice();
-    let b = w.write_artifact(Path::new(IMAGE), second).expect("rewritten");
+    let b = w
+        .write_artifact(Path::new(IMAGE), second)
+        .expect("rewritten");
     assert_eq!(b.sha256, sha256(second));
     assert_eq!(b.bytes, second.len() as u64);
     assert_eq!(fs::read(root.join(IMAGE)).unwrap(), second);
 
     let shorter = b"x".as_slice();
-    w.write_artifact(Path::new(IMAGE), shorter).expect("rewritten");
-    assert_eq!(fs::read(root.join(IMAGE)).unwrap(), shorter, "no tail of the longer file");
+    w.write_artifact(Path::new(IMAGE), shorter)
+        .expect("rewritten");
+    assert_eq!(
+        fs::read(root.join(IMAGE)).unwrap(),
+        shorter,
+        "no tail of the longer file"
+    );
 
     // An empty output is a file too.
     let lir = "derived/quartzite/blinky/@default.lir";
@@ -101,9 +110,16 @@ fn write_artifact_refuses_a_path_outside_derived() {
             other => panic!("{}: expected Refused, got {other:?}", rel.display()),
         }
     }
-    assert!(files(&root).is_empty(), "nothing written: {:?}", files(&root));
+    assert!(
+        files(&root).is_empty(),
+        "nothing written: {:?}",
+        files(&root)
+    );
     assert!(!root.join("derived").exists(), "no directory made");
-    assert!(!root.parent().unwrap().join("a.bin").exists(), "nothing above the root");
+    assert!(
+        !root.parent().unwrap().join("a.bin").exists(),
+        "nothing above the root"
+    );
 }
 
 // Row 105 (10.1 Outcomes without a code (2), N14-L427; U-D3): a write the host refuses is
@@ -113,7 +129,8 @@ fn a_failed_write_leaves_the_earlier_file_whole() {
     let root = fresh("a_failed_write_leaves_the_earlier_file_whole");
     let w = Writer::new(&root);
     let earlier = b"the earlier image".as_slice();
-    w.write_artifact(Path::new(IMAGE), earlier).expect("written");
+    w.write_artifact(Path::new(IMAGE), earlier)
+        .expect("written");
 
     // (a) A file where a directory belongs.
     let under = format!("{IMAGE}/inner.bin");
@@ -134,7 +151,10 @@ fn a_failed_write_leaves_the_earlier_file_whole() {
         Err(IoError::Host { path, .. }) => assert_eq!(path, dir_target),
         other => panic!("expected Host, got {other:?}"),
     }
-    assert_eq!(fs::read(root.join(dir_target).join("held").join("f")).unwrap(), b"kept");
+    assert_eq!(
+        fs::read(root.join(dir_target).join("held").join("f")).unwrap(),
+        b"kept"
+    );
 
     // (c) The host will not replace the earlier file: on Windows a read-only target, on Unix a
     // read-only directory. The earlier bytes stay whole and no temp file is left.
@@ -166,7 +186,46 @@ fn a_failed_write_leaves_the_earlier_file_whole() {
         }
         other => panic!("expected Host, got {other:?}"),
     }
-    assert_eq!(fs::read(&target).unwrap(), earlier, "the earlier file is whole");
+    assert_eq!(
+        fs::read(&target).unwrap(),
+        earlier,
+        "the earlier file is whole"
+    );
     assert_eq!(files(&root), before, "no temp file left");
     let _ = dir;
+}
+
+/// Decision N14-L429 (finding R7 of ~04Y1TJR): a set whose last write fails replaces no file:
+/// the earlier files keep their bytes, a file that did not exist is not created, and no
+/// temporary is left.
+#[test]
+fn a_set_whose_last_write_fails_replaces_no_file() {
+    let root = fresh("set_fails");
+    let w = Writer::new(&root);
+    let (a, b, c) = (
+        "derived/q/p/@default.elf",
+        "derived/q/p/@default.lir",
+        "derived/q/p/@default.annotation.json",
+    );
+    w.write_artifact(Path::new(a), b"old elf").unwrap();
+    fs::create_dir_all(root.join(c)).unwrap();
+    let before = files(&root);
+    let set: [(&Path, &[u8]); 3] = [
+        (Path::new(a), b"new elf"),
+        (Path::new(b), b"new lir"),
+        (Path::new(c), b"new ann"),
+    ];
+    match w.write_artifacts(&set) {
+        Err(IoError::Host { path, .. }) => assert_eq!(path, c),
+        other => panic!("want Host at {c}, got {other:?}"),
+    }
+    assert_eq!(fs::read(root.join(a)).unwrap(), b"old elf");
+    assert_eq!(files(&root), before, "a file was added or left");
+
+    fs::remove_dir(root.join(c)).unwrap();
+    let refs = w.write_artifacts(&set).unwrap();
+    assert_eq!(refs.len(), 3);
+    assert_eq!(fs::read(root.join(c)).unwrap(), b"new ann");
+    assert_eq!(fs::read(root.join(a)).unwrap(), b"new elf");
+    assert_eq!(files(&root).len(), 3, "{:?}", files(&root));
 }

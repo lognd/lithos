@@ -257,7 +257,10 @@ impl P<'_, '_> {
         // A token the lexer refused is `R10101 lexical_invalid` wherever the parser meets it.
         if matches!(
             self.peek_at(0),
-            Some((TokenKind::Error | TokenKind::BadNumber | TokenKind::Unknown, _))
+            Some((
+                TokenKind::Error | TokenKind::BadNumber | TokenKind::Unknown,
+                _
+            ))
         ) {
             return Err(ParseError::Lexical(self.at()));
         }

@@ -460,19 +460,25 @@ impl Reading {
                 }
                 Ok(())
             }
-            "unused" if ts.get(1).and_then(|t| word(t, rd.src)) == Some("pins") => Err(rd.user(
-                "R10214",
-                n.span,
-                &[
-                    ("old", "unused pins: ..".to_owned()),
-                    ("id", "N14-Q195".to_owned()),
-                    (
-                        "new",
-                        "policy `pins.unused: ..`, or the board's `unused <part>: <mode>;`"
-                            .to_owned(),
-                    ),
-                ],
-            )),
+            "unused" if ts.get(1).and_then(|t| word(t, rd.src)) == Some("pins") => {
+                let new = "policy `pins.unused: ..`, or the board's `unused <part>: <mode>;`";
+                let stop = rd.user(
+                    "R10214",
+                    n.span,
+                    &[
+                        ("old", "unused pins: ..".to_owned()),
+                        ("id", "N14-Q195".to_owned()),
+                        ("new", new.to_owned()),
+                    ],
+                );
+                if let Some(d) = rd.diags.pop() {
+                    rd.diags.push(d.fixit(regolith_diag::FixIt {
+                        text: format!("write {new}"),
+                        replace: None,
+                    }));
+                }
+                Err(stop)
+            }
             other => Err(Unsup::new(
                 other,
                 ts[0].span(),

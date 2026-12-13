@@ -143,8 +143,14 @@ fn r1_a_program_without_init_is_q34401_and_builds_nothing() {
             vec!["Q34401 runtime_entry_missing"],
             "{verb}: {r:?}"
         );
-        assert!(r.stdout.contains("`init`"), "{verb}: names the entry: {r:?}");
-        assert!(r.stdout.contains("zero(.bss)"), "{verb}: says what to write: {r:?}");
+        assert!(
+            r.stdout.contains("`init`"),
+            "{verb}: names the entry: {r:?}"
+        );
+        assert!(
+            r.stdout.contains("zero(.bss)"),
+            "{verb}: says what to write: {r:?}"
+        );
     }
     assert!(!ws.join(OUT).exists(), "a refused build wrote");
 }
@@ -238,7 +244,11 @@ fn r4_a_package_name_outside_the_grammar_is_refused() {
         );
         let r = qz(&ws, &["build"]);
         assert_eq!(r.exit, 1, "{bad}: {r:?}");
-        assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{bad}: {r:?}");
+        assert_eq!(
+            heads(&r),
+            vec!["M00125 manifest_incomplete"],
+            "{bad}: {r:?}"
+        );
         assert!(r.stdout.contains("blinky/lithos.toml:2:"), "{bad}: {r:?}");
         assert!(r.stdout.contains("lower snake"), "{bad}: {r:?}");
         assert!(!ws.join("derived/quartzite").exists(), "{bad}: {r:?}");
@@ -258,7 +268,10 @@ fn r6_only_the_members_own_tests_directory_is_set_aside() {
     for verb in ["check", "build"] {
         let r = qz(&ws, &[verb]);
         assert_ne!(r.exit, 0, "{verb}: {r:?}");
-        assert!(r.all().contains("blinky/src/tests/more.qz"), "{verb}: {r:?}");
+        assert!(
+            r.all().contains("blinky/src/tests/more.qz"),
+            "{verb}: {r:?}"
+        );
     }
     assert!(!ws.join(OUT).exists(), "a refused build wrote");
 }
@@ -463,7 +476,10 @@ fn e13_a_hand_edited_carry_names_a_fix_this_toolchain_has() {
         .find(|l| l.starts_with("  = fix: "))
         .unwrap_or_else(|| panic!("no fix line: {r:?}"));
     assert!(fix.contains("version control"), "{r:?}");
-    assert!(!fix.contains("lithos adopt") && !fix.contains("lithos derive"), "{r:?}");
+    assert!(
+        !fix.contains("lithos adopt") && !fix.contains("lithos derive"),
+        "{r:?}"
+    );
     assert!(r.stdout.contains("cannot name the edited line"), "{r:?}");
 }
 

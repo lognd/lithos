@@ -5,7 +5,9 @@
 use std::fs;
 use std::path::Path;
 
-use magnetite::{Dependency, Manifest, Package, ProductTable, Toolchain, read_manifest, read_package};
+use magnetite::{
+    Dependency, Manifest, Package, ProductTable, Toolchain, read_manifest, read_package,
+};
 use regolith_diag::{Diagnostic, Registry, render_json, render_text};
 
 const ZERO_HASH: &str = "sha256:0000000000000000000000000000000000000000000000000000000000000000";
@@ -64,8 +66,14 @@ fn unknown_key_is_m00104() {
     // The key at its first character (10.1 Spans): line 6 of the example.
     assert_eq!(span, Some(("lithos.toml".to_owned(), 6, 1)));
     let printed = text(&ds[0]);
-    assert!(printed.starts_with("M00104 argument_unresolved"), "{printed}");
-    assert!(printed.contains("members"), "the nearest name is printed: {printed}");
+    assert!(
+        printed.starts_with("M00104 argument_unresolved"),
+        "{printed}"
+    );
+    assert!(
+        printed.contains("members"),
+        "the nearest name is printed: {printed}"
+    );
 
     // A key of no table at all, written at the top.
     let ds = refused_manifest(&format!("editon = \"0.1\"\n{src}"));
@@ -88,9 +96,16 @@ fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
     assert_eq!(code, "M00125");
     assert_eq!(span, Some(("lithos.toml".to_owned(), 1, 1)));
     let printed = text(&ds[0]);
-    assert!(printed.starts_with("M00125 manifest_incomplete"), "{printed}");
+    assert!(
+        printed.starts_with("M00125 manifest_incomplete"),
+        "{printed}"
+    );
     assert!(printed.contains("`edition`"), "names the key: {printed}");
-    assert!(fix(&ds[0]).contains("edition = \"0.1\""), "the line to add: {}", fix(&ds[0]));
+    assert!(
+        fix(&ds[0]).contains("edition = \"0.1\""),
+        "the line to add: {}",
+        fix(&ds[0])
+    );
 
     // `[toolchain] lithos` missing: spans the `[toolchain]` header (line 8), names the key.
     assert!(src.contains("lithos = \"0.1.0\"\n"), "fixture changed");
@@ -101,7 +116,11 @@ fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
         ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 8, 1)))
     );
     assert!(text(&ds[0]).contains("lithos"), "{}", text(&ds[0]));
-    assert!(fix(&ds[0]).contains("lithos = "), "the line to add: {}", fix(&ds[0]));
+    assert!(
+        fix(&ds[0]).contains("lithos = "),
+        "the line to add: {}",
+        fix(&ds[0])
+    );
 
     // `[workspace] members` missing: spans the `[workspace]` header (line 5).
     let ds = refused_manifest(&src.replacen("members = [\"board\", \"blinky\"]\n", "", 1));
@@ -121,8 +140,11 @@ fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
     );
 
     // The path is a label carried into every span, never opened (N14-L419).
-    let ds = read_manifest("ws/lithos.toml", src.replacen("edition = \"0.1\"\n", "", 1).as_bytes())
-        .expect_err("refused");
+    let ds = read_manifest(
+        "ws/lithos.toml",
+        src.replacen("edition = \"0.1\"\n", "", 1).as_bytes(),
+    )
+    .expect_err("refused");
     assert_eq!(place(&ds[0]).1, Some(("ws/lithos.toml".to_owned(), 1, 1)));
 }
 
@@ -159,8 +181,18 @@ fn the_blinky_manifests_read_to_their_values() {
     assert_eq!(
         deps,
         [
-            ("lib.arm", "0.1.0", Some("pkgs/lib.arm"), at("lithos.toml", 13, 1)),
-            ("lib.st", "0.1.0", Some("pkgs/lib.st"), at("lithos.toml", 14, 1)),
+            (
+                "lib.arm",
+                "0.1.0",
+                Some("pkgs/lib.arm"),
+                at("lithos.toml", 13, 1)
+            ),
+            (
+                "lib.st",
+                "0.1.0",
+                Some("pkgs/lib.st"),
+                at("lithos.toml", 14, 1)
+            ),
         ]
     );
     let products: Vec<(&str, &str, (String, u32, u32))> = m
@@ -220,7 +252,10 @@ fn a_member_manifest_without_its_package_keys_is_m00125() {
     let ds = read_package(rel, b"[package]\nname = \"blinky\"\n").expect_err("refused");
     assert!(ds.iter().all(|d| place(d).0 == "M00125"), "{ds:?}");
     let all: String = ds.iter().map(text).collect();
-    assert!(all.contains("`version`") && all.contains("`products`"), "{all}");
+    assert!(
+        all.contains("`version`") && all.contains("`products`"),
+        "{all}"
+    );
 
     // No `[package]` table: a missing table spans line 1 column 1.
     let ds = read_package(rel, b"").expect_err("refused");
@@ -228,7 +263,8 @@ fn a_member_manifest_without_its_package_keys_is_m00125() {
     assert_eq!(place(&ds[0]).1, Some((rel.to_owned(), 1, 1)));
 
     // A key outside the 10.2 package grammar is `M00104 argument_unresolved`, nearest name printed.
-    let ds = read_package(rel, src.replacen("products", "product", 1).as_bytes()).expect_err("refused");
+    let ds =
+        read_package(rel, src.replacen("products", "product", 1).as_bytes()).expect_err("refused");
     assert_eq!(ds.len(), 1, "{ds:?}");
     assert_eq!(place(&ds[0]).0, "M00104");
     assert!(text(&ds[0]).contains("products"), "{}", text(&ds[0]));
