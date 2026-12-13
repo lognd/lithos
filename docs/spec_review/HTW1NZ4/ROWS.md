@@ -2,8 +2,8 @@
 Status: current
 
 Up: [slice 3 plan](../../notes/slice3_plan.md) (section 6). Ticket ~HTW1NZ4. Rows: N14-Q263, N14-Q264, N14-L418 to
-N14-L427 ([DECISIONS.md](../../spec/DECISIONS.md)). All twelve holes are decided under delegation; none is returned
-as an owner question. Not linked from the plan: `docs/notes/` is outside this ticket's scope.
+N14-L427 ([DECISIONS.md](../../spec/DECISIONS.md); row N14-L418 links here). All twelve holes are decided under delegation; none is returned
+as an owner question. The plan does not link here: `docs/notes/` is outside this scope.
 
 ## 1. What was read
 
