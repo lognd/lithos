@@ -1,0 +1,105 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:34:46Z"
+digest = "c850d5ac373ac4b3d6545406fb34a97811cc1a4c66cf82ae5d0c9916c48b844d"
+exit_code = 0
+head = "e92adec5fc50fda45cbc7c8182c86c9bcbe16cbe"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 31 tests
+test disc_radius_is_euclidean ... ok
+test enclosure_interval_is_fresh_and_never_cancels ... ok
+test coefficient_gives_k35_swing ... ok
+test exact_band_is_a_point ... ok
+test atan_is_not_inline ... ok
+test asymmetric_tol_shifts_nominal ... ok
+test distribution_never_changes_wc ... ok
+test compare_witness_and_outcomes ... ok
+test drift_is_indexed_by_life ... ok
+test abs_kink_inside_range_is_hull_and_recorded ... ok
+test compare_reevaluates_nonlinear_expression_at_witness ... ok
+test expr_neg_flips_witness_side ... ok
+test independent_sources_add_radii ... ok
+test linear_from_partials ... ok
+test pow_is_fold_of_mul ... ok
+test pi_powers_mix_soundly ... ok
+test quantile_not_in_profile_v0_1 ... ok
+test scale_and_neg ... ok
+test max_min_without_kink_are_exact_branch ... ok
+test sens_ordered_by_magnitude ... ok
+test narrowing_predicate ... ok
+test partial_operation_outside_domain_is_refused ... ok
+test shared_source_cancels_exactly ... ok
+test mul_affine_form ... ok
+test source_identity_and_fresh_forms ... ok
+test stat_bound_only_terms_shift ... ok
+test stat_refusals ... ok
+test stat_rss_of_norm_sources ... ok
+test stat_uniform ... ok
+test sqrt_min_range_form_matches_vector ... ok
+test elementary_point_cases ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 2 tests
+test shared_source_ratio_cancels ... ok
+test wc_contains_every_vertex_and_sampled_point ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.23s
+
+
+running 15 tests
+test dim_of_a_derived_band_matches_units_dim_arithmetic ... ok
+test a_band_carries_the_dimension_of_its_unit ... ok
+test absolute_temperature_converts_with_its_offset ... ok
+test narrowing_across_dimensions_is_refused ... ok
+test expression_evaluation_refuses_a_mixed_sum ... ok
+test drift_takes_the_unit_of_its_rate ... ok
+test dimension_refusals_have_codes ... ok
+test magnitudes_are_held_in_coherent_si ... ok
+test products_and_quotients_compose_dimensions ... ok
+test angle_only_difference_is_angle_exponent_mismatch ... ok
+test equal_dimensions_of_different_scale_add ... ok
+test powers_compose_dimensions ... ok
+test unequal_dimensions_in_a_sum_are_kind_mismatch ... ok
+test transcendental_operands_must_be_dimensionless ... ok
+test sin_and_cos_take_an_angle ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+
+running 4 tests
+test affine_vector_01_mul_identity ... ok
+test debt_vector_01_swings_are_twice_the_coefficient ... ok
+test compare_vector_01 ... ok
+test elementary_vector_01_enclosures_hold_the_true_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests src\lib.rs (target\debug\deps\regolith_uncertain-8f97ef3486b57739.exe)
+     Running tests\band.rs (target\debug\deps\band-0f1bc78df5bfe4ed.exe)
+     Running tests\containment.rs (target\debug\deps\containment-caca4207fcb68e1f.exe)
+     Running tests\units.rs (target\debug\deps\units-124ccc859219ccda.exe)
+     Running tests\vectors.rs (target\debug\deps\vectors-e8d8111a5a493705.exe)
+   Doc-tests regolith_uncertain
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-uncertain"
+size = 3486
+status = "measured"
+at = "2026-12-13T00:34:46Z"
+actor = "logandapp"
+rev = 1
