@@ -4,9 +4,11 @@ title = "Grimble code model rework: generator reads 14.2 fences, layer lint"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-13T01:06:40Z"
-updated = "2026-12-13T01:06:40Z"
+updated = "2026-12-13T01:06:47Z"
+labels = ["creates:tools/layer_lint.py", "creates:grimble.lock"]
 scope = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "tools/layer_lint.py", "tools/tests/**", "grimble-vet.toml", "grimble.lock", "changelog.d/**"]
 
 [[acceptance]]
