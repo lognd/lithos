@@ -39,11 +39,9 @@ pub fn check_program(
             sources.len()
         )));
     };
-    let Ok(src) = std::str::from_utf8(source.bytes) else {
-        return Err(unsupported(format!(
-            "{}: source that is not UTF-8",
-            source.path
-        )));
+    let src = match std::str::from_utf8(source.bytes) {
+        Ok(src) => src,
+        Err(e) => return Err(not_utf8(source, e.valid_up_to())),
     };
     let (cst, ast) = stage1(source.path, src)?;
     let mut rd = Rd::new(source.path, src, board, facts);
@@ -59,6 +57,27 @@ pub fn check_program(
         tir,
         items,
     })
+}
+
+/// `R10101 lexical_invalid` at the first byte that is not UTF-8 (lithos 3.2, Encoding): a user's
+/// mistake in a source, never a tool defect.
+fn not_utf8(source: &File<'_>, valid: usize) -> FrontFailure {
+    let head = source
+        .bytes
+        .get(..valid)
+        .and_then(|b| std::str::from_utf8(b).ok())
+        .unwrap_or_default();
+    let at = LineIndex::new(head).line_col(u32::try_from(head.len()).unwrap_or(u32::MAX));
+    let d = regolith_diag::Diagnostic::new("R10101".parse().expect("a registered literal code"))
+        .span(regolith_diag::Span {
+            file: source.path.to_owned(),
+            line: at.line,
+            col: at.col,
+            end_line: at.line,
+            end_col: at.col + 1,
+        })
+        .note("a byte that is not UTF-8; delete it or save the file as UTF-8".to_owned());
+    FrontFailure::User(vec![d])
 }
 
 /// Parse and lower one file; its error findings are the program's stage 1 failure.

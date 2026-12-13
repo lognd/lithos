@@ -229,15 +229,40 @@ impl<'a> Rd<'a> {
         }))
     }
 
+    /// `R10201 syntax_unexpected` when the statement `entry` of a body does not end in `;`
+    /// (lithos 3, Syntax: every statement of a block not ending in `}` is terminated, the last one
+    /// too); spanned
+    /// at the end of its last token. False when the `;` is there.
+    pub(crate) fn unterminated(&mut self, entry: &Node) -> bool {
+        let mut toks = Vec::new();
+        tokens(entry, &mut toks);
+        let Some(&last) = toks.last() else {
+            return false;
+        };
+        // A statement that ends in a block (`if .. { .. }`) needs no `;`.
+        if matches!(last.text(self.src), ";" | "}") {
+            return false;
+        }
+        let p = last.text(self.src).to_owned();
+        let gap = Span::new(last.span.end, last.span.end);
+        let at = self.span(gap);
+        self.diag_at(
+            "R10201",
+            at,
+            format!("expected `;` after `{p}`: every statement of a body ends in `;`"),
+        );
+        true
+    }
+
     /// A quantity of `kind` in its base unit: seconds or Hz.
     pub(crate) fn qty(&mut self, v: &Val, kind: Kind) -> R<Exact> {
         let text = match &v.v {
             V::Qty(t) => t.clone(),
             V::Int(_) => {
-                let q = if kind == Kind::Time {
-                    "a duration"
+                let (q, unit) = if kind == Kind::Time {
+                    ("a duration", "ms")
                 } else {
-                    "a frequency"
+                    ("a frequency", "Hz")
                 };
                 return Err(self.user(
                     "R25201",
@@ -245,6 +270,7 @@ impl<'a> Rd<'a> {
                     &[
                         ("literal", v.span.text(self.src).to_owned()),
                         ("quantity", q.to_owned()),
+                        ("unit", unit.to_owned()),
                     ],
                 ));
             }
@@ -535,6 +561,10 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
     }
     if rd.facts.reset_cause().is_none() {
         let part = rd.facts.part().to_string();
+        let facet = rd
+            .facts
+            .facet_span()
+            .map_or_else(|| "the part facet".to_owned(), |f| f.file.clone());
         return Err(rd.user(
             "Q07009",
             v.span,
@@ -543,6 +573,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
                 ("layer", "part".to_owned()),
                 ("owner", part),
                 ("thing", "reset_cause record".to_owned()),
+                ("file or carry", facet),
+                ("where, if known", "no file of this fact set".to_owned()),
+                (
+                    "spelling that works here",
+                    "delete the `let` line, or add a `reset_cause` record to the part facet"
+                        .to_owned(),
+                ),
             ],
         ));
     }
