@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T11:25:35Z"
-updated = "2026-12-13T11:25:46Z"
+updated = "2026-12-13T11:25:48Z"
 labels = ["creates:crates/quartzite/quartzite-mid/tests/body.rs"]
 scope = ["crates/quartzite/quartzite-mid/src/body/**", "crates/quartzite/quartzite-mid/tests/body.rs", "changelog.d/**"]
 
