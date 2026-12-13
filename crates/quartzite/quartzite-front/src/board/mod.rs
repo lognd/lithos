@@ -7,9 +7,8 @@
 //! The port and bit of a pin come from the part's `pins` record (16.1b) through the crate-private
 //! `FactDb::pin`, and the port must be a peripheral of the facts.
 //!
-//! STOPGAP (reported for the IC-QZ bump ~QN4FGE8): no 16.1b entry states the part identity a
-//! facet is for, so `FactDb::part` is the facet file stem (`stm32g474`). The carry's MCU identity
-//! (`lib.st.stm32g474ceu6`) matches a facet when its last dotted segment starts with that stem.
+//! The carry's MCU identity (`lib.st.stm32g474ceu6`) matches the facet when the facet's `part:`
+//! entry states it ([`FactDb::is_for`], decision N14-Q256; IC-QZ bump ~QN4FGE8).
 
 use std::collections::BTreeMap;
 
@@ -93,12 +92,6 @@ fn port_and_bit(pin: &str, facts: &FactDb) -> Option<(Symbol, u8)> {
     let (port, bit) = facts.pin(&Symbol::new(pin))?;
     facts.peripheral(port)?;
     Some((port.clone(), bit))
-}
-
-/// Whether a carry's part identity names the facet the facts hold (see the module note).
-fn facet_matches(identity: &str, facts: &FactDb) -> bool {
-    let last = identity.rsplit('.').next().unwrap_or(identity);
-    !facts.part().as_str().is_empty() && last.starts_with(facts.part().as_str())
 }
 
 /// The program's MCU: the one part of class `mcu` that the `boot` map names (7.12).
@@ -228,7 +221,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
     };
     let v: BTreeMap<String, Value> = values.iter().map(|(k, x)| (k.clone(), x.clone())).collect();
     let (mcu, identity) = find_mcu(&v, subject)?;
-    if !facet_matches(identity, facts) {
+    if !facts.is_for(&Symbol::new(identity)) {
         return Err(FrontFailure::User(vec![hardware_absent(
             mcu,
             "part",

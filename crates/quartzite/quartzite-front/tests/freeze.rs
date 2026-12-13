@@ -6,9 +6,9 @@
 #![allow(clippy::type_complexity)]
 
 use quartzite_front::{
-    ArchFacts, Board, CacheFact, Checked, ClockPlan, FactDb, File, FrontFailure, ImageFact,
-    PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact,
-    UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+    ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
+    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef,
+    SequenceFact, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Symbol};
@@ -33,6 +33,9 @@ fn the_fact_compiler_signatures_are_the_frozen_ones() {
     let _: fn(&FactDb) -> Option<&Runtime> = FactDb::runtime_default;
     let _: for<'a> fn(&'a FactDb, &Exact) -> Result<&'a ClockPlan, Vec<Diagnostic>> =
         FactDb::clock_plan;
+    // IC-QZ bump ~QN4FGE8 (N14-Q253, N14-Q254, N14-Q256).
+    let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a DivideFact> = FactDb::divide;
+    let _: fn(&FactDb, &Symbol) -> bool = FactDb::is_for;
 }
 
 #[test]
@@ -52,4 +55,14 @@ fn the_board_binding_signatures_are_the_frozen_ones() {
 fn the_check_program_signature_is_the_frozen_one() {
     let _: fn(&Symbol, &[File<'_>], &Board, &FactDb) -> Result<Checked, FrontFailure> =
         check_program;
+}
+
+#[test]
+fn the_bumped_fact_records_are_the_frozen_ones() {
+    // IC-QZ bump ~QN4FGE8: `ClockPlan.apply` is the list (N14-Q253), a sequence carries its settle
+    // count (N14-Q253), a block's `divide` entry is a record (N14-Q254).
+    let _: fn(ClockPlan) -> Vec<SeqRef> = |c| c.apply;
+    let _: fn(SequenceFact) -> Option<u64> = |s| s.settle;
+    let _: fn(DivideFact) -> (Symbol, Symbol, Symbol, Symbol, Vec<u64>) =
+        |d| (d.block, d.param, d.reg, d.field, d.by);
 }

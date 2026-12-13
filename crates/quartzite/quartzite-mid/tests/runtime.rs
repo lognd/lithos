@@ -5,9 +5,8 @@
 //! The input is stated as values, as stage 3 and the G474 fixture set give them for Blinky
 //! (`conformance/quartzite/_fixtures/g4/*.qzp`, `stm32g474.qzf`, `examples/blinky/blinky/blinky.qz`).
 //! The fact compiler, the board binding and the context graph are other packages' (WP-F0, WP-F1,
-//! WP-M1); `lower` over the real files is the from-source rows of WP-Q. One deviation from the
-//! fixture: `GPIO_V2.mode_output` is a read-modify-write with `&`, `~`, `|` and `*`, which the frozen
-//! `SeqValue` of IC-QZ cannot hold; it is stated here as the one store `p.MODER = 1 << (bit + bit)`.
+//! WP-M1); `lower` over the real files is the from-source rows of WP-Q. `GPIO_V2.mode_output` is the
+//! fixture's read-modify-write and `RCC_G4.enable` its field-parameter write (IC-QZ bump ~QN4FGE8).
 //! `tests/units.rs` includes this file for the fixture.
 
 #![allow(dead_code)] // the fixture half is shared with tests/units.rs
@@ -374,7 +373,7 @@ pub fn g474() -> Facts {
         &["w"],
         vec![w(0, "KR", Some("KEY"), int(0xAAAA))],
     );
-    // gpio_v2.qzp (mode_output restated, see the head of this file)
+    // gpio_v2.qzp
     f.whole("GPIO_V2", "MODER", 0x00, Rw);
     f.whole("GPIO_V2", "BSRR", 0x18, Wo);
     let one_shl = |by: SeqValue| SeqValue::Shl(Box::new(int(1)), Box::new(by));
@@ -395,7 +394,23 @@ pub fn g474() -> Facts {
         "GPIO_V2",
         "mode_output",
         &["p", "bit"],
-        vec![w(0, "MODER", None, one_shl(add(par(1), par(1))))],
+        // p.MODER = (p.MODER & ~(0b11 << (2 * bit))) | (0b01 << (2 * bit));
+        vec![w(0, "MODER", None, {
+            let b = Box::new;
+            let moder = SeqTarget {
+                param: 0,
+                reg: Symbol::new("MODER"),
+                field: None,
+            };
+            let at = |k: u64| SeqValue::Shl(b(int(k)), b(SeqValue::Mul(b(int(2)), b(par(1)))));
+            SeqValue::Or(
+                b(SeqValue::And(
+                    b(SeqValue::Read(moder)),
+                    b(SeqValue::Not(b(at(0b11)))),
+                )),
+                b(at(0b01)),
+            )
+        })],
     );
     // rcc_g4.qzp
     f.reg(
@@ -438,6 +453,15 @@ pub fn g474() -> Facts {
             ("PLLREN", 24, 1, Rw),
             ("PLLR", 25, 2, Rw),
         ],
+    );
+    f.seq(
+        "RCC_G4",
+        "enable",
+        &["r", "field"],
+        vec![RtStep::WriteParam {
+            param: 1,
+            value: SeqValue::Bool(true),
+        }],
     );
     f.reg("RCC_G4", "AHB1ENR", 0x48, &[("FLASHEN", 8, 1, Rw)]);
     f.reg("RCC_G4", "AHB2ENR", 0x4C, &[("GPIOAEN", 0, 1, Rw)]);
@@ -955,6 +979,8 @@ fn the_early_phase_reads_no_uninitialised_ram() {
     let led_safe = s.iter().position(|x| x == &(0x4800_0018, 1 << 21)).unwrap();
     let led_mode = s.iter().position(|x| x.0 == 0x4800_0000).unwrap();
     assert!(led_safe < led_mode);
+    // mode_output on pa5: MODER[11:10] = 0b01, the other bits kept (the world reads ones).
+    assert_eq!(s[led_mode].1, 0xffff_f7ff, "MODER read-modify-write");
     // S3 (N14-Q253): PWREN before the boost mode, FLASHEN once, HPRE /2 first and /1 last.
     let at = |x: (u64, u64)| s.iter().position(|y| *y == x).expect("store present");
     let pwren = at((0x4002_1058, 0xffff_ffff));

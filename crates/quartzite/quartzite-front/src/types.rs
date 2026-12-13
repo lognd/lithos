@@ -258,6 +258,17 @@ pub enum SeqValue {
     Shl(Box<SeqValue>, Box<SeqValue>),
     /// `a + b`.
     Add(Box<SeqValue>, Box<SeqValue>),
+    /// `a * b` (IC-QZ bump ~QN4FGE8).
+    Mul(Box<SeqValue>, Box<SeqValue>),
+    /// `a & b`, bitwise (IC-QZ bump ~QN4FGE8).
+    And(Box<SeqValue>, Box<SeqValue>),
+    /// `a | b`, bitwise (IC-QZ bump ~QN4FGE8).
+    Or(Box<SeqValue>, Box<SeqValue>),
+    /// `~a`, bitwise (IC-QZ bump ~QN4FGE8).
+    Not(Box<SeqValue>),
+    /// A read of a register or field through a peripheral parameter, `p.MODER` (IC-QZ bump
+    /// ~QN4FGE8).
+    Read(SeqTarget),
 }
 
 /// `<param>.<REGISTER>[.<FIELD>]` in a sequence step.
@@ -290,9 +301,17 @@ pub enum SeqStep {
         /// `d` in seconds.
         within_s: Exact,
     },
+    /// `<param> = value;` where the parameter is a field the caller passes, `enable(r, field)`
+    /// (IC-QZ bump ~QN4FGE8).
+    WriteParam {
+        /// The index of the field parameter.
+        param: u32,
+        /// The value.
+        value: SeqValue,
+    },
 }
 
-/// A `sequence` of a block (18), slice subset: no clause, no `lower` bundle.
+/// A `sequence` of a block (18), slice subset: no clause but `settle`, no `lower` bundle.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SequenceFact {
     /// The block.
@@ -303,6 +322,23 @@ pub struct SequenceFact {
     pub params: Vec<Symbol>,
     /// The steps in the order written.
     pub steps: Vec<SeqStep>,
+    /// `settle(n, clock: sysclk)`: at least `n` core cycles after the last step (N14-Q253).
+    pub settle: Option<u64>,
+}
+
+/// A `divide { <param>: { field: <REGISTER>.<FIELD>, by: [..] } }` entry of a block (N14-Q254).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DivideFact {
+    /// The block.
+    pub block: Symbol,
+    /// The sequence parameter whose value selects the divider.
+    pub param: Symbol,
+    /// The register of the field it is written to.
+    pub reg: Symbol,
+    /// The field.
+    pub field: Symbol,
+    /// The divider of each field value, by value (`2^width` entries).
+    pub by: Vec<u64>,
 }
 
 /// A `caches` entry.
@@ -343,8 +379,8 @@ pub struct ClockPlan {
     pub name: Symbol,
     /// `sysclk:` in Hz.
     pub sysclk_hz: Exact,
-    /// `apply:`, the S3 sequence.
-    pub apply: SeqRef,
+    /// `apply:`, the S3 sequences in the order written (N14-Q253; one written alone is a list of one).
+    pub apply: Vec<SeqRef>,
     /// The other entries, in the order written.
     pub clocks: Vec<KernelClock>,
 }

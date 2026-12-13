@@ -7,12 +7,12 @@ use regolith_diag::{Diagnostic, Symbol};
 use regolith_num::Exact;
 
 use super::syntax::{At, E, FieldDecl, Form, Item, Parsed, Step, V, code, int_of};
-use super::{Divide, FactDb, RefusedSequence};
+use super::{FactDb, RefusedSequence};
 use crate::types::{
-    Access, ArchFacts, CacheFact, ClockPlan, FieldFact, FieldRef, Fpu, FrontDefect, FrontFailure,
-    IdleMode, ImageFact, Init, KernelClock, Masking, Panic, PeripheralFact, RegionFact,
-    RegisterFact, ResetCauseFact, Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact,
-    TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    Access, ArchFacts, CacheFact, ClockPlan, DivideFact, FieldFact, FieldRef, Fpu, FrontDefect,
+    FrontFailure, IdleMode, ImageFact, Init, KernelClock, Masking, Panic, PeripheralFact,
+    RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef, SeqStep, SeqTarget, SeqValue,
+    SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -241,6 +241,8 @@ struct B {
     spaces: Vec<(Symbol, u8, bool)>,
     priority_bits: Option<u32>,
     have_arch: bool,
+    /// The part facet read, and the span of its first form.
+    have_part: Option<(usize, u32)>,
 }
 
 /// Compile the parsed files: the architecture file first, then the others in the order given.
@@ -251,6 +253,7 @@ pub(crate) fn build(files: &[Parsed]) -> R<FactDb> {
         spaces: Vec::new(),
         priority_bits: None,
         have_arch: false,
+        have_part: None,
     };
     let mut order: Vec<&Parsed> = files
         .iter()
@@ -261,7 +264,13 @@ pub(crate) fn build(files: &[Parsed]) -> R<FactDb> {
         match kind(p) {
             Kind::Arch => b.arch(p)?,
             Kind::Block(name) => b.block(p, &name)?,
-            Kind::Part => b.part(p)?,
+            Kind::Part => {
+                let i = files
+                    .iter()
+                    .position(|f| std::ptr::eq(f, p))
+                    .unwrap_or_default();
+                b.part(p, i)?;
+            }
         }
     }
     b.finish(files)
@@ -540,13 +549,14 @@ impl B {
                         continue;
                     }
                     let mut rest = Vec::new();
+                    let mut settled = None;
                     for c in clauses {
                         match settle(c) {
-                            Some(n) => self.db.settles.push((block.clone(), sym.clone(), n)),
-                            None => rest.push(c.clone()),
+                            Some(n) if settled.is_none() => settled = Some(n),
+                            _ => rest.push(c.clone()),
                         }
                     }
-                    match sequence(block, name, params, &rest, steps) {
+                    match sequence(block, name, params, &rest, steps, settled) {
                         Ok(s) => self.db.sequences.push(s),
                         Err(reason) => self.db.refused.push(RefusedSequence {
                             block: block.clone(),
@@ -605,7 +615,7 @@ impl B {
                     continue;
                 }
             }
-            self.db.divides.push(Divide {
+            self.db.divides.push(DivideFact {
                 block: block.clone(),
                 param: Symbol::new(param),
                 reg,
@@ -617,13 +627,13 @@ impl B {
     }
 
     #[allow(clippy::too_many_lines)] // one arm per part fact of 16.1b
-    fn part(&mut self, p: &Parsed) -> R<()> {
-        if !self.db.part.as_str().is_empty() {
-            let at = p.forms.first().map_or(0, |f| f.at);
-            self.duplicated(p, at, "part facet");
+    fn part(&mut self, p: &Parsed, index: usize) -> R<()> {
+        let first = p.forms.first().map_or(0, |f| f.at);
+        if self.have_part.is_some() {
+            self.duplicated(p, first, "part facet");
             return Ok(());
         }
-        self.db.part = Symbol::new(part_name(&p.path));
+        self.have_part = Some((index, first));
         let mut seen: Vec<String> = Vec::new();
         for At { form, at } in &p.forms {
             match form {
@@ -693,6 +703,31 @@ impl B {
                     seen.push(key.clone());
                     let ctx = format!("part entry `{key}`");
                     match key.as_str() {
+                        // N14-Q256: the identities a facet is for; one may be written alone.
+                        "part" => {
+                            let list = match val {
+                                V::List(l) if !l.is_empty() => l.iter().collect::<Vec<_>>(),
+                                V::List(_) => return unsupported(format!("{ctx}: empty list")),
+                                one => vec![one],
+                            };
+                            for v in list {
+                                let id = match v {
+                                    V::Word(_) | V::Dot(..) => Symbol::new(render(v)),
+                                    _ => {
+                                        return unsupported(format!(
+                                            "{ctx}: identity `{}`",
+                                            render(v)
+                                        ));
+                                    }
+                                };
+                                if self.db.parts.contains(&id) {
+                                    self.duplicated(p, *at, id.as_str());
+                                } else {
+                                    self.db.parts.push(id);
+                                }
+                            }
+                            self.db.part = self.db.parts.first().cloned().unwrap_or_default();
+                        }
                         "priority_bits" => self.priority_bits = Some(small(val, &ctx)?),
                         "mpu_regions" => self.db.mpu_regions = Some(small(val, &ctx)?),
                         "gpio_reset_mode" => {
@@ -758,9 +793,7 @@ impl B {
                         "clock_solved" => {
                             for it in items(val, &ctx)? {
                                 let (k, v) = keyed(it, &ctx)?;
-                                let (plan, list) = clock(&k, v, &ctx)?;
-                                self.db.clock_apply.push((plan.name.clone(), list));
-                                self.db.clocks.push(plan);
+                                self.db.clocks.push(clock(&k, v, &ctx)?);
                             }
                         }
                         "runtime_default" => {
@@ -780,8 +813,14 @@ impl B {
         if !self.have_arch {
             self.absent_any(files, "fact base", "architecture file");
         }
-        if self.db.part.as_str().is_empty() {
-            self.absent_any(files, "fact base", "part facet");
+        match self.have_part {
+            None => self.absent_any(files, "fact base", "part facet"),
+            Some((i, at)) if self.db.parts.is_empty() => {
+                if let Some(p) = files.get(i) {
+                    self.absent(p, at, "part facet", "part", "part");
+                }
+            }
+            Some(_) => {}
         }
         self.db.level_shift = self
             .priority_bits
@@ -858,8 +897,8 @@ impl B {
         for c in &self.db.caches {
             seqs.push((c.name.to_string(), c.on.clone()));
         }
-        for (c, list) in &self.db.clock_apply {
-            seqs.extend(list.iter().map(|q| (c.to_string(), q.clone())));
+        for c in &self.db.clocks {
+            seqs.extend(c.apply.iter().map(|q| (c.name.to_string(), q.clone())));
         }
         if let Some(rc) = &self.db.reset_cause {
             fields.push(("reset_cause".into(), rc.read.clone()));
@@ -924,13 +963,6 @@ fn form_name(f: &Form) -> &'static str {
         Form::Sequence { .. } => "sequence",
         Form::Search { .. } => "search",
     }
-}
-
-/// The part identity of a facet. No 16.1b entry states it, so it is the file stem
-/// (`stm32g474` for `.../stm32g474.qzf`); a `part:` entry is refused as outside the subset.
-fn part_name(path: &str) -> String {
-    let file = path.rsplit(['/', '\\']).next().unwrap_or(path);
-    file.split('.').next().unwrap_or(file).to_owned()
 }
 
 fn name_of(v: &V, ctx: &str) -> R<Symbol> {
@@ -1017,6 +1049,7 @@ fn sequence(
     params: &[String],
     clauses: &[V],
     steps: &[Step],
+    settle: Option<u64>,
 ) -> Result<SequenceFact, String> {
     if let Some(c) = clauses.first() {
         return Err(format!("clause `{}`", render(c)));
@@ -1024,6 +1057,15 @@ fn sequence(
     let mut out = Vec::new();
     for s in steps {
         out.push(match s {
+            // `field = v;` through a field parameter (`enable(r, field)`).
+            Step::Write(E::Path(path), v)
+                if path.len() == 1 && param(&path[0], params).is_some_and(|i| i > 0) =>
+            {
+                SeqStep::WriteParam {
+                    param: param(&path[0], params).unwrap_or_default(),
+                    value: value(v, params)?,
+                }
+            }
             Step::Write(t, v) => SeqStep::Write {
                 target: target(t, params)?,
                 value: value(v, params)?,
@@ -1045,6 +1087,7 @@ fn sequence(
         name: Symbol::new(name),
         params: params.iter().map(|p| Symbol::new(p.clone())).collect(),
         steps: out,
+        settle,
     })
 }
 
@@ -1101,16 +1144,29 @@ fn value(e: &E, params: &[String]) -> Result<SeqValue, String> {
         E::Path(p) if p.len() == 1 => param(&p[0], params)
             .map(SeqValue::Param)
             .ok_or_else(|| format!("step value `{}`", p[0])),
-        E::Path(p) => Err(format!("register read `{}`", p.join("."))),
-        E::Bin(op, a, b) if op == "<<" => Ok(SeqValue::Shl(
-            Box::new(value(a, params)?),
-            Box::new(value(b, params)?),
-        )),
-        E::Bin(op, a, b) if op == "+" => Ok(SeqValue::Add(
-            Box::new(value(a, params)?),
-            Box::new(value(b, params)?),
-        )),
-        E::Bin(op, ..) | E::Un(op, _) => Err(format!("step operator `{op}`")),
+        E::Path(_) => target(e, params)
+            .map(SeqValue::Read)
+            .map_err(|_| format!("register read `{}`", render_e(e))),
+        E::Bin(op, a, b) => {
+            let (a, b) = (Box::new(value(a, params)?), Box::new(value(b, params)?));
+            match op.as_str() {
+                "<<" => Ok(SeqValue::Shl(a, b)),
+                "+" => Ok(SeqValue::Add(a, b)),
+                "*" => Ok(SeqValue::Mul(a, b)),
+                "&" => Ok(SeqValue::And(a, b)),
+                "|" => Ok(SeqValue::Or(a, b)),
+                _ => Err(format!("step operator `{op}`")),
+            }
+        }
+        E::Un(op, a) if op == "~" => Ok(SeqValue::Not(Box::new(value(a, params)?))),
+        E::Un(op, _) => Err(format!("step operator `{op}`")),
+    }
+}
+
+fn render_e(e: &E) -> String {
+    match e {
+        E::Path(p) => p.join("."),
+        _ => "expression".to_owned(),
     }
 }
 
@@ -1139,9 +1195,8 @@ fn reset_cause(val: &V, ctx: &str) -> R<Option<ResetCauseFact>> {
     }
 }
 
-/// A `clock_solved` entry and its whole `apply` list (N14-Q253: a list, or one sequence alone).
-/// The frozen `ClockPlan.apply` holds the first sequence of the list.
-fn clock(name: &str, v: &V, ctx: &str) -> R<(ClockPlan, Vec<SeqRef>)> {
+/// A `clock_solved` entry with its whole `apply` list (N14-Q253: a list, or one sequence alone).
+fn clock(name: &str, v: &V, ctx: &str) -> R<ClockPlan> {
     let (mut sysclk, mut apply, mut clocks) = (None, None, Vec::new());
     for it in items(v, ctx)? {
         let (k, v) = keyed(it, ctx)?;
@@ -1171,15 +1226,12 @@ fn clock(name: &str, v: &V, ctx: &str) -> R<(ClockPlan, Vec<SeqRef>)> {
         }
     }
     match (sysclk, apply) {
-        (Some(sysclk_hz), Some(list)) => Ok((
-            ClockPlan {
-                name: Symbol::new(name),
-                sysclk_hz,
-                apply: list[0].clone(),
-                clocks,
-            },
-            list,
-        )),
+        (Some(sysclk_hz), Some(apply)) => Ok(ClockPlan {
+            name: Symbol::new(name),
+            sysclk_hz,
+            apply,
+            clocks,
+        }),
         _ => unsupported(format!("{ctx}: `{name}` without sysclk or apply")),
     }
 }
