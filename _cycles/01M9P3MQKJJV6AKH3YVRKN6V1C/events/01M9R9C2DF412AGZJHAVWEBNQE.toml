@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9R9BRS0TGJYH5BBTEXHAJAM"
+committed = 435
+text = "WP-R findings fixes requested by Logan"
+capacity = 100
+at = "2026-12-13T18:06:50Z"
+actor = "logandapp"
+rev = 1
