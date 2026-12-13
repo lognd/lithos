@@ -75,3 +75,18 @@ Found by hand in ticket ~QG50J2N. `grimble check` reported no error for any of t
    comment to grimble. Want: first-class `planned` on verified_by that errors once the target exists.
 Earlier, still relevant (batch 6): false [verified] in grimble trace; VMOD002 ignores system_spec;
 SYS013 misses type-only imports; use-case check gaps.
+
+## Batch 10 (2026-12-13), grimble timeout and memory (frob 0.533.4-dev+2f912b87c, grimble 0.533.4+2f912b87c)
+Machine: low-memory Windows 11 laptop; agents run one cargo/frob command at a time, `cargo -j 2`.
+1. grimble as frob's sibling hits `sibling_timeout_secs = 120` on this repo: `frob check` (and the
+   check inside `frob land`) waits the full bound, then reports SIB001 and, with
+   `fail_on_unresolved = "never"`, passes. A timeout is indistinguishable from a clean run in the
+   exit code. Want: the timeout named in the summary line, and an incremental or cached grimble run
+   so a one-ticket diff does not re-check the whole model.
+2. grimble's memory peak competes with cargo on this machine: a grimble check started while a
+   `cargo test -j 2` runs pushes the box into swap, and both slow by minutes. Agents had to
+   serialize every grimble, frob and cargo command by hand. Want: a stated memory bound, a
+   `--jobs` / low-memory knob, and streaming of the ~8.8 MB JSON (batch 6 item 1) instead of
+   building it whole.
+3. A timed-out sibling leaves no partial output or log path to read, so there is no way to tell
+   which model or rule was slow. Want: the sibling's stderr tail and elapsed time per phase.
