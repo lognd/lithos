@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PM9A9WVQ1NAHFWB6Q0CEMT"
+committed = 279
+text = "owner-requested design note on math kernels, dispatched 2026-12-12"
+capacity = 100
+at = "2026-12-13T02:39:14Z"
+actor = "logandapp"
+rev = 1
