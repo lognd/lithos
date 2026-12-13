@@ -2,7 +2,8 @@
 id = "01M9PJANY37RPPNAYSXD5YA5NX"
 title = "Spec: delegated design decider rules on open_questions.md (r2), registry rows and normative text"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
