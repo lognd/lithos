@@ -2,7 +2,8 @@
 id = "01M9QCPVRT1GBAXK487W8M4QBE"
 title = "Slice 2 plan: Blinky from .qz source through the slice-1 back end (plan, spec rows, models)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
