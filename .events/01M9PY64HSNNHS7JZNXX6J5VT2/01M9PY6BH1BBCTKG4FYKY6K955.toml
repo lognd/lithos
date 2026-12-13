@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/X6J5VT2; scope: docs/spec/*.md, docs/spec/cuprite/*.md, docs/spec/fluorite/*.md, docs/spec/galena/*.md, docs/spec/hematite/*.md, docs/spec/hematite/fixtures/**, docs/spec/lithos/*.md, docs/spec/lithos/0*/**, docs/spec/lithos/1*/**, docs/spec/quartzite/*.md, docs/spec/quartzite/0*/**, docs/README.md, docs/spec_review/X6J5VT2/**; ttl 7200s"
+at = "2026-12-13T05:32:10Z"
+actor = "logandapp"
+rev = 1

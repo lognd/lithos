@@ -2,7 +2,7 @@
 id = "01M9PY64HSNNHS7JZNXX6J5VT2"
 title = "Spec edits: numerics, timing and overnight decisions"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
