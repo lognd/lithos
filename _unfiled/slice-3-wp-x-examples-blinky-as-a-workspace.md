@@ -2,7 +2,7 @@
 id = "01M9R24F8372HS9P00XE6ANC51"
 title = "Slice 3 WP-X: examples/blinky as a workspace"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
