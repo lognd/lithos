@@ -2,7 +2,7 @@
 id = "01M9PPT3WVJVW4YTCESKXR4JE0"
 title = "board_study: update BoardRepo recon with second batch"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-13T03:23:13Z"
