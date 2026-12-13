@@ -120,9 +120,9 @@ Every design question this chapter once left open is decided below, or cut to a 
 | N14-C75 module ports | instance roles are parent members `<inst>.<port>.<role>`; no `inst` binding list | v0 | instance binding was unstated | [7.3](7_3_board_model.md) |
 | N14-C76 waiting | the remaining board-study groups (v0.5 / v1 / no change) | v0.5 / v1 | none blocks an ordinary MCU board | [7.21](7_21_v0_cut_and_tiers.md) |
 
-## Board-study re-check (N14-C77..C85)
+## Board-study re-check (N14-C77..C85, proposed)
 
-Rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`), registered in [DECISIONS.md](../DECISIONS.md#n14-c77) under these ids.
+Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
 
 | Item | Decision | Tier | Rationale | Rule in |
 |---|---|---|---|---|
