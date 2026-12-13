@@ -1,0 +1,99 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:24:21Z"
+digest = "73cd66a852bd1fec30d0cc5a41e3b98befba1e8284cacedfeaf24a570980a35c"
+exit_code = 0
+head = "4fed01e49332b04e22582d2c73c9f269e49e41d5"
+inline = '''
+
+running 3 tests
+test expm::tests::tail_bounds_the_series ... ok
+test iv::tests::floor_and_ceil_at_p_bits ... ok
+test constants::tests::unknown_and_missing_keys_refused ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test version_is_copy_and_comparable ... ok
+test profile_from_str_accepts_both_spellings_only_for_v1 ... ok
+test profile_version_bytes_and_short_form ... ok
+test constants_is_one_static ... ok
+test constants_are_the_spec_table ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test mat_shape_is_checked ... ok
+test non_square_panics - should panic ... ok
+test squaring_count_follows_theta_13 ... ok
+test pade_13_matches_higham ... ok
+test zero_matrix_is_exact_identity ... ok
+test exp_one_encloses_e ... ok
+test nilpotent_is_enclosed ... ok
+test exp_ten_encloses_with_squaring ... ok
+test rotation_by_pi_is_minus_identity ... ok
+test exp_minus_three_diag ... ok
+test endpoints_have_at_most_prec_bits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+
+running 6 tests
+test complete_record_passes ... ok
+test every_missing_field_in_record_order ... ok
+test missing_field_code_is_never_bare ... ok
+test missing_libm_is_t50805 ... ok
+test relaxed_values_are_present_not_missing ... ok
+test empty_libm_is_missing ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test golden_corpus_is_bit_identical ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+
+running 14 tests
+test bisection_unbracketed_is_refused ... ok
+test bisection_decreasing_and_exact_hit ... ok
+test interpolate_knot_is_a_point ... ok
+test quantile_uniform_is_exact ... ok
+test bisection_indeterminate_midpoint_stops ... ok
+test interpolate_lipschitz_bound ... ok
+test quantile_truncated_uniform ... ok
+test interpolate_curvature_bound ... ok
+test bisection_step_count_is_the_bound ... ok
+test interpolate_refusals ... ok
+test quantile_refusals ... ok
+test table_keeps_its_method ... ok
+test table_shape_refusals ... ok
+test bisection_encloses_sqrt2_at_2_pow_minus_64 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src\lib.rs (target\debug\deps\regolith_profile-2d65065c09bdaa6b.exe)
+     Running tests\constants.rs (target\debug\deps\constants-6e83bad6112f3679.exe)
+     Running tests\expm.rs (target\debug\deps\expm-95ca753dd21c5a86.exe)
+     Running tests\fp_env.rs (target\debug\deps\fp_env-2758e4d4275981fe.exe)
+     Running tests\golden.rs (target\debug\deps\golden-8c3e4ead198afa0f.exe)
+     Running tests\routines.rs (target\debug\deps\routines-b6af1f0e716a27a3.exe)
+   Doc-tests regolith_profile
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-profile --locked"
+size = 3065
+status = "measured"
+at = "2026-12-13T00:24:21Z"
+actor = "logandapp"
+rev = 1
