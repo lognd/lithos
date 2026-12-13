@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QJ3ZZC2F0CZQ68MMVX70PM"
+committed = 332
+text = "follow-up of WP-D findings (~MEQPQZ0)"
+capacity = 100
+at = "2026-12-13T11:20:39Z"
+actor = "logandapp"
+rev = 1
