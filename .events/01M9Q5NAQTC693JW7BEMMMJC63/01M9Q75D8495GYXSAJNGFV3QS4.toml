@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T08:09:00Z"
+digest = "3990d4986f3c82a1060e04dcf5494b2a1e3157d7fdc0e84cc7e5035947611b5a"
+exit_code = 0
+head = "7d43e348e878487b05b082b922c44396f2a93f2f"
+inline = """
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/layer_lint.py --no-cargo --model design/model.grmb"
+size = 12
+status = "measured"
+at = "2026-12-13T08:09:00Z"
+actor = "logandapp"
+rev = 1
