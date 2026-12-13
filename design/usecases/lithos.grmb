@@ -10,6 +10,10 @@ part of lithos;
 /// Evidence: `python -I tools/verify_links.py` checks every selector. A conformance case cited here exists;
 /// no lithos binary runs it yet (lithos-cli is a stub), so a citation is not a pass. `// planned:` marks a
 /// selector whose test or full case does not exist yet (stub cases have no inputs).
+/// Design pass ~X0D7M2F: the steps here are not bound to a node (`in node`), unlike cuprite and quartzite. Tried and
+/// reverted: with every step of the model bound, grimble 0.533.4 turns SYS016 from unresolved into an error for each
+/// of the 207 crate-dependency flows of model.grmb that no scenario step exercises (a flow there is a 14.2.2 edge,
+/// not a behaviour).
 system lithos_product;
 
 system lithos_product {
@@ -558,6 +562,7 @@ scenario join_the_slice_ledger realizes designer.join_ledger {
   verified_by "conformance/cuprite/C53110_board_declaration_missing/expect.toml" for designer.runs_check.board_refused;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00106_store_ref_missing/expect.toml" for designer.runs_check.store_ref_missing;
+  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml" for designer.runs_check.lock_conflict_markers;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_derive.lock_busy;

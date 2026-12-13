@@ -1,0 +1,224 @@
+grimble = "2";
+part of lithos;
+
+// Code model of the own toolchain (quartzite 29.5, decisions N14-Q221, N14-L399; lithos 14.1.2, 14.4 IC-LIR
+// and IC-OBJ; steps T0 to T4 of docs/notes/toolchain_design.md section 5). It refines the one
+// `quartzite.quartzite` group node of model.grmb into the members of the group. These nodes carry no
+// `attr crate`, so tools/layer_lint.py does not read them (the 14.2.2 fence has one `quartzite` record),
+// and no `owns`: five of the nine member crates do not exist yet, and the regolith flows of model.grmb
+// end at the group node. When T23 creates a crate, its node here gets `owns` and the kernel flows it
+// reads; until then SYS013 judges the group node only.
+// Vocabulary: a flow is one of the three fixed contracts of 29.5 (`LIR@1`, `Obj@1`, image plus
+// annotation), an `mc` table, or a request of the `qz` driver. A claim is a rule of 29.5 that is a
+// statement about who may hand what to whom; the other rules (LV, LI, OB, LK, AN, MC) are vmodel rows
+// of requirements.grmb, since they are judged by tests, not by the shape of the graph.
+// Contracts IC-LIR and IC-OBJ are not declared: a contract needs a bound item (`shape`) and 14.4 holds
+// no Rust block for either yet (the signatures are owed before backend code).
+
+namespace toolchain {
+  /// `quartzite-emit` `cc(<pin>)` backend: `LIR@1 -> Obj@1` through C99 and a pinned C compiler. A test
+  /// oracle only in v0 (29 stage 7); no user build runs it.
+  node cc_oracle : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "quartzite-emit";
+    attr rules = ["LI5", "OB1", "OB2", "OB3", "OB4", "OB5", "OB6"];
+    attr stage = "7";
+    attr step = "T1";
+    attr task = "T23";
+  }
+
+  /// `qz`: the driver of `qz build` and `qz flash`. Orders the stages, opens every file through lithos-io
+  /// (the functions of IC-LIR and IC-OBJ open none), prints the records.
+  node driver : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "qz";
+    attr task = "T21, T23";
+  }
+
+  /// `quartzite-flash`: writes the linked image through the debug probe (SWD at T1, serial bootloader at T2)
+  /// and verifies by read-back; `M00114 flash_failed`, `M00127 flash_port_unsupported`.
+  node flash : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "quartzite-flash";
+    attr step = "T1";
+    attr task = "T23";
+  }
+
+  /// `quartzite-link`, stage 8: static link (LK1), roots and reachability (LK2), layout from the region
+  /// tables of 24.1a with no link script (LK3, LK4), veneers (LK5), the image writers (ELF, Intel HEX, raw
+  /// binary, `.map`; LK6), the annotation record (29.5.3, AN1), foreign ELF import into `Obj@1`
+  /// (`Q84423 extern_relocation_unsupported`), the DWARF line table (29.5.5).
+  node link : trusted {
+    kind component;
+    clearance Internal;
+    attr ic = ["IC-OBJ"];
+    attr member = "quartzite-link";
+    attr rules = ["LK1", "LK2", "LK3", "LK4", "LK5", "LK6", "LK7", "AN1"];
+    attr stage = "8";
+    attr step = "T0 (link cases), T1";
+    attr task = "T23";
+  }
+
+  /// `quartzite-mc`: one instruction table per instruction set (Thumb for ARMv6-M and ARMv7E-M with FPv4-SP;
+  /// AVR). It drives the encoder, the stage 9 decoder and the cycle rows of 21.3.
+  node mc : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "quartzite-mc";
+    attr rules = ["MC1", "MC2", "MC3", "MC4"];
+    attr step = "T0 (vectors), T1 (Thumb), T2 (AVR decode and cycles)";
+    attr task = "T23";
+  }
+
+  /// `quartzite-mid`, stages 3-6: the one producer of `LIR@1`. Exports the text form (parse, print; LV10),
+  /// the verifier (LV1 to LV9) and the reference interpreter (LI1 to LI4), which is the meaning of `LIR@1`.
+  node mid : trusted {
+    kind component;
+    clearance Internal;
+    attr ic = ["IC-LIR"];
+    attr member = "quartzite-mid";
+    attr rules = ["LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7", "LV8", "LV9", "LV10", "LI1",
+        "LI2", "LI3", "LI4"];
+    attr stage = "3-6";
+    attr step = "T0";
+    attr task = "T22, T23";
+  }
+
+  /// `quartzite-native`, stage 7: `native(<arch>)`, first-party instruction selection, register allocation
+  /// and encoding from the `mc` tables. The backend of every user build. Thumb for the G4 part at T1,
+  /// the ARMv6-M subset at T2, AVR at T3.
+  node native : trusted {
+    kind component;
+    clearance Internal;
+    attr ic = ["IC-OBJ"];
+    attr member = "quartzite-native";
+    attr rules = ["LI5", "OB1", "OB2", "OB3", "OB4", "OB5", "OB6"];
+    attr stage = "7";
+    attr step = "T1, T2, T3";
+    attr task = "T23";
+  }
+
+  /// `quartzite-rt` (MIT-0): startup and the vector table, generated as `LIR@1` (the vector table a `data`
+  /// item of kind `vectors`; stack pointer and mask through the intrinsics), and the helpers (integer
+  /// division, wide multiply and shift, block copy and fill, soft float): first-party `std` laws lowered
+  /// like any other code (29.5.5).
+  node rt : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "quartzite-rt";
+    attr step = "T1 (startup), T2 (helpers, soft float)";
+    attr task = "T23";
+  }
+
+  /// `quartzite-emit`, stage 9: the binary verifier. Reads the image and its annotation, decodes each block
+  /// with the `mc` table (AN3), re-reads each frame (AN4), uses the record's bounds, call targets and
+  /// ranges (AN5), refuses an unprovenanced byte (`Q94421 image_object_unprovenanced`, AN2). Also the sim
+  /// image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`.
+  node verify : trusted {
+    kind component;
+    clearance Internal;
+    attr member = "quartzite-emit";
+    attr rules = ["AN2", "AN3", "AN4", "AN5"];
+    attr stage = "9";
+    attr step = "T1";
+    attr task = "T23";
+  }
+}
+
+/// The image and its annotation record (29.5.3): all that stage 9 reads.
+flow image_link_to_verify : toolchain.link -> toolchain.verify {
+  label Internal;
+}
+
+/// `LIR@1` units to the test oracle (IC-LIR).
+flow lir_mid_to_cc : toolchain.mid -> toolchain.cc_oracle {
+  label Internal;
+}
+
+/// `LIR@1` units: one per context, verified before any backend runs (29.5.1, IC-LIR).
+flow lir_mid_to_native : toolchain.mid -> toolchain.native {
+  label Internal;
+}
+
+/// The startup unit and the helper unit as `LIR@1` (29.5.5): they pass the same verifier and backend.
+flow lir_rt_to_mid : toolchain.rt -> toolchain.mid {
+  label Internal;
+}
+
+/// `Obj@1` from the test-only `cc` backend: the same record the native backend writes (IC-OBJ).
+flow obj_cc_to_link : toolchain.cc_oracle -> toolchain.link {
+  label Internal;
+}
+
+/// `Obj@1`, one record per unit (29.5.2, IC-OBJ).
+flow obj_native_to_link : toolchain.native -> toolchain.link {
+  label Internal;
+}
+
+/// `qz flash`: the built image and the probe request.
+flow request_driver_to_flash : toolchain.driver -> toolchain.flash {
+  label Internal;
+}
+
+/// `qz build`: the bound program of stages 0-2 and the build request (variant, `--release`).
+flow request_driver_to_mid : toolchain.driver -> toolchain.mid {
+  label Internal;
+}
+
+/// The relocation kinds and the veneer encodings of the architecture's table (OB5, LK5).
+flow table_mc_to_link : toolchain.mc -> toolchain.link {
+  label Internal;
+}
+
+/// The encoder rows (MC1).
+flow table_mc_to_native : toolchain.mc -> toolchain.native {
+  label Internal;
+}
+
+/// The decoder rows and the cycle rows (MC2, AN3, 21.3).
+flow table_mc_to_verify : toolchain.mc -> toolchain.verify {
+  label Internal;
+}
+
+// AN1 (stage 9 never learns which backend ran), "a unit reaches the linker only as `Obj@1`" and "startup
+// and helpers reach an image only as `LIR@1`" are not claims here: `noflow` is transitive (CLAIM001 follows
+// declared flow paths), and each of them is a statement about one hop. They are vmodel rows (sd_obj,
+// sd_annotation, c_t23_rt in requirements.grmb).
+
+/// The oracle is independent of the backend it judges (LI5, MC3): neither backend hands data to the other.
+claim oracle_cc_independent_of_native {
+  noflow toolchain.cc_oracle -> toolchain.native;
+}
+
+claim oracle_native_independent_of_cc {
+  noflow toolchain.native -> toolchain.cc_oracle;
+}
+
+/// 29 stage order: the stages are forward only; no later stage hands data to an earlier one.
+claim stage_link_not_back_to_mid {
+  noflow toolchain.link -> toolchain.mid;
+}
+
+claim stage_link_not_back_to_native {
+  noflow toolchain.link -> toolchain.native;
+}
+
+claim stage_native_not_back_to_mid {
+  noflow toolchain.native -> toolchain.mid;
+}
+
+claim stage_verify_not_back_to_link {
+  noflow toolchain.verify -> toolchain.link;
+}
+
+claim stage_verify_not_back_to_native {
+  noflow toolchain.verify -> toolchain.native;
+}
+
+/// MC3: the tables depend on no stage; encoder, decoder and cycle rows are data every stage reads.
+claim table_reads_no_stage {
+  noflow toolchain.mid -> toolchain.mc;
+}
