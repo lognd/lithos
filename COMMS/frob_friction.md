@@ -52,3 +52,8 @@ No channel to the frob session yet (Remote Control is off here).
 4. SYS013 misses type-only imports, so an illegal crate edge passes.
 5. Use cases: no check for per-outcome tests, missing test files outside requirements, or
    whether cited evidence is a test.
+
+## Batch 7 (2026-12-12)
+1. A lease on a directory that exists only on the ticket branch warns it locks nothing;
+   `frob ticket update <id> --label creates:<dir>` then refuses with only a usage line.
+2. A broad lease (docs/spec_review) from one paused ticket blocks landing another (SCOPE001).
