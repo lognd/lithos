@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T05:23:35Z"
+digest = "423eb5a26950c08a558fe6c8269880f6382ddb86aa6774237057fc2fbdec943e"
+head = "5d6582acd497e8ad9f41c1c77b1bd21b50ca7d6a"
+provider = "file"
+ref = "docs/spec_review/DAGZFH1/ROWS.md"
+size = 11344
+status = "measured"
+at = "2026-12-13T05:23:35Z"
+actor = "logandapp"
+rev = 1
