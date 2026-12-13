@@ -4,7 +4,8 @@ title = "Models: classify grimble check findings, fix model defects, planned mar
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-13T02:29:09Z"
-updated = "2026-12-13T02:29:09Z"
+updated = "2026-12-13T02:29:18Z"
 +++
