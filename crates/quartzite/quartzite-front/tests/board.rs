@@ -158,3 +158,23 @@ fn the_board_fact_base_resolves_its_use_line() {
     assert_eq!(tir.uses()[0].alias.as_str(), "board");
     assert_eq!(tir.uses()[0].carry, 0);
 }
+
+/// N14-Q256: a carry's MCU identity matches a facet only when the facet states that identity; a
+/// sibling package whose name starts with the same family (`ret6` against the `ceu6` facet) is
+/// `Q07009 hardware_absent`, not a file-name match.
+#[test]
+fn a_carry_identity_the_facet_does_not_state_is_q07009() {
+    let text = std::fs::read_to_string(repo(BOARD)).expect("the fixture carry");
+    let mut c = carry();
+    let parts = text
+        .lines()
+        .find_map(|l| l.strip_prefix("parts: "))
+        .expect("a parts line")
+        .replace("stm32g474ceu6", "stm32g474ret6");
+    let v = regolith_carry::Value::parse(&parts).expect("a value");
+    let mut values = c.values().expect("values").clone();
+    values.insert("parts", v);
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    assert_eq!(user_codes(bind(&c).expect_err("absent")), ["Q07009"]);
+}

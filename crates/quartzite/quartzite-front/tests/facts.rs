@@ -418,10 +418,10 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
             within_s: Exact::ratio(1, 500).expect("2ms")
         }
     );
-    // Not in the step subset of IC-QZ (a register read and `&`, `|`, `~`, `*`; a field passed as a
-    // parameter): not answered, never answered wrong. Reported as an IC-QZ gap by ~DPN59TS.
-    assert!(db.sequence(&s("GPIO_V2"), &s("mode_output")).is_none());
-    assert!(db.sequence(&s("RCC_G4"), &s("enable")).is_none());
+    // A register read and `&`, `|`, `~`, `*`, and a field passed as a parameter, are in the step
+    // subset since the IC-QZ bump ~QN4FGE8 (gap reported by ~DPN59TS); see the test below.
+    assert!(db.sequence(&s("GPIO_V2"), &s("mode_output")).is_some());
+    assert!(db.sequence(&s("RCC_G4"), &s("enable")).is_some());
 
     // Caches, reset cause, the solved clock, the runtime default.
     assert_eq!(
@@ -446,7 +446,7 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
     );
     let plan = db.clock_plan(&hz(170_000_000)).expect("run_170mhz");
     assert_eq!(plan.name, s("run_170mhz"));
-    assert_eq!(plan.apply.peripheral, s("rcc"));
+    assert_eq!(plan.apply[0].peripheral, s("rcc"));
     let timer = plan
         .clocks
         .iter()
@@ -512,6 +512,145 @@ fn a_reference_no_file_states_is_hardware_absent() {
     match compile(&files) {
         Err(FrontFailure::User(d)) => {
             assert!(d.iter().all(|d| d.code().to_string() == "Q07009"), "{d:?}");
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// Ticket ~QN4FGE8 (IC-QZ bump for N14-Q253, N14-Q254, N14-Q256): the whole `apply` list, the
+/// settle count, the divider table and the read-modify-write and field-parameter sequences are
+/// answered by the public queries.
+#[test]
+#[allow(clippy::too_many_lines)] // one block per gap the bump closes
+fn the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence() {
+    let db = g4();
+    let plan = db.clock_plan(&hz(170_000_000)).expect("run_170mhz");
+    assert_eq!(
+        plan.apply,
+        vec![
+            sref("rcc", "ahb_div2"),
+            sref("pwr", "boost_on"),
+            sref("flash_if", "latency_4ws"),
+            sref("rcc", "sysclk_pll_170"),
+            sref("rcc", "ahb_div1"),
+        ]
+    );
+    let pll = db
+        .sequence(&s("RCC_G4"), &s("sysclk_pll_170"))
+        .expect("sysclk_pll_170");
+    assert_eq!(pll.settle, Some(170));
+    assert_eq!(pll.steps.len(), 9);
+    assert_eq!(
+        db.sequence(&s("RCC_G4"), &s("ahb_div2"))
+            .expect("ahb_div2")
+            .settle,
+        None
+    );
+
+    let d = db
+        .divide(&s("IWDG_V1"), &s("prescaler"))
+        .expect("the prescaler divide");
+    assert_eq!((d.reg.clone(), d.field.clone()), (s("PR"), s("PR")));
+    assert_eq!(d.by, vec![4, 8, 16, 32, 64, 128, 256, 256]);
+    assert!(db.divide(&s("IWDG_V1"), &s("reload")).is_none());
+
+    // rcc_g4.qzp `enable(r, field) { steps { field = true; } }`.
+    let en = db.sequence(&s("RCC_G4"), &s("enable")).expect("enable");
+    assert_eq!(en.params, vec![s("r"), s("field")]);
+    assert_eq!(
+        en.steps,
+        vec![SeqStep::WriteParam {
+            param: 1,
+            value: SeqValue::Bool(true)
+        }]
+    );
+
+    // gpio_v2.qzp: the read-modify-writes of MODER.
+    let b = Box::new;
+    let moder = || SeqTarget {
+        param: 0,
+        reg: s("MODER"),
+        field: None,
+    };
+    let at = |k: u64| {
+        SeqValue::Shl(
+            b(SeqValue::Int(k)),
+            b(SeqValue::Mul(b(SeqValue::Int(2)), b(SeqValue::Param(1)))),
+        )
+    };
+    let mo = db
+        .sequence(&s("GPIO_V2"), &s("mode_output"))
+        .expect("mode_output");
+    assert_eq!(
+        mo.steps,
+        vec![SeqStep::Write {
+            target: moder(),
+            value: SeqValue::Or(
+                b(SeqValue::And(
+                    b(SeqValue::Read(moder())),
+                    b(SeqValue::Not(b(at(0b11))))
+                )),
+                b(at(0b01))
+            )
+        }]
+    );
+    let ma = db
+        .sequence(&s("GPIO_V2"), &s("mode_analog"))
+        .expect("mode_analog");
+    assert_eq!(
+        ma.steps,
+        vec![SeqStep::Write {
+            target: moder(),
+            value: SeqValue::Or(b(SeqValue::Read(moder())), b(at(0b11)))
+        }]
+    );
+
+    // Every sequence of every g4 block file is answered: none is refused any more.
+    for (block, names) in [
+        (
+            "RCC_G4",
+            &["enable", "ahb_div2", "sysclk_pll_170", "ahb_div1"][..],
+        ),
+        (
+            "GPIO_V2",
+            &["mode_output", "mode_analog", "set", "clear"][..],
+        ),
+        ("PWR_G4", &["boost_on"][..]),
+        ("FLASH_G4", &["art_i_on", "art_d_on", "latency_4ws"][..]),
+    ] {
+        for n in names {
+            assert!(db.sequence(&s(block), &s(n)).is_some(), "{block}.{n}");
+        }
+    }
+}
+
+/// N14-Q256: the facet states the part identities it is for; `part` is the first.
+#[test]
+fn the_facet_states_its_part_identity() {
+    let db = g4();
+    assert_eq!(db.part(), &s("lib.st.stm32g474ceu6"));
+    assert!(db.is_for(&s("lib.st.stm32g474ceu6")));
+    assert!(!db.is_for(&s("lib.st.stm32g474ret6")));
+    assert!(!db.is_for(&s("stm32g474")));
+
+    // Without the entry the facet names no part: `Q07009 hardware_absent`.
+    let mut files = read(&blinky_fact_paths());
+    for (p, bytes) in &mut files {
+        if p.ends_with(".qzf") {
+            let text = String::from_utf8(bytes.clone()).expect("ASCII");
+            let kept: Vec<&str> = text.lines().filter(|l| !l.starts_with("part:")).collect();
+            assert_ne!(
+                kept.len(),
+                text.lines().count(),
+                "the facet has a part line"
+            );
+            *bytes = kept.join("\n").into_bytes();
+        }
+    }
+    match compile(&files) {
+        Err(FrontFailure::User(d)) => {
+            assert_eq!(d.len(), 1, "{d:?}");
+            assert_eq!(d[0].code().to_string(), "Q07009");
         }
         other => panic!("{other:?}"),
     }

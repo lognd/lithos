@@ -211,7 +211,13 @@ fn seq_value(v: &SeqValue, bit: u64) -> Option<u64> {
     match v {
         SeqValue::Int(n) => Some(*n),
         SeqValue::Param(1) => Some(bit),
-        SeqValue::Param(_) | SeqValue::Bool(_) => None,
+        SeqValue::Param(_)
+        | SeqValue::Bool(_)
+        | SeqValue::Mul(..)
+        | SeqValue::And(..)
+        | SeqValue::Or(..)
+        | SeqValue::Not(_)
+        | SeqValue::Read(_) => None,
         SeqValue::Shl(a, b) => {
             let (a, b) = (seq_value(a, bit)?, seq_value(b, bit)?);
             let b = u32::try_from(b).ok().filter(|b| *b < 64)?;
