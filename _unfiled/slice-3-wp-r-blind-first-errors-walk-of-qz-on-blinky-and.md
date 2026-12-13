@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T17:42:48Z"
-updated = "2026-12-13T17:48:41Z"
+updated = "2026-12-13T17:59:34Z"
 labels = ["creates:docs/spec_review/04Y1TJR/**"]
 scope = ["docs/spec_review/04Y1TJR/**", "changelog.d/**"]
 
