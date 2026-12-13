@@ -2,7 +2,7 @@
 id = "01M9PNFH0F4C5R8S02ERD44SPW"
 title = "board_study: upstream firmware survey vs quartzite (FIRMWARE.md)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
