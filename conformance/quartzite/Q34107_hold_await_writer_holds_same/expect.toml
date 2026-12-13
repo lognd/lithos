@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34107"
+slug = "hold_await_writer_holds_same"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:25"
+message_contains = ["flag", "cfg"]
+witness = {}
+[accept]
+allow = []

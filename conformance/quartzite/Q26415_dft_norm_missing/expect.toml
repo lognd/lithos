@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26415"
+slug = "dft_norm_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:14"
+message_contains = ["norm"]
+witness = {}
+[accept]
+allow = []

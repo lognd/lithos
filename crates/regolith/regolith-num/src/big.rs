@@ -1,7 +1,7 @@
 //! Private arbitrary-precision integers: little-endian `u32` limbs, pure Rust, no unsafe.
 //!
 //! Results are a function of the values alone (limb width never shows, lithos 4.2). Division is
-//! binary shift-subtract and gcd is binary (Stein): simple and exact, fast enough for kernel sizes.
+//! limb-based long division (Knuth Algorithm D) and gcd is binary (Stein); both exact.
 
 use std::cmp::Ordering;
 
@@ -42,6 +42,7 @@ impl Nat {
         }
     }
 
+    #[cfg(test)]
     fn bit(&self, i: u64) -> bool {
         let limb = usize::try_from(i / 32).unwrap_or(usize::MAX);
         self.0.get(limb).is_some_and(|l| (l >> (i % 32)) & 1 == 1)
@@ -188,6 +189,93 @@ impl Nat {
             let (q, r) = self.divrem_small(d.0[0]);
             return (q, Nat::from_u64(u64::from(r)));
         }
+        self.divrem_knuth(d)
+    }
+
+    /// Limb-based long division (Knuth TAOCP vol 2, 4.3.1, Algorithm D); `d` has >= 2 limbs and
+    /// `self >= d`.
+    fn divrem_knuth(&self, d: &Nat) -> (Nat, Nat) {
+        const B: u64 = 1 << 32;
+        // D1: normalise so the top divisor limb has its high bit set.
+        let s = d.0[d.0.len() - 1].leading_zeros();
+        let v = d.shl(u64::from(s)).0;
+        let mut u = self.shl(u64::from(s)).0;
+        let n = v.len();
+        if u.len() == self.0.len() {
+            u.push(0);
+        }
+        let m = u.len() - n - 1;
+        let mut q = vec![0u32; m + 1];
+        let vtop = u64::from(v[n - 1]);
+        let vnext = u64::from(v[n - 2]);
+        for j in (0..=m).rev() {
+            // D3: estimate qhat from the top two limbs, correct with the third.
+            let num = (u64::from(u[j + n]) << 32) | u64::from(u[j + n - 1]);
+            let mut qhat = num / vtop;
+            let mut rhat = num % vtop;
+            while qhat >= B || qhat * vnext > ((rhat << 32) | u64::from(u[j + n - 2])) {
+                qhat -= 1;
+                rhat += vtop;
+                if rhat >= B {
+                    break;
+                }
+            }
+            // D4: multiply and subtract.
+            let mut borrow = 0i64;
+            let mut carry = 0u64;
+            for i in 0..n {
+                let p = qhat * u64::from(v[i]) + carry;
+                carry = p >> 32;
+                #[allow(clippy::cast_possible_wrap)]
+                let t = i64::from(u[i + j]) - borrow - (p & 0xffff_ffff) as i64;
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                {
+                    u[i + j] = t as u32;
+                }
+                borrow = i64::from(t < 0);
+            }
+            #[allow(clippy::cast_possible_wrap)]
+            let t = i64::from(u[j + n]) - borrow - carry as i64;
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            {
+                u[j + n] = t as u32;
+            }
+            // D5/D6: qhat was one too large at most; add back.
+            if t < 0 {
+                qhat -= 1;
+                let mut c = 0u64;
+                for i in 0..n {
+                    let s2 = u64::from(u[i + j]) + u64::from(v[i]) + c;
+                    #[allow(clippy::cast_possible_truncation)]
+                    {
+                        u[i + j] = s2 as u32;
+                    }
+                    c = s2 >> 32;
+                }
+                #[allow(clippy::cast_possible_truncation)]
+                {
+                    u[j + n] = u[j + n].wrapping_add(c as u32);
+                }
+            }
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                q[j] = qhat as u32;
+            }
+        }
+        // D8: unnormalise the remainder.
+        u.truncate(n);
+        let mut r = Nat(u);
+        r.trim();
+        let r = r.shr(u64::from(s));
+        let mut q = Nat(q);
+        q.trim();
+        (q, r)
+    }
+
+    /// The original bit-serial shift-subtract division, kept as the differential-test oracle.
+    #[cfg(test)]
+    fn divrem_bitserial(&self, d: &Nat) -> (Nat, Nat) {
+        assert!(!d.is_zero(), "division by zero");
         let mut q = Nat::zero();
         let mut r = Nat::zero();
         let mut i = self.bit_len();
@@ -446,5 +534,88 @@ mod tests {
         assert_eq!(Int::from_i64(-7).div_floor(&n("2")), Int::from_i64(-4));
         assert_eq!(Int::from_i64(-7).div_ceil(&n("2")), Int::from_i64(-3));
         assert_eq!(Int::from_i64(7).div_ceil(&n("2")), Int::from_i64(4));
+    }
+
+    /// Deterministic xorshift64* so the property test needs no dev-dependency.
+    struct Rng(u64);
+
+    impl Rng {
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 >> 12;
+            self.0 ^= self.0 << 25;
+            self.0 ^= self.0 >> 27;
+            self.0.wrapping_mul(0x2545_f491_4f6c_dd1d)
+        }
+
+        /// A limb biased toward the edge values that trip qhat estimation and add-back.
+        #[allow(clippy::cast_possible_truncation)]
+        fn limb(&mut self) -> u32 {
+            match self.next() % 8 {
+                0 => 0,
+                1 => u32::MAX,
+                2 => 0x8000_0000,
+                3 => 0x7fff_ffff,
+                4 => 1,
+                _ => self.next() as u32,
+            }
+        }
+
+        fn nat(&mut self, max_limbs: u64) -> Nat {
+            let len = usize::try_from(self.next() % (max_limbs + 1)).expect("small");
+            let mut v: Vec<u32> = (0..len).map(|_| self.limb()).collect();
+            if self.next().is_multiple_of(4)
+                && let Some(top) = v.last_mut()
+            {
+                *top >>= self.next() % 32;
+            }
+            let mut out = Nat(v);
+            out.trim();
+            out
+        }
+    }
+
+    fn check_div(a: &Nat, d: &Nat) {
+        let fast = a.divrem(d);
+        let slow = a.divrem_bitserial(d);
+        assert_eq!(fast, slow, "divrem mismatch for {a:?} / {d:?}");
+        assert!(fast.1 < *d);
+        assert_eq!(fast.0.mul(d).add(&fast.1), *a);
+    }
+
+    #[test]
+    fn divrem_matches_bitserial_oracle() {
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+        for _ in 0..4_000 {
+            let a = rng.nat(10);
+            let d = rng.nat(6);
+            if d.is_zero() {
+                continue;
+            }
+            check_div(&a, &d);
+            // Products plus a small offset exercise exact and near-exact quotients.
+            let q = rng.nat(5);
+            check_div(&q.mul(&d), &d);
+            if !d.is_one() {
+                check_div(&q.mul(&d).add(&d.sub(&Nat::from_u64(1))), &d);
+            }
+        }
+    }
+
+    #[test]
+    fn divrem_add_back_cases() {
+        // Classic Algorithm D step D6 triggers (Hacker's Delight divmnu tests, 32-bit limbs).
+        let cases: [(&[u32], &[u32]); 4] = [
+            (&[0, 0, 0x8000, 0x7fff], &[1, 0, 0x8000]),
+            (&[0, 0xfffe, 0, 0x8000], &[0xffff, 0x8000]),
+            (&[0, 0, 0x8000_0000, 0x7fff_ffff], &[1, 0, 0x8000_0000]),
+            (&[3, 0, 0x8000_0000], &[1, 0, 0x2000_0000]),
+        ];
+        for (a, d) in cases {
+            let mut a = Nat(a.to_vec());
+            a.trim();
+            let mut d = Nat(d.to_vec());
+            d.trim();
+            check_div(&a, &d);
+        }
     }
 }

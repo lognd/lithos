@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26001"
+slug = "lti_domain_mixed"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:15"
+message_contains = ["s-domain", "z-domain"]
+witness = {}
+[accept]
+allow = []

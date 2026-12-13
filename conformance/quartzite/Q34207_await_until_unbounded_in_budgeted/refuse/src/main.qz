@@ -1,0 +1,7 @@
+shared ready: bool = false;
+task waiter(r: shared bool) {
+    await r.read();
+}
+run waiter(ready) every 1ms deadline 1ms budget 20us;
+task setter(r: shared bool) { r.write(true); }
+run setter(ready) every 10ms deadline 10ms budget 5us;
