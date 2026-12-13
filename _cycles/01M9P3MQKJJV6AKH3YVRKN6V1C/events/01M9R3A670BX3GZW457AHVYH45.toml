@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9R39XMJCN1Q61PHK31JW9JM"
+committed = 411
+text = "slice 3 wave 2 package"
+capacity = 100
+at = "2026-12-13T16:20:57Z"
+actor = "logandapp"
+rev = 1
