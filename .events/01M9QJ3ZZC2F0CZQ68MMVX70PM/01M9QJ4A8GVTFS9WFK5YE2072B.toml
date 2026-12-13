@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:crates/regolith/regolith-carry/tests/seal_fixtures.rs", "creates:conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart.draft"]
+at = "2026-12-13T11:20:39Z"
+actor = "logandapp"
+rev = 1
