@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T09:41:09Z"
-updated = "2026-12-13T09:41:12Z"
+updated = "2026-12-13T09:46:48Z"
 scope = ["crates/**", "typos.toml", "frob-baseline.toml"]
 
 [[acceptance]]
 text = "cargo doc, typos (in scope) and workspace tests pass; no decision ids in rendered messages"
-bound = false
+bound = true
 +++

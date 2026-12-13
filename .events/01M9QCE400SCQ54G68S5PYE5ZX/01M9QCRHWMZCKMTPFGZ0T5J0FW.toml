@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T09:46:48Z"
+digest = "b32f9edebb13c8d9db6b9946c4b79777c76a98531134437abae2c02d01d49c98"
+exit_code = 0
+head = "b385565592faa88154ce2b881668ff8b1cfe26ca"
+inline = """
+
+running 18 tests
+..................
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+"""
+passed = true
+provider = "command"
+ref = "cargo test -q -p regolith-diag --test registry"
+size = 133
+status = "measured"
+at = "2026-12-13T09:46:48Z"
+actor = "logandapp"
+rev = 1
