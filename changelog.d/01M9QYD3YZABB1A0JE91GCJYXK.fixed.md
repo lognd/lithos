@@ -1,0 +1,1 @@
+The G474 fact fixtures were checked against ST RM0440 Rev 9, DS12288 Rev 6 and Arm DDI0403E.e: the basic timer PSC, ARR and CNT widths, ICSR.PENDSVCLR access and the LSI band are corrected, and every row states its verification.

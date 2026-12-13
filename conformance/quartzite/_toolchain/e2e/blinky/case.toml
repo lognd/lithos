@@ -11,7 +11,7 @@
 # of tim6, tim7, gpioa in ledger order, `clear` (BSRR bit 21) before `mode_output` (MODER5 = 01), levels of words 14,
 # 70, 71 (0x20, 0x10, 0x00), tim6 PSC 3 and ARR 42499 (170 MHz / 4 / 42500 = 1 kHz), then (N14-Q261, ticket
 # ~NE3CGSC) CR1.URS read-modify-write, EGR store 0x1 (UG, the only field), SR store 0xfffffffe (UIF w0c), DIER.UIE and
-# CR1.CEN read-modify-writes; iwdg PR 1 and RL 2063 (least reload with 2063 * 8 / 33 kHz >= 2 * 250 ms), then the
+# CR1.CEN read-modify-writes; iwdg PR 1 and RL 2125 (least reload with 2125 * 8 / 34 kHz >= 2 * 250 ms; ticket ~1GCJYXK moved the lsi top from 33 kHz to the DS12288 Table 45 34 kHz, line 68 of trace.txt only), then the
 # PVU and RVU awaits, each two SR loads (0xffffffff holds the bit set, 0xfffffff4 clear), then 0xAAAA; ISER1 bits 22
 # and 23. Re-derived by ~NE3CGSC from the sequences and the script's alternation, line by line, before acceptance. Tick entries clear UIF, kick on entries 250, 500,
 # 750, 1000, pend PENDSVSET on 500 and 1000; each dispatch entry arms tim7 for 3400 counts (20 us at 170 MHz), sets
