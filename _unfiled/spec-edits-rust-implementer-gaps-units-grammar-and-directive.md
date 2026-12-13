@@ -2,7 +2,7 @@
 id = "01M9PB69WAZ8DZZ0PMRB6AV8A5"
 title = "Spec edits: Rust-implementer gaps (units, grammar @ and .., directive registry, flownet body kind, store and time interfaces, rng edge)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
