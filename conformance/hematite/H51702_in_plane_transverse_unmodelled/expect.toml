@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "H51702"
+slug = "in_plane_transverse_unmodelled"
+stage = 5
+emitter = "hematite"
+tier = "v0"
+section = "hematite/HEMATITE_SPEC.md"
+message_contains = []
