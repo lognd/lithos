@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "tools/layer_lint.py", "tools/tests/**", "grimble-vet.toml", "grimble.lock", "changelog.d/**"]
+new = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "tools/layer_lint.py", "grimble-vet.toml", "grimble.lock", "changelog.d/**", "tools/tests/test_layer_lint.py", "tools/tests/test_arch_to_grmb.py"]
+at = "2026-12-13T01:06:58Z"
+actor = "logandapp"
+rev = 1
