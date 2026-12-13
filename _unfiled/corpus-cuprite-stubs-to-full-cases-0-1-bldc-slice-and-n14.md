@@ -2,7 +2,8 @@
 id = "01M9PHY652DG5EDMWRGAE2096H"
 title = "Corpus: cuprite stubs to full cases, 0.1 BLDC slice and N14-C77..C93 accept/refuse cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
