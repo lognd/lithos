@@ -1,0 +1,12 @@
+kind = "create"
+title = "Slice 3 WP0: decide spec holes H1 to H12 with numbered decision rows"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["docs/spec/**", "docs/spec_review/**"]
+acceptance = ["Given holes H1 to H12 of docs/notes/slice3_plan.md, when docs/spec/DECISIONS.md is read, then each has a numbered decision row applied in its section or is reported as an owner question", "Given the edited spec, when tools/gates.py runs on docs/spec, then no gate fails that passed on main"]
+body = "WP0 of docs/notes/slice3_plan.md."
+at = "2026-12-13T15:21:45Z"
+actor = "logandapp"
+rev = 1
