@@ -28,7 +28,7 @@ pub fn parse(src: &str, product: Option<Product>) -> Parse {
 }
 
 /// Parse `src` with an explicit keyword table: the generic entry/block parse, then the stage-1
-/// checks of [`crate::check`] (expressions, refusal productions, token checks) and those of
+/// CST checks (expressions, refusal productions, token checks) and those of
 /// AST lowering ([`crate::lower`]: rule T, directives).
 pub fn parse_with(src: &str, product: Option<Product>, table: &KeywordTable) -> Parse {
     let mut p = parse_generic(src, product, table);
