@@ -2,7 +2,7 @@
 id = "01M9PM8KHZS1A9Y1HD8CCWSX3W"
 title = "Docs: plain account of the cuprite language for its owner"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
