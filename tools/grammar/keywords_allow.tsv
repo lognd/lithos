@@ -1,0 +1,32 @@
+product	word	reason
+cuprite	cap_size_min	user name (a rule pack row name)
+cuprite	regulators	user name (a select source set)
+cuprite	v_bus	user name (an observable)
+galena	test_rig	user name (a profile)
+galena	x10	lexer artifact: the hex literal 0x10 after `@` is split by the advisory clause grouping
+quartzite	bno055	user name (a part)
+quartzite	btn_task	user name (a task)
+quartzite	coast	user name (a mode)
+quartzite	cycles	unit word (`3 cycles`)
+quartzite	dsp	user name (a function)
+quartzite	eecr_write	user name (a sequence)
+quartzite	fmc_sdram_init	user name (a sequence)
+quartzite	imu_loop	user name (a cosim)
+quartzite	safe_hold	user name (a mode)
+quartzite	sample	user name (a function)
+quartzite	stop	user name (a call argument)
+quartzite	u8	builtin type in a parameter list
+quartzite	v_bus	user name (an observable)
+quartzite	x0A00	lexer artifact: the hex literal 0x0A00 after `@`
+hematite	O	user name (the observables list of a dynamics model)
+hematite	cad	path segment of the producer `feldspar.cad.step(..)`, not a keyword
+hematite	feldspar	producer package root, not a keyword
+fluorite	dynamics	carry member name (`x.dynamics`), not a keyword
+fluorite	sigma	unit symbol (`3sigma`)
+fluorite	std	package root (`std.<pkg>.<row>`), not a keyword
+quartzite	nrst	user name (a part pin: `pin nrst active_low`, quartzite 12.3)
+quartzite	int	user name (a part pin: `pin int`, quartzite 12.3)
+quartzite	cut	user name (the `forall cut in ..` binder, lithos 11.2)
+quartzite	avr	asm bundle (`lower avr { .. }` names the architecture; its body is target asm, quartzite 18)
+quartzite	CCP	asm bundle operand inside `lower avr { .. }` (quartzite 18)
+quartzite	reg	asm bundle operand inside `lower avr { .. }` (quartzite 18)
