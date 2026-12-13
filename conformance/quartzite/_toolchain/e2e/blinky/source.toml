@@ -13,6 +13,7 @@ facts = [
     "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
     "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
     "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/pwr_g4.qzp",
     "conformance/quartzite/_fixtures/g4/usart_v2.qzp",
     "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
     "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
