@@ -5,6 +5,9 @@ block: IWDG_V1;
 // SR @ 0x0C (PVU bit 0, RVU bit 1, WVU bit 2, 35.4.4); the start order is 35.3.2 "window option is disabled" steps
 // 1 to 6 (N14-Q261, ticket ~NE3CGSC: step 5 awaits PVU and RVU before the refresh; 35.4.4 waives the wait only
 // outside low-power entry, and a refresh during RVU has no stated reload; 42ms is five periods of LSI / 256 at 31 kHz).
+// ~1GCJYXK: offsets, fields, keys, dividers and steps rechecked against RM0440 Rev 9: verified. Not verified: the
+// 42ms bound. 35.4.4 says an update "takes up to five cycles" without naming the clock; read as the divided LSI,
+// five periods at the DS12288 Table 45 minimum of 29.5 kHz are 43.4 ms, more than 42ms.
 register KR @ 0x00: Kr { KEY: u16 wo, _: u16 };
 register PR @ 0x04: Pr { PR: u3 rw, _: u29 };
 register RLR @ 0x08: Rlr { RL: u12 rw, _: u20 };
