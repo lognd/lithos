@@ -1,0 +1,7 @@
+shared flag: bool = false;
+task idle_wait(f: shared bool) {
+    sleep_until(f.read());
+}
+run idle_wait(flag) background;
+task setter(f: shared bool) { f.write(true); }
+run setter(flag) every 10ms deadline 10ms budget 5us;

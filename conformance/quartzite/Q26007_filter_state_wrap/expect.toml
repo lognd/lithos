@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26007"
+slug = "filter_state_wrap"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y"]
+witness = {}
+[accept]
+allow = []

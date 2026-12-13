@@ -13,12 +13,12 @@ Up: [4. regolith](README.md) | Prev: [4.2 Number model](4_2_number_model.md) | N
 | Count | `Sa`, `count`, `cycles`, `levels`, `bit` | `Sa` is the sample base; `fs` is the view `1/ts`; `levels` counts logic levels, a dimensionless measure of combinational depth |
 | Extensible | registered per kernel version (`op`, `currency`) | a product may add a base through its table |
 
-**Kind** (a quantity kind; not the type-theory kind, the type of a type) separates quantities of equal dimension that must never mix. The lattice (a partial order: some pairs rank, some do not) is extensible per kernel version: products register kinds such as `stress` or `Ticks<tim6>`, and the registry closes when the kernel is built.
+**Kind** (a quantity kind; not the type-theory kind, the type of a type) separates quantities of equal dimension that must never mix. The lattice (a partial order: some pairs rank, some do not) is extensible per kernel version: products register kinds such as `stress` or `Ticks<tim6>`, and the registry closes when the kernel is built. A kind's **name** (the string the K7 semantic hash and the carries write) is the kind column of `registry/units.tsv` up to its first parenthesis, its words joined by `_`: `temperature absolute` is `temperature_absolute`, `angular rate` is `angular_rate`; so `K` and `degC` are `temperature_absolute`, `ddegC` and `ddegF` are `temperature_delta` (decision N14-L262). The kind of a quantity whose unit is a compound (`W/(m*K)`, `V/s`) is not yet named by this section (decision N14-L262 leaves it open).
 
 | Kind family | Members | Allowed cross-member operations |
 |---|---|---|
 | Work-like | `torque` (`N*m`), `energy` (`J`) | none; `.to(J)` only where one radian is meant |
-| Temperature | absolute (`degC`, `K`), delta (`ddegC`) | absolute - absolute = delta; absolute + delta = absolute |
+| Temperature | absolute (`degC`, `K`), delta (`ddegC`, `ddegF` = 5/9 K exactly; there is no absolute Fahrenheit unit, decision N14-L262) | absolute - absolute = delta; absolute + delta = absolute |
 | Pressure | absolute (`Pa`, `bar`, `psi`), delta (`dPa`, `dbar`, `dpsi`), gauge (`Pag`, `barg`, `psig`) | gauge to absolute only through `boundary.p_ref` |
 | Frequency | `Hz` (cycles per second), `rad/s` (angular) | `.to([rad/s])` multiplies by an exact `2*pi rad` |
 | Amplitude | `rms`, `peak`, `pk_pk` | `.to(rms, .sine)` and similar named waveform factors, the same `.to(kind, method)` form as voltage kinds |

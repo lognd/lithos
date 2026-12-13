@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25812"
+slug = "error_set_name_clash"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:7"
+message_contains = ["CfgError"]
+witness = {}
+[accept]
+allow = []

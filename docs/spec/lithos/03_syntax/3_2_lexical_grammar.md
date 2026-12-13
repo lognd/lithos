@@ -74,6 +74,26 @@ A directive is `#[name]` or `#[name(args)]` on the next item, `#![name(args)]` o
 
 A **profile** is a named, per-file (or per-module) mode of one language and has one meaning in the family: quartzite's `default`, `bringup`, `systems` and `kernel`, chosen by `#![profile(..)]` (quartzite 2.2; `bringup` is quartzite 27.3a; `systems` and `kernel` are v1, quartzite 37 and 41). A profile may add vocabulary; it may downgrade named refusals to `report` (`bringup` only, refused again at `--release`: `Q10002 bringup_at_release`); it may replace a numbered rule, each replacement carrying its own assumption. Profiles do not stack: a file has one. The facts a program reads about its architecture, IP blocks, part, bootloader, board and power are **fact layers**: package content pinned by hash in `lithos.lock` ([lithos 10](../10_tools/README.md)). A profile never changes the meaning of a program that two profiles both accept; `kernel` is the one exception and states it as an assumption. The regolith **numeric profile** ([lithos 4](../04_regolith/README.md)), a build profile (a `LoweringManifest@1` field, CANON K1) and the galena **target kit** (`vendor:<family>@<version>`, galena 6.7) are different things with their own words and are not selected by `#![profile]`.
 
-Per-language directives are registered by their language and namespaced: written bare inside their own language (`#[place(bram)]` in galena, `#[place(retained)]` in quartzite), qualified with the product name elsewhere (`#[galena.keep]`). A directive never silences an obligation; only `assume(..)`, `assumed(..)` and `#[allow(..)]` waive (3.6).
+Per-language directives are registered by their language and namespaced: written bare inside their own language (`#[place(bram)]` in galena, `#[place(retained)]` in quartzite), qualified with the product name elsewhere (`#[galena.retime]`). A directive never silences an obligation; only `assume(..)`, `assumed(..)` and `#[allow(..)]` waive (3.6).
+
+**Per-language directive registry** (decision N14-L262). The table below is closed per toolchain version, together with the core table above. `R10202 directive_unknown` is a name in neither table for the language of the file. `R10203 directive_target_invalid` is a listed directive on a target its row does not name. A directive of a later tier is its product's tier code (`Q10001 tier_construct_not_in_tier`, `G10001 construct_outside_tier`). A product chapter cites its directives by the qualified name (`#[galena.retime]`); in a file of that language the bare name is written.
+
+| Language | Directive | Targets | Tier | Defined in |
+|---|---|---|---|---|
+| quartzite | `place(<class> \| <region>)` | storage items (`static`, `shared`, `state`) | v0 | quartzite 24.1a |
+| quartzite | `fast_math` | functions | v0 | quartzite 2.2 |
+| quartzite | `align(k)` | storage items, layouts | v0 | quartzite 2.2 |
+| quartzite | `section("..")` | storage items, functions | v0 | quartzite 2.2 |
+| quartzite | `must_use` | layout fields | v0 | quartzite 2.2 |
+| quartzite | `priority(..)` | tasks, handlers (a named priority, never an integer: `Q10350 numeric_priority`) | v0 | quartzite 20.1 |
+| quartzite | `layout(c)` | layouts | v0.5 | quartzite 41.10a |
+| quartzite | `recursion(variant: ..)` | functions | v1 | quartzite 37 |
+| quartzite | `errno(..)`, `errptr`, `errptr_or_null`, `contract`, `litmus` | `extern` functions; `litmus` on tests (kernel profile) | v1 | quartzite 41 |
+| galena | `retime` | a module or a block scope | v0 | galena 6.6 |
+| galena | `map(dsp \| logic)` | a product expression | v0.5 | galena 6.15 |
+| galena | `partition` | modules | v0.5 | galena 6.15 |
+| cuprite, hematite, fluorite | none | -- | -- | -- |
+
+Quartzite's own `Q10401 attribute_unknown` (quartzite 2.2) names the same failure as `R10202 directive_unknown`. Which of the two a quartzite file prints is left open (N14-L262).
 
 Up: [3. One syntax](README.md) | Prev: [3.1 Principles](3_1_principles.md) | Next: [3.3 Shared declaration grammar](3_3_declaration_grammar.md)

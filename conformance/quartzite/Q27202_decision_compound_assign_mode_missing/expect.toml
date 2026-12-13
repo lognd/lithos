@@ -1,0 +1,11 @@
+schema = 1
+code = "Q27202"
+slug = "decision_compound_assign_mode_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["class3", "compound_assign"]
+witness = {}
+[accept]
+allow = []

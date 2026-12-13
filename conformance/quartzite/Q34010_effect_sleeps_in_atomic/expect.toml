@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34010"
+slug = "effect_sleeps_in_atomic"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:25"
+message_contains = ["sleeps"]
+witness = {}
+[accept]
+allow = []

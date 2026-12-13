@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26411"
+slug = "lti_roots_inline"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:22"
+message_contains = ["poles"]
+witness = {}
+[accept]
+allow = []

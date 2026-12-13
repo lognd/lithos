@@ -1,0 +1,6 @@
+const fn churn() -> u32 {
+    var acc: u32 = 0;
+    for _ in 0..1_000 { acc +%= 1; }
+    return acc;
+}
+const big = churn();

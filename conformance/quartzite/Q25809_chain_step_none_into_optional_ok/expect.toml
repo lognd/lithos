@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25809"
+slug = "chain_step_none_into_optional_ok"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:13"
+message_contains = ["lookup"]
+witness = {}
+[accept]
+allow = []

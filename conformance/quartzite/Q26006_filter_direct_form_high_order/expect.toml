@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26006"
+slug = "filter_direct_form_high_order"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y"]
+witness = {}
+[accept]
+allow = []
