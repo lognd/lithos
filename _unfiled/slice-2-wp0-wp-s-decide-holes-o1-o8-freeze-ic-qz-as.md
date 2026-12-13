@@ -7,12 +7,12 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T10:10:05Z"
-updated = "2026-12-13T10:10:11Z"
+updated = "2026-12-13T10:30:26Z"
 scope = ["docs/spec/**", "docs/spec_review/**", "docs/notes/**", "examples/blinky/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/regolith/regolith-tir/**", "crates/quartzite/qz/**", "Cargo.toml", "Cargo.lock", "design/**", "tools/**"]
 
 [[acceptance]]
 text = "Given holes O1 to O8 of docs/notes/slice2_plan.md, when docs/spec/DECISIONS.md is read, then each has a numbered decision row applied in its section"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given section 5 of the plan, when cargo check runs on the workspace, then quartzite-front, quartzite-mid and qz compile with the IC-QZ signatures"
