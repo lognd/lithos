@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T14:42:32Z"
+digest = "eb4185913f15df646ee4494be397cbe66dcfdbc42ff2a3f65507f3c40520d5e0"
+exit_code = 0
+head = "3a6c4ddf7a4188fc2c606d5f08529fbfe28729f1"
+inline = '''
+
+running 6 tests
+test a_fact_form_outside_the_subset_is_unsupported_naming_it ... ok
+test a_reference_no_file_states_is_hardware_absent ... ok
+test the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence ... ok
+test the_facet_states_its_part_identity ... ok
+test the_g4_fact_files_answer_the_blinky_queries ... ok
+test equal_fact_files_compile_to_equal_answers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running tests\facts.rs (~\Projects\Personal\lithos\target\debug\deps\facts-be5dfba8ceb42291.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-front --test facts"
+size = 730
+status = "measured"
+at = "2026-12-13T14:42:32Z"
+actor = "logandapp"
+rev = 1
