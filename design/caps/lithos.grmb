@@ -3,10 +3,12 @@ part of lithos;
 
 /// Capability grants of the lithos workspace crates. Everything not granted here is denied (CAP001).
 ///
-/// R-c (14.2.3): lithos-io is the one writer of every lithos file; no kernel or product crate is
-/// granted fs.write. lithos-io gets its grant when T17 lands the writer. lithos-conformance is
-/// L7 tooling, not a kernel or product crate: it builds scratch case workspaces and runs `lithos`
-/// as a process (14.2.2), so it writes outside lithos-io by design.
+/// R-c (14.2.3): lithos-io is the one writer of every lithos file; no kernel or product crate `src/`
+/// is granted fs.write. lithos-io gets its grant when T17 lands the writer. Tests: R-c's write lint
+/// does not read `crates/*/tests/` (test fixtures are written from there), so a crate's tests/ get the
+/// file and environment grants their fixtures need, each scoped to that crate's tests/.
+/// lithos-conformance is tooling, not a kernel or product crate: it builds scratch case workspaces
+/// and runs `lithos` as a process (14.2.2), so it writes outside lithos-io by design.
 extend node lithos.conformance {
   may env.read at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner passes the case environment to the lithos process it spawns (runner.rs:176)";
   may fs.read at "crates/lithos/lithos-conformance/src/**" because="the runner reads case directories, expect.toml stanzas and run output (main.rs:35, runner.rs:148-356)";
@@ -16,6 +18,30 @@ extend node lithos.conformance {
   may stdio.write at "crates/lithos/lithos-conformance/src/log.rs" because="prints per-case results and totals (log.rs:14-40)";
 }
 
+extend node regolith.carry {
+  may env.read("LITHOS_FUZZ_N") at "crates/regolith/regolith-carry/tests/**" because="the parse and print fuzz test reads its iteration count (IC-CARRY cases; tests/fuzz.rs:47)";
+}
+
+extend node regolith.profile {
+  may env.read("REGOLITH_PROFILE_BLESS") at "crates/regolith/regolith-profile/tests/**" because="the golden corpus test re-blesses its golden file only when this is set (tests/golden.rs:86)";
+  may fs.read at "crates/regolith/regolith-profile/tests/**" because="the golden corpus test compares against tests/golden/profile_v1.txt (conformance/profile/; tests/golden.rs:89)";
+  may fs.write at "crates/regolith/regolith-profile/tests/**" because="bless mode rewrites the test's own golden file (tests/golden.rs:87); a test fixture, outside R-c";
+}
+
+extend node regolith.store {
+  may fs.read at "crates/regolith/regolith-store/src/**" because="the blob store reads blobs and lists .lithos/store for gc_plan; it opens no file for writing (14.1.2 row, IC-STORE; lib.rs:126-129, gc.rs:35)";
+  may fs.read at "crates/regolith/regolith-store/tests/**" because="the R-c self-check test reads the crate's src/ (tests/write_lint.rs:19-21)";
+  may fs.write at "crates/regolith/regolith-store/tests/**" because="the store tests build scratch stores, corrupt blobs and links in a temp dir (tests/store.rs)";
+}
+
+extend node regolith.sym {
+  may env.read("SYM_POINTS") at "crates/regolith/regolith-sym/tests/**" because="the property test reads its sample count (tests/sym.rs:343)";
+}
+
 extend node regolith.syntax {
-  may fs.read at "crates/regolith/regolith-syntax/tests/corpus.rs" because="the corpus test walks conformance/ and reads every source file (corpus.rs:19, 44, 78)";
+  may fs.read at "crates/regolith/regolith-syntax/tests/**" because="the corpus and fmt tests walk conformance/ and read every source file (tests/corpus.rs, tests/fmt.rs)";
+}
+
+extend node regolith.uncertain {
+  may fs.read at "crates/regolith/regolith-uncertain/tests/**" because="the vector test loads the published band vectors from conformance/ (tests/vectors.rs:18)";
 }

@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "rule": "lithos 4.2 Producers may use floats: a point value is written as the shortest round-trip decimal; an enclosure end computed in binary64 is written as the exact decimal expansion of that binary64 value (decision 2GJAT8A-10)",
+ "computed_by": "Python decimal.Decimal(float) (exact expansion) and repr(float) (shortest round trip), ticket ~2GJAT8A",
+ "cases": [
+  {
+   "binary64": "0x3fb999999999999a",
+   "exact": "0.1000000000000000055511151231257827021181583404541015625",
+   "point_form": "0.1",
+   "enclosure_hi_form": "0.1000000000000000055511151231257827021181583404541015625",
+   "enclosure_lo_form": "0.1000000000000000055511151231257827021181583404541015625",
+   "wrong_enclosure_hi": "0.1",
+   "why": "0.1 < double(0.1), so 0.1 as hi rounds the enclosure inward; a consumer cannot detect it, the producer gate does"
+  }
+ ]
+}

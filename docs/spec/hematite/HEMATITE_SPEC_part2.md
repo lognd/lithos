@@ -392,7 +392,7 @@ Line by line.
 - `fit` names the hole and the shaft and the temperature set. `Clearance` is a claim (7.7): the pin must never be larger than the hole.
 - `mate .. Pinned` makes the two axes collinear and says the joint is that fit. `paths: []`: no stack, load or heat query crosses it.
 - `check pin_fit`: `c` is hole minus shaft: `10.000 - 9.987 = 0.013mm` to `10.015 - 9.972 = 0.043mm`. Both parts name the one `material al`, so the thermal term `d * (alpha_hole - alpha_shaft) * dT` is zero.
-- `check brk_mass`: volume is `h * (sx * sy - pi / 4 * d^2)` with the one height source: `11.9 * (39.7 * 29.8 - pi / 4 * 10.015^2) = 13140.98[mm^3]` to `12.1 * (40.3 * 30.2 - pi / 4 * 10.000^2) = 13776.10[mm^3]` (rounded up: an upper bound); times density: `34.955g..=37.471g`.
+- `check brk_mass`: volume is `h * (sx * sy - pi / 4 * d^2)` with the one height source: `11.9 * (39.7 * 29.8 - pi / 4 * 10.015^2) = 13140.98[mm^3]` to `12.1 * (40.3 * 30.2 - pi / 4 * 10.000^2) = 13776.10[mm^3]` (rounded up: an upper bound); times density: `34.955g..=37.471g`, printed outward to 0.01 g as `34.95g..=37.48g` in the report above. In `mass.wc.hi`, `.wc` is the worst-case band of the value and `.hi` its upper end (lithos 3.4).
 
 Try (each a conformance case):
 - `d: 10mm +/- p6` on `pin.shank` (`10.015mm..=10.024mm`): `first.pin_in_bore.kind refuted`, `c.wc -0.024mm..=0.000mm`; fix-it a `select` over `iso` shaft classes.
@@ -520,7 +520,7 @@ sensor_mount.gap.rattle             proved [assumed: authored]  wc.hi 0.6942mm <
 sensor_mount.head.head_clear        proved [assumed: authored]  wc.lo 3.806mm >= 3.55mm
 sensor_mount.pad.pad_fits           proved [assumed: authored]  wc 0.1694mm..=0.6307mm within 0.15mm..=0.65mm
 sensor_mount.pcb_so.engagement      proved                      wc 3.45mm..=4.35mm within 3.0mm (engagement_min, shop standard r3)..=5.6mm (tap_depth); geometric engagement
-sensor_mount.die_to_plate           conductance                 1.07[W/K]..=2.01[W/K]  bound: .lower (one column)  nodes [lug]  from pcb.u1.thermal_pad to cold_plate.face
+sensor_mount.die_to_plate           conductance                 1.07[W/K]..=2.01[W/K]  bound: .lower (one column)  nodes [lug]  from pcb.u1.thermal_pad to cold_plate.face  valid.temp -40degC..=85degC
 waivers: 3 of 3 (mat.al_6061_t6_plate .assumed, mat.steel_4140_qt_bar .assumed, board_flat)
 ```
 
