@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9R802D8X6EJEP8V204Y1TJR"
+committed = 427
+text = "slice 3 wave 4 (WP-R), planned in docs/notes/slice3_plan.md section 8"
+capacity = 100
+at = "2026-12-13T17:43:00Z"
+actor = "logandapp"
+rev = 1
