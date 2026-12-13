@@ -2,7 +2,7 @@
 id = "01M9QGDZQAAR8QZQ1BHGGF6B5S"
 title = "Slice 2 WP-B: back-end coverage A5 owed (ops_pool, ops_branch, ops_frame; row 78)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
