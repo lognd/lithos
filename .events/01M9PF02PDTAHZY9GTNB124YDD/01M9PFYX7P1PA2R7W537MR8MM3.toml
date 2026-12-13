@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T01:23:29Z"
+digest = "7c9f97ac2d58a22cb31040a65f3c908e3e0183ef0e3c88e654f49a027b7995a9"
+exit_code = 0
+head = "3acf68a0b73ecc914d7c712bf097dc1ae889e22b"
+inline = """
+up to date <worktree>\\design\\model.grmb\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/arch_to_grmb.py --check"
+size = 41
+status = "measured"
+at = "2026-12-13T01:23:29Z"
+actor = "logandapp"
+rev = 1
