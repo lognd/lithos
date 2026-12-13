@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PHY652DG5EDMWRGAE2096H"
+committed = 266
+text = "dispatcher corpus wave, cuprite sibling of ~C2NSS8F"
+capacity = 100
+at = "2026-12-13T01:58:12Z"
+actor = "logandapp"
+rev = 1
