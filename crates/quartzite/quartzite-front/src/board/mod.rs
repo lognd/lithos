@@ -7,13 +7,15 @@
 //! STOPGAP (reported, IC-QZ gap): the frozen [`FactDb`] has no query for the part's `pins` record
 //! (16.1b, `pins { pa5: { port: gpioa, bit: 5 } }`), so the port and bit of a pin are read from
 //! its name, `p<port letter><bit>` to `gpio<port letter>`, and the port must be a peripheral of
-//! the facts. When IC-QZ gains a `FactDb::pin` query, [`port_and_bit`] reads it instead.
+//! the facts. When IC-QZ gains a `FactDb::pin` query, `port_and_bit` reads it instead.
 
 use std::collections::BTreeMap;
 
-use regolith_carry::{Carry, KindRegistry, PROFILE_V1, Value, parse, print};
+use regolith_carry::{Carry, Value};
 use regolith_diag::{Diagnostic, Symbol};
 use regolith_num::Exact;
+use regolith_tir::FactBase;
+use regolith_units::UnitTable;
 
 use crate::facts::FactDb;
 use crate::types::{FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode};
@@ -31,7 +33,7 @@ pub struct Board {
     unused: Option<UnusedMode>,
     has_identity: bool,
     sysclk: Vec<(Symbol, Exact)>,
-    carry: Carry,
+    fact_base: FactBase,
 }
 
 fn unsupported(what: impl Into<String>) -> FrontFailure {
@@ -209,15 +211,14 @@ fn bind_net(
 // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
 pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board, FrontFailure> {
-    // Acceptance first (lithos 4.8): the carry is printed and read back through the kernel's
-    // acceptance matrix, so one built or changed in memory meets the file's refusals (row 81).
-    if let Err(e) = parse(&print(carry), KindRegistry::builtin(), &[PROFILE_V1]) {
-        return Err(FrontFailure::User(vec![
-            e.to_diag()
-                .arg("subject", carry.subject().to_owned())
-                .witness("subject", carry.subject().to_owned()),
-        ]));
-    }
+    // Acceptance first (lithos 4.8, IC-TIR `FactBase::load`): the carry is printed and read
+    // back through the kernel's acceptance matrix, so one built or changed in memory meets the
+    // file's refusals (row 81). The fact base is kept for stage 2 (decision N14-L414).
+    let units = UnitTable::core().map_err(|e| {
+        FrontFailure::Defect(FrontDefect::Internal(format!("core unit table: {e}")))
+    })?;
+    let fact_base =
+        FactBase::load(std::slice::from_ref(carry), &units, None).map_err(FrontFailure::User)?;
     if carry.kind() != KIND {
         return Err(unsupported(format!("board carry kind {}", carry.kind())));
     }
@@ -285,16 +286,17 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         unused,
         has_identity,
         sysclk,
-        carry: carry.clone(),
+        fact_base,
     })
 }
 
 impl Board {
-    /// The accepted carry, for the crate's stage 2 (`check_program` builds the IC-TIR
-    /// `FactBase` from it).
-    #[allow(dead_code)] // read by `check_program` (package WP-F2)
-    pub(crate) fn carry(&self) -> &Carry {
-        &self.carry
+    /// The IC-TIR fact base that holds the accepted board carry, as carry 0; stage 2 passes it
+    /// to `resolve_and_type` (decision N14-L414).
+    // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::the_board_fact_base_resolves_its_use_line
+    pub fn fact_base(&self) -> &FactBase {
+        &self.fact_base
     }
     /// The alias of the `use` line.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones

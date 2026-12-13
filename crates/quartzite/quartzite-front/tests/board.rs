@@ -123,7 +123,7 @@ fn a_pin_role_outside_the_subset_is_unsupported_naming_it() {
     c.seal();
     match bind(&c) {
         Err(FrontFailure::Defect(FrontDefect::Unsupported(s))) => {
-            assert!(s.contains("gpio.in"), "{s}")
+            assert!(s.contains("gpio.in"), "{s}");
         }
         other => panic!("not Unsupported: {other:?}"),
     }
@@ -144,4 +144,17 @@ fn a_carry_for_another_part_is_q07009() {
     c.set_section(regolith_carry::SectionName::Values, Some(values));
     c.seal();
     assert_eq!(user_codes(bind(&c).expect_err("absent")), ["Q07009"]);
+}
+
+#[test]
+fn the_board_fact_base_resolves_its_use_line() {
+    let b = bind(&carry()).expect("bound");
+    let src = "use cuprite:sensor_board@b.board_netlist as board;\n";
+    let q = Some(regolith_syntax::Product::Quartzite);
+    let p = regolith_syntax::parse(src, q);
+    let (ast, _) = regolith_syntax::lower(src, &p.cst, q, regolith_syntax::KeywordTable::builtin());
+    let tir = regolith_tir::resolve_and_type(&ast, b.fact_base()).expect("resolved");
+    assert_eq!(tir.uses().len(), 1);
+    assert_eq!(tir.uses()[0].alias.as_str(), "board");
+    assert_eq!(tir.uses()[0].carry, 0);
 }
