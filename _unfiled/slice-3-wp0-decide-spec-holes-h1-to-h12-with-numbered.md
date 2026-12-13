@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the edited spec, when tools/gates.py runs on docs/spec, then no gate fails that passed on main"
-bound = false
+bound = true
 +++
 
 WP0 of docs/notes/slice3_plan.md.
