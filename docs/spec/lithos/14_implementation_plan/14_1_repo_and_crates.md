@@ -13,19 +13,20 @@ Up: [14 Implementation plan](README.md) | Prev: [14 README](README.md) | Next: [
 
 ```
 lithos/
-  Cargo.toml                 root workspace: members = ["crates/*"]; never test-only/**
+  Cargo.toml                 root workspace: members = ["crates/<area>/*" per area]; never test-only/**
   rust-toolchain.toml        MSRV and components
   deny.toml                  cargo-deny: licence allow-list, advisories, banned crates (14.7)
   LICENSE                    MIT (text in 14.7)
   LICENSE-DOCS               CC BY 4.0 notice for text and cards (text in 14.7)
-  crates/                    one directory per crate, flat: regolith-*, lithos-protocol, lithos-io, magnetite,
-                             lithos-cli, lithos-conformance, the product binaries and <product>-* crates (14.1.4),
-                             lithos-sim, lithos-sim-*, feldspar-* (14.1.5)
-    regolith-units/data/     units.toml, fragments/<letter>.toml   (generated from docs/spec/lithos/registry/units.tsv)
-    regolith-syntax/data/    keywords/core.toml, keywords/<letter>.toml   (generated from docs/spec/lithos/registry/keywords.tsv)
-    regolith-diag/registry/  <letter>.toml   (generated from docs/spec/CODES.md)
-    regolith-carry/data/     kinds.toml   (the kinds registry of 2.4, tables A and B)
-    regolith-profile/data/   profile_v1.toml (4.7)
+  crates/<area>/<crate>/     one directory per crate, grouped by the area of its 14.2.2 record:
+                             regolith/ (regolith-*), lithos/ (lithos-protocol, lithos-io, magnetite, lithos-cli,
+                             lithos-conformance), <product>/ (the product binary and <product>-* crates, 14.1.4),
+                             sim/ (lithos-sim, lithos-sim-*), feldspar/ (feldspar-*, 14.1.5)
+    regolith/regolith-units/data/     units.toml, fragments/<letter>.toml   (generated from docs/spec/lithos/registry/units.tsv)
+    regolith/regolith-syntax/data/    keywords/core.toml, keywords/<letter>.toml   (generated from docs/spec/lithos/registry/keywords.tsv)
+    regolith/regolith-diag/registry/  <letter>.toml   (generated from docs/spec/CODES.md)
+    regolith/regolith-carry/data/     kinds.toml   (the kinds registry of 2.4, tables A and B)
+    regolith/regolith-elem/data/      profile_v1.toml (4.7; the one copy of the v1 constants)
   packages/                  std data packages, shipped inside the toolchain install (14.1.6)
   conformance/               conformance cases, parity corpora, profile corpus, hash vectors, the vertical slice (14.1.7)
   examples/                  bldc_esc (the vertical slice), tour (the chapter 1 tour, 0.2), blinky
@@ -64,7 +65,8 @@ Layers are derived in [14.2](14_2_dependency_dag_and_layers.md); the IC column n
 | `regolith-records` | record schemas: part-identity header, material, medium, boundary, capability row, instrument row, `plant_terms` facet section; schema validation | IC-RECORDS-SCHEMA | T33 | 0.1 |
 | `regolith-store` | content-addressed blob store `.lithos/store`, blob refs `{sha256, bytes, uri}`, `gc_plan` with the CANON K21 pin rule; opens no file for writing | IC-STORE | T06 | 0.1 |
 | `regolith-proto` | `proto` and `wave` records with owner-checked layers | IC-PROTO | T33 | 0.1 |
-| `regolith-profile` | the numeric profile v1: pinned routines (Van Loan expm, monotone bisection, quantiles, table interpolation), the constants, `fp_env` validation, the profile version value `PROFILE` | IC-PROFILE | T11a | 0.1 |
+| `regolith-elem` | the numeric-profile v1 members a band or a variate calls: the elementary enclosure ladder (`recip`, `sqrt`, `exp`, `ln`, `sin`, `cos`, the `pi` enclosure), `affine_slope_bits` and the affine-form constants, the quantile functions over a units-free distribution shape, the v1 constants table `data/profile_v1.toml`, the profile version value `PROFILE` | IC-PROFILE (elementary part) | T11e | 0.1 |
+| `regolith-profile` | the numeric-profile v1 members over matrices and tables: Van Loan expm, the interval solve, monotone bisection, table interpolation, `fp_env` validation; re-exports the `regolith-elem` members so a consumer above L4 names one crate | IC-PROFILE | T11a | 0.1 |
 | `regolith-sym` | expression trees in canonical form, exact differentiation, substitution, guarded rewrites, Euler-Lagrange, Hamilton, Legendre, first-order reduction, linearisation with the trusted residual bound, `root_of`, fuel | IC-SYM | T12 | 0.1 |
 | `regolith-structured` | `Mat<T>`, `Poly<T>`, unit-carrying vectors and matrices, the structure lattice, Lie groups `rot2 rot3 pose sphere`, the frames forest | IC-STRUCT | T31b | 0.1 |
 | `regolith-carry` | the `.lart` file (header, sections, canonical print), the kinds registry `data/kinds.toml`, the lock type `Lock` (parse, print, `lock_hash`), the acceptance matrix, integrity and freshness | IC-CARRY | T05 | 0.1 |

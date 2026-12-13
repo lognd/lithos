@@ -26,15 +26,16 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 |---|---|---|---|---|---|
 | T01 | `regolith-num` | IC-NUM | -- | 0.1 | -- |
 | T02 | `regolith-units`, `regolith-units/data/units.toml` | IC-UNITS | IC-NUM, IC-DIAG | 0.1 | T01, T07 |
-| T03 | `regolith-uncertain` | IC-BAND | IC-NUM, IC-UNITS, IC-HASH; dev: IC-RNG | 0.1 | T02, T04 |
+| T03 | `regolith-uncertain` | IC-BAND | IC-NUM, IC-UNITS, IC-HASH, IC-PROFILE (elementary part); dev: IC-RNG | 0.1 | T02, T04, T11e |
 | T04 | `regolith-hash` | IC-HASH, hash test vectors | IC-NUM | 0.1 | T01 |
 | T05 | `regolith-carry`, `regolith-carry/data/kinds.toml` | IC-CARRY | IC-HASH, IC-STORE, IC-DIAG | 0.1 | T04, T06 |
 | T06 | `regolith-store` | IC-STORE | IC-HASH | 0.1 | T04 |
 | T07 | `regolith-diag` | IC-DIAG | -- | 0.1 | -- |
-| T08 | `regolith-syntax` (lexer, CST, `fmt`) | IC-LEX, IC-CST | IC-UNITS, IC-HASH, IC-DIAG | 0.1 | T02, T04, T07 |
+| T08 | `regolith-syntax` (lexer, CST, `fmt`) | IC-LEX, IC-CST | IC-NUM, IC-UNITS, IC-HASH, IC-DIAG | 0.1 | T02, T04, T07 |
 | T09 | `regolith-syntax` (AST, word classes, semantic hash, registration) | IC-AST, IC-FRONTEND | IC-CST, IC-HASH | 0.1 | T08 |
 | T10 | `regolith-tir` | IC-TIR | IC-AST, IC-UNITS, IC-BAND, IC-CARRY, IC-RECORDS-SCHEMA, IC-STRUCT, IC-TIME | 0.1 | T09, T05, T33, T31 (its freeze PR is the IC-TIR block of 4.10 made complete; T20-T28 and T39 start after it, not before) |
-| T11a | `regolith-profile` | IC-PROFILE | IC-NUM, IC-BAND, IC-STRUCT, IC-HASH | 0.1 | T03, T31b |
+| T11e | `regolith-elem` | IC-PROFILE (elementary part) | IC-NUM | 0.1 | T01 |
+| T11a | `regolith-profile` | IC-PROFILE | IC-NUM, IC-BAND, IC-STRUCT, IC-HASH, IC-PROFILE (elementary part) | 0.1 | T03, T31b, T11e |
 | T11b | `regolith-checkers` | IC-CHECK | IC-PROFILE, IC-LTI, IC-CARRY, IC-BAND | 0.1 | T11a, T13, T05 |
 | T12 | `regolith-sym` | IC-SYM | IC-NUM, IC-UNITS, IC-BAND, IC-STRUCT | 0.1 | T03, T31b |
 | T13 | `regolith-lti` | IC-LTI | IC-SYM, IC-PROFILE, IC-STRUCT, IC-BAND | 0.1 | T11a, T12 |
@@ -62,7 +63,7 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 | T31b | `regolith-structured` | IC-STRUCT | IC-NUM, IC-UNITS, IC-BAND | 0.1 | T03 |
 | T32 | `regolith-sched`, `regolith-query` | IC-SCHED, IC-QUERY | IC-TIME, IC-BAND, IC-RECORDS-SCHEMA, IC-CARRY | 0.1 | T31a, T33, T05 |
 | T33 | `regolith-records`, `regolith-proto` | IC-RECORDS-SCHEMA, IC-PROTO | IC-UNITS, IC-BAND, IC-TIME | 0.1 | T03, T31a |
-| T34a | `regolith-rng` | IC-RNG | IC-HASH | 0.1 | T04 |
+| T34a | `regolith-rng` | IC-RNG | IC-NUM, IC-HASH, IC-PROFILE (elementary part) | 0.1 | T04, T11e |
 | T34b | `regolith-scenario` | IC-SCENARIO | IC-TIME, IC-BAND, IC-CST, IC-RNG | 0.1 | T31a, T08, T34a |
 | T35 | `feldspar-cad`, `feldspar-mech`, `feldspar-fea`, `feldspar-tol`, `feldspar-alloc` | hematite producers | IC-PRODUCER, IC-PROFILE | 0.2 (tol, alloc 0.3) | -- |
 | T36 | `feldspar-media`, `feldspar-trace`, `feldspar.network.op_point` in `feldspar-net`, `feldspar-cfd` | fluorite producers | IC-PRODUCER, IC-PROFILE, IC-NET | 0.2 (cfd later) | T16b, T14 |
@@ -130,10 +131,10 @@ A task with `--` in the last column needs no frozen shape; every other task star
 - Read: [4 regolith](../04_regolith/README.md) (type spine); [2.4 Interface catalogue](../02_boundaries/2_4_interface_catalogue.md) (`use` resolution checks); [CANON K7, K23](../registry/CANON.md); [quartzite s03](../../quartzite/01_core_language/s03_basic_types_void_noreturn_integers/00_intro.md) as the fullest consumer.
 - Done when: the freeze PR makes the IC-TIR block of 4.10 complete and the `cuprite-front` and `quartzite-front` stubs compile against it; unit exit for the T10 codes (`R20xxx`, the spine part of `R25xxx`, `R260xx`, `R261xx`; `R20201 name_unresolved` among them; (`R26005 carry_stale` batched: one message names every stale import); typing is forward-only (property test: no later form retypes an earlier node).
 
-### T11 numeric profile and checkers (`regolith-profile` T11a, `regolith-checkers` T11b)
-- Consumes: IC-NUM, IC-BAND, IC-CARRY. Produces: IC-PROFILE, IC-CHECK. Tier 0.1 (root isolation 0.3). Starts after: the column of 14.3.2.
+### T11 numeric profile and checkers (`regolith-elem` T11e, `regolith-profile` T11a, `regolith-checkers` T11b)
+- Consumes: IC-NUM, IC-BAND, IC-CARRY. Produces: IC-PROFILE (T11e its elementary part), IC-CHECK. Tier 0.1 (root isolation 0.3). Starts after: the column of 14.3.2.
 - Read: [4 regolith](../04_regolith/README.md) (numeric profile, checkers); [CANON K5, K19](../registry/CANON.md); [quartzite s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md); [fluorite 4.7](../../fluorite/FLUORITE_SPEC.md) and [CANON K72](../registry/CANON.md) (profile constants fluorite uses).
-- Done when: T11a: `conformance/profile/` output is bit-identical on both hosts (gate 5); unit exit for `T50805 lowering_field_missing`; no member calls a platform `libm` (a symbol lint on the built crate). T11b: each checker returns `Verified`, `Unverified` and `Refuted` on its three corpus inputs under `conformance/profile/checkers/`; the interval solve meets its pinned iteration count on the corpus (`R26334 proof_recheck_failed` is T15's: `rederive` prints it).
+- Done when: T11e: [`elementary_vector_01.json`](../04_regolith/vectors/elementary_vector_01.json) and the quantile entries of `conformance/profile/` reproduce bit-identically on both hosts; every enclosure is outward (property test over the corpus at the pinned seed); no member calls a platform `libm`; `regolith-uncertain` and `regolith-rng` hold no private copy of an elementary member (`tools/ic_lint.py` fails on a second definition). T11a: `conformance/profile/` output is bit-identical on both hosts (gate 5); unit exit for `T50805 lowering_field_missing`; no member calls a platform `libm` (a symbol lint on the built crate). T11b: each checker returns `Verified`, `Unverified` and `Refuted` on its three corpus inputs under `conformance/profile/checkers/`; the interval solve meets its pinned iteration count on the corpus (`R26334 proof_recheck_failed` is T15's: `rederive` prints it).
 
 ### T12 symbolic toolbox (`regolith-sym`)
 - Consumes: IC-NUM, IC-UNITS, IC-BAND. Produces: IC-SYM. Tier 0.1. Starts after: the column of 14.3.2.
@@ -278,7 +279,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T40 architecture graph (`design/`, `tools/arch_to_grmb.py`, `tools/trace_lint.py`, `tools/layer_lint.py`)
 - Consumes: every IC. Produces: `design/lithos.arch.md` (normative), `design/lithos.grmb` (generated mirror). Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [14.7.6](14_7_licensing_and_docs.md#1476-frob-and-grimble); [14.2](14_2_dependency_dag_and_layers.md).
-- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/arch_to_grmb.py` regenerates the mirror byte-identically; `tools/layer_lint.py` enforces rules R-a, R-b, R-d, R-e; `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
+- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/arch_to_grmb.py` regenerates the mirror byte-identically; `tools/layer_lint.py` reads the `crate-graph` fence of 14.2.2 by its stated format, enforces rules R-a, R-b, R-d, R-e, prints the `crate-layers` fence (`--print`) and compares a design model's crate nodes and edges with the fence (`--model`); `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
 
 ### T41 AVR test harness (`test-only/lithos-sim-simavr`, GPL-3.0-or-later)
 - Consumes: IC-COSIM. Produces: the `ci-avr` backend. Never a release artifact. Starts after: the column of 14.3.2.
@@ -356,12 +357,15 @@ A family is owned by the task that implements it; "read" tasks consume it. Infor
 ```
 T07 diag -> T16a records -> T30a runner -> T08 lex/CST -> skeleton (T18a, T20a, T19a): one case green end to end (checkpoint 0)
 T01 num -> T02 units -> T03 uncertain -> T08 lex/CST -> T09 AST -> T10 TIR -> T20 cup (netlist, sense chains, Obligation@1 rows, DutyMaxAllowed@1)
+T01 num -> T11e elem -> T03 uncertain, T34a rng
                                 \-> T04 hash -> T05 carry -> T15 ledger join -> T19 lithos check -> slice outputs 1-8
 T21 -> T22 -> T23 qz (settle_window, dead_time and panic_path proofs, Register@1 exports)   joins at T19
 T29 feldspar-stats + T24 lithos-sim host                                                    join at T19 for identify (out 6) and sim (out 5)
 ```
 
-The longest chain is num, units, uncertain, syntax, TIR, cup, ledger join, CLI: about eight sequential shape freezes. T10's freeze PR completes the IC-TIR block, and T20-T28 start against that stub. A solo implementer needs 31 tasks before slice 1 prints, because the chain's tasks consume the contracts of sixteen others (the Starts after column of 14.3.2). The order (decision N14-L219): T40 and T42 (scaffold, the lints, gates 1 and 3), T07, T16a, T30a, T01, T04, T02, T08, then T18a, T20a and T19a together (the walking skeleton); T34a, T03, T06, T05, T31a, T31b, T33, T09, T10, T11a, T12, T13, T14, T11b, T32, T34b, T15, T17, T18b, T37 (the 0.1 packages), T20b, T21, T22, T23, T16b, T24, T29, T19b, T45, with T30b and T43 written alongside from the first day; T25, T41 and the rest of T42 follow slice 1 (risk IR-13, 14.8). Three checkpoints come before slice 1: checkpoint 0, after the skeleton, one kernel case passes through the runner on both hosts; checkpoint A, after T20b, `cup check` prints the published rows of `esc_a` with every obligation open; checkpoint B, after T23 and T19, out_1 to out_4 print on one host. No calendar is promised. The planning figure is 37 to 56 engineer-months to checkpoint B for one experienced compiler engineer (the 31 task ids of the order above, a split task counted once, plus 6 counted double, T03, T10, T20, T21, T22 and T23, at one to one and a half months a unit; T30 and T43, written alongside, are extra); it is an estimate, to be replaced by measured task times after T05: the lead records the actual time of T01-T05 in this section and rescales the rest by the ratio. If the rescaled figure exceeds the staffing, scope is cut in this order: `regolith-sym` down to what `regolith-lti` calls (the slice already adopts a fixture rotor), T45, and the `full` cases of codes no slice output raises (they stay stubs, 11.11).
+The longest chain is num, units, uncertain, syntax, TIR, cup, ledger join, CLI: about eight sequential shape freezes. T10's freeze PR completes the IC-TIR block, and T20-T28 start against that stub. A solo implementer needs 31 tasks before slice 1 prints, because the chain's tasks consume the contracts of sixteen others (the Starts after column of 14.3.2). The order (decision N14-L219): T40 and T42 (scaffold, the lints, gates 1 and 3), T07, T16a, T30a, T01, T04, T02, T08, then T18a, T20a and T19a together (the walking skeleton); T11e, T34a, T03, T06, T05, T31a, T31b, T33, T09, T10, T11a, T12, T13, T14, T11b, T32, T34b, T15, T17, T18b, T37 (the 0.1 packages), T20b, T21, T22, T23, T16b, T24, T29, T19b, T45, with T30b and T43 written alongside from the first day; T25, T41 and the rest of T42 follow slice 1 (risk IR-13, 14.8). Three checkpoints come before slice 1: checkpoint 0, after the skeleton, one kernel case passes through the runner on both hosts; checkpoint A, after T20b, `cup check` prints the published rows of `esc_a` with every obligation open; checkpoint B, after T23 and T19, out_1 to out_4 print on one host. No calendar is promised. The planning figure is 37 to 56 engineer-months to checkpoint B for one experienced compiler engineer (the 31 task ids of the order above, a split task counted once, plus 6 counted double, T03, T10, T20, T21, T22 and T23, at one to one and a half months a unit; T30 and T43, written alongside, are extra); it is an estimate, to be replaced by measured task times after T05: the lead records the actual time of T01-T05 in this section and rescales the rest by the ratio. If the rescaled figure exceeds the staffing, scope is cut in this order: `regolith-sym` down to what `regolith-lti` calls (the slice already adopts a fixture rotor), T45, and the `full` cases of codes no slice output raises (they stay stubs, 11.11).
+
+Every step of this order passes the stage gates of [14.3.7](#1437-stage-gates-and-the-ordered-plan) in sequence (spec closed, conformance tests, design models verified, then code); the order says which task goes next, the gates say when its code may land. Crates built before their gates are brought back through them by the retrofit of [14.3.8](#1438-checkpoint-0-retrofit-of-the-crates-already-built) before checkpoint 0.
 
 ## 14.3.6 Code ownership
 
@@ -407,3 +411,52 @@ Overrides (a row here wins over a default):
 | `M00108 lock_conflict_markers` | T05 | `Lock::parse` |
 | `M00106 store_ref_missing`, `M00118 store_hash_mismatch` | T06 | `regolith-store` |
 | `M00101 lock_mismatch`, `M00113 toolchain_mismatch`, and every manifest, package and key code of 10.2 | T18 | `magnetite` |
+
+## 14.3.7 Stage gates and the ordered plan
+
+A task moves through four gates per interface contract, in this order; a gate is passed when its evidence is bound to the task's ticket. Parallel work runs across tasks whose inputs have passed the gates, never across the gates of one contract: a task may start against a frozen stub (14.3.1), never against an unclosed spec section.
+
+| Gate | Name | Passed when |
+|---|---|---|
+| G0 | spec closed | The sections on the task's Read line and its IC block (4.10, or 14.4 for a wire or workspace contract) carry no `proposed` decision row and no item left open by an applied row; the last two consecutive review rounds of those sections found no S0 or S1 defect; `tools/gates.py docs/spec` is clean. Evidence: the row ids and the two review files. |
+| G1 | conformance tests | Every code the task owns (`code_owner.tsv`) has a case directory, `full` or a generated stub; each case was regenerated after the last decision row touching its code (the row id in its provenance line); the vectors, parity corpora and seeded corpora the done line names exist; `tools/conformance_lint.py --task Tnn` is clean. |
+| G2 | design models verified | The task's requirement, IC block and cases form a complete triple under `tools/trace_lint.py`; the design model's node for each owner crate and its edges equal the crate's record in the `crate-graph` fence of [14.2.2](14_2_dependency_dag_and_layers.md#1422-direct-dependencies-the-edges) (`tools/layer_lint.py --model`); the model check reports no error on those nodes (undeclared call edge, cycle, layer claim, capability, contract drift); the shape-freeze PR of [14.4.2](14_4_interface_contracts.md#1442-freezing-and-bumping-a-contract) has landed with its unit-exit tests failing (red). |
+| G3 | code | Red to green to refactor: the unit exit of 14.3.1 on both gated hosts; every other done-line criterion evidenced (parity, property, fuzz, bit identity), not only the unit tests; gate 1 lints clean (`layer_lint`, `write_lint`, `ic_lint`, clippy, deny); a coverage report recorded on the ticket. From checkpoint 0 on, the task also reports which of its `full` cases pass the runner. |
+
+The plan, in order. A step starts when the step before it has exited, except where the Parallel column names tasks that run beside it; inside a step, tasks run in parallel. Gates G0-G3 apply to every task of a step, and a step's exit is its last task's G3 (or the checkpoint it names).
+
+| Step | Tasks | Enters when | Exits when | Parallel |
+|---|---|---|---|---|
+| 1 | T40 lints (`layer_lint.py` over the `crate-graph` fence, `ic_lint.py`, `write_lint.py`, `trace_lint.py`, `code_owner.py`, `case_stub.py`, `conformance_lint.py --unit`); T42 CI and coverage job | now; no gate (tooling) | each lint has a passing and a failing self-test fixture and runs on the repository; its findings on built crates are recorded as retrofit items (14.3.8) | T30b, T43 corpus work |
+| 2 | spec closure (G0) of the checkpoint 0 inputs and the built crates: chapter 3 and the grammar, 4.1-4.4, 4.7, 4.8, 4.10 blocks IC-NUM, IC-UNITS, IC-HASH, IC-PROFILE (elementary part), IC-BAND, IC-STORE, IC-RNG, IC-TIME, IC-CARRY, IC-LEX, IC-CST, IC-DIAG; 13 records protocol; 10.2 manifest | step 1 lints exist | G0 for every block named | T30b, T43 |
+| 3 | the retrofit of 14.3.8, in its layer order | G0 of the crate's block (step 2) | every built crate at G3, or held with a recorded reason | -- |
+| 4 | walking skeleton: T18a, T20a, T19a | T07, T16a, T30a, T08 at G3 | checkpoint 0 on both hosts | -- |
+| 5 | T11e (if not finished in step 3), T34a, T03, T06, T05, T31a, T31b, T33, T09, T10 (freeze PR completes IC-TIR) | checkpoint 0 | T10 at G2 (frozen stub); the rest at G3 | T30b, T43 |
+| 6 | T11a, T12 (cut to what `regolith-lti` calls, if the 14.3.5 rescale demands), T13, T14, T11b, T32, T34b, T15, T17, T18b, T37 | their Starts after column at G2 | each at G3 | T20b against the T10 stub |
+| 7 | T20b | T10 at G2 | checkpoint A | T21 |
+| 8 | T21, T22, T23, T16b, T24, T29, T19b | T10 at G2; T15, T17 at G3 for T19b | checkpoint B, then slice outputs 1-8 (slice 1) | T45 |
+| 9 | T25, T41, the rest of T42; then the 0.2 tasks (T26, T44, T27, T35, T28, T36) | slice 1 | per 14.6 | -- |
+
+## 14.3.8 Checkpoint 0 retrofit of the crates already built
+
+Thirteen crates were written before the lints, the shape freezes and the walking skeleton existed, and `regolith-sym` waits on a branch. Each is held: it compiles and its tests run, but its contract is unfrozen and no consumer task starts against it until the crate passes G2. The retrofit takes each through G0-G3 in layer order (a fix in a low crate can bump a consumer); a crate whose G0 is blocked stays held, with the blocking item named on its ticket. The state column is the repository at the date of this section's decision row.
+
+| Order | Crate (task) | Layer | State | Retrofit work |
+|---|---|---|---|---|
+| 1 | `regolith-diag` (T07) | L0 | built, tests | freeze PR against IC-DIAG; the JSON golden checked against a frozen schema (`emitter`, `witness`); coverage report |
+| 1 | `regolith-num` (T01) | L0 | built, tests | freeze PR against IC-NUM as amended by N14-L190 to N14-L193; `tools/gen_decimal.py` and `conformance/profile/decimal_10k.txt`; `parity/num_units` with the `fractions.Fraction` oracle; rounding entries bit-identical on both hosts |
+| 1 | `lithos-protocol` (T16a) | L0 | built, tests | one golden per record kind under `tests/golden/` validated against `records.schema.json`; the 1e6 decoder fuzz |
+| 2 | `regolith-units` (T02) | L1 | built, tests | G0 blocked until the compound kind name and the angle convention close (4.3, N14-L262); then the kind names, the T02 unit-exit test names and `parity/num_units` with the `pint` oracle |
+| 2 | `regolith-hash` (T04) | L1 | built, tests first | freeze PR; vectors reproduced on both hosts; the K8 list-part framing confirmed by G0 of CANON K8 |
+| 2 | `regolith-elem` (T11e) | L1 | not built | new crate: the elementary enclosures now private in `regolith-uncertain` and the constants, quantiles and outward helpers now in `regolith-profile` move here, as profile members (correctly rounded adjacent dyadic pairs, 4.7), not as private copies; G0 needs the 4.7 exact-case and large-argument rules closed |
+| 2 | `lithos-conformance` (T30a) | L1 | built, red then green | none beyond the G2 model check; it is the checkpoint 0 runner |
+| 3 | `regolith-uncertain` (T03) | L2 | built, runtime dimension added after green | replace the private elementary members with `regolith-elem`; G0 blocked until IC-BAND closes on authored-interval identity, disc coefficients, the `ElemFn` member list and even powers (4.4, 4.10); then the containment property, the 1e6 Monte Carlo `.stat` check, the hematite 15.2 hand values and the T03 unit-exit names |
+| 3 | `regolith-syntax` (T08; T09 part) | L2 | built, T09 work ahead of checkpoint 0 | the `regolith-num` edge is now listed (14.2.2); T08 to G3 (lossless 1e6 fuzz, `merge_words` from `build.rs`, unit-exit names); the T09 part stays held until T09 reaches G2 in step 5 |
+| 3 | `regolith-store` (T06) | L2 | built, code and tests in one commit | shape checked against IC-STORE as amended by N14-L262; `M00106 store_ref_missing` and `M00118 store_hash_mismatch` unit-exit tests written red first against the stub, then green; `write_lint.py` clean |
+| 3 | `regolith-rng` (T34a) | L2 | built, code and tests in one commit | edges to `regolith-num` and `regolith-elem` (`draw_u` returns `Exact`, N14-L262; quantile midpoints from `regolith-elem`); the Random123 known answers; the `stream_id` framing of 4.9 |
+| 4 | `regolith-time` (T31a) | L3 | built, reshaped by N14-L262 | shape checked against IC-TIME (`Band<Hz>` clocks, `before(width)`, events, windows); the wrap property; `R25216 epoch_mismatch` unit exit |
+| 4 | `regolith-carry` (T05) | L3 | built, tests first | `kinds.toml` completed once the kind names close (row 2); the 1e6 parse and print fuzz; the lock corpus; G0 needs the 4.8 `engine_hash` placement and the `Lock` `[refdes]` section closed |
+| 5 | `regolith-profile` (T11a) | L4 | built against a missing IC-STRUCT | held until T31b freezes IC-STRUCT (step 5): its private `Mat` gives way to `regolith-structured`, the members moved to `regolith-elem` are re-exported; G0 needs the 4.7 expm remainder, interval solve and quantile methods pinned; then gate 5 and the `libm` symbol lint |
+| -- | `regolith-sym` (T12) | L4 | on an unlanded branch | not landed before T31b is frozen and the 14.3.5 cut decides its scope |
+
+The stub crates (every other crate of 14.2.2 that exists under `crates/`) are scaffolds, not freeze stubs: each becomes a freeze stub only through its task's G2.

@@ -4,6 +4,8 @@ Status: ratified specification, edition 0.1, with shared rules CANON v22. No imp
 
 ## What lithos is
 
+In plain terms: each lithos language describes one part of a product (its firmware, FPGA logic, circuit board, mechanics, or fluids and cooling), and the `lithos` tool checks that the parts agree with each other and that every limit the design states is met, or says which are not met yet. The words in the next paragraph are defined in [1.5 words met early](lithos/01_overview/1_5_words_met_early.md) and the [GLOSSARY](GLOSSARY.md).
+
 lithos is a family of typed engineering languages built on one shared kernel, regolith. Each language is a product that owns one engineering discipline and writes the facts of that discipline once: quartzite (firmware for microcontrollers), galena (FPGA logic), cuprite (circuit boards), hematite (mechanics and tolerancing) and fluorite (fluids and thermal). A fact crosses to another product only as a carry: one typed, hashed `.lart` file with a role (`value`, `intent` or `proof`). The `lithos` command joins every product's results into one workspace ledger in which every claim ends `proved`, `refuted(<witness>)` or `unproved: <what>`, each with a grade, and a release refuses every row that is refuted, unproved without a counted waiver, or graded below what its claim and the policy admit. Compilers never run an open-ended numerical search on their own (a compiler evaluates inline only a total method, lithos 1.2); such search runs in out-of-process producers (the feldspar packs) whose results are carries a kernel checker rechecks or grades. Diagnostics are always printed as `<code> <slug>` with a fix-it.
 
 ## The six specifications and the kernel
@@ -28,11 +30,12 @@ How they relate:
 **Newbie path** (no prior knowledge of the family; read in this order):
 
 1. This file, then [lithos/00_README.md](lithos/00_README.md) (orientation, product map, citation rules).
-2. [lithos 1](lithos/01_overview/README.md), in this one order (the other entry files defer to it): [1.1 the family](lithos/01_overview/1_1_family.md), [1.5 words met early](lithos/01_overview/1_5_words_met_early.md) (the "Read these first" table only), [1.2 design values](lithos/01_overview/1_2_design_values.md), [1.4 tiers and the toolchain plan](lithos/01_overview/1_4_tiers.md), then [1.3 the tour](lithos/01_overview/1_3_tour.md) (one sensor board end to end), then [1.7 starting a new design](lithos/01_overview/1_7_starting_a_new_design.md) and [10.1 First errors](lithos/10_tools/10_1_lithos_cli.md).
-3. [lithos 2 Boundaries](lithos/02_boundaries/README.md) (ownership, carries, roles, edges), then [lithos 13.9](lithos/13_compiler/13_9_worked_example_bldc_six_facets.md) (the BLDC inverter through six facets) to see every seam once.
-4. [The implementation plan, lithos 14](lithos/14_implementation_plan/README.md), in particular [14.5 the first vertical slice](lithos/14_implementation_plan/14_5_first_vertical_slice.md) and [14.9 how to use this handoff](lithos/14_implementation_plan/14_9_how_to_use_this_handoff.md) (reading order per implementer role).
-5. The product specification of the task at hand: cuprite and quartzite first (toolchain 0.1), then galena, hematite and fluorite (toolchain 0.2). Each index lists its sections, its cut table and its cards.
-6. Look words up in [GLOSSARY.md](GLOSSARY.md) as they appear.
+2. [lithos 1](lithos/01_overview/README.md), in this one order (the other entry files defer to it): [1.1 the family](lithos/01_overview/1_1_family.md), [1.5 words met early](lithos/01_overview/1_5_words_met_early.md) (only the "Read these first" list at its head; look the other rows up as you meet the words), [1.2 design values](lithos/01_overview/1_2_design_values.md), [1.4 tiers and the toolchain plan](lithos/01_overview/1_4_tiers.md), then the syntax basics of [3.2 lexical grammar](lithos/03_syntax/3_2_lexical_grammar.md) and [3.4 quantities](lithos/03_syntax/3_4_quantities.md), then [1.3 the tour](lithos/01_overview/1_3_tour.md) (one sensor board end to end), then [1.7 starting a new design](lithos/01_overview/1_7_starting_a_new_design.md) and [10.1 First errors](lithos/10_tools/10_1_lithos_cli.md).
+3. Write something small: [cuprite 7.19 First board](cuprite/7_19_complete_example.md#first-board), the quartzite program of [s01](quartzite/01_core_language/s01_a_complete_program/00_intro.md) and the smallest programs of [appendix G.0](quartzite/08_appendices/app_g_worked_examples.md#g0-the-smallest-programs-v0), and the `test` form of [11.2](lithos/11_testing/11_2_test_form.md). No single page yet prints a complete firmware program with its test, member manifest and board as one workspace.
+4. [lithos 2 Boundaries](lithos/02_boundaries/README.md) (ownership, carries, roles, edges); optionally, [lithos 13.9](lithos/13_compiler/13_9_worked_example_bldc_six_facets.md) (the BLDC inverter through six facets, written for implementers) to see every seam once.
+5. [The implementation plan, lithos 14](lithos/14_implementation_plan/README.md), in particular [14.5 the first vertical slice](lithos/14_implementation_plan/14_5_first_vertical_slice.md) and [14.9 how to use this handoff](lithos/14_implementation_plan/14_9_how_to_use_this_handoff.md) (reading order per implementer role).
+6. The product specification of the task at hand: cuprite and quartzite first (toolchain 0.1), then galena, hematite and fluorite (toolchain 0.2). Each index lists its sections, its cut table and its cards.
+7. Look words up in [GLOSSARY.md](GLOSSARY.md) as they appear.
 
 **Reference path** (an implementer who knows the shape and needs the rule):
 
@@ -47,7 +50,7 @@ The acceptance test of the whole specification is the first vertical slice: if o
 ## Directory map
 
 ```
-handoff/
+docs/spec/          (named handoff/ in older documents)
   README.md        this file: entry point
   DECISIONS.md     decision register: every decision with id, rule, rationale and the sections it lives in
   GLOSSARY.md      every keyword and shared word, the hashes, retired spellings (old -> new)
