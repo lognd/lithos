@@ -1,11 +1,13 @@
 block: IWDG_V1;
-// fixture: conformance/quartzite/_fixtures/g4/iwdg_v1.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
-// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 independent watchdog register map and key values, from memory
-// (not checked against the manual text). PR value p divides the LSI clock by 4 << p (p in 0..=6); no 16.1b form
-// states that map, so the kick-window rule of 29.5.5 reads it from this comment only (gap, reported by ~MEQPQZ0).
+// fixture: conformance/quartzite/_fixtures/g4/iwdg_v1.qzp, tickets ~MEQPQZ0, ~MVX70PM, form of quartzite 16.1b (N14-Q244,
+// N14-Q254). FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 Rev 9 (March 2025) 35.4 IWDG registers: KR @ 0x00
+// (keys 0xCCCC start, 0x5555 access, 0xAAAA refresh, 35.3.2), PR @ 0x04 (PR[2:0], 35.4.2), RLR @ 0x08 (RL[11:0]),
+// SR @ 0x0C (PVU bit 0, RVU bit 1, WVU bit 2, 35.4.4); the start order is 35.3.2 "window option is disabled" steps
+// 1 to 4 and 6 (step 5, the SR wait, is not required before going on, 35.4.4).
 register KR @ 0x00: Kr { KEY: u16 wo, _: u16 };
 register PR @ 0x04: Pr { PR: u3 rw, _: u29 };
 register RLR @ 0x08: Rlr { RL: u12 rw, _: u20 };
 register SR @ 0x0C: Sr { PVU: bool ro, RVU: bool ro, WVU: bool ro, _: u29 };
+divide { prescaler: { field: PR.PR, by: [4, 8, 16, 32, 64, 128, 256, 256] } }   // source: RM0440 Rev 9 35.4.2, PR 000 /4 to 110 /256, 111 /256
 sequence start(w, prescaler, reload) { steps { w.KR.KEY = 0xCCCC; w.KR.KEY = 0x5555; w.PR.PR = prescaler; w.RLR.RL = reload; w.KR.KEY = 0xAAAA; } }
 sequence kick(w) { steps { w.KR.KEY = 0xAAAA; } }
