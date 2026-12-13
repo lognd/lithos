@@ -1,0 +1,8 @@
+shared m: u8 = 0;
+shared ready: bool = false;
+task fill(mm: shared u8, r: shared bool) {
+    hold mm within 2ms budget 100us { sleep_until(r.read()); mm = 1; }
+}
+run fill(m, ready) background;
+task setter(r: shared bool) { r.write(true); }
+run setter(ready) every 10ms deadline 10ms budget 5us;

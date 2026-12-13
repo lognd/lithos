@@ -9,7 +9,7 @@ event ready;
 shared count: u8 = 0;
 task drain(e: event, c: shared u8) {
     atomic budget 2us { await e within 1ms orelse return; }
-    lock c { c +|= 1; }
+    lock c budget 5us { c +|= 1; }
 }
 run drain(ready, count) background;
 ```
@@ -31,3 +31,5 @@ witness = {}
 [accept]
 allow = []
 ```
+
+Corrected by ticket ~C2NSS8F: every `lock` body carries `budget 5us`. Under the CARDS prelude runtime (`timing: measured`, a non-static posture) a lock body without a declared bound is `Q34601 timing_lock_body_unbounded` (21.1 "Lock bodies are bounded everywhere"), which the runs did not allow.

@@ -1,0 +1,4 @@
+task beat() {
+    assume_timing(because: "conformance fixture", expires: "2099-12-31");
+}
+run beat() every 10ms deadline 10ms budget 5us;
