@@ -1,0 +1,13 @@
+kind = "create"
+title = "Docs: plain account of the galena language for its owner"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+idempotency_key = "galena-plain-account-2026-12-12"
+labels = ["creates:docs/notes/languages/galena.md"]
+scope = ["docs/notes/languages/galena.md"]
+acceptance = ["docs/notes/languages/galena.md exists, under 250 lines, cites spec sections"]
+at = "2026-12-13T02:38:42Z"
+actor = "logandapp"
+rev = 1
