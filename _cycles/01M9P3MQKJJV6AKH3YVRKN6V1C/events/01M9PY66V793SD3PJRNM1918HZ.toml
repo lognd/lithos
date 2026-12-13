@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PY64HSNNHS7JZNXX6J5VT2"
+committed = 279
+text = "Logan-directed spec decisions (numerics, timing, overnight) must land in the current cycle"
+capacity = 100
+at = "2026-12-13T05:32:09Z"
+actor = "logandapp"
+rev = 1
