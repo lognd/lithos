@@ -1,0 +1,279 @@
+//! Rows 83 to 85 of slice 2 plan section 7 F (package WP-F2): the item readers and typing of the
+//! slice subset, through `check_program` (IC-QZ), against the G474 fixture set and the sealed
+//! `sensor_board` rev b carry of WP-D.
+
+use std::path::{Path, PathBuf};
+
+use quartzite_front::{
+    Board, Expr, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, Items, LetValue, Panic,
+    ParamTy, PolicyValue, Stmt, Timing, bind_board, check_program, compile_facts,
+};
+use regolith_carry::{KindRegistry, PROFILE_V1, parse};
+use regolith_diag::Symbol;
+use regolith_num::Exact;
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+/// The fact files of `e2e/blinky/source.toml`, in its order (quartzite 16.1b, N14-Q246).
+const FACTS: &[&str] = &[
+    "conformance/quartzite/_fixtures/g4/cortex_m4.qzp",
+    "conformance/quartzite/_fixtures/g4/scb.qzp",
+    "conformance/quartzite/_fixtures/g4/nvic.qzp",
+    "conformance/quartzite/_fixtures/g4/stm32g474.qzf",
+    "conformance/quartzite/_fixtures/g4/tim_gp32.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
+    "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
+    "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/usart_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
+    "conformance/quartzite/_fixtures/g4/gpio_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/adc_v2.qzp",
+];
+const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+const UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/unsupported";
+
+fn read(rel: &str) -> Vec<u8> {
+    std::fs::read(repo_root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+/// The fact base and the board of every test here.
+fn world() -> (FactDb, Board) {
+    let bytes: Vec<(&str, Vec<u8>)> = FACTS.iter().map(|p| (*p, read(p))).collect();
+    let files: Vec<File<'_>> = bytes
+        .iter()
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    let facts = compile_facts(&files).unwrap_or_else(|e| panic!("facts: {e:?}"));
+    let carry = parse(&read(CARRY), KindRegistry::builtin(), &[PROFILE_V1])
+        .unwrap_or_else(|e| panic!("carry: {e:?}"));
+    let board = bind_board(&Symbol::new("board"), &carry, &facts)
+        .unwrap_or_else(|e| panic!("board: {e:?}"));
+    (facts, board)
+}
+
+fn check(path: &str, src: &[u8]) -> Result<Items, FrontFailure> {
+    let (facts, board) = world();
+    let sources = [File { path, bytes: src }];
+    check_program(&Symbol::new("blinky"), &sources, &board, &facts).map(|c| c.items)
+}
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn exact(num: i64, den: i64) -> Exact {
+    Exact::ratio(num, den).expect("ratio")
+}
+
+// Row 83, rule 1 of plan section 4: each refused-form file of WP-D names its form.
+#[test]
+fn each_form_outside_the_subset_is_unsupported_naming_it() {
+    let cases = [
+        ("expr_and.qz", "and"),
+        ("item_const.qz", "const"),
+        ("item_fn.qz", "fn"),
+        ("item_shared.qz", "shared"),
+        ("stmt_if.qz", "if"),
+        ("type_u8.qz", "u8"),
+    ];
+    let dir = std::fs::read_dir(repo_root().join(UNSUPPORTED)).expect("unsupported dir");
+    assert_eq!(dir.count(), cases.len(), "one case per refused-form file");
+    for (file, form) in cases {
+        let rel = format!("{UNSUPPORTED}/{file}");
+        let got = check(&rel, &read(&rel));
+        assert_eq!(
+            got.err(),
+            Some(FrontFailure::Defect(FrontDefect::Unsupported(
+                form.to_owned()
+            ))),
+            "{file}"
+        );
+    }
+}
+
+// Row 84: `board.<name>` that is neither a net of the board nor a fact of the part.
+#[test]
+fn an_unknown_board_name_is_r20201() {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    for (from, to) in [
+        ("run blink(board.led)", "run blink(board.lde)"),
+        ("periodic(board.tim6,", "periodic(board.tim66,"),
+        ("Watchdog(board.iwdg)", "Watchdog(board.wdg)"),
+        ("board.spare(3)", "board.spare(9)"),
+    ] {
+        assert!(src.contains(from), "{from}");
+        let bad = src.replace(from, to);
+        let Err(FrontFailure::User(diags)) = check(BLINKY, bad.as_bytes()) else {
+            panic!("{to}: not a user failure");
+        };
+        let codes: Vec<String> = diags.iter().map(|d| d.code().to_string()).collect();
+        assert_eq!(codes, ["R20201"], "{to}");
+    }
+}
+
+// Row 85: the `Items` value of plan 3.1, field by field.
+#[test]
+#[allow(clippy::too_many_lines)]
+fn blinky_reads_to_its_typed_items() {
+    let items = check(BLINKY, &read(BLINKY)).unwrap_or_else(|e| panic!("{e:?}"));
+
+    // policy: the 14 std entries of 27.5 in order, `task.budget` rewritten in place, then the
+    // program's new keys in source order; one counted waiver.
+    let p = &items.policy;
+    let keys: Vec<&str> = p.entries.iter().map(|e| e.key.as_str()).collect();
+    assert_eq!(
+        keys,
+        [
+            "task.budget",
+            "supervision.watchdog",
+            "startup.reset_cause",
+            "actuator.safe_state",
+            "input.bounce",
+            "control.plant_must_be_derived",
+            "time.tick_tolerance",
+            "fp.contract",
+            "fp.ftz",
+            "control.residual_splits",
+            "const_eval.fuel",
+            "lint.naming",
+            "lint.error_absorb",
+            "lint.loop_bound_is_for",
+            "task.deadline",
+            "startup.identity",
+            "waivers",
+        ]
+    );
+    let from_std: Vec<bool> = p.entries.iter().map(|e| e.from_std).collect();
+    assert!(!from_std[0], "task.budget is written by the program");
+    assert!(from_std[1..14].iter().all(|b| *b));
+    assert!(from_std[14..].iter().all(|b| !*b));
+    assert_eq!(p.entries[0].value, PolicyValue::Word(sym("explicit")));
+    assert_eq!(p.entries[10].value, PolicyValue::Int(10_000_000));
+    assert_eq!(p.entries[14].value, PolicyValue::Word(sym("period")));
+    assert_eq!(
+        p.entries[15].value,
+        PolicyValue::Waived {
+            word: sym("unchecked"),
+            because: "..".to_owned(),
+            expires: "..".to_owned()
+        }
+    );
+    assert_eq!(p.entries[16].value, PolicyValue::Int(1));
+    assert_eq!(p.waivers, 1);
+    assert_eq!(p.span.file, BLINKY);
+    assert_eq!(p.span.line, 2);
+
+    // runtime: every key resolved against the G474 facts.
+    let rt = items.runtime.as_ref().expect("runtime");
+    let tick = rt.tick.as_ref().expect("tick");
+    assert_eq!(tick.timer, sym("tim6"));
+    assert_eq!(tick.hz, Exact::from_int(1000));
+    let dispatch: Vec<&str> = rt.dispatch.iter().map(Symbol::as_str).collect();
+    assert_eq!(
+        dispatch,
+        ["pendsv", "spare(0)", "spare(1)", "spare(2)", "spare(3)"]
+    );
+    assert_eq!(rt.budget_timer, Some(sym("tim7")));
+    assert_eq!(rt.stack, Some((sym("sram1"), 0x7000, 0x8000)));
+    assert_eq!(rt.frames, Some(sym("sram1")));
+    assert_eq!(
+        rt.init,
+        [
+            Init::Zero { kind: sym("bss") },
+            Init::Copy {
+                kind: sym("data"),
+                from: sym("flash")
+            }
+        ]
+    );
+    assert_eq!(rt.vectors, Some(sym("app")));
+    assert_eq!(rt.cache, [sym("art_i"), sym("art_d")]);
+    assert_eq!(rt.idle, Some(IdleMode::Wait));
+    assert_eq!(rt.fpu.map(|f| f.save_in_isr), Some(false));
+    assert_eq!(rt.panic, Some(Panic::ResetAfterBlackbox));
+    assert_eq!(rt.timing, Some(Timing::Measured));
+    assert_eq!((rt.span.line, rt.span.end_line), (4, 17));
+
+    // let
+    assert_eq!(items.lets.len(), 1);
+    assert_eq!(items.lets[0].name, sym("cause"));
+    assert_eq!(items.lets[0].value, LetValue::ResetCause);
+    assert_eq!(items.lets[0].span.line, 18);
+
+    // task
+    assert_eq!(items.tasks.len(), 1);
+    let t = &items.tasks[0];
+    assert_eq!(t.name, sym("blink"));
+    assert_eq!(t.params.len(), 1);
+    assert_eq!(
+        (t.params[0].name.as_str(), t.params[0].ty),
+        ("led", ParamTy::Output)
+    );
+    assert_eq!(t.states.len(), 1);
+    assert_eq!((t.states[0].name.as_str(), t.states[0].init), ("on", false));
+    assert_eq!(t.body.len(), 2);
+    let Stmt::Assign { state, value, .. } = &t.body[0] else {
+        panic!("assign first")
+    };
+    assert_eq!((*state, value), (0, &Expr::Not(Box::new(Expr::State(0)))));
+    let Stmt::PinSet { param, value, span } = &t.body[1] else {
+        panic!("set second")
+    };
+    assert_eq!((*param, value), (0, &Expr::State(0)));
+    assert_eq!(span.line, 20);
+    assert_eq!(t.span.line, 20);
+
+    // run: the deadline is the period under `task.deadline: period`.
+    assert_eq!(items.runs.len(), 1);
+    let r = &items.runs[0];
+    assert_eq!(r.task, sym("blink"));
+    assert_eq!(r.args, [sym("led")]);
+    assert_eq!(r.every_s, exact(1, 2));
+    assert_eq!(r.deadline_s, exact(1, 2));
+    assert_eq!(r.budget_s, exact(20, 1_000_000));
+    assert_eq!(r.span.line, 21);
+
+    // supervise root
+    let root = items.root.as_ref().expect("root");
+    assert_eq!(root.watchdog, sym("iwdg"));
+    assert_eq!(root.every_s, exact(1, 4));
+    assert_eq!(root.startup_s, exact(3, 2));
+    assert_eq!(root.leaves, [sym("blink")]);
+    assert_eq!(root.span.line, 23);
+}
+
+// N14-Q251: a retired `runtime` spelling is `R10214 spelling_retired`, never read.
+#[test]
+fn a_retired_runtime_spelling_is_r10214() {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    for (from, to) in [
+        (
+            "tick: periodic(board.tim6, at: 1kHz),",
+            "tick: board.tim6 at 1kHz periodic,",
+        ),
+        (
+            "init: [zero(.bss), copy(.data, from: flash)],",
+            "init: zero(.bss) copy(.data from flash),",
+        ),
+    ] {
+        assert!(src.contains(from), "{from}");
+        let bad = src.replace(from, to);
+        let Err(FrontFailure::User(diags)) = check(BLINKY, bad.as_bytes()) else {
+            panic!("{to}: not a user failure");
+        };
+        let codes: Vec<String> = diags.iter().map(|d| d.code().to_string()).collect();
+        assert_eq!(codes, ["R10214"], "{to}");
+    }
+}
+
+// Purity (IC-QZ invariants): equal inputs give equal outputs.
+#[test]
+fn two_readings_of_blinky_are_equal() {
+    let a = check(BLINKY, &read(BLINKY)).unwrap_or_else(|e| panic!("{e:?}"));
+    let b = check(BLINKY, &read(BLINKY)).unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(a, b);
+}
