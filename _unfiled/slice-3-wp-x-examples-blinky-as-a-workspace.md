@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-13T16:00:21Z"
-updated = "2026-12-13T16:01:06Z"
+updated = "2026-12-13T16:04:46Z"
 scope = ["examples/blinky/**"]
 
 [[acceptance]]
