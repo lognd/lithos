@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34205"
+slug = "loop_unbounded_in_hold"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:39"
+message_contains = ["m"]
+witness = {}
+[accept]
+allow = []

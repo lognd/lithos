@@ -1,0 +1,6 @@
+shared m: u8 = 0;
+shared ready: bool = false;
+task fill(mm: shared u8, r: shared bool) {
+    hold mm within 2ms budget 100us { while not r.read() { } }
+}
+run fill(m, ready) background;

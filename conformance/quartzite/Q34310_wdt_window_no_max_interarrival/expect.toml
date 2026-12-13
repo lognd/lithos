@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34310"
+slug = "wdt_window_no_max_interarrival"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:65"
+message_contains = ["sample"]
+witness = {}
+[accept]
+allow = []
