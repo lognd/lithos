@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "done"
+reason = "retroactive closeout: work landed on main via ~Z65J3NK (commits merged)"
+at = "2026-12-13T03:28:35Z"
+actor = "logandapp"
+rev = 1
