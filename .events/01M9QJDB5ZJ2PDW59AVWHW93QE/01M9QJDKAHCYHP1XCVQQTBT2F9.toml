@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given rows 90 and 91 of docs/notes/slice2_plan.md, when cargo test -p quartzite-mid --test body runs, then both tests pass"]
+moved = []
+at = "2026-12-13T11:25:43Z"
+actor = "logandapp"
+rev = 1
