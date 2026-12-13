@@ -2,7 +2,8 @@
 id = "01M9Q7FENSC9HGXG5B5ST200V7"
 title = "Slice 1 scaffold: quartzite toolchain crates as IC-LIR/IC-OBJ stubs, corpus home and case runner stub"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
