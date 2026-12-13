@@ -1,0 +1,6 @@
+block: ADC_V2;
+// fixture: conformance/quartzite/_fixtures/g4/adc_v2.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral adc1 of this block (it is in
+// the cuprite fixture), and 16.1b gives one file per block the facet names. Blinky takes nothing of it, so only one
+// register is written. source: ST RM0440 register map. ~1GCJYXK: checked against RM0440 Rev 9 (st.com).
+register CR @ 0x08: Cr { ADEN: bool rw, _: u31 };   // verified 21.7.3 ADC_CR, offset 0x08, ADEN bit 0
