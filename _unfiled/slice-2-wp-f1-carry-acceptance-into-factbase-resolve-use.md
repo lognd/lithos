@@ -2,7 +2,8 @@
 id = "01M9QJBVQ2BPE1GNK3X6W2PZXF"
 title = "Slice 2 WP-F1: carry acceptance into FactBase, resolve_use, bind_board"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
