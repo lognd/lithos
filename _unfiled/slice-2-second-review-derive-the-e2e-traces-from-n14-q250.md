@@ -2,7 +2,7 @@
 id = "01M9QTSDB4XG9BKWNK4G1W6MVX"
 title = "Slice 2 second review: derive the e2e traces from N14-Q250, fix the five WP-Q findings, Q34018 stage, stale baseline"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
