@@ -40,6 +40,20 @@ namespace toolchain {
     attr task = "T23";
   }
 
+  /// `qz`, modules `cli`, `workspace`, `select`, `report` (slice 3, docs/notes/slice3_plan.md section 5): the command
+  /// line of `qz check` and `qz build`. Parses the arguments, finds the workspace root, reads the manifests
+  /// (`magnetite`), the member sources, the fact packages and the board carry, hands the driver one `ProgramInput`,
+  /// and renders the run: diagnostics as text or JSON, the summary object, the unchecked list, the exit class
+  /// (lithos 10.1). A pure source, as the driver is: no stage hands data back to it inside a build.
+  node cli : trusted {
+    kind component;
+    clearance Internal;
+    attr build = "slice 3 (qz check and qz build on the Blinky workspace)";
+    attr ic = ["IC-QZ", "IC-MAGNETITE"];
+    attr member = "qz";
+    attr task = "T21";
+  }
+
   /// `qz` (library half and binary): the driver of `qz build` and `qz flash`. Orders the stages
   /// (`build_units`, IC-OBJ), opens every file through lithos-io (the functions of IC-LIR and IC-OBJ open
   /// none), spawns no process.
@@ -160,6 +174,8 @@ namespace toolchain {
 
   /// The outputs of a build as the driver hands them on: the image, the `Obj@1` records, the annotation, the
   /// `LIR@1` text, the stage 9 verdict, `build_report`. A sink: nothing reads back from it inside a build.
+  /// From slice 3 the files among them are written under `derived/quartzite/<program>/` through
+  /// `lithos_io::Writer::write_artifact` (IC-IO) and by no other call, and only when every stage passed.
   node out : trusted {
     kind component;
     clearance Internal;
@@ -197,6 +213,12 @@ namespace toolchain {
     attr stage = "9";
     attr task = "T23";
   }
+}
+
+/// Slice 3: the one `ProgramInput` (program, sources, board carry, ordered fact files) the command line selects
+/// from the workspace, and the verb (`check` stops after stage 3).
+flow args_cli_to_driver : toolchain.cli -> toolchain.driver {
+  label Internal;
 }
 
 /// The linked image and the address map of the link (`Linked.map`): what the LI5 emulator runs.
@@ -348,6 +370,16 @@ claim oracle_cc_independent_of_native {
 
 claim oracle_native_independent_of_cc {
   noflow toolchain.native -> toolchain.cc_oracle;
+}
+
+/// Slice 3: the command line is a pure source. What it prints it takes from the value `run` returns, not from a
+/// flow of a stage, so a selection never depends on an output of the build it starts (lithos 10.1, Determinism rule).
+claim cli_not_fed_by_driver {
+  noflow toolchain.driver -> toolchain.cli;
+}
+
+claim cli_not_fed_by_out {
+  noflow toolchain.out -> toolchain.cli;
 }
 
 /// 29 stage order: the stages are forward only; no later stage hands data to an earlier one.
