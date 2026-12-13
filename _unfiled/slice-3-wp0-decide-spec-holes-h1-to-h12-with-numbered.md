@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T15:21:45Z"
-updated = "2026-12-13T15:44:20Z"
-scope = ["docs/spec/**", "docs/spec_review/**"]
+updated = "2026-12-13T15:49:47Z"
+scope = ["docs/spec/**", "docs/spec_review/**", "docs/notes/slice3_plan.md"]
 
 [[acceptance]]
 text = "Given holes H1 to H12 of docs/notes/slice3_plan.md, when docs/spec/DECISIONS.md is read, then each has a numbered decision row applied in its section or is reported as an owner question"
