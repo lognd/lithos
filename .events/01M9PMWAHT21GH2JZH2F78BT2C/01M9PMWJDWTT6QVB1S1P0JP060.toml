@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "From ~YAWAVAA. The rule cannot be written in the peg fence as the Notation stands: temporal words are operators anywhere nested inside a require/expect/rules body (parentheses, call arguments), so a pure PEG needs a second copy of the whole expression tower (about 35 rules). Needed: one Notation form that sets a flag for a sub-parse and one that tests it, the flag in the memo key of tools/grammar/peg.py (Matcher and TreeMatcher) and tools/grammar/indep/peg.py, then the fence sets it on the body of require, expect and galena rules and guards the temporal alternative and infix until. peg.py is a byte copy with a recorded sha256 (tools/grammar/README.md), so this edits engine code, which ~YAWAVAA's scope (data only) excluded."
+at = "2026-12-13T02:49:36Z"
+actor = "logandapp"
+rev = 1

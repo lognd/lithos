@@ -7,6 +7,6 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T02:49:28Z"
-updated = "2026-12-13T02:49:31Z"
+updated = "2026-12-13T02:49:36Z"
 scope = ["docs/spec/lithos/03_syntax/**", "tools/grammar/**"]
 +++
