@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T02:29:09Z"
-updated = "2026-12-13T02:39:44Z"
+updated = "2026-12-13T02:39:45Z"
 
 [[acceptance]]
 text = "arch_to_grmb is a bootstrap that refuses to overwrite the authored model (N14-L311); its tests pass"
@@ -19,5 +19,5 @@ bound = true
 
 [[acceptance]]
 text = "every design/*.grmb file is in grimble fmt normal form"
-bound = false
+bound = true
 +++

@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T02:39:45Z"
+digest = "709ce7368d52bd43df779c1700a5e82890ee838923df73a882c41cacb7d2594c"
+exit_code = 0
+head = "3639658bb461e16f443e85b4e331973379dec0ff"
+inline = """
+{"verb":"fmt","already":true,"ok":true,"data":{"check":true,"files":10,"changed":[],"skipped":[],"notes":[]},"findings":[],"warnings":[],"error":null,"schema_version":1}
+"""
+passed = true
+provider = "command"
+ref = "grimble fmt --check"
+size = 170
+status = "measured"
+at = "2026-12-13T02:39:45Z"
+actor = "logandapp"
+rev = 1
