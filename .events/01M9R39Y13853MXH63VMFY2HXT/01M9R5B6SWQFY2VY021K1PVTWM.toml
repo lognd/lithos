@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:56:27Z"
+digest = "15d1c19da5c663c0eaf52d09845a1b0c8c2e0c8e9198a13b60915f881baa62e7"
+exit_code = 0
+head = "464f16e3c60146e7c1c10b3f1ec9933a70f9ec49"
+inline = '''
+
+running 10 tests
+test the_example_packages_and_carry_equal_the_conformance_fixtures ... ok
+test the_blinky_selection_is_the_input_of_e2e_blinky ... ok
+test an_undeclared_variant_is_m00104 ... ok
+test an_absent_path_package_is_m00117 ... ok
+test a_listed_member_without_a_manifest_is_m00125 ... ok
+test no_workspace_above_is_refused_as_h9_decides ... ok
+test the_root_is_the_nearest_ancestor_with_a_workspace_table ... ok
+test a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it ... ok
+test a_missing_board_carry_is_refused_as_h1_decides ... ok
+test every_path_is_workspace_relative_with_forward_slashes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests\workspace.rs (target\debug\deps\workspace-4b4b35b97ed4dd9d.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test workspace"
+size = 876
+status = "measured"
+at = "2026-12-13T16:56:27Z"
+actor = "logandapp"
+rev = 1
