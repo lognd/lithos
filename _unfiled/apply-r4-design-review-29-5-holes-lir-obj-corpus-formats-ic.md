@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the models, when grimble check, layer_lint --model, verify_links and the spec gates run, then no finding is new against main except planned selectors"
-bound = false
+bound = true
 +++
 
 Design and spec only, no code. Review: scratchpad audits/r4/design_review.md.
