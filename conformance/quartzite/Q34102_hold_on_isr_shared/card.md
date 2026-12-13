@@ -5,9 +5,9 @@ Rule: hold on an ISR-touched object (21.1). Layer: quartzite stage 3 (context gr
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 shared m: u8 = 0;
-interrupt fn on_edge(x: shared u8) { lock x budget 5us { x = 1; } }
+fn on_edge(x: shared u8) inside interrupt { lock x budget 5us { x = 1; } }
 rx_edge -> on_edge(m) budget 2us;
 task user(x: shared u8) { hold x within 1ms { x = 2; } }
 run user(m) every 10ms deadline 10ms budget 5us;

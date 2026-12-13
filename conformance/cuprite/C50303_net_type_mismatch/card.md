@@ -7,14 +7,14 @@ Rule: a declared net type that no member's facet drive model can produce (E3; 7.
 Refusing source (`refuse/src/board.cup`):
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   power_mode run;
   part d: fx_od;
   part c: fx_in;
   part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_p1.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }

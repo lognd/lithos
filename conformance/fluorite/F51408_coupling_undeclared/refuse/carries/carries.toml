@@ -1,1 +1,1 @@
-temp_assumed_q = { rows = ["q[0]", "drv"], limit = "100degC", heat = { drive = "0W..=2.5W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "drv"], limit = "100degC", heat = { drive = "0W..=2.5W" }, ambient = "-20degC..=50degC", ref = "pad" }

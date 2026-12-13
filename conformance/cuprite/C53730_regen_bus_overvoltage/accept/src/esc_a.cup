@@ -9,8 +9,9 @@ use lib.example.vin_hdr;                   // 24 V input header facet
 use lib.example.enc_hdr;                   // 4-position motor encoder header facet: 1 A, 2 B, 3 5V, 4 GND
 
 board esc_a rev r1 {
-    ambient { temp: -20degC..=50degC source "product spec 4.2" }   // bounds.ambient of every temp_assumed row (CU-B4); not a carry (CANON K61)
+    boundary { temp_amb: -20degC..=50degC source "product spec 4.2" }   // bounds.ambient of every part_temp row (CU-B4); not a carry (CANON K61)
     derating: std.policy.derating;
+    layout: none source "case fixture";
 
     part mcu: stm32g474;
     part drv: drv8323rs;
@@ -23,19 +24,21 @@ board esc_a rev r1 {
     part r_vb: generic.resistor { r: 10kohm +/- 0.1% ~ norm(3sigma), size: 0603 }    // bus divider bottom: 30 V reads 2.73 V
     part drv_b: gate_driver_hb_60v;                       // chopper gate driver
     part r_brake: lib.example.res_2r2_50w;                 // brake resistor, 2.2 ohm +/- 5%: sinks 13.0 A at the lowest true trip voltage 30.06 V (31.2 V trip), above i_regen 10 A
-    part brake_a: chopper(r: r_brake, fet: fet_40v_2m5, driver: drv_b);   // bridge brake_a (one half-bridge): row cuprite:esc_a.brake_a.dead_time
-    bridge bridge_a: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);   // row cuprite:esc_a.bridge_a.dead_time
+    part q_br[2]: fet_40v_2m5;                            // the chopper's FETs: q_br[0] high (bypass, across r_brake), q_br[1] low (the sink)
+    inst brake_a = std.chopper(r: r_brake, high: q_br[0], low: q_br[1], driver: drv_b);   // bridge brake_a (one half-bridge): row cuprite:esc_a.brake_a.dead_time
+    inst bridge_a = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]], recovery: .spi_clear)
+        source "drv8323rs facet: a latched fault clears by the CLR_FLT register write";   // row cuprite:esc_a.bridge_a.dead_time; the recovery of every latched fault class (C53717)
     connector j_vin: vin_hdr { side: .bottom }
-    connector j_enc: enc_hdr { side: .bottom }               // quadrature encoder of motor_a, read by quartzite G.1 `sensor enc: count board.tim3`
+    connector j_enc: enc_hdr { side: .bottom }               // quadrature encoder of motor_a, read by quartzite G.1 `board.tim3.count(per_rev: ..)`
     part r_id[2]: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }   // revision straps: r1 reads low, low
     part mh1: lib.generic.mounting_hole_m3;               // the four mech { } holes are parts (H1 .. H4 in KiCad, 7.20)
     part mh2: lib.generic.mounting_hole_m3;
     part mh3: lib.generic.mounting_hole_m3;
     part mh4: lib.generic.mounting_hole_m3;
-    // power stage nets (member sets, v0). Chopper part pins: vp, mid, vn, g_h, g_l.
+    // power stage nets (member sets, v0). The chopper's FETs are netted by their own pins.
     rail vin_raw from vin.vin { q_rev.in }
-    rail vbus from q_rev.out { c_bus.p1, drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d, r_vt.p1, r_brake.p1, brake_a.vp, drv_b.vcc }
-    ground gnd { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, brake_a.vn, drv_b.gnd, mcu.vss, j_enc.4, r_id[0].p2, r_id[1].p2 }
+    rail vbus from q_rev.out { c_bus.p1, drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d, r_vt.p1, r_brake.p1, q_br[0].d, drv_b.vcc }
+    ref gnd: ground { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, q_br[1].s, drv_b.gnd, mcu.vss, j_enc.4, r_id[0].p2, r_id[1].p2 }
     net ph_a: analog { q[0].s, q[1].d, drv.sha, motor_a.a }
     net ph_b: analog { q[2].s, q[3].d, drv.shb, motor_a.b }
     net ph_c: analog { q[4].s, q[5].d, drv.shc, motor_a.c }
@@ -63,23 +66,23 @@ board esc_a rev r1 {
     net so_a: analog { drv.soa, mcu.pa0 as adc1.in1 }
     net so_b: analog { drv.sob, mcu.pa1 as adc1.in2 }
     net vbus_div: analog { r_vt.p2, r_vb.p1, mcu.pa6 as adc2.in3 }
-    net brake_mid: analog { brake_a.mid, r_brake.p2 }
-    net g_brh: push_pull { drv_b.out_h, brake_a.g_h }
-    net g_brl: push_pull { drv_b.out_l, brake_a.g_l }
+    net brake_mid: analog { q_br[0].s, q_br[1].d, r_brake.p2 }
+    net g_brh: push_pull { drv_b.out_h, q_br[0].g }
+    net g_brl: push_pull { drv_b.out_l, q_br[1].g }
     net pwm_brl: push_pull { mcu.pa11 as tim1.ch4, drv_b.in_l }      // tim1.ch4, the brake channel's main output, drives the low (sinking) switch: duty is its on-fraction (7.3 chopper row, decision N14-C28)
     net pwm_brh: push_pull { mcu.pc5 as tim1.ch4n, drv_b.in_h }      // the complement drives the high (bypass) switch across r_brake
     net enc_a: push_pull { j_enc.1, mcu.pb4 as tim3.ch1 }     // tim3 in encoder mode: quartzite's `enc` (I-8)
     net enc_b: push_pull { j_enc.2, mcu.pb5 as tim3.ch2 }
     net id0: strap { mcu.pc13, r_id[0].p1 }
     net id1: strap { mcu.pc14, r_id[1].p1 }
-    identity: strap([mcu.pc13, mcu.pc14], levels: [low, low]);   // exported in board_netlist; quartzite `startup.identity: check` (7.3 Board identity)
+    identity: strap(mcu.pc13, mcu.pc14, levels: [low, low]);   // exported in board_netlist; quartzite `startup.identity: check` (7.3 Board identity)
     testpoint tp_vbus: Probe { net: vbus, class: .pad, side: .top }
     testpoint tp_vin: Probe { net: vin_raw, class: .pad, side: .top }
     testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
     testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
     testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
     // not in this excerpt (added in place in the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
-    // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`), SWD and a `boot` line
+    // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`), SWD and a `boot mcu` line
     // `strap(boot0) -> .flash` whose strap holds BOOT0 (PB8) low, so `firmware_absent` is the facet reset row only (7.3; this part's
     // system-bootloader row would drive PA9 and PA10, `pwm_bh` and `pwm_ch`)
 
@@ -92,25 +95,23 @@ board esc_a rev r1 {
         supply_event from std.tables.dc24@snoaa13 [reverse, crank],      // a bench or battery supply: no alternator, so no load dump (edit table below)
     }
 
-    power_mode drive(f_pwm: 20kHz, align: .center, modulation: .svm) { mcu: run(sysclk: 170MHz), drv: active };   // mcu and drv have several power states, so each mode maps them (7.3a); `active` and `sleep` are the drv8323rs fixture states
-    power_mode brake { mcu: run(sysclk: 170MHz), drv: active }
-    power_mode coast { mcu: run(sysclk: 170MHz), drv: active }                // gates low, driver enabled: no duty write reaches it on .pwm6x (quartzite s05 rule 6)
-    power_mode fault_safe { mcu: run(sysclk: 170MHz), drv: active }
+    power_mode drive(f_pwm: 20kHz, align: .center, modulation: .svm) brake coast fault_safe { mcu: run(sysclk: 170MHz), drv: active }
+    // four modes, one map (7.3a): mcu and drv have several power states and hold these in every drive mode; `active` and `sleep` are the drv8323rs fixture states.
+    // coast: gates low, driver enabled: no duty write reaches it on .pwm6x (quartzite s05 rule 6)
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant drive_a; }
     sense_chain i_b: Current { stage shunt = rs[1]; stage amp = drv.csa(ch: b, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(2); in_modes [drive, brake]; plant drive_a; }
     sense_chain v_bus: Voltage { stage div = divider(top: r_vt, bottom: r_vb); stage adc = mcu.adc2.ch(3); in_modes [drive, brake, coast]; plant drive_a; }
 
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:esc.current at assumed;
-    require duty_max <= board.i_b.duty_max_allowed proved_by quartzite:esc.current at assumed;
-    require hard_fault: bridge_off within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:esc.current at assumed;
+    require duty_max i_b: <= board.i_b.duty_max_allowed proved_by quartzite:esc.current at assumed;
+    require hard_fault: off(bridge_a, brake_a) within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
     require phase_limit: i_phase(bridge_a) <= 30A source "FET and shunt sizing r1" proved_by quartzite:esc.current at assumed;   // CU-B6: ties the firmware current limit to E6, H2, H3, H11 and the FET loss box
     require progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V proved_by quartzite:esc.regen at assumed;   // H14 row, id cuprite:esc_a.progress.vbus_clamp (CANON K4)
-    drive_limit motor_a.port: 0W..=160W at assumed source "motor_a rated shaft power";   // CU-B3: cuprite:esc_a.drive_limit.motor_a.port, proved by fluorite 8.1 (`chiller_loop.p1` binds this port and its `power:` row reads 150 W at `full`) (CANON K61)
-    dead_time margin 20ns at assumed source "gate-loop ringing allowance";             // CU-B5: the K6b rows are derived; this line sets their `margin` (CANON K6b, K8)
-    fault_recovery drv: spi_clear source "drv8323rs facet: a latched fault clears by the CLR_FLT register write";
-    temp_assumed q: 100degC ref .pad at assumed source "FET tab limit, authored";     // CU-B4: rows cuprite:esc_a.temp_assumed.q[0] .. q[5]
-    temp_assumed drv: 105degC ref .pad at assumed source "driver pad limit, authored";
-    temp_assumed mcu: 85degC ref .pad at assumed source "MCU rating, authored";
+    require drive_limit motor_a.port: 0W..=160W at assumed source "motor_a rated shaft power";   // CU-B3: cuprite:esc_a.drive_limit.motor_a.port, proved by fluorite 8.1 (`chiller_loop.p1` binds this port and its `power:` row reads 150 W at `full`) (CANON K61)
+    require dead_time: margin >= 20ns at assumed source "gate-loop ringing allowance";             // CU-B5: the K6b rows are derived; this line sets their `margin` (CANON K6b, K8)
+    require part_temp q: <= 100degC ref .pad at assumed source "FET tab limit, authored";     // CU-B4: rows cuprite:esc_a.part_temp.q[0] .. q[5]
+    require part_temp drv: <= 105degC ref .pad at assumed source "driver pad limit, authored";
+    require part_temp mcu: <= 85degC ref .pad at assumed source "MCU rating, authored";
 
     mech {                                                // CU-M1: exported as cuprite:esc_a@r1.board_mech; hematite's esc_box reads it
         outline: rect(80mm, 50mm) in frame.board source "layout r1 (authored)",
@@ -133,7 +134,7 @@ board esc_a rev r1 {
     }
 
     plant drive_a: Plant<s> side plant {
-        interface O = [i_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
+        interface O = [i_abc, v_abc, i_dq, v_bus, omega_m, theta_m, fault: class fault];
         input u: duty_abc from quartzite:esc.current.pwm;        // a port binding, not a carry (CANON K4)
         input b: chopper_gate from quartzite:esc.current.brake;  // brake_a's gate pair; a port binding, not a carry
         input e: supply_event at board.vin;
@@ -154,6 +155,6 @@ board esc_a rev r1 {
             r_winding_temp:       param on motor_a.r_phase = band(+-30%) source("copper tempco over temp_amb, authored") retire: identify(thermal_run),
             supply_sink:          param on v_bus = band(vin.supply_event.z_src) source("vin.supply_event") retire: bench(dyno_article),
         }
-        valid { omega_m in 0[rad/s]..=600[rad/s]; v_bus in 9V..=35V; temp_amb in board.ambient.temp; }
+        valid: { omega_m: 0[rad/s]..=600[rad/s], v_bus: 9V..=35V, temp_amb: board.boundary.temp_amb }
     }
 }

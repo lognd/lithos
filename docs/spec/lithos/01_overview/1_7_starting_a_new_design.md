@@ -59,7 +59,7 @@ Root manifest addition: `[dependencies]` with `"lib.generic" = { version = "0.1"
 
 ```text
 blink/
-  lithos.toml                  as project 1, members = ["board", "fw"], plus [quartzite] version = "0" and [toolchain] cc (10.2: required when a member uses quartzite)
+  lithos.toml                  as project 1, members = ["board", "fw"], plus [quartzite] version = "0"
   board/lithos.toml            [package] name = "board", version = "0.1.0", products = ["cuprite"]
   board/blinky.cup             the board blinky rev r1
   fw/lithos.toml               [package] name = "fw", version = "0.1.0", products = ["quartzite"]

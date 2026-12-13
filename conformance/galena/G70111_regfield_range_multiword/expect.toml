@@ -1,0 +1,11 @@
+schema = 1
+code = "G70111"
+slug = "regfield_range_multiword"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:2:26"
+message_contains = ["limit", "in 0..=1_000_000"]
+witness = {}
+[accept]
+allow = []

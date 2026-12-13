@@ -1,15 +1,15 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -22,6 +22,6 @@ assembly t {
     mate pad: Fixed { a: pcb.q1.thermal_pad.opposite, b: blk.b, paths: [heat],
         contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.3mm..=0.5mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    heat_path h = from pcb.q1.thermal_pad [pad, conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2])] to blk.a;
+    heat_path h = pcb.q1.thermal_pad -> pad -> conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2]) -> blk.a;
     carry conductances: Conductances role value { h: h.conductance() }
 }

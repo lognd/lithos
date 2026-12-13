@@ -4,7 +4,7 @@ slug = "read_during_write_across_domains"
 emitter = "galena"
 stage = 6
 [[refuse]]
-at = "src/main.gln:2:88"
+at = "src/main.gln:2:96"
 message_contains = ["xbuf", "read_during_write .refused"]
 witness = {}
 [accept]

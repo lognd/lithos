@@ -5,8 +5,8 @@ slug = "fault_recovery_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
-message_contains = ["drv", "latched", "fault_recovery"]
+at = "src/board.cup:12:5"
+message_contains = ["drv", "latched", "recovery"]
 witness = { part = "drv", fault = "VDS_OCP" }
 [accept]
 allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]

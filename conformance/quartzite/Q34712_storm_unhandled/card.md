@@ -7,16 +7,16 @@ void EXTI9_5_IRQHandler(void) { softserial_edge(); }   // a noisy line runs this
 ```
 Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz;
-interrupt fn on_edge() { }
+source rx_edge: event(board.exti5) rate ..=9.6kHz;
+fn on_edge() inside interrupt { }
 rx_edge -> on_edge() budget 2us;
 ```
 Expected: `Q34712 storm_unhandled`, layer: quartzite stage 3 (context graph: tasks, sources, modes, supervision), at `src/main.qz:1:1`.
 
 Correct quartzite (`accept/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
-interrupt fn on_edge() { }
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
+fn on_edge() inside interrupt { }
 rx_edge -> on_edge() budget 2us;
 ```
 Correct C:

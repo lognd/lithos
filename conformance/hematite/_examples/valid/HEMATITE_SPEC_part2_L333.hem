@@ -1,19 +1,20 @@
-use shop.example.materials as mat;     // material rows; origin .assumed, so each row read is one counted waiver
+use shop.example.materials as mat assumed;     // material rows; origin .assumed, so each row read is one counted waiver
 use shop.example.process as acme;      // what the shop's machines hold
 use std.tol.iso;                // ISO 286 class tables (H7, f7) and ISO 2768 general classes
+
+policy { waivers: 1 }
 
 assembly first {
     boundary {
         temp_op: -20degC..=60degC source "product spec 2.1",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
 
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
-        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row r2 (assumed)",
-        density: 2.66[g/cm^3]..=2.72[g/cm^3] basis .min_spec source "shop row r2 (assumed)" }
+        cte: 22.5[ppm/K]..=24.0[ppm/K] source "shop row r2 (assumed)",
+        density: 2.66[g/cm^3]..=2.72[g/cm^3] source "shop row r2 (assumed)" }
 
     part brk: Solid {
         material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
@@ -29,7 +30,7 @@ assembly first {
     }
 
     fit pin_in_bore: Clearance over boundary.temp_op { hole: brk.bore, shaft: pin.shank }
-    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: [] }
+    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: none }
 
     check pin_fit: fit(pin_in_bore) {
         require runs_free: c_min >= 0.005mm over boundary.temp_op;

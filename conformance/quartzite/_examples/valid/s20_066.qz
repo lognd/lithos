@@ -1,2 +1,4 @@
-source crank: event(board.tim2.capture) domain angle(teeth: 60 - 2) max_rate 7000rpm on_storm .escalate;
-run injection(crank) at angle 10deg before tdc budget 40us;
+source crank: event(board.tim2.capture) domain angle(marks: 60, gap: 2) rate ..=7000rpm on .storm -> escalate;
+run injection(crank) at angle 10deg before crank budget 40us;
+source mains: event(board.zc.rising) domain angle(marks: 2) rate 45Hz..=66Hz on .storm -> mask_for(2ms) on .lost -> safe_state;
+run fire(board.triac_a) at angle 45deg after mains budget 20us;

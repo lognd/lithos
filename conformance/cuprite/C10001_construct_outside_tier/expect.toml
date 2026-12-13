@@ -5,7 +5,7 @@ slug = "construct_outside_tier"
 emitter = "cuprite"
 stage = 1
 [[refuse]]
-at = "src/board.cup:8:3"
+at = "src/board.cup:9:3"
 message_contains = ["pcb_intent", "v0.5"]
 witness = { construct = "pcb_intent", tier = "v0.5" }
 [accept]

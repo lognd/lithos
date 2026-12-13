@@ -1,0 +1,35 @@
+use shop.example.materials as mat assumed;
+use shop.example.process as acme;
+use std.tol.iso;
+
+policy { waivers: 1 }
+
+assembly shelf {
+    boundary {
+        temp_op: -20degC..=60degC source "product spec 2.1",
+        hang: load_case { f: [0N, 0N, -4kN] in frame.base, at: brk.hang, factor: 1.5 source "house rule r1 (illustrative)" } source "load table r1 (illustrative)",
+    }
+    frame base;
+
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 3mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        bearing_ultimate: 480MPa basis .b_basis source "shop row r2 (assumed)" }
+
+    part brk: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum bottom: Plane in frame.base { pos: z = 0mm, normal: -z }                                 // underside of the foot; material above
+        datum back: Plane { perpendicular: bottom, pos: x = 0mm, normal: -x }                          // back of the wall; material toward +x
+        datum mount: Axis { perpendicular: bottom, pos: x = 25mm, pos: y = 15mm, d: 6.6mm +/- 0.1mm }  // screw hole in the foot
+        datum hang: Axis { perpendicular: back, pos: y = 15mm, pos: z = 18mm, d: 6.6mm +/- 0.1mm }     // pin hole in the wall
+        body: block(on: bottom, size: [40mm, 30mm, 4mm])      // foot: 40 along x, 30 along y, 4 up from `bottom`
+            + block(on: back, size: [30mm, 30mm, 4mm])        // wall: 30 along y, 30 along z, 4 in from `back`
+            - cylinder(axis: mount) - cylinder(axis: hang)    // through holes: a cut with no length (3.3)
+            on skeleton;
+    }
+
+    check hang_bearing: static(part: brk, case: boundary.hang.ultimate) {
+        method: bearing_stress,
+        bearing_diameter: 5.8mm..=6.0mm source "M6 pin, shank diameter range (illustrative)",
+        require positive: margin >= 0.0;
+    }
+}

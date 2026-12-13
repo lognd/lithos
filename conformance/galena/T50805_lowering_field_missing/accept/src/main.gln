@@ -1,1 +1,1 @@
-// LoweringManifest@1 { profile: verilator, states: 2, x_assign, x_initial: random(seed), delays: ignored, specify: ignored, comb_eval: synthesis, engine_hash }
+// LoweringManifest@1 { profile: galena, states: 2, x_assign, x_initial: random(seed), delays: ignored, specify: ignored, comb_eval: synthesis, engine_hash }

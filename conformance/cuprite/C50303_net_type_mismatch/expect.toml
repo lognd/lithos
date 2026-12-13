@@ -5,7 +5,7 @@ slug = "net_type_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:7"
+at = "src/board.cup:14:7"
 message_contains = ["n", "open_drain"]
 witness = {}
 [accept]

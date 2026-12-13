@@ -10,8 +10,8 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A5. `G30303 
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: rw q<4,12> commit at step_done group g1;
-        ki: rw q<4,12> commit at cap_evt group g1;   // same group, other event and domain
+        kp: sq<4,12> rw commit at step_done group g1;
+        ki: sq<4,12> rw commit at cap_evt group g1;   // same group, other event and domain
     }
 }
 ```
@@ -21,8 +21,8 @@ module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sy
 ```galena
 module gains(bus: Apb3, step_done: event<sys>, cap_evt: event<cap> at cap) on sys side controller {
     regmap regs on bus {
-        kp: rw q<4,12> commit at step_done group g1;
-        ki: rw q<4,12> commit at step_done group g1;
+        kp: sq<4,12> rw commit at step_done group g1;
+        ki: sq<4,12> rw commit at step_done group g1;
     }
 }
 ```

@@ -1,8 +1,9 @@
 use galena:top.interface as fpga_if;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in18;
@@ -10,7 +11,7 @@ board t rev a {
   rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  no_connect { fpga.b0_2 }
-  ground gnd { j1.gnd, fpga.gnd, fpga.b0_1, fpga_if.led0 }
-  no_connect { a.i }
+  unused { fpga.b0_2 }: nc;
+  ref gnd: ground { j1.gnd, fpga.gnd, fpga.b0_1, fpga_if.led0 }
+  unused { a.i }: nc;
 }

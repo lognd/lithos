@@ -5,8 +5,8 @@ Rule: watchdog kick from a handler (21.4). Layer: quartzite stage 3 (context gra
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
-interrupt fn on_edge() { board.iwdg.kick(); }
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
+fn on_edge() inside interrupt { board.iwdg.kick(); }
 rx_edge -> on_edge() budget 2us;
 ```
 Fix (`accept/`): delete the kick from the handler; supervise tasks with leaves.

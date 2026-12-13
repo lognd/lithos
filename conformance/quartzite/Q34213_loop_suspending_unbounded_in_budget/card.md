@@ -13,7 +13,7 @@ run poll(tick_ev) every 10ms deadline 10ms budget 20us;
 task kick(e: event) { e.signal(); }
 run kick(tick_ev) every 2ms deadline 2ms budget 5us;
 ```
-Fix (`accept/`): write a trip bound: `loop bound 8 benign(..) { .. }` (the message fix-it of 21.3, with the bound-hit exit waived).
+Fix (`accept/`): write a trip bound: `loop bound 8 assumed(benign, ..) { .. }` (the message fix-it of 21.3, with the bound-hit exit waived).
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 

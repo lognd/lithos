@@ -1,11 +1,12 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx1: fx_rx;
   part rx2: fx_rx;
   port usb: Usb.device { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench host, case fixture") }
-  ground gnd { usb.gnd, rx1.gnd, rx2.gnd }
+  ref gnd: ground { usb.gnd, rx1.gnd, rx2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net usb_dp: analog { usb.dp, rx1.i }
   net usb_dn: analog { usb.dn, rx2.i }

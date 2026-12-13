@@ -5,7 +5,7 @@ slug = "effect_spins_in_interrupt"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:3:26"
+at = "src/main.qz:3:33"
 message_contains = ["spins", "settle"]
 witness = {}
 [accept]

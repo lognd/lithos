@@ -1,4 +1,4 @@
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 fn settle() { var n: u8 = 0; for _ in 0..200 { n +|= 1; } }
-interrupt fn on_edge() { settle(); }
+fn on_edge() inside interrupt { settle(); }
 rx_edge -> on_edge() budget 2us;

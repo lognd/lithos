@@ -5,7 +5,7 @@ slug = "module_param_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:3"
+at = "src/board.cup:11:3"
 message_contains = ["f1", "rc", "r_val"]
 witness = { inst = "f1", module = "rc", param = "r_val" }
 [accept]

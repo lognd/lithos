@@ -1,4 +1,4 @@
 module tbl_m(q: out u32) on sys {
-    mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw];
+    mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw] };
     // ..
 }

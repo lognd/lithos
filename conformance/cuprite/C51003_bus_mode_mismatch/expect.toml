@@ -5,7 +5,7 @@ slug = "bus_mode_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:8"
+at = "src/board.cup:8:8"
 message_contains = ["u4", "u5", "CPOL"]
 witness = { bus = "spi1", a = "u4", b = "u5" }
 [accept]

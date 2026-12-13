@@ -5,7 +5,7 @@ slug = "pull_path_count"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["pull paths", "exactly one pull"]
 witness = { net = "n", n = "2" }
 [accept]

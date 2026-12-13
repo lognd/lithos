@@ -6,12 +6,12 @@ Rule: hyst band empty (quartzite 10.2). Layer: quartzite stage 2 (THIR, typed).
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
 task watch(temp: Latest<degC<i16>>) {
-    state hot: bool hyst(on_above: 75degC, off_below: 80degC) = false;
+    state hot: bool hyst(on: lo > 75degC, off: hi < 80degC) = false;
     let t = temp.get() orelse return;
-    hot = t;
+    hot.feed(t);
 }
 run watch(t_motor) every 100ms budget 10us;
 ```
 Expected: `Q25604 hyst_band_empty` at `src/main.qz:2:21`.
 
-Fix (`accept/`): put `on_above` above `off_below`.
+Fix (`accept/`): swap the two bounds, `hyst(on: lo > 75degC, off: hi < 80degC)`.

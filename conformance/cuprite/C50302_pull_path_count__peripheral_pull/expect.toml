@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50201"]
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["lin_rx", "pull path"]
 witness = { net = "lin_rx", n = "0" }
 [accept]

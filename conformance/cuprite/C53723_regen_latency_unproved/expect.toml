@@ -5,7 +5,7 @@ slug = "regen_latency_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["cuprite:t.progress.vbus_clamp"]
 witness = { row = "cuprite:t.progress.vbus_clamp" }
 [accept]

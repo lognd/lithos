@@ -5,7 +5,7 @@ slug = "net_unreachable"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:7"
+at = "src/board.cup:8:7"
 message_contains = ["imu_nrst", "programmable", "testpoint"]
 witness = { net = "imu_nrst" }
 [accept]

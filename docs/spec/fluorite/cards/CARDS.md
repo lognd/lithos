@@ -2,7 +2,7 @@
 
 Two parts: (1) rationale cards for the bug classes behind fluorite rules, in the card form (title; evidence with a repository issue URL or a document locator; naive design; the fluorite form that is refused with `<code> <slug>`; the correct form; why); (2) one conformance case per fluorite diagnostic code, plus `F10001 construct_outside_tier` and the hematite-owned `H52401 part_temp_refuted` that fluorite emits (CANON K3: the emitter's suite holds the case; the fluorite case of `C53904 thermal_intent_refuted` is held in the cuprite card set at `conformance/fluorite/C53904_thermal_intent_refuted/`). Licence: card text CC BY 4.0, case files MIT.
 
-Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `carries` block lists the fixture carries placed under `refuse/carries/` and `accept/carries/` as one `carries.toml` with these keys (a `temp_assumed_*` row with no `board_heat` key is loaded with `board_heat` per `power_mode` equal to the sum, over every `temp_assumed_*` row of the case, of the row's `heat` band in that mode, `hi` summed and `lo` 0W: the value a board whose rows list every dissipating part publishes, CANON K61; this default belongs to the fixture loader, never to a carry, and so does a `rows` key, which makes the table one row per id it lists (`"q[0]"`), each with the table's other fields; likewise a case whose source declares a `medium` and that lists no `property_envelope_<medium>` key is loaded with the envelope `lithos derive` writes for that medium over its `valid` box, computed by the runner's pinned `feldspar-media` as for a listed key (none for a medium `F51001 table_without_bound` refuses)); obligation rows of other products (`temp_assumed_*`, `drive_limit_*`, `part_temp_*`), hematite `conductances_*`, producer results (`network_op_*`, `property_envelope_*`, `trace_*`), fits (`fit_*`) and the quartzite port-binding fixture enter this way (a `proofs` key holds no carry, lithos 11.11), so no case needs another product's source. Package rows named in a source come from the conformance std fixture below. `at` is `file:line:col` of the primary span, relative to `refuse/`. Each `[[refuse]]` table names one code (the case code when it has no `code` key); `lithos check` must print diagnostics of exactly the listed codes, one per table matching its `at`, its `message_contains` and its `witness` (the runner rule of lithos 11.11). A `report` code is printed by `lithos check` without a refusal; its `refuse/` workspace prints it and nothing else. A v0.5 case runs only when the workspace pins fluorite v0.5; the v0 runner checks that the same `refuse/` source gives `F10001 construct_outside_tier` (or, for `F52101 demand_uninspectable`, the v0 note). A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
+Case format (fixed fields): each case is the directory `conformance/<product>/<code>_<slug>/` with `refuse/` (a minimal workspace `lithos check` must refuse with exactly the expected diagnostic), `accept/` (the same workspace with the one fix; zero diagnostics of that code; other codes only if listed in `allow`), `expect.toml` and `card.md`. The stanza below each heading is `expect.toml` verbatim; the fenced sources are the case files verbatim (`refuse/<path>` and `accept/<path>`). A `carries` block lists the fixture carries placed under `refuse/carries/` and `accept/carries/` as one `carries.toml` with these keys (a `part_temp_*` row with no `board_heat` key is loaded with `board_heat` per `power_mode` equal to the sum, over every `part_temp_*` row of the case, of the row's `heat` band in that mode, `hi` summed and `lo` 0W: the value a board whose rows list every dissipating part publishes, CANON K61; this default belongs to the fixture loader, never to a carry, and so does a `rows` key, which makes the table one row per id it lists (`"q[0]"`), each with the table's other fields; likewise a case whose source declares a `medium` and that lists no `property_envelope_<medium>` key is loaded with the envelope `lithos derive` writes for that medium over its `valid` box, computed by the runner's pinned `feldspar-media` as for a listed key (none for a medium `F51001 table_without_bound` refuses)); obligation rows of other products (`part_temp_*`, `drive_limit_*`, `part_temp_*`), hematite `conductances_*`, producer results (`network_op_*`, `property_envelope_*`, `trace_*`), fits (`fit_*`) and the quartzite port-binding fixture enter this way (a `proofs` key holds no carry, lithos 11.11), so no case needs another product's source. Package rows named in a source come from the conformance std fixture below. `at` is `file:line:col` of the primary span, relative to `refuse/`. Each `[[refuse]]` table names one code (the case code when it has no `code` key); `lithos check` must print diagnostics of exactly the listed codes, one per table matching its `at`, its `message_contains` and its `witness` (the runner rule of lithos 11.11). A `report` code is printed by `lithos check` without a refusal; its `refuse/` workspace prints it and nothing else. A v0.5 case runs only when the workspace pins fluorite v0.5; the v0 runner checks that the same `refuse/` source gives `F10001 construct_outside_tier` (or, for `F52101 demand_uninspectable`, the v0 note). A machine reader takes every ```toml block whose first line is `# case:` as one case and the following fenced blocks titled `refuse/..` or `accept/..` as its files.
 
 Conformance std fixture (package `std@fixture`, every row with `origin: .assumed` and `source: "conformance fixture, illustrative"`; table keys are `<package>.<row>` with the `std.` prefix dropped, except `correlations.<row>`, a row of the `correlations` table of `std.fittings`):
 ```toml
@@ -98,7 +98,7 @@ Case: kernel suite (`R25301 kind_mismatch`).
 
 Naive: NPSH available computed at the design-point water temperature; on a hot day the vapour pressure rises and the pump cavitates.
 Fluorite, refused: cannot be spelled: `npsh_a` always reads vapour pressure at the node box's upper temperature edge; a node that can flash is `F50303 phase_kind_mismatch`.
-Fluorite, correct: as 8.1 (`rule npsh: npsh_a(res -> p1.in) - p1.npsh_r >= 1.0m;`).
+Fluorite, correct: as 8.1 (`require npsh: npsh_a(res -> p1.in) - p1.npsh_r >= 1.0m;`).
 Why: a `wc`-only limit is checked at its worst corner, never at a nominal point.
 Case: `conformance/fluorite/F50303_phase_kind_mismatch/`.
 
@@ -178,7 +178,7 @@ Case: `conformance/fluorite/F50606_share_unowned/`.
 
 Naive: a board's `sleep` mode never mapped to a loop state; the board wakes into `run` with the pump at idle flow.
 Fluorite, refused: states with no `power_mode` -- `R26101 case_space_unmapped`; a mode no state runs leaves the proof `unproved: mode_unmapped(sleep)`.
-Fluorite, correct: map every mode (`cool: ta cases { run: full, sleep: idle } at die;`).
+Fluorite, correct: map every mode (`states: [full: { case: ta.run }, idle: { case: ta.sleep }]`, `cool: ta at die;`).
 Why: a proof covers the modes some state runs and says so.
 Case: kernel suite (`R26101 case_space_unmapped`).
 
@@ -193,7 +193,7 @@ Case: `conformance/fluorite/F51103_ambient_uncovered/`.
 **FL-C17 -- the bound written twice.** *(Design-review class; no mined commit.)*
 
 Naive: a loop pressure limit in the requirement and again as a rule with another number; or a part limit typed into the loop file beside the board's.
-Fluorite, refused: a rule restating a demand row -- `F52003 demand_restated`; a part limit beside a `temp_assumed` row -- `F51102 limit_restated`.
+Fluorite, refused: a rule restating a demand row -- `F52003 demand_restated`; a part limit beside a `part_temp` row -- `F51102 limit_restated`.
 Fluorite, correct: one bound, in one place.
 Why: two copies of a bound drift apart.
 Case: `conformance/fluorite/F52003_demand_restated/`.
@@ -343,7 +343,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -355,7 +355,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -365,7 +365,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> f1: Fan { curve: derived std.fans.band("ebm.w2e200", grade: .iso5801) }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -375,7 +375,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -387,7 +387,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -396,7 +396,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -425,7 +425,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -437,7 +437,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         flow: >= 3.6[Nm^3/h] at up;
         sink: boundary.temp_amb;
@@ -447,7 +447,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -457,7 +457,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -469,7 +469,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         flow: >= 0.3[L/s] at up;
         sink: boundary.temp_amb;
@@ -479,7 +479,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -508,7 +508,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -519,7 +519,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -528,7 +528,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -538,7 +538,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -550,7 +550,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -559,7 +559,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -588,7 +588,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -600,7 +600,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -608,7 +608,7 @@ system loop1 {
     flownet loop: Hydraulic(medium: cw, p_kind: .gauge) refines d {
         p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> p1;
     }
@@ -618,7 +618,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -630,7 +630,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -639,7 +639,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -668,7 +668,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -680,7 +680,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -689,7 +689,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> up;
     }
@@ -699,7 +699,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -711,7 +711,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -720,7 +720,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -749,7 +749,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -761,7 +761,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -770,7 +770,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -0.5m source "layout", regime: .worst_case }
         -> res;
     }
@@ -780,7 +780,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -792,7 +792,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -801,7 +801,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -821,7 +821,7 @@ slug = "path_ambiguous"
 emitter = "fluorite"
 stage = 5
 [[refuse]]
-at = "src/sys.flu:29:24"
+at = "src/sys.flu:29:27"
 message_contains = ["spl", "hdr", "2", "via"]
 witness = { from = "spl", to = "hdr", paths = "2" }
 [accept]
@@ -839,7 +839,7 @@ network_op_loop = { request = "current", q_p2 = "0.54L/s..=0.81L/s", q_p3 = "0.5
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -851,7 +851,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -864,10 +864,10 @@ system pp {
            share .equal coupling .common_shaft
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
-        rule hdr_drop: dp(spl -> hdr) <= 400kdPa;
+        require hdr_drop: dp(spl -> hdr) <= 400kPa;
     }
     thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
 }
@@ -875,7 +875,7 @@ system pp {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -887,7 +887,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -900,10 +900,10 @@ system pp {
            share .equal coupling .common_shaft
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
-        rule hdr_drop: dp(spl -> hdr via p2) <= 400kdPa;
+        require hdr_drop: dp(spl -> hdr via p2) <= 400kPa;
     }
     thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
 }
@@ -930,7 +930,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -942,7 +942,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -951,7 +951,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -961,7 +961,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -973,7 +973,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -982,7 +982,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1011,7 +1011,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1023,7 +1023,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1033,7 +1033,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> v1: Valve { cv: 0.5Cv source "valve datasheet", characteristic: .linear, positions: { run: 0.3 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent] }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1043,7 +1043,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1055,7 +1055,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1065,7 +1065,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> v1: Valve { cv: 0.5Cv source "valve datasheet", characteristic: .linear, positions: { run: 0.3 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1094,7 +1094,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1106,7 +1106,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1115,7 +1115,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, direction: .forward }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1125,7 +1125,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1137,7 +1137,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1146,7 +1146,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, direction: .zero_flow_ok }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1175,7 +1175,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1187,7 +1187,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=130degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1196,7 +1196,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1206,7 +1206,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1218,7 +1218,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1227,7 +1227,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1256,7 +1256,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.air;
+use std.media.air assumed;
 
 system vent1 {
     boundary {
@@ -1281,7 +1281,7 @@ system vent1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.air;
+use std.media.air assumed;
 
 system vent1 {
     boundary {
@@ -1317,7 +1317,7 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:14:25"
-message_contains = ["d_temp", "5ddegC", "drive"]
+message_contains = ["d_temp", "5K", "drive"]
 witness = { edge = "tab__temp_amb", state = "drive" }
 [accept]
 allow = []
@@ -1325,21 +1325,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -1347,19 +1347,19 @@ system cool_t {
     }
     thermal net refines keep_cool {
         node tab;
-        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 0ddegC..=5ddegC }) -> boundary.temp_amb;
+        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 0K..=5K }) -> boundary.temp_amb;
     }
 }
 ```
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -1393,7 +1393,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1405,7 +1405,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1414,7 +1414,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: 36m - 50m * pow(Q / 1[L/s], 2), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1424,7 +1424,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1436,7 +1436,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1445,7 +1445,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1483,7 +1483,7 @@ drive_limit_motor = { rows = ["motor_a.port"], limit = "0W..=200W" }
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 use cuprite:esc_a@r1.drive_limit as dl;
 
 system loop1 {
@@ -1496,7 +1496,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: dl.motor_a.port at p1;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1505,7 +1505,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1515,7 +1515,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 use cuprite:esc_a@r1.drive_limit as dl;
 
 system loop1 {
@@ -1528,7 +1528,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: dl.motor_a.port at p1;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1537,7 +1537,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", shaft: cuprite:esc_a@r1.motor_a.port }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1566,7 +1566,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -1578,7 +1578,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1587,7 +1587,7 @@ system pp {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("fixture.droop", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1597,7 +1597,7 @@ system pp {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -1609,7 +1609,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1618,7 +1618,7 @@ system pp {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1647,7 +1647,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1659,7 +1659,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1669,7 +1669,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1679,7 +1679,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1691,7 +1691,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -1701,7 +1701,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -1730,7 +1730,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1743,9 +1743,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1754,7 +1754,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -1764,7 +1764,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1777,9 +1777,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1788,7 +1788,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -1823,7 +1823,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1836,9 +1836,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1847,7 +1847,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -1857,7 +1857,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1870,9 +1870,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1881,7 +1881,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -1919,7 +1919,7 @@ trace_slam = { nodes = 400, min_p = "61kPa", rerun_nodes = 800, rerun_min_p = "6
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1932,9 +1932,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1943,7 +1943,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -1954,7 +1954,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -1967,9 +1967,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -1978,7 +1978,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -2017,7 +2017,7 @@ network_op_loop = { request = "current", q_p2 = "0.54L/s..=0.81L/s", q_p3 = "0.5
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -2029,7 +2029,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2042,7 +2042,7 @@ system pp {
            share .equal
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2052,7 +2052,7 @@ system pp {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -2064,7 +2064,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2077,7 +2077,7 @@ system pp {
            share .equal coupling .common_shaft
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2123,7 +2123,7 @@ proofs = [{ id = "quartzite:plant_fw.main.proof.speed_sync.loop.p2", proves = "f
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -2135,7 +2135,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2148,7 +2148,7 @@ system pp {
            share .equal controlled_by quartzite:plant_fw in_modes [pumping]
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2158,7 +2158,7 @@ system pp {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system pp {
     boundary {
@@ -2170,7 +2170,7 @@ system pp {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2183,7 +2183,7 @@ system pp {
            share .equal controlled_by quartzite:plant_fw in_modes [pumping]
         -> hdr: Join
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2212,8 +2212,8 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
-use std.media.glycol30;
+use std.media.water assumed;
+use std.media.glycol30 assumed;
 
 system loop1 {
     boundary {
@@ -2227,7 +2227,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2236,7 +2236,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true, medium: gly }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2246,7 +2246,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2258,7 +2258,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2267,7 +2267,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2296,7 +2296,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.air;
+use std.media.air assumed;
 
 system vent1 {
     boundary {
@@ -2321,7 +2321,7 @@ system vent1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.air;
+use std.media.air assumed;
 
 system vent1 {
     boundary {
@@ -2366,7 +2366,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2377,7 +2377,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2386,7 +2386,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2396,7 +2396,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2408,7 +2408,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2417,7 +2417,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2446,7 +2446,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2458,7 +2458,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: table("water_props.csv"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2467,7 +2467,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2477,7 +2477,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2489,7 +2489,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2498,7 +2498,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2536,7 +2536,7 @@ property_envelope_cw = { formulation = "iapws95", implementation = "coolprop 6.6
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2548,7 +2548,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2557,7 +2557,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2567,7 +2567,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2579,7 +2579,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2588,7 +2588,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2598,7 +2598,7 @@ system loop1 {
 
 ### F51102 limit_restated (fluorite)
 
-Rule: A temperature limit for a part with a `temp_assumed` row lives in cuprite only.
+Rule: A temperature limit for a part with a `part_temp` row lives in cuprite only.
 
 ```toml
 # case: conformance/fluorite/F51102_limit_restated/
@@ -2609,7 +2609,7 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:9:28"
-message_contains = ["q[0]", "temp_assumed"]
+message_contains = ["q[0]", "part_temp"]
 witness = { part = "q[0]" }
 [accept]
 allow = []
@@ -2617,21 +2617,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab <= 95degC;
@@ -2646,12 +2646,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2685,21 +2685,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -10degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2714,12 +2714,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2753,21 +2753,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2782,12 +2782,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2821,7 +2821,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2833,7 +2833,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2842,7 +2842,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2852,7 +2852,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2864,7 +2864,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2873,7 +2873,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -2902,21 +2902,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2931,12 +2931,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -2970,7 +2970,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -2982,7 +2982,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -2991,7 +2991,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3005,7 +3005,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3017,7 +3017,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3026,7 +3026,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3055,21 +3055,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3084,12 +3084,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3123,21 +3123,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "125degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "2[W/K]..=3[W/K]" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "125degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "2[W/K]..=3[W/K]" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "125degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "2[W/K]..=3[W/K]" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "125degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "2[W/K]..=3[W/K]" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3152,12 +3152,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3191,21 +3191,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3213,20 +3213,20 @@ system cool_t {
     }
     thermal net refines keep_cool {
         node tab;
-        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 1ddegC..=40ddegC }) -> boundary.temp_amb;
-        tab -> convect(area: 0.01[m^2], h: 1.0[W/(m^2*K)]..=5.0[W/(m^2*K)] source "fixture", valid: { d_temp: 1ddegC..=40ddegC }) -> boundary.temp_amb;
+        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 1K..=40K }) -> boundary.temp_amb;
+        tab -> convect(area: 0.01[m^2], h: 1.0[W/(m^2*K)]..=5.0[W/(m^2*K)] source "fixture", valid: { d_temp: 1K..=40K }) -> boundary.temp_amb;
     }
 }
 ```
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3258,8 +3258,8 @@ witness = { edge = "fets_to_sink" }
 code = "C53905"
 slug = "thermal_intent_unproved"
 at = "src/sys.flu:17:25"
-message_contains = ["cuprite:t.temp_assumed.q[0]"]
-witness = { row = "cuprite:t.temp_assumed.q[0]" }
+message_contains = ["cuprite:t.part_temp.q[0]"]
+witness = { row = "cuprite:t.part_temp.q[0]" }
 [[refuse]]
 code = "H52402"
 slug = "part_temp_unproved"
@@ -3272,27 +3272,27 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "upper", nodes = ["pad"], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=120degC", proved_by = "fluorite:cool_t" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "lower", nodes = ["pad"], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=120degC", proved_by = "fluorite:cool_t" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3309,14 +3309,14 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3352,24 +3352,24 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { p1 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p2 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p3 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p4 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p5 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p6 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p7 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p8 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p9 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { p1 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p2 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p3 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p4 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p5 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p6 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p7 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" }, p8 = { g = "0.2[W/K]..=0.3[W/K]", bound = "lower", nodes = [], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3394,13 +3394,13 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3443,17 +3443,17 @@ allow = []
 
 refuse/carries and accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "drv"], limit = "100degC", heat = { drive = "0W..=2.5W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "drv"], limit = "100degC", heat = { drive = "0W..=2.5W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }],
+        states: [drive: { case: ta.drive }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta.q[0] at tab;
@@ -3472,7 +3472,7 @@ accept/src/sys.flu: the same file with one line added after the `node` line:
 ```fluorite
         tab -> g(0.05[W/K]..=0.30[W/K] source "fixture, board lateral") -> pcb;
 ```
-The waiver form also clears the code: `assumed(thermally_isolated, nodes: [tab, pcb], because: "fixture", expires: "2099-01-01");` in place of the edge, one counted waiver and the note `thermally_isolated(tab, pcb)`. It is shown here and not run as a separate case (the case format has one `accept/`).
+The waiver form also clears the code: `assume(thermally_isolated, nodes: [tab, pcb], because: "fixture", expires: "2099-01-01");` in place of the edge, one counted waiver and the note `thermally_isolated(tab, pcb)`. It is shown here and not run as a separate case (the case format has one `accept/`).
 
 ### F52001 demand_counterexample (fluorite)
 
@@ -3495,7 +3495,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3507,7 +3507,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 100W;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3516,7 +3516,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3526,7 +3526,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3538,7 +3538,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3547,7 +3547,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3576,21 +3576,21 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at hs;
@@ -3605,12 +3605,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3644,7 +3644,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3656,7 +3656,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3665,10 +3665,10 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
-        rule dp: dp(p1.out -> p1.in) <= 360kdPa;
+        require dp: dp(p1.out -> p1.in) <= 360kPa;
     }
     thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
 }
@@ -3676,7 +3676,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3688,7 +3688,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3697,7 +3697,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3726,7 +3726,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3738,7 +3738,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3755,7 +3755,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -3767,7 +3767,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -3776,7 +3776,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -3805,27 +3805,27 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "lower", nodes = ["pad"], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=120degC", proved_by = "fluorite:cool_t" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "lower", nodes = ["pad"], from = "fets.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=120degC", proved_by = "fluorite:cool_t" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3842,14 +3842,14 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -3878,28 +3878,28 @@ stage = 5
 [[refuse]]
 at = "src/sys.flu:9:25"
 message_contains = ["drv", "junction"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = []
 ```
 
 refuse/carries:
 ```toml
-temp_assumed_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "1[W/K]..=2[W/K]" }
+part_temp_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "1[W/K]..=2[W/K]" }
 ```
 accept/carries:
 ```toml
-temp_assumed_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "1[W/K]..=2[W/K]" }
+part_temp_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "junction", theta_jp = "1[W/K]..=2[W/K]" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta.drv at pcb.drv;
@@ -3914,12 +3914,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta.drv at pcb;
@@ -3934,7 +3934,7 @@ system cool_t {
 
 ### F52007 demand_axis_mismatch (fluorite)
 
-Rule: A `cases` entry must name a declared state and a mode of the alias.
+Rule: A state's `case: <alias>.<mode>` must name a `heat` key of the alias, and a state binds each alias once (N14-F67).
 
 ```toml
 # case: conformance/fluorite/F52007_demand_axis_mismatch/
@@ -3944,33 +3944,33 @@ slug = "demand_axis_mismatch"
 emitter = "fluorite"
 stage = 5
 [[refuse]]
-at = "src/sys.flu:9:36"
-message_contains = ["hot", "boundary.states"]
-witness = { state = "hot" }
+at = "src/sys.flu:6:81"
+message_contains = ["coast", "case: ta.cruise", "fault_safe"]
+witness = { state = "coast", alias = "ta", mode = "cruise" }
 [accept]
 allow = []
 ```
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.cruise }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
-        cool: ta[q] cases { drive: hot, } at tab;
+        cool: ta[q] at tab;
         sink: boundary.temp_amb;
     }
     thermal net refines keep_cool {
@@ -3982,12 +3982,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -4013,37 +4013,37 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:9:9"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [[refuse]]
 code = "C53905"
 slug = "thermal_intent_unproved"
 at = "src/sys.flu:9:9"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = []
 ```
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
-temp_assumed_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
-temp_assumed_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_drv = { rows = ["drv"], limit = "105degC", heat = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" }, ambient = "-20degC..=50degC", ref = "pad" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -4058,12 +4058,12 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta at tab;
@@ -4097,7 +4097,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4109,7 +4109,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4118,10 +4118,10 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
-        rule fast: velocity(up) <= 0.5[m/s];
+        require fast: velocity(up) <= 0.5[m/s];
     }
     thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
 }
@@ -4129,7 +4129,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4141,7 +4141,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4150,10 +4150,10 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
-        rule fast: velocity(up) <= 2.5[m/s];
+        require fast: velocity(up) <= 2.5[m/s];
     }
     thermal reject { loop@cooler.out -> cooler.ua -> boundary.temp_amb; }
 }
@@ -4180,7 +4180,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4193,9 +4193,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 0.1dbar over boundary.events;
+        surge: <= 0.1bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -4204,7 +4204,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -4214,7 +4214,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4227,9 +4227,9 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
-        surge: <= 10dbar over boundary.events;
+        surge: <= 10bar over boundary.events;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -4238,7 +4238,7 @@ system loop1 {
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", passage: { length: 0.3m, area: 8.0e-4[m^2] } source "pump datasheet" }
         -> v1: Valve { cv: 5.0Cv source "valve datasheet", characteristic: .linear, positions: { run: 1.0 } source "commissioning plan" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, passage: { length: 1.5m, area: 4.0e-4[m^2] } source "cooler datasheet", fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case, wave_speed: 1200[m/s]..=1400[m/s] source "steel pipe, water" }
         -> res;
     }
@@ -4267,7 +4267,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4279,7 +4279,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         sink: boundary.temp_amb;
         medium: cw;
     }
@@ -4287,7 +4287,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4297,7 +4297,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4309,16 +4309,16 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         sink: boundary.temp_amb;
         medium: cw;
     }
     flownet loop: Hydraulic(medium: cw, p_kind: .gauge) refines d {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
-        -> pg1: Meter { kind: .pressure_gauge, measures: .pressure, accuracy: 1% source "gauge datasheet", dp: 0kdPa..=0.1kdPa source "gauge datasheet" }
+        -> pg1: Meter { kind: .pressure_gauge, measures: .pressure, accuracy: 1% source "gauge datasheet", dp: 0kPa..=0.1kPa source "gauge datasheet" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4356,7 +4356,7 @@ fit_cooler = { generation = 1, serials = 3, covered_box = { temp = "20degC..=50d
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4368,7 +4368,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4377,7 +4377,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fit_gen: 1, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fit_gen: 1, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4387,7 +4387,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4399,7 +4399,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4408,7 +4408,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fit_gen: 1, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fit_gen: 1, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4437,7 +4437,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4449,7 +4449,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4458,7 +4458,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4469,7 +4469,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4481,7 +4481,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4490,7 +4490,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate", inertia: 0.0021[kg*m^2]..=0.0026[kg*m^2] source "pump datasheet" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4520,7 +4520,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4532,7 +4532,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4541,7 +4541,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4551,7 +4551,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4563,7 +4563,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4572,7 +4572,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4601,7 +4601,7 @@ allow = []
 
 refuse/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4613,7 +4613,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4622,7 +4622,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4632,7 +4632,7 @@ system loop1 {
 
 accept/src/sys.flu:
 ```fluorite
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -4644,7 +4644,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -4653,7 +4653,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", area: 2.0[m^2] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }
@@ -4682,27 +4682,27 @@ allow = []
 
 refuse/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "lower", nodes = ["pad"], from = "pad.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=60degC", proved_by = "fluorite:cool_t" }
 ```
 accept/carries:
 ```toml
-temp_assumed_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]", "q[1]", "q[2]", "q[3]", "q[4]", "q[5]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=50degC", ref = "pad" }
 conductances_k = { paths = { fets_to_sink = { g = "1.5[W/K]..=2.5[W/K]", bound = "lower", nodes = ["pad"], from = "pad.tab_face", to = "heatsink.base", origin = "computed" } } }
 part_temp_pad = { limit = "-40degC..=120degC", proved_by = "fluorite:cool_t" }
 ```
 
 refuse/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -4719,14 +4719,14 @@ system cool_t {
 
 accept/src/sys.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 use hematite:box.conductances as k;
 use hematite:box.part_temp as pt;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;

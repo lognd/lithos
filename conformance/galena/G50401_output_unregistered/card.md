@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A7. `G50401 
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
-    impl { state count: u16 wrap = 0; count +%= 1;
+    impl { state count: u16 = 0; count +%= 1;
            out_a = count < duty; }           // comparator straight to the pin
 }
 ```
@@ -17,7 +17,7 @@ module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module pwm1(duty: uq<0,16>, out_a: out bool) on sys {
-    impl { state count: u16 wrap = 0; count +%= 1;
+    impl { state count: u16 = 0; count +%= 1;
            state out_q: bool = false; out_q = count < duty; out_a = out_q; }
 }
 ```

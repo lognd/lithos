@@ -5,7 +5,7 @@ slug = "driver_contention"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:30"
+at = "src/board.cup:10:30"
 message_contains = ["u1.out", "u2.out", "aout"]
 witness = { net = "aout", a = "u1.out", b = "u2.out" }
 [accept]

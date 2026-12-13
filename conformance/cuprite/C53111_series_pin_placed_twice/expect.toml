@@ -5,7 +5,7 @@ slug = "series_pin_placed_twice"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:21"
+at = "src/board.cup:15:21"
 message_contains = ["r1.p2", "series", "mid"]
 witness = { pin = "r1.p2", net = "mid" }
 [accept]

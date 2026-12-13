@@ -7,8 +7,9 @@ proto Link {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port link: Link.node on fx_hdr3.receptacle(3) { transient: none(because: "bench harness, case fixture"), pins { tx: 1, rx: 2, gnd: 3 } }
   todo;

@@ -5,7 +5,7 @@ slug = "thermal_row_inputs_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:35"
+at = "src/board.cup:13:43"
 message_contains = ["drv", "theta_jp"]
 witness = { part = "drv", missing = "thermal.theta_jp" }
 [accept]

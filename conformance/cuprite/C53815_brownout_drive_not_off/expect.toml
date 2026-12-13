@@ -5,7 +5,7 @@ slug = "brownout_drive_not_off"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:9"
+at = "src/board.cup:14:9"
 message_contains = ["pulse_4_crank", "inha", "off"]
 witness = { port = "vin", event = "pulse_4_crank", net = "inha" }
 [accept]

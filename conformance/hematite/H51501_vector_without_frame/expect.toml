@@ -5,7 +5,7 @@ slug = "vector_without_frame"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:8:33"
+at = "src/t.hem:9:33"
 message_contains = ["limit_1", "in frame."]
 witness = { case = "limit_1", field = "f" }
 [accept]

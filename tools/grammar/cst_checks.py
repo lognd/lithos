@@ -118,7 +118,7 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
     # a head-word key included (`derating: none;`), follows its body: `,` in a record body, `;` in a rows, statements or code body,
     # the last entry before `}` of a `;` body included; in a code body (`fn`, `task`) a `key: value` entry is R10201 (fix-it `key = value;`)
     semi_heads = rows_heads | stmt_heads | code_heads
-    STOP = ('item', 'keyed', 'brace', 'file', 'statement', 'node', 'control', 'if_expr', 'match_arm', 'lambda', 'elem', 'narg', 'parg')
+    STOP = ('item', 'keyed', 'brace', 'file', 'statement', 'node', 'control', 'if_expr', 'match_arm', 'lambda', 'elem', 'narg', 'parg', 'param')   # `param`: a port attribute record (galena 6.3, GA-40) is a record, never the head's body (PK3D574)
     def body_owner(br):
         par = parent.get(id(br)); via_clause = False
         while par is not None and par.name not in STOP:
@@ -142,7 +142,7 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
         return code_memo[id(br)]
     for br in root.find('brace'):
         par, via_clause = body_owner(br)
-        if par is None or par.name not in ('item', 'keyed', 'control', 'if_expr', 'match_arm'): continue
+        if par is None or par.name not in ('item', 'keyed', 'control', 'if_expr', 'match_arm', 'param'): continue   # a `param` brace: record, `,` entries
         inherited = par.name != 'item' and is_code(br)          # a control, if, match-arm or `name { }` body inside a code body
         if par.name in ('control', 'if_expr', 'match_arm') and not inherited: continue
         hs_ = set(item_heads(par, src, heads)) if (par.name == 'item' and not via_clause) else set()   # a clause-argument brace is a record

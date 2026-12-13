@@ -33,7 +33,6 @@ members = ["fpga", "board", "fw", "mech", "cooling"]
 [toolchain]
 lithos = "0.2.0"
 build  = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
-cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 = { "x86_64-linux" = "sha256:<cc hash>", "aarch64-macos" = "sha256:<cc hash>" } }
 
 [dependencies]
 "std.tol.iso"            = "0.1"
@@ -85,9 +84,9 @@ lithos check --release          # exit 0 once the four parts and the assembly ci
 
 ```galena
 carry interface: Interface role value {    // an authored literal: Interface@1, computed_from: [] (CANON K8, K36)
-    osc: in bool io_standard lvcmos33 role clock source "x1 oscillator, fpga ICD r1",   // role here is the port role; the 50MHz band comes from x1's freq row in board_netlist, never from this string (galena 6.7)
-    tx: out bool io_standard lvcmos33,                // io_standard: the I/O standard the pin demands; galena names no pin number
-    rx: in bool io_standard lvcmos33,
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "x1 oscillator, fpga ICD r1",   // role here is the port role; the 50MHz band comes from x1's freq row in board_netlist, never from this string (galena 6.7)
+    tx: out bool { io_standard: .lvcmos33 },                // io_standard: the I/O standard the pin demands; galena names no pin number
+    rx: in bool { io_standard: .lvcmos33 },
 } source "fpga ICD r1";
 ```
 
@@ -99,14 +98,14 @@ Words introduced ([1.5](1_5_words_met_early.md)): FPGA, HDL; carry; intent, valu
 use galena:top.interface as fpga_if;
 
 board sensor_board rev c {
-    ambient { temp: 15degC..=35degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.ambient.temp
+    boundary { temp_amb: 15degC..=35degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.boundary.temp_amb
     // .. derating, layout, the parts (u1 the electronic load, u2, u3, u4 to u6 the regulators, u7, u8, x1 the oscillator, bz1, the passives), the rails, the other nets and power_mode run and sleep: the full board is lithos 14.5.8
     net tx: push_pull { fpga_if.tx, u7.c4, j3.1 }         // an fpga_if field binds to the one u7 ball on its net (cuprite 7.6); balls illustrative
     net rx: push_pull { fpga_if.rx, u7.d4, j3.2 }
     // fpga_if.osc binds to net osc, driven by the oscillator x1, the same way; an unbound field is C50101 unconnected_pin (cuprite 7.5, 7.6)
     require exclusive_imu: never_both(u3.normal, u2.stop1) proved_by quartzite:sensor_fw;   // u3.normal (the IMU's normal power state) and u2.stop1 (the MCU's STOP1 low-power state) are never active together; firmware must prove it (cuprite 7.11)
     require i2c_rise_yield: yield(sda1.rise_time <= 300ns) >= 99.9% over power_mode at rss(3sigma);   // yield(..) >= p: the share of built units that meet the limit
-    require part_temp u1: <= 85degC ref .pad at assumed source "load pad limit, thermal ICD r1";   // one Obligation@1 row, cuprite:sensor_board.part_temp.u1, proved by fluorite (cuprite 7.3)
+    require part_temp u1: <= 85degC ref .pad source "load pad limit, thermal ICD r1" at assumed;   // one Obligation@1 row, cuprite:sensor_board.part_temp.u1, proved by fluorite (cuprite 7.3)
     mech {                                                    // exported as cuprite:sensor_board@c.board_mech (cuprite 7.3, Mechanical block)
         outline: rect(60mm, 40mm) in frame.board source "layout r3 (authored)",
         mount_face: .bottom,
@@ -129,7 +128,7 @@ Words introduced: require, claim; prove; `proved_by`; over; wc, rss; `yield`; el
 ```galena
 use cuprite:sensor_board@c.board_netlist as board;
 use cuprite:sensor_board@c.pin_map as pins;                // read by the generated constraints; the design names no pin
-// fabric { clocks: { sys: board.osc at 50MHz via pll buffer global }, reset: { .. }, target: lattice.ecp5@0 }: the full file is lithos 14.5.8
+// fabric { clocks: { sys: { from: board.osc, pll: 50MHz, buffer: .global } }, reset: { .. }, target: lattice.ecp5@0 }: the full file is lithos 14.5.8
 inst uart0 = std.uart#(baud: 115_200)(tx: board.tx, rx: board.rx) on sys;   // std.uart synchronizes rx itself (galena 6.11)
 uart0.link.recv -> echo_q: fifo#(depth: 64) on_full drop(count: dropped) -> uart0.link.send;   // the echo; `dropped` is a shared counter of the full file
 require baud_err: uart0.baud_error.wc <= 2%;                // the oscillator tolerance enters the proof
@@ -144,17 +143,16 @@ Step 2 does not show every name step 4 reads: `board.adc1`, `board.vrefint`, `bo
 ```quartzite
 use cuprite:sensor_board@c.board_netlist as board;
 
-sensor batt: adc board.adc1.ch(1) ref board.vrefint rails 3 noise 2count
-             bandwidth dc assumed(because: "a battery moves over minutes; sampled at 1 Hz", expires: "2099-12-31") {   // a counted waiver: the alias check is switched off (quartzite s12.2); fixture date, as 14.5.5
-    divider = board.batt_div.ratio;                    // Band<1> from the batt_div net's two resistors
-    map = |counts| (counts * ref / divider).div(4096, .round, to: mV<u16>);   // ratio = V_pin / V_batt, so mv is the battery voltage
-}
+let batt = board.adc1.ch(1).sense(ref: board.vrefint, rails: 3, noise: 2count,
+    bandwidth: .dc assumed(because: "a battery moves over minutes; sampled at 1 Hz", expires: "2099-12-31"),   // a counted waiver: the alias check is switched off (quartzite s12.2); fixture date, as 14.5.5
+    divider: board.batt_div.ratio,                    // Band<1> from the batt_div net's two resistors
+    map: |counts| (counts * ref / divider).div(4096, .round, to: mV<u16>));   // ratio = V_pin / V_batt, so mv is the battery voltage
 shared batt_mv: mV<u16> +/- auto = 0mV;               // the reading's bound travels with it
 run monitor(batt, batt_mv, board.buzzer, board.load_en) every 1s budget 3ms frame 128B;   // policy task.deadline: period, so the deadline is 1s
 require batt_band: batt.err.wc.width <= 240mV;                         // worst case
 require imu_off_in_stop: never_both(board.u3.normal, board.u2.stop1) proves cuprite:sensor_board@c.exclusive_imu;
-policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check, waivers: 1 }   // the bandwidth dc site is the one counted waiver
-// runtime { tick: board.tim6 at 1kHz periodic, cache: [art_i, art_d], fpu: save_in_isr(false), .. }, unused pins: analog, let cause = board.reset_cause, the monitor body and supervise root { leaf monitor within 2s; }: the full file is lithos 14.5.8
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check, pins.unused: analog, waivers: 1 }   // the bandwidth dc site is the one counted waiver
+// runtime { tick: periodic(board.tim6, at: 1kHz), cache: [art_i, art_d], fpu: save_in_isr(false), .. }, let cause = board.reset_cause, the monitor body and supervise root { leaf monitor within 2s; }: the full file is lithos 14.5.8
 ```
 
 `rails 3` reserves the three lowest and three highest counts as `error.Clipped` (quartzite s12.2). `batt.err` is the static bound of a reading: the affine sum of the reference tolerance (the facet's `vrefint` band), the divider tolerances, quantization and the declared noise (quartzite s12.1); `batt_band` is `proved` or `refuted` with that band printed. `map = |counts| ..` is the sensor's map, a pure lambda over quantities with one named runtime rounding (quartzite s12.1; general lambdas are v0.5). `monitor` (body in lithos 14.5.8: 3.7 plus the `load` output) publishes `batt_mv` and switches the load off below 3.1 V. This program (`sensor_fw`) settles cuprite's `exclusive_imu` claim with its `imu_off_in_stop` line: the quartzite compiler produces the `proof` carry, the `lithos` command writes it to disk, and only the ledger reads it. The program's waiver count is 1 (the `bandwidth dc` site), and its timing premise A5 is a term of its release relation ([1.2](1_2_design_values.md)).
@@ -170,9 +168,10 @@ use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:sensor_board@c.board_mech as pcb;   // the board's mech { } block
 
+policy { waivers: 1 }                           // file level, before the first assembly (hematite 12.2)
+
 assembly bracket {
     boundary { temp_op: part_temp.lug, temp_ref: 20degC source "drawing dimensions hold at 20degC (ISO 1)" }   // temp_op is the part_temp band below (CANON K45)
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -213,7 +212,7 @@ assembly bracket {
         contact: { area: 400[mm^2], overlap: 400[mm^2]..=400[mm^2] source "cold plate ICD r1: the lug foot lies inside the plate face", roughness: Ra(0.8um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r1, deflection curve",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.25mm..=0.30mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad datasheet r1" }
 
-    heat_path die_to_plate = [die_pad, conduct(lug, len: 10mm, area: 400[mm^2], source_area: 400[mm^2]), lug_plate];
+    heat_path die_to_plate = die_pad -> conduct(lug, len: 10mm, area: 400[mm^2], source_area: 400[mm^2]) -> lug_plate;
     stack slot_gap = gap(pcb.far_face, lug.slot_r) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
     stack head_gap = gap(pcb.far_face, lug.relief_floor) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
     stack pad_gap = gap(lug.boss, pcb.u1.thermal_pad) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
@@ -224,8 +223,8 @@ assembly bracket {
     check head: stack(head_gap) { require head_clear: head_gap.wc.lo >= fast.iso4762.m3x6.head_h.hi + fast.iso7089.m3.t.hi; }
     check pad: stack(pad_gap) { require pad_fits: pad_gap.wc within 0.15mm..=0.65mm; }
 
-    require part_temp lug: -40degC..=85degC proved_by fluorite:chiller_loop at assumed source "thermal ICD r1";          // Obligation@1 hematite:bracket.part_temp.lug (CANON K45)
-    require part_temp cold_plate: -40degC..=85degC proved_by fluorite:chiller_loop at assumed source "thermal ICD r1";
+    require part_temp lug: -40degC..=85degC source "thermal ICD r1" proved_by fluorite:chiller_loop at assumed;          // Obligation@1 hematite:bracket.part_temp.lug (CANON K45)
+    require part_temp cold_plate: -40degC..=85degC source "thermal ICD r1" proved_by fluorite:chiller_loop at assumed;
     carry conductances: Conductances role value { die_to_plate: die_to_plate.conductance() }
     carry mass_props: MassProps role value = derived feldspar.mech.mass_props(lug.body, material: al);   // read by fluorite for the lug's heat capacity
     carry mech_intent: MechIntent role value {                // what the mechanics asks of the board; cuprite reads it from v0.5 (CANON K44)
@@ -268,14 +267,14 @@ system chiller_loop {
     boundary {
         p_ref: 101.3kPa source "site survey 2026-05",
         temp_amb: 15degC..=35degC source "enclosure spec r1 (floor); ASHRAE 2021 2A cooling design day (ceiling)",
-        states: [idle, full, shut: { throttle.pos: 0, ta: run, holds_for: 8s source "valve restart procedure r2" }],
+        states: [idle: { case: ta.sleep }, full: { case: ta.run }, shut: { throttle.pos: 0, case: ta.run, holds_for: 8s source "valve restart procedure r2" }],   // case: the board power_mode each state runs
         events: { slam: full -> shut { throttle.pos: 0.8 -> 0 within 6s source "actuator datasheet r3" } },
         life: 0h..=80_000h source "service plan r2",
     }
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"), valid: { temp: 5degC..=40degC, p: 20kPa..=600kPa }, }
 
     demand cool_board: Demand over boundary.states {
-        cool: ta cases { run: full, sleep: idle } at die;    // proves cuprite:sensor_board.part_temp.u1; cases maps each board power_mode to the state that runs it
+        cool: ta at die;                                            // proves cuprite:sensor_board.part_temp.u1
         sink: boundary.temp_amb;                                    // sink: the temperature that takes the heat, not a heatsink part
         dp: <= 360kPa;                                              // a difference by its slot: no unit token marks one (lithos 3.4)
         power: <= 1.2kW;

@@ -5,7 +5,7 @@ slug = "adc_source_impedance"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:112"
+at = "src/board.cup:12:112"
 message_contains = ["i_a", "t_sample", "source impedance"]
 witness = { chain = "i_a" }
 [accept]

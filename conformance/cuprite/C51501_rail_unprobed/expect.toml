@@ -5,7 +5,7 @@ slug = "rail_unprobed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:8"
+at = "src/board.cup:9:8"
 message_contains = ["v3v3", "testpoint"]
 witness = { rail = "v3v3" }
 [accept]

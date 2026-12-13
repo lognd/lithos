@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C53905"]
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "theta_jp"]
 witness = { part = "u1" }
 [accept]

@@ -16,10 +16,10 @@ module divx(a: u16, y: out u16) on sys {
     acc = a;                                  // loads every cycle
     if div_en { y_q = acc; }
     y = y_q;
-    relax 2cycles when div_en for path acc -> y_q;
+    require multicycle(acc -> y_q, 2cycles) when div_en;
 }
 ```
-- Expected: `G50201 relax_unproved`, layer galena stage 5 (relax), emitter `galena`, at `src/main.gln:9:5`.
+- Expected: `G50201 relax_unproved`, layer galena stage 5 (multicycle claim), emitter `galena`, at `src/main.gln:9:5`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module divx(a: u16, y: out u16) on sys {
@@ -30,7 +30,7 @@ module divx(a: u16, y: out u16) on sys {
     if div_en { acc = a; }
     if div_en { y_q = acc; }
     y = y_q;
-    relax 2cycles when div_en for path acc -> y_q;
+    require multicycle(acc -> y_q, 2cycles) when div_en;
 }
 ```
 - Why better: A multicycle path is a claim the compiler proves (enable spacing and both ends loading only under it), never a constraint line pasted on trust.

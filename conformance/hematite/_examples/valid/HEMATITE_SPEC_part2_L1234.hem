@@ -1,14 +1,15 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 
+policy { waivers: 1 }
+
 assembly arm {
     boundary { temp_op: -20degC..=85degC source "ICD r1", }
-    policy { waivers: 1 }
     frame base;
     material steel_rotor: Alloy from mat.steel_4140_qt_bar { condition: .qt, product_form: .bar, thickness: 0mm..=50mm,
         valid: { temp: -60degC..=200degC },
-        density: 7.80[g/cm^3]..=7.86[g/cm^3] basis .min_spec source "shop row 4140-qt r1 (assumed)" }
+        density: 7.80[g/cm^3]..=7.86[g/cm^3] source "shop row 4140-qt r1 (assumed)" }
     part wheel: Solid {
         material: steel_rotor, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_lathe),
         datum hub_face: Plane in frame.base { pos: z = 0mm, normal: z }
@@ -24,6 +25,6 @@ assembly arm {
             cogging: add_out on torque = band(+-0.02[N*m]) source("magnet vendor memo") retire: identify(spin_down),
             lash: dyn on theta = band(+-0.2deg) source("coupling ds") retire: bench(dyno_article)
         }
-        valid { omega: 0rpm..=6000rpm, temp: boundary.temp_op }
+        valid: { omega: 0rpm..=6000rpm, temp: boundary.temp_op };
     }
 }

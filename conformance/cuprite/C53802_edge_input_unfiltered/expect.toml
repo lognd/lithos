@@ -5,7 +5,7 @@ slug = "edge_input_unfiltered"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["enc_a"]
 witness = { net = "enc_a" }
 [accept]

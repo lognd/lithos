@@ -5,7 +5,7 @@ slug = "series_part_not_two_terminal"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:18"
+at = "src/board.cup:16:18"
 message_contains = ["d1", "series"]
 witness = { part = "d1", note = "polar" }
 [accept]

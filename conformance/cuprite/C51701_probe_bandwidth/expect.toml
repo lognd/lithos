@@ -5,7 +5,7 @@ slug = "probe_bandwidth"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:18:13"
+at = "src/board.cup:19:13"
 message_contains = ["tp_sda", "sda1", "145.8MHz"]
 witness = { tp = "tp_sda", net = "sda1" }
 [accept]

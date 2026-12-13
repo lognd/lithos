@@ -10,9 +10,9 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A52. `G30102
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles,
-             aux_rst: board.btn_rst release_sync sys stretch 64cycles },   // second reset for sys
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles },
+             aux_rst: { from: board.btn_rst, sync: sys, stretch: 64cycles } },   // second reset for sys
     target: lattice.ecp5@0,
 }
 ```
@@ -21,8 +21,8 @@ fabric {
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```

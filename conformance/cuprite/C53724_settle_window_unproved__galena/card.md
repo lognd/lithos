@@ -15,7 +15,7 @@ module foc() on sys side controller {
     inst adc = std.spi_adc#(facet: board.adc0, f_sck: 20MHz)(.., start: pwm.valley);   // no sampler: no settle_window proof
 }
 ```
-- Fixtures: cuprite row `require duty_max <= board.i_a.duty_max_allowed proved_by galena:foc_current`.
+- Fixtures: cuprite row `require duty_max i_a: <= board.i_a.duty_max_allowed proved_by galena:foc_current`.
 - Expected: `C53724 settle_window_unproved`, layer kernel ledger join on the CANON K2 row, emitter `kernel(ledger_join)`, at `src/main.gln:5:66`.
 - Correct galena (`accept/src/main.gln`):
 ```galena

@@ -1,1 +1,1 @@
-run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms frame 128B on_fault reset_system;
+run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms frame 128B on .fault -> reset_system;

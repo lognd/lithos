@@ -2,8 +2,8 @@ enum Tx { .idle, .start, .data, .stop }
 
 module uart_tx#(div: pos where div in 1..=65_535)(byte: Stream<u8>, line: out bool) on sys {
     state st: Tx = .idle;
-    state tick: int<0..=div - 1> wrap = 0;      // div cycles per bit
-    state bit: u3 wrap = 0;
+    state tick: wrapping int<0..=div - 1> = 0;  // div cycles per bit; compared by == only
+    state bit: wrapping u3 = 0;
     state shift: bits<8> = 0x00;
     tick +%= 1;
     let edge = tick == div - 1;

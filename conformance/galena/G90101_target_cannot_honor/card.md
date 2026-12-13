@@ -10,18 +10,18 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A84. `G90101
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 123.456MHz via pll buffer global },   // 123.456 / 100 needs a divider beyond the part's range
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 123.456MHz, buffer: .global } },   // 123.456 / 100 needs a divider beyond the part's range
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
-- Expected: `G90101 target_cannot_honor`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:3:30`.
+- Expected: `G90101 target_cannot_honor`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:3:38`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 125MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 125MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```

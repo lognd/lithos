@@ -1,24 +1,25 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:esc_a@r1.board_mech as pcb;
+
+policy { waivers: 2 }
 
 assembly esc_box {
     boundary {
         temp_op: -20degC..=70degC source "enclosure ICD r1 (authored; no fluorite system in this workspace, so no part_temp row)",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 2 }
     frame base;
     frame lid_f;                                    // placed by the lid's mates
     assume(board_flat, board: pcb, because: "four M3 screws and the pad preload flatten the board; flatness confirmed at first article", expires: "2027-06-30");
 
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 3mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
-        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row r2 (assumed)",
-        conductivity: 150[W/(m*K)]..=167[W/(m*K)] basis .min_spec source "shop row r2 (assumed)",
-        density: 2.66[g/cm^3]..=2.72[g/cm^3] basis .min_spec source "shop row r2 (assumed)" }
+        cte: 22.5[ppm/K]..=24.0[ppm/K] source "shop row r2 (assumed)",
+        conductivity: 150[W/(m*K)]..=167[W/(m*K)] source "shop row r2 (assumed)",
+        density: 2.66[g/cm^3]..=2.72[g/cm^3] source "shop row r2 (assumed)" }
 
     part base: Solid {
         material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
@@ -77,51 +78,29 @@ assembly esc_box {
     mate lid_base: Fixed { a: lid.lip, b: base.floor, paths: [stack] }
     mate lid_x: Fixed { a: lid.x_lo, b: base.x_lo, paths: [stack], align: 0mm +/- 0.05mm source "assembly instruction r1: lid edges set flush on two stops" }
     mate lid_y: Fixed { a: lid.y_lo, b: base.y_lo, paths: [stack], align: 0mm +/- 0.05mm source "assembly instruction r1: lid edges set flush on two stops" }
-    mate fet_pad_0: Fixed { a: pcb.q[0].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    mate fet_pad_1: Fixed { a: pcb.q[1].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    mate fet_pad_2: Fixed { a: pcb.q[2].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    mate fet_pad_3: Fixed { a: pcb.q[3].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    mate fet_pad_4: Fixed { a: pcb.q[4].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    mate fet_pad_5: Fixed { a: pcb.q[5].thermal_pad.opposite, b: base.ped_top, paths: [heat],
-        contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
-                   interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
+    contact gp_ped = { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2, deflection curve",
+                       interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: ped_gap.wc, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2";   // one record, six mates (5.3)
+    mate fet_pad_0: Fixed { a: pcb.q[0].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
+    mate fet_pad_1: Fixed { a: pcb.q[1].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
+    mate fet_pad_2: Fixed { a: pcb.q[2].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
+    mate fet_pad_3: Fixed { a: pcb.q[3].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
+    mate fet_pad_4: Fixed { a: pcb.q[4].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
+    mate fet_pad_5: Fixed { a: pcb.q[5].thermal_pad.opposite, b: base.ped_top, paths: [heat], contact: gp_ped }
 
     stack lid_gap = gap(pcb.mount_face, lid.inner) along z in frame.base through [pcb_base_1, lid_base] over boundary.temp_op;
-    stack ped_gap = gap(base.ped_top, pcb.far_face) along z in frame.base through [pcb_base_1];   // aluminium only: not CTE-sensitive
-    heat_path q0_to_base = from pcb.q[0].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_0,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]                  // pedestal 5.6mm plus floor 3.0mm, one column
-        to base.floor_out;
-    heat_path q1_to_base = from pcb.q[1].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_1,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]
-        to base.floor_out;
-    heat_path q2_to_base = from pcb.q[2].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_2,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]
-        to base.floor_out;
-    heat_path q3_to_base = from pcb.q[3].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_3,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]
-        to base.floor_out;
-    heat_path q4_to_base = from pcb.q[4].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_4,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]
-        to base.floor_out;
-    heat_path q5_to_base = from pcb.q[5].thermal_pad
-        [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), fet_pad_5,
-         conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2])]
-        to base.floor_out;
+    stack ped_gap = gap(base.ped_top, pcb.far_face) along z in frame.base through [pcb_base_1] over boundary.temp_op;   // aluminium only: one CTE source
+    heat_path q0_to_base = pcb.q[0].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_0
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;   // pedestal 5.6mm plus floor 3.0mm, one column
+    heat_path q1_to_base = pcb.q[1].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_1
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;
+    heat_path q2_to_base = pcb.q[2].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_2
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;
+    heat_path q3_to_base = pcb.q[3].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_3
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;
+    heat_path q4_to_base = pcb.q[4].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_4
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;
+    heat_path q5_to_base = pcb.q[5].thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> fet_pad_5
+        -> conduct(base, len: 8.45mm..=8.75mm, area: 30[mm^2], source_area: 30[mm^2]) -> base.floor_out;
 
     check tall: stack(lid_gap) { require parts_clear: lid_gap.wc.lo >= pcb.height_max.mount_face; }
     check pad: stack(ped_gap) { require pad_fits: ped_gap.wc within 0.25mm..=0.55mm; }
@@ -141,6 +120,5 @@ assembly esc_box {
         pd: 2, ip: .ip40, altitude: 0m..=2000m,
         mounts: { boss_top: { conductive: true source "bare machined 6061, no finish", board_loads: 0N..=20N source "M3 clamp calc r1",
                               spacing_to_chassis: { far_face: ped_gap.wc } } },
-        source "enclosure ICD r1",
-    }
+    } source "enclosure ICD r1";
 }

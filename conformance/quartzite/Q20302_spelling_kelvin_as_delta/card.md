@@ -9,4 +9,4 @@ const t_amb = 25degC +/- 2K;
 ```
 Expected: `Q20302 spelling_kelvin_as_delta` at `src/main.qz:1:26`.
 
-Fix (`accept/`): write the delta `2ddegC`.
+Fix (`accept/`): write the delta `2K`.

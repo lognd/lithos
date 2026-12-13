@@ -4,7 +4,7 @@ slug = "sense_fact_restated"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/main.qz:1:52"
+at = "src/main.qz:1:54"
 message_contains = ["range", "v_bus"]
 witness = {}
 [accept]

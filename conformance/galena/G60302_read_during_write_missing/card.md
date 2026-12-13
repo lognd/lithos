@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A71. `G60302
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module tbl_m(q: out u32) on sys {
-    mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw];
+    mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw] };
     // ..
 }
 ```
@@ -17,7 +17,7 @@ module tbl_m(q: out u32) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module tbl_m(q: out u32) on sys {
-    mem tbl: mem<u32, 1024> kind .block read_latency 1cycles ports [rw] read_during_write .old;
+    mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw], read_during_write: .old };
     // ..
 }
 ```

@@ -5,7 +5,7 @@ slug = "unidirectional_on_bidirectional_current"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:96"
+at = "src/board.cup:12:96"
 message_contains = ["i_a", "bidirectional"]
 witness = { chain = "i_a" }
 [accept]

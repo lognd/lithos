@@ -5,7 +5,7 @@ slug = "reference_loop"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:3"
+at = "src/board.cup:16:3"
 message_contains = ["gnd", "chassis", "mh1", "mh2"]
 witness = { a = "gnd", b = "chassis" }
 [accept]

@@ -11,7 +11,7 @@ verb = "check"
 args = []
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.mcu"
+row = "cuprite:esc_a.part_temp.mcu"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
@@ -20,7 +20,7 @@ code = "R26204"
 slug = "proof_hand_written"
 count = 1
 level = "error"
-message_contains = ["proof.thermal_intent.temp_assumed.mcu.lart"]
+message_contains = ["proof.thermal_intent.part_temp.mcu.lart"]
 witness = {}
 
 [[diagnostic]]

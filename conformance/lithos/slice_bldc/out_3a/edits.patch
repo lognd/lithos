@@ -1,5 +1,5 @@
 --- /dev/null
-+++ b/derived/quartzite/esc/current.proof.thermal_intent.temp_assumed.mcu.lart
++++ b/derived/quartzite/esc/current.proof.thermal_intent.part_temp.mcu.lart
 @@ -0,0 +1,25 @@
 +lart 1
 +kind: Proof@1
@@ -18,9 +18,9 @@
 +inputs: []
 +---request
 +unit: quartzite:esc.current
-+proves: cuprite:esc_a.temp_assumed.mcu
++proves: cuprite:esc_a.part_temp.mcu
 +---values
-+id: quartzite:esc.current.proof.thermal_intent.temp_assumed.mcu
++id: quartzite:esc.current.proof.thermal_intent.part_temp.mcu
 +proves: sha256:b05eb5ad1770a99c30b0b4a603e09857d127e78d90a3b14b99385aec4f75d50c
 +outcome: proved
 +method: proved

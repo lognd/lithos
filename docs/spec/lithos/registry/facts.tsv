@@ -1,0 +1,8 @@
+product	word	args	admits	group	repeat	meaning	section	tier
+	ro	0	register|regmap_entry	access	once	register access word: read-only to software; one per row, required (N14-L351)	lithos 3.6	v0
+	rw	0	register|regmap_entry	access	once	register access word: read and written by software; one per row, required (N14-L351)	lithos 3.6	v0
+	wo	0	register|regmap_entry	access	once	register access word: write-only to software; one per row, required (N14-L351)	lithos 3.6	v0
+	w1c	0	register|regmap_entry	access	once	register access word: software clears a bit by writing 1; one per row, required (N14-L351)	lithos 3.6	v0
+galena	in	1	regmap_entry	range	once	`in a..=b`: a field write outside the const range saturates into it (GA-5, GA-49)	galena 6.8	v0
+galena	commit	1	regmap_entry	commit	once	`commit at <event> [group <ident>]`: the field takes effect at the event (GA-49)	galena 6.8	v0
+galena	reset_on	1	regmap_entry	reset	once	`reset_on <event, bool or list>`: the field returns to its reset value (GA-49)	galena 6.8	v0

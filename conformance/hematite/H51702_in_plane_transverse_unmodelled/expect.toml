@@ -1,10 +1,12 @@
+# case: conformance/hematite/H51702_in_plane_transverse_unmodelled/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "H51702"
 slug = "in_plane_transverse_unmodelled"
-stage = 5
 emitter = "hematite"
-tier = "v0"
-section = "hematite/HEMATITE_SPEC.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:9"
+message_contains = ["limit_1", "lug", "+ transverse"]
+witness = { case = "limit_1", part = "lug", component = "2kN" }
+[accept]
+allow = []

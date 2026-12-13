@@ -1,11 +1,12 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_af;
   part b: fx_in;
   part c: fx_in;
   net n1: push_pull { u2.pb9 as i2c1.sda, b.i }
   net n2: push_pull { u2.pb7 as i2c1.sda, c.i }
-  no_connect { u2.pa7 }
+  unused { u2.pa7 }: nc;
 }

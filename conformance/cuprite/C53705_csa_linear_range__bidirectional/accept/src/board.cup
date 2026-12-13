@@ -1,6 +1,7 @@
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
@@ -8,12 +9,12 @@ board t rev a {
     part motor_a: lib.example.bldc_24v;
     port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=35A, transient: none(because: "bench supply, case fixture") }
     port v33: Power.dc.in { v_oc: 3.25Vdc..=3.35Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) { mcu: run, drv: active }
     power_mode brake { mcu: run, drv: active }
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current at assumed;
-    ground gnd { vin.gnd, v33.gnd, drv.pgnd, drv.agnd, mcu.vss, rs_a.p2 }
+    ref gnd: ground { vin.gnd, v33.gnd, drv.pgnd, drv.agnd, mcu.vss, rs_a.p2 }
     rail vbus from vin.vin { drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d }
     rail v3v3 from v33.vin { drv.vref, mcu.vdd, mcu.vdda, mcu.vref_p }
     net ph_a: analog { q[0].s, q[1].d, drv.sha, motor_a.a }

@@ -1,6 +1,6 @@
 task guard(ia: Sensor<auto>) {
-    state hi: bool hyst(on_above: 20A, off_below: 15A, trip_within: 5A) = false;
+    state hi: bool hyst(on: lo > 20A, off: hi < 15A, trip_within: 5A) = false;
     let r = ia.read() orelse return;
-    hi = r;
+    hi.feed(r);
 }
 run guard(ia) every 1ms deadline 1ms budget 10us;

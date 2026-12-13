@@ -11,12 +11,12 @@ task monitor(batt: Sensor<auto>) {
     let r = try batt.read();
     alive;
 }
-run monitor(batt) every 1s deadline 1s budget 3ms on_error count(errs, max: 5 consecutive, then: reset_system);
+run monitor(batt) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system);
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; }
 ```
 Expected: `Q37208 decision_alive_on_error_missing` at `src/main.qz:6:1`.
 
-Fix (`accept/`): write `alive_on_error .yes` (or `.no`) on the run line.
+Fix (`accept/`): write `alive: true` (or `false`) in the run line's `count` action.
 
 `batt` is a prelude sensor (DEFECTS.md item 1). The leaf names no `within`, so its alive bound is derived (21.4).
 

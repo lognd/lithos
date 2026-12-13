@@ -39,7 +39,6 @@ operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-0
 [toolchain]
 lithos = "0.1.0"
 build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
-cc = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 = { "x86_64-linux" = "sha256:<cc hash>", "aarch64-macos" = "sha256:<cc hash>" } }
 [dependencies]
 "lib.st"      = { version = "0.1", path = "pkgs/lib.st" }
 "lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
@@ -90,18 +89,17 @@ shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the comman
 fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
 fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>;
 fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3;
-unused pins: input pull_down;
 ```
 
 `firmware/esc.qz` (quartzite G.1 (program), with the slice-1 changes of IP-6 and IP-7 marked in comments, and the `proves` link of the named export `cuprite:esc_a.phase_limit`):
 
 ```quartzite
 use cuprite:esc_a@r1.board_netlist as board;          // 2.1; the board carry (16.1)
-policy { ..std.policy, startup.identity: check, waivers: 0 }   // slice 1 has no `requires: ladder` line and no counted waiver (IP-7)
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 0 }   // slice 1 has no `requires: ladder` line and no counted waiver (IP-7)
 runtime {
-    tick: board.tim6 at 50kHz periodic, cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
+    tick: periodic(board.tim6, at: 50kHz), cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
     dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
-    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: zero(.bss) copy(.data from flash),
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: [zero(.bss), copy(.data, from: flash)],
     vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
     panic: reset_after(blackbox), timing: measured,    // every architecture exception no context survives reaches the generated prologue (CANON K37 (a))
 }
@@ -115,10 +113,10 @@ let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, quartzite 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
-sensor ib: adc adc1.ch(2) from board.i_b bandwidth 2kHz alias_margin 20dB;
-sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running: no window row (CANON K2)
-sensor enc: count board.tim3 per_rev 4096;            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
+let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
+let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
     state st_d: PidState<V<fixed<i16, 11>>> = .zero;
     state st_q: PidState<V<fixed<i16, 11>>> = .zero;
@@ -221,7 +219,7 @@ No refusal code prints, and no report other than the eleven open rows and the `u
 
 **out_7. `lithos check --release --readonly`** (state of out_1, with the committed-class carries of out_5 and out_6, as written on the same host and clone, committed: out_5's result then holds that host's `H_rel` in its request, quartzite s28, and that host's build hash, so it is recomputed and never left out, lithos 10.1, Readonly compare; on aarch64-macos this is a determinism run, the slice's release job runs on the `release` platform, 13.10). Exit 1: under `--release` the eleven open obligations are errors, and the inline bus-bound row `cuprite:esc_a.progress.vbus_clamp.bus_bound` (`unproved: bound(..)`) is `R26302 export_refuted_or_undergraded` (decision N14-L91). Writes `derived/ledger/release.lart` (IP-8) with `verdict: refused(..)` naming the lowest code `R26301 export_unproved` (Lowest code rule, 10.1: lowest by the five digits), `grades` counts (`hand_entered: 1`, out_6), `engines`, `numeric_profile`, `lock_hash`, `as_of` and `vcs_revision` recorded. Slice 2 adds the fluorite system proving every `part_temp` row and drops the `drive_limit` row (14.5.7); the same command then writes `verdict: passed`.
 
-**out_8. Two hosts.** out_1 to out_7 run twice on x86_64-linux and, where gate 4 runs them on aarch64-macos (11.15), twice there, each from a clean clone. On one host the two runs give identical record streams and carry bytes (dated fields masked; CI gate 6). Where both hosts ran an output, its exit and its `[[ledger]]` and `[[diagnostic]]` entries are compared and must be equal (each host passes the one `expect.toml` of the output). Image bytes and carry bytes are not compared between the hosts (13.10): equal image bytes for one `cc` pin are not claimed and no gate compares them (quartzite assumption A3 covers one host platform), and a result records the `engine_hash` of the host it ran on (the toolchain build hash for the `host` backend of out_5, the `feldspar-stats` line of that platform for out_6; CANON K20), and the release record of out_7 records that host's `verifier` build and `cc` hashes.
+**out_8. Two hosts.** out_1 to out_7 run twice on x86_64-linux and, where gate 4 runs them on aarch64-macos (11.15), twice there, each from a clean clone. On one host the two runs give identical record streams and carry bytes (dated fields masked; CI gate 6). Where both hosts ran an output, its exit and its `[[ledger]]` and `[[diagnostic]]` entries are compared and must be equal (each host passes the one `expect.toml` of the output). Image bytes and carry bytes are not compared between the hosts (13.10): equal image bytes between hosts are not claimed and no gate compares them (quartzite assumption A3 covers one host platform), and a result records the `engine_hash` of the host it ran on (the toolchain build hash for the `host` backend of out_5, the `feldspar-stats` line of that platform for out_6; CANON K20), and the release record of out_7 records that host's `verifier` build and `cc` hashes.
 
 ## 14.5.7 Slice 2 (toolchain 0.2)
 
@@ -261,7 +259,6 @@ members = ["fpga", "board", "fw", "mech", "cooling"]
 [toolchain]
 lithos = "0.2.0"
 build  = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
-cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 = { "x86_64-linux" = "sha256:<cc hash>", "aarch64-macos" = "sha256:<cc hash>" } }
 
 [dependencies]
 "std.tol.iso"            = "0.1"
@@ -309,14 +306,14 @@ use cuprite:sensor_board@c.pin_map as pins;            // read by the generated 
 policy { ..std.policy, transfer.on_full: explicit, waivers: 0, dep_waivers: 0 }
 
 carry interface: Interface role value {               // an authored literal: Interface@1, computed_from: [] (CANON K8, K36)
-    osc: in bool io_standard lvcmos33 role clock source "x1 oscillator, fpga ICD r1",   // role here is the port role, not the carry role
-    tx: out bool io_standard lvcmos33,
-    rx: in bool io_standard lvcmos33,
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "x1 oscillator, fpga ICD r1",   // role here is the port role, not the carry role
+    tx: out bool { io_standard: .lvcmos33 },
+    rx: in bool { io_standard: .lvcmos33 },
 } source "fpga ICD r1";
 
 fabric {
-    clocks: { sys: board.osc at 50MHz via pll buffer global },   // the band comes from the x1 freq row in board_netlist, never from this file (galena 6.7)
-    reset: { sys_rst: power_on release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 50MHz, buffer: .global } },   // the band comes from the x1 freq row in board_netlist, never from this file (galena 6.7)
+    reset: { sys_rst: { from: power_on, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 budget { lut: 2000, ff: 2000, bram: 1, dsp: 0, clock_buffer: 1, pll: 1, fmax: 50MHz }
@@ -347,7 +344,7 @@ use lib.example.passives as px;                // the resistor, capacitor, induc
 use galena:top.interface as fpga_if;
 
 board sensor_board rev c {
-    ambient { temp: 15degC..=35degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.ambient.temp
+    boundary { temp_amb: 15degC..=35degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.boundary.temp_amb
     derating: none;                                               // required: none, or a policy package
     layout: kicad_pcb("board/sensor_board.kicad_pcb", origin: [0mm, 0mm]);
 
@@ -395,7 +392,7 @@ board sensor_board rev c {
                                              surge: { level: 6Vdc, duration: 1ms, z_src: 100mohm } source "cell lead hot-plug, fixture ICD r1",
                                              esd: none(because: "the cell lead runs inside the test fixture"), pins { vin: 1, gnd: 2 } }
 
-    ground gnd { j1.gnd, u1.gnd, u2.vss, u2.ep, u3.gnd, u3.ps0, u3.ps1, u3.com3, u4.gnd, u4.pgnd, u4.ep, u4.ps, u5.gnd, u6.gnd, u7.gnd, u7.cfg0, u7.cfg2, u8.gnd, x1.gnd, bz1.n, r_bb.p2, r_iset.p2, c_in.p2, c_out.p2, c_bat.p2, c_cap.p2, c_d2.p2, c_d3.p2, c_d5.p2, c_d6.p2, c_d7.p2, c_d8.p2, c_dx.p2, r_id0.p2, r_id1.p2, r_len.p2, r_bz.p2, j2.gnd, j3.3, j4.6 }
+    ref gnd: ground { j1.gnd, u1.gnd, u2.vss, u2.ep, u3.gnd, u3.ps0, u3.ps1, u3.com3, u4.gnd, u4.pgnd, u4.ep, u4.ps, u5.gnd, u6.gnd, u7.gnd, u7.cfg0, u7.cfg2, u8.gnd, x1.gnd, bz1.n, r_bb.p2, r_iset.p2, c_in.p2, c_out.p2, c_bat.p2, c_cap.p2, c_d2.p2, c_d3.p2, c_d5.p2, c_d6.p2, c_d7.p2, c_d8.p2, c_dx.p2, r_id0.p2, r_id1.p2, r_len.p2, r_bz.p2, j2.gnd, j3.3, j4.6 }
     ref chassis: chassis;
     bond gnd -> chassis at mh1;
     rail vbat from j1.vin { u1.sink, u4.in, u4.vina, u4.en, c_in.p1, r_bt.p1 }
@@ -428,16 +425,16 @@ board sensor_board rev c {
     net done: open_drain { u7.done, r_done.p2 }
     net id0: strap { u2.pc13, r_id0.p1 }
     net id1: strap { u2.pc14, r_id1.p1 }
-    identity: strap([u2.pc13, u2.pc14], levels: [low, low]);   // exported in board_netlist; read by the firmware's startup.identity: check (quartzite 16.2)
+    identity: strap(u2.pc13, u2.pc14, levels: [low, low]);   // exported in board_netlist; read by the firmware's startup.identity: check (quartzite 16.2)
     net tck: push_pull { j4.1, u7.tck }
     net tms: push_pull { j4.2, u7.tms }
     net tdi: push_pull { j4.3, u7.tdi }
     net tdo: push_pull { u7.tdo, j4.4 }
     parasitic sda1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
     parasitic scl1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
-    no_connect { u3.res_1, u3.res_2, u3.int, u3.xin32, u3.xout32 }
+    unused { u3.res_1, u3.res_2, u3.int, u3.xin32, u3.xout32 }: nc;
     unused u2: analog;
-    boot { mode: option_bytes(nSWBOOT0: 0, nBOOT0: 1) -> .flash, debug: .swd on { u2.pa13, u2.pa14 }, reset: u2.nrst }
+    boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }
 
     power_mode run { u1: sink, u2: run(sysclk: 170MHz), u3: normal, u7: active }
     power_mode sleep { u1: off, u2: stop1, u3: suspend, u7: active }
@@ -446,7 +443,7 @@ board sensor_board rev c {
     require budget: v3v3.i_load <= u4.out.i_max over power_mode;
     require i2c_rise: sda1.rise_time.wc <= 300ns over power_mode;
     require i2c_rise_yield: yield(sda1.rise_time <= 300ns) >= 99.9% over power_mode at rss(3sigma);
-    require part_temp u1: <= 85degC ref .pad at assumed source "load pad limit, thermal ICD r1";   // row cuprite:sensor_board.part_temp.u1, proved by fluorite
+    require part_temp u1: <= 85degC ref .pad source "load pad limit, thermal ICD r1" at assumed;   // row cuprite:sensor_board.part_temp.u1, proved by fluorite
 
     testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom, pitch: 2.54mm }
     testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom, pitch: 2.54mm }
@@ -479,10 +476,10 @@ board sensor_board rev c {
 
 ```quartzite
 use cuprite:sensor_board@c.board_netlist as board;
-policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check, waivers: 1 }   // the bandwidth dc site is the one counted waiver
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check, pins.unused: analog, waivers: 1 }   // the bandwidth dc site is the one counted waiver
 
 runtime {
-    tick: board.tim6 at 1kHz periodic,
+    tick: periodic(board.tim6, at: 1kHz),
     cache: [art_i, art_d],                             // required on a part with a cache (quartzite 20.4)
     dispatch: [board.pendsv],
     budget_timer: board.tim7,
@@ -493,23 +490,21 @@ runtime {
     panic: reset_system,
     timing: measured,                                  // no static WCET in v0: WCET is the A5 term of the release relation (quartzite 0.1)
 }
-unused pins: analog;                                   // the board lists u2 in an unused line (quartzite 16.2)
 budget { flash: 60KiB, ram: 12KiB, stack: 2KiB, softfloat: 0 }
 
-sensor batt: adc board.adc1.ch(1) ref board.vrefint rails 3 noise 2count
-             bandwidth dc assumed(because: "a battery moves over minutes; sampled at 1 Hz", expires: "2099-12-31") {   // fixture date, as 14.5.5
-    divider = board.batt_div.ratio;                    // Band<1> from the batt_div net's r_bt, r_bb
-    map = |counts| (counts * ref / divider).div(4096, .round, to: mV<u16>);   // ratio = V_pin / V_batt (quartzite 16.3), so mv is the battery voltage
-}
+let batt = board.adc1.ch(1).sense(ref: board.vrefint, rails: 3, noise: 2count,
+    bandwidth: .dc assumed(because: "a battery moves over minutes; sampled at 1 Hz", expires: "2099-12-31"),   // fixture date, as 14.5.5
+    divider: board.batt_div.ratio,                    // Band<1> from the batt_div net's r_bt, r_bb
+    map: |counts| (counts * ref / divider).div(4096, .round, to: mV<u16>));   // ratio = V_pin / V_batt (quartzite 16.3), so mv is the battery voltage
 shared batt_mv: mV<u16> +/- auto = 0mV;               // the reading's bound travels with it
 let cause = board.reset_cause;                        // bound at top level: meets startup.reset_cause: must_read of std.policy (quartzite 16.2)
 
 task monitor(batt: Sensor<mV<u16> +/- auto>, mv: shared mV<u16> +/- auto, buzzer: Output, load: Output) {
-    state low: bool hyst(on_below: 3100mV, off_above: 3500mV, trip_within: 300mV) = false;
+    state low: bool hyst(on: hi < 3100mV, off: lo > 3500mV, trip_within: 300mV) = false;
     state failed_reads: u16 = 0;
     let r = batt.read() within 2ms orelse { failed_reads +|= 1; return; };
     mv.write(r);
-    low = r;
+    low.feed(r);
     load.set(not low);                                 // the discharge stops below 3.1V
     if low { buzzer.pulse(100ms); }
 }

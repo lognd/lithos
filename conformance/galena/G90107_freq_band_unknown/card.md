@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A14. `G90107
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
-fabric { clocks: { sys: board.osc buffer global }, reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles }, target: lattice.ecp5@0 }
+fabric { clocks: { sys: { from: board.osc, buffer: .global } }, reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } }, target: lattice.ecp5@0 }
 module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }
 ```
 - Fixtures: `refuse/carries/cuprite_esc_f_r1_board_netlist.json` whose clock-role net `osc` has no frequency band; `accept/carries/` holds the same carry with `osc` at `100MHz +/- 50ppm` (the source is unchanged: the band is the board fact, never authored in galena).
@@ -17,7 +17,7 @@ module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
-fabric { clocks: { sys: board.osc buffer global }, reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles }, target: lattice.ecp5@0 }
+fabric { clocks: { sys: { from: board.osc, buffer: .global } }, reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } }, target: lattice.ecp5@0 }
 module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }   // the accept board_netlist gives osc the band 100MHz +/- 50ppm
 ```
 - Why better: Dividers and dead-time cycle counts derive from a frequency band; with no band there is no conservative rounding to do, so the build stops.

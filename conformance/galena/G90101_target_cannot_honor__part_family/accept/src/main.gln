@@ -1,6 +1,6 @@
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 125MHz via pll buffer global },
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 125MHz, buffer: .global } },
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }

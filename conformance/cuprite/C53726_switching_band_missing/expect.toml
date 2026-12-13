@@ -5,7 +5,7 @@ slug = "switching_band_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:6:16"
+at = "src/board.cup:7:16"
 message_contains = ["fet_40v_onepoint", "qg"]
 witness = { part = "q", polarity = "idrive_n", strength = "60mA", corner = "hot" }
 [accept]

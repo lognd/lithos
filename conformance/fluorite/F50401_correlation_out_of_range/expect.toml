@@ -6,7 +6,7 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:14:25"
-message_contains = ["d_temp", "5ddegC", "drive"]
+message_contains = ["d_temp", "5K", "drive"]
 witness = { edge = "tab__temp_amb", state = "drive" }
 [accept]
 allow = []

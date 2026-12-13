@@ -5,9 +5,9 @@ Rule: event source consumed by a second arrow (22.2). Layer: quartzite stage 3 (
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
-interrupt fn on_a() { }
-interrupt fn on_b() { }
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
+fn on_a() inside interrupt { }
+fn on_b() inside interrupt { }
 rx_edge -> on_a() budget 2us;
 rx_edge -> on_b() budget 2us;
 ```

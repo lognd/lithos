@@ -2,8 +2,9 @@ use lib.generic.led_green_0603 as led_green;
 use lib.generic.hdr_2p;
 
 board blink rev a {
-    ambient { temp: 0degC..=40degC source "desk use" }       // required: the temperature band every rating is read over
+    boundary { temp_amb: 0degC..=40degC source "desk use" }       // required: the temperature band every rating is read over
     derating: none;                                       // required: none, or a policy package
+    layout: none source "breadboard build";               // required: where the layout is, or that there is none (7.14, 7.20)
     power_mode on { }                                     // required: at least one mode; no part here has power states
 
     port j1: Power.dc.in on hdr_2p.plug(2) {              // a connector that brings power in is a port
@@ -18,7 +19,7 @@ board blink rev a {
 
     rail v5 from j1.vin { r1.p1 }                         // a rail: a power net with one source
     net led_a: analog { r1.p2, d1.a }                     // only passive pins: the net type is analog
-    ground gnd { j1.gnd, d1.k }                           // no implicit ground
+    ref gnd: ground { j1.gnd, d1.k }                           // no implicit ground
 
     testpoint tp_v5: Probe { net: v5, class: .pad, side: .top }     // E15: every rail and ground has a probe
     testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }

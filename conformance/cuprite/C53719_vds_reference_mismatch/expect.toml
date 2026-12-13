@@ -5,7 +5,7 @@ slug = "vds_reference_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["sn_a", "VDS"]
 witness = { net = "sn_a" }
 [accept]

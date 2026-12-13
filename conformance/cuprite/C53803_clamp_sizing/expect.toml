@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50601"]
 [[refuse]]
-at = "src/board.cup:12:15"
+at = "src/board.cup:13:15"
 message_contains = ["tvs", "load_dump_5b"]
 witness = { event = "load_dump_5b", part = "tvs" }
 [accept]

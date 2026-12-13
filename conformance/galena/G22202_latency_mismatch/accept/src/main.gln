@@ -1,4 +1,4 @@
-pipe mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 3 ii 1 {
+module mac(a: Stream<u16>, b: Stream<u16>, c: Stream<u32>, y: out Stream<u33>) on sys latency 3 ii 1 {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);
     let c1 @ 1 = c.data @ 0;
     let s @ 2 = p @ 1 + c1 @ 1;

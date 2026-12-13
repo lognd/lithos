@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 5
 emitter_stage = 8
 [[refuse]]
-at = "src/main.gln:1:56"
+at = "src/main.gln:1:50"
 message_contains = ["x_initial", "LoweringManifest@1"]
 witness = {}
 [accept]

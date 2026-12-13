@@ -5,8 +5,8 @@ slug = "demand_axis_mismatch"
 emitter = "fluorite"
 stage = 5
 [[refuse]]
-at = "src/sys.flu:9:36"
-message_contains = ["hot", "boundary.states"]
-witness = { state = "hot" }
+at = "src/sys.flu:6:81"
+message_contains = ["coast", "case: ta.cruise", "fault_safe"]
+witness = { state = "coast", alias = "ta", mode = "cruise" }
 [accept]
 allow = []

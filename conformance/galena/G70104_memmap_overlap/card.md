@@ -10,8 +10,8 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A75. `G70104
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;
@@ -23,8 +23,8 @@ memmap soc on Apb3 {
 ```galena
 layout Ctrl: u32 { enable: bool, _: u31 }
 regmap Uart {
-    ctrl: rw Ctrl;
-    data: wo u8 @ 0x10;
+    ctrl: Ctrl rw;
+    data @ 0x10: u8 wo;
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;

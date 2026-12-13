@@ -1,2 +1,2 @@
-sensor batt: adc board.adc1.ch(4) from board.batt_chain oversample 16 via hw;   // ref, rails and noise come from the chain (12.1)
-sensor imu: part bno055 on board.i2c1 @ 0x28 mode .imu ready via pin;
+let batt = board.adc1.ch(4).sense(from: board.batt_chain, oversample: 16, via: .hw);   // ref, rails and noise come from the chain (12.1)
+let imu = board.i2c1.part(bno055, at: 0x28, mode: .imu, ready: .pin);

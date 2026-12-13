@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50801"]
 [[refuse]]
-at = "src/board.cup:7:8"
+at = "src/board.cup:8:8"
 message_contains = ["u5", "level shifter"]
 witness = { bus = "spi1", a = "u5", b = "u2" }
 [accept]

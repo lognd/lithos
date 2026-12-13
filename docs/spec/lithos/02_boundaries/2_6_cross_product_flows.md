@@ -19,10 +19,10 @@ Each flow is a step table: who produces, who consumes, which carry or obligation
 
 ```galena
 carry interface: Interface role value {
-    led0: out bool io_standard lvcmos33 drive 8mA,
-    btn0: in bool io_standard lvcmos33,
-    tx: out bool io_standard lvcmos33,
-    rx: in bool io_standard lvcmos33,
+    led0: out bool { io_standard: .lvcmos33, drive: 8mA },
+    btn0: in bool { io_standard: .lvcmos33 },
+    tx: out bool { io_standard: .lvcmos33 },
+    rx: in bool { io_standard: .lvcmos33 },
 } source "fpga ICD r1";
 ```
 
@@ -54,7 +54,7 @@ require part_temp drv: <= 105degC source "driver pad limit, authored";
 ```
 
 ```hematite
-require part_temp base: -40degC..=85degC proved_by fluorite:esc_cooling at assumed source "enclosure ICD r1";
+require part_temp base: -40degC..=85degC source "enclosure ICD r1" proved_by fluorite:esc_cooling at assumed;
 carry conductances: Conductances role value { q0_to_base: q0_to_base.conductance(), }   // .. one field per heat_path
 ```
 
@@ -100,7 +100,7 @@ const k = derived std.control.lqr(arm.plant, Q: diag([10, 1]), R: 1);
 | 2 | cuprite | quartzite, galena, lithos-sim | edge ports typed by the proto (`port j1: Power.dc.in { .. }`, `port spi0: Spi { .. }` from `std.ports`) inside `board_netlist` | base | hb |
 | 3 | galena | quartzite, lithos-sim | the cycle layer as `bus_proto`, the block's model actions as `device_model` | base | hb |
 | 4 | quartzite | -- | `speaks` the proto: driver traces must be included in the proto's `transactions` (the registered `speaks` refinement relation), checked by BMC, posture `simulated(bmc, depth: k)`, grade `estimated`, unless a kernel-rechecked certificate makes it `proved`; a call sequence that violates a model action's guard is a quartzite error citing the galena model | -- | -- |
-| 5 | lithos-sim | -- | builds `twin(model)` peripherals from `device_model` and `sim_model`, and runs `twin(impl)` over the SV galena emits; nobody hand-writes a twin | base | -- |
+| 5 | lithos-sim | -- | builds `twin(model)` peripherals from `device_model` and `sim_model`, and runs galena `sim` on the IR evaluator (`twin(impl)` from v0.5; decision GA-55); nobody hand-writes a twin | base | -- |
 
 ### Flow 5: battery life through the ledger
 

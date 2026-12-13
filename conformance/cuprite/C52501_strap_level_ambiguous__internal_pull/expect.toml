@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50101"]
 [[refuse]]
-at = "src/board.cup:10:40"
+at = "src/board.cup:11:40"
 message_contains = ["r_gain", "drv.gain", "decode window"]
 witness = { setting = "gain", part = "r_gain" }
 [accept]

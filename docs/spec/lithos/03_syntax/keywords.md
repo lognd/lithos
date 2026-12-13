@@ -307,6 +307,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 
 | Product | Keyword | Class | Position | Meaning | Guessability | Section |
 |---|---|---|---|---|---|---|
+| kernel | `case` | K | clause | binds a declaration to one point of a case axis (`case: <alias>.<point>`, `mode m case pm.x`); 3.6 Case axes (N14-L349) | weak | lithos 3.6 |
 | kernel | `corrects` | K | clause | marks a K34 term that replaces the band a bench refuted (`.. retire: identify(s) corrects #fit=2 because "..";`) | guessable | lithos 4.4 |
 | kernel | `inout` | K | qualifier | type qualifier: a parameter the callee both reads and writes | guessable | lithos 3 |
 | kernel | `model` | K | head | a co-simulation model binding `model fw: renode(..);` (lithos 11.5) | guessable | lithos 11.2 |
@@ -323,6 +324,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | quartzite | `align` | C | clause | `align(k)` on a stream arrow into a `ring`: the alignment `k` of its transfers (22) | weak | quartzite 2.4 |
 | quartzite | `alive_on_error` | C | clause | `alive_on_error .yes \| .no` on the run line of a supervised leaf whose errors are ignored or counted: whether an errored release still reports alive to the supervision root (21.4) | weak | quartzite 2.4 |
 | quartzite | `alongside` | C | clause | `alongside x` on a run line: the same level as context `x` (one dispatcher vector; first in, first out and non-preemptive among them) | weak | quartzite 2.4 |
+| quartzite | `arms` | C | clause | `arms [<handle>, ..]` on a mode: the one-shot handles a context released in that mode may arm (N14-Q190) | weak | quartzite 19.4 |
 | quartzite | `around` | C | clause | `effect around(<sequence>)` on a register: the sequence wraps every access, for a hazard a trailing barrier cannot fix (17.1) | weak | quartzite 2.4 |
 | quartzite | `as` | C | clause | `as` gives what stands before it a name or a type: `as <name>` names an arrow or stream so claims and the report can refer to it (22.2), and `REG as T` in a channel is the type the register value is read as (12.3) | weak | quartzite 2.4 |
 | quartzite | `asm` | C | clause | the target assembly text of a lowered bundle, one string (`lower avr asm "..";`) | guessable | quartzite 18 |
@@ -480,6 +482,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | galena | `w1s` | C | clause | register field access: write 1 to set | guessable | galena 6.8 |
 | galena | `wave` | K | head | a named wave literal `wave w = "..";` in a proto cycle layer or a test | guessable | galena 6.5 |
 | galena | `wrap` | C | clause | store mode: the stored value wraps on overflow | guessable | galena 6.3 |
+| cuprite | `axis` | R | head | `axis <name>: [..] { <state>: [..] }`: a case axis that gangs facet states moving together (N14-C108) | weak | cuprite 7.4 |
 | cuprite | `battery_life` | R/C/F/T | head, clause, key | `require battery_life: battery_life(<port>) >= <dur> proved_by ..;`: the battery-life export quartzite's energy ledger proves | weak | cuprite 7.3 |
 | cuprite | `edge` | C | clause | the required edge-rate band of an output net (optional; documentation, read by no rule) | guessable | cuprite 7.3 |
 | cuprite | `generated` | std | value | value of a facet header `document.sha256` in a conformance fixture package only (cuprite 7.3b, Header) | weak | cuprite 7.3b |
@@ -490,9 +493,20 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | cuprite | `samples` | C | clause | the count unit of a calibration window (`>= 64 samples`) | guessable | cuprite 7.3 |
 | cuprite | `values` | C | clause | the closed list of values a register-sourced driver setting may take | guessable | cuprite 7.3 |
 | cuprite | `window` | C | clause | the sample window of a zero-current calibration (`window >= 64 samples`) | guessable | cuprite 7.3 |
+| hematite | `accuracy` | F | key | Instrument field: the reading accuracy band (N14-H61) | weak | hematite 13.1 |
+| hematite | `angularity` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(angularity)` (N14-H66) | weak | hematite 13.1 |
 | hematite | `as` | C | clause | types an alias mate read from a cuprite system (`mate m = sys.mates.m4 as Connector { .. }`) | guessable | lithos 3.6 |
+| hematite | `body_unread` | std | value | waiver slug of `assumed(body_unread, ..)` on a STEP body that no v0 reader reads (N14-H73) | weak | hematite 13.1 |
+| hematite | `circular_runout` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(circular_runout)` (N14-H66) | weak | hematite 13.1 |
+| hematite | `circularity` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(circularity)` (N14-H66) | weak | hematite 13.1 |
+| hematite | `cylindricity` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(cylindricity)` (N14-H66) | weak | hematite 13.1 |
+| hematite | `parallelism` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(parallelism)` (N14-H66) | weak | hematite 13.1 |
+| hematite | `profile_line` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(profile_line)` (N14-H66) | weak | hematite 13.1 |
+| hematite | `profile_surface` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(profile_surface)` (N14-H66) | weak | hematite 13.1 |
 | hematite | `self` | R/C | clause | `frame.self`: the root frame of a file-scope part definition, bound to an instance's `in frame.<f>` (hematite 2.1) | guessable | hematite 13.1 |
+| hematite | `straightness` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(straightness)` (N14-H66) | weak | hematite 13.1 |
 | hematite | `to` | C | clause | the far end of a conduction path (`conduct(..) to <part>`) | guessable | hematite heat paths |
+| hematite | `total_runout` | F | key | GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(total_runout)` (N14-H66) | weak | hematite 13.1 |
 | hematite | `x` | std | value | axis word `x` (with sign `+x`, `-x`) | guessable | hematite 13.1 |
 | hematite | `y` | std | value | axis word `y` | guessable | hematite 13.1 |
 | hematite | `z` | std | value | axis word `z` | guessable | hematite 13.1 |
@@ -501,13 +515,17 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | fluorite | `fd` | F | key | `fd`: valve style modifier (IEC 60534-2-1), read by the valve Reynolds-number check; see fluorite 3.2 | fail | fluorite 3.2 |
 | fluorite | `head` | F | key | the head bound of a pump sizing record | guessable | fluorite 5.1 |
 | fluorite | `hot` | std | value | the hot side of a two-sided exchanger (`x.hot`) | guessable | fluorite 5.1 |
+| fluorite | `l` | F | key | `l:` argument of `natural(..)`: the characteristic length of the surface (N14-F77) | weak | fluorite 5.1 |
+| fluorite | `natural` | C | clause | `h: natural(<row>, l: <length>)`: a natural-convection film coefficient from a `std.films` row (N14-F77) | weak | fluorite 5.1 |
 | fluorite | `nodes` | F | key | the nodes a `thermally_isolated` waiver covers: it waives exactly the pairs of its listed nodes (`assumed(thermally_isolated, nodes: [..], ..)`) | guessable | fluorite 2.4 |
 | fluorite | `of` | F/C | key, clause | `convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59) | weak | fluorite 2.4 |
 | fluorite | `p` | F | key | the pressure band of a medium state box | guessable | fluorite 5.1 |
+| fluorite | `r` | C | clause | edge call `r(<band> [K/W] source ..)`: a sourced resistance edge between nodes (N14-F70) | weak | fluorite 5.1 |
 | fluorite | `rest` | F | key | the board's remaining heat: `bounds.board_heat[<mode>]` less the alias's rows (lower value 0, upper value `board_heat.hi` less the rows' `heat.hi`); a cuprite part named `rest` is written `<alias>[rest]` | weak | fluorite 2.4 |
 | fluorite | `size` | F | key | `size`: nominal valve size, read by the valve Reynolds-number check; see fluorite 3.2 | weak | fluorite 3.2 |
 | fluorite | `table` | F | callee | a supplier property table with slope bounds (medium implementation) | guessable | fluorite 2.6 |
 | fluorite | `temp` | F | key | the temperature band of a medium state box (`valid: { temp: .., p: .. }`) | guessable | fluorite 5.1 |
+| fluorite | `thermally_isolated` | std | value | waiver slug of `assume(thermally_isolated, nodes: [..], ..);`: the named nodes exchange no heat with the rest (N14-F65) | weak | fluorite 5.1 |
 | fluorite | `wall` | std | value | the wall node of an exchanger heat direction (`heat: wall -> out`) | guessable | fluorite 5.1 |
 
 ## Words of the grouped rows (generated)
@@ -783,7 +801,7 @@ A row of the tables above that lists several words under one caption; here each 
 | galena | `rw` | regmap access word: the field is read and written by software (an input to logic) |
 | galena | `ro` | regmap access word: the field is read-only to software and written by logic |
 | galena | `wo` | regmap access word: the field is write-only to software (reads return nothing) |
-| galena | `w1c` | [key, qualifier] regmap access word: software clears a bit by writing 1 to it (interrupt and fault flags); [clause] write-one-to-clear access of a layout field (`tripped: bool w1c`) |
+| galena | `w1c` | [key] regmap access word: software clears a bit by writing 1 to it (interrupt and fault flags); [clause] write-one-to-clear access of a layout field (`tripped: bool w1c`) |
 | galena | `commit` | `commit at <event>` on a regmap field: the written value takes effect at that event (a shadow register); a periodically consumed field without it is `T20202 commit_point_missing` (6.8) |
 | galena | `at` | `at`: claim bound (`at wc`, `at rss(3sigma)`, `at q(p)`); also clock rate (`at 1kHz`), state point (`at full`) and domain (`at sys`) by position |
 | galena | `group` | `group <name>` on regmap fields: the fields commit together and cross as one `handshake` payload, never as independent synchronizers (CANON K25) |
@@ -1049,7 +1067,7 @@ A row of the tables above that lists several words under one caption; here each 
 | hematite | `fasteners` | mate field: the fastener rows that join a `Fastened` mate |
 | hematite | `bearing` | mate field: `bearing: <row>`, the bearing row of a `Rolling` or `Pinned` mate |
 | hematite | `engagement_min` | mate field: the least thread engagement; engagement `.wc.lo` must reach it |
-| hematite | `contact` | mate field: `contact: { area, roughness, pressure, interface }`, the thermal contact of a heat mate |
+| hematite | `contact` | [key] mate field: `contact: { area, roughness, pressure, interface }`, the thermal contact of a heat mate; [head] `contact <name> = { .. }`: a named contact record a mate reads (N14-H64) |
 | hematite | `area` | contact field: the contact area band |
 | hematite | `roughness` | contact field: `roughness: Ra(..)`, the surface roughness of the faces |
 | hematite | `pressure` | contact field: the contact pressure band (`pressure: <band> on <datum>`) |
@@ -1309,11 +1327,13 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | Keyword | Products and meanings |
 |---|---|
 | `access` | quartzite: `access(k)` on a register field, `access: k` on an address space: the access kind (read-only, read-write and the like) where it differs from the enclosing declaration (17.1); hematite: check kind: a tool or hand access box is free of parts |
+| `accuracy` | hematite: Instrument field: the reading accuracy band (N14-H61); fluorite: meter field: the reading accuracy band |
 | `align` | quartzite: `align(k)` on a stream arrow into a `ring`: the alignment `k` of its transfers (22); hematite: `align`: on a flush `Fixed` mate, the tolerance of the flush alignment |
 | `angle` | quartzite: `domain angle(teeth: n)` on an event source: an angle-domain axis (crank teeth); hematite: datum relation: `angle(<datum>): <toleranced quantity>` |
 | `area` | hematite: contact field: the contact area band; fluorite: exchanger or edge field: the heat-transfer area band |
 | `as` | quartzite: `as` gives what stands before it a name or a type: `as <name>` names an arrow or stream so claims and the report can refer to it (22.2), and `REG as T` in a channel is the type the register value is read as (12.3); galena: binds a lowered plant to the solver that realizes it (`lower plant(..) as solver#(..)`); cuprite: `<pin> as <function>` on a membership line: the pin's alternate function, a row of the part's pin-mux table (`C52201 af_illegal`); hematite: types an alias mate read from a cuprite system (`mate m = sys.mates.m4 as Connector { .. }`) |
 | `assert` | quartzite: `assert`: a check inside a program body; in quartzite it is never compiled out, and a bare `.nominal` in one is refused; galena: `assert cond;` in an impl body: an immediate check over the current cycle's committed values; simulation and formal evaluate it and synthesis strips it (6.5) |
+| `axis` | cuprite: `axis <name>: [..] { <state>: [..] }`: a case axis that gangs facet states moving together (N14-C108); hematite: `axis: <datum>` on a cylinder or tube: its axis datum |
 | `block` | galena: `on_full block`: a full buffer stalls the producer until space frees; hematite: CSG primitive: `block(on: P, size: [sx, sy, sz] ..)`, a box on a datum plane |
 | `board` | quartzite: `for board` in `test bringup for board { .. }`: the plan is the bring-up plan of the program's board (28); cuprite: the board container, `board <name> rev <r> { .. }`: one board revision's parts, nets, ports and rows |
 | `bringup` | quartzite: `bringup`: cuprite, quartzite: the bring-up plan, `bringup { step x; .. }`: the ordered first-power checks of a board (was `ladder`); `ladder` alone now means only the fidelity ladder; cuprite: the bring-up plan block, `bringup { step x; .. }`: the ordered first-power checks of a board |
@@ -1342,6 +1362,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `inst` | galena: the only way to create hardware from a module; cuprite: board entries of 7.3a |
 | `invariant` | quartzite: `invariant <expr>;` in a v0.5 controller `model`: a predicate every step must keep; galena: `invariant <name>: <expr>;` in a model: a predicate every step of the refinement must keep |
 | `kind` | galena: `kind .block` (or another kit memory kind) on a `mem`; and the kind of an elaboration parameter (`name: kind`); hematite: bearing-life check key: the bearing kind (ball or roller); also a characteristic row's kind; fluorite: meter field: a `std.meters` word (`.magnetic`, `.orifice`, `.pressure_gauge`, `.thermocouple`) |
+| `l` | hematite: cylinder argument: the length along its axis; fluorite: `l:` argument of `natural(..)`: the characteristic length of the surface (N14-F77) |
 | `layout` | quartzite: a packed bit-layout type, fields LSB first with explicit reserved `_` fields (`layout TempReg: u16 { _: u4, temp: i12 }`); galena: a packed bit-layout type, fields LSB first with explicit reserved `_` fields (`layout Flags: u32 { tripped: bool w1c, _: u31 }`); a regmap field's type; cuprite: where the board's layout is: `layout: kicad_pcb(..)` or `layout: none` |
 | `lower` | quartzite: `lower <arch> asm "..";` in a profile sequence: the assembly bundle a `window` or `no_other_store` sequence lowers to on that architecture (18); galena: `lower plant(<carry>#fit=<n>) as solver#(..)`: lowers a regolith discrete plant to a fabric solver |
 | `map` | quartzite: `map = \|counts\| ..`: the const-evaluable conversion from raw counts to the quantity; galena: `impl refines model map { <model obs> = <impl expr>, .. }`: the mapping from implementation signals to model observables |
@@ -1357,6 +1378,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `power` | quartzite: `power pm.<p>` on a mode: the board power mode it is checked against (needed for `budget.duty` and energy claims); fluorite: demand row: `power: <= <W> at <pump>`, the pump shaft power bound |
 | `pull` | cuprite: `as <row> pull(up\|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81); hematite: `pull`: the pull (draw) axis of a cast or moulded part |
 | `pulse` | quartzite: sensor kind: a timed echo pulse (`sensor rng: pulse board.pb4 echo(board.pb5) max 25ms`); `waits`; galena: `irq pulse`: the interrupt is a one-cycle pulse per event |
+| `r` | hematite: one-letter argument: the rotation of a `pose` (`r: rot_y(90deg)`), or a radius; fluorite: edge call `r(<band> [K/W] source ..)`: a sourced resistance edge between nodes (N14-F70) |
 | `rail` | quartzite: `rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail<Off \| Rising \| On>` (16.2); cuprite: `rail`: a supply-voltage net with exactly one source, such as 3V3 |
 | `ref` | quartzite: `ref <source>` on an `adc` sensor: the reference the counts are measured against (`ref board.vrefint`); cuprite: `ref <name>: <kind>;`: a reference node (signal ground, chassis); grounds join only by a declared `bond` |
 | `relax` | quartzite: a mode-scoped relaxation with a waiver; galena: a multicycle path claim (`relax 2cycles when g for path a -> b`) |

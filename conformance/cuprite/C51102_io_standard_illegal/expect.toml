@@ -5,7 +5,7 @@ slug = "io_standard_illegal"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:24"
+at = "src/board.cup:15:24"
 message_contains = ["LVCMOS33", "bank0"]
 witness = { std = "LVCMOS33", pin = "fpga.b0_1", bank = "bank0" }
 [accept]

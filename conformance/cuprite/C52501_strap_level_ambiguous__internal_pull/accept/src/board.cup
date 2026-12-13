@@ -1,10 +1,11 @@
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part drv: drv8323rh;
     port vin: Power.dc.in { v_oc: 22Vdc..=26Vdc, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
     power_mode run { drv: active };
-    ground gnd { vin.gnd, drv.agnd, drv.pgnd, drv.ep, r_gain.p2 }
+    ref gnd: ground { vin.gnd, drv.agnd, drv.pgnd, drv.ep, r_gain.p2 }
     rail vbus from vin.vin { drv.vm, drv.vdrain }
     rail v3v3 from drv.dvdd { drv.vref }
     part r_gain: generic.resistor { r: 47kohm +/- 1%, size: 0402 }

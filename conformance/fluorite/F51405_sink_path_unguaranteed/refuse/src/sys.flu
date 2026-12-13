@@ -1,9 +1,9 @@
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
@@ -11,7 +11,7 @@ system cool_t {
     }
     thermal net refines keep_cool {
         node tab;
-        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 1ddegC..=40ddegC }) -> boundary.temp_amb;
-        tab -> convect(area: 0.01[m^2], h: 1.0[W/(m^2*K)]..=5.0[W/(m^2*K)] source "fixture", valid: { d_temp: 1ddegC..=40ddegC }) -> boundary.temp_amb;
+        ta[q] -> tab -> g(2.0[W/K]..=3.0[W/K] source "fixture", valid: { d_temp: 1K..=40K }) -> boundary.temp_amb;
+        tab -> convect(area: 0.01[m^2], h: 1.0[W/(m^2*K)]..=5.0[W/(m^2*K)] source "fixture", valid: { d_temp: 1K..=40K }) -> boundary.temp_amb;
     }
 }

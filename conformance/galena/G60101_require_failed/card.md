@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A67. `G60101
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module bcd(q: out u4) on sys {
-    state c: u4 wrap = 0;
+    state c: u4 = 0;
     c +%= 1;
     q = c;
     assert c <= 9;                            // c reaches 10
@@ -19,7 +19,7 @@ module bcd(q: out u4) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module bcd(q: out int<0..=9>) on sys {
-    state c: int<0..=9> wrap = 0;             // wraps 9 -> 0 by its type
+    state c: int<0..=9> = 0;             // wraps 9 -> 0 by its type
     c +%= 1;
     q = c;
     assert c <= 9;

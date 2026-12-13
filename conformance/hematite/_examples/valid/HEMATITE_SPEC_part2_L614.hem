@@ -1,14 +1,15 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
+
+policy { waivers: 1 }
 
 assembly walkway {
     boundary {
         walk4: load_case { f: [0kN, 0kN, -90kN] in frame.base, at: box4.web_hole, factor: 1.6 source "load table r1 (illustrative)" } source "load table r1 (illustrative)",
         walk2: load_case { f: [0kN, 0kN, -90kN] in frame.base, at: box2.web_hole, factor: 1.6 source "load table r1 (illustrative)" } source "load table r1 (illustrative)",
     }
-    policy { waivers: 1 }
     frame base;
     material st: Alloy from mat.a36_plate { condition: .as_rolled, product_form: .plate, thickness: 6mm..=40mm,
         valid: { temp: -20degC..=50degC },

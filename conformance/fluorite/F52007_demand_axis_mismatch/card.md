@@ -4,4 +4,4 @@ Status: current
 
 From [fluorite cards](../../../docs/spec/fluorite/cards/CARDS.md), `### F52007 demand_axis_mismatch (fluorite)`.
 
-Rule: A `cases` entry must name a declared state and a mode of the alias.
+Rule: A state's `case: <alias>.<mode>` must name a `heat` key of the alias, and a state binds each alias once (N14-F67).

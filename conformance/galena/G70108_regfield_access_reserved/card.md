@@ -10,7 +10,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A79. `G70108
 ```galena
 layout Irq: u32 { kick: bool w1s, _: u31 }
 module irqs(bus: Apb3, q: out bool) on sys {
-    regmap regs on bus { irq: rw Irq; }
+    regmap regs on bus { irq: Irq rw; }
     q = regs.irq.kick.value;
 }
 ```
@@ -19,7 +19,7 @@ module irqs(bus: Apb3, q: out bool) on sys {
 ```galena
 layout Irq: u32 { kick: bool w1c, _: u31 }
 module irqs(bus: Apb3, q: out bool) on sys {
-    regmap regs on bus { irq: rw Irq; }
+    regmap regs on bus { irq: Irq rw; }
     regs.irq.kick.hw_set(false);
     q = regs.irq.kick.value;
 }

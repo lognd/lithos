@@ -4,7 +4,7 @@ slug = "latency_mismatch"
 emitter = "galena"
 stage = 2
 [[refuse]]
-at = "src/main.gln:1:85"
+at = "src/main.gln:1:87"
 message_contains = ["latency", "2", "3"]
 witness = { declared = "2", derived = "3" }
 [accept]

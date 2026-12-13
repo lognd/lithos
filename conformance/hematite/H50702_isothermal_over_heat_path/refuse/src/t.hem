@@ -1,14 +1,14 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -27,7 +27,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack, heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }

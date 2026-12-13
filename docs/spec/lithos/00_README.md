@@ -17,7 +17,7 @@ Licences: every shipped crate is MIT, and everything linked or copied into what 
 | Product | Directory | Binary | What it owns | First tier (toolchain) |
 |---|---|---|---|---|
 | lithos and regolith | [lithos/](00_README.md) | `lithos` (CLI, with magnetite inside), `lithos-sim`, `feldspar-*` producers; regolith is crates only | the kernel (numbers, units, kinds, type spine, bands, carry format and hashes, obligation spine and ledger join, numeric profile, `sym`, `lti`, diagnostic registry), the shared rules ([CANON](registry/CANON.md)), the workspace, CLI, manifest and lock, test levels, simulator, producers, release record, compiler architecture, conformance corpus | regolith core and CLI core verbs: 0.1 |
-| quartzite | [../quartzite/](../quartzite/README.md) | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; emits C for the pinned C compiler | v0: 0.1 |
+| quartzite | [../quartzite/](../quartzite/README.md) | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; builds the image with its own backend and linker, no external compiler | v0: 0.1 |
 | cuprite | [../cuprite/](../cuprite/README.md) | `cup` | boards: facets, netlist, rails, power modes, ERC rows, sense chains, the board's plant, the cross-product obligation rows | v0: 0.1 |
 | galena | [../galena/](../galena/README.md) | `gln` | FPGA logic: domains as types, crossings, register maps, galena IR, Lattice ECP5 open flow | v0: 0.2 |
 | hematite | [../hematite/](../hematite/README.md) | `hem` | mechanics: datum skeletons on STEP bodies, tolerancing, fits, stacks, mates, heat paths, strength checks | v0: 0.2 |
