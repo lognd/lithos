@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Fixture facets drv8323rs, stm32g4, fet_40v_2m5 supplied under conformance/cuprite/_fixtures/pkgs as fixture values; N14-C93 strap, H2, H4 cases where writable; conformance lint SUMMARY {}"]
+moved = []
+at = "2026-12-13T02:16:45Z"
+actor = "logandapp"
+rev = 1
