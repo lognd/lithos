@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T15:57:55Z"
-updated = "2026-12-13T15:58:08Z"
+updated = "2026-12-13T16:05:15Z"
 scope = ["crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/quartzite/qz/src/**", "crates/quartzite/qz/Cargo.toml", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-mid/src/**", "Cargo.*", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "Given the signatures of slice3_plan section 5 as amended by N14-L419, when the workspace builds, then every one exists as a todo!() stub and tests/freeze.rs of magnetite, lithos-io and qz compile and pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the F5 bump, when quartzite-front and quartzite-mid build and test, then Unsupported carries form and at: Option<Span> and every caller is fixed"

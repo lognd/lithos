@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:05:15Z"
+digest = "524098292149db4dd45f16c48e1843a59a1a6bdadf7f31ab3560fd2ad3f557f1"
+exit_code = 0
+head = "f07dab328fdf09a48f2dd723b8a7a7ab54ae5534"
+inline = '''
+
+running 1 test
+test the_slice_3_writer_is_the_frozen_one ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_slice_3_readers_are_the_frozen_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test the_slice_3_command_line_signatures_are_the_frozen_ones ... ok
+test the_seam_from_source_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running tests\freeze.rs (target\debug\deps\freeze-5453423a901abeea.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-56fdbc42ce31810a.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-9f3501561efd6579.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 4 -p magnetite -p lithos-io -p qz --test freeze"
+size = 930
+status = "measured"
+at = "2026-12-13T16:05:15Z"
+actor = "logandapp"
+rev = 1
