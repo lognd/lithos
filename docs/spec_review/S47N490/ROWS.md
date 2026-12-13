@@ -31,5 +31,21 @@ DECISIONS.md, CODES.md, keywords.tsv, 3.A, cards and conformance; none of those 
   `Rth`, no `radiate`, 15.5 pad grade and `ta.rest`; hematite 15.2 transverse margin 0.0114 (printed 0.01).
 - The A-F derivation scripts were not committed (no scripts under docs/spec_review/).
 
+## Registry edits a gate required (provisional; Wave C re-checks and may renumber)
+
+- CODES.md (`tools/codes_lint.py` found 12 unregistered cites): rows `H51702 in_plane_transverse_unmodelled`,
+  `F51409 area_exceeds_surface`, `R25417 rel_of_zero_nominal`, `R26347 assumed_import_unmarked`,
+  `R26348 assumed_import_mark_unused`; Contents counts; one generated stub case each under conformance/
+  (else `conformance_lint` `missing` rises). `H51701 out_of_plane_unmodelled` row text not changed (C-2);
+  its case `message_contains` still expects "+ transverse", which the N14-H53 message drops (C-3).
+- grammar.ebnf.md `use_decl` gains `["assumed"]` (N14-L366; 9 hematite fences failed the strict gate).
+- keywords.tsv rows fluorite `of` (key, clause) and the two keywords.md lines they generate
+  (`check_keywords.py`: `of` unregistered in the fluorite 5.1 grammar).
+
+Gates against main (worktree / main): gates.py codes_lint, codes_index, link_check, ascii_check,
+keywords_check `{}` / `{}`; conformance_lint 7 / 8 / 1 on both; check_grammar.py new_fail 24 / 24,
+seeds 192/192 both, pass 2763 / 2762; check_keywords.py glossary_missing 1 / 1; grimble check 911 / 911
+findings.
+
 Still stale outside this ticket (for Wave B/C): lithos 4_6:122 and 13_9:167..172 (ledger rows printed
 `proved` by `esc_cooling`; 8.2 now refutes `q[0]` .. `q[5]` and `mcu`); fluorite cards and part3 retired units; cuprite 7.22:98, :121; CODES.md H51701 text.

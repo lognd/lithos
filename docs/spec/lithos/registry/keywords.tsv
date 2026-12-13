@@ -1051,6 +1051,8 @@ fluorite	c	F	key	-	-	-	-	node field: the heat capacitance band of the lump	fail	
 fluorite	q	F	key	-	-	-	-	node field: the authored heat source band of the node	fail		fluorite 5.1	v0	-
 fluorite	emissivity	F/C	key	-	-	-	-	`radiate` argument: the surface emissivity band	weak		fluorite 5.1	v0	-
 fluorite	emissivity	F/C	clause	-	-	-	-	`radiate` argument: the surface emissivity band	weak		fluorite 5.1	v0	-
+fluorite	of	F/C	key	-	-	-	-	`convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59)	weak		fluorite 2.4	v0	-
+fluorite	of	F/C	clause	-	-	-	-	`convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59)	weak		fluorite 2.4	v0	-
 fluorite	h	F/C	key	-	-	-	-	`convect` argument: the film coefficient band	weak		fluorite 5.1	v0	-
 fluorite	h	F/C	clause	-	-	-	-	`convect` argument: the film coefficient band	weak		fluorite 5.1	v0	-
 fluorite	to	F/C	key	-	-	-	-	`radiate` argument: the sink the radiation goes to (`to: boundary.<sink>`)	weak		fluorite 5.1	v0	-
