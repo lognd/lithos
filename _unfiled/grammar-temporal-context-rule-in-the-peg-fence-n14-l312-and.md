@@ -6,5 +6,10 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-13T02:39:31Z"
-updated = "2026-12-13T02:39:31Z"
+updated = "2026-12-13T02:39:34Z"
+scope = ["docs/spec/**", "tools/grammar/**"]
+
+[[acceptance]]
+text = "tools/grammar seed cases pass and the strict gate over docs/spec and conformance is no worse than 2705/2734"
+bound = false
 +++

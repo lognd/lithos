@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["tools/grammar seed cases pass and the strict gate over docs/spec and conformance is no worse than 2705/2734"]
+moved = []
+at = "2026-12-13T02:39:34Z"
+actor = "logandapp"
+rev = 1
