@@ -1,361 +1,382 @@
-"""Generate design/model.grmb for lithos from the tables of spec 14.1, 14.2, 14.4 (lithos 14.7.6).
+#!/usr/bin/env python3
+"""Generate design/model.grmb, the grimble code model of lithos, from the spec (lithos 14.7.6).
 
-Usage: python -I tools/arch_to_grmb.py [OUT_FILE] [--root REPO] [--stub DIR]
-OUT_FILE defaults to design/model.grmb and REPO to the repository holding this script; only crates
-whose src/ exists under REPO are bound. --stub creates crates/<area>/<crate>/src/lib.rs stubs under
-DIR (test only).
+usage: python -I tools/arch_to_grmb.py [--spec DIR] [--root DIR] [--out FILE] [--no-fmt] [--check]
+
+Reads, never copies: the `crate-graph` and `crate-layers` fences of 14.2 (through tools/layer_lint.py:
+nodes, layers, edges), the crate tables of 14.1 (doc line, IC, task, ships) and the IC tables of 14.4
+(owner task, 4.10 block). The only hand data here binds the spec to code: SHAPE (the one Rust item a
+contract freezes) and the flow-contract choice of `_pick`. A record is bound only when its directory
+exists under --root (default the repository); the rest are listed as deferred in the header.
+--no-fmt skips `grimble fmt` (tests); --check exits 1 when --out differs from the generated text.
+Exit 2 when the fences break a reading rule (the model is never generated from a broken graph).
 """
+import hashlib
+import os
+import re
+import subprocess
 import sys
-from pathlib import Path
+import tempfile
 
-# (namespace, node, crate dir, layer, group, order, ships, task, ic list, doc)
-N = []
-def _node(ns, name, crate, layer, ships, task, ics, doc, group=None, order=0, glob=None):
-    N.append(dict(ns=ns, name=name, crate=crate, layer=layer, ships=ships, task=task,
-                  ics=ics, doc=doc, group=group, order=order, glob=glob))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layer_lint  # noqa: E402
 
-R = "regolith"
-_node(R, "num", "regolith-num", 0, "0.1", "T01", ["IC-NUM"], "Exact magnitudes p/q * pi^k, dyadic rationals, closed intervals with no ==, outward rounding, the arithmetic-mode enum.")
-_node(R, "diag", "regolith-diag", 0, "0.1", "T07", ["IC-DIAG"], "The code registry, the one text printer, the JSON stream object, the edition RENUMBER table.")
-_node(R, "rng", "regolith-rng", 0, "0.1", "T34", ["IC-RNG"], "Philox4x32-10 keyed (seed, run, stream_id).")
-_node("lithos", "protocol", "lithos-protocol", 0, "0.1", "T16", ["IC-RECORDS", "IC-PRODUCER", "IC-COSIM"], "JSON schemas and serde types for the record stream, the producer request and response, the cosim wire frames.")
-_node(R, "units", "regolith-units", 1, "0.1", "T02", ["IC-UNITS"], "Dimension vectors, the unit table, prefixes, log views, affine temperature, the kind lattice.")
-_node(R, "hash", "regolith-hash", 1, "0.1", "T04", ["IC-HASH"], "SHA-256, len_prefixed, the canonical-JSON projection, the K8 hash and its test vectors.")
-_node(R, "time", "regolith-time", 1, "0.1", "T31", ["IC-TIME"], "Instant, Ticks, clock kinds, ClockTree, events, windows, waveform records.")
-_node(R, "uncertain", "regolith-uncertain", 2, "0.1", "T03", ["IC-BAND"], "Band<Q> affine forms over sources with identity; the one affine engine.")
-_node(R, "syntax", "regolith-syntax", 2, "0.1", "T08, T09", ["IC-LEX", "IC-CST", "IC-AST", "IC-FRONTEND"], "The one lexer, lossless CST, AST lowering, keyword-table merge, fmt, the K7 semantic-hash normaliser.")
-_node(R, "records", "regolith-records", 2, "0.1", "T33", ["IC-RECORDS-SCHEMA"], "Record schemas (part identity, material, medium, boundary, capability, instrument, plant_terms) and validation.")
-_node(R, "store", "regolith-store", 2, "0.1", "T06", ["IC-STORE"], "Content-addressed blob store .lithos/store and gc under the K21 pin rule.")
-_node(R, "proto", "regolith-proto", 2, "0.1", "T33", ["IC-PROTO"], "proto and wave records with owner-checked layers.")
-_node(R, "profile", "regolith-profile", 3, "0.1", "T11", ["IC-PROFILE"], "The numeric profile v1: pinned routines and precision per member.")
-_node(R, "sym", "regolith-sym", 3, "0.1", "T12", ["IC-SYM"], "Canonical expression trees, exact differentiation, rewrites, linearisation with the trusted residual bound.")
-_node(R, "structured", "regolith-structured", 3, "0.1", "T31", ["IC-STRUCT"], "Unit-carrying vectors and matrices, the structure lattice, Lie groups, the frames forest.")
-_node(R, "carry", "regolith-carry", 3, "0.1", "T05", ["IC-CARRY"], "The .lart file, the kinds registry, the acceptance matrix, integrity and freshness.")
-_node(R, "lti", "regolith-lti", 4, "0.1", "T13", ["IC-LTI"], "Tf<S>, Tf<Z>, Ss with band entries, discretisation, stability certificates, discrete_plant.")
-_node(R, "network", "regolith-network", 4, "0.1", "T14", ["IC-NET"], "Kind-typed MNA, exact net.tf, PWL regions, DC solve, trapezoidal stepping.")
-_node(R, "checkers", "regolith-checkers", 4, "0.1", "T11", ["IC-CHECK"], "Krawczyk, interval solve, Riccati residual, outward Cholesky, fit recheck, certificate kinds.")
-_node(R, "tir", "regolith-tir", 4, "0.1", "T10", ["IC-TIR"], "Name resolution, the typed IR over the type spine, use resolution and freshness.")
-_node(R, "sched", "regolith-sched", 4, "0.1", "T32", ["IC-SCHED"], "SRP ceilings, response-time analysis, data age, the stack bound.")
-_node(R, "query", "regolith-query", 4, "0.1", "T32", ["IC-QUERY"], "The total select engine, any_of, explain.")
-_node(R, "scenario", "regolith-scenario", 4, "0.1", "T34", ["IC-SCENARIO"], "The shared test grammar core, test levels, the fault registry, the verdict enum.")
-_node(R, "obligation", "regolith-obligation", 5, "0.1", "T15", ["IC-LEDGER"], "Claims, outcomes, the grade chain, waivers and ceilings, the ledger join, staleness, debt.")
-_node(R, "lsp", "regolith-lsp", 5, "0.3", "T39", ["IC-LSP"], "Diagnostics, go-to-definition, hover, fix-its; embedded by each product binary as <prod> lsp.")
-_node("lithos", "io", "lithos-io", 5, "0.1", "T17", ["IC-IO"], "The single writer of every file: derived/, .view, lithos.lock, release records, store blobs (R-c).")
-_node("lithos", "magnetite", "magnetite", 5, "0.1", "T18", ["IC-MAGNETITE"], "Manifest grammar lithos.toml, package resolution; read-only resolver, never writes (IP-5, IP-11).")
-Q = "quartzite"
-_node(Q, "front", "quartzite-front", 6, "0.1", "T21", [], "Keyword table and impl FrontEnd, part and board profile compiler .qzp, stage 0-2 bindings.", group=Q, order=0)
-_node(Q, "mid", "quartzite-mid", 6, "0.1", "T22", [], "Stages 3-6: context graph, QMIR, HAIR, LIR.", group=Q, order=1)
-_node(Q, "emit", "quartzite-emit", 6, "0.1", "T23", [], "Stages 7-9: emit C, link, binary verifier, sim image, LoweringManifest@1, Register@1, RegisterSet@1.", group=Q, order=2)
-_node(Q, "qz", "qz", 6, "0.1", "T21, T22, T23", [], "The qz binary: check, build, test, flash, lsp (0.3).", group=Q, order=3)
-C = "cuprite"
-_node(C, "front", "cuprite-front", 6, "0.1", "T20", [], "Keyword table, stage 0-2 bindings, facet parsing.", group=C, order=0)
-_node(C, "board", "cuprite-board", 6, "0.1", "T20", [], "Board model, netlist, rails, power modes, ERC rows, case space, interface protocols.", group=C, order=1)
-_node(C, "obligations", "cuprite-obligations", 6, "0.1", "T20", [], "Sense chains, SenseChain@1, DutyMaxAllowed@1, Obligation@1 rows, dead-time and K37 rows, the plant composer, Plant@1.", group=C, order=2)
-_node(C, "interchange", "cuprite-interchange", 6, "0.1", "T45", [], "KiCad export and compare, manufacturing hand-off, views.", group=C, order=3)
-_node(C, "cup", "cup", 6, "0.1", "T20, T45", [], "The cup binary: check, export.", group=C, order=4)
-_node("galena", "product", None, 6, "0.2", "T26, T44", [], "The galena group: gln binary, galena-front, galena-ir, galena-emit (not detailed before 0.2).", group="galena", glob="crates/galena/**")
-_node("hematite", "product", None, 6, "0.2", "T27", [], "The hematite group: hem binary and hematite-* crates (hematite 18; not detailed before 0.2).", group="hematite", glob="crates/hematite/**")
-_node("fluorite", "product", None, 6, "0.2", "T28", [], "The fluorite group: flu binary and fluorite-* crates (fluorite 11.1; not detailed before 0.2).", group="fluorite", glob="crates/fluorite/**")
-_node("sim", "sim", "lithos-sim", 6, "0.1", "T24", [], "Event kernel, cosim master, shrinker, host backend, TestResult@2, Trace@1.")
-_node("sim", "verilator", "lithos-sim-verilator", 6, "0.1", "T25", [], "Verilator process adapter.")
-_node("sim", "renode", "lithos-sim-renode", 6, "0.2", "T25", [], "Renode process adapter.")
-_node("feldspar", "stats", "feldspar-stats", 6, "0.1", "T29", [], "Producer pack feldspar.stats.fit (Fit@1).")
-_node("feldspar", "net", "feldspar-net", 6, "0.1", "T29, T36", [], "Producer pack feldspar.network.dc_op, ac_result, op_point, sim.transient.")
-LATER = ["cad", "mech", "fea", "tol", "alloc", "media", "trace", "lti", "linalg", "sym", "cfd"]
-_node("feldspar", "later", None, 6, "0.2", "T35, T36, T38", [], "Producer packs after 0.1: feldspar-" + ", feldspar-".join(LATER) + " (14.1.5).", group="feldspar_later",
-     glob="crates/feldspar/feldspar-{" + ",".join(LATER) + "}/**")
-_node("lithos", "cli", "lithos-cli", 7, "0.1", "T19", [], "The lithos binary: core and evidence verbs, the workspace join, release record, key management.")
-_node("lithos", "conformance", "lithos-conformance", 7, "0.1", "T30", [], "The case runner: runs lithos check per case workspace against expect.toml.")
+REPO = layer_lint.REPO
+LOG = layer_lint.LOG
+IC_ID = re.compile(r'IC-[A-Z]+(?:-[A-Z]+)*')
+# The one Rust item (path under the crate's src/) each contract freezes; one identity each (SYS003).
+# An IC with no entry has no contract until its owning task binds an item here.
+SHAPE = {
+    'IC-NUM': 'exact.rs::Exact',
+    'IC-UNITS': 'table.rs::UnitTable',
+    'IC-BAND': 'band.rs::Band',
+    'IC-HASH': 'k8.rs::k8_hash',
+    'IC-CARRY': 'carry.rs::Carry',
+    'IC-STORE': 'lib.rs::Store',
+    'IC-DIAG': 'lib.rs::Code',
+    'IC-LEX': 'lexer.rs::Token',
+    'IC-CST': 'cst.rs::Node',
+    'IC-AST': 'parser.rs::Parse',
+    'IC-FRONTEND': 'parser.rs::parse_with',
+    'IC-PROFILE': 'lib.rs::PROFILE',
+    'IC-SYM': 'expr.rs::Expr',
+    'IC-TIME': 'lib.rs::Instant',
+    'IC-RNG': 'lib.rs::Philox4x32_10',
+    'IC-RECORDS': 'lib.rs::Diagnostic',
+}
 
-AREA = {"regolith": "regolith", "lithos": "lithos", "quartzite": "quartzite", "cuprite": "cuprite",
-        "sim": "sim", "feldspar": "feldspar"}
-BY = {}
-for n in N:
-    n["ref"] = n["ns"] + "." + n["name"]
-    if n["glob"] is None:
-        n["dir"] = "crates/%s/%s" % (AREA[n["ns"]], n["crate"])
-        n["glob"] = n["dir"] + "/**"
-        n["src"] = n["dir"] + "/src/**"
+
+def _pick(producer, consumer, contracts):
+    """The contract a flow carries: the producer's one contract, or the IC 14.4.1 names for this consumer."""
+    if producer.name == 'regolith-syntax':
+        want = 'IC-FRONTEND' if consumer.area not in layer_lint.NON_PRODUCT_AREAS else 'IC-AST'
+    elif producer.name == 'lithos-protocol' and consumer.area in ('sim', 'feldspar'):
+        want = None  # IC-COSIM, IC-PRODUCER: their own contracts, not the record stream
     else:
-        n["src"] = n["glob"]
-    BY[n["ref"]] = n
+        want = contracts[0] if len(contracts) == 1 else None
+    return want if want in contracts else None
 
-def _k(short):
-    for pre in ("regolith.", "lithos.", "sim.", "feldspar."):
-        if pre + short in BY:
-            return pre + short
-    raise KeyError(short)
 
-# 14.2.2 edges: dependent <- dependencies
-DEPS = {
-    "units": ["num"], "hash": ["num"], "time": ["num"],
-    "uncertain": ["num", "units"], "syntax": ["units", "diag"], "records": ["units", "diag"],
-    "store": ["hash"], "proto": ["units", "time"], "profile": ["num", "uncertain"],
-    "sym": ["num", "units", "uncertain"], "structured": ["num", "units", "uncertain"],
-    "carry": ["hash", "store", "diag"], "lti": ["sym", "profile", "structured", "uncertain"],
-    "network": ["profile", "uncertain", "units"], "checkers": ["profile", "uncertain", "carry"],
-    "tir": ["syntax", "units", "uncertain", "carry", "records", "structured"],
-    "sched": ["time", "uncertain"], "query": ["records", "units"],
-    "scenario": ["time", "rng", "uncertain", "syntax"],
-    "obligation": ["carry", "uncertain", "diag", "syntax", "tir", "checkers"],
-    "lsp": ["syntax", "tir", "diag"], "io": ["carry", "store", "hash"], "magnetite": ["hash", "diag"],
-    "cli": ["obligation", "magnetite", "io", "protocol", "diag", "carry", "store"],
-    "conformance": ["protocol", "diag"],
-}
-SIM_DEPS = ["scenario", "rng", "uncertain", "time", "lti", "network", "carry", "protocol"]
-FELD_DEPS = ["num", "units", "uncertain", "profile", "protocol"]
-# Product inbound sets from the 14.4.1 consumer column ("products", "every product", named products).
-COMMON = ["units", "uncertain", "carry", "diag", "syntax", "tir", "profile", "checkers", "obligation",
-          "records", "proto", "scenario", "rng", "protocol", "magnetite", "io", "lsp"]
-PROD_EXTRA = {
-    "quartzite": ["sym", "lti", "network", "time", "structured", "sched", "query"],
-    "cuprite": ["sym", "lti", "network", "sched", "query"],
-    "galena": ["lti"],
-    "hematite": ["sym", "time", "structured"],
-    "fluorite": ["sym", "network"],
-}
-# Where an inbound kernel edge lands inside a detailed 0.1 group: the entry crate, except
-# the writer (the build or export crate, 14.2.3 R-c) and lsp (the binary embeds it, IP-9).
-ENTRY = {"quartzite": "quartzite.front", "cuprite": "cuprite.front"}
-LAND = {"quartzite": {"io": "quartzite.emit", "lsp": "quartzite.qz"},
-        "cuprite": {"io": "cuprite.interchange", "lsp": "cuprite.cup"}}
-INTRA = [("quartzite.front", "quartzite.mid"), ("quartzite.mid", "quartzite.emit"),
-         ("quartzite.front", "quartzite.qz"), ("quartzite.mid", "quartzite.qz"), ("quartzite.emit", "quartzite.qz"),
-         ("cuprite.front", "cuprite.board"), ("cuprite.board", "cuprite.obligations"),
-         ("cuprite.board", "cuprite.interchange"), ("cuprite.obligations", "cuprite.interchange"),
-         ("cuprite.front", "cuprite.cup"), ("cuprite.board", "cuprite.cup"),
-         ("cuprite.obligations", "cuprite.cup"), ("cuprite.interchange", "cuprite.cup")]
+def find_file(spec, name):
+    """Path of the spec file called `name`, or None."""
+    for base, _, files in os.walk(spec):
+        if name in files:
+            return os.path.join(base, name)
+    return None
 
-def _contract_for(src, dst):
-    s = BY[src]["name"] if BY[src]["ns"] in ("regolith", "lithos") else None
-    d = BY[dst]
-    if s == "syntax":
-        return "ic_frontend" if d["layer"] == 6 else "ic_ast"
-    if s == "protocol":
-        if dst.startswith("feldspar.") or dst.startswith("sim."):
-            return None  # IC-PRODUCER / IC-COSIM: no type in lithos-protocol yet
-        return "ic_records"
-    ics = BY[src]["ics"]
-    return ics[0].lower().replace("-", "_") if ics else None
 
-E = []  # (src, dst, why)
-for dep_of, deps in DEPS.items():
-    for d in deps:
-        E.append((_k(d), _k(dep_of), "14.2.2"))
-for s in ("sim.sim", "sim.verilator", "sim.renode"):
-    for d in SIM_DEPS:
-        E.append((_k(d), s, "14.2.2"))
-for s in ("feldspar.stats", "feldspar.net", "feldspar.later"):
-    for d in FELD_DEPS:
-        E.append((_k(d), s, "14.2.2"))
-for prod, extra in PROD_EXTRA.items():
-    for d in COMMON + extra:
-        if prod in ENTRY:
-            dst = LAND[prod].get(d, ENTRY[prod])
+def read_tables(path):
+    """Every pipe table of a markdown file as a list of {header: cell} rows."""
+    if not path:
+        return []
+    with open(path, encoding='utf-8') as f:
+        lines = f.read().splitlines()
+    tables, i = [], 0
+    while i + 1 < len(lines):
+        if lines[i].startswith('|') and re.match(r'^\|[-| :]+\|$', lines[i + 1].strip()):
+            head = _cells(lines[i])
+            rows, i = [], i + 2
+            while i < len(lines) and lines[i].startswith('|'):
+                rows.append(dict(zip(head, _cells(lines[i]))))
+                i += 1
+            tables.append(rows)
         else:
-            dst = prod + ".product"
-        E.append((_k(d), dst, "14.4.1"))
-for a, b in INTRA:
-    E.append((a, b, "14.1.4"))
+            i += 1
+    return tables
 
-# Bind only to crates that exist under ROOT (the scaffold of ~V69TR2Y); the rest are listed as deferred.
-ARGS = sys.argv[1:]
-REPO = Path(__file__).resolve().parent.parent
-ROOT = REPO
-if "--root" in ARGS:
-    ROOT = Path(ARGS[ARGS.index("--root") + 1])
-OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else REPO / "design" / "model.grmb"
-DEFERRED = []
-if ROOT is not None:
-    def _present(n):
-        if n["crate"]:
-            return (ROOT / n["dir"] / "src").is_dir()
-        base = n["glob"].split("/**")[0]
-        if "{" in base:
-            pre = base[:base.index("{")]
-            opts = base[base.index("{") + 1:base.index("}")].split(",")
-            return any((ROOT / (pre + o)).is_dir() for o in opts)
-        return (ROOT / base).is_dir()
-    gone = [r for r in BY if not _present(BY[r])]
-    for r in gone:
-        DEFERRED.append(BY[r]["crate"] or r)
-        del BY[r]
-    N[:] = [n for n in N if n["ref"] in BY]
-    E[:] = [e for e in E if e[0] in BY and e[1] in BY]
 
-def _forbidden(x, y):
-    X, Y = BY[x], BY[y]
-    if x == y:
-        return False
-    if X["layer"] != Y["layer"]:
-        return X["layer"] > Y["layer"]
-    if X["group"] is None or X["group"] != Y["group"]:
-        return True
-    return X["order"] >= Y["order"]
+def _cells(line):
+    """The cells of one table line."""
+    return [c.strip() for c in line.strip().strip('|').split('|')]
 
-for a, b, _ in E:
-    assert not _forbidden(a, b), (a, b)
-assert len(set((a, b) for a, b, _ in E)) == len(E), "duplicate edge"
 
-succ = {r: set() for r in BY}
-for a, b, _ in E:
-    succ[a].add(b)
-def _reach(a):
-    seen, st = {a}, [a]
-    while st:
-        for m in succ[st.pop()]:
-            if m not in seen:
-                seen.add(m); st.append(m)
-    return seen
-REACH = {r: _reach(r) for r in BY}
+def _key(cell):
+    """The crate or product a row describes: its first backticked name, else its first word."""
+    m = re.search(r'`([a-z0-9-]+)`', cell)
+    return m.group(1) if m else (cell.split() or [''])[0]
 
-# Minimal claim cover: a forbidden edge X -> Y is witnessed by `noflow A -> Y` whenever A reaches X
-# legitimately and (A, Y) is forbidden. For each Y the minimal elements of F(Y) are needed and enough.
-CLAIMS = []
-for y in BY:
-    F = [a for a in BY if _forbidden(a, y)]
-    for a in F:
-        if not any(b != a and a in REACH[b] for b in F):
-            CLAIMS.append((a, y))
-# Soundness of the cover: every forbidden pair is reached from some claimed source.
-for y in BY:
-    srcs = [a for a, yy in CLAIMS if yy == y]
-    for x in BY:
-        if _forbidden(x, y):
-            assert any(x in REACH[a] for a in srcs), (x, y)
-    for a in srcs:
-        assert y not in REACH[a]
+
+def crate_rows(path):
+    """14.1 rows by crate or product name: doc, ic cell, task, ships."""
+    out = {}
+    for table in read_tables(path):
+        for row in table:
+            cols = list(row)
+            if not cols or cols[0] not in ('Crate', 'Pack crate', 'Product'):
+                continue
+            out.setdefault(_key(row[cols[0]]), {
+                'doc': row[cols[1]] if len(cols) > 1 else '',
+                'ic': row.get('IC', ''),
+                'task': row.get('Task') or row.get('Tasks') or '',
+                'ships': row.get('Ships') or row.get('Tier (toolchain)') or '',
+            })
+    return out
+
+
+def ic_rows(path, spec):
+    """14.4 per IC: spec link (4.10 block for a kernel IC, the 14.4 heading otherwise) and owner task."""
+    out = {}
+    if not path:
+        return out
+    rel = 'docs/spec/' + os.path.relpath(path, spec).replace('\\', '/')
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    for m in re.finditer(r'^### (IC-[A-Z-]+ .*)$', text, re.M):
+        slug = re.sub(r'[^a-z0-9 -]', '', m.group(1).lower()).replace(' ', '-')
+        out[IC_ID.match(m.group(1)).group(0)] = {'spec': rel + '#' + slug, 'task': ''}
+    last = None
+    for table in read_tables(path):
+        for row in (r for r in table if 'Block' in r and 'IC' in r):
+            last = _block_link(row['Block'], path, spec) or _named_block(row['Block'], out) or last
+            ids = IC_ID.findall(row['IC'])
+            tasks = [t.strip() for t in row.get('Task', '').split(',')]
+            for k, ic in enumerate(ids):  # one task per IC when the cell lists one each
+                out[ic] = {'spec': last, 'task': tasks[k] if len(tasks) == len(ids) else row.get('Task', '')}
+    return out
+
+
+def _block_link(cell, path, spec):
+    """The repository path and anchor of a markdown link in a Block cell, or None."""
+    link = re.search(r'\]\(([^)#]+)(#[^)]*)?\)', cell)
+    return _spec_path(path, spec, link.group(1)) + (link.group(2) or '') if link else None
+
+
+def _spec_path(path, spec, href):
+    """A link target relative to the repository (docs/spec/...)."""
+    target = os.path.normpath(os.path.join(os.path.dirname(path), href))
+    return 'docs/spec/' + os.path.relpath(target, spec).replace('\\', '/')
+
+
+def _named_block(cell, out):
+    """The link of a block named by IC id ("the IC-TIME block"), or None."""
+    m = IC_ID.search(cell)
+    return out.get(m.group(0), {}).get('spec') if m else None
+
+
+def primary_ics(cell):
+    """IC ids a crate implements whole (an id followed by a parenthesis names a part only)."""
+    return [m.group(0) for m in IC_ID.finditer(cell) if not cell[m.end():].lstrip().startswith('(')]
+
+
+class Node:
+    """One bound record: its grimble reference, ownership globs and table data."""
+
+    def __init__(self, rec, row, members):
+        local = rec.name[len(rec.area) + 1:] if rec.name.startswith(rec.area + '-') else rec.name
+        self.rec, self.row = rec, row
+        self.ref = rec.area + '.' + local.replace('-', '_')
+        base = 'crates/%s/' % rec.area
+        self.owns = [base + m + '/**' for m in members]
+        inner = members[0] if len(members) == 1 else '{' + ','.join(members) + '}'
+        self.src = base + inner + '/src/**'
+        self.dir = base + members[0]
+
+
+def present(rec, root):
+    """The member patterns of a record that match a crate directory (with src/) under root/crates/<area>/."""
+    area = os.path.join(root, 'crates', rec.area)
+    dirs = [d for d in os.listdir(area) if os.path.isdir(os.path.join(area, d, 'src'))] if os.path.isdir(area) else []
+    return [m for m in rec.members if any(layer_lint._matches(m, d) for d in dirs)]
+
+
+def claims(nodes, layers, succ):
+    """Minimal `noflow A -> Y` cover of every pair with layer(A) >= layer(Y), A != Y."""
+    reach = {}
+    for n in nodes:
+        seen, st = {n}, [n]
+        while st:
+            for m in succ[st.pop()]:
+                if m not in seen:
+                    seen.add(m)
+                    st.append(m)
+        reach[n] = seen
+
+    def forbidden(x, y):
+        return x != y and layers[x] >= layers[y]
+
+    out = []
+    for y in nodes:
+        bad = [a for a in nodes if forbidden(a, y)]
+        for a in bad:
+            if not any(b != a and a in reach[b] for b in bad):
+                out.append((a, y))
+    for y in nodes:  # soundness: every forbidden pair is reached from a claimed source, none reaches y
+        srcs = [a for a, yy in out if yy == y]
+        assert all(any(x in reach[a] for a in srcs) for x in nodes if forbidden(x, y)), y
+        assert not any(y in reach[a] for a in srcs), y
+    return out
+
+
+def generate(spec, root):
+    """The model text; raise ValueError when the fences break a reading rule."""
+    g, edges, layers, found = layer_lint.load(spec)
+    if found or layers is None:
+        raise ValueError('; '.join(found or g.errors))
+    gpath, glines = layer_lint.one_fence(spec, 'crate-graph')
+    digest = hashlib.sha256('\n'.join(glines).encode('utf-8')).hexdigest()
+    rows = crate_rows(find_file(spec, '14_1_repo_and_crates.md'))
+    icinfo = ic_rows(find_file(spec, '14_4_interface_contracts.md'), spec)
+    found_members = {r.name: present(r, root) for r in g.records}
+    nodes = {r.name: Node(r, rows.get(r.name, {}), found_members[r.name]) for r in g.records if found_members[r.name]}
+    deferred = [r.name for r in g.records if r.name not in nodes]
+    flows = sorted((d, c) for c in nodes for d in edges[c] if d in nodes)
+    succ = {n: {c for d, c in flows if d == n} for n in nodes}
+    for d, c in flows:
+        assert layers[d] < layers[c], (d, c)
+
+    contracts, ic_deferred = {}, []
+    for name, n in nodes.items():
+        for ic in primary_ics(n.row.get('ic', '')):
+            if ic in SHAPE:
+                contracts.setdefault(name, []).append(ic)
+            else:
+                ic_deferred.append(ic)
+
+    out = []
+    w = out.append
+    rel = os.path.relpath(gpath, spec).replace('\\', '/')
+    w('grimble = "2";')
+    w('module lithos;')
+    w('')
+    w('use "caps/*.grmb";')
+    w('use "requirements.grmb";')
+    w('use "usecases/*.grmb";')
+    w('')
+    for line in (
+        'GENERATED by tools/arch_to_grmb.py; do not edit. Regenerate after a spec or crate change;',
+        '`python -I tools/arch_to_grmb.py --check` fails when this file is stale, and',
+        '`python -I tools/layer_lint.py --model design/model.grmb` checks it against the fence.',
+        'Whether this model stays generated or becomes authored is open (DY3-9, IP-X6, U-D39: Logan).',
+        'Source: the crate-graph fence of docs/spec/%s, sha256 %s.' % (rel, digest),
+        'Nodes: one per `crate` record and one per `group` record of 14.2.2 whose directory exists;',
+        '`attr layer` is the 14.2.1 derivation. Flows: one per fence edge, data direction (from the',
+        'dependency to its dependent); SYS013 makes every cross-crate code edge need one. Claims:',
+        '`noflow A -> Y` for every minimal A with layer(A) >= layer(Y), so a flow against the layers',
+        'trips CLAIM001 (R-a; R-b, R-d, R-e are judged on the fence by layer_lint). Contracts: one per',
+        'IC of the 14.1 crate tables whose crate exists and whose item is bound in SHAPE; spec links',
+        'come from 14.4 (4.10 block for kernel ICs). Capability grants live in caps/*.grmb.',
+        'Deferred records (no directory yet): %s.' % (', '.join(deferred) or 'none'),
+        'Deferred contracts (crate exists, no item bound): %s.' % (', '.join(sorted(set(ic_deferred))) or 'none'),
+    ):
+        w('// ' + line)
+    w('')
+    for area in sorted({n.rec.area for n in nodes.values()}):
+        w('namespace %s {' % area)
+        for n in sorted((n for n in nodes.values() if n.rec.area == area), key=lambda n: n.ref):
+            doc = n.row.get('doc') or ('group of ' + ' '.join(n.rec.members))
+            w('  /// %s: %s' % (n.rec.name, doc))
+            w('  node %s : trusted {' % n.ref.split('.', 1)[1])
+            w('    kind component;')
+            w('    clearance Internal;')
+            for o in n.owns:
+                w('    owns %s;' % _q(o))
+            w('    attr crate = %s;' % _q(n.rec.name))
+            w('    attr layer = %d;' % layers[n.rec.name])
+            for attr in ('ships', 'task'):
+                if n.row.get(attr):
+                    w('    attr %s = %s;' % (attr, _q(n.row[attr])))
+            ics = IC_ID.findall(n.row.get('ic', ''))
+            if ics:
+                w('    attr ic = [%s];' % ', '.join(_q(i) for i in ics))
+            w('  }')
+        w('}')
+        w('')
+    w('/// Everything that is not a crate: root metadata, docs and the spec, design models, the conformance')
+    w('/// corpus, tools, changelog, mailbox and agent settings. Crate nodes are more specific, so they win')
+    w('/// their own paths (grmb 6.5).')
+    w('node repo_support : trusted {')
+    w('  kind component;')
+    w('  clearance Internal;')
+    w('  owns "*";')
+    w('  owns ".*";')
+    w('  owns "{.github,COMMS,board_study,changelog.d,conformance,design,docs,examples,packages,spec,'
+      'test-only,tools}/**";')
+    w('}')
+    w('')
+    for name in sorted(contracts):
+        n = nodes[name]
+        for ic in contracts[name]:
+            info = icinfo.get(ic, {})
+            w('/// %s: the frozen public shape of %s (14.4; an IC bump per 14.4.2 changes it).' % (ic, name))
+            w('contract %s {' % ic.lower().replace('-', '_'))
+            w('  shape %s;' % _q(n.dir + '/src/' + SHAPE[ic]))
+            if info.get('spec'):
+                w('  attr spec = %s;' % _q(info['spec']))
+            w('  attr owner_task = %s;' % _q(info.get('task') or n.row.get('task', '')))
+            w('}')
+            w('')
+    for d, c in flows:
+        a, b = nodes[d], nodes[c]
+        ic = _pick(a.rec, b.rec, contracts.get(d, []))
+        w('/// %s -> %s (14.2.2: %s depends on %s).' % (d, c, c, d))
+        w('flow %s : %s -> %s {' % ((a.ref + '_to_' + b.ref).replace('.', '_'), a.ref, b.ref))
+        w('  label Internal;')
+        w('  producer %s;' % _q(a.src))
+        w('  consumer %s;' % _q(b.src))
+        if ic:
+            w('  contract %s;' % ic.lower().replace('-', '_'))
+        w('}')
+        w('')
+    refs = {nodes[k].ref: k for k in nodes}
+    for a, y in claims(sorted(refs), {r: layers[refs[r]] for r in refs},
+                       {r: {nodes[c].ref for c in succ[refs[r]]} for r in refs}):
+        w('claim layer_%s {' % (a + '__' + y).replace('.', '_'))
+        w('  noflow %s -> %s;' % (a, y))
+        w('}')
+    w('')
+    text = '\n'.join(out)
+    text.encode('ascii')
+    return text, len(nodes), len(flows), sum(len(v) for v in contracts.values())
+
 
 def _q(s):
-    return '"' + s + '"'
+    """A grimble string literal."""
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
-out = []
-w = out.append
-w('grimble = "2";')
-w("module lithos;")
-w("")
-w('use "caps/*.grmb";')
-w('use "requirements.grmb";')
-w('use "usecases/*.grmb";')
-w("")
-w("// The lithos code model (ticket ~T5KXVE3): components, crates, interfaces and layers of")
-w("// docs/spec/lithos/14_implementation_plan 14.1 (crates), 14.2 (layers, edges) and 14.4 (IC blocks).")
-w("// One node per crate of toolchain 0.1 and of the 0.2/0.3 crates whose edges 14.2.2 fixes; galena,")
-w("// hematite, fluorite and the later feldspar packs are one node per group until their tier.")
-w("// Flow direction is data direction, as in the frob model: a flow runs from a dependency to the crate")
-w("// that uses it (producer = the library, consumer = its caller). Every flow below is an edge of 14.2.2,")
-w("// a product edge from the 14.4.1 consumer column, or a product-internal edge in 14.1.4 build order.")
-w("// Layers: `attr layer` per node (14.2.1). grimble has no layer construct, so R-a (strictly lower")
-w("// layers), R-b (no product-to-product edge), R-d (regolith never depends on a product, lithos-io or")
-w("// magnetite), R-e (sim and feldspar never link a compiler or the CLI) and IP-11 are enforced by the")
-w("// generated `layer_<a>__<y>` claims: `noflow A -> Y` for every crate Y and every minimal A among the")
-w("// crates that may not feed Y (a higher layer, the same layer outside Y's product group, or a later")
-w("// crate of Y's group), so a flow that breaks a layer rule closes a path some claim forbids and")
-w("// CLAIM001 names it. Generated by tools/arch_to_grmb.py (~T5KXVE3); regenerate when a crate or")
-w("// an edge changes. SYS013 makes every cross-crate code edge need one of these")
-w("// flows, and CYCLE001 judges cycles in the code. R-c (one writer) is default-deny: no node is granted")
-w("// fs.write yet; lithos-io gets the one grant when T17 lands its writer.")
-w("// Contracts deferred until lithos-protocol holds their types: IC-PRODUCER, IC-COSIM.")
-w("// Capability grants live in caps/*.grmb.")
-if DEFERRED:
-    w("// Deferred until their directory exists (rerun the generator; edges and claims follow): " + ", ".join(sorted(DEFERRED)) + ".")
-w("// Vocabulary (14.7.6 item 4): lithos carry/record -> grimble flow, IC block -> grimble contract.")
-w("")
-for ns in ["regolith", "lithos", "quartzite", "cuprite", "galena", "hematite", "fluorite", "sim", "feldspar"]:
-    w("namespace %s {" % ns)
-    for n in [n for n in N if n["ns"] == ns]:
-        w("  /// %s%s" % (n["crate"] + ": " if n["crate"] else "", n["doc"]))
-        w("  node %s : trusted {" % n["name"])
-        w("    kind component;")
-        w("    clearance Internal;")
-        w("    owns %s;" % _q(n["glob"]))
-        w("    attr layer = %d;" % n["layer"])
-        w("    attr ships = %s;" % _q(n["ships"]))
-        w("    attr task = %s;" % _q(n["task"]))
-        if n["ics"]:
-            w("    attr ic = [%s];" % ", ".join(_q(i) for i in n["ics"]))
-        w("  }")
-    w("}")
-    w("")
 
-w("/// Everything that is not a crate: root metadata, docs and the spec, design models, the conformance")
-w("/// corpus, changelog, mailbox and agent settings (and tools/, examples/, packages/, .github/ once they")
-w("/// exist). Crate nodes are more specific, so they win their own paths (grmb 6.5).")
-w("node repo_support : trusted {")
-w("  kind component;")
-w("  clearance Internal;")
-w('  owns "*";')
-w('  owns ".*";')
-w('  owns "{.github,COMMS,board_study,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";')
-w("}")
-w("")
+def fmt(text):
+    """The text in `grimble fmt` alpha-normal form (formatted alone in a temp directory)."""
+    with tempfile.TemporaryDirectory(prefix='arch_to_grmb_') as d:
+        p = os.path.join(d, 'model.grmb')
+        with open(p, 'w', encoding='ascii', newline='\n') as f:
+            f.write(text)
+        r = subprocess.run(['grimble', 'fmt', '--quiet'], cwd=d, capture_output=True, text=True, encoding='utf-8')
+        if r.returncode != 0:
+            raise ValueError('grimble fmt rc=%d: %s' % (r.returncode, (r.stdout + r.stderr).strip()[-400:]))
+        with open(p, encoding='ascii') as f:
+            return f.read()
 
-# Shapes: one identity each (SYS003), relative to the crate src/; an IC with code names one item;
-# an IC with no type in code yet is deferred, with no contract entity until the owning task lands it.
-SHAPE = {
-    "IC-DIAG": "lib.rs::Code",
-    "IC-RECORDS": "lib.rs::Diagnostic",
-    "IC-HASH": "k8.rs::k8_hash",
-    "IC-NUM": "exact.rs::Exact",
-    "IC-UNITS": "table.rs::UnitTable",
-    "IC-LEX": "lexer.rs::Token",
-    "IC-CST": "cst.rs::Node",
-    "IC-AST": "parser.rs::Parse",
-    "IC-FRONTEND": "parser.rs::parse_with",
-}
-DEFER_IC = {"IC-PRODUCER", "IC-COSIM"}
-IC_SPEC = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md"
-ICS = []
-for n in N:
-    for ic in n["ics"]:
-        ICS.append((ic, n))
-ICS = [(ic, n) for ic, n in ICS if ic not in DEFER_IC]
-for ic, n in ICS:
-    name = ic.lower().replace("-", "_")
-    w("/// %s: the frozen public shape of %s (14.4.3; IC-x bumps per 14.4.2)." % (ic, n["crate"]))
-    w("contract %s {" % name)
-    w("  shape %s;" % _q(n["dir"] + "/src/" + SHAPE.get(ic, "lib.rs")))
-    w("  attr spec = %s;" % _q(IC_SPEC))
-    w("  attr owner_task = %s;" % _q(n["task"]))
-    w("}")
-    w("")
 
-for a, b, why in sorted(E):
-    fa, fb = BY[a], BY[b]
-    nm = (a + "_to_" + b).replace(".", "_")
-    c = _contract_for(a, b)
-    w("/// %s -> %s (%s)." % (fa["crate"] or a, fb["crate"] or b, why))
-    w("flow %s : %s -> %s {" % (nm, a, b))
-    w("  label Internal;")
-    w("  producer %s;" % _q(fa["src"]))
-    w("  consumer %s;" % _q(fb["src"]))
-    if c:
-        w("  contract %s;" % c)
-    w("}")
-    w("")
+# frob:tests tools/tests/test_arch_to_grmb.py::Generate.test_nodes_and_flows_follow_the_fence
+def main(argv):
+    """Generate or check the model; see the module doc."""
+    if '-h' in argv or '--help' in argv:
+        LOG.info(__doc__)
+        return 0
+    spec = layer_lint._arg(argv, '--spec', os.path.join(REPO, 'docs', 'spec'))
+    root = layer_lint._arg(argv, '--root', REPO)
+    out = layer_lint._arg(argv, '--out', os.path.join(REPO, 'design', 'model.grmb'))
+    try:
+        text, n_nodes, n_flows, n_contracts = generate(spec, root)
+        if '--no-fmt' not in argv:
+            text = fmt(text)
+    except (ValueError, OSError) as e:
+        LOG.info('error %s', e)
+        return 2
+    if '--check' in argv:
+        old = open(out, encoding='ascii').read() if os.path.exists(out) else ''
+        if old != text:
+            a, b = old.splitlines(), text.splitlines()
+            k = next((i for i in range(min(len(a), len(b))) if a[i] != b[i]), min(len(a), len(b)))
+            LOG.info('differs %s at line %d: run python -I tools/arch_to_grmb.py', out, k + 1)
+            return 1
+        LOG.info('up to date %s', out)
+        return 0
+    with open(out, 'w', encoding='ascii', newline='\n') as f:
+        f.write(text)
+    LOG.info('wrote %s: nodes %d, flows %d, contracts %d', out, n_nodes, n_flows, n_contracts)
+    return 0
 
-for a, y in CLAIMS:
-    nm = "layer_" + (a + "__" + y).replace(".", "_")
-    w("claim %s {" % nm)
-    w("  noflow %s -> %s;" % (a, y))
-    w("}")
-w("")
 
-Path(OUT).write_text("\n".join(out), encoding="ascii", newline="\n")
-print("deferred", sorted(DEFERRED)); print("nodes", len(N), "flows", len(E), "contracts", len(ICS), "claims", len(CLAIMS))
-
-if "--stub" in ARGS:
-    root = Path(ARGS[ARGS.index("--stub") + 1])
-    for n in N:
-        if n["crate"]:
-            p = root / n["dir"] / "src" / "lib.rs"
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text("//! stub\n", newline="\n")
-    for g in ("galena/gln", "hematite/hem", "fluorite/flu"):
-        p = root / "crates" / g / "src" / "lib.rs"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("//! stub\n", newline="\n")
-    for l in LATER:
-        p = root / "crates/feldspar" / ("feldspar-" + l) / "src" / "lib.rs"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("//! stub\n", newline="\n")
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
