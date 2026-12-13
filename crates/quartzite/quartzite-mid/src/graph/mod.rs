@@ -10,9 +10,10 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    Board, Checked, FactDb, FieldRef, Items, LetValue, PolicyValue, Runtime, Stmt, TaskLevel,
+    Board, Checked, FactDb, FieldRef, Items, LetValue, PolicyValue, Refusal, Runtime, Stmt,
+    TaskLevel,
 };
-use regolith_diag::{Code, Diagnostic, Symbol};
+use regolith_diag::{Code, Diagnostic, Span, Symbol};
 
 use crate::types::{
     Context, ContextKind, MidDefect, MidFailure, Release, Taken, UNCHECKED_SLICE_2,
@@ -44,7 +45,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         return Err(unsupported("task_level: tail"));
     }
     resources_not_parameters(items)?;
-    decisions(items)?;
+    decisions(items, facts)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
     missing_entries(items, rt, facts)?;
@@ -125,6 +126,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
                 every_ticks: whole_ticks(
                     r.every_s.checked_mul(&t.hz).ok().map(|x| x.to_canonical()),
                     "run period",
+                    &r.span,
                 )?,
             });
         }
@@ -135,6 +137,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
                     .ok()
                     .map(|x| x.to_canonical()),
                 "kick period",
+                &root.span,
             )?;
         }
         contexts.push(Context {
@@ -328,7 +331,7 @@ fn policy_word<'i>(items: &'i Items, key: &str) -> Option<&'i str> {
 /// an `every` task and no `supervise` root is `Q37202 decision_watchdog_missing`, with a root each
 /// task named by no leaf is `Q37210 unsupervised_context`, and a task named by two leaves is
 /// `Q34303 wdt_task_listed_twice`. A relaxed entry is a counted waiver checked at stage 1.
-fn decisions(items: &Items) -> Result<(), MidFailure> {
+fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
     let must_read = policy_word(items, "startup.reset_cause").is_none_or(|w| w == "must_read");
     if must_read && !items.lets.iter().any(|l| l.value == LetValue::ResetCause) {
@@ -346,7 +349,7 @@ fn decisions(items: &Items) -> Result<(), MidFailure> {
         match &items.root {
             None => {
                 if let Some(r) = items.runs.first() {
-                    let watchdog = "board.<watchdog>".to_owned();
+                    let watchdog = watchdog_of(facts);
                     ds.push(
                         Diagnostic::new(code("Q37202"))
                             .arg("task", r.task.as_str())
@@ -360,8 +363,8 @@ fn decisions(items: &Items) -> Result<(), MidFailure> {
                             .span(r.span.clone())
                             .note(format!(
                                 "`{}` runs `every` and nothing supervises it; write `supervise \
-                                 root: Watchdog({watchdog}) every <d> {{ leaf {}; }}` (quartzite \
-                                 21.4)",
+                                 root: Watchdog({watchdog}) every <d> {{ leaf {}; }}` \
+                                 (quartzite 21.4)",
                                 r.task, r.task
                             )),
                     );
@@ -408,6 +411,31 @@ fn decisions(items: &Items) -> Result<(), MidFailure> {
     }
 }
 
+/// The watchdog a `supervise root` takes on this part, as the program writes it: the first
+/// peripheral of the part named as a watchdog, or a description when the part states none.
+fn watchdog_of(facts: &FactDb) -> String {
+    ["iwdg", "wdt", "wdog", "wwdg"]
+        .iter()
+        .find(|n| facts.peripheral(&Symbol::new(**n)).is_some())
+        .map_or_else(
+            || "a watchdog peripheral of the part".to_owned(),
+            |n| format!("board.{n}"),
+        )
+}
+
+/// The candidates of the part's `runtime_default` for one entry (16.1b), by name as 20.0 rule 2
+/// prints them (`candidates tim14, tim16`); `None` when the part states no default for it.
+fn default_candidates(facts: &FactDb, entry: &str) -> Option<String> {
+    let d = facts.runtime_default()?;
+    let list = |xs: &[Symbol]| xs.iter().map(Symbol::as_str).collect::<Vec<_>>().join(", ");
+    match entry {
+        "tick" => d.tick.as_ref().map(|t| t.timer.to_string()),
+        "dispatch" => (!d.dispatch.is_empty()).then(|| list(&d.dispatch)),
+        "budget_timer" => d.budget_timer.as_ref().map(Symbol::to_string),
+        _ => None,
+    }
+}
+
 /// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2); `cache:`
 /// is required on a part with a cache and is `Q34402 runtime_entry_unused` on a part without one
 /// (20.4, N14-Q259).
@@ -423,6 +451,15 @@ fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), Mi
                 .arg("n", n)
                 .arg("name", service)
                 .arg("what it takes", what)
+                .arg(
+                    "resources",
+                    default_candidates(facts, entry)
+                        .unwrap_or_else(|| format!("the part states none for `{entry}:`")),
+                )
+                .arg(
+                    "listed alternatives",
+                    "delete the `run` lines: a program with no `every` task needs no time base",
+                )
                 .span(r.span.clone())
         };
         if rt.tick.is_none() {
@@ -447,13 +484,29 @@ fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), Mi
     }
     if items.runtime.is_some() {
         match (&rt.cache, facts.caches().is_empty()) {
-            (None, false) => ds.push(
-                Diagnostic::new(code("Q34401"))
-                    .arg("construct", "the caches of the part")
-                    .arg("context", "boot")
-                    .arg("entry", "cache")
-                    .span(rt.span.clone()),
-            ),
+            (None, false) => {
+                let caches = facts
+                    .caches()
+                    .iter()
+                    .map(|c| c.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                ds.push(
+                    Diagnostic::new(code("Q34401"))
+                        .arg("construct", "the caches of the part")
+                        .arg("context", "boot")
+                        .arg("entry", "cache")
+                        .arg("n", "S2")
+                        .arg("name", "CRT0, a startup step and not a service")
+                        .arg("what it takes", "the caches the image runs with, on or off")
+                        .arg("resources", caches)
+                        .arg(
+                            "listed alternatives",
+                            "`cache: none` to run with every cache off",
+                        )
+                        .span(rt.span.clone()),
+                );
+            }
             (Some(_), true) => ds.push(
                 Diagnostic::new(code("Q34402"))
                     .arg("k", "cache")
@@ -489,9 +542,13 @@ fn fraction(canonical: &str) -> Result<(u128, u128), MidFailure> {
         .ok_or_else(|| unsupported(&format!("deadline {canonical}s is not a decimal")))
 }
 
-/// `period * hz` as a whole positive number of tick entries; otherwise `Unsupported` until
-/// `time.tick_tolerance` is read (29.5.5, 13.1).
-fn whole_ticks(canonical_product: Option<String>, what: &str) -> Result<u64, MidFailure> {
+/// `period * hz` as a whole positive number of tick entries; otherwise `UnsupportedAt` the line
+/// that writes the period (N14-L428) until `time.tick_tolerance` is read (29.5.5, 13.1).
+fn whole_ticks(
+    canonical_product: Option<String>,
+    what: &str,
+    at: &Span,
+) -> Result<u64, MidFailure> {
     let Some(p) = canonical_product else {
         return Err(internal(format!("{what}: product out of range")));
     };
@@ -499,9 +556,14 @@ fn whole_ticks(canonical_product: Option<String>, what: &str) -> Result<u64, Mid
         Some((n, 1)) if n > 0 => {
             u64::try_from(n).map_err(|_| internal(format!("{what}: {n} ticks")))
         }
-        _ => Err(unsupported(&format!(
-            "{what} that is not a whole number of tick periods ({p} ticks)"
-        ))),
+        _ => Err(MidFailure::Defect(MidDefect::UnsupportedAt(Refusal {
+            form: "every".to_owned(),
+            span: at.clone(),
+            what: format!(
+                "a {what} that is not a whole number of tick periods ({p} ticks); this \
+                 toolchain builds a period that is a whole multiple of the tick period"
+            ),
+        }))),
     }
 }
 

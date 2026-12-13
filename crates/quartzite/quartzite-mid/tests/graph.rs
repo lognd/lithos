@@ -407,8 +407,7 @@ fn judge(d: &Diagnostic, src: &str) -> Vec<String> {
             .filter(|l| (1..=lines.len()).contains(l))
             .is_some_and(|l| {
                 usize::try_from(col)
-                    .ok()
-                    .is_some_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
+                    .is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
             });
     if !inside {
         bad.push(format!("span {file}:{line}:{col} lies outside {BLINKY}"));
@@ -437,10 +436,17 @@ fn a_released_task_no_leaf_names_is_q37210() {
 
 // Row 127 of slice 3 plan section 7 D (rules D1, D2): one input per code stage 3 raises; one
 // diagnostic, rendered whole, at a place inside the program.
+/// One case of row 127: its name, the code it must raise, the source and what stage 3 gave.
+type GraphCase = (&'static str, &'static str, String, Result<Vec<Diagnostic>, String>);
+
 #[test]
+#[allow(clippy::too_many_lines)] // one case per code stage 3 raises
 fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template() {
     let facet_without_caches = |p: &str, b: Vec<u8>| {
-        if !p.ends_with(".qzf") {
+        if !Path::new(p)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("qzf"))
+        {
             return b;
         }
         let t = String::from_utf8(b).expect("ASCII");
@@ -452,7 +458,7 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             .into_bytes()
     };
     let run = "run blink(board.led)                              every 500ms budget 20us;";
-    let cases: Vec<(&str, &str, String, Result<Vec<Diagnostic>, String>)> = {
+    let cases: Vec<GraphCase> = {
         let mut v = Vec::new();
         let mut add = |name, c, src: String| {
             let got = graph_of(&src);
