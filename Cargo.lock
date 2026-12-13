@@ -134,6 +134,7 @@ name = "magnetite"
 version = "0.1.0"
 dependencies = [
  "regolith-diag",
+ "toml",
 ]
 
 [[package]]
@@ -318,6 +319,7 @@ dependencies = [
  "regolith-diag",
  "regolith-hash",
  "regolith-syntax",
+ "serde_json",
 ]
 
 [[package]]
