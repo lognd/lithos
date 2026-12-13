@@ -7,10 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:45:27Z"
-updated = "2026-12-13T00:45:27Z"
+updated = "2026-12-13T00:45:32Z"
 idempotency_key = "r2-regolith-audit-fix"
-labels = ["creates:docs/spec_review/R2REGO/**"]
-scope = ["docs/spec/lithos/04_regolith/**", "changelog.d/**", "docs/spec_review/R2REGO/**"]
+scope = ["docs/spec/lithos/04_regolith/**", "changelog.d/**", "docs/spec_review/2GJAT8A/**"]
 
 [[acceptance]]
 text = "spec gates pass on the worktree spec"
