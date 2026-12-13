@@ -1,18 +1,204 @@
 //! Stage 0: the board carry joined with the facts of the part it mounts (cuprite 7.12; package WP-F1).
-// Stub: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
+//!
+//! Reads the `---values` fields of `BoardNetlist@1` that decision N14-Q247 lists: `parts`, `nets`,
+//! `unused`, `boot`, `identity`, `power_modes`. Any other spelling of a read field is
+//! [`FrontDefect::Unsupported`] naming it, never a silent accept.
+//!
+//! STOPGAP (reported, IC-QZ gap): the frozen [`FactDb`] has no query for the part's `pins` record
+//! (16.1b, `pins { pa5: { port: gpioa, bit: 5 } }`), so the port and bit of a pin are read from
+//! its name, `p<port letter><bit>` to `gpio<port letter>`, and the port must be a peripheral of
+//! the facts. When IC-QZ gains a `FactDb::pin` query, [`port_and_bit`] reads it instead.
 
-use regolith_carry::Carry;
-use regolith_diag::Symbol;
+use std::collections::BTreeMap;
+
+use regolith_carry::{Carry, KindRegistry, PROFILE_V1, Value, parse, print};
+use regolith_diag::{Diagnostic, Symbol};
 use regolith_num::Exact;
 
 use crate::facts::FactDb;
-use crate::types::{FrontFailure, PinFact, UnusedMode};
+use crate::types::{FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode};
+
+/// The carry kind a board binding reads.
+const KIND: &str = "BoardNetlist@1";
 
 /// An accepted `BoardNetlist@1` carry bound to the alias of its `use` line.
 #[derive(Debug, Clone)]
 pub struct Board {
-    _private: (),
+    alias: Symbol,
+    mcu: Symbol,
+    mcu_identity: Symbol,
+    pins: Vec<PinFact>,
+    unused: Option<UnusedMode>,
+    has_identity: bool,
+    sysclk: Vec<(Symbol, Exact)>,
+    carry: Carry,
+}
+
+fn unsupported(what: impl Into<String>) -> FrontFailure {
+    FrontFailure::Defect(FrontDefect::Unsupported(what.into()))
+}
+
+/// `Q07009 hardware_absent`: `<name>: <layer> <owner> has no <thing> (source <carry>)`.
+fn hardware_absent(name: &str, layer: &str, owner: &str, thing: &str, source: &str) -> Diagnostic {
+    Diagnostic::new("Q07009".parse().expect("a registered literal code"))
+        .arg("name", name.to_owned())
+        .arg("layer", layer.to_owned())
+        .arg("owner", owner.to_owned())
+        .arg("thing", thing.to_owned())
+        .arg("source", source.to_owned())
+        .witness("name", name.to_owned())
+}
+
+type Fields<'a> = &'a BTreeMap<String, Value>;
+
+fn map<'a>(v: &'a Value, what: &str) -> Result<Fields<'a>, FrontFailure> {
+    v.as_map()
+        .ok_or_else(|| unsupported(format!("board_netlist field {what} not a map")))
+}
+
+fn word<'a>(v: &'a Value, what: &str) -> Result<&'a str, FrontFailure> {
+    v.as_leaf()
+        .map(regolith_carry::Leaf::text)
+        .ok_or_else(|| unsupported(format!("board_netlist field {what} not a leaf")))
+}
+
+fn field<'a>(m: Fields<'a>, key: &str, what: &str) -> Result<&'a Value, FrontFailure> {
+    m.get(key)
+        .ok_or_else(|| unsupported(format!("board_netlist field {what}.{key} absent")))
+}
+
+/// A frequency leaf (`170MHz`, `1kHz`, `32768Hz`) in Hz.
+fn hz(text: &str) -> Option<Exact> {
+    let (num, scale) = if let Some(n) = text.strip_suffix("GHz") {
+        (n, 1_000_000_000)
+    } else if let Some(n) = text.strip_suffix("MHz") {
+        (n, 1_000_000)
+    } else if let Some(n) = text.strip_suffix("kHz") {
+        (n, 1_000)
+    } else {
+        (text.strip_suffix("Hz")?, 1)
+    };
+    Exact::from_decimal(num)
+        .ok()?
+        .checked_mul(&Exact::from_int(scale))
+        .ok()
+}
+
+/// The port peripheral and bit of a pin of the part (see the module note).
+fn port_and_bit(pin: &str, facts: &FactDb) -> Option<(Symbol, u8)> {
+    let rest = pin.strip_prefix('p')?;
+    let mut chars = rest.chars();
+    let letter = chars.next().filter(char::is_ascii_lowercase)?;
+    let digits = chars.as_str();
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let bit: u8 = digits.parse().ok().filter(|b| *b < 32)?;
+    let port = Symbol::new(format!("gpio{letter}"));
+    facts.peripheral(&port)?;
+    Some((port, bit))
+}
+
+/// The program's MCU: the one part of class `mcu` that the `boot` map names (7.12).
+fn find_mcu<'a>(v: Fields<'a>, subject: &str) -> Result<(&'a str, &'a str), FrontFailure> {
+    let parts = map(field(v, "parts", "values")?, "parts")?;
+    let boot = map(field(v, "boot", "values")?, "boot")?;
+    let mut mcus = Vec::new();
+    for (name, p) in parts {
+        let p = map(p, &format!("parts.{name}"))?;
+        if word(field(p, "class", &format!("parts.{name}"))?, "class")? == "mcu"
+            && boot.contains_key(name)
+        {
+            let id = word(field(p, "identity", &format!("parts.{name}"))?, "identity")?;
+            mcus.push((name.as_str(), id));
+        }
+    }
+    match mcus.as_slice() {
+        [one] => Ok(*one),
+        [] => Err(FrontFailure::User(vec![hardware_absent(
+            subject,
+            "board",
+            subject,
+            "mcu part named by boot",
+            subject,
+        )])),
+        _ => Err(unsupported("board_netlist with two mcu parts in boot")),
+    }
+}
+
+/// The MCU's member of one net, joined with the part facts.
+fn bind_net(
+    net: &str,
+    n: &Value,
+    mcu: &str,
+    subject: &str,
+    facts: &FactDb,
+) -> Result<Option<PinFact>, FrontFailure> {
+    let what = format!("nets.{net}");
+    let n = map(n, &what)?;
+    let Value::List(members) = field(n, "members", &what)? else {
+        return Err(unsupported(format!(
+            "board_netlist field {what}.members not a list"
+        )));
+    };
+    let prefix = format!("{mcu}.");
+    let mut on_mcu = Vec::new();
+    for m in members {
+        let m = map(m, &what)?;
+        let pin = word(field(m, "pin", &what)?, "pin")?;
+        if let Some(p) = pin.strip_prefix(&prefix) {
+            on_mcu.push((p, m));
+        }
+    }
+    let (pin, m) = match on_mcu.as_slice() {
+        [] => return Ok(None),
+        [one] => *one,
+        _ => {
+            return Err(unsupported(format!(
+                "net {net} with two members on the mcu"
+            )));
+        }
+    };
+    match word(field(n, "type", &what)?, "type")? {
+        "push_pull" => {}
+        t => return Err(unsupported(format!("net type {t}"))),
+    }
+    let role = match m.get("as").map(|v| word(v, "as")).transpose()? {
+        Some("gpio.out") => PinRole::GpioOut,
+        Some(r) => return Err(unsupported(format!("pin role {r}"))),
+        None => return Err(unsupported(format!("net {net}: mcu member without as"))),
+    };
+    let active_high = match m.get("active").map(|v| word(v, "active")).transpose()? {
+        None | Some("high") => true,
+        Some("low") => false,
+        Some(a) => return Err(unsupported(format!("pin active {a}"))),
+    };
+    let safe_high = match n.get("safe") {
+        None => None,
+        Some(s) => match word(field(map(s, "safe")?, "off", &what)?, "off")? {
+            "low" => Some(false),
+            "high" => Some(true),
+            o => return Err(unsupported(format!("net safe off {o}"))),
+        },
+    };
+    let Some((port, bit)) = port_and_bit(pin, facts) else {
+        return Err(FrontFailure::User(vec![hardware_absent(
+            &format!("{mcu}.{pin}"),
+            "part",
+            facts.part().as_str(),
+            &format!("pin {pin}"),
+            subject,
+        )]));
+    };
+    Ok(Some(PinFact {
+        net: Symbol::new(net),
+        pin: Symbol::new(pin),
+        port,
+        bit,
+        role,
+        active_high,
+        safe_high,
+    }))
 }
 
 /// Bind an accepted carry: find the program's MCU and join each of its pins with the part facts.
@@ -21,44 +207,138 @@ pub struct Board {
 /// [`FrontFailure::User`] with `Q07009 hardware_absent` or `Q03501 pin_role_unavailable`;
 /// `FrontDefect::Unsupported` for a carry field outside the slice subset.
 // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
 pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board, FrontFailure> {
-    todo!("IC-QZ bind_board")
+    // Acceptance first (lithos 4.8): the carry is printed and read back through the kernel's
+    // acceptance matrix, so one built or changed in memory meets the file's refusals (row 81).
+    if let Err(e) = parse(&print(carry), KindRegistry::builtin(), &[PROFILE_V1]) {
+        return Err(FrontFailure::User(vec![
+            e.to_diag()
+                .arg("subject", carry.subject().to_owned())
+                .witness("subject", carry.subject().to_owned()),
+        ]));
+    }
+    if carry.kind() != KIND {
+        return Err(unsupported(format!("board carry kind {}", carry.kind())));
+    }
+    let subject = carry.subject();
+    let Some(values) = carry.values() else {
+        return Err(unsupported("board_netlist without ---values"));
+    };
+    let v: BTreeMap<String, Value> = values.iter().map(|(k, x)| (k.clone(), x.clone())).collect();
+    let (mcu, identity) = find_mcu(&v, subject)?;
+    if identity != facts.part().as_str() {
+        return Err(FrontFailure::User(vec![hardware_absent(
+            mcu,
+            "part",
+            facts.part().as_str(),
+            &format!("facet for {identity}"),
+            subject,
+        )]));
+    }
+    let mut pins = Vec::new();
+    if let Some(nets) = v.get("nets") {
+        for (net, n) in map(nets, "nets")? {
+            if let Some(p) = bind_net(net, n, mcu, subject, facts)? {
+                pins.push(p);
+            }
+        }
+    }
+    let unused = match v.get("unused") {
+        None => None,
+        Some(u) => match map(u, "unused")?
+            .get(mcu)
+            .map(|x| word(x, "unused"))
+            .transpose()?
+        {
+            None => None,
+            Some("analog") => Some(UnusedMode::Analog),
+            Some("pull_down") => Some(UnusedMode::PullDown),
+            Some("drive_low") => Some(UnusedMode::DriveLow),
+            Some(o) => return Err(unsupported(format!("unused mode {o}"))),
+        },
+    };
+    let has_identity = match v.get("identity").map(|x| word(x, "identity")).transpose()? {
+        None | Some("none") => false,
+        Some(_) => true,
+    };
+    let mut sysclk = Vec::new();
+    if let Some(modes) = v.get("power_modes") {
+        for (mode, m) in map(modes, "power_modes")? {
+            let Some(on_mcu) = map(m, "power_modes")?.get(mcu) else {
+                continue;
+            };
+            if let Some(s) = map(on_mcu, "power_modes")?.get("sysclk") {
+                let t = word(s, "sysclk")?;
+                let Some(f) = hz(t) else {
+                    return Err(unsupported(format!("sysclk spelling {t}")));
+                };
+                sysclk.push((Symbol::new(mode.as_str()), f));
+            }
+        }
+    }
+    Ok(Board {
+        alias: alias.clone(),
+        mcu: Symbol::new(mcu),
+        mcu_identity: Symbol::new(identity),
+        pins,
+        unused,
+        has_identity,
+        sysclk,
+        carry: carry.clone(),
+    })
 }
 
 impl Board {
+    /// The accepted carry, for the crate's stage 2 (`check_program` builds the IC-TIR
+    /// `FactBase` from it).
+    #[allow(dead_code)] // read by `check_program` (package WP-F2)
+    pub(crate) fn carry(&self) -> &Carry {
+        &self.carry
+    }
     /// The alias of the `use` line.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn alias(&self) -> &Symbol {
-        todo!("IC-QZ Board::alias")
+        &self.alias
     }
     /// The instance name of the program's MCU on the board, `u2`.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn mcu(&self) -> &Symbol {
-        todo!("IC-QZ Board::mcu")
+        &self.mcu
     }
     /// The part identity of the MCU, `lib.st.stm32g474ceu6`.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn mcu_identity(&self) -> &Symbol {
-        todo!("IC-QZ Board::mcu_identity")
+        &self.mcu_identity
     }
     /// The MCU's member of a net, `board.<net>`.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn pin(&self, net: &Symbol) -> Option<&PinFact> {
-        todo!("IC-QZ Board::pin")
+        self.pins.iter().find(|p| &p.net == net)
     }
     /// The board's `unused <mcu>: <mode>;` line.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn unused(&self) -> Option<UnusedMode> {
-        todo!("IC-QZ Board::unused")
+        self.unused
     }
     /// Whether the carry states a board identity (`identity` other than `none`).
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn has_identity(&self) -> bool {
-        todo!("IC-QZ Board::has_identity")
+        self.has_identity
     }
     /// The core clock of the MCU in a power mode, in Hz.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn sysclk_hz(&self, mode: &Symbol) -> Option<Exact> {
-        todo!("IC-QZ Board::sysclk_hz")
+        self.sysclk
+            .iter()
+            .find(|(m, _)| m == mode)
+            .map(|(_, f)| f.clone())
     }
 }
