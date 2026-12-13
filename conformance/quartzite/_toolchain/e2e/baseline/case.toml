@@ -1,12 +1,13 @@
 # e2e/baseline, ticket ~MEQPQZ0: the reset run of the baseline image (20.0) ends at its first idle `wait` (LI8).
-# Every scripted load of the reset run reads 0xffffffff, so each `await` of the clock sequence (rcc_g4.qzp) holds at
-# its first read whatever order stage 6 gives the loads; the count is an upper bound, not a derived number.
+# The scripted loads of the reset run read 0xffffffff and 0xfffffff4 in turn (ticket ~MVX70PM, N14-Q253): every `await`
+# of the clock raise (rcc_g4.qzp `CR.PLLRDY`, `CFGR.SWS == 3`; flash_g4.qzp `ACR.LATENCY == 4`) holds at one of two
+# consecutive reads whatever order stage 6 gives the loads; the count is an upper bound, not a derived number.
 # No trace.txt yet: it is accepted by review after rows 97 and 49 pass (29.5.7).
 entry = "reset"
 args = []
 ram = "reset"
 step_limit = 100000
-script = ["0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff"]
+script = ["0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4"]
 waits = 1
 
 [map]
