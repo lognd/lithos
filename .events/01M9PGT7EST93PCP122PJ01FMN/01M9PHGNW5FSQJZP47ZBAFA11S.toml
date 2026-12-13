@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T01:50:41Z"
+digest = "34d27675d37d89ffb851d18290e565dc6a081d8741aff5df9e6021ed778ea879"
+head = "cf43f9ce512ca5d6f9ada34b842c07ab6fc9372f"
+provider = "file"
+ref = "docs/notes/open_questions.md"
+size = 15543
+status = "measured"
+at = "2026-12-13T01:50:41Z"
+actor = "logandapp"
+rev = 1
