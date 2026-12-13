@@ -1,0 +1,1 @@
+Toolchain contracts made testable: exact LIR@1 text, Obj@1 and annotation JSON, corpus case forms, IC-LIR, IC-OBJ and IC-SOLVE signatures, linker-defined symbols; models at the current 29.5 rule ids; test plan v0 starts with a hand-written LIR build.
