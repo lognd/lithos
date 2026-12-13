@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T03:01:00Z"
+digest = "a5b58d605527026ffe361a17f1e1b7c3e725bf8fce6053f19deb2b08cd460d34"
+head = "7e67989c0b9c707de79292e663824b56879a8168"
+provider = "file"
+ref = "board_study/RECON.md"
+size = 13059
+status = "measured"
+at = "2026-12-13T03:01:00Z"
+actor = "logandapp"
+rev = 1

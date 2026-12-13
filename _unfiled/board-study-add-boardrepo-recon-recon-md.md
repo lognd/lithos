@@ -7,13 +7,13 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-13T03:00:44Z"
-updated = "2026-12-13T03:00:47Z"
+updated = "2026-12-13T03:01:00Z"
 labels = ["creates:board_study/RECON.md"]
 scope = ["board_study/RECON.md", "board_study/RECON.md"]
 
 [[acceptance]]
 text = "board_study/RECON.md holds the recon report, ASCII only"
-bound = false
+bound = true
 +++
 
 Land the BoardRepo recon continuation report.
