@@ -1,7 +1,7 @@
 # S47N490 package A-C rows (cuprite 7.5, 7.21, 7.3b "What ships")
 Status: current
 
-Plan: r3 PLAN.md sections 1 (E3, E4, E5), 5 (decisions 7, 9), 6 (Wave A, A-C). Edited only
+Plan: the r3 change plan (session file, not in the repository), sections 1 (E3, E4, E5), 5 (decisions 7, 9), 6 (Wave A, A-C). Edited only
 `docs/spec/cuprite/7_5_erc_obligations.md`, `7_21_v0_cut_and_tiers.md`, `7_3b_facet_files.md` ("What ships").
 DECISIONS.md, CODES.md, 7.18, 7.22, CANON, cards and conformance were not edited (Wave C). No gate ran.
 

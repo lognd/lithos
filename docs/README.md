@@ -33,7 +33,7 @@ Findings and proposed edits of the spec review tickets, one directory per area u
 - [spec_review/C939SQS/ROWS.md](spec_review/C939SQS/ROWS.md): lithos ch1-3, 13, crate plan 14, tools 10.3-10.5 rows (N14-L200..L228, CODES and out-of-scope edits).
 - [spec_review/AP08JPE/ROWS.md](spec_review/AP08JPE/ROWS.md): r2 veteran, newbie and history audits of lithos ch1-3, 10, 11, 13, registry (proposed rows, routed edits, owner questions).
 - [spec_review/PHFFRPS/ROWS.md](spec_review/PHFFRPS/ROWS.md): r2 veteran and newbie audits of cuprite (proposed rows N14-C86..C93, owner questions).
-- [spec_review/S47N490/ROWS.md](spec_review/S47N490/ROWS.md): r3 wave A safety fixes and confirmed errors, all six products (N14-L365..L369, H52..H56, F58..F62, C104..C107, Q184, Q185, GA-38, GA-39, GA-52).
+- [spec_review/S47N490/ROWS.md](spec_review/S47N490/ROWS.md): r3 wave A safety fixes and confirmed errors, all six products (N14-L365..L369, H52..H56, F58..F62, C104..C107, Q184, Q185, GA-38, GA-39, GA-52). Per package: [A-L](spec_review/S47N490/ROWS-A-L.md), [A-H](spec_review/S47N490/ROWS-A-H.md), [A-F](spec_review/S47N490/ROWS-A-F.md), [A-G](spec_review/S47N490/ROWS-A-G.md), [A-C](spec_review/S47N490/ROWS-A-C.md), [A-Q](spec_review/S47N490/ROWS-A-Q.md).
 
 ## Repository
 - [../README.md](../README.md): repository overview, layout, build and CI.
