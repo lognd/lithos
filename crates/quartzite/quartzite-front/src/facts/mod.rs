@@ -10,10 +10,10 @@
 //! - a `sequence` whose steps fall outside `SeqStep` (a register read, `&`, `|`, `~`, `*`, a
 //!   parameter written as a whole target, a clause) is not answered by [`FactDb::sequence`]; the
 //!   reason is kept and read by `FactDb::sequence_refusal` inside this crate;
-//! - `apply` of `clock_solved` is a list and a sequence may carry `settle` (N14-Q253), and a
-//!   block states `divide` (N14-Q254); IC-QZ owes their accessors. `ClockPlan.apply` holds the
-//!   first sequence of the list; the list, the settle counts and the dividers are crate-private;
-//! - no 16.1b entry states the part identity, so [`FactDb::part`] is the facet's file stem;
+//! - the IC-QZ bump ~QN4FGE8 made public what was crate-private here: the whole `apply` list of
+//!   `clock_solved` and a sequence's `settle` (N14-Q253), a block's `divide` (N14-Q254, through
+//!   [`FactDb::divide`]), the read-modify-write and field-parameter steps, and the part identity
+//!   the facet states in its `part:` entry (N14-Q256, [`FactDb::part`] and [`FactDb::is_for`]);
 //! - `pins`, `gpio_reset_mode` and `mpu_regions` have no public query; the board binding reads
 //!   them through the crate-private ones below.
 
@@ -24,9 +24,9 @@ use regolith_diag::{Diagnostic, Symbol};
 use regolith_num::Exact;
 
 use crate::types::{
-    ArchFacts, CacheFact, ClockPlan, FieldRef, File, FrontFailure, ImageFact, Masking,
-    PeripheralFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef, SequenceFact,
-    TaskLevel, VectorFact,
+    ArchFacts, CacheFact, ClockPlan, DivideFact, FieldRef, File, FrontFailure, ImageFact, Masking,
+    PeripheralFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact, TaskLevel,
+    VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.
@@ -37,23 +37,14 @@ pub(crate) struct RefusedSequence {
     pub reason: String,
 }
 
-/// A `divide` entry of a block (N14-Q254): the field a sequence parameter is written to and the
-/// divider of each field value.
-#[derive(Debug, Clone)]
-#[allow(dead_code)] // read through `FactDb::divide` once IC-QZ has the accessor (N14-Q254)
-pub(crate) struct Divide {
-    pub block: Symbol,
-    pub param: Symbol,
-    pub reg: Symbol,
-    pub field: Symbol,
-    pub by: Vec<u64>,
-}
-
 /// The compiled fact files of one build: one architecture file, one part facet, its block files.
 #[derive(Debug, Clone)]
 pub struct FactDb {
     arch: ArchFacts,
+    /// The first `part:` identity; empty before the entry is read.
     part: Symbol,
+    /// The `part:` identities, in the order written (N14-Q256).
+    parts: Vec<Symbol>,
     regions: Vec<RegionFact>,
     images: Vec<ImageFact>,
     vectors: Vec<VectorFact>,
@@ -66,9 +57,7 @@ pub struct FactDb {
     reset_cause: Option<ResetCauseFact>,
     runtime_default: Option<Runtime>,
     clocks: Vec<ClockPlan>,
-    clock_apply: Vec<(Symbol, Vec<SeqRef>)>,
-    divides: Vec<Divide>,
-    settles: Vec<(Symbol, Symbol, u64)>,
+    divides: Vec<DivideFact>,
     pins: Vec<(Symbol, Symbol, u8)>,
     mpu_regions: Option<u32>,
     gpio_reset_mode: Option<Symbol>,
@@ -107,6 +96,7 @@ impl FactDb {
                 idle: Vec::new(),
             },
             part: Symbol::default(),
+            parts: Vec::new(),
             regions: Vec::new(),
             images: Vec::new(),
             vectors: Vec::new(),
@@ -119,9 +109,7 @@ impl FactDb {
             reset_cause: None,
             runtime_default: None,
             clocks: Vec::new(),
-            clock_apply: Vec::new(),
             divides: Vec::new(),
-            settles: Vec::new(),
             pins: Vec::new(),
             mpu_regions: None,
             gpio_reset_mode: None,
@@ -147,10 +135,18 @@ impl FactDb {
     pub fn arch(&self) -> &ArchFacts {
         &self.arch
     }
-    /// The part identity the facet is for, as the manifest package names it.
-    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    /// The part identity the facet is for, as a carry's `parts.<name>.identity` names it: the first
+    /// identity of its `part:` entry (N14-Q256).
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_facet_states_its_part_identity
     pub fn part(&self) -> &Symbol {
         &self.part
+    }
+    /// Whether the facet's `part:` entry states `identity` (N14-Q256): the match of a board
+    /// carry's MCU with the facet, never a file name.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_facet_states_its_part_identity
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::a_carry_identity_the_facet_does_not_state_is_q07009
+    pub fn is_for(&self, identity: &Symbol) -> bool {
+        self.parts.contains(identity)
     }
     /// A region of the part.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
@@ -256,30 +252,13 @@ impl FactDb {
         self.mpu_regions
     }
 
-    /// The whole `apply` list of a `clock_solved` entry (N14-Q253); `ClockPlan.apply` is its first.
-    #[allow(dead_code)] // owed to IC-QZ by the N14-Q253 bump
-    pub(crate) fn clock_apply(&self, entry: &Symbol) -> Option<&[SeqRef]> {
-        self.clock_apply
-            .iter()
-            .find(|c| c.0 == *entry)
-            .map(|c| c.1.as_slice())
-    }
-
-    /// The `divide` entry of a block for a sequence parameter (N14-Q254).
-    #[allow(dead_code)] // owed to IC-QZ by the N14-Q254 bump
-    pub(crate) fn divide(&self, block: &Symbol, param: &Symbol) -> Option<&Divide> {
+    /// The `divide` entry of a block for a sequence parameter (N14-Q254); `None` when the block
+    /// states none for it.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence
+    pub fn divide(&self, block: &Symbol, param: &Symbol) -> Option<&DivideFact> {
         self.divides
             .iter()
             .find(|d| d.block == *block && d.param == *param)
-    }
-
-    /// The `settle(n, clock: sysclk)` cycle count of a sequence (N14-Q253).
-    #[allow(dead_code)] // owed to IC-QZ by the N14-Q253 bump
-    pub(crate) fn settle(&self, block: &Symbol, name: &Symbol) -> Option<u64> {
-        self.settles
-            .iter()
-            .find(|s| s.0 == *block && s.1 == *name)
-            .map(|s| s.2)
     }
 
     /// Why a sequence a block states is not answered by [`FactDb::sequence`].
