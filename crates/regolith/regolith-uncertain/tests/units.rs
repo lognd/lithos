@@ -183,3 +183,14 @@ fn dim_of_a_derived_band_matches_units_dim_arithmetic() {
     let w: Dim = v.mul(&a).unwrap();
     assert_eq!(w, u("W").dim());
 }
+
+#[test]
+fn dimension_refusals_have_codes() {
+    let v = boxed("1", "v", "0.1", "V");
+    let i = boxed("1", "i", "0.1", "A");
+    let e = v.add(&i).unwrap_err();
+    assert_eq!(BandError::code(&e), Some("R25301 kind_mismatch"));
+    let z = iv("0", "0");
+    let n = narrows_ok(&v, &i, &z, &z, &SourceBox::new(Vec::new())).unwrap_err();
+    assert_eq!(NarrowBreach::code(&n), "R25301 kind_mismatch");
+}
