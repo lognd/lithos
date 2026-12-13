@@ -21,10 +21,10 @@ use quartzite_front::{
     WatchdogStart,
 };
 use quartzite_lir::{
-    AccessClass, AddressMap, Block, BlockLine, BoundKind, BoundRow, DataKind, Extent,
-    Init as LirInit, Instr, InterpRun, LirData, LirFn, LirMemory, LirSpace, LirTrace, LirUnit, Op,
-    Place, RamMode, ScriptWorld, SpanPos, SpanRow, Symbol, Target, Terminator, TraceEnd,
-    TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
+    AccessClass, AddressMap, Block, BlockLine, BoundKind, BoundRow, DataKind, Extent, ForeignCall,
+    Init as LirInit, Instr, InterpRun, InterpWorld, LirData, LirFn, LirMemory, LirSpace, LirTrace,
+    LirUnit, LirValue, Op, Place, RamMode, ScriptWorld, SpanPos, SpanRow, Symbol, Target,
+    Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
     BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, TickIn,
@@ -144,6 +144,7 @@ impl Facts {
             RtSeq {
                 params: params.iter().map(|p| sym(p)).collect(),
                 steps,
+                settle: None,
             },
         );
     }
@@ -412,7 +413,19 @@ pub fn g474() -> Facts {
         "RCC_G4",
         "CFGR",
         0x08,
-        &[("SW", 0, 2, Rw), ("SWS", 2, 2, Ro)],
+        &[("SW", 0, 2, Rw), ("SWS", 2, 2, Ro), ("HPRE", 4, 4, Rw)],
+    );
+    f.seq(
+        "RCC_G4",
+        "ahb_div2",
+        &["r"],
+        vec![w(0, "CFGR", Some("HPRE"), int(8))],
+    );
+    f.seq(
+        "RCC_G4",
+        "ahb_div1",
+        &["r"],
+        vec![w(0, "CFGR", Some("HPRE"), int(0))],
     );
     f.reg(
         "RCC_G4",
@@ -432,7 +445,11 @@ pub fn g474() -> Facts {
         "RCC_G4",
         "APB1ENR1",
         0x58,
-        &[("TIM6EN", 4, 1, Rw), ("TIM7EN", 5, 1, Rw)],
+        &[
+            ("TIM6EN", 4, 1, Rw),
+            ("TIM7EN", 5, 1, Rw),
+            ("PWREN", 28, 1, Rw),
+        ],
     );
     f.reg(
         "RCC_G4",
@@ -469,12 +486,44 @@ pub fn g474() -> Facts {
             },
         ],
     );
+    f.seqs
+        .get_mut(&(sym("RCC_G4"), sym("sysclk_pll_170")))
+        .expect("stated above")
+        .settle = Some(170);
+    // pwr_g4.qzp
+    f.p("pwr", "PWR_G4", 0x4000_7000, |p| {
+        p.gate = Some(fref("rcc", "APB1ENR1", Some("PWREN")));
+    });
+    f.reg("PWR_G4", "CR5", 0x80, &[("R1MODE", 8, 1, Rw)]);
+    f.seq(
+        "PWR_G4",
+        "boost_on",
+        &["p"],
+        vec![w(0, "CR5", Some("R1MODE"), no())],
+    );
     // flash_g4.qzp
     f.reg(
         "FLASH_G4",
         "ACR",
         0x00,
-        &[("ICEN", 9, 1, Rw), ("DCEN", 10, 1, Rw)],
+        &[
+            ("LATENCY", 0, 4, Rw),
+            ("ICEN", 9, 1, Rw),
+            ("DCEN", 10, 1, Rw),
+        ],
+    );
+    f.seq(
+        "FLASH_G4",
+        "latency_4ws",
+        &["f"],
+        vec![
+            w(0, "ACR", Some("LATENCY"), int(4)),
+            RtStep::Await {
+                target: t(0, "ACR", Some("LATENCY")),
+                equals: int(4),
+                within_s: r(1, 1000),
+            },
+        ],
     );
     f.seq(
         "FLASH_G4",
@@ -541,10 +590,19 @@ pub fn blinky() -> RtInput {
         identity_check: false,
         caches: vec![sym("art_i"), sym("art_d")],
         clock: Some(ClockIn {
-            apply: SeqRef {
-                peripheral: sym("rcc"),
-                sequence: sym("sysclk_pll_170"),
-            },
+            apply: [
+                ("rcc", "ahb_div2"),
+                ("pwr", "boost_on"),
+                ("flash_if", "latency_4ws"),
+                ("rcc", "sysclk_pll_170"),
+                ("rcc", "ahb_div1"),
+            ]
+            .iter()
+            .map(|(p, q)| SeqRef {
+                peripheral: sym(p),
+                sequence: sym(q),
+            })
+            .collect(),
             sysclk_hz: mhz170,
         }),
         contexts: vec![
@@ -597,7 +655,7 @@ pub fn blinky() -> RtInput {
             every_s: r(1, 4),
             leaves: vec![sym("blink")],
             kernel_hi_hz: Ratio::int(33_000),
-            dividers: vec![4, 8, 16, 32, 64, 128, 256],
+            dividers: vec![4, 8, 16, 32, 64, 128, 256, 256],
         }),
     }
 }
@@ -780,7 +838,7 @@ pub fn run(
     map: &AddressMap,
     mem: &mut LirMemory,
     entry: &str,
-    world: &mut ScriptWorld,
+    world: &mut dyn InterpWorld,
 ) -> LirTrace {
     let entry = sym(entry);
     let r = InterpRun {
@@ -797,6 +855,31 @@ pub fn run(
 const ICSR: u64 = 0xE000_ED04;
 const PENDSVSET: u64 = 1 << 28;
 const IWDG_KR: u64 = 0x4000_3000;
+
+/// The world of a reset run: every register reads as all ones, so each `await` on a flag holds at
+/// its first read, except `FLASH_ACR`, which reads back the 4 wait states `latency_4ws` wrote. The
+/// first `wait` ends the run (LI8).
+struct ResetWorld {
+    waits: u64,
+}
+
+impl InterpWorld for ResetWorld {
+    fn load(&mut self, _space: &Symbol, addr: u64, _width: u8) -> Option<u64> {
+        Some(if addr == 0x4002_2000 {
+            0xffff_fff4
+        } else {
+            0xffff_ffff
+        })
+    }
+    fn store(&mut self, _space: &Symbol, _addr: u64, _width: u8, _value: u64) {}
+    fn foreign(&mut self, _sym: &Symbol, _args: &[LirValue]) -> Option<ForeignCall> {
+        None
+    }
+    fn wait(&mut self) -> bool {
+        self.waits += 1;
+        false
+    }
+}
 
 // ---- row 92 ----
 
@@ -848,7 +931,7 @@ fn the_early_phase_reads_no_uninitialised_ram() {
     assert_eq!(stores(&t), [(0x4002_1094, 0xffff_ffff)]);
     // The whole reset run, S1 to the idle `wait`, on RAM nothing initialised.
     let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
-    let mut world = ScriptWorld::new(vec![0xffff_ffff; 64], Vec::new()).with_waits(1);
+    let mut world = ResetWorld { waits: 0 };
     let t = run(&build, &map, &mut mem, "reset", &mut world);
     assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
     let s = stores(&t);
@@ -872,6 +955,23 @@ fn the_early_phase_reads_no_uninitialised_ram() {
     let led_safe = s.iter().position(|x| x == &(0x4800_0018, 1 << 21)).unwrap();
     let led_mode = s.iter().position(|x| x.0 == 0x4800_0000).unwrap();
     assert!(led_safe < led_mode);
+    // S3 (N14-Q253): PWREN before the boost mode, FLASHEN once, HPRE /2 first and /1 last.
+    let at = |x: (u64, u64)| s.iter().position(|y| *y == x).expect("store present");
+    let pwren = at((0x4002_1058, 0xffff_ffff));
+    let boost = at((0x4000_7080, 0xffff_feff));
+    assert!(pwren < boost);
+    assert_eq!(
+        s.iter().filter(|x| x.0 == 0x4002_1048).count(),
+        1,
+        "FLASHEN once"
+    );
+    let hpre: Vec<u64> = s
+        .iter()
+        .filter(|x| x.0 == 0x4002_1008)
+        .map(|x| x.1)
+        .collect();
+    assert_eq!(hpre.first(), Some(&0xffff_ff8f), "HPRE 8 first");
+    assert_eq!(hpre.last(), Some(&0xffff_ff0f), "HPRE 0 last");
 }
 
 // ---- row 94 ----

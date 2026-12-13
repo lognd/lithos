@@ -54,6 +54,8 @@ pub(crate) enum Mmio {
         equals: u64,
         bound: u64,
     },
+    /// A counted loop of `turns` turns: the `settle` of a sequence (decision N14-Q253).
+    Settle { turns: u64 },
 }
 
 fn ty_of(bits: u8) -> Result<LirTy, MidFailure> {
@@ -312,6 +314,12 @@ pub(crate) fn sequence(
             }
         }
     }
+    if let Some(n) = seq.settle {
+        if n > u64::from(u32::MAX >> 1) {
+            return Err(unsupported(format!("settle of `{block}.{name}`")));
+        }
+        out.push(Mmio::Settle { turns: n });
+    }
     Ok(out)
 }
 
@@ -446,8 +454,44 @@ pub(crate) fn emit(f: &mut Func, ops: &[Mmio], sites: &mut u32) {
                 *sites += 1;
                 emit_await(f, space, *addr, *ty, (*shift, *mask, *equals), *bound, site);
             }
+            Mmio::Settle { turns } => emit_settle(f, *turns),
         }
     }
+}
+
+/// `b_h(i)`: exit at `i == turns`, else `b_n`: `i + 1`, back to `b_h`; `bound turns`.
+fn emit_settle(f: &mut Func, turns: u64) {
+    let zero = f.konst(LirTy::I32, 0);
+    let (h, hp) = f.block(&[LirTy::I32]);
+    let (n, _) = f.block(&[]);
+    let (x, _) = f.block(&[]);
+    f.jump(h, vec![zero]);
+    f.bound(h, BoundKind::Count(turns));
+    f.switch(h);
+    let lim = f.konst(LirTy::I32, turns);
+    let at = f.def(
+        LirTy::I1,
+        Op::Icmp {
+            pred: IcmpPred::Eq,
+            a: hp[0],
+            b: lim,
+        },
+    );
+    f.br(at, x, n);
+    f.switch(n);
+    let one = f.konst(LirTy::I32, 1);
+    let i2 = f.def(
+        LirTy::I32,
+        Op::Arith {
+            op: ArithOp::Add,
+            mode: IntMode::Wrap,
+            a: hp[0],
+            b: one,
+            site: None,
+        },
+    );
+    f.jump(h, vec![i2]);
+    f.switch(x);
 }
 
 /// `b_h(i)`: load, test, exit; `b_c`: trap at the bound; `b_n`: `i + 1`, back to `b_h`.

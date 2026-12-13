@@ -10,7 +10,8 @@
 //!
 //! - `rt.boot`: `@rt.boot.early` (S1: the `reset_cause` read and clear, the re-arm of a watchdog that
 //!   can run at S1) when S1 has a step, and `@rt.boot.entry` (S2 after crt0, S3, S4 in the order of
-//!   N14-Q250);
+//!   N14-Q250; the S3 `apply` list with each peripheral's gate set before its first sequence, a gate
+//!   set once per build, N14-Q253);
 //! - `rt.expiry`: `@rt.expiry.isr` (`noreturn`) calls `@rt.panic.enter`;
 //! - `rt.tick`: `@rt.tick.isr`: `clear_update`; the count `@rt.tick.count`; every `d / T_tick`-th
 //!   entry the kick when every leaf's alive stamp is younger than its bound; for each release whose
@@ -81,6 +82,8 @@ pub struct RtSeq {
     pub params: Vec<Symbol>,
     /// The steps in the order written.
     pub steps: Vec<RtStep>,
+    /// `settle(n, clock: sysclk)`: `n` core cycles after the last step (decision N14-Q253).
+    pub settle: Option<u64>,
 }
 
 /// The fact queries the generated units read; `FactDb` answers them in `lower`.
@@ -149,11 +152,11 @@ pub struct RootIn {
     pub dividers: Vec<u64>,
 }
 
-/// The `apply` sequence of the solved clock and the core clock it gives.
+/// The `apply` list of the solved clock and the core clock it gives.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClockIn {
-    /// `apply:`.
-    pub apply: SeqRef,
+    /// `apply:`, in the order written (decision N14-Q253).
+    pub apply: Vec<SeqRef>,
     /// `sysclk:` in Hz.
     pub sysclk_hz: Ratio,
 }
