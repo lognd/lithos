@@ -1,0 +1,13 @@
+kind = "create"
+title = "Docs: plain account of the quartzite language for its owner"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+idempotency_key = "lang-account-quartzite"
+labels = ["creates:docs/notes/languages/quartzite.md"]
+scope = ["docs/notes/languages/quartzite.md"]
+acceptance = ["docs/notes/languages/quartzite.md exists, under 250 lines, cites spec sections"]
+at = "2026-12-13T02:37:31Z"
+actor = "logandapp"
+rev = 1
