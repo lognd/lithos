@@ -2,7 +2,8 @@
 id = "01M9QJH4QFRM5FDNW86DPN59TS"
 title = "Slice 2 WP-F0: fact compiler (compile_facts, FactDb queries; rows 79, 80)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
