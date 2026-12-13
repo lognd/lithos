@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-13T12:53:40Z"
-updated = "2026-12-13T12:54:39Z"
+updated = "2026-12-13T12:59:39Z"
 labels = ["creates:crates/regolith/regolith-uncertain/tests/expr.rs"]
 scope = ["changelog.d/**", "crates/regolith/regolith-uncertain/tests/expr.rs"]
 
