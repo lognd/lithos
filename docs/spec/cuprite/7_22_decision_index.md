@@ -119,3 +119,19 @@ Every design question this chapter once left open is decided below, or cut to a 
 | N14-C74 soundness | gate-charge bound sums paralleled FETs, undefined with a gate capacitor; a driver with no reset state is not off | v0 | the bound was not an upper bound | [7.3](7_3_board_model.md#bridges-and-the-dead-time-row) |
 | N14-C75 module ports | instance roles are parent members `<inst>.<port>.<role>`; no `inst` binding list | v0 | instance binding was unstated | [7.3](7_3_board_model.md) |
 | N14-C76 waiting | the remaining board-study groups (v0.5 / v1 / no change) | v0.5 / v1 | none blocks an ordinary MCU board | [7.21](7_21_v0_cut_and_tiers.md) |
+
+## Board-study re-check (N14-C77..C85, proposed)
+
+Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
+
+| Item | Decision | Tier | Rationale | Rule in |
+|---|---|---|---|---|
+| N14-C77 catch diode | a switch node may hold the cathode of a diode whose anode is on a ground; E6 reads its `i_f` against `i_max`; note `from_not_source` | v0 | asynchronous bucks had no rail form | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C78 multi-element parts | facet `elements` pairs; each element is a two-terminal part (series path, rails, 7.10, E6); `generic.resistor { elements: n }` | v0 | resistor arrays split nets | [7.3b](7_3b_facet_files.md#multi-element-parts), [7.3](7_3_board_model.md) |
+| N14-C79 common-cathode OR | a common cathode feeds once per element whose anode is on a rail; `from [d1.k]` | v0 | a dual diode has one cathode pin | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C80 level-shifting FET | a series-path FET with its gate on a rail or ground passes the low level only (`open_drain`); E8 reads the far pull | v0 | E8 read the near driver's high level | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C81 peripheral pull | `as <row> pull(up \| down)` on any input row; `gpio.in_pu` is `gpio.in pull(up)` | v0 | a UART RX with a program pull had no form | [7.3](7_3_board_model.md#typed-part-facts), [7.3a](7_3a_grammar.md) |
+| N14-C82 unconnected roles | a required port role may be `no_connect`; else E1 | v0 | a device that never senses VBUS | [7.6](7_6_interface_protos.md), [7.5](7_5_erc_obligations.md) |
+| N14-C83 project power roles | `from` on a `power` role: load on that face, source on the other; none prints `unbudgeted` | v0 | a Type-C source port loaded nothing | [7.6](7_6_interface_protos.md), [7.11](7_11_power_budget_by_mode.md) |
+| N14-C84 crossed roles | `from: peer` and `cross: { a: b }` in one-face kinds; a crossed role meeting itself is `C53207 mate_role_mismatch` | v0 | full-duplex links could not mate | [7.6](7_6_interface_protos.md), [7.2](7_2_system_scope.md) |
+| N14-C85 Signal role | `Signal<T>` has the role `sig` (driven by `.out`) and optional `gnd` | v0 | a module's signal edge had no role name | [7.6](7_6_interface_protos.md) |

@@ -1,0 +1,704 @@
+# The kind registry of this kernel build (lithos 4.8, 2.4.4 tables A and B, CANON K8).
+# One row per stored type@schema; `names` are the registry row names that carry it.
+# role: value | intent | proof | ledger (read only by the ledger, no computed_from) | gate
+# computed_from: required (value kinds, CANON K36) | none (no computed_from field)
+# table: A (2.4.4 table A, CANON K8), B (2.4.4 table B, base kinds), K8 (CANON K8 rows
+#   outside table A), H (hematite 11.3), F (fluorite 6.4).
+# Base kinds whose specification names no schema version are registered at @1; a schema bump
+# is a new row, the previous row stays for one edition.
+schema = 1
+
+[[kind]]
+schema = "Fit@1"
+names = ["fit"]
+role = "value"
+owner = "product owning the parameter; producer feldspar-stats via lithos identify"
+computed_from = "required"
+card = "COORD-REG-fit"
+table = "A"
+
+[[kind]]
+schema = "LoweringManifest@1"
+names = ["lowering_manifest"]
+role = "value"
+owner = "emitting compiler (quartzite; galena supplies fabric fields)"
+computed_from = "required"
+card = "COORD-REG-manifest"
+table = "A"
+
+[[kind]]
+schema = "Refines@2"
+names = ["Refines"]
+role = "ledger"
+owner = "kernel"
+computed_from = "none"
+card = "COORD-REG-refines"
+table = "A"
+
+[[kind]]
+schema = "Transferred@1"
+names = ["transferred"]
+role = "ledger"
+owner = "kernel"
+computed_from = "none"
+card = "COORD-REG-transferred"
+table = "A"
+
+[[kind]]
+schema = "Proof@1"
+names = ["proof"]
+role = "proof"
+owner = "the proving stage"
+computed_from = "none"
+card = "COORD-STALE"
+table = "A"
+
+[[kind]]
+schema = "TestResult@2"
+names = ["TestResult", "bench_result"]
+role = "ledger"
+owner = "lithos-sim (sim, twin), the bench runner (bench)"
+computed_from = "none"
+card = "COORD-REG-testresult"
+table = "A"
+
+[[kind]]
+schema = "Trace@1"
+names = ["trace"]
+role = "value"
+owner = "runner, SPICE pack, bench, feldspar transient packs"
+computed_from = "required"
+card = "COORD-REG-trace"
+table = "A"
+
+[[kind]]
+schema = "SenseChain@1"
+names = ["sense_chain"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-sense"
+table = "A"
+
+[[kind]]
+schema = "Plant@1"
+names = ["plant"]
+role = "intent"
+owner = "cuprite"
+computed_from = "none"
+card = "COORD-REG-plant"
+table = "A"
+
+[[kind]]
+schema = "DriverConfig@1"
+names = ["driver_config"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-driver"
+table = "A"
+
+[[kind]]
+schema = "DutyMaxAllowed@1"
+names = ["duty_max_allowed"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-duty"
+table = "A"
+
+[[kind]]
+schema = "Register@1"
+names = ["t_sample", "t_dead_ctl", "t_after_valley"]
+role = "value"
+owner = "the K2 / K6a writer per configuration (quartzite or galena)"
+computed_from = "required"
+card = "COORD-REG-register"
+table = "A"
+
+[[kind]]
+schema = "RegisterSet@1"
+names = ["regset"]
+role = "value"
+owner = "the SPI-master block (quartzite or galena)"
+computed_from = "required"
+card = "COORD-REG-regset"
+table = "A"
+
+[[kind]]
+schema = "PowerModes@1"
+names = ["power_modes"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-power"
+table = "A"
+
+[[kind]]
+schema = "SupplyEvent@1"
+names = ["supply_event"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-power"
+table = "A"
+
+[[kind]]
+schema = "Obligation@1"
+names = ["duty_max", "dead_time", "hard_fault", "heartbeat", "progress", "drive_limit", "temp_assumed", "part_temp", "speed_sync"]
+role = "intent"
+owner = "cuprite (seven rows); hematite (part_temp); fluorite (speed_sync)"
+computed_from = "none"
+card = "COORD-REG-obligation"
+table = "A"
+
+[[kind]]
+schema = "Dynamics@1"
+names = ["dynamics"]
+role = "value"
+owner = "hematite, fluorite (pump), cuprite (composed)"
+computed_from = "required"
+card = "COORD-REG-dynamics"
+table = "A"
+
+[[kind]]
+schema = "Regmap@1"
+names = ["regmap"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "COORD-REG-regmap"
+table = "A"
+
+[[kind]]
+schema = "Interface@1"
+names = ["interface"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "COORD-REG-interface"
+table = "A"
+
+[[kind]]
+schema = "Body@1"
+names = ["body"]
+role = "value"
+owner = "hematite part subject / feldspar.cad"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "MassProps@1"
+names = ["mass_props"]
+role = "value"
+owner = "hematite / feldspar.mech"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "FeaResult@1"
+names = ["fea_result"]
+role = "value"
+owner = "hematite / feldspar.fea or a solver pack"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "TolResult@1"
+names = ["tol_result"]
+role = "value"
+owner = "hematite / feldspar.tol"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "Allocation@1"
+names = ["allocation"]
+role = "value"
+owner = "hematite / feldspar.alloc"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "Joint@1"
+names = ["joint"]
+role = "value"
+owner = "hematite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "Conductances@1"
+names = ["conductances"]
+role = "value"
+owner = "hematite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "MechIntent@1"
+names = ["mech_intent"]
+role = "value"
+owner = "hematite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "BoardMech@1"
+names = ["board_mech"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "CableMech@1"
+names = ["cable_mech"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "SystemMech@1"
+names = ["system_mech"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "InspectionPlan@1"
+names = ["inspection_plan"]
+role = "value"
+owner = "hematite"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "CapabilityProposal@1"
+names = ["capability_proposal"]
+role = "value"
+owner = "lithos identify --capability"
+computed_from = "required"
+card = "COORD-REG-hematite"
+table = "A"
+
+[[kind]]
+schema = "PropertyEnvelope@1"
+names = ["property_envelope"]
+role = "value"
+owner = "fluorite; producer feldspar.media.envelope"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "NetworkOp@1"
+names = ["network_op"]
+role = "value"
+owner = "fluorite; producer feldspar.network.op_point"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "CfdResult@1"
+names = ["cfd_result"]
+role = "value"
+owner = "fluorite; producer feldspar cfd(<pack>)"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "ThermalResult@1"
+names = ["thermal_result"]
+role = "value"
+owner = "fluorite"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "SurgeCases@1"
+names = ["surge_cases"]
+role = "value"
+owner = "fluorite"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "PressureEnvelope@1"
+names = ["pressure_envelope"]
+role = "value"
+owner = "fluorite"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "Instruments@1"
+names = ["instruments"]
+role = "value"
+owner = "fluorite"
+computed_from = "required"
+card = "COORD-REG-fluorite"
+table = "A"
+
+[[kind]]
+schema = "Ledger@1"
+names = ["ledger"]
+role = "gate"
+owner = "lithos CLI (check --release)"
+computed_from = "none"
+card = "COORD-RELEASE"
+table = "A"
+
+# CANON K8 rows outside table A, and table B (base kinds).
+
+[[kind]]
+schema = "BuildReport@1"
+names = ["build_report"]
+role = "value"
+owner = "every compiler, for its own build"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "K8"
+
+[[kind]]
+schema = "SimObligations@1"
+names = ["sim_obligations"]
+role = "value"
+owner = "quartzite, galena, cuprite, hematite, fluorite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "K8"
+
+[[kind]]
+schema = "Coverage@1"
+names = ["coverage"]
+role = "value"
+owner = "lithos-sim and the compiler"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "K8"
+
+[[kind]]
+schema = "Counterexample@1"
+names = ["counterexample"]
+role = "value"
+owner = "lithos-sim"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "BoardNetlist@1"
+names = ["board_netlist"]
+role = "value"
+owner = "cuprite elaboration"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "PinMap@1"
+names = ["pin_map"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Refdes@1"
+names = ["refdes"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "TestAccess@1"
+names = ["test_access"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "BringupPlan@1"
+names = ["bringup_plan"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "PcbIntent@1"
+names = ["pcb_intent"]
+role = "value"
+owner = "cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "PcbExtract@1"
+names = ["pcb_extract"]
+role = "value"
+owner = "a layout tool's extractor (producer)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "LayoutCheck@1"
+names = ["layout_check"]
+role = "value"
+owner = "a layout tool's extractor (producer)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "DcOp@1"
+names = ["dc_op"]
+role = "value"
+owner = "feldspar SPICE pack (feldspar-net)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "AcResult@1"
+names = ["ac_result"]
+role = "value"
+owner = "feldspar SPICE pack (feldspar-net)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "PartPick@1"
+names = ["part_pick"]
+role = "value"
+owner = "picker pack"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "RtlNetlist@1"
+names = ["rtl_netlist"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Sv@1"
+names = ["sv"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Constraints@1"
+names = ["constraints"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Memmap@1"
+names = ["memmap"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "FsmTable@1"
+names = ["fsm_table"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "IrqLines@1"
+names = ["irq_lines"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "ClockDemands@1"
+names = ["clock_demands"]
+role = "intent"
+owner = "galena"
+computed_from = "none"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "IoTiming@1"
+names = ["io_timing"]
+role = "intent"
+owner = "galena"
+computed_from = "none"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "StorageHistory@1"
+names = ["storage_history"]
+role = "value"
+owner = "quartzite (qz build --release)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "BusProto@1"
+names = ["bus_proto"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "DeviceModel@1"
+names = ["device_model"]
+role = "value"
+owner = "galena"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "SynthNetlist@1"
+names = ["synth_netlist"]
+role = "value"
+owner = "Yosys/nextpnr (producer) or a registered adapter"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "ImplResult@1"
+names = ["impl_result"]
+role = "value"
+owner = "Yosys/nextpnr (producer) or a registered adapter"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "SlackEstimatorFit@1"
+names = ["slack_estimator_fit"]
+role = "value"
+owner = "lithos identify (feldspar-stats fit)"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Gains@1"
+names = ["gains", "lyapunov"]
+role = "value"
+owner = "feldspar control pack (feldspar-lti); a hand file sealed with lithos seal"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Roots@1"
+names = ["roots"]
+role = "value"
+owner = "feldspar-lti or feldspar-sym"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "FilterCoeffs@1"
+names = ["filter_coeffs"]
+role = "value"
+owner = "feldspar"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "Source@1"
+names = ["generated_source"]
+role = "value"
+owner = "feldspar-sym"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "ElectrothermalOp@1"
+names = ["electrothermal_op"]
+role = "value"
+owner = "feldspar pack"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "SimImage@1"
+names = ["sim_image"]
+role = "value"
+owner = "quartzite, galena, cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "SimModel@1"
+names = ["sim_model"]
+role = "value"
+owner = "quartzite, galena, cuprite"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"
+
+[[kind]]
+schema = "BenchProcedure@1"
+names = ["bench_procedure"]
+role = "value"
+owner = "lithos CLI"
+computed_from = "required"
+card = "lithos 2.4.4 Table B"
+table = "B"

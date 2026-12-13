@@ -10,3 +10,14 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-diag = { path = "../regolith-diag" }
+regolith-hash = { path = "../regolith-hash" }
+regolith-num = { path = "../regolith-num" }
+regolith-store = { path = "../regolith-store" }
+toml = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -93,7 +93,7 @@
 | `Q08101 release_ladder_signoff_missing` | release variant without required ladder sign-off | error | 0 fact DB | 27.2, 28 | row |
 | `Q08102 release_debug_policy_missing` | release variant without a declared debug-protection policy | error | 0 fact DB | 26, 27.2 | row |
 | `Q08103 release_panic_step_missing` | panic-injection step missing | error | 0 fact DB | 23.3, 28 | row |
-| `Q08104 lock_level_invalid` | `.locked(level: n)` with `n` not 1 or 2 | error | 0 fact DB | 26 | row |
-| `Q08105 lock_step_missing` | release variant with `debug: .locked` and no `provision { lock: after bench }` entry, or a `.locked` policy whose `--release` build resolves to the default build | error | 0 fact DB | 26 | row |
+| `Q08104 lock_level_invalid` | `.locked(level: n)` with `n` not 1 or 2 | error, emitted from v0.5 | 0 fact DB | 26 | row |
+| `Q08105 lock_step_missing` | release variant with `debug: .locked` and no `provision { lock: after bench }` entry, or a `.locked` policy whose `--release` build resolves to the default build | error, emitted from v0.5 | 0 fact DB | 26 | row |
 
 Retired from this table (N14-Q149; 16.3: the board ERC rows are cuprite's): `Q03502 elec_push_pull_contention`, `Q03503 elec_open_drain_no_pull_up`, `Q03506 elec_net_over_pin_voltage`, `Q03507 elec_output_over_input_voltage`, `Q03508 elec_led_pin_current_exceeded`, `Q03509 elec_led_if_max_exceeded`, `Q03510 elec_port_current_exceeded`, `Q03515 elec_i2c_address_collision`, `Q03520 elec_adc_input_overvoltage`, `Q03521 elec_gate_drive_below_rating`, `Q03522 elec_gate_ringing`, `Q03524 elec_rail_droop`, `Q03525 elec_ldo_stability`, `Q03527 elec_rail_settle`, `Q07107 fact_fet_rds_on_rating_missing`, `Q07212 decision_net_parasitics_missing`; each successor is listed under Retired numbers in [00_intro_and_rules.md](00_intro_and_rules.md).
