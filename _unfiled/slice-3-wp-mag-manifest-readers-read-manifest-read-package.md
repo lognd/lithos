@@ -2,7 +2,7 @@
 id = "01M9R3AERASQAAMHMB0F9EQPAN"
 title = "Slice 3 WP-MAG: manifest readers read_manifest, read_package (rows 41, 101 to 103)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
