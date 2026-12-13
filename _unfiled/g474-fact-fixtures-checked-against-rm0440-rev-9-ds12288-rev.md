@@ -2,7 +2,7 @@
 id = "01M9QYD3YZABB1A0JE91GCJYXK"
 title = "G474 fact fixtures checked against RM0440 Rev 9, DS12288 Rev 6 and ARMv7-M ARM DDI0403E.e: timer PSC/ARR/CNT widths, ICSR.PENDSVCLR access, LSI band, per-fact provenance"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 points = 3
 reporter = "logandapp"
