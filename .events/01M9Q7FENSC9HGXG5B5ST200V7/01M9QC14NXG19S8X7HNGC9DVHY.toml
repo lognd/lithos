@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-13T09:34:03Z"
+digest = "d40829f155829b85cfdc93b678488adeb1e13066f0a3292c0b677dcef0887d66"
+head = "5ff49f23c1ea193e72ae2fe8030fd8815bddbf4c"
+provider = "file"
+ref = "docs/spec_review/ST200V7/ROWS.md"
+size = 11383
+status = "measured"
+at = "2026-12-13T09:34:03Z"
+actor = "logandapp"
+rev = 1
