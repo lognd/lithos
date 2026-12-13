@@ -7,9 +7,10 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T05:56:57Z"
-updated = "2026-12-13T05:56:57Z"
+updated = "2026-12-13T05:56:59Z"
 idempotency_key = "own-toolchain-respell"
-scope = ["docs/spec/**", "docs/notes/**", "conformance/**", "board_study/**", "docs/README.md", "tools/grammar/**"]
+labels = ["creates:docs/spec_review/PK3D574/**"]
+scope = ["docs/spec/**", "docs/notes/**", "conformance/**", "board_study/**", "docs/README.md", "tools/grammar/**", "docs/spec_review/PK3D574/**"]
 
 [[acceptance]]
 text = "Spec, corpus and cards use the own-toolchain spelling and the grammar gate passes over docs/spec and conformance"
