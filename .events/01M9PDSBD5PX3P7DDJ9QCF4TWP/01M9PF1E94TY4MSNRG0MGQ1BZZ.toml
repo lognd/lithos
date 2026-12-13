@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T01:07:24Z"
+digest = "d690d90b056083ab5eb6b38af3dbad60d5cc05c801b8025589b601e07848b445"
+exit_code = 0
+head = "2750d97c85dbc8c58e14c886316b1e5e481390fc"
+inline = """
+<worktree>\\tools\\grammar\\check_grammar.py:79: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\lithos\\\\R10204_x\\\\accept\\\\src\\\\main.qz' mode='r' encoding='utf-8'>\r
+  text = open(p, encoding='utf-8', errors='surrogateescape', newline='').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\lithos\\\\R10204_x\\\\expect.toml' mode='r' encoding='utf-8'>\r
+  toml = open(et, encoding='utf-8').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:79: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\lithos\\\\R10204_x\\\\refuse\\\\src\\\\main.qz' mode='r' encoding='utf-8'>\r
+  text = open(p, encoding='utf-8', errors='surrogateescape', newline='').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:79: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\lithos\\\\R10204_x\\\\refuse\\\\src\\\\other.gln' mode='r' encoding='utf-8'>\r
+  text = open(p, encoding='utf-8', errors='surrogateescape', newline='').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:79: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\quartzite\\\\Q20001_y\\\\refuse\\\\src\\\\main.qz' mode='r' encoding='utf-8'>\r
+  text = open(p, encoding='utf-8', errors='surrogateescape', newline='').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\quartzite\\\\Q20001_y\\\\expect.toml' mode='r' encoding='utf-8'>\r
+  toml = open(et, encoding='utf-8').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+<worktree>\\tools\\grammar\\check_grammar.py:79: ResourceWarning: unclosed file <_io.TextIOWrapper name='~\\\\AppData\\\\Local\\\\Temp\\\\tmp1_v0xzyx\\\\conformance\\\\quartzite\\\\_examples\\\\valid\\\\a.qzp' mode='r' encoding='utf-8'>\r
+  text = open(p, encoding='utf-8', errors='surrogateescape', newline='').read()\r
+ResourceWarning: Enable tracemalloc to get the object allocation traceback\r
+.\r
+----------------------------------------------------------------------\r
+Ran 1 test in 0.082s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -m unittest discover -s tools/grammar/tests -t tools/grammar/tests"
+size = 2661
+status = "measured"
+at = "2026-12-13T01:07:24Z"
+actor = "logandapp"
+rev = 1

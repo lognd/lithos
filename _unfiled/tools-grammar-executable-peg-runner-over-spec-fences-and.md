@@ -7,13 +7,13 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:45:31Z"
-updated = "2026-12-13T01:07:18Z"
+updated = "2026-12-13T01:07:24Z"
 labels = ["creates:tools/grammar/**", "creates:docs/spec_review/QCF4TWP/**"]
 scope = ["tools/README.md", "tools/grammar/**", "docs/spec_review/QCF4TWP/**", "tools/REPORT.md"]
 
 [[acceptance]]
 text = "tools/grammar: the imported strict PEG gate and the independent engine have passing unit tests (python -I unittest)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the gate runs over docs/spec and conformance and its results are in docs/spec_review/QCF4TWP/"
