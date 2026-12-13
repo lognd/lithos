@@ -7,13 +7,13 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T02:04:53Z"
-updated = "2026-12-13T02:22:55Z"
+updated = "2026-12-13T02:27:23Z"
 labels = ["creates:docs/spec_review/D5YA5NX/**"]
 scope = ["docs/spec/**", "docs/notes/open_questions.md", "docs/spec_review/D5YA5NX/**"]
 
 [[acceptance]]
 text = "Spec gates (python -I tools/gates.py docs/spec) pass and tools/grammar counts are no worse than before"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Every question in docs/notes/open_questions.md is decided with a DECISIONS row or left to Logan with a recommendation"
