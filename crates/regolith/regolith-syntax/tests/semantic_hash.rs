@@ -60,7 +60,7 @@ fn sources(field: &str) -> Vec<String> {
 /// over: `ddegF` has no row in `registry/units.tsv` or the unit table, and K's registry kind
 /// cell is `temperature (absolute; ..)`, so rule (3) names it `temperature`, not the vector's
 /// `temperature_absolute`.
-const KNOWN_GAPS: &[&str] = &["9ddegF", "1ddegF", "298.15K"];
+const KNOWN_GAPS: &[&str] = &[]; // ddegF and the K kind name closed by N14-L262
 
 #[test]
 fn vector_k7_01_byte_for_byte() {

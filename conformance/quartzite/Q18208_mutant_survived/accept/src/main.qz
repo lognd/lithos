@@ -1,0 +1,8 @@
+require i_bound: norm(i_dq) <= 30A observe [i_dq];
+suite safety { mutate: [limits, comparisons, constants], kill_min: 100% }    // the fixture's only test drives 10 A
+
+test t_overcurrent for esc runs [sim] {
+    duration 5ms;
+    drive refs.id: step(0A -> 30.1A, at: 1ms);
+    expect trip: fault after 1ms;
+}

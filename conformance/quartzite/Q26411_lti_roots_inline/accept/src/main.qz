@@ -1,0 +1,3 @@
+const h_s: tf<s> = 1 / (1 + s * 10ms);
+const h_z = h_s.to(z, .tustin(prewarp: none), ts: 1ms);
+require h_stable: h_z.stable();

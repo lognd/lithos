@@ -1,0 +1,3 @@
+fn gate(ok: bool) {
+    hardened if ok { }
+}

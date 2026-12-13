@@ -1,0 +1,5 @@
+error CfgError = BadHeader | Crc;
+fn fetch(b: u8) -> u8!CfgError;
+fn read(b: u8) -> u8 {
+    return match fetch(b) { ok(v) => v, error.BadHeader => 0, error.Crc => 0 };
+}

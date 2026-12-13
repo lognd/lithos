@@ -12,7 +12,8 @@ Fails (exit 1) on:
                             differential cases count (11.11 Coverage)
   role_path_missing         a path a role code's CODES row lists (`;`-joined) with no directory
   differential_required_missing  a v0 differential case of 11.11 (N14-L73) absent or a stub
-  stub_named_by_card        a stub case whose code a card stanza names
+  stub_named_by_card        a stub case whose code a card stanza names, unless that stanza itself says
+                            status = "stub" (the hematite v0.5 cards do; 11.11 does not say)
   unregistered_code         a case dir whose code is not an active registry row
   bad_case_name             not `<code>_<slug>` or `<code>_<slug>__<lower_snake qualifier>`
   dir_not_emitter           directory rules 1 and 2 (L6-D6): a product emitter lives under that product;
@@ -56,24 +57,31 @@ REQUIRED_DIFF = ('qz_g0c_rename', 'qz_g1_noclaims', 'gln_foc_noclaims', 'cup_esc
                  'hem_enclosure_noclaims', 'flu_loop_noclaims', 'tour_rename')
 EDITS = {'a', 'a_aliases', 'b', 'c', 'e'}
 CASE_NAME = re.compile(r'^([A-Z]\d{5})_([a-z0-9_]+?)(?:__([a-z0-9_]+))?$')
-NON_CASE = {'reports', 'hash', 'slice_bldc', 'differential'}
+# compare/, debt/, numeric/ are vector directories of the 11.11 layout, not cases.
+NON_CASE = {'reports', 'hash', 'compare', 'debt', 'numeric', 'slice_bldc', 'differential'}
 AT_RE = re.compile(r'^(.+):(\d+):(\d+)$')
 
 
 # frob:tests tools/tests/test_conformance_lint.py::ConformanceLint.test_differential_and_defect
 def card_codes(spec):
-    """Codes declared by toml blocks in the case cards."""
+    """Codes declared by toml blocks in the case cards, except blocks that declare themselves stubs."""
     codes = set()
     files = [f for f in L.walk_files(spec, ('.md',)) if os.path.basename(f) == 'CARDS.md']
     files.append(os.path.join(spec, 'lithos', '11_testing', '11_11_conformance_suite.md'))
     for f in files:
         if not os.path.isfile(f):
             continue
-        for _n, line, in_fence, tag in L.fence_lines(L.read_text(f)):
+        block, stubbed = set(), False
+        for _n, line, in_fence, tag in list(L.fence_lines(L.read_text(f))) + [(0, '', False, '')]:
             if in_fence and tag == 'toml':
                 m = re.match(r'\s*code\s*=\s*"([A-Z]\d{5})"', line)
                 if m:
-                    codes.add(m.group(1))
+                    block.add(m.group(1))
+                stubbed = stubbed or bool(re.match(r'\s*status\s*=\s*"stub"', line))
+            else:
+                if not stubbed:
+                    codes |= block
+                block, stubbed = set(), False
     return codes
 
 

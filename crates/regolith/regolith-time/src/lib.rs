@@ -1,19 +1,26 @@
-//! `regolith-time` (layer L1): `Instant`, `Ticks`, clock kinds, `ClockTree`, events, windows, waveform records.
+//! `regolith-time` (layer L3): `Instant`, `Ticks`, clock kinds, `ClockTree`, events, windows,
+//! masks, holds and waveform records.
 //!
-//! Specified by lithos 4.9 `time`, 4.10 and 14.4 (interface contract IC-TIME, task T31a); its
-//! edges are the rows of lithos 14.2.2. Toolchain 0.1.
+//! Specified by lithos 4.9 `time`, 4.10 and 14.4 (interface contract IC-TIME, task T31a; shapes
+//! of N14-L262); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
 //!
-//! A `range` argument is always the largest value of the counter (`2^N - 1` for an `N`-bit
-//! counter, `ARR` for an auto-reload one), so the modulus is `range + 1` and a 64-bit counter is
-//! expressible. Counts above `range` are reduced modulo it. Neither [`Instant`] nor [`Ticks`]
-//! implements `PartialOrd`: serial order (RFC 1982) is not transitive across the wrap.
+//! A `width` argument is the bit width of the clock's counter (quartzite 13.1), `1..=64`; the
+//! counter wraps at `2^width` and serial order is RFC 1982 over it. Counts at or above `2^width`
+//! are reduced modulo it. Neither [`Instant`] nor [`Ticks`] implements `PartialOrd`: serial
+//! order is not transitive across the wrap. Clock frequencies are [`Band<Hz>`]: a crystal's
+//! tolerance stays a named source through every derived clock.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::marker::PhantomData;
 
-use regolith_num::{Exact, Interval, NumError};
-use regolith_units::Unit;
+use regolith_num::{Exact, Interval};
+use regolith_uncertain::Band;
+use regolith_units::{Base, Dim, Unit};
+
+/// The quantity marker of a cyclic frequency (`Hz`, dimension `1/s`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Hz {}
 
 /// Whether a clock only moves forward or tells civil time (quartzite 13.1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -34,7 +41,7 @@ pub trait Clock: Copy + Eq + std::hash::Hash + fmt::Debug {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct EpochId(pub u64);
 
-/// A time refusal; [`TimeError::code`] is the diagnostic.
+/// A time refusal; [`TimeError::code`] is the diagnostic where the registry has one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TimeError {
     /// Instants of two epochs combined, in argument order.
@@ -44,13 +51,24 @@ pub enum TimeError {
         /// The second argument's epoch.
         right: EpochId,
     },
+    /// A counter width outside `1..=64`.
+    WidthOutOfRange {
+        /// The width given.
+        width: u8,
+    },
+    /// A mask window that does not open at or after the previous one closes.
+    MaskUnordered {
+        /// The offending window.
+        index: usize,
+    },
 }
 
 impl TimeError {
     /// The diagnostic code and slug.
-    pub fn code(&self) -> &'static str {
+    pub fn code(&self) -> Option<&'static str> {
         match self {
-            TimeError::EpochMismatch { .. } => "R25216 epoch_mismatch",
+            TimeError::EpochMismatch { .. } => Some("R25216 epoch_mismatch"),
+            TimeError::WidthOutOfRange { .. } | TimeError::MaskUnordered { .. } => None,
         }
     }
 
@@ -62,6 +80,7 @@ impl TimeError {
                 left: right,
                 right: left,
             },
+            other => other,
         }
     }
 }
@@ -71,10 +90,15 @@ impl fmt::Display for TimeError {
         match self {
             TimeError::EpochMismatch { left, right } => write!(
                 f,
-                "{}: instants of epoch {} and epoch {} combined",
-                self.code(),
-                left.0,
-                right.0
+                "R25216 epoch_mismatch: instants of epoch {} and epoch {} combined",
+                left.0, right.0
+            ),
+            TimeError::WidthOutOfRange { width } => {
+                write!(f, "counter width {width} is outside 1..=64")
+            }
+            TimeError::MaskUnordered { index } => write!(
+                f,
+                "mask window {index} opens before the previous window closes"
             ),
         }
     }
@@ -82,25 +106,24 @@ impl fmt::Display for TimeError {
 
 impl std::error::Error for TimeError {}
 
-fn modulus(range: u64) -> u128 {
-    u128::from(range) + 1
+/// `2^width - 1`.
+fn counter_max(width: u8) -> Result<u64, TimeError> {
+    match width {
+        64 => Ok(u64::MAX),
+        1..=63 => Ok((1u64 << width) - 1),
+        _ => Err(TimeError::WidthOutOfRange { width }),
+    }
 }
 
-fn reduce(x: u128, range: u64) -> u64 {
-    // The remainder is at most `range`, so the conversion cannot fail.
-    u64::try_from(x % modulus(range)).unwrap_or(range)
+/// `to - from` modulo `2^width`.
+fn wrapping_delta(from: u64, to: u64, width: u8) -> Result<u64, TimeError> {
+    Ok(to.wrapping_sub(from) & counter_max(width)?)
 }
 
-/// `to - from` modulo the counter.
-fn wrapping_delta(from: u64, to: u64, range: u64) -> u64 {
-    let m = modulus(range);
-    reduce(u128::from(to) % m + m - u128::from(from) % m, range)
-}
-
-/// RFC 1982: `a` precedes `b` iff `b - a` is in `1..=range / 2`.
-fn serial_before(a: u64, b: u64, range: u64) -> bool {
-    let d = wrapping_delta(a, b, range);
-    d != 0 && d <= range / 2
+/// RFC 1982: `a` precedes `b` iff `(b - a) mod 2^width` is in `1..=2^(width-1) - 1`.
+fn serial_before(a: u64, b: u64, width: u8) -> Result<bool, TimeError> {
+    let d = wrapping_delta(a, b, width)?;
+    Ok(d != 0 && d < 1u64 << (width - 1))
 }
 
 /// A duration or delta in ticks of clock `C`.
@@ -118,14 +141,20 @@ impl<C: Clock> Ticks<C> {
         self.0
     }
 
-    /// Serial-number order; correct only within half the counter range.
-    pub fn before(self, other: Self, range: u64) -> bool {
-        serial_before(self.0, other.0, range)
+    /// Serial-number order over a `width`-bit counter; correct only within half its range.
+    ///
+    /// # Errors
+    /// [`TimeError::WidthOutOfRange`].
+    pub fn before(self, other: Self, width: u8) -> Result<bool, TimeError> {
+        serial_before(self.0, other.0, width)
     }
 
-    /// `other.before(self)`.
-    pub fn after(self, other: Self, range: u64) -> bool {
-        serial_before(other.0, self.0, range)
+    /// `other.before(self, width)`.
+    ///
+    /// # Errors
+    /// [`TimeError::WidthOutOfRange`].
+    pub fn after(self, other: Self, width: u8) -> Result<bool, TimeError> {
+        serial_before(other.0, self.0, width)
     }
 }
 
@@ -170,146 +199,168 @@ impl<C: Clock> Instant<C> {
         }
     }
 
-    /// `self + d`, wrapping at `range`.
-    #[must_use]
-    pub fn wrapping_add(self, d: Ticks<C>, range: u64) -> Self {
-        let sum = u128::from(self.ticks) + u128::from(d.0);
-        Instant::new(reduce(sum, range), self.epoch)
+    /// `self + d`, wrapping at `2^width`.
+    ///
+    /// # Errors
+    /// [`TimeError::WidthOutOfRange`].
+    pub fn wrapping_add(self, d: Ticks<C>, width: u8) -> Result<Self, TimeError> {
+        let max = counter_max(width)?;
+        Ok(Instant::new(self.ticks.wrapping_add(d.0) & max, self.epoch))
     }
 
     /// `self - earlier`, wrapping: the ticks from `earlier` forward to `self`.
     ///
     /// # Errors
-    /// [`TimeError::EpochMismatch`] across epochs.
-    pub fn since(self, earlier: Self, range: u64) -> Result<Ticks<C>, TimeError> {
+    /// [`TimeError::EpochMismatch`] across epochs; [`TimeError::WidthOutOfRange`].
+    pub fn since(self, earlier: Self, width: u8) -> Result<Ticks<C>, TimeError> {
         self.same_epoch(earlier)?;
-        Ok(Ticks::new(wrapping_delta(earlier.ticks, self.ticks, range)))
+        Ok(Ticks::new(wrapping_delta(
+            earlier.ticks,
+            self.ticks,
+            width,
+        )?))
     }
 
     /// `|self - other|` the shorter way round (quartzite `a.dist(b)`).
     ///
     /// # Errors
-    /// [`TimeError::EpochMismatch`] across epochs.
-    pub fn dist(self, other: Self, range: u64) -> Result<Ticks<C>, TimeError> {
+    /// [`TimeError::EpochMismatch`] across epochs; [`TimeError::WidthOutOfRange`].
+    pub fn dist(self, other: Self, width: u8) -> Result<Ticks<C>, TimeError> {
         self.same_epoch(other)?;
-        let fwd = wrapping_delta(self.ticks, other.ticks, range);
-        let back = wrapping_delta(other.ticks, self.ticks, range);
+        let fwd = wrapping_delta(self.ticks, other.ticks, width)?;
+        let back = wrapping_delta(other.ticks, self.ticks, width)?;
         Ok(Ticks::new(fwd.min(back)))
     }
 }
 
-/// Whether `a` precedes `b` in serial-number order (RFC 1982).
+/// Whether `a` precedes `b` in serial-number order (RFC 1982) over a `width`-bit counter:
+/// `(b - a) mod 2^width` in `1..=2^(width-1) - 1`.
 ///
 /// Correct only while the two readings are less than half the counter range apart; false at
 /// equality and at exactly half the modulus.
 ///
 /// # Errors
-/// [`TimeError::EpochMismatch`] across epochs.
-pub fn before<C: Clock>(a: Instant<C>, b: Instant<C>, range: u64) -> Result<bool, TimeError> {
+/// [`TimeError::EpochMismatch`] across epochs; [`TimeError::WidthOutOfRange`].
+pub fn before<C: Clock>(a: Instant<C>, b: Instant<C>, width: u8) -> Result<bool, TimeError> {
     a.same_epoch(b)?;
-    Ok(serial_before(a.ticks, b.ticks, range))
+    serial_before(a.ticks, b.ticks, width)
 }
 
-/// `before(b, a, range)`.
+/// `before(b, a, width)`.
 ///
 /// # Errors
-/// [`TimeError::EpochMismatch`] across epochs.
-pub fn after<C: Clock>(a: Instant<C>, b: Instant<C>, range: u64) -> Result<bool, TimeError> {
-    before(b, a, range)
+/// As [`before`].
+pub fn after<C: Clock>(a: Instant<C>, b: Instant<C>, width: u8) -> Result<bool, TimeError> {
+    before(b, a, width)
 }
 
-/// The half-open span `[start, start + len)`.
+/// Something that happens at an instant, and the source it came from (quartzite 21.3).
+#[derive(Clone, Debug)]
+pub struct Event<C: Clock> {
+    /// When.
+    pub at: Instant<C>,
+    /// The emitting source. A `String` until `regolith-diag` defines `Symbol`.
+    pub source: String,
+}
+
+/// The half-open span `[open, close)` of one epoch; `open == close` is empty, and a window may
+/// cross the counter wrap.
 #[derive(Clone, Copy, Debug)]
 pub struct Window<C: Clock> {
-    start: Instant<C>,
-    len: Ticks<C>,
+    /// The first instant inside.
+    pub open: Instant<C>,
+    /// The first instant after.
+    pub close: Instant<C>,
 }
 
 impl<C: Clock> Window<C> {
-    /// `len` ticks from `start`.
-    pub fn new(start: Instant<C>, len: Ticks<C>) -> Self {
-        Window { start, len }
+    /// `[open, close)`.
+    ///
+    /// # Errors
+    /// [`TimeError::EpochMismatch`] when the two ends are of different epochs.
+    pub fn new(open: Instant<C>, close: Instant<C>) -> Result<Self, TimeError> {
+        open.same_epoch(close)?;
+        Ok(Window { open, close })
     }
 
-    /// The first instant inside.
-    pub fn start(&self) -> Instant<C> {
-        self.start
-    }
-
-    /// The length.
-    pub fn len(&self) -> Ticks<C> {
-        self.len
+    /// The ticks from `open` to `close`.
+    ///
+    /// # Errors
+    /// As [`Instant::since`].
+    pub fn len(&self, width: u8) -> Result<Ticks<C>, TimeError> {
+        self.close.since(self.open, width)
     }
 
     /// Whether the window holds no tick.
     pub fn is_empty(&self) -> bool {
-        self.len.0 == 0
+        self.open.ticks == self.close.ticks
     }
 
     /// Whether `t` is inside; total across the wrap (no half-range limit).
     ///
     /// # Errors
-    /// [`TimeError::EpochMismatch`] across epochs.
-    pub fn contains(&self, t: Instant<C>, range: u64) -> Result<bool, TimeError> {
-        Ok(t.since(self.start, range)?.0 < self.len.0)
+    /// As [`Instant::since`].
+    pub fn contains(&self, t: Instant<C>, width: u8) -> Result<bool, TimeError> {
+        Ok(t.since(self.open, width)?.0 < self.len(width)?.0)
     }
 }
 
-/// A set of masked windows.
+/// The instants at which a source's events are masked (quartzite 21.3 storm mask): windows of
+/// one epoch, ascending and disjoint.
 #[derive(Clone, Debug)]
 pub struct Mask<C: Clock> {
-    windows: Vec<Window<C>>,
+    /// The windows, ascending, disjoint.
+    pub windows: Vec<Window<C>>,
 }
 
 impl<C: Clock> Mask<C> {
-    /// The union of `windows`.
-    pub fn new(windows: Vec<Window<C>>) -> Self {
-        Mask { windows }
-    }
-
-    /// The windows as given.
-    pub fn windows(&self) -> &[Window<C>] {
-        &self.windows
+    /// A checked mask: each window opens at or after the previous one closes, measured
+    /// forward from the first window's open.
+    ///
+    /// # Errors
+    /// [`TimeError::EpochMismatch`] across epochs; [`TimeError::MaskUnordered`];
+    /// [`TimeError::WidthOutOfRange`].
+    pub fn new(windows: Vec<Window<C>>, width: u8) -> Result<Self, TimeError> {
+        if let Some(first) = windows.first() {
+            let origin = first.open;
+            let modulus = u128::from(counter_max(width)?) + 1;
+            let mut prev_close = 0u128;
+            for (i, w) in windows.iter().enumerate() {
+                let open = u128::from(w.open.since(origin, width)?.0);
+                prev_close = if i > 0 && open < prev_close {
+                    return Err(TimeError::MaskUnordered { index: i });
+                } else {
+                    open + u128::from(w.len(width)?.0)
+                };
+                // the last window must close before the counter comes round to the first
+                if prev_close > modulus {
+                    return Err(TimeError::MaskUnordered { index: i });
+                }
+            }
+        }
+        Ok(Mask { windows })
     }
 
     /// Whether any window contains `t`.
     ///
     /// # Errors
-    /// [`TimeError::EpochMismatch`] if any window is of another epoch than `t`.
-    pub fn masks(&self, t: Instant<C>, range: u64) -> Result<bool, TimeError> {
+    /// [`TimeError::EpochMismatch`] if a window is of another epoch than `t`.
+    pub fn masks(&self, t: Instant<C>, width: u8) -> Result<bool, TimeError> {
         self.windows
             .iter()
-            .try_fold(false, |hit, w| Ok(w.contains(t, range)? || hit))
+            .try_fold(false, |hit, w| Ok(w.contains(t, width)? || hit))
     }
 }
 
-/// The order of an event: the 64-bit master tick, then a sequence number (lithos 10.3).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct EventKey {
-    /// Master tick; ordered, it does not wrap.
-    pub tick: u64,
-    /// Tie break within one tick.
-    pub seq: u64,
-}
-
-/// Something that happens at a key.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Event<T> {
-    /// When.
-    pub key: EventKey,
-    /// What.
-    pub payload: T,
-}
-
-/// A root clock and its frequency with tolerance.
+/// A root clock and its frequency, a band whose tolerance sources are the crystal's.
 #[derive(Clone, Debug)]
 pub struct ClockSource {
     /// Unique name in the tree.
     pub name: String,
     /// Monotonic or wall.
     pub kind: ClockKind,
-    /// Frequency in hertz.
-    pub hz: Interval<Exact>,
+    /// The frequency.
+    pub hz: Band<Hz>,
 }
 
 /// A clock made from another by an exact ratio.
@@ -332,12 +383,43 @@ pub enum ClockTreeError {
     UnknownParent(String),
     /// A derived clock that descends from itself.
     Cycle(String),
-    /// A frequency or ratio that is not positive.
+    /// A frequency band or ratio that is not strictly positive.
     NonPositive(String),
+    /// A source band whose dimension is not `1/s`.
+    NotFrequency {
+        /// The source.
+        clock: String,
+        /// The dimension it has.
+        dim: Box<Dim>,
+    },
     /// A name that is not in the tree.
     UnknownClock(String),
-    /// The exact product failed.
-    Num(NumError),
+}
+
+fn hertz_dim() -> Dim {
+    Dim::base(Base::S).pow(-1, 1).expect("small exponent")
+}
+
+impl ClockTreeError {
+    /// The diagnostic code and slug, where the registry has one: a source that is not a
+    /// frequency is `R25314 angle_exponent_mismatch` when it differs from `Hz` only in the
+    /// angle exponent (`rad/s`), else `R25301 kind_mismatch`.
+    pub fn code(&self) -> Option<&'static str> {
+        match self {
+            ClockTreeError::NotFrequency { dim, .. } => {
+                let angle_only = dim.div(&hertz_dim()).is_some_and(|q| {
+                    let (n, d) = q.exponent(Base::Rad);
+                    n != 0 && Dim::base(Base::Rad).pow(n, d) == Some(q)
+                });
+                Some(if angle_only {
+                    "R25314 angle_exponent_mismatch"
+                } else {
+                    "R25301 kind_mismatch"
+                })
+            }
+            _ => None,
+        }
+    }
 }
 
 impl fmt::Display for ClockTreeError {
@@ -347,8 +429,12 @@ impl fmt::Display for ClockTreeError {
             ClockTreeError::UnknownParent(n) => write!(f, "parent clock `{n}` is not declared"),
             ClockTreeError::Cycle(n) => write!(f, "clock `{n}` descends from itself"),
             ClockTreeError::NonPositive(n) => write!(f, "clock `{n}` is not positive"),
+            ClockTreeError::NotFrequency { clock, dim } => write!(
+                f,
+                "{}: clock `{clock}` has dimension {dim:?}, not 1/s",
+                self.code().unwrap_or_default()
+            ),
             ClockTreeError::UnknownClock(n) => write!(f, "no clock `{n}`"),
-            ClockTreeError::Num(e) => write!(f, "clock rate: {e:?}"),
         }
     }
 }
@@ -366,7 +452,8 @@ impl ClockTree {
     /// A checked tree; the clocks may be listed in any order.
     ///
     /// # Errors
-    /// A duplicate name, an unknown parent, a cycle, or a non-positive frequency or ratio.
+    /// A duplicate name, an unknown parent, a cycle, a source band that is not a frequency or
+    /// whose `.wc` reaches zero, or a non-positive ratio.
     pub fn new(
         sources: Vec<ClockSource>,
         derived: Vec<DerivedClock>,
@@ -378,8 +465,16 @@ impl ClockTree {
                 return Err(ClockTreeError::Duplicate(name.clone()));
             }
         }
-        if let Some(s) = sources.iter().find(|s| s.hz.lo().signum() <= 0) {
-            return Err(ClockTreeError::NonPositive(s.name.clone()));
+        for s in &sources {
+            if s.hz.dim() != hertz_dim() {
+                return Err(ClockTreeError::NotFrequency {
+                    clock: s.name.clone(),
+                    dim: Box::new(s.hz.dim()),
+                });
+            }
+            if s.hz.wc().lo().signum() <= 0 {
+                return Err(ClockTreeError::NonPositive(s.name.clone()));
+            }
         }
         for d in &derived {
             if d.ratio.signum() <= 0 {
@@ -424,7 +519,9 @@ impl ClockTree {
         let mut at = name;
         let mut ratio = Exact::one();
         while let Some(d) = self.derived.iter().find(|d| d.name == at) {
-            ratio = ratio.checked_mul(&d.ratio).map_err(ClockTreeError::Num)?;
+            ratio = ratio
+                .checked_mul(&d.ratio)
+                .expect("an exact product of rationals");
             at = &d.parent;
         }
         let source = self.sources.iter().find(|s| s.name == at);
@@ -432,14 +529,14 @@ impl ClockTree {
         Ok((source, ratio))
     }
 
-    /// The frequency of `name` in hertz, source tolerance carried through the ratios.
+    /// The frequency of `name`: its source's band times the exact ratio product, so the
+    /// source's tolerance terms are kept (two clocks of one crystal cancel).
     ///
     /// # Errors
-    /// [`ClockTreeError::UnknownClock`], or [`ClockTreeError::Num`] from the exact product.
-    pub fn rate(&self, name: &str) -> Result<Interval<Exact>, ClockTreeError> {
+    /// [`ClockTreeError::UnknownClock`].
+    pub fn rate(&self, name: &str) -> Result<Band<Hz>, ClockTreeError> {
         let (source, ratio) = self.chain(name)?;
-        let mul = |x: &Exact| x.checked_mul(&ratio).map_err(ClockTreeError::Num);
-        Interval::new(mul(source.hz.lo())?, mul(source.hz.hi())?).map_err(ClockTreeError::Num)
+        Ok(source.hz.scale(&ratio))
     }
 
     /// The kind of `name`, that of its source.
@@ -448,22 +545,31 @@ impl ClockTree {
     }
 }
 
-/// One point of a waveform.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Sample {
-    /// Master tick.
-    pub tick: u64,
-    /// Magnitude in the record's unit.
-    pub value: Exact,
+/// How a sampled value holds between samples: the rate contract `hold:` (quartzite 20.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Hold {
+    /// Zero-order hold.
+    Zoh,
+    /// First-order hold.
+    Foh,
+    /// No hold: defined at the sample times only.
+    None,
 }
 
-/// Why samples are not a [`Waveform`].
+/// Why vectors are not a [`Waveform`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WaveformError {
-    /// The tick at `index` is not after the one before it.
+    /// The time at `index` is not after the one before it.
     NotIncreasing {
         /// The offending sample.
         index: usize,
+    },
+    /// `t` and `v` differ in length.
+    LengthMismatch {
+        /// `t.len()`.
+        t: usize,
+        /// `v.len()`.
+        v: usize,
     },
 }
 
@@ -473,52 +579,50 @@ impl fmt::Display for WaveformError {
             WaveformError::NotIncreasing { index } => {
                 write!(f, "sample {index} is not after its predecessor")
             }
+            WaveformError::LengthMismatch { t, v } => {
+                write!(f, "{t} times and {v} values")
+            }
         }
     }
 }
 
 impl std::error::Error for WaveformError {}
 
-/// A recorded signal: one unit, strictly increasing ticks.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// A recorded signal: times in seconds, strictly ascending; one enclosing interval per time in
+/// `unit`; the hold between samples.
+#[derive(Clone, Debug)]
 pub struct Waveform {
-    signal: String,
-    unit: Unit,
-    samples: Vec<Sample>,
+    /// Sample times in seconds, strictly ascending.
+    pub t: Vec<Exact>,
+    /// One value per time.
+    pub v: Vec<Interval<Exact>>,
+    /// The unit of every value.
+    pub unit: Unit,
+    /// The hold between samples.
+    pub hold: Hold,
 }
 
 impl Waveform {
     /// A checked record.
     ///
     /// # Errors
-    /// [`WaveformError::NotIncreasing`] on a repeated or earlier tick.
+    /// [`WaveformError::LengthMismatch`]; [`WaveformError::NotIncreasing`] on a repeated or
+    /// earlier time.
     pub fn new(
-        signal: String,
+        t: Vec<Exact>,
+        v: Vec<Interval<Exact>>,
         unit: Unit,
-        samples: Vec<Sample>,
+        hold: Hold,
     ) -> Result<Waveform, WaveformError> {
-        if let Some(i) = samples.windows(2).position(|w| w[1].tick <= w[0].tick) {
+        if t.len() != v.len() {
+            return Err(WaveformError::LengthMismatch {
+                t: t.len(),
+                v: v.len(),
+            });
+        }
+        if let Some(i) = t.windows(2).position(|w| w[1] <= w[0]) {
             return Err(WaveformError::NotIncreasing { index: i + 1 });
         }
-        Ok(Waveform {
-            signal,
-            unit,
-            samples,
-        })
-    }
-
-    /// The signal name.
-    pub fn signal(&self) -> &str {
-        &self.signal
-    }
-
-    /// The unit of every value.
-    pub fn unit(&self) -> &Unit {
-        &self.unit
-    }
-
-    /// The samples in tick order.
-    pub fn samples(&self) -> &[Sample] {
-        &self.samples
+        Ok(Waveform { t, v, unit, hold })
     }
 }

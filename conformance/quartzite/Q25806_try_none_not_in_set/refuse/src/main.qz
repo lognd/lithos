@@ -1,0 +1,6 @@
+error CfgError = BadHeader | Crc;
+fn lookup(b: u8) -> ?u8;
+fn read_cfg(b: u8) -> u8!CfgError {
+    let v = try lookup(b);
+    return v;
+}
