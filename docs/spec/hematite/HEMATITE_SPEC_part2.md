@@ -9,7 +9,7 @@ The forms `expr`, `quantity`, `signed_quantity`, `band`, `interval`, `number`, `
 
 ```
 file            := use_line* (material_decl | part_decl | assembly_decl)+      // a file-scope material or part is a definition (2.1); at least one assembly_decl
-use_line        := "use" subject_ref ["as" ident] ";"     // use cuprite:esc_a@r1.board_mech as pcb;  use std.tol.iso;  (a subject id always takes `as`; on a package path `lithos fmt` drops an `as` that repeats the last segment: lithos 3.6, U16)
+use_line        := "use" subject_ref ["as" ident] ["assumed"] ";"     // use cuprite:esc_a@r1.board_mech as pcb;  use std.tol.iso;  use shop.example.materials as mat assumed;  (`assumed` is required when the package origin is `.assumed` and refused otherwise: lithos 3.6, decision N14-L366; a subject id always takes `as`; on a package path `lithos fmt` drops an `as` that repeats the last segment: lithos 3.6, U16)
 assembly_decl   := "assembly" ident "{" boundary_decl asm_item* "}" [";"]
 boundary_decl   := "boundary" "{" boundary_entry ("," boundary_entry)* [","] "}"
 boundary_entry  := ident ":" (band | quantity | interval) "source" locator
@@ -246,7 +246,8 @@ Severity is `error` for every code; `H52501 characteristics_uncited` and `H52502
 | `H51502` | `position_without_drf` | "`position:` on `<datum>` has no `in <drf>`, or `<datum>` has no basic location. Write `dist(<d>): <v> basic` and `position: <z> <mod> in <part>.drf`." | hematite | v0 | 4.6 |
 | `H51503` | `part_root_frames_mixed` | "`<part>` roots datums in `frame.<a>` and `frame.<b>`. One root frame per part; relate the others by `dist` or `pos`." | hematite | v0 | 3.1 |
 | `H51601` | `material_row_split` | "`<part>` reads `<pkg@hash>.<row>` in hematite and `<pkg@hash>.<row2>` in `<fluorite carry>`. One record per part: name the same row." | kernel ledger join | v0.5 | 11.9 |
-| `H51701` | `out_of_plane_unmodelled` | "`<case>` has an out-of-plane component `<f>` on lug `<part>` and `method:` has no `transverse`. Add `+ transverse` and `transverse_efficiency: <band> source ..`." | hematite | v0 | 7.4 |
+| `H51701` | `out_of_plane_unmodelled` | "`<case>` has a component `<f>` along the face normal of lug `<part>` (or a moment at it). v0 has no lug bending mode and `transverse` does not cover it. Carry that component on another part." | hematite | v0 | 7.4 |
+| `H51702` | `in_plane_transverse_unmodelled` | "`<case>` has an in-plane component `<f>` across the axis of lug `<part>` and `method:` has no `transverse`. Add `+ transverse` and `transverse_efficiency: <band> source ..`." | hematite | v0 | 7.4 |
 | `H51801` | `datum_cycle` | "datum relations form a cycle: `<a> -> <b> -> .. -> <a>` (or a DRF of `<feature>` contains a datum the feature places). Point a relation at a datum outside the loop." | hematite | v0 | 3.2 |
 | `H51802` | `datum_overconstrained` | "`<datum>` fixes `<n>` degrees of freedom with `<relations>`; a `<kind>` has `<m>`. Drop `<last relation>`." | hematite | v0 | 3.2 |
 | `H51803` | `datum_underlocated` | "`<claim>` reads the absolute position of `<datum>` along `<axis>`, which its relations, body binding and mates leave under-located. Add `pos`, `pos_window`, `dist`, or a mate that places it. (Also raised for a primitive's reference or `from:` plane that has no side, section 3.3: add `normal:`.)" | hematite | v0 | 3.2, 3.3 |
@@ -331,7 +332,7 @@ All numbers are derived by hand from the stated bands under the rules of section
 No STEP file, no board, no heat path. Save as `first.hem` in a workspace made by `lithos init` (lithos 1.7) whose lock pins the three packages (`lithos update <package>`, then `lithos update <package> --verified-against "<licensed edition, who, date>"` for each tables package, so the lock records `verified_against` (section 12.2), lithos 10.1), and run `lithos check`.
 
 ```hematite
-use shop.example.materials as mat;     // material rows; origin .assumed, so each row read is one counted waiver
+use shop.example.materials as mat assumed;     // material rows; origin .assumed, so each row read is one counted waiver
 use shop.example.process as acme;      // what the shop's machines hold
 use std.tol.iso;                // ISO 286 class tables (H7, f7) and ISO 2768 general classes
 
@@ -384,7 +385,7 @@ waivers: 1 of 1 (mat.al_6061_t6_plate .assumed)
 ```
 
 Line by line.
-- `use .. as ..` pins three packages. The rows this file reads: `mat.al_6061_t6_plate` (a `Material@1` row: `cte`, `density`, strengths; the file narrows it with `condition`, `product_form`, `thickness`, `valid` and overrides two fields, each with `basis` and `source`); `acme.cnc_3axis` (operations `mill` IT10, `ream` IT7, `drill` IT10..=IT12) and `acme.cnc_lathe` (`turn` IT7); `iso` (`H7` and `f7` at 10mm; general class `m`).
+- `use .. as ..` pins three packages. `assumed` after the alias is required because `shop.example.materials` has origin `.assumed`: the import line shows the reader that this file reads counted-waiver rows (on a `.handbook` or `.vendor` package the word is refused). The rows this file reads: `mat.al_6061_t6_plate` (a `Material@1` row: `cte`, `density`, strengths; the file narrows it with `condition`, `product_form`, `thickness`, `valid` and overrides two fields, each with `basis` and `source`); `acme.cnc_3axis` (operations `mill` IT10, `ream` IT7, `drill` IT10..=IT12) and `acme.cnc_lathe` (`turn` IT7); `iso` (`H7` and `f7` at 10mm; general class `m`).
 - `boundary` is the environment: the temperature band the claims hold over and the temperature the dimensions are written at. Every entry has a `source`.
 - `policy { waivers: 1 }`: the material row is `.assumed`, so reading it is one counted waiver; that is also why every row prints `[assumed: authored]` (2.4).
 - `part brk`: three datums, then the body. `bottom` is the plane z = 0 with material above it (`normal: -z` points out of the material). `top` is 12mm above it, +/- 0.1mm. `bore` is an axis square to `bottom` at x 20, y 15, diameter `10mm +/- H7` (`10.000mm..=10.015mm`), reamed. The body is a 40 x 30 x 12 block standing on `bottom` (its corner at the frame origin) minus a cylinder along `bore` from `bottom` to `top`; the cylinder takes the bore's diameter. The 40 and 30 take the general tolerance (`+/- 0.3mm`, `+/- 0.2mm`); the 12 is the `top` relation and takes its `+/- 0.1mm`.
@@ -408,7 +409,7 @@ The board `sensor_board` (cuprite) authors, in its `mech { }` block, `thickness:
 Along x: `slot_l` | spacer 7.0 | standoff 7.3 | board 1.6 | slot_gap 0.30 | `slot_r` (slot 16.2); `relief_floor` is 4.0 beyond `slot_r`; `boss` is 13.9 from `slot_l`.
 
 ```hematite
-use shop.example.materials as mat;              // rows at origin .assumed (2 read: 2 waivers)
+use shop.example.materials as mat assumed;              // rows at origin .assumed (2 read: 2 waivers)
 use shop.example.process as acme;               // ream .shop_measured, mill and turn .handbook
 use std.tol.iso;                         // ISO 286 / ISO 2768 rows, origin .handbook
 use std.fasteners as fast;
@@ -514,7 +515,7 @@ sensor_mount.body.lug               bound                       datums bound 7/7
 sensor_mount.pin_fit.runs_free      proved [assumed: authored]  c.wc 0.0052mm..=0.0515mm  worst at temp_op=-40degC
 sensor_mount.pin_fit.not_sloppy     proved [assumed: authored]  c.wc 0.0052mm..=0.0515mm  worst at temp_op=85degC
 sensor_mount.pin_in_lug.kind        proved [assumed: authored]  Clearance: c_min 0.0052mm >= 0mm
-sensor_mount.gap.assembles          proved [assumed: authored]  statistical(3sigma)  wc -0.0946mm..=0.6942mm  stat 0.0845mm..=0.5152mm  yield 99.998%
+sensor_mount.gap.assembles          proved [assumed: authored]  statistical(3sigma)  wc -0.0946mm..=0.6942mm  stat 0.0845mm..=0.5152mm  yield 99.998% (centered, no shift)
                                                                 sens pcb.thickness 0.160mm, lug.slot_r 0.100mm, standoff 0.080mm, spacer 0.050mm  path sp_lug, so_sp, pcb_so
 sensor_mount.gap.rattle             proved [assumed: authored]  wc.hi 0.6942mm <= 0.75mm
 sensor_mount.head.head_clear        proved [assumed: authored]  wc.lo 3.806mm >= 3.55mm
@@ -542,7 +543,7 @@ Edits (each a conformance case):
 ### 15.2 Example (b): a lug static check with a ladder term
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 
@@ -598,13 +599,15 @@ hinge.lug_yield.positive  proved [assumed: authored]  method: net_section_tensio
 waivers: 1 of 1
 ```
 
-Derivation (section 7.4; `w.lo = 24.9mm`, `t.lo = 6.30mm`, `e.lo = 12.4mm`, `d = 10.000mm..=10.015mm`). Ultimate `F = 15kN`: net section `15000 / ((24.9 - 10.015) * 6.30) = 159.96MPa`, margin `290 / 159.96 - 1 = 0.813`; bearing `15000 / (10.0 * 6.30) = 238.10MPa`, margin `1.016`; shear-out `15000 / (2 * (12.4 - 5.0075) * 6.30) = 161.04MPa`, margin `186 / 161.04 - 1 = 0.155`. Limit `F = 10kN`: shear-out `107.36MPa`, margin `139 / 107.36 - 1 = 0.295`; net section 1.26; bearing 1.43. Sensitivities are `|dMargin/dx| * half-width`: `e` `0.1562 * 0.1`, `t` `0.1833 * 0.05`, `d` `0.0781 * 0.0075`. Debt: `(1 + 0.155) * 0.10 / 0.155 = 0.745`; `(1 + 0.295) * 0.10 / 0.295 = 0.439`. The open term sits outside the margin (section 9.3); its band is an authored fact like the `.assumed` material row, so the rows grade `assumed` (cause `authored`). A release `envelope { max_hil_debt: 0.5 }` refuses `lug_ult` until `bench(static_test)` closes the term or `e` is widened (`e = 13.5mm +/- 0.1mm`: shear-out margin 0.31, debt about 0.42). The frame `lug_l` rotates about `y`, so the `+y` load is in the lug's plane and no `transverse` mode is needed.
+Derivation (section 7.4; `w.lo = 24.9mm`, `t.lo = 6.30mm`, `e.lo = 12.4mm`, `d = 10.000mm..=10.015mm`). Ultimate `F = 15kN`: net section `15000 / ((24.9 - 10.015) * 6.30) = 159.96MPa`, margin `290 / 159.96 - 1 = 0.813`; bearing `15000 / (10.0 * 6.30) = 238.10MPa`, margin `1.016`; shear-out `15000 / (2 * (12.4 - 5.0075) * 6.30) = 161.04MPa`, margin `186 / 161.04 - 1 = 0.155`. Limit `F = 10kN`: shear-out `107.36MPa`, margin `139 / 107.36 - 1 = 0.295`; net section 1.26; bearing 1.43. Sensitivities are `|dMargin/dx| * half-width`: `e` `0.1562 * 0.1`, `t` `0.1833 * 0.05`, `d` `0.0781 * 0.0075`. Debt: `(1 + 0.155) * 0.10 / 0.155 = 0.745`; `(1 + 0.295) * 0.10 / 0.295 = 0.439`. The open term sits outside the margin (section 9.3); its band is an authored fact like the `.assumed` material row, so the rows grade `assumed` (cause `authored`). A release `envelope { max_hil_debt: 0.5 }` refuses `lug_ult` until `bench(static_test)` closes the term or `e` is widened (`e = 13.5mm +/- 0.1mm`: shear-out margin 0.31, debt about 0.42). Load resolution (7.4): `lug_l` is `base` turned about `y`, so `u_a` (`toward: +y`) is base `y`, the face normal `u_n` is base `z` and `u_t` is base `x`. The load is along `+y`: `F_axial = |f|`, `F_tr = 0`, `F_oop = 0`, and no `transverse` mode is needed.
 
 Edits:
 - `require positive: margin >= 0.0 at rss(3sigma);` on either check: `R25407 rss_on_hard_limit`.
 - The key `stress_concentration: 1.0..=1.25 source "peterson ch4"` on `lug_ult` instead of the term: margin `1.155 / 1.25 - 1 = -0.076`, refuted, no debt.
 - `valid: { temp: -50degC..=100degC }`: `R25901 outside_validity_domain` printing `-55degC`.
 - `factor: 1.5` without its source: `H51301 factor_without_source`.
+- `f: [3kN, 10kN, 0N] in frame.base`: base `x` is `u_t`, so `F_tr = 3kN` and both checks raise `H51702 in_plane_transverse_unmodelled`. Adding `+ transverse` and `transverse_efficiency: 0.70..=0.75 source "lug method chart, ultimate (illustrative)"` to `lug_ult`: `F_axial = 15kN`, `F_tr = 4.5kN`; `R_a = 161.04 / 186 = 0.8658` (shear-out), `R_tr = 4500 / (0.70 * 10.0 * 6.30 * 290) = 0.3519`; `0.8658^1.6 + 0.3519^1.6 = 0.7941 + 0.1880 = 0.9821`; margin `1 / 0.9821^0.625 - 1 = 0.011`, printed `0.01` (`transverse` governs; the axial modes alone would have printed 0.15).
+- `f: [0N, 10kN, 1kN] in frame.base`: base `z` is the face normal, `F_oop = 1kN`: `H51701 out_of_plane_unmodelled`, with or without `transverse`.
 - `yield_strength: 276MPa typ source "vendor sheet"`: `H50301 allowable_without_basis` on `lug_yield`.
 
 ### 15.3 Example (c): a late change on a load path
@@ -612,7 +615,7 @@ Edits:
 Modelled after the 1981 Hyatt Regency walkway change; NBSIR 82-2465 states the hanger change "essentially doubled the load" on the connection [B]. Two walkway box beams hang from the roof on one continuous rod; the box4 connection carries only the upper walkway.
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
@@ -690,7 +693,7 @@ walkway.box4_conn.positive   refuted   margin -0.45 (demand 288kN = 2 x 90kN x 1
 ### 15.4 Example (d): a late edit with stable identity
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 
@@ -776,7 +779,7 @@ The cuprite board `esc_a` (rev `r1`) authors its `mech { }` block; shown here wi
 The FETs stand on `mount_face`; the board's `far_face` sits on the enclosure bosses, and heat leaves each FET through the board's via array into a pedestal.
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
@@ -980,7 +983,7 @@ Edits (each a conformance case):
 The same board `esc_a@r1` (its `mech { }` block as in 15.5), on the same four bosses, under the same lid, with the same fastened and lid mates; the six pedestals are gone. The FET heat leaves through the board's via arrays into one gap pad sheet `pad` (the higher-conductivity grade of 15.1, `gap pad datasheet r2`) and a heatsink `sink` set into a window of the base floor: its flange rests on the inner floor (the wall contact), its core rises to the pad, and its fin envelope passes down through the window into outside air. A thermal `standoff` under the board joins the board to the floor through a gap pad interface. The assembly carries a `part_temp` row for the pad, proved by fluorite, and keeps its authored `boundary.temp_op` (CANON K45 admits both). hematite has no inheritance: the full assembly is written; every line not named above is the 15.5 line verbatim.
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
@@ -1232,7 +1235,7 @@ Edits (each a conformance case):
 ### 15.6 Example (f): rotor dynamics (the subject cuprite composes)
 
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 
