@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T11:36:03Z"
+digest = "980e754c046b15fd34c9073dc066901a3b6ad3a095852a63bc91fe774b43cd16"
+head = "d6dbed77e0a649768e8fe8c1d38febfdbcefb1f3"
+provider = "file"
+ref = "conformance/quartzite/_fixtures/g4/pwr_g4.qzp"
+size = 554
+status = "measured"
+at = "2026-12-13T11:36:03Z"
+actor = "logandapp"
+rev = 1
