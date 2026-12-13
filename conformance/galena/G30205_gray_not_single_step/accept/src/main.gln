@@ -1,0 +1,5 @@
+module m(wr: u3, burst: u3, we: bool, q: out gray<4> at cap) on sys {
+    state p: gray<4> = gray.encode(0); if we { p = p.next(); }
+    let s = gray_sync#(stages: 2, dst: cap)(p, reset: dst);
+    q = s;
+}
