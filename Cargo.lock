@@ -242,8 +242,10 @@ dependencies = [
 name = "quartzite-mid"
 version = "0.1.0"
 dependencies = [
+ "quartzite-corpus",
  "quartzite-front",
  "quartzite-lir",
+ "regolith-carry",
  "regolith-diag",
 ]
 
