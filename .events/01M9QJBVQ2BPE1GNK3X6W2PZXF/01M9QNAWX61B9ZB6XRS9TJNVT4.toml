@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-13T12:16:40Z"
+digest = "de65560c271ade5b379a3ddebfc1777c3b5e29790078397d14ffcceda07f6ffe"
+exit_code = 0
+head = "0613fcff3a83fdf6f5d8d7715b4b4119b61b271f"
+inline = """
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+"""
+passed = true
+provider = "command"
+ref = "cargo test -q -p quartzite-front --test board --test freeze"
+size = 234
+status = "measured"
+at = "2026-12-13T12:16:40Z"
+actor = "logandapp"
+rev = 1

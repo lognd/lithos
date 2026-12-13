@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T11:24:46Z"
-updated = "2026-12-13T12:16:39Z"
+updated = "2026-12-13T12:16:40Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/board.rs"]
 scope = ["crates/regolith/regolith-tir/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-front/Cargo.toml", "crates/quartzite/quartzite-front/tests/freeze.rs", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "Cargo.lock", "docs/spec/DECISIONS.md"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the sealed sensor_board rev b carry and the g4 facts, when bind_board binds alias board, then board.led is u2.pa5 on gpioa bit 5, gpio.out, active high, safe low (row 82)"
-bound = false
+bound = true
 +++
 
 WP-F1 of docs/notes/slice2_plan.md section 8. Rows 81, 82.
