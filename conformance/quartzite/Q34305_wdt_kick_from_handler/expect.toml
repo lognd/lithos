@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34305"
+slug = "wdt_kick_from_handler"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:26"
+message_contains = ["on_edge", "leaf"]
+witness = {}
+[accept]
+allow = []

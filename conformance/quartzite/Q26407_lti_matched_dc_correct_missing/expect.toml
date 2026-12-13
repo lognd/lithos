@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26407"
+slug = "lti_matched_dc_correct_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["dc_correct"]
+witness = {}
+[accept]
+allow = []

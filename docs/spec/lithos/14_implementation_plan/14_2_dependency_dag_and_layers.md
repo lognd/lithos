@@ -36,7 +36,7 @@ The table is exhaustive: a normal or build dependency between workspace crates t
 | `regolith-uncertain` | num, units, hash, diag |
 | `regolith-syntax` | units, hash, diag |
 | `regolith-store` | hash, diag |
-| `regolith-rng` | hash |
+| `regolith-rng` | num, hash |
 | `regolith-structured` | num, units, uncertain, diag |
 | `regolith-records` | num, units, uncertain, diag |
 | `regolith-time` | num, units, uncertain, diag |

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34014"
+slug = "effect_sleeps_in_budgeted_task"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["sleeps", "await"]
+witness = {}
+[accept]
+allow = []

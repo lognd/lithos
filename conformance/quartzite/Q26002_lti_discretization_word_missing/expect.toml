@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26002"
+slug = "lti_discretization_word_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["h_s"]
+witness = {}
+[accept]
+allow = []

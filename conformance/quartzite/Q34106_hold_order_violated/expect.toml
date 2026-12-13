@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34106"
+slug = "hold_order_violated"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:26"
+message_contains = ["a", "b"]
+witness = {}
+[accept]
+allow = []
