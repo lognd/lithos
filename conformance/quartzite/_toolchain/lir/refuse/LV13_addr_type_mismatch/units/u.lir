@@ -1,0 +1,11 @@
+lir 1
+unit u context main
+space mem bits 32
+data @x mem rodata default align 4 = 00000000
+fn @f() -> void {
+b0():
+    v0: i16 = addr @x
+    ret
+}
+span @f b0.0 u.qz:1:5
+span @f b0.1 u.qz:2:5

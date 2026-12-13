@@ -1,0 +1,16 @@
+[package]
+name = "quartzite-emu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }

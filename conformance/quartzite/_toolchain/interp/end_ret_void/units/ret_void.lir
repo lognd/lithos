@@ -1,0 +1,10 @@
+lir 1
+unit ret_void context main
+space mem bits 32
+fn @f() -> void {
+b0():
+    wait
+    ret
+}
+span @f b0.0 ret_void.qz:1:5
+span @f b0.1 ret_void.qz:2:5

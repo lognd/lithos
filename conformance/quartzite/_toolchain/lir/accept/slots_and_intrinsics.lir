@@ -1,0 +1,81 @@
+lir 1
+unit slots_and_intrinsics context main
+space mem bits 32 stack
+space io bits 16
+fn @fill(v0: i32) -> void {
+b0():
+    v1: i32 = iconst 7
+    store mem plain v0, v1
+    ret
+}
+fn @user() -> i32 {
+slot s0 4 align 4
+slot s1 8 align 8
+b0():
+    v0: i32 = slot_addr s0
+    call @fill(v0)
+    v1: i32 = load mem plain v0
+    v2: i32 = slot_addr s1
+    v3: i32 = iconst 4
+    v4: i32 = add.wrap v2, v3
+    store mem plain v4, v1
+    v5: i32 = load mem plain v4
+    ret v5
+}
+fn @get42() -> i32 {
+b0():
+    v0: i32 = iconst 42
+    ret v0
+}
+fn @dispatch(v0: i32) -> i32 {
+b0():
+    v1: i32 = call_set [@user, @get42] v0() miss #3
+    ret v1
+}
+fn @critical() -> void {
+b0():
+    v0: i32 = mask_raise 2
+    barrier
+    jump b1(v0)
+b1(v1: i32):
+    mask_restore v1
+    v2: i16 = iconst 4096
+    v3: i8 = load io volatile v2
+    store io mmio1 v2, v3
+    ret
+}
+fn @idle() -> void noreturn {
+b0():
+    jump b1()
+b1():
+    wait
+    jump b1()
+}
+bound @idle b1 unbounded
+span @fill b0.0 slots_and_intrinsics.qz:1:5
+span @fill b0.1 slots_and_intrinsics.qz:2:5
+span @fill b0.2 slots_and_intrinsics.qz:3:5
+span @user b0.0 slots_and_intrinsics.qz:4:5
+span @user b0.1 slots_and_intrinsics.qz:5:5
+span @user b0.2 slots_and_intrinsics.qz:6:5
+span @user b0.3 slots_and_intrinsics.qz:7:5
+span @user b0.4 slots_and_intrinsics.qz:8:5
+span @user b0.5 slots_and_intrinsics.qz:9:5
+span @user b0.6 slots_and_intrinsics.qz:10:5
+span @user b0.7 slots_and_intrinsics.qz:11:5
+span @user b0.8 slots_and_intrinsics.qz:12:5
+span @get42 b0.0 slots_and_intrinsics.qz:13:5
+span @get42 b0.1 slots_and_intrinsics.qz:14:5
+span @dispatch b0.0 slots_and_intrinsics.qz:15:5
+span @dispatch b0.1 slots_and_intrinsics.qz:16:5
+span @critical b0.0 slots_and_intrinsics.qz:17:5
+span @critical b0.1 slots_and_intrinsics.qz:18:5
+span @critical b0.2 slots_and_intrinsics.qz:19:5
+span @critical b1.0 slots_and_intrinsics.qz:20:5
+span @critical b1.1 slots_and_intrinsics.qz:21:5
+span @critical b1.2 slots_and_intrinsics.qz:22:5
+span @critical b1.3 slots_and_intrinsics.qz:23:5
+span @critical b1.4 slots_and_intrinsics.qz:24:5
+span @idle b0.0 slots_and_intrinsics.qz:25:5
+span @idle b1.0 slots_and_intrinsics.qz:26:5
+span @idle b1.1 slots_and_intrinsics.qz:27:5

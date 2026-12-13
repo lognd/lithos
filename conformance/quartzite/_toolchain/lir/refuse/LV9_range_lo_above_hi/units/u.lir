@@ -1,0 +1,9 @@
+lir 1
+unit u context main
+space mem bits 32
+fn @f(v0: i32) -> i32 {
+b0():
+    ret v0
+}
+range @f v0 5..=1
+span @f b0.0 u.qz:1:5

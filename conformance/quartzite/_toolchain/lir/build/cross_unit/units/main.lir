@@ -1,0 +1,21 @@
+lir 1
+unit main context main
+space mem bits 32
+data @ptr mem rodata default align 4 = addr @base
+fn @run() -> void noreturn {
+b0():
+    jump b1()
+b1():
+    v0: i32 = iconst 1
+    v1: i32 = call @add_base(v0)
+    v2: i32 = iconst 1207960596
+    store mem mmio1 v2, v1
+    jump b1()
+}
+bound @run b1 unbounded
+span @run b0.0 main.qz:1:5
+span @run b1.0 main.qz:2:5
+span @run b1.1 main.qz:3:5
+span @run b1.2 main.qz:4:5
+span @run b1.3 main.qz:5:5
+span @run b1.4 main.qz:6:5

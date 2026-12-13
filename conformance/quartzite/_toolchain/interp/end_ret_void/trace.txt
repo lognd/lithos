@@ -1,0 +1,2 @@
+intrinsic wait
+end ret

@@ -1,0 +1,13 @@
+lir 1
+unit u context main
+space mem bits 32
+data @k mem rodata default align 1 = 0A
+fn @f(v0: i32) -> i32 {
+b0():
+    v1: i32 = iconst 7
+    v2: i32 = add.wrap v0, v1
+    ret v2
+}
+span @f b0.0 u.qz:1:5
+span @f b0.1 u.qz:2:5
+span @f b0.2 u.qz:3:5

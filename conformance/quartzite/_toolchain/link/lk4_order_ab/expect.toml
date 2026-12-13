@@ -1,0 +1,14 @@
+not_placed = []
+
+[symbols]
+vectors = "0x08000000"
+zeta = "0x08000009"
+alpha = "0x08000011"
+reset = "0x08000015"
+table = "0x08000020"
+counter = "0x20000000"
+buf = "0x20000004"
+
+[extents]
+"sram.data" = { lo = "0x20000000", hi = "0x20000004", load = "0x08000024" }
+"sram.bss" = { lo = "0x20000004", hi = "0x20000014" }

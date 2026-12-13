@@ -1,0 +1,5 @@
+intrinsic mask_raise 3
+intrinsic barrier
+intrinsic mask_restore
+access volatile load mem 0x20000000 32 0x00000007
+end ret 0x0000002a

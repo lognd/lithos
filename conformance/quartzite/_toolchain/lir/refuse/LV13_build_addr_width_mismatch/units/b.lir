@@ -1,0 +1,4 @@
+lir 1
+unit b context main
+space io bits 16
+data @x io rodata default align 2 = 0000

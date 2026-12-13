@@ -3,9 +3,10 @@ Status: current
 
 Up: [agent brief](agent_brief.md). Ticket ~MMMJC63 rewrote this plan after the r4 design review
 ([FINDINGS.md](../spec_review/MMMJC63/FINDINGS.md), [ROWS.md](../spec_review/MMMJC63/ROWS.md)); the first
-version was ticket ~X0D7M2F. Derived from the V-model (`design/requirements.grmb`), the use cases
+version was ticket ~X0D7M2F. Ticket ~ST200V7 wrote the stubs, the corpus and the red tests of slice 1 and decided the
+gaps their writers found ([ROWS.md](../spec_review/ST200V7/ROWS.md), N14-Q235 to N14-Q239, N14-L409). Derived from the V-model (`design/requirements.grmb`), the use cases
 (`design/usecases/*.grmb`) and the toolchain code model (`design/toolchain.grmb`). Spec: quartzite 29.5
-(rules LV1 to LV15, LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN6, MC1 to MC4; forms in 29.5.7), lithos
+(rules LV1 to LV15, LI1 to LI7, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4; forms in 29.5.7), lithos
 14.4 (IC-LIR, IC-OBJ), 4.10 (IC-SOLVE), 14.3 (T19 to T24, T30), 14.5 (slice outputs). No code was written
 and nothing below was run.
 

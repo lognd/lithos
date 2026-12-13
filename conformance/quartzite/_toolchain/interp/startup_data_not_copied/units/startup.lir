@@ -1,0 +1,41 @@
+lir 1
+unit startup context boot
+space mem bits 32 stack
+data @vectors mem rodata default vectors align 4 = addr @__lk.stack.hi, addr @reset
+fn @reset() -> void noreturn {
+b0():
+    v0: i32 = addr @__lk.sram.bss.lo
+    jump b1(v0)
+b1(v1: i32):
+    v2: i32 = addr @__lk.sram.bss.hi
+    v3: i1 = icmp.ult v1, v2
+    br v3, b2(), b3()
+b2():
+    v4: i32 = iconst 0
+    store mem plain v1, v4
+    v5: i32 = iconst 4
+    v6: i32 = add.wrap v1, v5
+    jump b1(v6)
+b3():
+    call @main()
+    jump b4()
+b4():
+    wait
+    jump b4()
+}
+bound @reset b1 extent sram.bss 4
+bound @reset b4 unbounded
+span @reset b0.0 generated(startup)
+span @reset b0.1 generated(startup)
+span @reset b1.0 generated(startup)
+span @reset b1.1 generated(startup)
+span @reset b1.2 generated(startup)
+span @reset b2.0 generated(startup)
+span @reset b2.1 generated(startup)
+span @reset b2.2 generated(startup)
+span @reset b2.3 generated(startup)
+span @reset b2.4 generated(startup)
+span @reset b3.0 generated(startup)
+span @reset b3.1 generated(startup)
+span @reset b4.0 generated(startup)
+span @reset b4.1 generated(startup)

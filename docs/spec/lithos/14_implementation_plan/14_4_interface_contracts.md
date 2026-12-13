@@ -135,7 +135,7 @@ pub fn package_row(r: &Resolution, pkg: &str, row: &str) -> Result<RowRef, Diagn
 Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
 
 ### IC-LIR (`quartzite-lir`, T23 stage S1)
-Purpose: `LIR@1`, what stage 6 hands to a backend: the unit type, the canonical text, the verifier, the reference interpreter. Semantics, rule ids and the text grammar: [quartzite 29.5.1 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405 (the crate), N14-Q223, N14-Q224, N14-Q230, N14-Q231. Dependencies: `regolith-diag` (`Symbol`) only; `quartzite-mid` produces `LirUnit` values and depends on this crate, never the reverse.
+Purpose: `LIR@1`, what stage 6 hands to a backend: the unit type, the canonical text, the verifier, the reference interpreter. Semantics, rule ids and the text grammar: [quartzite 29.5.1 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405 (the crate), N14-L409, N14-Q223, N14-Q224, N14-Q230, N14-Q231, N14-Q235. Dependencies: `regolith-diag` (`Symbol`) only; `quartzite-mid` produces `LirUnit` values and depends on this crate, never the reverse.
 ```rust
 pub struct LirUnit { pub name: Symbol, pub context: Symbol, pub spaces: Vec<LirSpace>, pub data: Vec<LirData>,
                      pub fns: Vec<LirFn>, pub bounds: Vec<BoundRow>, pub ranges: Vec<RangeRow>,
@@ -180,10 +180,10 @@ pub fn print_trace(t: &LirTrace) -> Vec<u8>;                                    
 pub struct ScriptWorld { /* loads, foreign calls: the `script` and `[[foreign]]` of a corpus case */ }
 impl ScriptWorld { pub fn new(loads: Vec<u64>, foreign: Vec<ForeignCall>) -> ScriptWorld; }
 ```
-`LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
+`LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. An operation that can trap holds its `site` (29.5.1 Trap sites, N14-L409). A `ForeignSym` has `space_bits` 32 in this edition (29.5.1). Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
 
 ### IC-OBJ (`quartzite-obj`, `quartzite-mc`, `quartzite-native`, `quartzite-link`, `quartzite-rt`, `quartzite-emit`, `qz`; T23 stage S2)
-Purpose: `Obj@1`, what a backend hands to the linker; the image and its annotation, what stage 9 reads; the instruction table all three share. Semantics and rule ids: [quartzite 29.5.2 to 29.5.5 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405, N14-Q225, N14-Q226, N14-Q229, N14-Q231, N14-Q232.
+Purpose: `Obj@1`, what a backend hands to the linker; the image and its annotation, what stage 9 reads; the instruction table all three share. Semantics and rule ids: [quartzite 29.5.2 to 29.5.5 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405, N14-L409, N14-Q225, N14-Q226, N14-Q229, N14-Q231, N14-Q232, N14-Q236 to N14-Q239.
 ```rust
 // quartzite-mc: the instruction tables (29.5.4)
 pub struct McTable { /* rows: name, operand fields with ranges, word patterns, cycle row and its `source`, relocation kinds, pad bytes, veneer */ }
@@ -216,7 +216,7 @@ pub trait Backend {
     fn id(&self) -> Symbol;                                                       // `native(<arch>)` or `cc(<pin>)`
     fn lower(&self, build: &VerifiedBuild<'_>, unit: &LirUnit, table: &McTable) -> Result<Obj, BackendDefect>;   // OB1 to OB7
 }
-pub fn native_thumb() -> impl Backend;
+pub fn native_thumb() -> impl Backend;                                           // slice 1: id `native(thumbv7em)`, Obj.arch `thumbv7em` (29.5.2)
 
 // quartzite-link: stage 8
 pub struct RegionTable { pub arch: Symbol, pub regions: Vec<Region>, pub place: BTreeMap<Symbol, Symbol>,
@@ -232,14 +232,15 @@ pub enum InitStep { Zero { region: Symbol }, Copy { region: Symbol } }
 pub enum Idle { Wait, Spin }
 pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub init: Vec<InitStep>,
                          pub entry: Symbol, pub idle: Idle }
-pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                              // plain LIR@1; passes verify_all like any unit
+pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                              // plain LIR@1; passes verify_all like any unit; how the spec is read: 29.5.5
 
 // quartzite-emit: stage 9
 pub enum An3 { Undecodable, BranchLeavesRow, TargetNotAStart, EndMismatch, IndirectBranch, PoolLoadOutsidePool, BranchIntoPoolOrPad }
 pub enum An6 { LoopWithoutBound, Irreducible, BoundOnNonLoop }
+pub enum An7 { HashMismatch, NotElf }
 pub enum VerifyDefect { AN2 { addr: u64 }, AN3 { addr: u64, why: An3 }, AN4 { func: Symbol, read: u32, stated: u32 },
-                        AN6 { func: Symbol, why: An6 } }
-pub struct VerifiedImage { pub trusted_rows: Vec<Symbol> }                        // AN5: what a grade line must name
+                        AN6 { func: Symbol, why: An6 }, AN7 { why: An7 } }   // AN7 is the only defect of its run
+pub struct VerifiedImage { pub trusted_rows: Vec<Symbol> }                        // AN5: what a grade line must name, spelled as AN5 says
 pub fn verify_image(elf: &[u8], ann: &Annotation, table: &McTable) -> Result<VerifiedImage, Vec<VerifyDefect>>;   // takes no Obj and no backend id (AN1)
 
 // qz (library half of the driver): the seam the build tests call in process

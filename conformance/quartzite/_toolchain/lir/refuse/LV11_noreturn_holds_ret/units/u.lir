@@ -1,0 +1,8 @@
+lir 1
+unit u context main
+space mem bits 32
+fn @f() -> void noreturn {
+b0():
+    ret
+}
+span @f b0.0 u.qz:1:5

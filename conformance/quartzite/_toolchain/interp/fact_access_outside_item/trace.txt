@@ -1,0 +1,2 @@
+access volatile load mem 0x48000410 32 0x00000005
+end fact_violated(access_outside_item)

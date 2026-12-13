@@ -1,0 +1,12 @@
+lir 1
+unit a context main
+space mem bits 32
+fn @f() -> void {
+b0():
+    v0: i32 = iconst 1
+    call @g(v0)
+    ret
+}
+span @f b0.0 a.qz:1:5
+span @f b0.1 a.qz:2:5
+span @f b0.2 a.qz:3:5

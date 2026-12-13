@@ -117,6 +117,11 @@ the default is "no change", and says "open" elsewhere. T8 was added by ticket ~M
 | D6 | where IC-LIR and IC-OBJ live; their signatures | `quartzite-lir`, `quartzite-obj`; Rust blocks in lithos 14.4 | N14-L405 |
 | D7 | IC-SOLVE signatures | block in lithos 4.10 | N14-L406 |
 | D8 | toolchain corpus home and case forms | `conformance/quartzite/_toolchain/` | N14-L407 |
+| D9 | startup unit identity, one `@` name space, the unit a whole-build refusal names, trap sites, LV7 against LV10, `space_bits` (ticket ~ST200V7) | unit named `startup`; names defined once (LV13); `site #<n>` on every trapping operation | N14-Q235 |
+| D10 | `Obj@1` offset base, bound row, `end` kinds, `arch` (ticket ~ST200V7) | offsets from the function's section; bound on the block's first row; `thumbv7em` | N14-Q236 |
+| D11 | `mc` operand values, Thumb relocation kinds and pad (ticket ~ST200V7) | encoding field values, unscaled; `abs32`, `bl`; `nop` pad | N14-Q237 |
+| D12 | stage 9 defect granularity, image form, trusted row names (ticket ~ST200V7) | one defect per run, instruction or function; new AN7; no cascade into AN4, AN6 | N14-Q238, N14-L409 |
+| D13 | how `StartupSpec` is read; what the emulator prints (ticket ~ST200V7) | first vector slot names the generated reset function; `entry` is called after init | N14-Q239 |
 
 ### C. Examples
 

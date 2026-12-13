@@ -1,0 +1,10 @@
+lir 1
+unit b context main
+space mem bits 32
+fn @f() -> void {
+b0():
+    call @idle()
+    ret
+}
+span @f b0.0 b.qz:1:5
+span @f b0.1 b.qz:2:5

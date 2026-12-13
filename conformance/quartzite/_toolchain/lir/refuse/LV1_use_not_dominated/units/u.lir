@@ -1,0 +1,16 @@
+lir 1
+unit u context main
+space mem bits 32
+fn @f(v0: i1) -> i32 {
+b0():
+    br v0, b1(), b2()
+b1():
+    v1: i32 = iconst 1
+    jump b2()
+b2():
+    ret v1
+}
+span @f b0.0 u.qz:1:5
+span @f b1.0 u.qz:2:5
+span @f b1.1 u.qz:3:5
+span @f b2.0 u.qz:4:5

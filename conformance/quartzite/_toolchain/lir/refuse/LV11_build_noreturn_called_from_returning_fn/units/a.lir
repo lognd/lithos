@@ -1,0 +1,14 @@
+lir 1
+unit a context main
+space mem bits 32
+fn @idle() -> void noreturn {
+b0():
+    jump b1()
+b1():
+    wait
+    jump b1()
+}
+bound @idle b1 unbounded
+span @idle b0.0 a.qz:1:5
+span @idle b1.0 a.qz:2:5
+span @idle b1.1 a.qz:3:5

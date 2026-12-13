@@ -8,7 +8,7 @@ part of lithos;
 /// N14-Q221: no external compiler, assembler or linker); every step is bound to its node (`in node`), the build and
 /// flash steps to the member nodes of design/toolchain.grmb, so SYS015 checks each hop against the 29.5 flows. Cross-system requires (prove_board_rows needs cuprite author_board) are MDL031 in grimble
 /// 0.533.4, so that dependency is prose only. Ticket ~MMMJC63: the `LIR@1` verifier is its own step and node
-/// (`toolchain.lir`, `quartzite-lir`, N14-L405); rule ids current to LV15, OB7, LK8, AN6.
+/// (`toolchain.lir`, `quartzite-lir`, N14-L405); rule ids current to LV15, OB7, LK8, AN7.
 system quartzite_product;
 
 system quartzite_product {

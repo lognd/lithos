@@ -1,0 +1,8 @@
+lir 1
+unit a context main
+space mem bits 32
+fn @g() -> void {
+b0():
+    ret
+}
+span @g b0.0 a.qz:1:5

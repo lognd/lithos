@@ -14,3 +14,21 @@ path = "src/main.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }
+quartzite-obj = { path = "../quartzite-obj" }
+quartzite-link = { path = "../quartzite-link" }
+quartzite-emit = { path = "../quartzite-emit" }
+
+[dev-dependencies]
+quartzite-corpus = { path = "../quartzite-corpus" }
+quartzite-native = { path = "../quartzite-native" }
+quartzite-emu = { path = "../quartzite-emu" }
+quartzite-rt = { path = "../quartzite-rt" }
+
+# Pre-added for the slice 1 test writers (ticket ~ST200V7); drop a name here once a test uses it.
+[package.metadata.cargo-shear]
+ignored = ["quartzite-rt"]

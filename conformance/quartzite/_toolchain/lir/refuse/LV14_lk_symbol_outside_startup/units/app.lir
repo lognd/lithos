@@ -1,0 +1,10 @@
+lir 1
+unit app context main
+space mem bits 32
+fn @f() -> void {
+b0():
+    v0: i32 = addr @__lk.sram.data.lo
+    ret
+}
+span @f b0.0 app.qz:1:5
+span @f b0.1 app.qz:2:5

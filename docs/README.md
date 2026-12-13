@@ -41,6 +41,7 @@ Findings and proposed edits of the spec review tickets, one directory per area u
 - [spec_review/PK3D574/ROWS-T.md](spec_review/PK3D574/ROWS-T.md): package T, first-party toolchain (N14-Q221, N14-Q222, N14-L399), Verilator text under GA-55, `ddegF`, listing respells.
 - [spec_review/PK3D574/ROWS-C12.md](spec_review/PK3D574/ROWS-C12.md): packages C-1, C-2, registry merge of every pending ROWS file (DECISIONS, CODES, CANON, keywords, facts, GLOSSARY, 3.A, grammar, RENUMBER, decision indexes).
 - [spec_review/VTBBTGT/ROWS-L.md](spec_review/VTBBTGT/ROWS-L.md): r4 package P-L, lithos side of the r4 newbie, pessimist and compact audits (own-toolchain and C-object errata, retired words on entry pages, ladder exhaustion, `pow`, licence text).
+- [spec_review/ST200V7/ROWS.md](spec_review/ST200V7/ROWS.md): gaps of the slice 1 test writers decided in quartzite 29.5 (N14-Q235..Q239, N14-L409; trap sites, one name space, record offsets, `mc` operand values, stage-9 defect forms, AN7).
 
 ## Repository
 - [../README.md](../README.md): repository overview, layout, build and CI.

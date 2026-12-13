@@ -1,0 +1,4 @@
+lir 1
+unit u context main
+space mem bits 32
+data @x mem bss default align 4 = 00000000

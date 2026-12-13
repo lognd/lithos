@@ -1,0 +1,80 @@
+4608	mov_r	rd=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.76 MOV (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: mov.n r0, r1
+4688	mov_r	rd=8,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.76 MOV (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: mov.n r8, r1
+4663	mov_r	rd=3,rm=12	ARMv7-M ARM DDI0403C_errata_v3 A6.7.76 MOV (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: mov.n r3, r12
+2000	movs_i8	rd=0,imm8=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.75 MOV (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: movs.n r0, #0
+27ff	movs_i8	rd=7,imm8=255	ARMv7-M ARM DDI0403C_errata_v3 A6.7.75 MOV (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: movs.n r7, #255
+3108	adds_i8	rdn=1,imm8=8	ARMv7-M ARM DDI0403C_errata_v3 A6.7.3 ADD (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: adds.n r1, #8
+37ff	adds_i8	rdn=7,imm8=255	ARMv7-M ARM DDI0403C_errata_v3 A6.7.3 ADD (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: adds.n r7, #255
+3a08	subs_i8	rdn=2,imm8=8	ARMv7-M ARM DDI0403C_errata_v3 A6.7.132 SUB (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: subs.n r2, #8
+3fff	subs_i8	rdn=7,imm8=255	ARMv7-M ARM DDI0403C_errata_v3 A6.7.132 SUB (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: subs.n r7, #255
+1888	adds_r	rd=0,rm=2,rn=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.4 ADD (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: adds.n r0, r1, r2
+1977	adds_r	rd=7,rm=5,rn=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.4 ADD (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: adds.n r7, r6, r5
+1a88	subs_r	rd=0,rm=2,rn=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.133 SUB (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: subs.n r0, r1, r2
+1b77	subs_r	rd=7,rm=5,rn=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.133 SUB (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: subs.n r7, r6, r5
+2800	cmp_i8	imm8=0,rn=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.27 CMP (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cmp.n r0, #0
+2fff	cmp_i8	imm8=255,rn=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.27 CMP (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cmp.n r7, #255
+4288	cmp_r	rm=1,rn=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.28 CMP (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cmp.n r0, r1
+42b7	cmp_r	rm=6,rn=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.28 CMP (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cmp.n r7, r6
+4008	ands	rdn=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.9 AND (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ands.n r0, r1
+4037	ands	rdn=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.9 AND (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ands.n r7, r6
+4308	orrs	rdn=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.91 ORR (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: orrs.n r0, r1
+4337	orrs	rdn=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.91 ORR (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: orrs.n r7, r6
+4048	eors	rdn=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.35 EOR (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: eors.n r0, r1
+4077	eors	rdn=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.35 EOR (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: eors.n r7, r6
+43c8	mvns	rd=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.85 MVN (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: mvns.n r0, r1
+43f7	mvns	rd=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.85 MVN (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: mvns.n r7, r6
+0048	lsls_i5	imm5=1,rd=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.67 LSL (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: lsls.n r0, r1, #1
+07f7	lsls_i5	imm5=31,rd=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.67 LSL (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: lsls.n r7, r6, #31
+0848	lsrs_i5	imm5=1,rd=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.69 LSR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: lsrs.n r0, r1, #1
+0ff7	lsrs_i5	imm5=31,rd=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.69 LSR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: lsrs.n r7, r6, #31
+081a	lsrs_i5	imm5=0,rd=2,rm=3	ARMv7-M ARM DDI0403C_errata_v3 A6.7.69 LSR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: lsrs.n r2, r3, #32
+1048	asrs_i5	imm5=1,rd=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 A6.7.10 ASR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: asrs.n r0, r1, #1
+17f7	asrs_i5	imm5=31,rd=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 A6.7.10 ASR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: asrs.n r7, r6, #31
+101a	asrs_i5	imm5=0,rd=2,rm=3	ARMv7-M ARM DDI0403C_errata_v3 A6.7.10 ASR (immediate) T1 and A6.4.3 DecodeImmShift; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: asrs.n r2, r3, #32
+4800	ldr_pc	imm8=0,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.43 LDR (literal) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r0, [pc, #0]
+4fff	ldr_pc	imm8=255,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.43 LDR (literal) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r7, [pc, #1020]
+6808	ldr_i5	imm5=0,rn=1,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.42 LDR (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r0, [r1, #0]
+6ff7	ldr_i5	imm5=31,rn=6,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.42 LDR (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r7, [r6, #124]
+6008	str_i5	imm5=0,rn=1,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.119 STR (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: str.n r0, [r1, #0]
+67f7	str_i5	imm5=31,rn=6,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.119 STR (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: str.n r7, [r6, #124]
+7808	ldrb_i5	imm5=0,rn=1,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.45 LDRB (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldrb.n r0, [r1, #0]
+7ff7	ldrb_i5	imm5=31,rn=6,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.45 LDRB (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldrb.n r7, [r6, #31]
+7008	strb_i5	imm5=0,rn=1,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.121 STRB (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: strb.n r0, [r1, #0]
+77f7	strb_i5	imm5=31,rn=6,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.121 STRB (immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: strb.n r7, [r6, #31]
+9800	ldr_sp	imm8=0,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.42 LDR (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r0, [sp, #0]
+9fff	ldr_sp	imm8=255,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.42 LDR (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ldr.n r7, [sp, #1020]
+9000	str_sp	imm8=0,rt=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.119 STR (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: str.n r0, [sp, #0]
+97ff	str_sp	imm8=255,rt=7	ARMv7-M ARM DDI0403C_errata_v3 A6.7.119 STR (immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: str.n r7, [sp, #1020]
+b000	add_sp_i7	imm7=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.5 ADD (SP plus immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: add.n sp, #0
+b07f	add_sp_i7	imm7=127	ARMv7-M ARM DDI0403C_errata_v3 A6.7.5 ADD (SP plus immediate) T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: add.n sp, #508
+b080	sub_sp_i7	imm7=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.134 SUB (SP minus immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: sub.n sp, #0
+b0ff	sub_sp_i7	imm7=127	ARMv7-M ARM DDI0403C_errata_v3 A6.7.134 SUB (SP minus immediate) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: sub.n sp, #508
+b511	push	lr=1,regs=17	ARMv7-M ARM DDI0403C_errata_v3 A6.7.98 PUSH T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: push.n {r0, r4, lr}
+b480	push	lr=0,regs=128	ARMv7-M ARM DDI0403C_errata_v3 A6.7.98 PUSH T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: push.n {r7}
+b5ff	push	lr=1,regs=255	ARMv7-M ARM DDI0403C_errata_v3 A6.7.98 PUSH T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: push.n {r0-r7, lr}
+bd02	pop	pc=1,regs=2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.97 POP T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: pop.n {r1, pc}
+bcff	pop	pc=0,regs=255	ARMv7-M ARM DDI0403C_errata_v3 A6.7.97 POP T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: pop.n {r0-r7}
+e002	b	imm11=2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: b.n 1f ; .space 6 ; 1:
+e7fe	b	imm11=-2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 0 ; b.n 1b
+e3ff	b	imm11=1023	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: b.n 1f ; .space 2048 ; 1:
+e400	b	imm11=-1024	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T2; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 2044 ; b.n 1b
+d002	b_cond	cond=0,imm8=2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T1 and Table A6-1 Condition codes; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: beq.n 1f ; .space 6 ; 1:
+d1fe	b_cond	cond=1,imm8=-2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T1 and Table A6-1 Condition codes; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 0 ; bne.n 1b
+d200	b_cond	cond=2,imm8=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T1 and Table A6-1 Condition codes; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bhs.n 1f ; .space 2 ; 1:
+dd7f	b_cond	cond=13,imm8=127	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T1 and Table A6-1 Condition codes; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: ble.n 1f ; .space 256 ; 1:
+dc80	b_cond	cond=12,imm8=-128	ARMv7-M ARM DDI0403C_errata_v3 A6.7.12 B T1 and Table A6-1 Condition codes; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 252 ; bgt.n 1b
+f000 f800	bl	imm24=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.18 BL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bl 1f ; .space 0 ; 1:
+f001 f800	bl	imm24=2048	ARMv7-M ARM DDI0403C_errata_v3 A6.7.18 BL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bl 1f ; .space 4096 ; 1:
+f7ff fffe	bl	imm24=-2	ARMv7-M ARM DDI0403C_errata_v3 A6.7.18 BL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 0 ; bl 1b
+f100 f000	bl	imm24=2621440	ARMv7-M ARM DDI0403C_errata_v3 A6.7.18 BL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bl 1f ; .space 5242880 ; 1:
+f600 f000	bl	imm24=-3145728	ARMv7-M ARM DDI0403C_errata_v3 A6.7.18 BL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: 1: ; .space 6291452 ; bl 1b
+4770	bx	rm=14	ARMv7-M ARM DDI0403C_errata_v3 A6.7.20 BX T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bx lr
+4700	bx	rm=0	ARMv7-M ARM DDI0403C_errata_v3 A6.7.20 BX T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: bx r0
+4798	blx_r	rm=3	ARMv7-M ARM DDI0403C_errata_v3 A6.7.19 BLX (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: blx r3
+47e0	blx_r	rm=12	ARMv7-M ARM DDI0403C_errata_v3 A6.7.19 BLX (register) T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: blx r12
+bf30	wfi		ARMv7-M ARM DDI0403C_errata_v3 A6.7.152 WFI T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: wfi.n
+b672	cpsid_i		ARMv7-M ARM DDI0403C_errata_v3 A6.7.29 CPS T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cpsid i
+b662	cpsie_i		ARMv7-M ARM DDI0403C_errata_v3 A6.7.29 CPS T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: cpsie i
+bf00	nop		ARMv7-M ARM DDI0403C_errata_v3 A6.7.87 NOP T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: nop.n
+de00	udf	imm8=0	ARMv7-M ARM DDI0403C_errata_v3 A5.2.6 Table A5-8 opcode 1110 permanently UNDEFINED (no UDF section in DDI0403C; imm8 field per assembler only); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: udf.n #0
+deff	udf	imm8=255	ARMv7-M ARM DDI0403C_errata_v3 A5.2.6 Table A5-8 opcode 1110 permanently UNDEFINED (no UDF section in DDI0403C; imm8 field per assembler only); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: udf.n #255
