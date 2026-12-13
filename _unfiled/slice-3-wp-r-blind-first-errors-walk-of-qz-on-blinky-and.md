@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T17:42:48Z"
-updated = "2026-12-13T17:43:10Z"
+updated = "2026-12-13T17:48:41Z"
 labels = ["creates:docs/spec_review/04Y1TJR/**"]
 scope = ["docs/spec_review/04Y1TJR/**", "changelog.d/**"]
 
@@ -17,7 +17,7 @@ target = "01M9R6TQ9MEDQ2S884HDAKZGAD"
 
 [[acceptance]]
 text = "Given the findings directory, when read, then each edit E1 to E15 has a recorded outcome and each WP-Q3 finding has a reproduction"
-bound = false
+bound = true
 +++
 
 WP-R of docs/notes/slice3_plan.md section 8. Part 1 blind: lithos 10.1 First errors only, built qz, scratch copy of examples/blinky, each edit of plan 3.3 one at a time; record where the message did not lead to the fix. Part 2: adversarial review of WP-Q3 code (qz src main.rs, lib.rs, source.rs). Findings only.

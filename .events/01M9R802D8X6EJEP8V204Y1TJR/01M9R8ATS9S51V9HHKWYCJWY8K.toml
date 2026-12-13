@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T17:48:41Z"
+digest = "1be53b9ac1667b84234ee30b4bac1140e3bc157dc51d83776d33a70b0fbd7c7d"
+head = "12cbaccd82ef48ab250be8aaab8085311f354210"
+provider = "file"
+ref = "docs/spec_review/04Y1TJR/findings.md"
+size = 11220
+status = "measured"
+at = "2026-12-13T17:48:41Z"
+actor = "logandapp"
+rev = 1
