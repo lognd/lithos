@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QYD3YZABB1A0JE91GCJYXK"
+text = "Logan-requested vendor-document check of the G474 fixtures"
+at = "2026-12-13T14:55:20Z"
+actor = "logandapp"
+rev = 1
