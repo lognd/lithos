@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:00:50Z"
-updated = "2026-12-13T00:24:57Z"
+updated = "2026-12-13T00:27:15Z"
 idempotency_key = "regolith-carry-T05"
 scope = ["crates/regolith/regolith-carry/**", "Cargo.lock"]
 

@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "8c97fd084fca7f0d385e1c090841d399724aca39"
+branch = "ticket/YVMHYNS"
+pushed = false
+at = "2026-12-13T00:27:15Z"
+actor = "logandapp"
+rev = 1
