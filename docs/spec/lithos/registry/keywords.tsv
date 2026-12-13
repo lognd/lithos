@@ -162,7 +162,7 @@ quartzite	exit	P	control	-	-	-	-	`module exit(r: R) { }`: the unload declaration
 quartzite	unsafe	P	control	-	-	-	-	`unsafe { .. }`, `unsafe mmio(..)`, `unsafe transmute`: an operation outside the safe rules (raw pointer, `cpu.wfi()`), a counted waiver with no `because:` or `expires:` that waives no code (27.4)	weak		quartzite 2.4	v0	-
 quartzite	lock	P	head	-	-	code	-	`lock x { .. }`: an exclusion scope on a `shared` object, at its priority ceiling	guessable		quartzite 2.4	v0	named
 quartzite	hold	P	head	-	-	code	-	`hold x { .. }`: holds an owned resource handle for the scope (released at its end); no release-and-wait	guessable		quartzite 2.4	v0	named
-quartzite	atomic	P	head	-	-	code	-	`atomic { .. }`: an exclusion scope at the top ceiling (blocks handlers too), kept short and counted in `B_i`	guessable		quartzite 2.4	v0	named
+quartzite	atomic	P	head	-	-	code	-	`atomic { .. }`: an exclusion scope at the top ceiling (blocks handlers too), kept short and counted in `B_i`	guessable		quartzite 2.4	v0	nameless
 quartzite	with	P	control	-	-	-	-	the record update `r with { field: v }` (15.4); not a word operator	guessable		quartzite 2.4	v0	-
 quartzite	within	P	control	-	-	-	-	`within`: eps of a relation `within(eps)`; wall-clock deadline `within d`; containment `x within a..=b`	guessable		quartzite 2.4	v0	-
 quartzite	undefined	P	control	-	-	-	-	initializer of a plain-bit `var` written before read	guessable	uninit|undef	quartzite 2.4	v0	-
