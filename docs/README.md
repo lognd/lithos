@@ -40,6 +40,7 @@ Findings and proposed edits of the spec review tickets, one directory per area u
 - X6J5VT2 (numerics, timing and overnight decisions; integrator seams and the N14-Q212 erratum in N-Q section 6 and Open 1): [N-L](spec_review/X6J5VT2/ROWS-N-L.md), [N-Q](spec_review/X6J5VT2/ROWS-N-Q.md), [N-H](spec_review/X6J5VT2/ROWS-N-H.md).
 - [spec_review/PK3D574/ROWS-T.md](spec_review/PK3D574/ROWS-T.md): package T, first-party toolchain (N14-Q221, N14-Q222, N14-L399), Verilator text under GA-55, `ddegF`, listing respells.
 - [spec_review/PK3D574/ROWS-C12.md](spec_review/PK3D574/ROWS-C12.md): packages C-1, C-2, registry merge of every pending ROWS file (DECISIONS, CODES, CANON, keywords, facts, GLOSSARY, 3.A, grammar, RENUMBER, decision indexes).
+- [spec_review/VTBBTGT/ROWS-L.md](spec_review/VTBBTGT/ROWS-L.md): r4 package P-L, lithos side of the r4 newbie, pessimist and compact audits (own-toolchain and C-object errata, retired words on entry pages, ladder exhaustion, `pow`, licence text).
 
 ## Repository
 - [../README.md](../README.md): repository overview, layout, build and CI.

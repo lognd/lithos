@@ -8,8 +8,8 @@ Conformance std fixture (package `std@fixture`, every row with `origin: .assumed
 ```toml
 [pumps."fixture.droop"]
 rated_speed = "2900rpm"
-head_hi = "36m + 10m * (Q / 1[L/s]) - 60m * (Q / 1[L/s])^2"
-head_lo = "32m - 55m * (Q / 1[L/s])^2"
+head_hi = "36m + 10m * (Q / 1[L/s]) - 60m * pow(Q / 1[L/s], 2)"
+head_lo = "32m - 55m * pow(Q / 1[L/s], 2)"
 power = "50W..=150W"
 npsh_r = "1.0m..=2.5m"
 grade = "iso9906_2b"
@@ -18,8 +18,8 @@ shutoff = "32m..=36m"
 viscosity = "0.3mPa*s..=2.0mPa*s"
 [pumps."grundfos.cm3-4"]
 rated_speed = "2900rpm"
-head_hi = "36m - 50m * (Q / 1[L/s])^2"
-head_lo = "32m - 55m * (Q / 1[L/s])^2"
+head_hi = "36m - 50m * pow(Q / 1[L/s], 2)"
+head_lo = "32m - 55m * pow(Q / 1[L/s], 2)"
 power = "50W..=150W"
 npsh_r = "1.0m..=2.5m"
 grade = "iso9906_2b"
@@ -112,7 +112,7 @@ Case: `conformance/fluorite/F50301_regime_undecided/`.
 
 **FL-C7 -- the pump that delivers exactly its curve.** *([B] ISO 9906 acceptance grades: a pump meets its curve only within a grade tolerance.)*
 
-Naive: `curve: 36m - 50m * (Q / 1[L/s])^2`, a nominal curve.
+Naive: `curve: 36m - 50m * pow(Q / 1[L/s], 2)`, a nominal curve.
 Fluorite, refused: a nominal curve -- `F50501 pump_curve_nominal`.
 Fluorite, correct: `curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b)`.
 Why: every pump is a band whose width comes from its acceptance grade.

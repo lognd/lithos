@@ -30,7 +30,7 @@ assembly first {
     }
 
     fit pin_in_bore: Clearance over boundary.temp_op { hole: brk.bore, shaft: pin.shank }
-    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: none }
+    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: none }   // paths: none = no stack, no load and no heat crosses this joint
 
     check pin_fit: fit(pin_in_bore) {
         require runs_free: c_min >= 0.005mm over boundary.temp_op;

@@ -119,7 +119,7 @@ board sensor_board rev c {
 }
 ```
 
-The `part_temp` row is the board's thermal promise: cuprite computes each part's dissipation per `power_mode` at the row's limit (85 degC, the pad temperature) and publishes it inside the row as `bounds.heat` (here `run: 0W..=45W, sleep: 0W..=3W`, from the fixture facet of the electronic load `u1`, 14.5.8), together with the board's `ambient` band (CANON K61). There is no separate heat-load carry. A change to any field republishes the row with a new `expr_hash`, which stales its proof (CANON K32).
+The `part_temp` row is the board's thermal promise: cuprite computes each part's dissipation per `power_mode` at the row's limit (85 degC, the pad temperature) and publishes it inside the row as `bounds.heat` (here `run: 0W..=45W, sleep: 0W..=3W`, from the fixture facet of the electronic load `u1`, 14.5.8), together with the board's `boundary.temp_amb` band, as `bounds.ambient` (CANON K61). There is no separate heat-load carry. A change to any field republishes the row with a new `expr_hash`, which stales its proof (CANON K32).
 
 Words introduced: require, claim; prove; `proved_by`; over; wc, rss; `yield`; elaborate; `part_temp`; obligation; `Obligation@1`; netlist; ambient (Same word, several senses).
 
@@ -289,9 +289,9 @@ system chiller_loop {
 }
 ```
 
-What the check does (by hand, from the fluorite worked example (a)): the operating point per state is solved inline (the flownet is a single cycle, CANON K67); `dp`, `power` (shaft 50 W..=150 W), `surge` for `slam` and the rules `npsh`, `fast`, `sub`, `not_choked` are `proved(bound)` (fluorite 2.9); `cool` holds (die 79.8 degC at `full`, 81.4 degC in `shut`, both at or under 85 degC; the sums are in fluorite 8.1, whose net places the board's other heat by `ta.rest`); `hold` holds (every node inside -40 degC..=85 degC). The board's `ambient` (15 degC..=35 degC) lies inside `temp_amb`, so `F51103 ambient_uncovered` does not fire. Three proofs are emitted: `fluorite:chiller_loop.proof.thermal_intent.part_temp.u1`, `...thermal_intent.part_temp.lug` and `...thermal_intent.part_temp.cold_plate` (CANON K1, K60). Six counted waivers: the `.assumed` std rows the loop reads (slug `assumed_row`, fluorite 8.1).
+What the check does (by hand, from the fluorite worked example (a)): the operating point per state is solved inline (the flownet is a single cycle, CANON K67); `dp`, `power` (shaft 50 W..=150 W), `surge` for `slam` and the rules `npsh`, `fast`, `sub`, `not_choked` are `proved(bound)` (fluorite 2.9); `cool` holds (die 79.8 degC at `full`, 81.4 degC in `shut`, both at or under 85 degC; the sums are in fluorite 8.1, whose net places the board's other heat by `ta.rest`); `hold` holds (every node inside -40 degC..=85 degC). The board's `boundary.temp_amb` (15 degC..=35 degC, carried as `bounds.ambient`) lies inside the system's `temp_amb`, so `F51103 ambient_uncovered` does not fire. Three proofs are emitted: `fluorite:chiller_loop.proof.thermal_intent.part_temp.u1`, `...thermal_intent.part_temp.lug` and `...thermal_intent.part_temp.cold_plate` (CANON K1, K60). Six counted waivers: the `.assumed` std rows the loop reads (slug `assumed_row`, fluorite 8.1).
 
-Why rev c and not an earlier revision: a board revision whose `ambient` were wider than `temp_amb` (say -20 degC..=60 degC) would be refused by `F51103 ambient_uncovered`; as designed, that refusal is the loop's finding (it could not hold the board across that range), not a modelling artefact.
+Why rev c and not an earlier revision: a board revision whose `boundary.temp_amb` were wider than the system's `temp_amb` (say -20 degC..=60 degC) would be refused by `F51103 ambient_uncovered`; as designed, that refusal is the loop's finding (it could not hold the board across that range), not a modelling artefact.
 
 Words introduced: demand, flownet, `refines`; `cool`; `hold`; sink; medium.
 

@@ -24,6 +24,6 @@ assembly t {
         datum top: Plane { parallel: bot, dist(bot): +5mm +/- 0.05mm }
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }

@@ -430,7 +430,7 @@ assembly first {
     }
 
     fit pin_in_bore: Clearance over boundary.temp_op { hole: brk.bore, shaft: pin.shank }
-    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: none }
+    mate pin_brk: Pinned { a: pin.shank, b: brk.bore, fit: pin_in_bore, paths: none }   // paths: none = no stack, no load and no heat crosses this joint
 
     check pin_fit: fit(pin_in_bore) {
         require runs_free: c_min >= 0.005mm over boundary.temp_op;
@@ -454,7 +454,7 @@ waivers: 1 of 1 (mat.al_6061_t6_plate .assumed)
 Line by line.
 - `use .. as ..` pins three packages. `assumed` after the alias is required because `shop.example.materials` has origin `.assumed`: the import line shows the reader that this file reads counted-waiver rows (on a `.handbook` or `.vendor` package the word is refused). The rows this file reads: `mat.al_6061_t6_plate` (a `Material@1` row: `cte`, `density`, strengths; the file narrows it with `condition`, `product_form`, `thickness`, `valid` and overrides two fields, each with `source`; `basis` is written on strength fields only, 12.1); `acme.cnc_3axis` (operations `mill` IT10, `ream` IT7, `drill` IT10..=IT12) and `acme.cnc_lathe` (`turn` IT7); `iso` (`H7` and `f7` at 10mm; general class `m`).
 - `boundary` is the environment: the temperature band the claims hold over and the temperature the dimensions are written at. Every entry has a `source`.
-- `policy { waivers: 1 }` stands at file level, before the assembly: it is the file's waiver budget, and it may not exceed the workspace `[policy] waivers` (lithos 10.2). The material row is `.assumed`, so reading it is one counted waiver; that is also why every row prints `[assumed: authored]` (2.4).
+- `policy { waivers: 1 }` stands at file level, before the assembly: it is the file's waiver budget, and it may not exceed the workspace `[policy] waivers` (lithos 10.2). The material row is `.assumed`, so reading it is one counted waiver; that is also why every row prints `grade=assumed [authored]` (2.4; the print form of lithos 4.6, decision N14-L370). The `assumed` on the `use` line and the `waivers: 1` are the same fact seen twice: the import spends the file's one waiver, so the budget is used, not spare (poll r4 S9.6).
 - `part brk`: three datums, then the body. `bottom` is the plane z = 0 with material above it (`normal: -z` points out of the material). `top` is 12mm above it, +/- 0.1mm. `bore` is an axis square to `bottom` at x 20, y 15, diameter `10mm +/- H7` (`10.000mm..=10.015mm`), reamed. The body is a 40 x 30 x 12 block standing on `bottom` (its corner at the frame origin) minus a cylinder along `bore` from `bottom` to `top`; the cylinder takes the bore's diameter. The 40 and 30 take the general tolerance (`+/- 0.3mm`, `+/- 0.2mm`); the 12 is the `top` relation and takes its `+/- 0.1mm`.
 - `part pin`: one axis datum with diameter `10mm +/- f7` (`9.972mm..=9.987mm`) and a 30mm cylinder on it. The pin has no position of its own: the mate places it.
 - `fit` names the hole and the shaft and the temperature set. `Clearance` is a claim (7.7): the pin must never be larger than the hole.

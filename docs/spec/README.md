@@ -2,7 +2,7 @@
 
 Status: ratified specification, edition 0.1, with shared rules CANON v22. No implementation exists yet. This directory is the complete material for planning and implementing the lithos toolchain: every cross-reference points inside it, every decision is made and recorded in [DECISIONS.md](DECISIONS.md), and scope that v0 does not build is cut into named tiers rather than left open.
 
-What exists today: No toolchain has been released: there is nothing to install, the repository's crates are scaffolds, and no command in this specification can be run yet. Planned hosts are Linux and macOS, and Windows for build, flash and simulation without bit identity; three MCU parts and two kit boards are to ship with first-party facets, and part generators start others from vendor files the user supplies; the FPGA flow is Lattice ECP5 kits only; there is no soft CPU before v1 ([lithos 1.7, What exists today](lithos/01_overview/1_7_starting_a_new_design.md)).
+What exists today: No toolchain has been released: there is nothing to install, the repository's kernel crates hold code but no product verb exists, and no command in this specification can be run yet. Planned hosts are Linux and macOS, and Windows for build, flash and simulation without bit identity; three MCU parts and two kit boards are to ship with first-party facets, and part generators start others from vendor files the user supplies; the FPGA flow is Lattice ECP5 kits only; there is no soft CPU before v1 ([lithos 1.7, What exists today](lithos/01_overview/1_7_starting_a_new_design.md)).
 
 ## What lithos is
 
@@ -15,7 +15,7 @@ lithos is a family of typed engineering languages built on one shared kernel, re
 | specification | binary | owns | index |
 |---|---|---|---|
 | lithos (umbrella) and the regolith kernel | `lithos` (CLI with magnetite inside), `lithos-sim`, `feldspar-*` producers; regolith is library crates only | numbers, units, kinds, the type spine, bands and intervals, the carry format and hashes, the obligation spine and ledger join, the numeric profile, `sym` and `lti`, the diagnostic registry; the workspace, manifest, lock, CLI, test levels, simulator, producers, release record, compiler architecture, conformance corpus and the implementation plan | [lithos/00_README.md](lithos/00_README.md) |
-| quartzite | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; emits C for a pinned C compiler | [quartzite/README.md](quartzite/README.md) |
+| quartzite | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; compiled, assembled and linked by the toolchain itself (no C compiler needed; decision N14-Q221) | [quartzite/README.md](quartzite/README.md) |
 | galena | `gln` | FPGA logic: clock domains as types, crossings, register maps, galena IR, the Lattice ECP5 open flow | [galena/README.md](galena/README.md) |
 | cuprite | `cup` | boards: part facets, netlist, rails, power modes, ERC rows, sense chains, the board's plant, the cross-product obligation rows | [cuprite/README.md](cuprite/README.md) |
 | hematite | `hem` | mechanics: datum skeletons on STEP bodies, tolerancing, fits, stacks, mates, heat paths, strength checks | [hematite/README.md](hematite/README.md) |
@@ -90,7 +90,7 @@ A tier is a release step of one product, set by the manifest key `[<product>] ve
 | v0.5 | specified now and built next: items that need a producer, an engine or a model v0 does not ship (for example the dead-time driver half, the FPGA-HIL rig backend, k-induction, `regolith-lsp`). |
 | v1 | specified in this edition as a tier statement and built later (hematite and fluorite call this step "later"): items that need a model or data path no v0.5 product provides. |
 
-Tiers are delivered by toolchain releases, all 0.x: 0.1 (kernel core, CLI core, cuprite v0, quartzite v0, the vertical slice), 0.2 (galena, hematite and fluorite v0, the evidence verbs, which are the first v0.5 tools items, and the tour), 0.3 (the first v0.5 language items: `extern "C"`, block export, the skeleton importers; and the analysis verbs), later (v1). Each product's cut table is the normative list: [quartzite s31](quartzite/05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md), [galena 6.15](galena/6_15_v0_cut_and_tiers.md), [cuprite 7.21](cuprite/7_21_v0_cut_and_tiers.md), hematite section 16 and fluorite section 9 (in their part 3 files), and the [cut register](DECISIONS.md#cut-register).
+Tiers are delivered by toolchain releases, all 0.x: 0.1 (kernel core, CLI core, cuprite v0, quartzite v0, the vertical slice), 0.2 (galena, hematite and fluorite v0, the evidence verbs, which are the first v0.5 tools items, and the tour), 0.3 (the first v0.5 language items: galena block export, the skeleton importers; and the analysis verbs; quartzite `extern "C"` is v0, decision N14-Q217), later (v1). Each product's cut table is the normative list: [quartzite s31](quartzite/05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md), [galena 6.15](galena/6_15_v0_cut_and_tiers.md), [cuprite 7.21](cuprite/7_21_v0_cut_and_tiers.md), hematite section 16 and fluorite section 9 (in their part 3 files), and the [cut register](DECISIONS.md#cut-register).
 
 ## The BLDC running example
 
@@ -124,7 +124,7 @@ Each product has one cards file: [quartzite/cards/CARDS.md](quartzite/cards/CARD
 
 ## Licence
 
-- Software, every crate, the conformance fixtures and the card test cases: MIT. The std packages and all first-party code that lands in a user image (runtime, startup, helpers, link script, law source): MIT-0.
+- Software, every crate, the conformance fixtures and the card test cases: MIT. The std packages and all first-party code that lands in a user image (runtime, startup, helpers, law source): MIT-0.
 - This specification text and the cards: CC BY 4.0.
 - Everything linked or copied into what ships is MIT-compatible with no added obligation (MIT, MIT OR x, MIT-0, 0BSD, Unlicense). Generated output (C, HDL, runtime snippets) carries no licence condition: lithos claims nothing over it, and what lithos copies into it is MIT-0. No toolchain library (C library, `libgcc`) is linked into a firmware image; the build checks it. External tools are installed by the user and never bundled.
 - GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace), which is never linked into or published with MIT code.

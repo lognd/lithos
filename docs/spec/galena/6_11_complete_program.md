@@ -85,7 +85,7 @@ inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: hb, cle
 
 ```galena
 inst adc = std.spi_adc#(facet: board.adc0, f_sck: 20MHz)(sck: adc_sck, cs_n: adc_cs_n, mosi: adc_mosi, miso: adc_miso, start: loop.sample);   // board: the imported board_netlist (6.10)
-// adc.sample: out ?[N]sq<3,12> at d (N = facet channel count; valid for one cycle when all N frames of a conversion are in); adc.t_conv, adc.t_acq, adc.t_frame: Band<s>
+// adc.sample: out ?[N]sq<3,12> at d (sq<3,12>: 15 bits, -4..=4-2^-12, sign bit counted in the 3; ARM Q2.12, not Q3.12; 6.2) (N = facet channel count; valid for one cycle when all N frames of a conversion are in); adc.t_conv, adc.t_acq, adc.t_frame: Band<s>
 ```
 - `facet:` names the cuprite part, through the imported `board_netlist` alias (`board.adc0`), whose `adc` facet (cuprite 7.3, Typed part facts, CU-F2, off-chip form) supplies `bits`, `channels`, `t_acq` (the acquisition window the part needs before conversion), `t_conv` (conversion time) and `spi { f_sck_max, mode, frame, t_co, t_su }` (`t_co`: the part's clock-to-data delay on its data output; `t_su`: data setup to its capturing edge) and `sampling: .simultaneous | .sequential` (whether all channels are held at one instant); a facet without a field this module reads leaves the check that reads it `unproved: missing_fact <part>.<field>`, never zero.
 - `f_sck:` is the requested SCK rate; the module divides `d` by `2 * k` with `k = ceil(d.freq.hi / (2 * f_sck))`, so SCK never exceeds `f_sck` at the fastest clock; a requested `f_sck` above the facet's `f_sck_max.lo` is `G22303 spi_rate_exceeds_facet` (stage 2; the fix-it names `f_sck_max.lo`).

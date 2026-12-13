@@ -114,7 +114,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `state`, `param`, `source`, `derived`, `release`, `type`, `thread`, `plant` | P | item heads used in quartzite s19, s20, s22, s41 and lithos 4.9, 4.12, 14.5 (a stored state, a parameter, an event source, a derived declaration, a release block, a type alias, a stream, a thread (v1), a plant model) (position: head; registered nov14, decision N14-S3) | guessable |
 | `on`, `ready`, `via` | C | sensor header clauses: the part mode, the trigger, the part, the readiness condition, the path the reading takes (position: clause; registered nov14, decision N14-S3) | guessable |
 | `angle`, `bound`, `domain`, `max_rate`, `steps` | C | clause words: an angle-domain axis, a bound, a domain, the maximum event rate, a step count (position: clause; registered nov14, decision N14-S3) | guessable |
-| `extern`, `export`, `lib`, `ram`, `masks`, `reentrant` | C | foreign C in a firmware program (quartzite 41.10a, tier v0.5) | `extern` guessable to C programmers; the rest domain words |
+| `extern`, `export`, `lib`, `ram`, `masks`, `reentrant` | C | foreign C in a firmware program (quartzite 41.10a, tier v0; decision N14-Q217) | `extern` guessable to C programmers; the rest domain words |
 | `region` | C | a profile declaration: a named address range with its capabilities (quartzite 24.1a); not a near-miss for `addrspace` | guessable |
 
 ## galena
@@ -194,7 +194,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `fault_recovery` | R | the recovery path of a latched driver fault | guessable |
 | `sense_chain`, `stage`, `in_modes`, `cal` | R/C | a measurement chain exported as `SenseChain@1` | guessable |
 | `plant` | R | the board's plant composing other products' dynamics by name (`side plant`) | guessable to control engineers |
-| `hard_fault`, `heartbeat`, `duty_max`, `progress`, `drive_limit`, `temp_assumed`, `dead_time` | R/C | the seven cuprite `Obligation@1` row keywords (CANON K1); a bridge named with one is `C53107 reserved_name` | `temp_assumed` guessable; `drive_limit` weak; glossary lines |
+| `hard_fault`, `heartbeat`, `duty_max`, `progress`, `drive_limit`, `part_temp`, `dead_time` | R/C | the seven cuprite `Obligation@1` row keywords (CANON K1); a bridge named with one is `C53107 reserved_name` | `temp_assumed` guessable; `drive_limit` weak; glossary lines |
 | `phase_limit` | C | the reserved name of the phase-current export (`require phase_limit: i_phase(<bridge>) <= <limit>`, cuprite 7.3 CU-B6) | guessable |
 | `facet`, `footprint`, `placement`, `document`, `reviewed`, `origin`, `class` | R/F | the facet item (the item head of a `.cupp` facet file) and its header fields (cuprite 7.3b) | `footprint` guessable; `facet` needs its glossary line |
 | `layout` | R | where the board's layout is: `layout: kicad_pcb(..)` or `layout: none` | guessable |
@@ -205,7 +205,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `series`, `bus`, `for` (net families, written for .. in with the kernel word in) | R/C | v0.5 net-authoring forms that expand to named nets (cuprite 7.21) | guessable |
 | `bridge_off`, `beats`, `hold_off` | C | row-text words of the hard-fault and heartbeat rows (CANON K37) | guessable |
 | `margin` | C | the `dead_time margin` allowance | collision with K35 `margin(claim)` and hematite `margin` |
-| `ref .pad \| ref .junction` | C/F | what a `temp_assumed` limit refers to | guessable |
+| `ref .pad \| ref .junction` | C/F | what a cuprite `part_temp` limit refers to | guessable |
 | `arbitrated_by` | C | who may drive a shared net | guessable |
 | `over mating`, `over silicon_rev` | C | connector-state and silicon-revision case axes | guessable |
 | `proves`, `rule`, `per`, `why` | C | model and rule rows | `rule` collision with fluorite `rule` (parallel job) |
@@ -274,7 +274,7 @@ Reserved words (class P) are the 70 of quartzite 2.4; the rows below group them 
 | `boundary`, `p_ref`, `temp_amb`, `life`, `states`, `events`, `holds_for` | R/F | environment, case axes, a tolerated no-flow duration | guessable |
 | `medium`, `Medium`, `formulation`, `implementation`, `valid`, `composition` | R/T/F | the fluid as a narrowed record | `medium` weak; glossary line |
 | `demand`, `Demand` | R/T | what the system must do (rows below) | guessable; the cuprite kind is `Supply` (decision N14-S7) |
-| `cool` | F | keep obligation-set parts at or under their assumed temperature (proves `temp_assumed` rows) | guessable |
+| `cool` | F | keep obligation-set parts at or under their assumed temperature (proves cuprite `part_temp` rows) | guessable |
 | `hold` | F | keep nodes inside a band (proves `part_temp` rows) | guessable; collision with quartzite `hold` |
 | `sink` | F | the temperature that takes the heat | misleading alone (a heatsink); glossary line |
 | `flow`, `dp`, `power`, `surge` | F | demand rows | `dp` weak; glossary line |
@@ -491,6 +491,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | cuprite | `otp` | std | value | a one-time-programmable identity source, `otp(<part>, <field>, <value>)` (cuprite 7.3) | weak | cuprite 7.3 |
 | cuprite | `pull` | C | clause | `as <row> pull(up\|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81) | guessable | cuprite 7.3 |
 | cuprite | `samples` | C | clause | the count unit of a calibration window (`>= 64 samples`) | guessable | cuprite 7.3 |
+| cuprite | `temp_assumed` | R/C | head, clause | retired spelling (3.A, decisions N14-C115, N14-L346) of the cuprite row `require part_temp <part>: <= <limit> [ref .pad \| ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation | weak | cuprite 7.3 |
 | cuprite | `values` | C | clause | the closed list of values a register-sourced driver setting may take | guessable | cuprite 7.3 |
 | cuprite | `window` | C | clause | the sample window of a zero-current calibration (`window >= 64 samples`) | guessable | cuprite 7.3 |
 | hematite | `accuracy` | F | key | Instrument field: the reading accuracy band (N14-H61) | weak | hematite 13.1 |
@@ -784,7 +785,7 @@ A row of the tables above that lists several words under one caption; here each 
 | quartzite | `domain` | `domain angle(..)` or `domain speed(..)` on a `source`: the axis that paces the source; its inter-arrival band is derived from `max_rate` (20.1) |
 | quartzite | `max_rate` | `max_rate <rate>` on a source or a parameter: the largest event rate or rate of change |
 | quartzite | `steps` | `steps { .. }` in a profile: the register writes of a protected or timed sequence (18) |
-| quartzite | `extern` | [clause] `extern "C" from "<header>" lib "<archive>" ram <n> ..`: a foreign C contract block (41.10a, v0.5); also `extern region`; [head] opens a foreign-C block under an authored contract, or an extern region owned outside the program; [head2] a memory region owned by code outside the image |
+| quartzite | `extern` | [clause] `extern "C" from "<header>" lib "<archive>" ram <n> ..`: a foreign C contract block (41.10a, v0); also `extern region`; [head] opens a foreign-C block under an authored contract, or an extern region owned outside the program; [head2] a memory region owned by code outside the image |
 | quartzite | `export` | [clause] `export "C" fn ..`: a function C code may call, with its budget; [head] exports a quartzite function to linked C code under the 41.10a contract |
 | quartzite | `lib` | `lib "<archive>"` on an `extern` block: the linked static library |
 | quartzite | `ram` | `ram <n>` on an `extern` block: the RAM the foreign code uses |
@@ -919,7 +920,7 @@ A row of the tables above that lists several words under one caption; here each 
 | cuprite | `duty_max` | `Obligation@1` row: the largest bridge duty the controller may command, bounded by the chain's `duty_max_allowed` |
 | cuprite | `progress` | `progress`: claim kind: an observable responds within a duration (CANON K34) |
 | cuprite | `drive_limit` | `Obligation@1` row: `drive_limit <port>: <power band>`: the largest shaft power a drive port delivers (CU-B3) |
-| cuprite | `temp_assumed` | `Obligation@1` row: `temp_assumed <part>: <temp> [ref .pad \| ref .junction]`: the temperature at which cuprite computes a part's dissipation (CU-B4) |
+| cuprite | `part_temp` | `Obligation@1` row kind (N14-L346, N14-C115): `require part_temp <part>: <= <limit> [ref .pad \| ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation, published with `bounds.heat` and `bounds.ambient` |
 | cuprite | `dead_time` | `Obligation@1` row: the bridge dead time with its FET corner bounds, proved by the PWM owner |
 | cuprite | `facet` | `facet`: the typed datasheet record of one part identity |
 | cuprite | `footprint` | facet header field: the layout footprint id the KiCad export uses (`"LED_SMD:LED_0603_1608Metric"`) |
@@ -929,7 +930,7 @@ A row of the tables above that lists several words under one caption; here each 
 | cuprite | `origin` | facet header field: `.vendor`, `.handbook` or another origin; a row is `sourced` only from `.vendor` or `.handbook` |
 | cuprite | `class` | facet header field: the part class (resistor, mcu, connector, ..) that sets the reference prefix and the field set |
 | cuprite | `inst` | board entries of 7.3a |
-| cuprite | `ambient` | the board's `ambient` band (`board.ambient.temp`), the temperature axis its claims cover |
+| cuprite | `ambient` | retired spelling (3.A, decision N14-C117) of the board band `boundary { temp_amb: .. }`; other products read it as `bounds.ambient` of each `part_temp` row |
 | cuprite | `derating` | [key] the derating policy package (required); [head, clause] `derating`: the derating policy package (required) |
 | cuprite | `supply_event` | `supply_event` on a port: the set of supply transients (load dump, reverse, cranking) a case axis covers |
 | cuprite | `leak_allowed` | `leak_allowed`: on a rail or net, the leakage current a part may draw through it while unpowered (back-powering through a protection diode); a row checks it |
@@ -1372,6 +1373,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `of` | quartzite: the region an address-space alias maps (`alias of data[..]`); fluorite: `convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59) |
 | `open_drain` | galena: `open_drain`: an open-drain output field of the `Interface` record (`false` drives the pin low, `true` releases it to the board pull-up); reserved, v1; cuprite: net type: members only pull low and a pull-up sets the high level (`net sda1: open_drain { .. }`) |
 | `origin` | cuprite: facet header field: `.vendor`, `.handbook` or another origin; a row is `sourced` only from `.vendor` or `.handbook`; hematite: row or instrument field: `.handbook`, `.vendor`, `.shop_measured(..)` or `.assumed`; sets the leaf class |
+| `part_temp` | cuprite: `Obligation@1` row kind (N14-L346, N14-C115): `require part_temp <part>: <= <limit> [ref .pad \| ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation, published with `bounds.heat` and `bounds.ambient`; hematite: a part-temperature `Obligation@1` row (CANON K45) |
 | `path` | galena: `path`: the address of a file, the folders from the top down to it, such as `derived/` and the files below it; hematite: the ordered mates and part sections a load, heat or stack query crosses; a claim records its path and re-runs when an edit changes it |
 | `per` | quartzite: `per step` in a `converges` contract: the contract's gain is counted for each solver step (`converges bits(k) per step`, 15.6); cuprite: `per <scope>` in a rule: what the rule quantifies over (each part, net, ..) |
 | `pos` | galena: elaboration parameter kind: a positive integer (at least 1), with a finite `where` domain; hematite: datum relation: `pos: <axis> = <toleranced quantity> [basic]`, an absolute coordinate along a frame axis; fluorite: state override `<valve>.pos`: a valve opening in one state |

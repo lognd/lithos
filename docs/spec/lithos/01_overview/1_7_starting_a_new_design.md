@@ -8,7 +8,7 @@ For a team with a napkin sketch and no parts. Nothing on this page is refused by
 
 Read this before typing a command (decision N14-M230).
 
-- **No toolchain has been released.** There is no archive to download and no install step. The repository holds the specification, the conformance corpus and a Rust workspace whose toolchain 0.1 crates are scaffolds; of the tools, only the conformance case runner has code. No `lithos`, `qz`, `cup`, `gln`, `hem` or `flu` verb runs yet. Every command and every "expected output" on this page is what the specification requires of toolchain 0.1 (cuprite, quartzite) or 0.2 (galena, hematite, fluorite); none was produced by a run.
+- **No toolchain has been released.** There is no archive to download and no install step. The repository holds the specification, the conformance corpus and a Rust workspace of the toolchain 0.1 crates: a number of kernel crates and the conformance case runner have code, and every product crate and the `lithos` binary are scaffolds. No `lithos`, `qz`, `cup`, `gln`, `hem` or `flu` verb runs yet. Every command and every "expected output" on this page is what the specification requires of toolchain 0.1 (cuprite, quartzite) or 0.2 (galena, hematite, fluorite); none was produced by a run.
 - **Hosts.** The planned hosts are x86_64-linux and aarch64-macos (gated), and x86_64-windows for build, flash and `sim` with no bit-identity promise (1.6). WSL2 is not a host.
 - **FPGA.** Galena v0 targets the Lattice ECP5 open flow only, on the Lattice kit boards its specification names; Yosys, nextpnr and `ecppack` are tools the user installs. No other vendor, and no soft CPU (firmware running on a processor built in the fabric), is in any tier before v1.
 - **Parts.** No general part library ships. v0 is to ship first-party facets and part profiles, authored from datasheets at grade `authored`, for three MCUs (the STM32G4 part of the `stm32g4` fixture, `stm32g474ceu6` in the 14.5 slice; one STM32G0 part; ATmega328P) and the two kit boards `cuprite:kit.lattice.ecp5_evn@1` and `ice40up_brk@1`; RP2040 is first on the v0.5 list (decision N14-L398; orderable part numbers and stock are not checked here). For any other part a generator starts the facet or the register skeleton from a vendor file the user supplies (1.6). An example reads fixture facets, which a user copies or types into a package of the workspace (below).
@@ -19,11 +19,11 @@ Read this before typing a command (decision N14-M230).
 git init esc && cd esc
 lithos init                 # writes .gitattributes, .gitignore and, because there is none, the smallest lithos.toml ([toolchain] filled in)
 lithos init --member board --product cuprite   # board/lithos.toml ([package] name, version, products), "board" in members, [cuprite] version
-mkdir -p pkgs/lib.generic   # the two facets First board reads are fixtures (cuprite 7.3b); the fixture directory is not in the repository today, so type them from the 7.3b listings
-$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/generic.cupp   # [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p, typed from their cuprite 7.3b listings; no docs/ file is needed: a `document` whose file is absent or whose sha256 does not match (the listing abbreviates it) leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks
+mkdir -p pkgs/lib.generic   # the two facets First board reads are fixtures (cuprite 7.3b): copy conformance/cuprite/_fixtures/pkgs/lib.generic/facets.cupp, or type them from the 7.3b listings
+$EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/facets.cupp   # the fixture directory has no lithos.toml, so write one: [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p, typed from their cuprite 7.3b listings; no docs/ file is needed: a `document` whose file is absent or whose sha256 does not match (the listing abbreviates it) leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks
 $EDITOR lithos.toml         # add the table [dependencies] with "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
 lithos update lib.generic   # pins the package directory in lithos.lock (10.1)
-$EDITOR board/esc.cup       # start from cuprite 7.19 First board (boundary, derating, power_mode, a port, parts, nets), then grow it with the forms below
+$EDITOR board/esc.cup       # start from cuprite 7.19 First board (boundary, derating, layout, power_mode, a port, parts, nets), then grow it with the forms below
 lithos check                # exit 0: rows print with grade sketch; open obligations print as reports
 ```
 
@@ -50,10 +50,10 @@ led/
   board/lithos.toml            [package] name = "board", version = "0.1.0", products = ["cuprite"]
   board/blink.cup              the First board listing
   pkgs/lib.generic/lithos.toml [package] name = "lib.generic", version = "0.1", products = ["cuprite"]
-  pkgs/lib.generic/generic.cupp   the facets led_green_0603 and hdr_2p, from their cuprite 7.3b listings
+  pkgs/lib.generic/facets.cupp    the facets led_green_0603 and hdr_2p, from the fixture file or their cuprite 7.3b listings
 ```
 
-Root manifest addition: `[dependencies]` with `"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }`, then `lithos update lib.generic`. Cuprite 7.3b names `conformance/cuprite/_fixtures/pkgs/lib.generic` as the fixture package; that directory is not in the repository today (the fixture tree holds `lib.example`, `lib.fx`, `lib.st`, `lib.ti` and `tables`), so the two facets are typed from the 7.3b listings. Expected from `lithos check` (the result table of 7.19): exit 0; `require led_current` proved at grade `sketch` (LED current `7.3mA..=10.6mA`, at most 15 mA), `C50601 current_rating` proved, E1 to E4 and E15 pass. Expected from `lithos check --release`: refused with `R26308 sketch_at_release` on `r1` and `C53602 layout_unchecked`.
+Root manifest addition: `[dependencies]` with `"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }`, then `lithos update lib.generic`. Cuprite 7.3b names `conformance/cuprite/_fixtures/pkgs/lib.generic` as the fixture package; it holds one file, `facets.cupp`, with the two facets and no `lithos.toml`. Expected from `lithos check` (the result table of 7.19): exit 0; `require led_current` proved at grade `sketch` (LED current `7.3mA..=10.6mA`, at most 15 mA), `C50601 current_rating` proved for `d1` and `unproved: missing_fact <r1.ratings.p>` on `r1` (a generic spec bounds no power rating), E1 to E4 and E15 pass. Expected from `lithos check --release`: refused with `R26308 sketch_at_release` on `r1`; the listing writes `layout: none source ".."`, so no layout row is due and `C53602 layout_unchecked` does not fire.
 
 **Project 2: a blinking LED (quartzite on a cuprite board, toolchain 0.1).** Source: the program G.0c of [quartzite appendix G.0](../../quartzite/08_appendices/app_g_worked_examples.md#g0-the-smallest-programs-v0) and its board `cuprite:blinky@r1`.
 
@@ -78,7 +78,7 @@ cool/
   cool/chip_check.flu          the 8.0 listing
 ```
 
-Expected from `lithos check`, as 8.0 derives it by hand: exit 0 and one row, `keep.hold  proved grade=assumed [authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)` (40 + 5 / 0.4166 = 52.002, printed 52.1degC), no diagnostic. 8.0 itself still prints the row in the older bracket form (`proved grade=assumed [authored]`, lithos 4.6, Print form).
+Expected from `lithos check`, as 8.0 derives it by hand: exit 0 and one row, `keep.hold  proved grade=assumed [authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)` (40 + 5 / 0.4166 = 52.002, printed 52.1degC), no diagnostic. The print form is lithos 4.6, Print form.
 
 The first files of the other two products: [hematite 15.0](../../hematite/HEMATITE_SPEC_part2.md) (a block with a hole, a pin, one fit, one mass check; it reads fixture packages named there) and galena 6.0 (a blink on the kit board; that section is being added to the [galena specification](../../galena/README.md) and is cited here by number only).
 
@@ -86,7 +86,7 @@ The first files of the other two products: [hematite 15.0](../../hematite/HEMATI
 
 | What is unknown | Write | Grade until fixed | Owning section |
 |---|---|---|---|
-| the board's environment | `boundary { temp_amb: .. source ".." }` (spelled `ambient { temp: .. }` before decision N14-C117), `derating: none;` and one `power_mode` (all three required, `C53110 board_declaration_missing`) | -- | cuprite 7.3, 7.19 |
+| the board's environment | `boundary { temp_amb: .. source ".." }` (spelled `ambient { temp: .. }` before decision N14-C117), `derating: none;`, `layout: none source "..";` and one `power_mode` (all four required, `C53110 board_declaration_missing`) | -- | cuprite 7.3, 7.19 |
 | a power source | `part s24: Supply { v: 24Vdc +/- 10%, i: auto }` | `sketch` | cuprite 7.12 |
 | a part of any other class | `part q[6]: generic.fet { vds: >= 40V, rds_on: <= 5mohm }` | `sketch` | cuprite 7.3 |
 | one of several known parts, one package | `part u1: any_of(a, b);` | by the intersection | cuprite 7.12 |

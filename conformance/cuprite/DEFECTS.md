@@ -130,9 +130,9 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
   `t_sample` carry in `carries.toml` as `{ id, kind, writer, value }`; the parametrised MCU state
   `run(sysclk: ..)` of `esc_a` against a plain `run` power state.
 - D20. Grammar defects met: a record key `cal` (the `driver_config` field of 7.3) fails CST R10211
-  (read as a `cal` row), so the facets write `csa_cal`; a tuple value `(a, b)` is refused (the same
-  pending owner edit `nov14-r1` as `elements` and pair rows `pins: (g, s)`, which `fet_40v_2m5`
-  keeps for `vds` and `vgs`).
+  (read as a `cal` row), so the facets write `csa_cal`. RESOLVED by ~VTBBTGT (N14-C151, proposed):
+  the tuple value `(a, b)` is gone; `elements` pairs are `a <-> b` and pair rows are `pins: [g, s]`
+  in 7.3, 7.3b, the cards, `lib.fx` and `lib.example`.
 - D21. Card defects found while fixturing (cards copied without edit): the BLDC card boards wire no
   rails, so `vref`, the strap supply and the ADC reference are unpowered; C53705 and C53707 have no
   motor, `phase_limit` or input port, so H2 and H3 have no `L`, `I_pk` or `V_bus`, and with a 5 mohm
@@ -142,3 +142,25 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
   that a 1.88 V trip runs past `t_sc_withstand`, but H11 gives no relation from trip level to time;
   with the fixture `t_ocp_deg` 2.5 us < 3 us the deglitch clause passes at every level. C53719 needs a
   `ls_ref` reset of `.sn` (the reset value is in the reachable set), a fixture choice.
+
+## Sensor board fixtures (~VTBBTGT)
+
+- D22. The facets the 7.19 `sensor_board` reads are written as FIXTURE VALUES (7.3b What ships, N14-C152,
+  proposed): `lib.ti.tps63001drcr`, `lib.bosch.bno055`, `lib.jst.ph`, `lib.tag_connect.tc2030`,
+  `lib.generic.mounting_hole_m3`, `lib.generic.cable_2c_12awg`, the added pins and rows of
+  `lib.st.stm32g474ceu6`, and the firmware facet `lib.st/stm32g474.qzf`. Spellings the spec names but
+  does not print, taken from the nearest printed or fixture form: `i2c`, `i2c_target` (as `lib.fx`),
+  `feature`, `d`, `conductive` on a mounting hole (as `fx_mh`), `regulator.eta` (7.10, 7.11 name it; the
+  7.3b regulator listing is linear and has none), `boot.word: optr`. `lib.st` keeps the earlier
+  `boot_rows` record beside the 7.3 `boot` and `debug` sections. The `leak_allowed` source of 7.19 cites
+  a `u1` facet clamp row; no facet key for it is named by the spec, so none is written. `stm32g474.qzf`
+  holds only forms quartzite prints; its header lists what no section gives a facet form for
+  (`board.runtime`, `board.vrefint`, `board.reset_cause`, sleep table, `revision_id`, interrupts, IP-block
+  files). No `bno055.qzf` is written (quartzite 12 prints that part profile with the retired `fixed<i16, 4>`).
+- D23. `lib.st.stm32g474ceu6` gained pins (`vbat`, `pa5`, `pb3`, `pb7`, `pb9`) and its `power_states`
+  currents changed (fixture values; the 7.11 worked band). No case states a number that read the old
+  currents (searched: `10mA..=60mA`, `200uA`, `66mA`). The card boards wire no MCU rails (D21), so the
+  new `vbat` pin adds one more unconnected supply pin to them, as `vdd` already is.
+- D24. `_examples/valid/7_19_sensor_board.cup` is the v0 listing; `_examples/invalid/7_19_sensor_board.cup`
+  is now the v0.5 additions fence (a fragment), no longer the pre-split combined listing. The layout file
+  `layout/sensor_board.kicad_pcb` is not in the tree (as D8).

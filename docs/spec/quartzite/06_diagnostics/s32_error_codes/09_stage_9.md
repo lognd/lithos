@@ -7,6 +7,7 @@
 | `Q94421 image_object_unprovenanced` | `<section or symbol>` comes from `<object or archive member>`, which this build did not compile and no 41.10a block names | error | 9 binary verifier | 27.4, 39.1 | row |
 | `Q94501 rta_deadline_miss_final` | final RTA on computed WCET misses a deadline (non-measured posture) | error | 9 binary verifier | 21.3 | row |
 | `Q94502 budget_wcet_exceeded` | body worst-case time exceeds its budget | error | 9 binary verifier | 20.1, 21.3 | row |
+| `Q94503 region_bound_exceeds_budget` | `<region>`: `proved` bound `step_wcet` `<t>` exceeds budget `<b>` (a v0 straight-line region bound; decision N14-Q226) | report | 9 binary verifier | 21.3, 27.1 | row |
 | `Q98001 stack_bound_exceeded` | stack bound exceeds the stack | error | 9 binary verifier | 24.3 | row |
 | `Q98002 lowering_shape_missed` | `<construct>` at `<site>` lowered to `<k>` instructions, contract is `<j>` (toolchain `<hash>`) | error (generator), emitted from v0.5 | 9 binary verifier | 29.1 | row |
 

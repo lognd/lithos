@@ -13,8 +13,8 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | interval DFT | radix-2 for powers of two, rational twiddle enclosures, `N` bounded by fuel | radix-2 v0; Bluestein for other `N` v0.5 |
 | table interpolation | method per table, admitted only with a declared derivative or Lipschitz bound | v0 |
 | bisection solvers | interval bisection on a monotone residual: `op_point_split` steps (fluorite single-cycle operating point), `colebrook_split` steps (Colebrook root) | v0 |
-| elementary enclosures | `pi`, `sqrt`, `exp`, `ln`, `sin`, `cos`, and (decisions N14-L362, N14-L386) `tan`, `atan`, `atan2`, `asin`, `acos`, `x^(p/q)`, `root(x, n)` of an exact argument: the correctly rounded outward dyadic pair at `dyadic_precision_bits` (Elementary enclosures and Added members, below); no other function is a member | v0 |
-| affine nonlinear forms | `*`: exact first-order terms plus the radius product; `/`, `sqrt`, `exp`, `ln`, `tan`, `atan`, `asin`, `acos`, `x^(p/q)`, `root`: min-range form with the slope rounded toward zero to `affine_slope_bits`; `sin`, `cos`: range form; `atan2` by composition (Affine forms, below). Min-range is the one family (decision N14-L388) | v0 |
+| elementary enclosures | `pi`, `sqrt`, `exp`, `ln`, `sin`, `cos`, and (decisions N14-L362, N14-L386) `tan`, `atan`, `atan2`, `asin`, `acos`, `pow(x, p/q)`, `root(x, n)` of an exact argument: the correctly rounded outward dyadic pair at `dyadic_precision_bits` (Elementary enclosures and Added members, below); no other function is a member | v0 |
+| affine nonlinear forms | `*`: exact first-order terms plus the radius product; `/`, `sqrt`, `exp`, `ln`, `tan`, `atan`, `asin`, `acos`, `pow(x, p/q)`, `root`: min-range form with the slope rounded toward zero to `affine_slope_bits`; `sin`, `cos`: range form; `atan2` by composition (Affine forms, below). Min-range is the one family (decision N14-L388) | v0 |
 | RNG | Philox4x32-10 with the `lithos.rng.v1` key derivation and the exact uniform variate (4.9); the non-uniform variates enter with the distribution set | v0 |
 | distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0: the set and the quantile of `uniform` and of `trunc(uniform, ..)`, exact (`lo + (hi - lo) * p` in normalised source units, a point); the `norm` and `lognorm` quantiles (and `trunc` over them) are not members of profile v1: `.q(p)` over them reads a `feldspar-stats` carry, and they enter by a profile bump when their member passes the bit-identity gate (toolchain 0.2) |
 | semantic-hash normaliser | the CANON K7 rule list, versioned with the profile so a normaliser change stales exactly the hashes that used it | v0 |
@@ -34,7 +34,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | `elementary_work_bits` | the ladder 320, 512, 1024, 2048 (working mantissa bits tried in order) | elementary enclosures |
 | `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
 | `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |
-| `exact_pow_bits` | 65536: the largest predicted operand size, in bits, of an exact integer power comparison (Added members; Exact claim ladders) | `x^(p/q)`, `root`; power claims |
+| `exact_pow_bits` | 65536: the largest predicted operand size, in bits, of an exact integer power comparison (Added members; Exact claim ladders) | `pow(x, p/q)`, `root`; power claims |
 | `special_angle_denominators` | `{1, 2, 3, 4, 6, 8, 12}`: the denominators of `r` for which a claim against `r * pi` is decided by a cross product with no `atan` (Exact claim ladders) | angle claims |
 
 **Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`)
@@ -68,16 +68,23 @@ lies strictly between two adjacent dyadics; an argument `r * pi^k` is evaluated 
 when `x` is `r * pi^1`); `ln` and `sqrt` take any positive (non-negative for `sqrt`) argument.
 An `exp` argument outside the range is `R25414 operand_outside_domain` (the inline domain of
 `exp`); a `sin` or `cos` argument outside it gives the range enclosure `-1..=1`, marked
-`conservative`. Inside the range a routine that exhausts the ladder is a kernel defect (it stops
-the build as an internal error, exit class 5; it never returns a wider pair). `1/x` of a non-zero
+`conservative`. Inside the range a routine that exhausts the ladder returns no pair and never a
+wider one (Ladder exhaustion, below): legal arguments reach it (`exp(2^-3000)` lies nearer the
+dyadic `1` than a 2048-bit working interval can show), so it is no kernel defect. `1/x` of a non-zero
 rational is exact and is not an enclosure. For an interval argument `a..=b`: a monotone function
 takes `lo` of one end and `hi` of the other; `sin` and `cos` take the hull of the two endpoint
 pairs and add `1` or `-1` when the `pi` enclosure does not exclude an extremum inside `a..=b`
 (a width `b - a >= 2 * pi` reaches both, so the result is `-1..=1`).
 
-**Added members (decision N14-L362, amended by N14-L386 and N14-L387).** Three v0 features
+**Spelling of a power (decision N14-L400, amending N14-L386).** In source a power is the call
+`pow(x, e)`: `pow(x, 3)`, `pow(x, 8/5)`, `pow(x, g)`. The operator `^` is bitwise xor on bit
+types (3.2) and is never a power; inside a unit bracket `^` is the unit exponent
+(`400[mm^2]`). Elsewhere on this page `a^b` in a formula (`2^10`, `pi^k`, `d^q <= x^p`) is
+mathematical notation, not source.
+
+**Added members (decision N14-L362, amended by N14-L386, N14-L387, N14-L400 and N14-L401).** Three v0 features
 need them (`.tustin(prewarp: f)` needs `tan`; `.phase_at` and the margin views need `atan2`;
-the hematite 7.4 lug `transverse` mode needs `x^1.6`), and quartzite s09 and s40 need a kernel
+the hematite 7.4 lug `transverse` mode needs `pow(x, 1.6)`), and quartzite s09 and s40 need a kernel
 member behind `asin` and `acos`. They are inline members with the same correctly rounded pair as
 the list above, not `derived` carries; typing is 4.3. Only `atan` adds a series.
 
@@ -87,11 +94,11 @@ the list above, not `derived` carries; typing is 4.3. Only `atan` adds a series.
 | `atan(x)` | the argument reduction and series its profile entry pins, on the ladder; the result lies in `-pi/2..pi/2` | `x` in `{0, 1, -1}`: `0`, `pi/4`, `-pi/4` | never |
 | `atan2(y, x)` | `atan(y / x)` moved to the quadrant of `(x, y)` by exact sign tests; the result lies in `-pi..=pi`, `pi` on the negative real axis | the axes (`0`, `pi/2`, `pi`, `-pi/2`); `abs(y) == abs(x)`: `pi/4`, `3*pi/4`, `-pi/4`, `-3*pi/4` | `(0, 0)` |
 | `asin(x)`, `acos(x)` | `atan2(x, sqrt(1 - x^2))`, `atan2(sqrt(1 - x^2), x)`: no series of their own | those of that `atan2` (`x` in `{0, 1, -1}`) | `abs(x) > 1` |
-| `x^(p/q)` | `p/q` an exact rational constant in lowest terms, not an integer (an integer exponent stays exact rational arithmetic and is not this member; `1.6` is `8/5`; `sqrt(x)` is `x^(1/2)`); power tiers 1 and 2 below | a perfect `q`-th root (tier 1); `0^(p/q) = 0` for `p/q > 0` | `x < 0`; `x = 0` with `p/q < 0` |
-| `root(x, n)` | `n` an odd positive integer literal: `x^(1/n)` for `x >= 0`, `-((-x)^(1/n))` for `x < 0` | as `x^(1/n)` | never |
+| `pow(x, p/q)` | `p/q` an exact rational constant in lowest terms, not an integer (an integer exponent stays exact rational arithmetic and is not this member; `1.6` is `8/5`; `sqrt(x)` is `pow(x, 1/2)`); power tiers 1 and 2 below | a perfect `q`-th root (tier 1); `pow(0, p/q) = 0` for `p/q > 0` | `x < 0`; `x = 0` with `p/q < 0` |
+| `root(x, n)` | `n` an odd positive integer literal: `pow(x, 1/n)` for `x >= 0`, `-pow(-x, 1/n)` for `x < 0` | as `pow(x, 1/n)` | never |
 
-A negative base with a non-integer exponent is refused whatever the denominator (`x^1.6` defined
-on negatives while `x^1.5` is not would be a trap); `root` is the one spelling of an odd root of
+A negative base with a non-integer exponent is refused whatever the denominator (`pow(x, 1.6)` defined
+on negatives while `pow(x, 1.5)` is not would be a trap); `root` is the one spelling of an odd root of
 a negative (decision N14-L386). Evidence for the exact-point lists: the only rational values of
 `tan` at a rational multiple of `pi` are `0`, `1`, `-1` (I. Niven, Irrational Numbers, Carus
 Mathematical Monographs 11, 1956, chapter 3, the tangent form of the theorem N14-L282 cites), so
@@ -105,9 +112,13 @@ perfect `q`-th power has an irrational `q`-th root. The kernel relies on neither
    point `r^(p/q)` (N14-L282 extended from `sqrt`).
 2. Otherwise the correctly rounded pair by integer comparison `d^q <= x^p` on scaled integers
    (as `sqrt` today), with no ladder, when the predicted operand size `p * bits(x) + q * 256`
-   is at most `exact_pow_bits`. Above it: `exp((p/q) * ln(x))` at 320 working bits, rounded
-   outward to `dyadic_precision_bits` and marked `conservative` (an enclosure, not the pair),
-   inline while `abs((p/q) * ln(x)) <= 2^10`. A pi power that is not a multiple of `q` is
+   is at most `exact_pow_bits`. Above it the value is built from correctly rounded pairs only,
+   so its bytes are pinned (decision N14-L401; `exp((p/q) * ln(x))` "at 320 working bits" was
+   not, since the routines behind `ln` and `exp` are free): `(l, h)` the pair of `ln(x)`; the
+   exact rationals `(p/q) * l` and `(p/q) * h`, ordered; the result runs from `lo` of the pair
+   of `exp` at the lesser to `hi` of the pair of `exp` at the greater (the interval rule
+   above), marked `conservative` (an enclosure, not the pair); inline while both products
+   lie in `-2^10..=2^10`. A pi power that is not a multiple of `q` is
    handled as `sqrt` handles one (the `pi` enclosure refined on the ladder).
 
 A band, interval or pi-carrying exponent `g` is `exp(g * ln(x))` and needs `x > 0` proved.
@@ -117,11 +128,19 @@ enclosure `-pi..=pi`, marked `conservative`. A function outside the list (the hy
 functions) is not inline: it reads a `derived` carry or is the language's own not-constant
 refusal.
 
-**Ladder exhaustion (decision N14-L387).** For `pi`, `sqrt`, `exp`, `ln`, `sin`, `cos` the rule
-above stands (kernel defect, exit class 5). For the added members an exhausted ladder returns no
-pair and never a wider one: a claim that reads the value is `unproved: enclosure_limit` (4.11),
-and the argument that equality with a dyadic cannot occur is evidence, not a premise the build
-depends on.
+**Ladder exhaustion (decision N14-L387, amended by N14-L401).** One rule for every member,
+the six earlier ones included (N14-L387 kept exit class 5 for them): an exhausted ladder
+returns no pair and never a wider one, and it is never an internal error. A claim that reads
+the value is `unproved: enclosure_limit` (4.11). A position that needs the value itself (a
+folded constant, a table entry, a carry field) is refused with
+`R25414 operand_outside_domain`, the message naming the member, the argument and the last
+ladder step: the argument is outside the member's inline domain, as an `exp` argument above
+`2^10` is. Irrationality (Lindemann, Niven) proves that the pair exists, not that 2048 bits
+find it; that argument is evidence, not a premise the build depends on. Arguments known to
+exhaust: `exp(2^-3000)`, `cos(2^-1500)`, `sin(2^-3000)`, `ln(1 + 2^-3000)`. Open (ROWS-L):
+which argument exhausts depends on the routine's working interval at the last step, which
+the profile does not pin; until it does, a vector pins each boundary case it lists and no
+other.
 
 **Exact claim ladders (decision N14-L387).** A claim comparison (4.2) over an added member runs a
 fixed ladder; the first tier that decides wins; a tier computes its operand size first and is
@@ -130,10 +149,10 @@ skipped above its cap. The caps are profile constants because they change outcom
 
 | Claim | Tier | Method | Undecided |
 |---|---|---|---|
-| `x^(p/q) <= L` | P1 | `L < 0`: by sign. `p > 0`: `(x.wc.hi)^p <= L^q`. `p < 0`: `1 <= L^q * (x.wc.lo)^(-p)`. Exact integers on the interval end, so no root slack enters the verdict; predicted size `p * bits(x.wc.hi) + q * bits(L)` against `exact_pow_bits` | above the cap: P2 |
+| `pow(x, p/q) <= L` | P1 | `L < 0`: by sign. `p > 0`: `(x.wc.hi)^p <= L^q`. `p < 0`: `1 <= L^q * (x.wc.lo)^(-p)`. Exact integers on the interval end, so no root slack enters the verdict; predicted size `p * bits(x.wc.hi) + q * bits(L)` against `exact_pow_bits` | above the cap: P2 |
 | | P2 | compare the tier-2 value enclosure with `L` | a straddle is `unproved: exact_cap`, the predicted size printed |
 | | P3 | ends with unequal pi powers: Comparing exact values across pi powers, below | that rule |
-| `x^g <= L`, `g` a band or irrational | P4 | `g * ln(x) <= ln(L)` by enclosures; no exact tier exists | `proved`, `refuted` or `unproved` by 4.2 |
+| `pow(x, g) <= L`, `g` a band or irrational | P4 | `g * ln(x) <= ln(L)` by enclosures; no exact tier exists | `proved`, `refuted` or `unproved` by 4.2 |
 | `atan2(y, x) <= t0` (or `>=`), `t0 = r * pi`, denominator of `r` in `special_angle_denominators` | A1 | `y`, `x` exact: the sign of `c0 * y - s0 * x` (`c0 = cos(t0)`, `s0 = sin(t0)`) in the proved half-plane. Denominators 1, 2, 4: rational. 3, 6, 8, 12: `tan(t0)` is one of `sqrt(3)`, `1/sqrt(3)`, `sqrt(2) + 1`, `sqrt(2) - 1`, `2 + sqrt(3)`, `2 - sqrt(3)` up to sign, decided by one squaring of exact rationals with sign cases | always decides |
 | | A2 | `y`, `x` bands: `c0 * y - s0 * x` as one affine form, so shared sources cancel and `atan` is never linearised; a determinate sign is `proved` or `refuted` | a straddle is `unproved` (4.2) |
 | the angle of `(x, y)` lies within `d` of `t0`, `d <= pi/2` and `cos(d)^2` rational (`d` a multiple of `pi/6` or `pi/4`) | A3 | `dot >= 0` and `dot^2 >= cos(d)^2 * (x^2 + y^2)`, `dot = x * cos(t0) + y * sin(t0)`: no root, no branch cut | other `d`: A4 |
@@ -153,8 +172,10 @@ cases (registry wave; no vector is claimed here).
 **Comparing exact values across pi powers.** `p/q * pi^k` against `r/s * pi^j` with `k != j`
 is decided on the same ladder: both sides are enclosed at each step of `elementary_work_bits`
 until the enclosures are disjoint. Two non-zero values with different pi powers are never equal
-(`pi` is transcendental), so the comparison always ends; its step count is bounded by the
-ladder (four steps), and exhausting the ladder is a kernel defect (exit class 5), never a guess.
+(`pi` is transcendental), but four steps need not separate them (a long rational literal
+that agrees with `pi` past about 620 decimal digits is legal source): the step count is
+bounded by the ladder, and an exhausted ladder is `unproved: enclosure_limit` for the claim
+(Ladder exhaustion, above; decision N14-L401), never a guess and never an internal error.
 A sign test (one side zero) needs no enclosure.
 
 **Affine forms.** Notation: `x = x0 + sum_k x_k e_k + rx e_fresh`,
@@ -172,13 +193,13 @@ A sign test (one side zero) needs no enclosure.
 - `z = sin(x)`, `cos(x)`: `s = 0`; `z0 = mid(R)`, `rz = rad(R)`, `R` the interval enclosure
   of the function over `a..=b`. Shared sources do not cancel through `sin` and `cos` in
   profile v1.
-- `z = f(x)`, `f` one of `tan`, `atan`, `asin`, `acos`, `x^(p/q)` (`p/q` not an integer),
+- `z = f(x)`, `f` one of `tan`, `atan`, `asin`, `acos`, `pow(x, p/q)` (`p/q` not an integer),
   `root(x, n)` (decision N14-L388): the same min-range form as `1/x`, `sqrt`, `exp`, `ln`
   above, since each is monotone on a domain-checked `a..=b`. The end (or point) where
   `abs(f')` is least: `tan` (`f' = 1 + tan^2`) and `asin`, `acos` (`abs(f') = 1/sqrt(1 - x^2)`):
   the point of `a..=b` nearest 0; `atan` (`f' = 1/(1 + x^2)`): the end of greater magnitude;
-  `x^(p/q)` on `x >= 0`: `a` when `p/q > 1`, else `b`; `root(x, n)`: the end of greater
-  magnitude. `sqrt(x)` is `x^(1/2)` and has no second rule. `x^g` with `g` a band, an
+  `pow(x, p/q)` on `x >= 0`: `a` when `p/q > 1`, else `b`; `root(x, n)`: the end of greater
+  magnitude. `sqrt(x)` is `pow(x, 1/2)` and has no second rule. `pow(x, g)` with `g` a band, an
   interval or a value with a pi power is `exp(g * ln(x))` by composition of the forms above.
 - `z = atan2(y, x)`: `atan(y / x)` plus the exact quadrant offset (`0`, `pi`, `-pi`) when the
   sign of `x.wc` is determinate; `pi/2 - atan(x / y)` (`-pi/2 - atan(x / y)` for `y < 0`) when
@@ -186,12 +207,12 @@ A sign test (one side zero) needs no enclosure.
   a box that crosses the negative real axis gives the range form over `-pi..=pi` with a note
   naming the cross-product claim form (Exact claim ladders, angle tier 4), which needs no
   `atan`.
-- `x^n`, `n` a literal integer: `n >= 2` odd is the left fold of `*` (`((x * x) * x) ..`);
+- `pow(x, n)`, `n` a literal integer: `n >= 2` odd is the left fold of `*` (`((x * x) * x) ..`);
   `n >= 2` even is that fold unless the fold's `.wc.lo` lies below `m`, the least value of
   `t^n` on `a..=b` (`0` when `a..=b` contains `0`, else `min(a^n, b^n)`), in which case it is
   the range form with `R = m..=max(a^n, b^n)` (exact), so an even power never has a negative
   lower bound (decision N14-L283); `n = 1` is `x`, `n = 0` is the exact `1`, and `n <= -1` is
-  `1/x^(-n)` by the `1/x` form above.
+  `1/pow(x, -n)` by the `1/x` form above.
 - **Coefficient rounding** (decision N14-L284). A coefficient or nominal that a form computes
   as a sum of terms with unequal pi powers (`x0 = 1 + pi/180` from `1rad + 1deg`; a `z_k` of two
   operands with different pi powers) is not exact. It is replaced by the midpoint of its outward

@@ -3,8 +3,8 @@ use lib.generic.hdr_2p;
 
 board blink rev a {
     boundary { temp_amb: 0degC..=40degC source "desk use" }       // required: the temperature band every rating is read over
-    derating: none;                                       // required: none, or a policy package
-    layout: none source "breadboard build";               // required: where the layout is, or that there is none (7.14, 7.20)
+    derating: none;                                       // required: none, or a policy package; `none` is a decision, not a gap, and blocks no release
+    layout: none source "breadboard build";               // required: where the layout is, or that there is none (7.14, 7.20); `none` blocks no release (what does: the `generic.*` parts, below)
     power_mode on { }                                     // required: at least one mode; no part here has power states
 
     port j1: Power.dc.in on hdr_2p.plug(2) {              // a connector that brings power in is a port

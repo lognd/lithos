@@ -14,8 +14,8 @@ use lib.generic.hdr_2p;
 
 board blink rev a {
     boundary { temp_amb: 0degC..=40degC source "desk use" }       // required: the temperature band every rating is read over
-    derating: none;                                       // required: none, or a policy package
-    layout: none source "breadboard build";               // required: where the layout is, or that there is none (7.14, 7.20)
+    derating: none;                                       // required: none, or a policy package; `none` is a decision, not a gap, and blocks no release
+    layout: none source "breadboard build";               // required: where the layout is, or that there is none (7.14, 7.20); `none` blocks no release (what does: the `generic.*` parts, below)
     power_mode on { }                                     // required: at least one mode; no part here has power states
 
     port j1: Power.dc.in on hdr_2p.plug(2) {              // a connector that brings power in is a port
@@ -195,7 +195,7 @@ board tiny_mcu rev a {
 
 The listing below is v0 only and checks as printed. What v0.5 adds to this board is shown after it, in one fence, so no line of the first listing is refused by a v0 compiler (`C10001 construct_outside_tier`, [7.21](7_21_v0_cut_and_tiers.md); decision N14-M233).
 
-As written the board has seventeen `generic.*` resistors, capacitors and an inductor (counted from the text), so it checks but releases only after each names a facet or carries an adopted `part_pick` ([7.12](7_12_netlist_demand_select.md)); until then `lithos check --release` refuses each with `R26308 sketch_at_release`. At v0.5 the board also needs a `stackup` record and a `layout_check` carry before release ([7.14](7_14_pcb_intent_layout.md)). Its two `lib.generic.*` parts, `mh1` and `d1`, come from the fixture package `lib.generic` ([7.3b, What ships](7_3b_facet_files.md#what-ships)). A generic part's `size` is an EIA imperial code (decision Q326), so the 2.0mm x 1.6mm inductor body is `0806`.
+As written the board has seventeen `generic.*` resistors, capacitors and an inductor (counted from the text), so it checks but releases only after each names a facet or carries an adopted `part_pick` ([7.12](7_12_netlist_demand_select.md)); until then `lithos check --release` refuses each with `R26308 sketch_at_release`. At v0.5 the board also needs a `stackup` record and a `layout_check` carry before release ([7.14](7_14_pcb_intent_layout.md)). Every facet it reads is in the fixture tree `conformance/cuprite/_fixtures/pkgs/` ([7.3b, What ships](7_3b_facet_files.md#what-ships)): `u1` in `lib.ti`, `u2` in `lib.st` (with the firmware facet `stm32g474.qzf` quartzite reads), `u3` in `lib.bosch`, `j1` and `j3` in `lib.jst`, `j2` in `lib.tag_connect`, `mh1` and `d1` in `lib.generic`. Those facets carry fixture values under the part names, not vendor data (decision N14-C152): the results below are the results of this listing against those files, and a real build of this board needs facets authored from the datasheets. The layout file `layout/sensor_board.kicad_pcb` is not in the tree, so the layout comparison of [7.20](7_20_interchange.md#the-layout-comparison) is the one check of this listing that cannot be run from the tree. A generic part's `size` is an EIA imperial code (decision Q326), so the 2.0mm x 1.6mm inductor body is `0806`.
 
 The board is about 120 lines of cuprite (the `use` lines and the `board` block; the test after it excluded) for 22 parts, two connectors and the battery port, facets excluded, counted from the text; the KiCad schematic for the same board would be about 25 symbols on one sheet (an estimate), roughly one symbol per part, connector and port. Lines and symbols do not compare as sizes: the cuprite lines also hold rows a schematic does not carry, among them seven `require`, seven `testpoint` and one `part_temp` line and the ten-line `mech { }` block (counted from the text).
 
@@ -245,7 +245,7 @@ board sensor_board rev b {
     ref chassis: chassis;
     bond gnd -> chassis at mh1;
     rail vbat from j1.vin { u1.in, u1.vina, u1.en, c_in.p1, r_bt.p1 }
-    rail v3v3 from u1.out { u2.vdd, u2.vdda, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
+    rail v3v3 from u1.out { u2.vdd, u2.vdda, u2.vref_p, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
         leak_allowed: 0uA..=50uA source "u1 facet: output clamp current tolerated with the regulator off";   // the E5 injection branch reads it (batt_div below)
 
     net sda1: open_drain { u2.pb9 as i2c1.sda, u3.sda, r_sda.p2 }
