@@ -307,3 +307,112 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         boot: out.plan,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    //! Ticket ~QN4FGE8: what `lower` reads of the IC-QZ bump, over the G474 fixture set.
+
+    use super::{RtFacts, View, clock_in, watchdog_dividers};
+    use crate::rt::RtStep;
+    use crate::types::MidFailure;
+    use quartzite_front::{FactDb, File, SeqRef, compile_facts};
+    use quartzite_lir::Symbol;
+
+    const G4: &str = "conformance/quartzite/_fixtures/g4";
+
+    fn g4() -> FactDb {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut names: Vec<String> = std::fs::read_dir(root.join(G4))
+            .expect("the g4 fixtures")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        let files: Vec<(String, Vec<u8>)> = names
+            .into_iter()
+            .map(|n| {
+                let p = format!("{G4}/{n}");
+                let b = std::fs::read(root.join(&p)).expect("a fact file");
+                (p, b)
+            })
+            .collect();
+        let refs: Vec<File<'_>> = files
+            .iter()
+            .map(|(p, b)| File { path: p, bytes: b })
+            .collect();
+        compile_facts(&refs).expect("the g4 facts compile")
+    }
+
+    fn s(x: &str) -> Symbol {
+        Symbol::new(x)
+    }
+
+    #[test]
+    fn the_settle_count_comes_from_the_fact() {
+        let db = g4();
+        let v = View(&db);
+        let pll = v
+            .sequence(&s("RCC_G4"), &s("sysclk_pll_170"))
+            .expect("sysclk_pll_170");
+        assert_eq!(pll.settle, Some(170));
+        let div = v.sequence(&s("RCC_G4"), &s("ahb_div2")).expect("ahb_div2");
+        assert_eq!(div.settle, None);
+    }
+
+    #[test]
+    fn the_gpio_mode_and_rcc_enable_sequences_reach_the_runtime() {
+        let db = g4();
+        let v = View(&db);
+        for n in ["mode_output", "mode_analog"] {
+            assert!(v.sequence(&s("GPIO_V2"), &s(n)).is_some(), "{n}");
+        }
+        let en = v.sequence(&s("RCC_G4"), &s("enable")).expect("enable");
+        assert!(matches!(en.steps.as_slice(), [RtStep::WriteParam { param: 1, .. }]));
+    }
+
+    #[test]
+    fn the_clock_input_carries_the_whole_apply_list() {
+        let db = g4();
+        // 170 MHz built from the fixture's 1 kHz tick: this crate does not depend on `regolith-num`.
+        let khz = db
+            .runtime_default()
+            .and_then(|r| r.tick.as_ref())
+            .expect("tick")
+            .hz
+            .clone();
+        let mhz = khz.checked_mul(&khz).expect("1 MHz");
+        let mut f = mhz.clone();
+        for _ in 1..170 {
+            f = f.checked_add(&mhz).expect("170 MHz");
+        }
+        let plan = db.clock_plan(&f).expect("run_170mhz");
+        let c = clock_in(plan).expect("clock");
+        let r = |p: &str, q: &str| SeqRef {
+            peripheral: s(p),
+            sequence: s(q),
+        };
+        assert_eq!(
+            c.apply,
+            vec![
+                r("rcc", "ahb_div2"),
+                r("pwr", "boost_on"),
+                r("flash_if", "latency_4ws"),
+                r("rcc", "sysclk_pll_170"),
+                r("rcc", "ahb_div1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_watchdog_dividers_come_from_the_divide_fact() {
+        let db = g4();
+        assert_eq!(
+            watchdog_dividers(&db, &s("iwdg")).expect("dividers"),
+            vec![4, 8, 16, 32, 64, 128, 256, 256]
+        );
+        // A watchdog whose `start` prescaler has no `divide` entry: `Q07009 hardware_absent`.
+        match watchdog_dividers(&db, &s("tim6")) {
+            Err(MidFailure::User(d)) => assert_eq!(d[0].code().to_string(), "Q07009"),
+            other => panic!("{other:?}"),
+        }
+    }
+}
