@@ -335,6 +335,7 @@ name = "regolith-time"
 version = "0.1.0"
 dependencies = [
  "regolith-num",
+ "regolith-uncertain",
  "regolith-units",
 ]
 
@@ -348,6 +349,7 @@ version = "0.1.0"
 dependencies = [
  "proptest",
  "regolith-num",
+ "regolith-units",
  "serde_json",
 ]
 

@@ -76,9 +76,9 @@ fn build(e: &E) -> BandExpr {
     match e {
         E::Src(i, x, t) => {
             let s = Source::design_box(id(*i), q(*t, 10));
-            BandExpr::leaf(Band::from_source(q(*x, 4), &s))
+            BandExpr::leaf(Band::from_source(q(*x, 4), &s, one()))
         }
-        E::Const(x) => BandExpr::leaf(Band::exact(q(*x, 4))),
+        E::Const(x) => BandExpr::leaf(Band::exact(q(*x, 4), one())),
         E::Add(a, b) => BandExpr::add(build(a), build(b)),
         E::Sub(a, b) => BandExpr::sub(build(a), build(b)),
         E::Mul(a, b) => BandExpr::mul(build(a), build(b)),
@@ -186,6 +186,7 @@ fn shared_source_ratio_cancels() {
     let v = BandExpr::leaf(Band::from_source(
         q(33, 10),
         &Source::design_box(id(0), q(1, 10)),
+        one(),
     ));
     let r = BandExpr::div(BandExpr::scale(v.clone(), q(1, 2)), v)
         .eval()
@@ -194,4 +195,15 @@ fn shared_source_ratio_cancels() {
     assert!(w.contains(&q(1, 2)));
     // without identity the width would be about 2 * 0.05 / 3.3 * 2 = 0.06
     assert!(w.hi().checked_sub(w.lo()).unwrap() < q(1, 100), "{w:?}");
+}
+
+/// The dimensionless unit `1`.
+fn one() -> &'static regolith_units::Unit {
+    static ONE: std::sync::OnceLock<regolith_units::Unit> = std::sync::OnceLock::new();
+    ONE.get_or_init(|| {
+        regolith_units::UnitTable::core()
+            .expect("core table")
+            .parse_unit("1")
+            .expect("unit 1")
+    })
 }

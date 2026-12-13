@@ -13,4 +13,5 @@ workspace = true
 
 [dependencies]
 regolith-num = { path = "../regolith-num" }
+regolith-uncertain = { path = "../regolith-uncertain" }
 regolith-units = { path = "../regolith-units" }
