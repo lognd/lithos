@@ -214,3 +214,15 @@ fn a_waveform_has_strictly_ascending_times_and_one_value_per_time() {
         WaveformError::LengthMismatch { t: 2, v: 1 }
     );
 }
+
+#[test]
+fn a_reading_exposes_its_epoch() {
+    let t = Instant::<Tim2>::new(7, EpochId(3));
+    assert_eq!((t.ticks(), t.epoch()), (7, EpochId(3)));
+}
+
+#[test]
+fn only_a_non_frequency_source_has_a_code() {
+    let e = ClockTreeError::UnknownClock("x".to_owned());
+    assert_eq!(ClockTreeError::code(&e), None);
+}
