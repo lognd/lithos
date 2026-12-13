@@ -30,7 +30,7 @@ use std::path::Path;
 use quartzite_corpus::{
     Case, CaseKind, ExtentHex, cases, find, hex_u64, read_link_expect, read_objs, read_regions,
 };
-use quartzite_link::{LinkInput, Linked, Region, RegionTable, link};
+use quartzite_link::{LinkInput, Linked, Region, RegionTable, import_elf, link};
 use quartzite_lir::{Extent, SectionKind, Symbol};
 use quartzite_mc::thumb;
 use quartzite_obj::{Obj, annotation_from_json, annotation_to_json, obj_from_json, obj_to_json};
@@ -554,5 +554,20 @@ fn annotation_names_no_backend() {
                 c.name
             );
         }
+    }
+}
+
+/// Foreign import is cut from slice 1 (test plan section 6): every input, an ELF header included, is
+/// refused as `Q84423 extern_relocation_unsupported` naming the block, never imported by a guess.
+#[test]
+fn foreign_import_is_refused_in_slice_1() {
+    let block = Symbol::new("ext");
+    let elf_header = [0x7f, b'E', b'L', b'F', 1, 1, 1, 0];
+    for bytes in [&b""[..], &elf_header[..]] {
+        let d = import_elf(bytes, &block).expect_err("slice 1 imports nothing");
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].code().to_string(), "Q84423");
+        let row = Registry::builtin().get(d[0].code()).expect("in CODES.md");
+        assert_eq!(row.slug(), "extern_relocation_unsupported");
     }
 }

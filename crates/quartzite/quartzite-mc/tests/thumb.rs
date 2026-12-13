@@ -21,7 +21,9 @@
 use std::collections::{BTreeMap, HashMap};
 
 use quartzite_corpus::{McVector, read_vectors};
-use quartzite_mc::{Decoded, McError, McInstr, McRow, McTable, Symbol, decode, encode, thumb};
+use quartzite_mc::{
+    Decoded, McError, McInstr, McRow, McTable, Symbol, cycles, decode, encode, thumb,
+};
 
 /// The rows of 29.5.7 with their operand fields in the order printed there, and their word count
 /// (`bl` is the one two-word row).
@@ -418,4 +420,26 @@ fn every_16_bit_word_decodes_to_one_row_or_undefined() {
     }
     assert_eq!(counts.iter().sum::<u32>(), 65536);
     assert!(counts[0] > 0, "MC2: some one-word encodings exist");
+}
+
+/// A cycle row is read from a cited document section or is absent; no row of the slice 1 Thumb table
+/// cites one, so `cycles` is `None` for every row and no time bound that reads it is `proved`
+/// (29.5.4). An unknown row has no cycles either.
+#[test]
+fn cycles_come_only_from_a_sourced_row() {
+    let t = thumb();
+    for row in t.rows() {
+        let got = cycles(t, &instr(row.name.as_str(), []));
+        assert_eq!(got, row.cycles, "{}: cycles is the row's own", row.name);
+        if let Some(c) = &got {
+            assert!(
+                !c.source.is_empty(),
+                "{}: a cycle row without a source",
+                row.name
+            );
+            assert!(c.lo <= c.hi, "{}: lo above hi", row.name);
+        }
+        assert!(got.is_none(), "{}: slice 1 cites no cycle source", row.name);
+    }
+    assert_eq!(cycles(t, &instr("no_such_row", [])), None);
 }
