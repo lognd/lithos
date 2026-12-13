@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T12:09:24Z"
+digest = "3077acf3b1fb0ae52cd8e55f488b8c9fd6a86d0fa7dfeb00b6d83ffb8299dfab"
+exit_code = 0
+head = "5ce0381a258ccabcb0046e4cc56d7949a60dddf0"
+inline = '''
+
+running 8 tests
+test runtime::a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test runtime::a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test runtime::the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float ... ok
+test two_lowerings_give_equal_lir_text ... ok
+test runtime::the_early_phase_reads_no_uninitialised_ram ... ok
+test runtime::five_hundred_tick_entries_release_blink_once ... ok
+test runtime::a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests\units.rs (target\debug\deps\units-7cf248976a3c7b12.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-mid --test units"
+size = 824
+status = "measured"
+at = "2026-12-13T12:09:24Z"
+actor = "logandapp"
+rev = 1
