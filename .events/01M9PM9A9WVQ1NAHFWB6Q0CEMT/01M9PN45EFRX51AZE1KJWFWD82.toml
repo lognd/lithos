@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/notes/math_kernels.md"]
+new = ["docs/notes/math_kernels.md", "docs/README.md"]
+at = "2026-12-13T02:53:45Z"
+actor = "logandapp"
+rev = 1
