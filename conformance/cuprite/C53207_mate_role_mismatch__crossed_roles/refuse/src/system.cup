@@ -1,0 +1,8 @@
+use cuprite:t@a as t;
+use cuprite:far@a as far;
+
+system s rev a {
+    board main: t;
+    board other: far;
+    mate m1: other.link <-> main.link;
+}
