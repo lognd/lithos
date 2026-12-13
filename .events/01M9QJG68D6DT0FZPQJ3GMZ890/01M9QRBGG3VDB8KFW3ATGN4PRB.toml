@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T13:09:26Z"
+digest = "1334c1fcffb337037d3b658b95440d1d587f1dada975f326f56aa26798aae699"
+exit_code = 0
+head = "7ad12d47e5ee093ec2624c8bf4143a78d6f1864f"
+inline = '''
+
+running 4 tests
+test a_task_that_names_board_directly_is_q34018 ... ignored, IC-QZ gap: Items cannot carry a task's board path to stage 3 (~3GMZ890 report)
+test the_unchecked_list_is_exactly_this ... ok
+test blinky_graph_has_its_contexts_levels_and_taken_resources ... ok
+test a_missing_runtime_entry_is_q34401 ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests\graph.rs (target\debug\deps\graph-bb8cac5c46b1a464.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-mid --test graph"
+size = 563
+status = "measured"
+at = "2026-12-13T13:09:26Z"
+actor = "logandapp"
+rev = 1
