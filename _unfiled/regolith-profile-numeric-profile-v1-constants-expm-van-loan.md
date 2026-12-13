@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:02:16Z"
-updated = "2026-12-13T00:24:26Z"
+updated = "2026-12-13T00:24:27Z"
 labels = ["regolith"]
 scope = ["crates/regolith/regolith-profile/**", "Cargo.lock"]
 
