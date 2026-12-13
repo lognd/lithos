@@ -1,0 +1,1 @@
+qz now refuses a program missing init, idle, stack, frames or vectors with Q34401 runtime_entry_missing from check and build, rejects bad member paths, package names and products as manifest errors, never panics on a non-Unicode argument, writes its three artifacts all or none, and prints fix-its that lead to the fix for the WP-R blind-walk messages.
