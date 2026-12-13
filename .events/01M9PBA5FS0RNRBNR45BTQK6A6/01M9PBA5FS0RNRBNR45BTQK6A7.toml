@@ -1,0 +1,12 @@
+kind = "create"
+title = "regolith-profile: numeric profile v1 constants, expm_van_loan, bisect_monotone, quantile, interpolate, validate_fp_env (T11a, IC-PROFILE)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+labels = ["regolith"]
+scope = ["crates/regolith/regolith-profile/**", "Cargo.lock"]
+acceptance = ["cargo test -p regolith-profile passes, including expm, bisection, interpolation, fp_env (T50805) and golden vectors"]
+at = "2026-12-13T00:02:16Z"
+actor = "logandapp"
+rev = 1
