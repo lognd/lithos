@@ -7,7 +7,7 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T17:04:25Z"
+updated = "2026-12-13T17:04:27Z"
 idempotency_key = "slice3-wp-g"
 scope = ["crates/quartzite/quartzite-mid/src/graph/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/source.rs"]
 
@@ -21,7 +21,7 @@ bound = true
 
 [[acceptance]]
 text = "given blinky with tick: deleted, when stage 3 runs, then Q34401 runtime_entry_missing, the one code of N14-Q264 (row 88, E10)"
-bound = false
+bound = true
 +++
 
 Package WP-G of docs/notes/slice3_plan.md section 8. Red half first (tests), green half on the same ticket.
