@@ -67,8 +67,9 @@ is not in section 3 below, is a risk this ticket did not close.
 
 ## 5. Not verified
 
-- The stubs were checked with `cargo check`, `cargo clippy -D warnings` and `cargo doc` on the four crates; no
-  test exercises a signature (every body is `todo!()`), and there is no doc test per signature (14.4.2 item 1).
+- The stubs were checked with `cargo check`, `cargo clippy -D warnings` and `cargo doc` on the four crates; each
+  has a `tests/freeze.rs` that binds every public function to its frozen type (7 tests, green). No test calls a
+  stub (every body is `todo!()`), so no invariant of IC-QZ is tested yet.
 - The three `qzp` fences of 16.1b pass the strict grammar gate. The `.lart` text of cuprite 7.12 was not parsed
   by `regolith-carry` (its leaf rules were read: a dotted name is a token).
 - No fixture file was written: the fact files, the carry and the from-source cases are WP-D's.
