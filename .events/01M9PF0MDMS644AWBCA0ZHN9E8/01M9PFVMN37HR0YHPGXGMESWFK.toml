@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T01:21:40Z"
+digest = "cd9bc08bcae22f2ed069f87b97e1de3d68a1a42e65d29ba6a1b5757c1ec21006"
+exit_code = 0
+head = "92f611ebf2d07c3b9990036a550783feef469906"
+inline = """
+......\r
+----------------------------------------------------------------------\r
+Ran 6 tests in 1.722s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -m unittest discover -s tools/tests -t tools/tests -p test_verify_links.py"
+size = 109
+status = "measured"
+at = "2026-12-13T01:21:40Z"
+actor = "logandapp"
+rev = 1
