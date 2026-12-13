@@ -39,6 +39,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_check  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 VB_RE = re.compile(r'^\s*verified_by\s+(?:"([^"]*)"(?:\s+for\s+([\w.]+))?|(manual)\b)')
 PLANNED_RE = re.compile(r'(?:^\s*|;\s*)//\s*planned:\s*(\S.*)$')
@@ -244,29 +247,29 @@ def main(argv):
     planned = sum(1 for x in sels if x['planned'] is not None and x['kind'] not in ('test', 'case'))
     uniq = {x['sel'] for x in sels}
     uniq_ok = {x['sel'] for x in sels if x['kind'] in ('test', 'case')}
-    print('selectors %d resolving %d (test %d case %d) planned %d (stub %d missing %d) file %d; '
+    LOG.info('selectors %d resolving %d (test %d case %d) planned %d (stub %d missing %d) file %d; '
           'distinct %d resolving %d' % (len(sels), count['test'] + count['case'], count['test'], count['case'],
                                         planned, count['stub'], count['missing'], count['file'], len(uniq),
                                         len(uniq_ok)))
     if '--list' in argv:
         for x in sels:
-            print('%s:%d %-7s %s%s%s' % (x['file'], x['line'], x['kind'], x['sel'],
+            LOG.info('%s:%d %-7s %s%s%s' % (x['file'], x['line'], x['kind'], x['sel'],
                                           (' for ' + x['for']) if x['for'] else '',
                                           ('  [planned: %s]' % x['planned']) if x['planned'] else ''))
     summ = {}
     for (f, n, k, msg) in errs:
         summ[k] = summ.get(k, 0) + 1
-        print('%s:%d %s %s' % (f, n, k, msg))
+        LOG.info('%s:%d %s %s' % (f, n, k, msg))
     if '--verbs' in argv:
         cov = verb_coverage(docs)
         hit = [v for v in CORE_VERBS if cov[v]]
-        print('verbs %d covered %d' % (len(CORE_VERBS), len(hit)))
+        LOG.info('verbs %d covered %d' % (len(CORE_VERBS), len(hit)))
         for v in CORE_VERBS:
-            print('  %-32s %s' % (v, ', '.join(cov[v]) if cov[v] else 'NOT MODELLED'))
+            LOG.info('  %-32s %s' % (v, ', '.join(cov[v]) if cov[v] else 'NOT MODELLED'))
         summ_v = {'verbs': len(CORE_VERBS), 'covered': len(hit)}
     else:
         summ_v = {}
-    print('SUMMARY ' + json.dumps(dict(summ, **({'verbs_uncovered': summ_v['verbs'] - summ_v['covered']}
+    LOG.info('SUMMARY ' + json.dumps(dict(summ, **({'verbs_uncovered': summ_v['verbs'] - summ_v['covered']}
                                                 if summ_v and summ_v['verbs'] != summ_v['covered'] else {})),
                                   sort_keys=True))
     return 1 if errs else 0
