@@ -2,7 +2,7 @@
 id = "01M9PPK96RXWB1C9AN1S47N490"
 title = "spec r3 wave A: safety fixes and confirmed errors"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
