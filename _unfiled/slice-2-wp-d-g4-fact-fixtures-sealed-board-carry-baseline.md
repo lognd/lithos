@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T10:48:54Z"
-updated = "2026-12-13T10:59:52Z"
+updated = "2026-12-13T10:59:53Z"
 scope = ["conformance/quartzite/_fixtures/**", "conformance/quartzite/_toolchain/src/**", "conformance/quartzite/_toolchain/e2e/blinky/**", "conformance/quartzite/_toolchain/e2e/baseline/**", "examples/blinky/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "Given cuprite 7.12 (N14-Q247), when conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart is parsed by regolith-carry, then it is accepted"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given 29.5.7, when e2e/blinky and e2e/baseline are read, then each holds source.toml and case.toml of the from-source form, without trace.txt"

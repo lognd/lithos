@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T10:59:53Z"
+digest = "4664f199d29f165dad1c344b27b07eb19ba14d7018542654e8e97d3b85433f92"
+exit_code = 0
+head = "3109e4cafbaf91f2721c9981045974a34ebf3ce0"
+inline = """
+accepted; print==input: true; integrity Intact
+"""
+passed = true
+provider = "command"
+ref = "cargo run -q --manifest-path ~/AppData/Local/Temp/agent/s/088134471156/scratchpad/sealer/Cargo.toml -- conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart"
+size = 47
+status = "measured"
+at = "2026-12-13T10:59:53Z"
+actor = "logandapp"
+rev = 1
