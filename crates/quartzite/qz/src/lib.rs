@@ -22,12 +22,14 @@ pub use source::{
 };
 pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
+use lithos_io::{IoError, Writer};
 use quartzite_emit::{VerifyDefect, verify_image};
 use quartzite_link::{LinkInput, Linked, RegionTable, link};
 use quartzite_lir::{ForeignSym, LirUnit, Refusal, verify_all};
-use quartzite_mc::McTable;
+use quartzite_mc::{McTable, thumb};
+use quartzite_native::native_thumb;
 use quartzite_obj::{Backend, BackendDefect};
-use regolith_diag::Diagnostic;
+use regolith_diag::{Diagnostic, ExitClass, Registry};
 
 /// Why a build failed; every variant but `Link` is a tool defect (exit class 3).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,9 +84,220 @@ pub fn build_units(
 
 /// One invocation of the binary, everything but the process exit: parse, load, select, run the
 /// stages, write through `lithos-io`, render. Never panics outward: a panic inside is caught and
-/// is a tool defect of exit class 3.
+/// is a tool defect of exit class 3, printed by the line of N14-L426 and no panic message.
+///
+/// A debug build (the build of `cargo test`) reads one test hook, `QZ_TEST_INJECT=panic`, which
+/// panics inside the guard (test plan row 45); a release build has none (lithos 11.15, gate 4).
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3
+// frob:tests crates/quartzite/qz/tests/cli.rs::qz_build_on_the_example_writes_the_image_of_row_49
+// frob:tests crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line
+// frob:tests crates/quartzite/qz/tests/cli.rs::version_prints_the_form_h10_decides
 pub fn run(argv: &[String], cwd: &Path) -> Rendered {
-    let _ = (argv, cwd);
-    todo!("WP-Q3")
+    let quiet = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_guarded(argv, cwd)));
+    std::panic::set_hook(quiet);
+    match caught {
+        Ok(Printed::Done(r)) => r,
+        Ok(Printed::Outcome(o, f)) => render(&o, f, Registry::builtin()),
+        Err(p) => {
+            let text = p
+                .downcast_ref::<&str>()
+                .map(|s| (*s).to_owned())
+                .or_else(|| p.downcast_ref::<String>().cloned())
+                .unwrap_or_else(|| "a panic without a message".to_owned());
+            let mut o = outcome(verb_word(argv), None);
+            o.defect = Some(Defect::Internal(format!("internal failure: {text}")));
+            render(&o, format_word(argv), Registry::builtin())
+        }
+    }
+}
+
+/// What a guarded run hands back: printed bytes (`--version`), or an outcome to render.
+enum Printed {
+    Done(Rendered),
+    Outcome(RunOutcome, Format),
+}
+
+/// The verb a command line names, for the summary of a run whose parse did not finish.
+fn verb_word(argv: &[String]) -> &'static str {
+    match argv
+        .iter()
+        .find(|a| !a.starts_with("--"))
+        .map(String::as_str)
+    {
+        Some("check") => "check",
+        Some("build") => "build",
+        Some(v) => [
+            "flash", "test", "pin", "show", "explain", "profile", "accept", "bind",
+        ]
+        .into_iter()
+        .find(|k| *k == v)
+        .unwrap_or("qz"),
+        None => "qz",
+    }
+}
+
+/// The format a command line asks for, for a run whose parse did not finish.
+fn format_word(argv: &[String]) -> Format {
+    if argv
+        .windows(2)
+        .any(|w| w[0] == "--format" && w[1] == "json")
+    {
+        Format::Json
+    } else {
+        Format::Text
+    }
+}
+
+/// An empty outcome of `verb`.
+fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
+    RunOutcome {
+        verb,
+        selector,
+        diagnostics: Vec::new(),
+        defect: None,
+        io: None,
+        written: Vec::new(),
+        ledger_line: None,
+        unchecked: Vec::new(),
+    }
+}
+
+/// A `LoadFailure` into the outcome: diagnostics, a class 3 defect or a class 2 io line.
+fn load_failed(mut o: RunOutcome, f: LoadFailure) -> RunOutcome {
+    match f {
+        LoadFailure::User(ds) => o.diagnostics = ds,
+        LoadFailure::Unsupported(form) => o.defect = Some(Defect::Unsupported { form, at: None }),
+        LoadFailure::Io(text) => {
+            let (path, host) = text.split_once(": ").unwrap_or((text.as_str(), ""));
+            o.io = Some((path.to_owned(), host.to_owned()));
+        }
+    }
+    o
+}
+
+/// A `ProgramFailure` into the outcome. `User` and a link refusal are the user's diagnostics;
+/// every other variant is a tool defect (exit class 3); a refusal with a place keeps it.
+fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
+    use quartzite_front::FrontDefect;
+    use quartzite_mid::MidDefect;
+    let unsupported = |form: String| Defect::Unsupported { form, at: None };
+    o.defect = match f {
+        ProgramFailure::User(ds) | ProgramFailure::Build(BuildFailure::Link(ds)) => {
+            o.diagnostics = ds;
+            None
+        }
+        ProgramFailure::Front(FrontDefect::Unsupported(s))
+        | ProgramFailure::Mid(MidDefect::Unsupported(s)) => Some(unsupported(s)),
+        ProgramFailure::Front(FrontDefect::UnsupportedAt(r))
+        | ProgramFailure::Mid(MidDefect::UnsupportedAt(r)) => Some(Defect::Unsupported {
+            form: r.form,
+            at: Some(r.span),
+        }),
+        ProgramFailure::Front(FrontDefect::Internal(s))
+        | ProgramFailure::Mid(MidDefect::Internal(s)) => Some(Defect::Internal(s)),
+        ProgramFailure::Build(BuildFailure::Backend(BackendDefect::Unsupported(s))) => {
+            Some(unsupported(format!("backend: {s}")))
+        }
+        ProgramFailure::Build(b) => Some(Defect::Internal(format!("build failed: {b:?}"))),
+    };
+    o
+}
+
+/// Parses the command line and runs its verb, inside the panic guard of [`run`].
+fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
+    #[cfg(debug_assertions)]
+    #[allow(clippy::manual_assert)] // a test hook, not an invariant
+    if std::env::var_os("QZ_TEST_INJECT").is_some_and(|v| v == "panic") {
+        panic!("injected by the test hook QZ_TEST_INJECT=panic");
+    }
+    let parsed = match parse_args(argv) {
+        Ok(a) => a,
+        Err(e) => {
+            let mut o = outcome(verb_word(argv), None);
+            match e {
+                ArgFailure::User(ds) => o.diagnostics = ds,
+                ArgFailure::Unsupported(form) => {
+                    o.defect = Some(Defect::Unsupported { form, at: None });
+                }
+            }
+            return Printed::Outcome(o, format_word(argv));
+        }
+    };
+    let (verb, variant) = match parsed.verb {
+        Verb::Version => {
+            return Printed::Done(Rendered {
+                stdout: format!("qz {} build=none\n", env!("CARGO_PKG_VERSION")).into_bytes(),
+                stderr: Vec::new(),
+                exit: ExitClass::Success,
+            });
+        }
+        Verb::Check => ("check", None),
+        Verb::Build { variant } => ("build", variant),
+    };
+    let start = parsed
+        .workspace
+        .as_deref()
+        .map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
+    Printed::Outcome(
+        run_verb(outcome(verb, variant.clone()), &start, variant.as_deref()),
+        parsed.format,
+    )
+}
+
+/// `check` or `build` from the directory `start`: find the root, load, select, run the stages,
+/// and for `build` write the artifacts of N14-L422 through `lithos-io`. Nothing is written
+/// unless every stage passed.
+fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
+    let root = match find_root(start) {
+        Ok(r) => r,
+        Err(e) => return load_failed(o, e),
+    };
+    let loaded = match load_workspace(&root) {
+        Ok(l) => l,
+        Err(e) => return load_failed(o, e),
+    };
+    let sel = match select_program(&loaded, variant) {
+        Ok(s) => s,
+        Err(e) => return load_failed(o, e),
+    };
+    let input = sel.input();
+    if o.verb == "check" {
+        return match check_program_graph(&input) {
+            Ok(g) => RunOutcome {
+                ledger_line: Some(g.ledger_line),
+                unchecked: g.unchecked,
+                ..o
+            },
+            Err(e) => program_failed(o, e),
+        };
+    }
+    let built = match build_program(&input, &native_thumb(), thumb()) {
+        Ok(b) => b,
+        Err(e) => return program_failed(o, e),
+    };
+    let writer = Writer::new(&root);
+    let mut o = RunOutcome {
+        ledger_line: Some(built.ledger_line.clone()),
+        unchecked: built.unchecked.clone(),
+        ..o
+    };
+    for (rel, bytes) in artifacts(&built, &sel.program, &sel.stem) {
+        match writer.write_artifact(Path::new(&rel), &bytes) {
+            Ok(b) => o.written.push((rel, b.bytes, b.sha256.to_prefixed())),
+            Err(IoError::Host { path, text }) => {
+                o.io = Some((path, text));
+                break;
+            }
+            Err(IoError::Refused { rel, why }) => {
+                o.defect = Some(Defect::Internal(format!(
+                    "the write of `{rel}` was refused: {why}"
+                )));
+                break;
+            }
+        }
+    }
+    o
 }

@@ -25,6 +25,7 @@ quartzite-emit = { path = "../quartzite-emit" }
 quartzite-front = { path = "../quartzite-front" }
 quartzite-mid = { path = "../quartzite-mid" }
 quartzite-rt = { path = "../quartzite-rt" }
+quartzite-native = { path = "../quartzite-native" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
 regolith-syntax = { path = "../../regolith/regolith-syntax" }
 regolith-hash = { path = "../../regolith/regolith-hash" }
@@ -34,6 +35,5 @@ magnetite = { path = "../../lithos/magnetite" }
 
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }
-quartzite-native = { path = "../quartzite-native" }
 quartzite-emu = { path = "../quartzite-emu" }
 serde_json = { workspace = true }
