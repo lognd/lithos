@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:39:31Z"
-updated = "2026-12-13T02:46:18Z"
+updated = "2026-12-13T02:52:50Z"
 scope = ["docs/spec/**", "tools/grammar/**"]
 
 [[acceptance]]
 text = "tools/grammar seed cases pass and the strict gate over docs/spec and conformance is no worse than 2705/2734"
-bound = false
+bound = true
 +++

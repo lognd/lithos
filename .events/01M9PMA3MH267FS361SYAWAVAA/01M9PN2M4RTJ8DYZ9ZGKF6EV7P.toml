@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:52:50Z"
+digest = "16464084a9bd7ffbc06c01b3cf614927d1612c9dc1e0c94b15e6525385eed274"
+exit_code = 0
+head = "eb7d101bff55a8f32b75e3077aad67e6bc4aeda1"
+inline = """
+codes_lint rc=0 SUMMARY {}\r
+codes_index rc=0 SUMMARY {}\r
+link_check rc=0 SUMMARY {}\r
+ascii_check rc=0 SUMMARY {}\r
+keywords_check rc=0 SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/gates.py docs/spec"
+size = 146
+status = "measured"
+at = "2026-12-13T02:52:50Z"
+actor = "logandapp"
+rev = 1
