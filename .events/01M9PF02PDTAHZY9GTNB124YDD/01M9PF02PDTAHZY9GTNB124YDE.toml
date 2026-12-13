@@ -1,0 +1,11 @@
+kind = "create"
+title = "Grimble code model rework: generator reads 14.2 fences, layer lint"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "tools/layer_lint.py", "tools/tests/**", "grimble-vet.toml", "grimble.lock", "changelog.d/**"]
+acceptance = ["Given spec 14.2 crate-graph and crate-layers fences, when tools/arch_to_grmb.py runs, then design/model.grmb is generated from them (no copied tables) and --check holds", "Given cargo metadata, when tools/layer_lint.py runs, then every built crate edge is checked against the 14.2 fences, with self-tests"]
+body = "Per audit r2 grimble_code.md. Success measured by direct grimble check error counts."
+at = "2026-12-13T01:06:40Z"
+actor = "logandapp"
+rev = 1
