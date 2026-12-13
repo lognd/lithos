@@ -73,6 +73,13 @@ pub enum RtStep {
         /// `d` in seconds.
         within_s: Ratio,
     },
+    /// `<param> = value;` through a field parameter, `enable(r, field)`.
+    WriteParam {
+        /// The index of the field parameter.
+        param: u32,
+        /// The value.
+        value: SeqValue,
+    },
 }
 
 /// A `sequence` of a block, its `within` durations read as [`Ratio`].

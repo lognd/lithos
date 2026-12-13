@@ -74,6 +74,7 @@ fn pin_seq(name: &str, value: SeqValue) -> SequenceFact {
         block: sym("GPIO_V2"),
         name: sym(name),
         params: vec![sym("p"), sym("bit")],
+        settle: None,
         steps: vec![SeqStep::Write {
             target: SeqTarget {
                 param: 0,

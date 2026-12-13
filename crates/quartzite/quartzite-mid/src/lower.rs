@@ -11,6 +11,7 @@ use quartzite_front::{
     SeqStep, VectorFact,
 };
 use quartzite_lir::Symbol;
+use regolith_diag::Diagnostic;
 
 use crate::body::{BodyInput, output_ops, task_unit};
 use crate::graph::Graph;
@@ -30,17 +31,42 @@ fn internal(what: impl Into<String>) -> MidFailure {
 /// The power mode whose core clock startup solves (cuprite 7.12 `power_modes`; the slice reads `run`).
 const POWER_MODE: &str = "run";
 
-/// The divider of each prescaler value of a watchdog block: the `divide` record of N14-Q254, which
-/// IC-QZ has no accessor for yet (the bump N14-Q253 and N14-Q254 owe). Until it lands, the `by` list
-/// of the G474 fixture's `IWDG_V1` is restated here; any other block is refused.
-fn watchdog_dividers(block: &Symbol) -> Result<Vec<u64>, MidFailure> {
-    if block.as_str() == "IWDG_V1" {
-        Ok(vec![4, 8, 16, 32, 64, 128, 256, 256])
-    } else {
-        Err(unsupported(format!(
-            "the prescaler map of watchdog block `{block}` (no 16.1b form)"
-        )))
-    }
+/// The divider of each prescaler value of a watchdog: the `divide` entry (N14-Q254) of its block
+/// for the second parameter of its `start(w, prescaler, reload)` sequence, which 29.5.5
+/// `kick_window` reads. A block that states no entry for it is `Q07009 hardware_absent`.
+fn watchdog_dividers(facts: &FactDb, watchdog: &Symbol) -> Result<Vec<u64>, MidFailure> {
+    let w = facts
+        .peripheral(watchdog)
+        .ok_or_else(|| internal(format!("no peripheral row `{watchdog}`")))?;
+    let absent = |thing: String| {
+        MidFailure::User(vec![
+            Diagnostic::new("Q07009".parse().expect("a registered literal code"))
+                .arg("name", watchdog.to_string())
+                .arg("layer", "block")
+                .arg("owner", w.block.to_string())
+                .arg("thing", thing),
+        ])
+    };
+    let start = facts
+        .sequence(&w.block, &Symbol::new("start"))
+        .ok_or_else(|| absent("sequence start".to_owned()))?;
+    let prescaler = start
+        .params
+        .get(1)
+        .ok_or_else(|| absent("a prescaler parameter of start".to_owned()))?;
+    facts
+        .divide(&w.block, prescaler)
+        .map(|d| d.by.clone())
+        .ok_or_else(|| absent(format!("divide {prescaler}")))
+}
+
+/// The solved clock as the generated units read it: the whole `apply` list (N14-Q253).
+fn clock_in(p: &ClockPlan) -> Result<ClockIn, MidFailure> {
+    Ok(ClockIn {
+        apply: p.apply.clone(),
+        sysclk_hz: Ratio::from_canonical(&p.sysclk_hz.to_canonical())
+            .ok_or_else(|| unsupported("sysclk"))?,
+    })
 }
 
 /// The facts the generated units read, answered by the compiled fact files.
@@ -63,6 +89,10 @@ impl RtFacts for View<'_> {
                     target: target.clone(),
                     value: value.clone(),
                 }),
+                SeqStep::WriteParam { param, value } => Some(RtStep::WriteParam {
+                    param: *param,
+                    value: value.clone(),
+                }),
                 SeqStep::Await {
                     target,
                     equals,
@@ -77,7 +107,7 @@ impl RtFacts for View<'_> {
         Some(RtSeq {
             params: s.params.clone(),
             steps,
-            settle: None,
+            settle: s.settle,
         })
     }
     fn vector(&self, source: &Symbol) -> Option<&VectorFact> {
@@ -140,14 +170,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         None => None,
         Some(hz) => Some(facts.clock_plan(&hz).map_err(MidFailure::User)?),
     };
-    let clock = match plan {
-        None => None,
-        Some(p) => Some(ClockIn {
-            apply: vec![p.apply.clone()],
-            sysclk_hz: Ratio::from_canonical(&p.sysclk_hz.to_canonical())
-                .ok_or_else(|| unsupported("sysclk"))?,
-        }),
-    };
+    let clock = plan.map(clock_in).transpose()?;
 
     let identity_check = items.policy.entries.iter().any(|e| {
         e.key.as_str() == "startup.identity"
@@ -213,19 +236,14 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
     };
     let root = match &items.root {
         None => None,
-        Some(r) => {
-            let w = facts
-                .peripheral(&r.watchdog)
-                .ok_or_else(|| internal(format!("no peripheral row `{}`", r.watchdog)))?;
-            Some(RootIn {
-                watchdog: r.watchdog.clone(),
-                every_s: Ratio::from_canonical(&r.every_s.to_canonical())
-                    .ok_or_else(|| unsupported("kick period"))?,
-                leaves: r.leaves.clone(),
-                kernel_hi_hz: kernel_band(facts, plan, &r.watchdog)?.1,
-                dividers: watchdog_dividers(&w.block)?,
-            })
-        }
+        Some(r) => Some(RootIn {
+            watchdog: r.watchdog.clone(),
+            every_s: Ratio::from_canonical(&r.every_s.to_canonical())
+                .ok_or_else(|| unsupported("kick period"))?,
+            leaves: r.leaves.clone(),
+            kernel_hi_hz: kernel_band(facts, plan, &r.watchdog)?.1,
+            dividers: watchdog_dividers(facts, &r.watchdog)?,
+        }),
     };
 
     Ok(RtInput {
@@ -366,7 +384,10 @@ mod tests {
             assert!(v.sequence(&s("GPIO_V2"), &s(n)).is_some(), "{n}");
         }
         let en = v.sequence(&s("RCC_G4"), &s("enable")).expect("enable");
-        assert!(matches!(en.steps.as_slice(), [RtStep::WriteParam { param: 1, .. }]));
+        assert!(matches!(
+            en.steps.as_slice(),
+            [RtStep::WriteParam { param: 1, .. }]
+        ));
     }
 
     #[test]

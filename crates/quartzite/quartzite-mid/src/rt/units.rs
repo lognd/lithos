@@ -1,7 +1,7 @@
 //! The generators of `rt.boot`, `rt.expiry`, `rt.tick`, `rt.dispatch.<k>`, `rt.panic` and the boot
 //! plan (29.5.5). See the module head of `rt` for what each holds.
 
-use quartzite_front::{PinRole, TimeCap, UnusedMode, WatchdogStart};
+use quartzite_front::{FieldRef, PinRole, TimeCap, UnusedMode, WatchdogStart};
 use quartzite_lir::{
     ArithOp, BoundKind, DataKind, IcmpPred, Init as LirInit, IntMode, LirData, LirSpace, LirTy,
     LirUnit, MemClass, Op, Place, ShiftBitOp, Symbol, Terminator, Value,
@@ -102,6 +102,17 @@ impl Gen<'_> {
 
     fn seq(&self, name: &str, args: &[Arg]) -> Result<Vec<Mmio>, MidFailure> {
         mmio::sequence(self.facts, name, args, self.clock_hi())
+    }
+
+    /// Set a peripheral's gate by the clock block's `enable(r, field)` (N14-Q253).
+    fn gate(&self, gate: &FieldRef) -> Result<Vec<Mmio>, MidFailure> {
+        self.seq(
+            "enable",
+            &[
+                Arg::Periph(gate.peripheral.clone()),
+                Arg::Field(gate.clone()),
+            ],
+        )
     }
 
     fn unit(&self, name: &str, context: &str, data: Vec<LirData>, fns: Vec<Built>) -> LirUnit {
@@ -214,7 +225,7 @@ impl Gen<'_> {
                     && let Some(gate) = &p.gate
                 {
                     gated.push(&a.peripheral);
-                    ops.push(mmio::field_write(self.facts, gate, 1)?);
+                    ops.extend(self.gate(gate)?);
                 }
                 ops.extend(self.seq(a.sequence.as_str(), &[Arg::Periph(a.peripheral.clone())])?);
             }
@@ -228,7 +239,7 @@ impl Gen<'_> {
                 && let Some(gate) = &p.gate
             {
                 gated.push(&t.resource);
-                ops.push(mmio::field_write(self.facts, gate, 1)?);
+                ops.extend(self.gate(gate)?);
             }
         }
         // S4: unused pins whose mode differs from the reset mode. IC-QZ states no

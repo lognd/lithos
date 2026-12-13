@@ -6,9 +6,9 @@
 #![allow(clippy::type_complexity)]
 
 use quartzite_front::{
-    ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure, ImageFact,
-    PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact,
-    SeqRef, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+    ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
+    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef,
+    SequenceFact, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Symbol};
