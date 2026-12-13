@@ -27,6 +27,10 @@ quartzite-mid = { path = "../quartzite-mid" }
 quartzite-rt = { path = "../quartzite-rt" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
 regolith-syntax = { path = "../../regolith/regolith-syntax" }
+regolith-hash = { path = "../../regolith/regolith-hash" }
+lithos-protocol = { path = "../../lithos/lithos-protocol" }
+lithos-io = { path = "../../lithos/lithos-io" }
+magnetite = { path = "../../lithos/magnetite" }
 
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }

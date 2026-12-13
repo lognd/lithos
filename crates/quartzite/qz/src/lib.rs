@@ -1,12 +1,26 @@
 //! `qz` library half: the seam the build tests call in process (lithos 14.4 IC-OBJ `build_units`).
-//! The seam from source, `build_program` (IC-QZ), is in `source.rs`.
+//! The seam from source, `build_program` (IC-QZ), is in `source.rs`. The command line of slice 3
+//! (`docs/notes/slice3_plan.md` section 5; decision N14-L428) is `cli`, `workspace`, `select`,
+//! `report` and [`run`]; `workspace` alone reads files, and `lithos-io` alone writes.
 //!
-//! Orders the stages: `verify_all`, lower each unit, link, `verify_image`. Opens no file and spawns no
-//! process; the binary passes bytes in and writes through `lithos-io`.
+//! `build_units` orders the stages: `verify_all`, lower each unit, link, `verify_image`. It opens no
+//! file and spawns no process; the binary passes bytes in and writes through `lithos-io`.
 
+use std::path::Path;
+
+mod cli;
+mod report;
+mod select;
 mod source;
+mod workspace;
 
-pub use source::{Built, ProgramFailure, ProgramInput, build_program, region_table};
+pub use cli::{ArgFailure, Args, Format, Verb, parse_args};
+pub use report::{Defect, Rendered, RunOutcome, artifacts, render};
+pub use select::{Selected, select_program};
+pub use source::{
+    Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
+};
+pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
 use quartzite_emit::{VerifyDefect, verify_image};
 use quartzite_link::{LinkInput, Linked, RegionTable, link};
@@ -64,4 +78,13 @@ pub fn build_units(
     .map_err(BuildFailure::Link)?;
     verify_image(&linked.image.elf, &linked.annotation, table).map_err(BuildFailure::Stage9)?;
     Ok(linked)
+}
+
+/// One invocation of the binary, everything but the process exit: parse, load, select, run the
+/// stages, write through `lithos-io`, render. Never panics outward: a panic inside is caught and
+/// is a tool defect of exit class 3.
+// frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+pub fn run(argv: &[String], cwd: &Path) -> Rendered {
+    let _ = (argv, cwd);
+    todo!("WP-Q3")
 }

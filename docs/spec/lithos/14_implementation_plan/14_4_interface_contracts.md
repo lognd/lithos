@@ -104,6 +104,7 @@ Semantics: [10 Tools](../10_tools/README.md) (lock, release record, `.view`).
 ```rust
 pub struct Writer { root: PathBuf }
 impl Writer {
+    pub fn new(root: &Path) -> Writer;                                              // reads and creates nothing (N14-L428)
     pub fn write_carry(&self, c: &Carry) -> Result<PathBuf, IoError>;               // derived/<product>/..., canonical bytes
     pub fn write_view(&self, path: &Path, rows: &[ViewRow]) -> Result<(), IoError>;  // `<path> | <value> | <posture tag> | <row id>`
     pub fn write_release_record(&self, r: &Carry) -> Result<PathBuf, IoError>;      // derived/ledger/<selector>.lart (IP-8)
@@ -122,7 +123,9 @@ pub fn verify_view(path: &Path) -> Result<(), Diagnostic>;       // M00103 view_
 pub fn merge_driver(base: &[u8], ours: &[u8], theirs: &[u8]) -> MergeResult;
 pub fn init(root: &Path) -> Result<(), IoError>;                 // .gitattributes eol=lf for derived/** and *.lart; refuses outside a clone: M00121 not_a_clone
 pub fn scan_proof_files(root: &Path) -> Vec<PathBuf>;            // Proof@1 files in the tree outside .lithos/: R26204 proof_hand_written, raised by lithos-cli before the join (LV-12)
+pub enum IoError { Refused { rel: String, why: String }, Host { path: String, text: String } }   // N14-L428
 ```
+`BlobRef` is `regolith-store`'s. `IoError::Refused` is a path the method does not write (for `write_artifact`, one outside `derived/`, absolute or holding `..`): a defect of the caller, class 3, nothing written. `IoError::Host` is the host refusing (permission, a full disk): class 2, printed by N14-L427, an earlier file at the path left whole. Frozen as stubs for slice 3 (N14-L428): `new` and `write_artifact`; the rest of the block lands with T17.
 Invariants: the only crate that opens a file for writing, and `tools/write_lint.py` has no exception list; every write is temp-and-rename; the lock type and its text form are `regolith_carry::Lock` (N14-L213), this crate adds the file protocol only. Cases: `M00103 view_hand_edited`, `M00108 lock_conflict_markers`, `M00109 lock_busy`, `M00121 not_a_clone`; the two-writer scenario tests; the merge-driver corpus `conformance/lithos/lock/merge/`.
 
 ### IC-MAGNETITE (`magnetite`, T18)
@@ -133,7 +136,15 @@ pub fn resolve(m: &Manifest, lock: &Lock) -> Result<Resolution, Vec<Diagnostic>>
 pub fn lock_entries(r: &Resolution) -> Vec<LockEntry>;                      // data (regolith_carry::LockEntry); the caller writes them through lithos-io (IP-11)
 pub fn verify_lock(lock: &Lock, r: &Resolution) -> Vec<Diagnostic>;         // M00101 lock_mismatch
 pub fn package_row(r: &Resolution, pkg: &str, row: &str) -> Result<RowRef, Diagnostic>;   // the read-only resolver products use (IP-5)
+pub struct Manifest { pub edition: String, pub members: Vec<String>, pub toolchain: Toolchain, pub dependencies: Vec<Dependency>,
+                      pub products: Vec<ProductTable>, pub unread: Vec<(String, Span)> }   // N14-L428
+pub struct Toolchain { pub lithos: String, pub build: Vec<(String, String)> }             // (platform, sha256:<hash>)
+pub struct Dependency { pub name: String, pub version: String, pub path: Option<String>, pub span: Span }
+pub struct ProductTable { pub product: String, pub version: String, pub span: Span }
+pub struct Package { pub name: String, pub version: String, pub products: Vec<String>, pub files: Vec<String>,
+                     pub unread: Vec<(String, Span)> }
 ```
+Every `Vec` keeps the order written. `unread` holds the keys of the 10.2 grammar a reader parses and does not model yet (`stores`, `ledger_store`, `operators`, `labs`, `cc`, product keys past `version`, `requires`), dotted, in file order; the caller refuses each as a tool defect naming it, never as a user diagnostic (N14-L428). Frozen as stubs for slice 3: the two readers and these records; `resolve`, `lock_entries`, `verify_lock` and `package_row` land with T18.
 Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes, and `path` is the workspace-relative label with `/` separators that every span of the two readers carries, so a diagnostic leaves them with a whole span; the positions of a missing key are those of 10.1, Spans of findings outside a source file; decision N14-L419); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
 
 ### IC-LIR (`quartzite-lir`, T23 stage S1)
@@ -261,7 +272,7 @@ Amended by decision N14-L411 (ticket W8M4QBE) before slice 2 code: `StartupSpec.
 `ObjSection`, `ObjSymbol`, `ObjReloc`, `FrameRow`, `BlockRow`, `CallRow`, `ObjWindow`, `ContractSite`, `LineRow`, the `Ann*` rows, `Region` and `CycleRow` hold exactly the fields of their rows in 29.5.2, 29.5.3 and 29.5.7; `AddressMap`, `LirUnit`, `VerifiedBuild`, `Refusal` and `ForeignSym` are IC-LIR's. Invariants: pure functions of their arguments; no function opens a file (the driver passes bytes and writes through `lithos-io`); no process is spawned; `Annotation` has no field that tells one backend from another and `verify_image` takes neither an `Obj` nor a `Backend` (AN1); `Linked.map` is the address map LI5 hands to the interpreter and the emulator; `quartzite-native` and the `cc` backend do not depend on each other; stage 9 in `quartzite-emit` depends on `quartzite-obj` and `quartzite-mc` and imports no backend (the test-only `cc` backend is behind the cargo feature `cc_oracle` of that crate, off in every shipped build, and no stage-9 module names it). The LI5 emulator is the dev-only crate `quartzite-emu` (`pub fn run_image(elf: &[u8], map: &AddressMap, world: &mut dyn InterpWorld, table: &McTable) -> Result<LirTrace, InterpError>`), a dependency of tests only. Cases: `conformance/quartzite/_toolchain/mc/thumb/vectors.tsv` (MC1, MC2), `link/`, `e2e/` (the skeleton first); `Q88003 region_capacity_exceeded`, `Q88005 region_overlap`, `Q84423 extern_relocation_unsupported`, `Q94421 image_object_unprovenanced`.
 
 ### IC-QZ (`quartzite-front`, `quartzite-mid`, `qz`; T21, T22, slice 2)
-Purpose: the stages between source bytes and `LIR@1` units, and the seam that orders them before `build_units`. Semantics: [quartzite 16.1b](../../quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md) (fact files), [cuprite 7.12](../../cuprite/7_12_netlist_demand_select.md) (the carry fields), [quartzite 29.1 and 29.5.5](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md) (stages, generated units, startup order, the unchecked list). Decisions N14-L412, N14-Q244 to N14-Q252; bumped by N14-L414 and N14-L415 (ticket ~QN4FGE8: N14-Q253, N14-Q254, N14-Q256). Frozen for the subset of the first from-source slice (one `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`); the stubs are the reference for every field (`crates/quartzite/quartzite-front/src/types.rs`, `crates/quartzite/quartzite-mid/src/types.rs`), and a construct outside the subset is `Unsupported`, never a silent accept.
+Purpose: the stages between source bytes and `LIR@1` units, and the seam that orders them before `build_units`. Semantics: [quartzite 16.1b](../../quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md) (fact files), [cuprite 7.12](../../cuprite/7_12_netlist_demand_select.md) (the carry fields), [quartzite 29.1 and 29.5.5](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md) (stages, generated units, startup order, the unchecked list). Decisions N14-L412, N14-Q244 to N14-Q252; bumped by N14-L414 and N14-L415 (ticket ~QN4FGE8: N14-Q253, N14-Q254, N14-Q256), N14-L417 and N14-L428 (slice 3, the command line block below). Frozen for the subset of the first from-source slice (one `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`); the stubs are the reference for every field (`crates/quartzite/quartzite-front/src/types.rs`, `crates/quartzite/quartzite-mid/src/types.rs`), and a construct outside the subset is `Unsupported`, never a silent accept.
 ```rust
 // quartzite-front: stages 0 to 2. Opens no file.
 pub struct File<'a> { pub path: &'a str, pub bytes: &'a [u8] }       // path as a span prints it, workspace-relative
@@ -318,7 +329,7 @@ pub struct Run { pub task: Symbol, pub args: Vec<Symbol>, pub every_s: Exact, pu
 pub struct Root { pub watchdog: Symbol, pub every_s: Exact, pub startup_s: Exact, pub leaves: Vec<Symbol>, pub span: Span }
 
 // quartzite-mid: stages 3 to 6. Depends on quartzite-front and quartzite-lir; not on quartzite-rt or quartzite-link.
-pub enum MidDefect { Unsupported(String), Internal(String) }         // exit class 3
+pub enum MidDefect { Unsupported(String), UnsupportedAt(Refusal), Internal(String) }   // exit class 3; UnsupportedAt: N14-L428
 pub enum MidFailure { User(Vec<Diagnostic>), Defect(MidDefect) }
 pub struct Graph { /* private */ }
 pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph, MidFailure>;   // stage 3
@@ -343,4 +354,43 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
 pub fn build_program(input: &ProgramInput<'_>, backend: &dyn Backend, table: &McTable) -> Result<Built, ProgramFailure>;
 // compile_facts, parse and accept the carry, bind_board, check_program, context_graph, lower, startup_unit, region_table, build_units
 ```
-`Symbol`, `Span` and `Diagnostic` are `regolith-diag`'s; `Exact` is `regolith-num`'s; `Carry` is `regolith-carry`'s; `Tir` and `FactBase` are IC-TIR's; `LirUnit` and `ForeignSym` are IC-LIR's; `Backend`, `McTable`, `RegionTable`, `Linked` and `BuildFailure` are IC-OBJ's, and `BuildFailure` is unchanged. The fact, board and item records not printed above (`ArchFacts`, `RegionFact`, `ImageFact`, `VectorFact`, `PeripheralFact`, `RegisterFact`, `FieldFact`, `SequenceFact`, `SeqStep`, `SeqValue`, `DivideFact`, `CacheFact`, `ResetCauseFact`, `ClockPlan`, `PinFact`, `Policy`, `Tick`, `Init`, `Let`, `Param`, `State`, `Context`, `Taken`) hold exactly the fields of the stub files. Invariants: every function is pure in its arguments (no file, no clock, no environment, no process); equal inputs give equal outputs byte for byte; `Vec` order is source order or the order a fact file or carry states, never the spelling of a name (CANON K80 clause 9); a `User` failure holds registered codes only; a construct of a program source outside the subset is `UnsupportedAt` with the file, line and column of its first byte and a plain-words `what`, and `Display` of `Refusal`, `FrontDefect` and `ProgramFailure` prints `<file>:<line>:<col>: not supported by this toolchain: <what>` (N14-L417); `units[0]` of `Built` is `startup`; `Built.unchecked` equals `Graph::unchecked`. Of IC-TIR the stub of `regolith-tir` holds the part this seam calls (`FactBase::load` without its `records` argument, `resolve_use`, `resolve_and_type` without `spine`, `Tir::uses`, `Binding`); the rest of that block lands with T10. In place of a doc test per signature (14.4.2 item 1) each stub crate has one freeze test, `tests/freeze.rs`, that binds every public function to its frozen type and calls none; the invariants are tested by the rows of the packages that implement them (`docs/notes/slice2_plan.md` section 7). Cases: the from-source `e2e` cases of 29.5.7 (`e2e/baseline`, `e2e/blinky`).
+`Symbol`, `Span` and `Diagnostic` are `regolith-diag`'s; `Exact` is `regolith-num`'s; `Carry` is `regolith-carry`'s; `Tir` and `FactBase` are IC-TIR's; `LirUnit` and `ForeignSym` are IC-LIR's; `Backend`, `McTable`, `RegionTable`, `Linked` and `BuildFailure` are IC-OBJ's, and `BuildFailure` is unchanged. The fact, board and item records not printed above (`ArchFacts`, `RegionFact`, `ImageFact`, `VectorFact`, `PeripheralFact`, `RegisterFact`, `FieldFact`, `SequenceFact`, `SeqStep`, `SeqValue`, `DivideFact`, `CacheFact`, `ResetCauseFact`, `ClockPlan`, `PinFact`, `Policy`, `Tick`, `Init`, `Let`, `Param`, `State`, `Context`, `Taken`) hold exactly the fields of the stub files. Invariants: every function is pure in its arguments (no file, no clock, no environment, no process); equal inputs give equal outputs byte for byte; `Vec` order is source order or the order a fact file or carry states, never the spelling of a name (CANON K80 clause 9); a `User` failure holds registered codes only; a construct of a program source outside the subset is `UnsupportedAt` (`FrontDefect` at stages 0 to 2, `MidDefect` at stages 3 to 6, N14-L428) with the file, line and column of its first byte and a plain-words `what`, and `Display` of `Refusal`, `FrontDefect`, `MidDefect` and `ProgramFailure` prints `<file>:<line>:<col>: not supported by this toolchain: <what>` (N14-L417); `units[0]` of `Built` is `startup`; `Built.unchecked` equals `Graph::unchecked`. Of IC-TIR the stub of `regolith-tir` holds the part this seam calls (`FactBase::load` without its `records` argument, `resolve_use`, `resolve_and_type` without `spine`, `Tir::uses`, `Binding`); the rest of that block lands with T10. In place of a doc test per signature (14.4.2 item 1) each stub crate has one freeze test, `tests/freeze.rs`, that binds every public function to its frozen type and calls none; the invariants are tested by the rows of the packages that implement them (`docs/notes/slice2_plan.md` section 7). Cases: the from-source `e2e` cases of 29.5.7 (`e2e/baseline`, `e2e/blinky`).
+
+#### IC-QZ, the command line (`qz`; slice 3)
+Purpose: `qz check` and `qz build` on a workspace, run by a person (`docs/notes/slice3_plan.md`). Semantics: [10.1](../10_tools/10_1_lithos_cli.md) (Global flags, Exit codes and machine output, Outcomes without a code, Per-compiler surface), [10.2](../10_tools/10_2_magnetite.md). Decision N14-L428; the holes it rests on are N14-Q263, N14-L418 to N14-L427.
+```rust
+// qz (lib), module cli: pure
+pub enum Verb { Check, Build { variant: Option<String> }, Version }
+pub enum Format { Text, Json }
+pub struct Args { pub verb: Verb, pub format: Format, pub workspace: Option<String> }
+pub enum ArgFailure { User(Vec<Diagnostic>), Unsupported(String) }       // User: M00104 argument_unresolved, span null (N14-L421)
+pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure>;
+
+// module workspace: the only module of qz that reads a file; writes none
+pub struct Loaded { /* crate-private: root, manifest, members, path packages, every file read by workspace-relative path */ }
+pub enum LoadFailure { User(Vec<Diagnostic>), Unsupported(String), Io(String) }
+pub fn find_root(start: &Path) -> Result<PathBuf, LoadFailure>;          // none: M00125 manifest_incomplete, span null (N14-L424)
+pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure>;
+
+// module select: pure
+pub struct Selected<'a> { pub program: Symbol, pub stem: String, pub sources: Vec<File<'a>>, pub carries: Vec<File<'a>>,
+                          pub facts: Vec<File<'a>> }                     // stem `@default` or the variant (N14-L422); facts by N14-Q263
+impl Selected<'_> { pub fn input(&self) -> ProgramInput<'_>; }
+pub fn select_program<'a>(l: &'a Loaded, variant: Option<&str>) -> Result<Selected<'a>, LoadFailure>;
+
+// module source: stages 0 to 3
+pub struct Graphed { pub ledger_line: String, pub taken: Vec<(Symbol, u64, u64)>, pub unchecked: Vec<&'static str> }
+pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramFailure>;   // build_program cut after context_graph
+
+// module report: pure
+pub enum Defect { Unsupported { form: String, at: Option<Span> }, Internal(String) }   // every class 3 cause (N14-L426)
+pub struct RunOutcome { pub verb: &'static str, pub selector: Option<String>, pub diagnostics: Vec<Diagnostic>,
+                        pub defect: Option<Defect>, pub io: Option<(String, String)>, pub written: Vec<(String, u64, String)>,
+                        pub ledger_line: Option<String>, pub unchecked: Vec<&'static str> }   // io: (path, host text), N14-L427
+pub struct Rendered { pub stdout: Vec<u8>, pub stderr: Vec<u8>, pub exit: ExitClass }
+pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered;
+pub fn artifacts(b: &Built, program: &Symbol, stem: &str) -> Vec<(String, Vec<u8>)>;   // derived/quartzite/<program>/<stem>.{elf,lir,annotation.json}
+
+pub fn run(argv: &[String], cwd: &Path) -> Rendered;                      // all but the process exit
+```
+`ExitClass` and `Registry` are IC-DIAG's; `File` and `ProgramInput` are IC-QZ's above. Invariants: `parse_args`, `select_program`, `check_program_graph`, `render` and `artifacts` are pure in their arguments; `workspace` reads and never writes; every write goes through `lithos_io::Writer::write_artifact`, and a refused build writes nothing; no stdout byte holds an absolute path, a `\`, a host name or a time; `diagnostics` keep the order the stages raised them; a `User` failure holds registered codes only; `run` never panics outward (a caught panic is `Defect::Internal`, exit class 3). New crate edges: `qz` to `magnetite`, `lithos-io`, `lithos-protocol`, `regolith-hash`; `magnetite` to `regolith-diag`; `lithos-io` to `regolith-store` and `regolith-hash` (all rows of 14.2.2). Freeze: `crates/quartzite/qz/tests/freeze.rs`, `crates/lithos/magnetite/tests/freeze.rs`, `crates/lithos/lithos-io/tests/freeze.rs` bind every function to its type and call none. Cases: rows 101 to 139 of `docs/notes/slice3_plan.md` section 7.

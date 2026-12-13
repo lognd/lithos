@@ -103,7 +103,7 @@ impl std::fmt::Display for ProgramFailure {
                 Ok(())
             }
             Self::Front(d) => writeln!(f, "{d}"),
-            Self::Mid(d) => writeln!(f, "not supported by this toolchain (stages 3 to 6): {d:?}"),
+            Self::Mid(d) => writeln!(f, "{d}"),
             Self::Build(b) => writeln!(f, "build failed: {b:?}"),
         }
     }
@@ -330,6 +330,28 @@ fn startup_spec(boot: &BootPlan, regions: &RegionTable) -> Result<StartupSpec, P
             IdleMode::Spin => Idle::Spin,
         },
     })
+}
+
+/// What `qz check` reports of a program that passed stages 0 to 3.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Graphed {
+    /// The `runtime:` line of the build report.
+    pub ledger_line: String,
+    /// Each taken resource with an MMIO extent `[lo, hi)`, in ledger order.
+    pub taken: Vec<(Symbol, u64, u64)>,
+    /// The checks not run (`Graph::unchecked`).
+    pub unchecked: Vec<&'static str>,
+}
+
+/// Stages 0 to 3: [`build_program`] cut after `context_graph` (`qz check`; decision N14-L428).
+/// Writes nothing and lowers nothing.
+///
+/// # Errors
+/// The first stage that fails, as a [`ProgramFailure`] (never `Build`).
+// frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramFailure> {
+    let _ = input;
+    todo!("WP-Q3")
 }
 
 /// `compile_facts`, parse and accept the carry, `bind_board`, `check_program`, `context_graph`,
