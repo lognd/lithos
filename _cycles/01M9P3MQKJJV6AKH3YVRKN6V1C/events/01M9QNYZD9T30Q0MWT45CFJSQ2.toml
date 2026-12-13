@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QJRAX256CH9VDBZQN4FGE8"
+text = "dispatched by main session: IC-QZ bump owed by N14-Q253/Q254"
+at = "2026-12-13T12:27:38Z"
+actor = "logandapp"
+rev = 1
