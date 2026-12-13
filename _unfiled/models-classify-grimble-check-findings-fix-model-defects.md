@@ -2,7 +2,8 @@
 id = "01M9PKQ4780SAJ714T5QG50J2N"
 title = "Models: classify grimble check findings, fix model defects, planned markers, ch14 layers"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
