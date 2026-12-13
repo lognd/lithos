@@ -2,6 +2,9 @@
 //! signature, as a function pointer. It compiles or the contract moved; it calls nothing, since
 //! every body is `todo!()`.
 
+// A frozen signature is written out whole; factoring it into aliases would hide the contract.
+#![allow(clippy::type_complexity)]
+
 use quartzite_front::{
     ArchFacts, Board, CacheFact, Checked, ClockPlan, FactDb, File, FrontFailure, ImageFact,
     PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact,

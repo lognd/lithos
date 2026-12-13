@@ -14,6 +14,7 @@ use crate::types::{Checked, File, FrontFailure};
 /// [`FrontFailure::User`] holds registered codes only (`R10214 spelling_retired`,
 /// `R20201 name_unresolved`, `Q07009 hardware_absent` and their kin); a form outside the subset
 /// is `FrontDefect::Unsupported` naming it.
+// frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_check_program_signature_is_the_frozen_one
 pub fn check_program(
     program: &Symbol,
     sources: &[File<'_>],
