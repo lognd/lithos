@@ -41,3 +41,14 @@ No channel to the frob session yet (Remote Control is off here).
 1. `frob check` SIB001 cannot parse grimble's large JSON ("malformed ... line 1 column 60446"), so grimble findings go unevaluated.
 2. Two tickets with overlapping scope globs wait on each other's leases and both `--wait` time out (mutual wait, broken only by requeue). Lease narrowing is refused while another ticket holds the parent glob.
 3. A blocked `land` did not name the blocking finding.
+
+## Batch 6 (2026-12-12, from read-only model audits)
+1. SIB001: grimble check --json emits about 8.8 MB of valid JSON; frob's read of it is cut
+   short at a varying point, reports the sibling as malformed, and `frob check` still exits 0
+   (fail_on_unresolved = "never"). No grimble finding gates anything. Highest priority.
+2. grimble trace prints [verified] for requirements whose verified_by selectors resolve to
+   no test (89 of 89 unresolved here); `manual because=` on a need counts as a manual test.
+3. VMOD002 ignores the system_spec level.
+4. SYS013 misses type-only imports, so an illegal crate edge passes.
+5. Use cases: no check for per-outcome tests, missing test files outside requirements, or
+   whether cited evidence is a test.
