@@ -120,6 +120,7 @@ pub fn run(argv: &[String], cwd: &Path) -> Rendered {
 ///
 /// # Panics
 /// Never: `M00104` is a registered code literal.
+// frob:tests crates/quartzite/qz/tests/wp_r_findings.rs::c1_an_argument_that_is_not_unicode_is_m00104
 pub fn not_unicode(shown: &str) -> Rendered {
     let mut o = outcome("qz", None);
     o.diagnostics = vec![
