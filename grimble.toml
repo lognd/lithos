@@ -38,3 +38,7 @@ models = ["design/model.grmb"]
 enabled = []
 # Path of the pack lock, relative to the repository root.
 lock = "grimble.packs.lock"
+
+[log]
+# The logging layer modules; every other file logs through them (LOG001).
+modules = ["tools/_log.py", "COMMS/_log.sh"]

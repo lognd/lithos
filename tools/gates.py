@@ -11,6 +11,11 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -18,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main(argv):
     """Run every gate as a subprocess; return 1 if any failed."""
     if not argv or argv[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     spec = argv[0]
     verbose = '-v' in argv
@@ -37,9 +42,9 @@ def main(argv):
         p = subprocess.run([sys.executable, '-I', os.path.join(HERE, cmd[0])] + cmd[1:],
                            capture_output=True, text=True, encoding='utf-8')
         summary = [l for l in p.stdout.splitlines() if l.startswith('SUMMARY')]
-        print('%s rc=%d %s' % (name, p.returncode, summary[-1] if summary else ''))
+        LOG.info('%s rc=%d %s' % (name, p.returncode, summary[-1] if summary else ''))
         if verbose:
-            print(p.stdout + p.stderr)
+            LOG.info(p.stdout + p.stderr)
         bad += p.returncode != 0
     return 1 if bad else 0
 

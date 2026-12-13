@@ -31,6 +31,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
+ERR = _log.get_err('tools.err')
 
 CASE_PATH = re.compile(r'^conformance/([a-z]+)/([A-Z]\d{5})_([a-z0-9_]+)/$')
 DEFAULT_ALLOW = ('lithos/registry/RENUMBER.md',)
@@ -163,7 +167,7 @@ def main(argv):
     """Run the code citation lint; return the exit code."""
     args = list(argv)
     if not args or args[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     spec = args.pop(0)
     baseline, allow, lists, as_json = None, [], [], False
@@ -178,13 +182,13 @@ def main(argv):
         elif a == '--json':
             as_json = True
         else:
-            print('unknown argument %s' % a, file=sys.stderr)
+            ERR.info('unknown argument %s' % a)
             return 2
     if not allow:
         allow = list(DEFAULT_ALLOW)
     codes_md = os.path.join(spec, 'CODES.md')
     if not os.path.isfile(codes_md):
-        print('no CODES.md under %s' % spec, file=sys.stderr)
+        ERR.info('no CODES.md under %s' % spec)
         return 2
     reg = parse_registry = L.parse_codes(codes_md)
     reg_errs = check_registry(parse_registry, spec)
@@ -210,25 +214,25 @@ def main(argv):
         'fails': fails,
     }
     if as_json:
-        print(json.dumps(report, indent=1, sort_keys=True))
+        LOG.info(json.dumps(report, indent=1, sort_keys=True))
     else:
-        print('registry rows %d (active %d, retired table %d %s)' % (
+        LOG.info('registry rows %d (active %d, retired table %d %s)' % (
             report['registry_rows'], report['active'], report['retired_table'], statuses))
-        print('cites %d: %s' % (res['cites'], ' '.join('%s=%d' % kv for kv in sorted(res['by_kind'].items()))))
-        print('bare cites %d%s' % (bare, '' if baseline is None else ' (baseline %d)' % baseline))
+        LOG.info('cites %d: %s' % (res['cites'], ' '.join('%s=%d' % kv for kv in sorted(res['by_kind'].items()))))
+        LOG.info('bare cites %d%s' % (bare, '' if baseline is None else ' (baseline %d)' % baseline))
         for f, c in list(report['bare_by_file'].items())[:15]:
-            print('  bare %5d %s' % (c, f))
-        print('cites of retired/dropped codes outside CODES, DECISIONS, registry/: %d' % report['retired_cites_in_text'])
-    err = sys.stderr if as_json else sys.stdout
+            LOG.info('  bare %5d %s' % (c, f))
+        LOG.info('cites of retired/dropped codes outside CODES, DECISIONS, registry/: %d' % report['retired_cites_in_text'])
+    err = ERR if as_json else LOG
     for kind, text in reg_errs:
-        print('ERROR %s %s' % (kind, text), file=err)
+        err.info('ERROR %s %s' % (kind, text))
     for kind in ('unregistered', 'slug_mismatch'):
         for it in res['items'][kind]:
-            print('ERROR %s %s' % (kind, it), file=err)
+            err.info('ERROR %s %s' % (kind, it))
     for kind in lists:
         for it in res['items'].get(kind, []):
-            print('%s %s' % (kind, it))
-    print('SUMMARY %s' % json.dumps(fails, sort_keys=True))
+            LOG.info('%s %s' % (kind, it))
+    LOG.info('SUMMARY %s' % json.dumps(fails, sort_keys=True))
     return 1 if fails else 0
 
 
