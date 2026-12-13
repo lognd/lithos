@@ -1,0 +1,26 @@
++++
+id = "01M9QE3413ADMDC4B3DHPVA0FK"
+title = "Slice 2 WP0+WP-S: decide holes O1-O8, freeze IC-QZ as compiling stubs, canonical blinky.qz"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-13T10:10:05Z"
+updated = "2026-12-13T10:10:05Z"
+scope = ["docs/spec/**", "docs/spec_review/**", "docs/notes/**", "examples/blinky/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/regolith/regolith-tir/**", "crates/quartzite/qz/**", "Cargo.toml", "Cargo.lock", "design/**", "tools/**"]
+
+[[acceptance]]
+text = "Given holes O1 to O8 of docs/notes/slice2_plan.md, when docs/spec/DECISIONS.md is read, then each has a numbered decision row applied in its section"
+bound = false
+
+[[acceptance]]
+text = "Given section 5 of the plan, when cargo check runs on the workspace, then quartzite-front, quartzite-mid and qz compile with the IC-QZ signatures"
+bound = false
+
+[[acceptance]]
+text = "Given examples/blinky/blinky/blinky.qz, when it is read, then it holds no retired spelling of quartzite 2.6"
+bound = false
++++
+
+WP0 and WP-S of docs/notes/slice2_plan.md, plus finding F3.
