@@ -1,2 +1,224 @@
 //! Stage 6 for the generated units: `rt.boot`, `rt.expiry`, `rt.tick`, `rt.dispatch.<k>`,
-//! `rt.panic`, and the boot plan (package WP-M3). Nothing is public here: `lower` is the one entry.
+//! `rt.panic`, and the boot plan (package WP-M3; quartzite 29.5.5, decisions N14-Q248 to N14-Q250,
+//! N14-Q252). `lower` is the entry of the build; [`generate`] is public so that it, and the runtime
+//! tests of rows 92 to 96, can reach it through `quartzite_mid::rt` with the facts stated as values.
+//!
+//! The input is [`RtInput`]: what `lower` resolved of the checked program, the context graph and the
+//! board, with every quantity an exact [`Ratio`]; facts are read through [`RtFacts`].
+//!
+//! What each unit holds (29.5.5):
+//!
+//! - `rt.boot`: `@rt.boot.early` (S1: the `reset_cause` read and clear, the re-arm of a watchdog that
+//!   can run at S1) when S1 has a step, and `@rt.boot.entry` (S2 after crt0, S3, S4 in the order of
+//!   N14-Q250; the S3 `apply` list with each peripheral's gate set before its first sequence, a gate
+//!   set once per build, N14-Q253);
+//! - `rt.expiry`: `@rt.expiry.isr` (`noreturn`) calls `@rt.panic.enter`;
+//! - `rt.tick`: `@rt.tick.isr`: `clear_update`; the count `@rt.tick.count`; every `d / T_tick`-th
+//!   entry the kick when every leaf's alive stamp is younger than its bound; for each release whose
+//!   period ends, `@rt.tick.released.<name>` and the `pend` sequence of its level's vector;
+//! - `rt.dispatch.<k>`: `@rt.dispatch.<k>.isr`: for each context of the level, in unit order, while
+//!   its served count differs from its released count (at most [`DISPATCH_CAP`] turns an entry):
+//!   `arm`, `@ctx.<name>.entry`, `disarm`, the alive stamp, the served count;
+//! - `rt.panic`: `@rt.panic.enter` (`noreturn`) drives every pin with a `safe` level to it, then
+//!   waits in an unbounded loop. The part states no reset sequence, so the reset of `reset_after` and
+//!   `reset_system` is the watchdog's, which this path no longer kicks (`blackbox` is unchecked).
+//!
+//! Every runtime word is an `i32` `bss` item with one writer, read and written by one access of
+//! `atomic_width` or less, so no unit holds a masked region (N14-Q248): a part whose `atomic_width` is
+//! below 32 bits is `MidDefect::Unsupported`. Each runtime period is counted by a phase word that
+//! wraps at the period, so the units hold no division.
+
+mod lir;
+mod mmio;
+mod ratio;
+mod units;
+
+use quartzite_front::{
+    CacheFact, FieldRef, IdleMode, Init, PeripheralFact, PinFact, RegisterFact, ResetCauseFact,
+    SeqRef, SeqTarget, SeqValue, UnusedMode, VectorFact,
+};
+use quartzite_lir::{LirUnit, Symbol};
+
+use crate::types::{BootPlan, Context, MidDefect, MidFailure, Taken};
+
+pub use ratio::Ratio;
+pub use units::generate;
+
+/// The most turns one entry of a dispatch level makes for one context: a release that coalesced
+/// with the one before it is served in the same entry, a third waits for the next pend.
+pub const DISPATCH_CAP: u64 = 2;
+
+/// The name of the reset function the startup unit defines (vector slot 0).
+pub const RESET_FN: &str = "reset";
+
+/// The name of the vector table item of the startup unit.
+pub const VECTORS_ITEM: &str = "vectors";
+
+/// One step of a sequence, as [`RtFacts::sequence`] gives it (16.1b, slice subset).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RtStep {
+    /// `target = value;`.
+    Write {
+        /// What is written.
+        target: SeqTarget,
+        /// The value.
+        value: SeqValue,
+    },
+    /// `await target == equals within d;`.
+    Await {
+        /// What is read.
+        target: SeqTarget,
+        /// The value waited for.
+        equals: SeqValue,
+        /// `d` in seconds.
+        within_s: Ratio,
+    },
+}
+
+/// A `sequence` of a block, its `within` durations read as [`Ratio`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RtSeq {
+    /// The parameter names; the first is the peripheral.
+    pub params: Vec<Symbol>,
+    /// The steps in the order written.
+    pub steps: Vec<RtStep>,
+    /// `settle(n, clock: sysclk)`: `n` core cycles after the last step (decision N14-Q253).
+    pub settle: Option<u64>,
+}
+
+/// The fact queries the generated units read; `FactDb` answers them in `lower`.
+pub trait RtFacts {
+    /// A peripheral of the architecture or the part.
+    fn peripheral(&self, name: &Symbol) -> Option<&PeripheralFact>;
+    /// A register of a block.
+    fn register(&self, block: &Symbol, reg: &Symbol) -> Option<&RegisterFact>;
+    /// A sequence of a block.
+    fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<RtSeq>;
+    /// A row of the `vectors` records by its source name.
+    fn vector(&self, source: &Symbol) -> Option<&VectorFact>;
+    /// The number of words of the `vectors` item.
+    fn vector_words(&self) -> u32;
+    /// The value a level field holds for the derived level `level`.
+    fn level_value(&self, level: u32) -> Option<u64>;
+    /// A cache of the part.
+    fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
+}
+
+/// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TickIn {
+    /// The timer.
+    pub timer: Symbol,
+    /// `at:` in Hz.
+    pub hz: Ratio,
+    /// The kernel clock band `(lo, hi)` in Hz, from the solved clock.
+    pub kernel_hz: (Ratio, Ratio),
+}
+
+/// `budget_timer:` with the upper end of its kernel clock.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BudgetIn {
+    /// The timer.
+    pub timer: Symbol,
+    /// The upper end of its kernel clock in Hz.
+    pub kernel_hi_hz: Ratio,
+}
+
+/// A `run` line of a program context.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunIn {
+    /// The context, `ctx.<name>`.
+    pub context: Symbol,
+    /// `every` in seconds.
+    pub every_s: Ratio,
+    /// `deadline` in seconds.
+    pub deadline_s: Ratio,
+    /// `budget` in seconds.
+    pub budget_s: Ratio,
+}
+
+/// `supervise root: Watchdog(<w>) every <d> { leaf .. }` with what the kick window reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RootIn {
+    /// The watchdog.
+    pub watchdog: Symbol,
+    /// The kick period `d` in seconds.
+    pub every_s: Ratio,
+    /// The leaves, task names, in source order.
+    pub leaves: Vec<Symbol>,
+    /// The upper end of the watchdog's kernel clock in Hz.
+    pub kernel_hi_hz: Ratio,
+    /// The divider each prescaler value gives, by value.
+    pub dividers: Vec<u64>,
+}
+
+/// The `apply` list of the solved clock and the core clock it gives.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClockIn {
+    /// `apply:`, in the order written (decision N14-Q253).
+    pub apply: Vec<SeqRef>,
+    /// `sysclk:` in Hz.
+    pub sysclk_hz: Ratio,
+}
+
+/// What the generated units are made from (resolved by `lower`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RtInput {
+    /// `isa:` of the architecture.
+    pub isa: Symbol,
+    /// `atomic_width:` in bits.
+    pub atomic_width: u8,
+    /// `vector_base:`, when `runtime { vectors: }` is entered.
+    pub vector_base: Option<FieldRef>,
+    /// The space of the `stack` region, where the runtime words lie, and its `bits`.
+    pub ram: (Symbol, u8),
+    /// `init:`.
+    pub init: Vec<Init>,
+    /// `idle:`.
+    pub idle: IdleMode,
+    /// The part's `reset_cause` record.
+    pub reset_cause: Option<ResetCauseFact>,
+    /// `startup.identity: check` (no identity read exists in this slice).
+    pub identity_check: bool,
+    /// `cache:`, in the order of the list.
+    pub caches: Vec<Symbol>,
+    /// The solved clock of the board's power mode.
+    pub clock: Option<ClockIn>,
+    /// The contexts of the graph, in unit order.
+    pub contexts: Vec<Context>,
+    /// The taken resources, in ledger order.
+    pub taken: Vec<Taken>,
+    /// The board's `unused` line.
+    pub unused: Option<UnusedMode>,
+    /// The named pins, in the source order of their first naming.
+    pub pins: Vec<PinFact>,
+    /// `tick:`.
+    pub tick: Option<TickIn>,
+    /// `budget_timer:`.
+    pub budget: Option<BudgetIn>,
+    /// One per program context, in unit order.
+    pub runs: Vec<RunIn>,
+    /// `supervise root`.
+    pub root: Option<RootIn>,
+}
+
+/// The generated units and the boot plan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RtOut {
+    /// `rt.boot`.
+    pub boot: LirUnit,
+    /// `rt.expiry`, `rt.tick`, `rt.dispatch.<k>` in the unit order of the graph.
+    pub levels: Vec<LirUnit>,
+    /// `rt.panic`.
+    pub panic: LirUnit,
+    /// The boot plan.
+    pub plan: BootPlan,
+}
+
+pub(crate) fn unsupported(what: impl Into<String>) -> MidFailure {
+    MidFailure::Defect(MidDefect::Unsupported(what.into()))
+}
+
+pub(crate) fn internal(what: impl Into<String>) -> MidFailure {
+    MidFailure::Defect(MidDefect::Internal(what.into()))
+}
