@@ -58,7 +58,10 @@ fn the_sensor_board_fixture_hashes_are_the_files_it_names() {
     .expect("draft readable");
     for (field, file) in [
         ("h_phys: ", "examples/blinky/board/sensor_board.cup"),
-        ("facet_hash: ", "conformance/cuprite/_fixtures/pkgs/lib.st/facets.cupp"),
+        (
+            "facet_hash: ",
+            "conformance/cuprite/_fixtures/pkgs/lib.st/facets.cupp",
+        ),
     ] {
         let bytes = std::fs::read(root.join(file)).expect("hashed file readable");
         let want = format!("{field}{}", sha256(&bytes).to_prefixed());

@@ -281,19 +281,20 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
     let input = resolve(c, g, board, facts)?;
     let out = rt::generate(&input, &View(facts))?;
 
-    let frames = c
-        .items
-        .runtime
-        .as_ref()
-        .and_then(|r| r.frames.as_ref())
-        .ok_or_else(|| internal("`runtime { frames: }` missing after stage 3"))?;
-    let frames = facts
-        .region(frames)
-        .ok_or_else(|| internal(format!("no region `{frames}`")))?;
-
     let mut ctx_units = Vec::new();
     let tasks = g.contexts().iter().filter(|x| x.kind == ContextKind::Task);
     for (ctx, run) in tasks.zip(&c.items.runs) {
+        // `frames:` is needed only where a task keeps state (a program with no context, the
+        // baseline image of 20.0, writes none; stage 3 reports it missing where a run needs it).
+        let frames = c
+            .items
+            .runtime
+            .as_ref()
+            .and_then(|r| r.frames.as_ref())
+            .ok_or_else(|| internal("`runtime { frames: }` missing after stage 3"))?;
+        let frames = facts
+            .region(frames)
+            .ok_or_else(|| internal(format!("no region `{frames}`")))?;
         let task = c
             .items
             .tasks

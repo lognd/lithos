@@ -13,6 +13,18 @@ plan skipped were read (N14-Q252, [findings](../spec_review/HPVA0FK/ROWS.md)), a
 frozen as IC-QZ (N14-L412) and compile as stubs. Where this note and IC-QZ or the stubs differ, they win:
 sections 4 (unchecked list), 5, 6 and 8 carry the changes inline.
 
+Update (ticket ~MSXBHS6, WP-Q done): rows 97, 98, 49, 99, 100 green in `crates/quartzite/qz/tests/source.rs`;
+row 87 green (stage 2 raises `Q34018 context_resource_not_parameter`, since `Stmt` holds parameters only);
+`e2e/baseline` and `e2e/blinky` hold `trace.txt`, accepted by review against N14-Q250 (the review is the head
+comment of each `case.toml`). Integration fixes outside `qz`: `lower` asks for `frames:` only where a task runs;
+`@rt.boot.entry` calls one function per phase (`@rt.boot.s2`, `.s3`, `.s4`) and the dispatch loop branches to its
+next block, so each function stays inside the Thumb `ldr_pc` and `b_cond` reach of `native_thumb` (which still
+refuses, by name, a function past them); `Emu::with_space`. Findings not fixed: the clock's `apply` list writes
+`pwr`, which no runtime entry takes (row 99 names it; `ledger_escape`); S2 runs the cache sequences of `flash_if`
+before S3 writes its gate (N14-Q250 as written); the baseline has no `cache:` entry on a part with caches and is
+not refused (20.4 calls the entry required); the region table offers the stack region only up to the stack's
+`hi` (29.5.7 puts the stack at the top of its region).
+
 ## 0. What was read
 
 Read in full: the repo instructions, agent_brief.md, test_plan_v0.md, lithos 14.1, quartzite First programs, quartzite

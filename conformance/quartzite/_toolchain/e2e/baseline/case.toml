@@ -2,7 +2,10 @@
 # The scripted loads of the reset run read 0xffffffff and 0xfffffff4 in turn (ticket ~MVX70PM, N14-Q253): every `await`
 # of the clock raise (rcc_g4.qzp `CR.PLLRDY`, `CFGR.SWS == 3`; flash_g4.qzp `ACR.LATENCY == 4`) holds at one of two
 # consecutive reads whatever order stage 6 gives the loads; the count is an upper bound, not a derived number.
-# No trace.txt yet: it is accepted by review after rows 97 and 49 pass (29.5.7).
+# trace.txt: accepted by review (ticket ~MSXBHS6) after rows 97 and 49 passed, checked line by line against N14-Q250
+# and the G474 facts: S1 CSR read and RMVF clear; S2 VTOR (no `cache:` entry, so no cache step); S3 the five `apply`
+# sequences in list order with the PWREN and FLASHEN gates before their peripheral's first sequence; S4 empty (no
+# context, `unused u2: analog` is the reset mode); then the idle `wait`.
 entry = "reset"
 args = []
 ram = "reset"

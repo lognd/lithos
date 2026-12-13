@@ -495,6 +495,15 @@ impl Emu {
         })
     }
 
+    /// The same machine, naming `space` on every access line in place of [`SPACE`]. A build from
+    /// source names its spaces after the part's fact file (16.1b), and the address map carries no
+    /// space names, so the caller states the one the units' accesses name (ticket ~MSXBHS6).
+    #[must_use]
+    pub fn with_space(mut self, space: Symbol) -> Emu {
+        self.space = space;
+        self
+    }
+
     /// The 32-bit word at index `k` of the `vectors` section (word 0 is the stack pointer word, word
     /// 1 the reset slot): a handler's `fn_addr` value, or 0 for an unbound slot.
     pub fn vector(&self, k: u64) -> u32 {

@@ -304,7 +304,9 @@ dependencies = [
  "quartzite-native",
  "quartzite-obj",
  "quartzite-rt",
+ "regolith-carry",
  "regolith-diag",
+ "regolith-syntax",
 ]
 
 [[package]]

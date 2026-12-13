@@ -199,7 +199,8 @@ impl Gen<'_> {
         Ok(ops)
     }
 
-    fn s2_to_s4(&self) -> Result<Vec<Mmio>, MidFailure> {
+    /// The steps of `@rt.boot.entry` by phase: S2, S3, S4 (N14-Q250).
+    fn s2_to_s4(&self) -> Result<[Vec<Mmio>; 3], MidFailure> {
         let i = self.input;
         let mut ops = Vec::new();
         // S2: the vector base, the caches.
@@ -216,6 +217,7 @@ impl Gen<'_> {
                 &[Arg::Periph(cf.on.peripheral.clone())],
             )?);
         }
+        let s2 = std::mem::take(&mut ops);
         // S3: the solved clock's `apply` list; before a peripheral's first sequence, its gate.
         let mut gated: Vec<&Symbol> = Vec::new();
         if let Some(clock) = &i.clock {
@@ -230,6 +232,7 @@ impl Gen<'_> {
                 ops.extend(self.seq(a.sequence.as_str(), &[Arg::Periph(a.peripheral.clone())])?);
             }
         }
+        let s3 = std::mem::take(&mut ops);
         // S4: gates in ledger order, each once per build.
         for t in &i.taken {
             if gated.contains(&&t.resource) {
@@ -287,7 +290,7 @@ impl Gen<'_> {
                 ops.push(mmio::field_write(self.facts, e, 1)?);
             }
         }
-        Ok(ops)
+        Ok([s2, s3, ops])
     }
 
     /// `(word, context, vector row)` of every context a vector enters, ascending word.
@@ -401,11 +404,28 @@ impl Gen<'_> {
             f.term(Terminator::Ret(None));
             fns.push(f.finish("boot"));
         }
-        let entry = self.s2_to_s4()?;
-        let mut f = Func::new(sym("rt.boot.entry"), false);
-        self.emit(&mut f, &entry)?;
-        f.term(Terminator::Ret(None));
-        fns.push(f.finish("boot"));
+        // One function per phase that has a step, called in phase order by `@rt.boot.entry`: the
+        // order of the accesses is N14-Q250's either way, and a function stays inside the reach of
+        // one Thumb literal pool (`ldr_pc`, 1020 bytes; ticket ~MSXBHS6).
+        let mut entry = Func::new(sym("rt.boot.entry"), false);
+        for (name, ops) in ["rt.boot.s2", "rt.boot.s3", "rt.boot.s4"]
+            .into_iter()
+            .zip(self.s2_to_s4()?)
+        {
+            if ops.is_empty() {
+                continue;
+            }
+            let mut f = Func::new(sym(name), false);
+            self.emit(&mut f, &ops)?;
+            f.term(Terminator::Ret(None));
+            fns.push(f.finish("boot"));
+            entry.emit(Op::Call {
+                callee: sym(name),
+                args: Vec::new(),
+            });
+        }
+        entry.term(Terminator::Ret(None));
+        fns.push(entry.finish("boot"));
         Ok((self.unit("rt.boot", "boot", Vec::new(), fns), has_early))
     }
 
@@ -730,27 +750,30 @@ impl Gen<'_> {
                 },
             );
             let s = load(&mut f, &space, sa);
-            let same = f.def(
+            // Each test branches to the next block when the loop goes on and leaves by the other
+            // arm: the conditional branch stays short, the exit is an unconditional one (Thumb
+            // `b_cond` reaches 256 bytes, `b` 2 KiB; ticket ~MSXBHS6).
+            let pending = f.def(
                 LirTy::I1,
                 Op::Icmp {
-                    pred: IcmpPred::Eq,
+                    pred: IcmpPred::Ne,
                     a: rel,
                     b: s,
                 },
             );
-            f.br(same, exit, cap);
+            f.br(pending, cap, exit);
 
             f.switch(cap);
             let lim = f.konst(LirTy::I32, DISPATCH_CAP);
-            let full = f.def(
+            let room = f.def(
                 LirTy::I1,
                 Op::Icmp {
-                    pred: IcmpPred::Eq,
+                    pred: IcmpPred::Ne,
                     a: hp[0],
                     b: lim,
                 },
             );
-            f.br(full, exit, body);
+            f.br(room, body, exit);
 
             f.switch(body);
             self.emit(&mut f, &arm)?;

@@ -18,7 +18,3 @@ regolith-num = { path = "../../regolith/regolith-num" }
 regolith-syntax = { path = "../../regolith/regolith-syntax" }
 regolith-tir = { path = "../../regolith/regolith-tir" }
 regolith-units = { path = "../../regolith/regolith-units" }
-
-# Pre-added for the slice 2 packages (ticket ~HPVA0FK); drop a name here once code uses it.
-[package.metadata.cargo-shear]
-ignored = ["regolith-syntax"]
