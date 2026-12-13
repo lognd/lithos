@@ -2,7 +2,8 @@
 id = "01M9QJGBJ5TCPW25CBYMGAZK5E"
 title = "Slice 2 WP-M3: generated units (boot, tick, dispatch, expiry, panic), boot plan, lower"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
