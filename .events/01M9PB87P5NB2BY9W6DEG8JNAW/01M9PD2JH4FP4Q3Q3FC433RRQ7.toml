@@ -1,0 +1,55 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:31:57Z"
+digest = "8897b2011029f1127d03d5248bcb912cd856176bad8a657564478b70a115e8ae"
+exit_code = 0
+head = "3be4f5569430ec085eba6e010c4f33669f34c581"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 16 tests
+test canonical_never_divides_silently ... ok
+test derivative_rule_set ... ok
+test algebraic_loop_is_r26339 ... ok
+test canonical_collects_like_terms_and_powers ... ok
+test root_of_is_a_value ... ok
+test hamilton_oscillator ... ok
+test euler_lagrange_pendulum ... ok
+test fuel_exceeded_is_r26340 ... ok
+test first_order_pendulum_guarded ... ok
+test ad_forward_exact_point ... ok
+test legendre_oscillator_and_singular_hessian ... ok
+test pi_powers_stay_exact ... ok
+test subst_is_simultaneous_and_canonical ... ok
+test linearize_parameter_band_and_unbound ... ok
+test linearize_pendulum ... ok
+test linearize_cart_pole ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.22s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+    Finished `release` profile [optimized] target(s) in 9.57s
+     Running unittests src\lib.rs (target\release\deps\regolith_sym-52af89fd912f8d50.exe)
+     Running tests\sym.rs (target\release\deps\sym-9752e2d0a11f3b03.exe)
+   Doc-tests regolith_sym
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-sym --release --locked"
+size = 1533
+status = "measured"
+at = "2026-12-13T00:31:57Z"
+actor = "logandapp"
+rev = 1

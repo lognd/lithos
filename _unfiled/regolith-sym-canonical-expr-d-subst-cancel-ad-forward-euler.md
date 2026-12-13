@@ -7,10 +7,10 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:01:13Z"
-updated = "2026-12-13T00:01:18Z"
+updated = "2026-12-13T00:31:57Z"
 scope = ["crates/regolith/regolith-sym/**"]
 
 [[acceptance]]
 text = "cargo test -p regolith-sym passes: derivative rules, canonical form, R26339 dynamics_algebraic_loop, R26340 sym_fuel_exceeded unit exits, residual containment property on pendulum and cart-pole"
-bound = false
+bound = true
 +++
