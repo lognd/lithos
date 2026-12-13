@@ -1,0 +1,1311 @@
+//! From the forms of the parsed files to the fact records of IC-QZ (quartzite 16.1b).
+
+// The helpers read `key: value` items; `k`, `v`, `p` are those throughout.
+#![allow(clippy::many_single_char_names)]
+
+use regolith_diag::{Diagnostic, Symbol};
+use regolith_num::Exact;
+
+use super::syntax::{At, E, FieldDecl, Form, Item, Parsed, Step, V, code, int_of};
+use super::{Divide, FactDb, RefusedSequence};
+use crate::types::{
+    Access, ArchFacts, CacheFact, ClockPlan, FieldFact, FieldRef, Fpu, FrontDefect, FrontFailure,
+    IdleMode, ImageFact, Init, KernelClock, Masking, Panic, PeripheralFact, RegionFact,
+    RegisterFact, ResetCauseFact, Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact,
+    TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+};
+
+type R<T> = Result<T, FrontFailure>;
+
+fn unsupported<T>(what: impl Into<String>) -> R<T> {
+    Err(FrontFailure::Defect(FrontDefect::Unsupported(what.into())))
+}
+
+/// The kind of a file, by its first entry.
+enum Kind {
+    Arch,
+    Block(Symbol),
+    Part,
+}
+
+fn kind(p: &Parsed) -> Kind {
+    match p.forms.first().map(|a| &a.form) {
+        Some(Form::Entry { key, .. }) if key == "arch" => Kind::Arch,
+        Some(Form::Entry {
+            key,
+            val: V::Word(b),
+        }) if key == "block" => Kind::Block(Symbol::new(b.clone())),
+        _ => Kind::Part,
+    }
+}
+
+/// The text of a name value: `tim6`, `spare(0)`, `scb.VTOR`.
+pub(crate) fn render(v: &V) -> String {
+    match v {
+        V::Word(w) | V::Num(w) => w.clone(),
+        V::Int(i) => format!("{i:#x}"),
+        V::Str(s) => format!("\"{s}\""),
+        V::Lead(m) => format!(".{m}"),
+        V::Dot(b, m) => format!("{}.{m}", render(b)),
+        V::Call(f, args) => {
+            let a: Vec<String> = args
+                .iter()
+                .map(|(n, v)| {
+                    n.as_ref()
+                        .map_or_else(|| render(v), |n| format!("{n}: {}", render(v)))
+                })
+                .collect();
+            format!("{}({})", render(f), a.join(", "))
+        }
+        V::Index(b, i) => format!("{}[{}]", render(b), render(i)),
+        V::Range(a, b, incl) => format!(
+            "{}{}{}",
+            render(a),
+            if *incl { "..=" } else { ".." },
+            render(b)
+        ),
+        V::List(items) => format!(
+            "[{}]",
+            items.iter().map(render).collect::<Vec<_>>().join(", ")
+        ),
+        V::Rec(_) => "{ .. }".to_owned(),
+    }
+}
+
+fn word(v: &V, ctx: &str) -> R<String> {
+    match v {
+        V::Word(w) => Ok(w.clone()),
+        _ => unsupported(format!("{ctx}: value `{}`", render(v))),
+    }
+}
+
+/// A name: a word or a call of literal arguments (`spare(0)`).
+fn name(v: &V, ctx: &str) -> R<Symbol> {
+    match v {
+        V::Word(_) | V::Call(..) => Ok(Symbol::new(render(v))),
+        _ => unsupported(format!("{ctx}: name `{}`", render(v))),
+    }
+}
+
+fn int(v: &V, ctx: &str) -> R<u64> {
+    match v {
+        V::Int(i) => Ok(*i),
+        V::Num(s) => int_of(s).map_or_else(|| unsupported(format!("{ctx}: integer `{s}`")), Ok),
+        _ => unsupported(format!("{ctx}: integer `{}`", render(v))),
+    }
+}
+
+fn small<T: TryFrom<u64>>(v: &V, ctx: &str) -> R<T> {
+    let i = int(v, ctx)?;
+    T::try_from(i).map_or_else(|_| unsupported(format!("{ctx}: `{i}` out of range")), Ok)
+}
+
+fn boolean(v: &V, ctx: &str) -> R<bool> {
+    match v {
+        V::Word(w) if w == "true" || w == "yes" => Ok(true),
+        V::Word(w) if w == "false" || w == "no" => Ok(false),
+        _ => unsupported(format!("{ctx}: boolean `{}`", render(v))),
+    }
+}
+
+/// A quantity in seconds or Hz: `2ms`, `170MHz`, `1.5s`.
+pub(crate) fn quantity(s: &str) -> Option<(Exact, &str)> {
+    let split = s.find(|c: char| c.is_ascii_alphabetic())?;
+    let (num, unit) = s.split_at(split);
+    let num: String = num.chars().filter(|c| *c != '_').collect();
+    let (n, d): (i64, i64) = match unit {
+        "s" | "Hz" => (1, 1),
+        "ms" => (1, 1_000),
+        "us" => (1, 1_000_000),
+        "ns" => (1, 1_000_000_000),
+        "kHz" => (1_000, 1),
+        "MHz" => (1_000_000, 1),
+        "GHz" => (1_000_000_000, 1),
+        _ => return None,
+    };
+    let scale = Exact::ratio(n, d).ok()?;
+    let v = Exact::from_decimal(&num).ok()?.checked_mul(&scale).ok()?;
+    let kind = if unit.ends_with("Hz") { "Hz" } else { "s" };
+    Some((v, kind))
+}
+
+fn qty(v: &V, want: &str, ctx: &str) -> R<Exact> {
+    if let V::Num(s) = v
+        && let Some((x, k)) = quantity(s)
+        && k == want
+    {
+        return Ok(x);
+    }
+    unsupported(format!("{ctx}: quantity `{}`", render(v)))
+}
+
+fn field_ref(v: &V, ctx: &str) -> R<FieldRef> {
+    match v {
+        V::Dot(b, reg) => match &**b {
+            V::Word(p) => Ok(FieldRef {
+                peripheral: Symbol::new(p.clone()),
+                reg: Symbol::new(reg.clone()),
+                field: None,
+            }),
+            V::Dot(bb, r) => match &**bb {
+                V::Word(p) => Ok(FieldRef {
+                    peripheral: Symbol::new(p.clone()),
+                    reg: Symbol::new(r.clone()),
+                    field: Some(Symbol::new(reg.clone())),
+                }),
+                _ => unsupported(format!("{ctx}: field `{}`", render(v))),
+            },
+            _ => unsupported(format!("{ctx}: field `{}`", render(v))),
+        },
+        _ => unsupported(format!("{ctx}: field `{}`", render(v))),
+    }
+}
+
+fn seq_ref(v: &V, ctx: &str) -> R<SeqRef> {
+    match v {
+        V::Dot(b, s) => match &**b {
+            V::Word(p) => Ok(SeqRef {
+                peripheral: Symbol::new(p.clone()),
+                sequence: Symbol::new(s.clone()),
+            }),
+            _ => unsupported(format!("{ctx}: sequence `{}`", render(v))),
+        },
+        _ => unsupported(format!("{ctx}: sequence `{}`", render(v))),
+    }
+}
+
+fn items<'v>(v: &'v V, ctx: &str) -> R<&'v [Item]> {
+    match v {
+        V::Rec(items) => Ok(items),
+        _ => unsupported(format!("{ctx}: record `{}`", render(v))),
+    }
+}
+
+/// The value of a keyed item, refusing an item with no value.
+fn keyed<'v>(it: &'v Item, ctx: &str) -> R<(String, &'v V)> {
+    let k = word(&it.key, ctx)?;
+    match &it.val {
+        Some(v) => Ok((k, v)),
+        None => unsupported(format!("{ctx}: item `{k}` without a value")),
+    }
+}
+
+fn lo_hi(v: &V, ctx: &str) -> R<(u64, u64)> {
+    match v {
+        V::Range(a, b, incl) => {
+            let lo = int(a, ctx)?;
+            let hi = int(b, ctx)?;
+            Ok((lo, if *incl { hi + 1 } else { hi }))
+        }
+        _ => unsupported(format!("{ctx}: range `{}`", render(v))),
+    }
+}
+
+/// `<base>[lo..hi]`.
+fn slice(v: &V, ctx: &str) -> R<(String, u64, u64)> {
+    match v {
+        V::Index(b, r) => {
+            let (lo, hi) = lo_hi(r, ctx)?;
+            Ok((word(b, ctx)?, lo, hi))
+        }
+        _ => unsupported(format!("{ctx}: slice `{}`", render(v))),
+    }
+}
+
+fn access(w: &str, ctx: &str) -> R<Access> {
+    Ok(match w {
+        "rw" => Access::Rw,
+        "ro" => Access::Ro,
+        "wo" => Access::Wo,
+        "w1c" => Access::W1c,
+        "w1s" => Access::W1s,
+        "w0c" => Access::W0c,
+        _ => return unsupported(format!("{ctx}: access `{w}`")),
+    })
+}
+
+fn width(ty: &str, ctx: &str) -> R<u8> {
+    if ty == "bool" {
+        return Ok(1);
+    }
+    match ty.strip_prefix('u').and_then(|n| n.parse::<u8>().ok()) {
+        Some(n) if (1..=64).contains(&n) => Ok(n),
+        _ => unsupported(format!("{ctx}: field type `{ty}`")),
+    }
+}
+
+/// The state of one build of a `FactDb`.
+struct B {
+    db: FactDb,
+    diags: Vec<Diagnostic>,
+    spaces: Vec<(Symbol, u8, bool)>,
+    priority_bits: Option<u32>,
+    have_arch: bool,
+}
+
+/// Compile the parsed files: the architecture file first, then the others in the order given.
+pub(crate) fn build(files: &[Parsed]) -> R<FactDb> {
+    let mut b = B {
+        db: FactDb::empty(),
+        diags: Vec::new(),
+        spaces: Vec::new(),
+        priority_bits: None,
+        have_arch: false,
+    };
+    let mut order: Vec<&Parsed> = files
+        .iter()
+        .filter(|p| matches!(kind(p), Kind::Arch))
+        .collect();
+    order.extend(files.iter().filter(|p| !matches!(kind(p), Kind::Arch)));
+    for p in order {
+        match kind(p) {
+            Kind::Arch => b.arch(p)?,
+            Kind::Block(name) => b.block(p, &name)?,
+            Kind::Part => b.part(p)?,
+        }
+    }
+    b.finish(files)
+}
+
+impl B {
+    fn absent(&mut self, p: &Parsed, at: u32, name: &str, layer: &str, thing: &str) {
+        let d = Diagnostic::new(code("Q07009"))
+            .arg("name", name)
+            .arg("layer", layer)
+            .arg("owner", p.path.clone())
+            .arg("thing", thing)
+            .span(p.span(at));
+        self.diags.push(d);
+    }
+
+    fn duplicated(&mut self, p: &Parsed, at: u32, what: &str) {
+        let d = Diagnostic::new(code("Q07003"))
+            .arg("fact", what)
+            .span(p.span(at));
+        self.diags.push(d);
+    }
+
+    #[allow(clippy::too_many_lines)] // one arm per architecture fact of 16.1b
+    fn arch(&mut self, p: &Parsed) -> R<()> {
+        if self.have_arch {
+            let at = p.forms.first().map_or(0, |a| a.at);
+            self.duplicated(p, at, "arch");
+            return Ok(());
+        }
+        self.have_arch = true;
+        let mut a = ArchFacts {
+            name: Symbol::default(),
+            isa: Symbol::default(),
+            masking: Masking::Threshold,
+            task_level: TaskLevel::Pended,
+            atomic_width: 0,
+            extent_align: 0,
+            entry_return: 0,
+            vector_base: None,
+            level_bits: 0,
+            idle: Vec::new(),
+        };
+        let mut seen: Vec<&str> = Vec::new();
+        for At { form, at } in &p.forms {
+            match form {
+                Form::Entry { key, val } => {
+                    let ctx = format!("arch entry `{key}`");
+                    match key.as_str() {
+                        "arch" => a.name = Symbol::new(word(val, &ctx)?),
+                        "isa" => a.isa = Symbol::new(word(val, &ctx)?),
+                        "masking" => {
+                            a.masking = match word(val, &ctx)?.as_str() {
+                                "threshold" => Masking::Threshold,
+                                "source_set" => Masking::SourceSet,
+                                "global" => Masking::Global,
+                                w => return unsupported(format!("{ctx}: `{w}`")),
+                            }
+                        }
+                        "task_level" => {
+                            a.task_level = match word(val, &ctx)?.as_str() {
+                                "pended" => TaskLevel::Pended,
+                                "tail" => TaskLevel::Tail,
+                                w => return unsupported(format!("{ctx}: `{w}`")),
+                            }
+                        }
+                        "atomic_width" => a.atomic_width = small(val, &ctx)?,
+                        "extent_align" => a.extent_align = small(val, &ctx)?,
+                        "entry_return" => a.entry_return = int(val, &ctx)?,
+                        "vector_base" => a.vector_base = Some(field_ref(val, &ctx)?),
+                        "level" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                match k.as_str() {
+                                    "bits" => a.level_bits = small(v, &ctx)?,
+                                    "top" => {
+                                        if int(v, &ctx)? != 0 {
+                                            return unsupported(format!(
+                                                "{ctx}: `top` other than 0"
+                                            ));
+                                        }
+                                    }
+                                    _ => return unsupported(format!("{ctx}: `{k}`")),
+                                }
+                            }
+                        }
+                        "idle" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                let mode = match word(v, &ctx)?.as_str() {
+                                    "wait" => IdleMode::Wait,
+                                    "spin" => IdleMode::Spin,
+                                    w => return unsupported(format!("{ctx}: `{w}`")),
+                                };
+                                a.idle.push((Symbol::new(k), mode));
+                            }
+                        }
+                        // Stated, read by no stage of the slice: accepted as written.
+                        "byte_order" | "nesting" | "cycle_counter" | "fn_addr" | "vector_table"
+                        | "exception_frame" => {}
+                        "vectors" => self.vectors(p, val)?,
+                        _ => return unsupported(format!("architecture entry `{key}`")),
+                    }
+                    if seen.contains(&key.as_str()) {
+                        self.duplicated(p, *at, key);
+                    }
+                    seen.push(key);
+                }
+                Form::Peripheral {
+                    name,
+                    block,
+                    base,
+                    body,
+                } => self.peripheral(p, *at, name, block, base, body)?,
+                other => {
+                    return unsupported(format!("architecture file form `{}`", form_name(other)));
+                }
+            }
+        }
+        for need in [
+            "isa",
+            "masking",
+            "task_level",
+            "atomic_width",
+            "extent_align",
+            "entry_return",
+            "level",
+        ] {
+            if !seen.contains(&need) {
+                let at = p.forms.first().map_or(0, |f| f.at);
+                self.absent(p, at, a.name.as_str(), "architecture", need);
+            }
+        }
+        self.db.arch = a;
+        Ok(())
+    }
+
+    fn vectors(&mut self, p: &Parsed, val: &V) -> R<()> {
+        let ctx = "vectors";
+        for it in items(val, ctx)? {
+            let source = name(&it.key, ctx)?;
+            let Some(body) = &it.val else {
+                return unsupported(format!("vectors: `{source}` without a body"));
+            };
+            let mut vf = VectorFact {
+                source: source.clone(),
+                word: u32::MAX,
+                level: None,
+                enable: None,
+                pend: None,
+            };
+            for f in items(body, ctx)? {
+                let (k, v) = keyed(f, ctx)?;
+                match k.as_str() {
+                    "word" => vf.word = small(v, ctx)?,
+                    "level" => vf.level = Some(field_ref(v, ctx)?),
+                    "enable" => vf.enable = Some(field_ref(v, ctx)?),
+                    "pend" => vf.pend = Some(seq_ref(v, ctx)?),
+                    _ => return unsupported(format!("vectors entry key `{k}`")),
+                }
+            }
+            if vf.word == u32::MAX {
+                self.absent(p, it.at, source.as_str(), "vectors", "word");
+                continue;
+            }
+            if self.db.vectors.iter().any(|x| x.source == source) {
+                self.duplicated(p, it.at, source.as_str());
+                continue;
+            }
+            self.db.vectors.push(vf);
+        }
+        Ok(())
+    }
+
+    fn peripheral(
+        &mut self,
+        p: &Parsed,
+        at: u32,
+        name: &str,
+        block: &str,
+        base: &V,
+        body: &V,
+    ) -> R<()> {
+        let ctx = format!("peripheral `{name}`");
+        let mut pf = PeripheralFact {
+            name: Symbol::new(name),
+            block: Symbol::new(block),
+            space: Symbol::default(),
+            base: int(base, &ctx)?,
+            extent: (0, 0),
+            time_source: Vec::new(),
+            vector: None,
+            gate: None,
+            kernel: None,
+            start: None,
+        };
+        for it in items(body, &ctx)? {
+            let (k, v) = keyed(it, &ctx)?;
+            match k.as_str() {
+                "time_source" => {
+                    let V::List(caps) = v else {
+                        return unsupported(format!("{ctx}: time_source `{}`", render(v)));
+                    };
+                    for c in caps {
+                        pf.time_source.push(time_cap(c, &ctx)?);
+                    }
+                }
+                "vector" => pf.vector = Some(name_of(v, &ctx)?),
+                "gate" => pf.gate = Some(field_ref(v, &ctx)?),
+                "kernel" => pf.kernel = Some(Symbol::new(word(v, &ctx)?)),
+                "start" => {
+                    pf.start = Some(match word(v, &ctx)?.as_str() {
+                        "software" => WatchdogStart::Software,
+                        "option" => WatchdogStart::Option,
+                        w => return unsupported(format!("{ctx}: start `{w}`")),
+                    });
+                }
+                _ => return unsupported(format!("peripheral body entry `{k}`")),
+            }
+        }
+        if self.db.peripherals.iter().any(|x| x.name == pf.name) {
+            self.duplicated(p, at, name);
+        } else {
+            self.db.peripherals.push(pf);
+        }
+        Ok(())
+    }
+
+    fn block(&mut self, p: &Parsed, block: &Symbol) -> R<()> {
+        if self.db.blocks.contains(block) {
+            let at = p.forms.first().map_or(0, |f| f.at);
+            self.duplicated(p, at, block.as_str());
+            return Ok(());
+        }
+        self.db.blocks.push(block.clone());
+        for At { form, at } in p.forms.iter().skip(1) {
+            match form {
+                Form::Register {
+                    name,
+                    offset,
+                    fields,
+                    whole,
+                } => {
+                    let ctx = format!("register `{block}.{name}`");
+                    let rf = register(block, name, offset, fields, whole.as_ref(), &ctx)?;
+                    if self
+                        .db
+                        .registers
+                        .iter()
+                        .any(|r| r.block == *block && r.name == rf.name)
+                    {
+                        self.duplicated(p, *at, &ctx);
+                    } else {
+                        self.db.registers.push(rf);
+                    }
+                }
+                Form::Sequence {
+                    name,
+                    params,
+                    clauses,
+                    steps,
+                } => {
+                    let sym = Symbol::new(name.clone());
+                    let dup = self
+                        .db
+                        .sequences
+                        .iter()
+                        .any(|s| s.block == *block && s.name == sym)
+                        || self
+                            .db
+                            .refused
+                            .iter()
+                            .any(|r| r.block == *block && r.name == sym);
+                    if dup {
+                        self.duplicated(p, *at, &format!("sequence `{block}.{name}`"));
+                        continue;
+                    }
+                    let mut rest = Vec::new();
+                    for c in clauses {
+                        match settle(c) {
+                            Some(n) => self.db.settles.push((block.clone(), sym.clone(), n)),
+                            None => rest.push(c.clone()),
+                        }
+                    }
+                    match sequence(block, name, params, &rest, steps) {
+                        Ok(s) => self.db.sequences.push(s),
+                        Err(reason) => self.db.refused.push(RefusedSequence {
+                            block: block.clone(),
+                            name: sym,
+                            reason,
+                        }),
+                    }
+                }
+                // `search` lines feed the period search, which no stage of the slice runs.
+                Form::Search { .. } => {}
+                Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
+                Form::Entry { key, .. } => return unsupported(format!("block file entry `{key}`")),
+                other => return unsupported(format!("block file form `{}`", form_name(other))),
+            }
+        }
+        Ok(())
+    }
+
+    /// The `divide` record of a block (N14-Q254).
+    fn divide(&mut self, p: &Parsed, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("divide of `{block}`");
+        for it in items(val, &ctx)? {
+            let (param, body) = keyed(it, &ctx)?;
+            let (mut field, mut by) = (None, Vec::new());
+            for f in items(body, &ctx)? {
+                let (k, v) = keyed(f, &ctx)?;
+                match (k.as_str(), v) {
+                    ("field", V::Dot(r, fld)) => {
+                        field = Some((Symbol::new(word(r, &ctx)?), Symbol::new(fld.clone())));
+                    }
+                    ("by", V::List(l)) => {
+                        by = l.iter().map(|x| int(x, &ctx)).collect::<R<_>>()?;
+                    }
+                    _ => return unsupported(format!("{ctx}: `{k}`")),
+                }
+            }
+            let Some((reg, fld)) = field else {
+                return unsupported(format!("{ctx}: no `field`"));
+            };
+            let width = self
+                .db
+                .registers
+                .iter()
+                .find(|r| r.block == *block && r.name == reg)
+                .and_then(|r| r.fields.iter().find(|x| x.name == fld))
+                .map(|x| x.bits);
+            match width {
+                Some(w) if u32::from(w) < 64 && by.len() as u64 == 1u64 << w => {}
+                Some(_) => {
+                    return unsupported(format!(
+                        "{ctx}: `by` length is not 2^width of `{reg}.{fld}`"
+                    ));
+                }
+                None => {
+                    self.absent(p, it.at, &param, "block", &format!("field {reg}.{fld}"));
+                    continue;
+                }
+            }
+            self.db.divides.push(Divide {
+                block: block.clone(),
+                param: Symbol::new(param),
+                reg,
+                field: fld,
+                by,
+            });
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_lines)] // one arm per part fact of 16.1b
+    fn part(&mut self, p: &Parsed) -> R<()> {
+        if !self.db.part.as_str().is_empty() {
+            let at = p.forms.first().map_or(0, |f| f.at);
+            self.duplicated(p, at, "part facet");
+            return Ok(());
+        }
+        self.db.part = Symbol::new(part_name(&p.path));
+        let mut seen: Vec<String> = Vec::new();
+        for At { form, at } in &p.forms {
+            match form {
+                Form::Space { name, body } => {
+                    let ctx = format!("addrspace `{name}`");
+                    let mut bits = 0u8;
+                    let mut rw = false;
+                    for it in items(body, &ctx)? {
+                        let (k, v) = keyed(it, &ctx)?;
+                        match k.as_str() {
+                            "pointer" => bits = width(&word(v, &ctx)?, &ctx)?,
+                            "access" => rw = word(v, &ctx)? == "rw",
+                            "word" | "exec" | "latency" => {}
+                            _ => return unsupported(format!("addrspace entry `{k}`")),
+                        }
+                    }
+                    if self.spaces.iter().any(|s| s.0.as_str() == name) {
+                        self.duplicated(p, *at, name);
+                    } else {
+                        self.spaces.push((Symbol::new(name.clone()), bits, rw));
+                    }
+                }
+                Form::Region { name, place, body } => {
+                    let ctx = format!("region `{name}`");
+                    let (space, lo, hi) = slice(place, &ctx)?;
+                    let caps = items(body, &ctx)?
+                        .iter()
+                        .map(|it| {
+                            if it.val.is_none() {
+                                Ok(Symbol::new(render(&it.key)))
+                            } else {
+                                unsupported(format!("{ctx}: capability form"))
+                            }
+                        })
+                        .collect::<R<Vec<_>>>()?;
+                    let Some(&(ref sp, bits, _)) =
+                        self.spaces.iter().find(|s| s.0.as_str() == space)
+                    else {
+                        self.absent(p, *at, name, "part", &format!("addrspace {space}"));
+                        continue;
+                    };
+                    let rf = RegionFact {
+                        name: Symbol::new(name.clone()),
+                        space: sp.clone(),
+                        space_bits: bits,
+                        lo,
+                        hi,
+                        caps,
+                    };
+                    if self.db.regions.iter().any(|r| r.name == rf.name) {
+                        self.duplicated(p, *at, name);
+                    } else {
+                        self.db.regions.push(rf);
+                    }
+                }
+                Form::Peripheral {
+                    name,
+                    block,
+                    base,
+                    body,
+                } => self.peripheral(p, *at, name, block, base, body)?,
+                Form::Entry { key, val } => {
+                    if seen.contains(key) {
+                        self.duplicated(p, *at, key);
+                        continue;
+                    }
+                    seen.push(key.clone());
+                    let ctx = format!("part entry `{key}`");
+                    match key.as_str() {
+                        "priority_bits" => self.priority_bits = Some(small(val, &ctx)?),
+                        "mpu_regions" => self.db.mpu_regions = Some(small(val, &ctx)?),
+                        "gpio_reset_mode" => {
+                            self.db.gpio_reset_mode = Some(Symbol::new(word(val, &ctx)?));
+                        }
+                        "image" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                let (region, lo, hi) = slice(v, &ctx)?;
+                                self.db.images.push(ImageFact {
+                                    name: Symbol::new(k),
+                                    region: Symbol::new(region),
+                                    lo,
+                                    hi,
+                                });
+                            }
+                        }
+                        "caches" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                let mut on = None;
+                                for f in items(v, &ctx)? {
+                                    let (fk, fv) = keyed(f, &ctx)?;
+                                    match fk.as_str() {
+                                        "on" => on = Some(seq_ref(fv, &ctx)?),
+                                        "line" | "speculative_fill" | "can_disable" => {}
+                                        _ => {
+                                            return unsupported(format!("caches entry key `{fk}`"));
+                                        }
+                                    }
+                                }
+                                match on {
+                                    Some(on) => self.db.caches.push(CacheFact {
+                                        name: Symbol::new(k),
+                                        on,
+                                    }),
+                                    None => self.absent(p, it.at, &k, "part", "on"),
+                                }
+                            }
+                        }
+                        "pins" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                let (mut port, mut bit) = (None, None);
+                                for f in items(v, &ctx)? {
+                                    let (fk, fv) = keyed(f, &ctx)?;
+                                    match fk.as_str() {
+                                        "port" => port = Some(Symbol::new(word(fv, &ctx)?)),
+                                        "bit" => bit = Some(small(fv, &ctx)?),
+                                        _ => return unsupported(format!("pins entry key `{fk}`")),
+                                    }
+                                }
+                                match (port, bit) {
+                                    (Some(port), Some(bit)) => {
+                                        self.db.pins.push((Symbol::new(k), port, bit));
+                                    }
+                                    _ => self.absent(p, it.at, &k, "part", "port and bit"),
+                                }
+                            }
+                        }
+                        "vectors" => self.vectors(p, val)?,
+                        "reset_cause" => self.db.reset_cause = reset_cause(val, &ctx)?,
+                        "clock_solved" => {
+                            for it in items(val, &ctx)? {
+                                let (k, v) = keyed(it, &ctx)?;
+                                let (plan, list) = clock(&k, v, &ctx)?;
+                                self.db.clock_apply.push((plan.name.clone(), list));
+                                self.db.clocks.push(plan);
+                            }
+                        }
+                        "runtime_default" => {
+                            self.db.runtime_default = Some(runtime(p, *at, val, &self.db.arch)?);
+                        }
+                        _ => return unsupported(format!("part entry `{key}`")),
+                    }
+                }
+                other => return unsupported(format!("part file form `{}`", form_name(other))),
+            }
+        }
+        Ok(())
+    }
+
+    /// Joins across files: peripheral spaces and extents, level values, reference checks.
+    fn finish(mut self, files: &[Parsed]) -> R<FactDb> {
+        if !self.have_arch {
+            self.absent_any(files, "fact base", "architecture file");
+        }
+        if self.db.part.as_str().is_empty() {
+            self.absent_any(files, "fact base", "part facet");
+        }
+        self.db.level_shift = self
+            .priority_bits
+            .map(|pb| (u32::from(self.db.arch.level_bits).saturating_sub(pb), pb));
+        let mmio = self
+            .spaces
+            .iter()
+            .find(|s| s.2)
+            .or_else(|| self.spaces.first())
+            .map(|s| s.0.clone());
+        for i in 0..self.db.peripherals.len() {
+            let pf = &self.db.peripherals[i];
+            let regs: Vec<&RegisterFact> = self
+                .db
+                .registers
+                .iter()
+                .filter(|r| r.block == pf.block)
+                .collect();
+            let end = regs
+                .iter()
+                .map(|r| r.offset + u64::from(r.bits).div_ceil(8))
+                .max();
+            let (name, block) = (pf.name.clone(), pf.block.clone());
+            match (end, &mmio) {
+                (Some(end), Some(space)) => {
+                    let pf = &mut self.db.peripherals[i];
+                    pf.extent = (pf.base, pf.base + end);
+                    pf.space = space.clone();
+                }
+                (None, _) => self.absent_any(files, name.as_str(), &format!("block file {block}")),
+                (_, None) => self.absent_any(files, name.as_str(), "addrspace"),
+            }
+        }
+        self.check_refs(files);
+        if self.diags.is_empty() {
+            Ok(self.db)
+        } else {
+            Err(FrontFailure::User(self.diags))
+        }
+    }
+
+    /// `Q07009` for a fact the set as a whole lacks: spanned at the first file, if any.
+    fn absent_any(&mut self, files: &[Parsed], name: &str, thing: &str) {
+        if let Some(p) = files.first() {
+            self.absent(p, 0, name, "fact base", thing);
+        } else {
+            let d = Diagnostic::new(code("Q07009"))
+                .arg("name", name)
+                .arg("layer", "fact base")
+                .arg("thing", thing);
+            self.diags.push(d);
+        }
+    }
+
+    fn check_refs(&mut self, files: &[Parsed]) {
+        let mut fields: Vec<(String, FieldRef)> = Vec::new();
+        let mut seqs: Vec<(String, SeqRef)> = Vec::new();
+        if let Some(f) = &self.db.arch.vector_base {
+            fields.push(("vector_base".into(), f.clone()));
+        }
+        for v in &self.db.vectors {
+            let s = v.source.to_string();
+            fields.extend(
+                v.level
+                    .iter()
+                    .chain(v.enable.iter())
+                    .map(|f| (s.clone(), f.clone())),
+            );
+            seqs.extend(v.pend.iter().map(|q| (s.clone(), q.clone())));
+        }
+        for pf in &self.db.peripherals {
+            fields.extend(pf.gate.iter().map(|f| (pf.name.to_string(), f.clone())));
+        }
+        for c in &self.db.caches {
+            seqs.push((c.name.to_string(), c.on.clone()));
+        }
+        for (c, list) in &self.db.clock_apply {
+            seqs.extend(list.iter().map(|q| (c.to_string(), q.clone())));
+        }
+        if let Some(rc) = &self.db.reset_cause {
+            fields.push(("reset_cause".into(), rc.read.clone()));
+            fields.extend(
+                rc.clear
+                    .iter()
+                    .map(|f| ("reset_cause".to_owned(), f.clone())),
+            );
+            for (flag, _) in &rc.map {
+                let mut f = rc.read.clone();
+                f.field = Some(flag.clone());
+                fields.push(("reset_cause".into(), f));
+            }
+        }
+        for (owner, f) in fields {
+            if !self.db.resolves_field(&f) {
+                let what = format!(
+                    "{}.{}{}",
+                    f.peripheral,
+                    f.reg,
+                    f.field.as_ref().map_or(String::new(), |x| format!(".{x}"))
+                );
+                self.absent_any(files, &owner, &what);
+            }
+        }
+        for (owner, s) in seqs {
+            let block = self
+                .db
+                .peripherals
+                .iter()
+                .find(|p| p.name == s.peripheral)
+                .map(|p| p.block.clone());
+            let ok = block.is_some_and(|b| {
+                self.db
+                    .sequences
+                    .iter()
+                    .any(|q| q.block == b && q.name == s.sequence)
+                    || self
+                        .db
+                        .refused
+                        .iter()
+                        .any(|q| q.block == b && q.name == s.sequence)
+            });
+            if !ok {
+                self.absent_any(
+                    files,
+                    &owner,
+                    &format!("sequence {}.{}", s.peripheral, s.sequence),
+                );
+            }
+        }
+    }
+}
+
+fn form_name(f: &Form) -> &'static str {
+    match f {
+        Form::Entry { .. } => "entry",
+        Form::Space { .. } => "addrspace",
+        Form::Region { .. } => "region",
+        Form::Peripheral { .. } => "peripheral",
+        Form::Register { .. } => "register",
+        Form::Sequence { .. } => "sequence",
+        Form::Search { .. } => "search",
+    }
+}
+
+/// The part identity of a facet. No 16.1b entry states it, so it is the file stem
+/// (`stm32g474` for `.../stm32g474.qzf`); a `part:` entry is refused as outside the subset.
+fn part_name(path: &str) -> String {
+    let file = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    file.split('.').next().unwrap_or(file).to_owned()
+}
+
+fn name_of(v: &V, ctx: &str) -> R<Symbol> {
+    name(v, ctx)
+}
+
+fn time_cap(c: &V, ctx: &str) -> R<TimeCap> {
+    match c {
+        V::Word(w) if w == "period_irq" => Ok(TimeCap::PeriodIrq),
+        V::Call(f, args) => match (&**f, args.as_slice()) {
+            (V::Word(w), [(Some(n), v)]) if w == "counter" && n == "width" => {
+                Ok(TimeCap::Counter {
+                    width: small(v, ctx)?,
+                })
+            }
+            (V::Word(w), [(None, v)]) if w == "compare" => Ok(TimeCap::Compare {
+                channels: small(v, ctx)?,
+            }),
+            _ => unsupported(format!("{ctx}: time_source `{}`", render(c))),
+        },
+        _ => unsupported(format!("{ctx}: time_source `{}`", render(c))),
+    }
+}
+
+fn register(
+    block: &Symbol,
+    name: &str,
+    offset: &V,
+    fields: &[FieldDecl],
+    whole: Option<&FieldDecl>,
+    ctx: &str,
+) -> R<RegisterFact> {
+    let offset = int(offset, ctx)?;
+    if let Some(w) = whole {
+        let acc = w.access.as_deref().map_or_else(
+            || unsupported(format!("{ctx}: no access word")),
+            |a| access(a, ctx),
+        )?;
+        return Ok(RegisterFact {
+            block: block.clone(),
+            name: Symbol::new(name),
+            offset,
+            bits: width(&w.ty, ctx)?,
+            access: Some(acc),
+            fields: Vec::new(),
+        });
+    }
+    let mut lo: u32 = 0;
+    let mut out = Vec::new();
+    for f in fields {
+        let bits = width(&f.ty, ctx)?;
+        if f.name != "_" {
+            let acc = f.access.as_deref().map_or_else(
+                || unsupported(format!("{ctx}: field `{}` without access", f.name)),
+                |a| access(a, ctx),
+            )?;
+            let lo8 = u8::try_from(lo)
+                .map_or_else(|_| unsupported(format!("{ctx}: field past bit 255")), Ok)?;
+            out.push(FieldFact {
+                name: Symbol::new(f.name.clone()),
+                lo: lo8,
+                bits,
+                access: acc,
+            });
+        }
+        lo += u32::from(bits);
+    }
+    let bits =
+        u8::try_from(lo).map_or_else(|_| unsupported(format!("{ctx}: wider than 255 bits")), Ok)?;
+    Ok(RegisterFact {
+        block: block.clone(),
+        name: Symbol::new(name),
+        offset,
+        bits,
+        access: None,
+        fields: out,
+    })
+}
+
+/// A sequence in the step subset, or why it is not.
+fn sequence(
+    block: &Symbol,
+    name: &str,
+    params: &[String],
+    clauses: &[V],
+    steps: &[Step],
+) -> Result<SequenceFact, String> {
+    if let Some(c) = clauses.first() {
+        return Err(format!("clause `{}`", render(c)));
+    }
+    let mut out = Vec::new();
+    for s in steps {
+        out.push(match s {
+            Step::Write(t, v) => SeqStep::Write {
+                target: target(t, params)?,
+                value: value(v, params)?,
+            },
+            Step::Await(t, v, d) => {
+                let Some((within_s, "s")) = quantity(d) else {
+                    return Err(format!("await bound `{d}`"));
+                };
+                SeqStep::Await {
+                    target: target(t, params)?,
+                    equals: value(v, params)?,
+                    within_s,
+                }
+            }
+        });
+    }
+    Ok(SequenceFact {
+        block: block.clone(),
+        name: Symbol::new(name),
+        params: params.iter().map(|p| Symbol::new(p.clone())).collect(),
+        steps: out,
+    })
+}
+
+/// `settle(n, clock: sysclk)` (N14-Q253): the cycle count.
+fn settle(c: &V) -> Option<u64> {
+    let V::Call(f, args) = c else { return None };
+    match (&**f, args.as_slice()) {
+        (V::Word(w), [(None, n), (Some(k), V::Word(clk))])
+            if w == "settle" && k == "clock" && clk == "sysclk" =>
+        {
+            int(n, "settle").ok()
+        }
+        _ => None,
+    }
+}
+
+fn param(p: &str, params: &[String]) -> Option<u32> {
+    params
+        .iter()
+        .position(|x| x == p)
+        .and_then(|i| u32::try_from(i).ok())
+}
+
+fn target(e: &E, params: &[String]) -> Result<SeqTarget, String> {
+    if let E::Path(path) = e {
+        if let Some(pi) = param(&path[0], params) {
+            match path.as_slice() {
+                [_, reg] => {
+                    return Ok(SeqTarget {
+                        param: pi,
+                        reg: Symbol::new(reg.clone()),
+                        field: None,
+                    });
+                }
+                [_, reg, field] => {
+                    return Ok(SeqTarget {
+                        param: pi,
+                        reg: Symbol::new(reg.clone()),
+                        field: Some(Symbol::new(field.clone())),
+                    });
+                }
+                _ => {}
+            }
+        }
+        return Err(format!("step target `{}`", path.join(".")));
+    }
+    Err("step target expression".to_owned())
+}
+
+fn value(e: &E, params: &[String]) -> Result<SeqValue, String> {
+    match e {
+        E::Int(i) => Ok(SeqValue::Int(*i)),
+        E::Bool(b) => Ok(SeqValue::Bool(*b)),
+        E::Path(p) if p.len() == 1 => param(&p[0], params)
+            .map(SeqValue::Param)
+            .ok_or_else(|| format!("step value `{}`", p[0])),
+        E::Path(p) => Err(format!("register read `{}`", p.join("."))),
+        E::Bin(op, a, b) if op == "<<" => Ok(SeqValue::Shl(
+            Box::new(value(a, params)?),
+            Box::new(value(b, params)?),
+        )),
+        E::Bin(op, a, b) if op == "+" => Ok(SeqValue::Add(
+            Box::new(value(a, params)?),
+            Box::new(value(b, params)?),
+        )),
+        E::Bin(op, ..) | E::Un(op, _) => Err(format!("step operator `{op}`")),
+    }
+}
+
+fn reset_cause(val: &V, ctx: &str) -> R<Option<ResetCauseFact>> {
+    if matches!(val, V::Word(w) if w == "none") {
+        return Ok(None);
+    }
+    let (mut read, mut clear, mut map) = (None, None, Vec::new());
+    for it in items(val, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        match k.as_str() {
+            "read" => read = Some(field_ref(v, ctx)?),
+            "clear" => clear = Some(field_ref(v, ctx)?),
+            "map" => {
+                for m in items(v, ctx)? {
+                    let (flag, var) = keyed(m, ctx)?;
+                    map.push((Symbol::new(flag), Symbol::new(word(var, ctx)?)));
+                }
+            }
+            _ => return unsupported(format!("reset_cause key `{k}`")),
+        }
+    }
+    match read {
+        Some(read) => Ok(Some(ResetCauseFact { read, clear, map })),
+        None => unsupported(format!("{ctx}: no `read`")),
+    }
+}
+
+/// A `clock_solved` entry and its whole `apply` list (N14-Q253: a list, or one sequence alone).
+/// The frozen `ClockPlan.apply` holds the first sequence of the list.
+fn clock(name: &str, v: &V, ctx: &str) -> R<(ClockPlan, Vec<SeqRef>)> {
+    let (mut sysclk, mut apply, mut clocks) = (None, None, Vec::new());
+    for it in items(v, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        match k.as_str() {
+            "sysclk" => sysclk = Some(qty(v, "Hz", ctx)?),
+            "apply" => {
+                apply = Some(match v {
+                    V::List(l) if !l.is_empty() => {
+                        l.iter().map(|x| seq_ref(x, ctx)).collect::<R<Vec<_>>>()?
+                    }
+                    _ => vec![seq_ref(v, ctx)?],
+                });
+            }
+            _ => {
+                let (lo, hi) = if let V::Range(a, b, true) = v {
+                    (qty(a, "Hz", ctx)?, qty(b, "Hz", ctx)?)
+                } else {
+                    let x = qty(v, "Hz", ctx)?;
+                    (x.clone(), x)
+                };
+                clocks.push(KernelClock {
+                    name: Symbol::new(k),
+                    lo_hz: lo,
+                    hi_hz: hi,
+                });
+            }
+        }
+    }
+    match (sysclk, apply) {
+        (Some(sysclk_hz), Some(list)) => Ok((
+            ClockPlan {
+                name: Symbol::new(name),
+                sysclk_hz,
+                apply: list[0].clone(),
+                clocks,
+            },
+            list,
+        )),
+        _ => unsupported(format!("{ctx}: `{name}` without sysclk or apply")),
+    }
+}
+
+#[allow(clippy::too_many_lines)] // one arm per `runtime` key of 20.4
+fn runtime(p: &Parsed, at: u32, val: &V, arch: &ArchFacts) -> R<Runtime> {
+    let ctx = "runtime_default";
+    let mut rt = Runtime {
+        tick: None,
+        dispatch: Vec::new(),
+        budget_timer: None,
+        stack: None,
+        frames: None,
+        init: Vec::new(),
+        vectors: None,
+        cache: Vec::new(),
+        idle: None,
+        fpu: None,
+        panic: None,
+        timing: None,
+        span: p.span(at),
+    };
+    for it in items(val, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        let bad = || unsupported(format!("runtime_default `{k}`: `{}`", render(v)));
+        match k.as_str() {
+            "tick" => match v {
+                V::Call(f, args) if matches!(&**f, V::Word(w) if w == "periodic") => {
+                    match args.as_slice() {
+                        [(None, t), (Some(n), hz)] if n == "at" => {
+                            rt.tick = Some(crate::types::Tick {
+                                timer: Symbol::new(word(t, ctx)?),
+                                hz: qty(hz, "Hz", ctx)?,
+                            });
+                        }
+                        _ => return bad(),
+                    }
+                }
+                _ => return bad(),
+            },
+            "dispatch" => {
+                let V::List(l) = v else { return bad() };
+                rt.dispatch = l.iter().map(|x| name(x, ctx)).collect::<R<_>>()?;
+            }
+            "budget_timer" => rt.budget_timer = Some(Symbol::new(word(v, ctx)?)),
+            "stack" => {
+                let (r, lo, hi) = slice(v, ctx)?;
+                rt.stack = Some((Symbol::new(r), lo, hi));
+            }
+            "frames" => match v {
+                V::Dot(b, m) if m == "static" => rt.frames = Some(Symbol::new(word(b, ctx)?)),
+                _ => return bad(),
+            },
+            "init" => {
+                let V::List(l) = v else { return bad() };
+                for step in l {
+                    let V::Call(f, args) = step else { return bad() };
+                    match (&**f, args.as_slice()) {
+                        (V::Word(w), [(None, V::Lead(kind))]) if w == "zero" => {
+                            rt.init.push(Init::Zero {
+                                kind: Symbol::new(kind.clone()),
+                            });
+                        }
+                        (V::Word(w), [(None, V::Lead(kind)), (Some(n), from)])
+                            if w == "copy" && n == "from" =>
+                        {
+                            rt.init.push(Init::Copy {
+                                kind: Symbol::new(kind.clone()),
+                                from: Symbol::new(word(from, ctx)?),
+                            });
+                        }
+                        _ => return bad(),
+                    }
+                }
+            }
+            "vectors" => match v {
+                V::Dot(b, slot) if matches!(&**b, V::Word(w) if w == "image") => {
+                    rt.vectors = Some(Symbol::new(slot.clone()));
+                }
+                _ => return bad(),
+            },
+            "cache" => {
+                let V::List(l) = v else { return bad() };
+                rt.cache = l
+                    .iter()
+                    .map(|x| word(x, ctx).map(Symbol::new))
+                    .collect::<R<_>>()?;
+            }
+            "idle" => {
+                let w = word(v, ctx)?;
+                match arch.idle.iter().find(|(n, _)| n.as_str() == w) {
+                    Some((_, m)) => rt.idle = Some(*m),
+                    None => return bad(),
+                }
+            }
+            "fpu" => match v {
+                V::Call(f, args)
+                    if matches!(&**f, V::Word(w) if w == "save_in_isr")
+                        && args.len() == 1
+                        && args[0].0.is_none() =>
+                {
+                    rt.fpu = Some(Fpu {
+                        save_in_isr: boolean(&args[0].1, ctx)?,
+                    });
+                }
+                _ => return bad(),
+            },
+            "panic" => {
+                rt.panic = Some(match v {
+                    V::Call(f, args)
+                        if matches!(&**f, V::Word(w) if w == "reset_after")
+                            && matches!(args.as_slice(), [(None, V::Word(b))] if b == "blackbox") =>
+                    {
+                        Panic::ResetAfterBlackbox
+                    }
+                    V::Word(w) if w == "reset_system" => Panic::ResetSystem,
+                    V::Word(w) if w == "halt" => Panic::Halt,
+                    _ => return bad(),
+                });
+            }
+            "timing" => match v {
+                V::Word(w) if w == "measured" => rt.timing = Some(Timing::Measured),
+                _ => return bad(),
+            },
+            _ => return unsupported(format!("runtime_default entry `{k}`")),
+        }
+    }
+    Ok(rt)
+}
