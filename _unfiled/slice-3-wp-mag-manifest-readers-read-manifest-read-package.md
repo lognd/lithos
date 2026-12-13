@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:21:06Z"
-updated = "2026-12-13T16:21:06Z"
+updated = "2026-12-13T16:21:17Z"
 idempotency_key = "slice3-wp-mag"
 scope = ["crates/lithos/magnetite/**"]
 
