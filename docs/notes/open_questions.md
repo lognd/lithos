@@ -23,7 +23,8 @@ reverses it. Section 1 is what stays open for Logan. Cases the rows touch:
 ### Toolchain (2026-12-13; source [toolchain_design.md](toolchain_design.md) section 8)
 
 Not answered. The spec text of ticket PK3D574 depends on none of them: it holds the suggested default only where
-the default is "no change", and says "open" elsewhere.
+the default is "no change", and says "open" elsewhere. T8 was added by ticket ~MMMJC63 (r4 design review, finding A6;
+[FINDINGS.md](../spec_review/MMMJC63/FINDINGS.md)); the decisions that ticket made under delegation are section 2 D.
 
 | # | question | suggested default (not decided) | spec text today |
 |---|---|---|---|
@@ -33,7 +34,8 @@ the default is "no change", and says "open" elsewhere.
 | T4 | May ATmega328P arrive after the Thumb slice, or is AVR needed in the first slice (which would mean a user-installed avr-gcc through `cc` for a while)? | after the Thumb slice (step T3 of the note) | both native backends are v0; their order is not stated |
 | T5 | Is emitted C a product feature (other architectures, users who read C, the exit path of lithos 1.6) or a test oracle only? | test oracle only | `cc` is test-only; lithos 1.6 and quartzite 29.2 mark the C exit path open |
 | T6 | Should cross-host identical image bytes become a stated guarantee once the chain is first-party? | not before it is measured (gate of step T4) | not claimed (quartzite 29.3, 29.5.2 LK7, lithos 13.10) |
-| T7 | Host simulation with no host C compiler makes the `LIR@1` interpreter the default `sim` engine (slower). Acceptable, with a host `cc` as an optional accelerator? | yes | not written: lithos 10.3 `host` still says "compiled for the host" (seam, ROWS-T) |
+| T7 | Host simulation with no host C compiler makes the `LIR@1` interpreter the default `sim` engine (slower). Acceptable, with a host `cc` as an optional accelerator? | yes | provisional: quartzite 29.5.6 and lithos 10.3 `host` say the interpreter (N14-Q227, awaiting confirmation); the `cc` accelerator is not specified |
+| T8 | Which process runs the `LIR@1` interpreter at `lithos test --level sim`? `lithos-sim` links no compiler (10.3, 14.2.3 R-e) and its dependency record holds no quartzite crate, but the interpreter is the quartzite crate `quartzite-lir` (N14-L405), so the `host` row of 10.3 ("in `lithos-sim`") cannot be built as the layers stand. Options: (a) `qz` hosts the interpreter and the host scheduler as a backend process and `lithos-sim` drives it over the cosim wire, fakes and plant on the `lithos-sim` side; (b) the `LIR@1` types and interpreter move to a crate outside the quartzite group that both may link (a kernel crate, or an exception row in the `sim` record for `quartzite-lir` alone); (c) `qz test --level sim` runs the whole firmware-side test and `lithos-sim` only steps the plant | (a): it keeps R-e and U-D3 as written, puts no firmware IR in the kernel, and reuses a boundary that exists (IC-COSIM); its cost is new frames for a scripted load, a scripted store and a context entry (the frame set today is master-driven `step`, `peek`, `poke`, `irq`), which is an IC-COSIM bump, and a process hop per scripted access unless frames batch. (b) is the fast path if (a) measures too slow: `quartzite-lir` depends on `regolith-diag` only, so the exception is small | not decided: 29.5.6 states the question and the recommendation; the `host` row of 10.3 points here. Kept out of slice 1: `sim` is slice 3 of [test_plan_v0.md](test_plan_v0.md) and waits for this answer |
 
 ## 2. Decided (delegated decider unless marked owner)
 
@@ -102,6 +104,19 @@ the default is "no change", and says "open" elsewhere.
 | B31 | `C50103 internal_node_split` | split | N14-C98 |
 | B32 | I2C mode | `.sm \| .fm \| .fm_plus` | N14-C99 |
 | B33 | unchecked cuprite rules | none enters v0; three head the v0.5 list (differs) | N14-C100 |
+
+### D. Toolchain contracts (r4 design review, ticket ~MMMJC63)
+
+| # | question | decision | row |
+|---|---|---|---|
+| D1 | exact `LIR@1` text, typed definitions, trace text | 29.5.7 grammar and canonical layout; `script_end`; LV15 | N14-Q230 |
+| D2 | how startup reads layout facts; block copy before helpers exist | linker-defined `__lk.*` symbols (LK8, LV14), `bound .. extent`, inline init loops, `reset` RAM mode | N14-Q231 |
+| D3 | `Obj@1` and annotation gaps and encoding | `unit`, `context` added; no `ranges[]` in v0; canonical JSON | N14-Q232 |
+| D4 | floats in the first interpreter; MC1 feasibility | integers first, floats at S3; MC1 bounded sampling plus sourced vectors | N14-Q233 |
+| D5 | the LI5 emulator | first-party, test-only `quartzite-emu` over the `mc` table | N14-Q234 |
+| D6 | where IC-LIR and IC-OBJ live; their signatures | `quartzite-lir`, `quartzite-obj`; Rust blocks in lithos 14.4 | N14-L405 |
+| D7 | IC-SOLVE signatures | block in lithos 4.10 | N14-L406 |
+| D8 | toolchain corpus home and case forms | `conformance/quartzite/_toolchain/` | N14-L407 |
 
 ### C. Examples
 

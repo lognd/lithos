@@ -14,6 +14,8 @@ part of lithos;
 // file as evidence and prints [verified] for unresolved selectors). A cited case is a case directory that
 // exists; no product binary runs it yet, so a case citation is not a pass. A planned selector to a missing file shows as MDL005; a planned
 // selector to a stub case resolves in grimble (it is a file), so only verify_links.py reports it.
+// Ticket ~MMMJC63 (r4 design review): rule ids current to LV15, LI7, OB7, LK8, AN6; `LIR@1` selectors live in
+// `quartzite-lir` (N14-L405); the first slice is the skeleton build of quartzite 29.5.7 (docs/notes/test_plan_v0.md).
 // Design pass ~X0D7M2F (spec r3 wave C): the own toolchain of quartzite 29.5 (N14-Q221, N14-L399) is one column of
 // the V: need_own_toolchain, r_firmware_own_toolchain / r_backend_conforms / r_build_double_run / r_slice_image,
 // spec_toolchain_contracts, sd_lir / sd_obj / sd_annotation / sd_mc / sd_solve, c_t22_lir and the c_t23_* rows (one
@@ -227,24 +229,31 @@ vmodel c_t21_qz_front {
   satisfies sd_tir;
 }
 
-/// T22 and T23 step T0 (quartzite-mid): the `LIR@1` text form (LV10), the verifier (LV1 to LV9, one refused unit
-/// per rule) and the reference interpreter (LI1 to LI4). Tests before backend code (14.3 T23 done line).
+/// T23 stage S1 (`quartzite-lir`, N14-L405; crate not created): the `LIR@1` text form (LV10), the verifier (LV1 to
+/// LV15, one refused unit per rule; the whole-build clauses of LV4, LV11, LV13) and the reference interpreter (LI1 to
+/// LI4, LI6, LI7; integer operations until S3). Tests before code (14.3 T23 done line). The row keeps its id.
 vmodel c_t22_lir {
   kind artifact;
   level component_design;
-  ref "crates/quartzite/quartzite-mid/src/lib.rs";
-  // planned: T23 step T0, LIR@1 interpreter not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_interp.rs::a_run_that_leaves_a_range_or_bound_is_fact_violated";
-  // planned: T23 step T0, LIR@1 interpreter not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_interp.rs::interpreter_traces_match_the_corpus";
-  // planned: T23 step T0, LIR@1 text form not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_text.rs::a_noncanonical_text_is_refused_lv10";
-  // planned: T23 step T0, LIR@1 text form not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_text.rs::print_of_parse_is_identity_on_the_corpus";
-  // planned: T23 step T0, LIR@1 verifier not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_verify.rs::each_lv_rule_has_one_refused_unit_naming_it";
-  // planned: T23 step T0, LIR@1 verifier not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_verify.rs::the_accept_corpus_verifies_clean";
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-lir-quartzite-lir-t23-stage-s1";
+  // planned: T23 S1, quartzite-lir interpreter not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_float_operation_is_unsupported_until_s3";
+  // planned: T23 S1, quartzite-lir interpreter not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_run_that_leaves_a_range_or_bound_is_fact_violated";
+  // planned: T23 S1, quartzite-lir interpreter not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::an_access_outside_an_item_is_fact_violated_li6";
+  // planned: T23 S1, quartzite-lir interpreter not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::interpreter_traces_match_the_corpus";
+  // planned: T23 S1, quartzite-lir text form not written
+  verified_by "crates/quartzite/quartzite-lir/tests/text.rs::a_noncanonical_text_is_refused_lv10";
+  // planned: T23 S1, quartzite-lir text form not written
+  verified_by "crates/quartzite/quartzite-lir/tests/text.rs::print_of_parse_is_identity_on_the_corpus";
+  // planned: T23 S1, quartzite-lir verifier not written
+  verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::each_lv_rule_has_one_refused_unit_naming_it";
+  // planned: T23 S1, quartzite-lir verifier not written
+  verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::the_accept_corpus_verifies_clean";
+  // planned: T23 S1, quartzite-lir verifier not written
+  verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::whole_build_clauses_of_lv4_lv11_lv13_are_decided_over_all_units";
   satisfies sd_lir;
 }
 
@@ -260,22 +269,26 @@ vmodel c_t22_qz_mid {
   satisfies sd_time_struct_sched;
 }
 
-/// T23 (quartzite-emit, what stays of it): the stage 9 binary verifier (AN2 to AN5), the sim image,
-/// `LoweringManifest@1`, `Register@1`, `RegisterSet@1`, and the test-only `cc` backend (the oracle of LI5).
+/// T23 (quartzite-emit, what stays of it): the stage 9 binary verifier (AN2 to AN6), the sim image,
+/// `LoweringManifest@1`, `Register@1`, `RegisterSet@1`, and the test-only `cc` backend (feature `cc_oracle`).
 vmodel c_t23_emit {
   kind artifact;
   level component_design;
   ref "crates/quartzite/quartzite-emit/src/lib.rs";
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml";
-  // planned: T23 test-only cc backend not written (toolchain step T1)
+  // planned: T23 test-only cc backend not written (after the S2 native gate)
   verified_by "crates/quartzite/quartzite-emit/tests/cc_oracle.rs::cc_trace_equals_interpreter_trace_on_the_corpus";
-  // planned: T23 stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::an_undecodable_word_or_stray_branch_is_a_compiler_defect";
-  // planned: T23 stage 9 not written (toolchain step T1)
+  // planned: T23 S2 stage 9 not written
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::a_loop_without_a_bound_row_or_an_irreducible_graph_is_a_compiler_defect_an6";
+  // planned: T23 S2 stage 9 not written
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::each_an3_refusal_names_its_cause";
+  // planned: T23 S2 stage 9 not written
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::every_executable_byte_is_in_a_block_or_a_foreign_extent";
-  // planned: T23 stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_read_from_the_prologue_equals_frame_bytes";
+  // planned: T23 S2 stage 9 not written
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_from_every_sp_change_over_the_cfg_equals_frame_bytes";
+  // planned: T23 S2 stage 9 not written
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::trusted_rows_are_named_for_the_grade_line_an5";
   satisfies sd_annotation;
   satisfies sd_io;
   satisfies sd_mc;
@@ -295,7 +308,7 @@ vmodel c_t23_flash {
   satisfies sd_io;
 }
 
-/// T23 (quartzite-link; crate not created): LK1 to LK7, the annotation writer (AN1), foreign ELF import.
+/// T23 (quartzite-link; crate not created): LK1 to LK8, the annotation writer (AN1), foreign ELF import.
 vmodel c_t23_link {
   kind artifact;
   level component_design;
@@ -307,68 +320,81 @@ vmodel c_t23_link {
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q88003_region_capacity_exceeded/expect.toml";
   verified_by "conformance/quartzite/Q88005_region_overlap/expect.toml";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 quartzite-link foreign import not written (after slice 1)
   verified_by "crates/quartzite/quartzite-link/tests/import.rs::foreign_elf_maps_into_obj_with_empty_block_map";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 S2 quartzite-link not written
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::annotation_names_no_backend";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 S2 quartzite-link not written
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::equal_inputs_give_equal_image_bytes";
-  // planned: T23 quartzite-link not written (toolchain step T1)
-  verified_by "crates/quartzite/quartzite-link/tests/link.rs::layout_follows_unit_then_declaration_order_never_a_name";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 S2 quartzite-link not written
+  verified_by "crates/quartzite/quartzite-link/tests/link.rs::layout_follows_kind_then_unit_then_declaration_order_never_a_name";
+  // planned: T23 S2 quartzite-link not written
+  verified_by "crates/quartzite/quartzite-link/tests/link.rs::linker_defined_symbols_bound_each_extent_lk8";
+  // planned: T23 quartzite-link veneers not written (S3)
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::out_of_range_branch_gets_a_counted_veneer";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 S2 quartzite-link not written
+  verified_by "crates/quartzite/quartzite-link/tests/link.rs::the_elf_image_and_the_annotation_are_written";
+  // planned: T23 S2 quartzite-link not written
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::unreached_section_is_not_placed";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 quartzite-link HEX, binary and map writers not written (S3)
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::writers_emit_elf_hex_bin_and_map";
   satisfies sd_annotation;
   satisfies sd_obj;
 }
 
-/// T23 (quartzite-mc; crate not created): the Thumb table at T1 (MC1, MC2, MC4); the parity run against an
+/// T23 (quartzite-mc; crate not created): the Thumb integer rows at S2 (MC1 with sourced vectors, MC2; MC4 later); the parity run against an
 /// independent disassembler lives in a test-only workspace (MC3; the path below is proposed, lithos 11.13 owns it).
 vmodel c_t23_mc {
   kind artifact;
   level component_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2954-instruction-tables-mc";
-  // planned: T23 quartzite-mc not written (toolchain step T0 vectors, T1 table)
+  // planned: T23 quartzite-mc not written (S2)
   verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::asm_bundle_reads_the_tables_own_mnemonics";
-  // planned: T23 quartzite-mc not written (toolchain step T0 vectors, T1 table)
+  // planned: T23 quartzite-mc not written (S2)
   verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::decode_of_encode_is_identity_over_every_row_and_operand";
-  // planned: T23 quartzite-mc not written (toolchain step T0 vectors, T1 table)
+  // planned: T23 quartzite-mc not written (S2)
+  verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::each_row_has_a_sourced_vector_that_encodes_and_decodes";
+  // planned: T23 quartzite-mc not written (S2)
   verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::every_16_bit_word_decodes_to_one_row_or_undefined";
   // planned: T23 MC3 parity workspace not written; path proposed
   verified_by "test-only/quartzite_mc_parity/tests/parity.rs::thumb_tables_agree_with_the_independent_disassembler";
   satisfies sd_mc;
 }
 
-/// T23 (quartzite-native; crate not created): `native(thumb)` for the G4 part at T1 (OB1 to OB6, LI5).
+/// T23 (quartzite-native; crate not created): `native(thumb)` integer code for the G4 part at S2 (OB1 to OB7, LI5).
 vmodel c_t23_native {
   kind artifact;
   level component_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2952-obj1";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/conform.rs::native_trace_equals_interpreter_trace_on_the_corpus";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 S2 quartzite-native not written
+  verified_by "crates/quartzite/quartzite-native/tests/obj.rs::a_loop_header_maps_to_one_block_row_with_its_bound_ob7";
+  // planned: T23 S2 quartzite-obj validation not written
+  verified_by "crates/quartzite/quartzite-native/tests/obj.rs::a_relocation_kind_outside_the_table_fails_validation_ob5";
+  // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_call_has_a_calls_row_and_no_other_indirect_branch";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_code_byte_lies_in_one_block_map_row";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::obj_is_a_pure_function_of_unit_backend_and_build";
   satisfies sd_lir;
   satisfies sd_obj;
 }
 
-/// T23 (quartzite-rt, MIT-0; crate not created): startup and the vector table as `LIR@1` (T1); the helpers as
-/// first-party `std` laws lowered like any other code (T2).
+/// T23 (quartzite-rt, MIT-0; crate not created): startup and the vector table as one `LIR@1` unit from a
+/// `StartupSpec`, its `init:` loops inline between the LK8 symbols (S2); the helpers as first-party `std` laws
+/// lowered like any other code (S3).
 vmodel c_t23_rt {
   kind artifact;
   level component_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2955-startup-helpers-debug-information";
-  // planned: T23 quartzite-rt helpers not written (toolchain step T2)
+  // planned: T23 quartzite-rt helpers not written (S3)
   verified_by "crates/quartzite/quartzite-rt/tests/helpers.rs::helpers_match_the_interpreter_on_the_soft_float_suite";
-  // planned: T23 quartzite-rt startup not written (toolchain step T1)
+  // planned: T23 quartzite-rt startup not written (S2)
   verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::startup_and_vectors_are_lir_units_that_verify";
+  // planned: T23 quartzite-rt startup not written (S2)
+  verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::startup_copies_data_and_zeroes_bss_in_a_reset_run";
   satisfies sd_lir;
 }
 
@@ -384,12 +410,12 @@ vmodel c_t24_sim {
   satisfies sd_time_struct_sched;
 }
 
-/// With T24 (regolith-solve; crate not created, IC-SOLVE signatures owed): deterministic `F64` cores (N14-L363).
+/// With T24 (regolith-solve; crate not created; IC-SOLVE block in 4.10, N14-L406): deterministic `F64` cores (N14-L363).
 vmodel c_t24_solve {
   kind artifact;
   level component_design;
   ref "docs/spec/lithos/14_implementation_plan/14_1_repo_and_crates.md";
-  // planned: regolith-solve not written; IC-SOLVE has no Rust block yet
+  // planned: regolith-solve not written (with T24; outside the first slice)
   verified_by "crates/regolith/regolith-solve/tests/solve.rs::expm_and_rk4_are_bit_identical_on_two_runs";
   satisfies sd_solve;
 }
@@ -553,13 +579,16 @@ vmodel need_unknowns_visible {
 }
 
 /// 29.5.1 LI5: a backend conforms on a case when its code, run on an emulator with the same script, gives the
-/// interpreter's trace. Gate of toolchain step T1: native equals interpreter on the whole corpus.
+/// interpreter's trace. Gate of build stage S2: native equals interpreter on the whole `e2e` corpus, the skeleton
+/// build of 29.5.7 first (emulator: `quartzite-emu`, N14-Q234).
 vmodel r_backend_conforms {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2951-lir1";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/conform.rs::native_trace_equals_interpreter_trace_on_the_corpus";
+  // planned: T23 S2 qz build_units not written
+  verified_by "crates/quartzite/qz/tests/build.rs::a_hand_written_lir_build_becomes_a_verified_image";
   satisfies need_own_toolchain;
 }
 
@@ -580,7 +609,7 @@ vmodel r_build_double_run {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2952-obj1";
-  // planned: T23 qz build not written (toolchain step T1)
+  // planned: T23 qz build not written (S2)
   verified_by "crates/quartzite/qz/tests/build.rs::double_run_gives_identical_lir_obj_and_image_bytes";
   satisfies need_own_toolchain;
   satisfies need_reproducible;
@@ -618,8 +647,10 @@ vmodel r_firmware_own_toolchain {
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md";
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml";
-  // planned: T23 native backend, linker and stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/qz/tests/build.rs::slice_image_builds_with_no_external_tool";
+  // planned: T23 native backend, linker and stage 9 not written (S2)
+  verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
+  // planned: the clippy disallowed-methods row and its lint test are not written
+  verified_by "tools/tests/test_layer_lint.py::quartzite_spawns_no_process";
   satisfies need_own_toolchain;
   satisfies need_plain_outputs;
 }
@@ -824,26 +855,29 @@ vmodel r_slice_2 {
 }
 
 /// 14.5.5: the `panic_path` proof of out_1 is reachability over the compiled image, so slice 1 needs the image of
-/// `esc` for the stm32g474 from the toolchain's own backend and linker, passing stage 9 (toolchain step T1).
+/// `esc` for the stm32g474 from the toolchain's own backend and linker, passing stage 9 (S2).
 vmodel r_slice_image {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1455-fixture-constraints";
   verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
-  // planned: T23 native backend, linker and stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/qz/tests/build.rs::slice_image_builds_with_no_external_tool";
+  // planned: T23 native backend, linker and stage 9 not written (S2)
+  verified_by "crates/quartzite/qz/tests/build.rs::blinky_builds_to_a_verified_image";
+  // planned: T22 stage 6 and T23 S2 not written
+  verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
   satisfies need_own_toolchain;
   satisfies need_slice_acceptance;
 }
 
-/// 29.5.3: the annotation record the linker writes and stage 9 reads (AN1 to AN5). It names no backend.
+/// 29.5.3: the annotation record the linker writes and stage 9 reads (AN1 to AN6). It names no backend and, in v0,
+/// holds no `ranges[]` (N14-Q232).
 vmodel sd_annotation {
   kind artifact;
   level system_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2953-image-annotation";
-  // planned: T23 stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_read_from_the_prologue_equals_frame_bytes";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  // planned: T23 stage 9 not written (S2)
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_from_every_sp_change_over_the_cfg_equals_frame_bytes";
+  // planned: T23 quartzite-link not written (S2)
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::annotation_names_no_backend";
   satisfies spec_toolchain_contracts;
 }
@@ -930,16 +964,16 @@ vmodel sd_lex_cst_ast {
   satisfies spec_determinism;
 }
 
-/// IC-LIR (14.4; no Rust block yet): `parse`, `print`, `verify(unit) -> Vec<RuleId>`, `interpret(..) -> Trace`.
-/// Pure functions of their arguments; they open no file.
+/// IC-LIR (14.4, `quartzite-lir`): `parse_unit`, `print_unit`, `verify_unit`, `verify_build`, `verify_all ->
+/// VerifiedBuild`, `interpret(InterpRun, InterpWorld) -> LirTrace`. Pure functions of their arguments; they open no file.
 vmodel sd_lir {
   kind artifact;
   level system_design;
-  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-lir-ic-obj-quartzite-mid-quartzite-native-quartzite-link-t23";
-  // planned: T23 step T0, LIR@1 interpreter not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_interp.rs::interpreter_traces_match_the_corpus";
-  // planned: T23 step T0, LIR@1 verifier not written
-  verified_by "crates/quartzite/quartzite-mid/tests/lir_verify.rs::each_lv_rule_has_one_refused_unit_naming_it";
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-lir-quartzite-lir-t23-stage-s1";
+  // planned: T23 S1, quartzite-lir interpreter not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::interpreter_traces_match_the_corpus";
+  // planned: T23 S1, quartzite-lir verifier not written
+  verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::each_lv_rule_has_one_refused_unit_naming_it";
   satisfies spec_toolchain_contracts;
 }
 
@@ -968,9 +1002,9 @@ vmodel sd_mc {
   kind artifact;
   level system_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2954-instruction-tables-mc";
-  // planned: T23 quartzite-mc not written (toolchain step T0 vectors, T1 table)
+  // planned: T23 quartzite-mc not written (S2)
   verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::decode_of_encode_is_identity_over_every_row_and_operand";
-  // planned: T23 quartzite-mc not written (toolchain step T0 vectors, T1 table)
+  // planned: T23 quartzite-mc not written (S2)
   verified_by "crates/quartzite/quartzite-mc/tests/thumb.rs::every_16_bit_word_decodes_to_one_row_or_undefined";
   satisfies spec_toolchain_contracts;
 }
@@ -994,15 +1028,16 @@ vmodel sd_num {
   satisfies spec_determinism;
 }
 
-/// IC-OBJ (14.4; no Rust block yet): `Backend::lower(unit) -> Obj` (OB1 to OB6), `import_elf(bytes) -> Obj`,
-/// `link(objs, regions) -> (Image, Annotation)` (LK1 to LK7).
+/// IC-OBJ (14.4): `Backend::lower(VerifiedBuild, unit, table) -> Obj` (OB1 to OB7), `import_elf`, `link(LinkInput) ->
+/// Linked` (LK1 to LK8), `verify_image` (AN2 to AN6), `startup_unit(StartupSpec)`, `qz::build_units`; records as
+/// canonical JSON (29.5.7).
 vmodel sd_obj {
   kind artifact;
   level system_design;
-  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-lir-ic-obj-quartzite-mid-quartzite-native-quartzite-link-t23";
-  // planned: T23 quartzite-link not written (toolchain step T1)
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-obj-quartzite-obj-quartzite-mc-quartzite-native-quartzite-link-quartzite-rt-quartzite-emit-qz-t23-stage-s2";
+  // planned: T23 quartzite-link not written (S2)
   verified_by "crates/quartzite/quartzite-link/tests/link.rs::equal_inputs_give_equal_image_bytes";
-  // planned: T23 quartzite-native not written (toolchain step T1)
+  // planned: T23 quartzite-native not written (S2)
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_code_byte_lies_in_one_block_map_row";
   satisfies spec_toolchain_contracts;
 }
@@ -1052,13 +1087,14 @@ vmodel sd_scenario_rng {
   satisfies spec_determinism;
 }
 
-/// IC-SOLVE (14.4: not written yet; N14-L363): deterministic, pure Rust, fixed operation order, no fused
+/// IC-SOLVE (4.10; N14-L363, N14-L406): deterministic, pure Rust, fixed operation order, no fused
 /// multiply-add, no platform `libm`, never on a proof path (R-i of 14.2.3; that lint exists in no tool yet).
+/// Outside the first slice: both selectors below are planned with T24.
 vmodel sd_solve {
   kind artifact;
   level system_design;
-  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md";
-  // planned: regolith-solve not written; IC-SOLVE has no Rust block yet
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-solve-regolith-solve";
+  // planned: regolith-solve not written (with T24; outside the first slice)
   verified_by "crates/regolith/regolith-solve/tests/solve.rs::expm_and_rk4_are_bit_identical_on_two_runs";
   // planned: R-i is specified in 14.2.3 and exists in no tool yet
   verified_by "tools/tests/test_layer_lint.py::solve_is_on_no_proof_path";
@@ -1217,12 +1253,12 @@ vmodel spec_toolchain_contracts {
   kind artifact;
   level system_spec;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md";
-  // planned: T23 qz build not written (toolchain step T1)
+  // planned: T23 qz build not written (S2)
   verified_by "crates/quartzite/qz/tests/build.rs::a_refused_lir_unit_is_a_tool_defect_naming_the_rule";
-  // planned: T23 qz build not written (toolchain step T1)
+  // planned: T23 qz build not written (S2)
   verified_by "crates/quartzite/qz/tests/build.rs::double_run_gives_identical_lir_obj_and_image_bytes";
-  // planned: T23 native backend, linker and stage 9 not written (toolchain step T1)
-  verified_by "crates/quartzite/qz/tests/build.rs::slice_image_builds_with_no_external_tool";
+  // planned: T23 S2 native backend, linker and stage 9 not written
+  verified_by "crates/quartzite/qz/tests/build.rs::a_hand_written_lir_build_becomes_a_verified_image";
   satisfies r_backend_conforms;
   satisfies r_build_double_run;
   satisfies r_firmware_own_toolchain;
