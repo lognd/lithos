@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T01:07:25Z"
+digest = "328d8d590ae14f46e6e9bcb397c3808d41202dca175f79451d07370017798d56"
+exit_code = 0
+head = "2750d97c85dbc8c58e14c886316b1e5e481390fc"
+inline = """
+....................................\r
+----------------------------------------------------------------------\r
+Ran 36 tests in 0.062s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -m unittest discover -s tools/grammar/indep/tests -t tools/grammar/indep/tests"
+size = 140
+status = "measured"
+at = "2026-12-13T01:07:25Z"
+actor = "logandapp"
+rev = 1
