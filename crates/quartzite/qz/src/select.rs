@@ -28,6 +28,7 @@ pub struct Selected<'a> {
 
 impl Selected<'_> {
     /// The input of `build_program` and `check_program_graph`.
+    // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
     pub fn input(&self) -> ProgramInput<'_> {
         ProgramInput {
             program: &self.program,
