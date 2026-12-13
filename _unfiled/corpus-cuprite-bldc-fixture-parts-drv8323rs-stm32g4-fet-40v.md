@@ -1,0 +1,12 @@
++++
+id = "01M9PK0A93YP682N53DRT0SAZS"
+title = "Corpus: cuprite BLDC fixture parts drv8323rs, stm32g4, fet_40v_2m5 and N14-C93 strap/H2/H4 cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-13T02:16:42Z"
+updated = "2026-12-13T02:16:42Z"
+idempotency_key = "cuprite-bldc-fixtures"
++++
