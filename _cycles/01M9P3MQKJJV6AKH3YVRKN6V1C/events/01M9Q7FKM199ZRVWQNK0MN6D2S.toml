@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9Q7FENSC9HGXG5B5ST200V7"
+committed = 297
+text = "slice 1 scaffold dispatched by Logan's dispatcher loop; cycle already over capacity"
+capacity = 100
+at = "2026-12-13T08:14:35Z"
+actor = "logandapp"
+rev = 1
