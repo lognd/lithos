@@ -1,0 +1,15 @@
+board t rev a {
+    ambient { temp: -20degC..=60degC source "case fixture" }
+    derating: none;
+    part drv: drv8323rh;
+    port vin: Power.dc.in { v_oc: 22Vdc..=26Vdc, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+    power_mode run { drv: active };
+    ground gnd { vin.gnd, drv.agnd, drv.pgnd, drv.ep, r_gain.p2 }
+    rail vbus from vin.vin { drv.vm, drv.vdrain }
+    rail v3v3 from drv.dvdd { drv.vref }
+    part r_gain: generic.resistor { r: 49kohm +/- 1%, size: 0402 }
+    net strap_gain: strap { drv.gain, r_gain.p1 }
+    testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
+    testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+    testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
