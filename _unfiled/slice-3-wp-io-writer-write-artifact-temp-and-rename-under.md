@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:21:10Z"
-updated = "2026-12-13T16:42:24Z"
+updated = "2026-12-13T16:46:57Z"
 idempotency_key = "slice3-wp-io"
 scope = ["crates/lithos/lithos-io/**"]
 
