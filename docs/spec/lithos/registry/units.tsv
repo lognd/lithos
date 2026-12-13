@@ -7,7 +7,7 @@ min	time	none	lithos 4.3
 h	time	none	lithos 4.3
 d	time (86400 s)	none	lithos 4.3
 A	current	si	lithos 4.3
-K	temperature (absolute; delta inside a compound)	si	lithos 4.3
+K	temperature absolute (delta inside a compound)	si	lithos 4.3
 mol	amount	si	lithos 4.3
 cd	luminous intensity	si	lithos 4.3
 rad	angle	si	lithos 4.3
@@ -54,6 +54,7 @@ lm	luminous flux	si	lithos 4.3
 lx	illuminance	si	lithos 4.3
 degC	temperature absolute	none	lithos 4.3
 ddegC	temperature delta	none	lithos 4.3
+ddegF	temperature delta (exactly 5/9 K)	none	lithos 4.3
 rms	amplitude kind	none	lithos 4.3
 peak	amplitude kind	none	lithos 4.3
 pk_pk	amplitude kind	none	lithos 4.3
