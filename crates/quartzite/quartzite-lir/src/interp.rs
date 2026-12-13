@@ -98,6 +98,11 @@ pub trait InterpWorld {
     fn store(&mut self, space: &Symbol, addr: u64, width: u8, value: u64);
     /// A 41.10a call. `None`: the script is empty, the run ends `script_end`.
     fn foreign(&mut self, sym: &Symbol, args: &[LirValue]) -> Option<ForeignCall>;
+    /// A `wait` was traced (LI8; decision N14-L411). `false` ends the run `end idle` after it; the
+    /// default never does, so a run that states no `waits` never ends at a `wait`.
+    fn wait(&mut self) -> bool {
+        true
+    }
 }
 
 /// Class of a traced access.
@@ -200,6 +205,8 @@ pub enum TraceEnd {
     ScriptEnd,
     /// `end step_limit`.
     StepLimit,
+    /// `end idle`: the `waits`-th `wait` of the run (LI8; decision N14-L411).
+    Idle,
 }
 
 /// The trace of one run.
@@ -229,6 +236,25 @@ pub fn interpret(
     world: &mut dyn InterpWorld,
 ) -> Result<LirTrace, InterpError> {
     crate::engine::run(run, world)
+}
+
+pub use crate::engine::LirMemory;
+
+/// Run the interpreter on the memory earlier runs of the same build and address map left (LI9;
+/// decision N14-Q243). Its writes stay in `mem`; `run.ram` is not read (the memory's own mode
+/// holds). Every run starts with the stack empty at the top of the `stack` extent and carries no
+/// value, mask state or slot from an earlier run. `interpret(run, w)` is `interpret_in` on
+/// `LirMemory::new(run.build, run.map, run.ram)`.
+///
+/// # Errors
+/// [`InterpError`] as [`interpret`]; `MalformedCase` when `run.map` or the build is not the one
+/// `mem` was made for.
+pub fn interpret_in(
+    run: &InterpRun<'_>,
+    mem: &mut LirMemory,
+    world: &mut dyn InterpWorld,
+) -> Result<LirTrace, InterpError> {
+    crate::engine::run_in(run, mem, world)
 }
 
 /// The trace text of 29.5.7.
@@ -294,6 +320,7 @@ pub fn print_trace(t: &LirTrace) -> Vec<u8> {
         ),
         TraceEnd::ScriptEnd => "end script_end".to_owned(),
         TraceEnd::StepLimit => "end step_limit".to_owned(),
+        TraceEnd::Idle => "end idle".to_owned(),
     };
     o.push_str(&end);
     o.push('\n');
@@ -316,6 +343,10 @@ fn lir_value_hex(v: &LirValue) -> String {
 pub struct ScriptWorld {
     loads: VecDeque<u64>,
     foreign: VecDeque<ForeignCall>,
+    /// LI8 `waits`: 0 states none.
+    waits: u64,
+    /// `wait`s traced so far.
+    waited: u64,
 }
 
 impl ScriptWorld {
@@ -324,7 +355,15 @@ impl ScriptWorld {
         ScriptWorld {
             loads: loads.into(),
             foreign: foreign.into(),
+            waits: 0,
+            waited: 0,
         }
+    }
+
+    /// LI8 `waits = n`: the n-th `wait` ends the run `end idle`; 0 states none (decision N14-L411).
+    #[must_use]
+    pub fn with_waits(self, n: u64) -> ScriptWorld {
+        ScriptWorld { waits: n, ..self }
     }
 }
 
@@ -338,5 +377,10 @@ impl InterpWorld for ScriptWorld {
 
     fn foreign(&mut self, _sym: &Symbol, _args: &[LirValue]) -> Option<ForeignCall> {
         self.foreign.pop_front()
+    }
+
+    fn wait(&mut self) -> bool {
+        self.waited += 1;
+        self.waits == 0 || self.waited < self.waits
     }
 }
