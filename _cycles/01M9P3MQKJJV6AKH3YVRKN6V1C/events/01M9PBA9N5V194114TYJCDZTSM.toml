@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PBA5FS0RNRBNR45BTQK6A6"
+committed = 210
+text = "parallel crate wave T11a"
+capacity = 100
+at = "2026-12-13T00:02:20Z"
+actor = "logandapp"
+rev = 1
