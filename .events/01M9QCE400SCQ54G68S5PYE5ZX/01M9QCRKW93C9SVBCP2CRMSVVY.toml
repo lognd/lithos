@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T09:46:51Z"
+digest = "59abbba0e54658cdb57b34a2852d52062db0ac402413e8b7533354a10c7bafe8"
+exit_code = 0
+head = "b385565592faa88154ce2b881668ff8b1cfe26ca"
+inline = '''
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.02s
+   Generated <worktree>\target\doc\cup\index.html and 46 other files
+'''
+passed = true
+provider = "command"
+ref = "cargo doc --workspace --no-deps"
+size = 141
+status = "measured"
+at = "2026-12-13T09:46:51Z"
+actor = "logandapp"
+rev = 1
