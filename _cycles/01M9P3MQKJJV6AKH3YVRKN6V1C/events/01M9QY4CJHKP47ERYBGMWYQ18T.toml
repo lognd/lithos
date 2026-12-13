@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QY442YREPNBZZWMJ57QARQ"
+text = "slice 3 plan dispatched by the main session; the cycle is over its point limit"
+at = "2026-12-13T14:50:24Z"
+actor = "logandapp"
+rev = 1
