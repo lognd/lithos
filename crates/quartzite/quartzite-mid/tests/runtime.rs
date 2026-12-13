@@ -1,0 +1,976 @@
+//! Rows 92 to 94 of the slice 2 plan (docs/notes/slice2_plan.md section 7 M): the generated units of
+//! quartzite 29.5.5 and the boot plan, run in the reference interpreter (29.5.1 LI6, LI8, LI9).
+//! Package WP-M3.
+//!
+//! The input is stated as values, as stage 3 and the G474 fixture set give them for Blinky
+//! (`conformance/quartzite/_fixtures/g4/*.qzp`, `stm32g474.qzf`, `examples/blinky/blinky/blinky.qz`).
+//! The fact compiler, the board binding and the context graph are other packages' (WP-F0, WP-F1,
+//! WP-M1); `lower` over the real files is the from-source rows of WP-Q. One deviation from the
+//! fixture: `GPIO_V2.mode_output` is a read-modify-write with `&`, `~`, `|` and `*`, which the frozen
+//! `SeqValue` of IC-QZ cannot hold; it is stated here as the one store `p.MODER = 1 << (bit + bit)`.
+//! `tests/units.rs` includes this file for the fixture.
+
+#![allow(dead_code)] // the fixture half is shared with tests/units.rs
+#![allow(clippy::missing_panics_doc, clippy::doc_markdown)] // test helpers panic on a broken fixture
+
+use std::collections::BTreeMap;
+
+use quartzite_front::{
+    Access, CacheFact, FieldFact, FieldRef, IdleMode, Init, PeripheralFact, PinFact, PinRole,
+    RegisterFact, ResetCauseFact, SeqRef, SeqTarget, SeqValue, TimeCap, UnusedMode, VectorFact,
+    WatchdogStart,
+};
+use quartzite_lir::{
+    AccessClass, AddressMap, Block, BlockLine, BoundKind, BoundRow, DataKind, Extent,
+    Init as LirInit, Instr, InterpRun, LirData, LirFn, LirMemory, LirSpace, LirTrace, LirUnit, Op,
+    Place, RamMode, ScriptWorld, SpanPos, SpanRow, Symbol, Target, Terminator, TraceEnd,
+    TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
+};
+use quartzite_mid::rt::{
+    BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, TickIn,
+};
+use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
+
+/// A symbol.
+pub fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn fref(p: &str, r: &str, f: Option<&str>) -> FieldRef {
+    FieldRef {
+        peripheral: sym(p),
+        reg: sym(r),
+        field: f.map(sym),
+    }
+}
+
+fn r(n: u128, d: u128) -> Ratio {
+    Ratio::new(n, d).expect("non-zero denominator")
+}
+
+/// The facts of the G474 fixture set that the generated units read.
+#[derive(Default)]
+pub struct Facts {
+    periph: BTreeMap<Symbol, PeripheralFact>,
+    regs: BTreeMap<(Symbol, Symbol), RegisterFact>,
+    seqs: BTreeMap<(Symbol, Symbol), RtSeq>,
+    vectors: BTreeMap<Symbol, VectorFact>,
+    caches: BTreeMap<Symbol, CacheFact>,
+}
+
+impl RtFacts for Facts {
+    fn peripheral(&self, name: &Symbol) -> Option<&PeripheralFact> {
+        self.periph.get(name)
+    }
+    fn register(&self, block: &Symbol, reg: &Symbol) -> Option<&RegisterFact> {
+        self.regs.get(&(block.clone(), reg.clone()))
+    }
+    fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<RtSeq> {
+        self.seqs.get(&(block.clone(), name.clone())).cloned()
+    }
+    fn vector(&self, source: &Symbol) -> Option<&VectorFact> {
+        self.vectors.get(source)
+    }
+    fn vector_words(&self) -> u32 {
+        105
+    }
+    /// `level { bits: 8, top: 0 }` and `priority_bits: 4`: level k is `k << 4`.
+    fn level_value(&self, level: u32) -> Option<u64> {
+        (level < 16).then(|| u64::from(level) << 4)
+    }
+    fn cache(&self, name: &Symbol) -> Option<&CacheFact> {
+        self.caches.get(name)
+    }
+}
+
+impl Facts {
+    fn p(&mut self, name: &str, block: &str, base: u64, f: impl FnOnce(&mut PeripheralFact)) {
+        let mut p = PeripheralFact {
+            name: sym(name),
+            block: sym(block),
+            space: sym("data"),
+            base,
+            extent: (base, base + 0x400),
+            time_source: Vec::new(),
+            vector: None,
+            gate: None,
+            kernel: None,
+            start: None,
+        };
+        f(&mut p);
+        self.periph.insert(sym(name), p);
+    }
+
+    /// A register with a braced layout: `(name, lo, bits, access)`.
+    fn reg(&mut self, block: &str, name: &str, offset: u64, fields: &[(&str, u8, u8, Access)]) {
+        self.regs.insert(
+            (sym(block), sym(name)),
+            RegisterFact {
+                block: sym(block),
+                name: sym(name),
+                offset,
+                bits: 32,
+                access: None,
+                fields: fields
+                    .iter()
+                    .map(|&(n, lo, bits, access)| FieldFact {
+                        name: sym(n),
+                        lo,
+                        bits,
+                        access,
+                    })
+                    .collect(),
+            },
+        );
+    }
+
+    fn whole(&mut self, block: &str, name: &str, offset: u64, access: Access) {
+        self.regs.insert(
+            (sym(block), sym(name)),
+            RegisterFact {
+                block: sym(block),
+                name: sym(name),
+                offset,
+                bits: 32,
+                access: Some(access),
+                fields: Vec::new(),
+            },
+        );
+    }
+
+    fn seq(&mut self, block: &str, name: &str, params: &[&str], steps: Vec<RtStep>) {
+        self.seqs.insert(
+            (sym(block), sym(name)),
+            RtSeq {
+                params: params.iter().map(|p| sym(p)).collect(),
+                steps,
+            },
+        );
+    }
+}
+
+fn t(param: u32, reg: &str, field: Option<&str>) -> SeqTarget {
+    SeqTarget {
+        param,
+        reg: sym(reg),
+        field: field.map(sym),
+    }
+}
+
+fn w(param: u32, reg: &str, field: Option<&str>, value: SeqValue) -> RtStep {
+    RtStep::Write {
+        target: t(param, reg, field),
+        value,
+    }
+}
+
+fn int(n: u64) -> SeqValue {
+    SeqValue::Int(n)
+}
+
+fn yes() -> SeqValue {
+    SeqValue::Bool(true)
+}
+
+fn no() -> SeqValue {
+    SeqValue::Bool(false)
+}
+
+fn par(i: u32) -> SeqValue {
+    SeqValue::Param(i)
+}
+
+/// The G474 fixture set, as far as the generated units read it.
+#[allow(clippy::too_many_lines)] // one fact file after another
+pub fn g474() -> Facts {
+    use Access::{Ro, Rw, W0c, W1s, Wo};
+    let mut f = Facts::default();
+    // cortex_m4.qzp, scb.qzp, nvic.qzp
+    f.p("scb", "SCB", 0xE000_ED00, |_| {});
+    f.p("nvic", "NVIC", 0xE000_E100, |_| {});
+    f.reg(
+        "SCB",
+        "ICSR",
+        0x04,
+        &[
+            ("VECTACTIVE", 0, 9, Ro),
+            ("PENDSVCLR", 27, 1, W1s),
+            ("PENDSVSET", 28, 1, W1s),
+        ],
+    );
+    f.whole("SCB", "VTOR", 0x08, Rw);
+    f.reg(
+        "SCB",
+        "SHPR3",
+        0x20,
+        &[("PRI_14", 16, 8, Rw), ("PRI_15", 24, 8, Rw)],
+    );
+    f.seq(
+        "SCB",
+        "pend_pendsv",
+        &["s"],
+        vec![w(0, "ICSR", Some("PENDSVSET"), yes())],
+    );
+    f.reg(
+        "NVIC",
+        "ISER1",
+        0x004,
+        &[("SETENA_54", 22, 1, W1s), ("SETENA_55", 23, 1, W1s)],
+    );
+    f.reg(
+        "NVIC",
+        "IPR13",
+        0x334,
+        &[
+            ("PRI_52", 0, 8, Rw),
+            ("PRI_53", 8, 8, Rw),
+            ("PRI_54", 16, 8, Rw),
+            ("PRI_55", 24, 8, Rw),
+        ],
+    );
+    f.vectors.insert(
+        sym("pendsv"),
+        VectorFact {
+            source: sym("pendsv"),
+            word: 14,
+            level: Some(fref("scb", "SHPR3", Some("PRI_14"))),
+            enable: None,
+            pend: Some(SeqRef {
+                peripheral: sym("scb"),
+                sequence: sym("pend_pendsv"),
+            }),
+        },
+    );
+    for (src, word, pri, ena) in [
+        ("tim6", 70, "PRI_54", "SETENA_54"),
+        ("tim7", 71, "PRI_55", "SETENA_55"),
+    ] {
+        f.vectors.insert(
+            sym(src),
+            VectorFact {
+                source: sym(src),
+                word,
+                level: Some(fref("nvic", "IPR13", Some(pri))),
+                enable: Some(fref("nvic", "ISER1", Some(ena))),
+                pend: None,
+            },
+        );
+    }
+    // stm32g474.qzf
+    for (name, base, gate) in [
+        ("tim6", 0x4000_1000, "TIM6EN"),
+        ("tim7", 0x4000_1400, "TIM7EN"),
+    ] {
+        f.p(name, "TIM_BASIC", base, |p| {
+            p.time_source = vec![TimeCap::Counter { width: 16 }, TimeCap::PeriodIrq];
+            p.vector = Some(sym(name));
+            p.gate = Some(fref("rcc", "APB1ENR1", Some(gate)));
+            p.kernel = Some(sym("timer"));
+        });
+    }
+    f.p("iwdg", "IWDG_V1", 0x4000_3000, |p| {
+        p.start = Some(WatchdogStart::Software);
+        p.kernel = Some(sym("lsi"));
+    });
+    f.p("rcc", "RCC_G4", 0x4002_1000, |_| {});
+    f.p("flash_if", "FLASH_G4", 0x4002_2000, |p| {
+        p.gate = Some(fref("rcc", "AHB1ENR", Some("FLASHEN")));
+    });
+    f.p("gpioa", "GPIO_V2", 0x4800_0000, |p| {
+        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOAEN")));
+    });
+    for (name, seq) in [("art_i", "art_i_on"), ("art_d", "art_d_on")] {
+        f.caches.insert(
+            sym(name),
+            CacheFact {
+                name: sym(name),
+                on: SeqRef {
+                    peripheral: sym("flash_if"),
+                    sequence: sym(seq),
+                },
+            },
+        );
+    }
+    // tim_basic.qzp
+    f.reg(
+        "TIM_BASIC",
+        "CR1",
+        0x00,
+        &[
+            ("CEN", 0, 1, Rw),
+            ("UDIS", 1, 1, Rw),
+            ("URS", 2, 1, Rw),
+            ("OPM", 3, 1, Rw),
+            ("ARPE", 7, 1, Rw),
+        ],
+    );
+    f.reg("TIM_BASIC", "DIER", 0x0C, &[("UIE", 0, 1, Rw)]);
+    f.reg("TIM_BASIC", "SR", 0x10, &[("UIF", 0, 1, W0c)]);
+    f.reg("TIM_BASIC", "EGR", 0x14, &[("UG", 0, 1, Wo)]);
+    f.whole("TIM_BASIC", "CNT", 0x24, Rw);
+    f.whole("TIM_BASIC", "PSC", 0x28, Rw);
+    f.whole("TIM_BASIC", "ARR", 0x2C, Rw);
+    f.seq(
+        "TIM_BASIC",
+        "start_periodic",
+        &["t", "psc", "arr"],
+        vec![
+            w(0, "PSC", None, par(1)),
+            w(0, "ARR", None, par(2)),
+            w(0, "DIER", Some("UIE"), yes()),
+            w(0, "CR1", Some("CEN"), yes()),
+        ],
+    );
+    f.seq(
+        "TIM_BASIC",
+        "clear_update",
+        &["t"],
+        vec![w(0, "SR", Some("UIF"), no())],
+    );
+    f.seq(
+        "TIM_BASIC",
+        "arm",
+        &["t", "counts"],
+        vec![
+            w(0, "CR1", Some("CEN"), no()),
+            w(0, "CNT", None, int(0)),
+            w(0, "ARR", None, par(1)),
+            w(0, "SR", Some("UIF"), no()),
+            w(0, "DIER", Some("UIE"), yes()),
+            w(0, "CR1", Some("OPM"), yes()),
+            w(0, "CR1", Some("CEN"), yes()),
+        ],
+    );
+    f.seq(
+        "TIM_BASIC",
+        "disarm",
+        &["t"],
+        vec![
+            w(0, "CR1", Some("CEN"), no()),
+            w(0, "DIER", Some("UIE"), no()),
+            w(0, "SR", Some("UIF"), no()),
+        ],
+    );
+    // iwdg_v1.qzp
+    f.reg("IWDG_V1", "KR", 0x00, &[("KEY", 0, 16, Wo)]);
+    f.reg("IWDG_V1", "PR", 0x04, &[("PR", 0, 3, Rw)]);
+    f.reg("IWDG_V1", "RLR", 0x08, &[("RL", 0, 12, Rw)]);
+    f.seq(
+        "IWDG_V1",
+        "start",
+        &["w", "prescaler", "reload"],
+        vec![
+            w(0, "KR", Some("KEY"), int(0xCCCC)),
+            w(0, "KR", Some("KEY"), int(0x5555)),
+            w(0, "PR", Some("PR"), par(1)),
+            w(0, "RLR", Some("RL"), par(2)),
+            w(0, "KR", Some("KEY"), int(0xAAAA)),
+        ],
+    );
+    f.seq(
+        "IWDG_V1",
+        "kick",
+        &["w"],
+        vec![w(0, "KR", Some("KEY"), int(0xAAAA))],
+    );
+    // gpio_v2.qzp (mode_output restated, see the head of this file)
+    f.whole("GPIO_V2", "MODER", 0x00, Rw);
+    f.whole("GPIO_V2", "BSRR", 0x18, Wo);
+    let one_shl = |by: SeqValue| SeqValue::Shl(Box::new(int(1)), Box::new(by));
+    let add = |a: SeqValue, b: SeqValue| SeqValue::Add(Box::new(a), Box::new(b));
+    f.seq(
+        "GPIO_V2",
+        "set",
+        &["p", "bit"],
+        vec![w(0, "BSRR", None, one_shl(par(1)))],
+    );
+    f.seq(
+        "GPIO_V2",
+        "clear",
+        &["p", "bit"],
+        vec![w(0, "BSRR", None, one_shl(add(par(1), int(16))))],
+    );
+    f.seq(
+        "GPIO_V2",
+        "mode_output",
+        &["p", "bit"],
+        vec![w(0, "MODER", None, one_shl(add(par(1), par(1))))],
+    );
+    // rcc_g4.qzp
+    f.reg(
+        "RCC_G4",
+        "CR",
+        0x00,
+        &[
+            ("HSION", 8, 1, Rw),
+            ("HSIRDY", 10, 1, Ro),
+            ("PLLON", 24, 1, Rw),
+            ("PLLRDY", 25, 1, Ro),
+        ],
+    );
+    f.reg(
+        "RCC_G4",
+        "CFGR",
+        0x08,
+        &[("SW", 0, 2, Rw), ("SWS", 2, 2, Ro)],
+    );
+    f.reg(
+        "RCC_G4",
+        "PLLCFGR",
+        0x0C,
+        &[
+            ("PLLSRC", 0, 2, Rw),
+            ("PLLM", 4, 4, Rw),
+            ("PLLN", 8, 7, Rw),
+            ("PLLREN", 24, 1, Rw),
+            ("PLLR", 25, 2, Rw),
+        ],
+    );
+    f.reg("RCC_G4", "AHB1ENR", 0x48, &[("FLASHEN", 8, 1, Rw)]);
+    f.reg("RCC_G4", "AHB2ENR", 0x4C, &[("GPIOAEN", 0, 1, Rw)]);
+    f.reg(
+        "RCC_G4",
+        "APB1ENR1",
+        0x58,
+        &[("TIM6EN", 4, 1, Rw), ("TIM7EN", 5, 1, Rw)],
+    );
+    f.reg(
+        "RCC_G4",
+        "CSR",
+        0x94,
+        &[
+            ("LSION", 0, 1, Rw),
+            ("LSIRDY", 1, 1, Ro),
+            ("RMVF", 23, 1, Rw),
+            ("BORRSTF", 27, 1, Ro),
+        ],
+    );
+    f.seq(
+        "RCC_G4",
+        "sysclk_pll_170",
+        &["r"],
+        vec![
+            w(0, "PLLCFGR", Some("PLLSRC"), int(2)),
+            w(0, "PLLCFGR", Some("PLLM"), int(3)),
+            w(0, "PLLCFGR", Some("PLLN"), int(85)),
+            w(0, "PLLCFGR", Some("PLLR"), int(0)),
+            w(0, "PLLCFGR", Some("PLLREN"), yes()),
+            w(0, "CR", Some("PLLON"), yes()),
+            RtStep::Await {
+                target: t(0, "CR", Some("PLLRDY")),
+                equals: yes(),
+                within_s: r(2, 1000),
+            },
+            w(0, "CFGR", Some("SW"), int(3)),
+            RtStep::Await {
+                target: t(0, "CFGR", Some("SWS")),
+                equals: int(3),
+                within_s: r(1, 1000),
+            },
+        ],
+    );
+    // flash_g4.qzp
+    f.reg(
+        "FLASH_G4",
+        "ACR",
+        0x00,
+        &[("ICEN", 9, 1, Rw), ("DCEN", 10, 1, Rw)],
+    );
+    f.seq(
+        "FLASH_G4",
+        "art_i_on",
+        &["f"],
+        vec![w(0, "ACR", Some("ICEN"), yes())],
+    );
+    f.seq(
+        "FLASH_G4",
+        "art_d_on",
+        &["f"],
+        vec![w(0, "ACR", Some("DCEN"), yes())],
+    );
+    f
+}
+
+fn ctx(name: &str, kind: ContextKind, level: Option<u32>, vector: Option<&str>) -> Context {
+    Context {
+        name: sym(name),
+        kind,
+        level,
+        vector: vector.map(sym),
+        dispatched_by: None,
+        releases: Vec::new(),
+    }
+}
+
+fn taken(resource: &str, demander: &str) -> Taken {
+    Taken {
+        resource: sym(resource),
+        demander: sym(demander),
+        extent: None,
+    }
+}
+
+/// Blinky after stage 3, as 29.5.5 and G.0c give it.
+pub fn blinky() -> RtInput {
+    let mut tick = ctx("rt.tick", ContextKind::Tick, Some(1), Some("tim6"));
+    tick.releases = vec![Release {
+        context: sym("ctx.blink"),
+        every_ticks: 500,
+    }];
+    let mut blink = ctx("ctx.blink", ContextKind::Task, None, None);
+    blink.dispatched_by = Some(sym("rt.dispatch.0"));
+    let mhz170 = Ratio::int(170_000_000);
+    RtInput {
+        isa: sym("thumbv7em"),
+        atomic_width: 32,
+        vector_base: Some(fref("scb", "VTOR", None)),
+        ram: (sym("data"), 32),
+        init: vec![
+            Init::Zero { kind: sym("bss") },
+            Init::Copy {
+                kind: sym("data"),
+                from: sym("flash"),
+            },
+        ],
+        idle: IdleMode::Wait,
+        reset_cause: Some(ResetCauseFact {
+            read: fref("rcc", "CSR", None),
+            clear: Some(fref("rcc", "CSR", Some("RMVF"))),
+            map: vec![(sym("BORRSTF"), sym("PowerOn"))],
+        }),
+        identity_check: false,
+        caches: vec![sym("art_i"), sym("art_d")],
+        clock: Some(ClockIn {
+            apply: SeqRef {
+                peripheral: sym("rcc"),
+                sequence: sym("sysclk_pll_170"),
+            },
+            sysclk_hz: mhz170,
+        }),
+        contexts: vec![
+            ctx("boot", ContextKind::Boot, None, None),
+            ctx("rt.expiry", ContextKind::Expiry, Some(0), Some("tim7")),
+            tick,
+            ctx(
+                "rt.dispatch.0",
+                ContextKind::Dispatch,
+                Some(2),
+                Some("pendsv"),
+            ),
+            blink,
+            ctx("rt.panic", ContextKind::Panic, None, None),
+        ],
+        taken: vec![
+            taken("tim6", "tick"),
+            taken("pendsv", "dispatch"),
+            taken("tim7", "budget_timer"),
+            taken("gpioa", "ctx.blink"),
+            taken("iwdg", "root"),
+        ],
+        unused: Some(UnusedMode::Analog),
+        pins: vec![PinFact {
+            net: sym("led"),
+            pin: sym("pa5"),
+            port: sym("gpioa"),
+            bit: 5,
+            role: PinRole::GpioOut,
+            active_high: true,
+            safe_high: Some(false),
+        }],
+        tick: Some(TickIn {
+            timer: sym("tim6"),
+            hz: Ratio::int(1000),
+            kernel_hz: (mhz170, mhz170),
+        }),
+        budget: Some(BudgetIn {
+            timer: sym("tim7"),
+            kernel_hi_hz: mhz170,
+        }),
+        runs: vec![RunIn {
+            context: sym("ctx.blink"),
+            every_s: r(1, 2),
+            deadline_s: r(1, 2),
+            budget_s: r(20, 1_000_000),
+        }],
+        root: Some(RootIn {
+            watchdog: sym("iwdg"),
+            every_s: r(1, 4),
+            leaves: vec![sym("blink")],
+            kernel_hi_hz: Ratio::int(33_000),
+            dividers: vec![4, 8, 16, 32, 64, 128, 256],
+        }),
+    }
+}
+
+/// A stand-in for what `quartzite-rt::startup_unit` writes from the boot plan (no `init` loops, so
+/// no linker-defined extent is needed): the vector table, `@reset` calling early and entry, then
+/// the `wait` loop.
+pub fn startup(plan: &BootPlan) -> LirUnit {
+    let mut init = vec![LirInit::Addr {
+        sym: sym("__lk.stack.hi"),
+        offset: 0,
+    }];
+    init.extend(plan.vectors.iter().map(|v| match v {
+        Some(h) => LirInit::Addr {
+            sym: h.clone(),
+            offset: 0,
+        },
+        None => LirInit::Bytes(vec![0; 4]),
+    }));
+    let call = |s: &Symbol| Instr {
+        result: None,
+        op: Op::Call {
+            callee: s.clone(),
+            args: Vec::new(),
+        },
+    };
+    let mut b0 = Vec::new();
+    if let Some(e) = &plan.early {
+        b0.push(call(e));
+    }
+    b0.push(call(&plan.entry));
+    let n0 = u32::try_from(b0.len()).unwrap();
+    let reset = sym("reset");
+    let mut spans: Vec<SpanRow> = (0..=n0)
+        .map(|line| SpanRow {
+            func: reset.clone(),
+            at: BlockLine { block: 0, line },
+            pos: SpanPos::Generated(sym("startup")),
+        })
+        .collect();
+    spans.extend((0..2).map(|line| SpanRow {
+        func: reset.clone(),
+        at: BlockLine { block: 1, line },
+        pos: SpanPos::Generated(sym("startup")),
+    }));
+    LirUnit {
+        name: sym("startup"),
+        context: sym("boot"),
+        spaces: vec![LirSpace {
+            name: plan.space.clone(),
+            bits: 32,
+            stack: true,
+        }],
+        data: vec![LirData {
+            sym: sym("vectors"),
+            space: plan.space.clone(),
+            kind: DataKind::Rodata,
+            place: Place::Default,
+            vectors: true,
+            align: 4,
+            init,
+        }],
+        fns: vec![LirFn {
+            sym: reset.clone(),
+            params: Vec::new(),
+            result: None,
+            noreturn: true,
+            place: None,
+            slots: Vec::new(),
+            blocks: vec![
+                Block {
+                    id: 0,
+                    params: Vec::new(),
+                    instrs: b0,
+                    term: Terminator::Jump(Target {
+                        block: 1,
+                        args: Vec::new(),
+                    }),
+                },
+                Block {
+                    id: 1,
+                    params: Vec::new(),
+                    instrs: vec![Instr {
+                        result: None,
+                        op: Op::Wait,
+                    }],
+                    term: Terminator::Jump(Target {
+                        block: 1,
+                        args: Vec::new(),
+                    }),
+                },
+            ],
+        }],
+        bounds: vec![BoundRow {
+            func: reset,
+            block: 1,
+            bound: BoundKind::Unbounded,
+        }],
+        ranges: Vec::new(),
+        windows: Vec::new(),
+        spans,
+    }
+}
+
+/// The address of the pin's `set` store, which the `ctx.blink` stand-in makes once per entry.
+pub const BSRR: u64 = 0x4800_0018;
+
+/// A stand-in for the `ctx.blink` unit of WP-M2: its entry stores `1 << 5` to GPIOA BSRR.
+pub fn ctx_blink() -> LirUnit {
+    parse_unit(
+        b"lir 1\nunit ctx.blink context ctx.blink\nspace data bits 32\nfn @ctx.blink.entry() -> void {\nb0():\n    v0: i32 = iconst 1207959576\n    v1: i32 = iconst 32\n    store data mmio1 v0, v1\n    ret\n}\nspan @ctx.blink.entry b0.0 generated(entry)\nspan @ctx.blink.entry b0.1 generated(entry)\nspan @ctx.blink.entry b0.2 generated(entry)\nspan @ctx.blink.entry b0.3 generated(entry)\n",
+    )
+    .expect("the stand-in is canonical")
+}
+
+/// Every unit of the build in unit order: startup, `rt.boot`, the levels, `ctx.blink`, `rt.panic`.
+pub fn build_units(out: &RtOut) -> Vec<LirUnit> {
+    let mut u = vec![startup(&out.plan), out.boot.clone()];
+    u.extend(out.levels.iter().cloned());
+    u.push(ctx_blink());
+    u.push(out.panic.clone());
+    u
+}
+
+/// Functions in flash from 0x0800_0101, data items in RAM from 0x2000_0000, in unit order.
+pub fn address_map(units: &[LirUnit]) -> AddressMap {
+    let mut symbols = BTreeMap::new();
+    let (mut code, mut ram) = (0x0800_0101_u64, 0x2000_0000_u64);
+    for u in units {
+        for d in &u.data {
+            if d.vectors {
+                symbols.insert(d.sym.clone(), 0x0800_0000);
+            } else {
+                symbols.insert(d.sym.clone(), ram);
+                ram += 4;
+            }
+        }
+        for f in &u.fns {
+            symbols.insert(f.sym.clone(), code);
+            code += 0x100;
+        }
+    }
+    symbols.insert(sym("__lk.stack.hi"), 0x2000_8000);
+    AddressMap {
+        symbols,
+        stack: Extent {
+            lo: 0x2000_7000,
+            hi: 0x2000_8000,
+            load: None,
+        },
+        extents: BTreeMap::new(),
+    }
+}
+
+/// Blinky's generated units and boot plan.
+pub fn generate() -> RtOut {
+    quartzite_mid::rt::generate(&blinky(), &g474()).expect("Blinky's runtime generates")
+}
+
+/// The `mmio1` stores of a trace, as `(addr, value)`.
+pub fn stores(t: &LirTrace) -> Vec<(u64, u64)> {
+    t.events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                class: AccessClass::Mmio1,
+                store: true,
+                addr,
+                value,
+                ..
+            } => Some((*addr, *value)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// One entry run of `entry` on `mem` (LI9).
+pub fn run(
+    build: &VerifiedBuild<'_>,
+    map: &AddressMap,
+    mem: &mut LirMemory,
+    entry: &str,
+    world: &mut ScriptWorld,
+) -> LirTrace {
+    let entry = sym(entry);
+    let r = InterpRun {
+        build,
+        entry: &entry,
+        args: &[],
+        map,
+        ram: RamMode::Initialised,
+        step_limit: 10_000_000,
+    };
+    interpret_in(&r, mem, world).expect("the run is well formed")
+}
+
+const ICSR: u64 = 0xE000_ED04;
+const PENDSVSET: u64 = 1 << 28;
+const IWDG_KR: u64 = 0x4000_3000;
+
+// ---- row 92 ----
+
+#[test]
+fn the_boot_plan_names_every_bound_vector_and_no_other() {
+    let plan = generate().plan;
+    assert_eq!(plan.arch, sym("thumbv7em"));
+    assert_eq!(plan.space, sym("data"));
+    assert_eq!(
+        plan.vectors.len(),
+        104,
+        "vector_words 105, less the stack pointer word"
+    );
+    let bound: Vec<(usize, &str)> = plan
+        .vectors
+        .iter()
+        .enumerate()
+        .filter_map(|(i, v)| v.as_ref().map(|s| (i + 1, s.as_str())))
+        .collect();
+    assert_eq!(
+        bound,
+        [
+            (1, "reset"),
+            (14, "rt.dispatch.0.isr"),
+            (70, "rt.tick.isr"),
+            (71, "rt.expiry.isr"),
+        ],
+        "word, function: the reset slot and the three bound vectors, nothing else"
+    );
+    assert_eq!(plan.early, Some(sym("rt.boot.early")));
+    assert_eq!(plan.entry, sym("rt.boot.entry"));
+    assert_eq!(plan.init, blinky().init);
+    assert_eq!(plan.idle, IdleMode::Wait);
+}
+
+// ---- row 93 ----
+
+#[test]
+fn the_early_phase_reads_no_uninitialised_ram() {
+    let out = generate();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    // S1: the CSR read and the RMVF clear (a read-modify-write: two loads).
+    let mut world = ScriptWorld::new(vec![0xffff_ffff; 2], Vec::new());
+    let t = run(&build, &map, &mut mem, "rt.boot.early", &mut world);
+    assert_eq!(t.end, TraceEnd::Ret(None), "{t:?}");
+    assert_eq!(stores(&t), [(0x4002_1094, 0xffff_ffff)]);
+    // The whole reset run, S1 to the idle `wait`, on RAM nothing initialised.
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let mut world = ScriptWorld::new(vec![0xffff_ffff; 64], Vec::new()).with_waits(1);
+    let t = run(&build, &map, &mut mem, "reset", &mut world);
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    assert!(
+        s.contains(&(0xE000_ED08, 0x0800_0000)),
+        "S2: VTOR is the table's address"
+    );
+    assert!(s.contains(&(0x4000_1028, 3)), "start_periodic: PSC 3");
+    assert!(
+        s.contains(&(0x4000_102C, 42_499)),
+        "start_periodic: ARR 42499"
+    );
+    assert!(
+        s.contains(&(0x4000_3008, 0xffff_f000 + 2063)),
+        "start: RL 2063 kept bits"
+    );
+    assert!(
+        s.contains(&(0x4800_0018, 1 << 21)),
+        "led to its safe level before its mode"
+    );
+    let led_safe = s.iter().position(|x| x == &(0x4800_0018, 1 << 21)).unwrap();
+    let led_mode = s.iter().position(|x| x.0 == 0x4800_0000).unwrap();
+    assert!(led_safe < led_mode);
+}
+
+// ---- row 94 ----
+
+#[test]
+fn five_hundred_tick_entries_release_blink_once() {
+    let out = generate();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let mut kicks = Vec::new();
+    for n in 1..=1000_u32 {
+        let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+        let t = run(&build, &map, &mut mem, "rt.tick.isr", &mut world);
+        assert_eq!(t.end, TraceEnd::Ret(None), "entry {n}: {t:?}");
+        let s = stores(&t);
+        assert_eq!(
+            s[0],
+            (0x4000_1010, 0xffff_fffe),
+            "clear_update first (UIF is w0c)"
+        );
+        let pends = s.iter().filter(|x| **x == (ICSR, PENDSVSET)).count();
+        assert_eq!(pends, usize::from(n % 500 == 0), "entry {n}");
+        if s.contains(&(IWDG_KR, 0xAAAA)) {
+            kicks.push(n);
+        }
+    }
+    assert_eq!(
+        kicks,
+        [250, 500, 750, 1000],
+        "every d / T_tick entries, leaf young enough"
+    );
+}
+
+#[test]
+fn a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf() {
+    let out = generate();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let tick = |mem: &mut LirMemory| {
+        let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+        run(&build, &map, mem, "rt.tick.isr", &mut world)
+    };
+    let dispatch = |mem: &mut LirMemory| {
+        let mut world = ScriptWorld::new(vec![0; 16], Vec::new());
+        run(&build, &map, mem, "rt.dispatch.0.isr", &mut world)
+    };
+    let blinks = |t: &LirTrace| stores(t).iter().filter(|x| x.0 == BSRR).count();
+    assert_eq!(blinks(&dispatch(&mut mem)), 0, "nothing released yet");
+    for _ in 0..500 {
+        tick(&mut mem);
+    }
+    let t = dispatch(&mut mem);
+    assert_eq!(t.end, TraceEnd::Ret(None));
+    assert_eq!(blinks(&t), 1);
+    assert!(
+        stores(&t).contains(&(0x4000_142C, 3400)),
+        "arm: 20us at 170 MHz"
+    );
+    assert_eq!(blinks(&dispatch(&mut mem)), 0, "served");
+    // Two releases before one entry: both served in it (DISPATCH_CAP 2).
+    for _ in 0..1000 {
+        tick(&mut mem);
+    }
+    assert_eq!(blinks(&dispatch(&mut mem)), 2);
+    // Kicks stop once the leaf's stamp is older than its bound of 1000 ticks.
+    let mut last_kick = 0;
+    for n in 1..=2000_u32 {
+        if stores(&tick(&mut mem)).contains(&(IWDG_KR, 0xAAAA)) {
+            last_kick = n;
+        }
+    }
+    assert_eq!(
+        last_kick, 1000,
+        "the stamp was taken at tick 1500; no kick after tick 2500"
+    );
+}
+
+#[test]
+fn a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported() {
+    let mut input = blinky();
+    input.root.as_mut().unwrap().every_s = r(2505, 10_000);
+    let e = quartzite_mid::rt::generate(&input, &g474()).unwrap_err();
+    assert!(
+        matches!(&e, quartzite_mid::MidFailure::Defect(quartzite_mid::MidDefect::Unsupported(s)) if s.contains("kick period")),
+        "{e:?}"
+    );
+}
+
+#[test]
+fn a_part_with_a_narrow_atomic_width_is_unsupported() {
+    let mut input = blinky();
+    input.atomic_width = 16;
+    let e = quartzite_mid::rt::generate(&input, &g474()).unwrap_err();
+    assert!(
+        matches!(&e, quartzite_mid::MidFailure::Defect(quartzite_mid::MidDefect::Unsupported(s)) if s.contains("atomic_width")),
+        "{e:?}"
+    );
+}
