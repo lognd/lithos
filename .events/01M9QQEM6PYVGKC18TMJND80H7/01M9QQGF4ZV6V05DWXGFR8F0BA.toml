@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T12:54:39Z"
+digest = "b02ed0fd9afe16a98da61f7df238a2ab8636e53247745c58449cc2932c9abb14"
+exit_code = 0
+head = "2b56889aa3e135c1cd1b6992b75d6a66945c008d"
+inline = '''
+
+running 3 tests
+test apply_evaluates_the_elementary_function ... ok
+test sub_of_independent_sources_adds_radii_and_of_one_source_cancels ... ok
+test max_and_min_without_a_kink_take_one_branch ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests\expr.rs (target\debug\deps\expr-1daa484c7722f9f3.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-uncertain --test expr"
+size = 442
+status = "measured"
+at = "2026-12-13T12:54:39Z"
+actor = "logandapp"
+rev = 1
