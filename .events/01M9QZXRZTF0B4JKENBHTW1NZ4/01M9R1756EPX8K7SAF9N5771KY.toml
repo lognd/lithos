@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T15:44:20Z"
+digest = "54eb9dd9aaecbaae57089425f513df1d8e6e869b2f19d1bc6c0f38421a7f81d2"
+head = "b8c2e043ffff00ae186831d8f34b2a5b6050afa5"
+provider = "file"
+ref = "docs/spec/DECISIONS.md"
+size = 1311244
+status = "measured"
+at = "2026-12-13T15:44:20Z"
+actor = "logandapp"
+rev = 1
