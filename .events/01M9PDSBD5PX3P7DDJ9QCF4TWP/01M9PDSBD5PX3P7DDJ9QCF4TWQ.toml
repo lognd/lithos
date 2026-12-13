@@ -1,0 +1,8 @@
+kind = "create"
+title = "tools/grammar: executable PEG runner over spec fences and conformance corpus"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-13T00:45:31Z"
+actor = "logandapp"
+rev = 1
