@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:tools/grammar/**", "creates:docs/spec_review/QCF4TWP/**"]
+new = ["creates:tools/grammar/**", "creates:docs/spec_review/QCF4TWP/**", "creates:changelog.d/01M9PDSBD5PX3P7DDJ9QCF4TWP.*"]
+at = "2026-12-13T01:07:36Z"
+actor = "logandapp"
+rev = 1
