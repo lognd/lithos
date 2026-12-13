@@ -1,0 +1,1 @@
+regolith-sym: canonical expression trees, exact derivatives, guarded cancel, Euler-Lagrange, Hamilton, Legendre, first-order reduction (R26339 dynamics_algebraic_loop) and linearisation with a residual bound under fuel (R26340 sym_fuel_exceeded).

@@ -27,7 +27,7 @@
 | `Q10316 spelling_match_vs` | `match x vs b` three-way compare | error | 1 CST/AST | 2.6, 10.1 | row |
 | `Q10317 spelling_divmod_operator` | `a /% b` instead of a.divmod(b) | error | 1 CST/AST | 2.6, 3.1 | row |
 | `Q10318 spelling_inferred_set_lone_bang` | lone trailing `!` instead of `!auto` | error | 1 CST/AST | 2.6, 15.5 | row |
-| `Q10319 spelling_waiver_assume_access` | assume_access(k, because:) instead of assume(access: k, because:) | error | 1 CST/AST | 2.6, 0.1 | row |
+| `Q10319 spelling_waiver_assume_access` | assume_access(k, because:) instead of assume(access: k, because:); `k` is an access word (`.r`, `.w`, `.rw`), and any call named `assume_access` is refused (`assume_access(.rw, because: "..")`) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10320 spelling_empty_type_never` | `never` instead of noreturn | error | 1 CST/AST | 2.6, 3.0 | row |
 | `Q10321 spelling_deleted_policy_entry` | policy line naming one of the seven deleted entries | error | 1 CST/AST | 2.6, 27.5 | row |
 | `Q10322 spelling_panic_policy_reset` | panic policy `reset` instead of reset_system | error | 1 CST/AST | 2.6, 23.3 | row |
@@ -39,7 +39,7 @@
 | `Q10328 spelling_same_bits_operator` | `x ==! y` instead of x.same_bits(y) | error | 1 CST/AST | 2.6, 10.1 | row |
 | `Q10329 spelling_inferred_arg_dotdot` | `Sensor<..>` instead of `Sensor<auto>` | error | 1 CST/AST | 2.6, 15.5 | row |
 | `Q10330 spelling_waiver_assume_persisted` | assume_persisted(because:) instead of assume(persisted, because:) | error | 1 CST/AST | 2.6, 0.1 | row |
-| `Q10331 spelling_waiver_assume_timing` | assume_timing (fix-it: delete it; timing is the A5 release term, 0.1) | error | 1 CST/AST | 2.6, 0.1 | row |
+| `Q10331 spelling_waiver_assume_timing` | assume_timing (fix-it: delete it; timing is the A5 release term, 0.1): any call or clause named `assume_timing`, with or without arguments (`assume_timing(because: "..");`, `run t() every 1ms assume_timing;`) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10332 spelling_waiver_dc` | dc(because:) instead of bandwidth dc assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10333 spelling_waiver_remask_never` | remask never(because:) instead of remask off assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10334 spelling_waiver_hv_only` | hv_only(because:) instead of debug: hv_only assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
@@ -52,7 +52,7 @@
 | `Q10342 spelling_top_level_state` | `state` at top level; move it into the task or handler body, or declare `shared` | error | 1 CST/AST | 2.6, 19.1 | row |
 | `Q10343 spelling_modify_with_sugar` | reg.modify with { k: v } | error | 1 CST/AST | 2.6, 15.4 | row |
 | `Q10344 spelling_tf_fs_parameter` | `tf<z, fs>` instead of `tf<z, ts>` | error | 1 CST/AST | 2.6, 34.1 | row |
-| `Q10347 watchdog_block_retired` | retired `watchdog .. check_in [..]` block (fix-it writes the `supervise` tree) | error | 1 CST/AST | 21.4, 2.6 | row |
+| `Q10347 watchdog_block_retired` | retired `watchdog .. check_in [..]` block (fix-it writes the `supervise` tree): any item headed `watchdog` whose body has a `check_in` entry, `watchdog board.iwdg every 250ms { check_in [blink, ctrl]; }` | error | 1 CST/AST | 21.4, 2.6 | row |
 | `Q10349 graph_query_retired` | retired `graph.*` intrinsic (fix-it writes the equivalent `select`) | error | 1 CST/AST | 35.1, 2.6 | row |
 | `Q10350 numeric_priority` | integer in a priority position (`priority: 3`, `#[priority(..)]`) | error | 1 CST/AST | 20.1 | row |
 | `Q10401 attribute_unknown` | unknown attribute | error | 1 CST/AST | 2.1 | row |

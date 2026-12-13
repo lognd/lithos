@@ -3,9 +3,12 @@
 //! Specified by lithos 4.4 and 4.10 (interface contract IC-BAND, task T03); the affine forms are
 //! the numeric profile's (4.7). Toolchain 0.1.
 //!
-//! A `Band<Q>` is `x0 + sum_k a_k * e_k + r * e_fresh` in base SI units of `Q`. `x0` and every
-//! `a_k` are exact; `r >= 0` is the fresh remainder. `Q` is a type marker only: the band carries
-//! no runtime unit (see the crate notes in the ticket report). Containment is the one
+//! A `Band<Q>` is `x0 + sum_k a_k * e_k + r * e_fresh` in the coherent SI unit of its runtime dimension
+//! ([`Band::dim`]). `x0` and every `a_k` are exact; `r >= 0` is the fresh remainder. Constructors take
+//! a [`regolith_units::Unit`] and convert into SI exactly (scale, and the offset of an absolute
+//! temperature). `Q` is a type marker; the dimension is checked at run time: a sum, a difference,
+//! `max`, `min` or a narrowing over unequal dimensions is `R25301 kind_mismatch`
+//! (`R25314 angle_exponent_mismatch` when only the angle exponent differs). Containment is the one
 //! correctness property: for every point of the source box the value lies inside `wc()`.
 
 // Arithmetic code names its values as the math does (x0, a, b, s, z, ...).
@@ -20,6 +23,7 @@ mod stat;
 use std::fmt;
 
 use regolith_num::{Exact, Interval};
+use regolith_units::{Base, Dim};
 
 pub use band::Band;
 pub use expr::{BandExpr, compare, compare_within};
@@ -305,6 +309,30 @@ pub enum BandError {
     /// `.q(p)`: the `norm`, `lognorm` and `trunc` quantiles are not profile members before
     /// toolchain 0.2 (lithos 4.7); the value reads a `feldspar-stats` carry.
     QuantileNotInProfile,
+    /// Unequal dimensions in a sum, a difference, `max`, `min`, or a transcendental operand
+    /// that is not dimensionless (an angle for `sin`, `cos`).
+    KindMismatch {
+        /// The operation.
+        op: &'static str,
+        /// The left (or only) operand's dimension.
+        left: Box<Dim>,
+        /// The right operand's dimension, or the one expected.
+        right: Box<Dim>,
+    },
+    /// Dimensions that differ only in the angle exponent (`rad/s` against `Hz`).
+    AngleExponentMismatch {
+        /// The operation.
+        op: &'static str,
+        /// The left operand's dimension.
+        left: Box<Dim>,
+        /// The right operand's dimension.
+        right: Box<Dim>,
+    },
+    /// A dimension exponent overflowed `i32`.
+    DimOverflow {
+        /// The operation.
+        op: &'static str,
+    },
 }
 
 impl BandError {
@@ -315,9 +343,12 @@ impl BandError {
             BandError::StatWithoutDistribution { .. } => Some("R25409 stat_without_distribution"),
             BandError::KsigmaOnAsymmetric { .. } => Some("R25411 ksigma_on_asymmetric"),
             BandError::RssConfidenceMissing => Some("R25412 rss_confidence_missing"),
+            BandError::KindMismatch { .. } => Some("R25301 kind_mismatch"),
+            BandError::AngleExponentMismatch { .. } => Some("R25314 angle_exponent_mismatch"),
             BandError::NotInline { .. }
             | BandError::OutOfRange { .. }
-            | BandError::QuantileNotInProfile => None,
+            | BandError::QuantileNotInProfile
+            | BandError::DimOverflow { .. } => None,
         }
     }
 }
@@ -344,8 +375,80 @@ impl fmt::Display for BandError {
             BandError::QuantileNotInProfile => {
                 f.write_str("quantile is not a profile member before toolchain 0.2; read a feldspar-stats carry")
             }
+            BandError::KindMismatch { op, left, right } => write!(
+                f,
+                "R25301 kind_mismatch: {op} over dimension {} and dimension {}",
+                dim_text(left),
+                dim_text(right)
+            ),
+            BandError::AngleExponentMismatch { op, left, right } => write!(
+                f,
+                "R25314 angle_exponent_mismatch: {op} over dimension {} and dimension {}",
+                dim_text(left),
+                dim_text(right)
+            ),
+            BandError::DimOverflow { op } => write!(f, "{op}: a dimension exponent overflows"),
         }
     }
 }
 
 impl std::error::Error for BandError {}
+
+const BASES: [Base; regolith_units::N_BASES] = [
+    Base::M,
+    Base::Kg,
+    Base::S,
+    Base::A,
+    Base::K,
+    Base::Mol,
+    Base::Cd,
+    Base::Rad,
+    Base::Sa,
+    Base::Count,
+    Base::Cycles,
+    Base::Levels,
+    Base::Bit,
+    Base::Op,
+];
+
+/// The exponent vector of `d`, nonzero bases only (`[1]` when dimensionless; decision Q286).
+pub(crate) fn dim_text(d: &Dim) -> String {
+    let parts: Vec<String> = BASES
+        .iter()
+        .filter_map(|b| match d.exponent(*b) {
+            (0, _) => None,
+            (n, 1) => Some(format!("{b:?}^{n}")),
+            (n, q) => Some(format!("{b:?}^({n}/{q})")),
+        })
+        .collect();
+    if parts.is_empty() {
+        "[1]".to_owned()
+    } else {
+        format!("[{}]", parts.join(" "))
+    }
+}
+
+/// `Ok` when `a == b`; otherwise `R25314 angle_exponent_mismatch` when the two differ only in the
+/// angle exponent, else `R25301 kind_mismatch`.
+pub(crate) fn same_dim(op: &'static str, a: Dim, b: Dim) -> Result<(), BandError> {
+    if a == b {
+        return Ok(());
+    }
+    let angle_only = a.div(&b).is_some_and(|q| {
+        let (n, d) = q.exponent(Base::Rad);
+        Dim::base(Base::Rad).pow(n, d) == Some(q)
+    });
+    Err(if angle_only {
+        BandError::AngleExponentMismatch {
+            op,
+            left: Box::new(a),
+            right: Box::new(b),
+        }
+    } else {
+        BandError::KindMismatch {
+            op,
+            left: Box::new(a),
+            right: Box::new(b),
+        }
+    })
+}
