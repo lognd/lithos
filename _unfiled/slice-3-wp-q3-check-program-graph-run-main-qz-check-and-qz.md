@@ -7,14 +7,14 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T17:22:25Z"
-updated = "2026-12-13T17:22:30Z"
+updated = "2026-12-13T17:31:24Z"
 idempotency_key = "slice3-wp-q3"
 labels = ["creates:crates/quartzite/qz/tests/cli.rs", "creates:crates/quartzite/qz/tests/exit_classes.rs"]
 scope = ["crates/quartzite/qz/src/main.rs", "crates/quartzite/qz/src/lib.rs", "crates/quartzite/qz/src/source.rs", "crates/quartzite/qz/Cargo.toml", "Cargo.lock", "changelog.d/**", "crates/quartzite/qz/tests/cli.rs", "crates/quartzite/qz/tests/exit_classes.rs"]
 
 [[acceptance]]
 text = "Given rows 45, 128 to 136, 138 and 139, when cargo test -p qz --test cli --test exit_classes runs, then every row passes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the rest of the qz tests, when cargo test -p qz runs, then every test passes"

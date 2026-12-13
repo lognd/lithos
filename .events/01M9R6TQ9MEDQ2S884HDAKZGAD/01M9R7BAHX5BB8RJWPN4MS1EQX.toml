@@ -1,0 +1,41 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T17:31:24Z"
+digest = "f57722a4ccc527ef7609c666155272dbba06e326e9526b28ff09502a2eb8eee4"
+exit_code = 0
+head = "7f62582783b7895a398ae1340d23257fc7d5fb20"
+inline = '''
+
+running 11 tests
+test version_prints_the_form_h10_decides ... ok
+test qz_build_on_the_example_writes_the_image_of_row_49 ... ok
+test qz_check_on_the_example_exits_0_and_writes_no_file ... ok
+test an_unsupported_form_exits_3_naming_the_form_and_its_line ... ok
+test a_refused_build_writes_nothing_and_leaves_the_earlier_image ... ok
+test a_build_from_a_member_directory_and_with_workspace_find_the_same_root ... ok
+test a_second_build_writes_equal_bytes ... ok
+test each_first_error_is_one_diagnostic_at_the_edited_line ... ok
+test text_and_json_report_the_same_diagnostics ... ok
+test the_stated_change_clears_each_first_error ... ok
+test no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.59s
+
+
+running 1 test
+test an_internal_failure_is_a_tool_defect_exit_3 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests\cli.rs (target\debug\deps\cli-5a0345b3990f0f14.exe)
+     Running tests\exit_classes.rs (target\debug\deps\exit_classes-b3b6bb0acda9073e.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test cli --test exit_classes"
+size = 1205
+status = "measured"
+at = "2026-12-13T17:31:24Z"
+actor = "logandapp"
+rev = 1
