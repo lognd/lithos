@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PK0A93YP682N53DRT0SAZS"
+committed = 274
+text = "coordinator follow-up of ~AE2096H"
+capacity = 100
+at = "2026-12-13T02:16:46Z"
+actor = "logandapp"
+rev = 1
