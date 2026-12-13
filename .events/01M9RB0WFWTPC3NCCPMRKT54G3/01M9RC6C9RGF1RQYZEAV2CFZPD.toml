@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T18:52:36Z"
+digest = "1d30711ec7a243762fbc1bdad21a8aa8bd875727d38c37f3bc590b5169bf8927"
+exit_code = 0
+head = "2f70b803e7f2dabbb8061a3abcb3f832d9c1bcea"
+passed = true
+provider = "command"
+ref = "cargo test -j 2 --workspace"
+size = 70535
+status = "measured"
+uri = "dir:.git/frob/artifacts/1d30711ec7a243762fbc1bdad21a8aa8bd875727d38c37f3bc590b5169bf8927"
+at = "2026-12-13T18:52:36Z"
+actor = "logandapp"
+rev = 1
