@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T16:20:48Z"
-updated = "2026-12-13T16:20:48Z"
+updated = "2026-12-13T16:20:57Z"
 idempotency_key = "slice3-wp-a"
 scope = ["crates/quartzite/qz/src/cli.rs", "crates/quartzite/qz/src/report.rs", "crates/quartzite/qz/tests/cli_args.rs", "crates/quartzite/qz/tests/report.rs", "crates/quartzite/qz/Cargo.toml", "Cargo.lock", "changelog.d/**"]
 
