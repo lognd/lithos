@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PDS7BNXPDQPD4WF2GJAT8A"
+committed = 221
+text = "dispatcher wave: regolith r2 audit fixes"
+capacity = 100
+at = "2026-12-13T00:45:39Z"
+actor = "logandapp"
+rev = 1
