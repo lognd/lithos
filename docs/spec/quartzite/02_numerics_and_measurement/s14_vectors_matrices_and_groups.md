@@ -18,14 +18,15 @@ Four families of fixed-shape aggregates. Shapes are compile-time; nothing is hea
 | `spd + spd`, `spd * positive scalar` (positivity by interval) | `spd` |
 | `A.T * A` | `sym`; `spd` only via `try (A.T * A).to_spd()` (full column rank is a value property) |
 | `A.T * A + eps * I` with `eps` provably `> 0` | `spd` |
-| `L * L.T` with `L: chol<N>` | `spd` |
+| `L * L.T` with `L: chol<N, T>` | `spd` |
+| `A * S * A.T` with `S: sym` or `spd` (a congruence) | `sym`; `spd` only via `try (..).to_spd()` unless `A` is square and `orth` |
 | `diag * diag` | `diag` |
 | `orth * orth` | `orth` up to `.ferr` |
 | else | `mat` |
 
-Going up the lattice is never implicit. `A.sym()` averages `A` and `A.T` and is a **structure word** (names the information thrown away). `try A.to_spd()` is a value check (`! NotSPD`). Storing a `mat` into a `var P: spd<N>` without a word is `Q25708 matrix_structure_word_missing`.
+Going up the lattice is never implicit. `A.sym()` averages `A` and `A.T` and is a **structure word** (names the information thrown away). `try A.to_spd()` is a value check (`! NotSPD`). Storing a `mat` into a `var P: spd<N, T>` without a word is `Q25708 matrix_structure_word_missing`.
 
-**Factorizations.** `chol<N, T>`, `ldl`, `lu`, `qr`. From `try A.cholesky()` (a `!NotSPD`), `try A.lu()` (a `!Singular`), `A.qr()`. The only way to divide by a matrix: `F.solve(b)`, `F.solve_mat(B)`, `B.solve_right(F)`, `F.det()`, `F.inverse()` (exists, is a cost under `budget`, and is the only spelling of an inverse). No `A.inverse()` on a `mat`.
+**Factorizations.** `chol<N, T>`, `ldl<N, T>`, `lu<N, T>`, `qr<R, C, T>`. From `try A.cholesky()` (a `!NotSPD`), `try A.lu()` (a `!Singular`), `A.qr()`. The only way to divide by a matrix: `F.solve(b)`, `F.solve_mat(B)`, `B.solve_right(F)`, `F.det()`, `F.inverse()` (exists, is a cost under `budget`, and is the only spelling of an inverse). No `A.inverse()` on a `mat`.
 
 **Groups and tangents** (14.3). **LTI systems** (`tf`, `ss`) are section 34; they are kernel value types like these.
 
@@ -74,11 +75,11 @@ Why: the correct spelling is shorter and reads like the physics; the renormalize
 **B14.3 -- the covariance that stopped being a covariance.** ArduPilot@4fb7beba4 (2015-07-02: a badly conditioned covariance gave negative innovation variances and the filter diverged), PX4@5693a9d3 [title], PX4@dc7f29e2 [title] *(verified)*.
 
 C: `P = (I - K*H) * P;   // asymmetric after a few steps; eventually not PD`
-Quartzite, naive: same -- `Q25708 matrix_structure_word_missing: store mat<6,6> into spd<6>: product is not known symmetric; write .sym() or use the Joseph form`.
+Quartzite, naive: same -- `Q25708 matrix_structure_word_missing: store mat<6,6,f32> into spd<6,f32>: product is not known symmetric; write .sym() or use the Joseph form`.
 Quartzite, correct:
 ```quartzite
-P = ((I - K * H) * P).sym();
-P = ((I - K*H) * P * (I - K*H).T + K * R * K.T) |> $.to_spd() orelse { reset_filter(); return; };
+P = ((I - K * H) * P).sym();                                                            // or the Joseph form:
+P = ((I - K * H) * P * (I - K * H).T + K * R * K.T).to_spd() orelse { reset_filter(); return; };   // both terms are congruences, so the sum is sym (14.1); to_spd is the value check
 ```
 C, correct: `P = A*P*A' + K*R*K'; P = 0.5*(P + P');`
 Why: `spd` is what the next `cholesky` requires; the store demands a word that says how the property is kept; loss of PD is a typed outcome with a recovery path, not a NaN three thousand iterations later.
@@ -93,6 +94,32 @@ Quartzite: `let theta_e = theta_m.wind(pole_pairs);` -- `rot2 -> rot2<electrical
 
 Why: the operation is exact on the representation and has a name; the kind change means an electrical angle cannot be compared with the encoder's mechanical one, which is the pole-pair slip 7.1 exists for.
 
-**Performance home (owner decision N14-L344).** Optimised matrix mathematics belongs here: the shape, storage and representation a `vec` or `mat` type states are what the compiler specialises (fixed sizes, structure such as symmetric or banded, the fixed-point format). The kernel keeps exact, unoptimised matrix code for proofs. No numeric target is set yet.
+### 14.5 Optimisation is typed: the kernel table (owner decision N14-L344; decision N14-Q204)
+
+Matrix and linear-algebra optimisation lives in the type system and nowhere else. The compiler has no linear-algebra optimiser pass and never recognises a pattern in value code: the lowering of every `vec`, `mat` and factorization operation is a function of the operand **types** alone (shape, element type, structure, representation), fixed by the table below. So the same types give the same code on every build, the cost under `budget` is a number before code generation, and a program that wants the faster kernel says so with a type, never with a flag.
+
+| Operand types | Kernel | Work (multiplies) | Temporaries |
+| --- | --- | --- | --- |
+| `mat<R, K, T> * mat<K, C, T>` | dense product; unrolled when `R * K * C` is at or below the architecture profile's `unroll` threshold, loops above | `R * K * C` | none when the store target does not alias an operand |
+| `diag * mat`, `mat * diag`, `diag * vec` | row, column or element scaling | `R * C` or `N` | none |
+| `sym * vec`, `spd * vec` | packed symmetric multiply, reads `N(N+1)/2` stored elements | `N^2` | none |
+| `tri_lo * vec`, `tri_up * vec`; `F.solve(b)` with `F: tri_*` | triangular multiply; substitution | `N(N+1)/2` | none |
+| `A.T * A` | rank-k update of one triangle; result `sym` | `C(C+1)/2 * R` | none |
+| `A * S * A.T`, `S: sym \| spd` | congruence, one triangle computed; result `sym` | about half the two dense products | one `R x N` |
+| `A.cholesky()`, `A: spd`; `F.solve(b)`, `F: chol` | Cholesky without pivoting; two substitutions | `N^3/6`; `N^2` | in place in `F` |
+| `A.ldl()`, `A: sym`; `A.lu()`, `A: mat`; `A.qr()` | LDL; partial-pivot LU; Householder QR | profile formula, printed | in place in the factor |
+| `Q.inv()`, `Q: orth`; `r.inv()`, `r: rot3<T, repr: mat>` | the transpose view | 0 | none |
+| `r.inv()`, `r: rot3<T, repr: quat>`; `rot2` composition | conjugate; one wrapping add | 0; 0 | none |
+| a product-sum `a * B + c` over views and scalars with one store | fused: evaluated element by element into the target | as its terms | none when the target aliases no operand (the borrow rule decides statically) |
+| element type `fixed<..>` or interval int | exact wide accumulation, then the one narrowing the expression writes (14.2) | as above | the wide accumulator |
+| element type `f32` | the kernel's fixed evaluation order; no contraction unless `policy.fp.contract` allows it (CANON K19); `.ferr` by the kernel's own formula | as above | none |
+
+Rules:
+- **Structure is stated, never discovered.** Going up the lattice is never implicit (14.1), so no optimisation depends on a value: a diagonal gain is fast because it is typed `diag<N, T>`, and a `mat` that happens to be diagonal gets the dense kernel. `lithos explain linalg <expr>` prints the row chosen, and a lint (`policy.lint.dense_structure`, std `report`) names a `mat` const whose literal has a structure a narrower type would state.
+- **The table is the whole optimiser.** An operation with no narrower row takes the dense row. A new kernel is a new row here with its work formula and a conformance case; nothing is selected by a heuristic, a size probe at run time or a profile-guided step.
+- **One reference, many kernels.** The regolith kernel keeps exact, unoptimised matrix code. Each row above is specified against it: equal on exact element types, and for floats within the row's `.ferr` formula, which is the kernel's own (a reordered sum rounds differently, so each row carries its bound and the bound travels in the result's type). A kernel implementation, std's or a profile's, is admitted only against that specification.
+- **Cost is printed.** The build report has a `linalg:` table: site, operand types, row, multiplies, adds, temporaries in bytes (counted in the frame bound, 24.3) and, under a static timing posture, the cycles. A temporary the fused row cannot avoid (an aliasing store, `P = A * P * A.T`) is printed with the alias that forces it.
+- **Accelerators implement rows; they are never named** (v0.5; 31.1.50). A part or architecture profile may supply the implementation of a row or of a `std.math` kernel on a peripheral or an instruction-set extension (a CORDIC block for `sin_cos` on `rot2<u16>`, a filter accelerator for `filter(H)` in `.sos`, DSP-extension multiplies for a `fixed` dot product). It is admitted when its result is bit-equal to the reference on the type's whole domain, or else as an approximation whose stated error is added to the result's bound (`.ferr` for floats, `+/- e` for fixed); an approximation with no stated error class is `Q25714 kernel_approx_unbounded`. The peripheral is a take of the runtime's (a ledger row, Rule T), its latency is in the caller's budget, and a context class it cannot serve (a CORDIC shared between a handler and a task) is the ordinary shared-resource rule (21.1). Source never names an intrinsic or an instruction (31.2.32).
+- **Tiers.** v0: every row above for fixed shapes. v0.5: `banded<N, lower: l, upper: u, T>` (stored bands only; `banded * vec` in `N * (l + u + 1)` multiplies; closure `banded + banded`, and `banded * banded` widening the bands) and profile-supplied implementations. v1: shapes that are not compile-time constants. No numeric speed target is set by this section; lithos 14 sets them against named parts.
 
 ---

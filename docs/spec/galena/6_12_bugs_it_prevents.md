@@ -20,7 +20,7 @@ Each row names a bug class as shipped, what the incumbent flow does with it, and
 | Block RAM written and read from two clocks with an assumed read-during-write result | vendor-specific behaviour, found on one family | `G60301 read_during_write_across_domains`; only `read_during_write .refused`, with a collision fault in sim | A70 |
 | False path pasted into the constraint file to silence a timing report | real path left unconstrained | `G90103 raw_constraint`, not waivable; false paths come only from crossing primitives; on the v0 ECP5 kit a primitive's line the kit cannot express is built without it and listed `constraint_not_emitted: <instance>` in the build report (6.15) | A86 |
 | Firmware disable ignored while the block is running | found on the bench, or by the motor | `G70101 refines_counterexample` in the first simulation; `G70102 action_uncovered` until a test fires `disable` (rationale card below) | A72 |
-| A new PWM duty lands mid-pulse: [A] lowRISC/opentitan@b2a422bb | one malformed pulse per update, found on a scope | a field read by a `consumes periodic` input without `commit at` is `T20202 commit_point_missing`; with it the active register loads only at the event | A21 |
+| A new PWM duty lands mid-pulse: [A] lowRISC/opentitan@b2a422bb | one malformed pulse per update, found on a scope | a field read by a `{ consumes: .periodic }` input without `commit at` is `T20202 commit_point_missing`; with it the active register loads only at the event | A21 |
 | PWM width and period cross as independent per-bit synchronizers, documented as not atomic: [A] enjoy-digital/litex@8383543 | a period with the new width and the old period, found under load | a commit `group` crosses as one `handshake` payload, never as independent synchronizers; a group whose fields sit in two write domains is `G30303 commit_group_split_domains` | A5 |
 | Phase-counter parameters re-applied on any register write: [A] lowRISC/opentitan@37602148 | phase jumps on unrelated writes | holding rule: an active register is loaded at its event only when its holding register was written since the previous event (6.8) | A21 |
 | Writes to a shared enable register cleared running channels: [A] lowRISC/opentitan@86db2898 | channels stop on a neighbour's write, outputs glitch | committed fields with a group per atomic set; every pin-bound output registered (`G50401 output_unregistered`) | A7 |
@@ -45,11 +45,11 @@ A one-channel PWM block with a register face and a fault input, as a module (not
 layout Ctrl: u32 { enable: bool, _: u31 }
 layout Status: u32 { running: bool, tripped: bool, _: u30 }
 layout Irq: u32 { tripped: bool w1c, _: u31 }
-regmap Pwm { ctrl: rw Ctrl; status: ro Status; duty: rw u16; irq: rw Irq; }   // duty sits in a u32 stride, upper 16 bits read zero; fields are declarations and end with `;` (6.8)
+regmap Pwm { ctrl: Ctrl rw; status: Status ro; duty: u16 rw; irq: Irq rw; }   // duty sits in a u32 stride, upper 16 bits read zero; fields are declarations and end with `;` (6.8)
 
 enum Phase { .idle, .run, .trip }
 
-module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool irq level clear regs.irq.tripped) on sys {
+module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool { irq: .level, clear: regs.irq.tripped }) on sys {
     model {
         state running: bool = false;
         state tripped: bool = false;
@@ -60,7 +60,7 @@ module pwm(regs: Pwm, fault: bool, out_a: out bool, trip_irq: out bool irq level
     }
     impl refines model map { running = phase == .run, tripped = phase == .trip, } {
         state phase: Phase = .idle;
-        state count: u16 wrap = 0;
+        state count: u16 = 0;                // stepped by +%= and compared by <, so a plain u16, not `wrapping u16` (6.3)
         count +%= 1;
         match phase {
             .idle => { if regs.ctrl.enable { phase = .run; } },

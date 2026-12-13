@@ -11,7 +11,7 @@ L0  regolith-num  regolith-diag  lithos-protocol
 L1  regolith-units  regolith-hash  regolith-elem  lithos-conformance
 L2  regolith-uncertain  regolith-syntax  regolith-store  regolith-rng
 L3  regolith-structured  regolith-records  regolith-time  regolith-carry
-L4  regolith-profile  regolith-sym  regolith-proto  regolith-sched  regolith-scenario  regolith-query  regolith-tir  lithos-io  magnetite
+L4  regolith-profile  regolith-sym  regolith-proto  regolith-sched  regolith-scenario  regolith-query  regolith-tir  regolith-solve  lithos-io  magnetite
 L5  regolith-lti  regolith-lsp
 L6  regolith-network  regolith-checkers
 L7  regolith-obligation  sim  feldspar-stats  feldspar-net  feldspar-cad  feldspar-mech  feldspar-fea  feldspar-tol  feldspar-alloc  feldspar-media  feldspar-trace  feldspar-lti  feldspar-linalg  feldspar-sym  feldspar-cfd
@@ -64,6 +64,7 @@ crate regolith-sched       regolith : regolith-num regolith-uncertain regolith-t
 crate regolith-scenario    regolith : regolith-uncertain regolith-syntax regolith-rng regolith-time regolith-diag
 crate regolith-query       regolith : regolith-num regolith-units regolith-records regolith-carry regolith-diag
 crate regolith-tir         regolith : regolith-num regolith-units regolith-hash regolith-uncertain regolith-syntax regolith-structured regolith-records regolith-time regolith-carry regolith-diag
+crate regolith-solve       regolith : regolith-num regolith-structured regolith-diag
 crate regolith-lti         regolith : regolith-num regolith-units regolith-uncertain regolith-structured regolith-profile regolith-sym regolith-diag
 crate regolith-lsp         regolith : regolith-syntax regolith-tir regolith-diag
 crate regolith-network     regolith : regolith-num regolith-units regolith-uncertain regolith-structured regolith-profile regolith-lti regolith-diag
@@ -73,20 +74,20 @@ crate regolith-obligation  regolith : regolith-num regolith-units regolith-hash 
 crate lithos-io            lithos   : regolith-hash regolith-store regolith-carry regolith-diag
 crate magnetite            lithos   : regolith-hash regolith-carry regolith-diag
 # Simulator and producer packs (14.1.5). A pack also links its engine library (external).
-group sim                  sim      = lithos-sim lithos-sim-* : regolith-num regolith-units regolith-hash regolith-uncertain regolith-time regolith-rng regolith-scenario regolith-carry regolith-lti regolith-network regolith-diag lithos-protocol
-crate feldspar-stats       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-net         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-cad         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-mech        feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-fea         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-tol         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-alloc       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-media       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-trace       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-lti         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-linalg      feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-sym         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
-crate feldspar-cfd         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+group sim                  sim      = lithos-sim lithos-sim-* : regolith-num regolith-units regolith-hash regolith-uncertain regolith-structured regolith-time regolith-rng regolith-scenario regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-diag lithos-protocol
+crate feldspar-stats       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-net         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-cad         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-mech        feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-fea         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-tol         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-alloc       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-media       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-trace       feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-lti         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-linalg      feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-sym         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
+crate feldspar-cfd         feldspar : regolith-num regolith-units regolith-hash regolith-elem regolith-uncertain regolith-structured regolith-carry regolith-profile regolith-sym regolith-solve regolith-lti regolith-network regolith-checkers regolith-diag lithos-protocol
 # Products (IP-1): any regolith crate, the protocol, the writer and the read-only resolver.
 group quartzite            quartzite = qz quartzite-*  : regolith-* lithos-protocol lithos-io magnetite
 group galena               galena    = gln galena-*    : regolith-* lithos-protocol lithos-io magnetite
@@ -110,6 +111,7 @@ crate lithos-conformance   lithos   : regolith-diag lithos-protocol
 | R-f. The GPL workspace never appears in the root workspace: not a member, not a dependency, not in `Cargo.lock`. | `cargo deny` licence allow-list (14.7.3); a grep of the root `Cargo.lock` for the adapter crate name |
 | R-g. Regolith grows no feature only one product calls: a PR adding a public regolith function names two callers or moves the code to a product crate. | review rule, checked by `tools/trace_lint.py` (every public kernel item cites two IC consumers or a CANON K-rule) |
 | R-h. A product word that collides with a kernel word, or with another product's word without a homonym row (3.2), fails the kernel build (U-D16, N14-L216). | `regolith_syntax::merge_words`, called by the crate's `build.rs` over `data/keywords/<letter>.toml`; the same function has a unit test with a colliding pair |
+| R-i. No `F64` reading reaches a proof (lithos 4.2; decision N14-L363): `regolith-solve` is a dependency of no crate on a proof path. | layer lint: no record among `regolith-obligation`, `regolith-checkers`, `regolith-uncertain`, `regolith-elem`, `regolith-profile`, `regolith-lti` and `regolith-network` lists `regolith-solve`; a source lint refuses an `f64` or `f32` type in a function of those crates that returns an enclosure. Both checks are specified here and exist in no tool yet |
 
 ## 14.2.4 Run-time process graph
 

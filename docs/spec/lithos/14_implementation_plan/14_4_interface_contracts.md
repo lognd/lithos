@@ -65,6 +65,7 @@ The Rust block, the invariants and the code list of each row are in 4.10 under t
 | <a id="ic-ledger-regolith-obligation-t15"></a>IC-LEDGER | [4.10](../04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation) | `regolith-obligation` | T15 | the T15 codes (`R262xx`, `R263xx`); the 0.1 absence codes from a records fixture; slice outputs 3 and 4 |
 | IC-TIME | [4.10](../04_regolith/4_10_module_inventory.md#ic-time-ic-struct-ic-sched-ic-query-ic-proto) | `regolith-time` | T31a | `R25216 epoch_mismatch`; the wrap property |
 | IC-STRUCT | same block | `regolith-structured` | T31b | `R25308 frame_mismatch`; the frame-cycle refusal test; the row and column unit mismatch test |
+| IC-SOLVE | not written yet (decision N14-L363 names the crate and its invariants: deterministic, pure Rust, fixed operation order, no fused multiply-add, no platform `libm`, never on a proof path; the signatures are owed before the crate is built) | `regolith-solve` | with T24 | none yet |
 | IC-SCHED, IC-QUERY | same block | `regolith-sched`, `regolith-query` | T32 | the s01 RTA, ceiling and data-age numbers; the `select` totality fuzz |
 | IC-RECORDS-SCHEMA | [4.10](../04_regolith/4_10_module_inventory.md#ic-records-schema-regolith-records) | `regolith-records` | T33 | `R25901 outside_validity_domain`, `R25902 capability_expired`, `R25903 row_without_source` |
 | IC-PROTO | the IC-TIME block | `regolith-proto` | T33 | `R10319 proto_layer_foreign`, `R10320 wave_lanes_ragged` |

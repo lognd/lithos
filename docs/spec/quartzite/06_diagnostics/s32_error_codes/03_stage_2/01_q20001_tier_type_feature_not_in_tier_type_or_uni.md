@@ -16,6 +16,8 @@
 | `Q20314 spelling_flag_set_bits` | f.set_bits(..) on flags | error | 2 THIR | 2.6, 6.1 | row |
 | `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz; it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
+| `Q20318 fact_unknown` | a word in a fact slot, a record value or a reaction action that no row of `std.facts@1` admits for that declaration kind or key; prints the near-miss list | error | 2 THIR | 2.4, 17.1 | row |
+| `Q20319 waiver_slug_unknown` | the leading slug of `assume(..)`, `assumed(..)` or `#[allow(..)]` is not in the waiver registry | error | 2 THIR | 2.4, 27.4 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
@@ -68,6 +70,8 @@
 | `Q25608 debounce_below_bounce` | debounce shorter than the declared bounce | error | 2 THIR | 10.2 | row |
 | `Q25609 store_mode_period_unknown` | period-dependent store mode with unknown period | error | 2 THIR | 10.2, 34 | row |
 | `Q25611 hyst_trip_outside_tolerance` | a solved true trip point of a bounded hyst lies beyond its trip_within | error | 2 THIR | 10.2 | row |
+| `Q25612 hyst_edge_not_certain` | a `hyst` edge that is not `lo > x` or `hi < x` (it would set or clear while the reading may be on the other side) | error | 2 THIR | 10.2 | row |
+| `Q25613 store_mode_feed_spelling` | `=` into a store mode whose sample type differs from its stored type (`hyst`, `kalman`, `madgwick`, `mahony`), or `.feed(..)` into one whose types agree; fix-it the other spelling | error | 2 THIR | 10.2 | row |
 | `Q25701 store_orthonormality_bound_exceeded` | store exceeds an orthonormality or error bound | error | 2 THIR | 14.3 | row |
 | `Q25702 group_add_group` | group + group | error | 2 THIR | 14.3 | row |
 | `Q25703 group_times_scalar` | group * scalar (incl. rot2 * scalar) | error | 2 THIR | 14.3 | row |
@@ -80,6 +84,7 @@
 | `Q25711 vec_row_literal_row_missing` | row literal omits an entry of the target type | error | 2 THIR | 40.1 | row |
 | `Q25712 vec_row_literal_order` | row literal names out of the target type's order | error | 2 THIR | 40.1 | row |
 | `Q25713 vec_entry_name_is_member` | vec units entry named like a member of vec | error | 2 THIR | 40.1 | row |
+| `Q25714 kernel_approx_unbounded` | a profile-supplied kernel implementation that is not bit-equal to the reference states no error class | error | 2 THIR | 14.5 | row |
 | `Q25801 pipe_head_fallible` | fallible value at the head of a \|> chain | error | 2 THIR | 15.3 | row |
 | `Q25802 fallible_used_as_plain` | fallible value used as a plain value | error | 2 THIR | 15.3, 23.1 | row |
 | `Q25803 chain_plain_mark_adds_member` | \|> step that adds a member (head or mid-chain) | error | 2 THIR | 15.3 | row |
@@ -144,7 +149,7 @@
 | `Q26414 dft_window_missing` | dft with no window: | error | 2 THIR | 34.7 | row |
 | `Q26415 dft_norm_missing` | `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct_density`) | error | 2 THIR | 34.7 | row |
 | `Q26416 filter_sections_mismatch` | the product of the `sections([..])` elements is not the bound transfer function `H`, or an element has order above 2 or another domain or `ts` (decision N14-Q180) | error | 2 THIR | 34.3 | row |
-| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither `reset_on` nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
+| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
 | `Q26701 module_cycle` | `use` cycle between local modules | error | 2 THIR | 16.1 | row |
@@ -160,14 +165,15 @@
 | `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | error | 2 THIR | 14.3, 27.5 | row |
 | `Q27205 decision_anytime_diverges_after_missing` | contract-free anytime fn without diverges_after while the policy entry is unset | error | 2 THIR | 15.6, 27.5 | row |
 | `Q27206 decision_debounce_rounding_missing` | debounce duration not a whole number of store periods and no rounding written | error | 2 THIR | 10.2 | row |
-| `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via hw \| mean | error | 2 THIR | 12.2 | row |
-| `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no ready via | error | 2 THIR | 12.3 | row |
-| `Q27209 decision_part_mode_missing` | part with a mode register and no mode on its sensor line | error | 2 THIR | 12.3 | row |
+| `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via: .hw \| .mean | error | 2 THIR | 12.2 | row |
+| `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no `ready:` | error | 2 THIR | 12.3 | row |
+| `Q27209 decision_part_mode_missing` | part with a mode register and no `mode:` on its take | error | 2 THIR | 12.3 | row |
 | `Q27210 decision_store_strategy_missing` | persistent layout with two legal store strategies and none written | error | 2 THIR | 25 | row |
 | `Q27211 decision_hyst_trip_tolerance_missing` | hyst storing a bounded value without trip_within | error | 2 THIR | 10.2 | row |
-| `Q27212 part_mode_not_legal` | sensor line names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
-| `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on_invalid`; write `on_invalid <mode>`, or `on_invalid defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
+| `Q27212 part_mode_not_legal` | part take names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
+| `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on .invalid`; write `on .invalid -> <mode>`, or `on .invalid -> defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
 | `Q27214 cal_field_unsourced` | calibration field `<f>` has no source; write `from measure(<step>, map: .., neutral: <v>)` or `from external("<who>")` | report (error under `--release`) | 2 THIR | 25.1 | row |
+| `Q27215 decision_nvm_policy_missing` | take of a part with `persist` configuration fields and no `nvm:` argument; write `nvm: verify` or `nvm: program(max: n)` | error | 2 THIR | 12.3 | row |
 | `Q27302 setting_range_missing` | stored tunable field with no `where` range | error | 2 THIR | 25 | row |
 | `Q27303 claim_cal_dependent` | claim `<c>` holds for only part of the declared interval of calibration field `<f>` | error | 2 THIR | 25 | B |
 | `Q28001 pointer_cross_space_assign` | cross-space pointer assignment | error | 2 THIR | 24.1 | row |

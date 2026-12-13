@@ -73,6 +73,7 @@ Layers are derived in [14.2](14_2_dependency_dag_and_layers.md); the IC column n
 | `regolith-lti` | `Tf<S>`, `Tf<Z>`, `Ss` with band entries, discretisation, Routh-Hurwitz, Jury, Kharitonov and edge-theorem certificates, the closed-loop certificate, the `Certificate` type, the transform definitions, the interval DFT, `discrete_plant` (the K4 galena view) | IC-LTI | T13 | 0.1 |
 | `regolith-network` | kind-typed MNA, exact `net.tf(a, b)`, PWL regions under a cap (the one home of PWL regions), DC solve, trapezoidal stepping for producers | IC-NET | T14 | 0.1 |
 | `regolith-checkers` | interval solve, Riccati residual, outward Cholesky, fit recheck (K5 E1), the `Checker` trait and `Verification`; Krawczyk and root isolation at v0.5 | IC-CHECK | T11b | 0.1 |
+| `regolith-solve` | deterministic `F64` cores shared by the simulator and the producer packs: matrix exponential, dense solve, fixed-step integrators (classical Runge-Kutta), a Newton skeleton, the exact-discretization stepper; pure Rust, fixed operation order, no fused multiply-add, no platform `libm`; nothing here reaches a proof (lithos 4.2; decision N14-L363) | IC-SOLVE | with T24 (no task of its own yet) | 0.1 |
 | `regolith-tir` | name resolution, the typed IR over the type spine, `use` resolution and freshness, noise-symbol creation | IC-TIR | T10 | 0.1 |
 | `regolith-sched` | SRP ceilings, response-time analysis bounded by the deadline, data age, the stack bound | IC-SCHED | T32 | 0.1 |
 | `regolith-query` | the total `select` engine, `any_of`, `explain` | IC-QUERY | T32 | 0.1 |
@@ -115,8 +116,8 @@ Producer packs (IP-2). Each pack is one binary implementing the producer protoco
 |---|---|---|---|---|---|
 | `feldspar-stats` | `feldspar.stats.fit` (`Fit@1` with serials, spent, covered box, for `lithos identify`) | every product's `identify` | v0 (0.1) | MIT | T29 |
 | `feldspar-net` | `feldspar.network.dc_op`, `feldspar.network.ac_result` (cuprite), `feldspar.network.op_point` (fluorite `NetworkOp@1`), `sim.transient` (cuprite SPICE `trace`) | cuprite, fluorite | v0 (`dc_op`, `ac_result` 0.1; `op_point` 0.2); `sim.transient` v0.5 | MIT | T29, T36 |
-| `feldspar-cad` | `feldspar.cad.step` (`Body@1`: STEP read, face table with probe points, surface ids) | hematite | v0 (0.2) | MIT binary dynamically linking OCCT (LGPL-2.1) | T35 |
-| `feldspar-mech` | `feldspar.mech.mass_props` (`MassProps@1`), `feldspar.mech.eom` (`Dynamics@1` from an assembly, graded `model_derived`) | hematite | v0 (0.2) | MIT; OCCT or Manifold | T35 |
+| `feldspar-cad` | `feldspar.cad.step` (`Body@1`: STEP read, face table with probe points, surface ids) | hematite | v0 (0.2) | MIT; may not link or ship OCCT (LGPL-2.1; 14.7.1, owner decision N14-L383); its geometry kernel is open | T35 |
+| `feldspar-mech` | `feldspar.mech.mass_props` (`MassProps@1`), `feldspar.mech.eom` (`Dynamics@1` from an assembly, graded `model_derived`) | hematite | v0 (0.2) | MIT; neither OCCT (LGPL-2.1) nor Manifold (Apache-2.0 only) may be linked (14.7.1, owner decision N14-L383); its geometry kernel is open | T35 |
 | `feldspar-fea` | `feldspar.fea.linear_static` (`FeaResult@1`, graded), `feldspar.fea_lite` (v0.5) | hematite | v0 (0.2) | MIT; CalculiX and Code_Aster run as separate processes, never linked | T35 |
 | `feldspar-tol` | `feldspar.tol.monte_carlo` (`TolResult@1`) | hematite | v0.5 (0.3) | MIT | T35 |
 | `feldspar-alloc` | `feldspar.alloc.choose`, `feldspar.alloc.tolerances` (`Allocation@1`) | hematite | v0.5 (0.3) | MIT | T35 |

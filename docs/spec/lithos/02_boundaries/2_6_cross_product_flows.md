@@ -23,8 +23,7 @@ carry interface: Interface role value {
     btn0: in bool io_standard lvcmos33,
     tx: out bool io_standard lvcmos33,
     rx: in bool io_standard lvcmos33,
-    source "fpga ICD r1",
-}
+} source "fpga ICD r1";
 ```
 
 ```quartzite
@@ -38,42 +37,42 @@ The MCU is a separate chip, so it reaches the FPGA's map through a bridge in the
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
-| 1 | cuprite | fluorite | `temp_assumed.<part>` rows (`Obligation@1`, text `temp(<part>) <= <limit>`; `bounds`: `limit`, `heat` per `power_mode` computed by cuprite at `limit.hi`, `ambient` inlined, `board_heat` per `power_mode`, `ref`, `theta_jp` when `ref: .junction`; `named_carries: []`) | K1, K8, K61 | hi |
+| 1 | cuprite | fluorite | `part_temp.<part>` rows (`Obligation@1`, text `temp(<part>) <= <limit>`; `bounds`: `limit`, `heat` per `power_mode` computed by cuprite at `limit.hi`, `ambient` inlined, `board_heat` per `power_mode`, `ref`, `theta_jp` when `ref: .junction`; `named_carries: []`) | K1, K8, K61 | hi |
 | 2 | cuprite | fluorite | `drive_limit.<port>` rows (`Obligation@1`, `shaft_power(<port>) <= <limit>`) when a motor port drives a pump | K61 | hi |
 | 3 | hematite | fluorite | `conductances` (`Conductances@1`: per `heat_path` `g`, `bound`, `nodes`, `from`, `to`, `hypotheses`, `origin`, `contact_origins`); `computed_from` = `[cuprite:<board>@<rev>.board_mech]` when a `conduct(pcb, ..)` reads `k_z` | K44, K62 | hv |
 | 4 | hematite | fluorite | `mass_props` (`MassProps@1`, `c` for capacitance); `computed_from = [<body>]` | K41, K62 | hv |
 | 5 | hematite | fluorite | `part_temp.<part>` rows (`Obligation@1`, `temp(<part>) within <lo>..=<hi>`, `bounds: {limit}`) | K45 | hi |
-| 6 | fluorite | -- | a `demand` with `cool:` rows over the imported `temp_assumed` set and `hold:` rows over the `part_temp` nodes, refined by a `thermal` net; the slots type-check `W` and `W/K` at the `use` site; `boundary.temp_amb` must cover every `bounds.ambient` (`F51103 ambient_uncovered`); a single-cycle flownet solves inline, a parallel one requests `network_op` | K67, K70, K71 | -- |
-| 7 | fluorite | cuprite | `Proof@1 thermal_intent` per row, id `fluorite:<system>.proof.thermal_intent.temp_assumed.<part>`; refuted `C53904 thermal_intent_refuted`, absent `C53905 thermal_intent_unproved` | K1, K3, K60, K61 | hp |
+| 6 | fluorite | -- | a `demand` with `cool:` rows over the imported `part_temp` set and `hold:` rows over the `part_temp` nodes, refined by a `thermal` net; the slots type-check `W` and `W/K` at the `use` site; `boundary.temp_amb` must cover every `bounds.ambient` (`F51103 ambient_uncovered`); a single-cycle flownet solves inline, a parallel one requests `network_op` | K67, K70, K71 | -- |
+| 7 | fluorite | cuprite | `Proof@1 thermal_intent` per row, id `fluorite:<system>.proof.thermal_intent.part_temp.<part>`; refuted `C53904 thermal_intent_refuted`, absent `C53905 thermal_intent_unproved` | K1, K3, K60, K61 | hp |
 | 8 | fluorite | hematite | `Proof@1 thermal_intent` per `part_temp` row; refuted `H52401 part_temp_refuted`, absent `H52402 part_temp_unproved` | K45, K62 | hp |
 | 9 | fluorite | hematite | `thermal_result` (`ThermalResult@1`, views only; a hematite proof position or `evidence` clause reading it is `H51101 fea_in_proof`) | K62, K63 | hv |
 | 10 | lithos CLI | -- | joins each proof with its row; a changed `heat`, `limit` or `ambient` republishes the row with a new `expr_hash`, and the same `check` re-derives its proof (K33) | K32, K61 | -- |
 
 ```cuprite
-temp_assumed q: 100degC source "FET pad limit, authored";     // one row per q[0..5]
-temp_assumed drv: 105degC source "driver pad limit, authored";
+require part_temp q: <= 100degC source "FET pad limit, authored";     // one row per q[0..5]
+require part_temp drv: <= 105degC source "driver pad limit, authored";
 ```
 
 ```hematite
-part_temp base: -40degC..=85degC proved_by fluorite:esc_cooling at assumed source "enclosure ICD r1";
+require part_temp base: -40degC..=85degC proved_by fluorite:esc_cooling at assumed source "enclosure ICD r1";
 carry conductances: Conductances role value { q0_to_base: q0_to_base.conductance(), }   // .. one field per heat_path
 ```
 
 ```fluorite
-use cuprite:esc_a@r1.temp_assumed as ta;
+use cuprite:esc_a@r1.part_temp as ta;
 use hematite:esc_box.conductances as k_mech;
 use hematite:esc_box.part_temp as pt;
 
 system esc_cooling {
     demand keep_cool: Demand over boundary.states {
-        cool: ta[q] at tab;                          // proves cuprite:esc_a.temp_assumed.q[0] .. q[5]
+        cool: ta[q] at tab;                          // proves cuprite:esc_a.part_temp.q[0] .. q[5]
         hold: pt.base at [k_mech.q0_to_base.nodes];  // proves hematite:esc_box.part_temp.base
         sink: boundary.temp_amb;
     }
 }
 ```
 
-Cuprite never reads `thermal_result` or a proof; the CANON K36 graph has no edge from fluorite into any cuprite value, so the loop is cut by the `temp_assumed` intent. When the net cannot hold the load at the cuprite assumption the refusal is `C53904 thermal_intent_refuted` with its fix on the cuprite side (raise `limit` and accept the larger loss, or lower the part's power state). A `bound: .upper` conductance in the path leaves the row `unproved: conductance_upper(<edge>)` (`F51406 conductance_not_lower`, report). No product iterates electro-thermally inline.
+Cuprite never reads `thermal_result` or a proof; the CANON K36 graph has no edge from fluorite into any cuprite value, so the loop is cut by the `part_temp` intent. When the net cannot hold the load at the cuprite assumption the refusal is `C53904 thermal_intent_refuted` with its fix on the cuprite side (raise `limit` and accept the larger loss, or lower the part's power state). A `bound: .upper` conductance in the path leaves the row `unproved: conductance_upper(<edge>)` (`F51406 conductance_not_lower`, report). No product iterates electro-thermally inline.
 
 ### Flow 3: control gains from a plant model
 

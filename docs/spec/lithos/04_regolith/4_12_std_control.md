@@ -2,7 +2,7 @@ Up: [4. regolith](README.md) | Prev: [4.11 The diagnostic registry](4_11_diagnos
 
 ## 4.12 `std.control` specification
 
-CANON K28 places the specification of the control primitives here; quartzite ships the implementation in its std (quartzite s34.0); galena ships none (galena 6.4 rule R5). The specification is the package `packages/std.control`: regolith-checked source holding the types, the update laws below as total functions over exact values, and their lifecycle defaults. An implementation conforms when, on every step, it computes the law below in the order stated; the conformance corpus holds the implementation against this package by the CANON K19 compare modes (fixed point `bitexact`; `f32` as below).
+CANON K28 places the specification of the control primitives here; galena ships none (galena 6.4 rule R5). The specification is the package `packages/std.control`: regolith-checked source holding the types, the update laws below as total functions over exact values, and their lifecycle defaults. **The package is the single source (decision N14-L364).** Quartzite does not keep a second implementation beside it: the device code is the lowering of this package's laws (quartzite s34.0), the kernel evaluates the same law text for proofs and constants, and the conformance corpus tests the lowering against the kernel evaluation of the law by the CANON K19 compare modes (fixed point `bitexact`; `f32` as below), not the agreement of two hand-written texts. A lowering conforms when, on every step, it computes the law below in the order stated.
 
 ### Types
 
@@ -65,3 +65,17 @@ State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down 
 v0: every type and law above, in quartzite std. Producers that compute gains (`lqr`, `lqe`, `invariant_set`) are the `feldspar-lti` pack, v0.5 (quartzite s34.0); in v0 gains are authored consts checked by the total certificates of 4.9.
 
 **Saturation face (decision N14-L342).** `SatFace` carries `applied: U`, the value the actuator took after its own limit; `u_applied` reads it, and the back-calculation term is `k_aw * (applied - u)`, so its sign is right when a stage after the controller saturates. `clamp` freezes the integrator in the saturating direction and needs no `sat` store mode on the same binding.
+
+### The other law packages: `std.math`, `std.linalg`, `std.dsp` (decision N14-L364)
+
+The same rule holds for the three other law packages the product specifications name: each is one package of law source under `packages/`, the single source its users lower, with no second implementation. This section fixes what every law in them must be and what each package holds. Their member-by-member law listings (the counterpart of the `pid` listing above) are not written in this edition; until they are, a member is specified by the product section cited for it, and the absence is an open item, not a licence to implement from memory.
+
+**What a law is.** A function in the const language this package is written in, restricted so that the kernel can evaluate it and a product can lower it: total (every loop bound is a shape or a constant; no recursion; no allocation); pure, or with its state passed explicitly (as `PidState` is); generic over its element type; and with a rounding word and a range word on every narrowing, so the law text fixes each rounding. The numeric rules above (exact products in a widened type, one narrowing per assignment, the `f32` compare modes, `ts` from the run line) bind every law of every package.
+
+| Package | Types | Holds | Specified today in |
+|---|---|---|---|
+| `std.math` | scalars: `fixed`, `f32`, `f64` | the device elementary functions, each with a domain obligation proved at the call (quartzite s09). Because no library that requires a notice may be linked into user firmware (lithos 14.7.1 item 3), these laws, not a target `libm`, are where device elementary functions come from; how each law's error bound is established against the 4.7 member of the same name is not written yet (open) | quartzite s09 |
+| `std.linalg` | `vec<N, T>`, `mat<R, C, T>` and the structure words of quartzite s14 | products, solves and decompositions over fixed shapes; the shape and structure are what the compiler specialises (decision N14-L344) | quartzite s14 |
+| `std.dsp` | `tf<z, ..>`, section lists | filter realisations and the functions over them (`pair_sections`, the frequency transforms) | quartzite s34.3, s34.7 |
+
+Tier: as the citing quartzite sections state. A law added to any of the four packages meets the kernel contract of [lithos 10.5](../10_tools/10_5_feldspar.md) (Admission rule).

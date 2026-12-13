@@ -1,6 +1,6 @@
 ## 26. Security
 
-- `Untrusted<T>` for anything from outside (`Q28501 untrusted_used_unparsed`): `parse` yields `Unverified<T>`; `verify(sig, key)` yields `T` (`Q48509 unverified_used`). `syscall fn` parameters are untrusted and the function is `no_trap`; `UserSlice<T>` reads are untrusted on every access (TOCTOU is a type: a validated value is a copy, section 4.2). [I-75]
+- `Untrusted<T>` for anything from outside (`Q28501 untrusted_used_unparsed`): `parse` yields `Unverified<T>`; `verify(sig, key)` yields `T` (`Q48509 unverified_used`). `inside syscall` fn parameters are untrusted and the function is `no_trap`; `UserSlice<T>` reads are untrusted on every access (TOCTOU is a type: a validated value is a copy, section 4.2). [I-75]
 - `secret T`: no branch, index, `==`, trap or division on it; only profile constant-time operations (`Q48501 secret_branch`, `Q48502 secret_index`, `Q48503 secret_equality`, `Q48504 secret_trap`, `Q48505 secret_division` and `Q48506 secret_non_ct_op`); no copy out of secret storage (`Q48508 secret_copied_out`); `ct_eq ct_select declassify`; wiped on scope exit by a store the optimizer cannot remove (the emitter marks it; the binary verifier checks it is present); `#[place(secret)]` wiped by startup and `on_panic`. Source discipline plus a post-link checker; the report says so. [I-76, I-77]
 - `hbool` (wide-distance encoding) and `hardened if` only on `hbool` (`Q28502 hardened_if_on_bool`); `debug_lock` exact-match decode; `load_secret` dominated by `DebugLocked` (`Q48507 secret_load_not_debug_locked`).
 - Hardening: inserted after optimization (LIR), laundered through opaque asm at emission, verified on the binary (N independent checks, K instructions apart). A property the optimizer may destroy is inserted after it, made opaque to it, and verified on the binary.
@@ -12,12 +12,12 @@
 Rust: `let reg = &NVIC.iser[irq as usize / 32];   // irq from the client`
 Quartzite:
 ```quartzite
-syscall fn irq_control(irq: Untrusted<u16>) -> void!UsageError {
+fn irq_control(irq: Untrusted<u16>) -> void!UsageError inside syscall {
     let irq = irq.parse(int<0..=nvic.max_irq>) orelse return error.UsageError;
     nvic.iser[irq / 32].set(irq % 32);
 }
 ```
-Why: the unchecked spelling does not exist inside a `syscall fn`.
+Why: the unchecked spelling does not exist inside a `inside syscall` fn.
 
 **B26.2 -- `memcmp` on the MAC.** [I-76] Coda Hale, "A lesson in timing attacks".
 

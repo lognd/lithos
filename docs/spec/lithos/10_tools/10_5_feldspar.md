@@ -15,8 +15,8 @@ feldspar is the math: application-level solvers the language kernels call as pro
 | `feldspar-lti` | design and analysis of linear systems: LQR, LQE, filters, discretization, frequency response, eigenvalue and Riccati solves, P solves of stability certificates | `gains.*`, `lyapunov`, `roots`, `filter_coeffs` | `proved` for a stability or margin claim the kernel rechecks by interval enclosure, else `model_derived` | v0.5 [0.3] |
 | `feldspar-linalg` | svd, qr, Schur, condition numbers and bounded pseudo-inverses over regolith quantities (quartzite s09) | condition certificates (`cond(A) <= k`), pseudo-inverse bounds | `proved` where the kernel rechecks an outward-rounded residual certificate, else `model_derived` | v0.5 [0.3] |
 | `feldspar-sym` | heuristic symbolic search: root isolation, solving, simplification search, closed-form derivation by search, code generation (10.4) | `roots`, `generated_source`, rewritten expressions with checkers | `proved` where the kernel rechecks by canonical comparison or interval refutation, else `model_derived` | later |
-| `feldspar-cad` | STEP read of a file that holds exactly one closed solid (the declared envelope of `feldspar.cad.step`: an assembly structure, several solids or an open shell is `P00101 producer_input_unsupported`, hematite 3.4), face table with probe points, surface ids (OCCT, dynamically linked) | `Body@1` | `model_derived`, never `proved` | v0 [0.2] |
-| `feldspar-mech` | mass properties and equations of motion of an assembly (OCCT or Manifold) | `MassProps@1`, `Dynamics@1` | `model_derived`, never `proved` | v0 [0.2] |
+| `feldspar-cad` | STEP read of a file that holds exactly one closed solid (the declared envelope of `feldspar.cad.step`: an assembly structure, several solids or an open shell is `P00101 producer_input_unsupported`, hematite 3.4), face table with probe points, surface ids (no geometry kernel in this edition: OCCT, LGPL-2.1, may not be linked or shipped, lithos 14.7.1, owner decision N14-L383) | `Body@1` | `model_derived`, never `proved` | v0 [0.2] |
+| `feldspar-mech` | mass properties and equations of motion of an assembly (geometry kernel open: OCCT and Manifold are both excluded, lithos 14.7.1) | `MassProps@1`, `Dynamics@1` | `model_derived`, never `proved` | v0 [0.2] |
 | `feldspar-fea` | linear static finite elements (CalculiX or Code_Aster as a separate process); `fea_lite` at v0.5 | `FeaResult@1` | `model_derived`, never `proved` (hematite 11) | v0 [0.2] |
 | `feldspar-tol`, `feldspar-alloc` | tolerance Monte Carlo; tolerance and part allocation | `TolResult@1`, `Allocation@1` | `simulated` (tol), `model_derived` (alloc) | v0.5 [0.3] |
 | `feldspar-media`, `feldspar-trace` | fluid property envelopes (CoolProp); hydraulic (method of characteristics) and thermal (RC) transients | `PropertyEnvelope@1`, `Trace@1` | `model_derived` (media), `simulated` (trace), never `proved` | v0 [0.2] |
@@ -25,6 +25,21 @@ feldspar is the math: application-level solvers the language kernels call as pro
 Each producer id is answered by exactly one pack; the id-to-pack table is lithos 14.1 (IP-2). The pack name `feldspar-fe` of older text is retired (its jobs are `feldspar-cad`, `feldspar-mech` and `feldspar-fea`).
 
 The `max_posture` column is the highest posture a claim over the pack's carry may carry. The checkers and `max_posture` of the test-level engines (emulation, FEA, CFD, BMC) are [lithos 11](../11_testing/README.md). A feldspar pack is installed separately from the toolchain and pinned in the `[engines]` section of `lithos.lock` like any engine (10.2, Engines). Non-math producers in the same position (part picker, PCB layout extractor) are also external packs; they emit `part_pick`, `pcb_extract` and similar and are likewise checked, and until one has an id in the closed set of 10.2 (Engines) it runs only as an `[adapters.<id>]` entry (pinned `binary` and `parser`, posture at most `attested(..)`); an external pack run any other way is `P00205 adapter_undeclared` (fails closed; decision N14-L228).
+
+**Admission rule (decision N14-L363).** A new piece of mathematics enters the family in exactly one of three forms, chosen in this order, and meets every clause of its column before it ships. (1) It runs on the device or on fabric: a law in a `std` package (lithos 4.12). (2) Its specification fixes one exact output in a bounded step count: an inline kernel routine, and a pinned profile member if it must round (4.7; a profile bump). (3) Otherwise: a producer in a pack, with a certificate checker where a cheap exact or interval check of its answer exists (`proved`), a consistency check where only a necessary condition exists (`model_derived`), or an adapter for a closed external tool (`attested`). A float core that both the simulator and a pack need lives in `regolith-solve`, because the simulator may not link a pack (14.2.3 rule R-e).
+
+| Clause | Law (device) | Inline routine or profile member | Producer |
+|---|---|---|---|
+| interface | a const-language signature with units, shapes and ranges; state explicit | a Rust function over the scalar traits, in an `IC-*` contract | a producer record (request, checker, `max_posture`, reproduction tolerance); canonical request |
+| totality | static loop bounds; no heap | step count bounded before evaluation; fuel where input-sized | a time limit; failure is a carry with `status: failed` |
+| determinism | operation order is the text; no fused multiply-add; rounding words written | byte-identical on both gated hosts | double run identical, or within the declared tolerance |
+| error bound | every rounding is a source; domain obligations on partial functions | exact, or an outward enclosure marked `conservative` | stated by its checker class; never self-declared |
+| check | containment of the device result in the kernel evaluation; host against target | golden vectors on two hosts; a parity oracle | certificate, consistency or attestation |
+| failure | typed | a refusal with a registered code | `P00101 producer_input_unsupported` outside its envelope |
+| licence | MIT-0 once copied into output; no dependency (14.7.3) | MIT; dependencies from the 14.7.3 list only | MIT binary; anything else only as a test-only oracle or an external process the user installs |
+| versioning | package version in the manifest digest | profile version in every `request_hash` | exact version and `engine_hash` in the carry |
+
+Linear, quadratic and semidefinite programs have no pack in this edition. The proposed home is a pack `feldspar-opt`; whether it exists, or the programs fold into `feldspar-lti`, is an open owner question, and no producer id is registered for them.
 
 ## Producer protocol
 
@@ -74,7 +89,7 @@ The response is one `Fit@1` carry at `cuprite:esc_a.drive_a.fit` with `serials: 
 | a single-clock BMC or k-induction engine | a multiclock design | [galena](../../galena/README.md) |
 | a load-flow or short-circuit producer | an unbalanced IT network it cannot model | [cuprite 7.9](../../cuprite/7_9_facility_power.md) |
 | place and route, PLL search | a device, package or constraint its flow does not support | [galena 6.9](../../galena/6_9_build_report_and_ledger.md) |
-| a geometry backend (OCCT, Manifold) | a body or operation outside its kernel's exact support | [hematite](../../hematite/README.md) |
+| a geometry backend (none named in this edition, lithos 14.7.1) | a body or operation outside its kernel's exact support | [hematite](../../hematite/README.md) |
 
 **Optional packages.** None ships in the core install, and no language depends on one; a claim that needs a missing package stays unproved (`missing_evidence`, or the fluorite 3.8 reason for an event), with the missing producer named in the ledger note.
 

@@ -3,16 +3,16 @@
 (Part 1: `FLUORITE_SPEC.md`, sections 0-4. Part 2: `FLUORITE_SPEC_part2.md`, sections 5-8.)
 
 ## 9. Scope cut: v0, v0.5, later
-Criterion: a feature ships only when a realistic example closes every claim at the grade its leaves earn (2.10) with every counted waiver listed; examples 8.0 (authored limit), 8.1 (liquid; six counted waivers, one per `.assumed` fixture row read, 2.10) do in v0, and 8.2 (air-side, thermal only; one counted waiver, `thermally_isolated`) closes every claim with a verdict: on the areas the hematite body has it refutes the six FET rows and `mcu` and proves `drv` and `pt.pad`, and its 1.5 W edit row proves every row (decision N14-F58). Their proved rows print `proved [assumed: authored]` (8.2: `proved [assumed: authored, waiver]`; the 8.1 rows of 2.9's list `proved(bound) [..]`): the film bands, exchanger records and valve coefficients are author-typed facts. The counts are per system against the workspace ceiling `[policy] waivers` (lithos 10.2); a `Meter` `kind` word counts nothing (2.10).
+Criterion: a feature ships only when a realistic example closes every claim at the grade its leaves earn (2.10) with every counted waiver listed; examples 8.0 (authored limit), 8.0b (the smallest liquid loop; two counted waivers), 8.1 (liquid; six counted waivers, one per `.assumed` fixture row read, 2.10) and 8.2b (air-side, thermal only, a fan-speed axis; one counted waiver, `thermally_isolated`) do in v0 with every row proved. 8.2 is the same file without the fan and is kept as the negative case: on the areas the hematite body has it refutes the six FET rows and `mcu` and proves `drv` and `pt.pad` (decision N14-F58). Their proved rows print `proved grade=assumed [authored]` (8.2 and 8.2b: `proved grade=assumed [authored, waiver]`; the 8.1 rows of 2.9's list `proved(bound) [..]`): the film bands, exchanger records and valve coefficients are author-typed facts. The counts are per system against the file's `policy { waivers: }` where written and the workspace ceiling `[policy] waivers` (2.9, lithos 10.2); a `Meter` `kind` word counts nothing (2.10).
 | v0 | v0.5 | later |
 |---|---|---|
 | single-phase incompressible liquid flownets; one medium per subnet; derived nodes; parallel lists and junctions; `Tank` datum | gas media under the low-Mach hypothesis (`F50304 mach_exceeds_incompressible`): `Fan` (band in Pa against flow), `Duct`, `Grille`, `Filter`, a finned `Exchanger` against air, open systems between two `Tank` boundaries, air density from altitude | two-phase laws and refrigerant cycles (the phase lattice is complete in v0) |
 | `demand` and `refines` (box inclusion), every row of 3.1 | psychrometrics and moist air (`F50901 moist_air_pressure_missing`) | CFD as a claim source: never |
-| phase kinds as refusals | the `airflow` hypothesis on `convect`/`g` verified by the gas flownet | an inline solver for monotone parallel networks |
+| phase kinds as refusals | the `airflow` hypothesis on `convect`, `g` and `r` (v0: a sourced `boundary` axis, 2.4, 8.2b) verified by the gas flownet | an inline solver for monotone parallel networks |
 | property envelopes with pinned formulation and implementation; `Result` propagation | `electrothermal_op` producer (coupled electro-thermal operating point at `fluorite:<system>.electrothermal_op`, the board named in its request, CANON K67; cuprite never reads it) | equations-first authoring: never |
 | pipes (Colebrook, fittings, `regime: .worst_case`), valves (Cv/Kv, sizing, choked), `CheckValve`, pumps (bands, `sizing`, NPSH, speed axis with affinity), `Exchanger`, `Exchanger2`, `Mixer`, `Meter` | `lithos view inspect` as a release gate (`F52101 demand_uninspectable`); in v0 a note | automatic vents and automatic balancing: never |
 | single-cycle operating point inline; parallel lists by `network_op` (`estimated`) | a spreading-resistance edge (a hematite record fluorite reads as `bound: .lower`); the Krawczyk certificate of `network_op` | a time-averaged `cool` over a mission profile (needs quartzite residency carries) |
-| thermal nets with junctions (interval solve, merge hull, box widening), `g`, `convect`, `radiate` edges, internal `node`s, `theta_jp` edges | `holds_for` bounds on junction nets inline (needs a verified matrix-exponential enclosure); until then `trace` | -- |
+| thermal nets with junctions (interval solve, merge hull, box widening), `g`, `r`, `convect`, `radiate` edges, internal `node`s, `theta_jp` edges | `holds_for` bounds on junction nets inline (needs a verified matrix-exponential enclosure); until then `trace` | -- |
 | states with `holds_for` (series chains), speed axis, events with the valve-closure conservative law (the pump-trip law proves no event), `trace` otherwise | hardened transient producers: column-separation detection in the MOC producer | -- |
 | carries of 6.1; `Dynamics@1` for pumps; `Fit@1` via `lithos identify`; `speed_sync` | `bench_procedure` with gauge calibration rows (with hematite's `inspection_plan`) | -- |
 | named liquid sink temperatures (`boundary.sinks`) with `heat_gain` (on the elements of a cold loop and in a `node` record of a cold thermal net, 3.3) and `sink_capacity`; `view` and `absorbed_flux` on radiation; `table(..)` media with slope bounds; the coupling rule and `lumped(<node>)`; the authored `hold` row | rated element package rows (`std.pipes`, `std.valves`) whose `rating` carries the `hard_limit` flag, with guaranteed property bounds (`std.media` `bounds` rows read as package rows, so a property-reading row can grade `proved`; CUT-FL-5); a liquid pressure or flow boundary (a mains supply, once-through flow); `exits_by quartzite:<program>` on a `holds_for` state: a `state_exit` obligation whose proof bounds the dwell; a fit of a geometry-only edge on one serial; an importer for one incumbent loop-model format | thermal mass credited against a repeating duty cycle (with the time-averaged `cool`) |
@@ -27,7 +27,7 @@ Test-only artifacts; any GPL tool runs as a separate process in a separate test 
 | `fluids` by Caleb Bell (MIT) [A] https://github.com/CalebBell/fluids | Colebrook friction factor over a Re x roughness grid inside the interval result; K factors of `std.fittings` rows against its tables where the row's source is the same handbook | inclusion; a disagreement names the row |
 | pandapipes (BSD) [A] https://github.com/e2nIEE/pandapipes | steady loop dp and flow of 8.1 with point parameters: the point solution lies inside fluorite's operating-point enclosure | inclusion at `wc`, 20 random parameter points |
 | OpenModelica with the Modelica Standard Library Fluid package (separate GPL/OSMC-PL test artifact) [A] https://github.com/OpenModelica/OpenModelica | the 8.1 loop as a Modelica model: steady dp, flow and temperatures inside the enclosures; a pump-trip transient against the `trace` producer within the request's `grid_tol`; a 2-node against 20-node pipe run as the `F50605 trace_discretisation_unconverged` regression | inclusion; `F50605 trace_discretisation_unconverged` fires on the 2-node run |
-| hand calculations (section 8) | every printed number and every edit-row result of 8.0 to 8.5; every `convect` and `radiate` `area` that has an `of:` against the `MassProps@1.surface` entry it names, and each `F51409 area_exceeds_surface` edit row (decision N14-F62) | the kernel enclosure contains the hand value and is no wider than the printed outward rounding plus one ulp of the profile; the area check refuses exactly the listed rows |
+| hand calculations (section 8) | every printed number and every edit-row result of 8.0 to 8.5 (8.0b and 8.2b included); every `convect` and `radiate` `area` that has an `of:` against the `MassProps@1.surface` entry it names, and each `F51409 area_exceeds_surface` edit row (decision N14-F62) | the kernel enclosure contains the hand value and is no wider than the printed outward rounding plus one ulp of the profile; the area check refuses exactly the listed rows |
 | Joukowsky and Michaud textbook forms [C] (Wylie and Streeter, Fluid Transients; vetted against the window-law steps of 3.8) | the window law at fast closure equals `rho * a * dv`; a slow closure reproduces `2 * rho * L * dv / t` | equality within rounding |
 | IEC 60534-2-1 [B] (paywalled; the parity uses the worked examples published in vendor sizing notes as [C]) | valve sizing, the choked flag and `Re_v` (3.2) for `std.valves` rows; the `N1`, `N2`, `N4` constants against Table 1 in the column of each coefficient kind | the flag flips at the standard's `x_T` and `F_L` condition; `Re_v` matches the vendor worked examples within rounding |
 | epsilon-NTU closed forms [C] (Incropera, Fundamentals of Heat and Mass Transfer, table of effectiveness relations) | `Exchanger`, `Exchanger2` effectiveness for every `arrangement` at 1000 (NTU, C_r) points | equality within rounding |
@@ -185,6 +185,18 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 | F-D114 | the affinity laws are the authored hypothesis `affinity(<pump>)`: a row over a speed axis grades `assumed` (N14-F42) | a cube law nobody measured cannot print bare `proved` |
 | F-D115 | the RC wall-side and running-pump bounds take the entered element's and the pump's `heat_gain.hi`; note words are a closed list; `F50607 speed_sync_refuted` has one template per reason (N14-F43) | kept whole; one reading each |
 | F-D116 | a `trace` sets `marker: simulated` only on a `surge_cases` element and event whose law bound is not proved; no hematite strength row over a `simulated` entry releases; a law bound is proved per event, so a fall bound that reaches vapour pressure at one element leaves every element of both columns of that event unproved (N14-L94, N14-L98, N14-L103) | a trace replaces no entry the law proved; a column in separation sends its rejoin wave through the event's element, so the law bounds neither column; a traced load is not a proof of a wall |
+| F-D117 | 5.1 is a delta over the shared grammar with one restriction table; the local copies of `use`, `source`, `carry` and the value forms are deleted (N14-F63) | the copies had drifted from lithos 3 by staleness; a restriction is now a table row with its rule |
+| F-D118 | the flownet limit row is the family `require <name>: <claim>;`; the head `rule` is retired; `F52009 rule_counterexample` keeps number and slug (N14-F64; amends F-D52) | one claim head in the family; position in the `flownet` carries what the keyword said |
+| F-D119 | the net waiver is the statement `assume(thermally_isolated, nodes: [..], ..);`; `assumed(..)` is a suffix only (N14-F65; amends F-D76, F-D95, F-D103 in spelling) | lithos 3.6: `assume` is the statement, `assumed` the suffix |
+| F-D120 | a `source` after the `}` of a record or element covers the fields that have none; an element body may open with `..<element>` of the same kind (N14-F66) | 8.1 wrote one datasheet string three times per element and two elements twice; 47 `source` clauses become 26 |
+| F-D121 | a state binds its board mode with `case: <alias>.<mode>`; the `cases` clause and the `<alias>: <mode>` key are retired (N14-F67; replaces F-D18) | one binding word in the family; one place per state, so two sources can no longer disagree; every map `cases` could write is one key per state (2.7 checked) |
+| F-D122 | a file may open with `policy { waivers, min_grade, affinity_ratio }`; it tightens and never loosens the workspace `[policy]` (N14-F68) | the count is visible beside the system it bounds; a speed-axis file is self-contained |
+| F-D123 | `Meter` `measures:` is written only where the `kind` row admits more than one quantity; `accuracy:` is the family key (N14-F69) | the kind word already fixes what a pressure gauge reads; one uncertainty key in hematite and fluorite |
+| F-D124 | `r(<band [K/W]> ..)` is the `g` edge written as a resistance, inverted by the kernel with outward rounding; a unit swap is `R25301 kind_mismatch` with the fix-it (N14-F70) | datasheets print K/W; the hand reciprocal with its two rounding directions was the first error a newcomer met |
+| F-D125 | cuprite's part-temperature row is `part_temp`, as hematite's; proof ids use the keyword `part_temp` and the owner prefix on a collision (N14-F72; amends F-D25) | one keyword for one fact in two owners (r3 plan R2); `assumed` leaves the keyword |
+| F-D126 | a `g` or `r` edge may take `valid: { airflow: boundary.<axis> }` (N14-F73) | a heatsink datasheet gives resistance against air speed; section 9 already named the hypothesis on `g` |
+| F-D127 | 8.2 stays as the refuted negative case and 8.2b, the same system with a fan-speed axis, is the example that closes every row; 8.0b is the standalone liquid loop with its workspace files (N14-F74, N14-M236) | the ship criterion needs a closing example; a refuted one teaches the area check |
+| F-D128 | no `delta(..)` and no glued difference unit: a difference literal is plain and takes its kind from the slot or the other operand (owner correction to N14-F71; lithos 3.4) | one spelling of a quantity; the poll misread the marker |
 
 ## 13. Residual risk register
 | # | Risk | Severity if realised | Owner | Watch |
@@ -204,6 +216,7 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 | R13 | the coupling rule is met by a waiver more often than by an edge (hematite publishes no lateral board path) | S2 | hematite / fluorite | `thermally_isolated` count per corpus net; a hematite board-spreading record |
 | R14 | every row that reads a medium property is capped at `estimated` by the envelope, and pressure-boundary rows are admitted at `[policy] min_grade` (no `hard_limit` field in v0); the pressures fluorite exports to hematite carry their leaf grades (6.1, lithos 4.8), which a hematite load case that reads them counts as leaves of the carry (hematite 2.4); a hematite strength row over a `simulated` entry does not release (lithos 2.4.3, decision N14-L94) | S2 | regolith / feldspar / `std.media` | CUT-FL-5 (rated element rows, guaranteed `bounds` rows); share of liquid rows above `estimated` on the corpus |
 | R15 | the `heat_gain` of a cold net or loop is an authored bound nobody measures in v0, and the latent heat of condensation is outside it unless its source says so | S2 (a sub-ambient hold signed on an optimistic insulation figure) | fluorite-thermal / author | `condensation_unchecked` counts per corpus net; v0.5 psychrometrics; a `bench(loop_article)` fit of the gain |
+| R16 | the fan of 8.2b is a sourced `airflow` axis that nothing in v0 computes or monitors; with the fan stopped the design is the refuted 8.2 | S2 | fluorite / quartzite | the v0.5 gas flownet; a tach or stall obligation on the axis for quartzite to prove |
 
 ---
 
@@ -240,7 +253,7 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 
 ## Appendix B. Glossary
 - `demand`: what the system must do; a `flownet` or `thermal` net `refines` it.
-- `cool`: keep these parts at or under the temperature cuprite assumed when it computed their dissipation.
+- `cool`: keep these parts at or under the limit of their cuprite `part_temp` rows, the temperature cuprite computed their dissipation at.
 - `hold`: keep these nodes inside a temperature bound: an authored `<= <limit>` or band (no import, 8.0), or the band of an imported hematite `part_temp` row.
 - `sink`: the temperature the heat ends up at (outside air, a secondary loop); not a heatsink part.
 - `flownet`: a closed hydraulic chain from a `Tank` back to itself.
@@ -249,7 +262,7 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 - `passage`: the wetted length and flow area of an element, used by the surge laws.
 - `sizing`: a pump with no part yet, stated by the head and flow it must deliver.
 - `rise`: the elevation change across an element, inlet to outlet.
-- `ua`: an exchanger's overall conductance, the two-stream U times A, in `[W/K]`, written with the flow range it holds over; fouling lowers it.
+- `ua` (UA): how many watts an exchanger passes per kelvin between its two sides: the overall heat-transfer coefficient U times the area A, in `[W/K]`, taken from the datasheet with the flow range it holds over; fouling lowers it. A radiator rated "100 W at 10 K water-to-air" has a `ua` near 10 W/K.
 - `fouling`: the thermal resistance deposits add to a heat-transfer surface, in `[m^2*K/W]`; it grows over service life.
 - `cv`, `kv`: valve flow coefficients (US gallons per minute at 1 psi; cubic metres per hour at 1 bar); different kinds, converted only by `.to(Kv)`.
 - `fl`, `xt`: valve pressure-recovery and pressure-differential-ratio factors (IEC 60534) used for the choked-flow flag.
@@ -258,14 +271,17 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 - `characteristic`: how a valve's flow coefficient varies with opening (`.linear`, `.equal_percentage`).
 - `rangeability`: the ratio of a valve's largest to smallest controllable flow coefficient.
 - `choked`: flow that no longer rises when the downstream pressure falls (cavitating or flashing liquid).
-- `npsh_a`, `npsh_r`: net positive suction head available at the pump inlet and required by the pump; the margin keeps the pump from cavitating.
+- `npsh_a`, `npsh_r` (NPSH): net positive suction head, the pressure at the pump inlet above the liquid's boiling pressure, written as a height of liquid. `npsh_a` is what the loop provides (tank level and air pressure, less suction losses and vapour pressure); `npsh_r` is what the pump row asks for; a positive margin keeps the pump from cavitating (8.0b: 9.62 m against 0.8 m).
 - `subcooling`: how far a node's temperature sits below boiling at its pressure.
 - `.iso9906_2b`: a pump acceptance grade (ISO 9906) whose tolerances the `std.pumps` row turns into a band.
 - affinity laws: pump flow in proportion to speed, head to its square, power to its cube.
 - Colebrook: the turbulent friction-factor equation for pipes; solved here by interval bisection.
 - epsilon-NTU: the exchanger effectiveness method (effectiveness from the number of transfer units).
 - IAPWS-95, IF97: the reference and industrial formulations of water properties.
-- `g(..)`: a conductance edge in `[W/K]` with a source.
+- `g(..)`, `r(..)`: one sourced thermal edge, written as a conductance in `[W/K]` or as a resistance in `[K/W]` (the datasheet form); `r(2[K/W])` is `g(0.5[W/K])`.
+- `require` (in a `flownet`): a named limit of the implementation (`require fast: velocity(supply) <= 2.5[m/s];`); the family `require`, scoped to the net.
+- `case:` (state key): the mode of an imported board this state runs, `case: ta.run`.
+- `policy { .. }`: the file's ceilings: counted waivers, minimum grade, the affinity band.
 - `convect`, `radiate`: a film edge (h times area) and a radiation edge (linearised, conservative).
 - `theta_jp`: a part's junction-to-pad thermal conductance.
 - `holds_for`: how long a no-flow state is tolerated; the bound holds that long and no longer.
@@ -287,10 +303,10 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 - `absorbed_flux`: radiation a surface absorbs from sun or a hotter neighbour, per unit area; a heat source at the radiating node.
 - `lumped(<node>)`: the hypothesis that several parts attached at one node share one temperature; rows reading the node grade `assumed`.
 - `rest_at(<node>)`: the hypothesis that a board's unlisted heat (`<alias>.rest`) enters the net at a node none of its parts is attached at; rows of the alias grade `assumed` (2.4).
-- `thermally_isolated`: the waiver slug, written with `nodes: [..]`, stating that no heat passes between the listed source nodes of one board (2.4).
+- `thermally_isolated`: the waiver slug of the net statement `assume(thermally_isolated, nodes: [..], ..);`, stating that no heat passes between the listed source nodes of one board (2.4).
 - cut edge: an edge whose removal leaves nodes that carry heat with no path to a sink; all their heat crosses it (3.3).
 - `slope`: the largest change of a tabulated property per kelvin, of either sign; what makes a `table(..)` medium usable.
-- `[assumed: authored]` after `proved`: the claim holds for the numbers written, and some of those numbers were typed by the author rather than guaranteed, fitted or measured (2.10).
+- `grade=assumed [authored]` after `proved` (lithos 4.6, Print form): the claim holds for the numbers written, and some of those numbers were typed by the author rather than guaranteed, fitted or measured (2.10).
 - `head`: pressure written as the height of liquid column it supports, in metres; shutoff head is a pump's head at zero flow.
 - datum: the point heights and gauge pressures are measured from; the `Tank` outlet.
 - lumped: one temperature per node; no gradient inside a part.
@@ -304,4 +320,4 @@ One line of rationale per decision. Re-opening one needs a concrete S0 or S1 rea
 - `.sens`: the partial derivative of each node temperature with respect to each edge conductance, exported in `thermal_result`; `hil_debt`: how much of a row's margin is owed to bands not yet measured (4.3).
 - `wc`: worst case, every band at its ends.
 - `regime`: laminar or turbulent pipe flow; `.worst_case` takes the larger friction of the two.
-- gauge, absolute: pressure measured from the surrounding air, or from vacuum; `p_ref` is the difference.
+- gauge, absolute: a gauge pressure is measured from the surrounding air (what a dial gauge shows; units `Pag`, `kPag`, `barg`), an absolute pressure from vacuum (what boiling depends on); absolute = gauge + `p_ref`. A flownet is written in one of them (`p_kind`), and mixing them is `R25302 gauge_absolute_mixed`.

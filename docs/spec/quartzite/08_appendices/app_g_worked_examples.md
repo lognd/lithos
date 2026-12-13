@@ -6,15 +6,16 @@ The quartzite half of the one BLDC example every facet cites (cuprite 7.19 board
 
 ### G.0 The smallest programs (v0)
 
+A newcomer's four programs (blink, button, analog read and print, fade), each with its board source, the lines a first build may omit and an Arduino-to-quartzite table are the front copy of this section, [First programs](../00_front/01_first_programs.md) (decision N14-M234). What follows here is the cost study: one waveform, three program shapes, and what each takes from the part.
+
 Three programs that produce the same 1 Hz waveform on `board.led`, cheapest first, on a Cortex-M0+ part (4 priority levels, `masking: source_set`, `cycle_counter: none`). Each is complete after its `use` line; the board carry supplies the pin's binding and `safe` level (5.1, 16.1, 16.2 (d)). The ledger lines are what the build report prints (27.4a; byte figures illustrative). The board `cuprite:blinky@r1` is the fixture `conformance/quartzite/_fixtures/blinky_r1/`, defined by this paragraph, and the three programs are the report cases `conformance/quartzite/reports/g0a/`, `g0b/` and `g0c/` (lithos 11.11), whose `expect_report.txt` holds the `runtime:` line and the ledger cells named below, byte figures masked. The fixture is that Cortex-M0+ part with `tim14`, `tim16`, `iwdg` and `wwdg`, no flash-interface cache and no MPU, `identity: strap([mcu.pb0], levels: [low])`, option bytes that start no watchdog (`iwdg.start: software`) and entry state `reset`; `board.led` is the pin `mcu.pa5`, bound `as gpio.out` (type `Output<PA5>`, 19.1), on the net `led` written `safe(off: low)` and held low before firmware runs by a pull-down to `gnd` (cuprite 7.3; the LED is an actuator, 23.3), so a GPIO use drives it (G.0b, G.0c). G.0a uses the fixture `cuprite:blinky@r2` (`_fixtures/blinky_r2/`), the same board with `mcu.pa5` bound `as tim14.ch1` instead and strap level `high`, so the take routes it (16.2 (c)).
 
 **G.0a Hardware only: the baseline image, no handler.**
 
 ```quartzite
 use cuprite:blinky@r2.board_netlist as board;
-policy { ..std.policy, startup.identity: check }
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down }
 runtime { stack: board.sram[0x0F00..0x1000], idle: wfi, panic: halt }
-unused pins: input pull_down;
 let cause = board.reset_cause;                    // consumed at startup (16.2)
 let t = board.tim14.take(at: 1Hz +/- 1%, count: .edge);
 let led = t.ch(1).pwm(out: board.led, duty: 50%);   // duty from the end of startup (5.1a); the timer drives the pin and no code runs after startup
@@ -26,14 +27,13 @@ Ledger: `runtime: baseline (no generated context)`; taken: tim14 (program take),
 
 ```quartzite
 use cuprite:blinky@r1.board_netlist as board;
-policy { ..std.policy, startup.identity: check, waivers: 1 }
-runtime { stack: board.sram[0x0F00..0x1000], init: zero(.bss), idle: wfi, panic: reset_system, timing: measured,
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 1 }
+runtime { stack: board.sram[0x0F00..0x1000], init: [zero(.bss)], idle: wfi, panic: reset_system, timing: measured,
           budget_timer: none assumed(because: "one 2us handler at 2 Hz", expires: "2027-06-30"),
           measure_timer: board.tim16 }            // test builds only: this core has no cycle counter (28.4)
-unused pins: input pull_down;
 let cause = board.reset_cause;
 let t = board.tim14.take(at: 2Hz +/- 1%, count: .edge);
-interrupt fn on_half(led: Output<PA5>) { state on: bool = false; on = not on; led.set(on); }
+fn on_half(led: Output<PA5>) inside interrupt { state on: bool = false; on = not on; led.set(on); }
 board.tim14.update -> on_half(board.led) budget 2us as beat;   // the profile path; t.update names the same source (22.3)
 supervise root: Watchdog(board.iwdg) every 2s startup 100ms { leaf beat; }
 ```
@@ -44,11 +44,10 @@ Ledger: `runtime: supervision (carried by beat, n = 4)`; taken: tim14 and its ve
 
 ```quartzite
 use cuprite:blinky@r1.board_netlist as board;
-policy { ..std.policy, task.deadline: period, startup.identity: check }
-runtime { tick: board.tim14 at 1kHz periodic, dispatch: [board.spare(0)], budget_timer: board.tim16,
-          stack: board.sram[0x0E00..0x1000], frames: board.sram.static, init: zero(.bss),
+policy { ..std.policy, task.deadline: period, startup.identity: check, pins.unused: pull_down }
+runtime { tick: periodic(board.tim14, at: 1kHz), dispatch: [board.spare(0)], budget_timer: board.tim16,
+          stack: board.sram[0x0E00..0x1000], frames: board.sram.static, init: [zero(.bss)],
           idle: wfi, panic: reset_after(blackbox), timing: measured }   // measure_timer defaults to the budget_timer
-unused pins: input pull_down;
 let cause = board.reset_cause;
 task blink(led: Output<PA5>) { state on: bool = false; on = not on; led.set(on); }
 run blink(board.led) every 500ms budget 20us;   // binding cause decides the reset cause (16.2); the report prints it
@@ -76,10 +75,9 @@ peripheral tmr0: TMR0_8 @ 0x01 { time_source: [counter(width: 8)]; prescaler: sh
 
 ```quartzite
 use cuprite:tiny_blink@r1.board_netlist as board;
-policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), waivers: 1 }
+policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), pins.unused: pull_down, waivers: 1 }
 fuses { wdt: off }
 runtime { idle: loop }
-unused pins: input pull_down;
 let cause = board.reset_cause;
 ```
 
@@ -100,10 +98,9 @@ There is no `stack:` and no `panic:` entry: the call stack is hardware and no fa
 
 ```quartzite
 use cuprite:tiny_blink@r1.board_netlist as board;
-policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), waivers: 1 }
+policy { ..std.policy, startup.identity: unchecked assumed(because: "no strap and no revision register on tiny8", expires: "2027-06-30"), pins.unused: pull_down, waivers: 1 }
 fuses { wdt: off }
-runtime { tick: board.tmr0 at 31.25kHz polled }
-unused pins: input pull_down;
+runtime { tick: polled(board.tmr0, at: 31.25kHz) }
 let cause = board.reset_cause;
 task main(led: Output<GP2>) { loop { led.set(true); sleep(500ms); led.set(false); sleep(500ms); } }
 run main(board.led) background;
@@ -127,7 +124,7 @@ runtime: tick (polled)                                                tiny8
 **The same blink on the busy provider.** One line changes; 500 ms is 500 000 instruction cycles, with no phase pad, and `tmr0` stays free:
 
 ```quartzite
-runtime { tick: board.cpu busy }
+runtime { tick: busy(board.cpu) }
 ```
 
 ```text
@@ -147,7 +144,7 @@ The ledger prices the choice: here `busy` is 3 words smaller and has no phase te
 
 ### G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)
 
-The program is two files. `firmware/prelude.qz`, G.1 (prelude), declares every name the program uses and does not define; `firmware/esc.qz` is the program. `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins, and a name two pins export is written `<pin>.<observable>` (35); `vbus` is the sensor bound to the chain that observes `v_bus`. From the board carry `cuprite:esc_a` (16.2, cuprite 7.19) the program reads: `identity: strap([mcu.pc13, mcu.pc14], levels: [low, low])` (for `startup.identity: check`), the encoder pins `mcu.pb4 as tim3.ch1` and `mcu.pb5 as tim3.ch2` (for `sensor enc: count board.tim3`), and the chains and nets named below; G.1b additionally reads the derived role `fabric_done` of `esc_f` (17.2a).
+The program is two files. `firmware/prelude.qz`, G.1 (prelude), declares every name the program uses and does not define; `firmware/esc.qz` is the program. `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins, and a name two pins export is written `<pin>.<observable>` (35); `vbus` is the sensor bound to the chain that observes `v_bus`. From the board carry `cuprite:esc_a` (16.2, cuprite 7.19) the program reads: `identity: strap([mcu.pc13, mcu.pc14], levels: [low, low])` (for `startup.identity: check`), the encoder pins `mcu.pb4 as tim3.ch1` and `mcu.pb5 as tim3.ch2` (for `let enc = board.tim3.count(..)`), and the chains and nets named below; G.1b additionally reads the derived role `fabric_done` of `esc_f` (17.2a).
 
 G.1 (prelude):
 
@@ -161,7 +158,6 @@ shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the comman
 fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
 fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>;
 fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3;
-unused pins: input pull_down;
 ```
 
 The three function bodies are pure fixed-point arithmetic and are shipped with the conformance workspace (`conformance/quartzite/_fixtures/g1_workspace/firmware/prelude.qz`, the "G.1 workspace" of CARDS); their signatures above are normative.
@@ -170,11 +166,11 @@ G.1 (program):
 
 ```quartzite
 use cuprite:esc_a@r1.board_netlist as board;          // 2.1; the board carry (16.1)
-policy { ..std.policy, startup.identity: check, waivers: 1 }   // a1b excepted: an ordinary exception (CANON K10); retire_waivers stays 0
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 1 }   // a1b excepted: an ordinary exception (CANON K10); retire_waivers stays 0
 runtime {
-    tick: board.tim6 at 50kHz periodic, cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
+    tick: periodic(board.tim6, at: 50kHz), cache: [art_i, art_d],   // regen's 20us period and the 250ms kick (12500 ticks); tim6 is a basic timer, periodic needs no compare; the ART caches are on (20.4)
     dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
-    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: zero(.bss) copy(.data from flash),
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: [zero(.bss), copy(.data, from: flash)],
     vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
     panic: reset_after(blackbox), timing: measured,    // every architecture exception no context survives reaches the generated prologue (CANON K37 (a))
 }
@@ -188,10 +184,10 @@ let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max of the CANON K2 rows (worked numbers: 0.88 passes, 0.95 refutes)
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);   // board.t_after_valley = 0.5us (offset + sample_time: the hold instant, 5 item 8); board.i_a.t_sample = board.i_b.t_sample = 0.5us (CANON K2)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a): read() returns the latest conversion, no wait
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
-sensor ib: adc adc1.ch(2) from board.i_b bandwidth 2kHz alias_margin 20dB;
-sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;   // free-running: no window row (CANON K2)
-sensor enc: count board.tim3 per_rev 4096;            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);   // chain facts from cuprite (CANON K3); carrier-synchronous (12.2); duty_max_allowed read (CANON K2)
+let ib = adc1.ch(2).sense(from: board.i_b, bandwidth: 2kHz, alias_margin: 20dB);
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);   // free-running: no window row (CANON K2)
+let enc = board.tim3.count(per_rev: 4096);            // 12.1: the timer's encoder count as rot2<u16>; one register read, no wait
 task current(ia: Sensor<auto>, ib: Sensor<auto>, enc: Sensor<auto>, r: Latest<DqRef>, pwm: Saturating<Pwm3>, cause: &ResetCause) {
     state st_d: PidState<V<fixed<i16, 11>>> = .zero;
     state st_q: PidState<V<fixed<i16, 11>>> = .zero;
@@ -228,6 +224,8 @@ requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_deb
 ```
 
 What the rules give for this fragment: `regen` (D = 20 us) is one task level above `current` (D = 40 us), so the two `dispatch` vectors are both used; the handlers are the `adc1.eos` release epilogue and the periodic tick; the kick rides the tick. The response-time rows follow from the example profile values of the fixture package `lib.st.stm32g474ceu6` (the G.1 workspace), which are section 1's example values scaled by 0.5, in us: tick body 1.0, `adc1.eos` epilogue 0.5, `c_dispatch` 0.5, entry and exit `hi` 0.1 (`lo` 0), `c_bt` 0.125, `c_exp` 0.125, the runtime's longest generated section 0.25 (the `B` of every row), count quantum `q` 0.006, and `c_mode` 0.125 (no section 1 value; G.1 declares no mode, so no step region is a `B` candidate). With the covers of 20.4 (`N` counts each higher handler's entries over the window plus one unit at each of its boundaries: start, end and each preemption by a higher task) and the recurrence of 21.3: tick C 1.237, R 1.487 (T = D = 20); `adc1.eos` epilogue C 1.073 (N = 3), R 2.560 (T = D = 50); `regen` C 5.284 (N = 6), J 1.487, R 7.844, R + J 9.331 <= 20; `current` C 20.404 (N = 16: tick 2 + 5, `adc1.eos` 1 + 5, `regen` activations 3), J 2.560, R 34.769, R + J 37.329 <= 40, margin 2.7; U = 0.756. Scaling every profile value by `k`, `current` fails first, at `k` = 1.24 of these values; on section 1's unscaled values (`k` = 2) the build prints `Q34501 rta_deadline_miss: current may miss its 40us deadline: R + J = 60.5us`. The values are example values (App E); the bring-up plan measures the entry intervals and the `timing: measured` budgets (28.4); the dispatcher, tick and expiry costs stay profile values. The veteran's alternative is also legal: `adc1.eos -> foc_isr(..) budget 18us as loop;` with `leaf loop`, one exception entry per period and no `restart`; the ledger prices both.
+**What a first spin of G.1 may omit (decision N14-M234).** Under `#![profile(bringup)]` (27.3a): the `runtime` block (read as `runtime { ..board.runtime }`), `startup.identity` and `pins.unused` in the policy, `let cause` (and the `cause` parameter of `current`), and the `supervise` root (the break path of G.1 is CANON K37 case (a), which does not rest on the watchdog). In any build that makes no release claim: `plant drive`, `require i_bound`, `progress vbus_clamp`, the `unmodelled rel_eps` set, `variant release within(..)` and the `requires: ladder .. envelope` line; each cuprite row they prove then stays `unproved` on the board, which blocks only `--release`. Never omitted, in any profile: `dead_time:`, `break:` and `max:` on the takes (CANON K2, K6, K37), `trigger:`, `offset:` and `sample_time:` on the ADC take, `commit at` on each duty write, `budget` on every run line and arrow, and `from board.<chain>` on each `sense` take.
+
 Proof ids this program emits (CANON K1): `quartzite:esc.current.proof.settle_window.duty_max.i_a`, `quartzite:esc.current.proof.settle_window.duty_max.i_b`, `quartzite:esc.current.proof.dead_time.bridge_a.dead_time`, `quartzite:esc.current.proof.dead_time.brake_a.dead_time`, `quartzite:esc.current.proof.panic_path.hard_fault`, `quartzite:esc.regen.proof.regen_latency.progress.vbus_clamp`, `quartzite:esc.current.proof.i_bound` (proves `cuprite:esc_a.phase_limit`), `quartzite:esc.current.proof.a6_manifest`. Registers it writes (CANON K1, K2, K6b): `board.bridge_a.t_dead_ctl` and `board.brake_a.t_dead_ctl` (both the solved 5.1a dead time, equal because both channels are on `tim1`), `board.t_after_valley` (0.5 us: offset 0 ns plus `sample_time`, the hold instant of 5.1a rule 8) and `board.i_a.t_sample`, `board.i_b.t_sample` (0.5 us). Port bindings (CANON K4 footnote): `quartzite:esc.current.pwm` and `quartzite:esc.current.brake` name the take handles `pwm` and `brake`; a take handle is addressed under the unit that proves its bridge's K6a rows (`current`, the commit owner of `tim1`), whichever task writes it.
 
 Ladder (derived, printed by `lithos check --ladder`): SIL (`sim`, `host`) closes logic and the nonfinite monitor; PIL (`twin`, `target(stm32g4, lockstep)`) runs b2b (bit-equality evidence, grade `estimated`; a6 retires to `exact` only with both the manifest derivation and a zero-mismatch run of this release image, CANON K9) and moves a5 and t_adc to `estimated` (posture `simulated(target)`, CANON K16); HIL (`bench`, `rig(foc_rig)`, v0.5) closes controller-side residuals only; real-article bench closes a1a_off, a2, a7 and plant realization. a1b is not a premise (its retire names a level): it is an excepted term, 1 against `policy { waivers }`, still in `bench_residuals`, `hil_debt` and `gating_debt` (so against `max_hil_debt`, CANON K10, K35). t_adc retires at `twin` per its cuprite row (cuprite 7.19) (`proof` only for a static trigger offset). `fidelity` alias e.g. `sw@50us/fit2`.
@@ -237,7 +235,7 @@ Fragment: the board `use` line (`use cuprite:esc_f@r1.board_netlist as board;`),
 ```quartzite
 use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);   // free-running (5.1a)
-sensor vbus: adc adc2.ch(3) from board.v_bus bandwidth 5kHz alias_margin 20dB;    // free-running MCU ADC: no window row (CANON K2)
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: 5kHz, alias_margin: 20dB);    // free-running MCU ADC: no window row (CANON K2)
 task bus(cmd: Latest<DriveCmd>) {                     // Latest<T>: 12.5
     let c = cmd.get() orelse return;
     regs.refs.write(id_ref: c.id_ref, iq_ref: c.iq_ref);   // galena commit group `refs`: one grouped write (Q33601 commit_group_split if split)
@@ -259,11 +257,10 @@ A write to a `regs` field needs no `commit at` in quartzite: the field's own `co
 G.2 is a fragment; its `use`, `policy`, `runtime`, modes (`run`, which is the `entry` mode, and `safe_hold`, which `eps_cal` enters on an invalid page, 25.1; neither makes `assist` dormant; the profile range `flash.cal` is taken to span the pages `switch page_flip` writes, as s25 requires of an `at` range) and supervision root are those of a program like G.1.
 ```quartzite
 unit nm_per_s = N*m/s;                                // 2.3 unit declaration: a compound unit as a type head
-calibration eps_cal at flash.cal version 1 compat backward checksum crc32 switch page_flip on_invalid safe_hold {
+calibration eps_cal at flash.cal version 1 compat backward checksum crc32 switch page_flip on .invalid -> safe_hold {
     assist_gain: f32 in 0..=3.0 from external("eol_tuning"), max_rate: nm_per_s<f32> in 1[N*m/s]..=50[N*m/s] from external("eol_tuning") }
 task assist(tq: Sensor<auto>) {
-    state torque_cmd: [N*m]<f32> mirrored(complement) lifecycle {
-        init = 0[N*m]; reset_on [mode.run.entry, mode.safe_hold.entry] to init; on_nonfinite to 0[N*m]; }
+    state torque_cmd: [N*m]<f32> mirrored(complement) = 0[N*m] on [mode.run.entry, mode.safe_hold.entry, .nonfinite] -> init;
     let t = tq.read().to(f32, .check) orelse return error.TorqueSensor;   // Q25508 nonfinite_into_state gate
     let raw = eps_cal.assist_gain * t;
     torque_cmd = std.control.limiter(raw, max: -8[N*m]..=8[N*m], rate: eps_cal.max_rate);

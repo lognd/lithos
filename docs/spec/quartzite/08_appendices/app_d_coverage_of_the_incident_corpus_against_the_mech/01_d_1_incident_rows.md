@@ -83,7 +83,7 @@ Rows are the firsthand bug-class catalog (postmortems, advisories, standards rat
 | 66 | thermal runaway | Marlin; Klipper | `rails`, heater `requires` a fault-detecting sensor (B12.2) | C |
 | 67 | MINTEMP/MAXTEMP missing | Marlin | `Clipped` outcome must be matched (B12.2) | C |
 | 68 | single-sensor trust | Qantas 72; MPL | redundancy is a declaration the board can `requires`; plausibility is runtime | P |
-| 69 | unhandled error kills the unit | Ariane 5 | per-task `on_fault`, typed outcomes (23, B23.3) | C |
+| 69 | unhandled error kills the unit | Ariane 5 | per-task `on .fault`, typed outcomes (23, B23.3) | C |
 | 70 | ignored return value | ERR33-C | `Q45801 fallible_unconsumed` unconsumed fallible value (23.1) | C |
 | 71 | lost-link failsafe absent | ArduPilot docs | a `Stale`/`Timeout` outcome on every link read must be handled; the failsafe action is the program's | P |
 | 72 | reuse without hardware interlock | Therac-25; Ariane 5 | assumptions are named and listed; not preventable | O |

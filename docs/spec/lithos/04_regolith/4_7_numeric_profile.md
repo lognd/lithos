@@ -71,9 +71,30 @@ the build as an internal error, exit class 5; it never returns a wider pair). `1
 rational is exact and is not an enclosure. For an interval argument `a..=b`: a monotone function
 takes `lo` of one end and `hi` of the other; `sin` and `cos` take the hull of the two endpoint
 pairs and add `1` or `-1` when the `pi` enclosure does not exclude an extremum inside `a..=b`
-(a width `b - a >= 2 * pi` reaches both, so the result is `-1..=1`). A function outside this
-list (`tan`, `atan`, `asin`, a non-integer power) is not inline: it reads a `derived` carry or is
-the language's own not-constant refusal.
+(a width `b - a >= 2 * pi` reaches both, so the result is `-1..=1`).
+
+**Members added by decision N14-L362: `tan`, `atan`, `atan2`, `pow`.** Three v0 features need
+them (`.tustin(prewarp: f)` needs `tan`; `.phase_at` and the margin views need `atan2`; the
+hematite 7.4 lug `transverse` mode needs `x^1.6`), so they are inline members with the same
+correctly rounded pair and the same ladder as the list above, not `derived` carries. Each is
+defined by members already pinned, so it adds no new series:
+`tan(x) = sin(x) / cos(x)`, refused with `R25414 operand_outside_domain` when the enclosure of
+`cos(x)` contains 0 (the pole), and exact (`0`, `1`, `-1`) at the rational multiples of `pi`
+where it is rational; `atan(x)` for any rational `x`, exact at `0` only, computed on the ladder
+by the argument reduction and series its profile entry pins; `atan2(y, x)` is `atan(y / x)`
+moved to the quadrant of `(x, y)` with the exact results on the axes (`atan2(0, x > 0) = 0`,
+`atan2(y > 0, 0) = pi/2`, and so on) and `R25414 operand_outside_domain` at `(0, 0)` or when
+the enclosure of `(x, y)` contains the origin; over a box that crosses the negative real axis
+the result is the range enclosure `-pi..=pi`, marked `conservative`;
+`pow(x, y) = exp(y * ln(x))` for `x > 0` and any rational `y` (an integer `y` stays exact
+rational arithmetic and is not this member; `x = 0` with `y > 0` is exactly `0`; `x < 0` with a
+non-integer `y` is `R25414 operand_outside_domain`), inline while `abs(y * ln(x)) <= 2^10`.
+Monotone pieces take endpoint pairs as the monotone rule above states. These four members and
+their pinned parameters enter `regolith-profile 1` before its vectors freeze; had v1 vectors
+already been frozen this would be a profile bump (14.6.1). `elementary_vector_01.json` gains
+their cases (registry wave; no vector is claimed here). A function outside the list (`asin`,
+`acos`, the hyperbolic functions) is not inline: it reads a `derived` carry or is the
+language's own not-constant refusal.
 
 **Comparing exact values across pi powers.** `p/q * pi^k` against `r/s * pi^j` with `k != j`
 is decided on the same ladder: both sides are enclosed at each step of `elementary_work_bits`
