@@ -1,0 +1,13 @@
+kind = "create"
+title = "Spec edits: regolith r2 audits (vet + newbie) in 04_regolith"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "r2-regolith-audit-fix"
+labels = ["creates:docs/spec_review/R2REGO/**"]
+scope = ["docs/spec/lithos/04_regolith/**", "changelog.d/**", "docs/spec_review/R2REGO/**"]
+acceptance = ["spec gates pass on the worktree spec", "ROWS.md lists rows proposed, findings fixed, owner items and crate changes needed"]
+at = "2026-12-13T00:45:27Z"
+actor = "logandapp"
+rev = 1

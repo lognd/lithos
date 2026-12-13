@@ -1,0 +1,22 @@
++++
+id = "01M9PDS7BNXPDQPD4WF2GJAT8A"
+title = "Spec edits: regolith r2 audits (vet + newbie) in 04_regolith"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+reporter = "logandapp"
+created = "2026-12-13T00:45:27Z"
+updated = "2026-12-13T00:45:27Z"
+idempotency_key = "r2-regolith-audit-fix"
+labels = ["creates:docs/spec_review/R2REGO/**"]
+scope = ["docs/spec/lithos/04_regolith/**", "changelog.d/**", "docs/spec_review/R2REGO/**"]
+
+[[acceptance]]
+text = "spec gates pass on the worktree spec"
+bound = false
+
+[[acceptance]]
+text = "ROWS.md lists rows proposed, findings fixed, owner items and crate changes needed"
+bound = false
++++
