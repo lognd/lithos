@@ -1,0 +1,52 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T18:52:23Z"
+digest = "2277816a905af4fd39c4dd616454d86fa2067ea7024570a1e5b0faa2fdba85ce"
+exit_code = 0
+head = "3f7b84d3e6e81e1c74249064ed6823cefad1223e"
+inline = '''
+
+running 27 tests
+test closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113 ... ok
+test c1_an_argument_that_is_not_unicode_is_m00104 ... ok
+test closeout_o3_a_workspace_flag_at_no_directory_says_so ... ok
+test closeout_w1_a_missing_member_manifest_names_the_file_and_its_skeleton ... ok
+test closeout_o2_format_twice_and_the_equals_form ... ok
+test closeout_w4_a_lone_cr_is_named ... ok
+test closeout_an_empty_program_is_a_coded_error ... ok
+test e14_a_missing_carry_is_one_diagnostic_with_a_fix ... ok
+test closeout_o4_a_placement_with_no_region_has_a_span ... ok
+test c2_an_inverted_region_is_refused_without_overflow ... ok
+test e13_a_hand_edited_carry_names_a_fix_this_toolchain_has ... ok
+test r2_a_member_outside_the_root_is_refused ... ok
+test e11_a_board_path_in_a_body_names_the_parameter_to_use ... ok
+test e8_a_retired_spelling_prints_its_new_spelling ... ok
+test closeout_an_unchecked_startup_window_is_named ... ok
+test closeout_a_missing_fpu_entry_is_q34401 ... ok
+test closeout_a_panic_path_with_no_watchdog_is_refused ... ok
+test r5_manifest_value_errors_are_the_users ... ok
+test r9_a_refusal_prints_its_plain_words ... ok
+test r1_a_program_without_init_is_q34401_and_builds_nothing ... ok
+test r4_a_package_name_outside_the_grammar_is_refused ... ok
+test r5_a_lexical_error_in_the_program_source_is_r10101 ... ok
+test r6_only_the_members_own_tests_directory_is_set_aside ... ok
+test r5_e15_an_unbuilt_construct_is_a_plain_refusal ... ok
+test r7_a_failed_first_write_writes_no_file ... ok
+test r7_a_failed_write_leaves_every_earlier_artifact_whole ... ok
+test r3_each_missing_image_entry_is_q34401_from_check_and_build ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.67s
+
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.59s
+     Running tests\wp_r_findings.rs (~/Projects/Personal/lithos/target\debug\deps\wp_r_findings-01edcababc3e095d.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test wp_r_findings"
+size = 2075
+status = "measured"
+at = "2026-12-13T18:52:23Z"
+actor = "logandapp"
+rev = 1
