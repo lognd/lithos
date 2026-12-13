@@ -1,0 +1,1 @@
+Spec edits: regolith r2 vet and newbie audits applied to 04_regolith (exact elementary cases, pinned expm and interval solve, authored-interval identity, band and number interfaces, vectors with inputs and exact outputs); proposed rows 2GJAT8A-1..16, owner items and crate changes in [docs/spec_review/2GJAT8A/ROWS.md](../docs/spec_review/2GJAT8A/ROWS.md).

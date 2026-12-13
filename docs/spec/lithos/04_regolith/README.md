@@ -6,9 +6,28 @@ Up: [lithos](../00_README.md) | Prev: [3. Syntax](../03_syntax/README.md) | Next
 
 **What this chapter is for an implementer.** regolith is a set of Rust crates (`regolith-<module>`, one Cargo workspace, MIT). Sections 4.2 to 4.9 state the kernel's rules; section 4.10 is the module inventory: for every crate its responsibility, its public API shape (the interface contract `IC-<module>`), its invariants, the CANON rows it implements and its tier (v0, v0.5, later). Section 4.11 is the diagnostic registry; 4.12 is the `std.control` specification CANON K28 places here.
 
-**CANON wins.** The binding shared rules are [CANON](../registry/CANON.md) K1-K72, cited `CANON Kn` and never restated. This chapter says which kernel crate implements each row and what its API looks like; where a sentence here and a CANON row disagree, the CANON row is the rule and the sentence is a defect. Codes are written `<code> <slug>`, never bare.
+**CANON wins.** The binding shared rules are [CANON](../registry/CANON.md) K1-K48, K60-K72 and K80, cited `CANON Kn` and never restated. This chapter says which kernel crate implements each row and what its API looks like; where a sentence here and a CANON row disagree, the CANON row is the rule and the sentence is a defect. Codes are written `<code> <slug>`, never bare.
 
-New to the kernel? Read 4.2 and its table of exact, interval and band values, then 4.4 for the two bounds; 4.6 says how a claim gets its outcome and grade; 4.10 is the build list. The rest is reference.
+New to the kernel? Read 4.2 and its table of exact, interval and band values, then 4.4 for the two bounds; 4.6 says how a claim gets its outcome and grade, with the grade function, the method-grade rule, the leaf classes and the posture lattice in [2.4.3](../02_boundaries/2_4_interface_catalogue.md); 4.10 is the interface list. The rest is reference.
+
+**Where to start building.** 4.10 lists interfaces, not an order. The order is the work breakdown ([14.3](../14_implementation_plan/14_3_work_breakdown.md)) over the layers of [14.2](../14_implementation_plan/14_2_dependency_dag_and_layers.md): tasks with no frozen shape to wait for start first (T07 `regolith-diag`, T16a `lithos-protocol` records, T01 `regolith-num`), and every other task starts when the shapes it names are frozen (decision N14-L219).
+
+**Terms used before their definition** (the [GLOSSARY](../../GLOSSARY.md) is the full list):
+
+| Term | Meaning here | Defined in |
+|---|---|---|
+| posture | where a value's evidence sits (`proved`, `model_derived`, `statistical(..)`, `attested(..)`, `authored`, ..) | [2.4.3](../02_boundaries/2_4_interface_catalogue.md) |
+| grade, leaf, leaf class | a row's grade is computed from the grades of its leaves (the inputs a proof read), each leaf carrying a class (`authored`, `measured`, `premise`, ..) | [2.4.3](../02_boundaries/2_4_interface_catalogue.md), 4.6 |
+| premise | an unmodelled term that cannot be retired (destructive, one-shot, unsafe to excite, unobservable) | 4.6, CANON K10 |
+| case set | the cases (corners, modes, temperatures) a claim must hold at | 4.6 |
+| `hard_limit` | a schema flag on a field (an absolute maximum rating, a strength): such rows are checked at `wc` only | 4.4 |
+| A1a-A7, A6 term | the unmodelled-term families of CANON K9 (A6: numerics, target float and fixed-point error) | CANON K9 |
+| rung, gate edge | a level of a refinement chain (a claim transfers between rungs) and the release-gating edge | CANON K5, K33 |
+| `H_phys` | the physical-identity hash of a board revision, which a fit is bound to | cuprite 7.12 |
+| `Plant@1`, `Fit@1` | carry kinds (name and schema version) of the kind registry | 4.8, CANON K8 |
+| serial | one physical unit under test; fits need `min_serials` of them | CANON K17 |
+| N14-Lnnn, U-Dnn, Qnnn | decision rows | [DECISIONS](../../DECISIONS.md) |
+| Tnn | a task of the work breakdown | [14.3](../14_implementation_plan/14_3_work_breakdown.md) |
 
 | Section | File | What it holds |
 |---|---|---|

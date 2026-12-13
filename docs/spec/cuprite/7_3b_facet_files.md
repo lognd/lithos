@@ -151,7 +151,7 @@ A `resistor`, `capacitor`, `diode`, `led` or `tvs` facet with more than two pins
 facet fet_40v_2m5 {
     // header, pins (g, d, s), pin_roles (gate, drain, source; the drain tab is the pin of kind exposed_pad) and ratings omitted in this excerpt
     switching: {
-        rds_on: { at_25degc: 1.9mohm..=2.5mohm, at_100degc: 2.4mohm..=3.6mohm },
+        rds_on: { vgs: 10V, at_25degc: 1.9mohm..=2.5mohm, at_100degc: 2.4mohm..=3.6mohm },   // vgs: the gate drive the rows hold at (7.10)
         qg: 0nC..=62nC, v_th: 1.2V..=2.2V, t_sc_withstand: 3us..=10us,
     } source datasheet(page: 3, table: "electrical characteristics"),
     dissipation: [
@@ -163,6 +163,71 @@ facet fet_40v_2m5 {
 ```
 
 A `dissipation` section is a list of rows; each row gives a `Band<W>` per power mode and the `valid` box it was derived for: `i_phase`, `v_bus`, `f_pwm`, a temperature axis named by its reference (`t_pad` or `t_j`, the temperatures the row's losses hold over) and an optional `modulation` list. A board reads the rows whose box covers its operating point, its `temp_assumed` limit and its `drive` mode's `modulation`, taking per mode the largest `hi` of the covering rows (7.3, Loss box); no covering row is `R25901 outside_validity_domain`, and raising `temp_assumed` above every row's temperature axis is the same refusal until the facet gains a hotter row (decision N14-C20). The rows are steady losses per mode: in a Hi-Z mode (`coast`, `fault_safe`) body-diode conduction while regeneration charges the bus is a transient bounded by H14, not a steady loss. A second board at another PWM frequency adds a row; it does not edit the first. Adding a row changes no board's `H_phys` ([7.12](7_12_netlist_demand_select.md)). A row sourced by a loss sheet (a string or `derived(..)` source) is `authored` (above).
+
+## A first MCU and a USB-C receptacle
+
+Two facets a first board with an MCU and a USB-C connector needs, written by the board's author from the datasheets with no datasheet file in the package yet. With `origin: .assumed` and no `document`, every row is `authored`: `lithos check` runs every rule, each claim that reads a row grades `assumed`, and the ledger prints `facet_undocumented <part>` ([What a facet row is worth](#what-a-facet-row-is-worth)). The string `source` after each facet still covers its numbers (a number with no `source` is `R25903 row_without_source`). To make the rows `sourced` later, add the datasheet PDF to the package, write `origin: .vendor`, `document: { name, rev, sha256 }` with the file's real hash (`sha256: generated` is a conformance-fixture form only) and a `reviewed` record, and replace each string `source` by a `datasheet(page: ..)` locator.
+
+```cuprite
+facet mcu_qfn32_min {
+    mpn: "FX-MCU-QFN32", maker: "fixture", class: mcu, package: "QFN-32",
+    origin: .assumed, author: "board author",
+    pins: {
+        vdd:   { pads: [1, 17], kind: power_in },                  // two pads, one pin: joined by the pin itself
+        vdda:  { pads: [5], kind: power_in },
+        vss:   { pads: [16, 32], kind: ground },
+        ep:    { pads: [33], kind: exposed_pad, joins: vss },      // E1: the pad must be on the vss net
+        nrst:  { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: pull_up },
+        swdio: { pads: [23], kind: signal, reset: pull_up },
+        swclk: { pads: [24], kind: signal, reset: pull_down },
+        pa5:   { pads: [11], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA,
+                 vih_min: 2.3V, vil_max: 1.0V, reset: high_z },    // ioh, iol: the current voh_min, vol_max hold at (E8)
+        pa11:  { pads: [21], kind: signal, reset: high_z },
+        pa12:  { pads: [22], kind: signal, reset: high_z },
+    },
+    rail_groups: { vdd: [vdd, vdda] },
+    af: { pa5: [spi1.sck, tim2.ch1], pa11: [usb.dm], pa12: [usb.dp] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },  // against vss, the one ground pin
+        vdda:  { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },
+        nrst:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, // -0.3V ..= V(vdd) + 0.3V
+        swdio: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        swclk: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa5:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa11:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa12:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    power_states: {
+        run:   { vdd: 1mA..=12mA, vdda: 0mA..=1mA },
+        stop1: { vdd: 0uA..=50uA, vdda: 0uA..=5uA },
+    },
+} source "authored from the vendor datasheet rev 3, tables 5, 6 and 21; no file in the package yet"
+
+facet usbc_16p_receptacle {
+    mpn: "FX-USBC-16P", maker: "fixture", class: connector, package: "USB-C-16P",
+    origin: .assumed, author: "board author",
+    family: fx.usbc, genders: [receptacle], pin_one: left,
+    positions: {
+        a4b9:  { pads: [A4, B9], current: 0A..=3A, voltage: 0V..=20V, order: normal, direction: bidir },
+        b4a9:  { pads: [B4, A9], current: 0A..=3A, voltage: 0V..=20V, order: normal, direction: bidir },
+        a1b12: { pads: [A1, B12], current: 0A..=3A, voltage: 0V..=20V, order: first, direction: bidir },
+        b1a12: { pads: [B1, A12], current: 0A..=3A, voltage: 0V..=20V, order: first, direction: bidir },
+        a5:    { pads: [A5], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b5:    { pads: [B5], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a6:    { pads: [A6], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b6:    { pads: [B6], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a7:    { pads: [A7], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b7:    { pads: [B7], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        a8:    { pads: [A8], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        b8:    { pads: [B8], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        shell: { pads: [S1, S2, S3, S4], current: 0A..=1A, voltage: 0V..=20V, order: first, direction: bidir },
+    },
+    Usb.C.sink: { vbus: [a4b9, b4a9], gnd: [a1b12, b1a12], cc1: a5, cc2: b5, dp: [a6, b6], dn: [a7, b7],
+                  sbu1: a8, sbu2: b8, shield: shell },             // default role map: a port `on` this facet takes it
+} source "authored from the receptacle datasheet, ratings table; no file in the package yet"
+```
+
+The A6 and B6 contacts are two positions, joined only on the board: the role map binds `dp` to both, so the port's `dp` member is the pair and E6 reads the sum of their ratings (decision N14-C60). A board places them as `part u2: mcu_qfn32_min;` and `port usb: Usb.C.sink on usbc_16p_receptacle { .. }`; the worked sink, with its two `Rd` resistors and ESD part, is in [7.6](7_6_interface_protos.md#a-usb-c-sink). A generic class that exports no pin functions (`generic.mcu`, 7.3) cannot stand in for the MCU facet: an MCU is wired through its own facet's pins and `af` rows.
 
 ## What ships
 

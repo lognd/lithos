@@ -2,7 +2,7 @@ Up: [4. regolith](README.md) | Prev: [4.2 Number model](4_2_number_model.md) | N
 
 ## 4.3 Units, dimensions and the kind lattice
 
-`regolith::units` is the single unit table (CANON K22). Every front end, every importer and the carry reader tokenize unit literals with it; no product keeps a second table. The table is one data file, `crates/regolith-units/data/units.toml`, loaded once per kernel build; its header carries the provenance line `seeded_from: github.com/lognd/cadetta@<commit>` (the table was seeded from that unit kernel; lithos has no cadetta dependency). Products contribute kind and unit rows as fragments under their own crates (4.1); the merge refuses a duplicate symbol. A unit symbol not in the table is `R25313 unit_unknown`.
+`regolith::units` is the single unit table (CANON K22). Every front end, every importer and the carry reader tokenize unit literals with it; no product keeps a second table. The table is one data file, `crates/regolith-units/data/units.toml`, loaded once per kernel build; its header carries the provenance line `seeded_from: github.com/lognd/cadetta@<commit>` (the table was seeded from that unit kernel; lithos has no cadetta dependency). Products contribute kind and unit rows as fragments, `crates/regolith-units/data/fragments/<letter>.toml` (4.1); the merge refuses a duplicate symbol. A unit symbol not in the table is `R25313 unit_unknown`.
 
 **Dimension** is a vector of rational exponents over the bases:
 
@@ -20,7 +20,7 @@ Up: [4. regolith](README.md) | Prev: [4.2 Number model](4_2_number_model.md) | N
 | Work-like | `torque` (`N*m`), `energy` (`J`) | none; `.to(J)` only where one radian is meant |
 | Temperature | absolute (`degC`, `K`), delta (`ddegC`, `ddegF` = 5/9 K exactly; there is no absolute Fahrenheit unit, decision N14-L262) | absolute - absolute = delta; absolute + delta = absolute |
 | Pressure | absolute (`Pa`, `bar`, `psi`), delta (`dPa`, `dbar`, `dpsi`), gauge (`Pag`, `barg`, `psig`) | gauge to absolute only through `boundary.p_ref` |
-| Frequency | `Hz` (cycles per second), `rad/s` (angular) | `.to([rad/s])` multiplies by an exact `2*pi rad` |
+| Frequency | `Hz` (exactly `1/s`: the `cycles` count base is not part of it), `rad/s` (angular) | `.to([rad/s])` multiplies by an exact `2*pi rad`; a rate written `[1/s]` (a back-calculation gain, 4.12) and `Hz` are one dimension, kind `frequency` (decision 2GJAT8A-12) |
 | Amplitude | `rms`, `peak`, `pk_pk` | `.to(rms, .sine)` and similar named waveform factors, the same `.to(kind, method)` form as voltage kinds |
 | Voltage | `Vdc`, `Vrms`, `Vpk`, `Vln` (line to neutral), `Vll` (line to line) | `.to(kind, method)` only: `.to(Vln, .balanced(3))` divides by an exact `sqrt(3)` enclosure, `.to(Vpk, .sine)` multiplies by `sqrt(2)`; a mismatch is `R25311 voltage_kind_mismatch`; plain `V` is the kind-free form a facet row may carry |
 | Impedance | `Band<Z>`: complex, affine in its sources, indexed by frequency over a declared support `f_lo..=f_hi` | `+`, `-`, `*`, `/` and series or parallel combination only where the frequency supports overlap; the result's support is the intersection; disjoint supports are `R25312 impedance_band_mismatch` |

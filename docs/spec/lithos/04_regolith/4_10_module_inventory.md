@@ -65,11 +65,18 @@ Responsibility: exact magnitudes `p/q * pi^k`; closed intervals; dyadic outward 
 pub struct Exact { num: BigInt, den: BigUint /* > 0, lowest terms */, pi_pow: i16 }
 impl Exact {
     pub fn from_decimal(s: &str) -> Result<Exact, NumError>;
-    pub fn to_shortest_decimal(&self) -> String;                    // pi_pow == 0 and a power-of-ten denominator only (4.2)
+    pub fn to_shortest_decimal(&self) -> Result<String, NumError>;  // NotDecimal unless pi_pow == 0 and the reduced denominator is 2^a * 5^b (4.2)
     pub fn to_canonical(&self) -> String;                           // CANON K8 CN; total (rationals and pi powers)
     pub fn from_canonical(s: &str) -> Result<Exact, NumError>;      // accepts CN only; R00805 number_not_exact otherwise
-    pub fn checked_add(&self, o: &Exact) -> Result<Exact, MixedPiPowers>;   // equal pi powers only
+    pub fn checked_add(&self, o: &Exact) -> Result<Exact, NumError>;   // MixedPiPowers unless equal pi powers (or one side zero)
+    pub fn checked_sub(&self, o: &Exact) -> Result<Exact, NumError>;   // as checked_add
+    pub fn checked_mul(&self, o: &Exact) -> Result<Exact, NumError>;   // total but for PiPowerOverflow (pi powers add)
+    pub fn checked_div(&self, o: &Exact) -> Result<Exact, NumError>;   // DivisionByZero; pi powers subtract
+    pub fn checked_pow_ratio(&self, p: i32, q: u32) -> Result<Exact, NumError>;   // NotExact when the q-th root is irrational
+    pub fn signum(&self) -> i8;  pub fn is_zero(&self) -> bool;  pub fn pi_pow(&self) -> i16;
 }
+impl Ord for Exact { .. }                                           // total: equal pi powers compare exactly; unequal ones by the elementary ladder of 4.7 (never equal unless both zero)
+pub enum NumError { Syntax(String), DivisionByZero, MixedPiPowers /* R25220 pi_powers_inexact at the caller */, PiPowerOverflow, NotDecimal, NotExact, InvertedInterval, NotCanonical(String) /* R00805 number_not_exact at the caller */ }
 pub struct Dyadic { mant: BigInt, exp: i32 }                    // mant * 2^exp
 pub struct Interval<T> { pub lo: T, pub hi: T }                  // closed; lo <= hi always
 impl<T: Ord> Interval<T> { pub fn contains(&self, x: &T) -> bool; pub fn within(&self, o: &Interval<T>) -> bool; pub fn overlaps(&self, o: &Interval<T>) -> bool; }
@@ -81,7 +88,7 @@ pub enum Cmp { Holds, Fails(Exact), Indeterminate }              // interval pri
 pub fn compare_le(x: &Interval<Exact>, c: &Exact) -> Cmp;
 ```
 
-Invariants: `Exact == Exact` is total; `Interval` implements no `==`; mixed pi powers never collapse to a float, they become an `Interval` only through `enclose`; `from_canonical(to_canonical(x)) == x` for every `Exact`, and `to_canonical(from_canonical(s)) == s` for every accepted `s` (CANON K8 CN; `conformance/lithos/hash/vector_02_canonical.json`); `to_shortest_decimal` is defined only for `pi_pow == 0` and a power-of-ten denominator (a producer's binary64 result, 4.2), where `from_decimal(to_shortest_decimal(x)) == x`; no `f32` or `f64` appears in any public signature. CANON: none (K15 spelling lives in `syntax`). Tier v0. Conformance: decimal golden corpus, property tests of interval containment.
+Invariants: `Exact == Exact` is total; `Interval` implements no `==`; mixed pi powers never collapse to a float, they become an `Interval` only through `enclose`; `from_canonical(to_canonical(x)) == x` for every `Exact`, and `to_canonical(from_canonical(s)) == s` for every accepted `s` (CANON K8 CN; `conformance/lithos/hash/vector_02_canonical.json`); `to_shortest_decimal` is `Ok` exactly when `pi_pow == 0` and the reduced denominator has no prime factor but 2 and 5 (every binary64 value qualifies), and then `from_decimal(to_shortest_decimal(x)) == x`; no `f32` or `f64` appears in any public signature. CANON: none (K15 spelling lives in `syntax`). Tier v0. Conformance: decimal golden corpus, property tests of interval containment.
 
 ### IC-UNITS: `regolith-units`
 
@@ -111,40 +118,59 @@ Invariants: one table and one lexer for unit literals (shared with `syntax`); pr
 Responsibility: the affine engine (4.4): `Band<Q>`, sources with identity, propagation, kinks, accessors, distributions, correlation, drift over `boundary.life`, the CANON K5 E1 narrowing predicate and the K35 coefficient.
 
 ```rust
-pub struct SourceId { instance: InstancePath, site: ContentAddress }   // identity = (instance path, declaring site); two instances of one facet are two sources (4.4)
-pub enum SourceForm { Box, Disc, Fresh }
-pub enum SourceClass { Design, Enclosure }                        // 4.4 source table
-pub enum Dist { Norm { k: Exact }, LogNorm { k: Exact }, Uniform, Trunc(Box<Dist>, Interval<Exact>) }
-pub struct Source { id: SourceId, form: SourceForm, class: SourceClass, bound: Exact, dist: Option<Dist> }
+pub struct SourceId { instance: InstancePath, site: ContentAddress }   // identity = (instance path, declaring site); two instances of one facet are two sources (4.4); an authored interval has one too (decision 2GJAT8A-7)
+pub enum SourceForm { Box, Disc, Fresh }                          // Box: e in -1..=1 (an authored lo..=hi included); Disc: u^2 + v^2 <= 1; Fresh: enclosure only
+pub enum SourceClass { Design, Enclosure }                        // 4.4 source table; Box and Disc are Design, Fresh is Enclosure
+pub enum Dist { Norm { k: Exact }, LogNorm { k: Exact }, Uniform, Trunc(Box<Dist>, Interval<Exact> /* normalised source units, inside -1..=1 */) }
+pub struct Source { id: SourceId, form: SourceForm, class: SourceClass, bound: Exact, dist: Option<Dist>, bound_only: bool /* 4.4 Bound-only terms */ }
 pub enum CmpOp { Le, Lt, Ge, Gt }
-pub enum Verdict { Proved, Refuted { point: Vec<(SourceId, Exact)>, value: Exact }, Unproved(Interval<Exact>) }
-pub fn compare(expr: &BandExpr, op: CmpOp, limit: &Exact) -> Verdict;           // 4.4 Comparison at `at wc`; one witness point, no search
-pub fn compare_within(expr: &BandExpr, range: &Interval<Exact>) -> Verdict;     // upper side first
-pub struct Band<Q> { x0: Exact, terms: Vec<(SourceId, Exact)>, remainder: Exact, kinks: Vec<Kink>, conservative: bool, unit: Unit, _q: PhantomData<Q> }
+pub enum Verdict { Proved, Refuted { point: Vec<(SourceId, Exact)> /* a disc source listed twice, u then v */, value: Exact }, Unproved(Interval<Exact>) }
+// a claim expression the engine can re-evaluate at a witness point (decision 2GJAT8A-14); the leaves are bands, whose terms carry their class, so compare needs no SourceTable
+pub enum BandExpr { Leaf(Box<Band<()>>), Add(Box<BandExpr>, Box<BandExpr>), Sub(Box<BandExpr>, Box<BandExpr>), Mul(Box<BandExpr>, Box<BandExpr>), Div(Box<BandExpr>, Box<BandExpr>), Scale(Box<BandExpr>, Exact), Neg(Box<BandExpr>), Apply(Box<BandExpr>, ElemFn), Max(Box<BandExpr>, Box<BandExpr>), Min(Box<BandExpr>, Box<BandExpr>) }
+impl BandExpr {
+    pub fn eval(&self) -> Result<Band<()>, BandError>;                                    // the engine's forms, bottom up
+    pub fn eval_at(&self, point: &[(SourceId, Exact)]) -> Result<Band<()>, BandError>;   // V(p): every design source of `point` fixed, enclosure sources at full range
+}
+pub fn compare(expr: &BandExpr, op: CmpOp, limit: &Exact) -> Result<Verdict, BandError>;           // 4.4 Comparison at `at wc`; one witness point, no search; limit in the coherent SI unit of the expression
+pub fn compare_within(expr: &BandExpr, range: &Interval<Exact>) -> Result<Verdict, BandError>;     // upper side first
+pub enum Coef { Box(Exact), Disc(Exact, Exact) /* (a_u, a_v) */ }
+pub struct Band<Q> { x0: Exact, terms: BTreeMap<SourceId, (SourceClass, Coef)>, remainder: Exact /* >= 0, the fresh enclosure term */, kinks: Vec<Kink>, conservative: bool, dim: Dim /* runtime; Q is a marker */, _q: PhantomData<Q> }
 pub struct SourceBox { axes: Vec<(SourceId, Interval<Exact>)> }      // a box over named sources; sorted by SourceId
-pub struct SourceTable { .. }                                        // SourceId -> Source; one per compilation
-pub enum ElemFn { Recip, Sqrt, Exp, Ln, Sin, Cos, Atan, Abs, Pow(i32) }   // the engine's own partials (4.4); nothing here calls regolith-sym
+pub struct SourceTable { .. }                                        // SourceId -> Source plus the correlation groups; one per compilation
+impl SourceTable { pub fn insert(&mut self, s: Source); pub fn get(&self, id: &SourceId) -> Option<&Source>; pub fn correlate(&mut self, g: CorrelationGroup); }
+pub struct CorrelationGroup { members: Vec<SourceId> /* sorted */ }  // `correlated { a, b }`: registered in the SourceTable, read by stat
+pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
+pub enum ElemFn { Recip, Sqrt, Exp, Ln, Sin, Cos, Abs /* a kink */, Pow(i32) /* 4.7: n >= 2 fold (even powers by the 4.7 rule), 0 and 1 trivial, n <= -1 is 1/x^(-n) */ }   // the engine's own partials (4.4); nothing here calls regolith-sym; atan is not a member (4.7)
+pub struct Kink { op: &'static str /* abs, max, min */, sources: Vec<SourceId> }
+pub enum BandError { OperandOutsideDomain { op } /* R25414 operand_outside_domain; also exp past the 4.7 argument range */, NotInline { op }, StatWithoutDistribution { source } /* R25409 */, KsigmaOnAsymmetric { source } /* R25411 */, RssConfidenceMissing /* R25412 */, QuantileNotInProfile, KindMismatch { .. } /* R25301 */, AngleExponentMismatch { .. } /* R25314 */, DimOverflow { op } }
 impl<Q> Band<Q> {
-    pub fn exact(x: Exact, unit: Unit) -> Band<Q>;
-    pub fn from_source(x0: Exact, s: &Source, unit: Unit) -> Band<Q>;
-    pub fn add(&self, o: &Band<Q>) -> Band<Q>;  pub fn sub(&self, o: &Band<Q>) -> Band<Q>;   // shared sources cancel exactly
-    pub fn scale(&self, k: &Exact) -> Band<Q>;
-    pub fn mul<R, S>(&self, o: &Band<R>) -> Band<S>;  pub fn div<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;   // fresh remainder, conservative
-    pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError>;                         // fresh remainder, conservative
-    pub fn linear<R>(x0: Exact, partials: &[(Band<()>, Exact)], remainder: Exact, unit: Unit) -> Band<R>;   // a caller that has exact partials (regolith-sym) builds the band
+    pub fn exact(x: Exact, unit: &Unit) -> Band<Q>;                                  // every constructor converts into the coherent SI unit exactly (scale, and the offset of an absolute temperature)
+    pub fn from_source(x0: Exact, s: &Source, unit: &Unit) -> Band<Q>;               // box: x0 + t e; disc: x0 + t u; fresh: the remainder t
+    pub fn from_disc(x0: Exact, s: &Source, a_u: &Exact, a_v: &Exact, unit: &Unit) -> Band<Q>;
+    pub fn tol(x: &Exact, s: &Source, minus: &Exact, plus: &Exact, unit: &Unit) -> Band<Q>;   // x.tol(-minus, +plus): x0 shifted, coefficient scaled
+    pub fn authored(id: SourceId, iv: &Interval<Exact>, unit: &Unit) -> Band<Q>;    // lo..=hi: one design box source under its declaring identity
+    pub fn enclosure(iv: &Interval<Exact>, unit: &Unit) -> Band<Q>;                  // lo..=hi: one fresh enclosure term, no identity
+    pub fn add(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn sub(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;   // shared sources cancel exactly; unequal dimensions R25301 kind_mismatch
+    pub fn neg(&self) -> Band<Q>;  pub fn scale(&self, k: &Exact) -> Band<Q>;
+    pub fn mul<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;  pub fn div<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;   // 4.7 forms; the result dimension is the product (quotient) of the runtime dimensions, S only names it
+    pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError>;                // 4.7 forms; sin and cos take a dimensionless or radian operand
+    pub fn max(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn min(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn saturate(&self, lo: &Exact, hi: &Exact) -> Band<Q>;   // kinks (4.4)
+    pub fn linear<R>(x0: Exact, partials: &[(Band<()>, Exact)], remainder: Exact, unit: &Unit) -> Band<R>;   // a caller that has exact partials (regolith-sym) builds the band
     pub fn nominal(&self) -> Exact;
     pub fn wc(&self) -> Interval<Exact>;
+    pub fn is_conservative(&self) -> bool;  pub fn remainder(&self) -> Exact;  pub fn kinks(&self) -> &[Kink];  pub fn dim(&self) -> Dim;
     pub fn sens(&self) -> Vec<Sens>;
-    pub fn stat(&self, k_sigma: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;   // R25409 stat_without_distribution, R25411 ksigma_on_asymmetric, R25412 rss_confidence_missing
-    pub fn q(&self, p: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;            // inline for all-norm or all-lognorm
-    pub fn coefficient(&self, s: &SourceId) -> Exact;                // a_k, unit of the band (normalised source)
+    pub fn stat(&self, k_sigma: Option<&Exact>, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;   // the `Stat` interval of 4.4; R25412 rss_confidence_missing (None), R25409 stat_without_distribution, R25411 ksigma_on_asymmetric
+    pub fn q(&self, p: Exact, sources: &SourceTable) -> Result<Interval<Exact>, BandError>;            // QuantileNotInProfile for norm and lognorm sources in profile v1 (4.7)
+    pub fn coefficient(&self, s: &SourceId) -> Exact;                // a_k of a box source, unit of the band (normalised source)
+    pub fn disc_coefficients(&self, s: &SourceId) -> Option<(Exact, Exact)>;
+    pub fn at_point(&self, point: &[(SourceId, Exact)]) -> Band<Q>;  // design sources of `point` fixed
 }
-pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
 pub fn narrows_ok<Q>(new: &Band<Q>, old: &Band<Q>, instrument_res: &Interval<Exact>, serial_hull: &Interval<Exact>, covered_box: &SourceBox) -> Result<(), NarrowBreach /* R26330 narrow_not_enclosed */>;
-pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>) -> Band<Q>;   // life: the boundary.life axis as a span
+pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>, unit: &Unit) -> Band<Q>;   // life: the boundary.life axis as a span
 ```
 
-Invariants: every `+` and `-` cancels shared sources exactly; a nonlinear step adds a fresh remainder marked conservative; declaring a distribution never changes `.wc`; `.stat` requires every tolerance source symmetric; a `Stat` is never stored; containment property: for every corpus expression `f` and every vertex `v` of its source box, `f(v)` lies inside `wc()`. CANON K5 E1, K9 (band forms of terms), K17 (short fits narrow nothing), K35 (coefficients). Codes: the `R254nn` band codes of 4.4 (`R25403 interval_as_number` to `R25413 nominal_in_proof`), `R26330 narrow_not_enclosed`, `R26326 fit_escapes_envelope`. Tier v0.
+Invariants: every `+` and `-` cancels shared sources exactly; a nonlinear step adds a fresh remainder marked conservative; declaring a distribution never changes `.wc`; `.stat` requires every tolerance source symmetric; a `Stat` is never stored; containment property (4.4): for every corpus expression, every vertex and every sampled interior point `p` of its source box, `V(p)` lies inside `wc()`. CANON K5 E1, K9 (band forms of terms), K17 (short fits narrow nothing), K35 (coefficients). Codes: the `R254nn` band codes of 4.4 (`R25403 interval_as_number` to `R25413 nominal_in_proof`), `R26330 narrow_not_enclosed`, `R26326 fit_escapes_envelope`. Tier v0.
 
 ### IC-LEX, IC-CST, IC-AST: `regolith-syntax`
 
@@ -279,9 +305,11 @@ Invariants: a checker recomputes from the carry's request inputs, never from its
 pub const PROFILE: ProfileVersion = ProfileVersion("regolith-profile 1");   // the type is regolith_hash::ProfileVersion; these bytes enter every request_hash; short form "v1" (N14-L220)
 pub struct ProfileConstants { /* every field of data/profile_v1.toml, 4.7 */ }
 pub fn constants() -> &'static ProfileConstants;
-pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>>;
+pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>>;   // exact input (4.7 Pinned algorithms); a band matrix goes through expm_band
+pub fn expm_band(a: &Mat<Band<()>>, prec: u32) -> Result<Mat<Interval<Dyadic>>, ProfileError>;   // 4.7: expm of the nominals widened by the perturbation bound; R25414 past the exp range
+pub fn interval_solve(a: &Mat<Interval<Exact>>, b: &Mat<Interval<Exact>>, prec: u32) -> Result<Mat<Interval<Exact>>, ProfileError /* Singular | NotContracting */>;   // 4.7 Pinned algorithms; regolith-checkers::interval_solve calls it
 pub fn bisect_monotone(f: &IntervalFn, x: Interval<Exact>, steps: u32) -> Interval<Exact>;
-pub fn quantile(dist: &Dist, p: Exact) -> Interval<Exact>;
+pub fn quantile(dist: &Dist, p: Exact) -> Result<Interval<Exact>, ProfileError>;   // uniform and trunc(uniform) exact; NotInProfile for norm and lognorm (4.7)
 pub fn interpolate(table: &Table, x: &Exact) -> Result<Interval<Exact>, ProfileError>;   // only with a declared derivative or Lipschitz bound
 pub fn validate_fp_env(env: &FpEnv) -> Result<(), Vec<MissingField /* T50805 lowering_field_missing */>>;      // CANON K19
 ```
@@ -314,10 +342,10 @@ pub fn self_hash(c: &Carry) -> Sha256;
 pub fn request_hash(req: &Request, producer: &ProducerId, env: &NumericEnv, profile: ProfileVersion) -> Sha256;
 pub fn integrity(c: &Carry) -> Integrity;                         // Intact | HandEdited | Malformed
 pub fn freshness(c: &Carry, recomputed_request: Sha256, lock: &Lock) -> Freshness;   // Fresh | Stale(Vec<Reason>) | Orphaned
-pub struct KindRegistry { .. }                                    // from registry/kinds.toml
+pub struct KindRegistry { .. }                                    // from data/kinds.toml (4.8)
 impl KindRegistry { pub fn lookup(&self, kind: &str) -> Result<&KindRow, AcceptError /* R00803 kind_unregistered */>; }
 // the lock (CANON K21; text form: 10.1, lithos.lock). The one lock type of the workspace (N14-L213).
-pub struct Lock { locked: Vec<LockedLine>, packages: Vec<LockEntry>, engines: Vec<EngineLine>, store: Option<StoreLine>, computed: Vec<ComputedLine> }   // `lithos-lock 1`
+pub struct Lock { locked: Vec<LockedLine>, packages: Vec<LockEntry>, engines: Vec<EngineLine>, store: Option<StoreLine>, refdes: Vec<RefdesLine> /* 4.8 [refdes] */, computed: Vec<ComputedLine> }   // `lithos-lock 1`
 impl Lock {
     pub fn parse(bytes: &[u8]) -> Result<Lock, Vec<Diagnostic>>;    // M00108 lock_conflict_markers; a function of bytes
     pub fn print(&self) -> Vec<u8>;                                // canonical: sections in order, each sorted, one entry per line; parse(print(l)) == l
@@ -351,7 +379,7 @@ Responsibility: claim records, the claim IR, outcomes and grades, the posture la
 ```rust
 pub struct Claim { subject: SubjectId, name: Symbol, expr_hash: Sha256, case_set: CaseSpace, posture: Posture, span: Span }
 pub struct ObligationRow { id: SubjectId, keyword: Symbol, expr_hash: Sha256, named_carries: Vec<CarryRef>, bounds: Bounds, proved_by: ProverRef, at: Option<Grade>, hard_limit: bool }  // Obligation@1 (K8)
-pub enum Outcome { Proved(Option<Marker /* Bound | Linearised */>), Refuted(Witness), Unproved(What) }
+pub enum Outcome { Proved(Option<Marker /* Bound | Linearised | Affinity */>), Refuted(Witness), Unproved(What) }
 pub enum Grade { Unspecified, Sketch, Allocated, Contract, Assumed, Estimated, Measured, Proved }   // one chain
 pub enum LeafClass { Scope, Spec, Rechecked, Sourced, SourcedTyp, Measured, Model, Authored, Waiver, Premise, Placeholder }   // 2.4.3
 pub enum Leaf { Own { class: LeafClass, path: SubjectId }, Carried { field: SubjectId, grade: Grade, causes: Vec<Cause> } }   // Carried = one leaf_grades entry of an inline-derived carry (4.8)
@@ -367,7 +395,7 @@ pub enum PremiseReason { Destructive, OneShot, UnsafeToExcite, Unobservable }
 pub struct Term { ident: Symbol, kind: TermKind, observable: ObsRef, band: BandExpr, source: SourceRef, retire: RetireLevel, term_hash: Sha256 }
 pub struct Waiver { slug: Symbol, site: SiteAddress, because: String, expires: Expiry }   // Expiry = On(Date) | ModeExit | Unset (3.6; Unset: an unsafe site, 4.6); R25904 waiver_expired reads On only
 pub struct LedgerInput { records: Vec<ProductRecords> /* ProductRecords: the lithos-protocol record set of one product run */, carries: Vec<Carry>, lock: Lock, policy: Policy, as_of: Date, release: Option<Selector> }
-pub struct Ledger { rows: Vec<Row>, diagnostics: Vec<Diagnostic>, summary: Summary }
+pub struct Ledger { rows: Vec<LedgerRow>, diagnostics: Vec<Diagnostic>, summary: Summary }
 pub fn join(input: &LedgerInput) -> Ledger;                       // one pass; never iterates to a fixed point
 pub fn cycle_check(carries: &[CarryNode]) -> Vec<Diagnostic>;     // Tarjan SCC over computed_from only: R26205 carry_cycle, R26337 computed_from_missing
 pub fn proof_stale(p: &ProofView, now: &LedgerView) -> Option<Diagnostic>;     // K32 (a) and (b): R26310 proof_stale, a defect case (11.11)
