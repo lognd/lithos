@@ -1,5 +1,9 @@
 [check]
-exclude = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "conformance/**", "board_study/**"]
+# tools/grammar/*.py (not indep/): the handoff's own grammar gate, imported from the research tree as byte copies
+# plus a documented patch (tools/grammar/README.md, sha256 table); not re-documented line by line (~QCF4TWP).
+exclude = ["target/", ".frob/", ".wt/", "archive/", "docs/spec/**", "conformance/**", "board_study/**",
+  "tools/grammar/check_grammar.py", "tools/grammar/peg.py", "tools/grammar/cst_checks.py", "tools/grammar/step6.py",
+  "tools/grammar/check_keywords.py", "tools/grammar/gen_keywords.py", "tools/grammar/gen_keywords_tsv.py"]
 # Lowest severity that makes `frob check` exit 1; `none` never fails.
 fail_on = "error"
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.

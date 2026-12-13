@@ -1,68 +1,439 @@
 grimble = "2";
 part of lithos;
 
-/// V-model of lithos. Left side: needs (level requirements) and their testable rows (requirement_spec);
-/// middle: the spec design sections (system_spec); the code model (design/model.grmb) adds component_design.
-/// Right side: every requirement_spec names its verifying test with verified_by. No lithos test exists yet. grmb 8.3
-/// says such a clause is `planned`; grimble 0.533.4 instead reports MDL005 on a vmodel (it is `planned` only on
-/// planning entities), so each unwritten test shows as one MDL005 finding here: visible and countable, but under the
-/// wrong rule id (frob gap, reported). Needs are accepted when every requirement_spec that satisfies them has
-/// evidence (frob's own convention, design/requirements.grmb). The derived V-model of grmb 13.3 adds the use cases:
-/// actor goal = requirements, scenario = system_spec, impl = component_design; their unwritten tests are PLAN005 and
-/// their unwritten code is the whole-body `sorry` impls. A requirement_spec row and the goal it tests name the same
-/// test selector; a vmodel link to a planning entity (`refines lithos_product.designer.join_ledger`) is MDL006 in
-/// grimble 0.533.4 although grmb 4.5 allows it (frob gap, reported).
-/// Sources: docs/spec/lithos/01_overview, 13_compiler/13_9, 14_implementation_plan/14_5 (toolchain 0.1 slice: cuprite + quartzite).
+// V-model of lithos (ticket ~0ZHN9E8; r1 ~KPT0J54). Five levels, top to bottom:
+// requirements (need_*: closed by their children, no evidence of their own; the r1 `manual because=`
+// clauses were removed because `grimble status` counted them as manual passes), requirement_spec (r_*: one
+// testable row each, evidence = an acceptance case or test), system_spec (spec_*: one spec design section,
+// evidence = integration cases or tests), system_design (sd_*: one interface-contract block of 14.4 / 4.10,
+// evidence = the crate's integration tests), component_design (c_t*: one 0.1 task of 14.3, ref = the crate
+// root it lands in, evidence = its tests). Use cases (design/usecases/) cite the same cases at the arm level;
+// a vmodel row cannot reference a goal (MDL006), so that join is by selector only.
+// Evidence rule: every verified_by resolves to a `#[test]` fn or a full conformance case, or carries a
+// `// planned: <reason>` line; `python -I tools/verify_links.py` checks it (grimble does not: it counts any
+// file as evidence and prints [verified] for unresolved selectors). A cited case is a case directory that
+// exists; no product binary runs it yet, so a case citation is not a pass. A planned selector to a missing file shows as MDL005; a planned
+// selector to a stub case resolves in grimble (it is a file), so only verify_links.py reports it.
+
+vmodel c_t01_num {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-num/src/lib.rs";
+  verified_by "crates/regolith/regolith-num/tests/exact.rs::decimal_round_trip_both_directions_10k";
+  verified_by "crates/regolith/regolith-num/tests/interval.rs::round_outward_contains_x_and_is_tight";
+  satisfies sd_num;
+}
+
+vmodel c_t02_units {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-units/src/lib.rs";
+  verified_by "crates/regolith/regolith-units/tests/units.rs::m_is_metre_never_minute";
+  verified_by "crates/regolith/regolith-units/tests/units.rs::prefixes_are_case_sensitive";
+  satisfies sd_units;
+}
+
+vmodel c_t03_uncertain {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-uncertain/src/lib.rs";
+  verified_by "crates/regolith/regolith-uncertain/tests/band.rs::shared_source_cancels_exactly";
+  verified_by "crates/regolith/regolith-uncertain/tests/vectors.rs::compare_vector_01";
+  satisfies sd_band;
+}
+
+vmodel c_t04_hash {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-hash/src/lib.rs";
+  verified_by "crates/regolith/regolith-hash/tests/mutation.rs::k8_every_bit_of_every_part_matters";
+  verified_by "crates/regolith/regolith-hash/tests/primitives.rs::sha256_fips_examples";
+  satisfies sd_hash;
+}
+
+vmodel c_t05_carry {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-carry/src/lib.rs";
+  verified_by "crates/regolith/regolith-carry/tests/accept.rs::the_base_fixture_is_accepted_and_round_trips";
+  verified_by "crates/regolith/regolith-carry/tests/fuzz.rs::carry_round_trip_under_mutation";
+  verified_by "crates/regolith/regolith-carry/tests/kinds.rs::every_table_a_and_b_kind_has_a_row";
+  satisfies sd_carry;
+}
+
+vmodel c_t06_store {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-store/src/lib.rs";
+  verified_by "crates/regolith/regolith-store/tests/store.rs::corrupt_blob_is_refused_with_m00118";
+  verified_by "crates/regolith/regolith-store/tests/write_lint.rs::src_has_no_write_call";
+  satisfies sd_store;
+}
+
+vmodel c_t07_diag {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-diag/src/lib.rs";
+  verified_by "crates/regolith/regolith-diag/tests/code.rs::malformed_codes_are_refused";
+  verified_by "crates/regolith/regolith-diag/tests/registry.rs::the_builtin_registry_loads_every_row_of_codes_md";
+  satisfies sd_diag;
+}
+
+vmodel c_t08_syntax {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-syntax/src/lib.rs";
+  verified_by "crates/regolith/regolith-syntax/tests/corpus.rs::conformance_sources_parse";
+  verified_by "crates/regolith/regolith-syntax/tests/parser.rs::print_of_parse_is_identity";
+  satisfies sd_lex_cst_ast;
+}
+
+vmodel c_t09_ast {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-syntax/src/lib.rs";
+  verified_by "crates/regolith/regolith-syntax/tests/semantic_hash.rs::vector_k7_01_byte_for_byte";
+  verified_by "crates/regolith/regolith-syntax/tests/stage3.rs::lower_items_names_bodies_and_spans";
+  satisfies sd_lex_cst_ast;
+}
+
+vmodel c_t10_tir {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-tir/src/lib.rs";
+  // planned: T10 regolith-tir is a stub
+  verified_by "crates/regolith/regolith-tir/tests/tir.rs::forward_only_property";
+  satisfies sd_tir;
+}
+
+vmodel c_t11a_profile {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-profile/src/lib.rs";
+  verified_by "crates/regolith/regolith-profile/tests/expm.rs::pade_13_matches_higham";
+  verified_by "crates/regolith/regolith-profile/tests/fp_env.rs::missing_libm_is_t50805";
+  satisfies sd_profile;
+}
+
+vmodel c_t11b_checkers {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-checkers/src/lib.rs";
+  // planned: T11b regolith-checkers is a stub
+  verified_by "crates/regolith/regolith-checkers/tests/checkers.rs::verified_unverified_refuted_per_function";
+  satisfies sd_check;
+}
+
+vmodel c_t12_sym {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-sym/src/lib.rs";
+  verified_by "crates/regolith/regolith-sym/tests/sym.rs::subst_is_simultaneous_and_canonical";
+  satisfies sd_sym;
+}
+
+vmodel c_t13_lti {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-lti/src/lib.rs";
+  // planned: T13 regolith-lti is a stub
+  verified_by "crates/regolith/regolith-lti/tests/lti.rs::tf_domain_mismatch_is_r25305";
+  satisfies sd_lti;
+}
+
+vmodel c_t14_network {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-network/src/lib.rs";
+  // planned: T14 regolith-network is a stub
+  verified_by "crates/regolith/regolith-network/tests/network.rs::node_kind_refusal";
+  satisfies sd_net;
+}
+
+vmodel c_t15_obligation {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-obligation/src/lib.rs";
+  // planned: T15 regolith-obligation is a stub
+  verified_by "crates/regolith/regolith-obligation/tests/join.rs::absence_codes_from_a_records_fixture";
+  satisfies sd_ledger;
+}
+
+vmodel c_t16a_protocol {
+  kind artifact;
+  level component_design;
+  ref "crates/lithos/lithos-protocol/src/lib.rs";
+  verified_by "crates/lithos/lithos-protocol/tests/diagnostic.rs::severity_warn_is_not_a_severity";
+  satisfies sd_records;
+}
+
+vmodel c_t17_io {
+  kind artifact;
+  level component_design;
+  ref "crates/lithos/lithos-io/src/lib.rs";
+  // planned: T17 lithos-io is a stub
+  verified_by "crates/lithos/lithos-io/tests/io.rs::one_writer_atomic_rename";
+  satisfies sd_io;
+}
+
+vmodel c_t18_magnetite {
+  kind artifact;
+  level component_design;
+  ref "crates/lithos/magnetite/src/lib.rs";
+  // planned: T18 magnetite is a stub
+  verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
+  satisfies sd_magnetite;
+}
+
+/// T19a/T19b; main.rs is a stub.
+vmodel c_t19_cli {
+  kind artifact;
+  level component_design;
+  ref "crates/lithos/lithos-cli/src/main.rs";
+  // planned: T19a lithos-cli skeleton not written
+  verified_by "crates/lithos/lithos-cli/tests/exit_classes.rs::a_run_exits_by_its_highest_class";
+  satisfies sd_io;
+  satisfies sd_ledger;
+  satisfies sd_magnetite;
+  satisfies sd_records;
+}
+
+/// T20 (cup, cuprite-front, cuprite-board, cuprite-obligations); ref is the board crate, still a stub. The cited
+/// case exists and is full but no `cup` binary runs it yet.
+vmodel c_t20_cuprite {
+  kind artifact;
+  level component_design;
+  ref "crates/cuprite/cuprite-board/src/lib.rs";
+  verified_by "conformance/cuprite/C53110_board_declaration_missing/expect.toml";
+  satisfies sd_ledger;
+  satisfies sd_net;
+  satisfies sd_records;
+  satisfies sd_tir;
+}
+
+vmodel c_t21_qz_front {
+  kind artifact;
+  level component_design;
+  ref "crates/quartzite/quartzite-front/src/lib.rs";
+  // planned: T21 quartzite-front is a stub
+  verified_by "crates/quartzite/qz/tests/front.rs::binds_board_and_regmap_carries";
+  satisfies sd_carry;
+  satisfies sd_tir;
+}
+
+/// T22; the cited case exists and is full but no `qz` binary runs it yet.
+vmodel c_t22_qz_mid {
+  kind artifact;
+  level component_design;
+  ref "crates/quartzite/quartzite-mid/src/lib.rs";
+  verified_by "conformance/quartzite/C53701_settle_window/expect.toml";
+  satisfies sd_ledger;
+  satisfies sd_lti;
+  satisfies sd_net;
+  satisfies sd_time_struct_sched;
+}
+
+vmodel c_t23_qz_emit {
+  kind artifact;
+  level component_design;
+  ref "crates/quartzite/quartzite-emit/src/lib.rs";
+  // planned: T23 quartzite-emit not written
+  verified_by "crates/quartzite/qz/tests/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
+  satisfies sd_io;
+}
+
+/// T24 host backend; out_5a exists but no `lithos test` runs it yet.
+vmodel c_t24_sim {
+  kind artifact;
+  level component_design;
+  ref "crates/sim/lithos-sim/src/main.rs";
+  verified_by "conformance/lithos/slice_bldc/out_5a/expect.toml";
+  satisfies sd_band;
+  satisfies sd_records;
+  satisfies sd_scenario_rng;
+  satisfies sd_time_struct_sched;
+}
+
+/// T29 feldspar.stats.fit; out_6a exists but no `lithos identify` runs it yet.
+vmodel c_t29_feldspar_stats {
+  kind artifact;
+  level component_design;
+  ref "crates/feldspar/feldspar-stats/src/main.rs";
+  verified_by "conformance/lithos/slice_bldc/out_6a/expect.toml";
+  satisfies sd_producer;
+  satisfies sd_profile;
+}
+
+vmodel c_t30_conformance {
+  kind artifact;
+  level component_design;
+  ref "crates/lithos/lithos-conformance/src/lib.rs";
+  verified_by "crates/lithos/lithos-conformance/tests/judge.rs::the_refuse_exit_follows_the_exit_class";
+  verified_by "crates/lithos/lithos-conformance/tests/stanza.rs::a_full_diagnostic_case_needs_refuse_and_accept";
+  satisfies sd_diag;
+  satisfies sd_records;
+}
+
+vmodel c_t31a_time {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-time/src/lib.rs";
+  verified_by "crates/regolith/regolith-time/tests/serial.rs::wrap_property_sampled_widths_32_and_64";
+  satisfies sd_time_struct_sched;
+}
+
+vmodel c_t32_sched {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-sched/src/lib.rs";
+  // planned: T32 regolith-sched is a stub
+  verified_by "crates/regolith/regolith-sched/tests/sched.rs::s01_rta_numbers";
+  satisfies sd_time_struct_sched;
+}
+
+vmodel c_t33_records {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-records/src/lib.rs";
+  // planned: T33 regolith-records is a stub
+  verified_by "crates/regolith/regolith-records/tests/records.rs::row_without_source_is_r25903";
+  satisfies sd_records_schema;
+}
+
+vmodel c_t34a_rng {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-rng/src/lib.rs";
+  verified_by "crates/regolith/regolith-rng/tests/vectors.rs::streams_are_stable_under_reordering_of_unrelated_streams";
+  satisfies sd_scenario_rng;
+}
+
+vmodel c_t34b_scenario {
+  kind artifact;
+  level component_design;
+  ref "crates/regolith/regolith-scenario/src/lib.rs";
+  // planned: T34b regolith-scenario is a stub
+  verified_by "crates/regolith/regolith-scenario/tests/scenario.rs::t_grammar_codes";
+  satisfies sd_scenario_rng;
+}
+
+vmodel c_t45_interchange {
+  kind artifact;
+  level component_design;
+  ref "crates/cuprite/cuprite-interchange/src/lib.rs";
+  // planned: T45 cuprite-interchange not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::export_kicad_netlist_parses_in_kicad";
+  satisfies sd_io;
+}
+
+/// Every verb of `lithos` and of every product binary has one meaning, exits by one of six classes in the
+/// order 5, 4, 3, 2, 1, 0, prints registered codes only, and writes only through lithos-io.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_cli_contract {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#exit-codes-and-machine-output";
+}
+
+/// Every registered code has a conformance case, and the runner judges a product by its record stream alone.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_conformance {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/11_testing/11_11_conformance_suite.md#1111-the-conformance-suite";
+}
+
+/// A hand-written, measured or adopted fact enters the evidence only with a signed custody record of a named
+/// operator, a reason and an expiry; CI holds no key (10.1 Continuous integration).
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_custody {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-seal";
+}
+
+/// One workspace join (`lithos check`) records every claim of every product with its outcome and grade.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_one_ledger {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1395-the-join";
-  manual because="One workspace join (`lithos check`) records every claim of every product with its outcome and grade. Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
+/// A fact crosses a product line only as a typed, hashed carry; a row is proved only by the product it names;
+/// a forged, stale or cyclic proof is refused.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_owner_proves {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1392-the-seams";
-  manual because="A fact crosses a product line only as a typed, hashed carry, and a row one product publishes is proved only by the product it names; a forged, stale or cyclic proof is refused. Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
+/// Every emitted artefact (C, link script, KiCad netlist, SystemVerilog) builds without lithos.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_plain_outputs {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
-  manual because="Every emitted artefact (C, link script, KiCad netlist, SystemVerilog) builds without lithos. Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
+/// The same inputs give the same record streams and verdicts on every run and on both gated hosts.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_reproducible {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md#bit-reproducibility";
-  manual because="The same inputs give the same record streams and verdicts on every run and on both gated hosts. Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
+/// The BLDC slice is the acceptance test of the handoff: slice 1 (0.1, cuprite + quartzite), slice 2 (0.2).
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_slice_acceptance {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1451-why-this-slice-u-d38";
-  manual because="The BLDC inverter slice is the acceptance test of the handoff: slice 1 (toolchain 0.1, cuprite + quartzite) and slice 2 (0.2, galena, hematite, fluorite). Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
+/// Every not-yet-known fact is written, graded and counted, passes plain check and is refused at release.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
 vmodel need_unknowns_visible {
   kind artifact;
   level requirements;
   ref "docs/spec/lithos/01_overview/1_7_starting_a_new_design.md#the-forms-for-not-known-yet";
-  manual because="Every not-yet-known fact is written, graded and counted (open obligations, sketch, placeholder), passes plain check and is refused at release. Accepted when every requirement_spec that satisfies it has evidence.";
 }
 
-/// cuprite 7.20 and lithos 1.6: `cup export kicad` writes a netlist KiCad reads, and `cup check --compare kicad_pcb` reports the transcription diff (slices 1 and 2 run it).
+/// cuprite 7.20: `cup export kicad` writes a netlist KiCad reads; `cup check --compare kicad:<net>` and
+/// `--compare kicad_pcb:<path>` report the transcription diff.
 vmodel r_board_interchange {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::compare_kicad_pcb_reports_a_moved_pad_net";
-  verified_by "crates/cuprite/cup/tests/it/interchange.rs::export_kicad_netlist_parses_in_kicad";
+  // planned: T45 cuprite-interchange not written; no cuprite interchange case exists
+  verified_by "crates/cuprite/cup/tests/interchange.rs::export_kicad_netlist_parses_in_kicad";
   satisfies need_plain_outputs;
+}
+
+/// 10.1: `seal` and `adopt` refuse a missing `--by`, `--expires` or empty `--because` (`M00111 adopt_custody_incomplete`);
+/// a hand edit after sealing is `R26004 carry_hand_edited`; a private key in the workspace is `M00112 key_in_workspace`.
+vmodel r_custody_signed {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-adopt";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00112_key_in_workspace/expect.toml";
+  satisfies need_custody;
+}
+
+/// 10.1: a run that raises codes of several classes exits by the highest class in the order 5, 4, 3, 2, 1, 0,
+/// for `lithos` and every product binary. The mapping itself is verified at IC-DIAG (system_design).
+vmodel r_exit_classes {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#exit-codes-and-machine-output";
+  // planned: T19a lithos-cli skeleton (spawn, relay, exit class) not written
+  verified_by "crates/lithos/lithos-cli/tests/exit_classes.rs::a_run_exits_by_its_highest_class";
+  satisfies need_cli_contract;
 }
 
 /// quartzite: `qz build` emits plain C, link script and map that build with the pinned cc and no lithos.
@@ -70,37 +441,70 @@ vmodel r_firmware_plain_c {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#what-lithos-promises-about-the-outside-world-decision-n14-l13";
-  verified_by "crates/quartzite/qz/tests/it/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
+  // planned: T23 quartzite-emit not written
+  verified_by "crates/quartzite/qz/tests/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
   satisfies need_plain_outputs;
 }
 
-/// 14.5.6 out_1: `lithos check` on the slice as written exits 0 with open_obligations 11 and the ledger rows of the table.
+/// 10.1: `lithos fmt` is the single canonical writer and is idempotent; `fmt --check` names each file it would
+/// change with `M00124 fmt_noncanonical`.
+vmodel r_fmt_canonical {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-fmt";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00124_fmt_noncanonical/expect.toml";
+  satisfies need_cli_contract;
+  satisfies need_reproducible;
+}
+
+/// 10.1: git conflict markers in lithos.lock are `M00108 lock_conflict_markers`, exit 5, never retried.
+vmodel r_lock_merge {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lock-and-lifecycle";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml";
+  satisfies need_cli_contract;
+}
+
+/// out_1: `lithos check` on the slice as written exits 0 with open_obligations 11 and the ledger rows of the table.
 vmodel r_out_1 {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_1_check_as_written";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   satisfies need_one_ledger;
   satisfies need_slice_acceptance;
   satisfies need_unknowns_visible;
 }
 
-/// out_2: raising the PWM clamp to 95% refutes `C53701 settle_window` for both duty_max rows, prover quartzite.
+/// out_2: raising the PWM clamp to 95% refutes `C53701 settle_window` for both duty_max rows, emitter quartzite.
 vmodel r_out_2 {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_2_raised_clamp_refutes_settle_window";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_2/expect.toml";
   satisfies need_owner_proves;
   satisfies need_slice_acceptance;
 }
 
-/// out_3: a hand-written Proof@1 in derived/ is `R26204 proof_hand_written`; a moved hard_fault bound re-derives its proof in the same run (K33).
-vmodel r_out_3 {
+/// out_3a: a hand-written Proof@1 in derived/ is `R26204 proof_hand_written`; the row stays open.
+vmodel r_out_3a {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_3_hand_written_proof_r26204";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_3a/expect.toml";
+  satisfies need_owner_proves;
+  satisfies need_slice_acceptance;
+}
+
+/// out_3b: forged file removed and the hard_fault bound moved to 10 ms: exit 0, the proof re-derived in the same run (K33).
+vmodel r_out_3b {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_3b/expect.toml";
   satisfies need_owner_proves;
   satisfies need_slice_acceptance;
 }
@@ -109,93 +513,383 @@ vmodel r_out_3 {
 vmodel r_out_4 {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_4_carry_cycle_r26205";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_4/expect.toml";
   satisfies need_owner_proves;
   satisfies need_slice_acceptance;
 }
 
-/// out_5: `lithos test --level sim firmware` passes current_step on host; `--accept` writes the golden line; a second run compares and passes.
-vmodel r_out_5 {
+/// out_5a: `lithos test --level sim firmware` passes current_step on the host backend, seed 1.
+vmodel r_out_5a {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_5_test_sim_current_step";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_5a/expect.toml";
   satisfies need_slice_acceptance;
 }
 
-/// out_6: identify with three serials narrows csa_settle and republishes duty_max_allowed 0.951; two serials is `R26331 fit_serials_short`.
-vmodel r_out_6 {
+/// out_5b: `lithos test --accept current_step.settle` writes the golden line; a second run compares and passes.
+vmodel r_out_5b {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_three_serials";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_6_identify_two_serials_is_r26331";
-  satisfies need_slice_acceptance;
-}
-
-/// out_7: `lithos check --release --readonly` exits 1, the eleven open rows are errors, release.lart records verdict refused(R26301 export_unproved).
-vmodel r_out_7 {
-  kind artifact;
-  level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_7_check_release_readonly";
-  satisfies need_slice_acceptance;
-  satisfies need_unknowns_visible;
-}
-
-/// out_8: out_1..out_7 twice per gated host give identical record streams (dated fields masked); exits and ledger entries equal across hosts.
-vmodel r_out_8 {
-  kind artifact;
-  level requirement_spec;
-  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldcout_n";
-  verified_by "crates/lithos/lithos-conformance/tests/slice_bldc.rs::out_8_two_hosts_equal_streams";
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_5b/expect.toml";
   satisfies need_reproducible;
   satisfies need_slice_acceptance;
 }
 
-/// 13.9.6: each single edit at a seam gives the stated refusal (settle_window, panic_path_slow, carry_cycle, conductance_not_lower, ...). Toolchain 0.2 (needs galena, hematite, fluorite).
+/// out_6a: identify over three serials writes Fit@1 (serials 3, hand_inputs); nothing is narrowed and
+/// duty_max_allowed stays 0.906 (14.5.6 as of this commit; the r1 model said "narrows .. 0.951", which the spec does not say).
+vmodel r_out_6a {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_6a/expect.toml";
+  satisfies need_slice_acceptance;
+}
+
+/// out_6b: identify over two serials writes Fit@1 with `R26331 fit_serials_short`, nothing narrowed, exit 1.
+vmodel r_out_6b {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_6b/expect.toml";
+  satisfies need_slice_acceptance;
+}
+
+/// out_7: `lithos check --release --readonly` exits 1, the eleven open rows are errors, release.lart records
+/// verdict refused naming `R26301 export_unproved`.
+vmodel r_out_7 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  verified_by "conformance/lithos/slice_bldc/out_7/expect.toml";
+  satisfies need_slice_acceptance;
+  satisfies need_unknowns_visible;
+}
+
+/// out_8: out_1..out_7 twice per gated host give identical record streams (dated fields masked). No case
+/// directory: it is CI gates 4 and 6 of 11.15, which do not exist yet.
+vmodel r_out_8 {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1456-the-eight-expected-outputs-conformancelithosslice_bldc";
+  // planned: T42 CI gates 4 and 6 (11.15) not written; no determinism harness exists
+  verified_by "crates/lithos/lithos-conformance/tests/determinism.rs::slice_streams_equal_on_two_runs";
+  satisfies need_reproducible;
+  satisfies need_slice_acceptance;
+}
+
+/// 10.1: `lithos check --readonly` writes nothing; a committed carry that would change is `M00115 carry_would_change`, exit 4.
+vmodel r_readonly_compare {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-check";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00115_carry_would_change/expect.toml";
+  satisfies need_cli_contract;
+  satisfies need_reproducible;
+}
+
+/// 11.11: every active code has a case directory; a stub is listed, never run and never counted as passed.
+vmodel r_registry_coverage {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/11_testing/11_11_conformance_suite.md#coverage-of-the-registry";
+  verified_by "crates/lithos/lithos-conformance/tests/runner.rs::a_kind_the_runner_does_not_implement_is_not_run_never_passed";
+  verified_by "crates/lithos/lithos-conformance/tests/runner.rs::a_stub_is_uncased_and_never_run";
+  satisfies need_conformance;
+}
+
+/// 10.1 `--release`: a sketch, unspecified or allocated grade is refused (`R26308 sketch_at_release`,
+/// `R26306 unspecified_at_release`, `R26307 allocated_at_release`); plain check passes them as open rows.
+vmodel r_release_unknowns {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-check";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26306_unspecified_at_release/expect.toml";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/R26308_sketch_at_release/expect.toml";
+  satisfies need_unknowns_visible;
+}
+
+/// 13.9.6: each single edit at a seam gives the stated refusal. Toolchain 0.2.
 vmodel r_seam_edits {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1396-edits-at-the-seams";
+  // planned: toolchain 0.2 (galena, hematite, fluorite); no six-facet case directory exists
   verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::each_seam_edit_gives_its_refusal";
   satisfies need_owner_proves;
 }
 
-/// The join of 13.9.5 over all six facets prints the stated ledger and exits 1 on the three design refusals; toolchain 0.2.
+/// The join of 13.9.5 over all six facets prints the stated ledger and exits 1 on the three design refusals; 0.2.
 vmodel r_six_facet_join {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1395-the-join";
+  // planned: toolchain 0.2; no six-facet case directory exists
   verified_by "crates/lithos/lithos-conformance/tests/bldc_six_facets.rs::join_prints_the_ledger_and_exits_1";
   satisfies need_one_ledger;
 }
 
-/// 14.5.7 slice 2 (toolchain 0.2): galena, hematite and fluorite close the rows slice 1 leaves open; the esc_a release verdict is passed.
+/// 14.5.7 slice 2 (0.2): galena, hematite and fluorite close the rows slice 1 leaves open; esc_a release passed.
 vmodel r_slice_2 {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1457-slice-2-toolchain-02";
+  // planned: toolchain 0.2; no slice 2 case directory exists
   verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_a_release_verdict_passed";
-  verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_f_heartbeat_and_window_rows_proved";
   satisfies need_owner_proves;
   satisfies need_slice_acceptance;
+}
+
+vmodel sd_band {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-band-regolith-uncertain";
+  verified_by "crates/regolith/regolith-uncertain/tests/containment.rs::wc_contains_every_vertex_and_sampled_point";
+  satisfies spec_claim_ir;
+  satisfies spec_seams;
+}
+
+vmodel sd_carry {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-carry-regolith-carry";
+  verified_by "crates/regolith/regolith-carry/tests/integrity.rs::a_hand_edited_value_is_refused";
+  verified_by "crates/regolith/regolith-carry/tests/integrity.rs::freshness_fresh_stale_orphaned";
+  verified_by "crates/regolith/regolith-carry/tests/lock.rs::m00108_conflict_markers";
+  satisfies spec_custody;
+  satisfies spec_lock_lifecycle;
+  satisfies spec_seams;
+}
+
+vmodel sd_check {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-check-regolith-checkers";
+  // planned: T11b regolith-checkers is a stub
+  verified_by "crates/regolith/regolith-checkers/tests/checkers.rs::verified_unverified_refuted_per_function";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_diag {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-diag-regolith-diag";
+  verified_by "crates/regolith/regolith-diag/tests/exit.rs::a_design_refusal_never_hides_an_integrity_finding";
+  verified_by "crates/regolith/regolith-diag/tests/exit.rs::a_run_exits_by_the_highest_class_of_its_error_codes";
+  verified_by "crates/regolith/regolith-diag/tests/render.rs::an_unregistered_code_is_never_printed_bare";
+  satisfies spec_conformance;
+  satisfies spec_exit_classes;
+}
+
+vmodel sd_hash {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-hash-regolith-hash";
+  verified_by "crates/regolith/regolith-hash/tests/vector_01.rs::vector_01_k8_hash";
+  verified_by "crates/regolith/regolith-hash/tests/vector_k7.rs::k7_hash_values";
+  satisfies spec_determinism;
+  satisfies spec_seams;
+}
+
+vmodel sd_io {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-io-lithos-io-t17";
+  // planned: T17 lithos-io is a stub
+  verified_by "crates/lithos/lithos-io/tests/io.rs::one_writer_atomic_rename";
+  satisfies spec_lock_lifecycle;
+  satisfies spec_workspace_check;
+}
+
+vmodel sd_ledger {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-ledger-regolith-obligation";
+  // planned: T15 regolith-obligation is a stub
+  verified_by "crates/regolith/regolith-obligation/tests/join.rs::absence_codes_from_a_records_fixture";
+  satisfies spec_claim_ir;
+  satisfies spec_seams;
+  satisfies spec_workspace_check;
+}
+
+vmodel sd_lex_cst_ast {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-lex-ic-cst-ic-ast-regolith-syntax";
+  verified_by "crates/regolith/regolith-syntax/tests/fmt.rs::corpus_idempotent_and_token_preserving";
+  verified_by "crates/regolith/regolith-syntax/tests/lexer.rs::lossless_on_mixed_source";
+  satisfies spec_claim_ir;
+  satisfies spec_determinism;
+}
+
+vmodel sd_lti {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-lti-regolith-lti";
+  // planned: T13 regolith-lti is a stub
+  verified_by "crates/regolith/regolith-lti/tests/lti.rs::tf_domain_mismatch_is_r25305";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_magnetite {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-magnetite-magnetite-t18";
+  // planned: T18 magnetite is a stub
+  verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
+  satisfies spec_lock_lifecycle;
+}
+
+vmodel sd_net {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-net-regolith-network";
+  // planned: T14 regolith-network is a stub
+  verified_by "crates/regolith/regolith-network/tests/network.rs::node_kind_refusal";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_num {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-num-regolith-num";
+  verified_by "crates/regolith/regolith-num/tests/canonical.rs::cn_round_trips_both_ways";
+  verified_by "crates/regolith/regolith-num/tests/exact.rs::decimal_literals_are_exact_rationals";
+  satisfies spec_claim_ir;
+  satisfies spec_determinism;
+}
+
+vmodel sd_producer {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-producer-lithos-protocol-t16";
+  // planned: T16b producer schema not written
+  verified_by "crates/lithos/lithos-protocol/tests/producer.rs::request_json_round_trips";
+  satisfies spec_slice_fixtures;
+}
+
+vmodel sd_profile {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-profile-regolith-profile";
+  verified_by "crates/regolith/regolith-profile/tests/constants.rs::constants_are_the_spec_table";
+  verified_by "crates/regolith/regolith-profile/tests/golden.rs::golden_corpus_is_bit_identical";
+  satisfies spec_determinism;
+}
+
+vmodel sd_records {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-records-lithos-protocol-t16";
+  verified_by "crates/lithos/lithos-protocol/tests/diagnostic.rs::the_spec_diagnostic_example_deserializes";
+  verified_by "crates/lithos/lithos-protocol/tests/diagnostic.rs::the_spec_summary_example_deserializes";
+  satisfies spec_conformance;
+  satisfies spec_exit_classes;
+}
+
+vmodel sd_records_schema {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-records-schema-regolith-records";
+  // planned: T33 regolith-records is a stub
+  verified_by "crates/regolith/regolith-records/tests/records.rs::row_without_source_is_r25903";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_scenario_rng {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-scenario-ic-rng";
+  verified_by "crates/regolith/regolith-rng/tests/vectors.rs::draws_match_vectors_of_record";
+  satisfies spec_determinism;
+}
+
+vmodel sd_store {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-store-regolith-store";
+  verified_by "crates/regolith/regolith-store/tests/store.rs::gc_plan_never_lists_a_pinned_blob";
+  verified_by "crates/regolith/regolith-store/tests/store.rs::missing_blob_is_m00106";
+  satisfies spec_workspace_check;
+}
+
+vmodel sd_sym {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-sym-regolith-sym";
+  verified_by "crates/regolith/regolith-sym/tests/sym.rs::canonical_collects_like_terms_and_powers";
+  verified_by "crates/regolith/regolith-sym/tests/sym.rs::derivative_rule_set";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_time_struct_sched {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-time-ic-struct-ic-sched-ic-query-ic-proto";
+  verified_by "crates/regolith/regolith-time/tests/records.rs::derived_rate_is_a_band_carrying_the_source_through_the_ratios";
+  verified_by "crates/regolith/regolith-time/tests/serial.rs::wrap_property_exhaustive_width_8";
+  satisfies spec_claim_ir;
+  satisfies spec_determinism;
+}
+
+vmodel sd_tir {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-tir-regolith-tir";
+  // planned: T10 regolith-tir is a stub
+  verified_by "crates/regolith/regolith-tir/tests/tir.rs::forward_only_property";
+  satisfies spec_claim_ir;
+}
+
+vmodel sd_units {
+  kind artifact;
+  level system_design;
+  ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-units-regolith-units";
+  verified_by "crates/regolith/regolith-units/tests/units.rs::every_registry_symbol_resolves";
+  satisfies spec_claim_ir;
 }
 
 vmodel spec_claim_ir {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/13_compiler/13_7_claim_ir.md#137-the-claim-ir-and-the-obligation-graph";
+  verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   satisfies r_out_1;
-  satisfies r_out_3;
+  satisfies r_out_3a;
+  satisfies r_out_3b;
   satisfies r_out_4;
+}
+
+vmodel spec_conformance {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/11_testing/11_11_conformance_suite.md#1111-the-conformance-suite";
+  verified_by "crates/lithos/lithos-conformance/tests/judge.rs::exit_classes_follow_the_highest_class_in_the_stream";
+  verified_by "crates/lithos/lithos-conformance/tests/runner.rs::a_conforming_product_passes_and_is_invoked_as_the_spec_says";
+  satisfies r_registry_coverage;
+}
+
+vmodel spec_custody {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-seal";
+  // planned: T19b lithos-cli seal not written
+  verified_by "crates/lithos/lithos-cli/tests/custody.rs::seal_then_hand_edit_is_r26004";
+  satisfies r_custody_signed;
 }
 
 vmodel spec_determinism {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/13_compiler/13_10_determinism_and_caching.md#the-eight-inputs";
+  verified_by "conformance/lithos/slice_bldc/out_5b/expect.toml";
+  satisfies r_fmt_canonical;
+  satisfies r_out_5b;
   satisfies r_out_8;
 }
 
@@ -203,17 +897,40 @@ vmodel spec_exit_classes {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#exit-codes-and-machine-output";
+  verified_by "conformance/lithos/slice_bldc/out_2/expect.toml";
+  satisfies r_exit_classes;
+  satisfies r_lock_merge;
   satisfies r_out_1;
   satisfies r_out_2;
   satisfies r_out_7;
+}
+
+vmodel spec_interchange {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/01_overview/1_6_bringing_a_project_in.md#16-bringing-an-existing-project-in";
+  // planned: T45 cuprite-interchange not written
+  verified_by "crates/cuprite/cup/tests/interchange.rs::compare_kicad_netlist_lists_differing_nets";
+  satisfies r_board_interchange;
+  satisfies r_firmware_plain_c;
+}
+
+vmodel spec_lock_lifecycle {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lock-and-lifecycle";
+  verified_by "conformance/lithos/slice_bldc/out_5b/expect.toml";
+  satisfies r_lock_merge;
+  satisfies r_out_5b;
 }
 
 vmodel spec_seams {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1392-the-seams";
+  verified_by "conformance/lithos/slice_bldc/out_4/expect.toml";
   satisfies r_out_2;
-  satisfies r_out_3;
+  satisfies r_out_3a;
   satisfies r_out_4;
   satisfies r_seam_edits;
 }
@@ -222,15 +939,30 @@ vmodel spec_slice_fixtures {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1455-fixture-constraints";
+  verified_by "conformance/lithos/slice_bldc/out_6a/expect.toml";
   satisfies r_out_1;
-  satisfies r_out_5;
-  satisfies r_out_6;
+  satisfies r_out_5a;
+  satisfies r_out_6a;
+  satisfies r_out_6b;
 }
 
 vmodel spec_stages {
   kind artifact;
   level system_spec;
   ref "docs/spec/lithos/13_compiler/13_9_worked_example_bldc_six_facets.md#1393-what-each-compiler-does-with-the-stages";
+  // planned: toolchain 0.2; no slice 2 case directory exists
+  verified_by "crates/lithos/lithos-conformance/tests/slice2.rs::esc_a_release_verdict_passed";
   satisfies r_six_facet_join;
   satisfies r_slice_2;
+}
+
+vmodel spec_workspace_check {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#workspace-check-join-and-ledger";
+  verified_by "conformance/lithos/slice_bldc/out_7/expect.toml";
+  satisfies r_out_1;
+  satisfies r_out_7;
+  satisfies r_readonly_compare;
+  satisfies r_release_unknowns;
 }
