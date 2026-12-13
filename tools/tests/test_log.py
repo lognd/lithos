@@ -19,8 +19,10 @@ class Broken(io.StringIO):
 class Log(unittest.TestCase):
     """Stream selection and write failures."""
 
-    # frob:tests tools/_log.py::get tools/_log.py::get_err
-    # frob:tests tools/_log.py::StdHandler.__init__ tools/_log.py::StdHandler.stream
+    # frob:tests tools/_log.py::get
+    # frob:tests tools/_log.py::get_err
+    # frob:tests tools/_log.py::StdHandler.__init__
+    # frob:tests tools/_log.py::StdHandler.stream
     def test_current_streams(self):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
