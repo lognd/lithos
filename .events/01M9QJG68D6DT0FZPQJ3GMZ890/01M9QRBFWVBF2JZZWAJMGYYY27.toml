@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given rows 86 to 89 of docs/notes/slice2_plan.md, when cargo test -p quartzite-mid --test graph runs, then the four tests pass"]
+new = ["Given rows 86, 88 and 89 of docs/notes/slice2_plan.md, when cargo test -p quartzite-mid --test graph runs, then those three tests pass; row 87 is ignored with its IC-QZ gap named"]
+moved = [0]
+at = "2026-12-13T13:09:25Z"
+actor = "logandapp"
+rev = 1
