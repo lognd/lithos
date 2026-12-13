@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:01:04Z"
+digest = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+exit_code = 0
+head = "bf8ea414320387490c327cfa06a02f59b92d4d91"
+inline = ""
+passed = true
+provider = "command"
+ref = "git diff --exit-code HEAD:conformance/quartzite/_fixtures/g4/rcc_g4.qzp HEAD:examples/blinky/pkgs/lib.st/rcc_g4.qzp"
+size = 0
+status = "measured"
+at = "2026-12-13T16:01:04Z"
+actor = "logandapp"
+rev = 1
