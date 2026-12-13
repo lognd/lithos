@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T11:33:47Z"
+digest = "4c74e7bb2332a411b957e53332cd195c2101c6cbc649df49b8e0409cff8b0349"
+exit_code = 0
+head = "d6dbed77e0a649768e8fe8c1d38febfdbcefb1f3"
+inline = """
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+"""
+passed = true
+provider = "command"
+ref = "cargo test -q -p regolith-carry --test seal_fixtures"
+size = 115
+status = "measured"
+at = "2026-12-13T11:33:47Z"
+actor = "logandapp"
+rev = 1
