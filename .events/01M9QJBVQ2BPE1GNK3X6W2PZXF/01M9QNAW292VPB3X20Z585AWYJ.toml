@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T12:16:39Z"
+digest = "4422c444b6ff0a6f39361e9210a399074240789324a848841b136c595d11ddc9"
+exit_code = 0
+head = "0613fcff3a83fdf6f5d8d7715b4b4119b61b271f"
+inline = """
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+"""
+passed = true
+provider = "command"
+ref = "cargo test -q -p regolith-tir --test accept"
+size = 120
+status = "measured"
+at = "2026-12-13T12:16:39Z"
+actor = "logandapp"
+rev = 1
