@@ -557,3 +557,33 @@ fn root_of_is_a_value() {
     assert_eq!(r.index(), 1);
     assert_eq!(r.poly().coeffs.len(), 3);
 }
+
+// -- accessors ----------------------------------------------------------------------------
+
+#[test]
+fn sym_fuel_and_error_accessors() {
+    use regolith_sym::{Func, Sym};
+    let th = sym("th", "rad");
+    let thd = Sym::dot(&th);
+    assert_eq!(Sym::name(&thd), "th");
+    assert_eq!(Sym::time_order(&thd), 1);
+    assert_eq!(Sym::unit(&thd).symbol(), "rad");
+    assert_eq!(Sym::label(&thd), "th'");
+    let p = Sym::momentum_of(&th);
+    assert!(Sym::is_momentum(&p) && !Sym::is_momentum(&th));
+    assert_eq!(Sym::name(&p), "p_th");
+    let x = v(&th);
+    same(&Expr::apply(&x, Func::Sin), &x.sin());
+    let mut f = Fuel::new(5);
+    Fuel::spend(&mut f, 2).unwrap();
+    assert_eq!(Fuel::left(&f), 3);
+    let e: SymError = Fuel::spend(&mut f, 4).unwrap_err();
+    assert_eq!(SymError::code(&e), Some("R26340 sym_fuel_exceeded"));
+    assert_eq!(Fuel::left(&f), 0);
+    let l = SymError::AlgebraicLoop("x".into());
+    assert_eq!(SymError::code(&l), Some("R26339 dynamics_algebraic_loop"));
+    assert_eq!(
+        SymError::code(&SymError::Unproved("singular_hessian")),
+        None
+    );
+}
