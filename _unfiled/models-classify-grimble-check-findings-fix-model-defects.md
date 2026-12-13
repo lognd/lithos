@@ -7,7 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T02:29:09Z"
-updated = "2026-12-13T02:39:45Z"
+updated = "2026-12-13T02:42:48Z"
+scope = ["design/caps/repo_support.grmb", "design/model.grmb", "design/requirements.grmb", "design/usecases/lithos.grmb", "tools/arch_to_grmb.py", "tools/tests/test_arch_to_grmb.py"]
 
 [[acceptance]]
 text = "arch_to_grmb is a bootstrap that refuses to overwrite the authored model (N14-L311); its tests pass"
