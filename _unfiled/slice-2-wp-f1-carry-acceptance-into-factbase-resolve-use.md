@@ -1,0 +1,23 @@
++++
+id = "01M9QJBVQ2BPE1GNK3X6W2PZXF"
+title = "Slice 2 WP-F1: carry acceptance into FactBase, resolve_use, bind_board"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-13T11:24:46Z"
+updated = "2026-12-13T11:24:46Z"
+labels = ["creates:crates/quartzite/quartzite-front/tests/board.rs"]
+scope = ["crates/regolith/regolith-tir/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/tests/board.rs"]
+
+[[acceptance]]
+text = "Given IC-TIR and the kernel carry codes, when FactBase::load is given a carry that fails acceptance, then it returns that carry's R008xx diagnostic before stage 1 (row 81)"
+bound = false
+
+[[acceptance]]
+text = "Given the sealed sensor_board rev b carry and the g4 facts, when bind_board binds alias board, then board.led is u2.pa5 on gpioa bit 5, gpio.out, active high, safe low (row 82)"
+bound = false
++++
+
+WP-F1 of docs/notes/slice2_plan.md section 8. Rows 81, 82.
