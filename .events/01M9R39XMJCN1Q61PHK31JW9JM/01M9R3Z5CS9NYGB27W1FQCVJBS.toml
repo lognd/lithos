@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:32:24Z"
+digest = "43bde466ce3ce6fade47dfdbf1200783acff0752520fb2dc49707054579658ba"
+exit_code = 0
+head = "cd560a14a1c7a45c9a5ca8309b583393d59f74e0"
+inline = '''
+
+running 3 tests
+test the_slice_command_lines_parse ... ok
+test a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it ... ok
+test an_argument_outside_the_grammar_is_refused_as_h6_decides ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests\cli_args.rs (target\debug\deps\cli_args-edc37eb91abe57b4.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test cli_args"
+size = 455
+status = "measured"
+at = "2026-12-13T16:32:24Z"
+actor = "logandapp"
+rev = 1
