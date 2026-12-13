@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T00:00:10Z"
-updated = "2026-12-13T00:00:10Z"
-scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-units"]
+updated = "2026-12-13T00:00:25Z"
+scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-units/src/**", "crates/regolith/regolith-units/tests/**"]
 
 [[acceptance]]
 text = "bigint division is limb-based long division, differential property tests vs old bit-serial implementation pass, all vectors pass, regolith-uncertain tests faster"

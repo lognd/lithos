@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/regolith/regolith-num", "crates/regolith/regolith-units"]
+new = ["crates/regolith/regolith-num", "crates/regolith/regolith-units/src/**", "crates/regolith/regolith-units/tests/**"]
+at = "2026-12-13T00:00:25Z"
+actor = "logandapp"
+rev = 1
