@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QGA6ZRXJC152NQ8TSTX5R2"
+committed = 324
+text = "319/100 points: slice 2 wave 1 WP-C, dispatched by owner directive"
+capacity = 100
+at = "2026-12-13T10:49:02Z"
+actor = "logandapp"
+rev = 1
