@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T01:06:40Z"
-updated = "2026-12-13T01:23:29Z"
+updated = "2026-12-13T01:23:30Z"
 labels = ["creates:tools/layer_lint.py", "creates:grimble.lock", "creates:tools/tests/test_layer_lint.py", "creates:tools/tests/test_arch_to_grmb.py", "creates:tools/_log.py"]
 scope = ["design/model.grmb", "design/caps/**", "tools/arch_to_grmb.py", "tools/layer_lint.py", "grimble-vet.toml", "grimble.lock", "changelog.d/**", "tools/tests/test_layer_lint.py", "tools/tests/test_arch_to_grmb.py", "tools/_log.py"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "Given cargo metadata, when tools/layer_lint.py runs, then every built crate edge is checked against the 14.2 fences, with self-tests"
-bound = false
+bound = true
 +++
 
 Per audit r2 grimble_code.md. Success measured by direct grimble check error counts.
