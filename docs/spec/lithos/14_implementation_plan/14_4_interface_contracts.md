@@ -166,19 +166,25 @@ pub trait InterpWorld {                                                         
     fn load(&mut self, space: &Symbol, addr: u64, width: u8) -> Option<u64>;     // None: the script is empty, the run ends `script_end`
     fn store(&mut self, space: &Symbol, addr: u64, width: u8, value: u64);
     fn foreign(&mut self, sym: &Symbol, args: &[LirValue]) -> Option<ForeignCall>;
+    fn wait(&mut self) -> bool { true }                                           // LI8: false ends the run `Idle` after this `wait` (N14-L411)
 }
 pub enum AccessClass { Volatile, Mmio1 }
 pub enum TraceEvent { Access { class: AccessClass, store: bool, space: Symbol, addr_bits: u8, addr: u64, width: u8, value: u64 },
                       MaskRaise { level: u32 }, MaskRestore, Wait, Barrier, SpSet { addr: u64, addr_bits: u8 },
                       Foreign { sym: Symbol, args: Vec<LirValue> }, InvalidOp { at: InstrRef } }
 pub enum FactRow { Range { func: Symbol, value: u32 }, Bound { func: Symbol, block: u32 }, SlotInit, RamInit, AccessOutsideItem }
-pub enum TraceEnd { Ret(Option<LirValue>), Trap(u32), FactViolated(FactRow), ScriptEnd, StepLimit }
+pub enum TraceEnd { Ret(Option<LirValue>), Trap(u32), FactViolated(FactRow), ScriptEnd, StepLimit, Idle }   // Idle: LI8
 pub struct LirTrace { pub events: Vec<TraceEvent>, pub end: TraceEnd }
 pub enum InterpError { MalformedCase(String), Unsupported(&'static str) }         // `unsupported(float)` until stage S3 (LI7)
 pub fn interpret(run: &InterpRun<'_>, world: &mut dyn InterpWorld) -> Result<LirTrace, InterpError>;
 pub fn print_trace(t: &LirTrace) -> Vec<u8>;                                         // the trace text of 29.5.7
 pub struct ScriptWorld { /* loads, foreign calls: the `script` and `[[foreign]]` of a corpus case */ }
-impl ScriptWorld { pub fn new(loads: Vec<u64>, foreign: Vec<ForeignCall>) -> ScriptWorld; }
+impl ScriptWorld { pub fn new(loads: Vec<u64>, foreign: Vec<ForeignCall>) -> ScriptWorld;
+                   pub fn with_waits(self, n: u64) -> ScriptWorld; }                // LI8 `waits = n`; 0 states none
+pub struct LirMemory { /* private: the bytes of every item and extent of one build under one address map (LI9) */ }
+impl LirMemory { pub fn new(build: &VerifiedBuild<'_>, map: &AddressMap, ram: RamMode) -> LirMemory; }
+pub fn interpret_in(run: &InterpRun<'_>, mem: &mut LirMemory, world: &mut dyn InterpWorld) -> Result<LirTrace, InterpError>;
+                                                                                 // LI9: `run.ram` is not read; `interpret(run, w)` is `interpret_in` on `LirMemory::new(run.build, run.map, run.ram)`
 ```
 `LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. An operation that can trap holds its `site` (29.5.1 Trap sites, N14-L409). A `ForeignSym` has `space_bits` 32 in this edition (29.5.1). `addr_bits` of an `Access` or `SpSet` event is the `bits` of its space (the unit's `stack` space for `SpSet`), which `print_trace` uses for the address digits of LI2 (N14-L410). Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
 
@@ -230,8 +236,8 @@ pub fn import_elf(bytes: &[u8], block: &Symbol) -> Result<Vec<Obj>, Vec<Diagnost
 // quartzite-rt: startup as a unit (29.5.5)
 pub enum InitStep { Zero { region: Symbol }, Copy { region: Symbol } }
 pub enum Idle { Wait, Spin }
-pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub init: Vec<InitStep>,
-                         pub entry: Symbol, pub idle: Idle }
+pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>,
+                         pub init: Vec<InitStep>, pub entry: Symbol, pub idle: Idle }   // early: the 24.2 entry phase, called before the first init step (N14-Q241)
 pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                              // plain LIR@1; passes verify_all like any unit; how the spec is read: 29.5.5
 
 // quartzite-emit: stage 9
@@ -248,4 +254,5 @@ pub enum BuildFailure { LirRefused(Vec<Refusal>), Backend(BackendDefect), Link(V
 pub fn build_units(units: &[LirUnit], foreign: &[ForeignSym], backend: &dyn Backend, regions: &RegionTable, table: &McTable)
     -> Result<Linked, BuildFailure>;                                              // verify_all, lower each unit, link, verify_image
 ```
+Amended by decision N14-L411 (ticket W8M4QBE) before slice 2 code: `StartupSpec.early`, `TraceEnd::Idle`, `InterpWorld::wait`, `ScriptWorld::with_waits`, `LirMemory` and `interpret_in` (IC-LIR above). The dev-only emulator follows them (`quartzite-emu`: a machine that keeps its RAM between runs, an entry run, the `wfi` count; 29.5.1 LI5); its signatures are the owning task's and no shipped crate reads them. The seam from source, `build_program`, and the stage 0 to 6 signatures it orders are not frozen here: they are proposed in `docs/notes/slice2_plan.md` section 5 and frozen as IC-QZ by the ticket that lands their stub crates (14.4.2 item 1).
 `ObjSection`, `ObjSymbol`, `ObjReloc`, `FrameRow`, `BlockRow`, `CallRow`, `ObjWindow`, `ContractSite`, `LineRow`, the `Ann*` rows, `Region` and `CycleRow` hold exactly the fields of their rows in 29.5.2, 29.5.3 and 29.5.7; `AddressMap`, `LirUnit`, `VerifiedBuild`, `Refusal` and `ForeignSym` are IC-LIR's. Invariants: pure functions of their arguments; no function opens a file (the driver passes bytes and writes through `lithos-io`); no process is spawned; `Annotation` has no field that tells one backend from another and `verify_image` takes neither an `Obj` nor a `Backend` (AN1); `Linked.map` is the address map LI5 hands to the interpreter and the emulator; `quartzite-native` and the `cc` backend do not depend on each other; stage 9 in `quartzite-emit` depends on `quartzite-obj` and `quartzite-mc` and imports no backend (the test-only `cc` backend is behind the cargo feature `cc_oracle` of that crate, off in every shipped build, and no stage-9 module names it). The LI5 emulator is the dev-only crate `quartzite-emu` (`pub fn run_image(elf: &[u8], map: &AddressMap, world: &mut dyn InterpWorld, table: &McTable) -> Result<LirTrace, InterpError>`), a dependency of tests only. Cases: `conformance/quartzite/_toolchain/mc/thumb/vectors.tsv` (MC1, MC2), `link/`, `e2e/` (the skeleton first); `Q88003 region_capacity_exceeded`, `Q88005 region_overlap`, `Q84423 extern_relocation_unsupported`, `Q94421 image_object_unprovenanced`.

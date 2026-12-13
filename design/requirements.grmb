@@ -225,6 +225,20 @@ vmodel c_t21_qz_front {
   ref "crates/quartzite/quartzite-front/src/lib.rs";
   // planned: T21 quartzite-front is a stub
   verified_by "crates/quartzite/qz/tests/front.rs::binds_board_and_regmap_carries";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/board.rs::a_carry_that_fails_acceptance_is_refused_with_its_kernel_code";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/facts.rs::a_fact_form_outside_the_subset_is_unsupported_naming_it";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/items.rs::an_unknown_board_name_is_r20201";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/items.rs::blinky_reads_to_its_typed_items";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-front not written
+  verified_by "crates/quartzite/quartzite-front/tests/items.rs::each_form_outside_the_subset_is_unsupported_naming_it";
   satisfies sd_carry;
   satisfies sd_tir;
 }
@@ -254,6 +268,10 @@ vmodel c_t22_lir {
   verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::the_accept_corpus_verifies_clean";
   // planned: T23 S1, quartzite-lir verifier not written
   verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::whole_build_clauses_of_lv4_lv11_lv13_are_decided_over_all_units";
+  // planned: slice 2 (docs/notes/slice2_plan.md), LI8 and LI9 (N14-L411) not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_run_with_waits_ends_idle_at_the_nth_wait";
+  // planned: slice 2 (docs/notes/slice2_plan.md), LI8 and LI9 (N14-L411) not written
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::entry_runs_share_memory_and_nothing_else";
   satisfies sd_lir;
 }
 
@@ -263,6 +281,28 @@ vmodel c_t22_qz_mid {
   level component_design;
   ref "crates/quartzite/quartzite-mid/src/lib.rs";
   verified_by "conformance/quartzite/C53701_settle_window/expect.toml";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/body.rs::every_body_instruction_has_a_source_span";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/body.rs::two_releases_of_blink_store_on_then_off";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_missing_runtime_entry_is_q34401";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_task_that_names_board_directly_is_q34018";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::the_unchecked_list_is_exactly_this";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/runtime.rs::five_hundred_tick_entries_release_blink_once";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/runtime.rs::the_boot_plan_names_every_bound_vector_and_no_other";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/runtime.rs::the_early_phase_reads_no_uninitialised_ram";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/units.rs::every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float";
+  // planned: slice 2 (docs/notes/slice2_plan.md), quartzite-mid not written
+  verified_by "crates/quartzite/quartzite-mid/tests/units.rs::two_lowerings_give_equal_lir_text";
   satisfies sd_ledger;
   satisfies sd_lti;
   satisfies sd_net;
@@ -289,6 +329,8 @@ vmodel c_t23_emit {
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_from_every_sp_change_over_the_cfg_equals_frame_bytes";
   // planned: T23 S2 stage 9 not written
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::trusted_rows_are_named_for_the_grade_line_an5";
+  // planned: slice 2 (docs/notes/slice2_plan.md), no e2e case holds a pool row yet
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::a_pool_load_outside_its_pool_is_an3";
   satisfies sd_annotation;
   satisfies sd_io;
   satisfies sd_mc;
@@ -378,6 +420,8 @@ vmodel c_t23_native {
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_code_byte_lies_in_one_block_map_row";
   // planned: T23 S2 quartzite-native not written
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::obj_is_a_pure_function_of_unit_backend_and_build";
+  // planned: slice 2 (docs/notes/slice2_plan.md), emulator entry runs (N14-Q243) not written
+  verified_by "crates/quartzite/quartzite-native/tests/conform.rs::entry_runs_on_the_image_equal_the_interpreter";
   satisfies sd_lir;
   satisfies sd_obj;
 }
@@ -395,6 +439,10 @@ vmodel c_t23_rt {
   verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::startup_and_vectors_are_lir_units_that_verify";
   // planned: T23 quartzite-rt startup not written (S2)
   verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::startup_copies_data_and_zeroes_bss_in_a_reset_run";
+  // planned: slice 2 (docs/notes/slice2_plan.md), StartupSpec.early (N14-Q241) not written
+  verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::the_early_phase_runs_before_the_first_init_step";
+  // planned: slice 2 (docs/notes/slice2_plan.md), StartupSpec.early (N14-Q241) not written
+  verified_by "crates/quartzite/quartzite-rt/tests/startup.rs::without_early_the_unit_is_the_slice_1_unit";
   satisfies sd_lir;
 }
 
@@ -862,11 +910,31 @@ vmodel r_slice_image {
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1455-fixture-constraints";
   verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
   // planned: T23 native backend, linker and stage 9 not written (S2)
-  verified_by "crates/quartzite/qz/tests/build.rs::blinky_builds_to_a_verified_image";
+  verified_by "crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image";
   // planned: T22 stage 6 and T23 S2 not written
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
   satisfies need_own_toolchain;
   satisfies need_slice_acceptance;
+}
+
+/// Slice 2 (docs/notes/slice2_plan.md, decision N14-Q243): a program builds from `.qz` source, an accepted board carry
+/// and fact files, in process, through stages 0 to 9, to an image that passes stage 9 and equals the interpreter at
+/// reset and at each context entry; a form the slice does not implement is a tool defect, never a silent accept.
+vmodel r_source_build {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2957-text-record-and-corpus-forms";
+  // planned: slice 2, quartzite-front and quartzite-mid not written
+  verified_by "crates/quartzite/qz/tests/source.rs::a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic";
+  // planned: slice 2, quartzite-front and quartzite-mid not written
+  verified_by "crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image";
+  // planned: slice 2, quartzite-front and quartzite-mid not written
+  verified_by "crates/quartzite/qz/tests/source.rs::blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger";
+  // planned: slice 2, accepted by review after the property rows pass
+  verified_by "crates/quartzite/qz/tests/source.rs::blinky_trace_equals_the_accepted_trace";
+  // planned: slice 2, quartzite-front and quartzite-mid not written
+  verified_by "crates/quartzite/qz/tests/source.rs::the_baseline_program_builds_to_a_verified_image";
+  satisfies need_own_toolchain;
 }
 
 /// 29.5.3: the annotation record the linker writes and stage 9 reads (AN1 to AN7). It names no backend and, in v0,

@@ -6,6 +6,7 @@ Read first: the repo instructions, then docs/notes/CODE_AGENT_HANDOFF.md section
 Spec: docs/spec/ (start docs/spec/README.md). Do not edit docs/spec/.
 Open owner questions, ranked: [open_questions.md](open_questions.md).
 Tests of the v0 thin slice, in red/green order: [test_plan_v0.md](test_plan_v0.md).
+Slice 2 (Blinky from `.qz` source), packages and interfaces: [slice2_plan.md](slice2_plan.md).
 
 ## Workflow (frob; frob and grimble are on PATH)
 1. `frob work ~<your ticket>` from the primary checkout; then work ONLY inside the worktree it
