@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T11:20:28Z"
-updated = "2026-12-13T11:36:07Z"
+updated = "2026-12-13T11:36:23Z"
 labels = ["creates:crates/regolith/regolith-carry/tests/seal_fixtures.rs", "creates:conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart.draft"]
 scope = ["docs/spec/DECISIONS.md", "docs/spec/quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md", "conformance/quartzite/_fixtures/g4/**", "conformance/quartzite/_fixtures/sensor_board_b/**", "conformance/quartzite/_toolchain/e2e/blinky/**", "crates/regolith/regolith-carry/tests/seal_fixtures.rs", "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart.draft", "conformance/quartzite/_toolchain/e2e/baseline/**"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the g4 fixtures, when check_grammar.py reads them, then the new forms parse and every new value has a source line naming RM0440 Rev 9"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given board_netlist.lart.draft, when cargo test -p regolith-carry --test seal_fixtures runs, then sealing reproduces board_netlist.lart byte for byte"

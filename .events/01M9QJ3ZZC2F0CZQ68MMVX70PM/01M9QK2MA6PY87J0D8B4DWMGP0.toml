@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T11:36:23Z"
+digest = "34ca36ab095a8d0634b05458bdd34db0d9bae4a2c2068274ae9f44ba24314769"
+exit_code = 0
+head = "d6dbed77e0a649768e8fe8c1d38febfdbcefb1f3"
+inline = """
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.66s
+
+"""
+passed = true
+provider = "command"
+ref = "cargo test -q -p regolith-syntax --test corpus"
+size = 114
+status = "measured"
+at = "2026-12-13T11:36:23Z"
+actor = "logandapp"
+rev = 1
