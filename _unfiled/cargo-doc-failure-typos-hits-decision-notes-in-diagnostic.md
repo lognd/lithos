@@ -2,7 +2,7 @@
 id = "01M9QCE400SCQ54G68S5PYE5ZX"
 title = "cargo doc failure, typos hits, decision notes in diagnostic messages"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
