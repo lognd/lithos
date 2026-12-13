@@ -1,0 +1,17 @@
++++
+id = "01M9PDT84QM0DX2RT30J970NWZ"
+title = "spec: apply r2 products_rest vet+newbie findings to galena/hematite/fluorite"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-13T00:46:00Z"
+updated = "2026-12-13T00:46:00Z"
+labels = ["creates:docs/spec_review/NEWID/**"]
+scope = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/NEWID/**"]
+
+[[acceptance]]
+text = "Each r2 vet_products_rest and newbie_products_rest finding verified, applied, rejected or proposed (owner items marked needs Logan); rows in docs/spec_review/<ticket>/ROWS.md; spec gates no worse than baseline"
+bound = false
++++
