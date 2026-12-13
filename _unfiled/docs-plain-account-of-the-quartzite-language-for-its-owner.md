@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:37:31Z"
-updated = "2026-12-13T02:37:38Z"
+updated = "2026-12-13T02:40:59Z"
 idempotency_key = "lang-account-quartzite"
 labels = ["creates:docs/notes/languages/quartzite.md"]
 scope = ["docs/notes/languages/quartzite.md"]
 
 [[acceptance]]
 text = "docs/notes/languages/quartzite.md exists, under 250 lines, cites spec sections"
-bound = false
+bound = true
 +++

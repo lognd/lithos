@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:40:59Z"
+digest = "865fd3919ee5370531aa8f93ae3f8707afd9c8f5c335810650f7163d5bfec1c7"
+head = "e727a7b23dbe1a27ca0602a12c4c38c5c03a55e2"
+provider = "file"
+ref = "docs/notes/languages/quartzite.md"
+size = 17375
+status = "measured"
+at = "2026-12-13T02:40:59Z"
+actor = "logandapp"
+rev = 1
