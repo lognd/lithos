@@ -2,7 +2,8 @@
 id = "01M9R39G4Y7G9DPVFZ6XJPRPJP"
 title = "Slice 3 WP-FD: front diagnostics carry a position and a filled template (rows 124, 125)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 3
 reporter = "logandapp"
