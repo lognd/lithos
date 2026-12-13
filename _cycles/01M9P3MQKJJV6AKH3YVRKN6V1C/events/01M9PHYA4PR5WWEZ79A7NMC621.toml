@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PHY1FZVDP2DCVMD1F6TDBN"
+committed = 258
+text = "dispatched corpus work for tests-before-code"
+capacity = 100
+at = "2026-12-13T01:58:08Z"
+actor = "logandapp"
+rev = 1
