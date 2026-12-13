@@ -2,7 +2,7 @@
 id = "01M9PDS505PBZJ9WHDVAP08JPE"
 title = "Spec edits: r2 vet+newbie audits, lithos ch1-3, 10, 11, 13, registry"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
