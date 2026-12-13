@@ -1,15 +1,27 @@
-//! Stage 3: the context graph (package WP-M1).
-// Stub: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
+//! Stage 3: the context graph (package WP-M1; quartzite 20.0, 20.4, 29.5.5).
+//!
+//! Contexts in the unit order of 29.5.5 (decision N14-Q249), derived levels (0 the most urgent), the
+//! release table of the tick, the taken resources in ledger order (Rule T, 20.0; order of N14-Q250), the
+//! `runtime:` line of the build report (20.0 rule 4) and the list of checks this build does not run
+//! (N14-Q252).
+//!
+//! Slice subset: a periodic tick, `run` lines, a `budget_timer` monitor, a supervision root whose kick is
+//! a step of the tick row, `task_level: pended`. Anything else stage 3 would need is
+//! [`MidDefect::Unsupported`] naming it.
 
-use quartzite_front::{Board, Checked, FactDb};
+use quartzite_front::{Board, Checked, FactDb, FieldRef, Items, LetValue, Runtime, TaskLevel};
+use regolith_diag::{Code, Diagnostic, Symbol};
 
-use crate::types::{Context, MidFailure, Taken};
+use crate::types::{
+    Context, ContextKind, MidDefect, MidFailure, Release, Taken, UNCHECKED_SLICE_2,
+};
 
 /// Contexts, levels, taken resources and the release table of one program.
 #[derive(Debug, Clone)]
 pub struct Graph {
-    _private: (),
+    contexts: Vec<Context>,
+    taken: Vec<Taken>,
+    ledger_line: String,
 }
 
 /// Build the context graph.
@@ -19,29 +31,471 @@ pub struct Graph {
 /// (one per entry) and the other stage-3 codes; `MidDefect::Unsupported` naming a construct outside
 /// the subset.
 // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
+// frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::a_missing_runtime_entry_is_q34401
+#[allow(clippy::too_many_lines)]
 pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph, MidFailure> {
-    todo!("IC-QZ context_graph")
+    let items = &c.items;
+    if facts.arch().task_level != TaskLevel::Pended {
+        return Err(unsupported("task_level: tail"));
+    }
+    let empty = empty_runtime(items);
+    let rt = items.runtime.as_ref().unwrap_or(&empty);
+    missing_entries(items, rt)?;
+
+    // Services entered (20.0): 1 time base, 3 derived levels, 4 monitor, 5 supervision.
+    let tick = if items.runs.is_empty() {
+        None
+    } else {
+        rt.tick.as_ref()
+    };
+    let monitor = if items.runs.is_empty() {
+        None
+    } else {
+        rt.budget_timer.as_ref()
+    };
+
+    // Derived levels: one per distinct deadline, the shortest the most urgent (20.1, 21.3).
+    let mut keyed: Vec<((u128, u128), String)> = Vec::new();
+    for r in &items.runs {
+        let d = r.deadline_s.to_canonical();
+        if !keyed.iter().any(|(_, k)| *k == d) {
+            keyed.push((fraction(&d)?, d));
+        }
+    }
+    keyed.sort_by(|((an, ad), _), ((bn, bd), _)| (an * bd).cmp(&(bn * ad)));
+    let task_levels = keyed.len();
+    if task_levels > rt.dispatch.len() {
+        let span = rt.span.clone();
+        return Err(MidFailure::User(vec![
+            Diagnostic::new(code("Q34403"))
+                .arg("n", task_levels.to_string())
+                .arg("pool", rt.dispatch.len().to_string())
+                .span(span),
+        ]));
+    }
+
+    let mut contexts = vec![Context {
+        name: Symbol::new("boot"),
+        kind: ContextKind::Boot,
+        level: None,
+        vector: None,
+        dispatched_by: None,
+        releases: Vec::new(),
+    }];
+    let mut level = 0u32;
+    if let Some(bt) = monitor {
+        contexts.push(Context {
+            name: Symbol::new("rt.expiry"),
+            kind: ContextKind::Expiry,
+            level: Some(level),
+            vector: Some(peripheral_vector(facts, bt)?),
+            dispatched_by: None,
+            releases: Vec::new(),
+        });
+        level += 1;
+    }
+
+    // Program contexts: `ctx.<task>`, `.2`, `.3` for a second and third instance (29.5.5).
+    let mut names: Vec<Symbol> = Vec::new();
+    for r in &items.runs {
+        let n = 1 + names
+            .iter()
+            .filter(|s| base_name(s) == r.task.as_str())
+            .count();
+        let name = if n == 1 {
+            format!("ctx.{}", r.task)
+        } else {
+            format!("ctx.{}.{n}", r.task)
+        };
+        names.push(Symbol::new(name));
+    }
+
+    if let Some(t) = tick {
+        let mut releases = Vec::new();
+        for (r, name) in items.runs.iter().zip(&names) {
+            releases.push(Release {
+                context: name.clone(),
+                every_ticks: whole_ticks(
+                    r.every_s.checked_mul(&t.hz).ok().map(|x| x.to_canonical()),
+                    "run period",
+                )?,
+            });
+        }
+        if let Some(root) = &items.root {
+            whole_ticks(
+                root.every_s
+                    .checked_mul(&t.hz)
+                    .ok()
+                    .map(|x| x.to_canonical()),
+                "kick period",
+            )?;
+        }
+        contexts.push(Context {
+            name: Symbol::new("rt.tick"),
+            kind: ContextKind::Tick,
+            level: Some(level),
+            vector: Some(peripheral_vector(facts, &t.timer)?),
+            dispatched_by: None,
+            releases,
+        });
+        level += 1;
+    }
+    for k in 0..task_levels {
+        let v = &rt.dispatch[k];
+        if facts.vector(v).is_none() {
+            return Err(internal(format!("dispatch vector {v} has no vectors row")));
+        }
+        contexts.push(Context {
+            name: Symbol::new(format!("rt.dispatch.{k}")),
+            kind: ContextKind::Dispatch,
+            level: Some(level),
+            vector: Some(v.clone()),
+            dispatched_by: None,
+            releases: Vec::new(),
+        });
+        level += 1;
+    }
+    for (r, name) in items.runs.iter().zip(&names) {
+        let d = r.deadline_s.to_canonical();
+        let k = keyed.iter().position(|(_, x)| *x == d).unwrap_or(0);
+        contexts.push(Context {
+            name: name.clone(),
+            kind: ContextKind::Task,
+            level: None,
+            vector: None,
+            dispatched_by: Some(Symbol::new(format!("rt.dispatch.{k}"))),
+            releases: Vec::new(),
+        });
+    }
+    contexts.push(Context {
+        name: Symbol::new("rt.panic"),
+        kind: ContextKind::Panic,
+        level: None,
+        vector: None,
+        dispatched_by: None,
+        releases: Vec::new(),
+    });
+
+    let taken = ledger(
+        items,
+        rt,
+        tick.is_some(),
+        monitor.is_some(),
+        &names,
+        board,
+        facts,
+    )?;
+
+    let mut services: Vec<String> = Vec::new();
+    if tick.is_some() {
+        services.push("tick".to_owned());
+    }
+    if task_levels > 0 {
+        let s = if task_levels == 1 { "" } else { "s" };
+        services.push(format!("{task_levels} level{s}"));
+    }
+    if monitor.is_some() {
+        services.push("monitor".to_owned());
+    }
+    if items.root.is_some() {
+        services.push("supervision".to_owned());
+    }
+    let ledger_line = if services.is_empty() {
+        "runtime: baseline (no generated context)".to_owned()
+    } else {
+        format!("runtime: {}", services.join(", "))
+    };
+
+    Ok(Graph {
+        contexts,
+        taken,
+        ledger_line,
+    })
 }
 
 impl Graph {
     /// The contexts in unit order (29.5.5).
     // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
     pub fn contexts(&self) -> &[Context] {
-        todo!("IC-QZ Graph::contexts")
+        &self.contexts
     }
     /// The taken resources in ledger order (29.5.5, order of the generated startup).
     // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
     pub fn taken(&self) -> &[Taken] {
-        todo!("IC-QZ Graph::taken")
+        &self.taken
     }
     /// The `runtime:` line of the build report (20.0 rule 4).
     // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
     pub fn ledger_line(&self) -> String {
-        todo!("IC-QZ Graph::ledger_line")
+        self.ledger_line.clone()
     }
     /// The checks this build did not run (29.5.5, decision N14-Q252).
     // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+    // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::the_unchecked_list_is_exactly_this
     pub fn unchecked(&self) -> &[&'static str] {
-        todo!("IC-QZ Graph::unchecked")
+        UNCHECKED_SLICE_2
     }
+}
+
+fn code(s: &str) -> Code {
+    // Every code named here is a row of CODES.md; a typo is a tool defect caught by the tests.
+    s.parse()
+        .unwrap_or_else(|_| unreachable!("code literal {s}"))
+}
+
+fn unsupported(what: &str) -> MidFailure {
+    MidFailure::Defect(MidDefect::Unsupported(what.to_owned()))
+}
+
+fn internal(what: String) -> MidFailure {
+    MidFailure::Defect(MidDefect::Internal(what))
+}
+
+fn base_name(s: &Symbol) -> &str {
+    let t = s.as_str().strip_prefix("ctx.").unwrap_or(s.as_str());
+    t.split('.').next().unwrap_or(t)
+}
+
+fn empty_runtime(items: &Items) -> Runtime {
+    Runtime {
+        tick: None,
+        dispatch: Vec::new(),
+        budget_timer: None,
+        stack: None,
+        frames: None,
+        init: Vec::new(),
+        vectors: None,
+        cache: Vec::new(),
+        idle: None,
+        fpu: None,
+        panic: None,
+        timing: None,
+        span: items.policy.span.clone(),
+    }
+}
+
+/// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2).
+fn missing_entries(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
+    let mut ds = Vec::new();
+    if let Some(r) = items.runs.first() {
+        let construct = format!("every {}s", r.every_s.to_canonical());
+        let mk = |entry: &str, n: &str, service: &str, what: &str| {
+            Diagnostic::new(code("Q34401"))
+                .arg("construct", construct.clone())
+                .arg("context", r.task.as_str())
+                .arg("entry", entry)
+                .arg("n", n)
+                .arg("name", service)
+                .arg("what it takes", what)
+                .span(r.span.clone())
+        };
+        if rt.tick.is_none() {
+            ds.push(mk("tick", "1", "time base", "one timer and its vector"));
+        }
+        if rt.dispatch.is_empty() {
+            ds.push(mk(
+                "dispatch",
+                "3",
+                "derived levels",
+                "one pool vector per level",
+            ));
+        }
+        if rt.budget_timer.is_none() {
+            ds.push(mk(
+                "budget_timer",
+                "4",
+                "execution-time monitor",
+                "one timer and its vector",
+            ));
+        }
+    }
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
+    }
+}
+
+/// A non-negative decimal canonical spelling (CANON K8) as `(num, den)`; `None` for `p/q` or a pi power.
+fn parse_decimal(s: &str) -> Option<(u128, u128)> {
+    let (int, frac) = s.split_once('.').unwrap_or((s, ""));
+    if int.is_empty()
+        || !int.bytes().all(|b| b.is_ascii_digit())
+        || !frac.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    let den = 10u128.checked_pow(u32::try_from(frac.len()).ok()?)?;
+    let num = format!("{int}{frac}").parse::<u128>().ok()?;
+    Some((num, den))
+}
+
+/// The deadline as a fraction, for ordering levels.
+fn fraction(canonical: &str) -> Result<(u128, u128), MidFailure> {
+    parse_decimal(canonical)
+        .ok_or_else(|| unsupported(&format!("deadline {canonical}s is not a decimal")))
+}
+
+/// `period * hz` as a whole positive number of tick entries; otherwise `Unsupported` until
+/// `time.tick_tolerance` is read (29.5.5, 13.1).
+fn whole_ticks(canonical_product: Option<String>, what: &str) -> Result<u64, MidFailure> {
+    let Some(p) = canonical_product else {
+        return Err(internal(format!("{what}: product out of range")));
+    };
+    match parse_decimal(&p) {
+        Some((n, 1)) if n > 0 => {
+            u64::try_from(n).map_err(|_| internal(format!("{what}: {n} ticks")))
+        }
+        _ => Err(unsupported(&format!(
+            "{what} that is not a whole number of tick periods ({p} ticks)"
+        ))),
+    }
+}
+
+/// The vector source a peripheral row states (`vector:`).
+fn peripheral_vector(facts: &FactDb, p: &Symbol) -> Result<Symbol, MidFailure> {
+    let row = facts
+        .peripheral(p)
+        .ok_or_else(|| internal(format!("peripheral {p} has no fact row")))?;
+    let v = row
+        .vector
+        .clone()
+        .ok_or_else(|| unsupported(&format!("{p} without a vector")))?;
+    if facts.vector(&v).is_none() {
+        return Err(internal(format!("vector {v} has no vectors row")));
+    }
+    Ok(v)
+}
+
+fn extent(facts: &FactDb, p: &Symbol) -> Result<(u64, u64), MidFailure> {
+    facts
+        .peripheral(p)
+        .map(|r| r.extent)
+        .ok_or_else(|| internal(format!("peripheral {p} has no fact row")))
+}
+
+/// The runtime ledger (Rule T, 20.0) in ledger order (29.5.5, N14-Q250): the `runtime` entries in the
+/// key order of 20.4, the program's takes in source order, the root; then each register block the
+/// generated code writes for those rows (gates, level, enable and pend fields, the vector base, the
+/// reset cause), once, with the demander that first needs it, so that no generated access lies outside
+/// the ledger (`Q84420 runtime_ledger_escape`, not run: `ledger_escape`).
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+fn ledger(
+    items: &Items,
+    rt: &Runtime,
+    tick: bool,
+    monitor: bool,
+    names: &[Symbol],
+    board: &Board,
+    facts: &FactDb,
+) -> Result<Vec<Taken>, MidFailure> {
+    let mut rows: Vec<Taken> = Vec::new();
+    let mut ports: Vec<(Symbol, Symbol)> = Vec::new();
+    let row = |r: &Symbol, d: &str, e: Option<(u64, u64)>| Taken {
+        resource: r.clone(),
+        demander: Symbol::new(d),
+        extent: e,
+    };
+    if let (true, Some(t)) = (tick, rt.tick.as_ref()) {
+        rows.push(row(&t.timer, "tick", Some(extent(facts, &t.timer)?)));
+        rows.push(row(&peripheral_vector(facts, &t.timer)?, "tick", None));
+    }
+    if !items.runs.is_empty() {
+        // every pool member is taken, used or not (20.4)
+        for v in &rt.dispatch {
+            rows.push(row(v, "dispatch", None));
+        }
+    }
+    if let (true, Some(bt)) = (monitor, rt.budget_timer.as_ref()) {
+        rows.push(row(bt, "budget_timer", Some(extent(facts, bt)?)));
+        rows.push(row(&peripheral_vector(facts, bt)?, "budget_timer", None));
+    }
+    for c in &rt.cache {
+        let f = facts
+            .cache(c)
+            .ok_or_else(|| internal(format!("cache {c} has no caches entry")))?;
+        rows.push(row(c, "cache", Some(extent(facts, &f.on.peripheral)?)));
+    }
+    for (r, name) in items.runs.iter().zip(names) {
+        for a in &r.args {
+            let pin = board
+                .pin(a)
+                .ok_or_else(|| internal(format!("board.{a} has no MCU pin")))?;
+            if rows.iter().any(|t| t.resource == pin.pin) {
+                continue;
+            }
+            rows.push(row(
+                &pin.pin,
+                name.as_str(),
+                Some(extent(facts, &pin.port)?),
+            ));
+            ports.push((pin.pin.clone(), pin.port.clone()));
+        }
+    }
+    if let Some(root) = &items.root {
+        rows.push(row(
+            &root.watchdog,
+            "root",
+            Some(extent(facts, &root.watchdog)?),
+        ));
+    }
+
+    // The blocks the generated code writes for the rows above.
+    let mut blocks: Vec<(Symbol, Symbol)> = Vec::new();
+    let mut need = |p: &Symbol, d: &Symbol| {
+        if !blocks.iter().any(|(b, _)| b == p) {
+            blocks.push((p.clone(), d.clone()));
+        }
+    };
+    let field = |f: &Option<FieldRef>| f.as_ref().map(|f| f.peripheral.clone());
+    for t in &rows {
+        if t.extent.is_some() {
+            if let Some(p) = facts.peripheral(&t.resource) {
+                if let Some(g) = field(&p.gate) {
+                    need(&g, &t.demander);
+                }
+            } else if let Some((_, port)) = ports.iter().find(|(p, _)| *p == t.resource)
+                && let Some(g) = facts.peripheral(port).and_then(|p| field(&p.gate))
+            {
+                need(&g, &t.demander);
+            }
+        } else if let Some(v) = facts.vector(&t.resource) {
+            for p in [
+                field(&v.level),
+                field(&v.enable),
+                v.pend.as_ref().map(|s| s.peripheral.clone()),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                need(&p, &t.demander);
+            }
+        }
+    }
+    if rt.vectors.is_some()
+        && let Some(p) = field(&facts.arch().vector_base)
+    {
+        need(&p, &Symbol::new("vectors"));
+    }
+    if items.lets.iter().any(|l| l.value == LetValue::ResetCause)
+        && let Some(rc) = facts.reset_cause()
+    {
+        need(&rc.read.peripheral, &Symbol::new("boot"));
+    }
+    for (b, d) in blocks {
+        if rows.iter().any(|t| t.resource == b) {
+            continue;
+        }
+        let e = extent(facts, &b)?;
+        rows.push(Taken {
+            resource: b,
+            demander: d,
+            extent: Some(e),
+        });
+    }
+    Ok(rows)
 }

@@ -38,8 +38,12 @@ fn front(source: Option<&str>) -> (Result<Checked, FrontFailure>, Board, FactDb)
         .map(|(p, b)| File { path: p, bytes: b })
         .collect();
     let facts = compile_facts(&fact_files).expect("the G474 fact files compile");
-    let carry = parse(&read(&st.carries[0]), KindRegistry::builtin(), &[PROFILE_V1])
-        .expect("the sensor_board rev b carry is accepted");
+    let carry = parse(
+        &read(&st.carries[0]),
+        KindRegistry::builtin(),
+        &[PROFILE_V1],
+    )
+    .expect("the sensor_board rev b carry is accepted");
     let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("the board binds");
     let text = match source {
         Some(s) => s.as_bytes().to_vec(),
@@ -99,7 +103,7 @@ fn taken(resource: &str, demander: &str, extent: Option<(u64, u64)>) -> Taken {
     Taken {
         resource: sym(resource),
         demander: sym(demander),
-        extent: extent.map(|(lo, hi)| (lo, hi)),
+        extent,
     }
 }
 
@@ -120,7 +124,14 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
 
     let want = vec![
         ctx("boot", ContextKind::Boot, None, None, None, vec![]),
-        ctx("rt.expiry", ContextKind::Expiry, Some(0), Some("tim7"), None, vec![]),
+        ctx(
+            "rt.expiry",
+            ContextKind::Expiry,
+            Some(0),
+            Some("tim7"),
+            None,
+            vec![],
+        ),
         ctx(
             "rt.tick",
             ContextKind::Tick,
@@ -132,8 +143,22 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
                 every_ticks: 500,
             }],
         ),
-        ctx("rt.dispatch.0", ContextKind::Dispatch, Some(2), Some("pendsv"), None, vec![]),
-        ctx("ctx.blink", ContextKind::Task, None, None, Some("rt.dispatch.0"), vec![]),
+        ctx(
+            "rt.dispatch.0",
+            ContextKind::Dispatch,
+            Some(2),
+            Some("pendsv"),
+            None,
+            vec![],
+        ),
+        ctx(
+            "ctx.blink",
+            ContextKind::Task,
+            None,
+            None,
+            Some("rt.dispatch.0"),
+            vec![],
+        ),
         ctx("rt.panic", ContextKind::Panic, None, None, None, vec![]),
     ];
     assert_eq!(g.contexts(), want.as_slice());
@@ -163,7 +188,10 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
     ];
     assert_eq!(g.taken(), want_taken.as_slice());
 
-    assert_eq!(g.ledger_line(), "runtime: tick, 1 level, monitor, supervision");
+    assert_eq!(
+        g.ledger_line(),
+        "runtime: tick, 1 level, monitor, supervision"
+    );
 }
 
 // Row 87: a task reaches hardware only through its parameters (20.1, rule 11).
@@ -187,7 +215,11 @@ fn a_task_that_names_board_directly_is_q34018() {
 #[test]
 fn a_missing_runtime_entry_is_q34401() {
     let mut src = blinky_with("    tick: periodic(board.tim6, at: 1kHz),\n", "");
-    src = src.replacen("    budget_timer: board.tim7, // execution-time monitor (20.4)\n", "", 1);
+    src = src.replacen(
+        "    budget_timer: board.tim7, // execution-time monitor (20.4)\n",
+        "",
+        1,
+    );
     assert!(!src.contains("tick:") && !src.contains("budget_timer:"));
     let (checked, board, facts) = front(Some(&src));
     let checked = checked.expect("stage 2 does not need a tick");
