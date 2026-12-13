@@ -227,7 +227,8 @@ pub fn native_thumb() -> impl Backend;                                          
 
 // quartzite-link: stage 8
 pub struct RegionTable { pub arch: Symbol, pub regions: Vec<Region>, pub place: BTreeMap<Symbol, Symbol>,
-                         pub stack_region: Symbol, pub stack_size: u64 }          // the `regions.toml` of 29.5.7
+                         pub stack_region: Symbol, pub stack_size: u64,
+                         pub stack_top: Option<u64> }                             // the `regions.toml` of 29.5.7; `stack_top` the fixed stack's `hi`, `None` the region's top (N14-Q260, N14-L416)
 pub struct LinkInput<'a> { pub objs: &'a [Obj], pub regions: &'a RegionTable, pub table: &'a McTable }   // objs in unit order (LK4)
 pub struct Image { pub elf: Vec<u8>, pub hex: Option<Vec<u8>>, pub bin: Option<Vec<u8>>, pub map: Option<Vec<u8>> }   // LK6; `elf` alone until stage S3
 pub struct Linked { pub image: Image, pub annotation: Annotation, pub map: AddressMap, pub veneers: u32 }
@@ -282,6 +283,7 @@ impl FactDb {
     pub fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<&SequenceFact>;  // params, steps (Write, Await, WriteParam), settle (N14-Q253)
     pub fn divide(&self, block: &Symbol, param: &Symbol) -> Option<&DivideFact>;     // reg, field, by (N14-Q254)
     pub fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
+    pub fn caches(&self) -> &[CacheFact];                             // the part's `caches`, empty for none (N14-Q259, N14-L416)
     pub fn reset_cause(&self) -> Option<&ResetCauseFact>;             // read, clear, map
     pub fn runtime_default(&self) -> Option<&Runtime>;
     pub fn clock_plan(&self, sysclk_hz: &Exact) -> Result<&ClockPlan, Vec<Diagnostic>>;   // the `clock_solved` entry, `apply` a list (N14-Q253); Q07121 fact_clock_node_missing
@@ -304,10 +306,11 @@ pub struct Items { pub policy: Policy, pub runtime: Option<Runtime>, pub lets: V
                    pub runs: Vec<Run>, pub root: Option<Root> }       // source order kept in every Vec
 pub struct Runtime { pub tick: Option<Tick>, pub dispatch: Vec<Symbol>, pub budget_timer: Option<Symbol>,
                      pub stack: Option<(Symbol, u64, u64)>, pub frames: Option<Symbol>, pub init: Vec<Init>,
-                     pub vectors: Option<Symbol>, pub cache: Vec<Symbol>, pub idle: Option<IdleMode>, pub fpu: Option<Fpu>,
-                     pub panic: Option<Panic>, pub timing: Option<Timing>, pub span: Span }   // an unwritten entry is None or empty
+                     pub vectors: Option<Symbol>, pub cache: Option<Vec<Symbol>>, pub idle: Option<IdleMode>, pub fpu: Option<Fpu>,
+                     pub panic: Option<Panic>, pub timing: Option<Timing>, pub span: Span }   // an unwritten entry is None or empty; `cache: none` is Some([]) (N14-L416)
 pub struct Task { pub name: Symbol, pub params: Vec<Param>, pub states: Vec<State>, pub body: Vec<Stmt>, pub span: Span }
-pub enum Stmt { Assign { state: u32, value: Expr, span: Span }, PinSet { param: u32, value: Expr, span: Span } }
+pub enum Stmt { Assign { state: u32, value: Expr, span: Span }, PinSet { param: u32, value: Expr, span: Span },
+                BoardPath { path: Symbol, span: Span } }              // BoardPath: a task names `<alias>.<path>` directly; stage 3 raises Q34018 (N14-L416)
 pub enum Expr { Bool(bool), State(u32), Not(Box<Expr>) }
 pub struct Run { pub task: Symbol, pub args: Vec<Symbol>, pub every_s: Exact, pub deadline_s: Exact, pub budget_s: Exact, pub span: Span }
 pub struct Root { pub watchdog: Symbol, pub every_s: Exact, pub startup_s: Exact, pub leaves: Vec<Symbol>, pub span: Span }

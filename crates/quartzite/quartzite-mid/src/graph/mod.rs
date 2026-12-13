@@ -9,7 +9,9 @@
 //! a step of the tick row, `task_level: pended`. Anything else stage 3 would need is
 //! [`MidDefect::Unsupported`] naming it.
 
-use quartzite_front::{Board, Checked, FactDb, FieldRef, Items, LetValue, Runtime, TaskLevel};
+use quartzite_front::{
+    Board, Checked, FactDb, FieldRef, Items, LetValue, Runtime, Stmt, TaskLevel,
+};
 use regolith_diag::{Code, Diagnostic, Symbol};
 
 use crate::types::{
@@ -39,9 +41,10 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     if facts.arch().task_level != TaskLevel::Pended {
         return Err(unsupported("task_level: tail"));
     }
+    resources_not_parameters(items)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
-    missing_entries(items, rt)?;
+    missing_entries(items, rt, facts)?;
 
     // Services entered (20.0): 1 time base, 3 derived levels, 4 monitor, 5 supervision.
     let tick = if items.runs.is_empty() {
@@ -269,7 +272,7 @@ fn empty_runtime(items: &Items) -> Runtime {
         frames: None,
         init: Vec::new(),
         vectors: None,
-        cache: Vec::new(),
+        cache: None,
         idle: None,
         fpu: None,
         panic: None,
@@ -278,8 +281,35 @@ fn empty_runtime(items: &Items) -> Runtime {
     }
 }
 
-/// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2).
-fn missing_entries(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
+/// `Q34018 context_resource_not_parameter`, one per statement of a task body that names a board
+/// resource directly (20.1 rule 11; N14-L416), in source order.
+fn resources_not_parameters(items: &Items) -> Result<(), MidFailure> {
+    let ds: Vec<Diagnostic> = items
+        .tasks
+        .iter()
+        .flat_map(|t| {
+            t.body.iter().filter_map(move |s| match s {
+                Stmt::BoardPath { path, span } => Some(
+                    Diagnostic::new(code("Q34018"))
+                        .arg("c", t.name.as_str())
+                        .arg("r", path.as_str())
+                        .span(span.clone()),
+                ),
+                _ => None,
+            })
+        })
+        .collect();
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
+    }
+}
+
+/// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2); `cache:`
+/// is required on a part with a cache and is `Q34402 runtime_entry_unused` on a part without one
+/// (20.4, N14-Q259).
+fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), MidFailure> {
     let mut ds = Vec::new();
     if let Some(r) = items.runs.first() {
         let construct = format!("every {}s", r.every_s.to_canonical());
@@ -311,6 +341,23 @@ fn missing_entries(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
                 "execution-time monitor",
                 "one timer and its vector",
             ));
+        }
+    }
+    if items.runtime.is_some() {
+        match (&rt.cache, facts.caches().is_empty()) {
+            (None, false) => ds.push(
+                Diagnostic::new(code("Q34401"))
+                    .arg("construct", "the caches of the part")
+                    .arg("context", "boot")
+                    .arg("entry", "cache")
+                    .span(rt.span.clone()),
+            ),
+            (Some(_), true) => ds.push(
+                Diagnostic::new(code("Q34402"))
+                    .arg("k", "cache")
+                    .span(rt.span.clone()),
+            ),
+            _ => {}
         }
     }
     if ds.is_empty() {
@@ -381,8 +428,8 @@ fn extent(facts: &FactDb, p: &Symbol) -> Result<(u64, u64), MidFailure> {
 /// The runtime ledger (Rule T, 20.0) in ledger order (29.5.5, N14-Q250): the `runtime` entries in the
 /// key order of 20.4, the program's takes in source order, the root; then each register block the
 /// generated code writes for those rows (gates, level, enable and pend fields, the vector base, the
-/// reset cause), once, with the demander that first needs it, so that no generated access lies outside
-/// the ledger (`Q84420 runtime_ledger_escape`, not run: `ledger_escape`).
+/// reset cause, the clock floor item's blocks), once, with the demander that first needs it, so that
+/// no generated access lies outside the ledger (`Q84420 runtime_ledger_escape`, not run: `ledger_escape`).
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 fn ledger(
     items: &Items,
@@ -413,7 +460,7 @@ fn ledger(
         rows.push(row(bt, "budget_timer", Some(extent(facts, bt)?)));
         rows.push(row(&peripheral_vector(facts, bt)?, "budget_timer", None));
     }
-    for c in &rt.cache {
+    for c in rt.cache.iter().flatten() {
         let f = facts
             .cache(c)
             .ok_or_else(|| internal(format!("cache {c} has no caches entry")))?;
@@ -478,6 +525,19 @@ fn ledger(
         && let Some(rc) = facts.reset_cause()
     {
         need(&rc.read.peripheral, &Symbol::new("boot"));
+    }
+    // The clock floor item (20.0; N14-Q258): each block a sequence of the solved clock's `apply`
+    // list writes, and the block of its gate. An unsolved clock is reported by `lower`.
+    if let Some(hz) = board.sysclk_hz(&Symbol::new(crate::lower::POWER_MODE))
+        && let Ok(plan) = facts.clock_plan(&hz)
+    {
+        let clock = Symbol::new("clock");
+        for a in &plan.apply {
+            if let Some(g) = facts.peripheral(&a.peripheral).and_then(|p| field(&p.gate)) {
+                need(&g, &clock);
+            }
+            need(&a.peripheral, &clock);
+        }
     }
     for (b, d) in blocks {
         if rows.iter().any(|t| t.resource == b) {

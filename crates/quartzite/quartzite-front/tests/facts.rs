@@ -432,6 +432,12 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         db.cache(&s("art_d")).expect("art_d").on,
         sref("flash_if", "art_d_on")
     );
+    let names: Vec<&str> = db.caches().iter().map(|c| c.name.as_str()).collect();
+    assert_eq!(
+        names,
+        ["art_i", "art_d"],
+        "the part's caches in the order written"
+    );
     let rc = db.reset_cause().expect("reset_cause");
     assert_eq!(rc.read, fref("rcc", "CSR", None));
     assert_eq!(rc.clear, Some(fref("rcc", "CSR", Some("RMVF"))));
@@ -489,7 +495,7 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         ]
     );
     assert_eq!(rt.vectors, Some(s("app")));
-    assert_eq!(rt.cache, vec![s("art_i"), s("art_d")]);
+    assert_eq!(rt.cache, Some(vec![s("art_i"), s("art_d")]));
     assert_eq!(rt.idle, Some(IdleMode::Wait));
     assert_eq!(rt.fpu.map(|f| f.save_in_isr), Some(false));
     assert_eq!(rt.panic, Some(Panic::ResetAfterBlackbox));

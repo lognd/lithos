@@ -102,6 +102,7 @@ fn region_table(dir: &Path) -> RegionTable {
             .collect(),
         stack_region: Symbol::new(r.stack_region),
         stack_size: hex(&r.stack_size),
+        stack_top: None,
     }
 }
 

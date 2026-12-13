@@ -192,7 +192,7 @@ fn blinky_reads_to_its_typed_items() {
         ]
     );
     assert_eq!(rt.vectors, Some(sym("app")));
-    assert_eq!(rt.cache, [sym("art_i"), sym("art_d")]);
+    assert_eq!(rt.cache, Some(vec![sym("art_i"), sym("art_d")]));
     assert_eq!(rt.idle, Some(IdleMode::Wait));
     assert_eq!(rt.fpu.map(|f| f.save_in_isr), Some(false));
     assert_eq!(rt.panic, Some(Panic::ResetAfterBlackbox));

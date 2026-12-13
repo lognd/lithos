@@ -81,7 +81,7 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
             }
             state(rd, &ets, e.span).map(|s| states.push(s))
         } else {
-            stmt(rd, &ets, e.span, (name, &params), &states).map(|s| body.push(s))
+            stmt(rd, &ets, e.span, &params, &states).map(|s| body.push(s))
         };
         match r {
             Ok(()) => {}
@@ -130,12 +130,12 @@ fn stmt(
     rd: &mut Rd<'_>,
     ets: &[Tt<'_>],
     span: Span,
-    (task, params): (&str, &[Param]),
+    params: &[Param],
     states: &[State],
 ) -> R<Stmt> {
     // `<alias>.<resource>..<method>(..)`: the task names a board resource instead of a parameter.
-    // 20.1 rule 11: `Q34018 context_resource_not_parameter`. Raised here because `Stmt` holds
-    // parameters only (IC-QZ), so the name cannot reach stage 3 (ticket ~MSXBHS6).
+    // Kept as `Stmt::BoardPath`; stage 3 raises `Q34018 context_resource_not_parameter` (20.1
+    // rule 11; N14-L416).
     if let [head, dot, .., last_dot, _, Tt::Group(Delim::Paren, _, _)] = ets
         && rd
             .alias
@@ -147,8 +147,10 @@ fn stmt(
     {
         let (a, b) = (ets[2].span().start as usize, last_dot.span().start as usize);
         let r = rd.src.get(a..b).unwrap_or_default();
-        let args = [("c", task.to_owned()), ("r", r.to_owned())];
-        return Err(rd.user("Q34018", span, &args));
+        return Ok(Stmt::BoardPath {
+            path: Symbol::new(r),
+            span: rd.span(span),
+        });
     }
     match ets {
         [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {

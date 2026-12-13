@@ -221,11 +221,24 @@ pub(crate) fn lay_out(input: &LinkInput<'_>, reach: &Reach) -> Result<Lay, Vec<D
         })
         .collect();
 
+    // The stack (LK8): at the top of its region, or at the fixed range of `stack_top` (N14-Q260).
+    let sr = stack_region.expect("checked above");
+    let size = input.regions.stack_size;
+    let top = input.regions.stack_top.unwrap_or(rs[sr].hi);
+    let stack = Extent {
+        lo: top.saturating_sub(size),
+        hi: top,
+        load: None,
+    };
+    let stack_fits = size <= top && rs[sr].lo <= stack.lo && stack.hi <= rs[sr].hi;
+
     let mut sec_addr: Vec<Vec<Option<u64>>> =
         objs.iter().map(|o| vec![None; o.sections.len()]).collect();
     let mut ext: BTreeMap<(usize, SectionKind), Extent> = BTreeMap::new();
     let mut load_at: BTreeMap<usize, u64> = BTreeMap::new();
-    let mut ends: Vec<u64> = Vec::with_capacity(rs.len());
+    // Per region: the end of what lies below the stack (or of everything) and the end of what
+    // lies above it, where a fixed stack leaves room above.
+    let mut ends: Vec<(u64, Option<u64>)> = Vec::with_capacity(rs.len());
     for (r, region) in rs.iter().enumerate() {
         let mut cur = region.lo;
         let place = |sec_addr: &mut Vec<Vec<Option<u64>>>, cur: &mut u64, oi: usize, si: usize| {
@@ -246,33 +259,49 @@ pub(crate) fn lay_out(input: &LinkInput<'_>, reach: &Reach) -> Result<Lay, Vec<D
                 cur += plan.size;
             }
         }
-        for k in RUN_KINDS {
-            cur = align_up(cur, EXTENT_ALIGN);
-            if k == SectionKind::Data {
-                cur = align_up(cur, plans[r].align);
-            }
-            let lo = cur;
-            if k == SectionKind::Data {
-                for &(oi, si, off) in &plans[r].items {
-                    sec_addr[oi][si] = Some(lo + off);
-                }
-                cur = lo + plans[r].size;
-            } else {
-                for (oi, si) in of(r, k) {
-                    place(&mut sec_addr, &mut cur, oi, si);
-                }
+        let below = cur;
+        let mut run = |sec_addr: &mut Vec<Vec<Option<u64>>>, mut cur: u64| {
+            for k in RUN_KINDS {
                 cur = align_up(cur, EXTENT_ALIGN);
+                if k == SectionKind::Data {
+                    cur = align_up(cur, plans[r].align);
+                }
+                let lo = cur;
+                if k == SectionKind::Data {
+                    for &(oi, si, off) in &plans[r].items {
+                        sec_addr[oi][si] = Some(lo + off);
+                    }
+                    cur = lo + plans[r].size;
+                } else {
+                    for (oi, si) in of(r, k) {
+                        place(sec_addr, &mut cur, oi, si);
+                    }
+                    cur = align_up(cur, EXTENT_ALIGN);
+                }
+                ext.insert(
+                    (r, k),
+                    Extent {
+                        lo,
+                        hi: cur,
+                        load: None,
+                    },
+                );
             }
-            ext.insert(
-                (r, k),
-                Extent {
-                    lo,
-                    hi: cur,
-                    load: None,
-                },
-            );
+            cur
+        };
+        let end = run(&mut sec_addr, below);
+        // A fixed stack with room above it: the run kinds that do not fit below go above, whole.
+        if r == sr
+            && input.regions.stack_top.is_some()
+            && end > stack.lo
+            && below <= stack.lo
+            && stack.hi < region.hi
+        {
+            let above = run(&mut sec_addr, stack.hi);
+            ends.push((below, Some(above)));
+        } else {
+            ends.push((end, None));
         }
-        ends.push(cur);
     }
     for ((r, k), x) in &mut ext {
         if *k == SectionKind::Data {
@@ -280,20 +309,21 @@ pub(crate) fn lay_out(input: &LinkInput<'_>, reach: &Reach) -> Result<Lay, Vec<D
         }
     }
 
-    // Stack (LK8) and capacity (LK3).
-    let sr = stack_region.expect("checked above");
-    let stack = Extent {
-        lo: rs[sr].hi.saturating_sub(input.regions.stack_size),
-        hi: rs[sr].hi,
-        load: None,
-    };
+    // Capacity (LK3): below the stack, and above a fixed stack.
     for (r, region) in rs.iter().enumerate() {
-        let top = if r == sr { stack.lo } else { region.hi };
-        if ends[r] > top || (r == sr && input.regions.stack_size > region.hi - region.lo) {
+        let (low, high) = ends[r];
+        let fits = if r == sr {
+            stack_fits && low <= stack.lo && high.is_none_or(|h| h <= region.hi)
+        } else {
+            low <= region.hi
+        };
+        if !fits {
+            let used = low - region.lo + high.map_or(0, |h| h - stack.hi);
+            let need = used + if r == sr { size } else { 0 };
             bad.push(
                 diag("Q88003")
                     .arg("region", region.name.as_str())
-                    .arg("need", (ends[r] - region.lo + region.hi - top).to_string())
+                    .arg("need", need.to_string())
                     .arg("have", (region.hi - region.lo).to_string()),
             );
         }

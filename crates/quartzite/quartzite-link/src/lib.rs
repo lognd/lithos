@@ -48,8 +48,12 @@ pub struct RegionTable {
     pub place: BTreeMap<Symbol, Symbol>,
     /// `[stack] region`.
     pub stack_region: Symbol,
-    /// `[stack] size`; at the top of the region.
+    /// `[stack] size`.
     pub stack_size: u64,
+    /// `[stack] top`: the stack's `hi` address when the program fixes its range
+    /// (`runtime { stack: <region>[lo..hi] }`); `None` puts it at the top of the region. The run
+    /// kinds of the region go below the stack, or, when they do not fit there, above it (N14-Q260).
+    pub stack_top: Option<u64>,
 }
 
 /// The input of a link.
