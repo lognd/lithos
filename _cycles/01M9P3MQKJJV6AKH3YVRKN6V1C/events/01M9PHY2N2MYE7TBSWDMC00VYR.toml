@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PHXX3TBXYJBHPKMC2NSS8F"
+committed = 250
+text = "dispatcher wave: quartzite corpus before code"
+capacity = 100
+at = "2026-12-13T01:58:00Z"
+actor = "logandapp"
+rev = 1
