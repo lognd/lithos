@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T11:37:11Z"
+digest = "b1fe649e520be5722a87573b3a0b94af0ca9521a615506a6589ecfeea3c621e2"
+exit_code = 0
+head = "5b09aa8e495e1c4087c34ee5c1cb8df22d589261"
+inline = '''
+
+running 3 tests
+test a_pin_outside_the_state_space_is_unsupported ... ok
+test every_body_instruction_has_a_source_span ... ok
+test two_releases_of_blink_store_on_then_off ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running tests\body.rs (target\debug\deps\body-8bacd6521a503070.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-mid --test body"
+size = 421
+status = "measured"
+at = "2026-12-13T11:37:11Z"
+actor = "logandapp"
+rev = 1
