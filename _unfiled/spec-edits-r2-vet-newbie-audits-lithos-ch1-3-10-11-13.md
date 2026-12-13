@@ -7,10 +7,10 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:45:24Z"
-updated = "2026-12-13T00:45:24Z"
+updated = "2026-12-13T00:45:28Z"
 idempotency_key = "r2-lithos-audit-fix"
-labels = ["creates:docs/spec_review/r2_lithos/**"]
-scope = ["docs/spec/lithos/01_overview/**", "docs/spec/lithos/02_boundaries/**", "docs/spec/lithos/03_syntax/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/11_testing/**", "docs/spec/lithos/13_compiler/**", "docs/spec/lithos/registry/**", "docs/spec/README.md", "docs/spec_review/r2_lithos/**"]
+labels = ["creates:docs/spec_review/AP08JPE/**"]
+scope = ["docs/spec/lithos/01_overview/**", "docs/spec/lithos/02_boundaries/**", "docs/spec/lithos/03_syntax/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/11_testing/**", "docs/spec/lithos/13_compiler/**", "docs/spec/lithos/registry/**", "docs/spec/README.md", "docs/spec_review/AP08JPE/**"]
 
 [[acceptance]]
 text = "Given the r2 vet_lithos and newbie_lithos audits, when each in-scope finding is verified and applied, deferred or marked needs-Logan, then every change has a row in the ticket ROWS.md and the spec gates hold the baseline"
