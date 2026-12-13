@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QZXRZTF0B4JKENBHTW1NZ4"
+text = "slice 3 WP0, dispatched by the main session per docs/notes/slice3_plan.md"
+at = "2026-12-13T15:21:53Z"
+actor = "logandapp"
+rev = 1
