@@ -7,13 +7,13 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T10:48:55Z"
-updated = "2026-12-13T10:49:03Z"
+updated = "2026-12-13T11:09:48Z"
 labels = ["creates:conformance/quartzite/_toolchain/e2e/then_counter/**"]
 scope = ["crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-rt/**", "crates/quartzite/quartzite-emu/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/quartzite-native/tests/conform.rs", "crates/quartzite/qz/tests/build.rs", "conformance/quartzite/_toolchain/interp/**", "conformance/quartzite/_toolchain/README.md", "changelog.d/**", "conformance/quartzite/_toolchain/e2e/then_counter/**"]
 
 [[acceptance]]
 text = "Given rows 72 to 77 of docs/notes/slice2_plan.md, when cargo test runs on quartzite-lir, -rt, -corpus, -native, then each row's test passes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the interp and e2e/then_counter corpus of WP-C, when the corpus tests run, then every case's trace equals trace.txt"

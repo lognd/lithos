@@ -1,0 +1,172 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T11:09:48Z"
+digest = "58f98d7bcce0fc8c92ffa077769f7197aac231a787a4a4109fd0f983e35f3a6e"
+exit_code = 0
+head = "65ddf91cac01a6e4c3bfdfdddc7a417c861de170"
+inline = '''
+
+running 3 tests
+test tests::hex_forms ... ok
+test tests::the_skeleton_e2e_case_reads ... ok
+test tests::every_case_of_every_kind_reads ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 1 test
+test case_toml_reads_waits_then_and_source_strictly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_run_that_leaves_a_range_or_bound_is_fact_violated ... ok
+test an_access_outside_an_item_is_fact_violated_li6 ... ok
+test a_run_with_waits_ends_idle_at_the_nth_wait ... ok
+test interpreter_traces_match_the_corpus_skeleton_by_value ... ok
+test trace_addresses_print_the_digits_of_their_space ... ok
+test a_float_operation_is_unsupported_until_s3 ... ok
+test entry_runs_share_memory_and_nothing_else ... ok
+test interpreter_traces_match_the_corpus ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 2 tests
+test a_noncanonical_text_is_refused_lv10 ... ok
+test print_of_parse_is_identity_on_the_corpus ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 3 tests
+test the_accept_corpus_verifies_clean ... ok
+test whole_build_clauses_of_lv4_lv11_lv13_are_decided_over_all_units ... ok
+test each_lv_rule_has_one_refused_unit_naming_it ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test entry_runs_on_the_image_equal_the_interpreter ... ok
+test native_trace_equals_interpreter_trace_on_the_corpus ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test a_relocation_kind_outside_the_table_fails_validation_ob5 ... ok
+test every_call_has_a_calls_row_and_no_other_indirect_branch ... ok
+test a_loop_header_maps_to_one_block_row_with_its_bound_ob7 ... ok
+test every_code_byte_lies_in_one_block_map_row ... ok
+test obj_is_a_pure_function_of_unit_backend_and_build ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test without_early_the_unit_is_the_slice_1_unit ... ok
+test startup_and_vectors_are_lir_units_that_verify ... ok
+test the_early_phase_runs_before_the_first_init_step ... ok
+test startup_copies_data_and_zeroes_bss_in_a_reset_run ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test binary_verifier_mismatch_is_tool_defect ... ok
+test a_hand_written_lir_build_becomes_a_verified_image ... ok
+test a_refused_lir_unit_is_a_tool_defect_naming_the_rule ... ok
+test double_run_gives_identical_lir_obj_and_image_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 1 test
+test the_seam_from_source_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test crates\quartzite\quartzite-corpus\src\lib.rs - (line 13) - compile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 1.91s; merged doctests compilation took 1.07s
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src\lib.rs (target\debug\deps\quartzite_corpus-4b6eddd06e734261.exe)
+     Running tests\forms.rs (target\debug\deps\forms-9fc70528f416a32b.exe)
+     Running unittests src\lib.rs (target\debug\deps\quartzite_lir-f3792a25a17da10b.exe)
+     Running tests\interp.rs (target\debug\deps\interp-5aea92e3270bd75a.exe)
+     Running tests\text.rs (target\debug\deps\text-fe428544870d08c1.exe)
+     Running tests\verify.rs (target\debug\deps\verify-3228d1820c4388c3.exe)
+     Running unittests src\lib.rs (target\debug\deps\quartzite_native-b59f535f5776ba69.exe)
+     Running tests\conform.rs (target\debug\deps\conform-7dbbe39eb459e4c6.exe)
+     Running tests\obj.rs (target\debug\deps\obj-f4d6e25890f8a559.exe)
+     Running unittests src\lib.rs (target\debug\deps\quartzite_rt-88a44301293c7bd6.exe)
+     Running tests\startup.rs (target\debug\deps\startup-032472ca76a226d0.exe)
+     Running unittests src\lib.rs (target\debug\deps\qz-b461c2d08bd1b9ef.exe)
+     Running unittests src\main.rs (target\debug\deps\qz-b82bc3a1fe06eeda.exe)
+     Running tests\build.rs (target\debug\deps\build-297f0e8033a6917d.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-5fdb56fb8880fafb.exe)
+   Doc-tests quartzite_corpus
+   Doc-tests quartzite_lir
+   Doc-tests quartzite_native
+   Doc-tests quartzite_rt
+   Doc-tests qz
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-lir -p quartzite-rt -p quartzite-corpus -p quartzite-native -p qz"
+size = 5708
+status = "measured"
+at = "2026-12-13T11:09:48Z"
+actor = "logandapp"
+rev = 1
