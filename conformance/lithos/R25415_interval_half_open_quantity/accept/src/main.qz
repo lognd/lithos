@@ -1,0 +1,2 @@
+module m;
+const band: Interval<V> = 1V..=2V;

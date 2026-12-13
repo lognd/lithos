@@ -21,7 +21,7 @@ fn id(s: &str) -> SourceId {
 }
 
 fn boxed(x0: &str, name: &str, t: &str) -> Band<()> {
-    Band::from_source(d(x0), &Source::design_box(id(name), d(t)))
+    Band::from_source(d(x0), &Source::design_box(id(name), d(t)), one())
 }
 
 fn wc_is(b: &Band<()>, lo: &str, hi: &str) {
@@ -31,7 +31,7 @@ fn wc_is(b: &Band<()>, lo: &str, hi: &str) {
 
 #[test]
 fn exact_band_is_a_point() {
-    let b: Band<()> = Band::exact(d("3.3"));
+    let b: Band<()> = Band::exact(d("3.3"), one());
     wc_is(&b, "3.3", "3.3");
     assert_eq!(b.nominal(), d("3.3"));
     assert!(!b.is_conservative());
@@ -41,9 +41,9 @@ fn exact_band_is_a_point() {
 fn shared_source_cancels_exactly() {
     let v = boxed("3.3", "vref", "0.05");
     wc_is(&v, "3.25", "3.35");
-    let z = v.sub(&v);
+    let z = v.sub(&v).unwrap();
     wc_is(&z, "0", "0");
-    let two = v.add(&v);
+    let two = v.add(&v).unwrap();
     wc_is(&two, "6.5", "6.7");
     assert!(!z.is_conservative());
 }
@@ -52,14 +52,14 @@ fn shared_source_cancels_exactly() {
 fn independent_sources_add_radii() {
     let a = boxed("1", "a", "0.1");
     let b = boxed("2", "b", "0.2");
-    wc_is(&a.add(&b), "2.7", "3.3");
-    wc_is(&a.sub(&b), "-1.3", "-0.7");
+    wc_is(&a.add(&b).unwrap(), "2.7", "3.3");
+    wc_is(&a.sub(&b).unwrap(), "-1.3", "-0.7");
 }
 
 #[test]
 fn asymmetric_tol_shifts_nominal() {
     let s = Source::design_box(id("r"), d("0"));
-    let b: Band<()> = Band::tol(&d("10"), &s, &d("1"), &d("3"));
+    let b: Band<()> = Band::tol(&d("10"), &s, &d("1"), &d("3"), one());
     wc_is(&b, "9", "13");
     assert_eq!(b.nominal(), d("11"));
     assert_eq!(b.coefficient(&id("r")), d("2"));
@@ -74,17 +74,19 @@ fn scale_and_neg() {
 
 #[test]
 fn enclosure_interval_is_fresh_and_never_cancels() {
-    let e: Band<()> = Band::enclosure(&iv("1", "3"));
+    let e: Band<()> = Band::enclosure(&iv("1", "3"), one());
     wc_is(&e, "1", "3");
-    wc_is(&e.sub(&e), "-2", "2");
+    wc_is(&e.sub(&e).unwrap(), "-2", "2");
 }
 
 #[test]
 fn mul_affine_form() {
     // x = 2 + 0.1 e1, y = 3 + 0.2 e2 + 0.05 fresh
     let x = boxed("2", "e1", "0.1");
-    let y = boxed("3", "e2", "0.2").add(&Band::enclosure(&iv("-0.05", "0.05")));
-    let z: Band<()> = x.mul(&y);
+    let y = boxed("3", "e2", "0.2")
+        .add(&Band::enclosure(&iv("-0.05", "0.05"), one()))
+        .unwrap();
+    let z: Band<()> = x.mul(&y).unwrap();
     assert_eq!(z.nominal(), d("6"));
     assert_eq!(z.coefficient(&id("e1")), d("0.3"));
     assert_eq!(z.coefficient(&id("e2")), d("0.4"));
@@ -117,22 +119,26 @@ fn sqrt_min_range_form_matches_vector() {
 
 #[test]
 fn elementary_point_cases() {
-    let b: Band<()> = Band::exact(d("2.25"));
+    let b: Band<()> = Band::exact(d("2.25"), one());
     let s: Band<()> = b.apply(ElemFn::Sqrt).unwrap();
     wc_is(&s, "1.5", "1.5");
-    let five: Band<()> = Band::<()>::exact(d("5")).apply(ElemFn::Sqrt).unwrap();
+    let five: Band<()> = Band::<()>::exact(d("5"), one())
+        .apply(ElemFn::Sqrt)
+        .unwrap();
     let w = five.wc();
     assert!(w.lo() < w.hi());
     assert!(w.lo() <= &d("2.23606797749978969641") && w.hi() >= &d("2.23606797749978969640"));
-    let e: Band<()> = Band::<()>::exact(d("1")).apply(ElemFn::Exp).unwrap();
+    let e: Band<()> = Band::<()>::exact(d("1"), one()).apply(ElemFn::Exp).unwrap();
     assert!(
         e.wc().lo() <= &d("2.71828182845904523536028748")
             && e.wc().hi() >= &d("2.71828182845904523536028747")
     );
-    let l: Band<()> = Band::<()>::exact(d("100")).apply(ElemFn::Ln).unwrap();
+    let l: Band<()> = Band::<()>::exact(d("100"), one())
+        .apply(ElemFn::Ln)
+        .unwrap();
     let w = l.wc();
     assert!(w.lo() <= &d("4.6051701859880913681") && w.hi() >= &d("4.6051701859880913680"));
-    let z: Band<()> = Band::<()>::exact(d("0")).apply(ElemFn::Exp).unwrap();
+    let z: Band<()> = Band::<()>::exact(d("0"), one()).apply(ElemFn::Exp).unwrap();
     wc_is(&z, "1", "1");
 }
 
@@ -179,11 +185,11 @@ fn abs_kink_inside_range_is_hull_and_recorded() {
 fn max_min_without_kink_are_exact_branch() {
     let x = boxed("5", "a", "1");
     let y = boxed("1", "b", "1");
-    let m = x.max(&y);
+    let m = x.max(&y).unwrap();
     assert_eq!(m.coefficient(&id("a")), d("1"));
     assert_eq!(m.coefficient(&id("b")), d("0"));
     wc_is(&m, "4", "6");
-    let n = x.min(&y);
+    let n = x.min(&y).unwrap();
     wc_is(&n, "0", "2");
     let s = x.saturate(&d("0"), &d("4.5"));
     assert!(s.wc().lo() <= &d("4") && s.wc().hi() >= &d("4.5"));
@@ -194,7 +200,7 @@ fn max_min_without_kink_are_exact_branch() {
 fn pow_is_fold_of_mul() {
     let x = boxed("2", "a", "0.1");
     let p: Band<()> = x.apply(ElemFn::Pow(2)).unwrap();
-    let m: Band<()> = x.mul(&x);
+    let m: Band<()> = x.mul(&x).unwrap();
     assert_eq!(p.wc().lo(), m.wc().lo());
     assert_eq!(p.wc().hi(), m.wc().hi());
     let one: Band<()> = x.apply(ElemFn::Pow(0)).unwrap();
@@ -204,7 +210,7 @@ fn pow_is_fold_of_mul() {
 #[test]
 fn disc_radius_is_euclidean() {
     let s = Source::design_disc(id("pos"), d("1"));
-    let b: Band<()> = Band::from_disc(d("0"), &s, &d("3"), &d("4"));
+    let b: Band<()> = Band::from_disc(d("0"), &s, &d("3"), &d("4"), one());
     assert_eq!(b.disc_coefficients(&id("pos")), Some((d("3"), d("4"))));
     assert_eq!(b.disc_coefficients(&id("none")), None);
     assert_eq!(b.coefficient(&id("pos")), d("0"));
@@ -216,7 +222,7 @@ fn sens_ordered_by_magnitude() {
     let a = boxed("1", "a", "0.1");
     let b = boxed("2", "b", "0.3");
     let c = boxed("0", "c", "0.2");
-    let s = a.add(&b).sub(&c).sens();
+    let s = a.add(&b).unwrap().sub(&c).unwrap().sens();
     let ids: Vec<_> = s.iter().map(|x| x.source.clone()).collect();
     assert_eq!(ids, vec![id("b"), id("c"), id("a")]);
     assert_eq!(s[1].s, d("-0.2"));
@@ -226,8 +232,8 @@ fn sens_ordered_by_magnitude() {
 fn distribution_never_changes_wc() {
     let s1 = Source::design_box(id("a"), d("0.1"));
     let s2 = Source::design_box(id("a"), d("0.1")).with_dist(Dist::Norm { k: d("3") });
-    let b1: Band<()> = Band::from_source(d("1"), &s1);
-    let b2: Band<()> = Band::from_source(d("1"), &s2);
+    let b1: Band<()> = Band::from_source(d("1"), &s1, one());
+    let b2: Band<()> = Band::from_source(d("1"), &s2, one());
     assert_eq!(b1.wc().lo(), b2.wc().lo());
     assert_eq!(b1.wc().hi(), b2.wc().hi());
 }
@@ -245,7 +251,9 @@ fn stat_rss_of_norm_sources() {
     // two 3-sigma sources of 0.3 and 0.4: sigma 0.1, 0.133..; 3*sqrt(...) = 0.5
     let sa = Source::design_box(id("a"), d("0.3")).with_dist(Dist::Norm { k: d("3") });
     let sb = Source::design_box(id("b"), d("0.4")).with_dist(Dist::Norm { k: d("3") });
-    let x: Band<()> = Band::from_source(d("1"), &sa).add(&Band::from_source(d("0"), &sb));
+    let x: Band<()> = Band::from_source(d("1"), &sa, one())
+        .add(&Band::from_source(d("0"), &sb, one()))
+        .unwrap();
     let t = table(&[sa.clone(), sb.clone()]);
     let st = x.stat(Some(&d("3")), &t).unwrap();
     assert_eq!((st.lo(), st.hi()), (&d("0.5"), &d("1.5")));
@@ -259,7 +267,7 @@ fn stat_rss_of_norm_sources() {
 #[test]
 fn stat_refusals() {
     let sa = Source::design_box(id("a"), d("0.3"));
-    let x: Band<()> = Band::from_source(d("1"), &sa);
+    let x: Band<()> = Band::from_source(d("1"), &sa, one());
     let t = table(std::slice::from_ref(&sa));
     let e = x.stat(Some(&d("3")), &t).unwrap_err();
     assert_eq!(e.code(), Some("R25409 stat_without_distribution"));
@@ -277,7 +285,9 @@ fn stat_refusals() {
 fn stat_bound_only_terms_shift() {
     let sa = Source::design_box(id("a"), d("0.3")).with_dist(Dist::Norm { k: d("3") });
     let sb = Source::design_box(id("alpha"), d("0.2")).bound_only();
-    let x: Band<()> = Band::from_source(d("1"), &sa).add(&Band::from_source(d("0"), &sb));
+    let x: Band<()> = Band::from_source(d("1"), &sa, one())
+        .add(&Band::from_source(d("0"), &sb, one()))
+        .unwrap();
     let st = x.stat(Some(&d("3")), &table(&[sa, sb])).unwrap();
     assert_eq!((st.lo(), st.hi()), (&d("0.5"), &d("1.5")));
 }
@@ -286,7 +296,7 @@ fn stat_bound_only_terms_shift() {
 fn stat_uniform() {
     // uniform bound 0.3: sigma = 0.3/sqrt(3); 3 sigma = 0.3*sqrt(3)
     let sa = Source::design_box(id("a"), d("0.3")).with_dist(Dist::Uniform);
-    let x: Band<()> = Band::from_source(d("0"), &sa);
+    let x: Band<()> = Band::from_source(d("0"), &sa, one());
     let st = x.stat(Some(&d("3")), &table(&[sa])).unwrap();
     assert!(st.hi() >= &d("0.51961524227066318") && st.hi() <= &d("0.51961524227066319"));
 }
@@ -294,7 +304,7 @@ fn stat_uniform() {
 #[test]
 fn quantile_not_in_profile_v0_1() {
     let sa = Source::design_box(id("a"), d("0.3")).with_dist(Dist::Norm { k: d("3") });
-    let x: Band<()> = Band::from_source(d("0"), &sa);
+    let x: Band<()> = Band::from_source(d("0"), &sa, one());
     assert!(matches!(
         x.q(d("0.9987"), &table(&[sa])),
         Err(BandError::QuantileNotInProfile)
@@ -324,7 +334,7 @@ fn compare_witness_and_outcomes() {
         compare(&i, CmpOp::Le, &d("0.022")).unwrap(),
         Verdict::Proved
     ));
-    let e = BandExpr::leaf(Band::enclosure(&iv("0.018", "0.022")));
+    let e = BandExpr::leaf(Band::enclosure(&iv("0.018", "0.022"), one()));
     assert!(matches!(
         compare(&e, CmpOp::Le, &d("0.021")).unwrap(),
         Verdict::Unproved(_)
@@ -356,8 +366,8 @@ fn narrowing_predicate() {
     let e = narrows_ok(&wide, &old, &zero, &zero, &all).unwrap_err();
     assert_eq!(e.code(), "R26330 narrow_not_enclosed");
     // a shift outside, rescued by instrument resolution
-    let shifted = Band::<()>::enclosure(&iv("11.9", "12.2"));
-    let olde = Band::<()>::enclosure(&iv("8", "12"));
+    let shifted = Band::<()>::enclosure(&iv("11.9", "12.2"), one());
+    let olde = Band::<()>::enclosure(&iv("8", "12"), one());
     assert!(narrows_ok(&shifted, &olde, &zero, &zero, &all).is_err());
     assert!(
         narrows_ok(
@@ -384,18 +394,18 @@ fn narrowing_predicate() {
 
 #[test]
 fn drift_is_indexed_by_life() {
-    let a: Band<()> = drift(iv("0", "0.02"), &iv("0", "80000"));
-    let b: Band<()> = drift(iv("0", "0.04"), &iv("0", "80000"));
+    let a: Band<()> = drift(iv("0", "0.02"), &iv("0", "80000"), one());
+    let b: Band<()> = drift(iv("0", "0.04"), &iv("0", "80000"), one());
     wc_is(&a, "0", "0.02");
     // both read the one life axis: b - 2a cancels
-    wc_is(&b.sub(&a.scale(&d("2"))), "0", "0");
+    wc_is(&b.sub(&a.scale(&d("2"))).unwrap(), "0", "0");
 }
 
 #[test]
 fn linear_from_partials() {
     let a = boxed("1", "a", "0.1");
     let b = boxed("2", "b", "0.2");
-    let y: Band<()> = Band::linear(d("5"), &[(a, d("2")), (b, d("-1"))], d("0.01"));
+    let y: Band<()> = Band::linear(d("5"), &[(a, d("2")), (b, d("-1"))], d("0.01"), one());
     assert_eq!(y.nominal(), d("5"));
     assert_eq!(y.coefficient(&id("a")), d("0.2"));
     assert_eq!(y.coefficient(&id("b")), d("-0.2"));
@@ -404,9 +414,9 @@ fn linear_from_partials() {
 
 #[test]
 fn pi_powers_mix_soundly() {
-    let a: Band<()> = Band::exact(Exact::pi(1));
-    let b: Band<()> = Band::exact(d("1"));
-    let w = a.add(&b).wc();
+    let a: Band<()> = Band::exact(Exact::pi(1), one());
+    let b: Band<()> = Band::exact(d("1"), one());
+    let w = a.add(&b).unwrap().wc();
     assert!(w.lo() <= &d("4.1415926535897933") && w.hi() >= &d("4.1415926535897932"));
 }
 
@@ -416,15 +426,15 @@ fn source_identity_and_fresh_forms() {
     assert_eq!((s.instance(), s.site()), ("u1", "vout"));
     // an authored interval is a design source under its own id: it cancels with itself
     let a = Source::authored(id("auth"), d("0.5"));
-    let ba: Band<()> = Band::from_source(d("2"), &a);
+    let ba: Band<()> = Band::from_source(d("2"), &a, one());
     wc_is(&ba, "1.5", "2.5");
-    wc_is(&ba.sub(&ba), "0", "0");
-    let au: Band<()> = Band::authored(id("auth2"), &iv("1", "3"));
+    wc_is(&ba.sub(&ba).unwrap(), "0", "0");
+    let au: Band<()> = Band::authored(id("auth2"), &iv("1", "3"), one());
     wc_is(&au, "1", "3");
     // an enclosure source enters the remainder and never cancels
     let e = Source::enclosure(id("enc"), d("0.5"));
-    let be: Band<()> = Band::from_source(d("2"), &e);
-    wc_is(&be.sub(&be), "-1", "1");
+    let be: Band<()> = Band::from_source(d("2"), &e, one());
+    wc_is(&be.sub(&be).unwrap(), "-1", "1");
     let g = correlate(&[id("b"), id("a"), id("b")]);
     assert_eq!(g.members(), &[id("a"), id("b")]);
 }
@@ -440,4 +450,15 @@ fn expr_neg_flips_witness_side() {
         }
         v => panic!("{v:?}"),
     }
+}
+
+/// The dimensionless unit `1`.
+fn one() -> &'static regolith_units::Unit {
+    static ONE: std::sync::OnceLock<regolith_units::Unit> = std::sync::OnceLock::new();
+    ONE.get_or_init(|| {
+        regolith_units::UnitTable::core()
+            .expect("core table")
+            .parse_unit("1")
+            .expect("unit 1")
+    })
 }

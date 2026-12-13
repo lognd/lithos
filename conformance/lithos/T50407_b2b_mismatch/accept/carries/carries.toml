@@ -1,0 +1,2 @@
+current_step_sim = { id = "quartzite:esc.test.current_step.sim.host.1", level = "sim", backend = "host", seed = 1, verdict = "pass", fidelity = "avg@50us/fit0", expires = "2099-12-31" }
+current_step_twin = { id = "quartzite:esc.test.current_step.twin.target.1", level = "twin", backend = "target(stm32g474)", seed = 1, verdict = "pass", fidelity = "avg@50us/fit0", expires = "2099-12-31", compares = [{ port = "i_dq", mode = "bitexact", reference = "quartzite:esc.test.current_step.sim.host.1" }] }

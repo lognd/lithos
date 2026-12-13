@@ -1,0 +1,1 @@
+inst wd = std.heartbeat_watchdog#(t_wd: 400_000, idle_level: .low)(beat: board.hb) on sys;

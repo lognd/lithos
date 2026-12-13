@@ -234,6 +234,15 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 [[package]]
 name = "regolith-carry"
 version = "0.1.0"
+dependencies = [
+ "regolith-diag",
+ "regolith-hash",
+ "regolith-num",
+ "regolith-store",
+ "serde",
+ "serde_json",
+ "toml",
+]
 
 [[package]]
 name = "regolith-checkers"
@@ -274,6 +283,11 @@ version = "0.1.0"
 [[package]]
 name = "regolith-profile"
 version = "0.1.0"
+dependencies = [
+ "regolith-num",
+ "regolith-uncertain",
+ "toml",
+]
 
 [[package]]
 name = "regolith-proto"
@@ -335,6 +349,7 @@ name = "regolith-time"
 version = "0.1.0"
 dependencies = [
  "regolith-num",
+ "regolith-uncertain",
  "regolith-units",
 ]
 
@@ -348,6 +363,7 @@ version = "0.1.0"
 dependencies = [
  "proptest",
  "regolith-num",
+ "regolith-units",
  "serde_json",
 ]
 

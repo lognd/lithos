@@ -1,0 +1,1 @@
+inst e = std.quadrature#(shift: 2)(a: board.enc_a, a: board.enc_b, b: board.enc_b) on sys;
