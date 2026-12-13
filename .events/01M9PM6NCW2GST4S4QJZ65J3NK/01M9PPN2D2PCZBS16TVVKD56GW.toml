@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/notes/languages/core.md"]
+new = ["docs/notes/languages/core.md", "docs/notes/languages/quartzite.md", "docs/notes/languages/cuprite.md", "docs/notes/languages/galena.md", "docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md", "docs/README.md"]
+at = "2026-12-13T03:20:27Z"
+actor = "logandapp"
+rev = 1

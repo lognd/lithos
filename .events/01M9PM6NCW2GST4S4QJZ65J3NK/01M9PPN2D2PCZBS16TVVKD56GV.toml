@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["docs/notes/languages/core.md exists, under 250 lines, cites spec sections"]
+new = ["docs/notes/languages/core.md exists, under 250 lines, cites spec sections", "all six docs/notes/languages notes exist and are linked from docs/README.md"]
+moved = [1]
+at = "2026-12-13T03:20:27Z"
+actor = "logandapp"
+rev = 1
