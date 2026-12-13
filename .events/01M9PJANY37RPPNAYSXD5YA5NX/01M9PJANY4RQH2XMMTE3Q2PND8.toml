@@ -1,0 +1,11 @@
+kind = "create"
+title = "Spec: delegated design decider rules on open_questions.md (r2), registry rows and normative text"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["docs/spec/**", "docs/notes/open_questions.md", "docs/spec_review/**"]
+acceptance = ["Spec gates (python -I tools/gates.py docs/spec) pass and tools/grammar counts are no worse than before", "Every question in docs/notes/open_questions.md is decided with a DECISIONS row or left to Logan with a recommendation"]
+at = "2026-12-13T02:04:53Z"
+actor = "logandapp"
+rev = 1
