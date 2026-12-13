@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50101_unconnected_pin__module_signal_role/
+schema = 1
+code = "C50101"
+slug = "unconnected_pin"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:8"
+message_contains = ["ch.din.sig", "connected to nothing"]
+witness = { pin = "sig", port = "ch.din" }
+[accept]
+allow = []
