@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "51d18e9f79b7c06dea2eacadf279764a4ad8cf50"
+branch = "ticket/EXHAJAM"
+pushed = false
+at = "2026-12-13T18:29:18Z"
+actor = "logandapp"
+rev = 1

@@ -7,7 +7,7 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T18:06:40Z"
-updated = "2026-12-13T18:18:55Z"
+updated = "2026-12-13T18:29:18Z"
 scope = ["crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/quartzite-front/**", "crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/regolith/regolith-diag/**", "docs/spec/**", "changelog.d/**", "Cargo.lock"]
 
 [[links]]
