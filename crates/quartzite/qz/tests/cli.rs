@@ -555,7 +555,7 @@ fn the_stated_change_clears_each_first_error() {
 }
 
 /// Row 133 (E15): a form the toolchain does not build exits 3, prints no diagnostic, and names
-/// the form at its file, line and column on stderr (N14-L426).
+/// the form at its file, line and column on stderr (N14-L426), as a plain refusal (N14-L429).
 #[test]
 fn an_unsupported_form_exits_3_naming_the_form_and_its_line() {
     let ws = scratch("e15");
@@ -578,11 +578,11 @@ fn an_unsupported_form_exits_3_naming_the_form_and_its_line() {
             "{verb}: no diagnostic object (N14-L426): {r:?}"
         );
         let first = r.stderr.lines().next().unwrap_or("");
-        let place = format!("qz: tool defect: {SRC}:{line}:");
+        let place = format!("qz: not built: {SRC}:{line}:");
         assert!(first.starts_with(&place), "{verb}: `{place}` first: {r:?}");
         assert!(first.contains("if"), "{verb}: the form is named: {r:?}");
         assert!(
-            r.stderr.contains("not an error in the workspace"),
+            r.stderr.contains("the workspace may be valid as written"),
             "{verb}: the note: {r:?}"
         );
         assert!(!r.stderr.contains("panicked"), "{verb}: {r:?}");

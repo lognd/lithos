@@ -93,6 +93,106 @@ impl Writer {
             uri: None,
         })
     }
+
+    /// Writes a set of build outputs as one: every file of `set` is replaced, or none is
+    /// (decision N14-L429; lithos 10.1, Outcomes without a code (2)). Each file is first written
+    /// to a temporary beside its target; then each earlier file is moved aside and the
+    /// temporary renamed into place. A failure at any step removes every temporary and puts
+    /// every earlier file back, so the set on disk is the old one.
+    ///
+    /// # Errors
+    /// [`IoError::Refused`] for a path outside `derived/` (nothing is written);
+    /// [`IoError::Host`] when the host refuses a step, naming the path of that step.
+    // frob:tests crates/lithos/lithos-io/tests/io.rs::a_set_whose_last_write_fails_replaces_no_file
+    pub fn write_artifacts(&self, set: &[(&Path, &[u8])]) -> Result<Vec<BlobRef>, IoError> {
+        struct Step {
+            shown: String,
+            target: PathBuf,
+            temp: PathBuf,
+            aside: PathBuf,
+            moved: bool,
+            placed: bool,
+        }
+        let mut steps = Vec::with_capacity(set.len());
+        for (rel, _) in set {
+            let parts = derived_parts(rel)?;
+            let target = parts.iter().fold(self.root.clone(), |p, c| p.join(c));
+            let dir = target.parent().unwrap_or(&self.root).to_path_buf();
+            let name = parts.last().map_or("", String::as_str);
+            let pid = std::process::id();
+            steps.push(Step {
+                shown: parts.join("/"),
+                temp: dir.join(format!(".{name}.tmp-{pid}")),
+                aside: dir.join(format!(".{name}.old-{pid}")),
+                target,
+                moved: false,
+                placed: false,
+            });
+        }
+        let undo = |steps: &[Step]| {
+            for s in steps.iter().rev() {
+                let _ = fs::remove_file(&s.temp);
+                if s.placed {
+                    let _ = fs::remove_file(&s.target);
+                }
+                if s.moved {
+                    let _ = fs::rename(&s.aside, &s.target);
+                }
+            }
+        };
+        let fail = |steps: &[Step], k: usize, e: &std::io::Error| {
+            undo(steps);
+            IoError::Host {
+                path: steps[k].shown.clone(),
+                text: e.to_string(),
+            }
+        };
+        for (k, (_, bytes)) in set.iter().enumerate() {
+            let s = &steps[k];
+            let written = s
+                .target
+                .parent()
+                .map_or(Ok(()), fs::create_dir_all)
+                .and_then(|()| {
+                    fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&s.temp)
+                })
+                .and_then(|mut f| {
+                    f.write_all(bytes)?;
+                    f.sync_all()
+                });
+            if let Err(e) = written {
+                return Err(fail(&steps, k, &e));
+            }
+        }
+        for k in 0..steps.len() {
+            if steps[k].target.is_file() {
+                if let Err(e) = fs::rename(&steps[k].target, &steps[k].aside) {
+                    return Err(fail(&steps, k, &e));
+                }
+                steps[k].moved = true;
+            }
+            if let Err(e) = fs::rename(&steps[k].temp, &steps[k].target) {
+                return Err(fail(&steps, k, &e));
+            }
+            steps[k].placed = true;
+        }
+        for s in &steps {
+            if s.moved {
+                let _ = fs::remove_file(&s.aside);
+            }
+        }
+        Ok(set
+            .iter()
+            .map(|(_, bytes)| BlobRef {
+                sha256: sha256(bytes),
+                bytes: bytes.len() as u64,
+                uri: None,
+            })
+            .collect())
+    }
 }
 
 /// The components of `rel` when it names a file under `derived/`: relative, every component a

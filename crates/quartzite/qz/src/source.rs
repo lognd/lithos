@@ -120,10 +120,40 @@ fn front_unsupported(what: impl Into<String>) -> ProgramFailure {
 /// `Q34401 runtime_entry_missing` for an entry the image itself needs (20.0: the baseline image
 /// has a stack and a vector table).
 fn entry_missing(entry: &str, span: Option<&Span>) -> ProgramFailure {
+    let (n, name, what) = match entry {
+        "stack" => (
+            "S1",
+            "ENTRY",
+            "stack: board.<region>[<lo>..<hi>], one RAM range",
+        ),
+        "vectors" => (
+            "S0",
+            "RESET",
+            "vectors: board.image.<slot>, the image slot of the vector table",
+        ),
+        "init" => (
+            "S2",
+            "CRT0",
+            "init: [zero(.bss), copy(.data, from: <region>)], zeroed and initialised data",
+        ),
+        _ => (
+            "S0",
+            "RESET",
+            "runtime { ..board.runtime }, the part's runtime record",
+        ),
+    };
     let d = Diagnostic::new(code("Q34401"))
         .arg("construct", "the image")
         .arg("context", "boot")
-        .arg("entry", entry);
+        .arg("entry", entry)
+        .arg("n", n)
+        .arg("name", format!("{name}, a startup step and not a service"))
+        .arg("what it takes", what)
+        .arg("resources", "the regions and slots of the part facet")
+        .arg(
+            "listed alternatives",
+            "none: every image has a reset entry, a stack and a vector table",
+        );
     ProgramFailure::User(vec![match span {
         Some(s) => d.span(s.clone()),
         None => d,
@@ -132,7 +162,14 @@ fn entry_missing(entry: &str, span: Option<&Span>) -> ProgramFailure {
 
 /// `Q88001 placement_no_region` naming the placement.
 fn no_region(place: impl Into<String>) -> ProgramFailure {
-    ProgramFailure::User(vec![Diagnostic::new(code("Q88001")).arg("place", place)])
+    let place = place.into();
+    ProgramFailure::User(vec![
+        Diagnostic::new(code("Q88001"))
+            .arg("place", place.clone())
+            .note(format!(
+                "`{place}`: the part facet states no region that holds it, or the range is empty or leaves its region"
+            )),
+    ])
 }
 
 /// The region table of a program: the part's regions, the default placement of each section kind
@@ -173,11 +210,20 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
     let stack_region = facts
         .region(&stack_name)
         .ok_or_else(|| no_region(stack_name.as_str()))?;
-    let size = stack_region.hi - stack_region.lo;
+    // An inverted region of the facts is refused, never wrapped (finding C2 of ~04Y1TJR).
+    let Some(size) = stack_region.hi.checked_sub(stack_region.lo) else {
+        return Err(no_region(format!(
+            "region {stack_name} [{:#x}..{:#x}]",
+            stack_region.lo, stack_region.hi
+        )));
+    };
     if stack_lo >= stack_hi || stack_hi > size {
         return Err(no_region(format!(
             "stack {stack_name}[{stack_lo:#x}..{stack_hi:#x}]"
         )));
+    }
+    if image.hi < image.lo || code_region.hi < code_region.lo {
+        return Err(no_region(format!("image.{slot}")));
     }
     let ram_name = rt.frames.clone().unwrap_or_else(|| stack_name.clone());
     let load_name = rt
@@ -332,6 +378,29 @@ fn startup_spec(boot: &BootPlan, regions: &RegionTable) -> Result<StartupSpec, P
     })
 }
 
+/// The backstop of 20.4 `init:` after lowering (finding R1 of ~04Y1TJR; decision N14-Q265): an
+/// image with a `bss` item needs `zero(.bss)`, one with a `data` item `copy(.data, ..)`; else
+/// `Q34401 runtime_entry_missing` naming `init`. Stage 3 raises it first where a run keeps state.
+fn init_covers(c: &Checked, units: &[LirUnit]) -> Result<(), ProgramFailure> {
+    use quartzite_lir::DataKind;
+    let Some(rt) = c.items.runtime.as_ref() else {
+        return Ok(());
+    };
+    let has = |k: DataKind| units.iter().flat_map(|u| &u.data).any(|d| d.kind == k);
+    let zero = rt
+        .init
+        .iter()
+        .any(|i| matches!(i, Init::Zero { kind } if kind.as_str() == "bss"));
+    let copy = rt
+        .init
+        .iter()
+        .any(|i| matches!(i, Init::Copy { kind, .. } if kind.as_str() == "data"));
+    if (has(DataKind::Bss) && !zero) || (has(DataKind::Data) && !copy) {
+        return Err(entry_missing("init", Some(&rt.span)));
+    }
+    Ok(())
+}
+
 /// What `qz check` reports of a program that passed stages 0 to 3.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Graphed {
@@ -346,36 +415,84 @@ pub struct Graphed {
 /// The name of the check not run on the test-level items of a member's `tests/` files.
 const TEST_ITEMS: &str = "test_items";
 
-/// Whether a member source lies under a `tests/` directory: its test-level items add no image
-/// byte (decision N14-L420).
-fn is_test_source(path: &str) -> bool {
-    path.split('/').rev().skip(1).any(|c| c == "tests")
+/// The directory every source lies under: the longest common directory of their paths, which is
+/// the member directory whenever the member has a source outside `tests/`.
+fn member_dir(sources: &[File<'_>]) -> Vec<String> {
+    let dirs: Vec<Vec<&str>> = sources
+        .iter()
+        .map(|f| {
+            let mut c: Vec<&str> = f.path.split('/').collect();
+            c.pop();
+            c
+        })
+        .collect();
+    let Some(first) = dirs.first() else {
+        return Vec::new();
+    };
+    let mut n = first.len();
+    for d in &dirs[1..] {
+        n = n.min(first.iter().zip(d).take_while(|(a, b)| a == b).count());
+    }
+    first[..n].iter().map(|s| (*s).to_owned()).collect()
+}
+
+/// Whether a member source lies under the member's own `tests/` directory: its test-level items
+/// add no image byte (decision N14-L420). A `tests/` deeper in the member is a program directory
+/// like any other (finding R6 of ~04Y1TJR).
+fn is_test_source(member: &[String], path: &str) -> bool {
+    let c: Vec<&str> = path.split('/').collect();
+    c.len() > member.len() + 1
+        && c.iter().zip(member).all(|(a, b)| *a == b.as_str())
+        && c[member.len()] == "tests"
+}
+
+/// The lexical errors of a program source (`R10101 lexical_invalid`): a byte that is not UTF-8,
+/// or one outside the lexical table of lithos 3.2 (a BOM among them). Raised before the `use`
+/// line is read, so such a source is the user's error, never a refusal of the `use` line
+/// (finding R5 of ~04Y1TJR).
+fn lexical_errors(src: &File<'_>) -> Result<(), ProgramFailure> {
+    use regolith_syntax::{Level, LineIndex, Product, parse};
+    let text = std::str::from_utf8(src.bytes).map_err(|e| not_utf8(src, e.valid_up_to()))?;
+    let p = parse(text, Some(Product::Quartzite));
+    let index = LineIndex::new(text);
+    let lexical = code("R10101");
+    let errors: Vec<Diagnostic> = p
+        .diagnostics
+        .iter()
+        .filter(|d| d.level() == Level::Error)
+        .map(|d| d.to_diag(src.path, &index))
+        .filter(|d| d.code() == lexical)
+        .collect();
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(ProgramFailure::User(errors))
+    }
+}
+
+/// `R10101 lexical_invalid` at the first byte that is not UTF-8.
+fn not_utf8(src: &File<'_>, valid_up_to: usize) -> ProgramFailure {
+    use regolith_syntax::LineIndex;
+    let head = std::str::from_utf8(&src.bytes[..valid_up_to]).unwrap_or_default();
+    let at = LineIndex::new(head).line_col(u32::try_from(head.len()).unwrap_or(u32::MAX));
+    ProgramFailure::User(vec![
+        Diagnostic::new(code("R10101"))
+            .span(Span {
+                file: src.path.to_owned(),
+                line: at.line,
+                col: at.col,
+                end_line: at.line,
+                end_col: at.col + 1,
+            })
+            .note("a byte that is not UTF-8; delete it or save the file as UTF-8".to_owned()),
+    ])
 }
 
 /// Stage 1 of a `tests/` source: it must lex and parse (`R101xx`, `R102xx`); its test-level
 /// items are not read, typed or run by this toolchain, and `test_items` is named as not checked.
 fn parse_test_source(src: &File<'_>) -> Result<(), ProgramFailure> {
     use regolith_syntax::{Level, LineIndex, Product, parse};
-    let text = match std::str::from_utf8(src.bytes) {
-        Ok(t) => t,
-        Err(e) => {
-            let head = std::str::from_utf8(&src.bytes[..e.valid_up_to()]).unwrap_or_default();
-            let at = LineIndex::new(head).line_col(u32::try_from(head.len()).unwrap_or(u32::MAX));
-            return Err(ProgramFailure::User(vec![
-                Diagnostic::new(code("R10101"))
-                    .span(Span {
-                        file: src.path.to_owned(),
-                        line: at.line,
-                        col: at.col,
-                        end_line: at.line,
-                        end_col: at.col + 1,
-                    })
-                    .note(
-                        "a byte that is not UTF-8; delete it or save the file as UTF-8".to_owned(),
-                    ),
-            ]));
-        }
-    };
+    let text = std::str::from_utf8(src.bytes).map_err(|e| not_utf8(src, e.valid_up_to()))?;
     let p = parse(text, Some(Product::Quartzite));
     let index = LineIndex::new(text);
     let errors: Vec<Diagnostic> = p
@@ -404,6 +521,8 @@ fn hand_edited(file: &File<'_>, carry: &regolith_carry::Carry) -> Result<(), Pro
         .map_or(1, |k| k + 1);
     let line = u32::try_from(line).unwrap_or(1);
     let subject = carry.subject().to_owned();
+    // This toolchain ships no `lithos adopt` or `lithos derive` (finding E13/W7 of ~04Y1TJR):
+    // the fix it can name is the committed bytes.
     Err(ProgramFailure::User(vec![
         Diagnostic::new(code("R26004"))
             .arg("subject", subject.clone())
@@ -413,6 +532,17 @@ fn hand_edited(file: &File<'_>, carry: &regolith_carry::Carry) -> Result<(), Pro
             } else {
                 "self_hash"
             })
+            .fixit(regolith_diag::FixIt {
+                text: format!(
+                    "restore `{}` from version control (`git checkout -- {}`); this toolchain has no verb that rewrites a carry",
+                    file.path, file.path
+                ),
+                replace: None,
+            })
+            .note(
+                "the hash covers the whole carry, so it cannot name the edited line; the place is its `self_hash:` line"
+                    .to_owned(),
+            )
             .span(Span {
                 file: file.path.to_owned(),
                 line,
@@ -438,8 +568,11 @@ fn front_half<'a>(
     ),
     ProgramFailure,
 > {
-    let (tests, program): (Vec<File<'a>>, Vec<File<'a>>) =
-        input.sources.iter().partition(|f| is_test_source(f.path));
+    let member = member_dir(input.sources);
+    let (tests, program): (Vec<File<'a>>, Vec<File<'a>>) = input
+        .sources
+        .iter()
+        .partition(|f| is_test_source(&member, f.path));
     let facts = compile_facts(input.facts)?;
     let [carry_file] = input.carries else {
         return Err(front_unsupported(format!(
@@ -451,11 +584,14 @@ fn front_half<'a>(
         .map_err(|e| ProgramFailure::User(vec![e.to_diag()]))?;
     hand_edited(carry_file, &carry)?;
     let [source] = program.as_slice() else {
+        let names: Vec<String> = program.iter().map(|f| format!("`{}`", f.path)).collect();
         return Err(front_unsupported(format!(
-            "a program of {} source files outside `tests/`",
-            program.len()
+            "a program of {} source files outside the member's `tests/` ({}); this toolchain builds one",
+            program.len(),
+            names.join(", ")
         )));
     };
+    lexical_errors(source)?;
     let alias = use_alias(source)?;
     let board = bind_board(&alias, &carry, &facts)?;
     let checked = check_program(input.program, &program, &board, &facts)?;
@@ -523,6 +659,7 @@ pub fn build_program(
 ) -> Result<Built, ProgramFailure> {
     let (facts, board, checked, graph, tests) = front_half(input)?;
     let lowered = lower(&checked, &graph, &board, &facts)?;
+    init_covers(&checked, &lowered.units)?;
     let regions = region_table(&checked, &facts)?;
     let spec = startup_spec(&lowered.boot, &regions)?;
 

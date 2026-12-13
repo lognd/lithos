@@ -114,7 +114,30 @@ pub fn run(argv: &[String], cwd: &Path) -> Rendered {
     }
 }
 
+/// A command line holding an argument that is not Unicode text: `M00104 argument_unresolved`,
+/// `span: null`, class 1 (lithos 10.1, N14-L421), printed in the text form. `shown` is the
+/// argument with each invalid unit replaced by U+FFFD.
+///
+/// # Panics
+/// Never: `M00104` is a registered code literal.
+pub fn not_unicode(shown: &str) -> Rendered {
+    let mut o = outcome("qz", None);
+    o.diagnostics = vec![
+        regolith_diag::Diagnostic::new("M00104".parse().expect("a registered code literal"))
+            .note(format!(
+                "the argument `{shown}` is not Unicode text; this toolchain reads Unicode arguments only"
+            ))
+            .fixit(regolith_diag::FixIt {
+                text: "retype the argument, or rename the path it names with Unicode characters"
+                    .to_owned(),
+                replace: None,
+            }),
+    ];
+    render(&o, Format::Text, Registry::builtin())
+}
+
 /// What a guarded run hands back: printed bytes (`--version`), or an outcome to render.
+#[allow(clippy::large_enum_variant)] // one value per run, returned once
 enum Printed {
     Done(Rendered),
     Outcome(RunOutcome, Format),
@@ -169,7 +192,13 @@ fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
 fn load_failed(mut o: RunOutcome, f: LoadFailure) -> RunOutcome {
     match f {
         LoadFailure::User(ds) => o.diagnostics = ds,
-        LoadFailure::Unsupported(form) => o.defect = Some(Defect::Unsupported { form, at: None }),
+        LoadFailure::Unsupported(form) => {
+            o.defect = Some(Defect::Unsupported {
+                form,
+                at: None,
+                what: None,
+            });
+        }
         LoadFailure::Io(text) => {
             let (path, host) = text.split_once(": ").unwrap_or((text.as_str(), ""));
             o.io = Some((path.to_owned(), host.to_owned()));
@@ -183,7 +212,11 @@ fn load_failed(mut o: RunOutcome, f: LoadFailure) -> RunOutcome {
 fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
     use quartzite_front::FrontDefect;
     use quartzite_mid::MidDefect;
-    let unsupported = |form: String| Defect::Unsupported { form, at: None };
+    let unsupported = |form: String| Defect::Unsupported {
+        form,
+        at: None,
+        what: None,
+    };
     o.defect = match f {
         ProgramFailure::User(ds) | ProgramFailure::Build(BuildFailure::Link(ds)) => {
             o.diagnostics = ds;
@@ -195,6 +228,7 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
         | ProgramFailure::Mid(MidDefect::UnsupportedAt(r)) => Some(Defect::Unsupported {
             form: r.form,
             at: Some(r.span),
+            what: Some(r.what),
         }),
         ProgramFailure::Front(FrontDefect::Internal(s))
         | ProgramFailure::Mid(MidDefect::Internal(s)) => Some(Defect::Internal(s)),
@@ -220,7 +254,11 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
             match e {
                 ArgFailure::User(ds) => o.diagnostics = ds,
                 ArgFailure::Unsupported(form) => {
-                    o.defect = Some(Defect::Unsupported { form, at: None });
+                    o.defect = Some(Defect::Unsupported {
+                        form,
+                        at: None,
+                        what: None,
+                    });
                 }
             }
             return Printed::Outcome(o, format_word(argv));
@@ -284,19 +322,26 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
         unchecked: built.unchecked.clone(),
         ..o
     };
-    for (rel, bytes) in artifacts(&built, &sel.program, &sel.stem) {
-        match writer.write_artifact(Path::new(&rel), &bytes) {
-            Ok(b) => o.written.push((rel, b.bytes, b.sha256.to_prefixed())),
-            Err(IoError::Host { path, text }) => {
-                o.io = Some((path, text));
-                break;
+    // One set: every file is replaced, or none is (lithos 10.1, Outcomes without a code (2);
+    // finding R7 of ~04Y1TJR).
+    let set = artifacts(&built, &sel.program, &sel.stem);
+    let paths: Vec<std::path::PathBuf> = set.iter().map(|(r, _)| r.into()).collect();
+    let pairs: Vec<(&Path, &[u8])> = paths
+        .iter()
+        .zip(&set)
+        .map(|(p, (_, b))| (p.as_path(), b.as_slice()))
+        .collect();
+    match writer.write_artifacts(&pairs) {
+        Ok(refs) => {
+            for ((rel, _), b) in set.into_iter().zip(refs) {
+                o.written.push((rel, b.bytes, b.sha256.to_prefixed()));
             }
-            Err(IoError::Refused { rel, why }) => {
-                o.defect = Some(Defect::Internal(format!(
-                    "the write of `{rel}` was refused: {why}"
-                )));
-                break;
-            }
+        }
+        Err(IoError::Host { path, text }) => o.io = Some((path, text)),
+        Err(IoError::Refused { rel, why }) => {
+            o.defect = Some(Defect::Internal(format!(
+                "the write of `{rel}` was refused: {why}"
+            )));
         }
     }
     o

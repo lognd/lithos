@@ -14,15 +14,19 @@ use regolith_diag::{
 use crate::cli::Format;
 use crate::source::Built;
 
-/// Every class 3 cause of a run, one shape (N14-L426).
+/// Every class 3 cause of a run without a code (N14-L426): a form not built, printed as a plain
+/// refusal (N14-L429), or a tool defect.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Defect {
-    /// A form this toolchain does not build, by name, at its place when it has one.
+    /// A form this toolchain does not build, by name, at its place when it has one, with the
+    /// plain words of the refusal (what is read there instead) when it has them (N14-L429).
     Unsupported {
         /// The form.
         form: String,
         /// Its place.
         at: Option<Span>,
+        /// The plain words, when the refusal has them.
+        what: Option<String>,
     },
     /// A broken invariant, a caught panic among them.
     Internal(String),
@@ -74,6 +78,9 @@ const CLI_UNCHECKED: [&str; 6] = [
 /// The note line after a tool defect (lithos 10.1, Outcomes without a code).
 const DEFECT_NOTE: &str =
     "  = note: a defect or a limit of this toolchain, not an error in the workspace";
+/// The note line after a form not built (N14-L429).
+const NOT_BUILT_NOTE: &str =
+    "  = note: a limit of this toolchain build; the workspace may be valid as written";
 
 /// A JSON string literal.
 fn json_str(s: &str) -> String {
@@ -96,17 +103,25 @@ fn json_str(s: &str) -> String {
     o
 }
 
-/// The defect line of N14-L426, without the binary name.
-fn defect_text(d: &Defect) -> String {
+/// The line of N14-L426 (as N14-L429 amends it) and its note, without the binary name.
+fn defect_text(d: &Defect) -> (String, &'static str) {
     match d {
-        Defect::Unsupported { form, at } => {
+        Defect::Unsupported { form, at, what } => {
             let place = at
                 .as_ref()
                 .map(|s| format!("{}:{}:{}: ", s.file, s.line, s.col))
                 .unwrap_or_default();
-            format!("{place}`{form}` is not built by this toolchain")
+            let words = what
+                .as_deref()
+                .filter(|w| !w.is_empty())
+                .map(|w| format!(": {w}"))
+                .unwrap_or_default();
+            (
+                format!("not built: {place}`{form}` is not built by this toolchain{words}"),
+                NOT_BUILT_NOTE,
+            )
         }
-        Defect::Internal(text) => text.clone(),
+        Defect::Internal(text) => (format!("tool defect: {text}"), DEFECT_NOTE),
     }
 }
 
@@ -155,8 +170,9 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     }
     if let Some(d) = &defect {
         exit = exit.max(ExitClass::ToolDefect);
-        let _ = writeln!(stderr, "qz: tool defect: {}", defect_text(d));
-        stderr.push_str(DEFECT_NOTE);
+        let (line, note) = defect_text(d);
+        let _ = writeln!(stderr, "qz: {line}");
+        stderr.push_str(note);
         stderr.push('\n');
     }
     if let Some((path, host)) = &o.io {

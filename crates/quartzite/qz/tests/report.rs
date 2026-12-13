@@ -18,6 +18,9 @@ use qz::{Defect, Format, ProgramInput, Rendered, RunOutcome, artifacts, build_pr
 use regolith_diag::{Code, Diagnostic, ExitClass, Registry, Span, Symbol};
 
 const NOTE: &str = "  = note: a defect or a limit of this toolchain, not an error in the workspace";
+/// The note after a form not built (N14-L429).
+const NOT_BUILT_NOTE: &str =
+    "  = note: a limit of this toolchain build; the workspace may be valid as written";
 
 /// The not-checked names the command line adds to those of the outcome (slice 3 plan 3.5,
 /// N14-L423, N14-L425, N14-L418); `board_carry_authored` comes with the outcome, since only the
@@ -336,46 +339,56 @@ fn the_exit_is_the_highest_class_raised() {
     }
 }
 
-/// Row 113: a tool defect is one stderr line `qz: tool defect: <text>`, its place first as
-/// `<file>:<line>:<col>: ` when it has one, then the note line; no diagnostic object and no code;
-/// the diagnostics raised before it print as usual (F5, N14-L426).
+/// Row 113: a tool defect is one stderr line `qz: tool defect: <text>`, a form not built one line
+/// `qz: not built: <text>` (N14-L429), its place first as `<file>:<line>:<col>: ` when it has one,
+/// then the note line of its kind; no diagnostic object and no code; the diagnostics raised
+/// before it print as usual (F5, N14-L426).
 #[test]
 fn a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic() {
     let at = Defect::Unsupported {
         form: "stmt_if".to_owned(),
         at: Some(span("blinky/blinky.qz", 14, 9)),
+        what: Some("this toolchain reads `<param>.set(<expr>);` here".to_owned()),
     };
     let cases = [
-        (at, "qz: tool defect: blinky/blinky.qz:14:9: ", "stmt_if"),
+        (
+            at,
+            "qz: not built: blinky/blinky.qz:14:9: ",
+            "stmt_if",
+            NOT_BUILT_NOTE,
+        ),
         (
             Defect::Unsupported {
                 form: "stmt_while".to_owned(),
                 at: None,
+                what: None,
             },
-            "qz: tool defect: ",
+            "qz: not built: ",
             "stmt_while",
+            NOT_BUILT_NOTE,
         ),
         (
             Defect::Internal("caught panic: index out of bounds".to_owned()),
             "qz: tool defect: ",
             "caught panic: index out of bounds",
+            NOTE,
         ),
     ];
-    for (defect, head, names) in cases {
+    for (defect, head, names, note) in cases {
         let mut o = outcome("build");
         o.defect = Some(defect);
         for f in [Format::Text, Format::Json] {
             let r = render(&o, f, reg());
             assert_eq!(r.exit, ExitClass::ToolDefect, "{names} ({f:?})");
             let err = lines(&r.stderr, "stderr");
+            let is_line =
+                |l: &String| l.starts_with("qz: tool defect: ") || l.starts_with("qz: not built: ");
             let k = err
                 .iter()
-                .position(|l| l.starts_with("qz: tool defect: "))
+                .position(is_line)
                 .unwrap_or_else(|| panic!("{names} ({f:?}): no defect line:\n{err:#?}"));
             assert_eq!(
-                err.iter()
-                    .filter(|l| l.starts_with("qz: tool defect: "))
-                    .count(),
+                err.iter().filter(|l| is_line(l)).count(),
                 1,
                 "{names} ({f:?}): one defect line"
             );
@@ -391,13 +404,13 @@ fn a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic() {
             );
             assert_eq!(
                 err.get(k + 1).map(String::as_str),
-                Some(NOTE),
+                Some(note),
                 "{names} ({f:?})"
             );
             assert_no_bare_code(&err.join("\n"), "stderr");
             let out = utf8(&r.stdout, "stdout");
             assert!(
-                !out.contains("tool defect"),
+                !out.contains("tool defect") && !out.contains("not built"),
                 "{names} ({f:?}): stdout:\n{out}"
             );
         }

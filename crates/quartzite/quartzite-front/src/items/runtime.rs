@@ -131,7 +131,16 @@ fn retired(rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> Option<Stop> {
         }
         _ => return None,
     };
-    Some(rd.user(
+    // The fix-it is the new spelling of the entry as written (finding E8/W5 of ~04Y1TJR).
+    let text = match (body.first(), body.last()) {
+        (Some(f), Some(l)) => rd
+            .src
+            .get(f.span().start as usize..l.span().end as usize)
+            .unwrap_or_default(),
+        _ => "",
+    };
+    let fix = respell(key, text).unwrap_or_else(|| new.to_owned());
+    let stop = rd.user(
         "R10214",
         span,
         &[
@@ -139,7 +148,49 @@ fn retired(rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> Option<Stop> {
             ("id", "N14-Q187".to_owned()),
             ("new", new.to_owned()),
         ],
-    ))
+    );
+    if let Some(d) = rd.diags.pop() {
+        rd.diags.push(
+            d.fixit(regolith_diag::FixIt {
+                text: format!("{key}: {fix}"),
+                replace: None,
+            })
+            .note(format!(
+                "`{key}: {text}` is the clause form of an earlier edition (lithos 3.A, N14-Q187)"
+            )),
+        );
+    }
+    Some(stop)
+}
+
+/// The record spelling of a retired `tick:` or `init:` value as written: `board.tim6 at 1kHz
+/// periodic` is `periodic(board.tim6, at: 1kHz)`; `zero(.bss) copy(.data from flash)` is
+/// `[zero(.bss), copy(.data, from: flash)]`.
+fn respell(key: &str, text: &str) -> Option<String> {
+    let w: Vec<&str> = text.split_whitespace().collect();
+    match key {
+        "tick" => {
+            let at = w.iter().position(|x| *x == "at")?;
+            let policy = *w.last()?;
+            if at == 0 || at + 2 != w.len() - 1 || !matches!(policy, "periodic" | "busy") {
+                return None;
+            }
+            Some(format!(
+                "{policy}({}, at: {})",
+                w[..at].join(" "),
+                w[at + 1]
+            ))
+        }
+        "init" => {
+            let joined = w.join(" ").replace(" from ", ", from: ");
+            let steps: Vec<String> = joined
+                .split(") ")
+                .map(|x| x.trim_end_matches(')').to_owned() + ")")
+                .collect();
+            Some(format!("[{}]", steps.join(", ")))
+        }
+        _ => None,
+    }
 }
 
 fn entry(rd: &mut Rd<'_>, key: &str, v: &Val, rt: &mut Runtime) -> R<()> {

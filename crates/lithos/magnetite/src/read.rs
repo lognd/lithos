@@ -180,6 +180,18 @@ impl<'s> Ctx<'s> {
         self.missing.push((value.start, d));
     }
 
+    /// A value of the right type that the 10.2 grammar of its key refuses: refused as `wrong`
+    /// is, with a note in plain words (decision N14-L430).
+    fn bad(&mut self, value: &Range<usize>, key: &str, line: &str, note: String) {
+        let d = Diagnostic::new(code(MANIFEST_INCOMPLETE))
+            .arg("file", self.file)
+            .arg("key", key)
+            .arg("line", line)
+            .span(self.span(value))
+            .note(note);
+        self.missing.push((value.start, d));
+    }
+
     fn finish<T>(mut self, value: T) -> Result<T, Vec<Diagnostic>> {
         let pick = if self.unknown.is_empty() {
             &mut self.missing
@@ -366,11 +378,64 @@ fn workspace(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<S
         }
     }
     if let Some(m) = find(t, "members") {
-        strings(cx, m, "members", "members = []").unwrap_or_default()
+        let all = strings(cx, m, "members", "members = []").unwrap_or_default();
+        check_members(cx, m);
+        all
     } else {
         cx.missing(Some(v.span()), "members", "members = []");
         Vec::new()
     }
+}
+
+/// Each `members` entry is a relative path to a directory under the root, listed once (10.2;
+/// decision N14-L430; findings R2 and R5 of ~04Y1TJR).
+fn check_members(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) {
+    let Some(a) = v.get_ref().as_array() else {
+        return;
+    };
+    let line = "members = [\"<directory under the workspace root>\"]";
+    let mut seen: Vec<String> = Vec::new();
+    for x in a {
+        let Some(m) = x.get_ref().as_str() else {
+            continue;
+        };
+        let p = m.replace('\\', "/");
+        let parts: Vec<&str> = p
+            .split('/')
+            .filter(|c| !c.is_empty() && *c != ".")
+            .collect();
+        if p.starts_with('/') || p.contains(':') || parts.is_empty() || parts.contains(&"..") {
+            cx.bad(
+                &x.span(),
+                "members",
+                line,
+                format!(
+                    "`{m}` is not a directory inside the workspace root; a member is a relative path under it, without `..`"
+                ),
+            );
+            continue;
+        }
+        let norm = parts.join("/");
+        if seen.contains(&norm) {
+            cx.bad(
+                &x.span(),
+                "members",
+                line,
+                format!("`{m}` is listed twice; delete this entry"),
+            );
+            continue;
+        }
+        seen.push(norm);
+    }
+}
+
+/// Whether `name` is a package name of 10.2: dotted lower snake segments (`lib.ti`, `firmware`).
+fn is_package_name(name: &str) -> bool {
+    name.split('.').all(|seg| {
+        let mut c = seg.chars();
+        c.next().is_some_and(|f| f.is_ascii_lowercase())
+            && c.all(|x| x.is_ascii_lowercase() || x.is_ascii_digit() || x == '_')
+    })
 }
 
 fn toolchain(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Toolchain {
@@ -549,11 +614,48 @@ pub(crate) fn read_package(path: &str, bytes: &[u8]) -> Result<Package, Vec<Diag
                 closed(&mut cx, t, "package", PACKAGE_KEYS);
                 let at = Some(v.span());
                 p.name = required(&mut cx, t, at.clone(), "name", "name = \"<package name>\"");
+                if let Some(v) = find(t, "name")
+                    && v.get_ref().as_str().is_some()
+                    && !is_package_name(&p.name)
+                {
+                    cx.bad(
+                        &v.span(),
+                        "name",
+                        "name = \"<package name>\"",
+                        format!(
+                            "`{}` is not a package name: dotted lower snake segments, as `lib.ti` or `firmware` (10.2)",
+                            p.name
+                        ),
+                    );
+                }
                 p.version = required(&mut cx, t, at.clone(), "version", "version = \"0.1.0\"");
                 match find(t, "products") {
                     Some(x) => {
                         p.products = strings(&mut cx, x, "products", "products = [\"<product>\"]")
                             .unwrap_or_default();
+                        for y in x
+                            .get_ref()
+                            .as_array()
+                            .map(|a| a.iter())
+                            .into_iter()
+                            .flatten()
+                        {
+                            if let Some(w) = y.get_ref().as_str()
+                                && !PRODUCTS.contains(&w)
+                            {
+                                let all: Vec<String> =
+                                    PRODUCTS.iter().map(|q| format!("`{q}`")).collect();
+                                cx.bad(
+                                    &y.span(),
+                                    "products",
+                                    "products = [\"<product>\"]",
+                                    format!(
+                                        "`{w}` is no product; the products are {}",
+                                        all.join(", ")
+                                    ),
+                                );
+                            }
+                        }
                     }
                     None => cx.missing(at, "products", "products = [\"<product>\"]"),
                 }
