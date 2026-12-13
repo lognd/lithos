@@ -22,6 +22,13 @@ pub(super) struct RawRun {
     span: Span,
 }
 
+impl RawRun {
+    /// The task it names.
+    pub(super) fn task(&self) -> &Symbol {
+        &self.task
+    }
+}
+
 /// A `supervise root` before its leaves are resolved.
 pub(super) struct RawRoot {
     watchdog: Symbol,
@@ -74,7 +81,7 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
             }
             state(rd, &ets, e.span).map(|s| states.push(s))
         } else {
-            stmt(rd, &ets, e.span, &params, &states).map(|s| body.push(s))
+            stmt(rd, &ets, e.span, (name, &params), &states).map(|s| body.push(s))
         };
         match r {
             Ok(()) => {}
@@ -123,9 +130,26 @@ fn stmt(
     rd: &mut Rd<'_>,
     ets: &[Tt<'_>],
     span: Span,
-    params: &[Param],
+    (task, params): (&str, &[Param]),
     states: &[State],
 ) -> R<Stmt> {
+    // `<alias>.<resource>..<method>(..)`: the task names a board resource instead of a parameter.
+    // 20.1 rule 11: `Q34018 context_resource_not_parameter`. Raised here because `Stmt` holds
+    // parameters only (IC-QZ), so the name cannot reach stage 3 (ticket ~MSXBHS6).
+    if let [head, dot, .., last_dot, _, Tt::Group(Delim::Paren, _, _)] = ets
+        && rd
+            .alias
+            .as_deref()
+            .is_some_and(|a| word(head, rd.src) == Some(a))
+        && is_punct(dot, rd.src, ".")
+        && is_punct(last_dot, rd.src, ".")
+        && ets.len() >= 6
+    {
+        let (a, b) = (ets[2].span().start as usize, last_dot.span().start as usize);
+        let r = rd.src.get(a..b).unwrap_or_default();
+        let args = [("c", task.to_owned()), ("r", r.to_owned())];
+        return Err(rd.user("Q34018", span, &args));
+    }
     match ets {
         [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
             let name = word(n, rd.src).unwrap_or_default();
@@ -365,12 +389,19 @@ pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &P
 }
 
 /// Resolve a root's leaves; its startup window is written, or the kick period (21.4).
-pub(super) fn resolve_root(rd: &mut Rd<'_>, r: RawRoot, tasks: &[Task]) -> R<Root> {
+pub(super) fn resolve_root(
+    rd: &mut Rd<'_>,
+    r: RawRoot,
+    tasks: &[Task],
+    failed: &[String],
+) -> R<Root> {
     let mut leaves = Vec::new();
     let mut user = false;
     for (l, s) in r.leaves {
         if tasks.iter().any(|t| t.name == l) {
             leaves.push(l);
+        } else if failed.iter().any(|f| f == l.as_str()) {
+            user = true; // its task's finding is the one reported
         } else {
             rd.unresolved(l.as_str(), s);
             user = true;

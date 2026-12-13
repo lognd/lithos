@@ -24,13 +24,11 @@ quartzite-link = { path = "../quartzite-link" }
 quartzite-emit = { path = "../quartzite-emit" }
 quartzite-front = { path = "../quartzite-front" }
 quartzite-mid = { path = "../quartzite-mid" }
+quartzite-rt = { path = "../quartzite-rt" }
+regolith-carry = { path = "../../regolith/regolith-carry" }
+regolith-syntax = { path = "../../regolith/regolith-syntax" }
 
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }
 quartzite-native = { path = "../quartzite-native" }
 quartzite-emu = { path = "../quartzite-emu" }
-quartzite-rt = { path = "../quartzite-rt" }
-
-# Pre-added for the slice 1 test writers (ticket ~ST200V7); drop a name here once a test uses it.
-[package.metadata.cargo-shear]
-ignored = ["quartzite-rt"]

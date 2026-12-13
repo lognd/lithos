@@ -215,6 +215,8 @@ pub(crate) struct Reading {
     runtime: Option<crate::types::Runtime>,
     lets: Vec<Let>,
     tasks: Vec<crate::types::Task>,
+    /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
+    failed_tasks: Vec<String>,
     runs: Vec<task::RawRun>,
     root: Option<task::RawRoot>,
     first_span: Option<regolith_diag::Span>,
@@ -228,6 +230,7 @@ impl Reading {
             runtime: None,
             lets: Vec::new(),
             tasks: Vec::new(),
+            failed_tasks: Vec::new(),
             runs: Vec::new(),
             root: None,
             first_span: None,
@@ -283,11 +286,19 @@ impl Reading {
                 self.lets.push(l);
                 Ok(())
             }
-            "task" => {
-                let t = task::read_task(rd, &ts, n.span)?;
-                self.tasks.push(t);
-                Ok(())
-            }
+            "task" => match task::read_task(rd, &ts, n.span) {
+                Ok(t) => {
+                    self.tasks.push(t);
+                    Ok(())
+                }
+                Err(Stop::User) => {
+                    if let Some(name) = ts.get(1).and_then(|t| word(t, rd.src)) {
+                        self.failed_tasks.push(name.to_owned());
+                    }
+                    Err(Stop::User)
+                }
+                Err(d) => Err(d),
+            },
             "run" => {
                 let r = task::read_run(rd, &ts, n.span)?;
                 self.runs.push(r);
@@ -332,8 +343,12 @@ impl Reading {
                 .clone()
                 .unwrap_or_else(|| rd.span(Span::new(0, 0))),
         });
+        let failed = |t: &Symbol| self.failed_tasks.iter().any(|f| f == t.as_str());
         let mut runs = Vec::new();
         for r in self.runs {
+            if failed(r.task()) {
+                continue; // its task's finding is the one reported
+            }
             match task::resolve_run(rd, r, &self.tasks, &policy) {
                 Ok(r) => runs.push(r),
                 Err(Stop::User) => {}
@@ -342,7 +357,7 @@ impl Reading {
         }
         let root = match self
             .root
-            .map(|r| task::resolve_root(rd, r, &self.tasks))
+            .map(|r| task::resolve_root(rd, r, &self.tasks, &self.failed_tasks))
             .transpose()
         {
             Ok(r) => r,

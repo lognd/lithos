@@ -1,18 +1,27 @@
 //! The seam from source (lithos 14.4 IC-QZ; decision N14-L412): stages 0 to 6, then `build_units`.
 //!
-//! STUB (ticket ~HPVA0FK): the two functions are `todo!()`; package WP-Q writes them.
-// Stub: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
+//! Package WP-Q (ticket ~MSXBHS6). `build_program` orders `compile_facts`, the acceptance of the one
+//! board carry, `bind_board`, `check_program`, `context_graph`, `lower`, `startup_unit`,
+//! `region_table` and `build_units`; it opens no file. A construct outside the slice subset (more
+//! than one carry, more than one source, a `use` line without `as`) is a tool defect naming it,
+//! never a silent accept (slice 2 plan section 4, rule 1).
 
-use quartzite_front::{Checked, FactDb, File, FrontDefect};
-use quartzite_link::{Linked, RegionTable};
+use std::collections::BTreeMap;
+
+use quartzite_front::{
+    Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, bind_board, check_program,
+    compile_facts,
+};
+use quartzite_link::{Linked, Region, RegionTable};
 use quartzite_lir::{ForeignSym, LirUnit};
 use quartzite_mc::McTable;
-use quartzite_mid::MidDefect;
+use quartzite_mid::{BootPlan, MidDefect, MidFailure, context_graph, lower};
 use quartzite_obj::Backend;
-use regolith_diag::{Diagnostic, Symbol};
+use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
+use regolith_carry::{KindRegistry, PROFILE_V1};
+use regolith_diag::{Code, Diagnostic, Span, Symbol};
 
-use crate::BuildFailure;
+use crate::{BuildFailure, build_units};
 
 /// What a build from source is given. Every file is bytes; `qz` opens none.
 #[derive(Debug, Clone, Copy)]
@@ -60,26 +69,273 @@ pub enum ProgramFailure {
     Build(BuildFailure),
 }
 
+impl From<FrontFailure> for ProgramFailure {
+    fn from(f: FrontFailure) -> Self {
+        match f {
+            FrontFailure::User(ds) => Self::User(ds),
+            FrontFailure::Defect(d) => Self::Front(d),
+        }
+    }
+}
+
+impl From<MidFailure> for ProgramFailure {
+    fn from(f: MidFailure) -> Self {
+        match f {
+            MidFailure::User(ds) => Self::User(ds),
+            MidFailure::Defect(d) => Self::Mid(d),
+        }
+    }
+}
+
+fn code(s: &str) -> Code {
+    s.parse().expect("a registered code literal")
+}
+
+fn front_unsupported(what: impl Into<String>) -> ProgramFailure {
+    ProgramFailure::Front(FrontDefect::Unsupported(what.into()))
+}
+
+/// `Q34401 runtime_entry_missing` for an entry the image itself needs (20.0: the baseline image
+/// has a stack and a vector table).
+fn entry_missing(entry: &str, span: Option<&Span>) -> ProgramFailure {
+    let d = Diagnostic::new(code("Q34401"))
+        .arg("construct", "the image")
+        .arg("context", "boot")
+        .arg("entry", entry);
+    ProgramFailure::User(vec![match span {
+        Some(s) => d.span(s.clone()),
+        None => d,
+    }])
+}
+
+/// `Q88001 placement_no_region` naming the placement.
+fn no_region(place: impl Into<String>) -> ProgramFailure {
+    ProgramFailure::User(vec![Diagnostic::new(code("Q88001")).arg("place", place)])
+}
+
 /// The region table of a program: the part's regions, the default placement of each section kind
 /// and the stack of `runtime { stack: }`.
 ///
+/// Reading (29.5.7 Region table, 20.4): code, vectors and read-only data go to the region of the
+/// image slot `runtime { vectors: }` names, bounded by the slot; `data`, `bss` and `noinit` go to
+/// the region of `runtime { frames: }`, else to the stack's region; `data_load` is the `from:` of
+/// the `copy(.data, ..)` step, else the code region. The stack `<region>[lo..hi]` is at the top of
+/// its region in the table (29.5.7: `__lk.stack.hi` is the region's `hi`), so that region is cut at
+/// `hi`: what lies above the stack is not offered to the link. Regions are listed in the order they
+/// are first named here, never by spelling.
+///
 /// # Errors
-/// [`ProgramFailure::User`] for a placement the facts cannot carry.
+/// [`ProgramFailure::User`]: `Q34401 runtime_entry_missing` with no `runtime`, no `stack:` or no
+/// `vectors:`; `Q88001 placement_no_region` for a region or slot the facts do not state, or a stack
+/// range that is empty or leaves its region.
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_seam_from_source_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/source.rs::the_baseline_program_builds_to_a_verified_image
 pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramFailure> {
-    todo!("IC-QZ region_table")
+    let Some(rt) = c.items.runtime.as_ref() else {
+        return Err(entry_missing("runtime", None));
+    };
+    let (stack_name, stack_lo, stack_hi) = rt
+        .stack
+        .clone()
+        .ok_or_else(|| entry_missing("stack", Some(&rt.span)))?;
+    let slot = rt
+        .vectors
+        .as_ref()
+        .ok_or_else(|| entry_missing("vectors", Some(&rt.span)))?;
+    let image = facts
+        .image(slot)
+        .ok_or_else(|| no_region(format!("image.{slot}")))?;
+    let code_region = facts
+        .region(&image.region)
+        .ok_or_else(|| no_region(image.region.as_str()))?;
+    let stack_region = facts
+        .region(&stack_name)
+        .ok_or_else(|| no_region(stack_name.as_str()))?;
+    let size = stack_region.hi - stack_region.lo;
+    if stack_lo >= stack_hi || stack_hi > size {
+        return Err(no_region(format!(
+            "stack {stack_name}[{stack_lo:#x}..{stack_hi:#x}]"
+        )));
+    }
+    let ram_name = rt.frames.clone().unwrap_or_else(|| stack_name.clone());
+    let load_name = rt
+        .init
+        .iter()
+        .find_map(|i| match i {
+            Init::Copy { from, .. } => Some(from.clone()),
+            Init::Zero { .. } => None,
+        })
+        .unwrap_or_else(|| image.region.clone());
+
+    let mut regions: Vec<Region> = vec![Region {
+        name: code_region.name.clone(),
+        space: code_region.space.clone(),
+        lo: image.lo,
+        hi: image.hi,
+        caps: code_region.caps.clone(),
+    }];
+    for name in [&stack_name, &ram_name, &load_name] {
+        if regions.iter().any(|r| &r.name == name) {
+            continue;
+        }
+        let f = facts.region(name).ok_or_else(|| no_region(name.as_str()))?;
+        let hi = if name == &stack_name {
+            f.lo + stack_hi
+        } else {
+            f.hi
+        };
+        regions.push(Region {
+            name: f.name.clone(),
+            space: f.space.clone(),
+            lo: f.lo,
+            hi,
+            caps: f.caps.clone(),
+        });
+    }
+
+    let code = code_region.name.clone();
+    let place: BTreeMap<Symbol, Symbol> = [
+        ("vectors", &code),
+        ("code", &code),
+        ("rodata", &code),
+        ("data", &ram_name),
+        ("data_load", &load_name),
+        ("bss", &ram_name),
+        ("noinit", &ram_name),
+    ]
+    .into_iter()
+    .map(|(k, v)| (Symbol::new(k), v.clone()))
+    .collect();
+
+    Ok(RegionTable {
+        arch: facts.arch().isa.clone(),
+        regions,
+        place,
+        stack_region: stack_name,
+        stack_size: stack_hi - stack_lo,
+    })
+}
+
+/// The alias of the program's one `use` line, which the board is bound to. Stage 1 errors are
+/// left to `check_program`, which reports them; a source this reading cannot take is a defect.
+fn use_alias(src: &File<'_>) -> Result<Symbol, ProgramFailure> {
+    use regolith_syntax::{KeywordTable, Product, lower, parse};
+    let text = std::str::from_utf8(src.bytes)
+        .map_err(|_| front_unsupported(format!("{}: source that is not UTF-8", src.path)))?;
+    let q = Some(Product::Quartzite);
+    let p = parse(text, q);
+    let (ast, _) = lower(text, &p.cst, q, KeywordTable::builtin());
+    let aliases: Vec<&String> = ast
+        .entries
+        .iter()
+        .filter_map(|e| e.use_header.as_ref())
+        .filter_map(|u| u.alias.as_ref())
+        .collect();
+    match aliases.as_slice() {
+        [a] => Ok(Symbol::new(a.as_str())),
+        _ => Err(front_unsupported(format!(
+            "{}: a program with {} `use .. as` lines",
+            src.path,
+            aliases.len()
+        ))),
+    }
+}
+
+/// IC-OBJ's `StartupSpec` from the boot plan, each `init` step at the region the table places its
+/// section kind in.
+fn startup_spec(boot: &BootPlan, regions: &RegionTable) -> Result<StartupSpec, ProgramFailure> {
+    let region_of = |kind: &Symbol| {
+        regions
+            .place
+            .get(kind)
+            .cloned()
+            .ok_or_else(|| no_region(kind.as_str()))
+    };
+    let init = boot
+        .init
+        .iter()
+        .map(|i| match i {
+            Init::Zero { kind } => Ok(InitStep::Zero {
+                region: region_of(kind)?,
+            }),
+            Init::Copy { kind, .. } => Ok(InitStep::Copy {
+                region: region_of(kind)?,
+            }),
+        })
+        .collect::<Result<Vec<_>, ProgramFailure>>()?;
+    if boot.vectors.first().is_none_or(Option::is_none) {
+        return Err(ProgramFailure::Mid(MidDefect::Internal(
+            "the boot plan binds no reset slot".to_owned(),
+        )));
+    }
+    Ok(StartupSpec {
+        arch: boot.arch.clone(),
+        space: boot.space.clone(),
+        vectors: boot.vectors.clone(),
+        early: boot.early.clone(),
+        init,
+        entry: boot.entry.clone(),
+        idle: match boot.idle {
+            IdleMode::Wait => Idle::Wait,
+            IdleMode::Spin => Idle::Spin,
+        },
+    })
 }
 
 /// `compile_facts`, parse and accept the carry, `bind_board`, `check_program`, `context_graph`,
 /// `lower`, `startup_unit`, `region_table`, `build_units`.
 ///
 /// # Errors
-/// The first stage that fails, as a [`ProgramFailure`].
+/// The first stage that fails, as a [`ProgramFailure`]. A carry that fails acceptance is
+/// [`ProgramFailure::User`] with its kernel code (`R008xx`), before stage 1.
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_seam_from_source_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/source.rs::the_baseline_program_builds_to_a_verified_image
+// frob:tests crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image
 pub fn build_program(
     input: &ProgramInput<'_>,
     backend: &dyn Backend,
     table: &McTable,
 ) -> Result<Built, ProgramFailure> {
-    todo!("IC-QZ build_program")
+    let facts = compile_facts(input.facts)?;
+    let [carry_file] = input.carries else {
+        return Err(front_unsupported(format!(
+            "a program of {} carries",
+            input.carries.len()
+        )));
+    };
+    let carry = regolith_carry::parse(carry_file.bytes, KindRegistry::builtin(), &[PROFILE_V1])
+        .map_err(|e| ProgramFailure::User(vec![e.to_diag()]))?;
+    let [source] = input.sources else {
+        return Err(front_unsupported(format!(
+            "a program of {} source files",
+            input.sources.len()
+        )));
+    };
+    let alias = use_alias(source)?;
+    let board = bind_board(&alias, &carry, &facts)?;
+    let checked = check_program(input.program, input.sources, &board, &facts)?;
+    let graph = context_graph(&checked, &board, &facts)?;
+    let lowered = lower(&checked, &graph, &board, &facts)?;
+    let regions = region_table(&checked, &facts)?;
+    let spec = startup_spec(&lowered.boot, &regions)?;
+
+    let mut units = Vec::with_capacity(lowered.units.len() + 1);
+    units.push(startup_unit(&spec));
+    units.extend(lowered.units);
+    let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
+        .map_err(ProgramFailure::Build)?;
+    let taken = graph
+        .taken()
+        .iter()
+        .filter_map(|t| t.extent.map(|(lo, hi)| (t.resource.clone(), lo, hi)))
+        .collect();
+    Ok(Built {
+        units,
+        foreign: lowered.foreign,
+        regions,
+        linked,
+        ledger_line: graph.ledger_line(),
+        taken,
+        unchecked: graph.unchecked().to_vec(),
+    })
 }
