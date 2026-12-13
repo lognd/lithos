@@ -44,7 +44,10 @@ fn mutate(rng: &mut XorShift, src: &[u8]) -> Vec<u8> {
 }
 
 fn count() -> usize {
-    std::env::var("LITHOS_FUZZ_N").ok().and_then(|s| s.parse().ok()).unwrap_or(20_000)
+    std::env::var("LITHOS_FUZZ_N")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(20_000)
 }
 
 #[test]
@@ -61,7 +64,9 @@ fn carry_round_trip_under_mutation() {
     for n in 0..count() {
         let src = seeds[n % seeds.len()].as_bytes();
         let m = mutate(&mut rng, src);
-        let Ok(text) = std::str::from_utf8(&m) else { continue };
+        let Ok(text) = std::str::from_utf8(&m) else {
+            continue;
+        };
         if let Ok(c) = p(text) {
             accepted += 1;
             let printed = print(&c);
