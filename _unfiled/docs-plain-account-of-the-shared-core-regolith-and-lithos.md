@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:37:39Z"
-updated = "2026-12-13T03:20:27Z"
+updated = "2026-12-13T03:20:29Z"
 idempotency_key = "lang-account-core"
 labels = ["creates:docs/notes/languages/core.md"]
 scope = ["docs/notes/languages/core.md", "docs/notes/languages/quartzite.md", "docs/notes/languages/cuprite.md", "docs/notes/languages/galena.md", "docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md", "docs/README.md"]
@@ -18,5 +18,5 @@ bound = true
 
 [[acceptance]]
 text = "all six docs/notes/languages notes exist and are linked from docs/README.md"
-bound = false
+bound = true
 +++
