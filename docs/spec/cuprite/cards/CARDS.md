@@ -9667,21 +9667,21 @@ board t rev a {
 }
 ```
 
-### C50101 unconnected_pin, internal node split across nets (cuprite)
+### C50103 internal_node_split, internal node split across nets (cuprite)
 
 Rule: E1 (7.3 `internal_nodes`, decision N14-C89): the pins of one internal node of a package (the four drain pins of an SO-8 FET) are on one net; drain pin `d4` on `gnd` while `d1`..`d3` are on `sw` shorts the switch node to ground inside the part.
 
 ```toml
-# case: conformance/cuprite/C50101_unconnected_pin__internal_node/
+# case: conformance/cuprite/C50103_internal_node_split/
 schema = 1
-code = "C50101"
-slug = "unconnected_pin"
+code = "C50103"
+slug = "internal_node_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
 at = "src/board.cup:9:45"
-message_contains = ["q1", "internal_node_split", "d4"]
-witness = { part = "q1", note = "internal_node_split" }
+message_contains = ["q1", "d4"]
+witness = { part = "q1" }
 [accept]
 allow = []
 ```

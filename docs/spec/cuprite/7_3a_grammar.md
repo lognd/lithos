@@ -77,7 +77,7 @@ pos           := digits | ident                              // a position name 
 
 net_decl      := "net" ident ":" net_type ["edge" band] ["arbitrated_by" (subject_ref | ident)] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // an empty body only when `series` lines place every pin (v0.5); edge: the required edge rate, documentation (7.3); arbitrated_by: E3, 7.11 (before the body)
 net_type      := "push_pull" | "open_drain" | "analog" | "strap"
-rail_decl     := "rail" ident "from" qualified "{" member_ref ("," member_ref)* [","] "}" trailer*
+rail_decl     := "rail" ident "from" qualified "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // an empty body only when `series` lines place every pin (v0.5, N14-C102)
                | "rail" ident "from" "[" qualified ("," qualified)* "]" ["arbitrated_by" qualified] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // without arbitrated_by: a diode-OR, v0 (decision N14-C65), one entry only when it is a common cathode with two feeding paths (decision N14-C79); with it: v0.5 (CU-N1)
 ground_decl   := "ground" ident "{" member_ref ("," member_ref)* [","] "}"
 series_decl   := "series" qualified ("->" series_part "->" qualified)+ ";"          // v0.5 (7.21); each qualified is a declared net
