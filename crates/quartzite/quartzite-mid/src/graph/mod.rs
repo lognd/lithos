@@ -10,7 +10,7 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    Board, Checked, FactDb, FieldRef, Items, LetValue, Runtime, Stmt, TaskLevel,
+    Board, Checked, FactDb, FieldRef, Items, LetValue, PolicyValue, Runtime, Stmt, TaskLevel,
 };
 use regolith_diag::{Code, Diagnostic, Symbol};
 
@@ -29,8 +29,10 @@ pub struct Graph {
 /// Build the context graph.
 ///
 /// # Errors
-/// [`MidFailure::User`] with `Q34018 context_resource_not_parameter`, `Q34401 runtime_entry_missing`
-/// (one per entry) and the other stage-3 codes; `MidDefect::Unsupported` naming a construct outside
+/// [`MidFailure::User`] with `Q34018 context_resource_not_parameter`, the open decisions
+/// `Q37202 decision_watchdog_missing`, `Q37203 decision_reset_cause_unread` and `Q37210
+/// unsupervised_context`, `Q34303 wdt_task_listed_twice`, `Q34401 runtime_entry_missing` (one per
+/// entry) and the other stage-3 codes; `MidDefect::Unsupported` naming a construct outside
 /// the subset.
 // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources
@@ -42,6 +44,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         return Err(unsupported("task_level: tail"));
     }
     resources_not_parameters(items)?;
+    decisions(items)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
     missing_entries(items, rt, facts)?;
@@ -299,6 +302,105 @@ fn resources_not_parameters(items: &Items) -> Result<(), MidFailure> {
             })
         })
         .collect();
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
+    }
+}
+
+/// The word the policy holds for `key`; `None` when the entry is unset.
+fn policy_word<'i>(items: &'i Items, key: &str) -> Option<&'i str> {
+    items
+        .policy
+        .entries
+        .iter()
+        .find(|e| e.key.as_str() == key)
+        .and_then(|e| match &e.value {
+            PolicyValue::Word(w) | PolicyValue::Waived { word: w, .. } => Some(w.as_str()),
+            PolicyValue::Int(_) => None,
+        })
+}
+
+/// The open decisions of stage 3 (quartzite 16.2, 21.4, 27.5): under `startup.reset_cause:
+/// must_read` (or unset) a program with no top-level `let <x> = board.reset_cause;` is `Q37203
+/// decision_reset_cause_unread`; under `supervision.watchdog: required` (or unset) a program with
+/// an `every` task and no `supervise` root is `Q37202 decision_watchdog_missing`, with a root each
+/// task named by no leaf is `Q37210 unsupervised_context`, and a task named by two leaves is
+/// `Q34303 wdt_task_listed_twice`. A relaxed entry is a counted waiver checked at stage 1.
+fn decisions(items: &Items) -> Result<(), MidFailure> {
+    let mut ds = Vec::new();
+    let must_read = policy_word(items, "startup.reset_cause").is_none_or(|w| w == "must_read");
+    if must_read && !items.lets.iter().any(|l| l.value == LetValue::ResetCause) {
+        ds.push(
+            Diagnostic::new(code("Q37203"))
+                .span(items.policy.span.clone())
+                .note(
+                    "the reset cause is never read; write `let cause = board.reset_cause;` at top \
+                     level (quartzite 16.2)",
+                ),
+        );
+    }
+    let required = policy_word(items, "supervision.watchdog").is_none_or(|w| w == "required");
+    if required {
+        match &items.root {
+            None => {
+                if let Some(r) = items.runs.first() {
+                    let watchdog = "board.<watchdog>".to_owned();
+                    ds.push(
+                        Diagnostic::new(code("Q37202"))
+                            .arg("task", r.task.as_str())
+                            .arg("watchdog", watchdog.clone())
+                            .arg("tick or leaf", "the tick")
+                            .arg(
+                                "listed alternatives",
+                                "`supervision.watchdog: optional assumed(because: \"..\", \
+                                 expires: \"..\")`",
+                            )
+                            .span(r.span.clone())
+                            .note(format!(
+                                "`{}` runs `every` and nothing supervises it; write `supervise \
+                                 root: Watchdog({watchdog}) every <d> {{ leaf {}; }}` (quartzite \
+                                 21.4)",
+                                r.task, r.task
+                            )),
+                    );
+                }
+            }
+            Some(root) => {
+                let mut seen: Vec<&str> = Vec::new();
+                for l in &root.leaves {
+                    if seen.contains(&l.as_str()) {
+                        ds.push(
+                            Diagnostic::new(code("Q34303"))
+                                .span(root.span.clone())
+                                .note(format!("`leaf {l};` is written twice; write it once")),
+                        );
+                    }
+                    seen.push(l.as_str());
+                }
+                let mut named: Vec<&str> = Vec::new();
+                for r in &items.runs {
+                    if named.contains(&r.task.as_str()) {
+                        continue;
+                    }
+                    named.push(r.task.as_str());
+                    if !root.leaves.iter().any(|l| l == &r.task) {
+                        ds.push(
+                            Diagnostic::new(code("Q37210"))
+                                .arg("c", r.task.as_str())
+                                .span(r.span.clone())
+                                .note(format!(
+                                    "`{}` runs `every` and no `leaf` of the root names it; add \
+                                     `leaf {};` to the root (quartzite 21.4)",
+                                    r.task, r.task
+                                )),
+                        );
+                    }
+                }
+            }
+        }
+    }
     if ds.is_empty() {
         Ok(())
     } else {

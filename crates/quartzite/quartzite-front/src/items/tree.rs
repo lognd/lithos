@@ -1,10 +1,41 @@
 //! Token trees of one CST entry and the value forms of the slice subset (slice 2 plan 3.1): a path,
 //! a call with positional and named arguments, an index range, a list, a spread, `not`, and the
-//! literals. Anything else is `Unsupported` naming its first token.
+//! literals. Anything else is an [`Unsup`] naming its first token, its place and, in plain words,
+//! what the toolchain reads there instead.
 
 use regolith_syntax::{Delim, Element, Node, NodeKind, Span, Token, TokenKind};
 
-use crate::types::FrontDefect;
+/// A form outside the subset before it is located (decision N14-L417): the form as written, the
+/// bytes it covers (`None`: the item the reader was in) and a plain-words sentence.
+#[derive(Debug, Clone)]
+pub(crate) struct Unsup {
+    /// The form, as its first token is written.
+    pub(crate) form: String,
+    /// The bytes; `None` is the enclosing item.
+    pub(crate) at: Option<Span>,
+    /// What is not supported and what is read instead.
+    pub(crate) what: String,
+}
+
+impl Unsup {
+    /// `form` at `at`, described by `what`.
+    pub(crate) fn new(form: impl Into<String>, at: Span, what: impl Into<String>) -> Unsup {
+        Unsup {
+            form: form.into(),
+            at: Some(at),
+            what: what.into(),
+        }
+    }
+
+    /// `form`, at the enclosing item, described by `what`.
+    pub(crate) fn item(form: impl Into<String>, what: impl Into<String>) -> Unsup {
+        Unsup {
+            form: form.into(),
+            at: None,
+            what: what.into(),
+        }
+    }
+}
 
 /// One token tree: a token, a bracket group without its brackets, or a block.
 #[derive(Debug, Clone)]
@@ -76,12 +107,24 @@ pub(crate) fn describe(t: &Tt<'_>, src: &str) -> String {
     }
 }
 
-/// `FrontDefect::Unsupported` naming the first tree of `rest`, or `what` when it is empty.
-pub(crate) fn unsupported_at(rest: &[Tt<'_>], src: &str, what: &str) -> FrontDefect {
-    FrontDefect::Unsupported(
-        rest.first()
-            .map_or_else(|| what.to_owned(), |t| describe(t, src)),
-    )
+/// The refusal of the first tree of `rest`, where the reader expected `expected` (a plain-words
+/// phrase: "a statement `<state> = <expr>;` or `<param>.set(<expr>);`"). An empty `rest` is the
+/// end of the entry, at the enclosing item.
+pub(crate) fn unsupported_at(rest: &[Tt<'_>], src: &str, expected: &str) -> Unsup {
+    match rest.first() {
+        Some(t) => {
+            let form = describe(t, src);
+            Unsup::new(
+                form.clone(),
+                t.span(),
+                format!("`{form}` here; this toolchain reads {expected}"),
+            )
+        }
+        None => Unsup::item(
+            "end of entry",
+            format!("the entry ends early; this toolchain reads {expected}"),
+        ),
+    }
 }
 
 /// The word text of a tree, if it is a word token.
@@ -165,7 +208,7 @@ fn join(a: Span, b: Span) -> Span {
 }
 
 /// Parse the whole of `ts` as one value.
-pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, FrontDefect> {
+pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
     let (v, used) = primary(ts, src)?;
     let rest = &ts[used..];
     if rest.is_empty() {
@@ -183,13 +226,21 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, FrontDefect> {
                 span,
             });
         }
-        return Err(unsupported_at(&rest[used2..], src, "value"));
+        return Err(unsupported_at(
+            &rest[used2..],
+            src,
+            "the end of the value (of the operators, only `not` is read)",
+        ));
     }
-    Err(unsupported_at(rest, src, "value"))
+    Err(unsupported_at(
+        rest,
+        src,
+        "the end of the value (of the operators, only `not` is read)",
+    ))
 }
 
 /// The arguments of a call group: `name: v` or `v`, comma separated.
-pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, FrontDefect> {
+pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
     let mut out = Vec::new();
     for part in split_commas(ts, src) {
         if part.len() > 2
@@ -229,16 +280,20 @@ fn dotted(ts: &[Tt<'_>], src: &str) -> (Vec<String>, usize) {
 }
 
 /// One value from the front of `ts`: the value and the count of trees used.
-fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
+#[allow(clippy::too_many_lines)] // one arm per value form
+fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
     let Some(first) = ts.first() else {
-        return Err(FrontDefect::Unsupported("empty value".to_owned()));
+        return Err(Unsup::item(
+            "empty value",
+            "a value is missing; this toolchain reads a path, a call, a list, a literal or `not`",
+        ));
     };
     let span0 = first.span();
     match first {
         Tt::Tok(t) if t.kind == TokenKind::Punct && t.text(src) == ".." => {
             let (segs, used) = dotted(&ts[1..], src);
             if segs.is_empty() {
-                return Err(unsupported_at(&ts[1..], src, ".."));
+                return Err(unsupported_at(&ts[1..], src, "a path after `..`"));
             }
             let span = join(span0, ts[used].span());
             Ok((
@@ -258,7 +313,11 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
                     },
                     2,
                 )),
-                None => Err(unsupported_at(ts, src, ".")),
+                None => Err(Unsup::new(
+                    ".",
+                    span0,
+                    "a `.` that starts no `.<name>`; this toolchain reads `.<name>` (`.bss`) or a path `a.b`",
+                )),
             }
         }
         Tt::Tok(t) if t.kind == TokenKind::Word && t.text(src) == "not" => {
@@ -276,7 +335,7 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
         Tt::Tok(t) if t.kind == TokenKind::Number => {
             let text = t.text(src);
             let v = if text.bytes().all(|b| b.is_ascii_digit() || b == b'_') {
-                V::Int(int(text, 10).ok_or_else(|| FrontDefect::Unsupported(text.to_owned()))?)
+                V::Int(int(text, 10).ok_or_else(|| too_big(text, span0))?)
             } else {
                 V::Qty(text.to_owned())
             };
@@ -284,7 +343,7 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
         }
         Tt::Tok(t) if t.kind == TokenKind::Hex => {
             let text = t.text(src);
-            let n = int(&text[2..], 16).ok_or_else(|| FrontDefect::Unsupported(text.to_owned()))?;
+            let n = int(&text[2..], 16).ok_or_else(|| too_big(text, span0))?;
             Ok((
                 Val {
                     v: V::Int(n),
@@ -304,7 +363,11 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
                     },
                     1,
                 )),
-                _ => Err(FrontDefect::Unsupported(format!("string {text}"))),
+                _ => Err(Unsup::new(
+                    text,
+                    span0,
+                    format!("the string {text}: this toolchain reads strings without escapes"),
+                )),
             }
         }
         Tt::Group(Delim::Bracket, inner, span) => {
@@ -320,12 +383,25 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
                 1,
             ))
         }
-        _ => Err(unsupported_at(ts, src, "value")),
+        _ => Err(unsupported_at(
+            ts,
+            src,
+            "a value: a path, a call, `[..]`, a number, a quantity, a string or `not`",
+        )),
     }
 }
 
+/// An integer literal that does not fit 64 bits.
+fn too_big(text: &str, at: Span) -> Unsup {
+    Unsup::new(
+        text,
+        at,
+        format!("the integer {text}: this toolchain reads integers below 2^64"),
+    )
+}
+
 /// A word or path, then an optional call group or index group.
-fn path_form(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
+fn path_form(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
     let (segs, used) = dotted(ts, src);
     let mut span = join(ts[0].span(), ts[used - 1].span());
     match ts.get(used) {
@@ -362,7 +438,7 @@ fn path_form(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), FrontDefect> {
 }
 
 /// `<int>..<int>` inside an index group.
-fn range(ts: &[Tt<'_>], src: &str) -> Result<(u64, u64), FrontDefect> {
+fn range(ts: &[Tt<'_>], src: &str) -> Result<(u64, u64), Unsup> {
     let int_of = |t: &Tt<'_>| -> Option<u64> {
         match t {
             Tt::Tok(k) if k.kind == TokenKind::Hex => int(&k.text(src)[2..], 16),
@@ -373,11 +449,12 @@ fn range(ts: &[Tt<'_>], src: &str) -> Result<(u64, u64), FrontDefect> {
     match ts {
         [a, dots, b] if is_punct(dots, src, "..") => match (int_of(a), int_of(b)) {
             (Some(lo), Some(hi)) => Ok((lo, hi)),
-            _ => Err(unsupported_at(ts, src, "index")),
+            _ => Err(unsupported_at(ts, src, "an index range `[<int>..<int>]`")),
         },
-        _ => Err(FrontDefect::Unsupported(
-            ts.get(1)
-                .map_or_else(|| "index".to_owned(), |t| describe(t, src)),
+        _ => Err(unsupported_at(
+            ts.get(1..).filter(|r| !r.is_empty()).unwrap_or(ts),
+            src,
+            "an index range `[<int>..<int>]`",
         )),
     }
 }
