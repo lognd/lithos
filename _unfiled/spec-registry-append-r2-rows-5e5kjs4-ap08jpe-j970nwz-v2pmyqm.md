@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T01:38:25Z"
-updated = "2026-12-13T01:50:43Z"
+updated = "2026-12-13T01:51:15Z"
 scope = ["docs/spec/DECISIONS.md", "docs/spec/CODES.md", "docs/spec/lithos/**", "docs/spec/hematite/HEMATITE_SPEC_part2.md", "docs/notes/**", "docs/spec/cuprite/7_22_decision_index.md", "docs/spec/cuprite/cards/CARDS.md"]
 
 [[acceptance]]
