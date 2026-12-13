@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T07:18:53Z"
+digest = "f4410efd4b3af6f99fec095ad5f63c2db995f499bd1d3eda7ffa0b8571ac93d5"
+head = "68ae7ccd2e1331c8dc9eb675c5d8c0436f98e8cb"
+provider = "file"
+ref = "docs/notes/test_plan_v0.md"
+size = 15149
+status = "measured"
+at = "2026-12-13T07:18:53Z"
+actor = "logandapp"
+rev = 1
