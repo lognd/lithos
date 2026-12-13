@@ -1,0 +1,17 @@
++++
+id = "01M9PDWS4R0EBCCQCR6DY3C2XS"
+title = "spec 14: machine-parsable crate layers and edges, gated build order, checkpoint 0 retrofit"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-13T00:47:23Z"
+updated = "2026-12-13T00:47:23Z"
+idempotency_key = "spec14-crate-graph-r2"
+scope = ["docs/spec/lithos/14_implementation_plan/**"]
+
+[[acceptance]]
+text = "14.2 layer and edge tables machine-parsable with stated format, acyclic, consistent with crates/ and able to host each crate's needs (uncertain vs profile enclosures); 14.3.5 ordered plan with gates and checkpoint 0 retrofit of built crates; rows in docs/spec_review/<ticket>/ROWS.md, owner items marked needs Logan; spec gates no worse than baseline"
+bound = false
++++
