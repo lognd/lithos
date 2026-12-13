@@ -7,11 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:00:50Z"
-updated = "2026-12-13T00:00:55Z"
+updated = "2026-12-13T00:17:42Z"
 idempotency_key = "regolith-carry-T05"
 scope = ["crates/regolith/regolith-carry/**", "Cargo.lock"]
 
 [[acceptance]]
 text = "cargo test and clippy -D warnings pass for regolith-carry: R00801-R00813 acceptance refusals, vector_02 canonical_body and hash, print(parse(x)) round trip, tamper refusal (hand_edited), freshness, Lock parse/print/lock_hash and M00108"
-bound = false
+bound = true
 +++
