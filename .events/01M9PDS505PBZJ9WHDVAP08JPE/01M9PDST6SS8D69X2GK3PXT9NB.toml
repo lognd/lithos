@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/01_overview/**", "docs/spec/lithos/02_boundaries/**", "docs/spec/lithos/03_syntax/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/11_testing/**", "docs/spec/lithos/13_compiler/**", "docs/spec/lithos/registry/**", "docs/spec/README.md", "docs/spec_review/AP08JPE/**"]
+new = ["docs/spec/lithos/01_overview/**", "docs/spec/lithos/02_boundaries/**", "docs/spec/lithos/03_syntax/**", "docs/spec/lithos/10_tools/**", "docs/spec/lithos/13_compiler/**", "docs/spec/lithos/registry/**", "docs/spec/README.md", "docs/spec_review/AP08JPE/**", "docs/spec/lithos/11_testing/11_1*.md", "docs/spec/lithos/11_testing/11_2_test_form.md", "docs/spec/lithos/11_testing/11_14_goldens.md", "docs/spec/lithos/11_testing/11_15_ci_gates.md", "docs/spec/lithos/11_testing/README.md", "docs/spec/lithos/11_testing/11_8_cli_surface.md"]
+at = "2026-12-13T00:45:46Z"
+actor = "logandapp"
+rev = 1
