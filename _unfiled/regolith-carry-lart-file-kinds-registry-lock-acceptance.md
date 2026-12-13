@@ -2,7 +2,8 @@
 id = "01M9PB7H9SPY6ZCZ07ZYVMHYNS"
 title = "regolith-carry: .lart file, kinds registry, Lock, acceptance, integrity, freshness (T05, IC-CARRY)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
