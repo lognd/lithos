@@ -2,7 +2,7 @@
 id = "01M9PNGY58AH9W9C6R6FBQSHAD"
 title = "board_study: add BoardRepo recon (RECON.md)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
