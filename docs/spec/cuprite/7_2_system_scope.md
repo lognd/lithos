@@ -175,6 +175,24 @@ board motor_board rev a {
 }
 ```
 
+**A stub for firmware (v0; decision N14-C148, quartzite N14-Q218).** A program needs a board, and a bootloader or a first blink should not need a finished one. A `todo;` board MAY hold, beside its ports, the entries a program reads: the programmable part, its `boot` record, `identity`, `axis` lines, and the nets the program takes.
+
+```cuprite
+use lib.st.stm32g474ceu6 as mcu;
+
+board loader_stub rev a {
+    part u1: mcu;
+    boot u1 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u1.nrst }
+    net led: push_pull { u1.pa5 as gpio.out }      // only the nets the program names
+    layout: none source "stub";
+    todo;
+}
+```
+
+- It exports `board_netlist` with what is written and nothing else; every fact in it has leaf class `contract`, so every quartzite row that reads it grades `contract` and a release admits it only through `policy { admit_contract: [..] }` (lithos 4.6), as for any stub. A fact the program reads and the stub lacks is the reading row's ordinary `unproved: missing_fact`.
+- Checks that need only the facet run: `C52201 af_illegal`, `C52202 af_conflict`, `C53117 boot_incomplete`. No ERC row, no rail solve and no case enumeration runs (`not run: stub` in the report); a `todo;` board is never a release board for its own rows.
+- A bootloader and its application are two programs over one board (stub or full): the image split is the facet's `boot_protect` and the program's own regions (quartzite s16), and the jump is quartzite's `exit to(..)` (qz 16.2). The stub adds no form for either.
+
 A quartzite program reads one board carry (`use cuprite:<board>@<rev>.board_netlist as board;`, [quartzite, qz s16](../quartzite/README.md)). A part on a module mated to that board in a `system` (a bought sensor breakout, a stub board as above) is not reachable from firmware in v0 or v0.5: a team prototyping on a dev board with breakouts authors them as one cuprite board holding every module's parts it drives. A system-level firmware read through the mate tables is v1. A product whose boards and off-board units are drawn on one sheet (an SDR, an LNA module, a battery and an antenna beside the PCB's own parts) is a `system` of the board and one stub board per bought unit; an off-board unit that is one part with no interface of its own worth a board (a motor, a fan, a cell) is a `placement: .off_board` part of the board instead ([7.3b](7_3b_facet_files.md#header)).
 
 Up: [cuprite index](README.md) | Prev: [7.1 Thesis](7_1_thesis.md) | Next: [7.3 Board model](7_3_board_model.md)

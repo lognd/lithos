@@ -9,9 +9,9 @@ For a team with a napkin sketch and no parts. Nothing on this page is refused by
 Read this before typing a command (decision N14-M230).
 
 - **No toolchain has been released.** There is no archive to download and no install step. The repository holds the specification, the conformance corpus and a Rust workspace whose toolchain 0.1 crates are scaffolds; of the tools, only the conformance case runner has code. No `lithos`, `qz`, `cup`, `gln`, `hem` or `flu` verb runs yet. Every command and every "expected output" on this page is what the specification requires of toolchain 0.1 (cuprite, quartzite) or 0.2 (galena, hematite, fluorite); none was produced by a run.
-- **Hosts.** The planned hosts are x86_64-linux and aarch64-macos. Windows is not a host in v0 (1.6).
+- **Hosts.** The planned hosts are x86_64-linux and aarch64-macos (gated), and x86_64-windows for build, flash and `sim` with no bit-identity promise (1.6). WSL2 is not a host.
 - **FPGA.** Galena v0 targets the Lattice ECP5 open flow only, on the Lattice kit boards its specification names; Yosys, nextpnr and `ecppack` are tools the user installs. No other vendor, and no soft CPU (firmware running on a processor built in the fabric), is in any tier before v1.
-- **Parts.** No part library ships. An example reads fixture facets, which a user copies or types into a package of the workspace (below).
+- **Parts.** No general part library ships. v0 is to ship first-party facets and part profiles, authored from datasheets at grade `authored`, for three MCUs (the STM32G4 part of the `stm32g4` fixture, `stm32g474ceu6` in the 14.5 slice; one STM32G0 part; ATmega328P) and the two kit boards `cuprite:kit.lattice.ecp5_evn@1` and `ice40up_brk@1`; RP2040 is first on the v0.5 list (decision N14-L398; orderable part numbers and stock are not checked here). For any other part a generator starts the facet or the register skeleton from a vendor file the user supplies (1.6). An example reads fixture facets, which a user copies or types into a package of the workspace (below).
 
 ## The first five minutes
 

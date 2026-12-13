@@ -9,7 +9,7 @@ Kernel-profile acceptance is v1 (0.5); the reservations of section 41 (parsed, t
 - **Context-class words are `thread deferred nmi entry`** (Linux words), and `inside deferred` fn is not available to firmware before v1. Alternative: neutral words and an earlier gate.
 - **One `hold` keyword** with the protocol fixed by the profile (immediate ceiling in firmware, priority-inheriting sleeping mutex in the kernel profile). Alternative: a second keyword `mutex`.
 - **Lock classes are per module** with an exported interface; the program's order is the union of the declared `inside` edges. Alternative: one global declaration.
-- **`extern` in firmware is the contract form of 41.10a (v0.5); the binding generator, status conventions and C callers are the kernel profile's (v1, 41.10)** (decision [33.58](../../05_build_policy_and_semantics/s33_decision_index.md), N14-Q14). Alternative: an early firmware `extern` with status conventions, rejected because the conventions need their own typing rules.
+- **`extern` in firmware is the contract form of 41.10a (v0 by decision N14-Q217; first v0.5); the binding generator, status conventions and C callers are the kernel profile's (v1, 41.10)** (decision [33.58](../../05_build_policy_and_semantics/s33_decision_index.md), N14-Q14). Alternative: an early firmware `extern` with status conventions, rejected because the conventions need their own typing rules.
 - **Best-effort contexts do not forfeit the guarantees of the analysed ones;** the report counts them.
 - **No reserved word; 14 clause words;** `effects(..)` is the one clause for effects on function-pointer types.
 - **Waivers use `assume(ordering, ..)` and `assume(bound: n, ..)`.**

@@ -36,10 +36,10 @@ The `max_posture` column is the highest posture a claim over the pack's carry ma
 | error bound | every rounding is a source; domain obligations on partial functions | exact, or an outward enclosure marked `conservative` | stated by its checker class; never self-declared |
 | check | containment of the device result in the kernel evaluation; host against target | golden vectors on two hosts; a parity oracle | certificate, consistency or attestation |
 | failure | typed | a refusal with a registered code | `P00101 producer_input_unsupported` outside its envelope |
-| licence | MIT-0 once copied into output; no dependency (14.7.3) | MIT; dependencies from the 14.7.3 list only | MIT binary; anything else only as a test-only oracle or an external process the user installs |
+| licence | MIT-0 (14.7.1, N14-L394); no dependency | MIT; dependencies from the 14.7.3 list only | MIT binary; anything else only as a test-only oracle or an external process the user installs |
 | versioning | package version in the manifest digest | profile version in every `request_hash` | exact version and `engine_hash` in the carry |
 
-Linear, quadratic and semidefinite programs have no pack in this edition. The proposed home is a pack `feldspar-opt`; whether it exists, or the programs fold into `feldspar-lti`, is an open owner question, and no producer id is registered for them.
+Linear, quadratic and semidefinite programs get their own pack, `feldspar-opt`, v0.5 (decision N14-L396): a first-party simplex over `regolith-solve`, whose answers are used only through the exact certificate checker; semidefinite programs come later; no third-party solver is linked (14.7.1). Its producer ids, request fields and certificate kinds are not written in this edition.
 
 ## Producer protocol
 

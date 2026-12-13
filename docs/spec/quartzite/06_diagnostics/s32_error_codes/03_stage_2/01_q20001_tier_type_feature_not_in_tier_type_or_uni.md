@@ -191,8 +191,8 @@
 | `Q29107 ordering_single_core_lowering_missing` | marked access, RMW or fence on a single-core profile without ordering_lowering: compiler_barrier | error | 2 THIR | 41.5 | row |
 | `Q29201 extern_convention_missing` | extern wrapper with no errno or errptr convention | error | 2 THIR | 41.10 | row |
 | `Q29202 provenance_from_integer` | raw pointer made from an integer outside region.at | error | 2 THIR | 41.8 | row |
-| `Q29203 extern_contract_incomplete` | `<fn or block>` states no `<budget \| stack \| effects \| uses>`, or writes `<clause>` twice; write `<clause>` once | error, emitted from v0.5 | 2 THIR | 41.10a | row |
-| `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error, emitted from v0.5 | 2 THIR | 41.10a | row |
+| `Q29203 extern_contract_incomplete` | `<fn or block>` states no `<budget \| stack \| effects \| uses>`, or writes `<clause>` twice; write `<clause>` once | error | 2 THIR | 41.10a | row |
+| `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error | 2 THIR | 41.10a | row |
 | `Q29901 lint_decided_compare` | decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "..")]` | error | 2 THIR | 4.2, 27.5 | row |
 | `Q29902 lint_error_absorb` | an error set or none absorbed by a default arm | lint (std: report) | 2 THIR | 23.1 | row |
 | `Q29903 error_set_gained_member_absorbed` | a member an error set gained is absorbed by an existing orelse or _ arm | error | 2 THIR | 23.1 | row |

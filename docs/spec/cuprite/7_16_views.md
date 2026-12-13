@@ -9,6 +9,7 @@ Seeing function is a view over one model; no view is a second source. `lithos vi
 |---|---|
 | `power_tree` | every source (port, regulator, `Supply`) and the rails and loads below it, per power mode, with band margins |
 | `schematic` | one sheet per `module`, nets by reference, derived from `board_netlist`; never a source |
+| `bom` | v0 (decision N14-C149, amends Q65): `lithos view bom <board> [--build <point>]`, one list per `.build` point (one list when the board has no `.build` axis). One row per distinct fitted part identity: `item`, `qty`, `refs`, `mpn`, `maker`, `footprint`, `value` (the spec of a `generic.<class>` part, which is not an orderable line and is marked `sketch`), `alternates` (the other members of an `any_of`). Below the rows: `dnp`, the references fitted at another point and not at this one, and the `placement: .off_board` parts. Derived from `board_netlist` and the `refdes` carry, written as text and as `derived/cuprite/<board>@<rev>/bom[.<point>].csv`; never a source, and no price, stock or supplier field |
 | `pinout` | per part and per port, each pin's role, function (`af`), net and reset state |
 | `wires` | the system wiring list from mates, routes and the family mate tables: every conductor end to end |
 | `path` | one signal or supply from end to end across boards, harnesses and mates, with the band at each hop |

@@ -140,7 +140,7 @@ pub struct SourceTable { .. }                                        // SourceId
 impl SourceTable { pub fn insert(&mut self, s: Source); pub fn get(&self, id: &SourceId) -> Option<&Source>; pub fn correlate(&mut self, g: CorrelationGroup); }
 pub struct CorrelationGroup { members: Vec<SourceId> /* sorted */ }  // `correlated { a, b }`: registered in the SourceTable, read by stat
 pub fn correlate(group: &[SourceId]) -> CorrelationGroup;
-pub enum ElemFn { Recip, Sqrt, Exp, Ln, Sin, Cos, Abs /* a kink */, Pow(i32) /* 4.7: n >= 2 fold (even powers by the 4.7 rule), 0 and 1 trivial, n <= -1 is 1/x^(-n) */ }   // the engine's own partials (4.4); nothing here calls regolith-sym; atan is not a member (4.7)
+pub enum ElemFn { Recip, Sqrt, Exp, Ln, Sin, Cos, Abs /* a kink */, Pow(i32) /* 4.7: n >= 2 fold (even powers by the 4.7 rule), 0 and 1 trivial, n <= -1 is 1/x^(-n) */, Tan, Atan, Asin, Acos, PowRat { p: i32, q: u32 } /* lowest terms, q >= 2 */, Root(u32) /* odd n */ }   // the engine's own partials (4.4); nothing here calls regolith-sym; the last six are the N14-L388 min-range forms of 4.7; atan2 and a band exponent are compositions (4.7), not variants
 pub struct Kink { op: &'static str /* abs, max, min */, sources: Vec<SourceId> }
 pub enum BandError { OperandOutsideDomain { op } /* R25414 operand_outside_domain; also exp past the 4.7 argument range */, NotInline { op }, StatWithoutDistribution { source } /* R25409 */, KsigmaOnAsymmetric { source } /* R25411 */, RssConfidenceMissing /* R25412 */, QuantileNotInProfile, KindMismatch { .. } /* R25301 */, AngleExponentMismatch { .. } /* R25314 */, DimOverflow { op } }
 impl<Q> Band<Q> {
@@ -153,7 +153,7 @@ impl<Q> Band<Q> {
     pub fn add(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn sub(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;   // shared sources cancel exactly; unequal dimensions R25301 kind_mismatch
     pub fn neg(&self) -> Band<Q>;  pub fn scale(&self, k: &Exact) -> Band<Q>;
     pub fn mul<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;  pub fn div<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError>;   // 4.7 forms; the result dimension is the product (quotient) of the runtime dimensions, S only names it
-    pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError>;                // 4.7 forms; sin and cos take a dimensionless or radian operand
+    pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError>;                // 4.7 forms; sin, cos and tan take an angle operand, the inverse functions return one (4.3)
     pub fn max(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn min(&self, o: &Band<Q>) -> Result<Band<Q>, BandError>;  pub fn saturate(&self, lo: &Exact, hi: &Exact) -> Band<Q>;   // kinks (4.4)
     pub fn linear<R>(x0: Exact, partials: &[(Band<()>, Exact)], remainder: Exact, unit: &Unit) -> Band<R>;   // a caller that has exact partials (regolith-sym) builds the band
     pub fn nominal(&self) -> Exact;
