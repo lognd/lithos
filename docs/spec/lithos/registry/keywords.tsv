@@ -430,6 +430,7 @@ cuprite	push_pull	T	type	-	-	-	-	net type: one active driver sets both levels	we
 cuprite	analog	T	type	-	-	-	-	net type: a net of passive or analog pins with no logic driver	weak		cuprite 7.3	v0	-
 cuprite	strap	T	type	-	-	-	-	net type: a net holding a pin at a fixed level by a pull resistor (boot pins, board identity)	weak		cuprite 7.3	v0	-
 cuprite	as	C	clause	net member	-	-	-	`<pin> as <function>` on a membership line: the pin's alternate function, a row of the part's pin-mux table (`C52201 af_illegal`)	guessable	alt|af	cuprite 7.3	v0	-
+cuprite	pull	C	clause	net member	call	-	-	`as <row> pull(up|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81)	guessable		cuprite 7.3	v0	-
 cuprite	active_low	C	clause	net member	-	-	-	on a membership line: the signal is asserted low (`u2.pb7 as gpio.out active_low`)	guessable		cuprite 7.3	v0	-
 cuprite	no_connect	R	head	-	-	-	-	pins left unconnected	guessable		cuprite 7.3	v0	nameless
 cuprite	unused	R	head	-	-	-	-	pin disposition	guessable		cuprite 7.3	v0	named

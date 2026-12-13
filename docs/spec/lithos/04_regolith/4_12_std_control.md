@@ -51,7 +51,7 @@ State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down 
 
 ### `limiter(x, max, rate, override) -> U`
 
-`max: Band<U>` (the allowed range), `rate: U/s`, `override: optional U` (a driver command; an omitted argument is absent). When `override` is present, `y = clamp(override, max.wc.lo, max.wc.hi)` and the rate state is set to `y` (the driver's command wins at once, still inside `max`); otherwise `y = rate_limit(clamp(x, max.wc.lo, max.wc.hi), rate, rate)`. The limiter's rate state starts at `clamp(0, max.wc.lo, max.wc.hi)`, not at `0`: its `init` (and a reset or a non-finite value) sets `y_prev` to that value. Every step then moves `y` from a value inside `max` toward a target inside `max`, so `y` never leaves `max` (decision 2GJAT8A-15).
+`max: Band<U>` (the allowed range), `rate: U/s`, `override: optional U` (a driver command; an omitted argument is absent). When `override` is present, `y = clamp(override, max.wc.lo, max.wc.hi)` and the rate state is set to `y` (the driver's command wins at once, still inside `max`); otherwise `y = rate_limit(clamp(x, max.wc.lo, max.wc.hi), rate, rate)`. The limiter's rate state starts at `clamp(0, max.wc.lo, max.wc.hi)`, not at `0`: its `init` (and a reset or a non-finite value) sets `y_prev` to that value. Every step then moves `y` from a value inside `max` toward a target inside `max`, so `y` never leaves `max` (decision N14-L296).
 
 ### Numeric rules for implementations
 

@@ -34,7 +34,7 @@ Each name has one meaning (CANON K8; decision U-D11):
 |---|---|---|---|
 | `hash` | ledger identity and generation key | `sha256(len_prefixed(type@schema, canonical_body, sorted(computed_from hashes)))` (CANON K8) | `regolith_carry::hash` |
 | `request_hash` | freshness | the canonical request bytes, the producer id and exact version, the numeric profile version and the numeric environment; for `Proof@1` the CANON K32 input hash, with `unit_source_hash`, `facet_set_hash` and `lock_hash` as named request fields | `regolith_carry::request_hash` |
-| `self_hash` | integrity; what waivers and signatures bind to | the whole file minus `---notes`, the hex digits of the field itself replaced by the token `@@LITHOS_SELF@@` (the line reads `self_hash: sha256:@@LITHOS_SELF@@`, as in `vectors/vector_02_canonical.json`), and, for a signed carry, the value of the `---custody` record `signature` replaced by the token `@@LITHOS_SIG@@` (decision 2GJAT8A-13) | `regolith_carry::self_hash` |
+| `self_hash` | integrity; what waivers and signatures bind to | the whole file minus `---notes`, the hex digits of the field itself replaced by the token `@@LITHOS_SELF@@` (the line reads `self_hash: sha256:@@LITHOS_SELF@@`, as in `vectors/vector_02_canonical.json`), and, for a signed carry, the value of the `---custody` record `signature` replaced by the token `@@LITHOS_SIG@@` (decision N14-L294) | `regolith_carry::self_hash` |
 | `body_hash`, `term_hash`, `expr_hash` | the CANON K7 semantic hashes | `body_hash` on `Plant@1`, `Fit@1` and `TestResult@2.models[]`; `term_hash` of an unmodelled term (CANON K34); `expr_hash` of an `Obligation@1` row (CANON K8) | `regolith_syntax::semantic_hash` (the one normaliser, CANON K7) |
 
 There is no section-level body hash: `body_hash` has only the K7 sense.
@@ -57,7 +57,7 @@ A stale import is a compile error listing every stale carry and its derive comma
 
 ### The kind registry
 
-Every carry kind is registered as `Kind@n` (CANON K8): name, schema version, owner product, role, `computed_from` rule and card. The registry is one TOML file, `crates/regolith-carry/data/kinds.toml`, one row per kind; a carry of an unregistered kind is `R00803 kind_unregistered`; a stored type or schema version that differs from the registry is `R26002 registry_mismatch`. A schema bump is a new row; the previous row stays readable for one edition, and for carries with a `---custody` section (measured, adopted, sealed) for the whole 0.x line. The registry is closed per kernel build: the rows are the CANON K8 kinds plus the base kinds of [2.4.4](../02_boundaries/2_4_interface_catalogue.md) Table B.
+Every carry kind is registered as `Kind@n` (CANON K8): name, schema version, owner product, role, `computed_from` rule and card. The registry is one TOML file, `crates/regolith/regolith-carry/data/kinds.toml`, one row per kind; a carry of an unregistered kind is `R00803 kind_unregistered`; a stored type or schema version that differs from the registry is `R26002 registry_mismatch`. A schema bump is a new row; the previous row stays readable for one edition, and for carries with a `---custody` section (measured, adopted, sealed) for the whole 0.x line. The registry is closed per kernel build: the rows are the CANON K8 kinds plus the base kinds of [2.4.4](../02_boundaries/2_4_interface_catalogue.md) Table B.
 
 ### Lock and store
 
