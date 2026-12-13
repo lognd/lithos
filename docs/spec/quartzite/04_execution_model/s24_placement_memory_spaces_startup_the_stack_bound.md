@@ -140,3 +140,5 @@ C, correct: a wear calculation in the design note.
 Why: without a budget the wear check has no limit to fail; endurance has no superset, so the number is required wherever a write site exists.
 
 Conformance cases for the codes of this section are in [cards/CARDS.md](../cards/CARDS.md) or, for a code with no card yet, a generated stub case (lithos 11.11).
+
+**Bound against the guard (decision N14-Q172).** The 24.3 stack bound is checked against `stack - guard`; in v0 a stack-guard hit is routed as 23.5 states and no reserve below the guard is assumed.

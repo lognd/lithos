@@ -93,5 +93,6 @@ Quartzite: `let theta_e = theta_m.wind(pole_pairs);` -- `rot2 -> rot2<electrical
 
 Why: the operation is exact on the representation and has a name; the kind change means an electrical angle cannot be compared with the encoder's mechanical one, which is the pole-pair slip 7.1 exists for.
 
----
+**Performance home (owner decision N14-L344).** Optimised matrix mathematics belongs here: the shape, storage and representation a `vec` or `mat` type states are what the compiler specialises (fixed sizes, structure such as symmetric or banded, the fixed-point format). The kernel keeps exact, unoptimised matrix code for proofs. No numeric target is set yet.
 
+---

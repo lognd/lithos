@@ -16,6 +16,8 @@ Up: [14 Implementation plan](README.md) | Prev: [14.6 Release plan and versionin
 
 No trademark policy in v0: no mark is claimed. The copyright holder line names the individual; changing it to another holder is a one-line edit of `LICENSE` and `LICENSE-DOCS` and changes no code.
 
+**End-product rule (owner decision N14-L345).** Everything shipped is MIT. No shipped artifact (a crate under `crates/`, a release archive, a std package) depends on, links, bundles or needs at run time a dependency under a less permissive licence; such a dependency is used for testing only, in a separate workspace that nothing shipped depends on, and every shipped function works without it. CI checks: (1) `cargo deny check licenses` on the root workspace against the allow-list of 14.7.3; (2) no crate name of `test-only/` appears in the root `Cargo.lock`; (3) the SPDX scan of every release archive finds only allow-listed identifiers; (4) every dynamic library a shipped binary loads and every engine id a shipped verdict needs is allow-listed: `[engines]` ids are classed `product` or `test_only`, and a `product` verdict never needs a `test_only` engine. Rows of the table above that do not meet the rule yet, left open for the owner: `feldspar-cad` and `feldspar-mech` dynamically link OCCT (LGPL-2.1); Verilator (LGPL-3.0 or Artistic-2.0) is the only executing engine of galena `sim` and `twin(impl)` until toolchain 0.3; the GPL harness is the product-visible engine id `simavr`.
+
 ## 14.7.2 Final licence texts
 
 `LICENSE` (repository root and handoff root), verbatim:

@@ -136,4 +136,6 @@ C, correct: `TIM1->BDTR = (TIM1->BDTR & ~TIM_BDTR_DTG) | dtg_for(3us);` with a h
 
 Why: the pair is one thing in the hardware and one thing in the language; the dead time is required, solved by the compiler to the timer's grid, and proved against the bridge's dead-time row, not against a feeling.
 
+**One saturating PWM channel (decision N14-L342).** A single PWM channel takes `max:` and offers the face `Saturating<Pwm>`, as `std.pwm3` does for three; `aw: clamp` on a controller that drives it needs no `sat` on the same binding. A controller output converts to a duty by `(v / v_supply).to(pct<u16>, .round, .sat)`: a dimensionless ratio converts to `pct` by the scaled-number rules of 8.1.
+
 ---

@@ -153,5 +153,7 @@ A derived band of width 0 is `exact` (closed, not refused) only when its derivat
 
 **Sensor emulation.** Synthesizable `bind` modules (SPI ADC slave, sigma-delta modulator, quadrature or hall generator, encoder) emulate the sensors the controller reads, only under `profile test_rig`. Each declares its part facet from cuprite and adds `unmodelled` terms for anything the facet has that the emulator omits (noise, INL, conversion jitter), default `retire: bench`. The std emulators (`std.emul.*`) are v1 ([6.15](6_15_v0_cut_and_tiers.md)).
 
+**Vector observables and device-model guards (decisions N14-M222, N14-M223).** `within(eps)` on a `vec` or `mat` observable is per component: every component differs by at most `eps`, and `eps` is one value or a value of the same shape. A module that exports `device_model` has pairwise disjoint action guards; two actions enabled in one step are `G70110 device_model_guard_overlap`. `DeviceModel.composition: .single | .product` is reserved, and v0 writes `.single`.
+
 ---
 Up: [galena index](README.md) | Prev: [6.3 Module, inst, state, protocols](6_3_module_inst_state_protocols.md) | Next: [6.5 Protocols, waves and properties](6_5_protocols_waves_properties.md)
