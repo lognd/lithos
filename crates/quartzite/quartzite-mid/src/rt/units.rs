@@ -54,9 +54,41 @@ struct Gen<'a> {
 /// `MidDefect::Unsupported` naming what the slice cannot generate (an `atomic_width` below 32, a
 /// period that is not a whole number of ticks, a sequence the facts do not state, a count that does
 /// not fit its register); `MidDefect::Internal` when the input breaks an invariant of stage 3.
-#[allow(unused_variables, dead_code)]
 pub fn generate(input: &RtInput, facts: &dyn RtFacts) -> Result<RtOut, MidFailure> {
-    todo!("WP-M3 green half")
+    if input.atomic_width < 32 {
+        return Err(unsupported(format!(
+            "atomic_width {} below a 32-bit runtime word (needs a masked region, N14-Q248)",
+            input.atomic_width
+        )));
+    }
+    if input.identity_check {
+        return Err(unsupported(
+            "startup.identity: check (no identity read in slice 2)",
+        ));
+    }
+    let mut g = Gen {
+        input,
+        facts,
+        sites: 1,
+    };
+    let (boot, has_early) = g.boot()?;
+    let mut levels = Vec::new();
+    for c in &input.contexts {
+        match c.kind {
+            ContextKind::Expiry => levels.push(g.expiry(c)),
+            ContextKind::Tick => levels.push(g.tick(c)?),
+            ContextKind::Dispatch => levels.push(g.dispatch(c)?),
+            ContextKind::Boot | ContextKind::Task | ContextKind::Panic => {}
+        }
+    }
+    let panic = g.panic()?;
+    let plan = g.plan(has_early)?;
+    Ok(RtOut {
+        boot,
+        levels,
+        panic,
+        plan,
+    })
 }
 
 impl Gen<'_> {
