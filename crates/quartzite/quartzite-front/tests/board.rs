@@ -23,7 +23,12 @@ fn repo(rel: &str) -> std::path::PathBuf {
 fn facts() -> FactDb {
     let mut names: Vec<String> = std::fs::read_dir(repo(G4))
         .expect("the g4 fixtures")
-        .map(|e| e.expect("an entry").file_name().into_string().expect("ASCII"))
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .into_string()
+                .expect("ASCII")
+        })
         .collect();
     names.sort();
     let files: Vec<(String, Vec<u8>)> = names
@@ -117,7 +122,9 @@ fn a_pin_role_outside_the_subset_is_unsupported_naming_it() {
     c.set_section(regolith_carry::SectionName::Values, Some(values));
     c.seal();
     match bind(&c) {
-        Err(FrontFailure::Defect(FrontDefect::Unsupported(s))) => assert!(s.contains("gpio.in"), "{s}"),
+        Err(FrontFailure::Defect(FrontDefect::Unsupported(s))) => {
+            assert!(s.contains("gpio.in"), "{s}")
+        }
         other => panic!("not Unsupported: {other:?}"),
     }
 }

@@ -98,7 +98,7 @@ fn a_hand_edited_carry_is_r26004_and_a_failed_one_r26007() {
 
 #[test]
 fn a_carry_locked_at_another_hash_is_r26005() {
-    let lock_text = "lithos-lock 1\n[locked]\ncarry cuprite:sensor_board@b sha256:0000000000000000000000000000000000000000000000000000000000000000\n";
+    let lock_text = "lithos-lock 1\n[locked]\ncarry cuprite:sensor_board@b sha256:0000000000000000000000000000000000000000000000000000000000000000\n[packages]\n[engines]\n[store]\n[refdes]\n[computed]\n";
     let lock = Lock::parse(lock_text.as_bytes()).expect("a lock");
     let fb = FactBase::load(&[board()], &units(), Some(&lock)).expect("accepted");
     let a = ast("use cuprite:sensor_board@b.board_netlist as board;\n");
@@ -109,12 +109,16 @@ fn a_carry_locked_at_another_hash_is_r26005() {
 #[test]
 fn resolve_and_type_binds_every_use_in_source_order() {
     let fb = FactBase::load(&[board()], &units(), None).expect("accepted");
-    let a = ast("use cuprite:sensor_board@b.board_netlist as board;\nuse cuprite:sensor_board@b.board_netlist as again;\n");
+    let a = ast(
+        "use cuprite:sensor_board@b.board_netlist as board;\nuse cuprite:sensor_board@b.board_netlist as again;\n",
+    );
     let tir = resolve_and_type(&a, &fb).expect("typed");
     let aliases: Vec<&str> = tir.uses().iter().map(|b| b.alias.as_str()).collect();
     assert_eq!(aliases, ["board", "again"]);
 
-    let a = ast("use cuprite:sensor_board@b.board_netlist as board;\nuse cuprite:other@a.board_netlist as o;\nuse cuprite:third@a.board_netlist as t;\n");
+    let a = ast(
+        "use cuprite:sensor_board@b.board_netlist as board;\nuse cuprite:other@a.board_netlist as o;\nuse cuprite:third@a.board_netlist as t;\n",
+    );
     let err = resolve_and_type(&a, &fb).expect_err("unresolved");
     assert_eq!(codes(&err), ["R26003", "R26003"]);
 }
