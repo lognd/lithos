@@ -1,0 +1,1 @@
+end fact_violated(ram_init)

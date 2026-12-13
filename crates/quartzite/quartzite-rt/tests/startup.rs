@@ -15,8 +15,8 @@ use std::path::PathBuf;
 use quartzite_corpus::{self as corpus, CaseKind};
 use quartzite_lir::{
     AddressMap, BoundKind, DataKind, Extent, Init, InterpRun, LirTrace, LirUnit, Op, RamMode,
-    ScriptWorld, SectionKind, Symbol, TraceEvent, interpret, parse_unit, print_trace, print_unit,
-    verify_all,
+    ScriptWorld, SectionKind, Symbol, TraceEnd, TraceEvent, interpret, parse_unit, print_trace,
+    print_unit, verify_all,
 };
 use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
 
@@ -94,6 +94,7 @@ fn spec(init: Vec<InitStep>) -> StartupSpec {
         arch: Symbol::new("thumbv7em"),
         space: Symbol::new("mem"),
         vectors: vec![Some(Symbol::new("reset"))],
+        early: None,
         init,
         entry: Symbol::new("main"),
         idle: Idle::Wait,
@@ -350,4 +351,163 @@ fn startup_copies_data_and_zeroes_bss_in_a_reset_run() {
             "interp/{name}: reset run of the generated startup"
         );
     }
+}
+
+/// The startup unit file of a corpus case.
+fn corpus_startup(name: &str) -> Vec<u8> {
+    corpus::read_units(&case_dir(name))
+        .unwrap_or_else(|e| panic!("corpus: {e}"))
+        .into_iter()
+        .find(|(n, _)| n == "startup")
+        .unwrap_or_else(|| panic!("corpus: interp/{name} has no startup unit"))
+        .1
+}
+
+/// The reset run of a generated startup with the app units of a corpus case, on the case's map
+/// and script, with the case's `waits` (LI8).
+fn reset_run(name: &str, s: &StartupSpec) -> (LirTrace, Vec<u8>) {
+    let dir = case_dir(name);
+    let case = corpus::read_case(&dir).unwrap_or_else(|e| panic!("corpus: {e}"));
+    assert_eq!(
+        case.ram, "reset",
+        "interp/{name}: a startup case is a reset run"
+    );
+    let mut units = vec![startup_unit(s)];
+    units.extend(app_units(name));
+    let vb = verify_all(&units, &[]).unwrap_or_else(|rs| panic!("interp/{name}: refused: {rs:?}"));
+    let map = address_map(&case);
+    let entry = Symbol::new(case.entry.as_str());
+    let run = InterpRun {
+        build: &vb,
+        entry: &entry,
+        args: &[],
+        map: &map,
+        ram: RamMode::Reset,
+        step_limit: case.step_limit,
+    };
+    let loads = case.script.iter().map(|s| hex(s)).collect();
+    let mut w = ScriptWorld::new(loads, Vec::new()).with_waits(case.waits);
+    let t = interpret(&run, &mut w).unwrap_or_else(|e| panic!("interp/{name}: {e:?}"));
+    (
+        t,
+        corpus::read_trace(&dir).unwrap_or_else(|e| panic!("corpus: {e}")),
+    )
+}
+
+fn with_early(init: Vec<InitStep>) -> StartupSpec {
+    StartupSpec {
+        early: Some(Symbol::new("early")),
+        ..spec(init)
+    }
+}
+
+/// Row 74 (decision N14-Q241, 29.5.5, LI6): with `early` named, the reset function calls it once,
+/// as its first instruction, before the first `init` step, and nowhere else; the generated unit is
+/// the corpus file `interp/startup_early/units/startup.lir` byte for byte. A `reset` run gives the
+/// corpus trace (the early phase's reset-cause read and clear come before every access of `main`),
+/// and an early phase that reads a `bss` byte crt0 has not zeroed ends `fact_violated(ram_init)`.
+#[test]
+fn the_early_phase_runs_before_the_first_init_step() {
+    let s = with_early(copy_and_zero());
+    let u = startup_unit(&s);
+    assert_identity(&s, &u);
+    assert_eq!(
+        String::from_utf8_lossy(&print_unit(&u)),
+        String::from_utf8_lossy(&corpus_startup("startup_early")),
+        "startup_unit with early is the corpus unit"
+    );
+
+    // Structure: the first instruction of the entry block calls `early`; it is the only call to it;
+    // every `addr @__lk..` of an init step comes after it.
+    let reset = &u.fns[0];
+    let early = Symbol::new("early");
+    let calls: Vec<(u32, usize)> = reset
+        .blocks
+        .iter()
+        .flat_map(|b| {
+            b.instrs
+                .iter()
+                .enumerate()
+                .filter_map(|(i, ins)| match &ins.op {
+                    Op::Call { callee, args } if *callee == early => {
+                        assert!(args.is_empty(), "early takes no argument");
+                        Some((b.id, i))
+                    }
+                    _ => None,
+                })
+        })
+        .collect();
+    assert_eq!(
+        calls,
+        vec![(0, 0)],
+        "one call to @early, the first instruction of b0"
+    );
+
+    // The reset runs of the two corpus cases.
+    let (t, want) = reset_run("startup_early", &s);
+    assert_eq!(
+        String::from_utf8_lossy(&print_trace(&t)),
+        String::from_utf8_lossy(&want),
+        "interp/startup_early: reset run"
+    );
+    let (t, want) = reset_run("startup_early_reads_bss", &s);
+    assert_eq!(
+        t.end,
+        TraceEnd::FactViolated(quartzite_lir::FactRow::RamInit)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&print_trace(&t)),
+        String::from_utf8_lossy(&want),
+        "interp/startup_early_reads_bss: reset run"
+    );
+}
+
+/// Row 75 (decision N14-Q241): with `early: None` the generated unit is the slice 1 unit byte for
+/// byte, the corpus file of `interp/startup_copy_zero` and `e2e/startup_copy_zero`; naming `early`
+/// adds the one call and its span and changes nothing else.
+#[test]
+fn without_early_the_unit_is_the_slice_1_unit() {
+    let none = startup_unit(&spec(copy_and_zero()));
+    let slice1 = corpus_startup("startup_copy_zero");
+    assert_eq!(
+        String::from_utf8_lossy(&print_unit(&none)),
+        String::from_utf8_lossy(&slice1),
+        "startup_unit without early is the slice 1 unit"
+    );
+    let e2e =
+        corpus::find(CaseKind::E2e, "startup_copy_zero").expect("corpus: e2e/startup_copy_zero");
+    let e2e_startup = corpus::read_units(&e2e.path)
+        .unwrap_or_else(|e| panic!("corpus: {e}"))
+        .into_iter()
+        .find(|(n, _)| n == "startup")
+        .expect("e2e/startup_copy_zero has a startup unit")
+        .1;
+    assert_eq!(
+        e2e_startup, slice1,
+        "the e2e and interp slice 1 units are one unit"
+    );
+
+    // The difference to the unit with `early` is the call and its span row.
+    let mut with = startup_unit(&with_early(copy_and_zero()));
+    let first = with.fns[0].blocks[0].instrs.remove(0);
+    assert!(matches!(first.op, Op::Call { .. }));
+    let f = with.fns[0].sym.clone();
+    let b0_lines = u32::try_from(with.fns[0].blocks[0].instrs.len() + 1).expect("small");
+    with.spans
+        .retain(|r| !(r.func == f && r.at.block == 0 && r.at.line == b0_lines));
+    assert_eq!(
+        with, none,
+        "early adds the call and one span row and nothing else"
+    );
+
+    // A spec without `vectors` other than reset and without init steps still calls `early` first.
+    let bare = startup_unit(&StartupSpec {
+        early: Some(Symbol::new("early")),
+        ..spec(Vec::new())
+    });
+    assert!(matches!(
+        &bare.fns[0].blocks[0].instrs[0].op,
+        Op::Call { callee, .. } if callee.as_str() == "early"
+    ));
+    assert!(bare.fns[0].noreturn);
 }

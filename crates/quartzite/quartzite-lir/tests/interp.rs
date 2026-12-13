@@ -8,9 +8,9 @@ use std::path::Path;
 
 use quartzite_corpus::{self as corpus, Case, CaseKind, hex_bytes, hex_u64};
 use quartzite_lir::{
-    AccessClass, AddressMap, Extent, FactRow, ForeignCall, InterpError, InterpRun, LirTrace,
-    LirUnit, LirValue, RamMode, ScriptWorld, SectionKind, Symbol, TraceEnd, TraceEvent, interpret,
-    parse_unit, print_trace, verify_all,
+    AccessClass, AddressMap, Extent, FactRow, ForeignCall, Init, InterpError, InterpRun, LirMemory,
+    LirTrace, LirUnit, LirValue, RamMode, ScriptWorld, SectionKind, Symbol, TraceEnd, TraceEvent,
+    VerifiedBuild, interpret, interpret_in, parse_unit, print_trace, verify_all,
 };
 
 fn hex(s: &str) -> u64 {
@@ -63,8 +63,51 @@ fn address_map(m: &corpus::MapToml) -> AddressMap {
     }
 }
 
-/// Run an `interp` case directory: parse, `verify_all`, `interpret` with its `case.toml` script.
-fn run_dir(dir: &Path, label: &str) -> Result<LirTrace, InterpError> {
+/// One run of a case: the entry of an entry run (`None` for the first run) and its trace.
+type Run = (Option<Symbol>, LirTrace);
+
+/// The trace file of a case's runs (29.5.7): the first run, then `run @<entry>` and each entry run.
+fn print_runs(runs: &[Run]) -> String {
+    let mut o = String::new();
+    for (entry, t) in runs {
+        if let Some(e) = entry {
+            o.push_str("run @");
+            o.push_str(e.as_str());
+            o.push('\n');
+        }
+        o.push_str(&String::from_utf8_lossy(&print_trace(t)));
+    }
+    o
+}
+
+/// The function an `[[then]]` row enters: its `entry`, or the `addr` word at `vector` of the build's
+/// `vectors` item (29.5.7).
+fn then_entry(row: &corpus::ThenRow, units: &[LirUnit], label: &str) -> Symbol {
+    if let Some(e) = &row.entry {
+        return Symbol::new(e.as_str());
+    }
+    let k = usize::try_from(row.vector.expect("entry or vector")).expect("small");
+    let v = units
+        .iter()
+        .flat_map(|u| u.data.iter())
+        .find(|d| d.vectors)
+        .unwrap_or_else(|| panic!("corpus: {label}: a `vector` row and no `vectors` item"));
+    match v.init.get(k) {
+        Some(Init::Addr { sym, offset: 0 }) => sym.clone(),
+        other => panic!("corpus: {label}: vector word {k} names no function: {other:?}"),
+    }
+}
+
+/// A case directory's units, build and map.
+struct Loaded {
+    units: Vec<LirUnit>,
+    foreign: Vec<quartzite_lir::ForeignSym>,
+    ct: corpus::CaseToml,
+    map: AddressMap,
+    ram: RamMode,
+}
+
+fn load(dir: &Path, label: &str) -> Loaded {
     let case = Case {
         kind: CaseKind::Interp,
         name: label.to_owned(),
@@ -72,10 +115,70 @@ fn run_dir(dir: &Path, label: &str) -> Result<LirTrace, InterpError> {
     };
     let units = common::parsed_units(&case);
     let foreign = common::foreign_syms(dir);
-    let build_toml = corpus::read_build(dir).unwrap();
     let ct = corpus::read_case(dir).unwrap_or_else(|e| panic!("corpus: {e}"));
-    let build = verify_all(&units, &foreign)
+    let map = address_map(&ct.map);
+    let ram = match ct.ram.as_str() {
+        "initialised" => RamMode::Initialised,
+        "reset" => RamMode::Reset,
+        other => panic!("corpus: ram `{other}`"),
+    };
+    Loaded {
+        units,
+        foreign,
+        ct,
+        map,
+        ram,
+    }
+}
+
+/// Run an `interp` case directory, every run of it: the first run with its `waits` (LI8), then each
+/// `[[then]]` row on the memory the earlier runs left (LI9).
+fn run_dir_all(dir: &Path, label: &str) -> Result<Vec<Run>, InterpError> {
+    let l = load(dir, label);
+    let build = verify_all(&l.units, &l.foreign)
         .unwrap_or_else(|rs| panic!("{label}: the build does not verify: {rs:?}"));
+    let mut mem = LirMemory::new(&build, &l.map, l.ram);
+    let first = run_first(dir, label, &l, &build, &mut mem)?;
+    let mut runs = vec![(None, first)];
+    for row in &l.ct.then {
+        let entry = then_entry(row, &l.units, label);
+        for _ in 0..row.times {
+            let loads = row.script.iter().map(|s| hex(s)).collect();
+            let mut w = ScriptWorld::new(loads, Vec::new()).with_waits(row.waits);
+            let run = InterpRun {
+                build: &build,
+                entry: &entry,
+                args: &[],
+                map: &l.map,
+                ram: l.ram,
+                step_limit: l.ct.step_limit,
+            };
+            runs.push((Some(entry.clone()), interpret_in(&run, &mut mem, &mut w)?));
+        }
+    }
+    Ok(runs)
+}
+
+/// Run an `interp` case directory's first run on a fresh memory.
+fn run_dir(dir: &Path, label: &str) -> Result<LirTrace, InterpError> {
+    let l = load(dir, label);
+    let build = verify_all(&l.units, &l.foreign)
+        .unwrap_or_else(|rs| panic!("{label}: the build does not verify: {rs:?}"));
+    let mut mem = LirMemory::new(&build, &l.map, l.ram);
+    run_first(dir, label, &l, &build, &mut mem)
+}
+
+/// The first run of a case (its `entry`, `args`, `script`, `[[foreign]]` and `waits`) on `mem`.
+fn run_first(
+    dir: &Path,
+    label: &str,
+    l: &Loaded,
+    build: &VerifiedBuild<'_>,
+    mem: &mut LirMemory,
+) -> Result<LirTrace, InterpError> {
+    let units = &l.units;
+    let ct = &l.ct;
+    let build_toml = corpus::read_build(dir).unwrap();
 
     let entry = Symbol::new(ct.entry.as_str());
     let entry_fn = units
@@ -97,12 +200,6 @@ fn run_dir(dir: &Path, label: &str) -> Result<LirTrace, InterpError> {
             bits: hex(a),
         })
         .collect();
-    let map = address_map(&ct.map);
-    let ram = match ct.ram.as_str() {
-        "initialised" => RamMode::Initialised,
-        "reset" => RamMode::Reset,
-        other => panic!("corpus: ram `{other}`"),
-    };
     let loads: Vec<u64> = ct.script.iter().map(|s| hex(s)).collect();
     let calls: Vec<ForeignCall> = ct
         .foreign
@@ -132,16 +229,16 @@ fn run_dir(dir: &Path, label: &str) -> Result<LirTrace, InterpError> {
             }
         })
         .collect();
-    let mut world = ScriptWorld::new(loads, calls);
+    let mut world = ScriptWorld::new(loads, calls).with_waits(ct.waits);
     let run = InterpRun {
-        build: &build,
+        build,
         entry: &entry,
         args: &args,
-        map: &map,
-        ram,
+        map: &l.map,
+        ram: l.ram,
         step_limit: ct.step_limit,
     };
-    interpret(&run, &mut world)
+    interpret_in(&run, mem, &mut world)
 }
 
 fn run_named(name: &str) -> (LirTrace, Vec<u8>) {
@@ -166,14 +263,9 @@ fn interpreter_traces_match_the_corpus() {
         let want = corpus::read_trace(&c.path).unwrap();
         let text = String::from_utf8(want.clone()).expect("corpus: trace.txt is not ASCII");
         let last = text.lines().last().unwrap_or_default().to_owned();
-        let trace =
-            run_dir(&c.path, &c.name).unwrap_or_else(|e| panic!("interp/{}: {e:?}", c.name));
-        assert_eq!(
-            String::from_utf8_lossy(&print_trace(&trace)),
-            text,
-            "interp/{}: trace differs",
-            c.name
-        );
+        let runs =
+            run_dir_all(&c.path, &c.name).unwrap_or_else(|e| panic!("interp/{}: {e:?}", c.name));
+        assert_eq!(print_runs(&runs), text, "interp/{}: trace differs", c.name);
         ends.push(last);
     }
 
@@ -187,6 +279,7 @@ fn interpreter_traces_match_the_corpus() {
         "end fact_violated(access_outside_item)",
         "end script_end",
         "end step_limit",
+        "end idle",
     ];
     for n in needed {
         assert!(
@@ -427,4 +520,136 @@ fn trace_addresses_print_the_digits_of_their_space() {
          intrinsic sp_set 0x08ff\n\
          end script_end\n"
     );
+}
+
+/// Row 72 (LI8; decisions N14-Q242, N14-L411): a run that states `waits = n` ends `end idle` at its
+/// n-th `wait`, which is a trace event like every other; a run that states no `waits` never ends at a
+/// `wait` (the same build runs on until its script is empty).
+#[test]
+fn a_run_with_waits_ends_idle_at_the_nth_wait() {
+    let (t, want) = run_named("end_idle");
+    let waits = t
+        .events
+        .iter()
+        .filter(|e| matches!(e, TraceEvent::Wait))
+        .count();
+    assert_eq!(waits, 2, "the case states waits = 2: {t:?}");
+    assert_eq!(
+        t.events.last(),
+        Some(&TraceEvent::Wait),
+        "the n-th wait is the last event"
+    );
+    assert_eq!(t.end, TraceEnd::Idle);
+    assert_eq!(print_trace(&t), want);
+    assert!(String::from_utf8_lossy(&want).ends_with("intrinsic wait\nend idle\n"));
+
+    // The same build with no `waits`, or more than it reaches: three loads, three waits, then the
+    // empty script ends the run.
+    let c = corpus::find(CaseKind::Interp, "end_idle").expect("corpus: interp/end_idle");
+    let l = load(&c.path, "end_idle");
+    let build = verify_all(&l.units, &[]).unwrap_or_else(|r| panic!("{r:?}"));
+    let entry = Symbol::new("f");
+    let run = InterpRun {
+        build: &build,
+        entry: &entry,
+        args: &[],
+        map: &l.map,
+        ram: RamMode::Initialised,
+        step_limit: l.ct.step_limit,
+    };
+    let loads: Vec<u64> = l.ct.script.iter().map(|s| hex(s)).collect();
+    for n in [0_u64, 4] {
+        let mut w = ScriptWorld::new(loads.clone(), Vec::new()).with_waits(n);
+        let t = interpret(&run, &mut w).unwrap();
+        assert_eq!(t.end, TraceEnd::ScriptEnd, "waits = {n}: no idle end");
+        let w = t
+            .events
+            .iter()
+            .filter(|e| matches!(e, TraceEvent::Wait))
+            .count();
+        assert_eq!(w, 3, "waits = {n}");
+    }
+    let t = interpret(
+        &run,
+        &mut ScriptWorld::new(loads.clone(), Vec::new()).with_waits(1),
+    )
+    .unwrap();
+    assert_eq!(t.events.len(), 2, "one load, one wait: {t:?}");
+    assert_eq!(t.end, TraceEnd::Idle);
+    // A world that states nothing keeps the default of `InterpWorld::wait`: never idle.
+    let t = interpret(&run, &mut ScriptWorld::new(loads, Vec::new())).unwrap();
+    assert_eq!(t.end, TraceEnd::ScriptEnd);
+}
+
+/// Row 73 (LI9; decisions N14-Q243, N14-L411): entry runs on one `LirMemory` share memory (the
+/// handler's count goes 1, 2, 3 across three runs after the reset run zeroed it) and nothing else (a
+/// run on a fresh memory starts from the layout of LI6 again); `run.ram` is not read by
+/// `interpret_in`; a run on another address map than its memory's is a malformed case.
+#[test]
+fn entry_runs_share_memory_and_nothing_else() {
+    let c = corpus::find(CaseKind::Interp, "then_counter").expect("corpus: interp/then_counter");
+    let runs = run_dir_all(&c.path, "then_counter").unwrap_or_else(|e| panic!("{e:?}"));
+    let want = String::from_utf8(corpus::read_trace(&c.path).unwrap()).unwrap();
+    assert_eq!(print_runs(&runs), want, "interp/then_counter");
+    assert_eq!(runs.len(), 4, "the reset run and three entry runs");
+    assert_eq!(runs[0].1.end, TraceEnd::Idle);
+    let stored: Vec<u64> = runs[1..]
+        .iter()
+        .map(|(e, t)| {
+            assert_eq!(e.as_ref().map(Symbol::as_str), Some("tick"));
+            assert_eq!(t.end, TraceEnd::Ret(None));
+            match t.events.as_slice() {
+                [
+                    TraceEvent::Access {
+                        store: true, value, ..
+                    },
+                ] => *value,
+                other => panic!("one store per entry run: {other:?}"),
+            }
+        })
+        .collect();
+    assert_eq!(stored, [1, 2, 3], "the count lives in memory across runs");
+
+    let l = load(&c.path, "then_counter");
+    let build = verify_all(&l.units, &[]).unwrap_or_else(|r| panic!("{r:?}"));
+    let tick = Symbol::new("tick");
+    let run = InterpRun {
+        build: &build,
+        entry: &tick,
+        args: &[],
+        map: &l.map,
+        ram: RamMode::Reset,
+        step_limit: l.ct.step_limit,
+    };
+    let quiet = || ScriptWorld::new(Vec::new(), Vec::new());
+    // A fresh reset memory: the reset run never zeroed the count, so `tick` reads unwritten RAM.
+    let t = interpret(&run, &mut quiet()).unwrap();
+    assert_eq!(t.end, TraceEnd::FactViolated(FactRow::RamInit));
+    // A fresh initialised memory per run: the count starts at its initial bytes every time.
+    for _ in 0..2 {
+        let mut mem = LirMemory::new(&build, &l.map, RamMode::Initialised);
+        let t = interpret_in(&run, &mut mem, &mut quiet()).unwrap();
+        assert!(
+            matches!(t.events.as_slice(), [TraceEvent::Access { value: 1, .. }]),
+            "{t:?}"
+        );
+    }
+    // `run.ram` is not read: the memory's own mode holds.
+    let mut mem = LirMemory::new(&build, &l.map, RamMode::Reset);
+    let init_run = InterpRun {
+        ram: RamMode::Initialised,
+        ..run
+    };
+    let t = interpret_in(&init_run, &mut mem, &mut quiet()).unwrap();
+    assert_eq!(t.end, TraceEnd::FactViolated(FactRow::RamInit));
+
+    // A run on another map than its memory's is malformed.
+    let mut other = l.map.clone();
+    other.stack.lo += 4;
+    let moved = InterpRun { map: &other, ..run };
+    let mut mem = LirMemory::new(&build, &l.map, RamMode::Initialised);
+    assert!(matches!(
+        interpret_in(&moved, &mut mem, &mut quiet()),
+        Err(InterpError::MalformedCase(_))
+    ));
 }
