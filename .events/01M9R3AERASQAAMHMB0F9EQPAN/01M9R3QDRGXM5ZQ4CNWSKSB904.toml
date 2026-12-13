@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:28:01Z"
+digest = "234852d20f3a6fac6f38cf194238bee7ebdc5c78ffd5d75c3aa29d565939a5f8"
+exit_code = 0
+head = "34f8df4c46a35f345fa742defdfbc6ad11819357"
+inline = '''
+
+running 4 tests
+test the_blinky_manifests_read_to_their_values ... ok
+test unknown_key_is_m00104 ... ok
+test a_missing_required_key_is_m00125_naming_the_line_to_add ... ok
+test a_member_manifest_without_its_package_keys_is_m00125 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.72s
+     Running tests\manifest.rs (target\debug\deps\manifest-1f8cd076da629d20.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p magnetite --test manifest"
+size = 555
+status = "measured"
+at = "2026-12-13T16:28:01Z"
+actor = "logandapp"
+rev = 1
