@@ -1,10 +1,10 @@
-// fixture: conformance/quartzite/_fixtures/g4/stm32g474.qzf, ticket ~MEQPQZ0 (slice 2 WP-D), the G474 fixture set of
-// quartzite 16.1b (N14-Q244, N14-Q246). The firmware facet of the fixture identity `lib.st.stm32g474ceu6`.
+// fixture: conformance/quartzite/_fixtures/g4/stm32g474.qzf, tickets ~MEQPQZ0 (slice 2 WP-D), ~MVX70PM, the G474 fixture
+// set of quartzite 16.1b (N14-Q244, N14-Q246, N14-Q253, N14-Q255). The firmware facet of the fixture identity `lib.st.stm32g474ceu6`.
 // FIXTURE VALUES (cuprite 7.3b): no number here is a vendor claim. Every row of the cuprite fixture
 // conformance/cuprite/_fixtures/pkgs/lib.st/stm32g474.qzf (not edited, N14-Q246) is restated here, then the rows
 // 16.1b adds for the from-source builds of 29.5.7. Addresses, IRQ numbers and bit positions follow ST RM0440 and
-// the STM32G474 datasheet from memory and were not checked against either document; the source comment on each
-// row names where its value comes from.
+// the STM32G474 datasheet from memory and were not checked against either document, except where a row cites
+// RM0440 Rev 9 (March 2025), which was read; the source comment on each row names where its value comes from.
 addrspace flash { word: 8bit, pointer: u32, access: ro, exec: yes, latency: 2cycles }   // source: cuprite fixture
 addrspace data { word: 8bit, pointer: u32, access: rw, exec: no, latency: 2 }           // source: cuprite fixture
 region flash: flash[0x0800_0000..0x0808_0000] { rx }                    // source: 512 KiB flash of the ceu6 (RM0440 memory map)
@@ -12,7 +12,7 @@ region sram1: data[0x2000_0000..0x2001_4000] { rw, cacheable, dma(dma1, dma2) } 
 priority_bits: 4;                   // source: RM0440 NVIC, 16 priority levels
 mpu_regions: 8;                     // source: Cortex-M4 MPU of the G474
 gpio_reset_mode: analog;            // source: RM0440 GPIO, MODER reset 0xFFFF_FFFF except debug pins
-image { app: flash[0x0800_0000..0x0808_0000] }                          // source: quartzite 16.1b example
+image { app: flash[0x0800_0000..0x0808_0000] }                          // source: quartzite 16.1b example; region `flash`, absolute addresses (N14-Q255)
 caches { art_i: { line: 16, speculative_fill: no, can_disable: yes, on: flash_if.art_i_on }, art_d: { line: 16, on: flash_if.art_d_on } }   // source: quartzite 16.1b example; RM0440 ART accelerator
 pins { pa5: { port: gpioa, bit: 5 } }                                   // source: RM0440 GPIOA
 vectors {
@@ -24,15 +24,16 @@ vectors {
     spare(3): { word: 104, level: nvic.IPR22.PRI_88, enable: nvic.ISER2.SETENA_88, pend: nvic.pend_88 },
 }                                   // source: RM0440 vector table, TIM6_DAC IRQ 54, TIM7_DAC IRQ 55; IRQ 85 to 88 taken as spare (fixture)
 reset_cause { read: rcc.CSR, clear: rcc.CSR.RMVF, map { BORRSTF => PowerOn, IWDGRSTF => Watchdog, SFTRSTF => Software, PINRSTF => External } }   // source: RM0440 RCC_CSR (the G4 power-on flag is BORRSTF)
-clock_solved { run_170mhz: { sysclk: 170MHz, apply: rcc.sysclk_pll_170, timer: 170MHz, lsi: 31kHz..=33kHz } }   // source: quartzite 16.1b example; HSI16 /4 x85 /2
+clock_solved { run_170mhz: { sysclk: 170MHz, apply: [rcc.ahb_div2, pwr.boost_on, flash_if.latency_4ws, rcc.sysclk_pll_170, rcc.ahb_div1], timer: 170MHz, lsi: 31kHz..=33kHz } }   // source: quartzite 16.1b example; HSI16 /4 x85 /2; apply order RM0440 Rev 9 6.1.5 "switch from Range1 normal mode to Range1 boost mode" and 3.3.4 (N14-Q253)
 runtime_default { tick: periodic(tim6, at: 1kHz), dispatch: [pendsv, spare(0)], budget_timer: tim7, stack: sram1[0x7000..0x8000], frames: sram1.static, init: [zero(.bss), copy(.data, from: flash)], vectors: image.app, cache: [art_i, art_d], idle: wfi, fpu: save_in_isr(false), panic: reset_after(blackbox), timing: measured }   // source: quartzite 16.1b example
 peripheral tim2: TIM_GP32 @ 0x4000_0000 { time_source: [counter(width: 32), period_irq, compare(4)]; }   // source: cuprite fixture
 peripheral tim6: TIM_BASIC @ 0x4000_1000 { time_source: [counter(width: 16), period_irq]; vector: tim6; gate: rcc.APB1ENR1.TIM6EN; kernel: timer; }   // source: cuprite fixture; RM0440 APB1ENR1
 peripheral tim7: TIM_BASIC @ 0x4000_1400 { time_source: [counter(width: 16), period_irq]; vector: tim7; gate: rcc.APB1ENR1.TIM7EN; kernel: timer; }   // source: RM0440 memory map
-peripheral iwdg: IWDG_V1 @ 0x4000_3000 { start: software; kernel: lsi; }   // source: cuprite fixture; RM0440 IWDG (software start under the factory option bytes)
+peripheral iwdg: IWDG_V1 @ 0x4000_3000 { start: software; kernel: lsi; }   // source: cuprite fixture; RM0440 Rev 9 2.2 memory map (IWDG 0x4000_3000); software start under the factory option bytes
 peripheral i2c1: I2C_V2 @ 0x4000_5400 { }                               // source: cuprite fixture
+peripheral pwr: PWR_G4 @ 0x4000_7000 { gate: rcc.APB1ENR1.PWREN; }    // source: RM0440 Rev 9 2.2 memory map (PWR 0x4000_7000), 7.4.17 PWREN
 peripheral usart1: USART_V2 @ 0x4001_3800 { }                           // source: cuprite fixture
 peripheral rcc: RCC_G4 @ 0x4002_1000 { }                                // source: RM0440 memory map
-peripheral flash_if: FLASH_G4 @ 0x4002_2000 { gate: rcc.AHB1ENR.FLASHEN; }   // source: RM0440 memory map
+peripheral flash_if: FLASH_G4 @ 0x4002_2000 { gate: rcc.AHB1ENR.FLASHEN; }   // source: RM0440 Rev 9 2.2 memory map (Flash interface 0x4002_2000), 7.4.14 FLASHEN
 peripheral gpioa: GPIO_V2 @ 0x4800_0000 { gate: rcc.AHB2ENR.GPIOAEN; }  // source: RM0440 memory map
 peripheral adc1: ADC_V2 @ 0x5000_0000 { }                               // source: cuprite fixture

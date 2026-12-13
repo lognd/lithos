@@ -65,12 +65,12 @@ A hardware thing X (a peripheral, a feature, a region, a part, a net, a fabric p
 
 ### 16.1b Fact-file forms
 
-Decisions N14-Q244 to N14-Q246. A `.qzp` or `.qzf` file is read by the shared grammar with the profile heads (`addrspace`, `region`, `peripheral`, `register`, `group`, `sequence`, `search`, `mode`, `bus`, `channel`, `erratum`); every other fact is a top-level entry `key: value;` or a top-level record `key { .. }`, so a new fact is a schema row and never a head word. Where 16.1 prints a fact as `cache <name> { .. }`, `clock <ident> { .. }` or `pin <name> { .. }`, the file form is one entry of the record `caches`, `clock_solved` (in v0, below) or `pins`: the registry holds no head `cache`, `clock` or `pin`. A fact file opens no other file; the fact base of a build is the set of files the manifest's packages give it, and a name is resolved across them. Three kinds of file, told apart by their first entry:
+Decisions N14-Q244 to N14-Q246, N14-Q253 to N14-Q255. A `.qzp` or `.qzf` file is read by the shared grammar with the profile heads (`addrspace`, `region`, `peripheral`, `register`, `group`, `sequence`, `search`, `mode`, `bus`, `channel`, `erratum`); every other fact is a top-level entry `key: value;` or a top-level record `key { .. }`, so a new fact is a schema row and never a head word. Where 16.1 prints a fact as `cache <name> { .. }`, `clock <ident> { .. }` or `pin <name> { .. }`, the file form is one entry of the record `caches`, `clock_solved` (in v0, below) or `pins`: the registry holds no head `cache`, `clock` or `pin`. A fact file opens no other file; the fact base of a build is the set of files the manifest's packages give it, and a name is resolved across them. Three kinds of file, told apart by their first entry:
 
 | First entry | File | Holds |
 | --- | --- | --- |
 | `arch: <name>;` | architecture, `.qzp` | the architecture facts of 16.1 as entries; the core vectors; the core's own peripherals |
-| `block: <NAME>;` | IP block, `.qzp`, one per vendor block revision | `register` rows (17.1), `group`s (17.2), `sequence`s (18), `search` lines |
+| `block: <NAME>;` | IP block, `.qzp`, one per vendor block revision | `register` rows (17.1), `group`s (17.2), `sequence`s (18), `search` lines, the `divide` record |
 | any other | part firmware facet, `.qzf` | the part facts of 16.1 |
 
 **Architecture file.** Fixture values (cuprite 7.3b, Fixture values): no number below is a vendor claim.
@@ -116,15 +116,26 @@ sequence start_periodic(t, psc, arr) { steps { t.PSC = psc; t.ARR = arr; t.DIER.
 sequence clear_update(t) { steps { t.SR.UIF = false; } }
 ```
 
-A register row with a braced layout ends with `;` at file level. The sequences a generated service calls have fixed names and parameter lists per capability; the v0 list:
+A register row with a braced layout ends with `;` at file level.
+
+`divide { <param>: { field: <REGISTER>.<FIELD>, by: [d0, d1, ..] } }` (decision N14-Q254) states a divider a sequence parameter selects: the value `v` a generated service passes as `<param>` is written to that field and divides the peripheral's `kernel:` clock by `by[v]`; `by` has one entry per value of the field, so its length is `2^width`, and a value with no divider of its own repeats the divider the vendor states for it. A service picks only values whose entry it reads here: a watchdog's `start(w, prescaler, reload)` gets the counter clock `f / by[prescaler]`, `f` the kernel clock band, and with it the kick window of 21.4. A block whose sequence takes a divider parameter and holds no `divide` entry for it is `Q07009 hardware_absent` at the `runtime` entry that needs the window. The G474 watchdog:
+
+```qzp
+divide { prescaler: { field: PR.PR, by: [4, 8, 16, 32, 64, 128, 256, 256] } }   // ST RM0440 Rev 9 35.4.2
+```
+
+A fact sequence may carry `settle(n, clock: sysclk)` after its parameters (18; decision N14-Q253): the caller does not run the next step of its plan until at least `n` cycles of the core clock have passed after the sequence's last step. Generated code writes it as a counted loop of `n` turns (each turn takes at least one cycle). Another `clock:` in a fact file is not in toolchain 0.1's first slices.
+
+The sequences a generated service calls have fixed names and parameter lists per capability; the v0 list:
 
 | Capability | Sequence | Called |
 | --- | --- | --- |
 | `time_source: [.., period_irq]` | `start_periodic(t, psc, arr)`, `clear_update(t)` | S4; first step of the tick or expiry entry |
 | `time_source: [counter(..), ..]` used as `budget_timer` | `arm(t, counts)`, `disarm(t)` | the dispatcher, around a context's entry (20.4) |
-| a watchdog | `start(w, prescaler, reload)`, `kick(w)` | the end of S4; the root's kick (21.4) |
+| a watchdog | `start(w, prescaler, reload)`, `kick(w)`, and a `divide` entry for `prescaler` | the end of S4; the root's kick (21.4) |
 | a GPIO port | `mode_output(p, bit)`, `mode_analog(p, bit)`, `set(p, bit)`, `clear(p, bit)` | S4 pin init; `Output.set` |
-| the clock block | `enable(r, field)`, and one sequence per `clock_solved` row | S4, before the first access of a gated peripheral; S3 |
+| the clock block | `enable(r, field)` | S3 and S4, before the first access of a gated peripheral |
+| a `clock_solved` row | each sequence of its `apply` list, of whatever block names it | S3, in list order |
 | a flash-interface cache | the sequence its `caches` entry names | S2 |
 | the reset-cause register | none: `reset_cause` names the fields | S1 |
 | a vector with `pend` | the sequence the entry names | a release |
@@ -146,7 +157,7 @@ vectors {
     spare(0): { word: 101, level: nvic.IPR21.PRI_85, enable: nvic.ISER2.SETENA_85, pend: nvic.pend_85 },
 }
 reset_cause { read: rcc.CSR, clear: rcc.CSR.RMVF, map { PORRSTF => PowerOn, IWDGRSTF => Watchdog, SFTRSTF => Software, PINRSTF => External } }
-clock_solved { run_170mhz: { sysclk: 170MHz, apply: rcc.sysclk_pll_170, timer: 170MHz, lsi: 31kHz..=33kHz } }
+clock_solved { run_170mhz: { sysclk: 170MHz, apply: [rcc.ahb_div2, pwr.boost_on, flash_if.latency_4ws, rcc.sysclk_pll_170, rcc.ahb_div1], timer: 170MHz, lsi: 31kHz..=33kHz } }
 runtime_default { tick: periodic(tim6, at: 1kHz), dispatch: [pendsv, spare(0)], budget_timer: tim7, stack: sram1[0x7000..0x8000], frames: sram1.static, init: [zero(.bss), copy(.data, from: flash)], vectors: image.app, cache: [art_i, art_d], idle: wfi, fpu: save_in_isr(false), panic: reset_after(blackbox), timing: measured }
 peripheral tim6: TIM_BASIC @ 0x4000_1000 { time_source: [counter(width: 16), period_irq]; vector: tim6; gate: rcc.APB1ENR1.TIM6EN; kernel: timer; }
 peripheral iwdg: IWDG_V1 @ 0x4000_3000 { start: software; kernel: lsi; }
@@ -154,10 +165,10 @@ peripheral iwdg: IWDG_V1 @ 0x4000_3000 { start: software; kernel: lsi; }
 
 - `runtime_default` is the record `board.runtime` spreads (20.4, decision N14-Q187). Its values are written as a program writes them with the `board.` prefix left off; the spread reads them as `board.<name>`.
 - `reset_cause { read, clear, map }`: `read` is the register S1 reads once, `clear` the field S1 writes to clear the flags (absent where software cannot clear them), `map` one row per flag field to a variant of 16.2; a flag in no row reads `Unknown(bits)`. `reset_cause: none;` is the part without cause flags.
-- `image { <slot>: <region>[lo..hi] }` is a slot of 16.1; `runtime { vectors: board.image.<slot> }` places the `vectors` section at `lo`.
+- `image { <slot>: <region>[lo..hi] }` is a slot of 16.1; `runtime { vectors: board.image.<slot> }` places the `vectors` section at `lo` (decision N14-Q255). `<region>` names a `region` row of the part, never an `addrspace`, and `lo` and `hi` are absolute addresses of that region's space, half-open as every range of 24.1a, like the bounds of the `region` row itself: an image slot is the vendor's link address, which the vector base register takes as it is. The slot lies inside its region; one that does not is `Q82101 vector_table_misplaced` at the link of a program whose `vectors:` names it. A range a program writes, `board.<region>[lo..hi]` (`runtime { stack: }`, and the same values in `runtime_default`), is by contrast in offsets from the region's first address: `sram1[0x7000..0x8000]` is `0x2000_7000..0x2000_8000`.
 - `pins { <pin>: { port, bit } }` gives the GPIO port peripheral and bit of a pin the board binds `as gpio.<dir>`.
 - A `peripheral` body states `vector: <source>` (its row of `vectors`), `gate: <field>` (the clock-enable field S4 sets before the first access, by the clock block's `enable` sequence), `kernel: <clock>` (the row of the solved tree that clocks its counter) and, for a watchdog, `start: software | option`.
-- `clock_solved` holds solved clock trees, one entry per core clock the part can run at: `sysclk`, the sequence that applies it in S3 (`apply`), and the frequency band of each named kernel clock. It is the v0 stand-in for the tree of 16.1 (`clock_decl`) and its S3 solve: stage 0 picks the entry whose `sysclk` equals the board's power-mode value and solves nothing; a board value with no entry is `Q07121 fact_clock_node_missing`. A part file may hold the `clock_decl` tree too; the solve over it is not in toolchain 0.1's first slices.
+- `clock_solved` holds solved clock trees, one entry per core clock the part can run at: `sysclk`, the sequences that apply it in S3 (`apply`), and the frequency band of each named kernel clock. `apply` is a list of `<peripheral>.<sequence>` run in the order written, from the reset clock state; one sequence alone may be written without brackets (decision N14-Q253). The list holds every step the vendor's raise procedure names, in its order, whatever block owns it: on the G474 the AHB divider, the regulator's boost mode, the flash wait states and their read-back, the switch, the 1 us settle and the AHB divider again (ST RM0440 Rev 9 6.1.5, 3.3.4). Before the first sequence of a peripheral in the list, S3 sets that peripheral's `gate` when its row has one, by the clock block's `enable` sequence; a gate is set once per build. It is the v0 stand-in for the tree of 16.1 (`clock_decl`) and its S3 solve: stage 0 picks the entry whose `sysclk` equals the board's power-mode value and solves nothing; a board value with no entry is `Q07121 fact_clock_node_missing`. A part file may hold the `clock_decl` tree too; the solve over it is not in toolchain 0.1's first slices.
 - `priority_bits`, `gpio_reset_mode: analog | input` (the mode a pin has out of reset, which decides whether a board `unused <part>: analog;` line costs a startup step, 16.2) and `mpu_regions` are part facts.
 
-**The G474 fixture set (decision N14-Q246).** The firmware facts of the fixture identity `lib.st.stm32g474ceu6` are the files of `conformance/quartzite/_fixtures/g4/`, all fixture values with a `source` line each: `cortex_m4.qzp` (above, with the `SCB` and `NVIC` blocks' peripherals `scb` and `nvic`), `stm32g474.qzf` and one block file per block the facet names. The facet holds what the cuprite fixture `stm32g474.qzf` holds and, added for the from-source builds of 29.5.7: spaces `flash` and `data`; regions `flash` (`rx`) and `sram1`; `image.app`; `priority_bits`, `mpu_regions`, `gpio_reset_mode`; the vectors `tim6`, `tim7`, `spare(0)` to `spare(3)` (with `pendsv`, `reset` and `hard_fault` in the architecture file); the peripherals `tim6`, `tim7` (`TIM_BASIC`), `iwdg` (`IWDG_V1`), `gpioa` (`GPIO_V2`), `rcc` (`RCC_G4`), `flash_if` (`FLASH_G4`); the caches `art_i`, `art_d`; `pins.pa5`; `reset_cause`; one `clock_solved` entry for 170 MHz; `runtime_default`. The cuprite fixture file of the same name is not edited: when `cup` exists the two are one file, and until then a from-source case names the quartzite copy in its `source.toml`.
+**The G474 fixture set (decision N14-Q246).** The firmware facts of the fixture identity `lib.st.stm32g474ceu6` are the files of `conformance/quartzite/_fixtures/g4/`, all fixture values with a `source` line each: `cortex_m4.qzp` (above, with the `SCB` and `NVIC` blocks' peripherals `scb` and `nvic`), `stm32g474.qzf` and one block file per block the facet names. The facet holds what the cuprite fixture `stm32g474.qzf` holds and, added for the from-source builds of 29.5.7: spaces `flash` and `data`; regions `flash` (`rx`) and `sram1`; `image.app`; `priority_bits`, `mpu_regions`, `gpio_reset_mode`; the vectors `tim6`, `tim7`, `spare(0)` to `spare(3)` (with `pendsv`, `reset` and `hard_fault` in the architecture file); the peripherals `tim6`, `tim7` (`TIM_BASIC`), `iwdg` (`IWDG_V1`), `gpioa` (`GPIO_V2`), `rcc` (`RCC_G4`), `flash_if` (`FLASH_G4`), `pwr` (`PWR_G4`, decision N14-Q253); the caches `art_i`, `art_d`; `pins.pa5`; `reset_cause`; one `clock_solved` entry for 170 MHz; `runtime_default`. The cuprite fixture file of the same name is not edited: when `cup` exists the two are one file, and until then a from-source case names the quartzite copy in its `source.toml`.
