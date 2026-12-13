@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/B124YDD; scope: design/model.grmb, design/caps/**, tools/arch_to_grmb.py, tools/layer_lint.py, grimble-vet.toml, grimble.lock, changelog.d/**, tools/tests/test_layer_lint.py, tools/tests/test_arch_to_grmb.py; ttl 7200s"
+at = "2026-12-13T01:06:58Z"
+actor = "logandapp"
+rev = 1
