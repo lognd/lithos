@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T10:50:59Z"
-updated = "2026-12-13T10:56:30Z"
+updated = "2026-12-13T10:56:31Z"
 idempotency_key = "slice2-wp-b"
 labels = ["creates:conformance/quartzite/_toolchain/e2e/ops_*/**"]
 scope = ["crates/quartzite/quartzite-native/src/**", "crates/quartzite/quartzite-mc/src/**", "crates/quartzite/quartzite-link/src/**", "crates/quartzite/quartzite-emit/src/**", "crates/quartzite/quartzite-obj/src/**", "crates/quartzite/quartzite-emit/tests/**", "conformance/quartzite/_toolchain/e2e/ops_*/**", "conformance/quartzite/_toolchain/mc/**"]
@@ -18,7 +18,7 @@ bound = true
 
 [[acceptance]]
 text = "Given e2e/ops_pool, when stage9.rs::a_pool_load_outside_its_pool_is_an3 runs, then a pool load moved to another function is AN3 pool_load_outside_pool"
-bound = false
+bound = true
 +++
 
 WP-B of docs/notes/slice2_plan.md section 8.
