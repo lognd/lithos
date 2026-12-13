@@ -7,7 +7,7 @@ priority = "high"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T18:35:41Z"
-updated = "2026-12-13T18:56:10Z"
+updated = "2026-12-13T19:03:32Z"
 scope = ["crates/**", "docs/notes/**", "docs/spec/**", "changelog.d/**", "COMMS/**", "conformance/**", "Cargo.lock"]
 
 [[acceptance]]
