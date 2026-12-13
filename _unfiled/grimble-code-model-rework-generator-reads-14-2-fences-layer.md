@@ -2,7 +2,8 @@
 id = "01M9PF02PDTAHZY9GTNB124YDD"
 title = "Grimble code model rework: generator reads 14.2 fences, layer lint"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
