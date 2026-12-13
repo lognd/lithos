@@ -132,15 +132,25 @@ impl Dim {
         Some(out)
     }
 
-    pub(crate) fn mul(&self, o: &Dim) -> Option<Dim> {
+    /// The dimension of a product: exponents add. `None` when an exponent overflows `i32`.
+    #[must_use]
+    pub fn mul(&self, o: &Dim) -> Option<Dim> {
         self.combine(o, 1)
     }
 
-    pub(crate) fn div(&self, o: &Dim) -> Option<Dim> {
+    /// The dimension of a quotient: exponents subtract. `None` when an exponent overflows `i32`.
+    #[must_use]
+    pub fn div(&self, o: &Dim) -> Option<Dim> {
         self.combine(o, -1)
     }
 
-    pub(crate) fn pow(&self, p: i32, q: i32) -> Option<Dim> {
+    /// The dimension raised to the rational power `p/q`. `None` when `q == 0` or an exponent
+    /// overflows `i32`.
+    #[must_use]
+    pub fn pow(&self, p: i32, q: i32) -> Option<Dim> {
+        if q == 0 {
+            return None;
+        }
         let mut out = Dim::dimensionless();
         for i in 0..N_BASES {
             let (a, b) = self.exp[i];
