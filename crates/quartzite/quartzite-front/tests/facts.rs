@@ -253,12 +253,27 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         ),
         ("UIF", 0, 1, Access::W0c)
     );
-    let arr = db
-        .register(&s("TIM_BASIC"), &s("ARR"))
-        .expect("TIM_BASIC.ARR");
+    // ~1GCJYXK: RM0440 Rev 9 32.4.6 to 32.4.8, PSC[15:0], ARR[19:0] (ARR[19:16] reserved while
+    // DITHEN = 0), CNT[15:0] with UIFCPY at bit 31; the fixture had each as one 32-bit word.
+    let field = |reg: &str| {
+        let r = db
+            .register(&s("TIM_BASIC"), &s(reg))
+            .expect("TIM_BASIC register");
+        let f: Vec<(&str, u8, u8, Access)> = r
+            .fields
+            .iter()
+            .map(|f| (f.name.as_str(), f.lo, f.bits, f.access))
+            .collect();
+        (r.offset, f)
+    };
+    assert_eq!(field("PSC"), (0x28, vec![("PSC", 0, 16, Access::Rw)]));
+    assert_eq!(field("ARR"), (0x2C, vec![("ARR", 0, 20, Access::Rw)]));
     assert_eq!(
-        (arr.offset, arr.bits, arr.access, arr.fields.len()),
-        (0x2C, 32, Some(Access::Rw), 0)
+        field("CNT"),
+        (
+            0x24,
+            vec![("CNT", 0, 16, Access::Rw), ("UIFCPY", 31, 1, Access::Ro)]
+        )
     );
     let cr1 = db
         .register(&s("TIM_BASIC"), &s("CR1"))
@@ -282,14 +297,18 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         .expect("SETENA_54");
     assert_eq!((f54.lo, f54.access), (22, Access::W1s));
     let icsr = db.register(&s("SCB"), &s("ICSR")).expect("SCB.ICSR");
-    assert_eq!(
-        icsr.fields
+    let icsr_f = |n: &str| {
+        let f = icsr
+            .fields
             .iter()
-            .find(|f| f.name == s("PENDSVSET"))
-            .expect("PENDSVSET")
-            .lo,
-        28
-    );
+            .find(|f| f.name == s(n))
+            .expect("ICSR field");
+        (f.lo, f.access)
+    };
+    // ~1GCJYXK: DDI0403E.e B3.2.4, PENDSVCLR bit 27 "is write only" (writing 1 removes the
+    // pending state of PendSV, it sets nothing).
+    assert_eq!(icsr_f("PENDSVSET"), (28, Access::W1s));
+    assert_eq!(icsr_f("PENDSVCLR"), (27, Access::Wo));
     let csr = db.register(&s("RCC_G4"), &s("CSR")).expect("RCC_G4.CSR");
     let at = |n: &str| {
         csr.fields
@@ -489,7 +508,8 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         .expect("lsi");
     assert_eq!(
         (lsi.lo_hz.clone(), lsi.hi_hz.clone()),
-        (hz(31_000), hz(33_000))
+        (hz(29_500), hz(34_000)),
+        "~1GCJYXK: DS12288 Rev 6 5.3.8 Table 45, fLSI over VDD 1.62 to 3.6 V and -40 to 125 C"
     );
     let missing = db.clock_plan(&hz(16_000_000)).expect_err("no 16 MHz entry");
     assert_eq!(missing[0].code().to_string(), "Q07121");
