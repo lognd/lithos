@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-13T11:31:35Z"
-updated = "2026-12-13T11:31:35Z"
-scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-front/tests/freeze.rs"]
+updated = "2026-12-13T12:31:06Z"
+scope = ["docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/lib.rs", "crates/quartzite/quartzite-front/tests/facts.rs", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-mid/src/lower.rs", "crates/quartzite/quartzite-mid/src/rt/**", "crates/quartzite/quartzite-mid/src/body/**", "crates/quartzite/quartzite-mid/tests/runtime.rs", "crates/quartzite/quartzite-mid/tests/body.rs", "conformance/quartzite/_fixtures/g4/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md", "docs/notes/slice2_plan.md"]
 
 [[acceptance]]
 text = "Given N14-Q253 and N14-Q254, when IC-QZ and quartzite-front are read, then ClockPlan.apply is a list, SequenceFact holds the settle count and FactDb has a divide accessor, and freeze.rs pins them"
