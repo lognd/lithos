@@ -7,8 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T13:51:59Z"
-updated = "2026-12-13T13:52:05Z"
+updated = "2026-12-13T14:02:28Z"
 idempotency_key = "slice2-wp-q-review2"
+labels = ["no-story"]
 scope = ["crates/**", "conformance/quartzite/**", "changelog.d/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/**", "frob-baseline.toml", "design/**"]
 
 [[acceptance]]
@@ -20,4 +21,4 @@ text = "Given the whole workspace, when cargo test --workspace, clippy -D warnin
 bound = false
 +++
 
-Independent second review of ~MSXBHS6.
+Independent second review of ~MSXBHS6 (slice 2 WP-Q). no-story: a review and fix task of landed slice 2 work, which has no parent story (as ~MSXBHS6).

@@ -1,0 +1,7 @@
+kind = "field"
+field = "body"
+old = "Independent second review of ~MSXBHS6."
+new = "Independent second review of ~MSXBHS6 (slice 2 WP-Q). no-story: a review and fix task of landed slice 2 work, which has no parent story (as ~MSXBHS6)."
+at = "2026-12-13T14:02:28Z"
+actor = "logandapp"
+rev = 1
