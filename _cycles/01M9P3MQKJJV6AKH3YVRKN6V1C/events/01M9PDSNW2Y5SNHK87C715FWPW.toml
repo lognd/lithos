@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PDSBD5PX3P7DDJ9QCF4TWP"
+committed = 229
+text = "dispatcher: S1-1 executable grammar gate"
+capacity = 100
+at = "2026-12-13T00:45:41Z"
+actor = "logandapp"
+rev = 1
