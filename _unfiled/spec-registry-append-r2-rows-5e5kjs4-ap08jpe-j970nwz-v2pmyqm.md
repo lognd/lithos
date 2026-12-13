@@ -4,7 +4,8 @@ title = "Spec registry: append r2 rows (5E5KJS4 AP08JPE J970NWZ V2PMYQM DY3C2XS 
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-13T01:38:25Z"
-updated = "2026-12-13T01:38:25Z"
+updated = "2026-12-13T01:38:32Z"
 +++
