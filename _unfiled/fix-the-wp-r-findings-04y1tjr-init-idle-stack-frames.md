@@ -2,7 +2,8 @@
 id = "01M9R9BRS0TGJYH5BBTEXHAJAM"
 title = "Fix the WP-R findings (~04Y1TJR): init/idle/stack/frames refusals, non-Unicode args, member paths, package names, tests/ depth, atomic artifact set, user errors as defects, blind-walk messages"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 8
 reporter = "logandapp"
