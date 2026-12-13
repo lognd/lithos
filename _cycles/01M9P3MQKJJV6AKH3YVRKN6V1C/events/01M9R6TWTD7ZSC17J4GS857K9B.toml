@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9R6TQ9MEDQ2S884HDAKZGAD"
+committed = 427
+text = "slice 3 wave 3, dispatched by Logan's session"
+capacity = 100
+at = "2026-12-13T17:22:30Z"
+actor = "logandapp"
+rev = 1
