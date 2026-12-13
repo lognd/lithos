@@ -5,6 +5,7 @@ Repo: C:\Users\logan\Projects\Personal\lithos (primary checkout, branch main). W
 Read first: the repo instructions, then docs/notes/CODE_AGENT_HANDOFF.md sections 0, 3, 7.
 Spec: docs/spec/ (start docs/spec/README.md). Do not edit docs/spec/.
 Open owner questions, ranked: [open_questions.md](open_questions.md).
+Tests of the v0 thin slice, in red/green order: [test_plan_v0.md](test_plan_v0.md).
 
 ## Workflow (frob; frob and grimble are on PATH)
 1. `frob work ~<your ticket>` from the primary checkout; then work ONLY inside the worktree it
