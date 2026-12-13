@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:00:59Z"
+digest = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+exit_code = 0
+head = "bf8ea414320387490c327cfa06a02f59b92d4d91"
+inline = ""
+passed = true
+provider = "command"
+ref = "git diff --exit-code HEAD:conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart HEAD:examples/blinky/derived/cuprite/sensor_board@b.board_netlist.lart"
+size = 0
+status = "measured"
+at = "2026-12-13T16:00:59Z"
+actor = "logandapp"
+rev = 1

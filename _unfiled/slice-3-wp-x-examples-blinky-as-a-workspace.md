@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-13T16:00:21Z"
-updated = "2026-12-13T16:00:26Z"
+updated = "2026-12-13T16:00:59Z"
 scope = ["examples/blinky/**"]
 
 [[acceptance]]
 text = "examples/blinky holds a workspace root, member manifests, fact packages and the board carry per N14-L418 and N14-Q263, copies equal to the conformance fixtures byte for byte"
-bound = false
+bound = true
 +++
