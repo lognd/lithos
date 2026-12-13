@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T14:20:12Z"
+digest = "3f58e83d37d1b2e8ee3730e15ed2f3c2e10385b43c1e7ee72d76c9fc8177544f"
+exit_code = 0
+head = "24250f296252e0decf8e2e2ced748f82c6e21322"
+inline = '''
+    Checking quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy --workspace --all-targets -- -D warnings"
+size = 154
+status = "measured"
+at = "2026-12-13T14:20:12Z"
+actor = "logandapp"
+rev = 1
