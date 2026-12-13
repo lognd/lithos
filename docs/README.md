@@ -12,6 +12,12 @@ Every page under `docs/` is reachable from this index (frob rule `DOC007 orphan-
 - [notes/KNOWN_GAPS_r51.md](notes/KNOWN_GAPS_r51.md): stated costs and known-open items of r51.
 - [notes/agent_brief.md](notes/agent_brief.md): the brief every wave agent reads first.
 - [notes/math_kernels.md](notes/math_kernels.md): design note on the math kernels and solvers (proofs, precompute, device, simulators).
+- [notes/languages/core.md](notes/languages/core.md): plain account of the shared core (regolith) and lithos toolchain.
+- [notes/languages/cuprite.md](notes/languages/cuprite.md): plain account of cuprite.
+- [notes/languages/quartzite.md](notes/languages/quartzite.md): plain account of quartzite.
+- [notes/languages/galena.md](notes/languages/galena.md): plain account of galena.
+- [notes/languages/hematite.md](notes/languages/hematite.md): plain account of hematite.
+- [notes/languages/fluorite.md](notes/languages/fluorite.md): plain account of fluorite.
 
 ## Spec reviews
 Findings and proposed edits of the spec review tickets, one directory per area under
