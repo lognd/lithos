@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PF0MDMS644AWBCA0ZHN9E8"
+committed = 242
+text = "r2 audit rework wave, dispatched by Logan's session"
+capacity = 100
+at = "2026-12-13T01:07:08Z"
+actor = "logandapp"
+rev = 1
