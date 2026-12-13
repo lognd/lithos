@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rule": "lithos 4.2 Producers may use floats: a point value is written as the shortest round-trip decimal; an enclosure end computed in binary64 is written as the exact decimal expansion of that binary64 value (decision 2GJAT8A-10)",
+ "rule": "lithos 4.2 Producers may use floats: a point value is written as the shortest round-trip decimal; an enclosure end computed in binary64 is written as the exact decimal expansion of that binary64 value (decision N14-L291)",
  "computed_by": "Python decimal.Decimal(float) (exact expansion) and repr(float) (shortest round trip), ticket ~2GJAT8A",
  "cases": [
   {

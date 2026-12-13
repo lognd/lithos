@@ -118,14 +118,14 @@ Invariants: one table and one lexer for unit literals (shared with `syntax`); pr
 Responsibility: the affine engine (4.4): `Band<Q>`, sources with identity, propagation, kinks, accessors, distributions, correlation, drift over `boundary.life`, the CANON K5 E1 narrowing predicate and the K35 coefficient.
 
 ```rust
-pub struct SourceId { instance: InstancePath, site: ContentAddress }   // identity = (instance path, declaring site); two instances of one facet are two sources (4.4); an authored interval has one too (decision 2GJAT8A-7)
+pub struct SourceId { instance: InstancePath, site: ContentAddress }   // identity = (instance path, declaring site); two instances of one facet are two sources (4.4); an authored interval has one too (decision N14-L288)
 pub enum SourceForm { Box, Disc, Fresh }                          // Box: e in -1..=1 (an authored lo..=hi included); Disc: u^2 + v^2 <= 1; Fresh: enclosure only
 pub enum SourceClass { Design, Enclosure }                        // 4.4 source table; Box and Disc are Design, Fresh is Enclosure
 pub enum Dist { Norm { k: Exact }, LogNorm { k: Exact }, Uniform, Trunc(Box<Dist>, Interval<Exact> /* normalised source units, inside -1..=1 */) }
 pub struct Source { id: SourceId, form: SourceForm, class: SourceClass, bound: Exact, dist: Option<Dist>, bound_only: bool /* 4.4 Bound-only terms */ }
 pub enum CmpOp { Le, Lt, Ge, Gt }
 pub enum Verdict { Proved, Refuted { point: Vec<(SourceId, Exact)> /* a disc source listed twice, u then v */, value: Exact }, Unproved(Interval<Exact>) }
-// a claim expression the engine can re-evaluate at a witness point (decision 2GJAT8A-14); the leaves are bands, whose terms carry their class, so compare needs no SourceTable
+// a claim expression the engine can re-evaluate at a witness point (decision N14-L295); the leaves are bands, whose terms carry their class, so compare needs no SourceTable
 pub enum BandExpr { Leaf(Box<Band<()>>), Add(Box<BandExpr>, Box<BandExpr>), Sub(Box<BandExpr>, Box<BandExpr>), Mul(Box<BandExpr>, Box<BandExpr>), Div(Box<BandExpr>, Box<BandExpr>), Scale(Box<BandExpr>, Exact), Neg(Box<BandExpr>), Apply(Box<BandExpr>, ElemFn), Max(Box<BandExpr>, Box<BandExpr>), Min(Box<BandExpr>, Box<BandExpr>) }
 impl BandExpr {
     pub fn eval(&self) -> Result<Band<()>, BandError>;                                    // the engine's forms, bottom up

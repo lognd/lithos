@@ -19,7 +19,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | distribution set | `norm`, `lognorm`, `uniform`, `trunc` (4.4) and their quantile functions, with enclosure precision | v0: the set and the quantile of `uniform` and of `trunc(uniform, ..)`, exact (`lo + (hi - lo) * p` in normalised source units, a point); the `norm` and `lognorm` quantiles (and `trunc` over them) are not members of profile v1: `.q(p)` over them reads a `feldspar-stats` carry, and they enter by a profile bump when their member passes the bit-identity gate (toolchain 0.2) |
 | semantic-hash normaliser | the CANON K7 rule list, versioned with the profile so a normaliser change stales exactly the hashes that used it | v0 |
 
-**Profile v1 constants.** One data file, `crates/regolith-profile/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. The values are decided here and change only by a profile bump:
+**Profile v1 constants.** One data file, `crates/regolith/regolith-elem/data/profile_v1.toml`, holds every pinned parameter; the profile version string `regolith-profile 1` enters every `request_hash`. The values are decided here and change only by a profile bump:
 
 | Constant | Value v1 | Read by |
 |---|---|---|
@@ -33,7 +33,7 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | `affine_slope_bits` | 64 (mantissa bits of a min-range slope) | affine nonlinear forms |
 | `elementary_work_bits` | the ladder 320, 512, 1024, 2048 (working mantissa bits tried in order) | elementary enclosures |
 | `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
-| `transition_re` | `2300..=4000` | fluorite regime check (CANON K72); a physical value kept here until it moves to a fluorite registry row with a source (proposed, decision 2GJAT8A-4, needs Logan) |
+| `transition_re` | `2300..=4000` | fluorite regime check (CANON K72); a physical value kept here until it moves to a fluorite registry row with a source (proposed, decision N14-L285, needs Logan) |
 | `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |
 
 **Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`)
@@ -46,7 +46,7 @@ of larger magnitude. The pair is a property of `f(x)`, so any routine that produ
 The vectors write a dyadic as `[-]0x<hex m>*2^<e>`; that is vector notation, not CN, and a carry
 writes the same value in CN (CANON K8).
 
-Exact cases are a point, never rounded (decision 2GJAT8A-1):
+Exact cases are a point, never rounded (decision N14-L282):
 - `sqrt(q * pi^(2j))` with `q` a rational whose reduced numerator and denominator are both
   squares: the point `sqrt(q) * pi^j`;
 - `exp(0) = 1`, `ln(1) = 0`;
@@ -102,9 +102,9 @@ A sign test (one side zero) needs no enclosure.
   `n >= 2` even is that fold unless the fold's `.wc.lo` lies below `m`, the least value of
   `t^n` on `a..=b` (`0` when `a..=b` contains `0`, else `min(a^n, b^n)`), in which case it is
   the range form with `R = m..=max(a^n, b^n)` (exact), so an even power never has a negative
-  lower bound (decision 2GJAT8A-2); `n = 1` is `x`, `n = 0` is the exact `1`, and `n <= -1` is
+  lower bound (decision N14-L283); `n = 1` is `x`, `n = 0` is the exact `1`, and `n <= -1` is
   `1/x^(-n)` by the `1/x` form above.
-- **Coefficient rounding** (decision 2GJAT8A-3). A coefficient or nominal that a form computes
+- **Coefficient rounding** (decision N14-L284). A coefficient or nominal that a form computes
   as a sum of terms with unequal pi powers (`x0 = 1 + pi/180` from `1rad + 1deg`; a `z_k` of two
   operands with different pi powers) is not exact. It is replaced by the midpoint of its outward
   enclosure at `dyadic_precision_bits` (the hull of the elementary enclosures of its terms), and
@@ -116,7 +116,7 @@ Every form marks the band `conservative`. A partial operation whose `a..=b` leav
 is `R25414 operand_outside_domain` before any form is taken (4.4). `vectors/affine_vector_01.json`
 gives inputs and exact outputs for `*`, `1/x`, `sqrt`, `exp`, `ln`, `sin` and an even power.
 
-**Pinned algorithms** (decision 2GJAT8A-5; the order of every loop is part of the member, so two
+**Pinned algorithms** (decision N14-L286; the order of every loop is part of the member, so two
 conforming builds compute the same bytes). `w` is `dyadic_precision_bits`. An interval operation
 rounds its `lo` toward minus infinity and its `hi` toward plus infinity to `w` mantissa bits after
 every `+`, `-`, `*` and `/` (`round_up` of a non-negative bound likewise). A matrix product

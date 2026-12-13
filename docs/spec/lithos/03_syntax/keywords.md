@@ -486,6 +486,7 @@ Rows of `registry/keywords.tsv` whose word is not in the tables above, one per p
 | cuprite | `hold` | C | clause | the settle time a calibration row holds before it samples (`hold 100us`) | guessable | cuprite 7.3 |
 | cuprite | `identity` | F | key | board identity: `identity: strap([<pin>, ..], levels: [..]) \| otp(<part>, <field>, <value>) \| none(because: "..");` (cuprite 7.3, Board identity and net roles) | guessable | cuprite 7.3 |
 | cuprite | `otp` | std | value | a one-time-programmable identity source, `otp(<part>, <field>, <value>)` (cuprite 7.3) | weak | cuprite 7.3 |
+| cuprite | `pull` | C | clause | `as <row> pull(up\|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81) | guessable | cuprite 7.3 |
 | cuprite | `samples` | C | clause | the count unit of a calibration window (`>= 64 samples`) | guessable | cuprite 7.3 |
 | cuprite | `values` | C | clause | the closed list of values a register-sourced driver setting may take | guessable | cuprite 7.3 |
 | cuprite | `window` | C | clause | the sample window of a zero-current calibration (`window >= 64 samples`) | guessable | cuprite 7.3 |
@@ -1352,6 +1353,7 @@ Words registered in two or more products and not in the homonym table of [3.A](3
 | `per` | quartzite: `per step` in a `converges` contract: the contract's gain is counted for each solver step (`converges bits(k) per step`, 15.6); cuprite: `per <scope>` in a rule: what the rule quantifies over (each part, net, ..) |
 | `pos` | galena: elaboration parameter kind: a positive integer (at least 1), with a finite `where` domain; hematite: datum relation: `pos: <axis> = <toleranced quantity> [basic]`, an absolute coordinate along a frame axis; fluorite: state override `<valve>.pos`: a valve opening in one state |
 | `power` | quartzite: `power pm.<p>` on a mode: the board power mode it is checked against (needed for `budget.duty` and energy claims); fluorite: demand row: `power: <= <W> at <pump>`, the pump shaft power bound |
+| `pull` | cuprite: `as <row> pull(up\|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81); hematite: `pull`: the pull (draw) axis of a cast or moulded part |
 | `pulse` | quartzite: sensor kind: a timed echo pulse (`sensor rng: pulse board.pb4 echo(board.pb5) max 25ms`); `waits`; galena: `irq pulse`: the interrupt is a one-cycle pulse per event |
 | `rail` | quartzite: `rail <name>: <enable> settle <d>;`: a switched supply rail, a linear resource with typestate `Rail<Off \| Rising \| On>` (16.2); cuprite: `rail`: a supply-voltage net with exactly one source, such as 3V3 |
 | `ref` | quartzite: `ref <source>` on an `adc` sensor: the reference the counts are measured against (`ref board.vrefint`); cuprite: `ref <name>: <kind>;`: a reference node (signal ground, chassis); grounds join only by a declared `bond` |
