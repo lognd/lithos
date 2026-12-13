@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/R51559R; scope: docs/notes/languages/hematite.md, docs/notes/languages/fluorite.md; ttl 7200s"
+at = "2026-12-13T02:37:50Z"
+actor = "logandapp"
+rev = 1

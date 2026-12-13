@@ -2,7 +2,7 @@
 id = "01M9PM6TPQVBA2JWPK0R51559R"
 title = "Docs: plain account of the hematite and fluorite languages for their owner"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
