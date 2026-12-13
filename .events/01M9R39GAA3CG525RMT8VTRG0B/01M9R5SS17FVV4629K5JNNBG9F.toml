@@ -1,0 +1,24 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T17:04:24Z"
+digest = "c2b65f7d8eef5cedb630a216c43ec20d90f46232451f4c5366b1d7336ea92870"
+exit_code = 0
+head = "ba3b150260d412cc6b4809b4b261fe1daf767ca2"
+inline = '''
+
+running 1 test
+test a_released_task_no_leaf_names_is_q37210 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests\graph.rs (target\debug\deps\graph-bb8cac5c46b1a464.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p quartzite-mid --test graph a_released_task_no_leaf_names_is_q37210"
+size = 312
+status = "measured"
+at = "2026-12-13T17:04:24Z"
+actor = "logandapp"
+rev = 1

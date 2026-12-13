@@ -7,13 +7,13 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T17:03:52Z"
+updated = "2026-12-13T17:04:24Z"
 idempotency_key = "slice3-wp-g"
 scope = ["crates/quartzite/quartzite-mid/src/graph/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/source.rs"]
 
 [[acceptance]]
 text = "given blinky with leaf blink; deleted, when stage 3 runs, then exactly one Q37210 unsupervised_context at the run line (row 126, E12)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given one input per code the graph raises, when stage 3 runs, then the diagnostic renders with render_text, holds no unfilled placeholder and its span lies inside the input; an unsupported form carries its place (row 127)"
