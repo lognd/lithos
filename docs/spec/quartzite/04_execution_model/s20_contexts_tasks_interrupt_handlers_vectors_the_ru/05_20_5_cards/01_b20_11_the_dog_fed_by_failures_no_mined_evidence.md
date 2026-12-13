@@ -4,12 +4,11 @@ C:
 ```c
 for (;;) { if (read_sensor(&v) == 0) use(v); else errs++; wdt_kick(); vTaskDelay(100); }   // kicks whether or not anything worked
 ```
-Quartzite, naive: `run monitor(..) every 1s deadline 1s budget 3ms on_error count(errs, max: 5 consecutive, then: reset_system);` with `monitor` named by a `leaf` of the `supervise` root -- `Q37208 decision_alive_on_error_missing: monitor is a leaf and can fail with Timeout; write alive_on_error .yes or .no (stage 3)`.
+Quartzite, naive: `run monitor(..) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system);` with `monitor` named by a `leaf` of the `supervise` root -- `Q37208 decision_alive_on_error_missing: monitor is a leaf and can fail with Timeout; write alive: true or alive: false in the on .error action (stage 3)`.
 
 Quartzite, correct:
 ```quartzite
-run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms on_error count(errs, max: 5 consecutive, then: reset_system)
-                alive_on_error .no;      // the alive bound covers (5 + 1) * 1s + J + R, checked (21.4)
+run monitor(batt, batt_mv, board.buzzer) every 1s deadline 1s budget 3ms on .error -> count(errs, consecutive: 5, then: reset_system, alive: false);      // the alive bound covers (5 + 1) * 1s + J + R, checked (21.4)
 ```
 C, correct: kick only on a successful iteration, with a separate failure counter that escalates.
 
@@ -64,7 +63,7 @@ Why: a profile fact says the hardware can do it; whether this program may ignore
 
 C: `uint16_t errs;   // incremented with saturation in one place, with ++ in another`
 
-Quartzite, naive: `shared errs: u16 = 0;` with `on_error count(errs)` -- `Q34710 on_error_count_store_mode_missing: errs has no store mode; on_error count(errs) saturates; declare it sat (stage 3)`.
+Quartzite, naive: `shared errs: u16 = 0;` with `on .error -> count(errs)` -- `Q34710 on_error_count_store_mode_missing: errs has no store mode; on .error -> count(errs) saturates; declare it sat (stage 3)`.
 
 Quartzite, correct:
 ```quartzite

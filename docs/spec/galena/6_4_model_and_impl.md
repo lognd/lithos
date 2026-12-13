@@ -40,7 +40,7 @@ module m#(..)(ports) on d [side controller | plant] {
 The Relation row above is the default: `refines`, exact, existential on mapped observables. Two forms from the closed relation registry (CANON K34) relate a fixed-point implementation to a model it cannot match bit for bit:
 
 ```galena
-unmodelled q_eps { q_round: add_out on i_d = derived source("q<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
+unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 ```
 
@@ -74,8 +74,8 @@ inst rx_q = std.fifo#(T: u8, depth: 64)(w: uart.link.recv, r: parser.rx_in) impl
 - With a model. The map of a wrapped body is empty: the relation and the invariants are checked on the module's ports. `sim` and `twin(impl)` run it as [6.9](6_9_build_report_and_ledger.md) gives. When Verilator cannot compile the supplied simulation model (delays, `specify` blocks, encrypted source), the run is not made, the downgrade is printed, and the assumption stands unrefined; a host without the pinned `verilator` executable is `M00122 engine_absent` (exit class 2) and a lock without its `[engines]` line, for that host or at release for a result that names it, is `M00120 engine_missing` (exit class 1) (lithos 10.1; lithos 10.2, Engines; CANON K20; decision Q237).
 - Without a model. A module with no `model`, or with an empty `model { }` (which means the same), may be wrapped: the wrap is the counted `vendor_impl` assumption with its `expires:`, its outputs are unconstrained inputs in every proof that reads them, the build report prints `wrapped without model: <module>`, and the release policy row `wrap_without_model` (`report` by default, `error` refuses the release) decides whether a release accepts it (decision Q558). A module that std policy requires to have a model (above) still needs one (`G70103 model_required`).
 - Sources. The SV file that declares the module `impl vendor` names, and every file it reads at elaboration (`include` files, `$readmemh` images, a package file), are sources the galena package lists: `lithos.lock` hashes them like any source, the build report lists their paths and hashes, and no version pin applies, since they are not std or vendor IP and `G90106 ip_version_unpinned` does not name them (decision Q179). The wrapped SV must be accepted by the pinned Yosys front end; a construct it rejects is reported with the Yosys message under `P00101 producer_input_unsupported`. VHDL is not a source language in v0 or v0.5: a VHDL block is converted once to Verilog outside lithos (for example `ghdl --synth --out=verilog`), the result is the `impl vendor` source, and the conversion command and the converter's version and hash are written in the `because:` of its `assumed(vendor_impl, ..)`; a VHDL wrapper is v1 ([6.15](6_15_v0_cut_and_tiers.md)).
-- Timing exceptions. A v0 build cannot take vendor IP that needs its own timing exceptions (a multicycle path or a false path the IP's documentation asks for): constraints come only from crossing primitives, `pin_map`, `fabric` and `relax` ([6.7](6_7_clocks_resets_crossings.md)), and a pasted line is `G90103 raw_constraint`. A target-kit cell row that declares the exceptions its cell requires, which galena then emits, is v1 (decision Q93).
-- Generated clocks. A clock generated inside vendor IP (a memory controller's `ui_clk`) has no spelling in v0; the one clock form is a board oscillator through `fabric` ([6.7](6_7_clocks_resets_crossings.md)), so a design that needs one is outside v0. An attested target-kit fact for an IP-generated clock is v1 (decision Q95).
+- Timing exceptions. A v0 build cannot take vendor IP that needs its own timing exceptions (a multicycle path or a false path the IP's documentation asks for): constraints come only from crossing primitives, `pin_map`, `fabric` and `require multicycle(..)` ([6.7](6_7_clocks_resets_crossings.md)), and a pasted line is `G90103 raw_constraint`. A target-kit cell row that declares the exceptions its cell requires, which galena then emits, is v1 (decision Q93).
+- Generated clocks. A clock generated inside vendor IP (a memory controller's `ui_clk`) has no spelling in v0; the one clock form is a source with an owner through `fabric` ([6.7](6_7_clocks_resets_crossings.md)), so a design that needs one is outside v0. An attested target-kit fact for an IP-generated clock is v1 (decision Q95).
 - Vendor-owned top. In v0 galena owns the top and wraps the blocks that do not move; a galena module placed under a vendor-owned top is not a v0 configuration (the emitted SV is plain and builds without lithos, but nothing is promised about it beyond [6.9](6_9_build_report_and_ledger.md), One semantic). From v0.5 one galena design may be exported as a block under a Vivado or Quartus top with a stable port list and a crossings manifest ([6.15](6_15_v0_cut_and_tiers.md), Block export; decision Q183 as amended by GA-12).
 
 A wrapped legacy counter with a model (the worked migration step: the model costs four lines and buys the refinement monitor in every `sim` and `twin(impl)` run):
@@ -118,10 +118,10 @@ The same module without its `model { .. }` block also compiles, prints `wrapped 
 **Form.**
 
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<q<3,12>, 3>, theta: out turn<16>) on step_dom side plant
+module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<sq<3,12>, 3>, theta: out turn<16>) on step_dom side plant
     lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(
         ts: 500ns,                       // must satisfy ts.cycles_in(step_dom, .down) >= schedule latency
-        num: q<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
+        num: sq<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
         schedule: serial(macs: 2),
         modes: table,                    // per-mode matrices in ROM
     )

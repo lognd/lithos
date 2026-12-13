@@ -4,7 +4,7 @@ Up: [14 Implementation plan](README.md) | Prev: [14.5 First vertical slice](14_5
 
 ## 14.6.1 Version kinds (U-D31)
 
-Everything is 0.x. Each version kind exists because some hash or compatibility rule reads it; they are never conflated.
+Everything is 0.x. Each version kind exists because some hash or compatibility rule reads it; they are never conflated. Two that readers do conflate: a product tier `"1"` is a column of that product's cut table, not toolchain 1.0 (no 1.0 is planned in this edition), and a toolchain accepts its own specification edition and the one before it (lithos 10.2, Toolchain; decision N14-L382). **What exists today:** no toolchain version has been released; the table below and the plan of 14.6.2 describe releases that have not happened.
 
 | Kind | Spelling | Bumps when |
 |---|---|---|

@@ -2,13 +2,15 @@
 
 Status: ratified specification, edition 0.1. No implementation exists yet. Every decision is made and recorded in the decision register; scope is cut into product tiers (v0, v0.5, later) rather than left open.
 
+What exists today: No toolchain has been released and there is nothing to install: the repository's crates are scaffolds, and no product verb runs yet ([1.7, What exists today](01_overview/1_7_starting_a_new_design.md)). Galena v0 is Lattice ECP5 kits only; there is no soft CPU before v1.
+
 ## What lithos is
 
 lithos is a family of typed engineering languages built on one kernel, regolith. Each language is a product that owns one discipline and writes its own carries: quartzite (firmware for microcontrollers), galena (FPGA logic), cuprite (boards), hematite (mechanics) and fluorite (fluids and thermal). A design fact is written once, by the product that owns it, and crosses to other products as a carry: one typed, hashed `.lart` file with a role (`value`, `intent` or `proof`). The `lithos` command joins every product's results into one workspace ledger in which every claim ends `proved`, `refuted(<witness>)` or `unproved: <what>`, each with a grade; a release refuses every row that is refuted, unproved without a counted waiver, or graded below what its claim and the policy admit. Compilers never run an open-ended numerical search on their own (a compiler evaluates inline only a total method, 1.2); such search runs in out-of-process producers (the feldspar packs) whose results are carries a kernel checker rechecks or grades. Diagnostics are always printed as `<code> <slug>` with a fix-it.
 
 This specification is the only material a planner or implementer needs. It is self-contained: every cross-reference points inside this tree, and external facts appear only as evidence lines (`[A] owner/repo@commit`, `[B] document and locator`, `[C] vetted secondary`).
 
-Licences: every shipped crate is MIT; GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace, never linked into or published with MIT code); this specification text and its cards are CC BY 4.0.
+Licences: every shipped crate is MIT, and everything linked or copied into what ships is MIT-compatible with no added obligation; generated output carries no licence condition (what lithos copies into it is MIT-0); external tools are installed by the user, never bundled; GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace, never linked into or published with MIT code); this specification text and its cards are CC BY 4.0 ([14.7](14_implementation_plan/14_7_licensing_and_docs.md)).
 
 ## Product map
 

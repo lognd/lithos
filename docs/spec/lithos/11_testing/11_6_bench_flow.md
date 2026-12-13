@@ -227,11 +227,11 @@ Which meter or bench step observes which demand row is the `inspect(demand)` vie
 
 ```text
 inspect  chiller_loop.cool_board
-  dp        <= 360kdPa          observed by  fm (dp counted), step 3 pg1 plus the proved band of the unmetered segment to p1.in and the gauge's elevation term, widened into the reading's interval
+  dp        <= 360kPa           observed by  fm (dp counted), step 3 pg1 plus the proved band of the unmetered segment to p1.in and the gauge's elevation term, widened into the reading's interval
   cool      t(die)              observed by  step 5 die thermocouple (a bench thermocouple clipped to the board, a step, not a Meter)
   sink      boundary.temp_amb   observed by  step 1 ambient reading (bench step)
   hold      pt                  observed by  step 5 (die-side node only; the other bracket nodes are proved, not read)
-  surge     <= 10dbar           proved by the window law (fluorite 3.8); not bench-inspectable, no step is written for it
+  surge     <= 10bar            proved by the window law (fluorite 3.8); not bench-inspectable, no step is written for it
   medium    cw                  observed by  step 2 fluid sample (bench step)
   power     <= 1.2kW            NOT INSPECTABLE: no meter or step reads shaft power      F52101 demand_uninspectable
 ```
@@ -247,7 +247,7 @@ Everything in this subsection is v0.5: hematite marks the `Instrument` part kind
 An instrument is a part with its own calibration row:
 
 ```hematite
-part bore_g: Instrument { measures: lug.hole_a.d, u: 0.002mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-05-02"), source "cal cert 2291", expires: "2027-05-02" }
+part bore_g: Instrument { measures: lug.hole_a.d, accuracy: 0.002mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-05-02"), expires: "2027-05-02" } source "cal cert 2291";
 ```
 
 Its `u` widens every measured band read through it, so an `inspect` step's reading enters the ledger as `read +/- u` before it is compared with the claim's band. `view inspect(lug);` prints the plan in place, with any gap:

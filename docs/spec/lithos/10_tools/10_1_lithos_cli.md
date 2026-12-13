@@ -44,6 +44,7 @@ New to the command line? Read First errors (below) and the sample under Workspac
 | `update` | core [0.1] | `lithos.lock` | re-resolve one package or engine |
 | `sync` | core [0.1] | `lithos.lock` `[computed]` | producer-free refresh of computed lines |
 | `fmt` | core [0.1] | source files | canonical layout |
+| `fix --decide` | core [0.1] | source files | write every decision a profile default can supply, as reviewable text |
 | `show` | core [0.1] | nothing | print a carry, a release pack, expiring items, keys |
 | `explain` | core [0.1] | nothing | print a diagnostic's registry row and card |
 | `why` | core [0.1] | nothing | print the derivation behind a row or cell |
@@ -103,7 +104,7 @@ Outside a git clone `init` refuses with `M00121 not_a_clone` and prints the line
 
 - `--release`: also refuses every grade below `contract` that a release forbids (`R26306 unspecified_at_release`, `R26307 allocated_at_release`, `R26308 sketch_at_release`), a `contract` whose body is still `todo` (`G70105 todo_at_release`) or a stub board no `policy { admit_contract }` names ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), open coverage (`T50501 sim_obligation_open`), and every ledger-index finding of Workspace check. Bare `--release` resolves one selector per program and per member product (Selectors, below); `--release <variant>` names one release variant, which must be declared by at least one quartzite program and by every quartzite program that has a release ledger, otherwise `M00104 argument_unresolved` with the nearest variant names.
 - `--readonly`: writes no file except, under `--release`, the release record, which is the check's output; a committed carry or pinned lock line that would change, or under `--release --readonly` an absent unlocked result carry, is `M00115 carry_would_change`, exit 4 (Readonly compare). `--release --readonly` therefore needs a writable `derived/ledger/`; it overwrites any record already at the path (an archived record is kept outside `derived/ledger/`, decision Q144).
-- `--as-of <date>`: accepted only with `--readonly` (`M00119 as_of_without_readonly` otherwise); judges every `expires:` as of `<date>` instead of the host date; writes no release record; prints the verdict this tree earns on `<date>` against the current ledger store. It is a re-judgement beside an archived record, never a reproduction of it. Under `--as-of` the `ledger` carry is left out of the readonly compare (it is a judgement at another date); every other carry is compared (decision Q128).
+- `--as-of <date>`: accepted only with `--readonly` (`M00119 as_of_without_readonly` otherwise); judges every `expires:` as of `<date>` instead of the host date. **Tagged trees (decision N14-L359).** A `--readonly` run with no `--as-of`, in a clean checkout whose `HEAD` commit carries an annotated git tag, reads the tagger date of that tag (the newest, when several) as `--as-of` and prints `as_of: <date> (tag <name>)` first; so a rebuild or re-check of an old release tag is judged on the date it was tagged and does not fail on waivers that lapsed since. A dirty tree, an untagged commit, a lightweight tag or a run that writes uses the host date as before; an explicit `--as-of` always wins. `--as-of <date>` writes no release record; prints the verdict this tree earns on `<date>` against the current ledger store. It is a re-judgement beside an archived record, never a reproduction of it. Under `--as-of` the `ledger` carry is left out of the readonly compare (it is a judgement at another date); every other carry is compared (decision Q128).
 - `--ladder`: also prints the ladder ([lithos 4](../04_regolith/README.md), CANON K10, K20, K35): per claim named in `requires: ladder`, the sections `bench_residuals:` (with reasons such as `engine_changed`, `retire_expired(engine_hash)`), `latent_exceptions:`, `premises:` (with `premise_debt`), `retired_by_waiver:`, the totals `hil_debt` and `gating_debt` printed `about` (first order) and `inf` on `margin <= 0`, and the tests that verify no requirement (decision Q628). It changes no verdict and no written byte.
 
 ### `lithos derive`
@@ -180,6 +181,22 @@ Outside a git clone `init` refuses with `M00121 not_a_clone` and prints the line
 
 `fmt` rewrites to the canonical layout of [lithos 3](../03_syntax/README.md): it applies the layout table over the lossless CST, applies exactly the machine-applicable retired-spelling fix-its, and drops a trailing `;` after a `}` body (U-D67). A non-layout difference is refused with the registered code, never rewritten. `--check` writes nothing and exits class 1 with `M00124 fmt_noncanonical` naming each file it would change (U-D53). Formatting is `lithos fmt` only: `qz fmt` and `gln fmt` are retired spellings.
 
+### `lithos fix`
+
+| Row | Value |
+|---|---|
+| Synopsis | `lithos fix --decide [--dry-run] [<path>..]` |
+| Tier | core [0.1] |
+| Inputs | the source files under the paths (default: every member); the profiles and facets those files import; `std.policy` |
+| Outputs | rewritten source files; with `--dry-run`: the edits on stdout, no file written |
+| Exit | 0, 1 |
+| Codes | `M00104 argument_unresolved`; the lexical and syntax codes of the file |
+| Determinism | a function of the file bytes and the pinned packages; a second run changes nothing |
+
+`fix --decide` (decision N14-L360) answers the cost of the no-defaults rule (quartzite 27.5) without weakening it. For every decision a program must write and has not (a `decision_*_missing` finding, an absent `runtime` record, an absent sensor or take argument), it writes the value the imported profile, the part facet or `std.policy` ships for that slot, as ordinary source text at the site (`runtime { ..board.runtime }` where the board profile ships the record). It writes only values that already exist as data; a slot no profile fills is left as its finding, and nothing is guessed. The result is an edit like any other: it is reviewed in the commit that carries it, and `--dry-run` prints it first.
+
+**Bringup defaults (decision N14-L361).** Under `#![profile(bringup)]` an absent `runtime` record and an absent sensor or take argument take the same profile values without being written, and every row that reads such a value grades `sketch` (cause `placeholder`): plain `check` and a non-release build accept it and print each defaulted slot once. `--release` refuses them (`R26308 sketch_at_release`) until they are written, by hand or by `fix --decide`. The first blink therefore needs none of these lines, and no release ships a decision nobody wrote. Which lines a first program may omit is listed per product (quartzite appendix G).
+
 ### `lithos show`
 
 | Row | Value |
@@ -201,7 +218,7 @@ Outside a git clone `init` refuses with `M00121 not_a_clone` and prints the line
 
 | Row | Value |
 |---|---|
-| Synopsis | `lithos explain <code \| slug>` |
+| Synopsis | `lithos explain <code \| slug>`; `lithos explain --near <file>:<line>[:<column>]` |
 | Tier | core [0.1] |
 | Inputs | the diagnostic registry; the cards installed with the toolchain |
 | Outputs | nothing |
@@ -210,6 +227,8 @@ Outside a git clone `init` refuses with `M00121 not_a_clone` and prints the line
 | Determinism | a function of the toolchain version |
 
 `explain` prints a diagnostic's code and slug, template, fix-it, owning section and its card (cards are installed with the toolchain, U-D62). An old code moved by the edition's code table prints the new code (CANON K30 rule 8). A diagnostic code: use `explain`; a ledger row's cause: use `why`.
+
+**`--near` (decision N14-L360).** For a reader who has a line and no code. It runs stages 0 to 2 of the owning product on the file, writes nothing, and prints at most three codes for the span, most likely first: every finding the stages raise on that line, then, when fewer than three, the registered codes whose trigger names a construct the line's syntax tree holds, in registry order. Each prints as `<code> <slug>` with its one-line meaning and the `lithos explain <code>` command for the card. A span no member file holds is `M00104 argument_unresolved`. It lists candidates; it does not judge the line.
 
 ### `lithos why`
 
@@ -496,7 +515,7 @@ The codes a reader meets first, in the order a copied Blinky program meets them 
 | `check` | `let in = ..` | `R10102 reserved_word_as_name` | rename it | [lithos 3](../03_syntax/README.md) |
 | `check` | a misspelled or unimported name, or a `use` of a package with no `[dependencies]` entry | `R20201 name_unresolved` | fix the spelling, add the `use`, or, for a package path, add its `[dependencies]` entry (10.2) | [lithos 3](../03_syntax/README.md) |
 | `check` | `r: 4700` where a resistance is expected | `R25201 dimensionless_literal` | write the unit: `4700ohm` (`4.7kohm` is also valid) | [lithos 4](../04_regolith/README.md) |
-| `check` | `rise: 5degC` where a difference is expected | `R25303 absolute_in_delta_position` | write the difference unit, `5ddegC` | [lithos 3](../03_syntax/README.md) |
+| `check` | `rise: 5degC` where a difference is expected | `R25303 absolute_in_delta_position` | write the plain scale unit, `5K` | [lithos 3](../03_syntax/README.md) |
 | `check` | a `runtime` block missing a key | `Q10003 runtime_key_missing` | add the key | [quartzite](../../quartzite/README.md) s20 |
 | `check` | a quartzite program bound to a stand-in board whose MCU is still `generic.mcu` | `Q03501 pin_role_unavailable` | pick the MCU and name its facet first: a `generic.mcu` exports no pin functions (cuprite 7.3; lithos 1.7, Order of work, step 2) | [quartzite](../../quartzite/README.md) s16 |
 | `check` | a construct the product's tier does not admit | `Q10001 tier_construct_not_in_tier` | remove it, or wait for the tier that admits it (a tier is a release step, v0, v0.5, v1, not a compiler stage) | [quartzite](../../quartzite/README.md) s27 |
@@ -566,20 +585,20 @@ ok  board     41 proved  0 graded  0 unproved
 
 `proved` counts rows whose outcome is `proved` at grade `proved`; `graded` counts rows whose outcome is `proved` at any lower grade (`measured`, `estimated`, `assumed`: the row passed on weaker evidence than a proof); `unproved` counts `unproved` rows (decision Q678). A green pull-request job means no refusal, not proved: plain `check` exits 0 when the only findings are `unproved` inline rows, so a team that wants open rows to fail a pull request runs `check --release --readonly` there too.
 
-**Sample.** A workspace on rev b of the cuprite sensor board, whose `temp_assumed` row names fluorite as prover but whose loop refuses rev b's ambient, and with one producer gain carry stale:
+**Sample.** A workspace on rev b of the cuprite sensor board, whose `part_temp` row names fluorite as prover but whose loop refuses rev b's ambient, and with one producer gain carry stale:
 
 ```text
 $ lithos check
 FAIL freshness   R26005 carry_stale: 1 derived carry stale: app.attitude.k (request: plant.A[1,0] 29.41995 -> 29.5)
                    = fix: lithos derive --stale (locked carries: lithos derive --relock --stale), then commit derived/
 ok   cycles      none
-FAIL join        C53905 thermal_intent_unproved: cuprite:sensor_board.temp_assumed.u1 proved_by fluorite:chiller_loop has no proved or refuted proof
+FAIL join        C53905 thermal_intent_unproved: cuprite:sensor_board.part_temp.u1 proved_by fluorite:chiller_loop has no proved or refuted proof
                    = fix: run `flu check` for fluorite:chiller_loop (F51103 ambient_uncovered refuses rev b's ambient), move to rev c, or narrow the row
 ok   facets      3 parts, pin sets agree
 ok   ledger      carry written (subject workspace), 1 open obligation
 ```
 
-The tour's rev c ([lithos 1.3](../01_overview/1_3_tour.md)) closes that row through `fluorite:chiller_loop.proof.thermal_intent.temp_assumed.u1`.
+The tour's rev c ([lithos 1.3](../01_overview/1_3_tour.md)) closes that row through `fluorite:chiller_loop.proof.thermal_intent.part_temp.u1`.
 
 ## Release record
 
@@ -600,7 +619,7 @@ A `lithos check --release` that exits 0 writes one release record per resolved s
 | `H_img` | `sha256:<hash>` \| `none` | no (recorded) | sha256 of the bytes of `derived/quartzite/<program>/<variant>.bin`; `none` when not yet built or no quartzite program |
 | `H_bit` | `sha256:<hash>` \| `none` | no (recorded) | sha256 of the galena bitstream blob named by the selector's `impl_result` (U-D55) |
 | `serials` | `unverified` | no | no per-unit provisioning record exists in v0, so the record never implies a built unit instantiates the release (decision Q23) |
-| `thermal` | `unchecked` \| `rows(<n>)` \| `none` | no | `unchecked` when the board declares no `temp_assumed` row; `rows(<n>)` when it declares `<n>` (the rows are ledger rows the record binds; parts without a row have no thermal check, and in cuprite v0 no part rating is derated against a proved temperature, E7 is v0.5); `none` when `board` is `none` (decision Q666) |
+| `thermal` | `unchecked` \| `rows(<n>)` \| `none` | no | `unchecked` when the board declares no `part_temp` row; `rows(<n>)` when it declares `<n>` (the rows are ledger rows the record binds; parts without a row have no thermal check, and in cuprite v0 no part rating is derated against a proved temperature, E7 is v0.5); `none` when `board` is `none` (decision Q666) |
 | `layout` | `kicad_pcb sha256:<hash>` \| `none` \| `unchecked` | no | the layout state of cuprite 7.20 (Release): the hash of the `.kicad_pcb` file the layout comparison ran clean on in this run (pads, connectivity, positions; routing not checked), `none` for a board line `layout: none`, `unchecked` for a board with no `layout:` line under a counted `C53602 layout_unchecked` waiver |
 | `cal_external` | [`<program>.<region>.<field>`] | no | calibration fields written outside lithos (`from external(..)`, quartzite s25.1) |
 | `residuals_open` | `{bench: n, identify: n, twin: n, premises: n}` | no | the open `unmodelled` terms, by `retire:` level, of every release relation the selector reads, whether or not a `requires: ladder` line gates them (CANON K35; a gated one is `R26343 residual_open_at_release`, lithos 11.10; decision N14-L67) |
@@ -822,7 +841,7 @@ The recipe below is the decided CI shape (U-D25); lithos ships no CI configurati
 - **Failed plain build.** A nonzero plain build ends the job before the check.
 - **No retry on `R26311 release_image_mismatch`.** It ends the job and is never retried: the record and the build saw one tree, so either the toolchain did not reproduce its own bytes (assumption A3), a failed or skipped plain build left an earlier image at the path, or the tree was edited between steps. A person reads both hashes from the message or the JSON object and investigates.
 - **Archive** (per selector, on a refused run too; decisions Q679, Q680): `derived/ledger/<selector>.lart`; the `build_report` of the release build (on an `R26311 release_image_mismatch` run, the plain build's); the image and, for galena, the bitstream blob; the stage-7 C, link script and `.map` (their hashes are listed in the `build_report`, which the record binds by `build_report`); `lithos.lock`; the output of `lithos show ledger@release=<selector> --pack`, run from a full-history checkout (it reads waiver committers from git); and every `--format json` stream of the job, each named by its verb (the readonly check's stream holds the full refusal list behind a refused `verdict`). A project that must re-judge the release later also archives the three items re-judgement needs: the toolchain install named by `verifier`, the `cc` named in `[toolchain]`, and the ledger store up to `store_head` (U-D24). With them a third party can re-judge the verdict (Inheriting a project, step 3); no archive reproduces it.
-- **Dates and expiry.** The release verdict reads the host UTC date once, so rerunning one tree after a waiver's `expires:` can turn a pass into a refusal while the image bytes stay the same; the record keeps the date in `as_of`, and an old tree is re-judged with `check --release --readonly --as-of <date>`. A refusal that includes a lapsed `expires:` prints a release summary object per refused selector (Machine output). A scheduled job may run `lithos show --expiring <date>` to surface assumptions that lapse before the next release. A runner whose UTC date is earlier than the date of the newest ledger-store entry the committed ledger-index line names refuses with `M00116 host_date_behind` (a workspace with no `ledger_store` has no such check); re-run after the runner's date catches up.
+- **Dates and expiry.** An expired waiver blocks a release only: in plain `check` `R25904 waiver_expired` is a fixed `report` and the waiver still waives (lithos 4.6, decision N14-L359). The release verdict reads the host UTC date once (or the tag date of a tagged tree under `--readonly`, `--as-of` above), so rerunning one tree after a waiver's `expires:` can turn a pass into a refusal while the image bytes stay the same; the record keeps the date in `as_of`, and an old tree is re-judged with `check --release --readonly --as-of <date>`. A refusal that includes a lapsed `expires:` prints a release summary object per refused selector (Machine output). A scheduled job may run `lithos show --expiring <date>` to surface assumptions that lapse before the next release. A runner whose UTC date is earlier than the date of the newest ledger-store entry the committed ledger-index line names refuses with `M00116 host_date_behind` (a workspace with no `ledger_store` has no such check); re-run after the runner's date catches up.
 - **Dirty tree.** `vcs_revision` excludes `derived/` and `.lithos/` from the `dirty` determination, and the build writes no date into a hashed output (decision Q269), so the release recipe's own writes leave the record bound to its revision. A `dirty` mark refuses nothing; a record so marked binds no revision and is evidence for its image hash only (decision Q113).
 - **Adapters and network.** No verb reaches the network in v0 (U-D24). Under `--readonly` an adapter gets no egress, unless the verb is also given `--licensed`, which grants exactly the endpoints its `[adapters.<id>]` entry lists; an adapter tool that reaches any other endpoint, or writes outside its scratch directory, is `P00207 adapter_escape`, class 5, and the carry is written `status: failed` in memory. Before the first verb the pull-request job compares the trust sections of `lithos.toml` (`[toolchain]`, `[adapters.*]`, `operators`, `labs`, `stores`, `ledger_store`, `[policy]`) with the protected base branch: equal, the job may pass `--licensed`; different, it runs without it and the diff is a review item (decision Q342). The adapter runner ships with the evidence tier (v0.5); it isolates the tool's network by OS mechanism (a Linux network namespace, a macOS sandbox profile).
 - **Review-sensitive paths** (decision Q345). A project's review rules guard: the trust sections of `lithos.toml` listed above; the authoritative sections of `lithos.lock` (`[packages]`, `[engines]`, `[store]`, `[refdes]`); every package directory a `path` dependency names; every policy file. The manifest is the trust boundary.
@@ -1015,6 +1034,7 @@ The registry assigns `M` to the CLI and magnetite and `P` to producers and adapt
 | `M00125 manifest_incomplete` | 1 | a required key of `lithos.toml` (10.2: `edition`, `[workspace] members`, `[toolchain] lithos` and `build`, `[toolchain] cc` when a member uses quartzite, `[<product>] version` when the product is used) or the member `lithos.toml` of a listed member is missing | prints the missing key or file and the line to add; `lithos init --member <dir> --product <product>` writes a member's |
 | `M00126 run_cache_absent_or_old` | 1 | a verb that reads the run cache (`<prod> build`, `lithos test`, `why`, `view`, `lock`, `identify`, `vary`, `diff --with`) finds no `.lithos/run/`, or one whose recorded `sources` hash or committed-carry list differs from the tree (Scheduling; decisions N14-L64, N14-L78) | run `lithos check`, then the verb again |
 | `M00127 flash_port_unsupported` | 1 | `qz flash` on a board whose `board_netlist.boot` `debug` field is `.isp`, `.updi` or `none(because: ..)`: v0 drives only `.swd` and `.jtag`; nothing is written and no probe is opened | program the image file with the part maker's programmer over the named port |
+| `M00128 policy_exceeds_workspace` | 1 | a file-level `policy { }` key loosened past its `[policy]` ceiling in the root `lithos.toml` (10.2, Policy homes and precedence; decision N14-L356) | prints the key, the source value, the ceiling and the `[policy]` line to edit; tighten the source value, or raise the ceiling in one reviewed edit of the root manifest |
 | `P00101 producer_input_unsupported` | 1 | a producer's request lies outside its declared envelope (10.5) | route to a producer that supports it, or narrow the request |
 | `P00201 adapter_hash_mismatch` | 5 | an adapter's tool, parser or `data` file does not match its `[adapters.<id>]` pin; nothing runs | review the new binary and re-pin, or restore the pinned one |
 | `P00202 adapter_output_unparsed` | 1 | the adapter parser did not yield canonical carry text the carry parser accepts; the carry is written `status: failed`; the raw output is kept as a blob, never read as a carry | fix the parser |

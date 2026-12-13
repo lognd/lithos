@@ -74,8 +74,8 @@ A rig's `instruments:` lists `instrument` names. A procedure selects its rig at 
 | rtl signal, crossing (an `async(..)` input port of the galena top is an rtl signal site; a board pin wired to it, such as `board.btn0`, is addressed as that port) | galena | `glitch(width)` (a logic pulse on the signal, the inverse of its driven value for `width`, galena 6.9; not a supply glitch), `stuck(v)`, `bit_flip(at)`, `metastable(settle: d)`, `reset_skew(d)`, `clock_stop(d)` |
 | mcu | quartzite | `reset(cause)`, `stack_overflow`, `flash_ecc(addr)`, `interrupt_storm(vector, rate)` |
 | actuator | quartzite (control side), cuprite (electrical side) | quartzite: `stall`, `slew_limit(r)`, `encoder_loss(ch)`, `encoder_noise(rate)`, `brake_fail`; cuprite: `disconnect`, `overcurrent(i)`, `winding_short`, `back_emf(v)` |
-| mechanical | hematite | `preload_loss(pct)`, `bolt_missing(id)`, `crack(feature, len)`, `thermal_offset(ddegC)`, `misalignment(pose)` |
-| fluid, thermal | fluorite | `blockage(element, pct)`, `leak(node, rate)`, `pump_degraded(pct)`, `fouling(hx, r)`, `sensor_offset(node, ddegC)`, `valve_stuck(pos)` |
+| mechanical | hematite | `preload_loss(pct)`, `bolt_missing(id)`, `crack(feature, len)`, `thermal_offset(K)`, `misalignment(pose)` |
+| fluid, thermal | fluorite | `blockage(element, pct)`, `leak(node, rate)`, `pump_degraded(pct)`, `fouling(hx, r)`, `sensor_offset(node, K)`, `valve_stuck(pos)` |
 
 A fluorite pump trip or supply loss is not a fault class: it is a declared state, reached by `drive p1.speed: step(2900rpm -> 0rpm)` (a bench needs a contactor or VFD on the pump supply, listed in `test_access`), and its `holds_for` is observed at the `cool` node over the hold ([fluorite 3.6](../../fluorite/FLUORITE_SPEC.md), 3.8).
 

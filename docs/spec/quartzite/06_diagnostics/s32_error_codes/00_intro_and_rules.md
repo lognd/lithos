@@ -30,7 +30,7 @@ The stage names are the compiler pipeline of section 29 (0 fact DB, 1 CST/AST, 2
 
 ### Codes downgraded by the bringup profile
 
-`bringup: report` (27.3a): under `#![profile(bringup)]` these codes are emitted at level `report`: `Q88101 size_budget_exceeded`, `Q88103 helper_call_unbudgeted`, `Q68201 panic_site_over_budget`, `R25104 intermediate_over_budget`, `Q37202 decision_watchdog_missing`, `Q37210 unsupervised_context`, `Q37203 decision_reset_cause_unread`, `Q07104 fact_unused_pin_policy_missing`, `Q07216 decision_startup_identity_missing`, `Q37224 decision_unreferenced_part_missing`, `Q07001 erratum_unhandled`, `Q45910 errata_rev_uncovered`, `T50501 sim_obligation_open`. No other code is affected.
+`bringup: report` (27.3a): under `#![profile(bringup)]` these codes are emitted at level `report` (and, decisions N14-Q187, N14-Q188, N14-Q198, `Q37209 decision_task_deadline_missing`, `Q27201 decision_adc_rails_missing` and `Q07202 decision_adc_bandwidth_missing` on a `sense` take with no chain, `Q34401 runtime_entry_missing` where `board.runtime` supplies the entry, and `Q34501 rta_deadline_miss` and `Q34502 rta_deadline_miss_under_constraint` only where the row fits once profile costs below grade `measured` are at their `lo`, each with the default printed): `Q88101 size_budget_exceeded`, `Q88103 helper_call_unbudgeted`, `Q68201 panic_site_over_budget`, `R25104 intermediate_over_budget`, `Q37202 decision_watchdog_missing`, `Q37210 unsupervised_context`, `Q37203 decision_reset_cause_unread`, `Q07104 fact_unused_pin_policy_missing`, `Q07216 decision_startup_identity_missing`, `Q37224 decision_unreferenced_part_missing`, `Q07001 erratum_unhandled`, `Q45910 errata_rev_uncovered`, `T50501 sim_obligation_open`. No other code is affected.
 
 ### Tiers
 

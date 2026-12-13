@@ -8,7 +8,7 @@ Up: [cuprite index](README.md) | Prev: [7.14 PCB intent and layout check](7_14_p
 |---|---|
 | `unpowered` | expected open/short between every rail pair and ground from declared passives only, for a continuity check; a facet may add `unpowered_r` |
 | one per rail, in derived sequence | current-limited supply setting (budget maximum of the step's mode), expected current interval, expected voltage enclosure, probe and reference |
-| `firmware_absent` | safe outputs in the reset pin row and, where `boot` is `option_bytes(..)`, the bootloader pin row; on a board with a declared bridge, every gate-driver input and enable net of every bridge and the heartbeat net (when CU-B2 row 2 is due) at its `off:` or pulled level, the `safe` loads of [7.3](7_3_board_model.md#rails-states-and-the-lattice) |
+| `firmware_absent` | safe outputs in the reset pin row and, where a `boot` mode is `register(..)` (an option word), the bootloader pin row; on a board with a declared bridge, every gate-driver input and enable net of every bridge and the heartbeat net (when CU-B2 row 2 is due) at its `off:` or pulled level, the `safe` loads of [7.3](7_3_board_model.md#rails-states-and-the-lattice) |
 | compliance steps | one per `test` rule of a compliance pack ([7.5](7_5_erc_obligations.md)) |
 | hand-off | the quartzite bring-up plan |
 | fit capture steps | one per capture set a plant or sense-chain term needs (Test levels below) |

@@ -14,10 +14,10 @@ Know KiCad, new to lithos? Read [chapter 1, 1.7](../lithos/01_overview/1_7_start
 |---|---|---|
 | 7.1 | [7_1_thesis.md](7_1_thesis.md) | design rules, the field bugs cuprite refuses, what a skeptic gives up |
 | 7.2 | [7_2_system_scope.md](7_2_system_scope.md) | containers (board, harness, system), ports, connector families and the mate table, cables and harnesses, systems, stub boards; `board_mech`, `cable_mech`, `system_mech` exports |
-| 7.3 | [7_3_board_model.md](7_3_board_model.md) | objects, quantities, typed part facts (incl. CSA, ADC, gate-driver and FET facets), rails and `firmware_absent`, power modes (incl. drive modes) and boot, thermal assumption (`temp_assumed` rows), gate-driver and CSA datasheet facts, bridges and the dead-time row, board obligation rows (`hard_fault`, `heartbeat`, `drive_limit`), the `mech { }` block |
-| 7.3a | [7_3a_grammar.md](7_3a_grammar.md) | the cuprite grammar: board, module, harness, system, every row form, terminators |
-| 7.3b | [7_3b_facet_files.md](7_3b_facet_files.md) | the `.cupp` facet file: form, header, what a row is worth as evidence, three complete facets, what ships |
-| 7.4 | [7_4_case_space.md](7_4_case_space.md) | case axes, supply events |
+| 7.3 | [7_3_board_model.md](7_3_board_model.md) | objects, quantities, typed part facts (incl. CSA, ADC, gate-driver and FET facets), rails and `firmware_absent`, power modes (incl. drive modes) and boot, thermal assumption (`part_temp` rows), gate-driver and CSA datasheet facts, conduction paths, `boot <part> { }` with value sources and the derived `loaded` row, std patterns (`inst std.half_bridges`, `std.chopper`, `std.one_shot`) and the dead-time row, board obligation rows (`require <row_kind> ..`: `hard_fault`, `heartbeat`, `duty_max`, `phase_limit`, `drive_limit`, `part_temp`, `one_shot`), the `mech { }` block |
+| 7.3a | [7_3a_grammar.md](7_3a_grammar.md) | the cuprite grammar: board, module, harness, system, value sources, the obligation row kinds, every row form, terminators, retired spellings |
+| 7.3b | [7_3b_facet_files.md](7_3b_facet_files.md) | the `.cupp` facet file: form, header, what a row is worth as evidence, complete facets, the `states`, `paths` and `logic` sections, pin ranges and rating groups, an FPGA excerpt, what ships |
+| 7.4 | [7_4_case_space.md](7_4_case_space.md) | case axes, state axes (`axis`, facet `states`, the product rule and the `cases.max` cap), supply events |
 | 7.5 | [7_5_erc_obligations.md](7_5_erc_obligations.md) | ERC rows E1-E26, sense chains, latency-aware obligations (H1, H9, H14 and the other rows) |
 | 7.6 | [7_6_interface_protos.md](7_6_interface_protos.md) | interface protos |
 | 7.7 | [7_7_reference_layer.md](7_7_reference_layer.md) | reference layer: grounds, bonds, shields |
@@ -32,7 +32,7 @@ Know KiCad, new to lithos? Read [chapter 1, 1.7](../lithos/01_overview/1_7_start
 | 7.16 | [7_16_views.md](7_16_views.md) | views |
 | 7.17 | [7_17_carries.md](7_17_carries.md) | carries exported and imported |
 | 7.18 | [7_18_diagnostics.md](7_18_diagnostics.md) | diagnostics |
-| 7.19 | [7_19_complete_example.md](7_19_complete_example.md) | complete examples |
+| 7.19 | [7_19_complete_example.md](7_19_complete_example.md) | complete examples: first board, LDO and LED, a small MCU board, the sensor board, the BLDC inverter and its `esc_f` variant |
 | 7.20 | [7_20_interchange.md](7_20_interchange.md) | interchange |
 | 7.20a | [7_20a_manufacturing_handoff.md](7_20a_manufacturing_handoff.md) | manufacturing hand-off |
 | 7.21 | [7_21_v0_cut_and_tiers.md](7_21_v0_cut_and_tiers.md) | v0 cut and tiers (v0, v0.5, v1) |

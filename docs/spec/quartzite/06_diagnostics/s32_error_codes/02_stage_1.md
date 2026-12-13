@@ -40,7 +40,7 @@
 | `Q10329 spelling_inferred_arg_dotdot` | `Sensor<..>` instead of `Sensor<auto>` | error | 1 CST/AST | 2.6, 15.5 | row |
 | `Q10330 spelling_waiver_assume_persisted` | assume_persisted(because:) instead of assume(persisted, because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10331 spelling_waiver_assume_timing` | assume_timing (fix-it: delete it; timing is the A5 release term, 0.1): any call or clause named `assume_timing`, with or without arguments (`assume_timing(because: "..");`, `run t() every 1ms assume_timing;`) | error | 1 CST/AST | 2.6, 0.1 | row |
-| `Q10332 spelling_waiver_dc` | dc(because:) instead of bandwidth dc assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
+| `Q10332 spelling_waiver_dc` | dc(because:) instead of bandwidth: .dc assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10333 spelling_waiver_remask_never` | remask never(because:) instead of remask off assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10334 spelling_waiver_hv_only` | hv_only(because:) instead of debug: hv_only assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10335 spelling_waiver_now` | .now(because:) instead of at: .now assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |

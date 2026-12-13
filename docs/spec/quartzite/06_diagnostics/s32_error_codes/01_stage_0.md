@@ -35,7 +35,7 @@
 | `Q03519 elec_analog_net_digital_buffer_on` | digital input buffer left on for an analog net | error | 0 fact DB | 16.3 | row |
 | `Q03526 elec_hold_violation` | hold violated at the slave | error | 0 fact DB | 16.3, 16.4 | row |
 | `Q03528 elec_digital_read_in_threshold_band` | digital read of a net whose interval reaches the Vil..Vih band with no .inside handling | error | 0 fact DB | 16.3, 31 | row |
-| `Q03529 elec_output_on_undeclared_pin` | MCU pin configured as output that the board lists in `no_connect` or covers only by its `unused` line | error | 0 fact DB | 16.3 | row |
+| `Q03529 elec_output_on_undeclared_pin` | MCU pin configured as output that the board lists in `unused { .. }: nc` or covers only by an `unused <part>:` line | error | 0 fact DB | 16.3 | row |
 | `Q04201 sequence_await_unbounded` | await in a profile sequence without within | error | 0 fact DB | 18, 12.3 | row |
 | `Q06101 clock_baud_unreachable` | baud rate unreachable within tolerance | error | 0 fact DB | 12.x, 16 | row |
 | `Q06102 clock_pll_unreachable` | PLL configuration unreachable | error | 0 fact DB | 16 | row |
@@ -47,6 +47,7 @@
 | `Q06108 adc_sampling_time_unreachable` | no legal ADC sampling time for the source impedance | error | 0 fact DB | 12.1, 16.4 | row |
 | `Q06109 adc_alias_margin` | anti-alias margin not met | error | 0 fact DB | 12.1 | row |
 | `Q06110 board_resource_requirement_unmet` | board resource requirement unmet | error | 0 fact DB | 12.1, 16.2 | row |
+| `Q06111 can_fd_loop_delay` | CAN FD data phase: the transceiver loop delay leaves no secondary sample point at the solved data bit time | error | 0 fact DB | 12.3 | row |
 | `Q07001 erratum_unhandled` | erratum not handled | error | 0 fact DB | 16.1 | row |
 | `Q07002 profile_source_disagreement` | profile sources disagree without a .qzpatch | error | 0 fact DB | 16.1 | row |
 | `Q07003 fact_duplicated_across_layers` | fact duplicated across layers (board restates a part limit) | error | 0 fact DB | 16.1 | row |
@@ -59,7 +60,7 @@
 | `Q07101 fact_pin_polarity_missing` | pin <pin> has no polarity; bind it `as gpio.<dir>` on its net member in the board netlist (cuprite), adding `active_low` where it is asserted low | error | 0 fact DB | 5.1 | row |
 | `Q07102 fact_pin_initial_missing` | `Output` <pin> has no `initial`; take it with `.output(initial: ..)`, or write `safe(off: low \| high)` on its net in the board netlist with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 5.1 | row |
 | `Q07103 fact_pin_safe_missing` | actuator pin <pin> (an `Output` or PWM channel handle's, 23.3) has no safe state: its net has no `safe` clause, written or derived; add `safe(off: low \| high)` after its net's `}` in the board netlist, with a pull that holds that level before firmware runs (cuprite 7.3) | error | 0 fact DB | 23.3 | row |
-| `Q07104 fact_unused_pin_policy_missing` | board lists unused pins and the program states no policy; write `unused pins: input pull_down \| analog` beside `runtime { }` | error | 0 fact DB | 16.2 | row |
+| `Q07104 fact_unused_pin_policy_missing` | board lists unused pins and the program states no policy; write the policy entry `pins.unused: pull_down \| analog` | error | 0 fact DB | 16.2 | row |
 | `Q07105 fact_effect_latency_missing` | effect after missing on a posted bus | error | 0 fact DB | 17.1 | row |
 | `Q07106 fact_enables_set_missing` | interrupt-enable field without an enables set | error | 0 fact DB | 20.2 | row |
 | `Q07108 fact_sequence_bundle_missing` | windowed sequence without a bundle | error | 0 fact DB | 18 | row |

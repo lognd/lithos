@@ -2,11 +2,11 @@ Up: [galena index](README.md) | Prev: [6.5 Protocols, waves and properties](6_5_
 
 ## 6.6 Pipes
 
-A `pipe` (v0.5; 6.15) is a module flavour, not a level: a module whose signature states `latency n ii m` (`latency n`: a result appears n cycles after its input; `ii m`, the initiation interval: a new input may enter every m cycles) and whose body indexes values by stage. The stage index `x @ k` is galena-only and scoped to pipe bodies; it is not part of the shared spine of lithos chapter 3, because no other language has a cycle index.
+A pipe (v0.5; 6.15) is a `module` whose header states `latency n ii m` after `on d` (`latency n`: a result appears n cycles after its input; `ii m`, the initiation interval: a new input may enter every m cycles) and whose body indexes values by stage. It is a module flavour, not a level, so it has no head word of its own: the head `pipe` is retired (decision GA-45; lithos 3.A), and every rule of a module header (6.3) holds. The header clause order is `on d`, `latency n ii m`, `depth <= <n>levels`, `side ..`. The stage index `x @ k` is galena-only and legal only in a body whose header states `latency`; it is not part of the shared spine of lithos chapter 3, because no other language has a cycle index.
 
 ```galena
-pipe mac#(w: pos where w in 1..=32)(a: Stream<u<w>>, b: Stream<u<w>>, c: Stream<u<2*w>>,
-                                    y: out Stream<u<2*w+1>>)
+module mac#(w: pos where w in 1..=32)(a: Stream<u<w>>, b: Stream<u<w>>, c: Stream<u<2*w>>,
+                                      y: out Stream<u<2*w+1>>)
     on sys latency 2 ii 1 depth <= 6levels {
     let p @ 1 = (a.data @ 0) * (b.data @ 0);    // u<2*w>, registered at the stage boundary
     let c1 @ 1 = c.data @ 0;                // carried to stage 1 beside p

@@ -26,10 +26,10 @@ Result: no new carry, no new route.
 ### Example 2: a coupled electro-thermal operating point
 
 A 200 W board's losses depend on temperature and its temperature on losses.
-1. Two crossings. The loss crosses as an intent: cuprite's `temp_assumed` row per part, which carries the dissipation per `power_mode` computed at the row's `limit.hi` in `bounds.heat` (CANON K61). The temperature comes back only as a proof: fluorite's `thermal_intent` on that row.
+1. Two crossings. The loss crosses as an intent: cuprite's `part_temp` row per part, which carries the dissipation per `power_mode` computed at the row's `limit.hi` in `bounds.heat` (CANON K61). The temperature comes back only as a proof: fluorite's `thermal_intent` on that row.
 2. No new kernel routine: the interval linear solve and node merge are already regolith (CANON K70).
 3. Owners: cuprite owns the assumed temperature and the loss law; fluorite owns the temperature field and the thermal net.
-4. No new kind and no new route: `temp_assumed` (`Obligation@1`, cuprite -> fluorite) and `Proof@1 thermal_intent` (fluorite -> cuprite) exist. The loop is cut by the intent: cuprite never reads a temperature, and fluorite never iterates against cuprite.
+4. No new kind and no new route: `part_temp` (`Obligation@1`, cuprite -> fluorite) and `Proof@1 thermal_intent` (fluorite -> cuprite) exist. The loop is cut by the intent: cuprite never reads a temperature, and fluorite never iterates against cuprite.
 5. In v0 the fixed point is never solved: cuprite assumes the temperature, fluorite proves it is not exceeded in every state and `life` corner, and a refutation (`C53904 thermal_intent_refuted`) puts the fix on the cuprite side (raise the row's `limit` and accept the larger loss, or lower the part's power state). A coupled Newton solve fails U; when it ships it is a feldspar producer carry under the fluorite system subject, checked by the Krawczyk check of 4.9 over the coupled residual, that cuprite never reads (`electrothermal_op`, v0.5, CANON K67).
 6. No default coupling: a part with no derivable heat in some `power_mode`, or `ref .junction` without the facet's `theta_jp`, is `C53906 thermal_row_inputs_missing` and the row is not published.
 

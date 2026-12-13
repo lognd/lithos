@@ -50,7 +50,7 @@ Columns:
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `G30101 domain_crossing` | `<signal>` at `<d1>` used at `<d2>` without a crossing primitive; move the logic into `<d1>`, or cross with `ff_sync` (a `bool`), `gray_sync`, `handshake` or `async_fifo` | error; a two-domain signature is accepted only on a `crossing module` with a counted waiver on its declaration | galena stage 3 (domains) | 6.2, 6.7 | A51 |
-| `G30102 reset_domain_crossing` | reset `<r>` of `<d1>` applied in `<d2>` without `reset_sync`, or domain `<d>` has `<n>` `reset:` entries with `release_sync <d>` (exactly one is required); add or remove the fabric `reset:` entry, or cross the reset with `reset_sync` | error, not waivable | galena stage 3 (resets) | 6.7 | A52 |
+| `G30102 reset_domain_crossing` | reset `<r>` of `<d1>` applied in `<d2>` without `reset_sync`, or domain `<d>` has `<n>` `reset:` entries with `sync: <d>` (exactly one is required); add or remove the fabric `reset:` entry, or cross the reset with `reset_sync` | error, not waivable | galena stage 3 (resets) | 6.7 | A52 |
 | `G30103 protocol_split_crossing` | faces of proto `<p>` cross separately; a proto crosses as a unit (`handshake`, `async_fifo`) | error, not waivable | galena stage 3 (protocol crossings) | 6.5, 6.7 | A53 |
 | `G30104 wave_two_domains` | wave `<w>` spans domains `<d1>` and `<d2>` | error, not waivable | galena stage 3 (waves) | 6.5 | A54 |
 | `G30105 property_two_domains` | property `<p>` reads `<d1>` and `<d2>` | error, not waivable | galena stage 3 (properties) | 6.5 | A55 |
@@ -84,7 +84,7 @@ Columns:
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `G50101 comb_depth_exceeded` | combinational depth `<n>` on `<path>` exceeds `<limit>`; fix-it `<stage or register>` | error, counted waiver | galena stage 5 (structural timing; v0.5, a `pipe` `depth <=` clause) | 6.6 | A65 |
-| `G50201 relax_unproved` | `relax <n>cycles when <en>` not proved: `<witness or missing term>` | error, not waivable | galena stage 5 (relax) | 6.7 | A66 |
+| `G50201 relax_unproved` | `require multicycle(.., <n>cycles) when <en>` not proved: `<witness or missing term>` | error, not waivable | galena stage 5 (multicycle claim) | 6.7 | A66 |
 | `G50301 solver_step_overrun` | `latency(<schedule>) = <n>` exceeds `ts.cycles_in(<d>, .down) = <m>` | error, not waivable | galena stage 5 (solver lowering budget) | 6.4 (plant solvers) | A6 |
 | `G50401 output_unregistered` | pin-bound output `<port>` is driven by combinational logic `<node>`; assign it from a `state` (`state r: T = <off value>; r = <expr>; <port> = r;`) | error, counted waiver | galena stage 5 (I/O rules) | 6.10 | A7 |
 
@@ -141,13 +141,13 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
-| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms; note `part_family`: the board's FPGA part `<part>` is not in kit `<kit>`'s `parts` list, select the kit of that part's family (decision GA-37) | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
+| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms; note `part_family`: the board's FPGA part `<part>` is not in kit `<kit>`'s `parts` list, select the kit of that part's family (decision GA-37); note `clock_source`: `from: kit.<name>` names no entry of the kit's `clock_sources`; note `pll_ref_set`: a `pll:` on a board clock whose band is a set of more than one band, or on a kit source with `pll_ref: false` (decision GA-41) | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
 | `G90102 clock_region` | regional clock `<c>` reaches `<load>` outside region `<r>`; fix site cuprite pin `<pin>` | error, not waivable | galena stage 9 (clock regions) | 6.7 | A85 |
 | `G90103 raw_constraint` | hand-written constraint `<file or directive>` in the source set | error, not waivable | galena stage 9 (constraints) | 6.7 | A86 |
 | `G90104 powerup_init_unsupported` | initial value at `<site>` cannot be loaded at power-up on kit `<kit>` (`powerup_init: <value>`) | error, not waivable | galena stage 9 (target kit) | 6.7, 6.15 | A87 |
 | `G90105 constraint_unsupported` | kit `<kit>` cannot express `<constraint>` for `<site>`, or emitted line `<line>` matches no netlist port | error, not waivable | galena stage 9 (constraints) | 6.7, 6.15 | A88 |
 | `G90106 ip_version_unpinned` | import `<pkg>` is not pinned | error, not waivable | galena stage 9 (versions) | 6.10 | A89 |
-| `G90107 freq_band_unknown` | domain `<d>`: frequency band not derivable from `fabric` and the oscillator fact; the board's clock net needs a frequency band in `board_netlist` (a cuprite fix) | error, not waivable | galena stage 9 (target kit, domain frequency) | 6.7 | A14 |
+| `G90107 freq_band_unknown` | domain `<d>`: frequency band not derivable from `fabric` and the band of the clock source's owner; a board clock net needs a frequency band, or the set of bands its `setting` admits, in `board_netlist` (a cuprite fix) | error, not waivable | galena stage 9 (target kit, domain frequency) | 6.7 | A14 |
 
 ### Kernel-registry codes galena emits
 

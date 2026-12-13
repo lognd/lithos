@@ -14,7 +14,7 @@ Status as in D.1. Classes N1-N19 are mined from verified commits (Appendix E.5);
 | N6 | timer preload: compare or period written mid-period | PX4@0705d6c8, PX4@76895af6, embassy@dcd4e638 [title], embassy@66296f67 [title] | `takes_effect`; `Q51011 timer_immediate_store_running_output`; preload by default (13.1, B13.6) | C |
 | N7 | interrupt enabled before its handler's state | zephyr@34d804451, zephyr@17db8f797, zephyr@208541dc0 | init before unmask; reinit inside the ceiling on restart (20.2, B20.6) | C |
 | N8 | sticky status latched by a previous transaction | hubris@c4bfc5f, embassy@51d15d67 | `sticky clear_on(start)`; `Q01202 device_sticky_status_uncleared` (12.3, B12.8) | C (given the profile fact) |
-| N9 | supervised restart without escalation | hubris@4cb9edd, hubris@43e13b9 | `restart(max: .. within .., then: ..)`; policy-required (23.3, B23.4) | C |
+| N9 | supervised restart without escalation | hubris@4cb9edd, hubris@43e13b9 | `restart(max: .., within: .., then: ..)`; policy-required (23.3, B23.4) | C |
 | N10 | unsigned age from timestamp capture order | ArduPilot@0b7a56e2f, PX4@16f8adb4, PX4@30946585 [title] | `Q44801 age_across_snapshots` across snapshots; `age_of`; clock kinds (13.1, B13.7) | C |
 | N11 | stale instruction cache around self-programming | zephyr@4867c56a5, TF-M@a68b811 | `program requires(icache..)`; generated in `store`/`image` (25, B25.3) | C for generated paths; `unsafe` sequences counted |
 | N12 | register access width | zephyr@9cba85bb8, zephyr@faba1100e, betaflight@7a0d3e73 | `access { .. }` per register; `Q51302 reg_access_width_undeclared` (17.1, B17.7) | C |
