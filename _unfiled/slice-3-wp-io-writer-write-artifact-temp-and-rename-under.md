@@ -2,7 +2,8 @@
 id = "01M9R3AJQVB5SVTZN0741X9ES9"
 title = "Slice 3 WP-IO: Writer::write_artifact, temp and rename under derived/ (rows 51, 104, 105)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
