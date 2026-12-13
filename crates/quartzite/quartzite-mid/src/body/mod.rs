@@ -516,6 +516,12 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
                     })?;
                 b.pin_set(o, value, &states, &source(span))?;
             }
+            Stmt::BoardPath { path, .. } => {
+                return Err(internal(format!(
+                    "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",
+                    task.name
+                )));
+            }
         }
     }
     let mut body_spans = b.spans;

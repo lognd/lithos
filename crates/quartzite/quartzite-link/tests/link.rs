@@ -67,6 +67,7 @@ fn region_table(dir: &Path) -> (RegionTable, Vec<String>) {
         place: r.place.iter().map(|(k, v)| (sym(k), sym(v))).collect(),
         stack_region: sym(&r.stack_region),
         stack_size: hex(&r.stack_size),
+        stack_top: None,
     };
     (table, r.unit_order)
 }
@@ -569,5 +570,52 @@ fn foreign_import_is_refused_in_slice_1() {
         assert_eq!(d[0].code().to_string(), "Q84423");
         let row = Registry::builtin().get(d[0].code()).expect("in CODES.md");
         assert_eq!(row.slug(), "extern_relocation_unsupported");
+    }
+}
+
+/// A fixed stack (`RegionTable.stack_top`, decision N14-Q260; `runtime { stack: <region>[lo..hi] }`
+/// of 20.4): the stack is its stated range, not the region's top; the run kinds of its region go
+/// below it, or, when they do not fit there, above it whole; a range that leaves the region, or run
+/// kinds that fit neither side, are `Q88003 region_capacity_exceeded`. The objects of `lk4_order_ab`
+/// hold 0x14 bytes of RAM (`sram.data` 4, `sram.bss` 0x10).
+#[test]
+fn a_fixed_stack_keeps_its_range_and_ram_on_both_sides_stays_usable() {
+    let c = case("lk4_order_ab");
+    let (regions, order) = region_table(&c.path);
+    let objs = objs_in_unit_order(&c.path, &order);
+    let with_top = |top: u64, size: u64| {
+        let mut r = regions.clone();
+        r.stack_top = Some(top);
+        r.stack_size = size;
+        link(&LinkInput {
+            objs: &objs,
+            regions: &r,
+            table: thumb(),
+        })
+    };
+    let at = |l: &Linked, s: &str| l.map.symbols[&sym(s)];
+
+    // Room below: RAM from the region's lo, the stack where stated, RAM above it unused but offered.
+    let l = with_top(0x2000_0800, 0x400).expect("links");
+    assert_eq!((l.map.stack.lo, l.map.stack.hi), (0x2000_0400, 0x2000_0800));
+    assert_eq!(at(&l, "counter"), 0x2000_0000);
+    assert_eq!(at(&l, "buf"), 0x2000_0004);
+
+    // 0x10 bytes below the stack, 0x14 needed: the run kinds go above it.
+    let l = with_top(0x2000_0410, 0x400).expect("links");
+    assert_eq!((l.map.stack.lo, l.map.stack.hi), (0x2000_0010, 0x2000_0410));
+    assert_eq!(at(&l, "counter"), 0x2000_0410);
+    assert_eq!(at(&l, "buf"), 0x2000_0414);
+    let bss = l.map.extents[&(sym("sram"), SectionKind::Bss)];
+    assert_eq!((bss.lo, bss.hi), (0x2000_0414, 0x2000_0424));
+
+    // A stack past the region's hi, and a stack that leaves room on neither side.
+    for (top, size) in [(0x2002_0010, 0x400), (0x2002_0000 - 0x10, 0x2_0000 - 0x20)] {
+        let ds = with_top(top, size).expect_err("refused");
+        assert_eq!(
+            ds.iter().map(|d| d.code().to_string()).collect::<Vec<_>>(),
+            ["Q88003"],
+            "stack_top {top:#x} size {size:#x}"
+        );
     }
 }

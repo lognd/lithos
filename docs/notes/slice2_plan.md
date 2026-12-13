@@ -19,11 +19,16 @@ row 87 green (stage 2 raises `Q34018 context_resource_not_parameter`, since `Stm
 comment of each `case.toml`). Integration fixes outside `qz`: `lower` asks for `frames:` only where a task runs;
 `@rt.boot.entry` calls one function per phase (`@rt.boot.s2`, `.s3`, `.s4`) and the dispatch loop branches to its
 next block, so each function stays inside the Thumb `ldr_pc` and `b_cond` reach of `native_thumb` (which still
-refuses, by name, a function past them); `Emu::with_space`. Findings not fixed: the clock's `apply` list writes
-`pwr`, which no runtime entry takes (row 99 names it; `ledger_escape`); S2 runs the cache sequences of `flash_if`
-before S3 writes its gate (N14-Q250 as written); the baseline has no `cache:` entry on a part with caches and is
-not refused (20.4 calls the entry required); the region table offers the stack region only up to the stack's
-`hi` (29.5.7 puts the stack at the top of its region).
+refuses, by name, a function past them); `Emu::with_space`.
+
+Update (ticket ~G1W6MVX, second review of WP-Q): the five findings WP-Q left open are fixed, each with a decision
+row: a gate precedes the first startup sequence of its peripheral in S2 or S3 (N14-Q257; the Blinky trace moves
+`FLASHEN` before `art_i_on`; harmless on the G474, whose `FLASHEN` resets set, RM0440 Rev 9 7.4.14); the clock floor
+item takes the blocks of its `apply` list (N14-Q258), so `pwr` is a ledger row and rows 97 and 99 check every access
+of every run against `Built.taken`; `cache:` is required on a part with a cache (`Q34401`, N14-Q259) and the baseline
+writes `cache: none`; the region table offers the stack's region whole with the stack fixed at its stated range
+(N14-Q260); row 89 reads the unchecked list from 29.5.5 itself. `Q34018` is raised at stage 3 from `Stmt::BoardPath`
+(N14-L416).
 
 ## 0. What was read
 

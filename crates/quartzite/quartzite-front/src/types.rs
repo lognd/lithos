@@ -544,8 +544,9 @@ pub struct Runtime {
     pub init: Vec<Init>,
     /// `vectors:`, the image slot.
     pub vectors: Option<Symbol>,
-    /// `cache:`.
-    pub cache: Vec<Symbol>,
+    /// `cache:`, the caches in the order written; `Some([])` for `cache: none`, `None` when the
+    /// entry is not written (N14-Q259; 20.4 requires it on a part with a cache).
+    pub cache: Option<Vec<Symbol>>,
     /// `idle:`.
     pub idle: Option<IdleMode>,
     /// `fpu:`.
@@ -634,6 +635,15 @@ pub enum Stmt {
         param: u32,
         /// The value: `true` is "on".
         value: Expr,
+        /// The statement.
+        span: Span,
+    },
+    /// `<alias>.<resource>..<method>(..);`: the task names a board resource directly instead of a
+    /// parameter. Stage 3 refuses it as `Q34018 context_resource_not_parameter` (20.1 rule 11;
+    /// N14-L416); no later stage sees it.
+    BoardPath {
+        /// The path after the alias, without the method (`led` in `board.led.set(on)`).
+        path: Symbol,
         /// The statement.
         span: Span,
     },

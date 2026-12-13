@@ -1,0 +1,1 @@
+Builds from source set a peripheral's clock gate before its first startup sequence, take the blocks the clock raise writes into the runtime ledger, require `cache:` on a part with a cache, keep the RAM above a fixed stack, and raise Q34018 context_resource_not_parameter at stage 3.

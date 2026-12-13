@@ -119,10 +119,10 @@ fn no_region(place: impl Into<String>) -> ProgramFailure {
 /// Reading (29.5.7 Region table, 20.4): code, vectors and read-only data go to the region of the
 /// image slot `runtime { vectors: }` names, bounded by the slot; `data`, `bss` and `noinit` go to
 /// the region of `runtime { frames: }`, else to the stack's region; `data_load` is the `from:` of
-/// the `copy(.data, ..)` step, else the code region. The stack `<region>[lo..hi]` is at the top of
-/// its region in the table (29.5.7: `__lk.stack.hi` is the region's `hi`), so that region is cut at
-/// `hi`: what lies above the stack is not offered to the link. Regions are listed in the order they
-/// are first named here, never by spelling.
+/// the `copy(.data, ..)` step, else the code region. Every RAM region is offered whole; the stack
+/// `<region>[lo..hi]` is fixed at its range by `stack_top` (N14-Q260), and the link places the run
+/// kinds of that region below it, or above it when they do not fit below. Regions are listed in the
+/// order they are first named here, never by spelling.
 ///
 /// # Errors
 /// [`ProgramFailure::User`]: `Q34401 runtime_entry_missing` with no `runtime`, no `stack:` or no
@@ -179,16 +179,11 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
             continue;
         }
         let f = facts.region(name).ok_or_else(|| no_region(name.as_str()))?;
-        let hi = if name == &stack_name {
-            f.lo + stack_hi
-        } else {
-            f.hi
-        };
         regions.push(Region {
             name: f.name.clone(),
             space: f.space.clone(),
             lo: f.lo,
-            hi,
+            hi: f.hi,
             caps: f.caps.clone(),
         });
     }
@@ -213,6 +208,7 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
         place,
         stack_region: stack_name,
         stack_size: stack_hi - stack_lo,
+        stack_top: Some(stack_region.lo + stack_hi),
     })
 }
 

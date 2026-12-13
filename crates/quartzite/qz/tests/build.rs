@@ -323,6 +323,7 @@ fn region_table(r: &corpus::RegionsToml) -> RegionTable {
             .collect(),
         stack_region: Symbol::new(r.stack_region.as_str()),
         stack_size: hex(&r.stack_size),
+        stack_top: None,
     }
 }
 

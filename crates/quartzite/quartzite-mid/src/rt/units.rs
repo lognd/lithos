@@ -199,10 +199,30 @@ impl Gen<'_> {
         Ok(ops)
     }
 
+    /// The gate of `periph`, where its row has one and no earlier step set it (N14-Q257).
+    fn gate_once<'s>(
+        &'s self,
+        periph: &'s Symbol,
+        gated: &mut Vec<&'s Symbol>,
+        ops: &mut Vec<Mmio>,
+    ) -> Result<(), MidFailure> {
+        if !gated.contains(&periph)
+            && let Some(p) = self.facts.peripheral(periph)
+            && let Some(gate) = &p.gate
+        {
+            gated.push(periph);
+            ops.extend(self.gate(gate)?);
+        }
+        Ok(())
+    }
+
     /// The steps of `@rt.boot.entry` by phase: S2, S3, S4 (N14-Q250).
     fn s2_to_s4(&self) -> Result<[Vec<Mmio>; 3], MidFailure> {
         let i = self.input;
         let mut ops = Vec::new();
+        // Before the first startup sequence of a peripheral, in S2 or S3, its gate (N14-Q253,
+        // N14-Q257); a gate is set once per build.
+        let mut gated: Vec<&Symbol> = Vec::new();
         // S2: the vector base, the caches.
         if let Some(vb) = &i.vector_base {
             ops.push(mmio::field_write_addr(self.facts, vb, sym(VECTORS_ITEM))?);
@@ -212,23 +232,17 @@ impl Gen<'_> {
                 .facts
                 .cache(c)
                 .ok_or_else(|| internal(format!("no cache `{c}`")))?;
+            self.gate_once(&cf.on.peripheral, &mut gated, &mut ops)?;
             ops.extend(self.seq(
                 cf.on.sequence.as_str(),
                 &[Arg::Periph(cf.on.peripheral.clone())],
             )?);
         }
         let s2 = std::mem::take(&mut ops);
-        // S3: the solved clock's `apply` list; before a peripheral's first sequence, its gate.
-        let mut gated: Vec<&Symbol> = Vec::new();
+        // S3: the solved clock's `apply` list.
         if let Some(clock) = &i.clock {
             for a in &clock.apply {
-                if !gated.contains(&&a.peripheral)
-                    && let Some(p) = self.facts.peripheral(&a.peripheral)
-                    && let Some(gate) = &p.gate
-                {
-                    gated.push(&a.peripheral);
-                    ops.extend(self.gate(gate)?);
-                }
+                self.gate_once(&a.peripheral, &mut gated, &mut ops)?;
                 ops.extend(self.seq(a.sequence.as_str(), &[Arg::Periph(a.peripheral.clone())])?);
             }
         }

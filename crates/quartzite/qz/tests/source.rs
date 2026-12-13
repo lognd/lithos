@@ -361,8 +361,53 @@ fn the_baseline_program_builds_to_a_verified_image() {
         .collect();
     assert_eq!(bound, [0, 1], "the stack word and the reset slot alone");
     assert_eq!(b.regions.arch.as_str(), "thumbv7em");
+    assert_inside_ledger(&c, &b, &runs);
     double_run(&c);
     assert_trace(&c, &runs);
+}
+
+/// Row 97, `cache:` (20.4, decision N14-Q259): on a part with a cache the entry is required, so the
+/// baseline without it is `Q34401 runtime_entry_missing` naming `cache`, at stage 3.
+#[test]
+fn the_baseline_without_a_cache_entry_is_q34401() {
+    let c = case("baseline");
+    let src = source_text(&c);
+    let line = src
+        .lines()
+        .find(|l| l.trim_start().starts_with("cache:"))
+        .expect("the baseline writes `cache:`");
+    let without = src.replacen(&format!("{line}\n"), "", 1);
+    match build_with(&c, Some(&without), &native_thumb()) {
+        Err(ProgramFailure::User(ds)) => {
+            assert_eq!(ds.len(), 1, "{ds:#?}");
+            assert_eq!(ds[0].code().to_string(), "Q34401", "{ds:#?}");
+            let d = format!("{:?}", ds[0]);
+            assert!(d.contains(r#"("entry", "cache")"#), "{d}");
+        }
+        other => panic!("want Q34401, got {:?}", other.map(|b| b.ledger_line)),
+    }
+}
+
+/// Row 97, region table (29.5.7, decision N14-Q260): the stack's region is offered whole, the stack
+/// fixed at the range `runtime { stack: }` states, so the RAM above the stack is not dropped.
+#[test]
+fn the_region_table_offers_the_stack_region_whole() {
+    let c = case("baseline");
+    let b = build(&c);
+    let (facts, _) = facts_and_board(&c);
+    let sram1 = facts.region(&Symbol::new("sram1")).expect("sram1");
+    let row = b
+        .regions
+        .regions
+        .iter()
+        .find(|r| r.name.as_str() == "sram1")
+        .expect("a sram1 row");
+    assert_eq!((row.lo, row.hi), (sram1.lo, sram1.hi));
+    assert_eq!(b.regions.stack_top, Some(hex(&c.toml.map.stack.1)));
+    assert_eq!(
+        b.regions.stack_size,
+        hex(&c.toml.map.stack.1) - hex(&c.toml.map.stack.0)
+    );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -501,10 +546,8 @@ fn facts_and_board(c: &Case) -> (FactDb, Board) {
 
 /// Row 99: on the emulator, the LED's pin is driven only by the dispatch entry that follows each
 /// 500th tick entry: first the `set`, then the `clear` sequence of its port (GPIO_V2 `BSRR`, bit
-/// `b` and bit `b + 16`, from the fact file); no tick entry touches the port. Every access of every
-/// run lies in a `Built.taken` extent, except accesses of the reset run to the one peripheral the
-/// solved clock's `apply` list writes and no runtime entry takes (`pwr`): named here, since 20.0 Rule
-/// T has no row for it and `ledger_escape` is on the unchecked list.
+/// `b` and bit `b + 16`, from the fact file); no tick entry touches the port. Every MMIO access of
+/// every run lies in a `Built.taken` extent, `pwr` and `flash_if` included (N14-Q258).
 #[test]
 fn blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger() {
     let c = case("blinky");
@@ -557,31 +600,26 @@ fn blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledg
         "the LED is set at the first dispatch entry and cleared at the second"
     );
 
+    assert_inside_ledger(&c, &b, &runs);
+}
+
+/// Every access of every run lies in a `Built.taken` extent (20.0 Rule T, `Q84420
+/// runtime_ledger_escape`): the clock floor item takes the blocks its `apply` sequences and their
+/// gates write (N14-Q258), so the reset run touches no untaken block. A dynamic check over the runs
+/// of the case; `ledger_escape` stays on the unchecked list until stage 8 runs it on the image.
+fn assert_inside_ledger(c: &Case, b: &Built, runs: &[Run]) {
     let in_taken = |a: u64| b.taken.iter().any(|&(_, lo, hi)| lo <= a && a < hi);
-    let mut escaped: Vec<&str> = Vec::new();
     for (k, (_, t)) in runs.iter().enumerate() {
         for ev in &t.events {
-            let TraceEvent::Access { addr, .. } = ev else {
-                continue;
-            };
-            if in_taken(*addr) {
-                continue;
-            }
-            assert_eq!(
-                k, 0,
-                "run {k}: access at {addr:#010x} outside every taken extent"
-            );
-            let pwr = facts.peripheral(&Symbol::new("pwr")).expect("pwr");
-            assert!(
-                (pwr.extent.0..pwr.extent.1).contains(addr),
-                "reset run: access at {addr:#010x} outside every taken extent and outside `pwr`"
-            );
-            if !escaped.contains(&"pwr") {
-                escaped.push("pwr");
+            if let TraceEvent::Access { addr, .. } = ev {
+                assert!(
+                    in_taken(*addr),
+                    "e2e/{}: run {k}: access at {addr:#010x} outside every taken extent",
+                    c.name
+                );
             }
         }
     }
-    assert_eq!(escaped, ["pwr"]);
     assert!(b.unchecked.contains(&"ledger_escape"));
 }
 

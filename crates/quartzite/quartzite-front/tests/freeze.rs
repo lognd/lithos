@@ -8,10 +8,10 @@
 use quartzite_front::{
     ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
     ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef,
-    SequenceFact, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+    SequenceFact, Stmt, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
-use regolith_diag::{Diagnostic, Symbol};
+use regolith_diag::{Diagnostic, Span, Symbol};
 use regolith_num::Exact;
 use regolith_tir::FactBase;
 
@@ -36,6 +36,8 @@ fn the_fact_compiler_signatures_are_the_frozen_ones() {
     // IC-QZ bump ~QN4FGE8 (N14-Q253, N14-Q254, N14-Q256).
     let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a DivideFact> = FactDb::divide;
     let _: fn(&FactDb, &Symbol) -> bool = FactDb::is_for;
+    // IC-QZ bump ~G1W6MVX (N14-L416): the part's caches, for `Q34401` on a missing `cache:`.
+    let _: fn(&FactDb) -> &[CacheFact] = FactDb::caches;
 }
 
 #[test]
@@ -65,4 +67,8 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
     let _: fn(SequenceFact) -> Option<u64> = |s| s.settle;
     let _: fn(DivideFact) -> (Symbol, Symbol, Symbol, Symbol, Vec<u64>) =
         |d| (d.block, d.param, d.reg, d.field, d.by);
+    // IC-QZ bump ~G1W6MVX (N14-L416): `cache:` written or not, and a task statement that names a
+    // board resource, kept for stage 3.
+    let _: fn(Runtime) -> Option<Vec<Symbol>> = |r| r.cache;
+    let _: fn(Symbol, Span) -> Stmt = |path, span| Stmt::BoardPath { path, span };
 }

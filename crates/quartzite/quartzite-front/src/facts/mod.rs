@@ -202,6 +202,11 @@ impl FactDb {
     pub fn cache(&self, name: &Symbol) -> Option<&CacheFact> {
         self.caches.iter().find(|c| c.name == *name)
     }
+    /// The `caches` entry of the part, in the order written; empty for a part with no cache.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    pub fn caches(&self) -> &[CacheFact] {
+        &self.caches
+    }
     /// The `reset_cause` record; `None` for `reset_cause: none`.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
     pub fn reset_cause(&self) -> Option<&ResetCauseFact> {

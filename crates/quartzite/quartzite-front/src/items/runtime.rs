@@ -22,7 +22,7 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Runtime> {
         frames: None,
         init: Vec::new(),
         vectors: None,
-        cache: Vec::new(),
+        cache: None,
         idle: None,
         fpu: None,
         panic: None,
@@ -131,7 +131,7 @@ fn entry(rd: &mut Rd<'_>, key: &str, v: &Val, rt: &mut Runtime) -> R<()> {
         "frames" => rt.frames = Some(frames(rd, v)?),
         "init" => rt.init = init(rd, v)?,
         "vectors" => rt.vectors = Some(vectors(rd, v)?),
-        "cache" => rt.cache = cache(rd, v)?,
+        "cache" => rt.cache = Some(cache(rd, v)?),
         "idle" => {
             let V::Word(w) = &v.v else {
                 return Err(rd.unsupported_val(v).into());
@@ -340,8 +340,11 @@ fn vectors(rd: &mut Rd<'_>, v: &Val) -> R<Symbol> {
     }
 }
 
-/// `[<cache>, ..]`, names of the part's `caches`.
+/// `[<cache>, ..]`, names of the part's `caches`; `none` is the empty list (20.4).
 fn cache(rd: &mut Rd<'_>, v: &Val) -> R<Vec<Symbol>> {
+    if matches!(&v.v, V::Word(w) if w == "none") {
+        return Ok(Vec::new());
+    }
     let V::List(items) = &v.v else {
         return Err(rd.unsupported_val(v).into());
     };

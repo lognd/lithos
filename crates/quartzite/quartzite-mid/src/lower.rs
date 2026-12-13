@@ -29,7 +29,7 @@ fn internal(what: impl Into<String>) -> MidFailure {
 }
 
 /// The power mode whose core clock startup solves (cuprite 7.12 `power_modes`; the slice reads `run`).
-const POWER_MODE: &str = "run";
+pub(crate) const POWER_MODE: &str = "run";
 
 /// The divider of each prescaler value of a watchdog: the `divide` entry (N14-Q254) of its block
 /// for the second parameter of its `start(w, prescaler, reload)` sequence, which 29.5.5
@@ -255,7 +255,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         idle: rt.idle.ok_or_else(|| missing("idle"))?,
         reset_cause: facts.reset_cause().cloned(),
         identity_check,
-        caches: rt.cache.clone(),
+        caches: rt.cache.clone().unwrap_or_default(),
         clock,
         contexts: g.contexts().to_vec(),
         taken: g.taken().to_vec(),

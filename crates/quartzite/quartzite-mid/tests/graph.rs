@@ -185,6 +185,10 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
         taken("rcc", "tick", Some(extent_of(&facts, "rcc"))),
         taken("nvic", "tick", Some(extent_of(&facts, "nvic"))),
         taken("scb", "dispatch", Some(extent_of(&facts, "scb"))),
+        // the clock floor item: the blocks of its `apply` list (N14-Q258); `rcc` is a row already,
+        // and `flash_if` is a row by name though the cache rows hold its extent
+        taken("pwr", "clock", Some(extent_of(&facts, "pwr"))),
+        taken("flash_if", "clock", Some(extent_of(&facts, "flash_if"))),
     ];
     assert_eq!(g.taken(), want_taken.as_slice());
 
@@ -194,23 +198,20 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
     );
 }
 
-// Row 87: a task reaches hardware only through its parameters (20.1, rule 11).
-// `Stmt` holds no path but a parameter (IC-QZ), so stage 2 raises the code when it reads the statement
-// (ticket ~MSXBHS6); the row asserts the code, whichever stage raises it.
+// Row 87: a task reaches hardware only through its parameters (20.1, rule 11). Stage 2 keeps the
+// statement as `Stmt::BoardPath` and stage 3 raises the code, the stage CODES.md gives it (N14-L416).
 #[test]
 fn a_task_that_names_board_directly_is_q34018() {
     let src = blinky_with("led.set(on);", "board.led.set(on);");
     let (checked, board, facts) = front(Some(&src));
-    let ds = match checked {
-        // stage 2 may refuse the name already; the code is the same
-        Err(FrontFailure::User(ds)) => ds,
-        Err(other) => panic!("stage 0 to 2: {other:?}"),
-        Ok(c) => match context_graph(&c, &board, &facts) {
-            Err(MidFailure::User(ds)) => ds,
-            other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
-        },
+    let c = checked.expect("stage 2 accepts the statement; Q34018 is a stage 3 code");
+    let ds = match context_graph(&c, &board, &facts) {
+        Err(MidFailure::User(ds)) => ds,
+        other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
     };
     assert_eq!(codes(&ds), vec![code("Q34018")], "{ds:#?}");
+    let d = format!("{:?}", ds[0]);
+    assert!(d.contains(r#"("r", "led")"#), "{d}");
 }
 
 // Row 88: an entry a construct needs and the program did not write is `Q34401`, one per entry (20.0 rule 2).
@@ -245,32 +246,44 @@ fn a_missing_runtime_entry_is_q34401() {
     }
 }
 
-// Row 89: rule 2 of section 4 of the plan; the twenty names of 29.5.5 (N14-Q252), in that order.
+// Row 89: rule 2 of section 4 of the plan; the names of 29.5.5 (N14-Q252), in that order. The want
+// list is read from the spec paragraph, not restated here, so the code's list and the normative one
+// cannot drift apart unseen (ticket ~G1W6MVX): the backticked names outside parentheses between "The
+// list of slice 2, in this order:" and the sentence's end.
 #[test]
 fn the_unchecked_list_is_exactly_this() {
     let g = blinky_graph();
-    let want: &[&str] = &[
-        "lock_pins",
-        "errata",
-        "electrical",
-        "clock_solve",
-        "clock_tolerance",
-        "effect_latency",
-        "rta",
-        "alive_bounds",
-        "kick_window",
-        "monitor_cover",
-        "monitor_nesting",
-        "stack_guard",
-        "stack_bound",
-        "fpu_setup",
-        "unbound_vector_trap",
-        "blackbox",
-        "startup_time",
-        "budget_estimate",
-        "build_report",
-        "ledger_escape",
-    ];
-    assert_eq!(g.unchecked(), want);
+    let want = spec_unchecked_list();
+    assert_eq!(want.len(), 20, "29.5.5 names twenty checks: {want:?}");
+    assert_eq!(g.unchecked(), want.as_slice());
     assert_eq!(g.unchecked(), UNCHECKED_SLICE_2);
+}
+
+/// The unchecked list of 29.5.5 as the spec writes it.
+fn spec_unchecked_list() -> Vec<&'static str> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
+        "../../../docs/spec/quartzite/05_build_policy_and_semantics/\
+         s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md",
+    );
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        .leak();
+    let head = "The list of slice 2, in this order: ";
+    let at = text.find(head).expect("29.5.5 states the list") + head.len();
+    let mut out = Vec::new();
+    let (mut depth, mut open) = (0u32, None);
+    for (k, ch) in text[at..].char_indices() {
+        match ch {
+            '(' if open.is_none() => depth += 1,
+            ')' if open.is_none() => depth -= 1,
+            '`' => match open.take() {
+                None => open = Some(k + 1),
+                Some(o) if depth == 0 => out.push(&text[at + o..at + k]),
+                Some(_) => {}
+            },
+            '.' if depth == 0 && open.is_none() => break,
+            _ => {}
+        }
+    }
+    out
 }

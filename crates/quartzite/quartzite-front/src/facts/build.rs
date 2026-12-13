@@ -1247,7 +1247,7 @@ fn runtime(p: &Parsed, at: u32, val: &V, arch: &ArchFacts) -> R<Runtime> {
         frames: None,
         init: Vec::new(),
         vectors: None,
-        cache: Vec::new(),
+        cache: None,
         idle: None,
         fpu: None,
         panic: None,
@@ -1314,11 +1314,14 @@ fn runtime(p: &Parsed, at: u32, val: &V, arch: &ArchFacts) -> R<Runtime> {
                 _ => return bad(),
             },
             "cache" => {
-                let V::List(l) = v else { return bad() };
-                rt.cache = l
-                    .iter()
-                    .map(|x| word(x, ctx).map(Symbol::new))
-                    .collect::<R<_>>()?;
+                rt.cache = Some(match v {
+                    V::Word(w) if w == "none" => Vec::new(),
+                    V::List(l) => l
+                        .iter()
+                        .map(|x| word(x, ctx).map(Symbol::new))
+                        .collect::<R<_>>()?,
+                    _ => return bad(),
+                });
             }
             "idle" => {
                 let w = word(v, ctx)?;

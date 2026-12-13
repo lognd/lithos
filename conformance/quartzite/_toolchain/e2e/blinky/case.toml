@@ -4,9 +4,10 @@
 # of the clock raise (`PLLRDY`, `SWS == 3`, `LATENCY == 4`) holds at one of two consecutive reads; a dispatch entry's
 # loads (the read-modify-writes of `arm` and `disarm`, tim_basic.qzp) read 0. Script lengths are upper bounds.
 # trace.txt: accepted by review (ticket ~MSXBHS6) after rows 49 and 99 passed, checked line by line against the order
-# of N14-Q250 (29.5.5) and the G474 facts: S1 CSR read and RMVF clear, no re-arm (iwdg `start: software`), no identity
-# read (`startup.identity: unchecked`); S2 VTOR = the vectors address, `art_i_on` then `art_d_on`; S3 the five `apply`
-# sequences in list order, PWREN before `boost_on` and FLASHEN before `latency_4ws`, each `await` one load; S4 the gates
+# of N14-Q250 (29.5.5) and the G474 facts; re-derived by the second review (ticket ~G1W6MVX) under N14-Q257, which moved
+# FLASHEN: S1 CSR read and RMVF clear, no re-arm (iwdg `start: software`), no identity read (`startup.identity:
+# unchecked`); S2 VTOR = the vectors address, FLASHEN (AHB1ENR bit 8), `art_i_on` then `art_d_on`; S3 the five `apply`
+# sequences in list order, PWREN before `boost_on`, each `await` one load; S4 the gates
 # of tim6, tim7, gpioa in ledger order, `clear` (BSRR bit 21) before `mode_output` (MODER5 = 01), levels of words 14,
 # 70, 71 (0x20, 0x10, 0x00), tim6 PSC 3 and ARR 42499 (170 MHz / 4 / 42500 = 1 kHz), iwdg PR 1 and RL 2063 (least
 # reload with 2063 * 8 / 33 kHz >= 2 * 250 ms), ISER1 bits 22 and 23. Tick entries clear UIF, kick on entries 250, 500,
