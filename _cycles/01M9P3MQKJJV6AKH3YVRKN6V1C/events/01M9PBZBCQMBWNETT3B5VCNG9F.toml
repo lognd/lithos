@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PBZ81TK57P1Q4HGXH6SC52"
+committed = 215
+text = "dispatcher wave: quartzite corpus gap2/gap3 spec defects"
+capacity = 100
+at = "2026-12-13T00:13:50Z"
+actor = "logandapp"
+rev = 1
