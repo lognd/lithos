@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["tools/grammar: the imported strict PEG gate and the independent engine have passing unit tests (python -I unittest)", "the gate runs over docs/spec and conformance and its results are in docs/spec_review/QCF4TWP/"]
+moved = []
+at = "2026-12-13T01:07:18Z"
+actor = "logandapp"
+rev = 1
