@@ -2,7 +2,7 @@
 id = "01M9PDT84QM0DX2RT30J970NWZ"
 title = "spec: apply r2 products_rest vet+newbie findings to galena/hematite/fluorite"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
