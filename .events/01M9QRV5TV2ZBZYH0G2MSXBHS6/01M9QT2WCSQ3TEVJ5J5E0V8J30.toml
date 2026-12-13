@@ -1,0 +1,23 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T13:39:39Z"
+digest = "1315b867cb0d2613547f146e3725f10831bc322c0b0fd8ac5390d069988cc270"
+exit_code = 0
+head = "6bb3c8c25e3e049e282e3e9e06d620a091a44111"
+inline = '''
+    Checking quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+    Checking regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+    Checking quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Checking quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Checking qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Checking quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.61s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy --workspace --all-targets -- -D warnings"
+size = 529
+status = "measured"
+at = "2026-12-13T13:39:39Z"
+actor = "logandapp"
+rev = 1
