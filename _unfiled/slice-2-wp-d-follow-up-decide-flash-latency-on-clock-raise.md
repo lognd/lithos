@@ -2,7 +2,8 @@
 id = "01M9QJ3ZZC2F0CZQ68MMVX70PM"
 title = "Slice 2 WP-D follow-up: decide flash latency on clock raise, IWDG prescaler map, image slot range; reproducible sealing of the sensor_board carry"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
