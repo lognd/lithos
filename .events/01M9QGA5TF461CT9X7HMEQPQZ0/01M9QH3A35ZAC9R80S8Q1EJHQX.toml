@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T11:02:37Z"
+digest = "8b57a7c59afafba00e442dcef349db54fe4dd2ba125fbfd8d1700afa8c4b0cc8"
+head = "3109e4cafbaf91f2721c9981045974a34ebf3ce0"
+provider = "file"
+ref = "conformance/quartzite/_toolchain/e2e/baseline/case.toml"
+size = 1317
+status = "measured"
+at = "2026-12-13T11:02:37Z"
+actor = "logandapp"
+rev = 1
