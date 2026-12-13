@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PDWS4R0EBCCQCR6DY3C2XS"
+committed = 229
+text = "r2 audit dispatch: crate graph and build order fix in ch14"
+capacity = 100
+at = "2026-12-13T00:47:31Z"
+actor = "logandapp"
+rev = 1
