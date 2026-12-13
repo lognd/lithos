@@ -1,6 +1,8 @@
 //! IC-DIAG `Registry`: the rows of CODES.md, one per code; duplicate code or slug fails the build.
 
-use regolith_diag::{Code, Emitter, KernelStep, Product, Registry, Severity, Tier};
+use regolith_diag::{
+    Code, Diagnostic, Emitter, KernelStep, Product, Registry, Severity, Tier, render_json,
+};
 
 fn code(s: &str) -> Code {
     s.parse().expect(s)
@@ -194,4 +196,43 @@ fn severity_spells_off_report_error_and_never_warn() {
     assert_eq!(Severity::Error.as_str(), "error");
     assert!("warn".parse::<Severity>().is_err());
     assert_eq!("report".parse::<Severity>(), Ok(Severity::Report));
+}
+
+#[test]
+fn messages_carry_no_internal_notes() {
+    let task_id = |w: &str| {
+        let mut c = w
+            .trim_start_matches(|c: char| !c.is_ascii_alphanumeric())
+            .chars();
+        c.next() == Some('N') && c.next().is_some_and(|d| d.is_ascii_digit()) && w.contains('-')
+    };
+    for row in Registry::builtin().rows() {
+        for text in std::iter::once(row.template()).chain(row.fixit()) {
+            assert!(
+                !text.contains("decision N") && !text.contains("decision Q"),
+                "{} {}: {text}",
+                row.code(),
+                row.slug()
+            );
+            assert!(
+                !text.split_whitespace().any(task_id),
+                "{} {}: {text}",
+                row.code(),
+                row.slug()
+            );
+        }
+    }
+    let message = |code: &str| {
+        let d = Diagnostic::new(code.parse().unwrap());
+        render_json(&d, Registry::builtin()).unwrap()["message"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let unconnected = message("C50101");
+    assert!(unconnected.contains("testpoint"), "{unconnected}");
+    assert!(
+        unconnected.contains("`C50103 internal_node_split`)"),
+        "{unconnected}"
+    );
 }
