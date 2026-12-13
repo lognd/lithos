@@ -390,12 +390,12 @@ fn r5_e15_an_unbuilt_construct_is_a_plain_refusal() {
     }
 }
 
-/// R9 (S3): the refusal of the `use` line kept its form and lost its plain words. An empty
-/// program prints what this toolchain reads there.
+/// R9 (S3): the refusal of the `use` line kept its form and lost its plain words. A program with
+/// no `use` line (and not empty, which is coded, below) prints what this toolchain reads there.
 #[test]
 fn r9_a_refusal_prints_its_plain_words() {
     let ws = scratch("r9");
-    write(&ws, SRC, "");
+    write(&ws, SRC, "policy { ..std.policy }\n");
     let r = qz(&ws, &["check"]);
     assert_eq!(r.exit, 3, "{r:?}");
     assert!(r.stderr.contains("0 `use` lines"), "{r:?}");
@@ -500,4 +500,179 @@ fn e14_a_missing_carry_is_one_diagnostic_with_a_fix() {
         .find(|l| l.starts_with("  = fix: "))
         .unwrap_or_else(|| panic!("no fix line: {r:?}"));
     assert!(fix.contains("version control"), "{r:?}");
+}
+
+// ---- slice 3 close-out (ticket ~RKT54G3) ----
+
+/// The `blinky.qz` lines a test removes or rewrites.
+const FPU: &str = "    fpu: save_in_isr(false),\n";
+const ROOT: &str = "supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }";
+const POLICY_WAIVERS: &str = "waivers: 1 }";
+
+/// 20.4: `fpu` is required on every core with an FPU whatever the program computes; the part's
+/// `runtime_default` states one for the G474. A missing `fpu:` was defaulted silently, exit 0.
+/// It is `Q34401 runtime_entry_missing` naming `fpu`, from `check` and `build`, and no file.
+#[test]
+fn closeout_a_missing_fpu_entry_is_q34401() {
+    let ws = scratch("fpu");
+    edit(&ws, SRC, FPU, "");
+    for verb in ["check", "build"] {
+        let r = qz(&ws, &[verb]);
+        assert_eq!(r.exit, 1, "{verb}: {r:?}");
+        assert_eq!(
+            heads(&r),
+            vec!["Q34401 runtime_entry_missing"],
+            "{verb}: {r:?}"
+        );
+        assert!(r.stdout.contains("`fpu`"), "{verb}: names the entry: {r:?}");
+        assert!(
+            r.stdout.contains("save_in_isr"),
+            "{verb}: says what to write: {r:?}"
+        );
+    }
+    assert!(!ws.join(OUT).exists(), "a refused build wrote");
+}
+
+/// An empty program was refused as "not built", exit 3, as if it might be valid. It decides
+/// nothing: `Q07216 decision_startup_identity_missing` (stage 0, the first open decision), exit
+/// 1, with a note naming the `use` line a program starts with.
+#[test]
+fn closeout_an_empty_program_is_a_coded_error() {
+    let ws = scratch("empty");
+    write(&ws, SRC, "");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(
+        heads(&r),
+        vec!["Q07216 decision_startup_identity_missing"],
+        "{r:?}"
+    );
+    assert!(r.stdout.contains("blinky/blinky.qz:1:1"), "{r:?}");
+    assert!(r.stdout.contains("board_netlist as board;"), "{r:?}");
+    assert!(!r.stderr.contains("not built"), "{r:?}");
+}
+
+/// With no supervision root the generated panic path, which resets by the watchdog it stops
+/// kicking (29.5.5), waits forever: `panic: reset_system` and a budget timer built an image that
+/// hangs on the first overrun, exit 0. It is a plain refusal from `check` and `build` (N14-L429),
+/// naming `panic:` and the root to write; no file.
+#[test]
+fn closeout_a_panic_path_with_no_watchdog_is_refused() {
+    let ws = scratch("nowdt");
+    edit(&ws, SRC, ROOT, "");
+    edit(
+        &ws,
+        SRC,
+        POLICY_WAIVERS,
+        "supervision.watchdog: optional assumed(because: \"bench\", expires: \"2027-06-30\"), waivers: 2 }",
+    );
+    edit(
+        &ws,
+        SRC,
+        "panic: reset_after(blackbox)",
+        "panic: reset_system",
+    );
+    for verb in ["check", "build"] {
+        let r = qz(&ws, &[verb]);
+        assert_eq!(r.exit, 3, "{verb}: {r:?}");
+        assert!(r.stderr.contains("qz: not built: "), "{verb}: {r:?}");
+        assert!(r.stderr.contains("reset_system"), "{verb}: {r:?}");
+        assert!(r.stderr.contains("supervise root"), "{verb}: {r:?}");
+        assert!(!r.stderr.contains("tool defect"), "{verb}: {r:?}");
+    }
+    assert!(!ws.join(OUT).exists(), "a refused build wrote");
+}
+
+/// The `startup d` window of the root is not checked against `t_boot` (`Q34308` is not run); the
+/// build names `startup_time` among the checks not run whenever the root writes one (29.5.5).
+#[test]
+fn closeout_an_unchecked_startup_window_is_named() {
+    let ws = scratch("startup");
+    let r = qz(&ws, &["build"]);
+    assert_eq!(r.exit, 0, "{r:?}");
+    assert!(
+        r.stderr.lines().any(|l| l == "startup_time"),
+        "the window is named: {r:?}"
+    );
+}
+
+/// W1 (E2): a missing member manifest read as a missing `[package]` table. It names the absent
+/// file and prints the whole skeleton, the product names among it.
+#[test]
+fn closeout_w1_a_missing_member_manifest_names_the_file_and_its_skeleton() {
+    let ws = scratch("w1");
+    std::fs::remove_file(ws.join("blinky/lithos.toml")).expect("rm");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
+    assert!(r.stdout.contains("missing `lithos.toml`"), "{r:?}");
+    assert!(r.stdout.contains("does not exist"), "{r:?}");
+    for want in ["name = \"blinky\"", "version = ", "products = [", "`quartzite`"] {
+        assert!(r.stdout.contains(want), "{want}: {r:?}");
+    }
+}
+
+/// W4 (E6): a lone CR was "byte outside the lexical table". The note names `U+000D` and says it
+/// is a CR not followed by LF.
+#[test]
+fn closeout_w4_a_lone_cr_is_named() {
+    let ws = scratch("w4");
+    edit(&ws, SRC, "led.set(on);", "led.set(on);\r");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(heads(&r), vec!["R10101 lexical_invalid"], "{r:?}");
+    assert!(r.stdout.contains("U+000D"), "{r:?}");
+    assert!(r.stdout.contains("not followed by LF"), "{r:?}");
+}
+
+/// R8: `edition = "9.9"` was accepted. Toolchain 0.1.x accepts edition `"0.1"` only; another is
+/// `M00113 toolchain_mismatch` printing the manifest's edition and the accepted set (10.2,
+/// N14-L382), at the value.
+#[test]
+fn closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113() {
+    let ws = scratch("r8");
+    edit(&ws, "lithos.toml", "edition = \"0.1\"", "edition = \"9.9\"");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(heads(&r), vec!["M00113 toolchain_mismatch"], "{r:?}");
+    assert!(r.stdout.contains("lithos.toml:"), "{r:?}");
+    assert!(r.stdout.contains("`9.9`"), "{r:?}");
+    assert!(r.stdout.contains("`0.1`"), "{r:?}");
+}
+
+/// O2: `--format` written twice was accepted, last wins; `--format=json` was refused with every
+/// flag listed. The first is `M00104` naming the flag; the second's fix is `--format json`.
+#[test]
+fn closeout_o2_format_twice_and_the_equals_form() {
+    let ws = scratch("o2");
+    let r = qz(&ws, &["check", "--format", "json", "--format", "text"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert!(r.all().contains("M00104"), "{r:?}");
+    assert!(r.all().contains("twice"), "{r:?}");
+    let r = qz(&ws, &["check", "--format=json"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert!(r.all().contains("`--format json`"), "{r:?}");
+}
+
+/// O3: `--workspace` at no directory said "missing `[workspace]`". The note says the directory
+/// does not exist.
+#[test]
+fn closeout_o3_a_workspace_flag_at_no_directory_says_so() {
+    let ws = scratch("o3");
+    let gone = ws.join("no_such_dir");
+    let r = qz(&ws, &["check", "--workspace", gone.to_str().expect("utf-8")]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert!(r.stdout.contains("M00125"), "{r:?}");
+    assert!(r.stdout.contains("does not exist"), "{r:?}");
+}
+
+/// O4: `Q88001 placement_no_region` printed no span. It spans the `runtime` block.
+#[test]
+fn closeout_o4_a_placement_with_no_region_has_a_span() {
+    let ws = scratch("o4");
+    edit(&ws, SRC, "sram1[0x7000..0x8000]", "sram1[0x7000..0x7000]");
+    let r = qz(&ws, &["build"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(heads(&r), vec!["Q88001 placement_no_region"], "{r:?}");
+    assert!(r.stdout.contains("--> blinky/blinky.qz:"), "{r:?}");
 }
