@@ -9,6 +9,18 @@ use crate::calc::d;
 use crate::expr::{Expr, Func, Node, Sym, cmp_expr};
 use crate::{Fuel, SymError};
 
+/// The dimensionless unit `1`: a numeral of an expression, and a point or axis band built by
+/// this crate, carry no unit (bands carry a runtime dimension since ~4DZ5DDC, lithos 4.4).
+pub(crate) fn one() -> &'static regolith_units::Unit {
+    static ONE: std::sync::OnceLock<regolith_units::Unit> = std::sync::OnceLock::new();
+    ONE.get_or_init(|| {
+        regolith_units::UnitTable::core()
+            .expect("core unit table")
+            .parse_unit("1")
+            .expect("unit 1")
+    })
+}
+
 /// Evaluate `e` as a band, each symbol read from `env`; every node spends one unit of `fuel`.
 ///
 /// # Errors
@@ -66,7 +78,7 @@ fn eval_node(
     let mut eval_band =
         |x: &Expr, env: &[(Sym, Band<()>)], fuel: &mut Fuel| eval_memo(x, env, fuel, memo);
     Ok(match e.node() {
-        Node::Num(x) => Band::exact(x.clone()),
+        Node::Num(x) => Band::exact(x.clone(), one()),
         Node::Var(v) => env
             .iter()
             .find(|(s, _)| s.same(v))
@@ -75,7 +87,7 @@ fn eval_node(
         Node::Add(ts) => {
             let mut acc = eval_band(&ts[0], env, fuel)?;
             for t in &ts[1..] {
-                acc = acc.add(&eval_band(t, env, fuel)?);
+                acc = acc.add(&eval_band(t, env, fuel)?).map_err(dom)?;
             }
             acc
         }
@@ -84,10 +96,12 @@ fn eval_node(
             for t in &ts[1..] {
                 let b = eval_band(t, env, fuel)?;
                 let w = b.wc();
-                acc = if w.lo() == w.hi() && b.remainder().is_zero() {
+                // a dimensionless exact factor scales; anything else multiplies (and the
+                // product carries the product dimension)
+                acc = if w.lo() == w.hi() && b.remainder().is_zero() && b.dim().is_dimensionless() {
                     acc.scale(&b.nominal())
                 } else {
-                    acc.mul::<(), ()>(&b)
+                    acc.mul::<(), ()>(&b).map_err(dom)?
                 };
             }
             acc
@@ -116,7 +130,7 @@ fn eval_node(
 }
 
 #[allow(clippy::needless_pass_by_value)]
-fn dom(e: regolith_uncertain::BandError) -> SymError {
+pub(crate) fn dom(e: regolith_uncertain::BandError) -> SymError {
     SymError::Domain(format!("{e:?}"))
 }
 

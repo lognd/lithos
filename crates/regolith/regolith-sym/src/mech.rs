@@ -3,7 +3,7 @@
 use regolith_uncertain::{Band, SourceBox};
 
 use crate::calc::{Condition, cancel, d, subst};
-use crate::eval::eval_band;
+use crate::eval::{eval_band, one};
 use crate::expr::{Expr, Sym, product, sum};
 use crate::{Fuel, SymError};
 
@@ -242,7 +242,7 @@ pub fn legendre(l: &Lagrangian, over: &SourceBox, fuel: Fuel) -> Result<Hamilton
         let Some((id, iv)) = axis_of(over, &s) else {
             return Err(SymError::Unproved("singular_hessian"));
         };
-        env.push((s, Band::<()>::authored(id.clone(), iv)));
+        env.push((s, Band::<()>::authored(id.clone(), iv, one())));
     }
     let w = eval_band(&dm, &env, &mut fuel)
         .map_err(|e| match e {
