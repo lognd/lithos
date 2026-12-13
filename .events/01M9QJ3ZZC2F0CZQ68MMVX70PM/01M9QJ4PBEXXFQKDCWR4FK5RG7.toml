@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/MVX70PM; scope: docs/spec/DECISIONS.md, docs/spec/quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md, docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md, docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md, conformance/quartzite/_fixtures/g4/**, conformance/quartzite/_fixtures/sensor_board_b/**, crates/quartzite/quartzite-front/src/**, crates/quartzite/quartzite-front/tests/freeze.rs, conformance/quartzite/_toolchain/e2e/blinky/**, crates/regolith/regolith-carry/tests/seal_fixtures.rs, conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart.draft; ttl 7200s"
+at = "2026-12-13T11:20:39Z"
+actor = "logandapp"
+rev = 1
