@@ -2,7 +2,8 @@
 id = "01M9PB6A9JGB6PSMH9BCD8NADN"
 title = "regolith-num fast limb division; regolith-units public Dim mul/div (IC-UNITS)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
