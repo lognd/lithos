@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T15:05:16Z"
+digest = "2dd0d7977c58fba61503424f33aa043270e81d32201b08122c51af9a4b011c4f"
+exit_code = 0
+head = "a9c711d83488f401646cca1f68aa3de0c65d7ff8"
+passed = true
+provider = "command"
+ref = "grimble check --only CLAIM,SYS015 --fail-on error"
+size = 30709104
+status = "measured"
+uri = "dir:.git/frob/artifacts/2dd0d7977c58fba61503424f33aa043270e81d32201b08122c51af9a4b011c4f"
+at = "2026-12-13T15:05:16Z"
+actor = "logandapp"
+rev = 1

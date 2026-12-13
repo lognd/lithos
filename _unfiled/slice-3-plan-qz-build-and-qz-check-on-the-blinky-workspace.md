@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T14:50:15Z"
-updated = "2026-12-13T15:05:15Z"
+updated = "2026-12-13T15:05:16Z"
 scope = ["docs/notes/**", "design/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the plan, when grimble check runs, then the models hold the slice 3 nodes, flows, steps and vmodel rows and the gate exits 0"
-bound = false
+bound = true
 +++
 
 Plan only, no code, no spec edit, no conformance file. Slice 3 toward quartzite + cuprite 0.1: the qz binary (check, build) over the example Blinky workspace.
