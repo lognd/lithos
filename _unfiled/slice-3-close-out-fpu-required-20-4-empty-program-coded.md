@@ -2,7 +2,8 @@
 id = "01M9RB0WFWTPC3NCCPMRKT54G3"
 title = "Slice 3 close-out: fpu required (20.4), empty program coded, startup window and reset_system with no watchdog, cheap WP-R remainders, workspace gates green"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 5
 reporter = "logandapp"
