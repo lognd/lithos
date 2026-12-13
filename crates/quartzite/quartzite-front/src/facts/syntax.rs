@@ -5,7 +5,7 @@
 use regolith_diag::{Code, Diagnostic, Span};
 use regolith_syntax::{LineIndex, Token, TokenKind, lex};
 
-use crate::types::{FrontDefect, FrontFailure};
+use crate::types::{FrontDefect, FrontFailure, Refusal};
 
 /// The profile heads of 16.1b outside the slice subset (slice 2 plan 3.2): refused by name.
 const REFUSED_HEADS: &[&str] = &["group", "mode", "bus", "channel", "erratum"];
@@ -166,8 +166,9 @@ pub(crate) fn code(text: &str) -> Code {
 pub(crate) enum ParseError {
     /// A token the form does not allow, with its offset.
     Unexpected(u32, String),
-    /// A form outside the slice subset, by name.
-    Unsupported(String),
+    /// A form outside the slice subset: the offset of its first token, the form as written and
+    /// what is not read, in plain words.
+    Unsupported(u32, String, String),
     /// A lexical error at the offset.
     Lexical(u32),
 }
@@ -202,8 +203,12 @@ pub(crate) fn parse_file(path: &str, bytes: &[u8]) -> Result<Parsed, FrontFailur
             lines,
             forms,
         }),
-        Err(ParseError::Unsupported(name)) => {
-            Err(FrontFailure::Defect(FrontDefect::Unsupported(name)))
+        Err(ParseError::Unsupported(at, form, what)) => {
+            Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(Refusal {
+                form,
+                span: span_of(path, &lines, at),
+                what,
+            })))
         }
         Err(ParseError::Unexpected(at, what)) => {
             let d = Diagnostic::new(code("R10201"))
@@ -249,6 +254,13 @@ impl P<'_, '_> {
     }
 
     fn unexpected<T>(&self) -> R<T> {
+        // A token the lexer refused is `R10101 lexical_invalid` wherever the parser meets it.
+        if matches!(
+            self.peek_at(0),
+            Some((TokenKind::Error | TokenKind::BadNumber | TokenKind::Unknown, _))
+        ) {
+            return Err(ParseError::Lexical(self.at()));
+        }
         let what = self
             .peek_at(0)
             .map_or_else(|| "end of file".to_owned(), |(_, s)| s.to_owned());
@@ -297,9 +309,17 @@ impl P<'_, '_> {
     }
 
     fn form(&mut self) -> R<Form> {
+        let start = self.at();
         let head = self.word()?;
+        let refused = |head: String| {
+            let what = format!(
+                "the fact form `{head}`; this toolchain reads entries, `addrspace`, `region`, \
+                 `peripheral`, `register`, `sequence` and `search`"
+            );
+            Err(ParseError::Unsupported(start, head, what))
+        };
         if REFUSED_HEADS.contains(&head.as_str()) {
-            return Err(ParseError::Unsupported(head));
+            return refused(head);
         }
         let named = matches!(self.peek_at(0), Some((TokenKind::Word, _)));
         match head.as_str() {
@@ -359,7 +379,7 @@ impl P<'_, '_> {
                     Ok(Form::Entry { key: head, val })
                 } else if named {
                     // A head word this subset does not know (`clock`, `cache`, `pin`, ..).
-                    Err(ParseError::Unsupported(head))
+                    refused(head)
                 } else {
                     self.unexpected()
                 }
@@ -434,9 +454,13 @@ impl P<'_, '_> {
         self.expect("{")?;
         let mut steps = Vec::new();
         while !self.eat("}") {
+            let at = self.at();
             let block = self.word()?;
             if block != "steps" {
-                return Err(ParseError::Unsupported(format!("sequence block `{block}`")));
+                let what = format!(
+                    "the sequence block `{block}`; this toolchain reads `steps {{ .. }}` only"
+                );
+                return Err(ParseError::Unsupported(at, block, what));
             }
             self.expect("{")?;
             while !self.eat("}") {
