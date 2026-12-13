@@ -13,8 +13,16 @@
 //!   `access` line: a load prints as `volatile`, a store as `mmio1` (the image cannot tell the class,
 //!   so a case whose trace has a `volatile` store or an `mmio1` load outside memory is
 //!   interpreter-only), in the space [`SPACE`];
-//! - `wfi` is `intrinsic wait`; `udf` ends `trap #<r0>`; an exhausted scripted load ends
+//! - `wfi` is `intrinsic wait` and counts as a `wait` of LI8 (the world's [`InterpWorld::wait`]
+//!   ends the run `end idle`); `udf` ends `trap #<r0>`; an exhausted scripted load ends
 //!   `script_end`; `cpsid_i` and `cpsie_i` (no `mask_*` shape yet) are `unsupported`.
+//!
+//! Entry runs (LI9; decisions N14-Q242, N14-Q243): an [`Emu`] keeps the image's memory from one run
+//! to the next. [`Emu::run_reset`] starts as the architecture resets; [`Emu::run_entry`] starts at a
+//! function's `fn_addr` value on the RAM earlier runs left, with the stack pointer at the top of the
+//! `stack` extent and the link register holding [`ENTRY_RETURN`], and ends `end ret` when control is
+//! transferred to that value. No register, flag or stacked word is carried between runs. This is no
+//! model of exception entry: nothing is stacked, no priority is compared, no pending bit is read.
 
 use std::collections::BTreeMap;
 
@@ -32,6 +40,10 @@ pub const ADDR_BITS: u8 = 32;
 
 /// Instructions executed before the run ends `step_limit` (no corpus case reaches it).
 pub const STEP_LIMIT: u64 = 1_000_000;
+
+/// The Thumb architecture profile's `entry_return` value (29.5.1 LI5, decision N14-Q243): the link
+/// register of an entry run, a value no function address has. UNVERIFIED against the Arm manual.
+pub const ENTRY_RETURN: u32 = 0xffff_fff9;
 
 const PT_LOAD: u32 = 1;
 const PF_X: u32 = 1;
@@ -55,7 +67,21 @@ struct Segment {
     exec: bool,
 }
 
-/// The emulated machine.
+/// A linked image on the emulator: its memory, kept between runs (LI9).
+#[derive(Debug, Clone)]
+pub struct Emu {
+    mem: BTreeMap<u64, u8>,
+    /// Address ranges (lo, hi) that are memory, not scripted.
+    owned: Vec<(u64, u64)>,
+    exec: Vec<(u64, u64)>,
+    /// The address of the `vectors` segment (the first program header, 29.5.7 Image form).
+    vec_at: u64,
+    /// The top of the `stack` extent.
+    stack_hi: u64,
+    space: Symbol,
+}
+
+/// The emulated machine of one run.
 #[allow(clippy::struct_excessive_bools)] // the four condition flags
 struct Machine<'w> {
     r: [u32; 16],
@@ -63,10 +89,7 @@ struct Machine<'w> {
     z: bool,
     c: bool,
     v: bool,
-    mem: BTreeMap<u64, u8>,
-    /// Address ranges (lo, hi) that are memory, not scripted.
-    owned: Vec<(u64, u64)>,
-    exec: Vec<(u64, u64)>,
+    emu: &'w mut Emu,
     events: Vec<TraceEvent>,
     world: &'w mut dyn InterpWorld,
     space: Symbol,
@@ -137,14 +160,15 @@ fn op(i: &McInstr, name: &str) -> Result<u32, InterpError> {
 
 impl Machine<'_> {
     fn is_owned(&self, addr: u64, bytes: u64) -> bool {
-        self.owned
+        self.emu
+            .owned
             .iter()
             .any(|&(lo, hi)| lo <= addr && addr + bytes <= hi)
     }
 
     fn read_mem(&self, addr: u64, bytes: u64) -> u32 {
         (0..bytes).fold(0_u32, |acc, i| {
-            acc | (u32::from(self.mem.get(&(addr + i)).copied().unwrap_or(0)) << (8 * i))
+            acc | (u32::from(self.emu.mem.get(&(addr + i)).copied().unwrap_or(0)) << (8 * i))
         })
     }
 
@@ -180,7 +204,8 @@ impl Machine<'_> {
         let a = u64::from(addr);
         if self.is_owned(a, u64::from(bytes)) {
             for i in 0..bytes {
-                self.mem
+                self.emu
+                    .mem
                     .insert(a + u64::from(i), value.to_le_bytes()[usize::from(i)]);
             }
             return;
@@ -248,7 +273,7 @@ impl Machine<'_> {
 fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
     let pc = m.r[15];
     let a = u64::from(pc);
-    if !m.exec.iter().any(|&(lo, hi)| lo <= a && a + 2 <= hi) {
+    if !m.emu.exec.iter().any(|&(lo, hi)| lo <= a && a + 2 <= hi) {
         return Err(malformed("pc outside every executable segment").into());
     }
     #[allow(clippy::cast_possible_truncation)]
@@ -427,7 +452,13 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
             m.r[14] = next | 1;
             new_pc = t & !1;
         }
-        "wfi" => m.events.push(TraceEvent::Wait),
+        "wfi" => {
+            // LI8: a `wait` like the interpreter's; the world may end the run idle after it.
+            m.events.push(TraceEvent::Wait);
+            if !m.world.wait() {
+                return Err(Stop::End(TraceEnd::Idle));
+            }
+        }
         "udf" => return Err(Stop::End(TraceEnd::Trap(m.r[0]))),
         "cpsid_i" | "cpsie_i" => {
             return Err(InterpError::Unsupported("cpsid/cpsie: no mask_* shape yet").into());
@@ -438,7 +469,124 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
     Ok(())
 }
 
-/// Run a linked image from reset (Thumb: SP and PC from the first two words of `vectors`).
+impl Emu {
+    /// The image's memory: the bytes of every `PT_LOAD` segment and the RAM extents of `map`.
+    ///
+    /// # Errors
+    /// [`InterpError::MalformedCase`] when the bytes are no ELF image of 29.5.7.
+    pub fn new(elf: &[u8], map: &AddressMap) -> Result<Emu, InterpError> {
+        let (segs, mem) = parse_elf(elf)?;
+        let vec_at = segs[0].addr;
+        let mut owned: Vec<(u64, u64)> = segs.iter().map(|s| (s.addr, s.addr + s.memsz)).collect();
+        owned.extend(map.extents.values().map(|e| (e.lo, e.hi)));
+        owned.push((map.stack.lo, map.stack.hi));
+        let exec = segs
+            .iter()
+            .filter(|s| s.exec)
+            .map(|s| (s.addr, s.addr + s.memsz))
+            .collect();
+        Ok(Emu {
+            mem,
+            owned,
+            exec,
+            vec_at,
+            stack_hi: map.stack.hi,
+            space: Symbol::new(SPACE),
+        })
+    }
+
+    /// The 32-bit word at index `k` of the `vectors` section (word 0 is the stack pointer word, word
+    /// 1 the reset slot): a handler's `fn_addr` value, or 0 for an unbound slot.
+    pub fn vector(&self, k: u64) -> u32 {
+        let at = self.vec_at + 4 * k;
+        (0..4).fold(0_u32, |acc, i| {
+            acc | (u32::from(self.mem.get(&(at + i)).copied().unwrap_or(0)) << (8 * i))
+        })
+    }
+
+    /// A run from reset (Thumb: SP and PC from the first two words of `vectors`).
+    ///
+    /// # Errors
+    /// As [`run_image`].
+    pub fn run_reset(
+        &mut self,
+        world: &mut dyn InterpWorld,
+        table: &McTable,
+    ) -> Result<LirTrace, InterpError> {
+        let sp = self.vector(0) & !3;
+        let pc = self.vector(1) & !1;
+        self.run(sp, pc, u32::MAX, world, table)
+    }
+
+    /// An entry run of LI9: from `fn_addr` (bit 0 is the Thumb bit), on the memory earlier runs left,
+    /// SP at the top of the `stack` extent, LR [`ENTRY_RETURN`]; `end ret` when control reaches it.
+    ///
+    /// # Errors
+    /// As [`run_image`]; `MalformedCase` when `fn_addr` is zero (an unbound vector slot).
+    pub fn run_entry(
+        &mut self,
+        fn_addr: u64,
+        world: &mut dyn InterpWorld,
+        table: &McTable,
+    ) -> Result<LirTrace, InterpError> {
+        let pc = u32::try_from(fn_addr).map_err(|_| malformed("fn_addr is not 32 bits wide"))?;
+        if pc == 0 {
+            return Err(malformed(
+                "an entry run of a zero word (an unbound vector slot)",
+            ));
+        }
+        let sp = u32::try_from(self.stack_hi).map_err(|_| malformed("stack is not 32 bits"))?;
+        self.run(sp & !3, pc & !1, ENTRY_RETURN, world, table)
+    }
+
+    fn run(
+        &mut self,
+        sp: u32,
+        pc: u32,
+        lr: u32,
+        world: &mut dyn InterpWorld,
+        table: &McTable,
+    ) -> Result<LirTrace, InterpError> {
+        let space = self.space.clone();
+        let mut m = Machine {
+            r: [0; 16],
+            n: false,
+            z: false,
+            c: false,
+            v: false,
+            emu: self,
+            events: Vec::new(),
+            world,
+            space,
+        };
+        m.r[13] = sp;
+        m.r[15] = pc;
+        m.r[14] = lr;
+        let ret_to = ENTRY_RETURN & !1;
+        let mut steps = 0_u64;
+        let end = loop {
+            if lr == ENTRY_RETURN && m.r[15] == ret_to {
+                break TraceEnd::Ret(None);
+            }
+            if steps == STEP_LIMIT {
+                break TraceEnd::StepLimit;
+            }
+            steps += 1;
+            match step(&mut m, table) {
+                Ok(()) => {}
+                Err(Stop::End(e)) => break e,
+                Err(Stop::Err(e)) => return Err(e),
+            }
+        };
+        Ok(LirTrace {
+            events: m.events,
+            end,
+        })
+    }
+}
+
+/// Run a linked image from reset on a fresh [`Emu`] (Thumb: SP and PC from the first two words of
+/// `vectors`).
 ///
 /// # Errors
 /// [`InterpError::Unsupported`] on an instruction row it has no semantics for;
@@ -449,46 +597,5 @@ pub fn run_image(
     world: &mut dyn InterpWorld,
     table: &McTable,
 ) -> Result<LirTrace, InterpError> {
-    let (segs, mem) = parse_elf(elf)?;
-    let vec_at = segs[0].addr;
-    let mut owned: Vec<(u64, u64)> = segs.iter().map(|s| (s.addr, s.addr + s.memsz)).collect();
-    owned.extend(map.extents.values().map(|e| (e.lo, e.hi)));
-    owned.push((map.stack.lo, map.stack.hi));
-    let exec = segs
-        .iter()
-        .filter(|s| s.exec)
-        .map(|s| (s.addr, s.addr + s.memsz))
-        .collect();
-    let mut m = Machine {
-        r: [0; 16],
-        n: false,
-        z: false,
-        c: false,
-        v: false,
-        mem,
-        owned,
-        exec,
-        events: Vec::new(),
-        world,
-        space: Symbol::new(SPACE),
-    };
-    m.r[13] = m.read_mem(vec_at, 4) & !3;
-    m.r[15] = m.read_mem(vec_at + 4, 4) & !1;
-    m.r[14] = u32::MAX;
-    let mut steps = 0_u64;
-    let end = loop {
-        if steps == STEP_LIMIT {
-            break TraceEnd::StepLimit;
-        }
-        steps += 1;
-        match step(&mut m, table) {
-            Ok(()) => {}
-            Err(Stop::End(e)) => break e,
-            Err(Stop::Err(e)) => return Err(e),
-        }
-    };
-    Ok(LirTrace {
-        events: m.events,
-        end,
-    })
+    Emu::new(elf, map)?.run_reset(world, table)
 }

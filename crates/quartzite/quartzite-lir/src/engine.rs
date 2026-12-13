@@ -7,26 +7,91 @@ use regolith_diag::Symbol;
 
 use crate::cfg::Cfg;
 use crate::interp::{
-    AccessClass, FactRow, InterpError, InterpRun, InterpWorld, LirTrace, LirValue, RamMode,
-    SectionKind, TraceEnd, TraceEvent,
+    AccessClass, AddressMap, FactRow, InterpError, InterpRun, InterpWorld, LirTrace, LirValue,
+    RamMode, SectionKind, TraceEnd, TraceEvent,
 };
 use crate::unit::{
     ArithOp, BoundKind, DataKind, DivOp, IcmpPred, Init, IntMode, LirData, LirFn, LirUnit,
     MemClass, Op, Param, ShiftBitOp, Target, Terminator, UnaryOp, Value,
 };
+use crate::verify::VerifiedBuild;
 use crate::verify::{LkEnd, LkSym, is_float, lk_parts, ty_bits};
 
-/// Run the interpreter.
+/// The memory of one build under one address map (LI9; decision N14-Q243): the bytes of every item
+/// and extent, kept from one run to the next. Nothing else is carried between runs: no value, no mask
+/// state, no pending state and no slot.
+#[derive(Debug, Clone)]
+pub struct LirMemory {
+    /// The address map the memory was laid out under; a run on another map is a malformed case.
+    map: AddressMap,
+    /// The unit names of the build, in order; a run of another build is a malformed case.
+    units: Vec<Symbol>,
+    /// The RAM mode the memory started in (LI6): in `Reset` an unwritten RAM byte stays unwritten.
+    ram: RamMode,
+    areas: Vec<Area>,
+    bytes: HashMap<(Symbol, u64), u8>,
+    load_bytes: HashMap<u64, u8>,
+    /// A defect found while laying the memory out (a symbol the map does not hold); reported by the
+    /// first run as a malformed case.
+    defect: Option<String>,
+}
+
+impl LirMemory {
+    /// The memory of `build` under `map`, every item and extent laid out as LI6 says for `ram`.
+    pub fn new(build: &VerifiedBuild<'_>, map: &AddressMap, ram: RamMode) -> LirMemory {
+        let units = build.units();
+        let mut m = LirMemory {
+            map: map.clone(),
+            units: units.iter().map(|u| u.name.clone()).collect(),
+            ram,
+            areas: Vec::new(),
+            bytes: HashMap::new(),
+            load_bytes: HashMap::new(),
+            defect: None,
+        };
+        if let Err(e) = lay_out(&mut m, units) {
+            m.defect = Some(match e {
+                InterpError::MalformedCase(s) => s,
+                InterpError::Unsupported(s) => s.to_owned(),
+            });
+        }
+        m
+    }
+}
+
+/// Run the interpreter on a fresh memory (LI1 to LI8).
 pub(crate) fn run(
     run: &InterpRun<'_>,
+    world: &mut dyn InterpWorld,
+) -> Result<LirTrace, InterpError> {
+    let mut mem = LirMemory::new(run.build, run.map, run.ram);
+    run_in(run, &mut mem, world)
+}
+
+/// Run the interpreter on the memory earlier runs left (LI9). `run.ram` is not read.
+pub(crate) fn run_in(
+    run: &InterpRun<'_>,
+    mem: &mut LirMemory,
     world: &mut dyn InterpWorld,
 ) -> Result<LirTrace, InterpError> {
     let units = run.build.units();
     if units.iter().any(holds_float) {
         return Err(InterpError::Unsupported("float"));
     }
-    let mut m = Machine::new(run, units, world)?;
-    let end = m.go()?;
+    if let Some(d) = &mem.defect {
+        return malformed(d.clone());
+    }
+    if &mem.map != run.map {
+        return malformed("the run's address map is not the map of its memory (LI9)");
+    }
+    if mem.units.len() != units.len() || mem.units.iter().zip(units).any(|(a, u)| *a != u.name) {
+        return malformed("the run's build is not the build of its memory (LI9)");
+    }
+    let mut m = Machine::new(run, units, world, mem);
+    let end = m.go();
+    // LI9: no slot outlives its run, whatever the end.
+    m.drop_live_slots();
+    let end = end?;
     Ok(LirTrace {
         events: m.events,
         end,
@@ -147,14 +212,126 @@ struct Frame {
     loops: HashMap<usize, u64>,
 }
 
+/// The address value of a symbol (LI1): the address map, or a linker-defined extent.
+fn sym_addr(map: &AddressMap, sym: &Symbol) -> Result<u64, InterpError> {
+    if let Some(a) = map.symbols.get(sym) {
+        return Ok(*a);
+    }
+    let v = match lk_parts(sym) {
+        Some(LkSym::StackLo) => Some(map.stack.lo),
+        Some(LkSym::StackHi) => Some(map.stack.hi),
+        Some(LkSym::Extent {
+            region,
+            kind,
+            which,
+        }) => map.extents.get(&(region, kind)).and_then(|e| match which {
+            LkEnd::Lo => Some(e.lo),
+            LkEnd::Hi => Some(e.hi),
+            LkEnd::Load => e.load,
+        }),
+        None => None,
+    };
+    v.map_or_else(
+        || malformed(format!("`@{sym}` is not in the address map")),
+        Ok,
+    )
+}
+
+/// The initial bytes of an item.
+fn initial_bytes(map: &AddressMap, u: &LirUnit, d: &LirData) -> Result<Vec<u8>, InterpError> {
+    let bits = u
+        .spaces
+        .iter()
+        .find(|s| s.name == d.space)
+        .map_or(32, |s| u32::from(s.bits));
+    let mut out = Vec::new();
+    for i in &d.init {
+        match i {
+            Init::Bytes(b) => out.extend_from_slice(b),
+            Init::Zero(n) => {
+                let n = usize::try_from(*n).or_else(|_| malformed("item too large"))?;
+                out.resize(out.len() + n, 0);
+            }
+            Init::Addr { sym, offset } => {
+                let v = sym_addr(map, sym)?.wrapping_add(*offset) & mask(bits);
+                out.extend_from_slice(&v.to_le_bytes()[..(bits / 8) as usize]);
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// LI6: the items of the build at their addresses, the linker-defined extents, the load images.
+fn lay_out(m: &mut LirMemory, units: &[LirUnit]) -> Result<(), InterpError> {
+    let reset = m.ram == RamMode::Reset;
+    let mut data_items: Vec<(u64, Vec<u8>)> = Vec::new();
+    for u in units {
+        for d in &u.data {
+            let Some(&lo) = m.map.symbols.get(&d.sym) else {
+                continue;
+            };
+            let init = initial_bytes(&m.map, u, d)?;
+            let hi = lo + init.len() as u64;
+            let ram = d.kind != DataKind::Rodata;
+            m.areas.push(Area {
+                space: Some(d.space.clone()),
+                lo,
+                hi,
+                kind: AreaKind::Item { writable: ram, ram },
+            });
+            if d.kind == DataKind::Data {
+                data_items.push((lo, init.clone()));
+            }
+            if !(reset && ram) {
+                for (k, b) in init.iter().enumerate() {
+                    m.bytes.insert((d.space.clone(), lo + k as u64), *b);
+                }
+            }
+        }
+    }
+    for ((_, kind), e) in &m.map.extents {
+        let ram = matches!(
+            kind,
+            SectionKind::Data | SectionKind::Bss | SectionKind::Noinit
+        );
+        m.areas.push(Area {
+            space: None,
+            lo: e.lo,
+            hi: e.hi,
+            kind: AreaKind::Extent { ram },
+        });
+        if let (SectionKind::Data, Some(load)) = (kind, e.load) {
+            let len = e.hi.saturating_sub(e.lo);
+            m.areas.push(Area {
+                space: None,
+                lo: load,
+                hi: load + len,
+                kind: AreaKind::LoadImage,
+            });
+            for k in 0..len {
+                m.load_bytes.insert(load + k, 0);
+            }
+            for (lo, init) in &data_items {
+                if (e.lo..e.hi).contains(lo) {
+                    for (k, b) in init.iter().enumerate() {
+                        let at = lo - e.lo + k as u64;
+                        if at < len {
+                            m.load_bytes.insert(load + at, *b);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 struct Machine<'r, 'a> {
     run: &'r InterpRun<'a>,
     world: &'r mut dyn InterpWorld,
+    mem: &'r mut LirMemory,
     fns: Vec<FnInfo<'a>>,
     by_name: HashMap<&'a Symbol, usize>,
-    areas: Vec<Area>,
-    bytes: HashMap<(Symbol, u64), u8>,
-    load_bytes: HashMap<u64, u8>,
     stack_space: HashMap<usize, Symbol>,
     frames: Vec<Frame>,
     sp: u64,
@@ -168,7 +345,8 @@ impl<'r, 'a> Machine<'r, 'a> {
         run: &'r InterpRun<'a>,
         units: &'a [LirUnit],
         world: &'r mut dyn InterpWorld,
-    ) -> Result<Machine<'r, 'a>, InterpError> {
+        mem: &'r mut LirMemory,
+    ) -> Machine<'r, 'a> {
         let mut fns = Vec::new();
         let mut by_name = HashMap::new();
         let mut stack_space = HashMap::new();
@@ -200,138 +378,38 @@ impl<'r, 'a> Machine<'r, 'a> {
                 });
             }
         }
-        let mut m = Machine {
+        Machine {
             run,
             world,
+            mem,
             fns,
             by_name,
-            areas: Vec::new(),
-            bytes: HashMap::new(),
-            load_bytes: HashMap::new(),
             stack_space,
             frames: Vec::new(),
             sp: run.map.stack.hi,
             mask_level: 0,
             events: Vec::new(),
             steps: 0,
-        };
-        m.lay_out(units)?;
-        Ok(m)
+        }
     }
 
-    /// The address value of a symbol (LI1): the address map, or a linker-defined extent.
+    /// The address value of a symbol (LI1).
     fn sym_addr(&self, sym: &Symbol) -> Result<u64, InterpError> {
-        if let Some(a) = self.run.map.symbols.get(sym) {
-            return Ok(*a);
-        }
-        let map = self.run.map;
-        let v = match lk_parts(sym) {
-            Some(LkSym::StackLo) => Some(map.stack.lo),
-            Some(LkSym::StackHi) => Some(map.stack.hi),
-            Some(LkSym::Extent {
-                region,
-                kind,
-                which,
-            }) => map.extents.get(&(region, kind)).and_then(|e| match which {
-                LkEnd::Lo => Some(e.lo),
-                LkEnd::Hi => Some(e.hi),
-                LkEnd::Load => e.load,
-            }),
-            None => None,
-        };
-        v.map_or_else(
-            || malformed(format!("`@{sym}` is not in the address map")),
-            Ok,
-        )
+        sym_addr(self.run.map, sym)
     }
 
-    /// The initial bytes of an item.
-    fn initial_bytes(&self, u: &LirUnit, d: &LirData) -> Result<Vec<u8>, InterpError> {
-        let bits = u
-            .spaces
-            .iter()
-            .find(|s| s.name == d.space)
-            .map_or(32, |s| u32::from(s.bits));
-        let mut out = Vec::new();
-        for i in &d.init {
-            match i {
-                Init::Bytes(b) => out.extend_from_slice(b),
-                Init::Zero(n) => {
-                    let n = usize::try_from(*n).or_else(|_| malformed("item too large"))?;
-                    out.resize(out.len() + n, 0);
-                }
-                Init::Addr { sym, offset } => {
-                    let v = self.sym_addr(sym)?.wrapping_add(*offset) & mask(bits);
-                    out.extend_from_slice(&v.to_le_bytes()[..(bits / 8) as usize]);
-                }
-            }
-        }
-        Ok(out)
-    }
-
-    /// LI6: the items of the build at their addresses, the linker-defined extents, the load images.
-    fn lay_out(&mut self, units: &'a [LirUnit]) -> Result<(), InterpError> {
-        let reset = self.run.ram == RamMode::Reset;
-        let mut data_items: Vec<(u64, Vec<u8>)> = Vec::new();
-        for u in units {
-            for d in &u.data {
-                let Some(&lo) = self.run.map.symbols.get(&d.sym) else {
-                    continue;
-                };
-                let init = self.initial_bytes(u, d)?;
-                let hi = lo + init.len() as u64;
-                let ram = d.kind != DataKind::Rodata;
-                self.areas.push(Area {
-                    space: Some(d.space.clone()),
-                    lo,
-                    hi,
-                    kind: AreaKind::Item { writable: ram, ram },
-                });
-                if d.kind == DataKind::Data {
-                    data_items.push((lo, init.clone()));
-                }
-                if !(reset && ram) {
-                    for (k, b) in init.iter().enumerate() {
-                        self.bytes.insert((d.space.clone(), lo + k as u64), *b);
+    /// Forget the bytes of every slot still live (LI9: no slot outlives its run).
+    fn drop_live_slots(&mut self) {
+        let frames = std::mem::take(&mut self.frames);
+        for fr in &frames {
+            if let Some(space) = self.stack_space.get(&fr.func) {
+                for (lo, hi) in fr.slots.values() {
+                    for a in *lo..*hi {
+                        self.mem.bytes.remove(&(space.clone(), a));
                     }
                 }
             }
         }
-        for ((_, kind), e) in &self.run.map.extents {
-            let ram = matches!(
-                kind,
-                SectionKind::Data | SectionKind::Bss | SectionKind::Noinit
-            );
-            self.areas.push(Area {
-                space: None,
-                lo: e.lo,
-                hi: e.hi,
-                kind: AreaKind::Extent { ram },
-            });
-            if let (SectionKind::Data, Some(load)) = (kind, e.load) {
-                let len = e.hi.saturating_sub(e.lo);
-                self.areas.push(Area {
-                    space: None,
-                    lo: load,
-                    hi: load + len,
-                    kind: AreaKind::LoadImage,
-                });
-                for k in 0..len {
-                    self.load_bytes.insert(load + k, 0);
-                }
-                for (lo, init) in &data_items {
-                    if (e.lo..e.hi).contains(lo) {
-                        for (k, b) in init.iter().enumerate() {
-                            let at = lo - e.lo + k as u64;
-                            if at < len {
-                                self.load_bytes.insert(load + at, *b);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Ok(())
     }
 
     fn info(&self, func: usize) -> &FnInfo<'a> {
@@ -400,7 +478,7 @@ impl<'r, 'a> Machine<'r, 'a> {
         if let Some(space) = self.stack_space.get(&func).cloned() {
             for (lo, hi) in slots.values() {
                 for a in *lo..*hi {
-                    self.bytes.remove(&(space.clone(), a));
+                    self.mem.bytes.remove(&(space.clone(), a));
                 }
             }
         }
@@ -608,8 +686,13 @@ impl<'r, 'a> Machine<'r, 'a> {
                 self.advance()
             }
             Op::Wait => {
+                // LI8: the wait is an event like every other; the world may then end the run idle.
                 self.events.push(TraceEvent::Wait);
-                self.advance()
+                if self.world.wait() {
+                    self.advance()
+                } else {
+                    Step::End(TraceEnd::Idle)
+                }
             }
             Op::Barrier => {
                 self.events.push(TraceEvent::Barrier);
@@ -660,6 +743,7 @@ impl<'r, 'a> Machine<'r, 'a> {
         for (addr, bytes) in &answer.writes {
             let hi = addr + bytes.len() as u64;
             let space = self
+                .mem
                 .areas
                 .iter()
                 .find(|a| matches!(a.kind, AreaKind::Item { .. }) && a.lo <= *addr && hi <= a.hi)
@@ -674,7 +758,7 @@ impl<'r, 'a> Machine<'r, 'a> {
                     Ok,
                 )?;
             for (k, b) in bytes.iter().enumerate() {
-                self.bytes.insert((space.clone(), addr + k as u64), *b);
+                self.mem.bytes.insert((space.clone(), addr + k as u64), *b);
             }
         }
         match (res, answer.result) {
@@ -703,7 +787,8 @@ impl<'r, 'a> Machine<'r, 'a> {
     /// The area a `plain` access may use (LI6), or `None`.
     fn plain_area(&self, func: usize, space: &Symbol, lo: u64, hi: u64) -> Option<AreaKind> {
         let startup = self.info(func).unit.name.as_str() == "startup";
-        self.areas
+        self.mem
+            .areas
             .iter()
             .filter(|a| a.holds(space, lo, hi))
             .find(|a| startup || matches!(a.kind, AreaKind::Item { .. }))
@@ -712,7 +797,8 @@ impl<'r, 'a> Machine<'r, 'a> {
 
     /// The item holding `[lo, hi)` in `space`, for a `volatile` access.
     fn item_area(&self, space: &Symbol, lo: u64, hi: u64) -> Option<AreaKind> {
-        self.areas
+        self.mem
+            .areas
             .iter()
             .find(|a| matches!(a.kind, AreaKind::Item { .. }) && a.holds(space, lo, hi))
             .map(|a| a.kind)
@@ -730,9 +816,9 @@ impl<'r, 'a> Machine<'r, 'a> {
         let mut v = 0u64;
         for (k, a) in (lo..hi).enumerate() {
             let b = if image {
-                self.load_bytes.get(&a).copied()
+                self.mem.load_bytes.get(&a).copied()
             } else {
-                self.bytes.get(&(space.clone(), a)).copied()
+                self.mem.bytes.get(&(space.clone(), a)).copied()
             };
             let b = match b {
                 Some(b) => b,
@@ -749,8 +835,8 @@ impl<'r, 'a> Machine<'r, 'a> {
 
     /// In a `reset` run, an unwritten byte of a `data`, `bss` or `noinit` item or extent.
     fn unwritten_ram(&self, space: &Symbol, a: u64) -> bool {
-        self.run.ram == RamMode::Reset
-            && self.areas.iter().any(|ar| {
+        self.mem.ram == RamMode::Reset
+            && self.mem.areas.iter().any(|ar| {
                 ar.holds(space, a, a + 1)
                     && matches!(
                         ar.kind,
@@ -763,7 +849,7 @@ impl<'r, 'a> Machine<'r, 'a> {
         for k in 0..u64::from(w / 8) {
             #[allow(clippy::cast_possible_truncation)] // one byte of v
             let b = (v >> (8 * k)) as u8;
-            self.bytes.insert((space.clone(), lo + k), b);
+            self.mem.bytes.insert((space.clone(), lo + k), b);
         }
     }
 
@@ -933,7 +1019,7 @@ impl<'r, 'a> Machine<'r, 'a> {
         if let Some(space) = self.stack_space.get(&fr.func).cloned() {
             for (lo, hi) in fr.slots.values() {
                 for a in *lo..*hi {
-                    self.bytes.remove(&(space.clone(), a));
+                    self.mem.bytes.remove(&(space.clone(), a));
                 }
             }
         }

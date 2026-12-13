@@ -1,0 +1,45 @@
+lir 1
+unit app context main
+space mem bits 32
+data @counter mem data default align 4 = 2a000000
+data @flags mem bss default align 4 = zero 4
+fn @early() -> void {
+b0():
+    v0: i32 = addr @flags
+    v1: i32 = load mem plain v0
+    v2: i32 = iconst 1207960596
+    store mem mmio1 v2, v1
+    ret
+}
+fn @main() -> void noreturn {
+b0():
+    v0: i32 = addr @counter
+    v1: i32 = load mem plain v0
+    v2: i32 = iconst 1207960596
+    store mem mmio1 v2, v1
+    v3: i32 = addr @flags
+    v4: i32 = load mem plain v3
+    store mem mmio1 v2, v4
+    jump b1()
+b1():
+    v5: i32 = iconst 1207960592
+    v6: i32 = load mem volatile v5
+    jump b1()
+}
+bound @main b1 unbounded
+span @early b0.0 early.qz:2:5
+span @early b0.1 early.qz:2:5
+span @early b0.2 early.qz:3:5
+span @early b0.3 early.qz:3:5
+span @early b0.4 early.qz:4:1
+span @main b0.0 app.qz:4:5
+span @main b0.1 app.qz:4:5
+span @main b0.2 app.qz:4:5
+span @main b0.3 app.qz:4:5
+span @main b0.4 app.qz:5:5
+span @main b0.5 app.qz:5:5
+span @main b0.6 app.qz:5:5
+span @main b0.7 app.qz:6:5
+span @main b1.0 app.qz:7:9
+span @main b1.1 app.qz:7:9
+span @main b1.2 app.qz:6:5

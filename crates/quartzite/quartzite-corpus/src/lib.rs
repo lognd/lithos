@@ -52,8 +52,12 @@ pub enum CaseKind {
     LirRefuse,
     /// `interp/<name>/`: `units/*.lir`, `build.toml`, `case.toml`, `trace.txt`.
     Interp,
-    /// `e2e/<name>/`: an `interp` case plus `regions.toml`.
+    /// `e2e/<name>/`: an `interp` case plus `regions.toml` (hand-written units). A directory of `e2e/`
+    /// that holds a `source.toml` is no case of this kind.
     E2e,
+    /// `e2e/<name>/` built from source (decision N14-Q243): `source.toml`, `case.toml`, `trace.txt`
+    /// (once accepted) and no `units/`, `build.toml` or `regions.toml`.
+    E2eSource,
     /// `link/<name>/`: `objs/*.obj.json`, `regions.toml`, `expect.toml`.
     Link,
 }
@@ -66,7 +70,7 @@ impl CaseKind {
             CaseKind::LirBuild => "lir/build",
             CaseKind::LirRefuse => "lir/refuse",
             CaseKind::Interp => "interp",
-            CaseKind::E2e => "e2e",
+            CaseKind::E2e | CaseKind::E2eSource => "e2e",
             CaseKind::Link => "link",
         }
     }
@@ -120,6 +124,12 @@ pub fn cases(kind: CaseKind) -> Vec<Case> {
                 "corpus: {} is not a case directory",
                 path.display()
             );
+            let from_source = path.join("source.toml").exists();
+            if (kind == CaseKind::E2e && from_source)
+                || (kind == CaseKind::E2eSource && !from_source)
+            {
+                continue;
+            }
             out.push(Case {
                 kind,
                 name: file_name,
@@ -210,6 +220,22 @@ pub struct ForeignScript {
     pub writes: Vec<WriteHex>,
 }
 
+/// One `[[then]]` row of `case.toml`: an entry run of LI9, or `times` of them in a row (decision
+/// N14-Q243).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ThenRow {
+    /// `entry`: a function `() -> void` of the build. Exactly one of `entry` and `vector` is present.
+    pub entry: Option<String>,
+    /// `vector`: the word index (from 0, word 0 is the stack pointer word) of the `vectors` item.
+    pub vector: Option<u64>,
+    /// `times`, default 1, at least 1.
+    pub times: u64,
+    /// `script`: the scripted loads of each of the `times` runs.
+    pub script: Vec<String>,
+    /// `waits` (LI8), default 0: the run states no `waits`.
+    pub waits: u64,
+}
+
 /// `case.toml` (every address and value a hex string as in the trace text).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CaseToml {
@@ -227,6 +253,24 @@ pub struct CaseToml {
     pub map: MapToml,
     /// `[[foreign]]`.
     pub foreign: Vec<ForeignScript>,
+    /// `waits` of the first run (LI8, decision N14-Q242); default 0: the run states none.
+    pub waits: u64,
+    /// `[[then]]`: the entry runs after the first run, in order (LI9).
+    pub then: Vec<ThenRow>,
+}
+
+/// `source.toml` of a from-source `e2e` case (29.5.7; decision N14-Q243): what `qz::build_program`
+/// is given. Every path is relative to the repository root, as written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceToml {
+    /// `program`: the member name.
+    pub program: String,
+    /// `sources`: the `.qz` files.
+    pub sources: Vec<String>,
+    /// `carries`: the `.lart` carries.
+    pub carries: Vec<String>,
+    /// `facts`: the fact files (`.qzp`, `.qzf`).
+    pub facts: Vec<String>,
 }
 
 /// One `[[region]]` of `regions.toml`.
@@ -345,6 +389,26 @@ impl<'a> Reader<'a> {
         let v = self.req(key)?;
         v.as_table()
             .ok_or_else(|| format!("{}.{key}: not a table", self.what))
+    }
+
+    fn opt_count(&mut self, key: &'static str, default: u64) -> Result<u64, String> {
+        match self.get(key) {
+            None => Ok(default),
+            Some(v) => v
+                .as_integer()
+                .and_then(|n| u64::try_from(n).ok())
+                .ok_or_else(|| format!("{}.{key}: not a non-negative integer", self.what)),
+        }
+    }
+
+    fn opt_table(&mut self, key: &'static str) -> Result<Option<&'a Table>, String> {
+        match self.get(key) {
+            None => Ok(None),
+            Some(v) => v
+                .as_table()
+                .map(Some)
+                .ok_or_else(|| format!("{}.{key}: not a table", self.what)),
+        }
     }
 
     fn opt_tables(&mut self, key: &'static str) -> Result<Vec<&'a Table>, String> {
@@ -597,9 +661,18 @@ pub fn read_case(case_dir: &Path) -> Result<CaseToml, String> {
         }
         _ => return Err(format!("{what}: map.stack is not [lo, hi]")),
     };
-    let symbols = string_map(mr.table("symbols")?, &format!("{what}: map.symbols"), true)?;
-    let extents = extent_map(mr.table("extents")?, &format!("{what}: map.extents"))?;
+    // A from-source case states only the rows a test compares (29.5.7): `symbols` and `extents` may
+    // be absent, which is the empty table.
+    let symbols = match mr.opt_table("symbols")? {
+        Some(t) => string_map(t, &format!("{what}: map.symbols"), true)?,
+        None => BTreeMap::new(),
+    };
+    let extents = match mr.opt_table("extents")? {
+        Some(t) => extent_map(t, &format!("{what}: map.extents"))?,
+        None => BTreeMap::new(),
+    };
     mr.done()?;
+    let waits = r.opt_count("waits", 0)?;
     let mut foreign = Vec::new();
     for (i, ft) in r.opt_tables("foreign")?.into_iter().enumerate() {
         let fw = format!("{what}: foreign[{i}]");
@@ -627,6 +700,7 @@ pub fn read_case(case_dir: &Path) -> Result<CaseToml, String> {
             writes,
         });
     }
+    let then = read_then_rows(r.opt_tables("then")?, &what)?;
     r.done()?;
     Ok(CaseToml {
         entry,
@@ -640,7 +714,111 @@ pub fn read_case(case_dir: &Path) -> Result<CaseToml, String> {
             extents,
         },
         foreign,
+        waits,
+        then,
     })
+}
+
+/// The `[[then]]` rows of `case.toml`.
+fn read_then_rows(tables: Vec<&Table>, what: &str) -> Result<Vec<ThenRow>, String> {
+    let mut then = Vec::new();
+    for (i, tt) in tables.into_iter().enumerate() {
+        let tw = format!("{what}: then[{i}]");
+        let mut tr = Reader::new(tw.clone(), tt);
+        let entry = tr.opt_string("entry")?;
+        let vector = match tr.get("vector") {
+            None => None,
+            Some(v) => Some(
+                v.as_integer()
+                    .and_then(|n| u64::try_from(n).ok())
+                    .ok_or_else(|| format!("{tw}.vector: not a non-negative integer"))?,
+            ),
+        };
+        let times = tr.opt_count("times", 1)?;
+        let script = tr.opt_strings("script")?;
+        let waits = tr.opt_count("waits", 0)?;
+        tr.done()?;
+        if entry.is_some() == vector.is_some() {
+            return Err(format!("{tw}: exactly one of `entry` and `vector`"));
+        }
+        if times == 0 {
+            return Err(format!("{tw}: times is at least 1"));
+        }
+        for (j, s) in script.iter().enumerate() {
+            check_hex(s, &format!("{tw}.script[{j}]"))?;
+        }
+        then.push(ThenRow {
+            entry,
+            vector,
+            times,
+            script,
+            waits,
+        });
+    }
+    Ok(then)
+}
+
+/// `source.toml` of a from-source `e2e` case. Such a case has no `units/`, `build.toml` or
+/// `regions.toml` (29.5.7); each is refused here, as is an empty `program`, `sources` or `facts`, and
+/// a path that is not relative to the repository root with `/` separators (absolute, a drive, a `\`,
+/// an empty, `.` or `..` component).
+///
+/// # Errors
+/// A message when the file is missing or malformed, or the case holds a hand-written-build file.
+pub fn read_source(case_dir: &Path) -> Result<SourceToml, String> {
+    let path = case_dir.join("source.toml");
+    let t = read_toml(&path)?;
+    let what = path.display().to_string();
+    for f in ["units", "build.toml", "regions.toml"] {
+        if case_dir.join(f).exists() {
+            return Err(format!(
+                "{}: a from-source case holds no `{f}`",
+                case_dir.display()
+            ));
+        }
+    }
+    let mut r = Reader::new(what.clone(), &t);
+    let program = r.string("program")?;
+    let sources = r.strings("sources")?;
+    let carries = r.opt_strings("carries")?;
+    let facts = r.strings("facts")?;
+    r.done()?;
+    if program.is_empty() {
+        return Err(format!("{what}: empty program"));
+    }
+    for (key, list) in [("sources", &sources), ("facts", &facts)] {
+        if list.is_empty() {
+            return Err(format!("{what}: `{key}` is empty"));
+        }
+    }
+    for (key, list) in [
+        ("sources", &sources),
+        ("carries", &carries),
+        ("facts", &facts),
+    ] {
+        for p in list {
+            let bad = p.starts_with('/')
+                || p.contains('\\')
+                || p.contains(':')
+                || p.split('/').any(|c| c.is_empty() || c == "." || c == "..");
+            if bad {
+                return Err(format!(
+                    "{what}: {key} path `{p}` is not relative to the repository root"
+                ));
+            }
+        }
+    }
+    Ok(SourceToml {
+        program,
+        sources,
+        carries,
+        facts,
+    })
+}
+
+/// The repository root, against which the paths of a [`SourceToml`] are read.
+pub fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
 /// `trace.txt` of an `interp` or `e2e` case, as bytes.
@@ -931,6 +1109,10 @@ mod tests {
         }
         for c in cases(CaseKind::E2e) {
             read_regions(&c.path).unwrap();
+        }
+        for c in cases(CaseKind::E2eSource) {
+            read_source(&c.path).unwrap();
+            read_case(&c.path).unwrap();
         }
         for c in cases(CaseKind::Link) {
             read_objs(&c.path).unwrap();
