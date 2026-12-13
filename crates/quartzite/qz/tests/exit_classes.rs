@@ -34,7 +34,10 @@ fn an_internal_failure_is_a_tool_defect_exit_3() {
         lines[1],
         "  = note: a defect or a limit of this toolchain, not an error in the workspace"
     );
-    assert!(!err.contains("panicked at"), "the default hook is silenced: {err}");
+    assert!(
+        !err.contains("panicked at"),
+        "the default hook is silenced: {err}"
+    );
     assert_eq!(out, "check: 0 error, 0 report; exit 3\n");
 
     let (out, _, exit) = qz_panicking(&["build", "--format", "json"]);

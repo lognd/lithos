@@ -1,9 +1,26 @@
-//! `qz` (crate `qz`, layer L6): the quartzite compiler binary (`check`, `build`, `test`, `flash`).
+//! `qz` (crate `qz`, layer L6): the quartzite compiler binary.
 //!
-//! Specified by lithos 14.1 (tasks T21, T22, T23). Toolchain 0.1. No verb is implemented yet, so every
-//! invocation exits 3 (tool defect class, lithos 10.1) without output instead of pretending to
-//! work.
+//! Specified by lithos 14.1 (tasks T21, T22, T23) and 10.1 (Per-compiler surface). Slice 3 builds
+//! `check`, `build` and `--version` (`docs/notes/slice3_plan.md` section 3.1); every other verb
+//! and flag of the 10.1 grammar is refused by name as a tool defect, exit class 3. All of the
+//! work is [`qz::run`]; this file prints its bytes and exits with its class.
+
+use std::io::Write;
 
 fn main() -> std::process::ExitCode {
-    std::process::ExitCode::from(3)
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    let r = qz::run(&argv, &cwd);
+    let mut exit = r.exit.code();
+    let printed = std::io::stdout()
+        .lock()
+        .write_all(&r.stdout)
+        .and_then(|()| std::io::stdout().lock().flush());
+    let _ = std::io::stderr().lock().write_all(&r.stderr);
+    if let Err(e) = printed {
+        // Lithos 10.1 (N14-L427): an output the host will not write is class 2.
+        let _ = writeln!(std::io::stderr().lock(), "qz: io: <stdout>: {e}");
+        exit = exit.max(2);
+    }
+    std::process::ExitCode::from(u8::try_from(exit).unwrap_or(3))
 }

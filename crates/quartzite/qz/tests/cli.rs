@@ -133,7 +133,9 @@ fn json_diags(r: &Run) -> Vec<serde_json::Value> {
         .lines()
         .map(|l| serde_json::from_str(l).unwrap_or_else(|e| panic!("`{l}`: {e}; {r:?}")))
         .collect();
-    let (last, diags) = lines.split_last().unwrap_or_else(|| panic!("no line: {r:?}"));
+    let (last, diags) = lines
+        .split_last()
+        .unwrap_or_else(|| panic!("no line: {r:?}"));
     assert_eq!(last["summary"], true, "the last line is the summary: {r:?}");
     assert_eq!(
         last["exit"].as_i64(),
@@ -141,6 +143,10 @@ fn json_diags(r: &Run) -> Vec<serde_json::Value> {
         "summary exit: {r:?}"
     );
     diags.to_vec()
+}
+
+fn refs(v: &[(String, Vec<u8>)]) -> Vec<File<'_>> {
+    v.iter().map(|(p, b)| File { path: p, bytes: b }).collect()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -161,6 +167,7 @@ struct Edit {
     variant: Option<&'static str>,
 }
 
+#[allow(clippy::too_many_lines)] // one row per first error
 fn first_errors() -> Vec<Edit> {
     let e = |id, file, old, new, code, at| Edit {
         id,
@@ -277,7 +284,14 @@ fn first_errors() -> Vec<Edit> {
             "R00800",
             Some((CARRY, None)),
         ),
-        e("E14", CARRY, "", None, "R26003", Some((SRC, Some("use cuprite:")))),
+        e(
+            "E14",
+            CARRY,
+            "",
+            None,
+            "R26003",
+            Some((SRC, Some("use cuprite:"))),
+        ),
     ]
 }
 
@@ -322,10 +336,15 @@ fn args_of<'a>(e: &Edit, verb: &'a str, format: &'a str) -> Vec<&'a str> {
 }
 
 fn verb_of(e: &Edit) -> &'static str {
-    if e.variant.is_some() { "build" } else { "check" }
+    if e.variant.is_some() {
+        "build"
+    } else {
+        "check"
+    }
 }
 
 /// Asserts D1, D2, D5 on the JSON stream of an edited run.
+#[allow(clippy::many_single_char_names)]
 fn assert_first_error(ws: &Path, e: &Edit, r: &Run) {
     let id = e.id;
     assert_eq!(r.exit, 1, "{id}: exit 1 (D5): {r:?}");
@@ -339,15 +358,25 @@ fn assert_first_error(ws: &Path, e: &Edit, r: &Run) {
     let mut on_line = false;
     for d in &ds {
         let code = d["code"].as_str().expect("code");
-        assert!(code_matches(code, e.code), "{id}: code {code}, want {}: {r:?}", e.code);
-        assert!(d["slug"].as_str().is_some_and(|s| !s.is_empty()), "{id}: slug");
+        assert!(
+            code_matches(code, e.code),
+            "{id}: code {code}, want {}: {r:?}",
+            e.code
+        );
+        assert!(
+            d["slug"].as_str().is_some_and(|s| !s.is_empty()),
+            "{id}: slug"
+        );
         match e.at {
             None => assert!(d["span"].is_null(), "{id}: span is null: {r:?}"),
             Some((file, needle)) => {
                 let s = &d["span"];
                 assert!(!s.is_null(), "{id}: a span (D1): {r:?}");
                 let f = s["file"].as_str().expect("file");
-                assert!(!f.contains('\\') && !f.contains(':'), "{id}: `{f}` is relative");
+                assert!(
+                    !f.contains('\\') && !f.contains(':'),
+                    "{id}: `{f}` is relative"
+                );
                 if id == "E14" && f != file {
                     continue;
                 }
@@ -395,9 +424,6 @@ fn qz_build_on_the_example_writes_the_image_of_row_49() {
         st.carries.iter().map(read).collect(),
         st.facts.iter().map(read).collect(),
     );
-    fn refs(v: &[(String, Vec<u8>)]) -> Vec<File<'_>> {
-        v.iter().map(|(p, b)| File { path: p, bytes: b }).collect()
-    }
     let (sr, kr, fr) = (refs(&s), refs(&k), refs(&f));
     let program = Symbol::new(st.program.as_str());
     let built = build_program(
@@ -413,10 +439,26 @@ fn qz_build_on_the_example_writes_the_image_of_row_49() {
     .unwrap_or_else(|e| panic!("build_program on e2e/blinky: {e}"));
     let want = artifacts(&built, &program, "@default");
     assert_eq!(want.len(), 3);
+    // The image is equal byte for byte; the text files name the source by its path, which is
+    // `blinky/blinky.qz` in the workspace and the corpus path in the case.
     for (rel, bytes) in &want {
         assert!(rel.starts_with(OUT), "{rel}");
         let got = std::fs::read(ws.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}; {r:?}"));
-        assert!(got == *bytes, "{rel}: bytes differ from build_program on e2e/blinky");
+        if Path::new(rel).extension().is_some_and(|x| x == "elf") {
+            assert!(
+                got == *bytes,
+                "{rel}: bytes differ from build_program on e2e/blinky"
+            );
+        } else {
+            let want = String::from_utf8(bytes.clone())
+                .expect("UTF-8")
+                .replace(st.sources[0].as_str(), SRC);
+            assert_eq!(
+                String::from_utf8(got).expect("UTF-8"),
+                want,
+                "{rel}: differs from build_program on e2e/blinky, the source path aside"
+            );
+        }
     }
     let written: Vec<String> = tree(&ws)
         .into_keys()
@@ -531,7 +573,10 @@ fn an_unsupported_form_exits_3_naming_the_form_and_its_line() {
     for verb in ["check", "build"] {
         let r = qz(&ws, &[verb, "--format", "json"]);
         assert_eq!(r.exit, 3, "{verb}: {r:?}");
-        assert!(json_diags(&r).is_empty(), "{verb}: no diagnostic object (N14-L426): {r:?}");
+        assert!(
+            json_diags(&r).is_empty(),
+            "{verb}: no diagnostic object (N14-L426): {r:?}"
+        );
         let first = r.stderr.lines().next().unwrap_or("");
         let place = format!("qz: tool defect: {SRC}:{line}:");
         assert!(first.starts_with(&place), "{verb}: `{place}` first: {r:?}");
@@ -578,7 +623,13 @@ fn text_and_json_report_the_same_diagnostics() {
         assert_eq!(j.exit, t.exit, "{}: exit", e.id);
         let heads: Vec<String> = json_diags(&j)
             .iter()
-            .map(|d| format!("{} {}", d["code"].as_str().unwrap(), d["slug"].as_str().unwrap()))
+            .map(|d| {
+                format!(
+                    "{} {}",
+                    d["code"].as_str().unwrap(),
+                    d["slug"].as_str().unwrap()
+                )
+            })
             .collect();
         let text_heads: Vec<&str> = t
             .stdout
@@ -631,9 +682,14 @@ fn no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date() {
         runs.push(qz(&w, &args_of(&e, verb_of(&e), "json")));
     }
     for r in &runs {
-        assert!(!r.stdout.contains('\\'), "a backslash: {r:?}");
+        // A JSON string escapes `"` as `\"`; any other backslash is a path separator.
+        let bare = r.stdout.replace("\\\"", "");
+        assert!(!bare.contains('\\'), "a backslash: {r:?}");
         assert!(!r.stdout.contains(&root), "the root: {r:?}");
-        assert!(!r.stdout.contains(":\\") && !r.stdout.contains(":/"), "a drive: {r:?}");
+        assert!(
+            !r.stdout.contains(":\\") && !r.stdout.contains(":/"),
+            "a drive: {r:?}"
+        );
         let b = r.stdout.as_bytes();
         let date = b.windows(10).any(|w| {
             w[..4].iter().all(u8::is_ascii_digit)
@@ -666,5 +722,8 @@ fn a_build_from_a_member_directory_and_with_workspace_find_the_same_root() {
     let (ta, tb) = (pick(tree(&a)), pick(tree(&b)));
     assert_eq!(ta.len(), 3, "three files under {OUT}");
     assert!(ta == tb, "the same bytes");
-    assert!(!a.join("blinky/tests/derived").exists(), "written at the root");
+    assert!(
+        !a.join("blinky/tests/derived").exists(),
+        "written at the root"
+    );
 }

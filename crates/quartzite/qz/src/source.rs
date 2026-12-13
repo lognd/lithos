@@ -343,15 +343,162 @@ pub struct Graphed {
     pub unchecked: Vec<&'static str>,
 }
 
+/// The name of the check not run on the test-level items of a member's `tests/` files.
+const TEST_ITEMS: &str = "test_items";
+
+/// Whether a member source lies under a `tests/` directory: its test-level items add no image
+/// byte (decision N14-L420).
+fn is_test_source(path: &str) -> bool {
+    path.split('/').rev().skip(1).any(|c| c == "tests")
+}
+
+/// Stage 1 of a `tests/` source: it must lex and parse (`R101xx`, `R102xx`); its test-level
+/// items are not read, typed or run by this toolchain, and `test_items` is named as not checked.
+fn parse_test_source(src: &File<'_>) -> Result<(), ProgramFailure> {
+    use regolith_syntax::{Level, LineIndex, Product, parse};
+    let text = match std::str::from_utf8(src.bytes) {
+        Ok(t) => t,
+        Err(e) => {
+            let head = std::str::from_utf8(&src.bytes[..e.valid_up_to()]).unwrap_or_default();
+            let at = LineIndex::new(head).line_col(u32::try_from(head.len()).unwrap_or(u32::MAX));
+            return Err(ProgramFailure::User(vec![
+                Diagnostic::new(code("R10101"))
+                    .span(Span {
+                        file: src.path.to_owned(),
+                        line: at.line,
+                        col: at.col,
+                        end_line: at.line,
+                        end_col: at.col + 1,
+                    })
+                    .note(
+                        "a byte that is not UTF-8; delete it or save the file as UTF-8".to_owned(),
+                    ),
+            ]));
+        }
+    };
+    let p = parse(text, Some(Product::Quartzite));
+    let index = LineIndex::new(text);
+    let errors: Vec<Diagnostic> = p
+        .diagnostics
+        .iter()
+        .filter(|d| d.level() == Level::Error)
+        .map(|d| d.to_diag(src.path, &index))
+        .collect();
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(ProgramFailure::User(errors))
+    }
+}
+
+/// Check 4 of lithos 2.4.6 on a carry read by hand (decision N14-L418): a stored hash that does
+/// not match the content is `R26004 carry_hand_edited`, at the `self_hash:` line of the carry.
+fn hand_edited(file: &File<'_>, carry: &regolith_carry::Carry) -> Result<(), ProgramFailure> {
+    let i = regolith_carry::integrity(carry);
+    if i == regolith_carry::Integrity::Intact {
+        return Ok(());
+    }
+    let line = String::from_utf8_lossy(file.bytes)
+        .lines()
+        .position(|l| l.starts_with("self_hash:"))
+        .map_or(1, |k| k + 1);
+    let line = u32::try_from(line).unwrap_or(1);
+    let subject = carry.subject().to_owned();
+    Err(ProgramFailure::User(vec![
+        Diagnostic::new(code("R26004"))
+            .arg("subject", subject.clone())
+            .witness("subject", subject)
+            .reason(if i == regolith_carry::Integrity::Malformed {
+                "malformed"
+            } else {
+                "self_hash"
+            })
+            .span(Span {
+                file: file.path.to_owned(),
+                line,
+                col: 1,
+                end_line: line,
+                end_col: 10,
+            }),
+    ]))
+}
+
+/// Stages 0 to 3, shared by [`check_program_graph`] and [`build_program`]: the program sources
+/// (a `tests/` source is parsed only), the facts, the carry, the board, the checked program and
+/// its context graph, and whether a `tests/` source was set aside.
+fn front_half<'a>(
+    input: &ProgramInput<'a>,
+) -> Result<
+    (
+        FactDb,
+        quartzite_front::Board,
+        Checked,
+        quartzite_mid::Graph,
+        bool,
+    ),
+    ProgramFailure,
+> {
+    let (tests, program): (Vec<File<'a>>, Vec<File<'a>>) =
+        input.sources.iter().partition(|f| is_test_source(f.path));
+    let facts = compile_facts(input.facts)?;
+    let [carry_file] = input.carries else {
+        return Err(front_unsupported(format!(
+            "a program of {} carries",
+            input.carries.len()
+        )));
+    };
+    let carry = regolith_carry::parse(carry_file.bytes, KindRegistry::builtin(), &[PROFILE_V1])
+        .map_err(|e| ProgramFailure::User(vec![e.to_diag()]))?;
+    hand_edited(carry_file, &carry)?;
+    let [source] = program.as_slice() else {
+        return Err(front_unsupported(format!(
+            "a program of {} source files outside `tests/`",
+            program.len()
+        )));
+    };
+    let alias = use_alias(source)?;
+    let board = bind_board(&alias, &carry, &facts)?;
+    let checked = check_program(input.program, &program, &board, &facts)?;
+    for t in &tests {
+        parse_test_source(t)?;
+    }
+    let graph = context_graph(&checked, &board, &facts)?;
+    Ok((facts, board, checked, graph, !tests.is_empty()))
+}
+
+/// The graph's unchecked names, and `test_items` when a `tests/` source was set aside.
+fn unchecked_of(graph: &quartzite_mid::Graph, tests: bool) -> Vec<&'static str> {
+    let mut u = graph.unchecked().to_vec();
+    if tests && !u.contains(&TEST_ITEMS) {
+        u.push(TEST_ITEMS);
+    }
+    u
+}
+
 /// Stages 0 to 3: [`build_program`] cut after `context_graph` (`qz check`; decision N14-L428).
-/// Writes nothing and lowers nothing.
+/// Writes nothing and lowers nothing. A source under `tests/` is parsed and set aside
+/// (N14-L420), and `test_items` is named as not checked.
 ///
 /// # Errors
 /// The first stage that fails, as a [`ProgramFailure`] (never `Build`).
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/cli.rs::qz_check_on_the_example_exits_0_and_writes_no_file
 pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramFailure> {
-    let _ = input;
-    todo!("WP-Q3")
+    let (_, _, _, graph, tests) = front_half(input)?;
+    Ok(Graphed {
+        ledger_line: graph.ledger_line(),
+        taken: taken_of(&graph),
+        unchecked: unchecked_of(&graph, tests),
+    })
+}
+
+/// Each taken resource with an MMIO extent, in ledger order.
+fn taken_of(graph: &quartzite_mid::Graph) -> Vec<(Symbol, u64, u64)> {
+    graph
+        .taken()
+        .iter()
+        .filter_map(|t| t.extent.map(|(lo, hi)| (t.resource.clone(), lo, hi)))
+        .collect()
 }
 
 /// `compile_facts`, parse and accept the carry, `bind_board`, `check_program`, `context_graph`,
@@ -374,25 +521,7 @@ pub fn build_program(
     backend: &dyn Backend,
     table: &McTable,
 ) -> Result<Built, ProgramFailure> {
-    let facts = compile_facts(input.facts)?;
-    let [carry_file] = input.carries else {
-        return Err(front_unsupported(format!(
-            "a program of {} carries",
-            input.carries.len()
-        )));
-    };
-    let carry = regolith_carry::parse(carry_file.bytes, KindRegistry::builtin(), &[PROFILE_V1])
-        .map_err(|e| ProgramFailure::User(vec![e.to_diag()]))?;
-    let [source] = input.sources else {
-        return Err(front_unsupported(format!(
-            "a program of {} source files",
-            input.sources.len()
-        )));
-    };
-    let alias = use_alias(source)?;
-    let board = bind_board(&alias, &carry, &facts)?;
-    let checked = check_program(input.program, input.sources, &board, &facts)?;
-    let graph = context_graph(&checked, &board, &facts)?;
+    let (facts, board, checked, graph, tests) = front_half(input)?;
     let lowered = lower(&checked, &graph, &board, &facts)?;
     let regions = region_table(&checked, &facts)?;
     let spec = startup_spec(&lowered.boot, &regions)?;
@@ -402,18 +531,13 @@ pub fn build_program(
     units.extend(lowered.units);
     let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
         .map_err(ProgramFailure::Build)?;
-    let taken = graph
-        .taken()
-        .iter()
-        .filter_map(|t| t.extent.map(|(lo, hi)| (t.resource.clone(), lo, hi)))
-        .collect();
     Ok(Built {
         units,
         foreign: lowered.foreign,
         regions,
         linked,
         ledger_line: graph.ledger_line(),
-        taken,
-        unchecked: graph.unchecked().to_vec(),
+        taken: taken_of(&graph),
+        unchecked: unchecked_of(&graph, tests),
     })
 }
