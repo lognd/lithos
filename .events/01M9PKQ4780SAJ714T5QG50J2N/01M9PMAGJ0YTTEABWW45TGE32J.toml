@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T02:39:44Z"
+digest = "07a967b51d5e2a4d1b56829ceb5dd06ee242ca5dad3c8a2b6a669671f4ab5a26"
+exit_code = 0
+head = "3639658bb461e16f443e85b4e331973379dec0ff"
+inline = """
+planned (no workspace package yet, not an error): regolith-elem regolith-lsp feldspar-net feldspar-cad feldspar-mech feldspar-fea feldspar-tol feldspar-alloc feldspar-media feldspar-trace feldspar-lti feldspar-linalg feldspar-sym feldspar-cfd galena hematite fluorite\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/layer_lint.py --model design/model.grmb"
+size = 281
+status = "measured"
+at = "2026-12-13T02:39:44Z"
+actor = "logandapp"
+rev = 1
