@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:01:13Z"
-updated = "2026-12-13T00:33:05Z"
+updated = "2026-12-13T00:40:30Z"
 scope = ["crates/regolith/regolith-sym/**"]
 
 [[acceptance]]
