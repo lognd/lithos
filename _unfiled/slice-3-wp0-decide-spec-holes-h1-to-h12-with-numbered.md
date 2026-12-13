@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T15:21:45Z"
-updated = "2026-12-13T15:27:26Z"
+updated = "2026-12-13T15:31:50Z"
 scope = ["docs/spec/**", "docs/spec_review/**"]
 
 [[acceptance]]
 text = "Given holes H1 to H12 of docs/notes/slice3_plan.md, when docs/spec/DECISIONS.md is read, then each has a numbered decision row applied in its section or is reported as an owner question"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the edited spec, when tools/gates.py runs on docs/spec, then no gate fails that passed on main"
