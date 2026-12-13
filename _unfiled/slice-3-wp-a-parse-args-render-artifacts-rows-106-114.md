@@ -2,7 +2,8 @@
 id = "01M9R39XMJCN1Q61PHK31JW9JM"
 title = "Slice 3 WP-A: parse_args, render, artifacts (rows 106-114)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
