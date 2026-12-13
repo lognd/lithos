@@ -1,6 +1,6 @@
 # The shared core and the lithos toolchain: a plain account
 
-Status: current <!-- frob:waive DOC007 -- ticket scope is this one file; link it from a languages index -->
+Status: current
 
 For the owner. What every lithos language shares (the regolith kernel and the shared syntax) and
 what the `lithos` toolchain does, written from the normative spec (docs/spec, edition 0.1), then a
