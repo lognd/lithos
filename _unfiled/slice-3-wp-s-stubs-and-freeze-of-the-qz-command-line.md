@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T15:57:55Z"
-updated = "2026-12-13T16:05:17Z"
+updated = "2026-12-13T16:05:39Z"
 scope = ["crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/quartzite/qz/src/**", "crates/quartzite/qz/Cargo.toml", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-mid/src/**", "Cargo.*", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the IC block, when 14.4 and DECISIONS.md are read, then the slice 3 additions are frozen with a numbered row and layer_lint and write_lint pass"
-bound = false
+bound = true
 +++
 
 WP-S of docs/notes/slice3_plan.md section 8.

@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T16:05:39Z"
+digest = "2925640b52bb06f33b7954487d0cdf162c777cee31c9cee3b9799ea2d7657e76"
+exit_code = 0
+head = "f07dab328fdf09a48f2dd723b8a7a7ab54ae5534"
+inline = """
+planned (no workspace package yet, not an error): regolith-elem regolith-solve regolith-lsp feldspar-net feldspar-cad feldspar-mech feldspar-fea feldspar-tol feldspar-alloc feldspar-media feldspar-trace feldspar-lti feldspar-linalg feldspar-sym feldspar-cfd galena hematite fluorite\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/layer_lint.py"
+size = 296
+status = "measured"
+at = "2026-12-13T16:05:39Z"
+actor = "logandapp"
+rev = 1
