@@ -1,0 +1,121 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:24:53Z"
+digest = "cfe52f3aa6f13538d0082bdda752eee6a28bd9f59f062c3f1981fc46acee7d08"
+exit_code = 0
+head = "bdc7c81ff6d4bcc51318c22b462d3183fe9d7165"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 18 tests
+test r00801_format_version_unsupported ... ok
+test r00803_kind_unregistered ... ok
+test r00802_header_order_invalid ... ok
+test r00808_producer_version_unpinned ... ok
+test r00806_enclosure_malformed ... ok
+test r00807_profile_version_unsupported ... ok
+test r00804_record_order_invalid ... ok
+test r00809_origin_fields_missing ... ok
+test r00811_status_invalid ... ok
+test inline_body_over_64_kib_is_refused ... ok
+test r00805_number_not_exact ... ok
+test r00812_claim_mode_invalid ... ok
+test r00810_signature_invalid ... ok
+test r26002_registry_mismatch ... ok
+test r00813_platform_scope_mismatch ... ok
+test the_base_fixture_is_accepted_and_round_trips ... ok
+test every_emitted_code_is_registered_with_its_slug ... ok
+test a_refusal_renders_as_a_registered_diagnostic ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 4 tests
+test refusal_codes_and_slugs ... ok
+test value_accessors ... ok
+test registry_rows ... ok
+test a_built_carry_round_trips_and_is_intact ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test lock_round_trip_under_mutation ... ok
+test carry_round_trip_under_mutation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+
+running 12 tests
+test request_hash_matches_the_composite_vector ... ok
+test computed_from_is_optional_at_parse ... ok
+test a_hand_edited_value_is_refused ... ok
+test a_header_edit_is_refused ... ok
+test an_edit_that_recomputes_self_hash_but_not_hash_is_refused ... ok
+test malformed_bytes_are_malformed ... ok
+test a_sealed_carry_is_intact ... ok
+test a_notes_edit_leaves_the_carry_intact ... ok
+test a_failed_carry_reports_r26007 ... ok
+test an_edited_hash_field_is_refused ... ok
+test freshness_fresh_stale_orphaned ... ok
+test a_locked_carry_at_another_hash_is_stale ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+test a_duplicate_row_fails_the_registry_build ... ok
+test roles_and_computed_from_rules ... ok
+test lookup_refusals ... ok
+test every_table_a_and_b_kind_has_a_row ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test empty_sections_print_as_headers_alone ... ok
+test m00101_malformed_lines ... ok
+test lock_hash_covers_locked_through_the_line_before_computed ... ok
+test m00108_conflict_markers ... ok
+test the_sample_round_trips ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test the_vector_text_prints_back_byte_for_byte ... ok
+test hash_with_two_unsorted_computed_from_matches ... ok
+test canonical_body_matches_the_vector_bytes ... ok
+test hash_with_empty_computed_from_matches ... ok
+test a_value_edit_moves_the_hash_and_a_notes_edit_does_not ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src\lib.rs (target\debug\deps\regolith_carry-5a54d78a9587b2f8.exe)
+     Running tests\accept.rs (target\debug\deps\accept-294c36102fedcf13.exe)
+     Running tests\api.rs (target\debug\deps\api-8480865724e88cd6.exe)
+     Running tests\fuzz.rs (target\debug\deps\fuzz-72dcc7349dc4eebe.exe)
+     Running tests\integrity.rs (target\debug\deps\integrity-b9d12c59677a7af4.exe)
+     Running tests\kinds.rs (target\debug\deps\kinds-012617a3fbd8b750.exe)
+     Running tests\lock.rs (target\debug\deps\lock-99f1938350ce1892.exe)
+     Running tests\vector_02.rs (target\debug\deps\vector_02-371b941ce2043aae.exe)
+   Doc-tests regolith_carry
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-carry --locked"
+size = 3990
+status = "measured"
+at = "2026-12-13T00:24:53Z"
+actor = "logandapp"
+rev = 1
