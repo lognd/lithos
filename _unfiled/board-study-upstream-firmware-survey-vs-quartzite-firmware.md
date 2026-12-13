@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:59:57Z"
-updated = "2026-12-13T03:00:07Z"
+updated = "2026-12-13T03:19:15Z"
 labels = ["creates:board_study/FIRMWARE.md"]
 scope = ["board_study/FIRMWARE.md"]
 +++
