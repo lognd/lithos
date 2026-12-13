@@ -1,0 +1,11 @@
+kind = "create"
+title = "regolith-sym: canonical Expr, d, subst, cancel, ad_forward, Euler-Lagrange, Hamilton, Legendre, first-order, linearize, fuel (T12, IC-SYM)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["crates/regolith/regolith-sym/**"]
+acceptance = ["cargo test -p regolith-sym passes: derivative rules, canonical form, R26339 dynamics_algebraic_loop, R26340 sym_fuel_exceeded unit exits, residual containment property on pendulum and cart-pole"]
+at = "2026-12-13T00:01:13Z"
+actor = "logandapp"
+rev = 1
