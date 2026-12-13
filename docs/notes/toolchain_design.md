@@ -1,4 +1,5 @@
 # Toolchain design r3: do we need our own build chain, and "our own LLVM"?
+Status: current
 
 Up: [docs index](../README.md). Owner direction, 2026-12-13: "I think we need our own tool chain from start to
 finish, including linking". Sections 0 to 7 are applied to the spec by ticket PK3D574
