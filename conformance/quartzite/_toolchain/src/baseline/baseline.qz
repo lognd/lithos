@@ -1,7 +1,8 @@
 // conformance/quartzite/_toolchain/src/baseline/baseline.qz, ticket ~MEQPQZ0 (slice 2 WP-D): the baseline image of
 // quartzite 20.0 for the from-source case e2e/baseline (29.5.7, N14-Q243; slice 2 plan section 7 Q, row 97).
-// `use`, `policy`, `runtime { stack, init, vectors, cache, idle, panic }`, `let cause` and no context: the board of
+// `use`, `policy`, `runtime { stack, init, vectors, cache, idle, fpu, panic }`, `let cause` and no context: the board of
 // Blinky. `cache:` is required on a part with a cache (20.4, N14-Q259); `none` leaves the ART off.
+// `fpu:` is required on a core with an FPU (20.4; ticket ~RKT54G3).
 use cuprite:sensor_board@b.board_netlist as board;
 policy { ..std.policy, startup.identity: unchecked assumed(because: "no identity check in toolchain slice 2", expires: "2027-06-30"), waivers: 1 }
 
@@ -11,6 +12,7 @@ runtime {
     vectors: board.image.app,
     cache: none,
     idle: wfi,
+    fpu: save_in_isr(false),
     panic: reset_after(blackbox),
 }
 let cause = board.reset_cause;

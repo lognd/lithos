@@ -156,6 +156,26 @@ fn release_refused() -> ArgFailure {
     ])
 }
 
+/// A flag written twice, or in the `--flag=value` form (finding O2 of ~04Y1TJR).
+fn flag_form<'a>(a: &'a str, seen: &mut Vec<&'a str>) -> Result<(), ArgFailure> {
+    if FLAGS.contains(&a) && seen.contains(&a) {
+        return Err(unresolved(
+            format!("`{a}` written twice"),
+            format!("write `{a}` once"),
+        ));
+    }
+    seen.push(a);
+    if let Some((flag, v)) = a.split_once('=')
+        && FLAGS.contains(&flag)
+    {
+        return Err(unresolved(
+            format!("`{a}` is no flag of `qz`"),
+            format!("write `{flag} {v}`"),
+        ));
+    }
+    Ok(())
+}
+
 /// The value after a flag, or the refusal for a flag without its value.
 fn value<'a>(
     it: &mut std::slice::Iter<'a, String>,
@@ -185,10 +205,12 @@ pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
     let mut version = false;
     let mut format = Format::Text;
     let mut workspace = None;
+    let mut seen: Vec<&str> = Vec::new();
     let mut it = argv.iter();
     while let Some(a) = it.next() {
         let a = a.as_str();
         if a.starts_with("--") {
+            flag_form(a, &mut seen)?;
             match a {
                 "--format" => {
                     format = match value(&mut it, a, "text|json")? {

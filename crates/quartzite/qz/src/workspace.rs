@@ -94,16 +94,18 @@ fn holds_workspace(bytes: &[u8]) -> bool {
 
 /// `M00125 manifest_incomplete` for no workspace in or above the start (N14-L424).
 fn no_workspace() -> LoadFailure {
-    LoadFailure::User(vec![
-        Diagnostic::new(code("M00125"))
-            .arg("file", MANIFEST)
-            .arg("key", "[workspace]")
-            .arg("line", "[workspace]")
-            .fixit(FixIt {
-                text: "run inside the workspace, or name it with `--workspace <dir>`".to_owned(),
-                replace: None,
-            }),
-    ])
+    LoadFailure::User(vec![no_workspace_diag()])
+}
+
+fn no_workspace_diag() -> Diagnostic {
+    Diagnostic::new(code("M00125"))
+        .arg("file", MANIFEST)
+        .arg("key", "[workspace]")
+        .arg("line", "[workspace]")
+        .fixit(FixIt {
+            text: "run inside the workspace, or name it with `--workspace <dir>`".to_owned(),
+            replace: None,
+        })
 }
 
 /// The root of the workspace: the nearest of `start` and its ancestors whose `lithos.toml` holds
@@ -117,6 +119,13 @@ fn no_workspace() -> LoadFailure {
 // frob:tests crates/quartzite/qz/tests/workspace.rs::no_workspace_above_is_refused_as_h9_decides
 pub fn find_root(start: &Path) -> Result<PathBuf, LoadFailure> {
     let start = std::path::absolute(start).unwrap_or_else(|_| start.to_path_buf());
+    if !start.is_dir() {
+        // `--workspace` at no directory (finding O3 of ~04Y1TJR).
+        return Err(LoadFailure::User(vec![no_workspace_diag().note(format!(
+            "the directory `{}` does not exist",
+            start.display()
+        ))]));
+    }
     for dir in start.ancestors() {
         if let Some(b) = read_opt(dir, MANIFEST)?
             && holds_workspace(&b)
@@ -233,6 +242,59 @@ fn member_span(text: &str, m: &str) -> Span {
     span_at(MANIFEST, 1, 1, 1)
 }
 
+/// `M00125 manifest_incomplete` for a listed member with no `lithos.toml`: it names the absent
+/// file and prints the whole skeleton, the product names among it (finding W1 of ~04Y1TJR).
+fn member_manifest_missing(dir: &str, at: Span) -> Diagnostic {
+    let name = dir.rsplit('/').next().unwrap_or(dir);
+    incomplete(
+        dir,
+        MANIFEST,
+        &format!(
+            "{dir}/{MANIFEST}` holding `[package]`, `name = \"{name}\"`, `version = \"0.1.0\"`, \
+             `products = [\"<product>\"]"
+        ),
+        at,
+    )
+    .note(format!(
+        "`{dir}/{MANIFEST}` does not exist; write it with `[package]`, `name = \"{name}\"`, \
+         `version = \"0.1.0\"` and `products = [\"<product>\"]`, the product one of `cuprite`, \
+         `quartzite`, `galena`, `hematite`, `fluorite` (lithos 10.2)"
+    ))
+}
+
+/// The specification editions this toolchain accepts (lithos 10.2, N14-L382): 0.1.x accepts
+/// `"0.1"` only, there being no earlier one.
+const EDITIONS: &[&str] = &["0.1"];
+
+/// `M00113 toolchain_mismatch` for a manifest `edition` this toolchain does not accept, at the
+/// value, printing the edition and the accepted set (lithos 10.2; finding R8 of ~04Y1TJR).
+fn edition_refused(edition: &str, text: &str) -> Diagnostic {
+    let at = text
+        .lines()
+        .enumerate()
+        .find(|(_, l)| l.trim_start().starts_with("edition"))
+        .map_or_else(
+            || span_at(MANIFEST, 1, 1, 1),
+            |(k, l)| {
+                let c = l.find('"').unwrap_or(0);
+                span_at(MANIFEST, k + 1, c + 1, edition.len() + 2)
+            },
+        );
+    let accepted: Vec<String> = EDITIONS.iter().map(|e| format!("`{e}`")).collect();
+    Diagnostic::new(code("M00113"))
+        .arg("tool", "qz")
+        .arg("version", env!("CARGO_PKG_VERSION"))
+        .arg("found", "none")
+        .arg("pinned", format!("edition {edition}"))
+        .arg("expected", "(not read)")
+        .span(at)
+        .note(format!(
+            "the manifest's edition is `{edition}`; this toolchain accepts {} (lithos 10.2, \
+             decision N14-L382); write `edition = \"0.1\"`",
+            accepted.join(", ")
+        ))
+}
+
 fn incomplete(file: &str, key: &str, line: &str, at: Span) -> Diagnostic {
     Diagnostic::new(code("M00125"))
         .arg("file", file)
@@ -257,6 +319,12 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
         return Err(no_workspace());
     };
     let manifest = magnetite::read_manifest(MANIFEST, &top).map_err(LoadFailure::User)?;
+    if !EDITIONS.contains(&manifest.edition.as_str()) {
+        return Err(LoadFailure::User(vec![edition_refused(
+            &manifest.edition,
+            &String::from_utf8_lossy(&top),
+        )]));
+    }
     if let Some((key, _)) = manifest.unread.first() {
         return Err(LoadFailure::Unsupported(format!("lithos.toml key `{key}`")));
     }
@@ -326,12 +394,7 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
         let dir = norm(m);
         let rel = format!("{dir}/{MANIFEST}");
         let Some(b) = read_opt(root, &rel)? else {
-            diags.push(incomplete(
-                &rel,
-                "[package]",
-                "[package]",
-                member_span(&top_text, m),
-            ));
+            diags.push(member_manifest_missing(&dir, member_span(&top_text, m)));
             continue;
         };
         let pkg = match magnetite::read_package(&rel, &b) {

@@ -10,8 +10,8 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    Board, Checked, FactDb, FieldRef, Init, Items, LetValue, PolicyValue, Refusal, Runtime, Stmt,
-    TaskLevel,
+    Board, Checked, FactDb, FieldRef, Init, Items, LetValue, Panic, PolicyValue, Refusal, Runtime,
+    Stmt, TaskLevel,
 };
 use regolith_diag::{Code, Diagnostic, FixIt, Span, Symbol};
 
@@ -49,6 +49,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
     missing_entries(items, rt, facts)?;
+    panic_needs_watchdog(items, rt)?;
 
     // Services entered (20.0): 1 time base, 3 derived levels, 4 monitor, 5 supervision.
     let tick = if items.runs.is_empty() {
@@ -462,6 +463,29 @@ fn default_candidates(facts: &FactDb, entry: &str) -> Option<String> {
     }
 }
 
+/// The generated panic path resets by the watchdog it stops kicking (29.5.5: the part states no
+/// reset sequence), so with no supervision root it waits forever. Where the monitor can route an
+/// overrun to it (a `budget_timer:` and a `run` line), the program is a plain refusal (N14-L429)
+/// naming the `panic:` entry and the root to write, from `check` and `build` alike.
+fn panic_needs_watchdog(items: &Items, rt: &Runtime) -> Result<(), MidFailure> {
+    if items.root.is_some() || rt.budget_timer.is_none() || items.runs.is_empty() {
+        return Ok(());
+    }
+    let word = match rt.panic {
+        Some(Panic::ResetSystem) => "reset_system",
+        _ => "reset_after(blackbox)",
+    };
+    Err(MidFailure::Defect(MidDefect::UnsupportedAt(Refusal {
+        form: "panic".to_owned(),
+        span: rt.span.clone(),
+        what: format!(
+            "`panic: {word}` with no supervision root: this toolchain resets only by the \
+             watchdog, so the panic path an overrun of `budget_timer:` enters would wait forever; \
+             write `supervise root: Watchdog(board.<w>) every <d> {{ leaf <task>; }}`"
+        ),
+    })))
+}
+
 /// `Q34401 runtime_entry_missing`, one per entry, in the key order of 20.4 (20.0 rule 2); `cache:`
 /// is required on a part with a cache and is `Q34402 runtime_entry_unused` on a part without one
 /// (20.4, N14-Q259).
@@ -585,6 +609,30 @@ fn missing_entries(items: &Items, rt: &Runtime, facts: &FactDb) -> Result<(), Mi
                 "RUN",
                 "idle: wfi, idle: loop or idle: sleep(<mode>), what the core does when no context is ready",
             ));
+        }
+        // `fpu` is required on every core with an FPU whatever the program computes (20.4): it
+        // names startup's coprocessor-access setup. The part states that its core has one by an
+        // `fpu:` in its `runtime_default`; the architecture profile carries no FPU row.
+        let has_fpu = facts.runtime_default().is_some_and(|d| d.fpu.is_some());
+        if rt.fpu.is_none() && has_fpu {
+            ds.push(
+                Diagnostic::new(code("Q34401"))
+                    .arg("construct", "the FPU of the core")
+                    .arg("context", "boot")
+                    .arg("entry", "fpu")
+                    .arg("n", "S2")
+                    .arg("name", "CRT0, a startup step and not a service")
+                    .arg(
+                        "what it takes",
+                        "the coprocessor access and lazy stacking of the core's FPU",
+                    )
+                    .arg("resources", "`save_in_isr(false)`, `save_in_isr(true)`")
+                    .arg(
+                        "listed alternatives",
+                        "none: the setup exists whatever the program computes",
+                    )
+                    .span(rt.span.clone()),
+            );
         }
         match (&rt.cache, facts.caches().is_empty()) {
             (None, false) => {

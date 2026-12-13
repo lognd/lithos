@@ -172,6 +172,16 @@ fn no_region(place: impl Into<String>) -> ProgramFailure {
     ])
 }
 
+/// [`no_region`] at the `runtime` block that names the placement (finding O4 of ~04Y1TJR).
+fn no_region_at(span: &Span) -> impl Fn(String) -> ProgramFailure + '_ {
+    move |place| match no_region(place) {
+        ProgramFailure::User(ds) => {
+            ProgramFailure::User(ds.into_iter().map(|d| d.span(span.clone())).collect())
+        }
+        other => other,
+    }
+}
+
 /// The region table of a program: the part's regions, the default placement of each section kind
 /// and the stack of `runtime { stack: }`.
 ///
@@ -193,6 +203,7 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
     let Some(rt) = c.items.runtime.as_ref() else {
         return Err(entry_missing("runtime", None));
     };
+    let no_region = no_region_at(&rt.span);
     let (stack_name, stack_lo, stack_hi) = rt
         .stack
         .clone()
@@ -206,10 +217,10 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
         .ok_or_else(|| no_region(format!("image.{slot}")))?;
     let code_region = facts
         .region(&image.region)
-        .ok_or_else(|| no_region(image.region.as_str()))?;
+        .ok_or_else(|| no_region(image.region.to_string()))?;
     let stack_region = facts
         .region(&stack_name)
-        .ok_or_else(|| no_region(stack_name.as_str()))?;
+        .ok_or_else(|| no_region(stack_name.to_string()))?;
     // An inverted region of the facts is refused, never wrapped (finding C2 of ~04Y1TJR).
     let Some(size) = stack_region.hi.checked_sub(stack_region.lo) else {
         return Err(no_region(format!(
@@ -246,7 +257,9 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
         if regions.iter().any(|r| &r.name == name) {
             continue;
         }
-        let f = facts.region(name).ok_or_else(|| no_region(name.as_str()))?;
+        let f = facts
+            .region(name)
+            .ok_or_else(|| no_region(name.to_string()))?;
         regions.push(Region {
             name: f.name.clone(),
             space: f.space.clone(),
@@ -280,6 +293,29 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
     })
 }
 
+/// An empty program decides nothing: its first open decision, `Q07216
+/// decision_startup_identity_missing` (stage 0), at 1:1, with a note naming the lines a program
+/// starts with (16.1, 16.2). It was a plain refusal of the `use` line, as if it might be valid.
+fn empty_program(path: &str) -> ProgramFailure {
+    ProgramFailure::User(vec![
+        Diagnostic::new(code("Q07216"))
+            .span(Span {
+                file: path.to_owned(),
+                line: 1,
+                col: 1,
+                end_line: 1,
+                end_col: 2,
+            })
+            .note(
+                "the program is empty; a program binds its board and decides its policy first: \
+                 `use cuprite:<board>@<rev>.board_netlist as board;` and `policy { ..std.policy, \
+                 startup.identity: unchecked assumed(because: \"..\", expires: \"<yyyy-mm-dd>\") }` \
+                 (quartzite 16.1, 16.2)"
+                    .to_owned(),
+            ),
+    ])
+}
+
 /// The alias of the program's one `use` line, which the board is bound to. Stage 1 errors are
 /// left to `check_program`, which reports them; a source this reading cannot take is a defect.
 fn use_alias(src: &File<'_>) -> Result<Symbol, ProgramFailure> {
@@ -304,6 +340,9 @@ fn use_alias(src: &File<'_>) -> Result<Symbol, ProgramFailure> {
                 "a `use` line without `as <alias>`; write `.. as board;`",
             )),
         };
+    }
+    if ast.entries.is_empty() {
+        return Err(empty_program(src.path));
     }
     let at = uses
         .get(1)

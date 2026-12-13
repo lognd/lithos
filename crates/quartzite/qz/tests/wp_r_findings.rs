@@ -607,7 +607,12 @@ fn closeout_w1_a_missing_member_manifest_names_the_file_and_its_skeleton() {
     assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
     assert!(r.stdout.contains("missing `lithos.toml`"), "{r:?}");
     assert!(r.stdout.contains("does not exist"), "{r:?}");
-    for want in ["name = \"blinky\"", "version = ", "products = [", "`quartzite`"] {
+    for want in [
+        "name = \"blinky\"",
+        "version = ",
+        "products = [",
+        "`quartzite`",
+    ] {
         assert!(r.stdout.contains(want), "{want}: {r:?}");
     }
 }
@@ -627,13 +632,13 @@ fn closeout_w4_a_lone_cr_is_named() {
 
 /// R8: `edition = "9.9"` was accepted. Toolchain 0.1.x accepts edition `"0.1"` only; another is
 /// `M00113 toolchain_mismatch` printing the manifest's edition and the accepted set (10.2,
-/// N14-L382), at the value.
+/// N14-L382), at the value; exit class 5 (10.1).
 #[test]
 fn closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113() {
     let ws = scratch("r8");
     edit(&ws, "lithos.toml", "edition = \"0.1\"", "edition = \"9.9\"");
     let r = qz(&ws, &["check"]);
-    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(r.exit, 5, "exit class 5 (10.1): {r:?}");
     assert_eq!(heads(&r), vec!["M00113 toolchain_mismatch"], "{r:?}");
     assert!(r.stdout.contains("lithos.toml:"), "{r:?}");
     assert!(r.stdout.contains("`9.9`"), "{r:?}");
@@ -660,7 +665,10 @@ fn closeout_o2_format_twice_and_the_equals_form() {
 fn closeout_o3_a_workspace_flag_at_no_directory_says_so() {
     let ws = scratch("o3");
     let gone = ws.join("no_such_dir");
-    let r = qz(&ws, &["check", "--workspace", gone.to_str().expect("utf-8")]);
+    let r = qz(
+        &ws,
+        &["check", "--workspace", gone.to_str().expect("utf-8")],
+    );
     assert_eq!(r.exit, 1, "{r:?}");
     assert!(r.stdout.contains("M00125"), "{r:?}");
     assert!(r.stdout.contains("does not exist"), "{r:?}");
