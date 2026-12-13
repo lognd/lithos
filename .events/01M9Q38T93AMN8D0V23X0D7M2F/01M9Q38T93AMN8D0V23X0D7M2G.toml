@@ -1,0 +1,13 @@
+kind = "create"
+title = "Design pass: grimble models to current spec, v0 slice and own toolchain, test plan"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+labels = ["creates:docs/notes/test_plan_v0.md"]
+scope = ["design/**", "docs/notes/**", "docs/notes/test_plan_v0.md"]
+acceptance = ["Given the current spec, when grimble check runs, then the use-case, V-model and code models cover the v0 cuprite+quartzite slice and the own-toolchain components with no new model errors", "Given the V-model, when docs/notes/test_plan_v0.md is read, then it lists the thin end-to-end slice tests in red/green order"]
+body = "Design only, no code. Scope design/** and docs/notes/** (design docs)."
+at = "2026-12-13T07:00:58Z"
+actor = "logandapp"
+rev = 1
