@@ -1,0 +1,4 @@
+module m(src: Stream<[2]bool> at cap, y: out Stream<[2]bool>) on sys {
+    let h = handshake#(stages: 2, dst: sys)(src, reset: group);
+    h -> y;
+}
