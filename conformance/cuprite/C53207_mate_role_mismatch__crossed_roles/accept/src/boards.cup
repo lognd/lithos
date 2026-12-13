@@ -1,0 +1,20 @@
+proto Link {
+  electrical {
+    faces: [node],
+    roles: { tx: { kind: signal, from: node, type: push_pull }, rx: { kind: signal, from: peer, type: push_pull }, gnd: { kind: ground } },
+    cross: { tx: rx },
+  }
+}
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  port link: Link.node on fx_hdr3.receptacle(3) { transient: none(because: "bench harness, case fixture"), pins { tx: 1, rx: 2, gnd: 3 } }
+  todo;
+}
+
+board far rev a {
+    port link: Link.node on fx_hdr3.plug(3) { transient: none(because: "bench harness, case fixture"), pins { tx: 2, rx: 1, gnd: 3 } }
+    todo;
+}
