@@ -318,6 +318,7 @@ dependencies = [
  "regolith-diag",
  "regolith-hash",
  "regolith-syntax",
+ "serde_json",
 ]
 
 [[package]]
