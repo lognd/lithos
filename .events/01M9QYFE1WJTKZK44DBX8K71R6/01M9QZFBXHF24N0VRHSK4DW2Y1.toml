@@ -1,0 +1,37 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-13T15:13:51Z"
+digest = "927a96193bb4dc03cf1830e62de92128b4f89c24010fd1a3673e9e3bf19afdca"
+exit_code = 0
+head = "764e9f2c4185e0d4ce9bfdcee67ecb0aea0784b9"
+inline = '''
+
+running 14 tests
+test an_inner_attribute_is_refused_at_its_place_in_plain_words ... ok
+test a_value_outside_the_subset_is_refused_at_its_column ... ok
+test a_program_without_policy_names_every_open_decision ... ok
+test no_reset_cause_let_is_q37203 ... ok
+test a_waiver_needs_because_and_expires ... ok
+test a_missing_semicolon_points_at_itself ... ok
+test a_halting_panic_is_refused ... ok
+test no_supervise_root_is_q37202 ... ok
+test a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303 ... ok
+test blinky_still_builds ... ok
+test a_relaxed_std_entry_needs_its_waiver ... ok
+test deleted_and_unknown_policy_keys_are_refused ... ok
+test no_startup_identity_decision_is_q07216 ... ok
+test waivers_over_the_ceiling_are_r26344 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests\decisions.rs (target\debug\deps\decisions-4b08db990d238e24.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo +1.98.0-x86_64-pc-windows-gnu test -p qz --test decisions"
+size = 990
+status = "measured"
+at = "2026-12-13T15:13:51Z"
+actor = "logandapp"
+rev = 1
