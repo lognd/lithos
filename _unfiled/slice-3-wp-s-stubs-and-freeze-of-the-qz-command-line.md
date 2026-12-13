@@ -2,7 +2,8 @@
 id = "01M9R2003NKHAEKSPVXT0WE2WP"
 title = "Slice 3 WP-S: stubs and freeze of the qz command line interfaces, IC block, IC-QZ bump F5"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
