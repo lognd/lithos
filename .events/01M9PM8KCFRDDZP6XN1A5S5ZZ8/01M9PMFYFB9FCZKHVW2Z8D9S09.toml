@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:42:42Z"
+digest = "c210385bf3494a93140c5b3db8ca48df649527a18383dde41d3cd8c49bd066c3"
+head = "d5b032354b91806549ebedcc59d1a7202de9e9b5"
+provider = "file"
+ref = "docs/notes/languages/galena.md"
+size = 16483
+status = "measured"
+at = "2026-12-13T02:42:42Z"
+actor = "logandapp"
+rev = 1

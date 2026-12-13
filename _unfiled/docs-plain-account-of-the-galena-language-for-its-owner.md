@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:38:42Z"
-updated = "2026-12-13T02:38:49Z"
+updated = "2026-12-13T02:42:42Z"
 idempotency_key = "galena-plain-account-2026-12-12"
 labels = ["creates:docs/notes/languages/galena.md"]
 scope = ["docs/notes/languages/galena.md"]
 
 [[acceptance]]
 text = "docs/notes/languages/galena.md exists, under 250 lines, cites spec sections"
-bound = false
+bound = true
 +++
