@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T16:42:24Z"
+digest = "84565b9744230d05516b545ac4a3e7204ddea852cb0e00525ab8442cacd94e06"
+exit_code = 0
+head = "25ee0af37571b9194dd7085bb854cfad74030858"
+inline = '''
+
+running 3 tests
+test write_artifact_refuses_a_path_outside_derived ... ok
+test one_writer_atomic_rename ... ok
+test a_failed_write_leaves_the_earlier_file_whole ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests\io.rs (target\debug\deps\io-449b99f8411c7dc8.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p lithos-io --test io"
+size = 407
+status = "measured"
+at = "2026-12-13T16:42:24Z"
+actor = "logandapp"
+rev = 1
