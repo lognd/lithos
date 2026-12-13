@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["tools/README.md", "tools/grammar/**", "docs/spec_review/QCF4TWP/**"]
+at = "2026-12-13T00:45:54Z"
+actor = "logandapp"
+rev = 1
