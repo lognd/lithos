@@ -2,7 +2,8 @@
 id = "01M9PHXX3TBXYJBHPKMC2NSS8F"
 title = "Corpus: quartzite stubs to full cases, V2PMYQM rules and 0.1 BLDC slice accept/refuse cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
