@@ -18,7 +18,7 @@ An interface contract (IC) is the frozen public shape of one crate or one wire f
 | IC-LEX, IC-CST | `regolith-syntax` | T08 | AST, `fmt`, lsp |
 | IC-AST, IC-FRONTEND | `regolith-syntax` | T09 | tir, obligation, products |
 | IC-TIR | `regolith-tir` | T10 | products, lsp, obligation |
-| IC-PROFILE, IC-CHECK | `regolith-profile`, `regolith-checkers` | T11a, T11b | lti, network, obligation, products, producers |
+| IC-PROFILE, IC-CHECK | `regolith-elem` (elementary part), `regolith-profile`, `regolith-checkers` | T11e, T11a, T11b | uncertain and rng (elementary part); lti, network, obligation, products, producers |
 | IC-SYM | `regolith-sym` | T12 | lti, hematite, fluorite, cuprite plant composer, quartzite `linearize` |
 | IC-LTI | `regolith-lti` | T13 | quartzite, galena (`discrete_plant`), cuprite |
 | IC-NET | `regolith-network` | T14 | cuprite, fluorite, quartzite, `feldspar-net` |
@@ -57,7 +57,7 @@ The Rust block, the invariants and the code list of each row are in 4.10 under t
 | IC-LEX, IC-CST | [4.10](../04_regolith/4_10_module_inventory.md#ic-lex-ic-cst-ic-ast-regolith-syntax) | `regolith-syntax` | T08 | the T08 codes (`R101xx`, `R102xx`); the lossless property |
 | IC-AST, IC-FRONTEND | same block | `regolith-syntax` | T09 | the T09 codes (`R103xx`); `conformance/lithos/hash/semantic_*.json`; the keyword-collision test |
 | IC-TIR | [4.10](../04_regolith/4_10_module_inventory.md#ic-tir-regolith-tir) | `regolith-tir` | T10 | the T10 codes (`R20xxx`, spine `R25xxx`, `R260xx`, `R261xx`); the forward-only property |
-| IC-PROFILE | [4.10](../04_regolith/4_10_module_inventory.md#ic-profile-regolith-profile) | `regolith-profile` | T11a | `conformance/profile/`; `T50805 lowering_field_missing` |
+| IC-PROFILE | [4.10](../04_regolith/4_10_module_inventory.md#ic-profile-regolith-profile) | `regolith-elem` (elementary enclosures, quantiles, constants, `PROFILE`), `regolith-profile` (the rest) | T11e, T11a | `conformance/profile/`; `T50805 lowering_field_missing` |
 | IC-CHECK | [4.10](../04_regolith/4_10_module_inventory.md#ic-check-regolith-checkers) | `regolith-checkers` | T11b | the checker corpus under `conformance/profile/checkers/` (a verified, an unverified and a refuted input per function) |
 | IC-SYM | [4.10](../04_regolith/4_10_module_inventory.md#ic-sym-regolith-sym) | `regolith-sym` | T12 | `R26339 dynamics_algebraic_loop`, `R26340 sym_fuel_exceeded`; `parity/sym` |
 | IC-LTI | [4.10](../04_regolith/4_10_module_inventory.md#ic-lti-regolith-lti) | `regolith-lti` | T13 | `R25305 tf_domain_mismatch`, `R25307 sample_period_mismatch`; `parity/lti` |

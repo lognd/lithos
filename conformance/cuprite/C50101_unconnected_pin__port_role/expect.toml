@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50101_unconnected_pin__port_role/
+schema = 1
+code = "C50101"
+slug = "unconnected_pin"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:7:8"
+message_contains = ["usb.vbus", "connected to nothing"]
+witness = { pin = "vbus", port = "usb" }
+[accept]
+allow = []
