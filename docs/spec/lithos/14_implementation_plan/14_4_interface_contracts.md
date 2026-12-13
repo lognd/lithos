@@ -107,7 +107,7 @@ impl Writer {
     pub fn write_cache(&self, key: &Sha256, bytes: &[u8]) -> Result<(), IoError>;    // the run cache under .lithos/ (10.1, Scheduling)
     pub fn rewrite_source(&self, path: &Path, bytes: &[u8]) -> Result<(), IoError>;  // `lithos fmt` only
     pub fn put_blob(&self, bytes: &[u8]) -> Result<BlobRef, IoError>;                // the only blob write (N14-L217)
-    pub fn apply_gc(&self, plan: &GcPlan) -> Result<GcReport, IoError>;              // deletes what regolith_store::gc_plan lists
+    pub fn apply_gc(&self, plan: &GcPlan) -> Result<GcReport, IoError>;              // deletes what regolith_store::gc_plan lists; GcReport { deleted: Vec<Sha256>, bytes: u64 }, a blob already absent counted as deleted (N14-L262)
     pub fn lock(&self) -> Result<LockGuard, IoError>;                                // lithos.lock.lck advisory lock: M00109 lock_busy
 }
 impl LockGuard {

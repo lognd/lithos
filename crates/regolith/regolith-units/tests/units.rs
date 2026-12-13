@@ -368,3 +368,28 @@ fn duplicate_symbol_is_a_build_failure() {
     assert!(UnitTable::load(UnitTable::CORE_TOML, &[("F", bad)]).is_err());
     assert!(UnitTable::load("not = [toml", &[]).is_err());
 }
+
+#[test]
+fn dim_algebra_is_public_for_bands() {
+    // IC-UNITS: Dim is a rational exponent vector; bands (IC-BAND) combine dimensions under
+    // mul/div/pow, so the algebra is part of the public contract.
+    let t = table();
+    let m = Dim::base(Base::M);
+    let s = Dim::base(Base::S);
+    let v = m.div(&s).unwrap();
+    assert_eq!(v, t.parse_unit("m/s").unwrap().dim());
+    assert_eq!(v.mul(&s).unwrap(), m);
+    assert_eq!(m.div(&m).unwrap(), Dim::dimensionless());
+    assert_eq!(m.pow(2, 1).unwrap(), m.mul(&m).unwrap());
+    let half = m.pow(1, 2).unwrap();
+    assert_eq!(half.exponent(Base::M), (1, 2));
+    assert_eq!(half.mul(&half).unwrap(), m);
+    assert_eq!(m.pow(-2, 4).unwrap().exponent(Base::M), (-1, 2));
+    assert_eq!(
+        m.pow(1, 0),
+        None,
+        "zero root is refused, not a bogus exponent"
+    );
+    let huge = m.pow(i32::MAX, 1).unwrap();
+    assert_eq!(huge.mul(&m), None, "exponent overflow is None");
+}
