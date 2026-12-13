@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:53:43Z"
+digest = "1aa04dedc346b2a967ceea67e97bc84152e0e8349a7e84bb8cc16d7c80b0010d"
+head = "b232036d7de69f74cb16066df073d976adf9d5c3"
+provider = "file"
+ref = "docs/spec_review/J970NWZ/ROWS.md"
+size = 19399
+status = "measured"
+at = "2026-12-13T00:53:43Z"
+actor = "logandapp"
+rev = 1
