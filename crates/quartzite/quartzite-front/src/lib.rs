@@ -1,4 +1,27 @@
-//! `quartzite-front` (layer L6): the quartzite keyword table and `impl FrontEnd`, the part and board profile compiler, stage 0-2 bindings.
+//! `quartzite-front` (layer L6): quartzite stages 0 to 2. The fact-file compiler, the board binding,
+//! the item readers and typing of a program (lithos 14.4 IC-QZ; quartzite 16.1b, 29.1).
 //!
-//! Specified by lithos 14.1 (tasks T21, T22, T23); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
-//! Nothing is implemented yet: the crate exists so the workspace, its layers and CI are in place.
+//! STUB (ticket ~HPVA0FK, decision N14-L412): every function is `todo!()`. This file holds `mod` lines and
+//! re-exports only and no later package edits it; the frozen types are in `types.rs`. A signature
+//! change is an IC bump on its own ticket (14.4.2 item 3).
+//!
+//! Every function is pure in its arguments: no file, clock, environment or process. A construct
+//! outside the slice subset is [`FrontDefect::Unsupported`], never a silent accept.
+
+pub mod board;
+pub mod check;
+pub mod facts;
+pub mod items;
+mod types;
+
+pub use board::{Board, bind_board};
+pub use check::check_program;
+pub use facts::{FactDb, compile_facts};
+pub use types::{
+    Access, ArchFacts, CacheFact, Checked, ClockPlan, Expr, FieldFact, FieldRef, File, Fpu,
+    FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue,
+    Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry,
+    PolicyValue, RegionFact, RegisterFact, ResetCauseFact, Root, Run, Runtime, SeqRef, SeqStep,
+    SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel, Tick, TimeCap, Timing,
+    UnusedMode, VectorFact, WatchdogStart,
+};

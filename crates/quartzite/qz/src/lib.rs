@@ -1,7 +1,12 @@
 //! `qz` library half: the seam the build tests call in process (lithos 14.4 IC-OBJ `build_units`).
+//! The seam from source, `build_program` (IC-QZ), is in `source.rs`.
 //!
 //! Orders the stages: `verify_all`, lower each unit, link, `verify_image`. Opens no file and spawns no
 //! process; the binary passes bytes in and writes through `lithos-io`.
+
+mod source;
+
+pub use source::{Built, ProgramFailure, ProgramInput, build_program, region_table};
 
 use quartzite_emit::{VerifyDefect, verify_image};
 use quartzite_link::{LinkInput, Linked, RegionTable, link};

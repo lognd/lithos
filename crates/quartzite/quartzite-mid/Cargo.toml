@@ -10,3 +10,8 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+quartzite-front = { path = "../quartzite-front" }
+quartzite-lir = { path = "../quartzite-lir" }

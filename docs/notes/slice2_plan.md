@@ -8,6 +8,11 @@ N14-Q241, N14-Q242, N14-Q243, N14-L411 ([DECISIONS.md](../spec/DECISIONS.md)), a
 [quartzite 29.5](../spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md)
 and [lithos 14.4](../spec/lithos/14_implementation_plan/14_4_interface_contracts.md).
 
+Update (ticket ~HPVA0FK, WP0 and WP-S done): holes O1 to O8 are decided (N14-Q244 to N14-Q251), the sections this
+plan skipped were read (N14-Q252, [findings](../spec_review/HPVA0FK/ROWS.md)), and the interfaces of section 5 are
+frozen as IC-QZ (N14-L412) and compile as stubs. Where this note and IC-QZ or the stubs differ, they win:
+sections 4 (unchecked list), 5, 6 and 8 carry the changes inline.
+
 ## 0. What was read
 
 Read in full: the repo instructions, agent_brief.md, test_plan_v0.md, lithos 14.1, quartzite First programs, quartzite
@@ -43,7 +48,7 @@ code of each context, the memory they share and the MMIO they touch.
 |---|---|---|---|
 | F1 | `e2e/blinky` does not exist. Slice 1 is recorded green on rows 1 to 35, but step A5's corpus case was never written | `conformance/quartzite/_toolchain/README.md` ("`e2e/blinky` .. is still owed"); `quartzite-emit/tests/stage9.rs:720` ("no e2e case holds a pool row and an ldr_pc") | this plan: `e2e/blinky` is a from-source case (N14-Q243); the back-end coverage A5 owed is package WP-B |
 | F2 | The test plan described `e2e/blinky` as "a delay loop with a `bound` row". The language has no busy wait (First programs: "there is no `delay` and no `loop`"; G.0), so stage 6 never writes that unit for `blinky.qz` | test_plan_v0.md step A5 | corrected in test_plan_v0.md by this ticket |
-| F3 | `examples/blinky/blinky/blinky.qz` uses three retired spellings: `tick: board.tim6 at 1kHz periodic`, `init: zero(.bss) copy(.data from flash)` and the item `unused pins: input pull_down;` | quartzite 2.6 canonical form table (retired, N14-Q187, N14-Q195); 20.4 and G.0c print `tick: periodic(board.tim6, at: 1kHz)`, `init: [zero(.bss), copy(.data, from: flash)]` | WP-D rewrites the file (the `unused pins` item is dropped: the board says `unused u2: analog;`, First programs) |
+| F3 | `examples/blinky/blinky/blinky.qz` uses three retired spellings: `tick: board.tim6 at 1kHz periodic`, `init: zero(.bss) copy(.data from flash)` and the item `unused pins: input pull_down;` | quartzite 2.6 canonical form table (retired, N14-Q187, N14-Q195); 20.4 and G.0c print `tick: periodic(board.tim6, at: 1kHz)`, `init: [zero(.bss), copy(.data, from: flash)]` | done by ~HPVA0FK (N14-Q251): the two entries rewritten, the `unused pins` item deleted (the board says `unused u2: analog;`) |
 | F4 | The firmware facet of the part cannot be compiled into what Blinky reads. The fixture holds two address spaces, `sram1`, `tim2`, `tim6`, `iwdg`, `i2c1`, `usart1`, `adc1` and says of itself that the `runtime` record, `board.reset_cause`, the interrupt table and the IP-block register files are not written "because no section prints the facet form" | `conformance/cuprite/_fixtures/pkgs/lib.st/stm32g474.qzf` header; `conformance/cuprite/DEFECTS.md` D22; First programs ("a reader cannot yet resolve `board.runtime`") | open holes O1 to O3 (section 6), package WP0 |
 | F5 | No architecture fact file exists in the tree (`cortex_m4.qzp` is named in 16.1 only) | `find conformance -name '*.qzp'`: four files, none an architecture | O2 |
 | F6 | No `board_netlist` carry of `sensor_board` rev b exists and no `cup` can write one | `crates/cuprite/*` are stubs | WP-D writes a sealed fixture carry (as 14.5.2 does for the rotor); B1 replaces it later and row 80 then compares the two |
@@ -133,12 +138,22 @@ Two rules hold in every new crate.
 2. Name what was not checked. A check the spec places at a stage this slice implements and that the slice
    does not run is a string in `Graph::unchecked`, carried to `Built.unchecked`; row 89 pins the list, and a
    later package deletes an entry in the commit that implements the check. The list at the exit:
-   `rta` (21.3), `alive_bounds` (21.4), `stack_bound` (24.3, stage 9), `budget_estimate` (27.4),
-   `electrical` (16.3), `clock_tolerance`, `startup_time` (24.2). An image with a non-empty list is not a
-   release input. Not verified: that this list is complete (sections 20, 21 and 27 were not read); WP-M1's
-   red half reads them and extends row 89 before any code.
+   the twenty names of quartzite 29.5.5 (decision N14-Q252), which is `quartzite_mid::UNCHECKED_SLICE_2`:
+   `lock_pins`, `errata`, `electrical`, `clock_solve`, `clock_tolerance`, `effect_latency`, `rta`,
+   `alive_bounds`, `kick_window`, `monitor_cover`, `monitor_nesting`, `stack_guard`, `stack_bound`,
+   `fpu_setup`, `unbound_vector_trap`, `blackbox`, `startup_time`, `budget_estimate`, `build_report`,
+   `ledger_escape`. An image with a non-empty list is not a release input. Sections 17, 18, 20.1, 20.4, 21
+   and 27 were read by ~HPVA0FK; row 89 pins this list.
 
-## 5. Interfaces between the stages (proposed; frozen as IC-QZ by WP-S)
+## 5. Interfaces between the stages (frozen as IC-QZ, lithos 14.4, decision N14-L412)
+
+The blocks below are the proposal as planned; the frozen form is the IC-QZ block of lithos 14.4 and the stub
+files `crates/quartzite/quartzite-front/src/types.rs`, `crates/quartzite/quartzite-mid/src/types.rs` and
+`crates/quartzite/qz/src/source.rs`. Changes against the proposal: the records are written out field by field;
+`FactDb` gains `part`, `image`, `vector_words`, `level_value`, `cache`, `reset_cause`, `runtime_default`; `Board`
+gains `alias`, `mcu_identity`, `has_identity`; every `Runtime` entry and `Items.runtime` are optional; `Run` gains
+`deadline_s`; `Context` gains `dispatched_by`; `Taken.extent` is optional; `build_program` fails with
+`ProgramFailure` and `BuildFailure` is unchanged; `ProgramInput.program` is a reference.
 
 `Symbol`, `Span`, `Diagnostic` are `regolith-diag`'s; `Carry` is `regolith-carry`'s; `Tir`, `FactBase` are
 IC-TIR's; `LirUnit`, `ForeignSym` IC-LIR's; `Backend`, `McTable`, `RegionTable`, `Linked` IC-OBJ's.
@@ -243,18 +258,22 @@ Fixed by this ticket (rows in DECISIONS.md, text in 29.5 and 14.4):
 | N14-Q243 | each context entry is one interpreter run (29.5.1), but `interpret` kept no memory between runs, the emulator started at reset only, and an `e2e` case needed hand-written units | rule LI9 (`LirMemory`, `interpret_in`); `[[then]]` rows with `entry` or `vector`; the emulator's entry run; the from-source `e2e` form with `source.toml` |
 | N14-L411 | the frozen IC-LIR and IC-OBJ blocks could not express the three rows | `TraceEnd::Idle`, `InterpWorld::wait` (default `true`), `ScriptWorld::with_waits`, `LirMemory`, `interpret_in`, `StartupSpec.early` |
 
-Open, each owed as a decision row by WP0 before the package named starts its red half:
+Decided by ~HPVA0FK (were open; the third column is now the row and where it is applied):
 
-| # | Hole | Blocks |
+| # | Hole | Blocks; decided |
 |---|---|---|
-| O1 | the facet forms no section prints: the interrupt table, the `runtime` record, `reset_cause`, an IP-block register file and its `sequence` forms as fact-file text (F4) | WP-D, WP-F0 |
-| O2 | the architecture fact file: no `cortex_m4.qzp` exists and `entry_return` (N14-Q243) is a new fact with no row in 16.1 | WP-D, WP-F0 |
-| O3 | the content of the G474 facet beyond the fixture: `tim7`, a flash region, `image.app`, `pendsv` and `spare(n)`, the caches, the clock tree, the GPIO and clock blocks. Fixture values, but the set must be stated once | WP-D |
-| O4 | the fields of `BoardNetlist@1` that 3.2 reads, as `.lart` text (not verified whether cuprite 7.12 fixes them) | WP-D, WP-F1 |
-| O5 | the instruction shapes of `mask_raise`, `mask_restore`, `barrier`, `sp_set` (kept open by ~ST200V7). Slice 2 emits none (3.3); a row must either give the shapes or say that a unit holding one is `MidDefect::Unsupported` until it does | WP-M3 |
-| O6 | which unit holds the generated startup and the runtime tables (29.3 against 29.5.5), and the names of the generated units, contexts and `@` symbols | WP-M3 |
-| O7 | the order of the generated startup's accesses where 24.2 names a set and no order (pin init), which decides whether `trace.txt` is derivable or accepted (29.5.7, from-source case) | WP-M3, row 99 |
-| O8 | the code a retired `runtime` spelling gets (lithos 3.A fix-it rows were not read) | WP-F2 |
+| O1 | the facet forms no section prints: the interrupt table, the `runtime` record, `reset_cause`, an IP-block register file and its `sequence` forms as fact-file text (F4) | WP-D, WP-F0; N14-Q244, 16.1b |
+| O2 | the architecture fact file: no `cortex_m4.qzp` exists and `entry_return` (N14-Q243) is a new fact with no row in 16.1 | WP-D, WP-F0; N14-Q245, 16.1b |
+| O3 | the content of the G474 facet beyond the fixture: `tim7`, a flash region, `image.app`, `pendsv` and `spare(n)`, the caches, the clock tree, the GPIO and clock blocks. Fixture values, but the set must be stated once | WP-D; N14-Q246, 16.1b |
+| O4 | the fields of `BoardNetlist@1` that 3.2 reads, as `.lart` text (not verified whether cuprite 7.12 fixes them) | WP-D, WP-F1; N14-Q247, cuprite 7.12 |
+| O5 | the instruction shapes of `mask_raise`, `mask_restore`, `barrier`, `sp_set` (kept open by ~ST200V7). Slice 2 emits none (3.3); a row must either give the shapes or say that a unit holding one is `MidDefect::Unsupported` until it does | WP-M3; N14-Q248, 29.5.5: no shape, `MidDefect::Unsupported` |
+| O6 | which unit holds the generated startup and the runtime tables (29.3 against 29.5.5), and the names of the generated units, contexts and `@` symbols | WP-M3; N14-Q249, 29.5.5: units `rt.*`, `ctx.<name>` |
+| O7 | the order of the generated startup's accesses where 24.2 names a set and no order (pin init), which decides whether `trace.txt` is derivable or accepted (29.5.7, from-source case) | WP-M3, row 99; N14-Q250, 29.5.5: a total order, trace derivable |
+| O8 | the code a retired `runtime` spelling gets (lithos 3.A fix-it rows were not read) | WP-F2; N14-Q251: `R10214 spelling_retired`, a stage 1 error |
+
+The unit and context names of 3.3 are replaced by those of N14-Q249: `rt.boot`, `rt.expiry`, `rt.tick`,
+`rt.dispatch.0`, `ctx.blink`, `rt.panic`. Fixture homes (N14-Q246, N14-Q247): `conformance/quartzite/_fixtures/g4/`
+and `conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart`.
 
 ## 7. Test rows, red before green
 
@@ -343,8 +362,8 @@ landed ticket.
 
 | WP | Content | Scope | After | Rows |
 |---|---|---|---|---|
-| WP0 | spec rows for O1 to O8 (design); findings in `docs/spec_review/<id>/` | `docs/spec/**`, `docs/spec_review/**` | -- | -- |
-| WP-S | stub crates with the signatures of section 5 as `todo!()`, module files for every later package, `Cargo.toml` edges, the IC-QZ block in lithos 14.4 with its row, `layer_lint` | `crates/quartzite/quartzite-front/**`, `crates/quartzite/quartzite-mid/**`, `crates/regolith/regolith-tir/**`, `crates/quartzite/qz/src/**`, `crates/quartzite/qz/Cargo.toml`, `Cargo.*`; after WP0: `docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md`, `docs/spec/DECISIONS.md` | WP0 | compile only |
+| WP0 | DONE (~HPVA0FK). spec rows for O1 to O8 (design); findings in `docs/spec_review/<id>/` | `docs/spec/**`, `docs/spec_review/**` | -- | -- |
+| WP-S | DONE (~HPVA0FK, with WP0; `cargo check` only). stub crates with the signatures of section 5 as `todo!()`, module files for every later package, `Cargo.toml` edges, the IC-QZ block in lithos 14.4 with its row, `layer_lint` | `crates/quartzite/quartzite-front/**`, `crates/quartzite/quartzite-mid/**`, `crates/regolith/regolith-tir/**`, `crates/quartzite/qz/src/**`, `crates/quartzite/qz/Cargo.toml`, `Cargo.*`; after WP0: `docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md`, `docs/spec/DECISIONS.md` | WP0 | compile only |
 | WP-C | N14-L411 in code: `quartzite-lir` (`Idle`, `wait`, `LirMemory`, `interpret_in`), `quartzite-rt` (`early`), `quartzite-emu` (machine kept between runs, entry run, `wfi` count), `quartzite-corpus` (forms), the harness of the `e2e` tests | `crates/quartzite/quartzite-{lir,rt,emu,corpus}/**`, `crates/quartzite/quartzite-native/tests/conform.rs`, `crates/quartzite/qz/tests/build.rs`, `conformance/quartzite/_toolchain/interp/**`, `conformance/quartzite/_toolchain/e2e/then_counter/**`, `conformance/quartzite/_toolchain/README.md` | -- | 72 to 77 |
 | WP-B | back-end coverage A5 owed | `crates/quartzite/quartzite-{native,mc,link,emit,obj}/src/**`, `crates/quartzite/quartzite-emit/tests/**`, `conformance/quartzite/_toolchain/e2e/ops_*/**`, `conformance/quartzite/_toolchain/mc/**` | -- | 78; 20, 29, 32, 34 on the new cases |
 | WP-D | fixtures and sources: the fact files, the sealed board carry, `blinky.qz` in canonical form (F3), the baseline program, the two from-source cases without traces, the refused-form files | `conformance/quartzite/_fixtures/**`, `conformance/quartzite/_toolchain/src/**`, `conformance/quartzite/_toolchain/e2e/blinky/**`, `conformance/quartzite/_toolchain/e2e/baseline/**`, `examples/blinky/**` | WP0 | inputs of 79 to 100 |
@@ -361,8 +380,10 @@ stubs. `quartzite-front/src/lib.rs` and `quartzite-mid/src/lib.rs` hold `mod` li
 written by WP-S and are edited by no later package (a signature change is an IC bump on its own ticket).
 WP-S hands `qz/src/**` and `qz/Cargo.toml` to WP-Q when it lands; the two never hold a lease together.
 
-Waves: (1) WP0, WP-C, WP-B. (2) WP-S, WP-D. (3) WP-F0, WP-F1, WP-F2, WP-M1, WP-M2, WP-M3 red halves
-together, then green halves together. (4) WP-Q. Eleven tickets after this one; at most six in flight.
+Waves, after ~HPVA0FK landed WP0 and WP-S: (1) WP-C, WP-B, WP-D together. (2) WP-F0, WP-F1, WP-F2, WP-M1, WP-M2,
+WP-M3 red halves together (WP-F0, F1, F2, M1 need WP-D; WP-M2, M3 need WP-C), then green halves together.
+(3) WP-Q. Ten tickets left; at most six in flight. WP-D no longer edits `blinky.qz` unless a later row needs it,
+and `examples/blinky/**` stays in its scope.
 
 ## 9. Model changes made by this ticket
 
@@ -383,7 +404,7 @@ together, then green halves together. (4) WP-Q. Eleven tickets after this one; a
   checked by reading only. `0xfffffff9` as the Thumb `entry_return` value rests on memory of the Arm manual.
 - That a function compiled by `native_thumb` returns correctly when entered with `entry_return` in the link
   register (its epilogue must load the program counter from the saved link register and nothing else).
-- Sections 17, 18, 20.1, 20.4, 21 and 27 of quartzite were not read: the facts list of 3.2, the image
-  content of 3.3 and the unchecked list of section 4 are derived from G.0c, 20.0, 24.2 and 16.1 and may be
-  short. WP0 and the red half of WP-M1 read those sections first.
+- Sections 17, 18, 20.1, 20.4, 21.4 and 27.5 of quartzite were read in full by ~HPVA0FK, and 20.0 in the parts
+  cited; 21.1, 21.3 and 27.1 to 27.4 were not read in full (no lock, sleep mode, RTA or budget report is built in
+  this slice; each is a name of the unchecked list). See [findings](../spec_review/HPVA0FK/ROWS.md).
 - The handoff gate scripts (`_work/`) were not run.

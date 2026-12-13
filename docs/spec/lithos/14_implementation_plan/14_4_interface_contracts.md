@@ -28,6 +28,7 @@ An interface contract (IC) is the frozen public shape of one crate or one wire f
 | IC-MAGNETITE | `magnetite` | T18 | lithos-cli, products (read-only) |
 | IC-LIR | `quartzite-lir` (`LIR@1`: text, verifier, interpreter) | T23 (stage S1) | `quartzite-mid` (the producer), the `native` and `cc` backends, `quartzite-rt`, the tests of every stage below |
 | IC-OBJ | `quartzite-obj` (`Obj@1`, the image annotation), `quartzite-mc`, `quartzite-native`, `quartzite-link`, `quartzite-rt`, `quartzite-emit` (stage 9), `qz` (`build_units`) | T23 (stage S2) | the linker, stage 9, the driver |
+| IC-QZ | `quartzite-front` (stages 0 to 2), `quartzite-mid` (stages 3 to 6), `qz` (`build_program`) | T21, T22 | the driver, the from-source cases of the toolchain corpus |
 | IC-TIME, IC-STRUCT | `regolith-time`, `regolith-structured` | T31a, T31b | sched, scenario, quartzite, hematite |
 | IC-SCHED, IC-QUERY | `regolith-sched`, `regolith-query` | T32 | quartzite, cuprite |
 | IC-RECORDS-SCHEMA, IC-PROTO | `regolith-records`, `regolith-proto` | T33 | tir, products |
@@ -254,5 +255,84 @@ pub enum BuildFailure { LirRefused(Vec<Refusal>), Backend(BackendDefect), Link(V
 pub fn build_units(units: &[LirUnit], foreign: &[ForeignSym], backend: &dyn Backend, regions: &RegionTable, table: &McTable)
     -> Result<Linked, BuildFailure>;                                              // verify_all, lower each unit, link, verify_image
 ```
-Amended by decision N14-L411 (ticket W8M4QBE) before slice 2 code: `StartupSpec.early`, `TraceEnd::Idle`, `InterpWorld::wait`, `ScriptWorld::with_waits`, `LirMemory` and `interpret_in` (IC-LIR above). The dev-only emulator follows them (`quartzite-emu`: a machine that keeps its RAM between runs, an entry run, the `wfi` count; 29.5.1 LI5); its signatures are the owning task's and no shipped crate reads them. The seam from source, `build_program`, and the stage 0 to 6 signatures it orders are not frozen here: they are proposed in `docs/notes/slice2_plan.md` section 5 and frozen as IC-QZ by the ticket that lands their stub crates (14.4.2 item 1).
+Amended by decision N14-L411 (ticket W8M4QBE) before slice 2 code: `StartupSpec.early`, `TraceEnd::Idle`, `InterpWorld::wait`, `ScriptWorld::with_waits`, `LirMemory` and `interpret_in` (IC-LIR above). The dev-only emulator follows them (`quartzite-emu`: a machine that keeps its RAM between runs, an entry run, the `wfi` count; 29.5.1 LI5); its signatures are the owning task's and no shipped crate reads them. The seam from source, `build_program`, and the stage 0 to 6 signatures it orders are IC-QZ, below (decision N14-L412).
 `ObjSection`, `ObjSymbol`, `ObjReloc`, `FrameRow`, `BlockRow`, `CallRow`, `ObjWindow`, `ContractSite`, `LineRow`, the `Ann*` rows, `Region` and `CycleRow` hold exactly the fields of their rows in 29.5.2, 29.5.3 and 29.5.7; `AddressMap`, `LirUnit`, `VerifiedBuild`, `Refusal` and `ForeignSym` are IC-LIR's. Invariants: pure functions of their arguments; no function opens a file (the driver passes bytes and writes through `lithos-io`); no process is spawned; `Annotation` has no field that tells one backend from another and `verify_image` takes neither an `Obj` nor a `Backend` (AN1); `Linked.map` is the address map LI5 hands to the interpreter and the emulator; `quartzite-native` and the `cc` backend do not depend on each other; stage 9 in `quartzite-emit` depends on `quartzite-obj` and `quartzite-mc` and imports no backend (the test-only `cc` backend is behind the cargo feature `cc_oracle` of that crate, off in every shipped build, and no stage-9 module names it). The LI5 emulator is the dev-only crate `quartzite-emu` (`pub fn run_image(elf: &[u8], map: &AddressMap, world: &mut dyn InterpWorld, table: &McTable) -> Result<LirTrace, InterpError>`), a dependency of tests only. Cases: `conformance/quartzite/_toolchain/mc/thumb/vectors.tsv` (MC1, MC2), `link/`, `e2e/` (the skeleton first); `Q88003 region_capacity_exceeded`, `Q88005 region_overlap`, `Q84423 extern_relocation_unsupported`, `Q94421 image_object_unprovenanced`.
+
+### IC-QZ (`quartzite-front`, `quartzite-mid`, `qz`; T21, T22, slice 2)
+Purpose: the stages between source bytes and `LIR@1` units, and the seam that orders them before `build_units`. Semantics: [quartzite 16.1b](../../quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md) (fact files), [cuprite 7.12](../../cuprite/7_12_netlist_demand_select.md) (the carry fields), [quartzite 29.1 and 29.5.5](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md) (stages, generated units, startup order, the unchecked list). Decisions N14-L412, N14-Q244 to N14-Q252. Frozen for the subset of the first from-source slice (one `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`); the stubs are the reference for every field (`crates/quartzite/quartzite-front/src/types.rs`, `crates/quartzite/quartzite-mid/src/types.rs`), and a construct outside the subset is `Unsupported`, never a silent accept.
+```rust
+// quartzite-front: stages 0 to 2. Opens no file.
+pub struct File<'a> { pub path: &'a str, pub bytes: &'a [u8] }       // path as a span prints it, workspace-relative
+pub enum FrontDefect { Unsupported(String), Internal(String) }       // exit class 3
+pub enum FrontFailure { User(Vec<Diagnostic>), Defect(FrontDefect) }
+
+pub struct FactDb { /* private */ }
+pub fn compile_facts(files: &[File<'_>]) -> Result<FactDb, FrontFailure>;        // 16.1b; the kind of a file is its first entry
+impl FactDb {
+    pub fn arch(&self) -> &ArchFacts;                                 // isa, masking, task_level, atomic_width, extent_align, entry_return, vector_base, level_bits, idle
+    pub fn part(&self) -> &Symbol;
+    pub fn region(&self, name: &Symbol) -> Option<&RegionFact>;       // space, space_bits, lo, hi, caps
+    pub fn image(&self, name: &Symbol) -> Option<&ImageFact>;         // region, lo, hi
+    pub fn vector(&self, source: &Symbol) -> Option<&VectorFact>;     // word, level, enable, pend
+    pub fn vector_words(&self) -> u32;
+    pub fn level_value(&self, level: u32) -> Option<u64>;             // the value of a level field for derived level k
+    pub fn peripheral(&self, name: &Symbol) -> Option<&PeripheralFact>;   // block, space, base, extent, time_source, vector, gate, kernel, start
+    pub fn register(&self, block: &Symbol, reg: &Symbol) -> Option<&RegisterFact>;   // offset, bits, access, fields
+    pub fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<&SequenceFact>;  // params, steps (Write, Await)
+    pub fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
+    pub fn reset_cause(&self) -> Option<&ResetCauseFact>;             // read, clear, map
+    pub fn runtime_default(&self) -> Option<&Runtime>;
+    pub fn clock_plan(&self, sysclk_hz: &Exact) -> Result<&ClockPlan, Vec<Diagnostic>>;   // the `clock_solved` entry; Q07121 fact_clock_node_missing
+}
+
+pub struct Board { /* private: the accepted carry joined with the facts of the part it mounts */ }
+pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board, FrontFailure>;
+impl Board {
+    pub fn alias(&self) -> &Symbol;  pub fn mcu(&self) -> &Symbol;  pub fn mcu_identity(&self) -> &Symbol;
+    pub fn pin(&self, net: &Symbol) -> Option<&PinFact>;              // pin, port, bit, role, active_high, safe_high
+    pub fn unused(&self) -> Option<UnusedMode>;  pub fn has_identity(&self) -> bool;
+    pub fn sysclk_hz(&self, mode: &Symbol) -> Option<Exact>;
+}
+
+pub struct Checked { pub program: Symbol, pub tir: Tir, pub items: Items }
+pub fn check_program(program: &Symbol, sources: &[File<'_>], board: &Board, facts: &FactDb)
+    -> Result<Checked, FrontFailure>;                                 // parse, lower, resolve_and_type, the item readers
+pub struct Items { pub policy: Policy, pub runtime: Option<Runtime>, pub lets: Vec<Let>, pub tasks: Vec<Task>,
+                   pub runs: Vec<Run>, pub root: Option<Root> }       // source order kept in every Vec
+pub struct Runtime { pub tick: Option<Tick>, pub dispatch: Vec<Symbol>, pub budget_timer: Option<Symbol>,
+                     pub stack: Option<(Symbol, u64, u64)>, pub frames: Option<Symbol>, pub init: Vec<Init>,
+                     pub vectors: Option<Symbol>, pub cache: Vec<Symbol>, pub idle: Option<IdleMode>, pub fpu: Option<Fpu>,
+                     pub panic: Option<Panic>, pub timing: Option<Timing>, pub span: Span }   // an unwritten entry is None or empty
+pub struct Task { pub name: Symbol, pub params: Vec<Param>, pub states: Vec<State>, pub body: Vec<Stmt>, pub span: Span }
+pub enum Stmt { Assign { state: u32, value: Expr, span: Span }, PinSet { param: u32, value: Expr, span: Span } }
+pub enum Expr { Bool(bool), State(u32), Not(Box<Expr>) }
+pub struct Run { pub task: Symbol, pub args: Vec<Symbol>, pub every_s: Exact, pub deadline_s: Exact, pub budget_s: Exact, pub span: Span }
+pub struct Root { pub watchdog: Symbol, pub every_s: Exact, pub startup_s: Exact, pub leaves: Vec<Symbol>, pub span: Span }
+
+// quartzite-mid: stages 3 to 6. Depends on quartzite-front and quartzite-lir; not on quartzite-rt or quartzite-link.
+pub enum MidDefect { Unsupported(String), Internal(String) }         // exit class 3
+pub enum MidFailure { User(Vec<Diagnostic>), Defect(MidDefect) }
+pub struct Graph { /* private */ }
+pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph, MidFailure>;   // stage 3
+impl Graph {
+    pub fn contexts(&self) -> &[Context];                             // name, kind, level, vector, dispatched_by, releases; unit order
+    pub fn taken(&self) -> &[Taken];                                  // resource, demander, extent; ledger order
+    pub fn ledger_line(&self) -> String;                              // `runtime: tick, 1 level, monitor, supervision`
+    pub fn unchecked(&self) -> &[&'static str];                       // 29.5.5, decision N14-Q252
+}
+pub struct BootPlan { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>,
+                      pub init: Vec<Init>, pub entry: Symbol, pub idle: IdleMode }   // qz maps it to IC-OBJ StartupSpec
+pub struct Lowered { pub units: Vec<LirUnit>, pub foreign: Vec<ForeignSym>, pub boot: BootPlan }   // every unit but `startup`, in unit order
+pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lowered, MidFailure>;   // stages 4 to 6
+
+// qz (lib): the seam from source, beside build_units
+pub struct ProgramInput<'a> { pub program: &'a Symbol, pub sources: &'a [File<'a>], pub carries: &'a [File<'a>],
+                              pub facts: &'a [File<'a>] }
+pub struct Built { pub units: Vec<LirUnit>, pub foreign: Vec<ForeignSym>, pub regions: RegionTable, pub linked: Linked,
+                   pub ledger_line: String, pub taken: Vec<(Symbol, u64, u64)>, pub unchecked: Vec<&'static str> }
+pub enum ProgramFailure { User(Vec<Diagnostic>), Front(FrontDefect), Mid(MidDefect), Build(BuildFailure) }
+pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramFailure>;   // regions, `place`, stack from `runtime`
+pub fn build_program(input: &ProgramInput<'_>, backend: &dyn Backend, table: &McTable) -> Result<Built, ProgramFailure>;
+// compile_facts, parse and accept the carry, bind_board, check_program, context_graph, lower, startup_unit, region_table, build_units
+```
+`Symbol`, `Span` and `Diagnostic` are `regolith-diag`'s; `Exact` is `regolith-num`'s; `Carry` is `regolith-carry`'s; `Tir` is IC-TIR's; `LirUnit` and `ForeignSym` are IC-LIR's; `Backend`, `McTable`, `RegionTable`, `Linked` and `BuildFailure` are IC-OBJ's, and `BuildFailure` is unchanged. The fact, board and item records not printed above (`ArchFacts`, `RegionFact`, `ImageFact`, `VectorFact`, `PeripheralFact`, `RegisterFact`, `FieldFact`, `SequenceFact`, `SeqStep`, `CacheFact`, `ResetCauseFact`, `ClockPlan`, `PinFact`, `Policy`, `Tick`, `Init`, `Let`, `Param`, `State`, `Context`, `Taken`) hold exactly the fields of the stub files. Invariants: every function is pure in its arguments (no file, no clock, no environment, no process); equal inputs give equal outputs byte for byte; `Vec` order is source order or the order a fact file or carry states, never the spelling of a name (CANON K80 clause 9); a `User` failure holds registered codes only; `units[0]` of `Built` is `startup`; `Built.unchecked` equals `Graph::unchecked`. Of IC-TIR the stub of `regolith-tir` holds the part this seam calls (`FactBase::load` without its `records` argument, `resolve_use`, `resolve_and_type` without `spine`, `Tir::uses`, `Binding`); the rest of that block lands with T10. The stubs carry no doc test per signature (14.4.2 item 1): the test rows of the packages that implement them are the freeze tests (`docs/notes/slice2_plan.md` section 7). Cases: the from-source `e2e` cases of 29.5.7 (`e2e/baseline`, `e2e/blinky`).
