@@ -1,0 +1,12 @@
+kind = "create"
+title = "Apply r4 design review: 29.5 holes, LIR/Obj/corpus formats, IC signatures, thin slice-1 test plan"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["design/**", "docs/notes/**", "docs/spec/**"]
+acceptance = ["Given the r4 design review, when the edits land, then each finding A1 to A6, B1 to B4, C1 is fixed in spec, models or plan, or recorded as an open question", "Given the models, when grimble check, layer_lint --model, verify_links and the spec gates run, then no finding is new against main except planned selectors"]
+body = "Design and spec only, no code. Review: scratchpad audits/r4/design_review.md."
+at = "2026-12-13T07:42:45Z"
+actor = "logandapp"
+rev = 1
