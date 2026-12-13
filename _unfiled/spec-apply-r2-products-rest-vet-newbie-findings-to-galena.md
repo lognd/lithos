@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T00:46:00Z"
-updated = "2026-12-13T01:14:10Z"
+updated = "2026-12-13T01:16:58Z"
 labels = ["creates:docs/spec_review/J970NWZ/**"]
 scope = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/J970NWZ/**", "docs/README.md"]
 
