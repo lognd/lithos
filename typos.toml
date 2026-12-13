@@ -15,3 +15,9 @@ extend-exclude = [
 # ULID fragment names under changelog.d/ are random; a ULID can spell a word.
 [default]
 extend-ignore-identifiers-re = ["[0-9A-HJKMNP-TV-Z]{26}"]
+
+[default.extend-words]
+# Thumb mnemonic `ands` (bitwise AND, flags set) of the `mc` table (quartzite 29.5.4).
+ands = "ands"
+# `fcmp` predicate `olt` (ordered less than) of LIR@1 (quartzite 29.5.1).
+olt = "olt"

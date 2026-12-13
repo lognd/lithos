@@ -15,9 +15,9 @@ workspace = true
 quartzite-lir = { path = "../quartzite-lir" }
 quartzite-mc = { path = "../quartzite-mc" }
 quartzite-obj = { path = "../quartzite-obj" }
+regolith-hash = { path = "../../regolith/regolith-hash" }
 
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }
 quartzite-native = { path = "../quartzite-native" }
 quartzite-link = { path = "../quartzite-link" }
-regolith-hash = { path = "../../regolith/regolith-hash" }

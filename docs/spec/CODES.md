@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (772 codes)
+- [quartzite](#quartzite) (773 codes)
 - [galena](#galena) (84 codes)
 - [cuprite](#cuprite) (135 codes)
 - [hematite](#hematite) (66 codes)
@@ -778,6 +778,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`, among them an undefined weak reference and a common symbol, decision N14-Q229); `<fix>` | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84421_extern_object_escapes/` |
 | `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block (runs only where `[toolchain].cc` exists, N14-Q222) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84422_extern_header_mismatch/` |
 | `Q84423 extern_relocation_unsupported` | a foreign object named by a 41.10a block carries a relocation outside the accepted ELF32 Arm subset, or is not ELF32 LE relocatable or `ar` (41.10a, 29.5.2) (decision N14-Q222) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84423_extern_relocation_unsupported/` |
+| `Q84424 link_input_defect` | first-party object `<object>`, symbol `<symbol>`: `<reason>` (an undefined or doubly defined symbol, a relocation kind the table does not name, a relocation outside its section, a branch that needs a veneer the linker does not write; decision N14-Q240) (compiler defect; report it) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q84424_link_input_defect/` |
 | `Q88001 placement_no_region` | no region for a placement | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q88001_placement_no_region/` |
 | `Q88002 placement_region_overlap` | two placement regions of the profile memmap overlap | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q88002_placement_region_overlap/` |
 | `Q88003 region_capacity_exceeded` | region capacity exceeded (fit) | v0 | [08_stage_8.md](quartzite/06_diagnostics/s32_error_codes/08_stage_8.md) | `conformance/quartzite/Q88003_region_capacity_exceeded/` |

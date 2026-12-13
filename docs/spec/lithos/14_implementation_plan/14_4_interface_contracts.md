@@ -168,8 +168,8 @@ pub trait InterpWorld {                                                         
     fn foreign(&mut self, sym: &Symbol, args: &[LirValue]) -> Option<ForeignCall>;
 }
 pub enum AccessClass { Volatile, Mmio1 }
-pub enum TraceEvent { Access { class: AccessClass, store: bool, space: Symbol, addr: u64, width: u8, value: u64 },
-                      MaskRaise { level: u32 }, MaskRestore, Wait, Barrier, SpSet { addr: u64 },
+pub enum TraceEvent { Access { class: AccessClass, store: bool, space: Symbol, addr_bits: u8, addr: u64, width: u8, value: u64 },
+                      MaskRaise { level: u32 }, MaskRestore, Wait, Barrier, SpSet { addr: u64, addr_bits: u8 },
                       Foreign { sym: Symbol, args: Vec<LirValue> }, InvalidOp { at: InstrRef } }
 pub enum FactRow { Range { func: Symbol, value: u32 }, Bound { func: Symbol, block: u32 }, SlotInit, RamInit, AccessOutsideItem }
 pub enum TraceEnd { Ret(Option<LirValue>), Trap(u32), FactViolated(FactRow), ScriptEnd, StepLimit }
@@ -180,7 +180,7 @@ pub fn print_trace(t: &LirTrace) -> Vec<u8>;                                    
 pub struct ScriptWorld { /* loads, foreign calls: the `script` and `[[foreign]]` of a corpus case */ }
 impl ScriptWorld { pub fn new(loads: Vec<u64>, foreign: Vec<ForeignCall>) -> ScriptWorld; }
 ```
-`LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. An operation that can trap holds its `site` (29.5.1 Trap sites, N14-L409). A `ForeignSym` has `space_bits` 32 in this edition (29.5.1). Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
+`LirSpace`, `LirData`, `LirFn`, `LirTy`, `BoundRow`, `RangeRow`, `WindowRow` and `SpanRow` hold exactly what their line of the 29.5.7 grammar holds; their fields are the owning task's. An operation that can trap holds its `site` (29.5.1 Trap sites, N14-L409). A `ForeignSym` has `space_bits` 32 in this edition (29.5.1). `addr_bits` of an `Access` or `SpSet` event is the `bits` of its space (the unit's `stack` space for `SpSet`), which `print_trace` uses for the address digits of LI2 (N14-L410). Invariants: every function is a pure function of its arguments and opens no file; maps are `BTreeMap` (OB6); the interpreter uses no host float (LI7); a backend takes a `VerifiedBuild`, so "verified before any backend runs" is a type fact; a refusal is a defect of stage 6 and never becomes a user diagnostic (the driver reports exit class 3). Cases: `conformance/quartzite/_toolchain/lir/` (accept, build, one refused unit per rule LV1 to LV15) and `interp/` (29.5.7).
 
 ### IC-OBJ (`quartzite-obj`, `quartzite-mc`, `quartzite-native`, `quartzite-link`, `quartzite-rt`, `quartzite-emit`, `qz`; T23 stage S2)
 Purpose: `Obj@1`, what a backend hands to the linker; the image and its annotation, what stage 9 reads; the instruction table all three share. Semantics and rule ids: [quartzite 29.5.2 to 29.5.5 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405, N14-L409, N14-Q225, N14-Q226, N14-Q229, N14-Q231, N14-Q232, N14-Q236 to N14-Q239.

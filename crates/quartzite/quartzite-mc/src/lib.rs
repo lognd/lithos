@@ -3,12 +3,17 @@
 //! One table per instruction set drives the encoder (MC1), the stage-9 decoder (MC2), the LI5 emulator
 //! and the cycle rows of 21.3. Depends on `regolith-diag` only; the table reads no stage.
 //!
-//! STUB (ticket ~ST200V7): shape frozen from IC-OBJ; [`thumb`], [`encode`], [`decode`] and [`cycles`]
-//! are `todo!()`. The row type is this task's choice (IP-10).
-// Stub crate: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
+//! Shape frozen from IC-OBJ; the row type is this crate's choice (IP-10). Each row carries a private
+//! bit layout (see `layout`); encode places the fields, decode matches the fixed bits and reads them
+//! back, so `decode` is a function of the bits alone (29.5.7) and the table has no other copy of an
+//! encoding.
+
+mod layout;
 
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+use layout::Layout;
 
 pub use regolith_diag::Symbol;
 
@@ -55,6 +60,8 @@ pub struct McTable {
     reloc_kinds: Vec<Symbol>,
     pad: Vec<u8>,
     veneer: Option<Symbol>,
+    /// One layout per row, in row order.
+    layouts: Vec<Layout>,
 }
 
 impl McTable {
@@ -70,7 +77,11 @@ impl McTable {
 
     /// The row of that name.
     pub fn row(&self, name: &str) -> Option<&McRow> {
-        self.rows.iter().find(|r| r.name.as_str() == name)
+        self.index(name).map(|k| &self.rows[k])
+    }
+
+    fn index(&self, name: &str) -> Option<usize> {
+        self.rows.iter().position(|r| r.name.as_str() == name)
     }
 
     /// The relocation kinds of the architecture (OB5); the absolute kind among them.
@@ -91,7 +102,21 @@ impl McTable {
 
 /// The Thumb table (ARMv6-M and ARMv7E-M integer rows of 29.5.7 in slice 1).
 pub fn thumb() -> &'static McTable {
-    todo!("IC-OBJ thumb")
+    static T: OnceLock<McTable> = OnceLock::new();
+    T.get_or_init(|| {
+        let (rows, layouts) = layout::thumb_rows();
+        McTable {
+            name: Symbol::new("thumb"),
+            rows,
+            // 29.5.7 (decision N14-Q237): `abs32` is the absolute kind.
+            reloc_kinds: vec![Symbol::new("abs32"), Symbol::new("bl")],
+            // The `nop` word, little-endian.
+            pad: vec![0x00, 0xbf],
+            // Not written in slice 1 (stage S3, LK5).
+            veneer: None,
+            layouts,
+        }
+    })
 }
 
 /// One instruction: a row and its operand values.
@@ -133,16 +158,56 @@ pub enum Decoded {
 /// # Errors
 /// [`McError`] on an unknown row, a missing operand or one out of range.
 pub fn encode(table: &McTable, i: &McInstr) -> Result<Vec<u16>, McError> {
-    todo!("IC-OBJ encode")
+    let k = table.index(i.row.as_str()).ok_or(McError::RowUnknown)?;
+    let row = &table.rows[k];
+    let mut vals = Vec::with_capacity(row.operands.len());
+    for f in &row.operands {
+        let v = *i
+            .operands
+            .get(&f.name)
+            .ok_or_else(|| McError::OperandMissing(f.name.clone()))?;
+        if v < f.lo || v > f.hi {
+            return Err(McError::OperandOutOfRange(f.name.clone()));
+        }
+        vals.push(v);
+    }
+    Ok(table.layouts[k].encode(&vals))
 }
 
 /// Decode the instruction at the start of `words`; reads one or two words (MC2).
 pub fn decode(table: &McTable, words: &[u16]) -> Decoded {
-    todo!("IC-OBJ decode")
+    for (row, lay) in table.rows.iter().zip(&table.layouts) {
+        let Some(vals) = lay.decode(words) else {
+            continue;
+        };
+        let in_range = row
+            .operands
+            .iter()
+            .zip(&vals)
+            .all(|(f, v)| (f.lo..=f.hi).contains(v));
+        if !in_range {
+            // `b_cond` with `cond` 14 or 15 is not that row (29.5.7); 14 is `udf`.
+            continue;
+        }
+        let operands = row
+            .operands
+            .iter()
+            .zip(vals)
+            .map(|(f, v)| (f.name.clone(), v))
+            .collect();
+        return Decoded::Row {
+            instr: McInstr {
+                row: row.name.clone(),
+                operands,
+            },
+            words: row.words,
+        };
+    }
+    Decoded::Undefined
 }
 
 /// The cycle row of an instruction; `None` when the row has no `source`, so no bound that reads it is
 /// `proved`.
 pub fn cycles(table: &McTable, i: &McInstr) -> Option<CycleRow> {
-    todo!("IC-OBJ cycles")
+    table.row(i.row.as_str()).and_then(|r| r.cycles.clone())
 }

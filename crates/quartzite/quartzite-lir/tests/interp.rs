@@ -205,6 +205,7 @@ fn interpreter_traces_match_the_corpus_skeleton_by_value() {
         class,
         store,
         space: mem.clone(),
+        addr_bits: 32,
         addr,
         width: 32,
         value,
@@ -272,6 +273,7 @@ fn an_access_outside_an_item_is_fact_violated_li6() {
                 class: AccessClass::Volatile,
                 store: false,
                 space: mem.clone(),
+                addr_bits: 32,
                 addr: 0x4800_0410,
                 width: 32,
                 value: 5,
@@ -293,6 +295,7 @@ fn an_access_outside_an_item_is_fact_violated_li6() {
                     class: AccessClass::Volatile,
                     store: false,
                     space: mem,
+                    addr_bits: 32,
                     addr: 0x2000_0000,
                     width: 32,
                     value: 7,
@@ -390,5 +393,38 @@ fn a_float_operation_is_unsupported_until_s3() {
     assert_eq!(
         float_run(FLOAT_UNREACHED_UNIT, &[no]),
         Err(InterpError::Unsupported("float"))
+    );
+}
+
+/// LI2: an address prints `bits / 4` digits of its space (decision N14-L410), whatever its value; a
+/// 16-bit space prints four digits, a 32-bit space eight.
+#[test]
+fn trace_addresses_print_the_digits_of_their_space() {
+    let acc = |addr_bits, addr| TraceEvent::Access {
+        class: AccessClass::Mmio1,
+        store: true,
+        space: Symbol::new("data"),
+        addr_bits,
+        addr,
+        width: 8,
+        value: 0x2a,
+    };
+    let t = LirTrace {
+        events: vec![
+            acc(16, 0x0025),
+            acc(32, 0x0025),
+            TraceEvent::SpSet {
+                addr: 0x08ff,
+                addr_bits: 16,
+            },
+        ],
+        end: TraceEnd::ScriptEnd,
+    };
+    assert_eq!(
+        String::from_utf8(print_trace(&t)).expect("ASCII"),
+        "access mmio1 store data 0x0025 8 0x2a\n\
+         access mmio1 store data 0x00000025 8 0x2a\n\
+         intrinsic sp_set 0x08ff\n\
+         end script_end\n"
     );
 }

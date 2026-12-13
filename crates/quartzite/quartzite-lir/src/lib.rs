@@ -1,15 +1,14 @@
 //! `quartzite-lir`: the `LIR@1` contract (lithos 14.4 IC-LIR; quartzite 29.5.1, 29.5.7; decision N14-L405).
 //!
-//! The unit type ([`unit`]), the canonical text ([`text`]: [`parse_unit`], [`print_unit`]; LV10), the
+//! The unit type ([`unit`](mod@unit)), the canonical text ([`text`]: [`parse_unit`], [`print_unit`]; LV10), the
 //! verifier ([`verify`]: LV1 to LV15) and the reference interpreter ([`interp`]: LI1 to LI7, integer
 //! operations until stage S3). Depends on `regolith-diag` only.
 //!
-//! STUB (ticket ~ST200V7): the public shape is frozen from IC-LIR (14.4.2 item 1); every function that
-//! decides anything is `todo!()`. Field sets of the row types not printed in IC-LIR follow their line
-//! of the 29.5.7 grammar and are this task's choice (IP-10).
-// Stub crate: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables, clippy::needless_pass_by_value)]
+//! The public shape is frozen from IC-LIR (14.4.2 item 1). Field sets of the row types not printed in
+//! IC-LIR follow their line of the 29.5.7 grammar and are this task's choice (IP-10).
 
+mod cfg;
+mod engine;
 pub mod interp;
 pub mod text;
 pub mod unit;
