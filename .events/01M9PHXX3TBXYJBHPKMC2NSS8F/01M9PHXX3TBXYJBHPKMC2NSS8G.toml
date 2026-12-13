@@ -1,0 +1,12 @@
+kind = "create"
+title = "Corpus: quartzite stubs to full cases, V2PMYQM rules and 0.1 BLDC slice accept/refuse cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "qz-corpus-stubs-v2pmyqm"
+scope = ["conformance/quartzite/**"]
+acceptance = ["Quartzite stubs turned into full cases where the spec decides them; accept/refuse cases for V2PMYQM rule changes and slice-needed rules; needs-Logan cases marked pending; conformance lint no worse than baseline"]
+at = "2026-12-13T01:57:54Z"
+actor = "logandapp"
+rev = 1
