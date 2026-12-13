@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QCPVRT1GBAXK487W8M4QBE"
+committed = 303
+text = "slice 2 plan dispatched by the owner's session in this cycle"
+capacity = 100
+at = "2026-12-13T09:46:02Z"
+actor = "logandapp"
+rev = 1
