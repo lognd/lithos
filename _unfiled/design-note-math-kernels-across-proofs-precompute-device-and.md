@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:39:05Z"
-updated = "2026-12-13T02:53:45Z"
+updated = "2026-12-13T02:56:31Z"
 labels = ["creates:docs/notes/math_kernels.md"]
 scope = ["docs/notes/math_kernels.md", "docs/README.md"]
 
