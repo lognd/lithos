@@ -1,6 +1,5 @@
+# 29.5 Toolchain contracts: `LIR@1`, `Obj@1`, the image annotation
 Status: current
-
-### 29.5 Toolchain contracts: `LIR@1`, `Obj@1`, the image annotation
 
 Up: [05 Build policy and semantics](../README.md). Decision N14-Q221 (owner direction 2026-12-13: "our own tool chain from start to finish, including linking"). Design note: `docs/notes/toolchain_design.md`. Open owner questions: `docs/notes/open_questions.md` T1 to T7; no rule below depends on a yes to any of them.
 
