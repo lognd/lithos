@@ -2,7 +2,7 @@
 id = "01M9PDWS4R0EBCCQCR6DY3C2XS"
 title = "spec 14: machine-parsable crate layers and edges, gated build order, checkpoint 0 retrofit"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
