@@ -2,12 +2,13 @@
 id = "01M9PM8KCFRDDZP6XN1A5S5ZZ8"
 title = "Docs: plain account of the galena language for its owner"
 type = "docs"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:38:42Z"
-updated = "2026-12-13T03:20:16Z"
+updated = "2026-12-13T03:28:33Z"
 idempotency_key = "galena-plain-account-2026-12-12"
 labels = ["creates:docs/notes/languages/galena.md"]
 scope = ["docs/notes/languages/galena.md"]
