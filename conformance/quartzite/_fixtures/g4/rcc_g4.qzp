@@ -1,0 +1,23 @@
+block: RCC_G4;
+// fixture: conformance/quartzite/_fixtures/g4/rcc_g4.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 RCC register map from memory (not checked against the manual
+// text). The clock sequence runs the PLL from HSI16: /4, x85, /2 gives 170 MHz. On silicon 170 MHz also needs
+// flash wait states, range 1 boost mode and an AHB /2 step during the switch; no 16.1b form lets an `apply`
+// sequence reach `flash_if` or the power block, so the fixture leaves them out (gap, reported by ~MEQPQZ0).
+register CR @ 0x00: Cr { _: u8, HSION: bool rw, HSIKERON: bool rw, HSIRDY: bool ro, _: u5, HSEON: bool rw, HSERDY: bool ro, HSEBYP: bool rw, CSSON: bool rw, _: u4, PLLON: bool rw, PLLRDY: bool ro, _: u6 };
+register CFGR @ 0x08: Cfgr { SW: u2 rw, SWS: u2 ro, _: u28 };
+register PLLCFGR @ 0x0C: Pllcfgr { PLLSRC: u2 rw, _: u2, PLLM: u4 rw, PLLN: u7 rw, _: u9, PLLREN: bool rw, PLLR: u2 rw, _: u5 };
+register AHB1ENR @ 0x48: Ahb1enr { _: u8, FLASHEN: bool rw, _: u23 };
+register AHB2ENR @ 0x4C: Ahb2enr { GPIOAEN: bool rw, _: u31 };
+register APB1ENR1 @ 0x58: Apb1enr1 { _: u4, TIM6EN: bool rw, TIM7EN: bool rw, _: u26 };
+register CSR @ 0x94: Csr { LSION: bool rw, LSIRDY: bool ro, _: u21, RMVF: bool rw, _: u1, OBLRSTF: bool ro, PINRSTF: bool ro, BORRSTF: bool ro, SFTRSTF: bool ro, IWDGRSTF: bool ro, WWDGRSTF: bool ro, LPWRRSTF: bool ro };
+sequence enable(r, field) { steps { field = true; } }
+sequence sysclk_pll_170(r) {
+    steps {
+        r.PLLCFGR.PLLSRC = 2; r.PLLCFGR.PLLM = 3; r.PLLCFGR.PLLN = 85; r.PLLCFGR.PLLR = 0; r.PLLCFGR.PLLREN = true;
+        r.CR.PLLON = true;
+        await r.CR.PLLRDY == true within 2ms;
+        r.CFGR.SW = 3;
+        await r.CFGR.SWS == 3 within 1ms;
+    }
+}

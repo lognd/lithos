@@ -1,0 +1,8 @@
+access mmio1 store mem 0x48000414 32 0x00000017
+access mmio1 store mem 0x48000414 32 0x00000016
+access mmio1 store mem 0x48000414 32 0x00000004
+access mmio1 store mem 0x48000414 32 0x00000064
+access mmio1 store mem 0x48000414 32 0x0000000c
+access mmio1 store mem 0x48000414 32 0x0000000c
+access mmio1 store mem 0x48000414 32 0x000000ad
+end script_end

@@ -1,0 +1,15 @@
+# e2e/baseline, ticket ~MEQPQZ0: the reset run of the baseline image (20.0) ends at its first idle `wait` (LI8).
+# Every scripted load of the reset run reads 0xffffffff, so each `await` of the clock sequence (rcc_g4.qzp) holds at
+# its first read whatever order stage 6 gives the loads; the count is an upper bound, not a derived number.
+# No trace.txt yet: it is accepted by review after rows 97 and 49 pass (29.5.7).
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 100000
+script = ["0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff", "0xffffffff"]
+waits = 1
+
+[map]
+stack = ["0x20007000", "0x20008000"]   # board.sram1[0x7000..0x8000], offsets from the region's lo 0x2000_0000
+symbols = { }
+extents = { }
