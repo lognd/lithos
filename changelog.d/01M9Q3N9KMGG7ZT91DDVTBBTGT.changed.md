@@ -1,0 +1,1 @@
+r4 audit fixes: rows N14-L400..L404, N14-Q223..Q229, N14-C151, N14-C152 merged into DECISIONS, CODES (Q94503 region_bound_exceeds_budget), RENUMBER, GLOSSARY, keywords and 3.A; value powers are pow(x, p/q)
