@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T16:32:25Z"
+digest = "25c5c4d6097c82ca7af0d91dd65acc0e4718b6f7e53f8df747f0b8924a0d0e3d"
+exit_code = 0
+head = "cd560a14a1c7a45c9a5ca8309b583393d59f74e0"
+inline = '''
+
+running 7 tests
+test a_clean_run_prints_one_summary_with_zero_counts ... ok
+test a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code ... ok
+test the_json_stream_is_one_object_per_diagnostic_then_one_summary ... ok
+test a_written_image_always_prints_the_unchecked_list ... ok
+test a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic ... ok
+test the_exit_is_the_highest_class_raised ... ok
+test the_artifacts_are_the_three_files_of_n14_l422 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests\report.rs (target\debug\deps\report-38fbf0dfd56a76b1.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test report"
+size = 722
+status = "measured"
+at = "2026-12-13T16:32:25Z"
+actor = "logandapp"
+rev = 1
