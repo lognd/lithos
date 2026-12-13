@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "5e282c7683622fa3c91d3f7ebc06ea9923be36b7"
+branch = "ticket/YAWAVAA"
+pushed = false
+at = "2026-12-13T02:52:58Z"
+actor = "logandapp"
+rev = 1
