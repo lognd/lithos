@@ -322,7 +322,7 @@ step system.writes_member_manifest;
 
 step system.writes_operator_key;
 
-step system.writes_producer_carries;
+step system.writes_producer_carries idempotent;
 
 step system.writes_release_record;
 

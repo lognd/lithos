@@ -54,7 +54,7 @@ step system.elaborates_netlist;
 /// SenseChain@1, DutyMaxAllowed@1, DriverConfig@1, Plant@1, the Obligation@1 rows (duty_max, dead_time, hard_fault, progress, temp_assumed, drive_limit) and board_mech.
 step system.publishes_board_carries;
 
-step system.reports_net_diff;
+step system.reports_net_diff idempotent;
 
 step system.reports_transcription_diff;
 
