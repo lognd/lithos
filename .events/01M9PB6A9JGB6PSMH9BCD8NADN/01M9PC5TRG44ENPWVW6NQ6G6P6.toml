@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "376c11194fa482abf81877b029bbdfe615163fad"
+branch = "ticket/CD8NADN"
+pushed = false
+at = "2026-12-13T00:08:13Z"
+actor = "logandapp"
+rev = 1
