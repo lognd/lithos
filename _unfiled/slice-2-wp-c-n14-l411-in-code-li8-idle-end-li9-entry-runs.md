@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T10:48:55Z"
-updated = "2026-12-13T11:09:54Z"
+updated = "2026-12-13T11:16:47Z"
 labels = ["creates:conformance/quartzite/_toolchain/e2e/then_counter/**"]
 scope = ["crates/quartzite/quartzite-lir/**", "crates/quartzite/quartzite-rt/**", "crates/quartzite/quartzite-emu/**", "crates/quartzite/quartzite-corpus/**", "crates/quartzite/quartzite-native/tests/conform.rs", "crates/quartzite/qz/tests/build.rs", "conformance/quartzite/_toolchain/interp/**", "conformance/quartzite/_toolchain/README.md", "changelog.d/**", "conformance/quartzite/_toolchain/e2e/then_counter/**"]
 
