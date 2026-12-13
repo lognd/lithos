@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "81196ee7b837e2353356ef6628fe407c1c43aa4e"
+branch = "ticket/VTBBTGT"
+pushed = false
+at = "2026-12-13T07:38:23Z"
+actor = "logandapp"
+rev = 1
