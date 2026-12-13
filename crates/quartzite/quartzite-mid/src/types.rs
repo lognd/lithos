@@ -2,17 +2,32 @@
 //! No later package edits this file, except to delete a name from [`UNCHECKED_SLICE_2`] in the
 //! commit that implements its check, or to add one by a decision row (N14-Q262).
 
-use quartzite_front::{IdleMode, Init};
+use quartzite_front::{IdleMode, Init, Refusal};
 use quartzite_lir::{ForeignSym, LirUnit};
 use regolith_diag::{Diagnostic, Symbol};
 
 /// A tool defect of stages 3 to 6 (exit class 3); never a user diagnostic.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MidDefect {
-    /// A construct outside the slice subset, by name.
+    /// A construct outside the slice subset, by name, where it has no place in a source.
     Unsupported(String),
+    /// A construct of a program source outside the slice subset, at its place (decision
+    /// N14-L428, the stage 3 to 6 half of N14-L417).
+    UnsupportedAt(Refusal),
     /// A broken invariant of the middle end.
     Internal(String),
+}
+
+impl std::fmt::Display for MidDefect {
+    /// The text of N14-L417: `<file>:<line>:<col>: not supported by this toolchain: <what>` when
+    /// the defect has a place.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            MidDefect::Unsupported(s) => write!(f, "not supported by this toolchain: {s}"),
+            MidDefect::UnsupportedAt(r) => r.fmt(f),
+            MidDefect::Internal(s) => write!(f, "internal error of the middle end: {s}"),
+        }
+    }
 }
 
 /// Why stages 3 to 6 stopped.

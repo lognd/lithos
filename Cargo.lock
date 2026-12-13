@@ -112,6 +112,10 @@ dependencies = [
 [[package]]
 name = "lithos-io"
 version = "0.1.0"
+dependencies = [
+ "regolith-hash",
+ "regolith-store",
+]
 
 [[package]]
 name = "lithos-protocol"
@@ -128,6 +132,9 @@ version = "0.1.0"
 [[package]]
 name = "magnetite"
 version = "0.1.0"
+dependencies = [
+ "regolith-diag",
+]
 
 [[package]]
 name = "memchr"
@@ -293,6 +300,9 @@ dependencies = [
 name = "qz"
 version = "0.1.0"
 dependencies = [
+ "lithos-io",
+ "lithos-protocol",
+ "magnetite",
  "quartzite-corpus",
  "quartzite-emit",
  "quartzite-emu",
@@ -306,6 +316,7 @@ dependencies = [
  "quartzite-rt",
  "regolith-carry",
  "regolith-diag",
+ "regolith-hash",
  "regolith-syntax",
 ]
 
