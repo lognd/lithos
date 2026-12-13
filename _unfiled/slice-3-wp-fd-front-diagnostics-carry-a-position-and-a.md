@@ -7,10 +7,10 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T16:20:41Z"
+updated = "2026-12-13T16:25:29Z"
 idempotency_key = "slice3-wp-fd"
 labels = ["creates:crates/quartzite/quartzite-front/tests/diag.rs"]
-scope = ["crates/quartzite/quartzite-front/src/items/**", "crates/quartzite/quartzite-front/src/check/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/tests/diag.rs"]
+scope = ["crates/quartzite/quartzite-front/src/items/**", "crates/quartzite/quartzite-front/src/check/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/quartzite-front/tests/facts.rs"]
 
 [[acceptance]]
 text = "given one input per code the front raises, when stages 0 to 2 run, then the diagnostic renders with render_text, holds no unfilled template placeholder, and its span lies inside the input (row 124)"
