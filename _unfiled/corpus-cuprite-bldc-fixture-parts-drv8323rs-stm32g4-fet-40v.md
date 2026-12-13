@@ -7,11 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T02:16:42Z"
-updated = "2026-12-13T02:16:46Z"
+updated = "2026-12-13T02:27:57Z"
 idempotency_key = "cuprite-bldc-fixtures"
 scope = ["conformance/cuprite/**"]
 
 [[acceptance]]
 text = "Fixture facets drv8323rs, stm32g4, fet_40v_2m5 supplied under conformance/cuprite/_fixtures/pkgs as fixture values; N14-C93 strap, H2, H4 cases where writable; conformance lint SUMMARY {}"
-bound = false
+bound = true
 +++
