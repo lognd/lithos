@@ -1,0 +1,12 @@
+kind = "create"
+title = "Design note: math kernels across proofs, precompute, device and simulators"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+labels = ["creates:docs/notes/math_kernels.md"]
+scope = ["docs/notes/math_kernels.md"]
+acceptance = ["docs/notes/math_kernels.md exists, under 400 lines, Status: current, ASCII"]
+at = "2026-12-13T02:39:05Z"
+actor = "logandapp"
+rev = 1
