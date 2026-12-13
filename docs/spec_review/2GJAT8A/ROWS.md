@@ -128,7 +128,7 @@ from `docs/spec/lithos/04_regolith/vectors/`.
 
 ## How the vectors were computed
 
-[vec.py](vec.py), one pure-Python script (fractions, hashlib, decimal; no regolith code): exact partial sums with
+[vec_py.txt](vec_py.txt) (run it as `python -I vec_py.txt`), one pure-Python script (fractions, hashlib, decimal; no regolith code): exact partial sums with
 a rigorous tail bound, isolation between adjacent 256-bit dyadics asserted, `pi` checked against
 the published pair, `sqrt(5)` slope checked against the published `alpha`, every affine `wc`
 checked to contain the true range, the composite rule checked to reproduce the old hashes from
