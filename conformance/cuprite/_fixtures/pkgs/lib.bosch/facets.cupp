@@ -1,0 +1,49 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/lib.bosch/facets.cupp (`.cupp` form, 7.3b), ticket ~VTBBTGT
+// FIXTURE VALUES. The IMU identity `sensor_board` places as `u3` (7.19; `use lib.bosch.bno055 as imu;`). This facet
+// is not a transcription of a vendor datasheet and makes no datasheet claim: `mpn` and `package` are fixture
+// strings, `document` names the fixture file `docs/fx_bno055.pdf`, the pin set is exactly the pins the 7.19
+// listing names (not the vendor pinout), the pad numbers are fixture numbers and every number is a fixture value.
+// Spec-fixed: the two power states `normal` and `suspend` (7.3 `power_states`), the strap pin `com3` that derives
+// the I2C address (7.19 `imu_addr`), about 10pF per bus pin as a maximum (7.19 `parasitic` comment). The currents are
+// chosen so that, with `lib.st.stm32g474ceu6`, the 7.11 worked rail band holds: parts 31mA..=73.46mA in `run`
+// (8mA..=13.46mA of it here), 0.18mA in `sleep` (0.048mA of it here).
+facet bno055 {
+    mpn: "FX-BNO055", maker: "fixture", class: sensor, package: "FX-LGA-16", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_bno055.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: {
+        vdd:       { pads: [1], kind: power_in },
+        vddio:     { pads: [2], kind: power_in },
+        gnd:       { pads: [3], kind: ground },
+        sda:       { pads: [4], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, reset: high_z, supply: vddio },
+        scl:       { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vddio },
+        nreset:    { pads: [6], kind: signal, input: true, role: reset, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },   // no internal pull: the board's r_rst holds it (7.19 edit table)
+        com3:      { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },                // address strap
+        boot_load: { pads: [8], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },                // high: normal run
+        ps0:       { pads: [9], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        ps1:       { pads: [10], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        int:       { pads: [11], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: low, supply: vddio },
+        cap:       { pads: [12], kind: analog },            // internal regulator reservoir (c_cap)
+        xin32:     { pads: [13], kind: analog },
+        xout32:    { pads: [14], kind: analog },
+        res_1:     { pads: [15], kind: nc },
+        res_2:     { pads: [16], kind: nc },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 2.4V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.7V..=3.6V },
+        sda:       { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, scl:    { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        nreset:    { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, com3:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        boot_load: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, int:    { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        ps0:       { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, ps1:    { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        cap:       { abs_max: -0.3V..=2.0V },
+        xin32:     { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },   xout32: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    i2c_target: { addr: "0x28 + com3", strap: [com3] },     // the form of lib.fx `fx_i2c_t2`
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    power_states: {
+        normal:  { vdd: 8mA..=13.2mA, vddio: 0mA..=0.26mA },
+        suspend: { vdd: 0uA..=40uA, vddio: 0uA..=8uA },
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")

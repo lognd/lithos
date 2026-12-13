@@ -114,6 +114,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `use shop.example.materials as mat;` reading an `.assumed` row | `use shop.example.materials as mat assumed;` | r3: N14-L366 |
 | `(y / y.nominal - 1)` in a claim | `y.rel` | r3: N14-L367 |
 | `q<m, n>` | `sq<m, n>` | r3: N14-L369 |
+| `x^(p/q)`, `x^g`, `x^n` as a value power (never parsed as one: `^` is bitwise xor) | `pow(x, p/q)`, `pow(x, g)`, `pow(x, n)`; `sqrt(x)` for `pow(x, 1/2)` | r4: N14-L400 (amends N14-L386) |
 
 ### quartzite
 
@@ -213,13 +214,13 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 
 | Retired | Use | Rule |
 |---|---|---|
-| `ambient: -20degC..60degC;` | the board's ambient band with a source (cuprite 7.3), inlined into each `temp_assumed` row as `bounds.ambient` | CANON K61; closed interval |
+| `ambient: -20degC..60degC;` | the board's band `boundary { temp_amb: .. source ".." }` (cuprite 7.3), inlined into each `part_temp` row as `bounds.ambient` | CANON K61; closed interval |
 | `part n: Demand { .. }` | `part n: Supply { .. }` | a power source with no part yet; `Demand` reads as a load (poll B074); fluorite keeps `demand` |
 | `ladder { .. }`, `test ladder for board { .. }` (the bring-up plan) | `bringup { .. }`, `test bringup for board { .. }` | `ladder` is the fidelity ladder only (N14-S7) |
 | `-> open because ".."` | `-> open(because: "..")` | `because:` is always a named argument |
 | `rung v3v3;` | `step v3v3;` inside `bringup { }` | poll B027 |
 | `setting x: T source strap(..)` | `setting x: T from strap(..)` | `source` after an entry is provenance only (the quartzite item head is a homonym, below) |
-| `ambient { t: .. }`, `board.ambient.t` | `ambient { temp: .. }`, `board.ambient.temp` | `t` is thickness and translation elsewhere |
+| `ambient { t: .. }`, `board.ambient.t` | `boundary { temp_amb: .. }`, `board.boundary.temp_amb` (N14-C117) | `t` is thickness and translation elsewhere |
 | `interface O [a, b];` | `interface O = [a, b];` | `=` binds a list |
 | `external j1.p1: power_in { v: 3.0V..4.2V }`, `carry vbat_in: PowerIn role intent on j1.p1 { .. }` | `port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, .. };` | a connector promise is a port of a proto kind |
 | `external j1.p2: ground;` | `ground gnd { j1.p2, .. }` | one ground spelling |
@@ -254,6 +255,8 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `require duty_max <= board.c.duty_max_allowed` | `require duty_max c: <= ..` | r3: N14-C114, N14-L346 |
 | `drive_limit p: b` | `require drive_limit p: b` | r3: N14-C114, N14-L346 |
 | `temp_assumed p: t` | `require part_temp p: <= t` | r3: N14-C115, N14-L346 |
+| facet `elements: [(p1, p8), (p2, p7)]` | `elements: [p1 <-> p8, p2 <-> p7]` | r4: N14-C151 (no tuple value) |
+| facet pair row `pins: (a, b)` | `pins: [a, b]` | r4: N14-C151 |
 | `dead_time margin t` | `require dead_time: margin >= t` | r3: N14-C114 |
 | `cal { .. }` | `cal: { .. };` | r3: N14-C121 |
 | plant `valid { x in r; }` | `valid: { x: r };` | r3: N14-L348 |

@@ -26,6 +26,6 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk];
+    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }

@@ -172,11 +172,20 @@ section = "First board"
 lines = "12-39"
 complete = true
 
+# ~VTBBTGT: the v0 listing (every `use` resolves in _fixtures/pkgs; the layout file is not in the tree)
+[[example]]
+file = "valid/7_19_sensor_board.cup"
+source = "docs/spec/cuprite/7_19_complete_example.md"
+section = "Sensor board"
+lines = "203-326"
+complete = true
+
+# the v0.5 additions fence: a fragment of the same board block
 [[example]]
 file = "invalid/7_19_sensor_board.cup"
 source = "docs/spec/cuprite/7_19_complete_example.md"
 section = "Sensor board"
-lines = "66-197"
+lines = "332-340"
 complete = false
 codes = ["C10001"]
 

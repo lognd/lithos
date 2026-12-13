@@ -235,3 +235,49 @@ facet drv8323rh {
     thermal: { t_j_max: 150degC },
     dissipation: { drive: 0W..=0.6W, brake: 0W..=0.5W, coast: 0W..=0.1W, fault_safe: 0W..=0.1W },
 } source datasheet(page: 1, table: "fixture")
+// ~VTBBTGT: the buck-boost regulator `sensor_board` places as `u1` (7.19; `use lib.ti.tps63001drcr as bbreg;`).
+// FIXTURE VALUES, not a vendor datasheet's: the identity is the name 7.19 writes, `mpn` is a fixture string, the pin
+// set is the pins the 7.19 listing wires and the pad numbers are fixture numbers. Numbers the spec fixes are marked:
+// 7.11 Battery life carries the run rail through V_rail 3.220V..=3.366V, eta 0.85..=0.95 and Iq 0.02mA..=0.05mA.
+// `c_out` is a fixture window that holds the derated 22uF of `c_out` and refuses `c_d2 + c_d3` alone (7.19 edit table).
+facet tps63001drcr {
+    mpn: "FX-TPS63001DRCR", maker: "fixture", class: regulator, package: "FX-DRC-10", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_tps63001.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    v_ref: gnd,                                             // two ground pins, joined on the board (7.3, decision N14-C87)
+    pins: {
+        in:   { pads: [1], kind: power_in },
+        vina: { pads: [2], kind: power_in },                // control-stage supply, on the input rail
+        en:   { pads: [3], kind: signal, input: true, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },
+        ps:   { pads: [4], kind: signal, input: true, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },   // low: power save on (7.19)
+        gnd:  { pads: [5], kind: ground },
+        pgnd: { pads: [6], kind: ground },
+        l1:   { pads: [7], kind: analog },                  // switch node A
+        l2:   { pads: [8], kind: analog },                  // switch node B
+        out:  { pads: [9], kind: power_out },
+        fb:   { pads: [10], kind: analog, input: true },    // fixed-output part: fb is tied to the output rail
+        ep:   { pads: [11], kind: exposed_pad, joins: pgnd },
+    },
+    ratings: {
+        in:   { abs_max: -0.3V..=7V, operating: 1.8V..=5.5V },
+        vina: { abs_max: -0.3V..=7V, operating: 1.8V..=5.5V },
+        en:   { abs_max: -0.3V..=7V },
+        ps:   { abs_max: -0.3V..=7V },
+        out:  { abs_max: -0.3V..=7V },
+        fb:   { abs_max: -0.3V..=7V },
+        l1:   { abs_max: -0.3V..=7V },
+        l2:   { abs_max: -0.3V..=7V },
+    },
+    regulator: {
+        kind: switching,
+        v_out: 3.220V..=3.366V,                             // 7.11: the power-save window, line, load and temperature included
+        i_max: 0mA..=800mA,                                 // fixture value
+        eta: 0.85..=0.95,                                   // 7.11; the low edge over 10mA..=800mA load and 3.0V..=4.2V line
+        i_q: 0.02mA..=0.05mA,                               // 7.11
+        c_out: 6uF..=47uF, esr: 1mohm..=100mohm,            // fixture window
+    },
+    power_states: {
+        on:  { in: 0.02mA..=0.05mA, vina: 0mA..=0mA },      // quiescent; the load is charged through `regulator` (7.11)
+        off: { in: 0uA..=1uA, vina: 0uA..=0uA },
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.02[W/K] },     // fixture values
+} source datasheet(page: 1, table: "fixture")

@@ -2,7 +2,7 @@
 
 Status: ratified specification, edition 0.1. No implementation exists yet. Every decision is made and recorded in the decision register; scope is cut into product tiers (v0, v0.5, later) rather than left open.
 
-What exists today: No toolchain has been released and there is nothing to install: the repository's crates are scaffolds, and no product verb runs yet ([1.7, What exists today](01_overview/1_7_starting_a_new_design.md)). Galena v0 is Lattice ECP5 kits only; there is no soft CPU before v1.
+What exists today: No toolchain has been released and there is nothing to install: the repository's kernel crates hold code, the product crates are scaffolds, and no product verb runs yet ([1.7, What exists today](01_overview/1_7_starting_a_new_design.md)). Galena v0 is Lattice ECP5 kits only; there is no soft CPU before v1.
 
 ## What lithos is
 

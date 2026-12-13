@@ -1,0 +1,10 @@
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q94503"
+slug = "region_bound_exceeds_budget"
+stage = 9
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/09_stage_9.md"
+message_contains = []

@@ -143,7 +143,7 @@ labs         = { emc_house = { key = "ed25519:MCowBQYDK2VwAyEA..", valid = "2026
 [toolchain]
 lithos = "0.1.0"
 build  = { "x86_64-linux" = "sha256:c41d..", "aarch64-macos" = "sha256:2b77.." }
-cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 = { "x86_64-linux" = "sha256:1f08..", "aarch64-macos" = "sha256:90ce.." } }
+cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = [], sha256 = { "x86_64-linux" = "sha256:1f08..", "aarch64-macos" = "sha256:90ce.." } }   # optional (N14-L399): read only by the 41.10a header check; no build compiles with it; delete the line if no foreign block needs the check
 
 [dependencies]
 "std.materials"     = "2.1"

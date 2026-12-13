@@ -25,6 +25,6 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }

@@ -94,7 +94,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | Q660 | the readonly compare leaves out obligations reopened by missing store evidence | -- | 10.1 |
 | Q666 | `thermal: unchecked` only where no `temp_assumed` row exists | -- | 10.1 |
 | Q668 | a toolchain bump prints tiers before and after and the rules added | -- | 10.2 |
-| Q679, Q680, Q681 | archive list with stage-7 C, link script, `.map` and every stream by verb; per-level jobs may run in parallel | -- | 10.1 |
+| Q679, Q680, Q681 | archive list with `LIR@1` text, annotation record, `.map` (in place of stage-7 C and a link script, N14-L399) and every stream by verb; per-level jobs may run in parallel | -- | 10.1 |
 | Q682 | a licence-seat shortage reaches CI as the adapter's own failure | no code without a cause lithos sees | 10.1 |
 | Q795 | `lock_hash` = sha256 of the authoritative lock lines | a reader can check it by hand | 10.1 |
 | L5-D1 | the release-build refusal is `R26341 ledger_not_released` (reasons `no_record`, `refused`, `stale`, `index_behind`, `source_set_changed`, `expired`, `no_image`); `R26310 proof_stale` means staleness only | CANON K32 owns `R26310 proof_stale`; one meaning per number (CANON K30 rule 8) | 10.1 |

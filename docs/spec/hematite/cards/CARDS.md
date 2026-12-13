@@ -1675,7 +1675,7 @@ assembly t {
         body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
     }
     carry tol: Allocation role value = derived feldspar.alloc.tolerances(blk_h, keep: [h.tall], minimize: cost);
-    stack blk_h = gap(blk.a, blk.b) along z in frame.base;
+    stack blk_h = gap(blk.a, blk.b) along z in frame.base over boundary.temp_op;
     check h: stack(blk_h) { require tall: blk_h.wc.hi <= 10.2mm; }
 }
 ```
@@ -1703,7 +1703,7 @@ assembly t {
         body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
     }
     carry tol: Allocation role value = derived feldspar.alloc.tolerances(blk_h, keep: [h.tall], minimize: cost);
-    stack blk_h = gap(blk.a, blk.b) along z in frame.base;
+    stack blk_h = gap(blk.a, blk.b) along z in frame.base over boundary.temp_op;
     check h: stack(blk_h) { require tall: blk_h.wc.hi <= 10.2mm; }
 }
 ```
@@ -1801,7 +1801,7 @@ assembly t {
 
 ### H51401 fatigue_modifier_missing (hematite)
 
-Rule: A fatigue check names every modifier with its source, the notch factor included. Accept derivation: net stress `2500 / ((24.9 - 10.015) * 6.3) = 26.66MPa`, times `k_f.hi` 3.1 is `S = 82.64MPa`; `R = 0.1` gives `S_a = 37.19MPa`, `S_m = 45.45MPa`, Goodman `S_ar = 44.10MPa`; `sf_eff = 400 * 0.80 * 0.95 * 0.81 = 246.2MPa`; `N = 0.5 * (44.10 / 246.2)^(1 / b)` is `3.08e6` at `b = -0.110`; `D = 1e4 / 3.08e6 = 0.0033 <= 0.5`. (At the former 10kN the same check is refuted, `D` above `3e4`: the case this card existed to hide.)
+Rule: A fatigue check names every modifier with its source, the notch factor included. Accept derivation: net stress `2500 / ((24.9 - 10.015) * 6.3) = 26.66MPa`, times `k_f.hi` 3.1 is `S = 82.64MPa`; `R = 0.1` gives `S_a = 37.19MPa`, `S_m = 45.45MPa`, Goodman `S_ar = 44.10MPa`; `sf_eff = 400 * 0.80 * 0.95 * 0.81 = 246.2MPa`; `N = 0.5 * pow(44.10 / 246.2, 1 / b)` is `3.08e6` at `b = -0.110`; `D = 1e4 / 3.08e6 = 0.0033 <= 0.5`. (At the former 10kN the same check is refuted, `D` above `3e4`: the case this card existed to hide.)
 
 ```toml
 # case: conformance/hematite/H51401_fatigue_modifier_missing/
@@ -3011,7 +3011,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3045,7 +3045,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3099,7 +3099,7 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3134,7 +3134,7 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk];
+    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3186,7 +3186,7 @@ assembly t {
         datum top: Plane { parallel: bot, dist(bot): +5mm +/- 0.05mm }
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3220,7 +3220,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3273,7 +3273,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a)];
+    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a)] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3307,7 +3307,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a), cap.top.dist(bot)];
+    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a), cap.top.dist(bot)] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```

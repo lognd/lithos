@@ -43,8 +43,8 @@ facet fet_40v_2m5 {
     },
     pin_roles: { gate: g, drain: d, source: s, thermal: tab },
     ratings: {
-        vds: { pins: (d, s), abs_max: 0V..=40V },           // 7.19: "the FETs are 40 V"
-        vgs: { pins: (g, s), abs_max: -20V..=20V },
+        vds: { pins: [d, s], abs_max: 0V..=40V },           // 7.19: "the FETs are 40 V"
+        vgs: { pins: [g, s], abs_max: -20V..=20V },
         d:   { i_max: 0A..=100A },
     },
     switching: {

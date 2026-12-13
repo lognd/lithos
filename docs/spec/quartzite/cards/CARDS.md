@@ -27,7 +27,7 @@ Naive quartzite (`refuse/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state integ: V<fixed<i16, 11>> = 0V;
+    state integ: V<sq<5, 11>> = 0V;
     let e = id_ref - (ia.read() orelse return);
     integ = integ + ki_ts * e;                  // integrates while pwm saturates
     pwm.duty(svm(kp * e + integ)) commit at tim1.update;
@@ -40,7 +40,7 @@ Correct quartzite (`accept/src/main.qz`):
 ```quartzite
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
+    state st_d: PidState<V<sq<5, 11>>> = .zero;    // PidState default lifecycle (10.2, 34.0)
     let e = id_ref - (ia.read() orelse return);
     let v = std.control.pid(e, cfg_d, &st_d, pwm.sat);   // cfg_d.aw = back_calc(2Hz)
     pwm.duty(svm(v)) commit at tim1.update;
@@ -86,7 +86,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
+    state st_d: PidState<V<sq<5, 11>>> = .zero on [mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }
@@ -101,7 +101,7 @@ mode align { on .aligned -> drive; on .disarm -> boot; }
 mode drive { on .disarm -> boot; }
 let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 task current(ia: Sensor<auto>, pwm: Saturating<Pwm3>) {
-    state st_d: PidState<V<fixed<i16, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
+    state st_d: PidState<V<sq<5, 11>>> = .zero on [mode.align.entry, mode.drive.entry, .disarm] -> init;
     let v = std.control.pid(id_ref - (ia.read() orelse return), cfg_d, &st_d, pwm.sat);
     pwm.duty(svm(v)) commit at tim1.update;
 }

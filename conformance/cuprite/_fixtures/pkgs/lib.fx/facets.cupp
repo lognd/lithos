@@ -512,7 +512,7 @@ facet fx_diode_cc {
     mpn: "FX-DIODE_CC", maker: "fixture", class: diode, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { a1: { pads: [1], kind: passive }, a2: { pads: [2], kind: passive }, k: { pads: [3], kind: passive } },
-    elements: [(a1, k), (a2, k)],
+    elements: [a1 <-> k, a2 <-> k],
     ratings: { i_f: { abs_max: 0mA..=200mA }, v_r: { abs_max: 0V..=30V } },
     models: { forward: pwl(a -> k, [ { i: 1mA, v: 0.15V..=0.25V }, { i: 100mA, v: 0.3V..=0.4V }, { i: 200mA, v: 0.4V..=0.5V } ]) },
 } source datasheet(page: 1, table: "fixture")
@@ -520,7 +520,7 @@ facet fx_rn4 {
     mpn: "FX-RN4", maker: "fixture", class: resistor, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive }, p3: { pads: [3], kind: passive }, p4: { pads: [4], kind: passive }, p5: { pads: [5], kind: passive }, p6: { pads: [6], kind: passive }, p7: { pads: [7], kind: passive }, p8: { pads: [8], kind: passive } },
-    elements: [(p1, p8), (p2, p7), (p3, p6), (p4, p5)],
+    elements: [p1 <-> p8, p2 <-> p7, p3 <-> p6, p4 <-> p5],
     r: 22ohm +/- 5%,
     ratings: { p: 0W..=62.5mW },
 } source datasheet(page: 1, table: "fixture")
@@ -548,7 +548,7 @@ facet fx_pfet_std {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 400mohm..=800mohm }, { vgs: 10V, at_25degc: 20mohm..=40mohm } ], v_th: 1.0V..=2.0V, qg: 0nC..=10nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -20V..=20V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_ll {
     mpn: "FX-PFET_LL", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -556,7 +556,7 @@ facet fx_pfet_ll {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 40mohm..=80mohm }, { vgs: 4.5V, at_25degc: 20mohm..=40mohm } ], v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -12V..=12V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -12V..=12V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_g20 {
     mpn: "FX-PFET_G20", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -564,7 +564,7 @@ facet fx_pfet_g20 {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V }, d: { abs_max: -0.3V..=40V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -20V..=20V }, d: { abs_max: -0.3V..=40V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_g30 {
     mpn: "FX-PFET_G30", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -572,7 +572,7 @@ facet fx_pfet_g30 {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -30V..=30V }, d: { abs_max: -0.3V..=40V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -30V..=30V }, d: { abs_max: -0.3V..=40V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_load5_1a {
     mpn: "FX-LOAD5_1A", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",

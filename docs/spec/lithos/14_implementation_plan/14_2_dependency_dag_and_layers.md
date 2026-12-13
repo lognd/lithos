@@ -124,7 +124,7 @@ lithos check   -> spawns cup check, qz check, gln check, hem check, flu check   
 lithos test    -> spawns <prod> test --level sim (compiler-owned proof and sim checks) and lithos-sim (sim, twin)
                -> TestResult@2 and Trace@1 records -> lithos-io
 lithos derive | identify -> spawns feldspar-<pack> --request <file.json> --out <dir> -> value carries -> lithos-io
-qz build       -> links regolith and lithos-io, emits C, runs the pinned cc, writes image and build_report through lithos-io
+qz build       -> links regolith and lithos-io, lowers to LIR@1, runs the first-party backend and linker (no external compiler), writes image and build_report through lithos-io
 gln build      -> emits SV, runs Yosys, nextpnr and ecppack as processes, writes impl_result through lithos-io
 lithos-sim     -> spawns verilator / renode models; ci-avr spawns test-only/lithos-sim-simavr over the cosim wire
 ```
