@@ -2,7 +2,7 @@
 id = "01M9PGQB6FD79WCZ6FWPB0CAZW"
 title = "tools: fix grimble defects (errors swallowed, logging, duplicate blocks, cap grants)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-13T01:36:51Z"
