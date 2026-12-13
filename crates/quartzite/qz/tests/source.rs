@@ -635,3 +635,302 @@ fn blinky_trace_equals_the_accepted_trace() {
     let runs = interp_runs(&c, &b);
     assert_trace(&c, &runs);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Timer and watchdog register models (ticket ~NE3CGSC).
+//
+// The emulator models no peripheral: an MMIO load reads the case's script, a store changes nothing
+// (quartzite-emu, LI5), so the accepted trace alone cannot show that a configured period takes
+// effect. These worlds answer the loads and stores of the timer and watchdog blocks with the
+// register behaviour of the vendor text; every address and bit position is read from the facts.
+// Loads of any other block read the case script's two values in turn.
+
+/// The bit of field `f` of register `r` of `block`.
+fn bit_of(facts: &FactDb, block: &Symbol, r: &str, f: &str) -> u64 {
+    let reg = facts
+        .register(block, &Symbol::new(r))
+        .unwrap_or_else(|| panic!("{block}.{r}"));
+    let fld = reg
+        .fields
+        .iter()
+        .find(|x| x.name.as_str() == f)
+        .unwrap_or_else(|| panic!("{block}.{r}.{f}"));
+    1 << fld.lo
+}
+
+fn addr_of(facts: &FactDb, periph: &str, r: &str) -> u64 {
+    let p = facts
+        .peripheral(&Symbol::new(periph))
+        .expect("a peripheral row");
+    p.base
+        + facts
+            .register(&p.block, &Symbol::new(r))
+            .unwrap_or_else(|| panic!("{}.{r}", p.block))
+            .offset
+}
+
+/// One TIM_BASIC instance, ST RM0440 Rev 9 32.3.4 ("PSC .. is buffered. The new prescaler ratio is
+/// taken into account at the next update event"), 32.3.5 (UG generates an update event; with URS
+/// set "the UIF flag is not set"; UDIS set: no update, "shadow registers keep their value"), 32.4.4
+/// (UIF `rc_w0`), 32.4.5 (UG), 32.4.7 (PSC "loaded into the active prescaler register at each update
+/// event"). ARPE is clear in every sequence, so ARR is not modelled. Reset values 0 (32.4).
+struct TimModel {
+    at: [u64; 6], // CR1, DIER, SR, EGR, PSC, CNT
+    cen: u64,
+    udis: u64,
+    urs: u64,
+    uie: u64,
+    uif: u64,
+    ug: u64,
+    cr1: u64,
+    dier: u64,
+    sr: u64,
+    psc: u64,
+    active_psc: u64,
+    /// `(PSC, active prescaler)` at each write that sets CEN from clear.
+    starts: Vec<(u64, u64)>,
+}
+
+impl TimModel {
+    fn new(facts: &FactDb, periph: &str) -> TimModel {
+        let block = facts
+            .peripheral(&Symbol::new(periph))
+            .expect("row")
+            .block
+            .clone();
+        assert_eq!(block.as_str(), "TIM_BASIC", "{periph}");
+        let a = |r| addr_of(facts, periph, r);
+        let b = |r, f| bit_of(facts, &block, r, f);
+        TimModel {
+            at: [a("CR1"), a("DIER"), a("SR"), a("EGR"), a("PSC"), a("CNT")],
+            cen: b("CR1", "CEN"),
+            udis: b("CR1", "UDIS"),
+            urs: b("CR1", "URS"),
+            uie: b("DIER", "UIE"),
+            uif: b("SR", "UIF"),
+            ug: b("EGR", "UG"),
+            cr1: 0,
+            dier: 0,
+            sr: 0,
+            psc: 0,
+            active_psc: 0,
+            starts: Vec::new(),
+        }
+    }
+
+    fn load(&self, addr: u64) -> Option<u64> {
+        let [cr1, dier, sr, egr, psc, cnt] = self.at;
+        Some(match addr {
+            a if a == cr1 => self.cr1,
+            a if a == dier => self.dier,
+            a if a == sr => self.sr,
+            a if a == psc => self.psc,
+            a if a == egr || a == cnt => 0,
+            _ => return None,
+        })
+    }
+
+    fn store(&mut self, addr: u64, v: u64) -> bool {
+        let [cr1, dier, sr, egr, psc, cnt] = self.at;
+        match addr {
+            a if a == cr1 => {
+                if self.cr1 & self.cen == 0 && v & self.cen != 0 {
+                    self.starts.push((self.psc, self.active_psc));
+                }
+                self.cr1 = v;
+            }
+            a if a == dier => self.dier = v,
+            a if a == sr => self.sr &= v,
+            a if a == psc => self.psc = v,
+            a if a == egr => {
+                if v & self.ug != 0 && self.cr1 & self.udis == 0 {
+                    self.active_psc = self.psc;
+                    if self.cr1 & self.urs == 0 {
+                        self.sr |= self.uif;
+                    }
+                }
+            }
+            a if a == cnt => {}
+            _ => return false,
+        }
+        true
+    }
+
+    /// An update interrupt is requested: UIF and UIE both set (32.4.3, 32.4.4).
+    fn pending(&self) -> bool {
+        self.sr & self.uif != 0 && self.dier & self.uie != 0
+    }
+}
+
+/// The IWDG_V1 instance, ST RM0440 Rev 9 35.3.2 (window option disabled: write PR and RLR, "5. Wait
+/// for the registers to be updated (IWDG_SR = 0x0000 0000)", then "6. Refresh the counter value with
+/// IWDG_RLR"), 35.4.4 (PVU and RVU are set while an update "is ongoing", up to five cycles; a value
+/// can be changed only once its bit is clear). The model keeps a bit set for the first SR read after
+/// the write and clears it after that read: the update is still ongoing right after the write.
+struct IwdgModel {
+    kr: u64,
+    pr: u64,
+    rlr: u64,
+    sr: u64,
+    pvu: u64,
+    rvu: u64,
+    ongoing: u64,
+    /// The SR bits still ongoing at each 0xAAAA write that follows a PR or RLR write.
+    refreshes: Vec<u64>,
+    configured: bool,
+}
+
+impl IwdgModel {
+    fn new(facts: &FactDb, periph: &str) -> IwdgModel {
+        let block = facts
+            .peripheral(&Symbol::new(periph))
+            .expect("row")
+            .block
+            .clone();
+        assert_eq!(block.as_str(), "IWDG_V1", "{periph}");
+        IwdgModel {
+            kr: addr_of(facts, periph, "KR"),
+            pr: addr_of(facts, periph, "PR"),
+            rlr: addr_of(facts, periph, "RLR"),
+            sr: addr_of(facts, periph, "SR"),
+            pvu: bit_of(facts, &block, "SR", "PVU"),
+            rvu: bit_of(facts, &block, "SR", "RVU"),
+            ongoing: 0,
+            refreshes: Vec::new(),
+            configured: false,
+        }
+    }
+
+    fn load(&mut self, addr: u64) -> Option<u64> {
+        if addr == self.sr {
+            let v = self.ongoing;
+            self.ongoing = 0;
+            return Some(v);
+        }
+        (addr == self.pr || addr == self.rlr || addr == self.kr).then_some(0)
+    }
+
+    fn store(&mut self, addr: u64, v: u64) -> bool {
+        if addr == self.pr {
+            self.ongoing |= self.pvu;
+            self.configured = true;
+        } else if addr == self.rlr {
+            self.ongoing |= self.rvu;
+            self.configured = true;
+        } else if addr == self.kr {
+            if v & 0xffff == 0xaaaa && self.configured {
+                self.refreshes.push(self.ongoing);
+            }
+        } else {
+            return false;
+        }
+        true
+    }
+}
+
+/// The timer and watchdog models, and the case script's two values for every other load.
+struct HwWorld {
+    tims: Vec<TimModel>,
+    iwdg: IwdgModel,
+    other: [u64; 2],
+    next: usize,
+}
+
+impl quartzite_lir::InterpWorld for HwWorld {
+    fn load(&mut self, _space: &Symbol, addr: u64, _width: u8) -> Option<u64> {
+        if let Some(v) = self.tims.iter().find_map(|t| t.load(addr)) {
+            return Some(v);
+        }
+        if let Some(v) = self.iwdg.load(addr) {
+            return Some(v);
+        }
+        let v = self.other[self.next % 2];
+        self.next += 1;
+        Some(v)
+    }
+
+    fn store(&mut self, _space: &Symbol, addr: u64, _width: u8, value: u64) {
+        if !self.tims.iter_mut().any(|t| t.store(addr, value)) {
+            let _ = self.iwdg.store(addr, value);
+        }
+    }
+
+    fn foreign(
+        &mut self,
+        _sym: &Symbol,
+        _args: &[quartzite_lir::LirValue],
+    ) -> Option<quartzite_lir::ForeignCall> {
+        None
+    }
+
+    fn wait(&mut self) -> bool {
+        false
+    }
+}
+
+/// Blinky's reset run, 500 tick entries and one dispatch entry on the emulator, with the tick timer
+/// (`tim6`), the budget timer (`tim7`) and the watchdog (`iwdg`) answered by the register models:
+/// - each timer counts with the prescaler its sequence wrote when its counter is enabled: the
+///   tick's `start_periodic` must load PSC into the active prescaler by an update event (EGR.UG)
+///   before CEN, else the first period runs at the reset prescaler (ST RM0440 Rev 9 32.3.4);
+/// - that update event leaves no update interrupt pending at the end of startup (URS, or UIF
+///   cleared, 32.3.5), else the first tick entry comes at once;
+/// - the watchdog's refresh after PR and RLR comes once neither update is ongoing (35.3.2 step 5).
+#[test]
+fn blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending() {
+    let c = case("blinky");
+    let b = build(&c);
+    let (facts, _) = facts_and_board(&c);
+    let src = source_text(&c);
+    assert!(src.contains("periodic(board.tim6") && src.contains("budget_timer: board.tim7"));
+    let other = [hex(&c.toml.script[0]), hex(&c.toml.script[1])];
+    let mut w = HwWorld {
+        tims: vec![TimModel::new(&facts, "tim6"), TimModel::new(&facts, "tim7")],
+        iwdg: IwdgModel::new(&facts, "iwdg"),
+        other,
+        next: 0,
+    };
+    let space = b
+        .regions
+        .regions
+        .iter()
+        .find(|r| r.name == b.regions.stack_region)
+        .map(|r| r.space.clone())
+        .expect("the stack region");
+    let mut emu = Emu::new(&b.linked.image.elf, &b.linked.map)
+        .expect("emu")
+        .with_space(space);
+    let t = emu.run_reset(&mut w, table()).expect("reset run");
+    assert_eq!(t.end, TraceEnd::Idle, "the reset run ends at the idle wait");
+
+    let tick = &w.tims[0];
+    assert_eq!(tick.starts.len(), 1, "the tick timer is started once");
+    let (psc, active) = tick.starts[0];
+    assert_ne!(psc, 0, "Blinky's tick divides the timer clock (PSC 3)");
+    assert_eq!(
+        active, psc,
+        "tim6 counts with the prescaler start_periodic wrote (no update event loaded it)"
+    );
+    assert!(
+        !tick.pending(),
+        "no tick interrupt is pending at the end of startup (the update event set UIF)"
+    );
+    assert!(!w.iwdg.refreshes.is_empty(), "the watchdog is started");
+    assert!(
+        w.iwdg.refreshes.iter().all(|&o| o == 0),
+        "the watchdog refresh waits for PVU and RVU: ongoing at each refresh {:?}",
+        w.iwdg.refreshes
+    );
+
+    // As case.toml: 500 tick entries (the 500th pends the dispatch level), then one dispatch entry.
+    for k in std::iter::repeat_n(70, 500).chain([14]) {
+        let at = u64::from(emu.vector(k));
+        let t = emu.run_entry(at, &mut w, table()).expect("entry run");
+        assert_eq!(t.end, TraceEnd::Ret(None), "vector {k}: the entry returns");
+    }
+    let budget = &w.tims[1];
+    assert!(!budget.starts.is_empty(), "the dispatch entry arms tim7");
+    for &(psc, active) in &budget.starts {
+        assert_eq!(active, psc, "tim7 counts with the prescaler its PSC holds");
+    }
+}
