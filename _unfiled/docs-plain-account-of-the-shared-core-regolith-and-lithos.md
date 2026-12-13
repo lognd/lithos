@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:37:39Z"
-updated = "2026-12-13T03:20:29Z"
+updated = "2026-12-13T03:23:48Z"
 idempotency_key = "lang-account-core"
 labels = ["creates:docs/notes/languages/core.md"]
-scope = ["docs/notes/languages/core.md", "docs/notes/languages/quartzite.md", "docs/notes/languages/cuprite.md", "docs/notes/languages/galena.md", "docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md", "docs/README.md"]
+scope = ["docs/notes/languages/core.md", "docs/notes/languages/quartzite.md", "docs/notes/languages/cuprite.md", "docs/notes/languages/galena.md", "docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md", "docs/README.md", "changelog.d/01M9PM6DS1THA17WZVRVDSJH2C.changed.md", "changelog.d/01M9PM6TPQVBA2JWPK0R51559R.changed.md", "changelog.d/01M9PM8KCFRDDZP6XN1A5S5ZZ8.changed.md", "changelog.d/01M9PM8KHZS1A9Y1HD8CCWSX3W.changed.md"]
 
 [[acceptance]]
 text = "docs/notes/languages/core.md exists, under 250 lines, cites spec sections"
