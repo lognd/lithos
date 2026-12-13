@@ -7,9 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T01:57:59Z"
-updated = "2026-12-13T02:04:24Z"
+updated = "2026-12-13T02:13:02Z"
 idempotency_key = "corpus-lithos-planned-2026-12-12"
-scope = ["conformance/lithos", "docs/spec_review"]
+scope = ["conformance/lithos", "docs/spec_review/1F6TDBN"]
 
 [[acceptance]]
 text = "conformance_lint passes with no differential_required_missing; planned lithos stubs converted or gaps recorded"
