@@ -2,7 +2,7 @@
 id = "01M9PBA5FS0RNRBNR45BTQK6A6"
 title = "regolith-profile: numeric profile v1 constants, expm_van_loan, bisect_monotone, quantile, interpolate, validate_fp_env (T11a, IC-PROFILE)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
