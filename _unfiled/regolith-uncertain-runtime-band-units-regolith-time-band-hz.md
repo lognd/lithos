@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T00:19:24Z"
-updated = "2026-12-13T00:34:46Z"
+updated = "2026-12-13T00:34:57Z"
 idempotency_key = "band-units-time-hz-2026-12-12"
 scope = ["crates/regolith/regolith-uncertain/**", "crates/regolith/regolith-time/**"]
 
