@@ -51,6 +51,7 @@ NEAR_RE = re.compile(r'near<([A-Z0-9_]+)>')
 
 
 class GrammarError(Exception):
+    """A malformed `peg` fence (tokenizer or rule syntax)."""
     pass
 
 
@@ -124,17 +125,22 @@ def tokenize(text):
 
 
 class Grammar:
+    """Rules, notes and definition lines of one loaded `peg` fence; closure checks."""
     def __init__(self):
         self.rules = {}     # name -> expression tuple
         self.notes = {}     # name -> joined comment text on the rule's lines
         self.lines = {}     # name -> line of the definition (within the fence)
         self.postfix_q = []   # rules using postfix `?`, which the Notation does not define (read as `[e]`)
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_trivia_skipped_in_syntactic_not_lexical
     def is_lexical(self, name):
+        """True for an UPPER-case (lexical) rule name."""
         return name.upper() == name and any(c.isalpha() for c in name)
 
     # ---- closure ----
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_undefined_and_unreachable
     def refs(self, e, out):
+        """Add the rule names referenced by expression e to out; return out."""
         k = e[0]
         if k == 'ref':
             out.add(e[1])
@@ -145,7 +151,9 @@ class Grammar:
             self.refs(e[1], out)
         return out
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_undefined_table
     def tables_used(self, e, out):
+        """Add the table names (`<T>`) used by expression e to out; return out."""
         k = e[0]
         if k == 'table':
             out.add(e[1])
@@ -156,7 +164,9 @@ class Grammar:
             self.tables_used(e[1], out)
         return out
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_nullable_loop
     def nullable_map(self):
+        """Fixpoint of nullable rules: (rule -> bool, expression predicate)."""
         null = {n: False for n in self.rules}
 
         def nl(e):
@@ -281,7 +291,9 @@ class Grammar:
         return out
 
 
+# frob:tests tools/grammar/indep/tests/test_peg.py::Loader.test_rules_continuations_comments
 def load_grammar(text):
+    """Parse the text of a `peg` fence into a Grammar."""
     toks = tokenize(text)
     g = Grammar()
     # split into rules: ident followed by ':='
@@ -387,14 +399,14 @@ class Tables:
     """Registry tables of one file: name -> set of words; `near` maps a registered word to the
     written near-miss spellings of its row. `UNIT` absent means any word."""
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_table_words_and_head2
     def __init__(self, sets, near=None):
         self.sets = {k: set(v) for k, v in sets.items()}
         self.near = near or {}
 
-    def names(self):
-        return set(self.sets) | {'UNIT'}
-
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_table_words_and_head2
     def match(self, name, src, p):
+        """End offset of a word of table `name` at p, else -1."""
         if name == 'HEAD2':
             m = HEAD2_RE.match(src, p)
             if m and (m.group(1) + ' ' + m.group(2)) in self.sets.get('HEAD2', ()):
@@ -487,37 +499,49 @@ def first_error_token(src, string_re):
 # ---------------------------------------------------------------- interpreter
 
 class Node:
+    """A successful rule application: name, start, end, children."""
     __slots__ = ('name', 'start', 'end', 'children')
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
     def __init__(self, name, start, end, children):
         self.name, self.start, self.end, self.children = name, start, end, children
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
     def walk(self):
+        """Pre-order iterator over this node and its descendants."""
         yield self
         for c in self.children:
             yield from c.walk()
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
     def find(self, name):
+        """All descendants (self included) named `name`."""
         return [n for n in self.walk() if n.name == name]
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
     def __repr__(self):
         return '%s[%d:%d]' % (self.name, self.start, self.end)
 
 
 class Result:
+    """Outcome of one parse: ok, end, farthest failure, expected items, tree."""
     def __init__(self, ok, end, farthest, expected, tree):
         self.ok, self.end, self.farthest, self.expected, self.tree = ok, end, farthest, expected, tree
 
 
 class Diagnosis:
+    """The diagnostic Refusals steps 1 to 5 select: code, slug, offset, rule, detail."""
     def __init__(self, code, slug, pos, rule, detail):
         self.code, self.slug, self.pos, self.rule, self.detail = code, slug, pos, rule, detail
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Refusals.test_diagnose_selects_refusal
     def __repr__(self):
         return 'Diagnosis(%s %s @%d via %s: %s)' % (self.code, self.slug, self.pos, self.rule, self.detail)
 
 
 class Parser:
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
+    """Packrat interpreter of a Grammar over one set of registry Tables."""
     def __init__(self, grammar, tables, start='file'):
         self.g, self.tables, self.start = grammar, tables, start
         self.funcs = {}
@@ -733,7 +757,9 @@ class Parser:
         tree = self.cur[0] if self.cur else None
         return Result(r == len(src), r, self.fail_pos, sorted(self.expected), tree)
 
+    # frob:tests tools/grammar/indep/tests/test_peg.py::Interp.test_tree
     def parse(self, src):
+        """Accepting parse of src (refusal productions never match)."""
         return self._run(src, False)
 
     def diagnose(self, src, accept=None):

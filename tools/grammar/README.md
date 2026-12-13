@@ -5,7 +5,9 @@ The programs that grammar.ebnf.md (Specification checks) names. They are the han
 scripts, imported by ticket ~QCF4TWP from the research tree
 `lithos-research/_work/nov14/tools/grammar/` (newest copy; the `.pre_d*` backups and the older
 `lithos-research/tools/grammar/` copy were not imported). Python standard library only, run as
-`python -I`. Up: [tools/README.md](../README.md). Results: [docs/spec_review/QCF4TWP/](../../docs/spec_review/QCF4TWP/).
+`python -I`. Up: [tools/README.md](../README.md). Results: [strict_summary.txt](../../docs/spec_review/QCF4TWP/strict_summary.txt),
+[strict_report.tsv](../../docs/spec_review/QCF4TWP/strict_report.tsv), [rs_compare.md](../../docs/spec_review/QCF4TWP/rs_compare.md),
+[indep_results.md](../../docs/spec_review/QCF4TWP/indep_results.md).
 
 | File | Job | Import |
 |---|---|---|
