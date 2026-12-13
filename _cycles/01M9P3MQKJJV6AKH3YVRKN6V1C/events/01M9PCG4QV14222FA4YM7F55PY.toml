@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PCFYJ5H616A63ZDFHZWYR5"
+committed = 221
+text = "one-point corpus fix: main corpus test red"
+capacity = 100
+at = "2026-12-13T00:23:00Z"
+actor = "logandapp"
+rev = 1
