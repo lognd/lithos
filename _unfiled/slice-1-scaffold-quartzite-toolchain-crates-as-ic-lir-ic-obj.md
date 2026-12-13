@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T08:14:30Z"
-updated = "2026-12-13T08:14:30Z"
+updated = "2026-12-13T08:14:35Z"
 labels = ["creates:crates/quartzite/**", "creates:conformance/quartzite/_toolchain/**"]
 scope = ["crates/**", "conformance/**", "Cargo.*", "design/**"]
 
