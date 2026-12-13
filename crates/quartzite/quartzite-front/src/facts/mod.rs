@@ -20,7 +20,7 @@
 mod build;
 mod syntax;
 
-use regolith_diag::{Diagnostic, Symbol};
+use regolith_diag::{Diagnostic, Span, Symbol};
 use regolith_num::Exact;
 
 use crate::types::{
@@ -63,6 +63,10 @@ pub struct FactDb {
     gpio_reset_mode: Option<Symbol>,
     /// `level.bits - priority_bits` and `priority_bits`.
     level_shift: Option<(u32, u32)>,
+    /// Where the facet's `part:` entry is: the place a finding about the part points at.
+    facet_at: Option<Span>,
+    /// Where the facet's `clock_solved` entry is.
+    clock_at: Option<Span>,
 }
 
 /// Compile `.qzp` and `.qzf` files (16.1b). The kind of a file is its first entry.
@@ -114,6 +118,8 @@ impl FactDb {
             mpu_regions: None,
             gpio_reset_mode: None,
             level_shift: None,
+            facet_at: None,
+            clock_at: None,
         }
     }
 
@@ -230,13 +236,20 @@ impl FactDb {
                 let hz = sysclk_hz
                     .to_shortest_decimal()
                     .unwrap_or_else(|_| sysclk_hz.to_canonical());
-                vec![
-                    Diagnostic::new(syntax::code("Q07121"))
-                        .arg("peripheral", "sysclk")
-                        .arg("node", format!("{hz}Hz"))
-                        .arg("part", self.part.to_string()),
-                ]
+                let mut d = Diagnostic::new(syntax::code("Q07121"))
+                    .arg("peripheral", "sysclk")
+                    .arg("node", format!("{hz}Hz"))
+                    .arg("part", self.part.to_string());
+                if let Some(at) = self.clock_at.as_ref().or(self.facet_at.as_ref()) {
+                    d = d.span(at.clone());
+                }
+                vec![d]
             })
+    }
+
+    /// Where the facet's `part:` entry is, its file the facet's path; `None` with no facet.
+    pub(crate) fn facet_span(&self) -> Option<&Span> {
+        self.facet_at.as_ref()
     }
 
     /// The GPIO port and bit of a pin of the part's `pins` record.

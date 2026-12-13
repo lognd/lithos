@@ -149,6 +149,7 @@ fn case(name: &'static str, code: &'static str, run: (Got, Inputs)) -> Case {
     }
 }
 
+#[allow(clippy::too_many_lines)] // one case per code the front raises
 fn cases() -> Vec<Case> {
     let policy_identity =
         r#"startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1"#;
@@ -426,8 +427,7 @@ fn judge(c: &Case, d: &Diagnostic, reg: &Registry) -> Vec<String> {
         .filter(|l| (1..=lines.len()).contains(l))
         .is_some_and(|l| {
             usize::try_from(col)
-                .ok()
-                .is_some_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
+                .is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
         });
     if !inside {
         bad.push(format!("span {file}:{line}:{col} lies outside the file"));
@@ -524,13 +524,15 @@ fn first_at(src: &str, form: &str) -> (u32, u32) {
                 })
                 .map(|(k, _)| (i + 1, k + 1))
         })
-        .map(|(l, c)| {
-            (
-                u32::try_from(l).expect("line"),
-                u32::try_from(c).expect("col"),
-            )
-        })
-        .unwrap_or_else(|| panic!("`{form}` is not in the source"))
+        .map_or_else(
+            || panic!("`{form}` is not in the source"),
+            |(l, c)| {
+                (
+                    u32::try_from(l).expect("line"),
+                    u32::try_from(c).expect("col"),
+                )
+            },
+        )
 }
 
 // Row 125 (F5, N14-L417): every refusal of a form a user wrote names the form and its file, line
@@ -585,8 +587,13 @@ fn an_unsupported_form_carries_its_position() {
         let at = first_at(&text, &form);
         let alone: Inputs = vec![(path.clone(), text.clone().into_bytes())];
         let mut with = fact_files();
-        if name.ends_with(".qzf") {
-            with.retain(|(p, _)| !p.ends_with(".qzf"));
+        let is_qzf = |p: &str| {
+            Path::new(p)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("qzf"))
+        };
+        if is_qzf(&name) {
+            with.retain(|(p, _)| !is_qzf(p));
         }
         with.push((path.clone(), text.into_bytes()));
         for (how, set) in [("alone", alone), ("in the g4 set", with)] {
