@@ -283,6 +283,12 @@ impl B {
             .arg("layer", layer)
             .arg("owner", p.path.clone())
             .arg("thing", thing)
+            .arg("file or carry", p.path.clone())
+            .arg("where, if known", "no file of this fact set")
+            .arg(
+                "spelling that works here",
+                format!("add the fact file that states the {thing} to the fact list"),
+            )
             .span(p.span(at));
         self.diags.push(d);
     }
@@ -705,6 +711,7 @@ impl B {
                     match key.as_str() {
                         // N14-Q256: the identities a facet is for; one may be written alone.
                         "part" => {
+                            self.db.facet_at = Some(p.span(*at));
                             let list = match val {
                                 V::List(l) if !l.is_empty() => l.iter().collect::<Vec<_>>(),
                                 V::List(_) => return unsupported(format!("{ctx}: empty list")),
@@ -791,6 +798,7 @@ impl B {
                         "vectors" => self.vectors(p, val)?,
                         "reset_cause" => self.db.reset_cause = reset_cause(val, &ctx)?,
                         "clock_solved" => {
+                            self.db.clock_at = Some(p.span(*at));
                             for it in items(val, &ctx)? {
                                 let (k, v) = keyed(it, &ctx)?;
                                 self.db.clocks.push(clock(&k, v, &ctx)?);
@@ -870,7 +878,14 @@ impl B {
             let d = Diagnostic::new(code("Q07009"))
                 .arg("name", name)
                 .arg("layer", "fact base")
-                .arg("thing", thing);
+                .arg("owner", "fact list")
+                .arg("thing", thing)
+                .arg("file or carry", "no file")
+                .arg("where, if known", "no file of this fact set")
+                .arg(
+                    "spelling that works here",
+                    format!("add the fact file that states the {thing} to the fact list"),
+                );
             self.diags.push(d);
         }
     }

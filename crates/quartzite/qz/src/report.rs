@@ -1,10 +1,15 @@
 //! What a run prints and writes (`docs/notes/slice3_plan.md` sections 3.4, 3.5; decisions
 //! N14-L422, N14-L423, N14-L426, N14-L427). Pure: the binary prints the bytes and writes the
 //! artifacts through `lithos-io`.
-//!
-//! Package WP-A implements [`render`] and [`artifacts`]; this file is their frozen stub.
 
-use regolith_diag::{Diagnostic, ExitClass, Registry, Span, Symbol};
+use std::fmt::Write as _;
+
+use quartzite_lir::print_unit;
+use quartzite_obj::annotation_to_json;
+use regolith_diag::{
+    Diagnostic, ExitClass, Registry, Span, Symbol, exit_class, render_json, render_json_line,
+    render_text,
+};
 
 use crate::cli::Format;
 use crate::source::Built;
@@ -55,18 +60,169 @@ pub struct Rendered {
     pub exit: ExitClass,
 }
 
+/// The not-checked names the command line adds to an outcome's own (slice 3 plan 3.5; N14-L423,
+/// N14-L425, N14-L418).
+const CLI_UNCHECKED: [&str; 6] = [
+    "toolchain_pin",
+    "package_hash",
+    "lock",
+    "run_cache_fresh",
+    "build_report",
+    "image_bin",
+];
+
+/// The note line after a tool defect (lithos 10.1, Outcomes without a code).
+const DEFECT_NOTE: &str =
+    "  = note: a defect or a limit of this toolchain, not an error in the workspace";
+
+/// A JSON string literal.
+fn json_str(s: &str) -> String {
+    let mut o = String::with_capacity(s.len() + 2);
+    o.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => o.push_str("\\\""),
+            '\\' => o.push_str("\\\\"),
+            '\n' => o.push_str("\\n"),
+            '\r' => o.push_str("\\r"),
+            '\t' => o.push_str("\\t"),
+            c if u32::from(c) < 0x20 => {
+                let _ = write!(o, "\\u{:04x}", u32::from(c));
+            }
+            c => o.push(c),
+        }
+    }
+    o.push('"');
+    o
+}
+
+/// The defect line of N14-L426, without the binary name.
+fn defect_text(d: &Defect) -> String {
+    match d {
+        Defect::Unsupported { form, at } => {
+            let place = at
+                .as_ref()
+                .map(|s| format!("{}:{}:{}: ", s.file, s.line, s.col))
+                .unwrap_or_default();
+            format!("{place}`{form}` is not built by this toolchain")
+        }
+        Defect::Internal(text) => text.clone(),
+    }
+}
+
 /// Prints an outcome: each diagnostic in the text or JSON form of lithos 10.1, one summary, the
 /// defect line of N14-L426, the io line of N14-L427, the block of N14-L423.
+///
+/// A diagnostic whose code is not registered cannot print (CANON K13): it is a tool defect, and
+/// the run's defect if it has none.
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/report.rs::a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code
+// frob:tests crates/quartzite/qz/tests/report.rs::the_json_stream_is_one_object_per_diagnostic_then_one_summary
+// frob:tests crates/quartzite/qz/tests/report.rs::a_clean_run_prints_one_summary_with_zero_counts
+// frob:tests crates/quartzite/qz/tests/report.rs::the_exit_is_the_highest_class_raised
+// frob:tests crates/quartzite/qz/tests/report.rs::a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic
+// frob:tests crates/quartzite/qz/tests/report.rs::a_written_image_always_prints_the_unchecked_list
 pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
-    let _ = (o, f, r);
-    todo!("WP-A")
+    let mut stdout = String::new();
+    let mut stderr = String::new();
+    let mut defect = o.defect.clone();
+    let (mut errors, mut reports) = (0u64, 0u64);
+    let mut exit = ExitClass::Success;
+    for d in &o.diagnostics {
+        let (Ok(v), Ok(text), Ok(line)) =
+            (render_json(d, r), render_text(d, r), render_json_line(d, r))
+        else {
+            defect.get_or_insert_with(|| {
+                Defect::Internal("a stage raised a code the registry does not hold".to_owned())
+            });
+            continue;
+        };
+        match v["severity"].as_str() {
+            Some("error") => {
+                errors += 1;
+                exit = exit.max(exit_class(d.code()));
+            }
+            Some("report") => reports += 1,
+            _ => continue,
+        }
+        match f {
+            Format::Text => stdout.push_str(&text),
+            Format::Json => {
+                stdout.push_str(&line);
+                stdout.push('\n');
+            }
+        }
+    }
+    if let Some(d) = &defect {
+        exit = exit.max(ExitClass::ToolDefect);
+        let _ = writeln!(stderr, "qz: tool defect: {}", defect_text(d));
+        stderr.push_str(DEFECT_NOTE);
+        stderr.push('\n');
+    }
+    if let Some((path, host)) = &o.io {
+        exit = exit.max(ExitClass::Infrastructure);
+        let _ = writeln!(stderr, "qz: io: {path}: {host}");
+    }
+    match f {
+        Format::Text => {
+            let sel = o
+                .selector
+                .as_deref()
+                .map(|s| format!(" {s}"))
+                .unwrap_or_default();
+            let _ = writeln!(
+                stdout,
+                "{}{sel}: {errors} error, {reports} report; exit {}",
+                o.verb,
+                exit.code()
+            );
+        }
+        Format::Json => {
+            let sel = o.selector.as_deref().map_or("null".to_owned(), json_str);
+            let _ = writeln!(
+                stdout,
+                "{{\"v\":1,\"summary\":true,\"verb\":{},\"selector\":{sel},\"counts\":{{\"error\":{errors},\"report\":{reports},\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}},\"exit\":{}}}",
+                json_str(o.verb),
+                exit.code()
+            );
+        }
+    }
+    if !o.written.is_empty() {
+        let mut names: Vec<&str> = Vec::new();
+        for n in o.unchecked.iter().chain(&CLI_UNCHECKED) {
+            if !names.contains(n) {
+                names.push(n);
+            }
+        }
+        let _ = writeln!(
+            stderr,
+            "not a release input: {} checks not run",
+            names.len()
+        );
+        for n in names {
+            let _ = writeln!(stderr, "{n}");
+        }
+    }
+    Rendered {
+        stdout: stdout.into_bytes(),
+        stderr: stderr.into_bytes(),
+        exit,
+    }
 }
 
 /// The artifacts of a build, workspace-relative path and bytes, under
 /// `derived/quartzite/<program>/`: `<stem>.elf`, `<stem>.lir`, `<stem>.annotation.json` (N14-L422).
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/qz/tests/report.rs::the_artifacts_are_the_three_files_of_n14_l422
 pub fn artifacts(b: &Built, program: &Symbol, stem: &str) -> Vec<(String, Vec<u8>)> {
-    let _ = (b, program, stem);
-    todo!("WP-A")
+    let dir = format!("derived/quartzite/{}/{stem}", program.as_str());
+    let lir: Vec<u8> = b.units.iter().flat_map(print_unit).collect();
+    vec![
+        (format!("{dir}.elf"), b.linked.image.elf.clone()),
+        (format!("{dir}.lir"), lir),
+        (
+            format!("{dir}.annotation.json"),
+            annotation_to_json(&b.linked.annotation),
+        ),
+    ]
 }
