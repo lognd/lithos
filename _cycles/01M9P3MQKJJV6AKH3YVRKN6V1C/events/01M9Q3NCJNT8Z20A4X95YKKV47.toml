@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9Q3N9KMGG7ZT91DDVTBBTGT"
+committed = 284
+text = "round-4 audit findings must be fixed before implementation"
+capacity = 100
+at = "2026-12-13T07:07:50Z"
+actor = "logandapp"
+rev = 1
