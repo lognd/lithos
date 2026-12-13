@@ -4,12 +4,7 @@
 //! `use` line is checked against the board binding, its items are read (a form outside the
 //! subset is `FrontDefect::Unsupported`, a name that does not resolve is `R20201
 //! name_unresolved`), and the lowered file is typed by `regolith-tir` (IC-TIR).
-//!
-//! GAP (reported by ~QYS8995): `resolve_and_type` needs a `regolith_tir::FactBase` holding the
-//! board carry, and nothing of IC-QZ hands one to `check_program`: `Board` exposes no carry or
-//! fact base, and `quartzite-front` has no `regolith-units` edge to build one
-//! (`FactBase::load` takes a `UnitTable`). Until that is decided, a program whose items read
-//! cleanly stops at the typing step with `FrontDefect::Internal` naming the gap.
+//! The board carry reaches `resolve_and_type` through [`Board::fact_base`] (N14-L414).
 
 use regolith_diag::Symbol;
 use regolith_syntax::{Ast, KeywordTable, Level, LineIndex, Node, Product, lower, parse};
@@ -113,10 +108,7 @@ fn use_alias(ast: &Ast, board: &Board) -> Result<String, FrontFailure> {
     Ok(alias.clone())
 }
 
-/// `resolve_and_type` of IC-TIR over the lowered file. See the GAP note of this module.
-fn typed(_ast: &Ast, _board: &Board) -> Result<Tir, FrontFailure> {
-    Err(FrontFailure::Defect(FrontDefect::Internal(
-        "IC-QZ gap: no regolith_tir::FactBase reaches check_program, so resolve_and_type cannot run"
-            .to_owned(),
-    )))
+/// `resolve_and_type` of IC-TIR over the lowered file, against the board's fact base.
+fn typed(ast: &Ast, board: &Board) -> Result<Tir, FrontFailure> {
+    regolith_tir::resolve_and_type(ast, board.fact_base()).map_err(FrontFailure::User)
 }

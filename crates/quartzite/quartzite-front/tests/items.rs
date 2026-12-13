@@ -16,22 +16,21 @@ fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-/// The fact files of `e2e/blinky/source.toml`, in its order (quartzite 16.1b, N14-Q246).
-const FACTS: &[&str] = &[
-    "conformance/quartzite/_fixtures/g4/cortex_m4.qzp",
-    "conformance/quartzite/_fixtures/g4/scb.qzp",
-    "conformance/quartzite/_fixtures/g4/nvic.qzp",
-    "conformance/quartzite/_fixtures/g4/stm32g474.qzf",
-    "conformance/quartzite/_fixtures/g4/tim_gp32.qzp",
-    "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
-    "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
-    "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",
-    "conformance/quartzite/_fixtures/g4/usart_v2.qzp",
-    "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
-    "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
-    "conformance/quartzite/_fixtures/g4/gpio_v2.qzp",
-    "conformance/quartzite/_fixtures/g4/adc_v2.qzp",
-];
+/// The fact files of `e2e/blinky/source.toml`, in its order (quartzite 16.1b, N14-Q246): the
+/// quoted `.qzp` and `.qzf` paths of its `facts` list, read from the case so the two never drift.
+fn fact_paths() -> Vec<String> {
+    let toml = std::fs::read_to_string(repo_root().join(SOURCE_TOML)).expect("source.toml");
+    toml.lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.split('"').next())
+        .filter(|p| {
+            std::path::Path::new(p)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("qzp") || e.eq_ignore_ascii_case("qzf"))
+        })
+        .map(str::to_owned)
+        .collect()
+}
+const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.toml";
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
 const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/unsupported";
@@ -42,7 +41,9 @@ fn read(rel: &str) -> Vec<u8> {
 
 /// The fact base and the board of every test here.
 fn world() -> (FactDb, Board) {
-    let bytes: Vec<(&str, Vec<u8>)> = FACTS.iter().map(|p| (*p, read(p))).collect();
+    let paths = fact_paths();
+    assert!(!paths.is_empty(), "facts of {SOURCE_TOML}");
+    let bytes: Vec<(&str, Vec<u8>)> = paths.iter().map(|p| (p.as_str(), read(p))).collect();
     let files: Vec<File<'_>> = bytes
         .iter()
         .map(|(p, b)| File { path: p, bytes: b })
