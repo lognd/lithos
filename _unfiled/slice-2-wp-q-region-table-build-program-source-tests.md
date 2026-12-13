@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T13:17:59Z"
-updated = "2026-12-13T13:36:38Z"
+updated = "2026-12-13T13:36:48Z"
 idempotency_key = "slice2-wp-q"
 labels = ["creates:crates/quartzite/qz/tests/source.rs"]
 scope = ["crates/**", "conformance/quartzite/**", "changelog.d/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/**", "design/**", "Cargo.lock", "Cargo.toml", "examples/blinky/**"]
@@ -18,7 +18,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the whole workspace, when cargo test --workspace, clippy -D warnings, fmt --check and cargo deny run, then each passes"
-bound = false
+bound = true
 +++
 
 WP-Q of docs/notes/slice2_plan.md plus the integration loose ends (row 87, lower on GPIO_V2, build.toml of the from-source cases, LATENCY await, output_ops, cargo-shear ignore).
