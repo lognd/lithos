@@ -1,0 +1,4 @@
+[package]
+name     = "lib.st"
+version  = "0.1.0"
+products = ["quartzite"]
