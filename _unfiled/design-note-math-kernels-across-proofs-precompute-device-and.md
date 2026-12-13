@@ -2,7 +2,7 @@
 id = "01M9PM9A9WVQ1NAHFWB6Q0CEMT"
 title = "Design note: math kernels across proofs, precompute, device and simulators"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
