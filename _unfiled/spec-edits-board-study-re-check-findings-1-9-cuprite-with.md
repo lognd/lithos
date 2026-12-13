@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "ROWS.md lists the proposed decision and code rows"
-bound = false
+bound = true
 +++
