@@ -2,7 +2,7 @@ Up: [3. One syntax](README.md) | Prev: [3.A Retired spellings](3_a_retired_spell
 
 # Shared grammar (closed PEG)
 
-This file is the grammar of every lithos source file. It is a parsing expression grammar (PEG): every nonterminal is defined in this file, every production is reachable from `file`, none is left-recursive, and the fenced block tagged `peg` below is loaded and run by `tools/grammar/check_grammar.py` on every fenced example of the handoff (Specification checks, below). Status: `tools/grammar/` was not delivered with the handoff; until it is rebuilt (a task before `regolith-syntax`, 14.3), no fence is claimed to parse and the baseline is empty (decision N14-L225). `regolith-syntax` ([lithos 4](../04_regolith/README.md)) may be written by hand; it must accept and refuse the same strings as this grammar with the same registry tables, and on a refused string it must report the code and position that the Refusals section below selects.
+This file is the grammar of every lithos source file. It is a parsing expression grammar (PEG): every nonterminal is defined in this file, every production is reachable from `file`, none is left-recursive, and the fenced block tagged `peg` below is loaded and run by `tools/grammar/check_grammar.py` on every fenced example of the handoff (Specification checks, below). Status: `tools/grammar/` was not delivered with the handoff; until it is rebuilt (a task before `regolith-syntax`, 14.3), no fence is claimed to parse and the baseline is empty (decision N14-L225). `regolith-syntax` ([lithos 4](../04_regolith/README.md)) may be written by hand; it must accept and refuse the same strings as this grammar with the same registry tables, and on a refused string it must report the code and position that the Refusals section below selects. Until `check_grammar.py` runs, that equivalence is the intent, not a verified fact: the PEG has been checked for closure and reachability by hand only, never executed, so a string on which `regolith-syntax` and this file disagree is a specification defect, settled by a decision row that changes this file or the parser, never by either side alone; the accept and refuse corpus of every X, L, T and W rule (Rules the grammar encodes) is the first deliverable of the rebuilt checker, kept apart from the fenced examples.
 
 The grammar fixes shape and words: tokens, brackets, separators, operators and precedence, and in every head, clause and statement-start position a word of the product's registry tables (never any word). Words come from the registry ([keywords.md](keywords.md), generated from `registry/keywords.tsv`): a product registers its item heads, clause words and type qualifiers, and regolith registers the unit table (CANON K22). A product grammar (quartzite 2, galena 6.3 to 6.8, cuprite 7.3, hematite 13.1, fluorite 5.1) restricts these productions and names its words; it never adds a token, a literal, an operator or a bracket form. Where a product section restates a shared production, the restatement must derive the same strings; the specification checker runs the shared grammar on every tagged fence, and a product grammar section is reviewed against it. The relation and term forms are CANON K34; on any difference CANON wins.
 
@@ -18,10 +18,10 @@ A rule whose name is in UPPER CASE is lexical: nothing is skipped inside it. Eve
 |---|---|---|
 | `<HEAD>` | the item heads of the file's product, kernel heads included; an item takes exactly one head word; a control, jump or expression word is never a head (it is a terminal of the grammar, position `control`, or a `<LEAD>` word: `try g();`, `assert x > 0;`, `defer f();` are statements) | keywords.tsv rows with position `head` |
 | `<HEAD2>` | the two-word heads, one entry each (`pure fn`, `const fn`, `producer fn`, `anytime fn`, `interrupt fn`, `syscall fn`, `thread fn`, `no_trap fn`, `extern region`, `region split`, galena `crossing module`, kernel `require progress`); the two words are separated by spaces or tabs | rows with position `head2` |
-| `<NAMELESS>` | the heads that may stand without a name (`ambient { }`, `boundary { }`, `runtime { }`, `require x <= y;`) | rows with position `head` and `naming` `nameless` or `either` |
+| `<NAMELESS>` | the heads that may stand without a name (`ambient { }`, `boundary { }`, `runtime { }`, `require x <= y;`); after such a head, a path or call followed by a comparison operator (`require x <= y;`, `require a.b <= c;`, `require f(x) <= c;`) is the nameless form, tried before `named`, so the first word is never taken as a name; a named row of such a head writes its name before `:` (`require v_max: v.wc.hi <= 3.6V;`) | rows with position `head` and `naming` `nameless` or `either` |
 | `<LEAD>` | the clause words that may start a statement (`why`, `alive`, `leaf`, `todo`, `assume`, quartzite `assert` `defer` `await` `yield`, galena `assert` `cover`) | rows with position `lead` |
 | `<FOREIGN_HEAD>` | the heads of the other four products that are not heads of this one | rows with position `head` of the other products |
-| `<CLAUSE>` | the clause words of the file's product, kernel clause words included, store-mode words included; a clause word written tight before `.` is a path root, not a clause; where a value may start (after `=`, after a declaration's `:`, in a clause argument, at a statement start) a clause word followed by `.`, `(`, `[` or a binary operator (`+ - * / % & | ^`, `and`, `or`, `orelse`; `-` counts only when not glued to a digit: `count -1` is the clause `count` with argument `-1`) is a name, and after the `=` of a declaration one followed by `;` or a comparison is a name too (`let n = count + 1;`, `let n = count;`, `let on_now = level == true;`) | rows with position `clause` or `callee` |
+| `<CLAUSE>` | the clause words of the file's product, kernel clause words included, store-mode words included; a clause word written tight before `.` is a path root, not a clause; where a value may start (after `=`, after a declaration's `:`, in a clause argument, at a statement start) a clause word followed by `.`, `(`, `[` or a binary operator (`+ - * / % & | ^`, `and`, `or`, `orelse`; `-` counts only when not glued to a digit: `count -1` is the clause `count` with argument `-1`, so `let n = count -1;` declares `n` with no value and the clause `count(-1)`, while `let n = counter -1;`, where `counter` is no clause word, is a subtraction refused by `R10207 operator_whitespace_asymmetric`; write `count - 1`) is a name, and after the `=` of a declaration one followed by `;` or a comparison is a name too (`let n = count + 1;`, `let n = count;`, `let on_now = level == true;`) | rows with position `clause` or `callee` |
 | `<QUAL>` | type qualifiers: `out`, `in`, `inout`, `shared`, `wrapping`, `secret`, and the galena access words `rw`, `ro`, `wo`, `w1c` | rows with position `qualifier` |
 | `<UNIT>` | lexically any word glued to a number or inside `[..]`; the word is resolved by CST check 10 against the unit table (whole symbol first, a power included as in `Nm^3`, then one binary prefix `Ki Mi Gi Ti` on a `binary` symbol, then one SI prefix `y z a f p n u m k M G T P` on an `si` symbol; a whole symbol shadows its prefix split: `min`, `cd`, `dB`, `mil`), plus the module `unit` aliases of the file | regolith unit table (CANON K22); its symbol set is `registry/units.tsv` |
 
@@ -36,6 +36,7 @@ WORD        := /[A-Za-z][A-Za-z0-9_]*/
 KW          := "and" | "or" | "not" | "in" | "before" | "after" | "implies" | "true" | "false" | "none" | "auto"
              | "use" | "let" | "const" | "orelse" | "try" | "else" | "within"
 NAME        := !KW WORD
+CTRL        := ("if" | "match" | "for" | "while" | "loop" | "select") !/[A-Za-z0-9_]/   // PEG control words that are never a name in value position (N14-L226); `return` `break` `continue` always parse as `jump`; `derived` is not in CTRL: CANON K34 `eps_ref` writes it alone (`within(derived)`), an open conflict with N14-L226
 MEMBER      := /[A-Za-z0-9][A-Za-z0-9_]*/                 // after "." any word; a pin number (j3.3) or frame code (.8n1) may start with a digit
 LABEL       := WORD                                   // before ":" in an argument list and after "." any word is legal, any case
 DIGITS      := /[0-9]+/
@@ -63,7 +64,7 @@ provenance  := "source" locator sep                 // the provenance of the enc
 locator     := STRING | postfix | "(" locator ")"
 sep         := "," | ";" | &"}" | EOF
 use_decl    := "use" (SUBJECT | path ["@" (DATE | WORD)]) ["." "{" LABEL ("," LABEL)* [","] "}"] ["as" NAME] ";"
-item        := !jump !("series" ^/[ \t]+/ NAME ";") &((<HEAD2> | <HEAD>) (destructure | !head_stop)) (head_word named | <NAMELESS> [STRING] unnamed)   // one head word; a name never becomes a second head
+item        := !jump !("series" ^/[ \t]+/ NAME ";") &((<HEAD2> | <HEAD>) (destructure | !head_stop)) (<NAMELESS> [STRING] &(postfix relop) unnamed | head_word named | <NAMELESS> [STRING] unnamed)   // one head word; a name never becomes a second head; a comparison after a nameless-capable head is nameless
 head_word   := <HEAD2> | <HEAD> [STRING (<HEAD> | &<CLAUSE>)]          // `pure fn`, `crossing module`; `export "C" fn`, `extern "C" from ..`
 chain_item  := refuse_series_short | &("series" ^/[ \t]+/) <HEAD> ^/[ \t]+/ node_src ("->" node_src)+ ";"   // cuprite `series` (v0.5, 7.21): only where `series` is a registered head
 commit_group := "commit" brace "at" postfix ";"             // quartzite 20.1, CANON K25: the writes applied together at one event
@@ -113,7 +114,7 @@ propagate   := ["try" | "await" !/\s*(?:[+*\/%&|^=<>;,)\]}:]|and\b|or\b|orelse\b
 deadline    := pipe ["within" range]                    // one node: a duration is a deadline, an interval is containment
 pipe        := implication (("|>" | "!>") implication)*
 implication := temporal implication | logic [("implies" | "until") logic [refuse_temporal_mix]]   // looser than and/or/not; does not chain or mix
-logic       := relational (("and" relational)+ | ("or" relational)+)? [refuse_andor]   // and/or never mix without parentheses
+logic       := relational [("and" relational)+ | ("or" relational)+] [refuse_andor]   // and/or never mix without parentheses
 relational  := refuse_bitmix | bitwise !relop | band [relop band [refuse_chain]]      // comparisons do not chain; a bitwise chain beside a comparison needs parentheses
 relop       := "==" | "!=" | "<=" | ">=" | "<" !^"-" | ">" | "in" | "before" | "after" | "conforms" | "matches"
 bitwise     := unary (("&" !^"&" unary)+ | ("|" !">" unary)+ | ("^" unary)+ | ("<<" unary)+ | (">>" unary)+)   // one operator kind per chain
@@ -131,7 +132,7 @@ temporal    := "always" | "never" | "eventually" | "next"      // property layer
 postfix     := primary ("with" brace | "." MEMBER | call_args | "[" expr ((":" expr) | ("," expr)*) "]" | elab | "@" (DATE | unary !".."))*
 primary     := lambda | if_expr | match_expr | query | SUBJECT | type_expr | list | refuse_unit_parens | "(" expr ["at" NAME] ")"
              | "+" ^(NUMBER | NAME) | "+/-" unary | NUMBER | STRING | "." brace | refuse_dot_number | "." !/[0-9]+(?:\.[0-9]+)?[A-Za-z]*(?![A-Za-z0-9_])(?<![0-9]n[0-9])/ MEMBER | "$" | "true" | "false" | "none" | "auto" | jump
-             | "select" postfix | "derived" postfix | refuse_underscore | NAME
+             | "select" postfix | "derived" postfix | refuse_underscore | refuse_control_name | !CTRL NAME
 jump        := "return" [expr] | "break" | "continue"
 lambda      := "|" [NAME ("," NAME)*] "|" expr
 if_expr     := "if" expr brace "else" (if_expr | brace)
@@ -161,6 +162,7 @@ retire_level := "proof" | "sim" | "twin" | "bench" "(" NAME ")" | "identify" "("
 // ---- 7. Refusals: never match while accepting; tried only by the diagnostic parse (Refusals, below) ----
 refusal     := refuse_foreign | refuse_reserved | refuse_head
 refuse_underscore := /_+[A-Za-z0-9][A-Za-z0-9_]*/             // R10106 name_case_invalid
+refuse_control_name := CTRL                                      // R10102 reserved_word_as_name; the span is the word
 refuse_temporal_mix := ("implies" | "until") logic             // R10205 precedence_undefined_between_groups
 refuse_foreign  := <FOREIGN_HEAD> ^/[ \t]+/ (NAME | STRING)      // R10204 keyword_foreign
 refuse_reserved := <HEAD> ^/[ \t]+/ KW !^/[A-Za-z0-9_]/        // R10102 reserved_word_as_name; the span is the KW
@@ -219,7 +221,7 @@ The parse stops at the first diagnostic of a file only in the specification chec
 | Id | Rule | Refusal |
 |---|---|---|
 | X1 | one name token (`WORD`); the lexer never classifies it. After `.` and before `:` in an argument list any word is legal in any case | -- |
-| X2 | a bare unit suffix is one symbol; a compound is `dec[unit_expr]` | `R10104 unit_compound_suffix`, fix-it the bracket form |
+| X2 | a bare unit suffix is one symbol; a compound is `dec[unit_expr]`; `1` is a unit term, so `5[1]` is the dimensionless quantity 5, never an index of the literal `5` (`5[3]`, whose bracket holds no unit expression, is an index) | `R10104 unit_compound_suffix`, fix-it the bracket form |
 | X3 | `<` tight after a word opens type arguments in any position; a comparison is written with spaces (CST check 12); a type argument has no top-level relational operator | `R10201 syntax_unexpected` |
 | X4 | `-` or `+` tight before a numeric literal in prefix position is the literal's sign; unary `+` exists only there and before a hematite axis word | `R10201 syntax_unexpected` |
 | X5 | `CODE` (`0402`): four or five digits with a leading zero; any other leading zero is refused | `R10101 lexical_invalid` |
@@ -271,6 +273,8 @@ retire_level   := "proof" | "sim" | "twin" | "bench" "(" ident ")" | "identify" 
 
 In this reference `subject` is `path` or `SUBJECT`, `observable` and `term_path` and `field_path` are `postfix`, `duration` and `quantity` are `NUMBER`, `ident` is `NAME`, `unit_kw` is a `<HEAD>` word, `product_header` is the product's own lists and clauses between the name and `side` (galena `#(..)(..) on d`), and `eps_ref` is `NAME` or `derived`. `+-` is a token only inside `band( )`.
 
+The shared grammar derives `progress_claim` as an item with head `progress` whose `on` clause argument is one `deadline` node: `on x within 5ms when c;` parses as the clause `on` with argument `x within 5ms`, then the clause `when`. Lowering (13.4) splits that node into the K34 parts: a clause argument of the shape `<postfix> within <NUMBER>` (the deadline of the `deadline` rule, whose `NUMBER` is a duration) lowers to `observable` = the postfix and `duration` = the number. Any other shape of the `on` argument of a `progress` claim (no `within`, a range or interval after `within`, `on (x within 1V..=2V)`, an expression other than a postfix before `within`) is `R10201 syntax_unexpected` at the argument; the containment meaning of `x within a..=b` (3.4) applies everywhere else.
+
 ## Specification checks
 
 The handoff is checked by three programs under `tools/grammar/`; a change to this file, to `registry/keywords.tsv`, or to any fenced example runs all three.
@@ -308,6 +312,7 @@ Forms by product (`tools/grammar/cst_checks.py` holds the same table; a product 
 | a lambda | quartzite, galena |
 | `#( )` | galena |
 | the register store `:=` and the compound assignments (`+=`, `+%=`, ..) | quartzite, galena |
+| the saturating float division `/\|` (quartzite 9) and the element-wise `.*` and `./` (quartzite 14) | quartzite |
 | an assignment statement `place = value;` | quartzite, galena, cuprite |
 
 Up: [3. One syntax](README.md) | Prev: [3.A Retired spellings](3_a_retired_spellings.md) | Next: [Keyword registry](keywords.md)
