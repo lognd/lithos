@@ -7,10 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T00:46:55Z"
-updated = "2026-12-13T00:46:55Z"
+updated = "2026-12-13T00:47:01Z"
 idempotency_key = "qz-r2-audits-apply"
-labels = ["creates:docs/spec_review/{id}/**"]
-scope = ["docs/spec/quartzite/**", "conformance/quartzite/**", "docs/spec_review/{id}/**"]
+labels = ["creates:docs/spec_review/V2PMYQM/**"]
+scope = ["docs/spec/quartzite/**", "conformance/quartzite/**", "docs/spec_review/V2PMYQM/**"]
 
 [[acceptance]]
 text = "Each r2 vet_quartzite and newbie_quartzite finding and each non-policy open XH6SC52 item verified, applied, rejected or proposed (owner items marked needs Logan); rows in docs/spec_review/<ticket>/ROWS.md; spec gates no worse than baseline"
