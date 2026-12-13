@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PMA3MH267FS361SYAWAVAA"
+text = "dispatched follow-up of ~D5YA5NX: apply N14-L312 and N14-Q182 to grammar and registry"
+at = "2026-12-13T02:39:41Z"
+actor = "logandapp"
+rev = 1
