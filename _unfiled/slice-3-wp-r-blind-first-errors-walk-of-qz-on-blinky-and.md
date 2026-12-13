@@ -2,7 +2,8 @@
 id = "01M9R802D8X6EJEP8V204Y1TJR"
 title = "Slice 3 WP-R: blind First errors walk of qz on blinky, and adversarial review of WP-Q3 (~DAKZGAD)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
