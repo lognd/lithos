@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/PHFFRPS; scope: docs/spec/cuprite/**, conformance/cuprite/**, changelog.d/**, docs/spec_review/PHFFRPS/**; ttl 7200s"
+at = "2026-12-13T00:54:44Z"
+actor = "logandapp"
+rev = 1
