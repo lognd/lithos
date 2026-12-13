@@ -2,7 +2,7 @@
 id = "01M9PBMCQD3SJQ3JDEDE0KW1SJ"
 title = "Conformance: fix conformance_lint errors (workspaces, stub keys, examples dirs, R25415)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
