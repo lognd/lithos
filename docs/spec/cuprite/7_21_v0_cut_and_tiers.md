@@ -74,3 +74,5 @@ When fluorite's proof finds a part hotter than its `temp_assumed` row (`C53904 t
 ## Evidence limits
 
 Stated so no rule depends on more: H4 uses [B] ST AN2834 s4.2.8 at grade `estimated`; the ISO 7637 and ISO 16750 rows are quoted from [B] TI SNOAA13 and labelled so; the H14 first-order formula omits motor inductance energy and sink dynamics (grade `estimated`; its terms retire at `identify(bus_step)` and `bench(dyno_article)`); the TI `tSET` min/max, `t_pd` skew and post-calibration offset are typ-only rows under CANON K31 until a datasheet revision or a bench fit narrows them; the noise floor and `dead_time_distortion` close only at article bench scopes; no rule depends on the unmined motor-controller issue trackers.
+
+**Order of the unchecked rules (decision N14-C100).** None of the rules listed under "Not checked in v0" enters v0; each keeps its interim. The first three of v0.5 are decoupling and regulator `c_in` presence per `rail_groups` group, hot-plug overshoot on a `.in` port with a `mating` axis, and converter duty and headroom. A `rail` body may be empty when `series` lines place every pin, as a `net` body may (v0.5, decision N14-C102).

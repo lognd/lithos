@@ -60,3 +60,5 @@ A hardware thing X (a peripheral, a feature, a region, a part, a net, a fabric p
 | second core | a context naming it is `Q07009 hardware_absent` |
 | a part in an `any_of` slot whose members do not share one firmware facet | `Q07009 hardware_absent` (layer board), listing the members (12.3) |
 | fabric not yet configured | a `regmap`-carry peripheral is `Ready` only after the board's `fabric_done` net (17.2a) |
+
+**Modules in v0 (decision N14-Q177).** One file is one module and every item is public. `pub`, `pub use`, nested `mod` and a variant-gated `use` are v0.5; their codes `Q26702 private_item_used`, `Q26705 private_reexported` and `Q26706 variant_gated_name_used` are v0.5 with them. `Q26701 module_cycle`, `Q26703 import_shadowed` and `Q26704 init_order_cycle` apply to files in v0.

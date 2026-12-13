@@ -10,11 +10,11 @@
 | `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
 | `Q20306 spelling_from_bits` | from_bits(raw, .check) | error | 2 THIR | 2.6, 4.1 | row |
 | `Q20307 spelling_sensor_shared_mux` | `mux N: shared T from S every d` instead of std.publish | error | 2 THIR | 2.6, 12.5 | row |
-| `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R) | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R); it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20309 spelling_round_half_up` | .round_half_up | error | 2 THIR | 2.6, 8.1 | row |
 | `Q20310 spelling_as_option_conversion` | .as_option() | error | 2 THIR | 2.6 | row |
 | `Q20314 spelling_flag_set_bits` | f.set_bits(..) on flags | error | 2 THIR | 2.6, 6.1 | row |
-| `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz; it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
@@ -143,6 +143,7 @@
 | `Q26413 lti_frequency_above_nyquist` | z-domain response read at a frequency outside 0Hz..=fs/2 | error | 2 THIR | 34.7 | row |
 | `Q26414 dft_window_missing` | dft with no window: | error | 2 THIR | 34.7 | row |
 | `Q26415 dft_norm_missing` | `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct_density`) | error | 2 THIR | 34.7 | row |
+| `Q26416 filter_sections_mismatch` | the product of the `sections([..])` elements is not the bound transfer function `H`, or an element has order above 2 or another domain or `ts` (decision N14-Q180) | error | 2 THIR | 34.3 | row |
 | `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither `reset_on` nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |

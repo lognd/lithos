@@ -155,5 +155,7 @@ fsm uart_tx.st: Tx, 4 states, encoding binary u2, reset .idle
 
 Holds (no arm, that is no branch of the `match`, fires, so the state stays) are implicit and not listed; an arm is listed when it moves, or when it names its own state because its actions differ from a plain hold (`.data -> .data` shifts and counts a bit). The table is the `FsmTable` role record carried as `fsm_table`: `{ states: [name], encoding: binary | onehot | gray, reset: name, transitions: [{ from, to, guard }], unreachable: [name], no_exit: [name] }`.
 
+**Unused encodings and the time base of a bus protocol (decisions N14-M224, N14-M226).** An unused code of a binary-encoded FSM lowers to the reset state; the FSM table of the build report prints the row `others -> <reset state>`. An exported `bus_proto` is marked `.pin_level` (asynchronous: transaction order and guards only) or `.on_chip` (cycle rules); `speaks` checks cycle rules only on `.on_chip`.
+
 ---
 Up: [galena index](README.md) | Prev: [6.2 The type spine as galena sees it](6_2_type_spine.md) | Next: [6.4 Model and impl](6_4_model_and_impl.md)

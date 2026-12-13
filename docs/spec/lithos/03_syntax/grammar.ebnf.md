@@ -127,7 +127,7 @@ multiplicative := unary (mulop unary)*
 mulop       := "/_" | "/^" | "/~" | "/!" | "/|" | "*|" !"=" | "*!" | ".*" | "./" | "*" !"=" | "/" | "%"
 binop       := addop | mulop | relop | "&" | "|" | "^" | "<<" | ">>" | "++" | "->" | "and" | "or"
 unary       := ("-" !">" | "not" | "~" | "&" !"&" ["mut"])* postfix
-temporal    := "always" | "never" | "eventually" | "next"      // property layer (galena property blocks, expect)
+temporal    := "always" | "never" | "eventually" | "next"      // property layer: only inside require / expect bodies and galena property blocks (N14-L312)
 postfix     := primary ("with" brace | "." MEMBER | call_args | "[" expr ((":" expr) | ("," expr)*) "]" | elab | "@" (DATE | unary !".."))*
 primary     := lambda | if_expr | match_expr | query | SUBJECT | type_expr | list | refuse_unit_parens | "(" expr ["at" NAME] ")"
              | "+" ^(NUMBER | NAME) | "+/-" unary | NUMBER | STRING | "." brace | refuse_dot_number | "." !/[0-9]+(?:\.[0-9]+)?[A-Za-z]*(?![A-Za-z0-9_])(?<![0-9]n[0-9])/ MEMBER | "$" | "true" | "false" | "none" | "auto" | jump
@@ -181,6 +181,8 @@ refuse_series_short := "series" ^/[ \t]+/ node_src ";"       // R10201 syntax_un
 ## Refusals
 
 A rule whose name starts with `refuse_` is a refusal production. While deciding acceptance it never matches, so the language of the grammar is the language with every refusal alternative removed. A refused string is diagnosed by a second parse with the same tables:
+
+Context of the temporal layer (decision N14-L312). The `temporal` alternative of `implication` and the infix `until` are enabled only inside the body of a `require` or `expect` row and of a galena `property` block; elsewhere the five words are names and the parser does not try them as operators. The fence above carries no context predicate yet (neither `tools/grammar` engine has one), so it over-accepts a temporal reading outside those bodies; where the fence and this paragraph differ, this paragraph decides. `loop` and `derived` are names wherever their own form does not parse.
 
 1. F is the farthest position at which a terminal or table word failed in the accepting parse (failures inside `!e` and `&e` do not count).
 2. The second parse is the same PEG run, except that each refusal production reached outside `!e` and `&e` is tried; when it matches, its rule name, start and end are recorded and it still fails (a refusal never consumes).

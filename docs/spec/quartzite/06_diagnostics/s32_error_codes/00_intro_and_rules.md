@@ -136,3 +136,4 @@ A retired number is never reused. Each predicate below has exactly one code, the
 - `Q26614 scenario_fault_target_unknown` -> `R26614 fault_target_kind`
 - `Q26615 scenario_expect_unbounded` -> `R26615 expect_unbounded`
 
+**Witness fields (decision N14-Q179).** A code's witness fields are the placeholders of its registry template (lithos 4.11, Templates and fix-its), by name and in template order; a row with no placeholder has `<site>`. The stage tables carry no witness column.
