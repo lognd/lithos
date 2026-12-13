@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PNFH0F4C5R8S02ERD44SPW"
+committed = 279
+text = "dispatcher-requested firmware survey, 3 pts, docs only"
+capacity = 100
+at = "2026-12-13T03:00:07Z"
+actor = "logandapp"
+rev = 1
