@@ -1,0 +1,1 @@
+current_step_twin = { id = "quartzite:esc.test.current_step.twin.target.1", level = "twin", backend = "target(stm32g474)", seed = 1, verdict = "pass", fidelity = "avg@50us/fit0", expires = "2099-12-31", lowering = { variant = "esc.release", fp_env = { abi = "hard", contract = "off" } } }
