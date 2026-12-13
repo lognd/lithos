@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:33:05Z"
+digest = "88abad14dea8ea64bdf30d3da0cd5c6cd8b481451f789d5147301d7bb1a1ece7"
+exit_code = 0
+head = "3be4f5569430ec085eba6e010c4f33669f34c581"
+inline = '''
+    Checking serde_core v1.0.230
+    Checking winnow v1.0.5
+    Checking regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+    Checking regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+    Checking toml_parser v1.1.7+spec-1.1.0
+    Checking serde_spanned v1.1.3
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking toml v1.2.3+spec-1.1.0
+    Checking regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+    Checking regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.02s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy -p regolith-sym --all-targets --locked -- -D warnings"
+size = 607
+status = "measured"
+at = "2026-12-13T00:33:05Z"
+actor = "logandapp"
+rev = 1
