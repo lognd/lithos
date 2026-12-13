@@ -7,11 +7,11 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:39:05Z"
-updated = "2026-12-13T02:39:14Z"
+updated = "2026-12-13T02:48:25Z"
 labels = ["creates:docs/notes/math_kernels.md"]
 scope = ["docs/notes/math_kernels.md"]
 
 [[acceptance]]
 text = "docs/notes/math_kernels.md exists, under 400 lines, Status: current, ASCII"
-bound = false
+bound = true
 +++

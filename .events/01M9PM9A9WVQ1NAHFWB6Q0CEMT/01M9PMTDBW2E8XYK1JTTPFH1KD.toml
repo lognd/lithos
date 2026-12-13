@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:48:25Z"
+digest = "28e198f2910bc76b87c78ea198cad7da30897acc9f6dff3fb926884839055451"
+head = "04008817dc15096eee66858d6fafb9f399e8db37"
+provider = "file"
+ref = "docs/notes/math_kernels.md"
+size = 62588
+status = "measured"
+at = "2026-12-13T02:48:25Z"
+actor = "logandapp"
+rev = 1
