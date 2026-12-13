@@ -7,9 +7,9 @@ priority = "high"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T14:56:26Z"
-updated = "2026-12-13T14:56:54Z"
+updated = "2026-12-13T15:10:38Z"
 labels = ["creates:crates/quartzite/qz/tests/decisions.rs"]
-scope = ["crates/quartzite/quartzite-mid/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/qz/src/**", "crates/quartzite/qz/tests/decisions.rs"]
+scope = ["crates/quartzite/quartzite-mid/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/qz/src/**", "crates/quartzite/qz/tests/decisions.rs", "crates/quartzite/qz/tests/source.rs"]
 
 [[acceptance]]
 text = "given Blinky with no supervise, no let cause, no startup.identity, or one waiver over the ceiling, when built from source, then it is refused with Q37202, Q37203, Q07216 or R26344 at the construct's span"
