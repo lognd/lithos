@@ -1,0 +1,1 @@
+t_sample_v_bus = { id = "board.v_bus.t_sample", kind = "Register@1", writer = "quartzite:t.adc", value = "500ns" }

@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53705_csa_linear_range__bidirectional/
+schema = 1
+code = "C53705"
+slug = "csa_linear_range"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]
+[[refuse]]
+at = "src/board.cup:26:17"
+message_contains = ["i_a", "40"]
+witness = { chain = "i_a", gain = "40" }
+[accept]
+allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]
