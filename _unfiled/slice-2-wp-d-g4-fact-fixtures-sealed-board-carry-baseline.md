@@ -2,7 +2,8 @@
 id = "01M9QGA5TF461CT9X7HMEQPQZ0"
 title = "Slice 2 WP-D: g4 fact fixtures, sealed board carry, baseline and blinky from-source cases, refused-form files"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
