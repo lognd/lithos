@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T01:06:58Z"
-updated = "2026-12-13T01:21:40Z"
+updated = "2026-12-13T01:25:05Z"
 labels = ["creates:tools/verify_links.py", "creates:tools/tests/test_verify_links.py"]
 scope = ["design/requirements.grmb", "design/usecases/**", "tools/verify_links.py", "tools/tests/test_verify_links.py"]
 
