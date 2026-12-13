@@ -394,7 +394,6 @@ fn ledger(
     facts: &FactDb,
 ) -> Result<Vec<Taken>, MidFailure> {
     let mut rows: Vec<Taken> = Vec::new();
-    let mut ports: Vec<(Symbol, Symbol)> = Vec::new();
     let row = |r: &Symbol, d: &str, e: Option<(u64, u64)>| Taken {
         resource: r.clone(),
         demander: Symbol::new(d),
@@ -425,15 +424,15 @@ fn ledger(
             let pin = board
                 .pin(a)
                 .ok_or_else(|| internal(format!("board.{a} has no MCU pin")))?;
-            if rows.iter().any(|t| t.resource == pin.pin) {
+            // the take is the port's register block, once for all its pins
+            if rows.iter().any(|t| t.resource == pin.port) {
                 continue;
             }
             rows.push(row(
-                &pin.pin,
+                &pin.port,
                 name.as_str(),
                 Some(extent(facts, &pin.port)?),
             ));
-            ports.push((pin.pin.clone(), pin.port.clone()));
         }
     }
     if let Some(root) = &items.root {
@@ -454,13 +453,7 @@ fn ledger(
     let field = |f: &Option<FieldRef>| f.as_ref().map(|f| f.peripheral.clone());
     for t in &rows {
         if t.extent.is_some() {
-            if let Some(p) = facts.peripheral(&t.resource) {
-                if let Some(g) = field(&p.gate) {
-                    need(&g, &t.demander);
-                }
-            } else if let Some((_, port)) = ports.iter().find(|(p, _)| *p == t.resource)
-                && let Some(g) = facts.peripheral(port).and_then(|p| field(&p.gate))
-            {
+            if let Some(g) = facts.peripheral(&t.resource).and_then(|p| field(&p.gate)) {
                 need(&g, &t.demander);
             }
         } else if let Some(v) = facts.vector(&t.resource) {

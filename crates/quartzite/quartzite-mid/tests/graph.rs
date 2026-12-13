@@ -177,8 +177,8 @@ fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
         taken("tim7", "budget_timer", None),
         taken("art_i", "cache", Some(flash_if)),
         taken("art_d", "cache", Some(flash_if)),
-        // the program's takes in source order
-        taken("pa5", "ctx.blink", Some(extent_of(&facts, "gpioa"))),
+        // the program's takes in source order: the port of `board.led` (pa5)
+        taken("gpioa", "ctx.blink", Some(extent_of(&facts, "gpioa"))),
         // the root
         taken("iwdg", "root", Some(extent_of(&facts, "iwdg"))),
         // the blocks the generated code writes for the rows above, in the order first needed
