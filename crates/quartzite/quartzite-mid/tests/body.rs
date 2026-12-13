@@ -1,9 +1,9 @@
-//! Rows 90 and 91 of the slice 2 plan (docs/notes/slice2_plan.md section 7 M): a task body to
+//! Rows 90 and 91 of the slice 2 plan (`docs/notes/slice2_plan.md` section 7 M): a task body to
 //! `LIR@1` (quartzite 29.5.5 `ctx.<name>`; 29.5.1 LI9, LV7). Package WP-M2.
 //!
 //! The facts are stated as values, as the G474 fixture set writes them
-//! (`conformance/quartzite/_fixtures/g4/gpio_v2.qzp`, `stm32g474.qzf`: GPIOA at 0x4800_0000, BSRR
-//! at 0x18, `set` is `p.BSRR = 1 << bit`, `clear` is `p.BSRR = 1 << (bit + 16)`), and the task is
+//! (`conformance/quartzite/_fixtures/g4/gpio_v2.qzp`, `stm32g474.qzf`: GPIOA at `0x4800_0000`, BSRR
+//! at `0x18`, `set` is `p.BSRR = 1 << bit`, `clear` is `p.BSRR = 1 << (bit + 16)`), and the task is
 //! Blinky's `blink` with the spans of `examples/blinky/blinky/blinky.qz` line 20. The fact compiler
 //! and the item readers are other packages' (WP-F0, WP-F2).
 
@@ -195,7 +195,6 @@ fn entry_stores(
         .collect()
 }
 
-// frob:tests crates/quartzite/quartzite-mid/src/body/mod.rs::task_unit
 #[test]
 fn two_releases_of_blink_store_on_then_off() {
     let units = [blink_unit(&[led_ops(true)]).expect("blink lowers")];
@@ -204,19 +203,33 @@ fn two_releases_of_blink_store_on_then_off() {
     let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
     // `on` starts false: the first release sets it and drives the pin on (BSRR = 1 << 5), the second
     // clears it and drives the pin off (BSRR = 1 << 21). The state is kept in memory between runs.
-    assert_eq!(entry_stores(&build, &map, &mut mem), [(0x4800_0018, 32, 0x20)]);
-    assert_eq!(entry_stores(&build, &map, &mut mem), [(0x4800_0018, 32, 0x20_0000)]);
-    assert_eq!(entry_stores(&build, &map, &mut mem), [(0x4800_0018, 32, 0x20)]);
+    assert_eq!(
+        entry_stores(&build, &map, &mut mem),
+        [(0x4800_0018, 32, 0x20)]
+    );
+    assert_eq!(
+        entry_stores(&build, &map, &mut mem),
+        [(0x4800_0018, 32, 0x20_0000)]
+    );
+    assert_eq!(
+        entry_stores(&build, &map, &mut mem),
+        [(0x4800_0018, 32, 0x20)]
+    );
 
     // An `active_low` member swaps the two operations: on is the clear write.
     let low = [blink_unit(&[led_ops(false)]).expect("blink lowers")];
     let build = verify_all(&low, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
     let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
-    assert_eq!(entry_stores(&build, &map, &mut mem), [(0x4800_0018, 32, 0x20_0000)]);
-    assert_eq!(entry_stores(&build, &map, &mut mem), [(0x4800_0018, 32, 0x20)]);
+    assert_eq!(
+        entry_stores(&build, &map, &mut mem),
+        [(0x4800_0018, 32, 0x20_0000)]
+    );
+    assert_eq!(
+        entry_stores(&build, &map, &mut mem),
+        [(0x4800_0018, 32, 0x20)]
+    );
 }
 
-// frob:tests crates/quartzite/quartzite-mid/src/body/mod.rs::task_unit
 #[test]
 fn every_body_instruction_has_a_source_span() {
     let u = blink_unit(&[led_ops(true)]).expect("blink lowers");
@@ -228,7 +241,11 @@ fn every_body_instruction_has_a_source_span() {
     assert_eq!(u.data[0].sym.as_str(), "ctx.blink.state.on");
 
     // LV7 (and the rest of the per-unit rules) by the verifier, LV10 by a round trip of the text.
-    assert!(quartzite_lir::verify_unit(&u).is_empty(), "{:?}", quartzite_lir::verify_unit(&u));
+    assert!(
+        quartzite_lir::verify_unit(&u).is_empty(),
+        "{:?}",
+        quartzite_lir::verify_unit(&u)
+    );
     assert_eq!(parse_unit(&print_unit(&u)).expect("the text parses"), u);
 
     let body = &u.fns[1];
