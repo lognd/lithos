@@ -2,7 +2,7 @@
 id = "01M9PDVXCKX68TJS0Z4V2PMYQM"
 title = "spec: apply r2 quartzite vet+newbie findings and XH6SC52 open items"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
