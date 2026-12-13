@@ -1,0 +1,13 @@
+kind = "create"
+title = "Docs: plain account of the shared core (regolith) and lithos toolchain for its owner"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+idempotency_key = "lang-account-core"
+labels = ["creates:docs/notes/languages/core.md"]
+scope = ["docs/notes/languages/core.md"]
+acceptance = ["docs/notes/languages/core.md exists, under 250 lines, cites spec sections"]
+at = "2026-12-13T02:37:39Z"
+actor = "logandapp"
+rev = 1
