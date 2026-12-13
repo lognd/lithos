@@ -2,7 +2,8 @@
 id = "01M9QYFE1WJTKZK44DBX8K71R6"
 title = "front end: refuse missing watchdog, reset-cause, startup-identity decisions and waiver ceiling; located plain-words refusals"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 5
 reporter = "logandapp"
