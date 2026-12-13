@@ -7,14 +7,14 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T13:51:59Z"
-updated = "2026-12-13T14:02:28Z"
+updated = "2026-12-13T14:17:31Z"
 idempotency_key = "slice2-wp-q-review2"
 labels = ["no-story"]
 scope = ["crates/**", "conformance/quartzite/**", "changelog.d/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/**", "frob-baseline.toml", "design/**"]
 
 [[acceptance]]
 text = "Given rows 97, 98, 49, 99, 100 and 87, when cargo test -p qz --test source runs, then all pass with the fixed findings (gate before first startup sequence, no unledgered pwr write, cache: required, region to its hi, unchecked list derived)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the whole workspace, when cargo test --workspace, clippy -D warnings, fmt --check and cargo deny run, then each passes"

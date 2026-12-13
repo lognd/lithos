@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T14:17:31Z"
+digest = "21d543bd227ecc811642ca510cfc79849c8027c92d7842d22dfae3c864702732"
+exit_code = 0
+head = "24250f296252e0decf8e2e2ced748f82c6e21322"
+inline = '''
+
+running 7 tests
+test the_baseline_without_a_cache_entry_is_q34401 ... ok
+test the_region_table_offers_the_stack_region_whole ... ok
+test a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic ... ok
+test the_baseline_program_builds_to_a_verified_image ... ok
+test blinky_trace_equals_the_accepted_trace ... ok
+test blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger ... ok
+test blinky_builds_to_a_verified_image ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests\source.rs (~/Projects/Personal/lithos/target\debug\deps\source-2a30e5ab3af3c880.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p qz --test source"
+size = 735
+status = "measured"
+at = "2026-12-13T14:17:31Z"
+actor = "logandapp"
+rev = 1
