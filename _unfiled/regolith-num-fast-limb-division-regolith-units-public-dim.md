@@ -1,0 +1,20 @@
++++
+id = "01M9PB6A9JGB6PSMH9BCD8NADN"
+title = "regolith-num fast limb division; regolith-units public Dim mul/div (IC-UNITS)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-13T00:00:10Z"
+updated = "2026-12-13T00:00:10Z"
+scope = ["crates/regolith/regolith-num", "crates/regolith/regolith-units"]
+
+[[acceptance]]
+text = "bigint division is limb-based long division, differential property tests vs old bit-serial implementation pass, all vectors pass, regolith-uncertain tests faster"
+bound = false
+
+[[acceptance]]
+text = "Dim mul/div public per IC-UNITS with tests"
+bound = false
++++
