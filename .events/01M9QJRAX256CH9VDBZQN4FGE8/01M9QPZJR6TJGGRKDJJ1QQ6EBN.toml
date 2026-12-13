@@ -1,0 +1,159 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T12:45:23Z"
+digest = "c26982c746cf4af0c752715360cf1a656785559ef2659b0b65cb6a22bc6b72b5"
+exit_code = 0
+head = "d6fb26dd0e290b554f495143edc8d567befbaa13"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test a_pin_role_outside_the_subset_is_unsupported_naming_it ... ok
+test a_carry_for_another_part_is_q07009 ... ok
+test a_carry_identity_the_facet_does_not_state_is_q07009 ... ok
+test board_led_binds_to_its_pin_polarity_and_safe_level ... ok
+test the_board_fact_base_resolves_its_use_line ... ok
+test a_carry_that_fails_acceptance_is_refused_with_its_kernel_code ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 6 tests
+test the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence ... ok
+test the_g4_fact_files_answer_the_blinky_queries ... ok
+test a_reference_no_file_states_is_hardware_absent ... ok
+test equal_fact_files_compile_to_equal_answers ... ok
+test the_facet_states_its_part_identity ... ok
+test a_fact_form_outside_the_subset_is_unsupported_naming_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 4 tests
+test the_board_binding_signatures_are_the_frozen_ones ... ok
+test the_bumped_fact_records_are_the_frozen_ones ... ok
+test the_check_program_signature_is_the_frozen_one ... ok
+test the_fact_compiler_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test rt::ratio::tests::canonical_text_reads_to_the_rational_it_names ... ok
+test rt::ratio::tests::arithmetic_and_order_are_exact ... ok
+test lower::tests::the_gpio_mode_and_rcc_enable_sequences_reach_the_runtime ... ok
+test lower::tests::the_settle_count_comes_from_the_fact ... ok
+test lower::tests::the_watchdog_dividers_come_from_the_divide_fact ... ok
+test lower::tests::the_clock_input_carries_the_whole_apply_list ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test a_pin_outside_the_state_space_is_unsupported ... ok
+test every_body_instruction_has_a_source_span ... ok
+test two_releases_of_blink_store_on_then_off ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test the_stage_3_to_6_signatures_are_the_frozen_ones ... ok
+test the_unchecked_list_of_slice_2_is_the_twenty_names_of_29_5_5 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test the_early_phase_reads_no_uninitialised_ram ... ok
+test five_hundred_tick_entries_release_blink_once ... ok
+test a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+
+running 8 tests
+test runtime::a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test runtime::a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test runtime::the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float ... ok
+test runtime::the_early_phase_reads_no_uninitialised_ram ... ok
+test two_lowerings_give_equal_lir_text ... ok
+test runtime::five_hundred_tick_entries_release_blink_once ... ok
+test runtime::a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test binary_verifier_mismatch_is_tool_defect ... ok
+test a_refused_lir_unit_is_a_tool_defect_naming_the_rule ... ok
+test a_hand_written_lir_build_becomes_a_verified_image ... ok
+test double_run_gives_identical_lir_obj_and_image_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 1 test
+test the_seam_from_source_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src\lib.rs (target\debug\deps\quartzite_front-ad0e09c4cffc28a9.exe)
+     Running tests\board.rs (target\debug\deps\board-5e825b1c609df031.exe)
+     Running tests\facts.rs (target\debug\deps\facts-be5dfba8ceb42291.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-51c6e3f2ae575119.exe)
+     Running unittests src\lib.rs (target\debug\deps\quartzite_mid-9d60dd395ae3de6c.exe)
+     Running tests\body.rs (target\debug\deps\body-0d1f99730e625858.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-06f3fc470234d91a.exe)
+     Running tests\runtime.rs (target\debug\deps\runtime-45e961008bf1ce2b.exe)
+     Running tests\units.rs (target\debug\deps\units-1c7bd150f0fff523.exe)
+     Running unittests src\lib.rs (target\debug\deps\qz-c0dfcade6b46965d.exe)
+     Running unittests src\main.rs (target\debug\deps\qz-2f15ed896a379385.exe)
+     Running tests\build.rs (target\debug\deps\build-d59b2c08ca347e1c.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-7b4d75a8d92d49ab.exe)
+   Doc-tests quartzite_front
+   Doc-tests quartzite_mid
+   Doc-tests qz
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-front -p quartzite-mid -p qz"
+size = 5912
+status = "measured"
+at = "2026-12-13T12:45:23Z"
+actor = "logandapp"
+rev = 1
