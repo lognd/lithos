@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/EG8JNAW; scope: crates/regolith/regolith-sym/**; ttl 7200s"
+at = "2026-12-13T00:01:18Z"
+actor = "logandapp"
+rev = 1

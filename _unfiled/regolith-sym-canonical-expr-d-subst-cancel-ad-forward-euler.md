@@ -2,7 +2,7 @@
 id = "01M9PB87P5NB2BY9W6DEG8JNAW"
 title = "regolith-sym: canonical Expr, d, subst, cancel, ad_forward, Euler-Lagrange, Hamilton, Legendre, first-order, linearize, fuel (T12, IC-SYM)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
