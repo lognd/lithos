@@ -1,0 +1,1 @@
+Spec r3 wave B: compaction and admission in all six products (one exported row form, shared register row, case axes, file-level policy, cuprite state axes and conduction paths, quartzite takes and reactions, galena kit records, first programs per product); registries, cards and conformance follow in wave C.
