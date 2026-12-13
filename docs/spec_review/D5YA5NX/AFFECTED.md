@@ -2,7 +2,7 @@
 
 Status: current
 
-The delegated decider (rows N14-L308..L342, N14-Q171..Q182, N14-C94..C102, N14-M222..M229, N14-H50,
+The delegated decider (rows N14-L308..L342, N14-Q171..Q182, N14-C94..C103, N14-M222..M229, N14-H50,
 N14-H51, N14-F57) and the owner rows N14-L318, N14-L343..L345 changed normative text in
 [DECISIONS.md](../../spec/DECISIONS.md). `conformance/` was not edited. Each row below is work for the
 corpus owner. Questions: [open_questions.md](../../notes/open_questions.md). No case was run; no
@@ -66,6 +66,20 @@ compiler exists.
 | `galena/G30204_sync_hold_short` and other galena cases using `.trunc` | none required; `.floor` is new | N14-M227 |
 | hematite heat-path cases, fluorite `F50401` cases | optional `over <band>` on `heat_path`; `ua` `valid.temp` | N14-H50 |
 | fluorite cases that read `transition_re` | the value is the registry row `regime.transition_re`, grade sourced | N14-L326 |
+
+## Cuprite card and fixture defects (conformance/cuprite/DEFECTS.md D17 to D21; corpus work, not decided)
+
+| Item | Work |
+|---|---|
+| BLDC card boards wire no rails | wire `vref`, the strap supply and the ADC reference in the cards and cases |
+| `C53705`, `C53707` | add the motor, `phase_limit` and the input port so H2 and H3 have `L`, `I_pk`, `V_bus`; with a 5 mohm shunt 7.19 says H2 is refuted at G = 20, so the `C53705` accept side needs another gain or shunt |
+| `C53708` | add the `t_sample` carry |
+| `C52501` | wire `r_gain.p2` |
+| `C53107`, `C53705`, `C53713` and others writing `gain: 20` | a literal for a register-sourced setting is `C53710 driver_setting_restated` (7.3 stands, N14-C103): state the gain through the `regset` carry or the facet reset value |
+| `C53814_ocp_deglitch_slow` | the card derives a time from a 1.88 V trip; the rule has no such relation (N14-C103): refuse with a deglitch plus turn-off delay above `t_sc_withstand.lo` |
+| `C53719` | needs an `ls_ref` reset of `.sn`: a fixture choice |
+| fixture facets | field `csa_cal` is now the spec name (N14-C103); the D19 spellings are accepted as fixture forms; still unwritten: `drv8323`, `fet_40v_onepoint`, `gate_driver_hb_60v`, `cap_470u_35v`, the headers, `reverse_block_40v`, `res_2r2_50w`, `res_4r7_50w` |
+| D18 | no case separates the lower side of a bidirectional CSA chain from the upper (fixture margins are symmetric) |
 
 ## Tools (outside this ticket's scope)
 

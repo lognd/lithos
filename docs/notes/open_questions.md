@@ -110,6 +110,7 @@ reverses it. Section 1 is what stays open for Logan. Cases the rows touch:
 | 1F6TDBN D3, D4 | rename set, variant | own declarations only; `qz_g1_rename`; `build` alone | N14-L339 |
 | 1F6TDBN D5, D6 | artifacts, edit (b) | published carry bodies; inline claim rows only | N14-L340 |
 | C2NSS8F 21, 22 | `Q10339`, `atomic`, `Q20308`, `Q20315`, `Q34116` | tree check; `atomic` nameless (registry change routed: it broke 3 grammar seeds); Q codes win the token; v0 case for `Q34116 lock_order_cycle` | N14-Q182 |
+| cuprite DEFECTS D17..D21 | `C53814` rule, `gain: 20`, field `cal`, pair values | deglitch plus turn-off delay, level-independent; 7.3 stands; `cal` renamed `csa_cal`; pair value kept | N14-C103 |
 | AE2096H U1..U6, U8..U10 | cuprite corpus points | `[[unproved]]`, `drive_pwl`, spans, empty `rail` body, `tier` | N14-C102 |
 
 ## 3. Routed work (no owner decision needed)
