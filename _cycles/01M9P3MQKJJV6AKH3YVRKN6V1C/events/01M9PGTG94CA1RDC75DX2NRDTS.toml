@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PGT7EST93PCP122PJ01FMN"
+committed = 242
+text = "registry editor: append pending r2 decision rows"
+capacity = 100
+at = "2026-12-13T01:38:34Z"
+actor = "logandapp"
+rev = 1
