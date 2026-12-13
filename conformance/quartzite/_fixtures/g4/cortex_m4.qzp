@@ -1,0 +1,26 @@
+arch: cortex_m4;
+// fixture: conformance/quartzite/_fixtures/g4/cortex_m4.qzp, ticket ~MEQPQZ0 (slice 2 WP-D), form of quartzite 16.1b (N14-Q245).
+// FIXTURE VALUES (cuprite 7.3b): no number here is a vendor claim. Where a value follows the Arm manual the
+// `source` comment names the section it was taken from; none was checked against the manual text by a tool.
+isa: thumbv7em;                     // source: 29.5.2 region table `arch`
+byte_order: little;                 // source: ARMv7-M ARM A3.3 (fixture)
+masking: threshold;                 // source: ARMv7-M ARM B1.4.3 BASEPRI (fixture)
+task_level: pended;                 // source: quartzite 20.0
+nesting: hardware;                  // source: ARMv7-M ARM B1.5 (fixture)
+atomic_width: 32;                   // source: ARMv7-M ARM A3.5.3 single-copy atomicity (fixture)
+cycle_counter: dwt;                 // source: ARMv7-M ARM C1.8 (fixture)
+extent_align: 4;                    // source: lithos LK8
+fn_addr: thumb_bit;                 // source: quartzite 29.5.1 Data; ARMv7-M ARM A2.3.1 interworking (fixture)
+entry_return: 0xFFFF_FFF9;          // source: ARMv7-M ARM B1.5.8 Table B1-8 / B1-9: EXC_RETURN to Thread mode, Main stack, basic frame (secondary quotations checked by ~MEQPQZ0, not the manual text)
+vector_table: relocatable;          // source: ARMv7-M ARM B3.2.5 VTOR (fixture)
+vector_base: scb.VTOR;              // source: quartzite 16.1b; written in S2 when `runtime { vectors: }` is entered
+level { bits: 8, top: 0 }           // source: ARMv7-M ARM B3.2.10 SHPR, B3.4.9 NVIC_IPR (8-bit fields, 0 most urgent)
+idle { wfi: wait, loop: spin }      // source: quartzite 29.5.5
+exception_frame { basic: 32, extended: 104 }   // source: ARMv7-M ARM B1.5.7 (8 and 26 words; fixture)
+vectors {
+    reset: { word: 1 },
+    hard_fault: { word: 3 },
+    pendsv: { word: 14, level: scb.SHPR3.PRI_14, pend: scb.pend_pendsv },
+}                                   // source: ARMv7-M ARM B1.5.2 exception numbers (fixture)
+peripheral scb: SCB @ 0xE000_ED00 { }    // source: ARMv7-M ARM B3.2.2 (fixture)
+peripheral nvic: NVIC @ 0xE000_E100 { }  // source: ARMv7-M ARM B3.4.3, base of NVIC_ISER0 (fixture)

@@ -1,0 +1,16 @@
+block: TIM_BASIC;
+// fixture: conformance/quartzite/_fixtures/g4/tim_basic.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: quartzite 16.1b block example; offsets follow ST RM0440 basic timers
+// TIM6/TIM7 register map from memory (not checked against the manual text).
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, _: u3, ARPE: bool rw, _: u24 };
+register DIER @ 0x0C: Dier { UIE: bool rw, _: u31 };
+register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };
+register EGR @ 0x14: Egr { UG: bool wo, _: u31 };
+register CNT @ 0x24: u32 rw;
+register PSC @ 0x28: u32 rw;
+register ARR @ 0x2C: u32 rw;
+search period objective [min_error, min(psc), lexicographic];
+sequence start_periodic(t, psc, arr) { steps { t.PSC = psc; t.ARR = arr; t.DIER.UIE = true; t.CR1.CEN = true; } }
+sequence clear_update(t) { steps { t.SR.UIF = false; } }
+sequence arm(t, counts) { steps { t.CR1.CEN = false; t.CNT = 0; t.ARR = counts; t.SR.UIF = false; t.DIER.UIE = true; t.CR1.OPM = true; t.CR1.CEN = true; } }
+sequence disarm(t) { steps { t.CR1.CEN = false; t.DIER.UIE = false; t.SR.UIF = false; } }

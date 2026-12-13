@@ -1,0 +1,10 @@
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 10000
+script = []
+
+[map]
+stack = ["0x2001fc00", "0x20020000"]
+symbols = { vectors = "0x08000000", reset = "0x08000101", main = "0x08000201", mix = "0x08000301", word2 = "0x08000401", tbl = "0x08000500" }
+extents = { }

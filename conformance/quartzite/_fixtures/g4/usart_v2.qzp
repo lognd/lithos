@@ -1,0 +1,6 @@
+block: USART_V2;
+// fixture: conformance/quartzite/_fixtures/g4/usart_v2.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral usart1 of this block (it is in
+// the cuprite fixture), and 16.1b gives one file per block the facet names. Blinky takes nothing of it, so only one
+// register is written. source: ST RM0440 register map from memory, not checked against the manual text.
+register CR1 @ 0x00: Cr1 { UE: bool rw, _: u31 };

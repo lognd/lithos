@@ -1,0 +1,11 @@
+block: IWDG_V1;
+// fixture: conformance/quartzite/_fixtures/g4/iwdg_v1.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 independent watchdog register map and key values, from memory
+// (not checked against the manual text). PR value p divides the LSI clock by 4 << p (p in 0..=6); no 16.1b form
+// states that map, so the kick-window rule of 29.5.5 reads it from this comment only (gap, reported by ~MEQPQZ0).
+register KR @ 0x00: Kr { KEY: u16 wo, _: u16 };
+register PR @ 0x04: Pr { PR: u3 rw, _: u29 };
+register RLR @ 0x08: Rlr { RL: u12 rw, _: u20 };
+register SR @ 0x0C: Sr { PVU: bool ro, RVU: bool ro, WVU: bool ro, _: u29 };
+sequence start(w, prescaler, reload) { steps { w.KR.KEY = 0xCCCC; w.KR.KEY = 0x5555; w.PR.PR = prescaler; w.RLR.RL = reload; w.KR.KEY = 0xAAAA; } }
+sequence kick(w) { steps { w.KR.KEY = 0xAAAA; } }
