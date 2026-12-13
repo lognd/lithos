@@ -219,3 +219,9 @@ fn table_shape_refusals() {
         Err(ProfileError::TableShape(_))
     ));
 }
+
+#[test]
+fn table_keeps_its_method() {
+    let t = square_table(None);
+    assert_eq!(Table::method(&t), Method::Linear);
+}
