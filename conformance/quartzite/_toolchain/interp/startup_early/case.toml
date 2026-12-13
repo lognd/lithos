@@ -1,0 +1,10 @@
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 10000
+script = ["0x0c000000"]
+
+[map]
+stack = ["0x2001fc00", "0x20020000"]
+symbols = { vectors = "0x08000000", reset = "0x08000101", main = "0x08000201", early = "0x08000301", counter = "0x20000000", flags = "0x20000004" }
+extents = { "sram.data" = { lo = "0x20000000", hi = "0x20000004", load = "0x08000400" }, "sram.bss" = { lo = "0x20000004", hi = "0x20000008" } }

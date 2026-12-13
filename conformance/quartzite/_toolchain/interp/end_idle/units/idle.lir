@@ -1,0 +1,18 @@
+lir 1
+unit idle context main
+space mem bits 32
+fn @f() -> void noreturn {
+b0():
+    jump b1()
+b1():
+    v0: i32 = iconst 1207960592
+    v1: i32 = load mem volatile v0
+    wait
+    jump b1()
+}
+bound @f b1 unbounded
+span @f b0.0 idle.qz:1:5
+span @f b1.0 idle.qz:2:5
+span @f b1.1 idle.qz:2:5
+span @f b1.2 idle.qz:3:5
+span @f b1.3 idle.qz:4:5

@@ -1,0 +1,34 @@
+lir 1
+unit app context main
+space mem bits 32
+data @count mem bss default align 4 = zero 4
+fn @main() -> void {
+b0():
+    v0: i32 = iconst 1207960600
+    v1: i32 = iconst 1
+    store mem mmio1 v0, v1
+    ret
+}
+fn @tick() -> void {
+b0():
+    v0: i32 = addr @count
+    v1: i32 = load mem plain v0
+    v2: i32 = iconst 1
+    v3: i32 = add.wrap v1, v2
+    store mem plain v0, v3
+    v4: i32 = iconst 1207960596
+    store mem mmio1 v4, v3
+    ret
+}
+span @main b0.0 app.qz:2:5
+span @main b0.1 app.qz:2:5
+span @main b0.2 app.qz:2:5
+span @main b0.3 app.qz:3:1
+span @tick b0.0 app.qz:5:5
+span @tick b0.1 app.qz:5:5
+span @tick b0.2 app.qz:5:5
+span @tick b0.3 app.qz:5:5
+span @tick b0.4 app.qz:5:5
+span @tick b0.5 app.qz:6:5
+span @tick b0.6 app.qz:6:5
+span @tick b0.7 app.qz:7:1
