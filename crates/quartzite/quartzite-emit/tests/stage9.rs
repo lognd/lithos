@@ -679,11 +679,12 @@ fn each_an3_refusal_names_its_cause() {
     }
 }
 
-/// AN3 pool cause: a PC-relative load whose pool row belongs to another function. Needs a build
-/// whose backend emits a pool (test plan: joins in A5); red until one e2e case has one.
+/// Row 78 (AN3 pool cause): a PC-relative load whose pool row is moved to another function is
+/// `AN3 pool_load_outside_pool`. `e2e/ops_pool` holds three functions with pools (slice 2 WP-B).
 #[test]
-fn a_pc_relative_load_outside_a_pool_of_its_function_is_an3() {
+fn a_pool_load_outside_its_pool_is_an3() {
     let mut n = 0;
+    let mut pool_fns = BTreeSet::new();
     for b in built_all() {
         let fns = first_party(&b.ann);
         for f in &fns {
@@ -712,12 +713,17 @@ fn a_pc_relative_load_outside_a_pool_of_its_function_is_an3() {
                     b.case
                 );
                 n += 1;
+                if b.case == "ops_pool" {
+                    pool_fns.insert(f.symbol.as_str().to_owned());
+                }
             }
         }
     }
-    assert!(
-        n > 0,
-        "no e2e case holds a pool row and an ldr_pc; e2e/blinky (A5) is owed"
+    assert!(n > 0, "no e2e case holds a pool row and an ldr_pc");
+    assert_eq!(
+        pool_fns.into_iter().collect::<Vec<_>>(),
+        ["main", "mix", "word2"],
+        "e2e/ops_pool: each function of its app unit has a pool row and an ldr_pc"
     );
 }
 
@@ -860,6 +866,8 @@ fn after_prologue(ins: &[Ins], frame: u64) -> Option<&Ins> {
 fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
     let mut body = 0;
     let mut tick = false;
+    // A frame with four parameters, two slots and a nested call (slice 2 WP-B).
+    let mut outer = false;
     let mut join = 0;
     for b in built_all() {
         verified(&b);
@@ -914,6 +922,9 @@ fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
                 if b.case == "skeleton" && f.symbol.as_str() == "tick" {
                     tick = true;
                 }
+                if b.case == "ops_frame" && f.symbol.as_str() == "outer" {
+                    outer = true;
+                }
             }
 
             // Depths at a join must agree: a `sub sp, #4` inside a loop body (not the header).
@@ -948,6 +959,10 @@ fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
     assert!(
         join > 0,
         "no loop with a body row in the e2e corpus (startup_copy_zero expected)"
+    );
+    assert!(
+        outer,
+        "no body site after the prologue of e2e/ops_frame `outer` (slots and a nested call)"
     );
 }
 

@@ -1,0 +1,84 @@
+lir 1
+unit app context main
+space mem bits 32 stack
+fn @main() -> void noreturn {
+b0():
+    v0: i32 = iconst 7
+    v1: i32 = iconst 300
+    v2: i32 = iconst 16
+    v3: i32 = iconst 1000
+    v4: i32 = call @outer(v0, v1, v2, v3)
+    v5: i32 = iconst 1207960596
+    store mem mmio1 v5, v4
+    jump b1()
+b1():
+    v6: i32 = iconst 1207960592
+    v7: i32 = load mem volatile v6
+    jump b1()
+}
+fn @outer(v0: i32, v1: i32, v2: i32, v3: i32) -> i32 {
+slot s0 16 align 8
+slot s1 1 align 1
+b0():
+    v4: i32 = slot_addr s0
+    store mem plain v4, v0
+    v5: i32 = iconst 12
+    v6: i32 = add.wrap v4, v5
+    store mem plain v6, v3
+    v7: i32 = slot_addr s1
+    v8: i8 = trunc v2
+    store mem plain v7, v8
+    v9: i32 = call @inner(v1, v2)
+    v10: i32 = load mem plain v4
+    v11: i32 = load mem plain v6
+    v12: i8 = load mem plain v7
+    v13: i32 = zext v12
+    v14: i32 = sub.wrap v11, v9
+    v15: i32 = add.wrap v14, v10
+    v16: i32 = or v15, v13
+    ret v16
+}
+fn @inner(v0: i32, v1: i32) -> i32 {
+b0():
+    v2: i32 = sub.wrap v0, v1
+    v3: i32 = iconst 1207960596
+    store mem mmio1 v3, v2
+    v4: i32 = iconst 65280
+    v5: i32 = and v2, v4
+    ret v5
+}
+bound @main b1 unbounded
+span @main b0.0 ops_frame.qz:1:5
+span @main b0.1 ops_frame.qz:2:5
+span @main b0.2 ops_frame.qz:3:5
+span @main b0.3 ops_frame.qz:4:5
+span @main b0.4 ops_frame.qz:5:5
+span @main b0.5 ops_frame.qz:6:5
+span @main b0.6 ops_frame.qz:7:5
+span @main b0.7 ops_frame.qz:8:5
+span @main b1.0 ops_frame.qz:9:5
+span @main b1.1 ops_frame.qz:10:5
+span @main b1.2 ops_frame.qz:11:5
+span @outer b0.0 ops_frame.qz:12:5
+span @outer b0.1 ops_frame.qz:13:5
+span @outer b0.2 ops_frame.qz:14:5
+span @outer b0.3 ops_frame.qz:15:5
+span @outer b0.4 ops_frame.qz:16:5
+span @outer b0.5 ops_frame.qz:17:5
+span @outer b0.6 ops_frame.qz:18:5
+span @outer b0.7 ops_frame.qz:19:5
+span @outer b0.8 ops_frame.qz:20:5
+span @outer b0.9 ops_frame.qz:21:5
+span @outer b0.10 ops_frame.qz:22:5
+span @outer b0.11 ops_frame.qz:23:5
+span @outer b0.12 ops_frame.qz:24:5
+span @outer b0.13 ops_frame.qz:25:5
+span @outer b0.14 ops_frame.qz:26:5
+span @outer b0.15 ops_frame.qz:27:5
+span @outer b0.16 ops_frame.qz:28:5
+span @inner b0.0 ops_frame.qz:29:5
+span @inner b0.1 ops_frame.qz:30:5
+span @inner b0.2 ops_frame.qz:31:5
+span @inner b0.3 ops_frame.qz:32:5
+span @inner b0.4 ops_frame.qz:33:5
+span @inner b0.5 ops_frame.qz:34:5
