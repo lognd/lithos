@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["arch_to_grmb is a bootstrap that refuses to overwrite the authored model (N14-L311); its tests pass", "the code model passes layer_lint --model against the 14.2.2 fence", "every design/*.grmb file is in grimble fmt normal form"]
+moved = []
+at = "2026-12-13T02:39:39Z"
+actor = "logandapp"
+rev = 1
