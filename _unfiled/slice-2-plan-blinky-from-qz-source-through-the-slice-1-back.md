@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T09:45:55Z"
-updated = "2026-12-13T10:02:24Z"
+updated = "2026-12-13T10:02:33Z"
 scope = ["docs/notes/**", "design/**", "docs/spec/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the plan, when grimble check runs, then the models hold the slice 2 nodes, flows and vmodel rows and the gate exits 0"
-bound = false
+bound = true
 +++
 
 Plan only, no code. Slice 2 of docs/notes/test_plan_v0.md: e2e/blinky compiled from .qz source for the STM32G4 board through the slice-1 back end.
