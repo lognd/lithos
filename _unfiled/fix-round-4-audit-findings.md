@@ -2,7 +2,7 @@
 id = "01M9Q3N9KMGG7ZT91DDVTBBTGT"
 title = "Fix round-4 audit findings"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
