@@ -2,7 +2,8 @@
 id = "01M9PZKKDEFR5740RSGPK3D574"
 title = "Own toolchain spec, corpus and card respelling"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
