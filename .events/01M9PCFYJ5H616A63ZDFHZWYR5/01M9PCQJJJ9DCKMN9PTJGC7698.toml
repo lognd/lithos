@@ -1,0 +1,24 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T00:27:01Z"
+digest = "8abc1392c28cb4d713eb774ef1a38f80119d6f15c4f01e2cfa04e0d430acceac"
+exit_code = 0
+head = "9853cdaf85327f7d12c4ec6419dc3aad2da7d0d1"
+inline = '''
+
+running 1 test
+test conformance_sources_parse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests\corpus.rs (target\debug\deps\corpus-2e68fbdf1fe68bcd.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-syntax --test corpus"
+size = 300
+status = "measured"
+at = "2026-12-13T00:27:01Z"
+actor = "logandapp"
+rev = 1
