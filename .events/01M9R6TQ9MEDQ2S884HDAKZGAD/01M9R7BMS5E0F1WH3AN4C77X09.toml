@@ -1,0 +1,149 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T17:31:32Z"
+digest = "8ffbb2b411514838034465cc8a06332e4e7fc11704a14536ce524915dc663ee1"
+exit_code = 0
+head = "7f62582783b7895a398ae1340d23257fc7d5fb20"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test binary_verifier_mismatch_is_tool_defect ... ok
+test a_refused_lir_unit_is_a_tool_defect_naming_the_rule ... ok
+test a_hand_written_lir_build_becomes_a_verified_image ... ok
+test double_run_gives_identical_lir_obj_and_image_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 11 tests
+test version_prints_the_form_h10_decides ... ok
+test an_unsupported_form_exits_3_naming_the_form_and_its_line ... ok
+test qz_check_on_the_example_exits_0_and_writes_no_file ... ok
+test qz_build_on_the_example_writes_the_image_of_row_49 ... ok
+test a_refused_build_writes_nothing_and_leaves_the_earlier_image ... ok
+test a_build_from_a_member_directory_and_with_workspace_find_the_same_root ... ok
+test a_second_build_writes_equal_bytes ... ok
+test text_and_json_report_the_same_diagnostics ... ok
+test each_first_error_is_one_diagnostic_at_the_edited_line ... ok
+test the_stated_change_clears_each_first_error ... ok
+test no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.88s
+
+
+running 3 tests
+test the_slice_command_lines_parse ... ok
+test a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it ... ok
+test an_argument_outside_the_grammar_is_refused_as_h6_decides ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+
+running 14 tests
+test a_value_outside_the_subset_is_refused_at_its_column ... ok
+test no_reset_cause_let_is_q37203 ... ok
+test a_program_without_policy_names_every_open_decision ... ok
+test an_inner_attribute_is_refused_at_its_place_in_plain_words ... ok
+test a_halting_panic_is_refused ... ok
+test deleted_and_unknown_policy_keys_are_refused ... ok
+test a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303 ... ok
+test a_waiver_needs_because_and_expires ... ok
+test a_missing_semicolon_points_at_itself ... ok
+test no_supervise_root_is_q37202 ... ok
+test no_startup_identity_decision_is_q07216 ... ok
+test waivers_over_the_ceiling_are_r26344 ... ok
+test blinky_still_builds ... ok
+test a_relaxed_std_entry_needs_its_waiver ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 1 test
+test an_internal_failure_is_a_tool_defect_exit_3 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+
+running 2 tests
+test the_seam_from_source_signatures_are_the_frozen_ones ... ok
+test the_slice_3_command_line_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test a_clean_run_prints_one_summary_with_zero_counts ... ok
+test a_written_image_always_prints_the_unchecked_list ... ok
+test the_json_stream_is_one_object_per_diagnostic_then_one_summary ... ok
+test a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic ... ok
+test a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code ... ok
+test the_exit_is_the_highest_class_raised ... ok
+test the_artifacts_are_the_three_files_of_n14_l422 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 8 tests
+test the_baseline_without_a_cache_entry_is_q34401 ... ok
+test the_region_table_offers_the_stack_region_whole ... ok
+test a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic ... ok
+test the_baseline_program_builds_to_a_verified_image ... ok
+test blinky_trace_equals_the_accepted_trace ... ok
+test blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending ... ok
+test blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger ... ok
+test blinky_builds_to_a_verified_image ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
+
+
+running 10 tests
+test the_example_packages_and_carry_equal_the_conformance_fixtures ... ok
+test the_root_is_the_nearest_ancestor_with_a_workspace_table ... ok
+test the_blinky_selection_is_the_input_of_e2e_blinky ... ok
+test a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it ... ok
+test an_undeclared_variant_is_m00104 ... ok
+test a_listed_member_without_a_manifest_is_m00125 ... ok
+test an_absent_path_package_is_m00117 ... ok
+test a_missing_board_carry_is_refused_as_h1_decides ... ok
+test no_workspace_above_is_refused_as_h9_decides ... ok
+test every_path_is_workspace_relative_with_forward_slashes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src\lib.rs (target\debug\deps\qz-f5147241fdd4b518.exe)
+     Running unittests src\main.rs (target\debug\deps\qz-464d092f4277c29e.exe)
+     Running tests\build.rs (target\debug\deps\build-a5027885f0594bd4.exe)
+     Running tests\cli.rs (target\debug\deps\cli-5a0345b3990f0f14.exe)
+     Running tests\cli_args.rs (target\debug\deps\cli_args-aa83e09b47f246e0.exe)
+     Running tests\decisions.rs (target\debug\deps\decisions-f70af2ef8d0d35ff.exe)
+     Running tests\exit_classes.rs (target\debug\deps\exit_classes-b3b6bb0acda9073e.exe)
+     Running tests\freeze.rs (target\debug\deps\freeze-b270b4b7f5a4b3ae.exe)
+     Running tests\report.rs (target\debug\deps\report-8b8d6d122716cde3.exe)
+     Running tests\source.rs (target\debug\deps\source-e72802e6627a1b1e.exe)
+     Running tests\workspace.rs (target\debug\deps\workspace-a541a8ce02905e66.exe)
+   Doc-tests qz
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz"
+size = 5936
+status = "measured"
+at = "2026-12-13T17:31:32Z"
+actor = "logandapp"
+rev = 1
