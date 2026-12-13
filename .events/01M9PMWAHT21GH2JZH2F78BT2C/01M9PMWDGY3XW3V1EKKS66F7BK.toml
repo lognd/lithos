@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/lithos/03_syntax/**", "tools/grammar/**"]
+at = "2026-12-13T02:49:31Z"
+actor = "logandapp"
+rev = 1
