@@ -1,5 +1,7 @@
 ### 34.5 A controller, as written
 
+A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. `motor: Pwm<V>` and `motor.set(u)` stand for a channel that accepts a voltage; section 5 spells a channel's write only as `duty(pct)` (5.1a), and no conversion from a controller voltage to a duty is spelled yet, so this task does not build as written.
+
 ```quartzite
 pure fn pendulum(x: vec<2, f32, units: [rad, rad/s]>, u: V) -> vec<2, f32, units: [rad/s, rad/s/s]> {
     [x[1], (kt * u / j_m) - (g / l) * sin(x[0]) - (b / j_m) * x[1]]     // kt, j_m, b, l are toleranced consts; l = 1/3 m gives g / l = 29.41995 1/s^2, the G of 40.2
@@ -21,7 +23,7 @@ task attitude(imu: Sensor<auto>, motor: Pwm<V>) {
     x = imu.read() orelse return;
     if not region.contains(x) { motor.set(0V) commit at board.tim1.update; return error.LeftRegion; }      // a typed outcome; invariance is the theorem
     u = -(k * x);
-        motor.set(u) commit at board.tim1.update;      // a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)
+    motor.set(u) commit at board.tim1.update;      // a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)
 }
 run attitude(imu, board.tim1.ch1) every 1ms deadline 1ms budget 200us on_error count(left_region_n);
 ```

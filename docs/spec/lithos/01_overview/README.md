@@ -14,6 +14,6 @@ lithos is a family of typed engineering languages that share one kernel, regolit
 | 1.6 | [1_6_bringing_a_project_in.md](1_6_bringing_a_project_in.md) | moving an existing product in: board, FPGA blocks, CI, firmware; costs and what stays outside |
 | 1.7 | [1_7_starting_a_new_design.md](1_7_starting_a_new_design.md) | starting a design from nothing: first workspace, placeholders, what to write first, what lithos does not hold |
 
-Reading order: the newbie path of [handoff/README.md](../../README.md) is the one order; the planner's view of this chapter is 1.1, then the first-reading list at the head of 1.5, then 1.2 (the left column and the first sentence of each row), then 1.4. The tour (1.3) is best read after [chapter 3](../03_syntax/README.md); a reader of one discipline may read only that product's step and the table at the end of 1.3.
+Reading order: the newbie path of the [specification README](../../README.md) is the one order, and this chapter follows it: 1.1, then the first-reading list at the head of 1.5, then 1.2 (the left column and the first sentence of each row), then 1.4, then the syntax basics (3.2 and 3.4), then the tour (1.3), then 1.7. The tour needs those two sections of [chapter 3](../03_syntax/README.md) first; a reader of one discipline may read only that product's step and the table at the end of 1.3.
 
 Up: [lithos specification](../00_README.md) | Next: [1.1 The family](1_1_family.md)
