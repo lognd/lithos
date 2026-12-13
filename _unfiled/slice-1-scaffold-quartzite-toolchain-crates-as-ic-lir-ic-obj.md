@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T08:14:30Z"
-updated = "2026-12-13T09:34:03Z"
+updated = "2026-12-13T09:36:14Z"
 labels = ["creates:crates/quartzite/**", "creates:conformance/quartzite/_toolchain/**", "creates:docs/spec_review/ST200V7/**"]
 scope = ["crates/**", "conformance/**", "Cargo.*", "design/**", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/README.md", "docs/notes/**", "docs/spec_review/ST200V7/**", "deny.toml", "typos.toml", "docs/spec/CODES.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/08_stage_8.md"]
 
