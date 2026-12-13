@@ -7,7 +7,7 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T16:33:52Z"
+updated = "2026-12-13T16:33:54Z"
 idempotency_key = "slice3-wp-fd"
 labels = ["creates:crates/quartzite/quartzite-front/tests/diag.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/**", "crates/quartzite/quartzite-front/src/check/**", "crates/quartzite/quartzite-front/src/board/**", "crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/quartzite-front/tests/facts.rs"]
@@ -18,7 +18,7 @@ bound = true
 
 [[acceptance]]
 text = "given a program source with a construct outside the subset, when checked, then the defect is UnsupportedAt with the file, line and column of the construct (row 125, F5)"
-bound = false
+bound = true
 +++
 
 Package WP-FD of docs/notes/slice3_plan.md section 8. Red half first (tests), green half on the same ticket.
