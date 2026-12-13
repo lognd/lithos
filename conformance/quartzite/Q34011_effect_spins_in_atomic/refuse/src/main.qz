@@ -1,0 +1,5 @@
+fn settle() { var n: u8 = 0; loop { n +|= 1; if n == 200 { break; } } }
+task spin() {
+    atomic budget 2us { settle(); }
+}
+run spin() background;

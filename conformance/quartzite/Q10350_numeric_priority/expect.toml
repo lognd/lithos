@@ -5,7 +5,7 @@ slug = "numeric_priority"
 emitter = "quartzite"
 stage = 1
 [[refuse]]
-at = "src/main.qz:1:12"
+at = "src/main.qz:2:43"
 message_contains = ["priority"]
 witness = {}
 [accept]

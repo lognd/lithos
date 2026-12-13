@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34101_shared_access_outside_lock__elided_access/
+schema = 1
+code = "Q34101"
+slug = "shared_access_outside_lock"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["mode"]
+witness = {}
+[accept]
+allow = []

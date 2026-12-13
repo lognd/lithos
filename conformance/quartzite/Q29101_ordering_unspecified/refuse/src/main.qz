@@ -1,0 +1,6 @@
+shared head: u32 lockfree;                // SPSC ring index (41.15 worked shape)
+fn poll(head: shared u32 lockfree) -> u32 {
+    let a = head.load();
+    head.store(a +% 1, .release);
+    a
+}

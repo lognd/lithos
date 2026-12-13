@@ -25,7 +25,8 @@ checked by reading them against the sources and the templates of 7.18.
 
 ## Missing fixtures
 
-The spec names these and does not give their text (7.3b "What ships").
+The spec names these and does not give their text (7.3b "What ships"). Since ticket RT0SAZS
+D3, D4, D5 and the `drv8323rh` half of D6 are written as fixture-value facets (D17 below).
 
 - D3. Facet `drv8323rs`, 38 cases:
   C52601 C53107 C53704 C53705 C53707 C53708 C53711 C53712 C53713 C53714
@@ -71,6 +72,9 @@ The spec names these and does not give their text (7.3b "What ships").
 
 - D12. C53603 `__reference`, `__duplicate` and `__not_fitted` are
   `status = "stub"`: `expect.toml` and `card.md` only.
+  Still stubs after ticket AE2096H, with C53113, C53114 (v0.5 `bus`, no spelling) and C53504
+  (bench ledger store): see [AE2096H ROWS](../../docs/spec_review/AE2096H/ROWS.md) U6, U7, U9, U10.
+  C53111 and C53112 are full since AE2096H (tier 0.5 by `lithos.toml`).
 
 ## Stanzas not built here
 
@@ -95,3 +99,46 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
 - D15. The generated `use` head (N14-C32) is the conformance runner's: the source files stay the
   verbatim fences, so every `at` counts from the fence. The runner in `crates/lithos/lithos-conformance`
   does not write the head yet (outside this corpus).
+
+## Ticket AE2096H
+
+- D16. New cases `C52201_af_illegal__pull_on_output` (N14-C81), `C50801_logic_level__series_fet`
+  (N14-C80), `C50101_unconnected_pin__exposed_pad_net` (N14-C89, fixture `fx_ep` added to
+  `lib.fx`). The `unproved` branches of N14-C86, C88, C89 and C93 have no case: an `unproved`
+  outcome has no code to expect (ROWS U1). Undetermined points:
+  [docs/spec_review/AE2096H/ROWS.md](../../docs/spec_review/AE2096H/ROWS.md).
+
+## Ticket RT0SAZS
+
+- D17. Fixture facets written, every number a fixture value (no datasheet claim; `document` names a
+  fixture file, `source datasheet(page: 1, table: "fixture")`): `lib.ti` `drv8323rs`, `drv8323rh`;
+  `lib.st` `stm32g474ceu6` (the cases' `stm32g4`); `lib.example` `fet_40v_2m5` (the 7.3b excerpt
+  completed) and `shunt_1m_2512`. Numbers the spec fixes are commented with their section (7.3
+  Bring-up rows, 7.5 H1 `t_settle_1pct`, 7.19 H1 to H14 worked numbers, 14.5.5 dead-time budget,
+  CARDS `facet_drv8323rs` dissipation); the rest are chosen so the cards and those numbers hold.
+  Still not written: `drv8323` (family, C53704), `fet_40v_onepoint` (C53726), `gate_driver_hb_60v`,
+  `cap_470u_35v`, the headers, `reverse_block_40v`, `res_2r2_50w`, `res_4r7_50w` of `esc_a`.
+- D18. New cases: `C52501_strap_level_ambiguous__internal_pull` (N14-C93 (4)),
+  `C53708_adc_source_impedance__k_settle` (N14-C93 (6)), `C53705_csa_linear_range__bidirectional`
+  (N14-C93 (7)). The fixture CSA margins are symmetric (`v_lin: [0.25V, 0.25V]`, 7.19), so no case
+  separates the lower side of a bidirectional chain from the upper.
+- D19. Spellings the spec names but never prints, chosen here: facet `settings: { <field>:
+  register(<reg>.<field>, reset: <v>) values [..] | strap(<pin>, levels: [{ v: <band>, value: <v> },
+  ..]) | fixed(<v>) }`; `faults: { <class>: { response: .., t_retry: .. } }`; the `vds_ocp` level
+  tolerance `v_ds_trip_tol` (H11 reads `v_ds_trip.lo`, a band the table does not give); `plant_terms`
+  as a list of names; facet-level `v_ref`; `adc.t_sample_options` in ADC clock cycles; a `Register@1`
+  `t_sample` carry in `carries.toml` as `{ id, kind, writer, value }`; the parametrised MCU state
+  `run(sysclk: ..)` of `esc_a` against a plain `run` power state.
+- D20. Grammar defects met: a record key `cal` (the `driver_config` field of 7.3) fails CST R10211
+  (read as a `cal` row), so the facets write `csa_cal`; a tuple value `(a, b)` is refused (the same
+  pending owner edit `nov14-r1` as `elements` and pair rows `pins: (g, s)`, which `fet_40v_2m5`
+  keeps for `vds` and `vgs`).
+- D21. Card defects found while fixturing (cards copied without edit): the BLDC card boards wire no
+  rails, so `vref`, the strap supply and the ADC reference are unpowered; C53705 and C53707 have no
+  motor, `phase_limit` or input port, so H2 and H3 have no `L`, `I_pk` or `V_bus`, and with a 5 mohm
+  shunt 7.19 itself says H2 is refuted at G = 20 (C53705 accept); C53708 has no `t_sample` carry;
+  C52501 leaves `r_gain.p2` unwired; C53107, C53705, C53713 and others write a literal `gain: 20`
+  for a register-sourced setting, which 7.3 makes `C53710 driver_setting_restated`. C53814 states
+  that a 1.88 V trip runs past `t_sc_withstand`, but H11 gives no relation from trip level to time;
+  with the fixture `t_ocp_deg` 2.5 us < 3 us the deglitch clause passes at every level. C53719 needs a
+  `ls_ref` reset of `.sn` (the reset value is in the reachable set), a fixture choice.

@@ -1,0 +1,6 @@
+shared m: u8 = 0;
+fn settle() { var n: u8 = 0; for _ in 0..200 { n +|= 1; } }
+task fill(mm: shared u8) {
+    lock mm budget 5us { settle(); mm = 1; }
+}
+run fill(m) background;

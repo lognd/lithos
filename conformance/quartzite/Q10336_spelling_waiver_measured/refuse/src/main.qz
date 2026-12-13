@@ -1,0 +1,9 @@
+runtime {
+    tick: board.tim6 at 100kHz periodic, cache: [art_i, art_d],
+    dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: zero(.bss) copy(.data from flash),
+    vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
+    panic: reset_after(blackbox), timing: measured assumed(because: "conformance fixture", expires: "2099-12-31"),
+}
+task beat() { }
+run beat() every 10ms deadline 10ms budget 5us;
