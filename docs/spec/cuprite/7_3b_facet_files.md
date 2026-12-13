@@ -141,6 +141,10 @@ The `regulator` section holds the envelope a regulator is checked against inline
 
 The `pin_roles` section is a record from role to pin name, and an indexed role maps to a list of pin names in channel order: `pin_roles: { gate: g, drain: d, source: s }` (a FET); `pin_roles: { gate_hi_out: [gha, ghb, ghc], gate_lo_out: [gla, glb, glc], pwm_hi_in: [inha, inhb, inhc], pwm_lo_in: [inla, inlb, inlc], csa_in_p: [spa, spb, spc], csa_in_n: [sna, snb, snc], csa_out: [soa, sob, soc] }` (part of the `drv8323rs` fixture); `pin_roles: { force: [p1, p2], kelvin: [s1, s2] }` (a four-terminal shunt: `kelvin[k]` senses `force[k]`). A channel that a board names by letter (`csa(ch: a)`) is index 0 for `a`, 1 for `b`, in alphabet order.
 
+## Multi-element parts
+
+A `resistor`, `capacitor`, `diode`, `led` or `tvs` facet with more than two pins lists its two-terminal elements in the section `elements: [(<pin>, <pin>), ..]`, each pair in the order of the class's role pins (`p1`, `p2`; `a`, `k`): `elements: [(p1, p8), (p2, p7), (p3, p6), (p4, p5)]` (an isolated four-resistor array), `elements: [(a1, k), (a2, k)]` (a dual common-cathode diode). Each element is a two-terminal part of the facet's class wherever cuprite reads one: the series path and the rail sources of [7.3](7_3_board_model.md#objects), the diode-OR and E4 ([7.5](7_5_erc_obligations.md)), the DC branches of [7.10](7_10_inline_versus_producer.md) and E6 per element. A value or rating row of the facet (`r`, `p`, `ratings.i_f`, `models.forward` written over the role pins, `pwl(a -> k, ..)`) holds for every element, its role pins read as that element's pins; a row written over a real pin name (`pwl(a2 -> k, ..)`) holds for that element only. Pins shared by elements (the common cathode `k`) join the elements at one node. A part of such a facet is not two-terminal for a `series` line (`C53112 series_part_not_two_terminal`, v0.5). The generic form is `generic.resistor { r: .., elements: <n> }` ([7.3 Quantities](7_3_board_model.md#quantities-and-tolerance)); a multi-element diode has no generic form. Decisions N14-C78, N14-C79.
+
 ## Excerpt: a bridge FET with its loss rows
 
 ```cuprite
