@@ -1,0 +1,23 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:05:50Z"
+digest = "004db687474e4938d565817d87fe34cef614a5ab6b3619fa934c5da565312f96"
+exit_code = 1
+head = "f5779cbe14d979238f427bba995f324d78cb0806"
+inline = """
+CLOSURE rules=127 undefined=0 unreachable=0 left_recursive=0\r
+STEP6 rows=17 implemented=17 seeds=44 gate_failures=0\r
+BLOCKS cuprite=392/393 (99%) fluorite=126/126 (100%) galena=234/235 (99%) hematite=142/142 (100%) quartzite=195/196 (99%) qzp=10/10 (100%)\r
+CORPUS cuprite=382/382 (100%) galena=6/6 (100%) quartzite=4/4 (100%)\r
+FAIL_REASONS {'owner_edit_pending:nov14-r1': 2, 'cst:R10320': 1} untagged_source 0 expected_fail_blocks 2 cst_fail 1\r
+SEED 31/31 ok; CST refuse cases accepted: 0/2\r
+GRAMMAR rules=127 blocks=1494 pass=1491 seed=192/192 baseline=0 new_fail=3 stale_baseline=0 units=strict\r
+"""
+passed = false
+provider = "command"
+ref = "python -I tools/grammar/check_grammar.py docs/spec --corpus conformance/cuprite --quiet"
+size = 598
+status = "measured"
+at = "2026-12-13T02:05:50Z"
+actor = "logandapp"
+rev = 1
