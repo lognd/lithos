@@ -120,6 +120,7 @@ fn refusal_codes_and_slugs() {
     assert_eq!(e.refusal, Refusal::NumberNotExact);
     assert_eq!(e.code().to_string(), "R00805");
     assert_eq!(e.slug(), "number_not_exact");
+    assert_eq!(e.to_diag().code().to_string(), "R00805");
     assert_eq!(
         Refusal::EnclosureMalformed.code_text(),
         ("R00806", "enclosure_malformed")
