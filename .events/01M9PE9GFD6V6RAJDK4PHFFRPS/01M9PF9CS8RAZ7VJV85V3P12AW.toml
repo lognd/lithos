@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T01:11:45Z"
+digest = "0843e0d926dc6dccb9a0143817213cdb0266efa669a24584cbfb65feebafe450"
+head = "6eb5012618a1b61c55a63b8316d67917c8afd891"
+provider = "file"
+ref = "docs/spec_review/PHFFRPS/ROWS.md"
+size = 14761
+status = "measured"
+at = "2026-12-13T01:11:45Z"
+actor = "logandapp"
+rev = 1

@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:54:20Z"
-updated = "2026-12-13T01:11:44Z"
+updated = "2026-12-13T01:11:45Z"
 labels = ["creates:docs/spec_review/PHFFRPS/**"]
 scope = ["docs/spec/cuprite/**", "conformance/cuprite/**", "changelog.d/**", "docs/spec_review/PHFFRPS/**"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "ROWS.md lists the proposed decision and code rows"
-bound = false
+bound = true
 +++
