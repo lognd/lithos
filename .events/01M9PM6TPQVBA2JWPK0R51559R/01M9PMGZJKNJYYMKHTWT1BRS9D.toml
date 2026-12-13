@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:43:16Z"
+digest = "fc7db688e5521f2f7f35aa5e33c3dbe19f730c18a428e23ef5d193bf174e385e"
+head = "5032f9581899ebc7680744daaa1ee31660848de1"
+provider = "file"
+ref = "docs/notes/languages/fluorite.md"
+size = 10235
+status = "measured"
+at = "2026-12-13T02:43:16Z"
+actor = "logandapp"
+rev = 1
