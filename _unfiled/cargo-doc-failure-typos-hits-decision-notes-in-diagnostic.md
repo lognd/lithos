@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T09:41:09Z"
-updated = "2026-12-13T09:46:51Z"
+updated = "2026-12-13T09:49:09Z"
 scope = ["crates/**", "typos.toml", "frob-baseline.toml"]
 
 [[acceptance]]
