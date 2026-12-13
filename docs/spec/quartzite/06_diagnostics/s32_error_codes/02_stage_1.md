@@ -46,7 +46,7 @@
 | `Q10335 spelling_waiver_now` | .now(because:) instead of at: .now assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10336 spelling_waiver_measured` | measured(because:) or timing: measured assumed(..) instead of timing: measured | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10338 spelling_optional_noreturn` | `?noreturn` | error | 1 CST/AST | 2.6, 3.0 | row |
-| `Q10339 spelling_bang_noreturn` | `!noreturn` as an empty error set | error | 1 CST/AST | 2.6, 3.0 | row |
+| `Q10339 spelling_bang_noreturn` | `!noreturn` as an empty error set: an error set that is the single name `noreturn`, checked on the parsed tree (`u8!noreturn` parses; decision N14-Q182) | error | 1 CST/AST | 2.6, 3.0 | row |
 | `Q10340 spelling_noreturn_outcome` | `noreturn!E` | error | 1 CST/AST | 2.6, 3.0 | row |
 | `Q10341 spelling_top_level_var` | top-level var | error | 1 CST/AST | 2.6, 19.1 | row |
 | `Q10342 spelling_top_level_state` | `state` at top level; move it into the task or handler body, or declare `shared` | error | 1 CST/AST | 2.6, 19.1 | row |

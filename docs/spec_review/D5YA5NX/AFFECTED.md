@@ -2,7 +2,7 @@
 
 Status: current
 
-The delegated decider (rows N14-L308..L342, N14-Q171..Q181, N14-C94..C102, N14-M222..M229, N14-H50,
+The delegated decider (rows N14-L308..L342, N14-Q171..Q182, N14-C94..C102, N14-M222..M229, N14-H50,
 N14-H51, N14-F57) and the owner rows N14-L318, N14-L343..L345 changed normative text in
 [DECISIONS.md](../../spec/DECISIONS.md). `conformance/` was not edited. Each row below is work for the
 corpus owner. Questions: [open_questions.md](../../notes/open_questions.md). No case was run; no
@@ -31,6 +31,12 @@ compiler exists.
 | `lithos/R26004_carry_hand_edited` | keep the hash-mismatch refuse only; a schema-invalid carry moves to `R00814` | N14-L316 |
 | `lithos/R25407_rss_on_hard_limit` | keep `at rss` on a `hard_limit` row only; a `Stat` in a bound position moves to `R25416` | N14-L316 |
 | `quartzite/Q26702_private_item_used`, `Q26705_private_reexported`, `Q26706_variant_gated_name_used` | tier v0.5 (`tier` key or `[quartzite] version = "0.5"`) | N14-Q177 |
+| `quartzite/_pending/Q34013_effect_traps_in_no_trap__value_assume` | decided (N14-Q171 confirms N14-Q170 item 1): move out of `_pending/` as written | N14-Q171 |
+| `quartzite/_pending/Q34123_error_dropped_on_return` | decided: the refuse source must use `orelse {}` (its `at` 3:37 and `message_contains` need a re-check); `orelse return` goes to the accept side; then it replaces the stub | N14-Q176 |
+| `quartzite/Q10339_spelling_bang_noreturn` | raised on the parsed tree, not by a step-6 row; `tools/grammar --corpus` must expect a parse | N14-Q182 |
+| `quartzite/Q34009_effect_waits_in_atomic` | `atomic budget 2us { .. }` is one statement by rule; it fails `tools/grammar` until the registry and engines follow | N14-Q182 |
+| `quartzite/Q20308_spelling_ohm_r_alias`, `Q20315_spelling_ohm_rkm_code` | the Q code alone is expected; no `R25313` or `R10103` on the token | N14-Q182 |
+| `quartzite/Q34116_lock_order_cycle` | write a v0 case (two contexts, two locks, opposite orders); example `s41_102` waits for v1 | N14-Q182 |
 | differential `qz_g0c_rename` | replaced by `qz_g1_rename` on the G.1 workspace | N14-L339 |
 | `lithos/M00117_package_version_unresolved` | drop `also_allow = ["M00101"]` | N14-L334 |
 
