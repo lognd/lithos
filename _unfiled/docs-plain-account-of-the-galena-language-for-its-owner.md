@@ -2,7 +2,7 @@
 id = "01M9PM8KCFRDDZP6XN1A5S5ZZ8"
 title = "Docs: plain account of the galena language for its owner"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
