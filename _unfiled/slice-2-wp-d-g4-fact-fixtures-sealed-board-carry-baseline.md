@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T10:48:54Z"
-updated = "2026-12-13T10:58:52Z"
+updated = "2026-12-13T10:59:52Z"
 scope = ["conformance/quartzite/_fixtures/**", "conformance/quartzite/_toolchain/src/**", "conformance/quartzite/_toolchain/e2e/blinky/**", "conformance/quartzite/_toolchain/e2e/baseline/**", "examples/blinky/**"]
 
 [[acceptance]]
 text = "Given quartzite 16.1b (N14-Q244 to N14-Q246), when conformance/quartzite/_fixtures/g4/ is read, then it holds the architecture, part and IP-block fact files of slice 2 plan 3.2 with a source line per value"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given cuprite 7.12 (N14-Q247), when conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart is parsed by regolith-carry, then it is accepted"
