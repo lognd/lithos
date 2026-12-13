@@ -1,0 +1,13 @@
+kind = "create"
+title = "board_study: add BoardRepo recon (RECON.md)"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["creates:board_study/RECON.md"]
+scope = ["board_study/RECON.md", "board_study/RECON.md"]
+acceptance = ["board_study/RECON.md holds the recon report, ASCII only"]
+body = "Land the BoardRepo recon continuation report."
+at = "2026-12-13T03:00:44Z"
+actor = "logandapp"
+rev = 1
