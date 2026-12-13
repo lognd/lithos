@@ -2,7 +2,8 @@
 id = "01M9Q38T93AMN8D0V23X0D7M2F"
 title = "Design pass: grimble models to current spec, v0 slice and own toolchain, test plan"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
