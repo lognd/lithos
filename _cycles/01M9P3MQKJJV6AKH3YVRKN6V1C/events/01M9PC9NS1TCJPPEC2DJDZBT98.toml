@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PC9H83HD4G4BWW64DZ5DDC"
+committed = 220
+text = "dispatcher wave: units follow-up, cycle capacity exceeded by parallel agents"
+capacity = 100
+at = "2026-12-13T00:19:28Z"
+actor = "logandapp"
+rev = 1
