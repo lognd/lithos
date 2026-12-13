@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the stubs, when cargo build, clippy and the existing tests run on the pinned toolchain, then all pass", "Given IC-LIR and IC-OBJ, when the stub crates are read, then every pub name of both blocks exists with its fields and signature", "Given the slice 1 rows 1 to 35, when tests are written, then each selector's file compiles against the stubs"]
+new = ["Given the stubs, when cargo build, clippy and the existing tests run on the pinned toolchain, then all pass", "Given IC-LIR and IC-OBJ, when the stub crates are read, then every pub name of both blocks exists with its fields and signature", "Given the slice 1 rows 1 to 35, when tests are written, then each selector's file compiles against the stubs", "Given the gaps the slice 1 test writers marked, when quartzite 29.5 is read, then each is decided by a row N14-Q235 to N14-Q239 or N14-L409 and the tests and corpus agree with it"]
+moved = [1, 2, 3]
+at = "2026-12-13T08:57:17Z"
+actor = "logandapp"
+rev = 1

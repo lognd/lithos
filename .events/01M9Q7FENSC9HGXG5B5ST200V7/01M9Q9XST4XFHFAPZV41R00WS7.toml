@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:crates/quartzite/**", "creates:conformance/quartzite/_toolchain/**"]
+new = ["creates:crates/quartzite/**", "creates:conformance/quartzite/_toolchain/**", "creates:docs/spec_review/ST200V7/**"]
+at = "2026-12-13T08:57:17Z"
+actor = "logandapp"
+rev = 1
