@@ -26,6 +26,10 @@ goal firmware_engineer {
     // planned: T23 qz accept not written
     verified_by "crates/quartzite/qz/tests/build.rs::accept_stores_the_build_report";
   }
+  /// Slice 3 (docs/notes/slice3_plan.md): a person builds the example Blinky from its workspace with the `qz`
+  /// binary and can act on each first error (lithos 10.1, First errors). Evidence is on r_cli_build and
+  /// r_first_errors (requirements.grmb): the test files do not exist yet.
+  build_first_program;
   build_image requires prove_board_rows {
     // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
     verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
@@ -71,6 +75,13 @@ step firmware_engineer.runs_qz_build : { ok, binary_verifier_mismatch,
     extern_relocation_unsupported, image_object_unprovenanced, lir_unit_refused,
     region_capacity_exceeded } idempotent;
 
+/// Slice 3: `qz build` in a copy of `examples/blinky`. `design_refusal` is one registered diagnostic with a span in
+/// the tree and a fix line (1); `workspace_incomplete` is `M00125 manifest_incomplete`, `M00104 argument_unresolved`
+/// or `M00117 package_version_unresolved` (1); `unsupported_form` is a form this toolchain build does not compile
+/// yet, named with its line (3, never a user diagnostic).
+step firmware_engineer.runs_qz_build_first : { ok, design_refusal, unsupported_form,
+    workspace_incomplete } idempotent;
+
 /// `qz build --release`: reads the passing release record, recomputes the image and refuses a different `H_img` with
 /// `R26311 release_image_mismatch` (1, never retried); a release of the `bringup` profile is `Q10002 bringup_at_release` (1).
 step firmware_engineer.runs_qz_build_release : { ok, bringup_at_release, release_image_mismatch,
@@ -114,6 +125,10 @@ step system.generates_code;
 /// image writers, the annotation record.
 step system.links_image;
 
+/// Slice 3: finds the workspace root, reads the manifests, the member sources, the fact packages and the board carry,
+/// and selects the one program as a `ProgramInput`.
+step system.loads_workspace;
+
 /// Stage 6: one `LIR@1` unit per context; `quartzite-rt` adds the startup unit (and from S3 the helper unit).
 step system.lowers_to_lir;
 
@@ -129,6 +144,10 @@ step system.verifies_binary;
 /// `verify_all` (IC-LIR): each unit passes the per-unit rules of LV1 to LV15 and the build passes the whole-build
 /// clauses of LV4, LV11, LV13 before any backend runs; a refusal is a tool defect naming the rule.
 step system.verifies_lir;
+
+/// Slice 3: writes the image, the `LIR@1` text and the annotation under `derived/quartzite/<program>/` through
+/// `lithos-io`, then prints the paths, the `runtime:` line and the list of checks not run.
+step system.writes_artifacts;
 
 step system.writes_est_literal;
 
@@ -172,6 +191,25 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
   verified_by "crates/quartzite/qz/tests/build.rs::binary_verifier_mismatch_is_tool_defect" for firmware_engineer.runs_qz_build.binary_verifier_mismatch;
   // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party" for firmware_engineer.runs_qz_build.ok;
+}
+
+/// Slice 3 (docs/notes/slice3_plan.md): the first build of the example. No selector here: the test files do not
+/// exist yet, and a selector in a missing file is a PLAN005 error on a scenario; r_cli_build and r_first_errors hold them.
+scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
+  firmware_engineer.runs_qz_build_first => {
+    design_refusal       => end err(make_the_change_the_fix_line_names);
+    ok                   => system.loads_workspace
+       -> system.checks_source
+       -> system.lowers_to_lir
+       -> system.verifies_lir
+       -> system.generates_code
+       -> system.links_image
+       -> system.verifies_binary
+       -> system.writes_artifacts
+       -> end ok;
+    unsupported_form     => end err(report_the_form_or_wait_for_the_slice_that_builds_it);
+    workspace_incomplete => end err(add_the_line_the_message_prints);
+  }
 }
 
 /// 10.1 Release recipe steps 2-3: the release build after a passing `lithos check --release`. `R26311` is never retried.
@@ -293,6 +331,11 @@ impl firmware_engineer.runs_qz_build for * {
   sorry because = "T23: qz build not written";
 }
 
+impl firmware_engineer.runs_qz_build_first for * {
+  in node toolchain.cli;
+  sorry because = "slice 3: the qz command line is not written (docs/notes/slice3_plan.md)";
+}
+
 impl firmware_engineer.runs_qz_build_release for * {
   in node toolchain.driver;
   sorry because = "T23: qz build --release not written";
@@ -358,6 +401,11 @@ impl system.links_image for * {
   sorry because = "T23: quartzite-link not written";
 }
 
+impl system.loads_workspace for * {
+  in node toolchain.driver;
+  sorry because = "slice 3: qz workspace and select modules not written";
+}
+
 impl system.lowers_to_lir for * {
   in node toolchain.mid;
   sorry because = "T22: quartzite-mid stage 6 not written";
@@ -386,6 +434,11 @@ impl system.verifies_lir for * {
 impl system.verifies_binary for * {
   in node toolchain.verify;
   sorry because = "T23: quartzite-emit binary verifier not written";
+}
+
+impl system.writes_artifacts for * {
+  in node toolchain.out;
+  sorry because = "slice 3: lithos-io write_artifact and the qz report module not written";
 }
 
 impl system.writes_est_literal for * {
