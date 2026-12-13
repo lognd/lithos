@@ -2,7 +2,8 @@
 id = "01M9PE9GFD6V6RAJDK4PHFFRPS"
 title = "Spec edits: r2 vet and newbie cuprite audit findings (S1 first) with corpus cases"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
