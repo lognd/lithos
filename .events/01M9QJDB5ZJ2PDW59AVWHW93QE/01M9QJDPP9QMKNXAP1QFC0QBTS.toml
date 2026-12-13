@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:crates/quartzite/quartzite-mid/tests/body.rs"]
+at = "2026-12-13T11:25:46Z"
+actor = "logandapp"
+rev = 1
