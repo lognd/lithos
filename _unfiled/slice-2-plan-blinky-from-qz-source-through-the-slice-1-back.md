@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T09:45:55Z"
-updated = "2026-12-13T09:46:02Z"
+updated = "2026-12-13T10:02:24Z"
 scope = ["docs/notes/**", "design/**", "docs/spec/**"]
 
 [[acceptance]]
 text = "Given slice 2, when docs/notes/slice2_plan.md is read, then it names the front-end subset, the board and facet inputs, the stages and crates, the signatures between them, the red/green test rows and disjoint work packages"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the spec holes the plan found in the toolchain contracts, when docs/spec is read, then each fixed hole is a numbered decision row applied in its section and each open one is listed with its owner package"
