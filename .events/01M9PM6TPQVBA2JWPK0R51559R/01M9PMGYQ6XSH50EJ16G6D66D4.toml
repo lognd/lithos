@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:43:15Z"
+digest = "1ea678bea7f6de02141cba11274eb112cdcce02cbb0d32b05ff471245efe70c5"
+head = "5032f9581899ebc7680744daaa1ee31660848de1"
+provider = "file"
+ref = "docs/notes/languages/hematite.md"
+size = 11112
+status = "measured"
+at = "2026-12-13T02:43:15Z"
+actor = "logandapp"
+rev = 1

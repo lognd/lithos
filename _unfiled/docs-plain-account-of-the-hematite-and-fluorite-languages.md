@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:37:44Z"
-updated = "2026-12-13T02:37:50Z"
+updated = "2026-12-13T02:43:15Z"
 idempotency_key = "lang-account-hematite-fluorite"
 labels = ["creates:docs/notes/languages/hematite.md", "creates:docs/notes/languages/fluorite.md"]
 scope = ["docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md"]
 
 [[acceptance]]
 text = "docs/notes/languages/hematite.md and fluorite.md exist, each under 200 lines, cite spec sections"
-bound = false
+bound = true
 +++
