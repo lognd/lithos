@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the current spec, when grimble check, layer_lint --model and verify_links run, then the models cover the v0 cuprite+quartzite slice and the own-toolchain components, both lints are clean, and every new grimble error is a planned selector (MDL005, PLAN004, PLAN005)"
-bound = false
+bound = true
 +++
 
 Design only, no code. Scope design/** and docs/notes/** (design docs).
