@@ -1,0 +1,24 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T06:53:16Z"
+digest = "9831060d8970c86629694459a456f295e91d3a2063a413f6f8fd419104c3a3b6"
+exit_code = 0
+head = "c1a4a3efd45301cf15ac57d4b33c70c8060c3bc7"
+inline = """
+CLOSURE rules=128 undefined=0 unreachable=0 left_recursive=0\r
+FACTS rows=7\r
+STEP6 rows=17 implemented=17 seeds=44 gate_failures=0\r
+BLOCKS cuprite=407/408 (99%) fluorite=128/128 (100%) galena=240/241 (99%) hematite=145/145 (100%) quartzite=202/203 (99%) qzp=11/11 (100%)\r
+CORPUS cuprite=416/416 (100%) fluorite=119/119 (100%) galena=318/318 (100%) hematite=135/135 (100%) quartzite=677/696 (97%) qzp=11/11 (100%)\r
+FAIL_REASONS {'owner_edit_pending:nov14-r1': 19, 'cst:R10320': 1, 'cst:R25313': 1, 'cst:R10103': 1} untagged_source 0 expected_fail_blocks 40 cst_fail 3\r
+SEED 31/31 ok; CST refuse cases accepted: 0/2\r
+GRAMMAR rules=128 blocks=2831 pass=2809 seed=192/192 baseline=22 new_fail=0 stale_baseline=0 units=strict\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/grammar/check_grammar.py docs/spec --corpus conformance --quiet --baseline docs/spec_review/PK3D574/grammar_baseline.tsv"
+size = 721
+status = "measured"
+at = "2026-12-13T06:53:16Z"
+actor = "logandapp"
+rev = 1
