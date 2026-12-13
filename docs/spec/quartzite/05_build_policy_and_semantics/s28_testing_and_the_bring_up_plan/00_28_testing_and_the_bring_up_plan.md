@@ -88,7 +88,7 @@ test thermo_times_out_on_hung_part runs [sim] {
 
 ```quartzite
 test bringup for board {
-    let (tx, _) = board.usart1.take(baud: 115_200, frame: .n8_1, tx_queue: 64, tx: board.pa9, rx: board.pa10).split();
+    let (tx, _) = board.usart1.take(baud: 115_200, frame: .8n1, tx_queue: 64, tx: board.pa9, rx: board.pa10).split();
     task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
     step panic_path report probe.blackbox { fault(.selftest); }
     step blink observe "LED blinks at 1 Hz (toggles every 500 ms)" needs [panic_path] { run blink(board.led) every 500ms budget 20us; }
