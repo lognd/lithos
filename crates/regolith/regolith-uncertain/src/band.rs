@@ -5,12 +5,15 @@ use std::fmt;
 use std::marker::PhantomData;
 
 use regolith_num::{Exact, Interval};
+use regolith_units::{Base, Dim, Unit};
 
 use crate::elem::{
     self, SLOPE_BITS, abs, add_err, add_hi, add_lo, approx, div, half, hi, int, lo, mid_rad, mul,
     radd, round_toward_zero, rsub,
 };
-use crate::{Axis, BandError, ElemFn, Kink, Sens, Source, SourceClass, SourceForm, SourceId};
+use crate::{
+    Axis, BandError, ElemFn, Kink, Sens, Source, SourceClass, SourceForm, SourceId, same_dim,
+};
 
 /// The coefficient of one named source.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -82,6 +85,7 @@ pub struct Band<Q> {
     pub(crate) remainder: Exact,
     pub(crate) kinks: Vec<Kink>,
     pub(crate) conservative: bool,
+    pub(crate) dim: Dim,
     _q: PhantomData<fn() -> Q>,
 }
 
@@ -93,6 +97,7 @@ impl<Q> Clone for Band<Q> {
             remainder: self.remainder.clone(),
             kinks: self.kinks.clone(),
             conservative: self.conservative,
+            dim: self.dim,
             _q: PhantomData,
         }
     }
@@ -106,6 +111,7 @@ impl<Q> fmt::Debug for Band<Q> {
             .field("remainder", &self.remainder)
             .field("kinks", &self.kinks)
             .field("conservative", &self.conservative)
+            .field("dim", &crate::dim_text(&self.dim))
             .finish()
     }
 }
@@ -128,6 +134,7 @@ impl<Q> Band<Q> {
             remainder: Exact::zero(),
             kinks: Vec::new(),
             conservative: false,
+            dim: Dim::dimensionless(),
             _q: PhantomData,
         }
     }
@@ -139,79 +146,105 @@ impl<Q> Band<Q> {
             remainder: self.remainder,
             kinks: self.kinks,
             conservative: self.conservative,
+            dim: self.dim,
             _q: PhantomData,
         }
     }
 
-    /// An exact value (no source).
-    pub fn exact(x: Exact) -> Band<Q> {
-        Band::raw(x)
+    /// A band written in `unit`, carried into coherent SI: every magnitude times the unit's
+    /// scale, then the offset of an absolute temperature added to `x0`.
+    fn into_si(self, unit: &Unit) -> Band<Q> {
+        let mut b = self.scale(unit.scale());
+        if let Some(o) = unit.offset() {
+            let (x0, e) = add_err(&b.x0, o);
+            b.x0 = x0;
+            b.remainder = radd(&b.remainder, &e);
+            b.conservative |= !e.is_zero();
+        }
+        b.dim = unit.dim();
+        b
     }
 
-    /// `x0` plus one source: a box gives `x0 + t e`, a disc `x0 + t u`, an authored fresh
-    /// source a box term under its id, an enclosure fresh source the remainder `t`.
-    pub fn from_source(x0: Exact, s: &Source) -> Band<Q> {
+    /// The runtime dimension; every magnitude is in its coherent SI unit.
+    pub fn dim(&self) -> Dim {
+        self.dim
+    }
+
+    /// An exact value `x` of `unit` (no source).
+    pub fn exact(x: Exact, unit: &Unit) -> Band<Q> {
+        Band::raw(x).into_si(unit)
+    }
+
+    /// `x0` plus one source, both in `unit`: a box gives `x0 + t e`, a disc `x0 + t u`, an
+    /// authored fresh source a box term under its id, an enclosure fresh source the remainder `t`.
+    pub fn from_source(x0: Exact, s: &Source, unit: &Unit) -> Band<Q> {
         let mut b = Band::raw(x0);
         let coef = match (s.form, s.class) {
             (SourceForm::Fresh, SourceClass::Enclosure) => {
                 b.remainder = hi(&abs(&s.bound));
-                return b;
+                return b.into_si(unit);
             }
             (SourceForm::Disc, _) => Coef::Disc(s.bound.clone(), Exact::zero()),
             _ => Coef::Box(s.bound.clone()),
         };
         b.insert(s.id.clone(), s.class, coef);
-        b
+        b.into_si(unit)
     }
 
-    /// `x0 + a_u u + a_v v` over a disc source.
-    pub fn from_disc(x0: Exact, s: &Source, a_u: &Exact, a_v: &Exact) -> Band<Q> {
+    /// `x0 + a_u u + a_v v` over a disc source, in `unit`.
+    pub fn from_disc(x0: Exact, s: &Source, a_u: &Exact, a_v: &Exact, unit: &Unit) -> Band<Q> {
         let mut b = Band::raw(x0);
         b.insert(s.id.clone(), s.class, Coef::Disc(a_u.clone(), a_v.clone()));
-        b
+        b.into_si(unit)
     }
 
-    /// `x.tol(-minus, +plus)`: the range `x - minus ..= x + plus` over one source; the
+    /// `x.tol(-minus, +plus)` in `unit`: the range `x - minus ..= x + plus` over one source; the
     /// asymmetric bounds shift `x0` and scale the coefficient.
-    pub fn tol(x: &Exact, s: &Source, minus: &Exact, plus: &Exact) -> Band<Q> {
+    pub fn tol(x: &Exact, s: &Source, minus: &Exact, plus: &Exact, unit: &Unit) -> Band<Q> {
         let (shift, e1) = add_err(plus, &-minus.clone());
         let (x0, e2) = add_err(x, &half(&shift));
         let (a, e3) = add_err(plus, minus);
         let mut b = Band::raw(x0);
         b.remainder = radd(&radd(&half(&e1), &e2), &half(&e3));
         b.insert(s.id.clone(), s.class, Coef::Box(half(&a)));
-        b
+        b.into_si(unit)
     }
 
-    /// A fresh enclosure `lo..=hi` (a measured reading, an enclosure record): one new variable
-    /// with no identity, so it never cancels.
-    pub fn enclosure(iv: &Interval<Exact>) -> Band<Q> {
+    /// A fresh enclosure `lo..=hi` of `unit` (a measured reading, an enclosure record): one new
+    /// variable with no identity, so it never cancels.
+    pub fn enclosure(iv: &Interval<Exact>, unit: &Unit) -> Band<Q> {
         let (m, r) = mid_rad(&lo(iv.lo()), &hi(iv.hi()));
         let mut b = Band::raw(m);
         b.remainder = r;
-        b
+        b.into_si(unit)
     }
 
-    /// A fresh authored interval `lo..=hi` (design): a box term under `id`.
-    pub fn authored(id: SourceId, iv: &Interval<Exact>) -> Band<Q> {
+    /// A fresh authored interval `lo..=hi` of `unit` (design): a box term under `id`.
+    pub fn authored(id: SourceId, iv: &Interval<Exact>, unit: &Unit) -> Band<Q> {
         let (m, r) = mid_rad(&lo(iv.lo()), &hi(iv.hi()));
         let mut b = Band::raw(m);
         b.insert(id, SourceClass::Design, Coef::Box(r));
-        b
+        b.into_si(unit)
     }
 
     /// The band of a caller that has exact partials: `x0 + sum_i d_i * (b_i - b_i.nominal)`
-    /// plus a fresh `remainder` (lithos 4.10; `regolith-sym` builds bands this way).
+    /// plus a fresh `remainder` (lithos 4.10; `regolith-sym` builds bands this way). `x0`, each
+    /// `d_i` (per SI unit of `b_i`) and `remainder` are in `unit`; the result has its dimension.
     #[allow(clippy::needless_pass_by_value)] // the IC-BAND signature
-    pub fn linear(x0: Exact, partials: &[(Band<()>, Exact)], remainder: Exact) -> Band<Q> {
+    pub fn linear(
+        x0: Exact,
+        partials: &[(Band<()>, Exact)],
+        remainder: Exact,
+        unit: &Unit,
+    ) -> Band<Q> {
         let mut acc: Band<()> = Band::raw(x0);
         for (b, d) in partials {
             let mut c = b.clone();
             c.x0 = Exact::zero();
-            acc = acc.add(&c.scale(d));
+            acc = acc.combine(&c.scale(d), &Exact::one());
         }
         acc.remainder = radd(&acc.remainder, &hi(&abs(&remainder)));
-        acc.cast()
+        acc.cast::<Q>().into_si(unit)
     }
 
     fn insert(&mut self, id: SourceId, class: SourceClass, coef: Coef) {
@@ -267,20 +300,27 @@ impl<Q> Band<Q> {
             remainder: r,
             kinks: merge_kinks(&self.kinks, &o.kinks),
             conservative: self.conservative || o.conservative || !err.is_zero(),
+            dim: self.dim,
             _q: PhantomData,
         }
     }
 
     /// `self + o`; shared sources cancel exactly.
-    #[must_use]
-    pub fn add(&self, o: &Band<Q>) -> Band<Q> {
-        self.combine(o, &Exact::one())
+    ///
+    /// # Errors
+    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    pub fn add(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
+        same_dim("+", self.dim, o.dim)?;
+        Ok(self.combine(o, &Exact::one()))
     }
 
     /// `self - o`; shared sources cancel exactly.
-    #[must_use]
-    pub fn sub(&self, o: &Band<Q>) -> Band<Q> {
-        self.combine(o, &int(-1))
+    ///
+    /// # Errors
+    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    pub fn sub(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
+        same_dim("-", self.dim, o.dim)?;
+        Ok(self.combine(o, &int(-1)))
     }
 
     /// `-self`.
@@ -319,7 +359,21 @@ impl<Q> Band<Q> {
 
     /// `self * o` (lithos 4.7): `z0 = x0 y0`, `z_k = x0 y_k + y0 x_k`,
     /// `rz = |x0| ry + |y0| rx + rad(x) rad(y)`; conservative when that product is non-zero.
-    pub fn mul<R, S>(&self, o: &Band<R>) -> Band<S> {
+    /// The dimension is the product of the operands' dimensions.
+    ///
+    /// # Errors
+    /// `DimOverflow` when a dimension exponent overflows `i32`.
+    pub fn mul<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError> {
+        let dim = self
+            .dim
+            .mul(&o.dim)
+            .ok_or(BandError::DimOverflow { op: "*" })?;
+        let mut z: Band<S> = self.mul_raw(o);
+        z.dim = dim;
+        Ok(z)
+    }
+
+    fn mul_raw<R, S>(&self, o: &Band<R>) -> Band<S> {
         let x: Band<()> = self.clone().cast();
         let y: Band<()> = o.clone().cast();
         let z0 = mul(&x.x0, &y.x0);
@@ -330,7 +384,7 @@ impl<Q> Band<Q> {
         b.remainder = Exact::zero();
         a.x0 = Exact::zero();
         b.x0 = Exact::zero();
-        let mut z = a.add(&b);
+        let mut z = a.combine(&b, &Exact::one());
         z.x0 = z0;
         let prod = mul(&x.rad(), &y.rad());
         let rz = radd(
@@ -346,40 +400,73 @@ impl<Q> Band<Q> {
         z.cast()
     }
 
-    /// `self / o = self * (1/o)`.
+    /// `self / o = self * (1/o)`; the dimension is the quotient of the operands'.
     ///
     /// # Errors
-    /// `R25414 operand_outside_domain` when `o.wc()` contains zero.
+    /// `R25414 operand_outside_domain` when `o.wc()` contains zero; `DimOverflow`.
     pub fn div<R, S>(&self, o: &Band<R>) -> Result<Band<S>, BandError> {
         let r: Band<()> = o.apply(ElemFn::Recip)?;
-        Ok(self.mul(&r))
+        self.mul(&r)
+    }
+
+    /// The dimension of `f(self)`: `exp`, `ln` and `atan` take a dimensionless operand, `sin`
+    /// and `cos` a dimensionless one or an angle, all four give a dimensionless result; `abs`
+    /// keeps the dimension and `1/x`, `sqrt`, `x^n` raise it to `-1`, `1/2`, `n`.
+    fn elem_dim(&self, f: ElemFn) -> Result<Dim, BandError> {
+        let op = f.name();
+        let one = Dim::dimensionless();
+        let power = |p: i32, q: i32| self.dim.pow(p, q).ok_or(BandError::DimOverflow { op });
+        match f {
+            ElemFn::Abs => Ok(self.dim),
+            ElemFn::Recip => power(-1, 1),
+            ElemFn::Sqrt => power(1, 2),
+            ElemFn::Pow(n) => power(n, 1),
+            ElemFn::Sin | ElemFn::Cos if self.dim == Dim::base(Base::Rad) => Ok(one),
+            ElemFn::Exp | ElemFn::Ln | ElemFn::Atan | ElemFn::Sin | ElemFn::Cos => {
+                if self.dim == one {
+                    Ok(one)
+                } else {
+                    Err(BandError::KindMismatch {
+                        op,
+                        left: Box::new(self.dim),
+                        right: Box::new(one),
+                    })
+                }
+            }
+        }
     }
 
     /// `f(self)` by the profile's affine form (lithos 4.7): a fresh remainder, conservative.
     ///
     /// # Errors
+    /// `R25301 kind_mismatch` for a dimensioned operand of `exp`, `ln`, `sin`, `cos`;
     /// `R25414 operand_outside_domain` when the operand band leaves the domain of `1/x`,
     /// `sqrt` or `ln`; `NotInline` for `atan`; `OutOfRange` for `exp` beyond `|x| <= 2^10`.
     pub fn apply<R>(&self, f: ElemFn) -> Result<Band<R>, BandError> {
-        match f {
-            ElemFn::Atan => Err(BandError::NotInline { op: f.name() }),
-            ElemFn::Abs => Ok(self.abs_kink("abs").cast()),
-            ElemFn::Pow(n) => self.pow(n),
-            ElemFn::Sin | ElemFn::Cos => Ok(self.trig(f == ElemFn::Sin).cast()),
-            ElemFn::Recip | ElemFn::Sqrt | ElemFn::Exp | ElemFn::Ln => self.min_range(f),
+        if f == ElemFn::Atan {
+            return Err(BandError::NotInline { op: f.name() });
         }
+        let dim = self.elem_dim(f)?;
+        let mut z: Band<R> = match f {
+            ElemFn::Abs => self.abs_kink("abs").cast(),
+            ElemFn::Pow(n) => self.pow(n)?,
+            ElemFn::Sin | ElemFn::Cos => self.trig(f == ElemFn::Sin).cast(),
+            _ => self.min_range(f)?,
+        };
+        z.dim = dim;
+        Ok(z)
     }
 
     fn pow<R>(&self, n: i32) -> Result<Band<R>, BandError> {
         if n == 0 {
-            return Ok(Band::exact(Exact::one()));
+            return Ok(Band::raw(Exact::one()));
         }
         let mut acc: Band<()> = self.clone().cast();
         for _ in 1..n.unsigned_abs() {
-            acc = acc.mul(self);
+            acc = acc.mul_raw(self);
         }
         if n < 0 {
-            acc.apply(ElemFn::Recip)
+            acc.min_range(ElemFn::Recip)
         } else {
             Ok(acc.cast())
         }
@@ -529,6 +616,7 @@ impl<Q> Band<Q> {
         let mut z = Band::raw(c);
         z.remainder = r;
         z.conservative = true;
+        z.dim = self.dim;
         let sign = if self.x0.signum() < 0 {
             int(-1)
         } else {
@@ -558,24 +646,44 @@ impl<Q> Band<Q> {
     }
 
     /// `max(self, o) = (self + o + |self - o|) / 2`; the kink rule applies to the difference.
-    #[must_use]
-    pub fn max(&self, o: &Band<Q>) -> Band<Q> {
-        let d = self.sub(o).abs_kink("max");
-        self.add(o).add(&d).scale(&elem::one_half())
+    ///
+    /// # Errors
+    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    pub fn max(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
+        same_dim("max", self.dim, o.dim)?;
+        Ok(self.max_raw(o))
     }
 
     /// `min(self, o) = (self + o - |self - o|) / 2`.
-    #[must_use]
-    pub fn min(&self, o: &Band<Q>) -> Band<Q> {
-        let d = self.sub(o).abs_kink("min");
-        self.add(o).sub(&d).scale(&elem::one_half())
+    ///
+    /// # Errors
+    /// `R25301 kind_mismatch` (or `R25314 angle_exponent_mismatch`) on unequal dimensions.
+    pub fn min(&self, o: &Band<Q>) -> Result<Band<Q>, BandError> {
+        same_dim("min", self.dim, o.dim)?;
+        Ok(self.min_raw(o))
     }
 
-    /// Saturation to `lo..=hi`: `min(max(self, lo), hi)`.
+    fn max_raw(&self, o: &Band<Q>) -> Band<Q> {
+        let one = Exact::one();
+        let d = self.combine(o, &int(-1)).abs_kink("max");
+        self.combine(o, &one)
+            .combine(&d, &one)
+            .scale(&elem::one_half())
+    }
+
+    fn min_raw(&self, o: &Band<Q>) -> Band<Q> {
+        let one = Exact::one();
+        let d = self.combine(o, &int(-1)).abs_kink("min");
+        self.combine(o, &one)
+            .combine(&d, &int(-1))
+            .scale(&elem::one_half())
+    }
+
+    /// Saturation to `lo..=hi` (coherent SI of the band's dimension): `min(max(self, lo), hi)`.
     #[must_use]
     pub fn saturate(&self, lo: &Exact, hi: &Exact) -> Band<Q> {
-        self.max(&Band::exact(lo.clone()))
-            .min(&Band::exact(hi.clone()))
+        self.max_raw(&Band::raw(lo.clone()))
+            .min_raw(&Band::raw(hi.clone()))
     }
 
     // ---- accessors ----

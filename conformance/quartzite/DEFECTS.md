@@ -64,7 +64,7 @@ cards, each with a three-line `card.md`.
 
 16. `Q25510_b2b_ulp_on_recurrent_state`: item 8 stays open; the fix names an authored `a6` band
     whose value the card does not give.
-17. Five `examples/index.toml` entries point at indented fences (`s10_035`, `s20_064` to
+17. Five `_examples/index.toml` entries point at indented fences (`s10_035`, `s20_064` to
     `s20_066`, `s20_068`); their `line` values could not be re-checked by a fence reader that
     expects column-0 fences.
 
