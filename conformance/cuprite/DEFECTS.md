@@ -71,6 +71,9 @@ The spec names these and does not give their text (7.3b "What ships").
 
 - D12. C53603 `__reference`, `__duplicate` and `__not_fitted` are
   `status = "stub"`: `expect.toml` and `card.md` only.
+  Still stubs after ticket AE2096H, with C53113, C53114 (v0.5 `bus`, no spelling) and C53504
+  (bench ledger store): see [AE2096H ROWS](../../docs/spec_review/AE2096H/ROWS.md) U6, U7, U9, U10.
+  C53111 and C53112 are full since AE2096H (tier 0.5 by `lithos.toml`).
 
 ## Stanzas not built here
 
@@ -95,3 +98,11 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
 - D15. The generated `use` head (N14-C32) is the conformance runner's: the source files stay the
   verbatim fences, so every `at` counts from the fence. The runner in `crates/lithos/lithos-conformance`
   does not write the head yet (outside this corpus).
+
+## Ticket AE2096H
+
+- D16. New cases `C52201_af_illegal__pull_on_output` (N14-C81), `C50801_logic_level__series_fet`
+  (N14-C80), `C50101_unconnected_pin__exposed_pad_net` (N14-C89, fixture `fx_ep` added to
+  `lib.fx`). The `unproved` branches of N14-C86, C88, C89 and C93 have no case: an `unproved`
+  outcome has no code to expect (ROWS U1). Undetermined points:
+  [docs/spec_review/AE2096H/ROWS.md](../../docs/spec_review/AE2096H/ROWS.md).

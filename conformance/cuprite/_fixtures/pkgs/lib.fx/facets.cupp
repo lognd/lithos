@@ -669,3 +669,11 @@ facet fx_ain {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { i: { pads: [1], kind: analog, input: true, abs_max: -0.3V..=3.6V } },
 } source datasheet(page: 1, table: "fixture")
+// ~AE2096H: exposed pad with `joins` (N14-C89)
+facet fx_ep {
+    mpn: "FX-EP", maker: "fixture", class: ic, package: "QFN-8", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, ep: { pads: [9], kind: exposed_pad, joins: gnd } },
+    power_states: { run: { vdd: 1mA..=5mA } },
+    ratings: { vdd: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+} source datasheet(page: 1, table: "fixture")
