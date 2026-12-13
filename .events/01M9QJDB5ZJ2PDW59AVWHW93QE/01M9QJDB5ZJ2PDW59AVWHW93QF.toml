@@ -1,0 +1,8 @@
+kind = "create"
+title = "Slice 2 WP-M2: task body to LIR@1 (rows 90, 91)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-13T11:25:35Z"
+actor = "logandapp"
+rev = 1
