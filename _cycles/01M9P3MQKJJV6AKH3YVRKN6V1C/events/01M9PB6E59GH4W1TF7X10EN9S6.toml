@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PB6A9JGB6PSMH9BCD8NADN"
+committed = 186
+text = "perf fix blocking regolith-uncertain test time; units API needed for bands"
+capacity = 100
+at = "2026-12-13T00:00:14Z"
+actor = "logandapp"
+rev = 1
