@@ -11,6 +11,7 @@ Every page under `docs/` is reachable from this index (frob rule `DOC007 orphan-
 - [notes/CODE_AGENT_HANDOFF.md](notes/CODE_AGENT_HANDOFF.md): rules, gates and known traps for agents.
 - [notes/KNOWN_GAPS_r51.md](notes/KNOWN_GAPS_r51.md): stated costs and known-open items of r51.
 - [notes/agent_brief.md](notes/agent_brief.md): the brief every wave agent reads first.
+- [notes/math_kernels.md](notes/math_kernels.md): design note on the math kernels and solvers (proofs, precompute, device, simulators).
 
 ## Spec reviews
 Findings and proposed edits of the spec review tickets, one directory per area under
