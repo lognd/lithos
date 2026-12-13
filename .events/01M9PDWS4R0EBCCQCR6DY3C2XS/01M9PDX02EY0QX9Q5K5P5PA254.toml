@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/lithos/14_implementation_plan/**"]
+new = ["docs/spec/lithos/14_implementation_plan/**", "docs/spec_review/DY3C2XS/**"]
+at = "2026-12-13T00:47:30Z"
+actor = "logandapp"
+rev = 1

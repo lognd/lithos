@@ -7,9 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T00:47:23Z"
-updated = "2026-12-13T00:47:23Z"
+updated = "2026-12-13T00:47:30Z"
 idempotency_key = "spec14-crate-graph-r2"
-scope = ["docs/spec/lithos/14_implementation_plan/**"]
+labels = ["creates:docs/spec_review/DY3C2XS/**"]
+scope = ["docs/spec/lithos/14_implementation_plan/**", "docs/spec_review/DY3C2XS/**"]
 
 [[acceptance]]
 text = "14.2 layer and edge tables machine-parsable with stated format, acyclic, consistent with crates/ and able to host each crate's needs (uncertain vs profile enclosures); 14.3.5 ordered plan with gates and checkpoint 0 retrofit of built crates; rows in docs/spec_review/<ticket>/ROWS.md, owner items marked needs Logan; spec gates no worse than baseline"
