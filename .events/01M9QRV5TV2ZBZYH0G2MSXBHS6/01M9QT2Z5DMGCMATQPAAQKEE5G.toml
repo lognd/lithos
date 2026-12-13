@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T13:39:42Z"
+digest = "1e925c447c47736e1ce40ed933fd5bf11743a22f15c02005f761b90e4497277b"
+exit_code = 0
+head = "6bb3c8c25e3e049e282e3e9e06d620a091a44111"
+inline = '''
+advisories ok, bans ok, licenses ok, sources ok
+warning[license-not-encountered]: license was not encountered
+   \u{250c}\u{2500} <worktree>\deny.toml:15:27
+   \u{2502}
+15 \u{2502} allow = ["MIT", "MIT-0", "0BSD", "Unlicense"]
+   \u{2502}                           \u{2501}\u{2501}\u{2501}\u{2501} unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   \u{250c}\u{2500} <worktree>\deny.toml:15:18
+   \u{2502}
+15 \u{2502} allow = ["MIT", "MIT-0", "0BSD", "Unlicense"]
+   \u{2502}                  \u{2501}\u{2501}\u{2501}\u{2501}\u{2501} unmatched license allowance
+
+'''
+passed = true
+provider = "command"
+ref = "cargo deny check"
+size = 605
+status = "measured"
+at = "2026-12-13T13:39:42Z"
+actor = "logandapp"
+rev = 1
