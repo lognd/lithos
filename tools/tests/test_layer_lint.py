@@ -1,6 +1,7 @@
 """Tests of tools/layer_lint.py (lithos 14.2.1-14.2.3, R-a/b/d/e) on fixture spec trees."""
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -228,6 +229,23 @@ class Model(unittest.TestCase):
         self.assertIn('model_node_unknown regolith-nope', out)
 
 
+class InProcess(unittest.TestCase):
+    def test_load_and_checks(self):
+        g, edges, layers, found = layer_lint.load(spec_tree())
+        self.assertEqual(found, [])
+        self.assertEqual(layer_lint.check_rules(g), [])
+        self.assertEqual(layer_lint.owner(g, 'qz'), ['quartzite'])
+        self.assertEqual(layer_lint.owner(g, 'regolith-num'), ['regolith-num'])
+        meta = layer_lint.read_metadata(meta_file(clean_meta()))
+        more, planned = layer_lint.check_metadata(g, edges, meta)
+        self.assertEqual(more, [])
+        self.assertIn('cuprite', planned)
+        nodes, flows = layer_lint.parse_model(MODEL_OK)
+        self.assertEqual(nodes['regolith.units'], ('regolith-units', 1))
+        self.assertIn(('regolith.num', 'regolith.hash'), flows)
+        self.assertEqual(layer_lint.check_model(g, edges, layers, MODEL_OK), [])
+
+
 SPEC = os.path.join(os.path.dirname(TOOLS), 'docs', 'spec')
 
 
@@ -236,6 +254,14 @@ class RealSpec(unittest.TestCase):
     def test_spec_fences_are_consistent(self):
         rc, out = run('layer_lint.py', '--spec', SPEC, '--no-cargo')
         self.assertEqual(rc, 0, out)
+
+    @unittest.skipUnless(shutil.which('cargo'), 'no cargo')
+    def test_workspace_metadata(self):
+        meta = layer_lint.cargo_metadata()
+        names = {p['name'] for p in meta['packages']}
+        self.assertIn('regolith-num', names)
+        g, edges, _, _ = layer_lint.load(SPEC)
+        self.assertEqual(layer_lint.check_metadata(g, edges, meta)[0], [])
 
 
 if __name__ == '__main__':

@@ -1,6 +1,7 @@
 """Tests of tools/arch_to_grmb.py: the code model is generated from the 14.2.2 fence, never a copy."""
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _fixture import run, write  # noqa: E402
 from test_layer_lint import GRAPH, LAYERS, spec_tree  # noqa: E402
+import arch_to_grmb  # noqa: E402  (tools/ is on sys.path through test_layer_lint)
 
 CRATES_MD = """# 14.1
 
@@ -147,6 +149,34 @@ class Generate(unittest.TestCase):
         self.assertEqual(rc, 2, log)
         self.assertIn('dep_unmatched', log)
         self.assertFalse(os.path.exists(out))
+
+
+class InProcess(unittest.TestCase):
+    def test_generate(self):
+        spec, root, _ = fixture()
+        text, n_nodes, n_flows, n_contracts = arch_to_grmb.generate(spec, root)
+        self.assertEqual((n_nodes, n_flows, n_contracts), (5, 6, 4))
+        self.assertIn(('regolith.num', 'regolith.units'), flows(text))
+
+    def test_helpers(self):
+        self.assertEqual(arch_to_grmb.primary_ics('IC-PROFILE (elementary part), IC-CHECK'), ['IC-CHECK'])
+        self.assertEqual(arch_to_grmb.primary_ics('IC-RECORDS-SCHEMA'), ['IC-RECORDS-SCHEMA'])
+        nodes = ['a', 'b', 'c']
+        got = arch_to_grmb.claims(nodes, {'a': 0, 'b': 1, 'c': 1}, {'a': {'b', 'c'}, 'b': set(), 'c': set()})
+        self.assertEqual(sorted(got), [('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b')])
+        spec, _, _ = fixture()
+        crates = arch_to_grmb.find_file(spec, '14_1_repo_and_crates.md')
+        self.assertEqual(arch_to_grmb.crate_rows(crates)['quartzite']['task'], 'T21')
+        self.assertEqual(len(arch_to_grmb.read_tables(crates)), 2)
+        ics = arch_to_grmb.ic_rows(arch_to_grmb.find_file(spec, '14_4_interface_contracts.md'), spec)
+        self.assertEqual(ics['IC-UNITS']['task'], 'T02')
+
+    @unittest.skipUnless(shutil.which('grimble'), 'no grimble')
+    def test_fmt_is_idempotent(self):
+        spec, root, _ = fixture()
+        text = arch_to_grmb.fmt(arch_to_grmb.generate(spec, root)[0])
+        self.assertEqual(arch_to_grmb.fmt(text), text)
+        self.assertEqual(len(flows(text)), 6)
 
 
 if __name__ == '__main__':
