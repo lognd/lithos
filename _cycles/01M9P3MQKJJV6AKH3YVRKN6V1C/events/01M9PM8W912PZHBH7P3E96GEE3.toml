@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PM8KHZS1A9Y1HD8CCWSX3W"
+committed = 279
+text = "owner-requested language account docs"
+capacity = 100
+at = "2026-12-13T02:38:51Z"
+actor = "logandapp"
+rev = 1
