@@ -1,0 +1,39 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T11:09:54Z"
+digest = "0d7d5e725d280c04625760f891ce97c078fd406a02adff6af14d1136c131b1e6"
+exit_code = 0
+head = "65ddf91cac01a6e4c3bfdfdddc7a417c861de170"
+inline = '''
+
+running 8 tests
+test trace_addresses_print_the_digits_of_their_space ... ok
+test a_float_operation_is_unsupported_until_s3 ... ok
+test interpreter_traces_match_the_corpus_skeleton_by_value ... ok
+test a_run_with_waits_ends_idle_at_the_nth_wait ... ok
+test an_access_outside_an_item_is_fact_violated_li6 ... ok
+test entry_runs_share_memory_and_nothing_else ... ok
+test a_run_that_leaves_a_range_or_bound_is_fact_violated ... ok
+test interpreter_traces_match_the_corpus ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+test entry_runs_on_the_image_equal_the_interpreter ... ok
+test native_trace_equals_interpreter_trace_on_the_corpus ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests\interp.rs (target\debug\deps\interp-5aea92e3270bd75a.exe)
+     Running tests\conform.rs (target\debug\deps\conform-7dbbe39eb459e4c6.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-lir --test interp -p quartzite-native --test conform"
+size = 1036
+status = "measured"
+at = "2026-12-13T11:09:54Z"
+actor = "logandapp"
+rev = 1
