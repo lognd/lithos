@@ -5,6 +5,6 @@ slug = "lock_level_invalid"
 status = "stub"
 emitter = "quartzite"
 stage = 0
-tier = "v0"
+tier = "v0.5"
 section = "26"
 message_contains = []
