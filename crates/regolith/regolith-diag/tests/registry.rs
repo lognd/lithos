@@ -9,8 +9,20 @@ fn code(s: &str) -> Code {
 #[test]
 fn the_builtin_registry_loads_every_row_of_codes_md() {
     let r = Registry::builtin();
-    // CODES.md active table rows: 1335, less the 16 quartzite codes retired by N14-Q149, plus R10107 and R25415 (C939SQS), plus C53115..C53117 (89FYZG0), plus Q27002 and M00127 (4WFE9R6).
-    assert_eq!(r.rows().len(), 1326);
+    // The expected count is the sum of the "(N codes)" lines of the CODES.md Contents list, so a
+    // registry merge that updates its index does not also need a test edit; a parser that drops
+    // or double-counts a row still fails. At ~VTBBTGT (f901ae1) that sum is 1374.
+    let text = include_str!("../../../../docs/spec/CODES.md");
+    let indexed: usize = text
+        .lines()
+        .filter(|l| l.starts_with("- [") && l.ends_with(" codes)"))
+        .map(|l| {
+            let n = l.rsplit_once('(').expect(l).1.trim_end_matches(" codes)");
+            n.parse::<usize>().expect(l)
+        })
+        .sum();
+    assert!(indexed >= 1374, "CODES.md Contents lost rows: {indexed}");
+    assert_eq!(r.rows().len(), indexed);
 }
 
 #[test]

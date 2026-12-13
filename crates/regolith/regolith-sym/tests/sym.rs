@@ -17,6 +17,11 @@ fn sym(name: &str, unit: &str) -> regolith_sym::Sym {
     regolith_sym::Sym::new(name, t.parse_unit(unit).unwrap())
 }
 
+/// The dimensionless unit `1`: `regolith-sym` evaluates over dimensionless bands.
+fn one() -> regolith_units::Unit {
+    UnitTable::core().unwrap().parse_unit("1").unwrap()
+}
+
 fn v(s: &regolith_sym::Sym) -> Expr {
     Expr::var(s)
 }
@@ -129,8 +134,8 @@ fn ad_forward_exact_point() {
     let ys = sym("y", "m");
     let e = v(&xs).powi(2).mul(&v(&ys)).add(&v(&ys));
     let at = vec![
-        (xs, Band::exact(Exact::from_int(3))),
-        (ys, Band::exact(Exact::from_int(2))),
+        (xs, Band::exact(Exact::from_int(3), &one())),
+        (ys, Band::exact(Exact::from_int(2), &one())),
     ];
     let (val, g) = ad_forward(&e, &at).unwrap();
     assert_eq!(val.nominal(), Exact::from_int(20));
@@ -372,7 +377,7 @@ fn containment(ode: &regolith_sym::OdeSystem, at: &Point, over: &SourceBox, spli
     let env0: Vec<_> = at
         .values
         .iter()
-        .map(|(s, e)| (s.clone(), Band::exact(e.clone())))
+        .map(|(s, e)| (s.clone(), Band::exact(e.clone(), &one())))
         .collect();
     // f(z0) and J(z0), once: the exact partials, not the returned bands
     let mut fuel = Fuel::new(u64::MAX);
@@ -400,15 +405,18 @@ fn containment(ode: &regolith_sym::OdeSystem, at: &Point, over: &SourceBox, spli
                     .iter()
                     .find(|(id, _)| id.site() == s.label())
                     .map_or_else(|| e.clone(), |(_, iv)| rng.pick(iv));
-                (s.clone(), Band::exact(x))
+                (s.clone(), Band::exact(x, &one()))
             })
             .collect();
         for (i, fi) in ode.f.iter().enumerate() {
-            let mut r = eval_band(fi, &envz, &mut fuel).unwrap().sub(&f0[i]);
+            let mut r = eval_band(fi, &envz, &mut fuel)
+                .unwrap()
+                .sub(&f0[i])
+                .unwrap();
             for (j, s) in z.iter().enumerate() {
                 let k = envz.iter().position(|(x, _)| x.same(s)).unwrap();
-                let dz = envz[k].1.sub(&Band::exact(val(s)));
-                r = r.sub(&j0[i][j].mul::<(), ()>(&dz));
+                let dz = envz[k].1.sub(&Band::exact(val(s), &one())).unwrap();
+                r = r.sub(&j0[i][j].mul::<(), ()>(&dz).unwrap()).unwrap();
             }
             let w = r.wc();
             let res = &lin.residual[i];
