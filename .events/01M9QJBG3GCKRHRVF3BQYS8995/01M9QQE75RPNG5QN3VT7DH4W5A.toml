@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T12:53:26Z"
+digest = "2902b588cb1d4919700a68e4e3452f3d226da592136d6ba005474b304116da82"
+exit_code = 0
+head = "f5131182cf88bdd46aa2af8bf8848397e2b26aa5"
+inline = '''
+
+running 5 tests
+test blinky_reads_to_its_typed_items ... ok
+test a_retired_runtime_spelling_is_r10214 ... ok
+test two_readings_of_blinky_are_equal ... ok
+test an_unknown_board_name_is_r20201 ... ok
+test each_form_outside_the_subset_is_unsupported_naming_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests\items.rs (target\debug\deps\items-8c76133247f1ca2a.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-front --test items"
+size = 509
+status = "measured"
+at = "2026-12-13T12:53:26Z"
+actor = "logandapp"
+rev = 1
