@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T11:02:36Z"
+digest = "d56187551197d9b11237a99172361acd1aaeb27559d0173b521512243c2ba863"
+head = "3109e4cafbaf91f2721c9981045974a34ebf3ce0"
+provider = "file"
+ref = "conformance/quartzite/_toolchain/e2e/blinky/case.toml"
+size = 2417
+status = "measured"
+at = "2026-12-13T11:02:36Z"
+actor = "logandapp"
+rev = 1
