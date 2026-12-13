@@ -1,0 +1,7 @@
+CLOSURE rules=127 undefined=0 unreachable=0 left_recursive=0
+STEP6 rows=17 implemented=17 seeds=44 gate_failures=0
+BLOCKS cuprite=353/353 (100%) fluorite=126/126 (100%) galena=234/235 (99%) hematite=7/142 (4%) quartzite=193/196 (98%) qzp=10/10 (100%)
+CORPUS cuprite=359/359 (100%) fluorite=117/117 (100%) galena=314/314 (100%) hematite=0/132 (0%) quartzite=626/660 (94%) qzp=11/11 (100%)
+FAIL_REASONS {'cst:R10320': 1, 'cst:R10211': 267, 'owner_edit_pending:nov14-r1': 34, 'cst:R10106': 1, 'cst:R25313': 1, 'cst:R10103': 1} untagged_source 0 expected_fail_blocks 39 cst_fail 271
+SEED 31/31 ok; CST refuse cases accepted: 0/2
+GRAMMAR rules=127 blocks=2655 pass=2350 seed=192/192 baseline=0 new_fail=305 stale_baseline=0 units=strict
