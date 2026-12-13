@@ -2,7 +2,8 @@
 id = "01M9Q5NAQTC693JW7BEMMMJC63"
 title = "Apply r4 design review: 29.5 holes, LIR/Obj/corpus formats, IC signatures, thin slice-1 test plan"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
