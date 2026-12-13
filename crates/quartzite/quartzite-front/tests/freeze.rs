@@ -13,6 +13,7 @@ use quartzite_front::{
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Symbol};
 use regolith_num::Exact;
+use regolith_tir::FactBase;
 
 #[test]
 fn the_fact_compiler_signatures_are_the_frozen_ones() {
@@ -44,6 +45,7 @@ fn the_board_binding_signatures_are_the_frozen_ones() {
     let _: fn(&Board) -> Option<UnusedMode> = Board::unused;
     let _: fn(&Board) -> bool = Board::has_identity;
     let _: fn(&Board, &Symbol) -> Option<Exact> = Board::sysclk_hz;
+    let _: fn(&Board) -> &FactBase = Board::fact_base;
 }
 
 #[test]

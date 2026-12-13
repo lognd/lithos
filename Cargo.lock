@@ -206,6 +206,7 @@ dependencies = [
  "regolith-num",
  "regolith-syntax",
  "regolith-tir",
+ "regolith-units",
 ]
 
 [[package]]
