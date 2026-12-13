@@ -9,12 +9,12 @@ use std::path::Path;
 
 use quartzite_corpus::{self as corpus, CaseKind};
 use quartzite_emit::{An3, VerifyDefect, verify_image};
-use quartzite_emu::run_image;
+use quartzite_emu::Emu;
 use quartzite_link::{Linked, Region, RegionTable};
 use quartzite_lir::{
-    AddressMap, Extent, ForeignCall, ForeignSym, LirRule, LirTrace, LirTy, LirUnit, LirValue,
-    RamMode, ScriptWorld, SectionKind, Symbol, VerifiedBuild, interpret, parse_unit, print_trace,
-    print_unit, verify_all,
+    AddressMap, Extent, ForeignCall, ForeignSym, Init, InterpRun, LirMemory, LirRule, LirTrace,
+    LirTy, LirUnit, LirValue, RamMode, ScriptWorld, SectionKind, Symbol, VerifiedBuild,
+    interpret_in, parse_unit, print_trace, print_unit, verify_all,
 };
 use quartzite_mc::{McTable, thumb};
 use quartzite_native::native_thumb;
@@ -199,7 +199,107 @@ fn world(case: &corpus::CaseToml, foreign: &[ForeignSym]) -> ScriptWorld {
             }
         })
         .collect();
-    ScriptWorld::new(loads, calls)
+    ScriptWorld::new(loads, calls).with_waits(case.waits)
+}
+
+/// One run of a case: the entry of an entry run (`None` for the first run) and its trace.
+type Run = (Option<Symbol>, LirTrace);
+
+/// The trace file of a case's runs (29.5.7): the first run, then `run @<entry>` and each entry run.
+fn print_runs(runs: &[Run]) -> String {
+    let mut o = String::new();
+    for (entry, t) in runs {
+        if let Some(e) = entry {
+            o.push_str("run @");
+            o.push_str(e.as_str());
+            o.push('\n');
+        }
+        o.push_str(&printed(t));
+    }
+    o
+}
+
+/// The function an `[[then]]` row enters: its `entry`, or the `addr` word at `vector` of the
+/// build's `vectors` item (29.5.7).
+fn then_entry(row: &corpus::ThenRow, units: &[LirUnit]) -> Symbol {
+    if let Some(e) = &row.entry {
+        return Symbol::new(e.as_str());
+    }
+    let k = usize::try_from(row.vector.expect("entry or vector")).expect("small");
+    let v = units
+        .iter()
+        .flat_map(|u| u.data.iter())
+        .find(|d| d.vectors)
+        .expect("corpus: a `vector` row and no `vectors` item");
+    match v.init.get(k) {
+        Some(Init::Addr { sym, offset: 0 }) => sym.clone(),
+        other => panic!("corpus: vector word {k} names no function: {other:?}"),
+    }
+}
+
+/// The world of one `[[then]]` run: its script and `waits`, no `[[foreign]]` (29.5.7).
+fn then_world(row: &corpus::ThenRow) -> ScriptWorld {
+    ScriptWorld::new(row.script.iter().map(|s| hex(s)).collect(), Vec::new()).with_waits(row.waits)
+}
+
+/// Every run of an `e2e` case on the interpreter (LI8, LI9).
+fn interp_runs(e: &E2e, vb: &VerifiedBuild<'_>, map: &AddressMap) -> Vec<Run> {
+    let mut mem = LirMemory::new(vb, map, ram(&e.case));
+    let entry = Symbol::new(e.case.entry.as_str());
+    let args = entry_args(&e.case, &e.units);
+    let run = InterpRun {
+        build: vb,
+        entry: &entry,
+        args: &args,
+        map,
+        ram: ram(&e.case),
+        step_limit: e.case.step_limit,
+    };
+    let first = interpret_in(&run, &mut mem, &mut world(&e.case, &e.foreign))
+        .unwrap_or_else(|err| panic!("e2e/{}: interpret: {err:?}", e.name));
+    let mut runs = vec![(None, first)];
+    for row in &e.case.then {
+        let at = then_entry(row, &e.units);
+        for _ in 0..row.times {
+            let r = InterpRun {
+                entry: &at,
+                args: &[],
+                ..run
+            };
+            let t = interpret_in(&r, &mut mem, &mut then_world(row))
+                .unwrap_or_else(|err| panic!("e2e/{}: interpret @{at}: {err:?}", e.name));
+            runs.push((Some(at.clone()), t));
+        }
+    }
+    runs
+}
+
+/// Every run of an `e2e` case on the emulator over the built image (LI5, LI9).
+fn emu_runs(e: &E2e, linked: &Linked) -> Vec<Run> {
+    let mut emu = Emu::new(&linked.image.elf, &linked.map)
+        .unwrap_or_else(|err| panic!("e2e/{}: emu: {err:?}", e.name));
+    let first = emu
+        .run_reset(&mut world(&e.case, &e.foreign), table())
+        .unwrap_or_else(|err| panic!("e2e/{}: emu reset run: {err:?}", e.name));
+    let mut runs = vec![(None, first)];
+    for row in &e.case.then {
+        let sym = then_entry(row, &e.units);
+        let at = match row.vector {
+            Some(k) => u64::from(emu.vector(k)),
+            None => *linked
+                .map
+                .symbols
+                .get(&sym)
+                .unwrap_or_else(|| panic!("e2e/{}: the link places no @{sym}", e.name)),
+        };
+        for _ in 0..row.times {
+            let t = emu
+                .run_entry(at, &mut then_world(row), table())
+                .unwrap_or_else(|err| panic!("e2e/{}: emu entry run @{sym}: {err:?}", e.name));
+            runs.push((Some(sym.clone()), t));
+        }
+    }
+    runs
 }
 
 fn region_table(r: &corpus::RegionsToml) -> RegionTable {
@@ -291,7 +391,8 @@ fn printed(t: &LirTrace) -> String {
 
 /// Row 20 (all three contracts; 29.5.7 `e2e` form): over every `e2e` case, the interpreter gives
 /// `trace.txt`; `build_units` (verify, backend, link, stage 9) succeeds; the emulator on the image
-/// from reset gives `trace.txt` (LI5); the RAM addresses of the link's address map equal `[map]`.
+/// from reset, and at each `[[then]]` entry (LI8, LI9), gives `trace.txt` (LI5); the RAM addresses of
+/// the link's address map equal `[map]`. A from-source case (`source.toml`) is no case here.
 #[test]
 fn a_hand_written_lir_build_becomes_a_verified_image() {
     for c in e2e_cases() {
@@ -302,20 +403,8 @@ fn a_hand_written_lir_build_becomes_a_verified_image() {
         let vb: VerifiedBuild<'_> = verify_all(&e.units, &e.foreign)
             .unwrap_or_else(|r| panic!("e2e/{}: verify_all refused: {r:?}", e.name));
         let map = address_map(&e.case);
-        let entry = Symbol::new(e.case.entry.as_str());
-        let args = entry_args(&e.case, &e.units);
-        let run = quartzite_lir::InterpRun {
-            build: &vb,
-            entry: &entry,
-            args: &args,
-            map: &map,
-            ram: ram(&e.case),
-            step_limit: e.case.step_limit,
-        };
-        let mut w = world(&e.case, &e.foreign);
-        let t = interpret(&run, &mut w)
-            .unwrap_or_else(|err| panic!("e2e/{}: interpret: {err:?}", e.name));
-        assert_eq!(printed(&t), want, "e2e/{}: interpreter trace", e.name);
+        let it = interp_runs(&e, &vb, &map);
+        assert_eq!(print_runs(&it), want, "e2e/{}: interpreter trace", e.name);
 
         // The build.
         let linked: Linked =
@@ -324,11 +413,15 @@ fn a_hand_written_lir_build_becomes_a_verified_image() {
         verify_image(&linked.image.elf, &linked.annotation, table())
             .unwrap_or_else(|d| panic!("e2e/{}: stage 9 refused the built image: {d:?}", e.name));
 
-        // LI5: the emulator, from reset, with the same script and the link's address map.
-        let mut w = world(&e.case, &e.foreign);
-        let et = run_image(&linked.image.elf, &linked.map, &mut w, table())
-            .unwrap_or_else(|err| panic!("e2e/{}: run_image: {err:?}", e.name));
-        assert_eq!(printed(&et), want, "e2e/{}: emulator trace (LI5)", e.name);
+        // LI5: the emulator, from reset and at each entry, with the same scripts and the link's
+        // address map.
+        let et = emu_runs(&e, &linked);
+        assert_eq!(
+            print_runs(&et),
+            want,
+            "e2e/{}: emulator trace (LI5)",
+            e.name
+        );
 
         // RAM addresses of the link equal `[map]`; code and load addresses are the backend's choice
         // (29.5.7: "the code addresses of [map] are used by the interpreter run only").

@@ -1,0 +1,5 @@
+access volatile load mem 0x48000410 32 0x00000001
+intrinsic wait
+access volatile load mem 0x48000410 32 0x00000002
+intrinsic wait
+end idle
