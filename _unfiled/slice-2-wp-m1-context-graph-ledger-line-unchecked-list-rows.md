@@ -1,0 +1,20 @@
++++
+id = "01M9QJG68D6DT0FZPQJ3GMZ890"
+title = "Slice 2 WP-M1: context graph, ledger line, unchecked list (rows 86 to 89)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-13T11:27:08Z"
+updated = "2026-12-13T11:27:08Z"
+idempotency_key = "slice2-wp-m1"
+labels = ["creates:crates/quartzite/quartzite-mid/tests/graph.rs"]
+scope = ["crates/quartzite/quartzite-mid/src/graph/**", "changelog.d/**", "crates/quartzite/quartzite-mid/tests/graph.rs"]
+
+[[acceptance]]
+text = "Given rows 86 to 89 of docs/notes/slice2_plan.md, when cargo test -p quartzite-mid --test graph runs, then the four tests pass"
+bound = false
++++
+
+WP-M1 of docs/notes/slice2_plan.md, rows 86 to 89.
