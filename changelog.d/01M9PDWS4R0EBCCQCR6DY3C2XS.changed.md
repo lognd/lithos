@@ -1,0 +1,1 @@
+Spec 14: machine-read crate-graph and crate-layers fences, regolith-elem, stage gates G0-G3 with an ordered plan, and the checkpoint 0 retrofit; rows in [docs/spec_review/DY3C2XS/ROWS.md](../docs/spec_review/DY3C2XS/ROWS.md).
