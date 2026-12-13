@@ -2,7 +2,8 @@
 id = "01M9PCFYJ5H616A63ZDFHZWYR5"
 title = "Q26410/Q26414/Q26415 dft cases use Rust-style array type, not [N]T"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
