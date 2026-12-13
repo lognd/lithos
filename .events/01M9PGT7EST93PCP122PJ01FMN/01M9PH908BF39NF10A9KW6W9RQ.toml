@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Spec gates (codes_lint, codes_index, link_check, ascii_check, keywords_check) pass and tools/grammar counts are no worse than the baseline", "docs/notes/open_questions.md lists every open owner question, ranked"]
+moved = []
+at = "2026-12-13T01:46:29Z"
+actor = "logandapp"
+rev = 1
