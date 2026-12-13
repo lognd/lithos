@@ -130,6 +130,16 @@ class Keywords(unittest.TestCase):
         self.assertIn('WARN tsv_class', out)
         self.assertEqual(out.count("ERROR tsv_duplicate"), 1, out)  # qzp shadow row is not a duplicate
 
+    def test_rows_body_kind_on_key_row(self):
+        ok = TSV.replace(row('cuprite', 'rate', 'C', 'key', 'rate one'),
+                         row('cuprite', 'rate', 'C', 'key', 'rate one', body='rows'))
+        rc, out = run('keywords_check.py', spec(tsv=ok), '--list')
+        self.assertNotIn('body_on_non_head', out)
+        bad = TSV.replace(row('cuprite', 'rate', 'C', 'key', 'rate one'),
+                          row('cuprite', 'rate', 'C', 'key', 'rate one', body='code'))
+        rc, out = run('keywords_check.py', spec(tsv=bad), '--list')
+        self.assertIn('WARN body_on_non_head', out)
+
 
 if __name__ == '__main__':
     unittest.main()

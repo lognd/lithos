@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50601_current_rating__project_power_role/
+schema = 1
+code = "C50601"
+slug = "current_rating"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:8"
+message_contains = ["u1", "run", "rating"]
+witness = { element = "u1.out", mode = "run" }
+[accept]
+allow = []

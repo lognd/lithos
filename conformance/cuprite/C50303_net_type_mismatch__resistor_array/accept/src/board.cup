@@ -1,0 +1,11 @@
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part d: fx_out;
+  part c: fx_in;
+  part rn1: fx_rn4;
+  no_connect { rn1.p2, rn1.p3, rn1.p4, rn1.p5, rn1.p6, rn1.p7 }
+  net tx: push_pull { d.o, rn1.p1 }
+  net rx_in: push_pull { rn1.p8, c.i }
+}
