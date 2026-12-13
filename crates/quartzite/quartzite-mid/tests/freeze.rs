@@ -2,6 +2,9 @@
 //! signature, as a function pointer, and the unchecked list of quartzite 29.5.5 (decision N14-Q252).
 //! It calls no stub, since every body is `todo!()`.
 
+// A frozen signature is written out whole; factoring it into aliases would hide the contract.
+#![allow(clippy::type_complexity)]
+
 use quartzite_front::{Board, Checked, FactDb};
 use quartzite_mid::{
     Context, Graph, Lowered, MidFailure, Taken, UNCHECKED_SLICE_2, context_graph, lower,

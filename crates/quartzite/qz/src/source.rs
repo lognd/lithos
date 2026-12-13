@@ -65,6 +65,7 @@ pub enum ProgramFailure {
 ///
 /// # Errors
 /// [`ProgramFailure::User`] for a placement the facts cannot carry.
+// frob:tests crates/quartzite/qz/tests/freeze.rs::the_seam_from_source_signatures_are_the_frozen_ones
 pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramFailure> {
     todo!("IC-QZ region_table")
 }
@@ -74,6 +75,7 @@ pub fn region_table(c: &Checked, facts: &FactDb) -> Result<RegionTable, ProgramF
 ///
 /// # Errors
 /// The first stage that fails, as a [`ProgramFailure`].
+// frob:tests crates/quartzite/qz/tests/freeze.rs::the_seam_from_source_signatures_are_the_frozen_ones
 pub fn build_program(
     input: &ProgramInput<'_>,
     backend: &dyn Backend,

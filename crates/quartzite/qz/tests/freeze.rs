@@ -1,6 +1,9 @@
 //! Freeze test of IC-QZ, the `qz` seam from source (lithos 14.4.2 item 1; decision N14-L412): the two
 //! signatures, as function pointers. It calls neither, since both bodies are `todo!()`.
 
+// A frozen signature is written out whole; factoring it into aliases would hide the contract.
+#![allow(clippy::type_complexity)]
+
 use quartzite_front::{Checked, FactDb};
 use quartzite_link::RegionTable;
 use quartzite_mc::McTable;

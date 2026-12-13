@@ -26,6 +26,7 @@ impl FactBase {
     ///
     /// # Errors
     /// The kernel carry codes (`R008xx`) of every carry that fails acceptance.
+    // frob:tests crates/regolith/regolith-tir/tests/freeze.rs::the_ic_tir_stub_signatures_are_the_frozen_ones
     pub fn load(
         carries: &[Carry],
         units: &UnitTable,
@@ -35,6 +36,7 @@ impl FactBase {
     }
 
     /// The accepted carries, in the order given to [`FactBase::load`].
+    // frob:tests crates/regolith/regolith-tir/tests/freeze.rs::the_ic_tir_stub_signatures_are_the_frozen_ones
     pub fn carries(&self) -> &[Carry] {
         todo!("IC-TIR FactBase::carries")
     }
@@ -59,6 +61,7 @@ pub struct Tir {
 
 impl Tir {
     /// The resolved `use` lines, in source order.
+    // frob:tests crates/regolith/regolith-tir/tests/freeze.rs::the_ic_tir_stub_signatures_are_the_frozen_ones
     pub fn uses(&self) -> &[Binding] {
         todo!("IC-TIR Tir::uses")
     }
@@ -68,6 +71,7 @@ impl Tir {
 ///
 /// # Errors
 /// `R26001 no_edge` to `R26007 carry_failed`, `R26101 case_space_unmapped`.
+// frob:tests crates/regolith/regolith-tir/tests/freeze.rs::the_ic_tir_stub_signatures_are_the_frozen_ones
 pub fn resolve_use(u: &UseHeader, facts: &FactBase) -> Result<Binding, Vec<Diagnostic>> {
     todo!("IC-TIR resolve_use")
 }
@@ -76,6 +80,7 @@ pub fn resolve_use(u: &UseHeader, facts: &FactBase) -> Result<Binding, Vec<Diagn
 ///
 /// # Errors
 /// The stage-2 kernel codes (`R20201 name_unresolved`, the `R25xxx` spine codes).
+// frob:tests crates/regolith/regolith-tir/tests/freeze.rs::the_ic_tir_stub_signatures_are_the_frozen_ones
 pub fn resolve_and_type(ast: &Ast, facts: &FactBase) -> Result<Tir, Vec<Diagnostic>> {
     todo!("IC-TIR resolve_and_type")
 }
