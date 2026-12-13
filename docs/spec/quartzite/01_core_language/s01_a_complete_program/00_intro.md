@@ -56,7 +56,7 @@ task thermo(imu: Sensor<auto>, t: shared degC<i8> +/- auto) {
 }
 
 interrupt fn on_rx(uart: Usart<Rx>, q: shared queue<u8, 64>) {
-    let r = uart.rxd.take() orelse return;                        // Rx!(Framing | Noise) (20.2: std layout, fields byte, lost)
+    let r = uart.rxd.take() orelse return;                        // Rx!(Framing | Noise): this USART's profile says ORE keeps_data (20.2: std layout, fields byte, lost)
     _ = r.lost;                                                   // must-use; console input, a lost keystroke is retyped
     lock q { q.push(r.byte) orelse q.push_overwrite(r.byte); }
 }
