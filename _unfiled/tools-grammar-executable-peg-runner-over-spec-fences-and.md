@@ -2,7 +2,8 @@
 id = "01M9PDSBD5PX3P7DDJ9QCF4TWP"
 title = "tools/grammar: executable PEG runner over spec fences and conformance corpus"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
