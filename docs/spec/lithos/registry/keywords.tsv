@@ -444,7 +444,7 @@ cuprite	testpoint	R	head	-	-	-	-	`testpoint <name>: Probe { net, class, side [, 
 cuprite	bringup	R	head	-	-	-	-	the bring-up plan block, `bringup { step x; .. }`: the ordered first-power checks of a board	guessable	bring_up|checkout|ladder	cuprite 7.3	v0	nameless
 cuprite	step	R	head	-	-	-	-	one check of the bring-up plan, `step <name> observe .. needs [..]`	guessable	rung	cuprite 7.3	v0	named
 cuprite	pcb_intent	R/C	head	-	-	rows	-	the `pcb_intent { .. }` block of layout intent rows (`net_class`, `length_group`, `hot_loop`, `return_path`), proved by `layout_check` (v0.5)	guessable		cuprite 7.3	v0.5	nameless
-cuprite	pcb_intent	R/C	clause	-	-	-	-	the `pcb_intent { .. }` block of layout intent rows (`net_class`, `length_group`, `hot_loop`, `return_path`), proved by `layout_check` (v0.5)	guessable		cuprite 7.3	v0.5	-
+cuprite	pcb_intent	R/C	clause	-	-	rows	-	the `pcb_intent { .. }` block of layout intent rows (`net_class`, `length_group`, `hot_loop`, `return_path`), proved by `layout_check` (v0.5)	guessable		cuprite 7.3	v0.5	-
 cuprite	net_class	R/C	head	-	-	-	-	layout intent row: a class of nets with trace width, via current and plane ampacity limits (v0.5)	guessable		cuprite 7.3	v0.5	named
 cuprite	net_class	R/C	clause	-	-	-	-	layout intent row: a class of nets with trace width, via current and plane ampacity limits (v0.5)	guessable		cuprite 7.3	v0.5	-
 cuprite	length_group	R/C	head	-	-	-	-	layout intent row: nets whose routed length stays under a bound (`length_group i2c1 { nets: [sda1, scl1], max: 100mm }`)	guessable		cuprite 7.3	v0.5	named
@@ -476,7 +476,7 @@ cuprite	stage	R/C	clause	-	-	-	-	`stage`: a compiler stage: one step of the chec
 cuprite	in_modes	R/C	head	-	-	-	-	`in_modes: [<modes>]` on a sense chain: the power modes it may be read in (default `drive` and `brake`)	guessable		cuprite 7.3	v0	named
 cuprite	in_modes	R/C	clause	-	-	-	-	`in_modes: [<modes>]` on a sense chain: the power modes it may be read in (default `drive` and `brake`)	guessable		cuprite 7.3	v0	-
 cuprite	cal	R/C	head	-	-	rows	-	`cal`: the driver calibration protocol of a sense chain (`cal { driver: auto at [boot] hold 100us; .. }`); not a quartzite `calibration` region and not an instrument's `cal` date (lithos 11.6)	guessable		cuprite 7.3	v0	nameless
-cuprite	cal	R/C	clause	-	-	-	-	`cal`: the driver calibration protocol of a sense chain (`cal { driver: auto at [boot] hold 100us; .. }`); not a quartzite `calibration` region and not an instrument's `cal` date (lithos 11.6)	guessable		cuprite 7.3	v0	-
+cuprite	cal	R/C	clause	-	-	rows	-	`cal`: the driver calibration protocol of a sense chain (`cal { driver: auto at [boot] hold 100us; .. }`); not a quartzite `calibration` region and not an instrument's `cal` date (lithos 11.6)	guessable		cuprite 7.3	v0	-
 cuprite	plant	R	head	-	-	-	-	the board's plant composing other products' dynamics by name (`side plant`)	guessable		cuprite 7.3	v0	named
 cuprite	hard_fault	R/C	clause	-	-	-	-	`Obligation@1` row: `require hard_fault: bridge_off within <t> ..`, the latest time every bridge turns off after a fault, on the routes CANON K37 reads	weak		cuprite 7.3	v0	-
 cuprite	heartbeat	R/C	clause	-	-	-	-	`Obligation@1` row: `require heartbeat: beats(board.<net>, interval: .., hold_off: ..)`, the supervision beat on a heartbeat net (CANON K37)	weak		cuprite 7.3	v0	-
@@ -558,7 +558,7 @@ cuprite	fault_safe	R/C/F/T	head	-	-	-	-	power mode `fault_safe`: the state the b
 cuprite	fault_safe	R/C/F/T	clause	power_mode	-	-	-	power mode `fault_safe`: the state the board enters on a hard fault	weak		cuprite 7.3	v0	-
 cuprite	fault_safe	R/C/F/T	key	-	-	-	-	power mode `fault_safe`: the state the board enters on a hard fault	weak		cuprite 7.3	v0	-
 cuprite	in_modes	R/C/F/T	key	-	-	-	-	`in_modes: [<modes>]` on a sense chain: the power modes it may be read in (default `drive` and `brake`)	weak		cuprite 7.3	v0	-
-cuprite	cal	R/C/F/T	key	-	-	-	-	`cal`: the driver calibration protocol of a sense chain (`cal { driver: auto at [boot] hold 100us; .. }`); not a quartzite `calibration` region and not an instrument's `cal` date (lithos 11.6)	weak		cuprite 7.3	v0	-
+cuprite	cal	R/C/F/T	key	-	-	rows	-	`cal`: the driver calibration protocol of a sense chain (`cal { driver: auto at [boot] hold 100us; .. }`); not a quartzite `calibration` region and not an instrument's `cal` date (lithos 11.6)	weak		cuprite 7.3	v0	-
 cuprite	interface	R/C/F/T	head	-	-	-	-	the galena `interface` carry a board reads (port IO standards) and the `interface O = [..]` observables of a plant	weak		cuprite 7.3	v0	named
 cuprite	interface	R/C/F/T	clause	-	-	-	-	the galena `interface` carry a board reads (port IO standards) and the `interface O = [..]` observables of a plant	weak		cuprite 7.3	v0	-
 cuprite	interface	R/C/F/T	key	-	-	-	-	the galena `interface` carry a board reads (port IO standards) and the `interface O = [..]` observables of a plant	weak		cuprite 7.3	v0	-
@@ -692,8 +692,8 @@ hematite	Blend	R/T	type	-	-	-	-	edge kind: a fillet radius band between two face
 hematite	Chamfer	R/T	type	-	-	-	-	edge kind: a chamfer leg length between two faces	guessable		hematite 13.1	v0	-
 hematite	Break	R/T	type	-	-	-	-	edge kind: a broken edge with a maximum size	guessable		hematite 13.1	v0	-
 hematite	Bend	R/T	type	-	-	-	-	edge kind: a sheet-metal bend between two faces (v0.5, `H52104 bend_below_min`)	guessable		hematite 13.1	v0	-
-hematite	body	F/C	key	-	-	-	-	`body`: a datum is the authored name of a plane, axis or point on a part, the identity of a feature	guessable		hematite 13.1	v0	-
-hematite	body	F/C	clause	-	-	-	-	`body`: a datum is the authored name of a plane, axis or point on a part, the identity of a feature	guessable		hematite 13.1	v0	-
+hematite	body	F/C	key	-	-	rows	-	`body`: a datum is the authored name of a plane, axis or point on a part, the identity of a feature	guessable		hematite 13.1	v0	-
+hematite	body	F/C	clause	-	-	rows	-	`body`: a datum is the authored name of a plane, axis or point on a part, the identity of a feature	guessable		hematite 13.1	v0	-
 hematite	on	F/C	key	-	-	-	-	`on: <plane>` in a primitive: the datum plane the primitive's base face lies on	guessable		hematite 13.1	v0	-
 hematite	on	F/C	clause	body:|part member	-	-	-	`on: <plane>` in a primitive: the datum plane the primitive's base face lies on	guessable		hematite 13.1	v0	-
 hematite	skeleton	F/C	key	-	-	-	-	the datums of one part and the relations between them; `on skeleton` places a body by those datums, not by free coordinates	guessable		hematite 13.1	v0	-
