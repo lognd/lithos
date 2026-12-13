@@ -19,6 +19,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 LINK_RE = re.compile(r'(?<!!)\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(\s*(<[^>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\s+"[^"]*")?\s*\)')
 IMG_RE = re.compile(r'!\[(?:[^\[\]])*\]\(\s*([^)\s]+)')
@@ -101,7 +104,7 @@ def links_in(text):
 def main(argv):
     """Run the relative link check; return the exit code."""
     if not argv or argv[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     root = os.path.abspath(argv[0])
     check_anchors = '--no-anchors' not in argv
@@ -126,13 +129,13 @@ def main(argv):
             if kind:
                 tot[kind] += 1
                 if show:
-                    print('%s:%d %s %s' % (L.rel(path, root), n, kind, target))
+                    LOG.info('%s:%d %s %s' % (L.rel(path, root), n, kind, target))
             else:
                 tot['ok'] += 1
-    print('links %d ok %d external %d missing_file %d missing_anchor %d escapes_root %d' % (
+    LOG.info('links %d ok %d external %d missing_file %d missing_anchor %d escapes_root %d' % (
         tot['links'], tot['ok'], tot['external'], tot['missing_file'], tot['missing_anchor'], tot['escapes_root']))
     fails = {k: tot[k] for k in ('missing_file', 'missing_anchor', 'escapes_root') if tot[k]}
-    print('SUMMARY %s' % json.dumps(fails, sort_keys=True))
+    LOG.info('SUMMARY %s' % json.dumps(fails, sort_keys=True))
     return 1 if fails else 0
 
 

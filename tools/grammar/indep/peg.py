@@ -141,27 +141,13 @@ class Grammar:
     # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_undefined_and_unreachable
     def refs(self, e, out):
         """Add the rule names referenced by expression e to out; return out."""
-        k = e[0]
-        if k == 'ref':
-            out.add(e[1])
-        elif k in ('seq', 'choice'):
-            for x in e[1]:
-                self.refs(x, out)
-        elif k in ('opt', 'star', 'plus', 'not', 'and', 'notrivia'):
-            self.refs(e[1], out)
+        out.update(_leaves(e, 'ref'))
         return out
 
     # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_undefined_table
     def tables_used(self, e, out):
         """Add the table names (`<T>`) used by expression e to out; return out."""
-        k = e[0]
-        if k == 'table':
-            out.add(e[1])
-        elif k in ('seq', 'choice'):
-            for x in e[1]:
-                self.tables_used(x, out)
-        elif k in ('opt', 'star', 'plus', 'not', 'and', 'notrivia'):
-            self.tables_used(e[1], out)
+        out.update(_leaves(e, 'table'))
         return out
 
     # frob:tests tools/grammar/indep/tests/test_peg.py::Closure.test_nullable_loop
@@ -280,15 +266,20 @@ class Grammar:
         return f
 
     def _regexes(self, e, out):
-        k = e[0]
-        if k == 're':
-            out.append(e[1])
-        elif k in ('seq', 'choice'):
-            for x in e[1]:
-                self._regexes(x, out)
-        elif k in ('opt', 'star', 'plus', 'not', 'and', 'notrivia'):
-            self._regexes(e[1], out)
+        out.extend(_leaves(e, 're'))
         return out
+
+
+def _leaves(e, kind):
+    """Payloads of the `kind` nodes of expression e, in source order."""
+    k = e[0]
+    if k == kind:
+        yield e[1]
+    elif k in ('seq', 'choice'):
+        for x in e[1]:
+            yield from _leaves(x, kind)
+    elif k in ('opt', 'star', 'plus', 'not', 'and', 'notrivia'):
+        yield from _leaves(e[1], kind)
 
 
 # frob:tests tools/grammar/indep/tests/test_peg.py::Loader.test_rules_continuations_comments

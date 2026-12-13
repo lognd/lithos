@@ -22,6 +22,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 ACTIVE_HEADER = ['| code and slug | meaning | tier | defining section | conformance case |', '|---|---|---|---|---|']
 
@@ -90,7 +93,7 @@ def case_status(conf, cases_cell):
 def main(argv):
     """Run the check, tsv or explain verb; return the exit code."""
     if len(argv) < 2 or argv[0] not in ('check', 'tsv', 'explain'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     verb, spec = argv[0], argv[1]
     path = os.path.join(spec, 'CODES.md')
@@ -98,33 +101,33 @@ def main(argv):
     if verb == 'check':
         lines = L.read_text(path).split('\n')
         new = render(lines, reg)
-        print('rows %d (active %d, retired %d); parse problems %d' % (
-            len(reg.active) + len(reg.retired), len(reg.active), len(reg.retired), len(reg.problems)), end='')
+        head = ('rows %d (active %d, retired %d); parse problems %d' % (
+            len(reg.active) + len(reg.retired), len(reg.active), len(reg.retired), len(reg.problems)))
         if new == lines and not reg.problems:
-            print('; regenerated index equals CODES.md')
-            print('SUMMARY {}')
+            LOG.info(head + '; regenerated index equals CODES.md')
+            LOG.info('SUMMARY {}')
             return 0
         diff = list(difflib.unified_diff(lines, new, 'CODES.md', 'regenerated', lineterm='', n=0))
         changed = sum(1 for d in diff if d.startswith('-') and not d.startswith('---'))
-        print('; regenerated index differs in %d lines' % changed)
+        LOG.info(head + '; regenerated index differs in %d lines' % changed)
         if '--diff' in argv:
             for d in diff:
-                print(d[:240])
-        print('SUMMARY {"index_differs": %d}' % changed)
+                LOG.info(d[:240])
+        LOG.info('SUMMARY {"index_differs": %d}' % changed)
         return 1
     if verb == 'explain':
         code = argv[2]
         if code in reg.active:
             r = reg.active[code]
-            print('%s %s (%s, %s): %s' % (code, r['slug'], r['section'], r['tier'], unesc(r['meaning'])))
-            print('defined in: %s' % link_targets(r['defining']))
-            print('case: %s' % ';'.join(L.case_paths(r['cases'])))
+            LOG.info('%s %s (%s, %s): %s' % (code, r['slug'], r['section'], r['tier'], unesc(r['meaning'])))
+            LOG.info('defined in: %s' % link_targets(r['defining']))
+            LOG.info('case: %s' % ';'.join(L.case_paths(r['cases'])))
             return 0
         if code in reg.retired:
             r = reg.retired[code]
-            print('%s %s: %s; %s' % (code, r['slug'], r['status'], unesc(r['note']).replace('`', '')))
+            LOG.info('%s %s: %s; %s' % (code, r['slug'], r['status'], unesc(r['note']).replace('`', '')))
             return 0
-        print('%s: not a registered number' % code)
+        LOG.info('%s: not a registered number' % code)
         return 1
     out = argv[2]
     conf = argv[argv.index('--conformance') + 1] if '--conformance' in argv else None
@@ -145,7 +148,7 @@ def main(argv):
         f.write('\t'.join(cols) + '\n')
         for row in rows:
             f.write('\t'.join(x.replace('\t', ' ') for x in row) + '\n')
-    print('wrote %s: %d rows' % (out, len(rows)))
+    LOG.info('wrote %s: %d rows' % (out, len(rows)))
     return 0
 
 

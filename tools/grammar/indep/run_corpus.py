@@ -20,6 +20,10 @@ import threading
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import peg  # noqa: E402
 import spec_inputs as si  # noqa: E402
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 GRAMMAR = 'docs/spec/lithos/03_syntax/grammar.ebnf.md'
 KEYWORDS = 'docs/spec/lithos/registry/keywords.tsv'
@@ -206,7 +210,7 @@ def main(argv):
     """CLI entry; see the module docstring."""
     args = list(argv[1:])
     if not args or args[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     root = os.path.abspath(args.pop(0))
     md_out = None
@@ -226,7 +230,7 @@ def main(argv):
         elif a == '--json-out':
             _STATE['json_out'] = args.pop(0)
         else:
-            print('unknown argument ' + a)
+            LOG.info('unknown argument ' + a)
             return 2
     _init(root)
     gf = grammar_findings(root, _STATE['g'])
@@ -254,17 +258,17 @@ def main(argv):
     summary['grammar_rules'] = len(_STATE['g'].rules)
     summary['grammar_findings'] = len(gf)
     for x in gf:
-        print('GRAMMAR %s' % ' '.join(str(y) for y in x))
+        LOG.info('GRAMMAR %s' % ' '.join(str(y) for y in x))
     if listing:
         for r in results:
             if r['verdict'] != 'pass':
-                print(fmt_row(r))
+                LOG.info(fmt_row(r))
     if md_out:
         write_md(md_out, gf, results, summary)
     if _STATE.get('json_out'):
         with open(_STATE['json_out'], 'w', encoding='utf-8') as fh:
             json.dump(dict(grammar=gf, results=results, summary=summary), fh, indent=0)
-    print('SUMMARY ' + json.dumps(dict(sorted(summary.items()))))
+    LOG.info('SUMMARY ' + json.dumps(dict(sorted(summary.items()))))
     bad = [r for r in results if r['verdict'] in ('refused', 'accepted', 'wrong_code', 'wrong_pos', 'crash')]
     return 1 if (bad or [x for x in gf if x[0] == 'closure']) else 0
 
