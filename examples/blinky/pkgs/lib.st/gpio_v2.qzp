@@ -1,0 +1,11 @@
+block: GPIO_V2;
+// fixture: conformance/quartzite/_fixtures/g4/gpio_v2.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 GPIO registers (MODER 2 bits per pin, 0b01 output, 0b11
+// analog; BSRR low half sets, high half resets). ~1GCJYXK: checked against RM0440 Rev 9 (st.com): verified.
+register MODER @ 0x00: u32 rw;   // verified 9.4.1: offset 0x00, MODEy [2y+1:2y], 00 input, 01 output, 10 AF, 11 analog
+register ODR @ 0x14: u32 rw;     // verified 9.4.6: offset 0x14, OD [15:0], [31:16] reserved
+register BSRR @ 0x18: u32 wo;    // verified 9.4.7: offset 0x18, BS [15:0] set, BR [31:16] reset, write-only
+sequence mode_output(p, bit) { steps { p.MODER = (p.MODER & ~(0b11 << (2 * bit))) | (0b01 << (2 * bit)); } }
+sequence mode_analog(p, bit) { steps { p.MODER = p.MODER | (0b11 << (2 * bit)); } }
+sequence set(p, bit) { steps { p.BSRR = 1 << bit; } }
+sequence clear(p, bit) { steps { p.BSRR = 1 << (bit + 16); } }
