@@ -1,8 +1,9 @@
 # First programs (G.0, front copy)
+Status: current
 
 Up: [00_front](README.md) | Prev: [How to read this document](how_to_read_this_document.md) | Next: [0. Goal, rules, key ideas](s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md)
 
-Status: current. Decision N14-M234. Four complete programs, the board each runs on, what a first build may leave out, an Arduino-to-quartzite table and a quick reference. Every construct is defined in the section cited beside it; nothing here adds a rule. The cost study of three blink shapes (what each takes from the part) stays in [Appendix G.0](../08_appendices/app_g_worked_examples.md).
+Decision N14-M234. Four complete programs, the board each runs on, what a first build may leave out, an Arduino-to-quartzite table and a quick reference. Every construct is defined in the section cited beside it; nothing here adds a rule. The cost study of three blink shapes (what each takes from the part) stays in [Appendix G.0](../08_appendices/app_g_worked_examples.md).
 
 ## What exists today
 

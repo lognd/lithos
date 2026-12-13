@@ -1,4 +1,5 @@
 # 6.0 A first design: blink on the kit board
+Status: current
 
 Up: [galena, chapter 6](README.md) | Prev: none | Next: [6.1 Thesis](6_1_thesis.md)
 

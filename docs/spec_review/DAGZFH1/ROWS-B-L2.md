@@ -1,4 +1,5 @@
 # ROWS-B-L2 (ticket ~DAGZFH1, package B-L2)
+Status: current
 
 For Wave C. Nothing here was merged into DECISIONS.md, CODES.md, CANON.md, GLOSSARY.md, keywords.tsv, 3.A,
 any CARDS.md, conformance/ or board_study/. No gate script ran. `tools/layer_lint.py`, `tools/ascii_check.py`
