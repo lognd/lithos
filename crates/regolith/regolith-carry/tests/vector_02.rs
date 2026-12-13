@@ -1,4 +1,4 @@
-//! `conformance/lithos/hash/vector_02_canonical.json`, body part: canonical_body and the K8 hash.
+//! `conformance/lithos/hash/vector_02_canonical.json`, body part: `canonical_body` and the K8 hash.
 
 mod common;
 
@@ -29,7 +29,9 @@ fn canonical_body_matches_the_vector_bytes() {
     let body = canonical_body(&c);
     assert_eq!(
         String::from_utf8(body).expect("utf8"),
-        v["body"]["canonical_body_utf8"].as_str().expect("utf8 field")
+        v["body"]["canonical_body_utf8"]
+            .as_str()
+            .expect("utf8 field")
     );
 }
 
@@ -39,7 +41,9 @@ fn hash_with_empty_computed_from_matches() {
     let c = parse_ok(&carry_text(&v));
     assert_eq!(
         hash(&c).to_prefixed(),
-        v["body"]["hash_empty_computed_from"].as_str().expect("hash")
+        v["body"]["hash_empty_computed_from"]
+            .as_str()
+            .expect("hash")
     );
 }
 
@@ -53,7 +57,10 @@ fn hash_with_two_unsorted_computed_from_matches() {
         .map(|x| x.as_str().expect("hex"))
         .collect();
     // ids sorted by bytes; the hashes in the opposite raw order, so the K8 sort is exercised.
-    let list = format!("computed_from: [a.x@sha256:{}, b.x@sha256:{}]", hs[0], hs[1]);
+    let list = format!(
+        "computed_from: [a.x@sha256:{}, b.x@sha256:{}]",
+        hs[0], hs[1]
+    );
     let text = carry_text(&v).replace("computed_from: []", &list);
     let c = parse_ok(&text);
     assert_eq!(

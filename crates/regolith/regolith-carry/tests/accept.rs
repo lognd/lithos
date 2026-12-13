@@ -3,7 +3,9 @@
 mod common;
 
 use common::{base_text, code_of, p, sealed};
-use regolith_carry::{KindRegistry, OperatorKey, check_platform_scope, check_signature, parse, print};
+use regolith_carry::{
+    KindRegistry, OperatorKey, check_platform_scope, check_signature, parse, print,
+};
 use regolith_diag::Registry;
 
 #[test]
@@ -15,7 +17,10 @@ fn the_base_fixture_is_accepted_and_round_trips() {
 
 #[test]
 fn r00801_format_version_unsupported() {
-    assert_eq!(code_of(&base_text().replacen("lart 1", "lart 2", 1)), "R00801");
+    assert_eq!(
+        code_of(&base_text().replacen("lart 1", "lart 2", 1)),
+        "R00801"
+    );
     assert_eq!(code_of(&base_text().replacen("lart 1\n", "", 1)), "R00801");
 }
 
@@ -34,7 +39,10 @@ fn r00802_header_order_invalid() {
         "R00802"
     );
     // missing a field the role uses
-    assert_eq!(code_of(&t.replace("posture: model_derived\n", "")), "R00802");
+    assert_eq!(
+        code_of(&t.replace("posture: model_derived\n", "")),
+        "R00802"
+    );
     // a field the role does not use: an intent carry with a producer
     let intent = t
         .replace("kind: Register@1", "kind: Plant@1")
@@ -54,15 +62,24 @@ fn r00802_header_order_invalid() {
 
 #[test]
 fn r00803_kind_unregistered() {
-    assert_eq!(code_of(&base_text().replace("Register@1", "Frobnicator@1")), "R00803");
-    assert_eq!(code_of(&base_text().replace("Register@1", "Register")), "R00803");
+    assert_eq!(
+        code_of(&base_text().replace("Register@1", "Frobnicator@1")),
+        "R00803"
+    );
+    assert_eq!(
+        code_of(&base_text().replace("Register@1", "Register")),
+        "R00803"
+    );
     assert!(KindRegistry::builtin().lookup("Nope@3").is_err());
 }
 
 #[test]
 fn r26002_registry_mismatch() {
     // a registered type at a schema version the registry does not hold
-    assert_eq!(code_of(&base_text().replace("Register@1", "Register@2")), "R26002");
+    assert_eq!(
+        code_of(&base_text().replace("Register@1", "Register@2")),
+        "R26002"
+    );
     // a role other than the registry's role
     let t = base_text().replace("kind: Register@1", "kind: Proof@1");
     assert_eq!(code_of(&t), "R26002");
@@ -73,33 +90,63 @@ fn r00804_record_order_invalid() {
     let t = base_text();
     // unsorted records
     assert_eq!(
-        code_of(&t.replace("gain: 1/3\nt_sample: 0.0000015s\n", "t_sample: 0.0000015s\ngain: 1/3\n")),
+        code_of(&t.replace(
+            "gain: 1/3\nt_sample: 0.0000015s\n",
+            "t_sample: 0.0000015s\ngain: 1/3\n"
+        )),
         "R00804"
     );
     // repeated record
-    assert_eq!(code_of(&t.replace("gain: 1/3\n", "gain: 1/3\ngain: 1/3\n")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("gain: 1/3\n", "gain: 1/3\ngain: 1/3\n")),
+        "R00804"
+    );
     // unsorted map
-    assert_eq!(code_of(&t.replace("{ hi: 1.2V, lo: 0V }", "{ lo: 0V, hi: 1.2V }")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("{ hi: 1.2V, lo: 0V }", "{ lo: 0V, hi: 1.2V }")),
+        "R00804"
+    );
     // non-canonical spacing
-    assert_eq!(code_of(&t.replace("{ hi: 1.2V, lo: 0V }", "{hi: 1.2V, lo: 0V}")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("{ hi: 1.2V, lo: 0V }", "{hi: 1.2V, lo: 0V}")),
+        "R00804"
+    );
     assert_eq!(code_of(&t.replace("gain: 1/3", "gain:  1/3")), "R00804");
     // sections out of order
     assert_eq!(
-        code_of(&t.replace("---request\ncorner: wc\n---values\n", "---values\n").replace("---notes", "---request\ncorner: wc\n---notes")),
+        code_of(
+            &t.replace("---request\ncorner: wc\n---values\n", "---values\n")
+                .replace("---notes", "---request\ncorner: wc\n---notes")
+        ),
         "R00804"
     );
     // CR line end, trailing space, TAB, blank line, no final LF
-    assert_eq!(code_of(&t.replace("gain: 1/3\n", "gain: 1/3\r\n")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("gain: 1/3\n", "gain: 1/3\r\n")),
+        "R00804"
+    );
     assert_eq!(code_of(&t.replace("gain: 1/3\n", "gain: 1/3 \n")), "R00804");
     assert_eq!(code_of(&t.replace("gain: 1/3\n", "gain:\t1/3\n")), "R00804");
-    assert_eq!(code_of(&t.replace("gain: 1/3\n", "gain: 1/3\n\n")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("gain: 1/3\n", "gain: 1/3\n\n")),
+        "R00804"
+    );
     assert_eq!(code_of(t.trim_end_matches('\n')), "R00804");
     // a string with a forbidden escape
-    assert_eq!(code_of(&t.replace("host: \"ci-7\"", "host: \"ci-7\"").replace("corner: wc", "corner: \"a\\qb\"")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("corner: wc", "corner: \"a\\qb\"")),
+        "R00804"
+    );
     // an empty section
-    assert_eq!(code_of(&t.replace("---request\ncorner: wc\n", "---request\n")), "R00804");
+    assert_eq!(
+        code_of(&t.replace("---request\ncorner: wc\n", "---request\n")),
+        "R00804"
+    );
     // a malformed hash field
-    assert_eq!(code_of(&t.replacen("request_hash: sha256:", "request_hash: sha256:ABC", 1)), "R00804");
+    assert_eq!(
+        code_of(&t.replacen("request_hash: sha256:", "request_hash: sha256:ABC", 1)),
+        "R00804"
+    );
 }
 
 #[test]
@@ -114,11 +161,23 @@ fn inline_body_over_64_kib_is_refused() {
 
 #[test]
 fn r00805_number_not_exact() {
-    for bad in ["0.50", "1/2", "5e-1", "01", "-0", "2/4", "1*pi", "1.5e3V", "0.10V", "1E3"] {
+    for bad in [
+        "0.50", "1/2", "5e-1", "01", "-0", "2/4", "1*pi", "1.5e3V", "0.10V", "1E3",
+    ] {
         let t = base_text().replace("gain: 1/3", &format!("gain: {bad}"));
         assert_eq!(code_of(&t), "R00805", "{bad}");
     }
-    for good in ["0.5", "-0.25", "1/12*pi^1", "100*pi^1[rad/s]", "83.8mA", "0..=1", "2026-03-02", "2026-03-02T10:00:00Z", "0x0f"] {
+    for good in [
+        "0.5",
+        "-0.25",
+        "1/12*pi^1",
+        "100*pi^1[rad/s]",
+        "83.8mA",
+        "0..=1",
+        "2026-03-02",
+        "2026-03-02T10:00:00Z",
+        "0x0f",
+    ] {
         let t = base_text().replace("gain: 1/3", &format!("gain: {good}"));
         assert_eq!(code_of(&t), "accepted", "{good}");
     }
@@ -128,7 +187,12 @@ fn r00805_number_not_exact() {
 fn r00806_enclosure_malformed() {
     let ok = base_text().replace("gain: 1/3", "gain: enclosure 3.22V..=3.366V");
     assert_eq!(code_of(&ok), "accepted");
-    for bad in ["enclosure 3.4V..=3.3V", "enclosure 3V..=4A", "enclosure 3V", "enclosure x..=y"] {
+    for bad in [
+        "enclosure 3.4V..=3.3V",
+        "enclosure 3V..=4A",
+        "enclosure 3V",
+        "enclosure x..=y",
+    ] {
         let t = base_text().replace("gain: 1/3", &format!("gain: {bad}"));
         assert_eq!(code_of(&t), "R00806", "{bad}");
     }
@@ -144,25 +208,40 @@ fn r00807_profile_version_unsupported() {
 
 #[test]
 fn r00808_producer_version_unpinned() {
-    for bad in ["quartzite", "quartzite ^0.1", "quartzite 0.1", "quartzite >=0.1.0", "quartzite 0.1.*"] {
+    for bad in [
+        "quartzite",
+        "quartzite ^0.1",
+        "quartzite 0.1",
+        "quartzite >=0.1.0",
+        "quartzite 0.1.*",
+    ] {
         let t = base_text().replace("producer: quartzite 0.1.0", &format!("producer: {bad}"));
         assert_eq!(code_of(&t), "R00808", "{bad}");
     }
     // a derived carry with no producer line at all
-    assert_eq!(code_of(&base_text().replace("producer: quartzite 0.1.0\n", "")), "R00808");
+    assert_eq!(
+        code_of(&base_text().replace("producer: quartzite 0.1.0\n", "")),
+        "R00808"
+    );
 }
 
 #[test]
 fn r00809_origin_fields_missing() {
     // adopted without adopted_from
-    assert_eq!(code_of(&base_text().replace("origin: derived", "origin: adopted")), "R00809");
+    assert_eq!(
+        code_of(&base_text().replace("origin: derived", "origin: adopted")),
+        "R00809"
+    );
     let adopted = base_text().replace(
         "origin: derived\n",
         "origin: adopted\nadopted_from: sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
     );
     assert_eq!(code_of(&adopted), "accepted");
     // rebound without rebound_from
-    assert_eq!(code_of(&base_text().replace("origin: derived", "origin: rebound")), "R00809");
+    assert_eq!(
+        code_of(&base_text().replace("origin: derived", "origin: rebound")),
+        "R00809"
+    );
     // measured without ---custody
     let measured = base_text()
         .replace("origin: derived", "origin: measured")
@@ -173,10 +252,16 @@ fn r00809_origin_fields_missing() {
         .replace("origin: derived", "origin: authored")
         .replace("producer: quartzite 0.1.0\n", "");
     assert_eq!(code_of(&authored), "R00809");
-    let authored_ok = authored.replace("gain: 1/3", "gain: { source: \"datasheet p3\", value: 1/3 }");
+    let authored_ok = authored.replace(
+        "gain: 1/3",
+        "gain: { source: \"datasheet p3\", value: 1/3 }",
+    );
     assert_eq!(code_of(&authored_ok), "accepted");
     // an unknown origin word
-    assert_eq!(code_of(&base_text().replace("origin: derived", "origin: guessed")), "R00809");
+    assert_eq!(
+        code_of(&base_text().replace("origin: derived", "origin: guessed")),
+        "R00809"
+    );
 }
 
 #[test]
@@ -185,7 +270,10 @@ fn r00811_status_invalid() {
         let t = base_text().replace("status: ok", &format!("status: {bad}"));
         assert_eq!(code_of(&t), "R00811", "{bad}");
     }
-    assert_eq!(code_of(&base_text().replace("status: ok", "status: failed")), "accepted");
+    assert_eq!(
+        code_of(&base_text().replace("status: ok", "status: failed")),
+        "accepted"
+    );
 }
 
 #[test]
@@ -244,21 +332,41 @@ fn r00810_signature_invalid() {
         true
     };
     check_signature(&c, &[key()], "2026-06-01", &spy).expect("spy");
-    assert!(String::from_utf8(seen.into_inner()).expect("utf8").contains("signature: @@LITHOS_SIG@@"));
-    let code = |r: Result<(), regolith_carry::AcceptError>| r.expect_err("refused").code().to_string();
+    assert!(
+        String::from_utf8(seen.into_inner())
+            .expect("utf8")
+            .contains("signature: @@LITHOS_SIG@@")
+    );
+    let code =
+        |r: Result<(), regolith_carry::AcceptError>| r.expect_err("refused").code().to_string();
     // unknown key
-    assert_eq!(code(check_signature(&c, &[], "2026-06-01", &verify)), "R00810");
+    assert_eq!(
+        code(check_signature(&c, &[], "2026-06-01", &verify)),
+        "R00810"
+    );
     // outside the window, at both ends
-    assert_eq!(code(check_signature(&c, &[key()], "2027-01-01", &verify)), "R00810");
-    assert_eq!(code(check_signature(&c, &[key()], "2025-12-31", &verify)), "R00810");
+    assert_eq!(
+        code(check_signature(&c, &[key()], "2027-01-01", &verify)),
+        "R00810"
+    );
+    assert_eq!(
+        code(check_signature(&c, &[key()], "2025-12-31", &verify)),
+        "R00810"
+    );
     assert!(check_signature(&c, &[key()], "2026-12-31", &verify).is_ok());
     // kind not listed
     let mut k = key();
     k.signs = vec!["fit".to_owned()];
-    assert_eq!(code(check_signature(&c, &[k], "2026-06-01", &verify)), "R00810");
+    assert_eq!(
+        code(check_signature(&c, &[k], "2026-06-01", &verify)),
+        "R00810"
+    );
     // bad signature
     let bad = |_: &OperatorKey, _: &[u8], _: &str| false;
-    assert_eq!(code(check_signature(&c, &[key()], "2026-06-01", &bad)), "R00810");
+    assert_eq!(
+        code(check_signature(&c, &[key()], "2026-06-01", &bad)),
+        "R00810"
+    );
 }
 
 #[test]

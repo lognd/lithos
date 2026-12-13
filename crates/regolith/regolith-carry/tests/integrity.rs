@@ -22,16 +22,20 @@ fn a_sealed_carry_is_intact() {
 
 #[test]
 fn a_hand_edited_value_is_refused() {
-    let t = sealed(&base_text()).replace("gain: 1/3", "gain: 1/4");
+    let t = sealed(&base_text()).replace("gain: 1/3", "gain: 0.25");
     let c = p(&t).expect("still well-formed");
     assert_eq!(integrity(&c), Integrity::HandEdited);
     let ds = read_check(&c, None, &Lock::default());
-    assert!(codes(&ds).contains(&"R26004".to_owned()), "{:?}", codes(&ds));
+    assert!(
+        codes(&ds).contains(&"R26004".to_owned()),
+        "{:?}",
+        codes(&ds)
+    );
 }
 
 #[test]
 fn an_edit_that_recomputes_self_hash_but_not_hash_is_refused() {
-    let t = sealed(&base_text()).replace("gain: 1/3", "gain: 1/4");
+    let t = sealed(&base_text()).replace("gain: 1/3", "gain: 0.25");
     let mut c = p(&t).expect("parses");
     let s = self_hash(&c);
     c.header_mut().set("self_hash", &s.to_prefixed());
@@ -49,8 +53,14 @@ fn an_edited_hash_field_is_refused() {
     let t = sealed(&base_text());
     let c = p(&t).expect("parses");
     let h = hash(&c).to_prefixed();
-    let forged = t.replace(&format!("hash: {h}"), &format!("hash: sha256:{}", "1".repeat(64)));
-    assert_eq!(integrity(&p(&forged).expect("parses")), Integrity::HandEdited);
+    let forged = t.replace(
+        &format!("hash: {h}"),
+        &format!("hash: sha256:{}", "1".repeat(64)),
+    );
+    assert_eq!(
+        integrity(&p(&forged).expect("parses")),
+        Integrity::HandEdited
+    );
 }
 
 #[test]
@@ -89,7 +99,10 @@ fn request_hash_matches_the_composite_vector() {
         &NumericEnv::new("exact-rational/dyadic256"),
         PROFILE_V1,
     );
-    assert_eq!(h.to_hex(), v["cases"]["request"]["hash"].as_str().expect("hash"));
+    assert_eq!(
+        h.to_hex(),
+        v["cases"]["request"]["hash"].as_str().expect("hash")
+    );
 }
 
 fn fresh_carry() -> (regolith_carry::Carry, Sha256) {
@@ -144,7 +157,10 @@ fn a_failed_carry_reports_r26007() {
         .expect("utf8")
         .replace("status: ok", "status: failed");
     let c = p(&sealed(&t)).expect("parses");
-    assert_eq!(codes(&read_check(&c, Some(rh), &Lock::default())), vec!["R26007"]);
+    assert_eq!(
+        codes(&read_check(&c, Some(rh), &Lock::default())),
+        vec!["R26007"]
+    );
 }
 
 #[test]
