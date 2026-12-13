@@ -33,7 +33,6 @@ A routine runs inside a build only if it passes the **U+T criterion**: its speci
 | `affine_slope_bits` | 64 (mantissa bits of a min-range slope) | affine nonlinear forms |
 | `elementary_work_bits` | the ladder 320, 512, 1024, 2048 (working mantissa bits tried in order) | elementary enclosures |
 | `rc_bound_rounding` | outward | fluorite RC bounds (CANON K72) |
-| `transition_re` | `2300..=4000` | fluorite regime check (CANON K72); a physical value kept here until it moves to a fluorite registry row with a source (proposed, decision N14-L285, needs Logan) |
 | `pade_order`, `theta_13` | 13, `537/100` | matrix exponential |
 
 **Elementary enclosures.** For an exact argument `x` (a rational, or a rational times `pi^k`)

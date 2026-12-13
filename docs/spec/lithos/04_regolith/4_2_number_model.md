@@ -26,7 +26,7 @@ In the example below, "exact" means the compiler keeps the value with no roundin
 
 ```quartzite
 const ts = 1ms;                       // exact 1/1000 s
-const w = 2 * pi * 50Hz;              // exact 100*pi rad/s, pi^1
+const w = (50Hz).to([rad/s]);         // exact 100*pi rad/s, pi^1 (2 * pi * 50Hz is 100*pi Hz: angle is a base, 4.3)
 const a = 15deg;                      // exact pi/12 rad
 const s = sin(a);                     // interval, not exact
 require gain_ok: k_amp == 3.3V / 4096count;   // legal: both sides exact

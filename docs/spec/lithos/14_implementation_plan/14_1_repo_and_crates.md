@@ -33,7 +33,7 @@ lithos/
   docs/spec/                 this text, the one normative copy; changed only through a decision row (DECISIONS.md)
   docs/spec/lithos/registry/ CANON, RENUMBER, the seeds units.tsv and keywords.tsv, the generated code_owner.tsv
   docs/notes/                working notes; not normative
-  design/                    lithos.arch.md (architecture graph, normative) and lithos.grmb (generated mirror, 14.7.6); grimble models (.grmb)
+  design/                    authored grimble models (.grmb: use cases, requirements, V-model, code model; 14.7.6, N14-L311)
   tools/                     python3 -I scripts: layer_lint.py, ic_lint.py, write_lint.py, trace_lint.py, cards.py,
                              codes_lint.py, codes_index.py, code_owner.py, conformance_lint.py, case_stub.py,
                              registry_gen.py, registry_fill.py, gen_decimal.py, arch_to_grmb.py, parity oracles

@@ -63,3 +63,5 @@ State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down 
 ### Tier
 
 v0: every type and law above, in quartzite std. Producers that compute gains (`lqr`, `lqe`, `invariant_set`) are the `feldspar-lti` pack, v0.5 (quartzite s34.0); in v0 gains are authored consts checked by the total certificates of 4.9.
+
+**Saturation face (decision N14-L342).** `SatFace` carries `applied: U`, the value the actuator took after its own limit; `u_applied` reads it, and the back-calculation term is `k_aw * (applied - u)`, so its sign is right when a stage after the controller saturates. `clamp` freezes the integrator in the saturating direction and needs no `sat` store mode on the same binding.

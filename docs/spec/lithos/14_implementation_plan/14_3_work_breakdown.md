@@ -70,7 +70,7 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 | T37 | `packages/std.*` | std data packages | IC-RECORDS-SCHEMA, IC-MAGNETITE | 0.1 (std.control, std.tables, std.policy.*), 0.2 rest | -- |
 | T38 | `feldspar-lti`, `feldspar-linalg`, `feldspar-sym` | quartzite producers | IC-PRODUCER, IC-CHECK, IC-SYM | 0.3 (sym later) | T11b, T12 |
 | T39 | `regolith-lsp` | IC-LSP, `<prod> lsp` | IC-CST, IC-TIR, IC-DIAG, IC-FRONTEND | 0.3 | T10 |
-| T40 | `design/lithos.arch.md`, `design/lithos.grmb`, `tools/arch_to_grmb.py`, `tools/trace_lint.py`, `tools/layer_lint.py`, `tools/ic_lint.py`, `tools/write_lint.py` | architecture graph, the repository lints | every IC | 0.1 | -- |
+| T40 | `design/*.grmb` (authored, N14-L311), `tools/trace_lint.py`, `tools/layer_lint.py`, `tools/ic_lint.py`, `tools/write_lint.py` | architecture graph, the repository lints | every IC | 0.1 | -- |
 | T41 | `test-only/lithos-sim-simavr` | AVR backend (CI only) | IC-COSIM | 0.1 (ci-avr) | T24 |
 | T42 | `.github/workflows/`, `deny.toml`, release scripts | the CI gates and release job | every task's tests | 0.1 | -- |
 | T43 | `examples/` (`bldc_esc`, `tour`, `blinky`), `conformance/lithos/slice_bldc/` | the slice and tour workspaces and their expected outputs | every product spec | 0.1 slice, 0.2 tour | -- |
@@ -277,9 +277,9 @@ A task with `--` in the last column needs no frozen shape; every other task star
 - Done when: diagnostics published over the LSP are identical to the `--format json` stream on every conformance case; caches are output-invisible (deleting them changes no published byte).
 
 ### T40 architecture graph (`design/`, `tools/arch_to_grmb.py`, `tools/trace_lint.py`, `tools/layer_lint.py`)
-- Consumes: every IC. Produces: `design/lithos.arch.md` (normative), `design/lithos.grmb` (generated mirror). Tier 0.1. Starts after: the column of 14.3.2.
+- Consumes: every IC. Produces: the authored `design/*.grmb` models (decision N14-L311). Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [14.7.6](14_7_licensing_and_docs.md#1476-frob-and-grimble); [14.2](14_2_dependency_dag_and_layers.md).
-- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/arch_to_grmb.py` regenerates the mirror byte-identically; `tools/layer_lint.py` reads the `crate-graph` fence of 14.2.2 by its stated format, enforces rules R-a, R-b, R-d, R-e, prints the `crate-layers` fence (`--print`) and compares a design model's crate nodes and edges with the fence (`--model`); `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
+- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/layer_lint.py` reads the `crate-graph` fence of 14.2.2 by its stated format, enforces rules R-a, R-b, R-d, R-e, prints the `crate-layers` fence (`--print`) and compares a design model's crate nodes and edges with the fence (`--model`); `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
 
 ### T41 AVR test harness (`test-only/lithos-sim-simavr`, GPL-3.0-or-later)
 - Consumes: IC-COSIM. Produces: the `ci-avr` backend. Never a release artifact. Starts after: the column of 14.3.2.

@@ -84,9 +84,10 @@
 | `Q34120 nmi_lockfree_too_wide` | lockfree object named by an nmi fn wider than one instruction or accessed by a multi-instruction RMW | error | 3 context graph | 41.2, 41.5 | row |
 | `Q34121 cross_profile_lock_protocol` | lock or hold of a shared object declared in a module of the other profile, firmware MSRP against the kernel class rule | error | 3 context graph | 21.1, 41.4 | row |
 | `Q34122 fnptr_called_outside_inside_list` | call through a function-pointer type from a context class its inside list, written or defaulted, does not contain | error | 3 context graph | 41.3 | row |
-| `Q34123 error_dropped_on_return` | bare `orelse return` or `orelse {}` over `T!E` or `?T!E` in a periodic or interrupt context drops the error uncounted | error | 3 context graph | 23.1 | row |
+| `Q34123 error_dropped_on_return` | `orelse {}` over `T!E` or `?T!E` in a periodic or interrupt context drops the error and keeps running; a written `orelse return` is accepted (decision N14-Q176) | error | 3 context graph | 23.1 | row |
 | `Q34124 hold_without_recovery` | `hold` on a bus whose driver has no `recovery` clause | error | 3 context graph | 12.3 | row |
 | `Q34125 fifo_on_prioritised_bus` | plain FIFO queue in front of a prioritised bus (CAN arbitration) instead of a keyed `queue .. by` | error | 3 context graph | 12.3 | row |
+| `Q34134 shared_rmw_split` | `x.write(e)` with `e` data-dependent on `x.read()` in one release, outside one `lock x`, while another context writes `x`: an update can be lost between the two locks; write `lock x { x = f(x); }` (decision N14-Q174) | error | 3 context graph | 21.1 | row |
 | `Q34201 await_lost_wake` | flag checked then its pulse awaited (lost wake) | error | 3 context graph | 21.1 | row |
 | `Q34202 settle_gated_reader_reenable` | on e reader gated by a settle whose source the reader must re-enable | error | 3 context graph | 12.3 | row |
 | `Q34203 loop_unbounded_in_budgeted` | unbounded loop in a budgeted context | error | 3 context graph | 21.3 | row |
@@ -176,6 +177,7 @@
 | `Q34504 deadline_exceeds_period` | written deadline longer than the period or inter-arrival | error | 3 context graph | 20.1, 21.3 | row |
 | `Q34505 timing_supervisor_not_converge` | restart supervisor row does not converge | error | 3 context graph | 21.3, 23.3 | row |
 | `Q34506 rta_deferred_release_lag_exceeds_d` | deferred release (past an async settle) with D < R + L: lag exceeds the deadline | error | 3 context graph | 12.3 | row |
+| `Q34511 ring_hold_exceeds_half_period` | a held DMA ring half: the holder's `R + J` is not below the half period minus the position jitter, or the slice is live across a wait, so the engine can overwrite it (decision N14-Q173) | error | 3 context graph | 19 | row |
 | `Q34601 timing_lock_body_unbounded` | lock body without a bound under a non-static posture | error | 3 context graph | 21.1, 21.3 | row |
 | `Q34602 timing_hold_within_missing` | user hold without within d under a non-static posture | error | 3 context graph | 21.1 | row |
 | `Q34603 timing_background_hold_budget_missing` | background hold without budget | error | 3 context graph | 21.1 | row |
