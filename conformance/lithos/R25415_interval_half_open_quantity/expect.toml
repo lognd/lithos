@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25415_interval_half_open_quantity/
+schema = 1
+code = "R25415"
+slug = "interval_half_open_quantity"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:27"
+message_contains = ["..="]
+witness = {}
+[accept]
+allow = []

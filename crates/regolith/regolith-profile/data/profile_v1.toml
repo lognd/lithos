@@ -1,0 +1,18 @@
+# Numeric profile v1 constants (lithos 4.7, Profile v1 constants). Every pinned parameter of the
+# profile lives here; changing any value is a new PROFILE string (CANON K72). Exact values are CN
+# strings (CANON K8), never TOML floats.
+profile = "regolith-profile 1"
+
+dyadic_precision_bits = 256
+krawczyk_iterations = 16
+interval_solve_precondition = "inverse_midpoint"
+op_point_split = 64
+colebrook_split = 64
+narrowing_passes = 2
+lower_edge_combos_max = 8
+affine_slope_bits = 64
+elementary_work_bits = [320, 512, 1024, 2048]
+rc_bound_rounding = "outward"
+transition_re = ["2300", "4000"]
+pade_order = 13
+theta_13 = "5.37"  # 537/100 in CN

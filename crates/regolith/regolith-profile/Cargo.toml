@@ -10,3 +10,8 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-num = { path = "../regolith-num" }
+regolith-uncertain = { path = "../regolith-uncertain" }
+toml = { workspace = true }

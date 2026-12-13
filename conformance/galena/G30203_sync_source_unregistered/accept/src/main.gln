@@ -1,0 +1,6 @@
+module m(a: bool, b: bool, y: out bool at cap) on sys {
+    let y_c = ff_sync#(stages: 2, dst: cap)(ab, init: false, reset: dst);
+    y = y_c;
+    state ab: bool = false;
+    ab = a and b;
+}
