@@ -1,0 +1,32 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-13T14:42:27Z"
+digest = "e8e3fb1500b67864a5892544451e1f86ed11dc0794c20f51e0dddf5d00b48e10"
+exit_code = 0
+head = "3a6c4ddf7a4188fc2c606d5f08529fbfe28729f1"
+inline = '''
+
+running 8 tests
+test the_baseline_without_a_cache_entry_is_q34401 ... ok
+test a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic ... ok
+test the_region_table_offers_the_stack_region_whole ... ok
+test the_baseline_program_builds_to_a_verified_image ... ok
+test blinky_trace_equals_the_accepted_trace ... ok
+test blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending ... ok
+test blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger ... ok
+test blinky_builds_to_a_verified_image ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+     Running tests\source.rs (~\Projects\Personal\lithos\target\debug\deps\source-2a30e5ab3af3c880.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p qz --test source"
+size = 873
+status = "measured"
+at = "2026-12-13T14:42:27Z"
+actor = "logandapp"
+rev = 1
