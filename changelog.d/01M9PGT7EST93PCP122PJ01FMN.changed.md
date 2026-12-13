@@ -1,1 +1,1 @@
-Spec registry: r2 rows N14-L263..L307, N14-C77..C85, N14-M216..M221, N14-H48..H49, N14-F55..F56, N14-Q170 appended (open and awaiting-confirmation statuses marked); open owner questions ranked in docs/notes/open_questions.md.
+Spec registry: r2 rows N14-L263..L307, N14-C77..C93, N14-M216..M221, N14-H48..H49, N14-F55..F56, N14-Q170 appended (open and awaiting-confirmation statuses marked); open owner questions ranked in docs/notes/open_questions.md.

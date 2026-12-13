@@ -5,10 +5,9 @@ Status: current
 Every question the r2 review tickets left for Logan, deduplicated, each with one recommendation,
 ranked by what it blocks: A blocks Rust work now (kernel crates, checkpoint 0 retrofit), B blocks
 spec closure of a product or its corpus, C blocks onboarding examples only. Sources:
-`docs/spec_review/{AP08JPE,J970NWZ,V2PMYQM,DY3C2XS,2GJAT8A,XH6SC52,5E5KJS4,QCF4TWP}/`. A row id
+`docs/spec_review/{AP08JPE,J970NWZ,V2PMYQM,DY3C2XS,2GJAT8A,XH6SC52,5E5KJS4,PHFFRPS,QCF4TWP}/`. A row id
 `N14-...` is in [DECISIONS.md](../spec/DECISIONS.md) with status "Open" or "Applied, awaiting
-confirmation"; the rest have no row yet. The cuprite r2 audit (~PHFFRPS) has not landed and is not
-included. Up: [agent brief](agent_brief.md).
+confirmation"; the rest have no row yet. Up: [agent brief](agent_brief.md).
 
 ## A. Blocks Rust work now
 
@@ -68,6 +67,11 @@ included. Up: [agent brief](agent_brief.md).
 | B26 | Member source set: which files `lithos check` compiles | lithos 10.2, 1.7 | Every file with the product's extension under the member, outside `derived/` and `.lithos/`; several items per member | Q-AP-12 |
 | B27 | Project-proto face named like a keyword (`source`); cross-file visibility of a project `proto` | cuprite 7.6 | A face name is a NAME (keyword refused); a project proto is visible workspace-wide through `use` | 5E5KJS4 follow-ups |
 | B28 | Two unrelated boards named `sensor_board` | cuprite 7.19, lithos 11.2 | Rename the 7.19 board `imu_board` | Q-AP-13 |
+| B29 | Regulator input current on the input rail budget (cascaded `i_draw`) in v0 (N14-C90, applied, awaiting confirmation) vs v0.5 (N14-C76) | cuprite 7.11, 7.21, case `C50601_current_rating__regulator_cascade` | Confirm v0: 7.10 already defines the input current; a cascaded LDO overload passes otherwise | PHFFRPS vet S1-5 |
+| B30 | Pin-pair voltage limit spelling `vgs: { pins: (g, s), .. }` (N14-C87, awaiting confirmation) vs key `v(g, s)` | cuprite 7.3 facet grammar, `lib.fx` fixtures | Keep `pins: (a, b)`: a record key, no new key grammar | PHFFRPS vet S1-2 (c) |
+| B31 | Split `C50101 unconnected_pin` note `internal_node_split` into a new `C50103 internal_node_split` | CODES, one case rename | Split it: a short read as "unconnected" misleads | PHFFRPS proposals |
+| B32 | I2C bus speed mode field (`i2c: { <periph>: { mode: .sm \| .fm \| .fm_plus } }`); the fixtures already write an undefined spelling | cuprite E10 rise-time limit, `lib.fx` fixtures | Adopt the field on the controller; absent it `unproved: missing_fact <bus>.mode` | PHFFRPS vet S2-2 |
+| B33 | Eleven unchecked rules listed in 7.21 "Not checked in v0": `off` rail back-feed (S2-5), outputs below POR (S2-10), hot-plug overshoot (S2-11), current sharing (S2-13), decoupling presence (S2-15), E12 ground derivation (S3-3), `esd` level (S3-4), `unused: analog` (S3-5), converter duty and headroom (S3-6), supervisor threshold (S3-7), `Cdv/dt` and reverse recovery (S3-10); also S2-12 v0 `C50602 power_rating`, S2-14 H14 ESR term, S2-16 transition energy, S2-7 filter charge sharing | cuprite soundness at v0 | Take S2-15, S2-11 and S3-6 into v0 (cheap, common board faults); leave the rest in 7.21 with their interims | PHFFRPS proposals |
 
 ## C. Blocks onboarding examples only
 
@@ -83,4 +87,17 @@ included. Up: [agent brief](agent_brief.md).
 - J970NWZ: lithos 3.7 notes (N6, N9), galena corpus (G30204 card, `esc_f_bus` fixture, a refuse case), F1 `f_sck_max` re-derivation.
 - 2GJAT8A: crate changes for N14-L282..L296 and the corpus vector copies under `conformance/lithos/`.
 - XH6SC52: gap1 D4, D5 fixtures, D18 `rot3` example, gap2 D6 cards, D9, D10 preludes.
+- PHFFRPS: lithos 10.1 First errors rows for six cuprite codes, lithos 1.7 starter files, `docs/spec/README.md` says `handoff/`, a second complete board.
 - 5E5KJS4: quartzite startup config of `as <row> pull(..)`; board_study re-checks of nine boards.
+
+## Id collisions and contradictions resolved when the rows were appended (~PJ01FMN)
+
+1. Three tickets asked for "the next free N14-L": AP08JPE `P-AP-1..19` -> N14-L263..L281, 2GJAT8A `2GJAT8A-1..16` -> N14-L282..L297, DY3C2XS `DY3-1..9` -> N14-L298..L306; N14-L307 records the ~QCF4TWP grammar import. Spec cites of `2GJAT8A-<n>` were replaced. 5E5KJS4 N14-C77..C85 and PHFFRPS N14-C86..C93 kept their ids (no overlap). J970NWZ (N14-M216..M221, H48, H49, F55, F56) and V2PMYQM (N14-Q170) had no collision.
+2. 2GJAT8A F4 (`regolith_num::elem`) vs DY3-5 (crate `regolith-elem`): DY3-5 recorded (14 wins on crate boundaries), awaiting confirmation (A1); 4.7 `profile_v1.toml` path follows it.
+3. 2GJAT8A H6, H7 flat paths `crates/regolith-<x>/` vs DY3-6 `crates/<area>/<crate>/` (the tree): paths in 4.1, 4.3, 4.7, 4.8, 14.3, 14.4 rewritten to the tree.
+4. N14-L225 and P-AP-1 ("checker not delivered") vs ~QCF4TWP (imported, runs): N14-L307; grammar.ebnf.md status sentence updated.
+5. V2PMYQM item 1 vs 33.3; N14-C90 vs N14-C76 (v0.5): both rows annotated "awaiting confirmation" (B1, B29).
+6. DY3-9 (authored models) vs ~B124YDD (generator reads 14.2): open, N14-L306 (A4). The `DY3-9` cite in `design/model.grmb` and `tools/arch_to_grmb.py` (leased by ~PB0CAZW) still reads `DY3-9`: change it to N14-L306 there.
+7. Q-AP-1 vs N14-L226 (corpus uses `loop`, `derived` as names): N14-L226 annotated, open (A5).
+8. Amendments annotated on the amended rows: N14-C62, C65, C69, C70 (by C80, C79, C83, C81), N14-M195 (by L279), N14-L211, L219, U-D35, U-D36, U-D37 (by L298, L303, L304), IP-11 (adds `regolith-carry` per N14-L213).
+9. Duplicates merged here: V2PMYQM S2-4 = XH6SC52 gap2 D4 (B6); V2PMYQM S3-6 = gap2 D2 (B7); 2GJAT8A F5 with V2PMYQM newbie 3, 4 (B23); Q-AP-14 with 2GJAT8A F12 (A12); Q-AP N1, J970NWZ P13, V2PMYQM newbie 9 (C1).

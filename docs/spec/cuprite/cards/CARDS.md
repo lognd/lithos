@@ -8847,9 +8847,9 @@ board t rev a {
 }
 ```
 
-### Board-study re-check cases (decisions N14-C77..C85, proposed)
+### Board-study re-check cases (decisions N14-C77..C85)
 
-Cases of the nine findings of the board-study correction pass (`board_study/SUMMARY.md`, ticket ~5E5KJS4); the decision ids are provisional until the rows land. The fixture facets they add (`fx_buck_async`, `fx_diode_cc`, `fx_rn4`, `fx_nfet_ls`, `fx_mcu_uart`) are at the end of the fixture block above.
+Cases of the nine findings of the board-study correction pass (`board_study/SUMMARY.md`, ticket ~5E5KJS4); the decision ids N14-C77..C85 are registered in DECISIONS.md. The fixture facets they add (`fx_buck_async`, `fx_diode_cc`, `fx_rn4`, `fx_nfet_ls`, `fx_mcu_uart`) are at the end of the fixture block above.
 
 ### C50401 rail_source, catch diode on the switch node (cuprite)
 
