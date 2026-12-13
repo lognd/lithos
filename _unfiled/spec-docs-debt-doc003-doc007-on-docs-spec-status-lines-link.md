@@ -7,8 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-12T22:38:33Z"
-updated = "2026-12-12T22:38:33Z"
+updated = "2026-12-13T14:17:18Z"
 scope = ["docs/spec/**"]
+
+[[links]]
+kind = "supersedes"
+target = "01M9P3MQSFK3G80PRW3V69TR2Y"
 
 [[acceptance]]
 text = "Given docs/spec pages without Status or unreachable, when fixed or excluded by rule, then the baseline tables are pruned"
