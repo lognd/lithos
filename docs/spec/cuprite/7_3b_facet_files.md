@@ -231,7 +231,32 @@ The A6 and B6 contacts are two positions, joined only on the board: the role map
 
 ## What ships
 
-No part library ships. The facets that this specification's examples and the conformance cases cite ship as fixture packages in the conformance tree (`conformance/cuprite/_fixtures/pkgs/`): `lib.generic` (the LED, header and mounting hole of 7.19 and the 12 AWG cable of 7.2), `lib.example` (the regulator above, the FET, gate driver, four-terminal shunt, bus capacitor, motor, input and encoder headers, brake resistor, reverse block (its `out` a `power_out` pin with no `v`, its pass path a `models.pass` row, 7.10) and clock supervisor of `esc_a` and `esc_f`), and the real parts the examples place (`lib.st`, `lib.ti`, `lib.bosch`, `lib.jst`, `lib.tag_connect`, `lib.amass`, `lib.belden`, `lib.molex`), each row with `source`, each fixture part with a document file in the package and a review record. A workspace uses them by path dependency. They are the example set, written to show the form and to run the cases; a team authors the facets of its own bill of materials, and no other facet ships. `generic.<class>` specs ([7.3](7_3_board_model.md#quantities-and-tolerance)) stand in for any part not yet chosen. Importers are v0.5 ([7.21](7_21_v0_cut_and_tiers.md)): `cup import kicad <file>` writes a board skeleton and one facet stub per MPN, and `cup facet new --from kicad_sym:<library>:<symbol>` writes one stub, each with pins and pads filled, every number absent and every row over it graded `sketch`.
+No part library ships. The facets that this specification's examples and the conformance cases cite ship as fixture packages in the conformance tree (`conformance/cuprite/_fixtures/pkgs/`): `lib.generic` (the LED, header and mounting hole of 7.19 and the 12 AWG cable of 7.2), `lib.example` (the regulator above, the FET, gate driver, four-terminal shunt, bus capacitor, motor, input and encoder headers, brake resistor, reverse block (its `out` a `power_out` pin with no `v`, its pass path a `models.pass` row, 7.10) and clock supervisor of `esc_a` and `esc_f`), and the real parts the examples place (`lib.st`, `lib.ti`, `lib.bosch`, `lib.jst`, `lib.tag_connect`, `lib.amass`, `lib.belden`, `lib.molex`), each row with `source`, each fixture part with a document file in the package and a review record. A workspace uses them by path dependency. They are the example set, written to show the form and to run the cases; a team authors the facets of its own bill of materials. The only other facets that ship are those of the kit board packages below. `generic.<class>` specs ([7.3](7_3_board_model.md#quantities-and-tolerance)) stand in for any part not yet chosen. Importers are v0.5 ([7.21](7_21_v0_cut_and_tiers.md)): `cup import kicad <file>` writes a board skeleton and one facet stub per MPN, and `cup facet new --from kicad_sym:<library>:<symbol>` writes one stub, each with pins and pads filled, every number absent and every row over it graded `sketch`.
+
+**Kit board packages (decision N14-C105).** Each galena kit ships one cuprite board package per conformance board (galena 6.15): `cuprite:kit.lattice.ecp5_evn@1` (the Lattice ECP5 evaluation board) and `cuprite:kit.lattice.ice40up_brk@1` (the Lattice iCE40 UltraPlus breakout board). They are first-party fixtures like the `lib.*` packages: a complete `board` source with its facets, each row with `source` (the board's user guide and schematic, the FPGA data sheet), kept under `conformance/cuprite/_fixtures/pkgs/kit.lattice.<board>/` and published with the kit release, so `use cuprite:kit.lattice.ecp5_evn@1.board_netlist as board;` resolves with no authored board. They are not a part library: a design on any other board authors a board (a stub board, [7.2](7_2_system_scope.md)) and the FPGA facet with it. Neither package is written yet; the names below are the contract its source and galena's examples keep.
+
+| Name | Kind | Both boards | Read by |
+|---|---|---|---|
+| `fpga` | part | the FPGA, facet class `ic` with `pins`, `rail_groups`, `power_states`, `io_banks` and the pad timing rows `io.t_co`, `io.t_su`, `io.t_h` | galena kit (part family, balls), E5, E11 |
+| `osc` | net, clock role | the board oscillator's output, with the oscillator part's `freq` band (12 MHz on `ice40up_brk`) | galena 6.7 (`from board.osc`) |
+| `btn_rst` | net | the reset button, active level stated by its pull | galena 6.7 reset source |
+| `led0` .. `led<n-1>` | nets | one per user LED, each with its series resistor and LED part | `fpga_if` members |
+| `btn0` .. `btn<n-1>` | nets | one per user button or DIP position (`ecp5_evn` only) | `fpga_if` members |
+| `uart_tx`, `uart_rx` | nets | the USB bridge's UART pair, named from the FPGA's side (`ecp5_evn` only) | `fpga_if` members |
+| `j<n>` | connector | each expansion header, its positions members of nets `j<n>_<position>` | `fpga_if` members |
+| `vccio<bank>` | rail | one per IO bank supply as the board's jumpers leave it by default | E11 |
+
+The facet section `io_banks` is what the IO-standard half of E11 reads ([7.5](7_5_erc_obligations.md), v0, decision N14-C104): one entry per IO bank with `pins` (the balls of the bank), `vccio` (its `power_in` supply pins) and `standards` (per IO standard the legal VCCIO band for `out` and for `in`, each with `source`):
+
+```cuprite
+io_banks: {
+  b6: { pins: [c1, c2, d1], vccio: [vccio6],
+        standards: { LVCMOS33: { out: 3.135V..=3.465V, in: 3.135V..=3.465V },
+                     LVCMOS18: { out: 1.71V..=1.89V,   in: 1.71V..=1.89V } } source "FPGA family data sheet, sysI/O recommended operating conditions" },
+}
+```
+
+The bands above show the form and are not copied from a data sheet; the package rows carry the vendor's numbers. A user-authored FPGA facet states the same section, else every bound port with an `io_standard` is `unproved: missing_fact <part>.io_banks`.
 
 **Drive type and drive model (decision N14-C102).** `drive` on a pin is the driver type only (`drive: push_pull`). The PWL output model of a pin is the key `drive_pwl` (`pins.<p>.drive_pwl: pwl(..)`); where 7.5 and the decisions N14-C92 and N14-C93 say "a `drive` model" they mean this row. The BLDC fixture facets (`drv8323rs`, `fet_40v_2m5`, `stm32g4`, `drv8323rh`, `drv8323`, `fet_40v_onepoint`) are not printed yet; printing them here, with the numbers 7.19 and lithos 14.5.5 constrain, is open spec work that blocks the BLDC cases.
 
