@@ -1,0 +1,21 @@
+proto Tap {
+  electrical {
+    faces: [supply, sink],
+    roles: { vout: { kind: power, from: supply }, gnd: { kind: ground } },
+  }
+}
+
+board t rev a {
+  ambient { temp: -20degC..=60degC source "case fixture" }
+  derating: none;
+  power_mode run;
+  part u1: fx_reg150;
+  port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port tap: Tap.supply { i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+  ground gnd { j1.gnd, u1.gnd, tap.gnd }
+  rail vbat from j1.vin { u1.in }
+  rail v3v3 from u1.out { tap.vout }
+  testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
+  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}

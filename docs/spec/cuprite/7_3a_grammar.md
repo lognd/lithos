@@ -8,7 +8,7 @@ This section is the cuprite delta over the shared grammar ([lithos 3, consolidat
 
 ```
 cup_file      := (use_decl | proto_decl | board_decl | module_decl | harness_decl | system_decl | test_decl)*      // file extension .cup
-proto_decl    := "proto" type_ident "{" "electrical" record "}"      // record keys faces, roles, optional: 7.6 Shipped protos (decisions N14-C41, N14-C61)
+proto_decl    := "proto" type_ident "{" "electrical" record "}"      // record keys faces, roles, optional, cross: 7.6 Shipped protos (decisions N14-C41, N14-C61, N14-C83, N14-C84)
 cupp_file     := facet_decl*                                                                          // file extension .cupp, 7.3b
 ```
 
@@ -78,13 +78,13 @@ pos           := digits | ident                              // a position name 
 net_decl      := "net" ident ":" net_type ["edge" band] ["arbitrated_by" (subject_ref | ident)] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // an empty body only when `series` lines place every pin (v0.5); edge: the required edge rate, documentation (7.3); arbitrated_by: E3, 7.11 (before the body)
 net_type      := "push_pull" | "open_drain" | "analog" | "strap"
 rail_decl     := "rail" ident "from" qualified "{" member_ref ("," member_ref)* [","] "}" trailer*
-               | "rail" ident "from" "[" qualified ("," qualified)+ "]" ["arbitrated_by" qualified] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // without arbitrated_by: a diode-OR, v0 (decision N14-C65); with it: v0.5 (CU-N1)
+               | "rail" ident "from" "[" qualified ("," qualified)* "]" ["arbitrated_by" qualified] "{" [member_ref ("," member_ref)* [","]] "}" trailer*   // without arbitrated_by: a diode-OR, v0 (decision N14-C65), one entry only when it is a common cathode with two feeding paths (decision N14-C79); with it: v0.5 (CU-N1)
 ground_decl   := "ground" ident "{" member_ref ("," member_ref)* [","] "}"
 series_decl   := "series" qualified ("->" series_part "->" qualified)+ ";"          // v0.5 (7.21); each qualified is a declared net
 series_part   := indexed ["(" ident "," ident ")"]                                  // pins named in order; required for a polar part
 bus_decl      := "bus" ident ":" proto_path record ["except" "[" ident ("," ident)* "]"] ";"   // v0.5 (7.21)
-member_ref    := qualified ["as" qualified] ["active_low"]            // u2.pb9 as i2c1.sda; j3.1 (connector position)
-no_connect_decl := "no_connect" "{" qualified ("," qualified)* "}"
+member_ref    := qualified ["as" qualified ["pull" "(" ("up" | "down") ")"]] ["active_low"]   // u2.pb9 as i2c1.sda; u2.pa10 as usart1.rx pull(up) (7.3 `af`, decision N14-C81); j3.1 (connector position)
+no_connect_decl := "no_connect" "{" qualified ("," qualified)* "}"   // a part pin, or a role of a board port the board leaves unconnected (`usb.vbus`; 7.6, decision N14-C82)
 unused_decl   := "unused" ident ["{" ident ("," ident)* [","] "}"] ":" ("analog" | "pull_down" | "drive_low") ";"   // with a pin list, exactly those pins (decision N14-C70)
 ref_decl      := "ref" ident ":" ("chassis" | "pe" | "shield") ";"   // 7.7
 bond_decl     := "bond" qualified "->" qualified "at" qualified ";"   // 7.7

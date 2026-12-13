@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50303_net_type_mismatch__level_shifter/
+schema = 1
+code = "C50303"
+slug = "net_type_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:19:7"
+message_contains = ["din_hv", "push_pull", "open_drain"]
+witness = { net = "din_hv", type = "push_pull" }
+[accept]
+allow = []
