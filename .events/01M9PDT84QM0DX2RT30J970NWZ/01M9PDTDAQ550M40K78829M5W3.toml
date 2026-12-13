@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/NEWID/**"]
+new = ["docs/spec/galena/**", "docs/spec/hematite/**", "docs/spec/fluorite/**", "docs/spec_review/J970NWZ/**"]
+at = "2026-12-13T00:46:05Z"
+actor = "logandapp"
+rev = 1

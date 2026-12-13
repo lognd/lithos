@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:docs/spec_review/NEWID/**"]
+new = ["creates:docs/spec_review/J970NWZ/**"]
+at = "2026-12-13T00:46:05Z"
+actor = "logandapp"
+rev = 1
