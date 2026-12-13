@@ -1,0 +1,235 @@
+//! IC-MAGNETITE readers (lithos 10.2, 10.1 Spans; decisions N14-L332, N14-L419): rows 41, 101 to 103
+//! of docs/notes/slice3_plan.md section 7. Inputs are the committed `examples/blinky` manifests and
+//! string edits of them (plan 3.3, E1 and E3); no file is written.
+
+use std::fs;
+use std::path::Path;
+
+use magnetite::{Dependency, Manifest, Package, ProductTable, Toolchain, read_manifest, read_package};
+use regolith_diag::{Diagnostic, Registry, render_json, render_text};
+
+const ZERO_HASH: &str = "sha256:0000000000000000000000000000000000000000000000000000000000000000";
+
+fn blinky(rel: &str) -> String {
+    let p = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../examples/blinky")
+        .join(rel);
+    fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// Code, file, line, column of a diagnostic, through the one printer.
+fn place(d: &Diagnostic) -> (String, Option<(String, u64, u64)>) {
+    let j = render_json(d, Registry::builtin()).expect("registered code");
+    let code = j["code"].as_str().unwrap().to_owned();
+    let span = j["span"].as_object().map(|s| {
+        (
+            s["file"].as_str().unwrap().to_owned(),
+            s["line"].as_u64().unwrap(),
+            s["col"].as_u64().unwrap(),
+        )
+    });
+    (code, span)
+}
+
+fn text(d: &Diagnostic) -> String {
+    render_text(d, Registry::builtin()).expect("registered code")
+}
+
+fn fix(d: &Diagnostic) -> String {
+    let j = render_json(d, Registry::builtin()).expect("registered code");
+    j["fixit"]["text"].as_str().unwrap_or("").to_owned()
+}
+
+fn refused_manifest(bytes: &str) -> Vec<Diagnostic> {
+    match read_manifest("lithos.toml", bytes.as_bytes()) {
+        Ok(m) => panic!("expected a refusal, read {m:?}"),
+        Err(ds) => {
+            assert!(!ds.is_empty(), "a refusal holds at least one diagnostic");
+            ds
+        }
+    }
+}
+
+// Row 41 (E3; 10.2: an unknown key is `M00104 argument_unresolved` naming the nearest keys; plan D2: one
+// diagnostic, no cascade into a missing `members`).
+#[test]
+fn unknown_key_is_m00104() {
+    let src = blinky("lithos.toml");
+    assert!(src.contains("members = ["), "fixture changed");
+    let edited = src.replacen("members = [", "member = [", 1);
+    let ds = refused_manifest(&edited);
+    assert_eq!(ds.len(), 1, "one diagnostic, no cascade: {ds:?}");
+    let (code, span) = place(&ds[0]);
+    assert_eq!(code, "M00104");
+    // The key at its first character (10.1 Spans): line 6 of the example.
+    assert_eq!(span, Some(("lithos.toml".to_owned(), 6, 1)));
+    let printed = text(&ds[0]);
+    assert!(printed.starts_with("M00104 argument_unresolved"), "{printed}");
+    assert!(printed.contains("members"), "the nearest name is printed: {printed}");
+
+    // A key of no table at all, written at the top.
+    let ds = refused_manifest(&format!("editon = \"0.1\"\n{src}"));
+    assert!(ds.iter().all(|d| place(d).0 == "M00104"), "{ds:?}");
+    assert_eq!(place(&ds[0]).1, Some(("lithos.toml".to_owned(), 1, 1)));
+    assert!(text(&ds[0]).contains("edition"), "{}", text(&ds[0]));
+}
+
+// Row 101 (E1; 10.2, 10.1 Spans N14-L419: a missing top-level key spans line 1 column 1, a key missing
+// from a written table spans the table's header).
+#[test]
+fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
+    let src = blinky("lithos.toml");
+
+    // E1: no `edition`.
+    assert!(src.contains("edition = \"0.1\"\n"), "fixture changed");
+    let ds = refused_manifest(&src.replacen("edition = \"0.1\"\n", "", 1));
+    assert_eq!(ds.len(), 1, "{ds:?}");
+    let (code, span) = place(&ds[0]);
+    assert_eq!(code, "M00125");
+    assert_eq!(span, Some(("lithos.toml".to_owned(), 1, 1)));
+    let printed = text(&ds[0]);
+    assert!(printed.starts_with("M00125 manifest_incomplete"), "{printed}");
+    assert!(printed.contains("`edition`"), "names the key: {printed}");
+    assert!(fix(&ds[0]).contains("edition = \"0.1\""), "the line to add: {}", fix(&ds[0]));
+
+    // `[toolchain] lithos` missing: spans the `[toolchain]` header (line 8), names the key.
+    assert!(src.contains("lithos = \"0.1.0\"\n"), "fixture changed");
+    let ds = refused_manifest(&src.replacen("lithos = \"0.1.0\"\n", "", 1));
+    assert_eq!(ds.len(), 1, "{ds:?}");
+    assert_eq!(
+        place(&ds[0]),
+        ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 8, 1)))
+    );
+    assert!(text(&ds[0]).contains("lithos"), "{}", text(&ds[0]));
+    assert!(fix(&ds[0]).contains("lithos = "), "the line to add: {}", fix(&ds[0]));
+
+    // `[workspace] members` missing: spans the `[workspace]` header (line 5).
+    let ds = refused_manifest(&src.replacen("members = [\"board\", \"blinky\"]\n", "", 1));
+    assert_eq!(ds.len(), 1, "{ds:?}");
+    assert_eq!(
+        place(&ds[0]),
+        ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 5, 1)))
+    );
+    assert!(text(&ds[0]).contains("members"), "{}", text(&ds[0]));
+
+    // `[quartzite] version` missing: spans the `[quartzite]` header (line 16).
+    let ds = refused_manifest(&src.replacen("version = \"0\"\n", "", 1));
+    assert_eq!(ds.len(), 1, "{ds:?}");
+    assert_eq!(
+        place(&ds[0]),
+        ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 16, 1)))
+    );
+
+    // The path is a label carried into every span, never opened (N14-L419).
+    let ds = read_manifest("ws/lithos.toml", src.replacen("edition = \"0.1\"\n", "", 1).as_bytes())
+        .expect_err("refused");
+    assert_eq!(place(&ds[0]).1, Some(("ws/lithos.toml".to_owned(), 1, 1)));
+}
+
+fn at(file: &str, line: u32, col: u32) -> (String, u32, u32) {
+    (file.to_owned(), line, col)
+}
+
+// Row 102: field by field.
+#[test]
+fn the_blinky_manifests_read_to_their_values() {
+    let m: Manifest = read_manifest("lithos.toml", blinky("lithos.toml").as_bytes())
+        .unwrap_or_else(|ds| panic!("{:?}", ds.iter().map(text).collect::<Vec<_>>()));
+    assert_eq!(m.edition, "0.1");
+    assert_eq!(m.members, ["board", "blinky"]);
+    assert_eq!(
+        m.toolchain,
+        Toolchain {
+            lithos: "0.1.0".to_owned(),
+            build: vec![("x86_64-linux".to_owned(), ZERO_HASH.to_owned())],
+        }
+    );
+    let deps: Vec<(&str, &str, Option<&str>, (String, u32, u32))> = m
+        .dependencies
+        .iter()
+        .map(|d: &Dependency| {
+            (
+                d.name.as_str(),
+                d.version.as_str(),
+                d.path.as_deref(),
+                at(&d.span.file, d.span.line, d.span.col),
+            )
+        })
+        .collect();
+    assert_eq!(
+        deps,
+        [
+            ("lib.arm", "0.1.0", Some("pkgs/lib.arm"), at("lithos.toml", 13, 1)),
+            ("lib.st", "0.1.0", Some("pkgs/lib.st"), at("lithos.toml", 14, 1)),
+        ]
+    );
+    let products: Vec<(&str, &str, (String, u32, u32))> = m
+        .products
+        .iter()
+        .map(|p: &ProductTable| {
+            (
+                p.product.as_str(),
+                p.version.as_str(),
+                at(&p.span.file, p.span.line, p.span.col),
+            )
+        })
+        .collect();
+    assert_eq!(products, [("quartzite", "0", at("lithos.toml", 16, 1))]);
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+
+    for (rel, name, product) in [
+        ("blinky/lithos.toml", "blinky", "quartzite"),
+        ("board/lithos.toml", "board", "cuprite"),
+        ("pkgs/lib.arm/lithos.toml", "lib.arm", "quartzite"),
+        ("pkgs/lib.st/lithos.toml", "lib.st", "quartzite"),
+    ] {
+        let p: Package = read_package(rel, blinky(rel).as_bytes())
+            .unwrap_or_else(|ds| panic!("{rel}: {:?}", ds.iter().map(text).collect::<Vec<_>>()));
+        assert_eq!(p.name, name, "{rel}");
+        assert_eq!(p.version, "0.1.0", "{rel}");
+        assert_eq!(p.products, [product], "{rel}");
+        assert!(p.files.is_empty(), "{rel}: {:?}", p.files);
+        assert!(p.unread.is_empty(), "{rel}: {:?}", p.unread);
+    }
+}
+
+// Row 103 (10.2 Package manifest: `name`, `version`, `products` required; N14-L380).
+#[test]
+fn a_member_manifest_without_its_package_keys_is_m00125() {
+    let rel = "blinky/lithos.toml";
+    let src = blinky(rel);
+    for key in ["name", "version", "products"] {
+        let line = src
+            .lines()
+            .find(|l| l.starts_with(key))
+            .unwrap_or_else(|| panic!("fixture changed: {key}"));
+        let edited = src.replacen(&format!("{line}\n"), "", 1);
+        let ds = read_package(rel, edited.as_bytes()).expect_err(key);
+        assert_eq!(ds.len(), 1, "{key}: {ds:?}");
+        // A key missing from a written table spans its header, line 1 column 1 here.
+        assert_eq!(
+            place(&ds[0]),
+            ("M00125".to_owned(), Some((rel.to_owned(), 1, 1))),
+            "{key}"
+        );
+        let printed = text(&ds[0]);
+        assert!(printed.contains(&format!("`{key}`")), "{key}: {printed}");
+    }
+
+    // The `name` line alone (the member manifest `lithos init` wrote before N14-L380).
+    let ds = read_package(rel, b"[package]\nname = \"blinky\"\n").expect_err("refused");
+    assert!(ds.iter().all(|d| place(d).0 == "M00125"), "{ds:?}");
+    let all: String = ds.iter().map(text).collect();
+    assert!(all.contains("`version`") && all.contains("`products`"), "{all}");
+
+    // No `[package]` table: a missing table spans line 1 column 1.
+    let ds = read_package(rel, b"").expect_err("refused");
+    assert!(ds.iter().all(|d| place(d).0 == "M00125"), "{ds:?}");
+    assert_eq!(place(&ds[0]).1, Some((rel.to_owned(), 1, 1)));
+
+    // A key outside the 10.2 package grammar is `M00104 argument_unresolved`, nearest name printed.
+    let ds = read_package(rel, src.replacen("products", "product", 1).as_bytes()).expect_err("refused");
+    assert_eq!(ds.len(), 1, "{ds:?}");
+    assert_eq!(place(&ds[0]).0, "M00104");
+    assert!(text(&ds[0]).contains("products"), "{}", text(&ds[0]));
+}

@@ -36,3 +36,4 @@ magnetite = { path = "../../lithos/magnetite" }
 quartzite-corpus = { path = "../quartzite-corpus" }
 quartzite-native = { path = "../quartzite-native" }
 quartzite-emu = { path = "../quartzite-emu" }
+serde_json = { workspace = true }
