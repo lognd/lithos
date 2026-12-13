@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/TSTX5R2; scope: crates/quartzite/quartzite-lir/**, crates/quartzite/quartzite-rt/**, crates/quartzite/quartzite-emu/**, crates/quartzite/quartzite-corpus/**, crates/quartzite/quartzite-native/tests/conform.rs, crates/quartzite/qz/tests/build.rs, conformance/quartzite/_toolchain/interp/**, conformance/quartzite/_toolchain/README.md, changelog.d/**, conformance/quartzite/_toolchain/e2e/then_counter/**; ttl 7200s"
+at = "2026-12-13T10:49:03Z"
+actor = "logandapp"
+rev = 1
