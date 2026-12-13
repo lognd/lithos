@@ -2,7 +2,8 @@
 id = "01M9QJRAX256CH9VDBZQN4FGE8"
 title = "IC-QZ bump for N14-Q253 and N14-Q254: ClockPlan.apply as a list, SequenceFact settle count, FactDb divide accessor"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
