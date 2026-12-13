@@ -14,11 +14,14 @@ PRODUCTS = ('quartzite', 'galena', 'cuprite', 'hematite', 'fluorite')
 
 
 class Fence:
+    """A fenced block: tag, first content line, text (indent removed)."""
     def __init__(self, tag, line, text):
         self.tag, self.line, self.text = tag, line, text   # line: 1-based line of the first content line
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Fences.test_fences_and_lines
 def fences(md):
+    """Every fenced block of a markdown text."""
     out, lines, i = [], md.split('\n'), 0
     while i < len(lines):
         m = FENCE_OPEN.match(lines[i])
@@ -40,7 +43,9 @@ def fences(md):
     return out
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Fences.test_annotation
 def annotation(text):
+    """The first `//~ <code>` of a source text: (code, line), else None."""
     for n, ln in enumerate(text.split('\n'), 1):
         m = ANNOT.search(ln)
         if m:
@@ -48,21 +53,29 @@ def annotation(text):
     return None
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Registry.test_product_of
 def product_of_tag(tag):
+    """(product, profile) of a fence tag, else None."""
     return SOURCE_TAGS.get(tag)
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Registry.test_product_of
 def product_of_ext(ext):
+    """(product, profile) of a file extension, else None."""
     return EXT.get(ext)
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Registry.test_tables_program_vs_profile
 def load_rows(tsv):
+    """keywords.tsv text -> list of row dicts."""
     lines = [ln for ln in tsv.split('\n') if ln.strip()]
     hdr = lines[0].split('\t')
     return [dict(zip(hdr, ln.split('\t'))) for ln in lines[1:]]
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Registry.test_tables_program_vs_profile
 def build_tables(rows, product, profile):
+    """The registry Tables of one product file (profile adds the qzp heads)."""
     def mine(r, prod):
         if r.get('product') != prod:
             return False
@@ -136,7 +149,9 @@ def expectation(rel, case_rel, expect, peg_codes):
     return ('stage1_other', expect.get('code'), int(m.group(2)), int(m.group(3)))
 
 
+# frob:tests tools/grammar/indep/tests/test_inputs.py::Cases.test_line_col
 def line_col(text, pos):
+    """1-based (line, column) of offset pos."""
     line = text.count('\n', 0, pos) + 1
     col = pos - (text.rfind('\n', 0, pos) + 1) + 1
     return line, col

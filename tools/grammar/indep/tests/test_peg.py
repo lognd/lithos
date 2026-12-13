@@ -137,6 +137,7 @@ entry  := "let" WORD "=" NUM ";" | "if" "(" ")" ";" | <HEAD> WORD ";" | "a" "." 
         names = [n.name for n in r.tree.walk()]
         self.assertIn('entry', names)
         self.assertEqual(r.tree.find('entry')[0].start, 0)
+        self.assertEqual(repr(r.tree.find('entry')[0]), 'entry[0:5]')
 
 
 class Refusals(unittest.TestCase):
@@ -159,6 +160,7 @@ refuse_head  := /[a-z]+/ ^/[ \\t]+/ /[a-z]+/   // near<HEAD>: R10212 keyword_nea
         p = peg.Parser(peg.load_grammar(self.G), tables(HEAD={'module'}))
         d = p.diagnose('x a;\nx _ab;\n')
         self.assertEqual((d.code, d.pos), ('R10106', 7))
+        self.assertIn('R10106 name_case_invalid @7', repr(d))
 
     def test_near_miss(self):
         p = peg.Parser(peg.load_grammar(self.G), tables(HEAD={'module'}))

@@ -39,7 +39,9 @@ def parse_report(text):
     return out
 
 
+# frob:tests tools/grammar/indep/tests/test_rs_compare.py::Compare.test_parse_probe
 def parse_probe(text):
+    """Probe output -> {path: (code or OK, line or None)}."""
     out = {}
     for ln in text.split('\n'):
         p = ln.split('\t')
@@ -48,7 +50,9 @@ def parse_probe(text):
     return out
 
 
+# frob:tests tools/grammar/indep/tests/test_rs_compare.py::Compare.test_classify
 def classify(strict, rs):
+    """Agreement class of a strict-gate result and a regolith-syntax result."""
     if strict[0] == 'OK' and rs[0] == 'OK':
         return 'agree_clean'
     if strict[0] == rs[0]:
@@ -60,7 +64,9 @@ def classify(strict, rs):
     return 'both_refuse_differ'
 
 
+# frob:tests tools/grammar/indep/tests/test_rs_compare.py::Compare.test_main_with_fake_probe
 def main(argv):
+    """CLI entry; see the module docstring."""
     if len(argv) < 4:
         print(__doc__)
         return 2
@@ -101,7 +107,8 @@ def main(argv):
             if prod:
                 feed.append('%s\t%s' % (prod[0], path))
                 keyof[path] = key
-    out = subprocess.run([probe], input='\n'.join(feed) + '\n', capture_output=True, text=True,
+    cmd = [sys.executable, '-I', probe] if probe.endswith('.py') else [probe]   # a .py probe: tests
+    out = subprocess.run(cmd, input='\n'.join(feed) + '\n', capture_output=True, text=True,
                          encoding='utf-8', errors='replace').stdout
     rs = parse_probe(out)
     summary, listing = {}, []

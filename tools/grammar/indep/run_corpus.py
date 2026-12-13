@@ -1,6 +1,6 @@
 """Run the closed PEG of lithos grammar.ebnf.md over the spec fences and the conformance corpus.
 
-    python -I tools/grammar/check_grammar.py <repo_root> [--md OUT] [--rs-probe EXE] [--list]
+    python -I tools/grammar/indep/run_corpus.py <repo_root> [--md OUT] [--list]
         [--extra DIR ...] [--only fences|corpus|extra] [--jobs N] [--json-out OUT]
 
 The grammar is loaded from the `peg` fence of docs/spec/lithos/03_syntax/grammar.ebnf.md and the
@@ -8,16 +8,13 @@ tables from docs/spec/lithos/registry/keywords.tsv. Prints one SUMMARY line; exi
 grammar is not closed or any input disagrees with its expectation (the spec is the subject under
 test here, so exit 1 is the normal state until the findings are fixed).
 
-`--rs-probe EXE` compares with regolith-syntax: EXE reads `<product>\\t<path>` lines on stdin and
-prints `<path>\\t<code|OK>\\t<line>:<col>\\t<level>` (a 20-line Rust program over `regolith_syntax::parse`).
+The comparison with regolith-syntax is rs_compare.py (over the strict gate's report).
 """
 import concurrent.futures
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,12 +30,16 @@ CODE_SLUG = re.compile(r'`([A-Z]\d{5}) ([a-z0-9_]+)`')
 _STATE = {}
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def read(path):
+    """Read a file as UTF-8, undecodable bytes as surrogates."""
     with open(path, 'rb') as f:
         return f.read().decode('utf-8', errors='surrogateescape')
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def peg_codes(g):
+    """Codes the PEG itself can select: the refusal notes plus R10101, R10201, R10212."""
     out = {'R10101', 'R10201', 'R10212'}
     for n, note in g.notes.items():
         if n.startswith('refuse_'):
@@ -46,7 +47,9 @@ def peg_codes(g):
     return out
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def grammar_findings(root, g):
+    """Closure, notation and refusal-note findings of the loaded grammar."""
     f = [('closure',) + x for x in g.check_closure('file', TABLES)]
     for n in g.postfix_q:
         f.append(('notation', 'postfix_question', n, 'postfix `?` is used but the Notation defines only `[e]`'))
@@ -74,7 +77,9 @@ def _init(root):
     _STATE.update(g=g, rows=rows, parsers={}, codes=peg_codes(g))
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def parser_for(product, profile):
+    """The cached Parser for one (product, profile)."""
     key = (product, profile)
     ps = _STATE['parsers']
     if key not in ps:
@@ -82,6 +87,7 @@ def parser_for(product, profile):
     return ps[key]
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def run_one(item):
     """item: dict(id, product, profile, text, exp=(kind, code, line, col)). Returns a result dict."""
     p = parser_for(item['product'], item['profile'])
@@ -97,7 +103,9 @@ def run_one(item):
     return out
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def verdict(r):
+    """pass, refused, accepted, wrong_code, wrong_pos or other_* for one result."""
     kind, code, line, col = r['exp']
     if kind == 'accept':
         return 'pass' if r['ok'] else 'refused'
@@ -133,7 +141,9 @@ def _run_threaded(item):
     return box['r']
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def collect_fences(root):
+    """Every source-tagged fence of docs/spec as an input item."""
     items = []
     spec = os.path.join(root, 'docs', 'spec')
     for d, ds, fs in os.walk(spec):
@@ -160,7 +170,9 @@ def collect_fences(root):
     return items
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def collect_dir(root, top, src_kind, cases):
+    """Every source file under root/top as an input item (with case expectations when cases)."""
     items = []
     base = os.path.join(root, top)
     for d, ds, fs in os.walk(base):
@@ -189,57 +201,20 @@ def collect_dir(root, top, src_kind, cases):
     return items
 
 
-def rs_compare(probe, items, results):
-    tmp = tempfile.mkdtemp(prefix='peg_rs_')
-    lines, pathmap = [], {}
-    for i, it in enumerate(items):
-        path = it.get('path')
-        if path is None:
-            ext = it.get('ext') or {v[0]: k for k, v in si.EXT.items() if not v[1]}[it['product']]
-            path = os.path.join(tmp, 'f%05d%s' % (i, ext))
-            with open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='') as fh:
-                fh.write(it['text'])
-        pathmap[path] = it['id']
-        lines.append('%s\t%s' % (it['product'], path))
-    out = subprocess.run([probe], input='\n'.join(lines) + '\n', capture_output=True, text=True,
-                         encoding='utf-8', errors='replace').stdout
-    rs = {}
-    for ln in out.split('\n'):
-        parts = ln.split('\t')
-        if len(parts) >= 3 and parts[0] in pathmap:
-            rs[pathmap[parts[0]]] = (parts[1], parts[2])
-    for r in results:
-        got = rs.get(r['id'])
-        if got is None:
-            r['rs'] = 'missing'
-            continue
-        r['rs_code'], r['rs_at'] = got
-        peg_c = 'OK' if r['ok'] else r['code']
-        if got[0] == peg_c:
-            same_line = got[0] == 'OK' or got[1].split(':')[0] == str(r['line'])
-            r['rs'] = 'agree' if same_line else 'agree_code_other_line'
-        elif got[0] == 'OK':
-            r['rs'] = 'peg_only_refuses'
-        elif peg_c == 'OK':
-            r['rs'] = 'rs_only_refuses'
-        else:
-            r['rs'] = 'both_refuse_differ'
-
-
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def main(argv):
+    """CLI entry; see the module docstring."""
     args = list(argv[1:])
     if not args or args[0].startswith('-'):
         print(__doc__)
         return 2
     root = os.path.abspath(args.pop(0))
-    md_out = rs_probe = None
+    md_out = None
     only, extra, jobs, listing = None, [], os.cpu_count() or 2, False
     while args:
         a = args.pop(0)
         if a == '--md':
             md_out = args.pop(0)
-        elif a == '--rs-probe':
-            rs_probe = args.pop(0)
         elif a == '--only':
             only = args.pop(0)
         elif a == '--extra':
@@ -272,15 +247,10 @@ def main(argv):
         results = [_run_threaded(x) for x in slim]
     for it, r in zip(items, results):
         r['src'] = it['src']
-    if rs_probe:
-        rs_compare(rs_probe, items, results)
     summary = {}
     for r in results:
         k = '%s.%s' % (r['src'], r['verdict'])
         summary[k] = summary.get(k, 0) + 1
-        if 'rs' in r:
-            k = 'rs.%s' % r['rs']
-            summary[k] = summary.get(k, 0) + 1
     summary['grammar_rules'] = len(_STATE['g'].rules)
     summary['grammar_findings'] = len(gf)
     for x in gf:
@@ -299,37 +269,37 @@ def main(argv):
     return 1 if (bad or [x for x in gf if x[0] == 'closure']) else 0
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def fmt_row(r):
+    """One --list line for a non-passing result."""
     exp = r['exp']
     got = 'parses' if r['ok'] else '%s %s at %s:%s (%s)' % (r['code'], r.get('slug', ''), r['line'], r['col'],
                                                             r.get('rule', ''))
     want = exp[0] if exp[0] == 'accept' else '%s %s at %s:%s' % (exp[0], exp[1], exp[2], exp[3])
-    rs = (' | rs: %s %s' % (r.get('rs_code'), r.get('rs_at'))) if 'rs_code' in r else ''
-    return '%s\t%s\t%s\twant %s\tgot %s%s' % (r['verdict'], r['id'], r['product'], want, got, rs)
+    return '%s\t%s\t%s\twant %s\tgot %s' % (r['verdict'], r['id'], r['product'], want, got)
 
 
+# frob:tests tools/grammar/indep/tests/test_check_grammar.py::EndToEnd.test_run
 def write_md(path, gf, results, summary):
+    """Write the --md results page."""
     esc = lambda s: str(s).replace('|', '\\|').replace('`', "'")  # noqa: E731
-    out = ['# Grammar runner results (generated by tools/grammar/check_grammar.py)', 'Status: current', '',
+    out = ['# Independent PEG engine results (generated by tools/grammar/indep/run_corpus.py)', 'Status: current', '',
            'SUMMARY `%s`' % json.dumps(dict(sorted(summary.items()))), '', '## Grammar findings', '']
     for x in gf:
         out.append('- ' + ' '.join(esc(y) for y in x))
     for title, pred in (('Inputs that disagree with their expectation',
                          lambda r: r['verdict'] in ('refused', 'accepted', 'wrong_code', 'wrong_pos', 'crash')),
                         ('Stage-1 codes the PEG does not select (CST or product step 6): outcome',
-                         lambda r: r['verdict'].startswith('other_')),
-                        ('Disagreements with regolith-syntax',
-                         lambda r: r.get('rs') not in (None, 'agree', 'agree_code_other_line'))):
+                         lambda r: r['verdict'].startswith('other_'))):
         rows = [r for r in results if pred(r)]
         out += ['', '## %s (%d)' % (title, len(rows)), '',
-                '| verdict | input | want | PEG | rs | line text |', '|---|---|---|---|---|---|']
+                '| verdict | input | want | PEG | line text |', '|---|---|---|---|---|']
         for r in sorted(rows, key=lambda r: (r['verdict'], r['id'])):
             exp = r['exp']
             want = 'accept' if exp[0] == 'accept' else '%s %s:%s' % (exp[1], exp[2], exp[3] or '')
             got = 'parses' if r['ok'] else '%s %s:%s %s' % (r['code'], r['line'], r['col'], r.get('rule', ''))
-            rs = ('%s %s' % (r.get('rs_code'), r.get('rs_at'))) if 'rs_code' in r else '-'
-            out.append('| %s | %s | %s | %s | %s | `%s` |' % (r['verdict'], esc(r['id']), esc(want), esc(got),
-                                                             esc(rs), esc(r.get('snippet', '')).strip()))
+            out.append('| %s | %s | %s | %s | `%s` |' % (r['verdict'], esc(r['id']), esc(want), esc(got),
+                                                        esc(r.get('snippet', '')).strip()))
     with open(path, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(out) + '\n')
 
