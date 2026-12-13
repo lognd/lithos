@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QJBVQ2BPE1GNK3X6W2PZXF"
+committed = 345
+text = "slice 2 wave 2 package WP-F1, dispatched by Logan's dispatcher"
+capacity = 100
+at = "2026-12-13T11:24:54Z"
+actor = "logandapp"
+rev = 1
