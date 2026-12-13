@@ -1,0 +1,58 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T00:30:12Z"
+digest = "e1ee968466455c4bd46c781ce6654e257719dc90ded14bece2684d92cab37f25"
+exit_code = 0
+head = "ed1436d71a8b97eec0c2a1f7e75b2bafd2c7bdf0"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_window_is_half_open_across_the_wrap ... ok
+test an_event_is_an_instant_and_its_source ... ok
+test a_mask_is_ascending_disjoint_windows ... ok
+test a_waveform_has_strictly_ascending_times_and_one_value_per_time ... ok
+test a_source_that_is_not_a_frequency_is_refused ... ok
+test a_source_in_megahertz_is_held_in_hertz ... ok
+test a_malformed_tree_is_refused ... ok
+test derived_rate_is_a_band_carrying_the_source_through_the_ratios ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 7 tests
+test width_one_orders_nothing_and_counts_reduce ... ok
+test width_outside_1_to_64_is_refused ... ok
+test distance_is_the_shorter_way_round ... ok
+test equal_and_exact_half_are_unordered ... ok
+test epoch_mismatch_is_r25216_for_every_comparison ... ok
+test wrap_property_sampled_widths_32_and_64 ... ok
+test wrap_property_exhaustive_width_8 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-time v0.1.0 (<worktree>\crates\regolith\regolith-time)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.49s
+     Running unittests src\lib.rs (target\debug\deps\regolith_time-7234f9c59c6fde15.exe)
+     Running tests\records.rs (target\debug\deps\records-5bdeef0a11b6da46.exe)
+     Running tests\serial.rs (target\debug\deps\serial-0e95aee6c3696b94.exe)
+   Doc-tests regolith_time
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-time"
+size = 1753
+status = "measured"
+at = "2026-12-13T00:30:12Z"
+actor = "logandapp"
+rev = 1
