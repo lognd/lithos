@@ -64,3 +64,14 @@ No channel to the frob session yet (Remote Control is off here).
 2. A sorry impl raises both PLAN004 and PLAN005; verified_by has no planned form. Want one warning-level debt per item.
 3. MDL005 fires only in requirements files.
 4. Nondeterminism: one grimble check run gave 95 SYS015, repeats gave 29.
+
+## Batch 9 (2026-12-12): things `grimble check` did NOT flag
+Found by hand in ticket ~QG50J2N. `grimble check` reported no error for any of these.
+1. design/*.grmb file (repo_support.grmb) not in `grimble fmt` form. Want: check reports it.
+2. `verified_by` evidence that does not cover its arm: a case for an unknown manifest key was accepted as
+   evidence for why/explain steps; a case that runs `check` was accepted as evidence for `update`.
+   Want: evidence bound to the verb/step it exercises, and a mismatch reported.
+3. 8 `// planned:` markers had gone stale (evidence now existed, rightly or wrongly). Planned evidence is only a
+   comment to grimble. Want: first-class `planned` on verified_by that errors once the target exists.
+Earlier, still relevant (batch 6): false [verified] in grimble trace; VMOD002 ignores system_spec;
+SYS013 misses type-only imports; use-case check gaps.
