@@ -2,12 +2,12 @@
 id = "01M9PM6TPQVBA2JWPK0R51559R"
 title = "Docs: plain account of the hematite and fluorite languages for their owner"
 type = "docs"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:37:44Z"
-updated = "2026-12-13T02:43:16Z"
+updated = "2026-12-13T03:20:16Z"
 idempotency_key = "lang-account-hematite-fluorite"
 labels = ["creates:docs/notes/languages/hematite.md", "creates:docs/notes/languages/fluorite.md"]
 scope = ["docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md"]
