@@ -1,2 +1,4 @@
 [package]
-name = "board"
+name     = "board"
+version  = "0.1.0"
+products = ["cuprite"]

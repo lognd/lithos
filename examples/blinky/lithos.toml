@@ -1,0 +1,17 @@
+# Blinky workspace (lithos 10.2). No toolchain release exists, so the build hash is a
+# placeholder that `qz` does not compare (N14-L425). `[cuprite]` is left out: `qz` does not read it.
+edition = "0.1"
+
+[workspace]
+members = ["board", "blinky"]
+
+[toolchain]
+lithos = "0.1.0"
+build  = { "x86_64-linux" = "sha256:0000000000000000000000000000000000000000000000000000000000000000" }
+
+[dependencies]
+"lib.arm" = { version = "0.1.0", path = "pkgs/lib.arm" }
+"lib.st"  = { version = "0.1.0", path = "pkgs/lib.st" }
+
+[quartzite]
+version = "0"
