@@ -1,0 +1,11 @@
+schema = 1
+code = "Q27206"
+slug = "decision_debounce_rounding_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:11"
+message_contains = ["20ms", "6ms"]
+witness = {}
+[accept]
+allow = []

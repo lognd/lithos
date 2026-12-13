@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34213"
+slug = "loop_suspending_unbounded_in_budget"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["poll", "bound"]
+witness = {}
+[accept]
+allow = []

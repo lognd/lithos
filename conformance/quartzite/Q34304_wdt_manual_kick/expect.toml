@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34304"
+slug = "wdt_manual_kick"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["kick", "leaf"]
+witness = {}
+[accept]
+allow = []

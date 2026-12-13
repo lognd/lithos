@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26005"
+slug = "filter_discretization_destabilizes"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["forward"]
+witness = {}
+[accept]
+allow = []

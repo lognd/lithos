@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34006"
+slug = "effect_waits_in_lock"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:14"
+message_contains = ["waits"]
+witness = {}
+[accept]
+allow = []

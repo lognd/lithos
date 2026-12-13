@@ -1,0 +1,11 @@
+schema = 1
+code = "Q33301"
+slug = "event_source_bound_twice"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:5:1"
+message_contains = ["rx_edge"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26205"
+slug = "const_eval_fuel_exceeded"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:6:13"
+message_contains = ["churn", "10_000_000"]
+witness = {}
+[accept]
+allow = []

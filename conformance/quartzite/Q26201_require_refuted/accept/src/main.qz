@@ -1,0 +1,2 @@
+const h_s: tf<s> = 1 / (1 + s * 10ms);
+require dc_high: h_s.dc_gain() > 0.5;

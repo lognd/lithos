@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26402"
+slug = "filter_rounding_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y", "rounding"]
+witness = {}
+[accept]
+allow = []

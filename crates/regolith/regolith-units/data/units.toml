@@ -100,6 +100,7 @@ unit = [
     # temperature
     { symbol = "degC", def = "K", offset = "273.15", kind = "temperature_absolute", prefixes = "none" },
     { symbol = "ddegC", def = "K", kind = "temperature_delta", prefixes = "none" },
+    { symbol = "ddegF", def = "K", scale = "5/9", kind = "temperature_delta", prefixes = "none" },
     # amplitude kinds, log views, flow coefficients (markers; their .to(kind, method) is not here)
     { symbol = "rms", def = "1", kind = "amplitude_rms", prefixes = "none" },
     { symbol = "peak", def = "1", kind = "amplitude_peak", prefixes = "none" },

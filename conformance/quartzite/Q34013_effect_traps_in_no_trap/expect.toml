@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34013"
+slug = "effect_traps_in_no_trap"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:12"
+message_contains = ["traps"]
+witness = {}
+[accept]
+allow = []
