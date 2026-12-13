@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T12:09:26Z"
+digest = "801a399bdb73d1e4b1e6d4a86fc2c3b54f0906adb5825433e4b309f4583fdafd"
+exit_code = 0
+head = "5ce0381a258ccabcb0046e4cc56d7949a60dddf0"
+inline = '''
+
+running 6 tests
+test a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test the_early_phase_reads_no_uninitialised_ram ... ok
+test five_hundred_tick_entries_release_blink_once ... ok
+test a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests\runtime.rs (target\debug\deps\runtime-d01d3ecc3f1f9ddb.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-mid --test runtime"
+size = 650
+status = "measured"
+at = "2026-12-13T12:09:26Z"
+actor = "logandapp"
+rev = 1
