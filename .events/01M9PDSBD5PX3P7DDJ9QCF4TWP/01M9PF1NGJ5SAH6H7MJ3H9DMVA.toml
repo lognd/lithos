@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T01:07:32Z"
+digest = "deb914e5ec776f3dd8410be43aaf7da378afa7959e3b51270423974f223635b6"
+head = "2750d97c85dbc8c58e14c886316b1e5e481390fc"
+provider = "file"
+ref = "docs/spec_review/QCF4TWP/strict_summary.txt"
+size = 732
+status = "measured"
+at = "2026-12-13T01:07:32Z"
+actor = "logandapp"
+rev = 1
