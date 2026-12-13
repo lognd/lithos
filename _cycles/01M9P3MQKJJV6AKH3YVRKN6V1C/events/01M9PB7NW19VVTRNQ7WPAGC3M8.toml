@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PB7H9SPY6ZCZ07ZYVMHYNS"
+committed = 194
+text = "wave of parallel kernel crates; T05 regolith-carry is on the critical path"
+capacity = 100
+at = "2026-12-13T00:00:54Z"
+actor = "logandapp"
+rev = 1
