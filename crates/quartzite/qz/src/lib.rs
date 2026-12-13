@@ -2,14 +2,10 @@
 //!
 //! Orders the stages: `verify_all`, lower each unit, link, `verify_image`. Opens no file and spawns no
 //! process; the binary passes bytes in and writes through `lithos-io`.
-//!
-//! STUB (ticket ~ST200V7): [`build_units`] is `todo!()`.
-// Stub crate: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
 
-use quartzite_emit::VerifyDefect;
-use quartzite_link::{Linked, RegionTable};
-use quartzite_lir::{ForeignSym, LirUnit, Refusal};
+use quartzite_emit::{VerifyDefect, verify_image};
+use quartzite_link::{LinkInput, Linked, RegionTable, link};
+use quartzite_lir::{ForeignSym, LirUnit, Refusal, verify_all};
 use quartzite_mc::McTable;
 use quartzite_obj::{Backend, BackendDefect};
 use regolith_diag::Diagnostic;
@@ -29,6 +25,9 @@ pub enum BuildFailure {
 
 /// `verify_all`, lower each unit, link, `verify_image`.
 ///
+/// Every object must carry the `arch` of the region table (29.5.2 `arch`); a mismatch is a
+/// [`BackendDefect`], checked before the link.
+///
 /// # Errors
 /// The first stage that fails, as a [`BuildFailure`].
 pub fn build_units(
@@ -38,5 +37,26 @@ pub fn build_units(
     regions: &RegionTable,
     table: &McTable,
 ) -> Result<Linked, BuildFailure> {
-    todo!("IC-OBJ build_units")
+    let vb = verify_all(units, foreign).map_err(BuildFailure::LirRefused)?;
+    let mut objs = Vec::with_capacity(units.len());
+    for u in units {
+        let o = backend
+            .lower(&vb, u, table)
+            .map_err(BuildFailure::Backend)?;
+        if o.arch != regions.arch {
+            return Err(BuildFailure::Backend(BackendDefect::Internal(format!(
+                "object of unit {} has arch {}, the region table {}",
+                o.unit, o.arch, regions.arch
+            ))));
+        }
+        objs.push(o);
+    }
+    let linked = link(&LinkInput {
+        objs: &objs,
+        regions,
+        table,
+    })
+    .map_err(BuildFailure::Link)?;
+    verify_image(&linked.image.elf, &linked.annotation, table).map_err(BuildFailure::Stage9)?;
+    Ok(linked)
 }

@@ -5,9 +5,8 @@
 //! Specified by lithos 14.1 (tasks T21, T22, T23); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
 //! Stage 9 depends on `quartzite-obj` and `quartzite-mc` and imports no backend (AN1).
 //!
-//! STUB (ticket ~ST200V7): [`stage9::verify_image`] is `todo!()`; nothing else is written yet.
-// Stub crate: parameters of `todo!()` bodies are unused until the code lands.
-#![allow(unused_variables)]
+//! Ticket ~ST200V7: [`stage9::verify_image`] is written; the sim image, the manifests and the `cc`
+//! backend are not yet.
 
 pub mod stage9;
 

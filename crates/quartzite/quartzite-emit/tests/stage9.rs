@@ -356,6 +356,8 @@ fn enc_b(from: u64, to: u64) -> Option<u16> {
 
 /// `blx r0` (an indirect call).
 const BLX_R0: u16 = 0x4780;
+/// `nop` (the Thumb pad word, `00 bf`).
+const NOP: u16 = 0xbf00;
 /// `sub sp, sp, #4`.
 const SUB_SP_4: u16 = 0xb081;
 
@@ -639,7 +641,9 @@ fn each_an3_refusal_names_its_cause() {
             // A branch into a `pad` row: the target row retagged.
             for i in &c.ins {
                 let Some(x) = direct_target(i) else { continue };
-                if !c.rows.iter().any(|r| r.addr == x) {
+                // A target row other than the branch's own: retagging its own row would take the
+                // branch out of decoding (AN3 decodes no `pool` or `pad` row).
+                if x == row.addr || !c.rows.iter().any(|r| r.addr == x) {
                     continue;
                 }
                 for kind in [AnnRowKind::Pad, AnnRowKind::Pool] {
@@ -722,8 +726,9 @@ fn a_pc_relative_load_outside_a_pool_of_its_function_is_an3() {
 
 /// The trusted rows of an annotation as AN5 spells them: `rows @<fn>` per first-party function,
 /// `bound @<fn> 0x<addr>` per row with a bound, `calls 0x<addr>` per `calls` row with more than one
-/// target; each list in ascending address.
-fn trusted_names(ann: &Annotation) -> Vec<Symbol> {
+/// target or at an indirect call (`blx_r`, whose target the image does not name; N14-Q240); each list
+/// in ascending address.
+fn trusted_names(b: &Built, ann: &Annotation) -> Vec<Symbol> {
     let mut fns = first_party(ann);
     fns.sort_by_key(|f| f.addr);
     let mut out: Vec<Symbol> = fns
@@ -737,10 +742,18 @@ fn trusted_names(ann: &Annotation) -> Vec<Symbol> {
             .iter()
             .map(|r| Symbol::new(format!("bound @{} {:#010x}", r.func, r.addr))),
     );
+    let indirect: BTreeSet<u64> = ann
+        .blocks
+        .iter()
+        .filter(|r| r.kind == AnnRowKind::Block)
+        .flat_map(|r| instrs(&b.elf, r))
+        .filter(|i| i.row == "blx_r")
+        .map(|i| i.addr)
+        .collect();
     let mut sets: Vec<u64> = ann
         .calls
         .iter()
-        .filter(|c| c.targets.len() > 1)
+        .filter(|c| c.targets.len() > 1 || indirect.contains(&c.addr))
         .map(|c| c.addr)
         .collect();
     sets.sort_unstable();
@@ -750,6 +763,7 @@ fn trusted_names(ann: &Annotation) -> Vec<Symbol> {
 
 #[test]
 fn trusted_rows_are_named_for_the_grade_line_an5() {
+    let mut indirect = 0;
     for b in built_all() {
         let v = verified(&b);
         assert_eq!(v, verified(&b), "{}: stage 9 is a pure function", b.case);
@@ -761,10 +775,44 @@ fn trusted_rows_are_named_for_the_grade_line_an5() {
         );
         assert_eq!(
             v.trusted_rows,
-            trusted_names(&b.ann),
+            trusted_names(&b, &b.ann),
             "{}: trusted rows by name (AN5)",
             b.case
         );
+        // An indirect call with a one-target `calls` row: the image names no target, so the row is
+        // trusted and named (N14-Q240), never reported as checked.
+        for c in &b.ann.calls {
+            let Some(row) = b.ann.blocks.iter().find(|r| {
+                r.kind == AnnRowKind::Block && r.addr <= c.addr && c.addr < r.addr + r.size
+            }) else {
+                continue;
+            };
+            let Some(i) = instrs(&b.elf, row).into_iter().find(|i| i.addr == c.addr) else {
+                continue;
+            };
+            if i.row != "bl" || c.targets.len() != 1 {
+                continue;
+            }
+            // `bl` (two words) becomes `blx r0` plus `nop` (`00 bf`).
+            let (mut elf, _) = patched(&b, &b.ann, c.addr, BLX_R0);
+            for (k, byte) in NOP.to_le_bytes().into_iter().enumerate() {
+                for o in file_offsets(&b.elf, c.addr + 2 + k as u64) {
+                    elf[o] = byte;
+                }
+            }
+            let mut ann = b.ann.clone();
+            ann.image = sha256(&elf);
+            let v2 = verify_image(&elf, &ann, thumb())
+                .unwrap_or_else(|d| panic!("{}: blx with a calls row: {d:?}", b.case));
+            let want = Symbol::new(format!("calls {:#010x}", c.addr));
+            assert!(
+                v2.trusted_rows.contains(&want),
+                "{}: an indirect call's one target is trusted: {:?}",
+                b.case,
+                v2.trusted_rows
+            );
+            indirect += 1;
+        }
         // A wrong bound value on a real loop is not detectable (AN5, AN6): it verifies, and stays
         // named as trusted, never as checked.
         for (k, row) in b.ann.blocks.iter().enumerate() {
@@ -779,6 +827,30 @@ fn trusted_rows_are_named_for_the_grade_line_an5() {
             assert_eq!(v2.trusted_rows, v.trusted_rows, "{}", b.case);
         }
     }
+    assert!(
+        indirect > 0,
+        "no e2e case has a `bl` with a one-target `calls` row (skeleton expected)"
+    );
+}
+
+/// The stack depth an entry-row prefix reaches: `push` T1 (`0xb400 | M << 8 | list`) and
+/// `sub sp, #imm7 * 4` T1 (`0xb080 | imm7`), the prologue forms. The first safe instruction at which
+/// the depth equals `frame`, with no other stack-pointer change before it.
+fn after_prologue(ins: &[Ins], frame: u64) -> Option<&Ins> {
+    let mut depth = 0u64;
+    for i in ins {
+        if depth == frame && safe(i) {
+            return Some(i);
+        }
+        let w = u64::from(i.words[0]);
+        match i.row.as_str() {
+            "push" => depth += 4 * (u64::from((w & 0xff).count_ones()) + ((w >> 8) & 1)),
+            "sub_sp_i7" => depth += 4 * (w & 0x7f),
+            _ if changes_sp(i) || FLOW_ROWS.contains(&i.row.as_str()) => return None,
+            _ => {}
+        }
+    }
+    None
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -786,7 +858,8 @@ fn trusted_rows_are_named_for_the_grade_line_an5() {
 
 #[test]
 fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
-    let mut leaf = 0;
+    let mut body = 0;
+    let mut tick = false;
     let mut join = 0;
     for b in built_all() {
         verified(&b);
@@ -819,26 +892,28 @@ fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
             }
 
             let rows = block_rows(&b.ann, &f.symbol);
-            let ins: Vec<Ins> = rows.iter().flat_map(|r| instrs(&b.elf, r)).collect();
 
-            // The prologue alone is not the measure: a leaf with no stack-pointer change gets a
-            // `sub sp, #4` in its body; the deepest point is then 4.
-            if f.frame_bytes == 0
-                && !ins.iter().any(changes_sp)
-                && let Some(i) = ins.iter().rev().find(|i| safe(i))
+            // The prologue alone is not the measure: a `sub sp, #4` in the body after the prologue
+            // has reached `frame_bytes` makes the deepest point `frame_bytes + 4` (a frameless leaf
+            // is the case `frame_bytes` 0, where the prologue is empty).
+            if let Some(entry) = rows.iter().find(|r| r.addr == f.addr)
+                && let Some(i) = after_prologue(&instrs(&b.elf, entry), f.frame_bytes)
             {
                 let (elf, ann) = patched(&b, &b.ann, i.addr, SUB_SP_4);
-                let d = defects(&b, "sp change in a leaf body", &elf, &ann);
+                let d = defects(&b, "sp change in a body", &elf, &ann);
                 assert!(
                     d.contains(&VerifyDefect::AN4 {
                         func: f.symbol.clone(),
-                        read: 4,
-                        stated: 0
+                        read: read + 4,
+                        stated: read,
                     }),
                     "{}: {d:?}",
                     b.case
                 );
-                leaf += 1;
+                body += 1;
+                if b.case == "skeleton" && f.symbol.as_str() == "tick" {
+                    tick = true;
+                }
             }
 
             // Depths at a join must agree: a `sub sp, #4` inside a loop body (not the header).
@@ -867,8 +942,8 @@ fn frame_from_every_sp_change_over_the_cfg_equals_frame_bytes() {
         }
     }
     assert!(
-        leaf > 0,
-        "no frameless leaf in the e2e corpus (skeleton `tick` expected)"
+        body > 0 && tick,
+        "no body site after a prologue in the e2e corpus (skeleton `tick` expected)"
     );
     assert!(
         join > 0,
@@ -943,8 +1018,11 @@ fn a_loop_without_a_bound_row_or_an_irreducible_graph_is_a_compiler_defect_an6()
                         let s = g2.get_mut(&e.addr).expect("node");
                         s.remove(&old);
                         s.insert(l);
+                        // Two entries: the header from the entry avoiding `l`, and `e` from the
+                        // entry avoiding the header (an `e` the header dominates only enlarges the
+                        // loop, which stays reducible).
                         if !reach(&g2, &[entry], Some(l)).contains(&h.addr)
-                            || !reach(&g2, &[entry], None).contains(&e.addr)
+                            || !reach(&g2, &[entry], Some(h.addr)).contains(&e.addr)
                         {
                             continue;
                         }

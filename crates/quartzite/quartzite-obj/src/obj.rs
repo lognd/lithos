@@ -1,7 +1,6 @@
 //! `Obj@1` (29.5.2): one record per unit.
 
-use quartzite_lir::{BoundKind, LirUnit, SectionKind, SpanPos, Symbol, WindowKind};
-use quartzite_mc::McTable;
+use quartzite_lir::{BoundKind, SectionKind, SpanPos, Symbol, WindowKind};
 use regolith_hash::Sha256;
 
 /// One `Obj@1` record (IC-OBJ). Array order is part of the record (OB6, 29.5.7).
@@ -244,19 +243,350 @@ pub struct LineRow {
 }
 
 /// Canonical JSON of the record (`"v": "1"`, `"record": "Obj"`; 29.5.7).
+#[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn obj_to_json(o: &Obj) -> Vec<u8> {
-    todo!("IC-OBJ obj_to_json")
+    use crate::json::{
+        arr, boolean, bound_str, end_str, hex, n, obj, provenance_str, s, section_kind_str,
+        span_str, sym, window_kind_str,
+    };
+    let v = obj([
+        ("v", Some(s("1"))),
+        ("record", Some(s("Obj"))),
+        ("unit", Some(sym(&o.unit))),
+        ("arch", Some(sym(&o.arch))),
+        ("context", o.context.as_ref().map(sym)),
+        ("provenance", Some(s(provenance_str(&o.provenance)))),
+        (
+            "sections",
+            Some(arr(&o.sections, |x| {
+                let (bytes, size) = match &x.contents {
+                    SectionContents::Bytes(b) => (Some(hex(b)), None),
+                    SectionContents::Size(z) => (None, Some(n(*z))),
+                };
+                obj([
+                    ("name", Some(sym(&x.name))),
+                    ("kind", Some(s(section_kind_str(x.kind)))),
+                    ("place", Some(sym(&x.place))),
+                    ("align", Some(n(x.align))),
+                    ("bytes", bytes),
+                    ("size", size),
+                ])
+            })),
+        ),
+        (
+            "symbols",
+            Some(arr(&o.symbols, |x| {
+                obj([
+                    ("name", Some(sym(&x.name))),
+                    ("section", Some(sym(&x.section))),
+                    ("offset", Some(n(x.offset))),
+                    ("size", Some(n(x.size))),
+                    ("kind", Some(s(sym_kind_str(x.kind)))),
+                    ("binding", Some(s(binding_str(x.binding)))),
+                    ("root", Some(boolean(x.root))),
+                ])
+            })),
+        ),
+        (
+            "relocs",
+            Some(arr(&o.relocs, |x| {
+                obj([
+                    ("section", Some(sym(&x.section))),
+                    ("offset", Some(n(x.offset))),
+                    ("kind", Some(sym(&x.kind))),
+                    ("symbol", Some(sym(&x.symbol))),
+                    ("addend", Some(n(x.addend))),
+                ])
+            })),
+        ),
+        (
+            "frames",
+            Some(arr(&o.frames, |x| {
+                obj([("fn", Some(sym(&x.func))), ("bytes", Some(n(x.bytes)))])
+            })),
+        ),
+        (
+            "block_map",
+            Some(arr(&o.block_map, |x| {
+                obj([
+                    ("fn", Some(sym(&x.func))),
+                    ("kind", Some(s(row_kind_str(x.kind)))),
+                    ("block", x.block.map(n)),
+                    ("offset", Some(n(x.offset))),
+                    ("size", Some(n(x.size))),
+                    ("end", x.end.map(|e| s(end_str(e)))),
+                    ("bound", x.bound.as_ref().map(|b| s(bound_str(b)))),
+                ])
+            })),
+        ),
+        (
+            "calls",
+            Some(arr(&o.calls, |x| {
+                obj([
+                    ("fn", Some(sym(&x.func))),
+                    ("offset", Some(n(x.offset))),
+                    ("targets", Some(arr(&x.targets, sym))),
+                ])
+            })),
+        ),
+        (
+            "windows",
+            Some(arr(&o.windows, |x| {
+                obj([
+                    ("id", Some(n(x.id))),
+                    ("kind", Some(s(window_kind_str(x.kind)))),
+                    ("fn", Some(sym(&x.func))),
+                    ("offset_lo", Some(n(x.offset_lo))),
+                    ("offset_hi", Some(n(x.offset_hi))),
+                ])
+            })),
+        ),
+        (
+            "contracts",
+            Some(arr(&o.contracts, |x| {
+                obj([
+                    ("fn", Some(sym(&x.func))),
+                    ("offset", Some(n(x.offset))),
+                    ("row", Some(sym(&x.row))),
+                ])
+            })),
+        ),
+        (
+            "lines",
+            Some(arr(&o.lines, |x| {
+                obj([
+                    ("fn", Some(sym(&x.func))),
+                    ("offset", Some(n(x.offset))),
+                    ("span", Some(s(span_str(&x.span)))),
+                ])
+            })),
+        ),
+    ]);
+    regolith_hash::canonical_json(&v)
+}
+
+fn sym_kind_str(k: SymKind) -> &'static str {
+    match k {
+        SymKind::Fn => "fn",
+        SymKind::Object => "object",
+    }
+}
+
+fn binding_str(b: Binding) -> &'static str {
+    match b {
+        Binding::Local => "local",
+        Binding::Global => "global",
+        Binding::Weak => "weak",
+    }
+}
+
+fn row_kind_str(k: RowKind) -> &'static str {
+    match k {
+        RowKind::Block => "block",
+        RowKind::Pool => "pool",
+        RowKind::Pad => "pad",
+    }
 }
 
 /// Read a record written by [`obj_to_json`].
 ///
 /// # Errors
 /// A message when the bytes are not a canonical `Obj@1` record.
+#[allow(clippy::too_many_lines)] // one block per array of the record
 pub fn obj_from_json(bytes: &[u8]) -> Result<Obj, String> {
-    todo!("IC-OBJ obj_from_json")
-}
-
-/// The validation rules of `Obj@1`. OB2 and OB7 need the unit; a foreign import passes `None`.
-pub fn validate_obj(o: &Obj, unit: Option<&LirUnit>, table: &McTable) -> Vec<ObjRule> {
-    todo!("IC-OBJ validate_obj")
+    use crate::json::{
+        Fields, as_str, boolean_of, bound_of, dec_i64, dec_u32, end_of, header, parse,
+        provenance_of, section_kind_of, span_of, unhex, window_kind_of,
+    };
+    let mut f = Fields::of(parse(bytes)?, "Obj")?;
+    header(&mut f, "Obj")?;
+    let unit = f.sym("unit")?;
+    let arch = f.sym("arch")?;
+    let context = f.opt_str("context")?.map(Symbol::new);
+    let provenance = provenance_of(&f.str("provenance")?)?;
+    let sections = f
+        .arr("sections")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "sections[]")?;
+            let name = g.sym("name")?;
+            let kind = section_kind_of(&g.str("kind")?)?;
+            let place = g.sym("place")?;
+            let align = g.u64("align")?;
+            let contents = match (g.opt_str("bytes")?, g.opt_str("size")?) {
+                (Some(b), None) => SectionContents::Bytes(unhex(&b)?),
+                (None, Some(z)) => SectionContents::Size(crate::json::dec_u64(&z)?),
+                _ => return Err(format!("section {name}: exactly one of bytes and size")),
+            };
+            g.done()?;
+            Ok(ObjSection {
+                name,
+                kind,
+                place,
+                align,
+                contents,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let symbols = f
+        .arr("symbols")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "symbols[]")?;
+            let r = ObjSymbol {
+                name: g.sym("name")?,
+                section: g.sym("section")?,
+                offset: g.u64("offset")?,
+                size: g.u64("size")?,
+                kind: match g.str("kind")?.as_str() {
+                    "fn" => SymKind::Fn,
+                    "object" => SymKind::Object,
+                    k => return Err(format!("`{k}` is no symbol kind")),
+                },
+                binding: match g.str("binding")?.as_str() {
+                    "local" => Binding::Local,
+                    "global" => Binding::Global,
+                    "weak" => Binding::Weak,
+                    k => return Err(format!("`{k}` is no binding")),
+                },
+                root: boolean_of(&g.str("root")?)?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let relocs = f
+        .arr("relocs")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "relocs[]")?;
+            let r = ObjReloc {
+                section: g.sym("section")?,
+                offset: g.u64("offset")?,
+                kind: g.sym("kind")?,
+                symbol: g.sym("symbol")?,
+                addend: dec_i64(&g.str("addend")?)?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let frames = f
+        .arr("frames")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "frames[]")?;
+            let r = FrameRow {
+                func: g.sym("fn")?,
+                bytes: g.u64("bytes")?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let block_map = f
+        .arr("block_map")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "block_map[]")?;
+            let r = BlockRow {
+                func: g.sym("fn")?,
+                kind: match g.str("kind")?.as_str() {
+                    "block" => RowKind::Block,
+                    "pool" => RowKind::Pool,
+                    "pad" => RowKind::Pad,
+                    k => return Err(format!("`{k}` is no row kind")),
+                },
+                block: g.opt_str("block")?.map(|b| dec_u32(&b)).transpose()?,
+                offset: g.u64("offset")?,
+                size: g.u64("size")?,
+                end: g.opt_str("end")?.map(|e| end_of(&e)).transpose()?,
+                bound: g.opt_str("bound")?.map(|b| bound_of(&b)).transpose()?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let calls = f
+        .arr("calls")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "calls[]")?;
+            let r = CallRow {
+                func: g.sym("fn")?,
+                offset: g.u64("offset")?,
+                targets: g
+                    .arr("targets")?
+                    .into_iter()
+                    .map(|t| as_str(t).map(Symbol::new))
+                    .collect::<Result<_, _>>()?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let windows = f
+        .arr("windows")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "windows[]")?;
+            let r = ObjWindow {
+                id: dec_u32(&g.str("id")?)?,
+                kind: window_kind_of(&g.str("kind")?)?,
+                func: g.sym("fn")?,
+                offset_lo: g.u64("offset_lo")?,
+                offset_hi: g.u64("offset_hi")?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let contracts = f
+        .arr("contracts")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "contracts[]")?;
+            let r = ContractSite {
+                func: g.sym("fn")?,
+                offset: g.u64("offset")?,
+                row: g.sym("row")?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let lines = f
+        .arr("lines")?
+        .into_iter()
+        .map(|v| {
+            let mut g = Fields::of(v, "lines[]")?;
+            let r = LineRow {
+                func: g.sym("fn")?,
+                offset: g.u64("offset")?,
+                span: span_of(&g.str("span")?)?,
+            };
+            g.done()?;
+            Ok(r)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    f.done()?;
+    let o = Obj {
+        unit,
+        arch,
+        context,
+        provenance,
+        sections,
+        symbols,
+        relocs,
+        frames,
+        block_map,
+        calls,
+        windows,
+        contracts,
+        lines,
+    };
+    if obj_to_json(&o) != bytes {
+        return Err("the bytes are not the canonical JSON of the record they hold".to_owned());
+    }
+    Ok(o)
 }

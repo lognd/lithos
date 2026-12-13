@@ -13,6 +13,7 @@
 | `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`); `<fix>` | error | 8 link | 41.10a | row |
 | `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block | error | 8 link | 41.10a | row |
 | `Q84423 extern_relocation_unsupported` | `<object>` is not ELF32 little-endian relocatable or `ar`, or carries relocation `<type>` outside the accepted Arm subset (29.5.2); decision N14-Q222 | error | 8 link | 41.10a | row |
+| `Q84424 link_input_defect` | first-party object `<object>`, symbol `<symbol>`: `<reason>` (an undefined or doubly defined symbol, a relocation kind the table does not name, a relocation outside its section, a branch that needs a veneer the linker does not write); decision N14-Q240 (compiler defect; report it) | error (compiler defect) | 8 link | 29.5.2 | row |
 | `Q88001 placement_no_region` | no region for a placement | error | 8 link | 24.1 | row |
 | `Q88002 placement_region_overlap` | two placement regions of the profile memmap overlap | error | 8 link | 24.1 | row |
 | `Q88003 region_capacity_exceeded` | region capacity exceeded (fit) | error | 8 link | 24.1 | row |

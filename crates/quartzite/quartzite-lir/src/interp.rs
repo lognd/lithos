@@ -120,6 +120,9 @@ pub enum TraceEvent {
         store: bool,
         /// The space.
         space: Symbol,
+        /// The address width of the space in bits: the trace prints `addr_bits / 4` digits (LI2;
+        /// decision N14-L410).
+        addr_bits: u8,
         /// The address.
         addr: u64,
         /// Width in bits.
@@ -142,6 +145,8 @@ pub enum TraceEvent {
     SpSet {
         /// The address.
         addr: u64,
+        /// The address width of the unit's `stack` space in bits (LI2; decision N14-L410).
+        addr_bits: u8,
     },
     /// `foreign @<sym>(..)`.
     Foreign {
@@ -223,12 +228,87 @@ pub fn interpret(
     run: &InterpRun<'_>,
     world: &mut dyn InterpWorld,
 ) -> Result<LirTrace, InterpError> {
-    todo!("IC-LIR interpret")
+    crate::engine::run(run, world)
 }
 
 /// The trace text of 29.5.7.
+///
+/// An address prints with 8 digits (16 above `u32::MAX`): an event does not carry its space's
+/// `bits`, and every space of the v0 corpus is 32 bits wide.
 pub fn print_trace(t: &LirTrace) -> Vec<u8> {
-    todo!("IC-LIR print_trace")
+    let mut o = String::new();
+    for e in &t.events {
+        let line = match e {
+            TraceEvent::Access {
+                class,
+                store,
+                space,
+                addr_bits,
+                addr,
+                width,
+                value,
+            } => format!(
+                "access {} {} {space} {} {width} {}",
+                match class {
+                    AccessClass::Volatile => "volatile",
+                    AccessClass::Mmio1 => "mmio1",
+                },
+                if *store { "store" } else { "load" },
+                value_hex(*addr, u32::from(*addr_bits)),
+                value_hex(*value, u32::from(*width)),
+            ),
+            TraceEvent::MaskRaise { level } => format!("intrinsic mask_raise {level}"),
+            TraceEvent::MaskRestore => "intrinsic mask_restore".to_owned(),
+            TraceEvent::Wait => "intrinsic wait".to_owned(),
+            TraceEvent::Barrier => "intrinsic barrier".to_owned(),
+            TraceEvent::SpSet { addr, addr_bits } => {
+                format!(
+                    "intrinsic sp_set {}",
+                    value_hex(*addr, u32::from(*addr_bits))
+                )
+            }
+            TraceEvent::Foreign { sym, args } => {
+                let args: Vec<String> = args.iter().map(lir_value_hex).collect();
+                format!("foreign @{sym}({})", args.join(", "))
+            }
+            TraceEvent::InvalidOp { at } => {
+                format!("invalid_op @{} b{}.{}", at.func, at.block, at.line)
+            }
+        };
+        o.push_str(&line);
+        o.push('\n');
+    }
+    let end = match &t.end {
+        TraceEnd::Ret(None) => "end ret".to_owned(),
+        TraceEnd::Ret(Some(v)) => format!("end ret {}", lir_value_hex(v)),
+        TraceEnd::Trap(n) => format!("end trap #{n}"),
+        TraceEnd::FactViolated(row) => format!(
+            "end fact_violated({})",
+            match row {
+                FactRow::Range { func, value } => format!("range @{func} v{value}"),
+                FactRow::Bound { func, block } => format!("bound @{func} b{block}"),
+                FactRow::SlotInit => "slot_init".to_owned(),
+                FactRow::RamInit => "ram_init".to_owned(),
+                FactRow::AccessOutsideItem => "access_outside_item".to_owned(),
+            }
+        ),
+        TraceEnd::ScriptEnd => "end script_end".to_owned(),
+        TraceEnd::StepLimit => "end step_limit".to_owned(),
+    };
+    o.push_str(&end);
+    o.push('\n');
+    o.into_bytes()
+}
+
+/// `0x` and `width / 4` digits, at least one (`i1` prints `0x0` or `0x1`); an address is printed
+/// with the `bits` of its space as the width (LI2).
+fn value_hex(v: u64, width: u32) -> String {
+    let digits = width.div_ceil(4).max(1) as usize;
+    format!("0x{v:0digits$x}")
+}
+
+fn lir_value_hex(v: &LirValue) -> String {
+    value_hex(v.bits, crate::verify::ty_bits(v.ty))
 }
 
 /// The world of a corpus case: the `script` and `[[foreign]]` of `case.toml`, consumed in order.
@@ -249,15 +329,14 @@ impl ScriptWorld {
 }
 
 impl InterpWorld for ScriptWorld {
-    fn load(&mut self, space: &Symbol, addr: u64, width: u8) -> Option<u64> {
-        todo!("IC-LIR ScriptWorld::load")
+    fn load(&mut self, _space: &Symbol, _addr: u64, _width: u8) -> Option<u64> {
+        self.loads.pop_front()
     }
 
-    fn store(&mut self, space: &Symbol, addr: u64, width: u8, value: u64) {
-        todo!("IC-LIR ScriptWorld::store")
-    }
+    /// A scripted store changes no memory and consumes no script value (LI6).
+    fn store(&mut self, _space: &Symbol, _addr: u64, _width: u8, _value: u64) {}
 
-    fn foreign(&mut self, sym: &Symbol, args: &[LirValue]) -> Option<ForeignCall> {
-        todo!("IC-LIR ScriptWorld::foreign")
+    fn foreign(&mut self, _sym: &Symbol, _args: &[LirValue]) -> Option<ForeignCall> {
+        self.foreign.pop_front()
     }
 }
