@@ -18,7 +18,7 @@ instruction (23.2). (3) The panic prologue writes no stack up to its last break 
 (4) An elided `x.read()`/`x.write(v)` is one single-copy-atomic access with the lock's
 compiler-barrier semantics, one core only (21.1). (5) The armed 64-bit `now()` read algorithm
 (13). (6) `ts` has unit `s` (34.1). (7) A packed field in a byte layout follows the enclosing
-byte order (4). (8) The ring half is not exclusive in hardware: stated as a cost (19, 30.1).
+byte order (4). (9) Arrays are written `[N]T` (14) everywhere: 34.7's `x: [Q; N]` becomes `x: [N]Q`; a sweep of `docs/spec/quartzite` found no other `[T; N]` (the Q264xx cases were fixed by ~FHZWYR5). (8) The ring half is not exclusive in hardware: stated as a cost (19, 30.1).
 Rationale: each removes a contradiction or a claim the hardware does not meet. No new code.
 Reversal: (1) if Logan wants `x.assume` admitted in `no_trap` code, it must then give the engine
 no fact. (6) if lithos 4.3 makes `ts` a `s/Sa` kind, every `ts: 1ms` example changes.
@@ -75,6 +75,12 @@ no fact. (6) if lithos 4.3 makes `ts` a `s/Sa` kind, every `ts: 1ms` example cha
 - PID: not added. Missing: a saturating face on one PWM channel (item 3) and a voltage or ratio
   to `pct<u16>` conversion (item 4). Also not printed: a `d_filter` other than `.identity`
   (item 13).
+
+## Coordinator item: array spelling
+
+| Finding | Verified | Outcome | Where |
+|---|---|---|---|
+| 34.7 writes `[Q; N]`, 14 defines `[N]T` | yes; sweep of quartzite `*.md` for `[X; Y]` found only this one | fixed: `x: [N]Q` (row item 9) | 34.7 |
 
 ## XH6SC52 open items
 
