@@ -2,7 +2,8 @@
 id = "01M9PMA3MH267FS361SYAWAVAA"
 title = "Grammar: atomic as a nameless head (N14-Q182, N14-Q183)"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
