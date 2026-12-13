@@ -1,0 +1,13 @@
+kind = "create"
+title = "Docs: plain account of the hematite and fluorite languages for their owner"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+idempotency_key = "lang-account-hematite-fluorite"
+labels = ["creates:docs/notes/languages/hematite.md", "creates:docs/notes/languages/fluorite.md"]
+scope = ["docs/notes/languages/hematite.md", "docs/notes/languages/fluorite.md"]
+acceptance = ["docs/notes/languages/hematite.md and fluorite.md exist, each under 200 lines, cite spec sections"]
+at = "2026-12-13T02:37:44Z"
+actor = "logandapp"
+rev = 1
