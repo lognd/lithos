@@ -2,7 +2,7 @@
 id = "01M9PM6DS1THA17WZVRVDSJH2C"
 title = "Docs: plain account of the quartzite language for its owner"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
