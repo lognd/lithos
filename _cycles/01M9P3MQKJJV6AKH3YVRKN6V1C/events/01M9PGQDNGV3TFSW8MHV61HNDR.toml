@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PGQB6FD79WCZ6FWPB0CAZW"
+text = "grimble defect cleanup dispatched by main session"
+at = "2026-12-13T01:36:53Z"
+actor = "logandapp"
+rev = 1
