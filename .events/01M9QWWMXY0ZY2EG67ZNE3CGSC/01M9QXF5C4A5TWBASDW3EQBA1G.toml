@@ -1,0 +1,41 @@
+kind = "evidence"
+captured_at = "2026-12-13T14:38:45Z"
+digest = "ea9fcccd6deaedc5de8408b3249718790fb7710b51d828270c6ef46a26f19e66"
+exit_code = 0
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 027e9ecf-e80a-4dbb-9cd1-fa3fb6642893 with nextest profile: default
+    Starting 19 tests across 16 binaries (51 tests skipped)
+        PASS [   0.031s] quartzite-front::facts the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence
+        PASS [   0.033s] quartzite-front::facts the_facet_states_its_part_identity
+        PASS [   0.050s] quartzite-front::facts a_fact_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.076s] quartzite-front::facts equal_fact_files_compile_to_equal_answers
+        PASS [   0.078s] quartzite-front::facts a_reference_no_file_states_is_hardware_absent
+        PASS [   0.090s] quartzite-front::facts the_g4_fact_files_answer_the_blinky_queries
+        PASS [   0.033s] regolith-hash::vector_01 vector_01_parts_a_b_c
+        PASS [   0.081s] qz::source the_baseline_without_a_cache_entry_is_q34401
+        PASS [   0.037s] regolith-hash::vector_01 vector_01_len_prefixed_bytes
+        PASS [   0.072s] regolith-hash::primitives len_prefixed_frames_each_part
+        PASS [   0.055s] regolith-hash::vector_02 body_canonical_bytes
+        PASS [   0.117s] qz::source the_region_table_offers_the_stack_region_whole
+        PASS [   0.153s] qz::source a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic
+        PASS [   0.042s] regolith-hash::vector_k7 k7_enc_bytes
+        PASS [   0.201s] qz::source the_baseline_program_builds_to_a_verified_image
+        PASS [   0.390s] qz::source blinky_trace_equals_the_accepted_trace
+        PASS [   0.558s] qz::source blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending
+        PASS [   0.873s] qz::source blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger
+        PASS [   1.262s] qz::source blinky_builds_to_a_verified_image
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.266s] 19 tests run: 19 passed, 51 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -p regolith-hash -E '(package(=quartzite-front) & (test(=a_fact_form_outside_the_subset_is_unsupported_naming_it) | test(=a_reference_no_file_states_is_hardware_absent) | test(=equal_fact_files_compile_to_equal_answers) | test(=the_facet_states_its_part_identity) | test(=the_g4_fact_files_answer_the_blinky_queries) | test(=the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence))) | (package(=qz) & (test(=a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic) | test(=blinky_builds_to_a_verified_image) | test(=blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger) | test(=blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending) | test(=blinky_trace_equals_the_accepted_trace) | test(=the_baseline_program_builds_to_a_verified_image) | test(=the_baseline_without_a_cache_entry_is_q34401) | test(=the_region_table_offers_the_stack_region_whole))) | (package(=regolith-hash) & (test(=body_canonical_bytes) | test(=k7_enc_bytes) | test(=len_prefixed_frames_each_part) | test(=vector_01_len_prefixed_bytes) | test(=vector_01_parts_a_b_c)))'"
+size = 2132
+status = "measured"
+test_count = 19
+tests_digest = "0fa2b22fcdff8883e41f9a931fb975a1d68a99ea1e4801ebb175ea3ea59eaf4c"
+at = "2026-12-13T14:38:45Z"
+actor = "logandapp"
+rev = 1
