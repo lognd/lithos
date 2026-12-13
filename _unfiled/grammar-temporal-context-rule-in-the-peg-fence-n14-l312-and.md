@@ -4,9 +4,10 @@ title = "Grammar: temporal-context rule in the PEG fence (N14-L312) and atomic a
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:39:31Z"
-updated = "2026-12-13T02:39:34Z"
+updated = "2026-12-13T02:39:39Z"
 scope = ["docs/spec/**", "tools/grammar/**"]
 
 [[acceptance]]
