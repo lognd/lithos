@@ -41,14 +41,24 @@ fn unsupported(what: impl Into<String>) -> FrontFailure {
     FrontFailure::Defect(FrontDefect::Unsupported(what.into()))
 }
 
-/// `Q07009 hardware_absent`: `<name>: <layer> <owner> has no <thing> (source <carry>)`.
-fn hardware_absent(name: &str, layer: &str, owner: &str, thing: &str, source: &str) -> Diagnostic {
+/// `Q07009 hardware_absent`: `<name>: <layer> <owner> has no <thing> (source <carry>); present on
+/// <where>; <fix>`.
+fn hardware_absent(
+    name: &str,
+    layer: &str,
+    owner: &str,
+    thing: &str,
+    source: &str,
+    (place, fix): (&str, &str),
+) -> Diagnostic {
     Diagnostic::new("Q07009".parse().expect("a registered literal code"))
         .arg("name", name.to_owned())
         .arg("layer", layer.to_owned())
         .arg("owner", owner.to_owned())
         .arg("thing", thing.to_owned())
-        .arg("source", source.to_owned())
+        .arg("file or carry", source.to_owned())
+        .arg("where, if known", place.to_owned())
+        .arg("spelling that works here", fix.to_owned())
         .witness("name", name.to_owned())
 }
 
@@ -116,6 +126,10 @@ fn find_mcu<'a>(v: Fields<'a>, subject: &str) -> Result<(&'a str, &'a str), Fron
             subject,
             "mcu part named by boot",
             subject,
+            (
+                "no part of this carry",
+                "name the board's MCU part under `boot` in the board netlist",
+            ),
         )])),
         _ => Err(unsupported("board_netlist with two mcu parts in boot")),
     }
@@ -183,6 +197,10 @@ fn bind_net(
             facts.part().as_str(),
             &format!("pin {pin}"),
             subject,
+            (
+                "no `pins` record of the part facet",
+                "wire the net to a pin the part facet's `pins` record states",
+            ),
         )]));
     };
     Ok(Some(PinFact {
@@ -228,6 +246,10 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
             facts.part().as_str(),
             &format!("facet for {identity}"),
             subject,
+            (
+                "no facet of this fact set",
+                &format!("list the facet whose `part:` entry names {identity} in the fact list"),
+            ),
         )]));
     }
     let mut pins = Vec::new();

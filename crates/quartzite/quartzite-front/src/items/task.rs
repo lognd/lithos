@@ -95,6 +95,10 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
     let mut body = Vec::new();
     let mut user = false;
     for e in block.entries() {
+        if rd.unterminated(e) {
+            user = true;
+            continue;
+        }
         let ets = entry_trees(e, rd.src);
         let r = if ets.first().and_then(|t| word(t, rd.src)) == Some("state") {
             if !body.is_empty() {
