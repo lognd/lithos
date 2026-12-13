@@ -7,11 +7,11 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T01:57:54Z"
-updated = "2026-12-13T01:58:00Z"
+updated = "2026-12-13T02:17:51Z"
 idempotency_key = "qz-corpus-stubs-v2pmyqm"
 scope = ["conformance/quartzite/**"]
 
 [[acceptance]]
 text = "Quartzite stubs turned into full cases where the spec decides them; accept/refuse cases for V2PMYQM rule changes and slice-needed rules; needs-Logan cases marked pending; conformance lint no worse than baseline"
-bound = false
+bound = true
 +++
