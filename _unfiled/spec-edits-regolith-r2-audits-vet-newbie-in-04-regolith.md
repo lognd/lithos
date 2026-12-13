@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T00:45:27Z"
-updated = "2026-12-13T01:01:35Z"
+updated = "2026-12-13T01:01:36Z"
 idempotency_key = "r2-regolith-audit-fix"
 labels = ["creates:docs/spec_review/2GJAT8A/**"]
 scope = ["docs/spec/lithos/04_regolith/**", "changelog.d/**", "docs/spec_review/2GJAT8A/**"]
@@ -18,5 +18,5 @@ bound = true
 
 [[acceptance]]
 text = "ROWS.md lists rows proposed, findings fixed, owner items and crate changes needed"
-bound = false
+bound = true
 +++
