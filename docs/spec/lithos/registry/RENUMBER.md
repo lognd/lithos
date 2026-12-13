@@ -572,6 +572,7 @@ Numbers proposed by the r4 packages P-Q, P-L and P-H and confirmed here against 
 - quartzite: `Q94503 region_bound_exceeds_budget` (N14-Q226; seq = max existing + 1 in family 945, after `Q94501 rta_deadline_miss_final`, `Q94502 budget_wcet_exceeded`).
 - Retiered, numbers unchanged: `Q84421 extern_object_escapes`, `Q84422 extern_header_mismatch` from v0.5 to v0 (N14-Q217, N14-Q229).
 - `Q20302 spelling_kelvin_as_delta` has no trigger left (N14-L365). It is a `spelling_*` code, so it moves with the N14-L358 folds (successor `R10214 spelling_retired`); until those are applied it stays active with its case, and its message says that no trigger remains.
+- `Q10003 runtime_key_missing` has no trigger left (N14-Q264): a missing `runtime` entry is `Q34401 runtime_entry_missing` at stage 3. Successor `Q34401 runtime_entry_missing`; until the retirement is applied (the row to the retired table, the case to `archive/`) it stays active with its case, and its message says that no trigger remains.
 - No new cuprite, hematite, fluorite, galena or regolith code: `C51301 facet_mismatch` gains a trigger (N14-C152), `R25414 operand_outside_domain` gains the ladder-exhaustion position (N14-L401).
 
 ## Not codes (unchanged from v22)

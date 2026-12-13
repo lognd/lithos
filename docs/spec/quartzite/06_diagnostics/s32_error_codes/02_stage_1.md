@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | `Q10001 tier_construct_not_in_tier` | construct outside implemented tier (syntax) | error | 1 CST/AST | 0.5 | row |
 | `Q10002 bringup_at_release` | `--release` build of a program that carries the `bringup` profile (checked over the whole release closure) | error | 1 CST/AST | 27.3a | row |
-| `Q10003 runtime_key_missing` | required `runtime` key `<key>` missing (the entries 20.4 requires for the services entered, 20.0; `fpu` and `cache` where the core has them) | error | 1 CST/AST | 20.4 | row |
+| `Q10003 runtime_key_missing` | no trigger remains: a `runtime` entry a program needs and did not write is `Q34401 runtime_entry_missing`, raised at stage 3, where the services entered are known (20.0 rule 2, decision N14-Q264); the row and its case stay until the retirement is applied (RENUMBER) | error | 1 CST/AST | 20.4 | row |
 | `Q10206 pipeline_binder_multiple` | parse error: more than one $ binder in a stage | error | 1 CST/AST | 2.0, 15.3 | row |
 | `Q10207 waiver_because_missing` | parse error: because: missing or empty on a waiver other than an `unsafe` site (27.4) | error | 1 CST/AST | 2.0, 27 | row |
 | `Q10208 type_outcome_union_unparenthesized` | `T!A \| B` unparenthesized in a type (fix-it T!(A \| B)) | error | 1 CST/AST | 2.0, 23.1 | row |
