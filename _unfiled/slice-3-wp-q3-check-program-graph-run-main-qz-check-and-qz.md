@@ -2,7 +2,8 @@
 id = "01M9R6TQ9MEDQ2S884HDAKZGAD"
 title = "Slice 3 WP-Q3: check_program_graph, run, main; qz check and qz build end to end on examples/blinky (rows 45, 128-136, 138, 139)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
