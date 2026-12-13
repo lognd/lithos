@@ -62,25 +62,30 @@ fn compare_vector_01() {
     let mut n = 0;
     for case in v["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
-        let mut b: Band<()> = Band::exact(num(&case["x0"]));
+        let mut b: Band<()> = Band::exact(num(&case["x0"]), one());
         for (i, c) in case["design_box"].as_array().unwrap().iter().enumerate() {
             let s = Source::design_box(SourceId::new("v", &format!("b{i}")), Exact::one());
-            b = b.add(&Band::from_source(Exact::zero(), &s).scale(&num(c)));
+            b = b
+                .add(&Band::from_source(Exact::zero(), &s, one()).scale(&num(c)))
+                .unwrap();
         }
         for (i, c) in case["design_disc"].as_array().unwrap().iter().enumerate() {
             let s = Source::design_disc(SourceId::new("v", &format!("d{i}")), Exact::one());
             let c = c.as_array().unwrap();
-            b = b.add(&Band::from_disc(
-                Exact::zero(),
-                &s,
-                &num(&c[0]),
-                &num(&c[1]),
-            ));
+            b = b
+                .add(&Band::from_disc(
+                    Exact::zero(),
+                    &s,
+                    &num(&c[0]),
+                    &num(&c[1]),
+                    one(),
+                ))
+                .unwrap();
         }
         for c in case["enclosure"].as_array().unwrap() {
             let r = num(c);
-            let e = Band::enclosure(&Interval::new(-r.clone(), r).unwrap());
-            b = b.add(&e);
+            let e = Band::enclosure(&Interval::new(-r.clone(), r).unwrap(), one());
+            b = b.add(&e).unwrap();
         }
         let (lo, hi) = wc_parts(case["wc"].as_str().unwrap());
         let w = b.wc();
@@ -134,7 +139,7 @@ fn debt_vector_01_swings_are_twice_the_coefficient() {
             let id = SourceId::new("term", &format!("{i}"));
             let half = w.checked_div(&Exact::from_int(2)).unwrap();
             let term: Band<()> =
-                Band::from_source(Exact::zero(), &Source::design_box(id.clone(), half));
+                Band::from_source(Exact::zero(), &Source::design_box(id.clone(), half), one());
             let slack = term.scale(&dk);
             let a = slack.coefficient(&id);
             let a = if a.signum() < 0 { -a } else { a };
@@ -159,27 +164,29 @@ fn elementary_vector_01_enclosures_hold_the_true_value() {
     };
     check(
         "sqrt(5)",
-        Band::<()>::exact(Exact::from_int(5))
+        Band::<()>::exact(Exact::from_int(5), one())
             .apply(ElemFn::Sqrt)
             .unwrap(),
     );
     check(
         "sqrt(3)",
-        Band::<()>::exact(Exact::from_int(3))
+        Band::<()>::exact(Exact::from_int(3), one())
             .apply(ElemFn::Sqrt)
             .unwrap(),
     );
     check(
         "exp(1)",
-        Band::<()>::exact(Exact::one()).apply(ElemFn::Exp).unwrap(),
+        Band::<()>::exact(Exact::one(), one())
+            .apply(ElemFn::Exp)
+            .unwrap(),
     );
     check(
         "ln(100)",
-        Band::<()>::exact(Exact::from_int(100))
+        Band::<()>::exact(Exact::from_int(100), one())
             .apply(ElemFn::Ln)
             .unwrap(),
     );
-    let q = Band::<()>::exact(Exact::ratio(9, 4).unwrap())
+    let q = Band::<()>::exact(Exact::ratio(9, 4).unwrap(), one())
         .apply::<()>(ElemFn::Sqrt)
         .unwrap();
     assert_eq!(q.wc().lo(), &num(&cases["sqrt(9/4)"]["lo"]));
@@ -199,4 +206,15 @@ fn affine_vector_01_mul_identity() {
     let (lo, hi) = wc_parts(m["wc"].as_str().unwrap());
     assert_eq!(x0.checked_sub(&rad).unwrap(), lo);
     assert_eq!(x0.checked_add(&rad).unwrap(), hi);
+}
+
+/// The dimensionless unit `1`.
+fn one() -> &'static regolith_units::Unit {
+    static ONE: std::sync::OnceLock<regolith_units::Unit> = std::sync::OnceLock::new();
+    ONE.get_or_init(|| {
+        regolith_units::UnitTable::core()
+            .expect("core table")
+            .parse_unit("1")
+            .expect("unit 1")
+    })
 }

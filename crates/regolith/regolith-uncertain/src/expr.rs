@@ -10,7 +10,7 @@ use crate::{Band, BandError, CmpOp, ElemFn, SourceClass, SourceId, Verdict};
 #[derive(Clone, Debug)]
 pub enum BandExpr {
     /// A band.
-    Leaf(Band<()>),
+    Leaf(Box<Band<()>>),
     /// `a + b`.
     Add(Box<BandExpr>, Box<BandExpr>),
     /// `a - b`.
@@ -34,7 +34,7 @@ pub enum BandExpr {
 impl BandExpr {
     /// A leaf.
     pub fn leaf(b: Band<()>) -> BandExpr {
-        BandExpr::Leaf(b)
+        BandExpr::Leaf(Box::new(b))
     }
 
     /// `a + b`.
@@ -90,22 +90,22 @@ impl BandExpr {
     fn eval_with(&self, leaf: &dyn Fn(&Band<()>) -> Band<()>) -> Result<Band<()>, BandError> {
         Ok(match self {
             BandExpr::Leaf(b) => leaf(b),
-            BandExpr::Add(a, b) => a.eval_with(leaf)?.add(&b.eval_with(leaf)?),
-            BandExpr::Sub(a, b) => a.eval_with(leaf)?.sub(&b.eval_with(leaf)?),
-            BandExpr::Mul(a, b) => a.eval_with(leaf)?.mul(&b.eval_with(leaf)?),
+            BandExpr::Add(a, b) => a.eval_with(leaf)?.add(&b.eval_with(leaf)?)?,
+            BandExpr::Sub(a, b) => a.eval_with(leaf)?.sub(&b.eval_with(leaf)?)?,
+            BandExpr::Mul(a, b) => a.eval_with(leaf)?.mul(&b.eval_with(leaf)?)?,
             BandExpr::Div(a, b) => a.eval_with(leaf)?.div(&b.eval_with(leaf)?)?,
             BandExpr::Scale(a, k) => a.eval_with(leaf)?.scale(k),
             BandExpr::Neg(a) => a.eval_with(leaf)?.neg(),
             BandExpr::Apply(a, f) => a.eval_with(leaf)?.apply(*f)?,
-            BandExpr::Max(a, b) => a.eval_with(leaf)?.max(&b.eval_with(leaf)?),
-            BandExpr::Min(a, b) => a.eval_with(leaf)?.min(&b.eval_with(leaf)?),
+            BandExpr::Max(a, b) => a.eval_with(leaf)?.max(&b.eval_with(leaf)?)?,
+            BandExpr::Min(a, b) => a.eval_with(leaf)?.min(&b.eval_with(leaf)?)?,
         })
     }
 
     /// The band of the expression.
     ///
     /// # Errors
-    /// A refusal of any step (`R25414 operand_outside_domain`, ...).
+    /// A refusal of any step (`R25414 operand_outside_domain`, `R25301 kind_mismatch`, ...).
     pub fn eval(&self) -> Result<Band<()>, BandError> {
         self.eval_with(&Clone::clone)
     }
@@ -153,6 +153,7 @@ fn witness(x: &Band<()>, upper: bool) -> Vec<(SourceId, Exact)> {
 }
 
 /// The comparison at `at wc` of `expr OP limit`: one witness point, no search (lithos 4.4).
+/// `limit` is in the coherent SI unit of the expression's dimension.
 ///
 /// # Errors
 /// A refusal while evaluating the expression.

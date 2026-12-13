@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use regolith_num::{Exact, Interval};
+use regolith_units::{Dim, Unit};
 
 use crate::band::Coef;
 use crate::elem::{add_err, hi, int, lo, mid_rad, mul, radd, rsub};
@@ -54,6 +55,13 @@ pub enum NarrowBreach {
         /// The axis.
         source: SourceId,
     },
+    /// `R25301 kind_mismatch`: the new and old bands have unequal dimensions.
+    KindMismatch {
+        /// The new band's dimension.
+        new: Box<Dim>,
+        /// The old band's dimension.
+        old: Box<Dim>,
+    },
 }
 
 impl NarrowBreach {
@@ -62,6 +70,7 @@ impl NarrowBreach {
         match self {
             NarrowBreach::NotEnclosed { .. } => "R26330 narrow_not_enclosed",
             NarrowBreach::EscapesEnvelope { .. } => "R26326 fit_escapes_envelope",
+            NarrowBreach::KindMismatch { .. } => "R25301 kind_mismatch",
         }
     }
 }
@@ -82,6 +91,13 @@ impl fmt::Display for NarrowBreach {
                 self.code(),
                 source.instance(),
                 source.site()
+            ),
+            NarrowBreach::KindMismatch { new, old } => write!(
+                f,
+                "{}: new band of dimension {} narrows an old band of dimension {}",
+                self.code(),
+                crate::dim_text(new),
+                crate::dim_text(old)
             ),
         }
     }
@@ -114,6 +130,7 @@ fn split<Q>(
 /// `min_serials`, `R26331 fit_serials_short`) narrows nothing and is the caller's check.
 ///
 /// # Errors
+/// `R25301 kind_mismatch` when `new` and `old` have unequal dimensions;
 /// `R26326 fit_escapes_envelope` when a covered axis leaves `-1..=1`;
 /// `R26330 narrow_not_enclosed` when the new band leaves the widened old one.
 ///
@@ -126,6 +143,12 @@ pub fn narrows_ok<Q>(
     serial_hull: &Interval<Exact>,
     covered_box: &SourceBox,
 ) -> Result<(), NarrowBreach> {
+    if new.dim() != old.dim() {
+        return Err(NarrowBreach::KindMismatch {
+            new: Box::new(new.dim()),
+            old: Box::new(old.dim()),
+        });
+    }
     let unit = Interval::new(int(-1), int(1)).expect("ordered");
     let mut covered = BTreeMap::new();
     for (id, iv) in covered_box.axes() {
@@ -173,11 +196,11 @@ pub fn narrows_ok<Q>(
 
 /// `drift(a ..= b over boundary.life)`: a band whose one design source is the life axis
 /// (`boundary/life`), so every drift reads the same life point: `mid(a) + rad(a) * e_life`
-/// (linear over life; `life` is the axis span and is not otherwise read).
+/// (linear over life; `life` is the axis span and is not otherwise read). `a` is in `unit`.
 #[allow(clippy::needless_pass_by_value)] // the IC-BAND signature
-pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>) -> Band<Q> {
+pub fn drift<Q>(a: Interval<Exact>, life: &Interval<Exact>, unit: &Unit) -> Band<Q> {
     let _ = life;
     let (m, r) = mid_rad(&lo(a.lo()), &hi(a.hi()));
     let s = crate::Source::design_box(SourceId::new("boundary", "life"), r);
-    Band::from_source(m, &s)
+    Band::from_source(m, &s, unit)
 }
