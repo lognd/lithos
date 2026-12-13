@@ -223,6 +223,7 @@ def verb_coverage(step_docs):
 
 # frob:tests tools/tests/test_verify_links.py::VerifyLinks.test_cli
 def main(argv):
+    """Scan the model files, print counts and findings, return the exit code."""
     head = argv[:argv.index('--files')] if '--files' in argv else argv
     pos = [a for a in head if not a.startswith('--')]
     root = os.path.abspath(pos[0]) if pos else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
