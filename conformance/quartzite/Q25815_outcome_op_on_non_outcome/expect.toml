@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25815"
+slug = "outcome_op_on_non_outcome"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:12"
+message_contains = ["not an outcome"]
+witness = {}
+[accept]
+allow = []

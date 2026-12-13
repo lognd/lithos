@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34311"
+slug = "wdt_event_task_window_missing"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:65"
+message_contains = ["sample"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+Spec edits: Rust-implementer gaps closed by N14-L262 (ddegF, kind names, `@` support and `..` spread, directive registry, flownet body kind, store and time interface shapes, rng edge); rows in [docs/spec_review/B6AV8A5/ROWS.md](../docs/spec_review/B6AV8A5/ROWS.md).

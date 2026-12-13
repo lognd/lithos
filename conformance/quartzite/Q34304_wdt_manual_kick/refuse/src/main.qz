@@ -1,0 +1,4 @@
+task blink() {
+    board.iwdg.kick();
+}
+run blink() every 10ms deadline 10ms budget 5us;

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26410"
+slug = "dft_sample_interval_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:14"
+message_contains = ["samples", "ts"]
+witness = {}
+[accept]
+allow = []
