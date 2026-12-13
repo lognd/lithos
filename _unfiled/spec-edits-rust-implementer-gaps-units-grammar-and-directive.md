@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "regolith-units and regolith-syntax tests pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "ROWS.md lists the rows applied and the items left open"

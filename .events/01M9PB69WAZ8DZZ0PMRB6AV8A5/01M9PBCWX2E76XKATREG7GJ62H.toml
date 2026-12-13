@@ -1,0 +1,195 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T00:03:41Z"
+digest = "8fe4b3218ca9b7200aa9fcbfe590436057867dad35e69c4e36f0d3bf16089efc"
+exit_code = 0
+head = "3fcdba57d26b94651b6d01167bfc79ab4dace042"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test conformance_sources_parse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+
+running 34 tests
+test R10106_name_case_invalid__refuse ... ok
+test R10106_name_case_invalid__accept ... ok
+test R10105_literal_prefix_case_confusable__refuse ... ok
+test R10101_lexical_invalid__accept ... ok
+test R10104_unit_compound_suffix__accept ... ok
+test R10102_reserved_word_as_name__accept ... ok
+test R10105_literal_prefix_case_confusable__accept ... ok
+test R10101_lexical_invalid__refuse ... ok
+test R10104_unit_compound_suffix__refuse ... ok
+test R10102_reserved_word_as_name__refuse ... ok
+test R10204_keyword_foreign__accept ... ok
+test R10205_precedence_undefined_between_groups__accept ... ok
+test R10201_syntax_unexpected__accept ... ok
+test R10204_keyword_foreign__refuse ... ok
+test R10206_comparison_chained__accept ... ok
+test R10206_comparison_chained__refuse ... ok
+test R10207_operator_whitespace_asymmetric__accept ... ok
+test R10207_operator_whitespace_asymmetric__refuse ... ok
+test R10205_precedence_undefined_between_groups__refuse ... ok
+test R10208_unit_type_parens__accept ... ok
+test R10201_syntax_unexpected__refuse ... ok
+test R10208_unit_type_parens__refuse ... ok
+test R10209_elab_list_empty__refuse ... ok
+test R10209_elab_list_empty__accept ... ok
+test R10210_argument_positional_after_named__accept ... ok
+test R10210_argument_positional_after_named__refuse ... ok
+test R10212_keyword_near_miss__accept ... ok
+test diagnostics_convert_to_regolith_diag ... ok
+test clause_arguments_are_not_operators ... ok
+test R10212_keyword_near_miss__refuse ... ok
+test precedence_loosest_first ... ok
+test R10103_unit_bare_si_prefix__accept ... ok
+test R10103_unit_bare_si_prefix__refuse ... ok
+test syntax_codes_are_registered_with_their_slugs ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 13 tests
+test blank_line_runs_collapse_to_one ... ok
+test openers_on_one_line_indent_once ... ok
+test no_hand_alignment ... ok
+test crlf_and_trailing_whitespace ... ok
+test comment_lines_follow_the_indent ... ok
+test four_space_indent_by_bracket_depth ... ok
+test one_blank_line_between_top_level_items ... ok
+test hex_upper_case_prefix_lower ... ok
+test digit_groups_of_three_from_five_integer_digits ... ok
+test final_newline_and_edge_blank_lines ... ok
+test semicolon_after_declaration_body_dropped ... ok
+test strings_untouched ... ok
+test corpus_idempotent_and_token_preserving ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+
+running 9 tests
+test date_only_after_at ... ok
+test line_col_counts_lines_and_chars ... ok
+test bytes_outside_the_table_are_error_tokens ... ok
+test quantity_literals_are_one_token ... ok
+test member_after_dot_may_start_with_a_digit ... ok
+test lossless_on_mixed_source ... ok
+test operators_take_the_longest_match ... ok
+test ranges_split_from_numbers ... ok
+test strings_and_refused_strings ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test keyword_tables_and_products ... ok
+test head_word_used_as_key_is_not_an_item ... ok
+test groups_are_balanced_and_hold_blocks ... ok
+test stray_and_mismatched_closers ... ok
+test resumes_after_a_diagnostic ... ok
+test error_tokens_are_lexical_invalid ... ok
+test record_body_with_nested_block_and_optional_last_comma ... ok
+test unclosed_brace_is_syntax_unexpected_with_position ... ok
+test continuation_words_after_a_block ... ok
+test print_of_parse_is_identity ... ok
+test entries_end_at_separator_or_closing_brace ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+test refusals_are_errors_not_guesses ... ok
+test no_folding_no_reordering ... ok
+test invariant_under_fmt ... ok
+test tag_table_rows_beyond_the_vector ... ok
+test invariant_under_trivia_comments_and_parens ... ok
+test vector_k7_01_byte_for_byte ... ok
+test vector_sources_invariant_under_gap_rewrites ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 14 tests
+test body_kinds_come_from_the_registry ... ok
+test level_of_errors_is_error ... ok
+test R10107_line_end_or_tab_noncanonical__accept ... ok
+test lower_directives_waivers_and_docs ... ok
+test R10202_directive_unknown__refuse ... ok
+test R10201_syntax_unexpected__code_body_key_value ... ok
+test R10107_line_end_or_tab_noncanonical__refuse ... ok
+test R10202_directive_unknown__accept ... ok
+test R10203_directive_target_invalid__accept ... ok
+test R10211_terminator_mismatch__refuse ... ok
+test R10203_directive_target_invalid__refuse ... ok
+test R10211_terminator_mismatch__accept ... ok
+test lower_use_headers ... ok
+test lower_items_names_bodies_and_spans ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 17 tests
+test m_is_metre_never_minute ... ok
+test kind_op_is_table_lookup ... ok
+test compound_units ... ok
+test imperial_units_exact ... ok
+test delta_marker_on_pressure ... ok
+test angle_exponent_mismatch ... ok
+test kinds_of_equal_dimension_do_not_mix ... ok
+test provenance_line ... ok
+test angles_are_exact_through_pi ... ok
+test every_registry_symbol_resolves ... ok
+test affine_temperature ... ok
+test no_centi_deci_deca_hecto ... ok
+test prefixes_are_case_sensitive ... ok
+test fragments_add_rows ... ok
+test unequal_dimension_is_kind_mismatch ... ok
+test whole_symbol_shadows_prefix_split ... ok
+test duplicate_symbol_is_a_build_failure ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src\lib.rs (target\debug\deps\regolith_syntax-2e149ad5da393b55.exe)
+     Running tests\corpus.rs (target\debug\deps\corpus-2e68fbdf1fe68bcd.exe)
+     Running tests\expr.rs (target\debug\deps\expr-8d2fc4ae2b778917.exe)
+     Running tests\fmt.rs (target\debug\deps\fmt-f065a8ef716be85e.exe)
+     Running tests\lexer.rs (target\debug\deps\lexer-78c9fb1fe4e98902.exe)
+     Running tests\parser.rs (target\debug\deps\parser-b7ebad29a42b06b0.exe)
+     Running tests\semantic_hash.rs (target\debug\deps\semantic_hash-3af87603f9193edb.exe)
+     Running tests\stage3.rs (target\debug\deps\stage3-8a7e6dff560853b6.exe)
+     Running unittests src\lib.rs (target\debug\deps\regolith_units-2e57441ffc847504.exe)
+     Running tests\units.rs (target\debug\deps\units-cd212e65bd293bf2.exe)
+   Doc-tests regolith_syntax
+   Doc-tests regolith_units
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p regolith-units -p regolith-syntax"
+size = 7101
+status = "measured"
+at = "2026-12-13T00:03:41Z"
+actor = "logandapp"
+rev = 1
