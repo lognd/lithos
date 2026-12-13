@@ -2,11 +2,13 @@
 //!
 //! Specified by lithos 14.1 (interface contract IC-MAGNETITE, task T18); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
 //! Frozen for slice 3 (decisions N14-L419, N14-L428): the two readers, [`read_manifest`] and
-//! [`read_package`], as `todo!()` stubs, and the records they return. `resolve`, `lock_entries`,
+//! [`read_package`] (WP-MAG, ticket ~F9EQPAN), and the records they return. `resolve`, `lock_entries`,
 //! `verify_lock` and `package_row` land with T18. Opens no file: the caller passes bytes, and
 //! `path` is the workspace-relative label with `/` separators every span of the readers carries.
 
 use regolith_diag::{Diagnostic, Span};
+
+mod read;
 
 /// The root `lithos.toml` (lithos 10.2, Manifest schema), the keys slice 3 reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -84,8 +86,7 @@ pub struct Package {
 /// `M00104 argument_unresolved` for an unknown key, naming the nearest keys.
 // frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_readers_are_the_frozen_ones
 pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnostic>> {
-    let _ = (path, bytes);
-    todo!("WP-MAG")
+    read::read_manifest(path, bytes)
 }
 
 /// Reads a member or package manifest: the `[package]` table of 10.2 (N14-L419).
@@ -95,6 +96,5 @@ pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnosti
 /// `M00104 argument_unresolved` for an unknown key.
 // frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_readers_are_the_frozen_ones
 pub fn read_package(path: &str, bytes: &[u8]) -> Result<Package, Vec<Diagnostic>> {
-    let _ = (path, bytes);
-    todo!("WP-MAG")
+    read::read_package(path, bytes)
 }
