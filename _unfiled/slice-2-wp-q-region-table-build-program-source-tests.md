@@ -2,7 +2,7 @@
 id = "01M9QRV5TV2ZBZYH0G2MSXBHS6"
 title = "Slice 2 WP-Q: region_table, build_program, source tests, accepted trace, integration review (rows 97, 98, 49, 99, 100)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
