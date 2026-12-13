@@ -7,8 +7,9 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T02:04:53Z"
-updated = "2026-12-13T02:04:53Z"
-scope = ["docs/spec/**", "docs/notes/open_questions.md", "docs/spec_review/**"]
+updated = "2026-12-13T02:05:01Z"
+labels = ["creates:docs/spec_review/D5YA5NX/**"]
+scope = ["docs/spec/**", "docs/notes/open_questions.md", "docs/spec_review/D5YA5NX/**"]
 
 [[acceptance]]
 text = "Spec gates (python -I tools/gates.py docs/spec) pass and tools/grammar counts are no worse than before"
