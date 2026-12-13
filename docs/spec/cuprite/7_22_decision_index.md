@@ -120,9 +120,9 @@ Every design question this chapter once left open is decided below, or cut to a 
 | N14-C75 module ports | instance roles are parent members `<inst>.<port>.<role>`; no `inst` binding list | v0 | instance binding was unstated | [7.3](7_3_board_model.md) |
 | N14-C76 waiting | the remaining board-study groups (v0.5 / v1 / no change) | v0.5 / v1 | none blocks an ordinary MCU board | [7.21](7_21_v0_cut_and_tiers.md) |
 
-## Board-study re-check (N14-C77..C85, proposed)
+## Board-study re-check (N14-C77..C85)
 
-Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
+Rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`), registered in [DECISIONS.md](../DECISIONS.md#n14-c77) under these ids.
 
 | Item | Decision | Tier | Rationale | Rule in |
 |---|---|---|---|---|
@@ -136,9 +136,9 @@ Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids a
 | N14-C84 crossed roles | `from: peer` and `cross: { a: b }` in one-face kinds; a crossed role meeting itself is `C53207 mate_role_mismatch` | v0 | full-duplex links could not mate | [7.6](7_6_interface_protos.md), [7.2](7_2_system_scope.md) |
 | N14-C85 Signal role | `Signal<T>` has the role `sig` (driven by `.out`) and optional `gnd` | v0 | a module's signal edge had no role name | [7.6](7_6_interface_protos.md) |
 
-## r2 audit (N14-C86..C93, proposed)
+## r2 audit (N14-C86..C93)
 
-Proposed rows of ticket ~PHFFRPS (`docs/spec_review/PHFFRPS/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
+Rows of ticket ~PHFFRPS (`docs/spec_review/PHFFRPS/ROWS.md`), registered in [DECISIONS.md](../DECISIONS.md#n14-c86) under these ids; N14-C87 (pin-pair spelling) and N14-C90 (tier) await Logan's confirmation.
 
 | Item | Decision | Tier | Rationale | Rule in |
 |---|---|---|---|---|
