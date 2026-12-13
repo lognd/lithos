@@ -135,3 +135,18 @@ Proposed rows of ticket ~5E5KJS4 (`docs/spec_review/5E5KJS4/ROWS.md`); the ids a
 | N14-C83 project power roles | `from` on a `power` role: load on that face, source on the other; none prints `unbudgeted` | v0 | a Type-C source port loaded nothing | [7.6](7_6_interface_protos.md), [7.11](7_11_power_budget_by_mode.md) |
 | N14-C84 crossed roles | `from: peer` and `cross: { a: b }` in one-face kinds; a crossed role meeting itself is `C53207 mate_role_mismatch` | v0 | full-duplex links could not mate | [7.6](7_6_interface_protos.md), [7.2](7_2_system_scope.md) |
 | N14-C85 Signal role | `Signal<T>` has the role `sig` (driven by `.out`) and optional `gnd` | v0 | a module's signal edge had no role name | [7.6](7_6_interface_protos.md) |
+
+## r2 audit (N14-C86..C93, proposed)
+
+Proposed rows of ticket ~PHFFRPS (`docs/spec_review/PHFFRPS/ROWS.md`); the ids are provisional until the rows land in DECISIONS.md.
+
+| Item | Decision | Tier | Rationale | Rule in |
+|---|---|---|---|---|
+| N14-C86 FET gate drive | `rds_on` rows carry the `vgs` they hold at; a channel short of the lowest row's drive is `unproved: missing_fact <fet>.dc_op` | v0 | a logic-driven FET past `v_th` was read as fully on | [7.10](7_10_inline_versus_producer.md), [7.3](7_3_board_model.md#typed-part-facts) |
+| N14-C87 rating reference and pair rows | pin rows read against `v_ref` (the ground pin), supply-tracking ends `hi_from`; pin `supply`; pair rows `pins: (a, b)` | v0 | "relative to its rail" was undefined and no `Vgs` limit existed | [7.3](7_3_board_model.md#typed-part-facts), [7.5](7_5_erc_obligations.md) |
+| N14-C88 two-terminal ratings | E5 reads `v` and `v_r` across every two-terminal part; TVS stand-off; `v_clamp` without a PWL row | v0 | capacitor, diode and TVS voltage ratings were read by no rule | [7.5](7_5_erc_obligations.md), [7.4](7_4_case_space.md#rules) |
+| N14-C89 internal nodes | facet `internal_nodes`, `exposed_pad` `joins`; E1 note `internal_node_split` | v0 | a split SO-8 drain shorted two nets unseen | [7.3](7_3_board_model.md#typed-part-facts), [7.5](7_5_erc_obligations.md) |
+| N14-C90 regulator input load | a regulator's input pin carries the input current of the rail it sources (cascades in derived order) | v0 (amends N14-C76) | a downstream regulator's load was missing from the upstream budget | [7.11](7_11_power_budget_by_mode.md) |
+| N14-C91 ramping rail | one affine ramp source per rail, shared by members and tracking limits | v0 | independent bands refused every same-rail connection | [7.10](7_10_inline_versus_producer.md), [7.3](7_3_board_model.md#rails-states-and-the-lattice) |
+| N14-C92 analog contention | E3 counts members with a `drive` model on an `analog` net | v0 | tied op-amp outputs passed | [7.3](7_3_board_model.md#objects), [7.5](7_5_erc_obligations.md) |
+| N14-C93 soundness bundle | E8 at load (`ioh`/`iol`), v0 parasitic readers, E17 both edges, E25 internal pull and leakage, UVLO fall while running, H4 `k_settle`, H2 sides | v0 / v0.5 (E17) | rules accepted bad boards or refused good ones | [7.5](7_5_erc_obligations.md), [7.4](7_4_case_space.md#rules) |

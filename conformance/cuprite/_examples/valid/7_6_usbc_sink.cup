@@ -1,0 +1,25 @@
+connector j_usb: usbc_16p_receptacle { side: .top }
+port usb: Usb.C.sink on j_usb {                           // no pins { }: the facet's default Usb.C.sink role map binds the positions
+    v_oc: 4.75Vdc..=5.25Vdc source "USB 2.0 default power at the receptacle",
+    i: 0mA..=500mA source "USB 2.0 default current; no PD contract",
+    z_src: 0ohm..=0.4ohm source "authored: host and cable",
+    esd: { contact: 8kV, air: none } source "IEC 61000-4-2 level 4, the test plan",
+}
+part r_cc1: generic.resistor { r: 5.1kohm +/- 1%, size: 0402 }   // Rd on CC1; one per CC pin, never shared (C53101)
+part r_cc2: generic.resistor { r: 5.1kohm +/- 1%, size: 0402 }
+part d_esd: esd_array_4ch;                                // illustrative: four data clamps (io1..io4) to gnd and a vbus clamp
+part u1: ldo_3v3_150ma;
+part u2: mcu_qfn32_min;
+power_mode run { u1: on, u2: run }                        // each part with several power states is mapped in every mode
+
+rail vbus from usb.vbus { u1.in, u1.en, d_esd.vbus }      // en on the input rail: the LDO is on whenever VBUS is
+rail v3v3 from u1.out { u2.vdd, u2.vdda }
+ground gnd { usb.gnd, usb.shield, u1.gnd, u2.vss, u2.ep, r_cc1.p2, r_cc2.p2, d_esd.gnd }
+net cc1: analog { usb.cc1, r_cc1.p1, d_esd.io3 }
+net cc2: analog { usb.cc2, r_cc2.p1, d_esd.io4 }
+net usb_dp: analog { usb.dp, u2.pa12 as usb.dp, d_esd.io1 }
+net usb_dn: analog { usb.dn, u2.pa11 as usb.dm, d_esd.io2 }
+no_connect { usb.sbu1, usb.sbu2, u1.nc }                  // SBU unused by USB 2.0; the LDO's nc pin
+testpoint tp_vbus: Probe { net: vbus, class: .pad, side: .bottom }
+testpoint tp_3v3: Probe { net: v3v3, class: .pad, side: .bottom }
+testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .bottom }
