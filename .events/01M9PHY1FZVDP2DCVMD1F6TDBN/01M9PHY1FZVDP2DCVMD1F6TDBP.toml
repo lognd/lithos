@@ -1,0 +1,12 @@
+kind = "create"
+title = "Corpus: full lithos cases for planned M/R/T/P stubs and v0 differential cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+idempotency_key = "corpus-lithos-planned-2026-12-12"
+scope = ["conformance/lithos", "docs/spec_review"]
+acceptance = ["conformance_lint passes with no differential_required_missing; planned lithos stubs converted or gaps recorded"]
+at = "2026-12-13T01:57:59Z"
+actor = "logandapp"
+rev = 1
