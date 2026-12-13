@@ -2,7 +2,7 @@
 id = "01M9PRP1T5VH1XJJMKKDAGZFH1"
 title = "Spec edits: Wave B compaction and admission"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
