@@ -1,6 +1,6 @@
 {
  "v": 1,
- "rule": "lithos 4.7 Elementary enclosures (dyadic_precision_bits 256; hi = lo + 1 ulp)",
+ "rule": "lithos 4.7 Elementary enclosures (dyadic_precision_bits 256; hi = lo + 1 ulp; a negative value has lo of larger magnitude; exact cases, Niven points included, are points; notation [-]0x<hex m>*2^<e>, not CN)",
  "cases": {
   "pi": {
    "lo": "0xc90fdaa22168c234c4c6628b80dc1cd129024e088a67cc74020bbea63b139b22*2^-254",
@@ -25,6 +25,54 @@
   "sqrt(9/4)": {
    "lo": "3/2",
    "hi": "3/2"
+  },
+  "sin(1)": {
+   "lo": "0xd76aa47848677020c6e9e909c50f3c3289e511132f518b4defb6ca5fd6c649bd*2^-256",
+   "hi": "0xd76aa47848677020c6e9e909c50f3c3289e511132f518b4defb6ca5fd6c649be*2^-256"
+  },
+  "cos(1)": {
+   "lo": "0x8a51407da8345c91c2466d976871bd29a2373a894f96c3b7f2300240b760e6fa*2^-256",
+   "hi": "0x8a51407da8345c91c2466d976871bd29a2373a894f96c3b7f2300240b760e6fb*2^-256"
+  },
+  "sin(-1)": {
+   "lo": "-0xd76aa47848677020c6e9e909c50f3c3289e511132f518b4defb6ca5fd6c649be*2^-256",
+   "hi": "-0xd76aa47848677020c6e9e909c50f3c3289e511132f518b4defb6ca5fd6c649bd*2^-256"
+  },
+  "exp(-1)": {
+   "lo": "0xbc5ab1b16779be3575bd8f0520a9f21bb5300b556ad8ee66604973a14a0fb5db*2^-257",
+   "hi": "0xbc5ab1b16779be3575bd8f0520a9f21bb5300b556ad8ee66604973a14a0fb5dc*2^-257"
+  },
+  "sin(1/6*pi^1)": {
+   "lo": "1/2",
+   "hi": "1/2"
+  },
+  "cos(1/3*pi^1)": {
+   "lo": "1/2",
+   "hi": "1/2"
+  },
+  "sin(1/2*pi^1)": {
+   "lo": "1",
+   "hi": "1"
+  },
+  "cos(1*pi^1)": {
+   "lo": "-1",
+   "hi": "-1"
+  },
+  "sin(-7/6*pi^1)": {
+   "lo": "1/2",
+   "hi": "1/2"
+  },
+  "sqrt(9/4*pi^2)": {
+   "lo": "3/2*pi^1",
+   "hi": "3/2*pi^1"
+  },
+  "sin(1/4*pi^1)": {
+   "lo": "0xb504f333f9de6484597d89b3754abe9f1d6f60ba893ba84ced17ac8583339915*2^-256",
+   "hi": "0xb504f333f9de6484597d89b3754abe9f1d6f60ba893ba84ced17ac8583339916*2^-256"
   }
+ },
+ "computed_by": {
+  "pi .. sqrt(9/4)": "first published set (N14-L190..L193)",
+  "sin(1) .. sin(1/4*pi^1)": "recomputed independently by ticket ~2GJAT8A in pure Python (fractions): exact partial sums with a rigorous tail bound (alternating series: first omitted term; atanh: geometric), isolation between two adjacent 256-bit dyadics asserted; no regolith code used; the Niven points are exact by theorem and sqrt(9/4*pi^2) by the 4.7 square rule; sin(1/4*pi^1) checked twice (sqrt(2)/2 by isqrt, and the sin series over the pi enclosure)"
  }
 }
