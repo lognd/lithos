@@ -463,7 +463,6 @@ vmodel r_lock_merge {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lock-and-lifecycle";
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml";
   satisfies need_cli_contract;
 }
@@ -740,6 +739,7 @@ vmodel sd_magnetite {
   kind artifact;
   level system_design;
   ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-magnetite-magnetite-t18";
+  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml";
   // planned: T18 magnetite is a stub
   verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
   satisfies spec_lock_lifecycle;
