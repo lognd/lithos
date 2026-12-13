@@ -2,7 +2,7 @@
 id = "01M9PM6NCW2GST4S4QJZ65J3NK"
 title = "Docs: plain account of the shared core (regolith) and lithos toolchain for its owner"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
