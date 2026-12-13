@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T03:47:43Z"
+digest = "74e6e3d8dd4c357b46844d6fea43d3432680c751397102d3736754629f3ebc5f"
+exit_code = 0
+head = "aad866577510fe7ec8dcca254d2f2b8d337e2362"
+inline = """
+registry rows 1462 (active 1338, retired table 124 {'vacant': 3, 'retired': 89, 'dropped': 32})\r
+cites 14091: bare=458 data=702 slug_mismatch_allowed=1 slugged=12887 unregistered_allowed=20 vacant=23\r
+bare cites 458\r
+  bare   324 lithos/registry/RENUMBER.md\r
+  bare    86 CODES.md\r
+  bare    41 DECISIONS.md\r
+  bare     6 lithos/04_regolith/4_10_module_inventory.md\r
+  bare     1 cuprite/7_6_interface_protos.md\r
+cites of retired/dropped codes outside CODES, DECISIONS, registry/: 125\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/codes_lint.py docs/spec"
+size = 498
+status = "measured"
+at = "2026-12-13T03:47:43Z"
+actor = "logandapp"
+rev = 1
