@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25814"
+slug = "error_member_payload_restated"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:32"
+message_contains = ["Version"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26403"
+slug = "filter_state_sat_missing"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y", "sat"]
+witness = {}
+[accept]
+allow = []

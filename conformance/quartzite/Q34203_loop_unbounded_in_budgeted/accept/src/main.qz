@@ -1,0 +1,5 @@
+shared ready: bool = false;
+task poll(r: shared bool) {
+    while not r.read() bound 8 benign(because: "conformance fixture: the flag is set before release") { }
+}
+run poll(ready) every 1ms deadline 1ms budget 20us;

@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34018"
+slug = "context_resource_not_parameter"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:9"
+message_contains = ["show", "level"]
+witness = {}
+[accept]
+allow = []

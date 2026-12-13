@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26413"
+slug = "lti_frequency_above_nyquist"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:3:23"
+message_contains = ["1.2kHz", "500Hz"]
+witness = {}
+[accept]
+allow = []

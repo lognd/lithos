@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34208"
+slug = "await_event_unbounded_in_budgeted"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["within"]
+witness = {}
+[accept]
+allow = []

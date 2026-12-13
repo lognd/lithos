@@ -975,7 +975,7 @@ fluorite	dp	F	key	-	-	-	-	demand row: `dp: <bound> [via <path>]`, a pressure dif
 fluorite	power	F	key	-	-	-	-	demand row: `power: <= <W> at <pump>`, the pump shaft power bound	weak		fluorite 5.1	v0	-
 fluorite	surge	F	key	-	-	-	-	`surge`: the pressure transient when a valve closes or a pump trips, a `surge` row of a `demand` over the event axis, proved inline only from a registry law marked `conservative`	weak		fluorite 5.1	v0	-
 fluorite	cases	C	clause	cool:	-	-	-	maps each power mode of the board to a state of the loop: `cases { drive: hot }`	guessable		fluorite 5.1	v0	-
-fluorite	flownet	R/T/F	head	-	-	-	-	`flownet <name> { .. }`: the element chain of one loop (pumps, pipes, valves, exchangers) on which the demand rows are judged	weak		fluorite 5.1	v0	named
+fluorite	flownet	R/T/F	head	-	-	statements	-	`flownet <name> { .. }`: the element chain of one loop (pumps, pipes, valves, exchangers) on which the demand rows are judged	weak		fluorite 5.1	v0	named
 fluorite	flownet	R/T/F	key	-	-	-	-	`flownet:` in a system or a row: names the flownet the entry reads	weak		fluorite 5.1	v0	-
 fluorite	Hydraulic	R/T/F	type	-	-	-	-	the flownet kind: `flownet <n>: Hydraulic(medium: <m>, p_kind: .gauge | .absolute)`, incompressible liquid flow	weak	Liquid	fluorite 5.1	v0	-
 fluorite	p_kind	R/T/F	head	-	-	-	-	flownet field: whether pressures are `.gauge` (from `boundary.p_ref`) or `.absolute`	weak	pressure_basis|basis	fluorite 5.1	v0	named
@@ -1030,7 +1030,7 @@ fluorite	subcooling	C	clause	-	-	-	-	rule function: how far a node's temperature
 fluorite	velocity	C	clause	-	-	-	-	rule function: the flow velocity in an element, bounded by a rule	fail		fluorite 5.1	v0	-
 fluorite	cv_required	C	clause	-	-	-	-	rule function: `<valve>.cv_required`, the largest coefficient the valve uses at its stated openings over the flowing states (`Cv(x_state).hi`); an opening-margin check, not a sizing calculation	fail		fluorite 5.1	v0	-
 fluorite	choked	C	clause	-	-	-	-	rule function: `<valve>.choked`, choked flow per IEC 60534-2-1 from `fl` and `xt`	fail		fluorite 5.1	v0	-
-fluorite	thermal	R	head	-	-	-	-	`thermal <name> [refines <demand>] { node ..; edges }`: a heat net of lumped nodes and edges	guessable		fluorite 5.1	v0	named
+fluorite	thermal	R	head	-	-	statements	-	`thermal <name> [refines <demand>] { node ..; edges }`: a heat net of lumped nodes and edges	guessable		fluorite 5.1	v0	named
 fluorite	node	R	head	-	-	-	-	`node <name> { c, q, heat_gain }` in a thermal net: a lumped temperature node with capacitance, heat source and, in a cold net, the net's gain from the air	guessable		fluorite 5.1	v0	named
 fluorite	g	C	clause	-	-	-	-	edge call `g(<band> source ".." [, valid: { d_temp }])`: a conductance edge between nodes	weak		fluorite 5.1	v0	-
 fluorite	convect	C	clause	-	-	-	-	edge call `convect(area: .., h: .. , ..)`: a film (convection) edge to a fluid or ambient	weak		fluorite 5.1	v0	-

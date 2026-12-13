@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26201"
+slug = "require_refuted"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["dc_high"]
+witness = {}
+[accept]
+allow = []
