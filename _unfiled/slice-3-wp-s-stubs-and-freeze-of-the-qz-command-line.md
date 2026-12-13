@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T15:57:55Z"
-updated = "2026-12-13T16:05:39Z"
+updated = "2026-12-13T16:05:41Z"
 scope = ["crates/lithos/magnetite/**", "crates/lithos/lithos-io/**", "crates/quartzite/qz/src/**", "crates/quartzite/qz/Cargo.toml", "crates/quartzite/qz/tests/freeze.rs", "crates/quartzite/quartzite-front/src/**", "crates/quartzite/quartzite-mid/src/**", "Cargo.*", "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
