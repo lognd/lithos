@@ -5,7 +5,7 @@ Rule: `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-const samples: [mV<i16>; 4] = [0mV, 1mV, 0mV, -1mV];
+const samples: [4]mV<i16> = [0mV, 1mV, 0mV, -1mV];
 const spec = dft(samples, ts: 1ms, window: .hann);
 ```
 Fix (`accept/`): write `norm: .mean` (B34.21).
