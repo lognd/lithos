@@ -478,11 +478,18 @@ fn a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic() {
     assert!(src.contains("every 500ms"));
     let odd = src.replace("every 500ms", "every 500500us");
     match build_with(&c, Some(&odd), &native_thumb()) {
-        Err(ProgramFailure::Mid(MidDefect::Unsupported(n))) => {
-            assert!(n.contains("whole number of tick periods"), "{n}");
+        // Located at the run line since N14-L428 (slice 3 WP-G).
+        Err(ProgramFailure::Mid(MidDefect::UnsupportedAt(r))) => {
+            assert!(r.what.contains("whole number of tick periods"), "{r}");
+            assert!(
+                odd.lines()
+                    .nth(r.span.line as usize - 1)
+                    .is_some_and(|l| l.starts_with("run ")),
+                "{r}"
+            );
         }
         other => panic!(
-            "a period of 500.5 ms: want Mid(Unsupported), got {:?}",
+            "a period of 500.5 ms: want Mid(UnsupportedAt), got {:?}",
             other.map(|b| b.ledger_line)
         ),
     }
