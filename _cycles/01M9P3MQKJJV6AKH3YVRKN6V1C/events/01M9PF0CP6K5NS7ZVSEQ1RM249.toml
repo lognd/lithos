@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PF02PDTAHZY9GTNB124YDD"
+committed = 234
+text = "dispatcher wave: grimble code model rework per audit r2"
+capacity = 100
+at = "2026-12-13T01:06:50Z"
+actor = "logandapp"
+rev = 1
