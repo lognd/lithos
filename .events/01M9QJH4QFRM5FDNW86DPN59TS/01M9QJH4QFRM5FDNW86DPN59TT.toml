@@ -1,0 +1,14 @@
+kind = "create"
+title = "Slice 2 WP-F0: fact compiler (compile_facts, FactDb queries; rows 79, 80)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+idempotency_key = "slice2-wp-f0"
+labels = ["creates:crates/quartzite/quartzite-front/tests/facts.rs"]
+scope = ["crates/quartzite/quartzite-front/src/facts/**", "crates/quartzite/quartzite-front/tests/facts.rs"]
+acceptance = ["Given the g4 fixture set, when cargo test -p quartzite-front --test facts runs, then the_g4_fact_files_answer_the_blinky_queries and a_fact_form_outside_the_subset_is_unsupported_naming_it pass"]
+body = "Package WP-F0 of docs/notes/slice2_plan.md section 8: compile .qzp and .qzf files of quartzite 16.1b into FactDb; rows 79 and 80 red then green."
+at = "2026-12-13T11:27:39Z"
+actor = "logandapp"
+rev = 1
