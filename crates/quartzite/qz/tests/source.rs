@@ -413,9 +413,16 @@ fn the_region_table_offers_the_stack_region_whole() {
 // ---------------------------------------------------------------------------------------------
 // Row 98.
 
+/// The form a front refusal names: a source construct is located with its file, line and column
+/// (decision N14-L417); an input count is not.
 fn assert_front_unsupported(got: Result<Built, ProgramFailure>, what: &str) -> String {
     match got {
         Err(ProgramFailure::Front(FrontDefect::Unsupported(n))) => n,
+        Err(ProgramFailure::Front(FrontDefect::UnsupportedAt(r))) => {
+            assert!(r.span.line > 0 && r.span.col > 0, "{what}: {r}");
+            assert!(!r.what.is_empty(), "{what}: a refusal says what it refuses");
+            r.form
+        }
         Err(other) => panic!("{what}: want Front(Unsupported), got {other:?}"),
         Ok(_) => panic!("{what}: built"),
     }
