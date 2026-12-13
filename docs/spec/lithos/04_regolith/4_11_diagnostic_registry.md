@@ -291,6 +291,8 @@ One table for the whole family. The closed list is defined in [2.4.3](../02_boun
 | `missing_fairness`, `bound_k`, `bmc_unavailable`, `uninitialized_read` | galena | state the fairness assumption as a `given`, bound the claim, select a backend that runs the check, or reach the address with a write or `init` |
 | `no_supervision_root`, `no_node`, `mode_unmapped(<mode>)` | kernel, cross-product (CANON K37, K45, K61) | write the supervision root, the node, or the `case` binding for the mode |
 | `heat_unplaced(<mode>)`, `conductance_upper(<edge>)`, `net_not_chain(<state>)` | fluorite | place the remaining board heat on a node; ask hematite for a `bound: .lower` record; make the net a chain or take the interval solve |
+| `enclosure_limit` (N14-L387) | kernel (`regolith-elem`) | the 4.7 ladder ended without separating the two sides of a claim over `tan`, `atan`, `atan2`, `asin`, `acos` or a power: restate the claim in a cross-product or integer form (4.7, Exact claim ladders), or widen the margin |
+| `exact_cap` (N14-L387) | kernel (`regolith-elem`) | an exact power comparison exceeded `exact_pow_bits` and the enclosure straddles the limit; the predicted size is printed: use a smaller exponent denominator or shorter operands, or widen the margin |
 | `no_bracket`, `singular_hessian` | kernel checkers | widen the search box; the transform has no inverse there, state the model another way |
 | `nonlinear`, `johnson_out_of_range`, `euler_out_of_range`, `no_section`, `no_polymer_method`, `wall_not_thin`, `rotation_unconstrained`, `lever_arm` | hematite (fix-its in hematite 14.4) | as hematite 14.4 lists per reason |
 | `vds_monitor_unavailable` | cuprite | pick a PWM mode that has the monitor, or prove the row another way |

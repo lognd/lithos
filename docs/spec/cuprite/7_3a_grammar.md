@@ -63,7 +63,7 @@ board_entry   := boundary_decl | derating_decl | layout_decl | part_decl | conne
                | power_mode_decl | boot_decl | identity_decl | parasitic_decl | sequence_decl | correlated_decl
                | sense_chain_decl | plant_decl | require_decl | carry_decl | assume_stmt
                | testpoint_decl | stackup_decl | pcb_intent_decl | mech_decl | bringup_decl
-               | inst_decl | series_decl | bus_decl | "todo" ";"
+               | inst_decl | series_decl | bus_decl | refdes_decl | "todo" ";"
 // correlated_decl, require_decl, carry_decl and assume_stmt are the shared productions (lithos 3); `correlated { r1.r, r2.r }` ends at its "}" (rule 1), so the earlier `correlated ";"` entry is corrected. policy_decl is the shared file-level `policy { .. }` (lithos 10.2).
 
 boundary_decl := "boundary" "{" "temp_amb" ":" band source_cl "}"    // exactly one per board (C53110 board_declaration_missing); the word fluorite uses (decision N14-C117)
@@ -170,6 +170,7 @@ require <row_kind> [<subject>]: <claim> [ref .pad | .junction] [source ".."] [pr
 | `dead_time` | `require dead_time [<bridge>]: margin >= <t> source "..";` | `cuprite:<board>[.<bridge>].dead_time` (the derived row) | CU-B5, H9 |
 | `one_shot` | `require one_shot <inst>: interlocked(<inst>) source ".." proved_by <unit>;` | `cuprite:<board>.one_shot.<inst>` | CU-B7 |
 | `loaded` | derived, never written: one per `boot` with `loaded_by: host(..)` | `cuprite:<board>.loaded.<part>` | Power modes and boot |
+| `stored` | `require stored <part>.<setting>: == <value> source ".." [proved_by <unit>] [at assumed];` | `cuprite:<board>.stored.<part>.<setting>` | Settings (N14-C150) |
 
 A bridge-qualified `hard_fault` or `heartbeat` (`require hard_fault <bridge>: ..`) is v0.5 (`C53812 mixed_commit_owner_unsupported` in v0). A cuprite `require` may place `at rss(..)` before `over <axis>` (`.. >= 99.9% at rss(3sigma) over power_mode;`); both orders parse and `lithos fmt` writes `over` first.
 
@@ -179,6 +180,7 @@ Retired spellings, each rewritten by `lithos fmt` and refused with the new line 
 
 ```
 testpoint_decl := "testpoint" ident ":" "Probe" record                 // { net, class, side, pitch?, bandwidth?, inject? }
+refdes_decl   := "refdes" "{" ["by_class" ":" record] [","] ["parts" ":" record] [","] "}"   // class -> prefix string; instance path -> reference string; at most one per board (7.20, N14-C149)
 stackup_decl  := "stackup" record [source_cl]
 pcb_intent_decl := "pcb_intent" "{" intent_row* "}"                     // v0.5, 7.14
 intent_row    := ("net_class" | "length_group" | "hot_loop" | "return_path") ident record

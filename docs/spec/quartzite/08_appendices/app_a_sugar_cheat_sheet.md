@@ -10,7 +10,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | --- | --- | --- |
 | floor / ceil / nearest / exact integer division | `a /_ b`, `a /^ b`, `a /~ b`, `a /! b` | `a / b` |
 | divmod | `(q, r) = a.divmod(b)` | `a /% b` |
-| call a vendor C function | `extern "C" from "<h>" lib "<a>" ram n uses(..) { fn f(..) -> T budget d stack n effects(..); }` and `unsafe { f(..) }` (41.10a, v0.5) | an unchecked `extern` prototype |
+| call a vendor C function | `extern "C" from "<h>" lib "<a>" ram n uses(..) { fn f(..) -> T budget d stack n effects(..); }` and `unsafe { f(..) }` (41.10a, v0) | an unchecked `extern` prototype |
 | saturating / wrapping add | `a +\| b`, `a +% b`, `x +\|= 1` | `min(a + b, MAX)` |
 | exact / saturating float op | `a +! b`, `a +\| b`; directed: `a.add(b, .toward_pos)` | |
 | narrow with policy | `x.to(u8, .sat)`, `try x.to(u8, .check)` | `(uint8_t)x`, `as u8` |

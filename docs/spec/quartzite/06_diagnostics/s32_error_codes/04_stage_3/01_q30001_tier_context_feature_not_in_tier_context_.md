@@ -204,7 +204,7 @@
 | `Q34620 timing_demux_mask_level_missing` | shared vector demultiplexer without its mask level | error | 3 context graph | 20.4 | row |
 | `Q34621 timing_handler_entry_exit_missing` | handler hardware entry/exit (stacking) cost missing | error | 3 context graph | 20.4 | row |
 | `Q34622 timing_spawn_slot_budget_missing` | spawn pool slot without a budget | error | 3 context graph | 20.1 | row |
-| `Q34623 timing_helper_interval_missing` | `<routine>` called at `<site>` has no cycle interval in `<arch>`; add it to the architecture profile | error, emitted from v0.5 | 3 context graph | 27.1 | row |
+| `Q34623 timing_helper_interval_missing` | `<routine>` called at `<site>` has no cycle interval in `<arch>`; add it to the architecture profile | report in v0 (27.1, 27.4); error from v0.5 | 3 context graph | 27.1 | row |
 | `Q34624 timing_arm_cost_missing` | the profile states no per-deadline cost `c_arm` for the armed tick `<timer>`; add it to the part facet | error | 3 context graph | 20.4, 21.3 | row |
 | `Q34625 timing_mpu_cost_missing` | `<arch>` states no `c_mpu` and `<task>` is fenced; add the fact, or delete `isolation .mpu` | error, emitted from v0.5 | 3 context graph | 31.1.44 | row |
 | `Q34701 restart_shared_not_reinit` | restartable task writes a shared not on .fault -> init, or calls a foreign block with writable data or writes a declared data symbol (41.10a) | error | 3 context graph | 23.3, 41.10a | row |

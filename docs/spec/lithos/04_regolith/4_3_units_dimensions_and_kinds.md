@@ -35,6 +35,18 @@ Rules:
 - **Equal dimension and kind compare.** Units whose dimension and kind match compare and add after exact scaling: `V/ohm` against `mA`, `V*A` against `W`. Unequal dimensions in a sum or comparison are `R25301 kind_mismatch`, printed with both exponent vectors (every kind fixes its dimension; decision Q286).
 - **No bare kind-ambiguous types.** `Hz` alone as a type is `R20102 kind_ambiguous_type`; write `[Hz]<u32>` or `[rad/s]<f32>` with the kind explicit. An angle without a unit is `R20103 angle_untyped`; a rotation without a representation is `R20104 rotation_representation_missing`.
 - **Angle never mixes with a dimensionless value (owner decision N14-L318).** `rad` is a base, so `1rad + 0.5`, a comparison of an angle with a ratio, and an angle passed where a dimensionless value is expected (an emissivity, a gain) are `R25301 kind_mismatch`. `sin`, `cos` and `tan` take an angle; `exp` and `ln` take a dimensionless value; `atan2` returns an angle. `.value_in(rad)` is the explicit exit.
+- **Inverse functions and powers (decision N14-L386; values in 4.7).**
+
+  | Function | Argument | Result |
+  |---|---|---|
+  | `tan(a)` | angle (dimension `rad^1`) | dimensionless |
+  | `atan(x)`, `asin(x)`, `acos(x)` | dimensionless (`asin`, `acos`: in `-1..=1`) | angle |
+  | `atan2(y, x)` | two values of one dimension and one kind (`atan2(3V, 4V)`, `atan2(i_q, i_d)`), not both 0 | angle |
+  | `x^(p/q)`, `p/q` an exact rational constant known at type check (a literal or const) | any dimension; the kind is dropped, as for a compound; the absolute-temperature and gauge rules above apply | dimension `dim(x) * p/q` (exponents are rational, so it is static) |
+  | `x^g`, `g` a band, an interval, a run-time value, or carrying a pi power | dimensionless only | dimensionless |
+  | `root(x, n)`, `n` an odd positive integer literal | any dimension | dimension `dim(x) / n` |
+
+  An exact angle result is `r * pi rad`, so `.to(deg)` and `.to(rev)` stay exact. `atan(3V)`, `tan(0.5)` and a mismatched `atan2` pair are `R25301 kind_mismatch` (fix-its `atan2(y, x)`, `0.5rad`); a dimensioned base under a non-constant exponent is `R25301 kind_mismatch` with the fix-it `(x / 1V)^g` or `x.value_in(V)^g`, so a form such as `S_max^(1 - g) * S_a^g` is written `S_max * (S_a / S_max)^g`. A non-integer exponent needs `x >= 0` proved (`x > 0` for a negative exponent), else `R25414 operand_outside_domain`; `sqrt(x)` is `x^(1/2)`.
 - **Angle exponents are checked.** An angular rate passed where a cyclic frequency is expected (or the reverse) is `R25314 angle_exponent_mismatch`; an operation that drops the exponent (`rpm * m` against `m/s`) is `R25304 angle_exponent_lost`, whose fix-it is `.tangential(r)`, the regolith call that consumes one radian explicitly (CANON K22).
 - **One Fourier convention.** The continuous-time transform is defined in `Hz` (`exp(-j*2*pi*f*t)`). No product defines another (4.9 `lti`, Transforms).
 - **Prefixes and the symbol list.** The symbols the front ends resolve are listed in `registry/units.tsv` (symbol, kind, prefix family); units.toml contains at least them. SI prefixes `y z a f p n u m k M G T P` apply to a symbol of family `si`, binary prefixes `Ki Mi Gi Ti` to `bit` and `B`; there is no `c`, `d`, `da` or `h` prefix (`cm` is a whole symbol; `d` is the day and the delta marker). A whole symbol shadows its prefix split (`min`, `cd`, `dB`, `mil`), so no symbol has two readings.

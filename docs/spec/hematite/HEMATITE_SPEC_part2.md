@@ -36,7 +36,7 @@ vector          := "[" signed_quantity "," signed_quantity "," signed_quantity "
 asm_item        := frame_decl | material_decl | part_decl | part_use | datum_decl | mate_decl | fit_decl | stack_decl
                  | load_path_decl | heat_path_decl | keep_decl | route_decl | check_decl | unmodelled_decl
                  | dynamics_decl | carry_decl | part_temp_row | correlated_decl | view_decl | contact_decl
-                 | select_stmt | assume_stmt | asm_drawing                    // carry_decl (schema as a type_ident: Conductances, MechIntent; a record, or "=" "derived" producer_call ";"), correlated_decl, select_stmt, assume_stmt, unmodelled_decl: shared
+                 | select_stmt | assume_stmt | asm_drawing | for_item                    // carry_decl (schema as a type_ident: Conductances, MechIntent; a record, or "=" "derived" producer_call ";"), correlated_decl, select_stmt, assume_stmt, unmodelled_decl: shared
 frame_decl      := "frame" ident ";"
                  | "frame" ident "from" ident "by" pose ";"
                  | "frame" ident "." "drf" "from" "datums" "(" datum_ref ["," datum_ref ["," datum_ref]] ")" ";"
@@ -96,7 +96,8 @@ class_literal   := /[A-Za-z]{1,2}[0-9]{1,2}/                                // H
 edge_decl       := "edge" ident ":" ("Blend" | "Chamfer" | "Break" | "Bend") "{" "between" ":" "[" datum_ref "," datum_ref "]" ","
                    ("r" | "size" | "max") ":" tol_quantity "}" [";"]         // Bend: v0.5
 body_decl       := "body" ":" (producer_body ["bounding" csg] | csg) "on" "skeleton" ";"
-producer_body   := "feldspar" "." "cad" "." "step" "(" str "," "units" ":" enum "," "shape_tol" ":" quantity ["," "placed" ":" pose] ")"
+producer_body   := "feldspar" "." "cad" "." "step" "(" str "," "units" ":" enum "," "shape_tol" ":" quantity ["," "placed" ":" pose] ")" ["assumed" "(" "body_unread" "," waiver_args ")"]   // waiver_args: the shared because:, expires: (lithos 3.6). Parses; unread until a STEP reader exists (1.3, N14-H73); `assumed(body_unread, ..)` is the release waiver
+for_item        := "for" ident "in" int ".." ["="] int "{" (for_item | datum_decl | edge_decl | part_use | mate_decl | fit_decl | stack_decl | keep_decl | check_decl)* "}"   // 3.9 (N14-H76); in a part: datum_decl, edge_decl only. An instance is named <ident>"["<int expr>"]"
 csg             := primitive ("+" primitive | "-" (primitive | through_cut))*      // `+` is set union (operands may overlap; the overlap is counted once), `-` set difference (3.3)
 through_cut     := "cylinder" "(" "axis" ":" datum_ref ["," "d" ":" tol_quantity] ")"        // no l, between or span: unbounded along the axis; after `-` only (3.3, N14-M235)
 primitive       := block | plate | cylinder | tube | lug
@@ -329,6 +330,9 @@ Every refusal prints `<code> <slug>`, the offending span, the printed band or pa
 | reason | raised by | what to write |
 |---|---|---|
 | `no_bracket` | `access`, `disjoint` against a producer body with no holding `bounding` solid (7.11, 8.3); `mass` instead reads `MassProps@1` and grades `estimated` (7.10) | add `bounding <csg>` to the body |
+| `step_reader_absent` | every row that reads a producer body: `mass`, `access`, `disjoint`, a face-read `edge`, the `MassProps@1` export and its readers (1.3) | draw the body in exact primitives (3.3); none otherwise until an MIT-compatible STEP reader ships |
+| `fastener_moment_unmodelled` | `fastener` whose case leaves a nonzero moment at the mate (7.9a) | move the load path so the fastener sees force only, or carry the moment on a second mate; a hand calculation is review evidence |
+| `fastener_mode_missing` | `fastener` with a nonzero load component whose mode is not in `method:` (7.9a) | list `bolt_tension`, `bolt_shear` |
 | `no_section` | `static`, `buckling`, `fatigue` on a part whose body is a producer body (7.4) | replace the part's body by a CSG of exact primitives that draws the loaded section, or model the loaded feature as a part of its own with a primitive body (7.4; a part has one body, 2.1: a producer body and primitives are not combined, and the redrawn part gives up its STEP binding); nothing else releases the row (an `fea_result` or a test report as `evidence` is review evidence only, 2.4) |
 | `no_polymer_method` | `static`, `buckling`, `fatigue` on a `Polymer` or `Elastomer` part (12.1) | none in v0: the row does not release (polymer methods are v0.5, 16.1); a test report is review evidence only (2.4) |
 | `nonlinear` | a stack outside the axis-aligned linearised cases (4.10) | restate over axis-aligned contributors; the Monte Carlo producer is v0.5 |
@@ -357,6 +361,8 @@ The other `simulated(..)` strength rows (2.3) print the posture and no note. Ove
 ## 15. Worked examples (final syntax; expected reports)
 
 All numbers are derived by hand from the stated bands under the rules of sections 3-7 and round toward the refuting side. Material rows come from `shop.example.materials` at `origin: .assumed` and process rows from `shop.example.process` at `.handbook`, unless stated (fixture list: CARDS.md head); every example states its waiver count. Loads and capacities are illustrative.
+
+STEP bodies (decision N14-H73, 1.3). Examples (a), (d), (f) and the lid of (e), (e') write `body: feldspar.cad.step(..)`. No reader exists in v0 or v0.5, so on a real compiler those bodies are unread: the binding lines print `not run: step_reader_absent`, every row that reads the body (`mass` and `access` on the lid, `wheel_mass` in (f)) is `unproved: step_reader_absent`, datum-only rows print the note `body_unread`, and each such part costs one counted waiver at release. The reports printed below are the reports of a toolchain with a reader and are kept as its contract; they are not re-derived here. (b), (c), 15.0, 15.0b and the base of (e) use exact primitives and are unaffected.
 
 ### 15.0 First file: a block with a hole, a pin, one fit, one mass check
 No STEP file, no board, no heat path. The workspace (lithos 1.7, 10.2):

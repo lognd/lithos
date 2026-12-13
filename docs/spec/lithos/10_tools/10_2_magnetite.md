@@ -46,7 +46,7 @@ A key entry is either the bare string `"ed25519:<base64 public key>"` (unscoped;
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `lithos` | string (semver) | yes | the toolchain version (`"0.1.0"`) |
-| `build` | table `"<platform>" = "sha256:<hash>"` | yes | per gated platform (`x86_64-linux`, `aarch64-macos`), the `dirHash1` of the whole extracted install tree: `lithos`, `qz`, `gln`, `cup`, `hem`, `flu`, `lithos-sim`, the std package directories and the installed cards (decision Q188, U-D19) |
+| `build` | table `"<platform>" = "sha256:<hash>"` | yes | per host platform the workspace is built on (the gated `x86_64-linux` and `aarch64-macos`; `x86_64-windows`, not gated, decision N14-L397), the `dirHash1` of the whole extracted install tree: `lithos`, `qz`, `gln`, `cup`, `hem`, `flu`, `lithos-sim`, the std package directories and the installed cards (decision Q188, U-D19) |
 | `cc` | table | when any member uses quartzite | the stage-7 C compiler: `name` (string), `version` (string), `flags` (array of strings), `sha256` (table `"<platform>" = "sha256:<driver executable hash>"`) |
 
 **`[dependencies]`.** One entry per package: `"<name>" = "<version>"` for a std package carried by the toolchain install, or `"<name>" = { version = "<version>", path = "<relative path>" }` for any other package. A version neither carries is `M00117 package_version_unresolved`; a `path` package's own `[package] version` is not compared with the entry (decision Q109).

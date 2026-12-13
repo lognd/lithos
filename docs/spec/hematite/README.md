@@ -2,7 +2,7 @@
 
 Up: [lithos orientation](../lithos/00_README.md)
 
-hematite is the lithos language for mechanical design as proof obligations: datum skeletons bound to STEP bodies, tolerancing as first-class uncertainty, fits and stacks at temperature, the mate graph with its stack, load and heat projections, heat paths exported as conductances to fluorite, closed-form strength checks, mass, and the carries hematite exchanges with cuprite and fluorite. This folder is the complete, normative hematite specification. Shared rules are cited `CANON Kn` and live in [../lithos/registry/CANON.md](../lithos/registry/CANON.md); they are never restated here. Section ids are stable anchors.
+hematite is the lithos language for mechanical design as proof obligations: datum skeletons over exact-primitive bodies (STEP bodies wait for an MIT-compatible reader: no OCCT in the product, spec 1.3), tolerancing as first-class uncertainty, fits and stacks at temperature, the mate graph with its stack, load and heat projections, heat paths exported as conductances to fluorite, closed-form strength checks, mass, and the carries hematite exchanges with cuprite and fluorite. This folder is the complete, normative hematite specification. Shared rules are cited `CANON Kn` and live in [../lithos/registry/CANON.md](../lithos/registry/CANON.md); they are never restated here. Section ids are stable anchors.
 
 | Sections | File | Contents |
 |---|---|---|
