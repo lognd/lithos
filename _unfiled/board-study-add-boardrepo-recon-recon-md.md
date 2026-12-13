@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-13T03:00:44Z"
-updated = "2026-12-13T03:00:44Z"
+updated = "2026-12-13T03:00:47Z"
 labels = ["creates:board_study/RECON.md"]
 scope = ["board_study/RECON.md", "board_study/RECON.md"]
 
