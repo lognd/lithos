@@ -1,0 +1,5 @@
+shared ntasks: u8 = 0;
+task tally(n: shared u8) {
+    lock n { n +|= 1; }
+}
+run tally(ntasks) every 10ms deadline 10ms budget 5us;

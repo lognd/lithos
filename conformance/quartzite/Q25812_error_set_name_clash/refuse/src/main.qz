@@ -1,0 +1,2 @@
+error CfgError = BadHeader | Crc;
+error CfgError = Timeout;

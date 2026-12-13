@@ -1,0 +1,11 @@
+schema = 1
+code = "Q28502"
+slug = "hardened_if_on_bool"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:5"
+message_contains = ["ok"]
+witness = {}
+[accept]
+allow = []
