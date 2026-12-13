@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "03093a928288cf1264543bf806a43c9618035453"
+branch = "ticket/MVX70PM"
+pushed = false
+at = "2026-12-13T11:43:54Z"
+actor = "logandapp"
+rev = 1
