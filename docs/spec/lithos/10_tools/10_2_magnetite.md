@@ -126,7 +126,7 @@ retire_waivers = 0
 
 `lithos init --member board --product cuprite` then adds `"board"` to `members`, writes `board/lithos.toml` with every required `[package]` key (`name = "board"`, `version = "0.1.0"`, `products = ["cuprite"]`; Package manifest, below; decision N14-L380: the member manifest it wrote before held `name` alone and failed `M00125 manifest_incomplete` on the next `check`) and adds `[cuprite]` with `version = "0"`. A required key or member manifest that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
 
-**Member source set (decision N14-L329).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/`. One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them.
+**Member source set (decision N14-L329).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/`. One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them. A file under a member's `tests/` directory is a source like any other (decision N14-L420): a product's `check` compiles its items, and its `build` reads the file too, so a syntax error there refuses a build. The items of lithos 11 (`test`, `world`, `bind`, `suite`, `cosim`) add no byte to an image a `build` writes, and a `probe` adds bytes only where `budget { probes: }` keeps it (quartzite 27.1); they are inputs of `lithos test` and of its `sim` build (11.3).
 
 **Worked example.**
 

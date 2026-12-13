@@ -127,13 +127,14 @@ Invariants: the only crate that opens a file for writing, and `tools/write_lint.
 
 ### IC-MAGNETITE (`magnetite`, T18)
 ```rust
-pub fn read_manifest(bytes: &[u8]) -> Result<Manifest, Vec<Diagnostic>>;   // edition 0.1 grammar; an unknown key prints the nearest names
+pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnostic>>;   // the root manifest; edition 0.1 grammar; an unknown key prints the nearest names; `path` is a label, never opened (N14-L419)
+pub fn read_package(path: &str, bytes: &[u8]) -> Result<Package, Vec<Diagnostic>>;     // a member or package manifest: the `[package]` table of 10.2 (N14-L419)
 pub fn resolve(m: &Manifest, lock: &Lock) -> Result<Resolution, Vec<Diagnostic>>;   // path packages by hash; offline; Lock is regolith_carry::Lock
 pub fn lock_entries(r: &Resolution) -> Vec<LockEntry>;                      // data (regolith_carry::LockEntry); the caller writes them through lithos-io (IP-11)
 pub fn verify_lock(lock: &Lock, r: &Resolution) -> Vec<Diagnostic>;         // M00101 lock_mismatch
 pub fn package_row(r: &Resolution, pkg: &str, row: &str) -> Result<RowRef, Diagnostic>;   // the read-only resolver products use (IP-5)
 ```
-Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
+Semantics: [10 Tools](../10_tools/README.md) (manifest, packages, keys, adapters). Invariants: decides nothing about the ledger; opens no file (the caller passes bytes, and `path` is the workspace-relative label with `/` separators that every span of the two readers carries, so a diagnostic leaves them with a whole span; the positions of a missing key are those of 10.1, Spans of findings outside a source file; decision N14-L419); the manifest is the trust boundary. Cases: the T18 codes (14.3.6), `M00101 lock_mismatch` and `M00113 toolchain_mismatch` among them.
 
 ### IC-LIR (`quartzite-lir`, T23 stage S1)
 Purpose: `LIR@1`, what stage 6 hands to a backend: the unit type, the canonical text, the verifier, the reference interpreter. Semantics, rule ids and the text grammar: [quartzite 29.5.1 and 29.5.7](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md). Decisions N14-L399, N14-L405 (the crate), N14-L409, N14-Q223, N14-Q224, N14-Q230, N14-Q231, N14-Q235. Dependencies: `regolith-diag` (`Symbol`) only; `quartzite-mid` produces `LirUnit` values and depends on this crate, never the reverse.
