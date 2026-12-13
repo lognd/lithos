@@ -1,0 +1,13 @@
+# case: conformance/quartzite/_pending/Q34013_effect_traps_in_no_trap__value_assume/
+# pending: needs Logan, docs/notes/open_questions.md B1 (N14-Q170 item 1, applied, awaiting confirmation; amends 33.3)
+schema = 1
+code = "Q34013"
+slug = "effect_traps_in_no_trap"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["traps", "assume"]
+witness = {}
+[accept]
+allow = []

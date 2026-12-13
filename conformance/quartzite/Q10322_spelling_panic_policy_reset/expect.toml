@@ -2,9 +2,11 @@
 schema = 1
 code = "Q10322"
 slug = "spelling_panic_policy_reset"
-status = "stub"
 emitter = "quartzite"
 stage = 1
-tier = "v0"
-section = "2.6, 23.3"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:6:12"
+message_contains = ["reset_system"]
+witness = {}
+[accept]
+allow = []

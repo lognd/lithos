@@ -2,9 +2,11 @@
 schema = 1
 code = "Q10336"
 slug = "spelling_waiver_measured"
-status = "stub"
 emitter = "quartzite"
 stage = 1
-tier = "v0"
-section = "2.6, 0.1"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:6:52"
+message_contains = ["timing: measured"]
+witness = {}
+[accept]
+allow = []

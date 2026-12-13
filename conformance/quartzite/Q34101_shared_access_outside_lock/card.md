@@ -11,7 +11,7 @@ task tally(n: shared u8) {
 }
 run tally(ntasks) every 10ms deadline 10ms budget 5us;
 ```
-Fix (`accept/`): touch it inside its lock: `lock n { n +|= 1; }`.
+Fix (`accept/`): touch it inside its lock: `lock n budget 5us { n +|= 1; }`.
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 
@@ -29,3 +29,5 @@ witness = {}
 [accept]
 allow = []
 ```
+
+Corrected by ticket ~C2NSS8F: every `lock` body carries `budget 5us`. Under the CARDS prelude runtime (`timing: measured`, a non-static posture) a lock body without a declared bound is `Q34601 timing_lock_body_unbounded` (21.1 "Lock bodies are bounded everywhere"), which the runs did not allow.

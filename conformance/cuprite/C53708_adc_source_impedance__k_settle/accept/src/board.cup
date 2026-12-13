@@ -1,0 +1,18 @@
+board t rev a {
+    ambient { temp: -20degC..=60degC source "case fixture" }
+    derating: none;
+    part mcu: stm32g4;
+    part r_vt: generic.resistor { r: 100kohm +/- 0.1%, size: 0603 }
+    part r_vb: generic.resistor { r: 9.1kohm +/- 0.1%, size: 0603 }
+    port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
+    port v33: Power.dc.in { v_oc: 3.25Vdc..=3.35Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
+    power_mode run { mcu: run };
+    ground gnd { vin.gnd, v33.gnd, mcu.vss, mcu.ep, r_vb.p2 }
+    rail vbus from vin.vin { r_vt.p1 }
+    rail v3v3 from v33.vin { mcu.vdd, mcu.vdda, mcu.vref_p }
+    net vbus_div: analog { r_vt.p2, r_vb.p1, mcu.pa6 as adc2.in3 }
+    sense_chain v_bus: Voltage { stage div = divider(top: r_vt, bottom: r_vb); stage adc = mcu.adc2.ch(3); in_modes [run]; }
+    testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
+    testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
+    testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+}
