@@ -149,6 +149,7 @@ impl Gen<'_> {
                 | Mmio::WriteAddr { space, .. }
                 | Mmio::Read { space, .. }
                 | Mmio::Await { space, .. } => space,
+                Mmio::Settle { .. } => continue,
             };
             if s != &self.input.ram.0 {
                 return Err(unsupported(format!(
@@ -204,15 +205,21 @@ impl Gen<'_> {
                 &[Arg::Periph(cf.on.peripheral.clone())],
             )?);
         }
-        // S3: the solved clock.
-        if let Some(clock) = &i.clock {
-            ops.extend(self.seq(
-                clock.apply.sequence.as_str(),
-                &[Arg::Periph(clock.apply.peripheral.clone())],
-            )?);
-        }
-        // S4: gates in ledger order.
+        // S3: the solved clock's `apply` list; before a peripheral's first sequence, its gate.
         let mut gated: Vec<&Symbol> = Vec::new();
+        if let Some(clock) = &i.clock {
+            for a in &clock.apply {
+                if !gated.contains(&&a.peripheral)
+                    && let Some(p) = self.facts.peripheral(&a.peripheral)
+                    && let Some(gate) = &p.gate
+                {
+                    gated.push(&a.peripheral);
+                    ops.push(mmio::field_write(self.facts, gate, 1)?);
+                }
+                ops.extend(self.seq(a.sequence.as_str(), &[Arg::Periph(a.peripheral.clone())])?);
+            }
+        }
+        // S4: gates in ledger order, each once per build.
         for t in &i.taken {
             if gated.contains(&&t.resource) {
                 continue;
