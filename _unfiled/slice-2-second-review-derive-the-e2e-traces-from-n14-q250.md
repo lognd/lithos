@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T13:51:59Z"
-updated = "2026-12-13T13:51:59Z"
+updated = "2026-12-13T13:52:05Z"
 idempotency_key = "slice2-wp-q-review2"
 scope = ["crates/**", "conformance/quartzite/**", "changelog.d/**", "docs/notes/**", "docs/spec/**", "docs/spec_review/**", "frob-baseline.toml", "design/**"]
 
