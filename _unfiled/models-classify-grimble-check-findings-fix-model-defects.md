@@ -11,7 +11,7 @@ updated = "2026-12-13T02:39:39Z"
 
 [[acceptance]]
 text = "arch_to_grmb is a bootstrap that refuses to overwrite the authored model (N14-L311); its tests pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the code model passes layer_lint --model against the 14.2.2 fence"

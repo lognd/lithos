@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-13T02:39:39Z"
+digest = "2735122fb1cbbe0a7a120b3c4337ca3036d66c2a24d68863db2b733209d7fb29"
+exit_code = 0
+head = "3639658bb461e16f443e85b4e331973379dec0ff"
+inline = """
+............\r
+----------------------------------------------------------------------\r
+Ran 12 tests in 1.101s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -m unittest discover -s tools/tests -p test_arch_to_grmb.py"
+size = 116
+status = "measured"
+at = "2026-12-13T02:39:39Z"
+actor = "logandapp"
+rev = 1
