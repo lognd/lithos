@@ -1,0 +1,8 @@
+kind = "create"
+title = "Grammar: context predicate for the temporal layer in the Notation and both tools/grammar engines (N14-L312)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-13T02:49:28Z"
+actor = "logandapp"
+rev = 1
