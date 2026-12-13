@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["tools/**", "grimble.toml", "COMMS/frob_pipe.sh", "design/caps/repo_support.grmb", "conformance/lithos/_fixtures/slice_prep/prep.py", "changelog.d/**"]
+new = ["tools/**", "grimble.toml", "COMMS/frob_pipe.sh", "design/caps/repo_support.grmb", "conformance/lithos/_fixtures/slice_prep/prep.py", "changelog.d/**", "COMMS/_log.sh"]
+at = "2026-12-13T01:42:54Z"
+actor = "logandapp"
+rev = 1
