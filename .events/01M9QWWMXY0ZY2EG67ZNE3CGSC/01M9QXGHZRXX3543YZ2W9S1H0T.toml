@@ -1,0 +1,77 @@
+kind = "evidence"
+captured_at = "2026-12-13T14:38:52Z"
+digest = "e63df55e1f50a5c003f5ef88f6ac87d67e7cafdf9e5526fae44238bd48afc54a"
+exit_code = 0
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling serde v1.0.230
+   Compiling winnow v1.0.5
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling syn v3.0.10
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling serde_derive v1.0.230
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.24s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 305a79fb-8804-4254-8dfd-7321891753c3 with nextest profile: default
+    Starting 19 tests across 16 binaries (51 tests skipped)
+        PASS [   0.102s] quartzite-front::facts a_fact_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.165s] quartzite-front::facts the_g4_fact_files_answer_the_blinky_queries
+        PASS [   0.165s] quartzite-front::facts the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence
+        PASS [   0.193s] quartzite-front::facts a_reference_no_file_states_is_hardware_absent
+        PASS [   0.195s] quartzite-front::facts the_facet_states_its_part_identity
+        PASS [   0.280s] quartzite-front::facts equal_fact_files_compile_to_equal_answers
+        PASS [   0.227s] regolith-hash::vector_01 vector_01_len_prefixed_bytes
+        PASS [   0.255s] regolith-hash::primitives len_prefixed_frames_each_part
+        PASS [   0.176s] regolith-hash::vector_02 body_canonical_bytes
+        PASS [   0.276s] regolith-hash::vector_01 vector_01_parts_a_b_c
+        PASS [   0.424s] qz::source the_baseline_without_a_cache_entry_is_q34401
+        PASS [   0.137s] regolith-hash::vector_k7 k7_enc_bytes
+        PASS [   0.606s] qz::source a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic
+        PASS [   0.713s] qz::source the_region_table_offers_the_stack_region_whole
+        PASS [   0.907s] qz::source the_baseline_program_builds_to_a_verified_image
+        PASS [   1.377s] qz::source blinky_trace_equals_the_accepted_trace
+        PASS [   1.775s] qz::source blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending
+        PASS [   2.586s] qz::source blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger
+        PASS [   3.261s] qz::source blinky_builds_to_a_verified_image
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   3.262s] 19 tests run: 19 passed, 51 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -p regolith-hash -E '(package(=quartzite-front) & (test(=a_fact_form_outside_the_subset_is_unsupported_naming_it) | test(=a_reference_no_file_states_is_hardware_absent) | test(=equal_fact_files_compile_to_equal_answers) | test(=the_facet_states_its_part_identity) | test(=the_g4_fact_files_answer_the_blinky_queries) | test(=the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence))) | (package(=qz) & (test(=a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic) | test(=blinky_builds_to_a_verified_image) | test(=blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger) | test(=blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending) | test(=blinky_trace_equals_the_accepted_trace) | test(=the_baseline_program_builds_to_a_verified_image) | test(=the_baseline_without_a_cache_entry_is_q34401) | test(=the_region_table_offers_the_stack_region_whole))) | (package(=regolith-hash) & (test(=body_canonical_bytes) | test(=k7_enc_bytes) | test(=len_prefixed_frames_each_part) | test(=vector_01_len_prefixed_bytes) | test(=vector_01_parts_a_b_c)))'"
+size = 4199
+status = "measured"
+test_count = 19
+tests_digest = "356b9587033f1809292137132cd6a5e4bdb67b4675c7e14743c55047c29c61a8"
+at = "2026-12-13T14:38:52Z"
+actor = "logandapp"
+rev = 1
