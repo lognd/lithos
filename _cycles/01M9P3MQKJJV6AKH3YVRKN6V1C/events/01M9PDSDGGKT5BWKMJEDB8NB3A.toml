@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PDS505PBZJ9WHDVAP08JPE"
+committed = 221
+text = "dispatcher r2 spec audit fixes"
+capacity = 100
+at = "2026-12-13T00:45:33Z"
+actor = "logandapp"
+rev = 1
