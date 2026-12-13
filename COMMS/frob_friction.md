@@ -57,3 +57,10 @@ No channel to the frob session yet (Remote Control is off here).
 1. A lease on a directory that exists only on the ticket branch warns it locks nothing;
    `frob ticket update <id> --label creates:<dir>` then refuses with only a usage line.
 2. A broad lease (docs/spec_review) from one paused ticket blocks landing another (SCOPE001).
+
+## Batch 8 (2026-12-12), grimble
+1. False positives: DEAD001 on functions called via getattr; DUP002 on enum string tables and Display impls;
+   COH002 on pure calls; LOG002 on the logging module itself.
+2. A sorry impl raises both PLAN004 and PLAN005; verified_by has no planned form. Want one warning-level debt per item.
+3. MDL005 fires only in requirements files.
+4. Nondeterminism: one grimble check run gave 95 SYS015, repeats gave 29.
