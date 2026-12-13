@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "Given the spec holes the plan found in the toolchain contracts, when docs/spec is read, then each fixed hole is a numbered decision row applied in its section and each open one is listed with its owner package"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the plan, when grimble check runs, then the models hold the slice 2 nodes, flows and vmodel rows and the gate exits 0"
