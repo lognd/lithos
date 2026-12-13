@@ -72,3 +72,14 @@ fn every_missing_field_in_record_order() {
         ]
     );
 }
+
+#[test]
+fn missing_field_code_is_never_bare() {
+    let missing = validate_fp_env(&FpEnv::default()).unwrap_err();
+    for m in &missing {
+        assert_eq!(
+            regolith_profile::MissingField::code(m),
+            "T50805 lowering_field_missing"
+        );
+    }
+}
