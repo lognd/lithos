@@ -388,6 +388,7 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q10101 | unit_bare_si_prefix | R10103 unit_bare_si_prefix | shared lexical rule (lithos 3.2); K30 rule 8 |
 | Q10102 | unit_compound_suffix_outside_slot | R10104 unit_compound_suffix | shared lexical rule; K30 rule 8 |
 | Q10103 | literal_prefix_case_confusable | R10105 literal_prefix_case_confusable | shared lexical rule; K30 rule 8 |
+| Q10401 | attribute_unknown | R10202 directive_unknown | shared directive registry; K30 rule 8; decision N14-L323 |
 | Q10201 | precedence_undefined_between_groups | R10205 precedence_undefined_between_groups | shared precedence rule; K30 rule 8 |
 | Q10337 | spelling_unit_type_parens | R10208 unit_type_parens | one unit type family-wide; K30 rule 8 |
 | Q10104 | literal_decimal_leading_zero | R10101 lexical_invalid | shared lexical rule; K30 rule 8; decision N14-S31 |
@@ -510,6 +511,14 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | T50215 | eol_step_fallout | cli (`check --release`) | v0.5 | nov14 round 1, decision N14-L12; family 502 |
 | T50308 | serial_uid_mismatch | bench runner | v0.5 | nov14 round 1; family 503 |
 | R10103 | unit_bare_si_prefix | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10101); family 101 |
+| R00814 | carry_schema_invalid | kernel (carry reader, stage 0) | v0 | r2 decider, decision N14-L316 (split from R26004); family 008 |
+| R25416 | stat_in_bound_position | kernel (affine engine) | v0 | r2 decider, decision N14-L316 (split from R25407); family 254 |
+| Q34134 | shared_rmw_split | quartzite (qz, s32 stage 3) | v0 | r2 decider, decision N14-Q174; family 341, next free per the v23 list |
+| Q34511 | ring_hold_exceeds_half_period | quartzite (qz, s32 stage 3) | v0 | r2 decider, decision N14-Q173; family 345 |
+| Q26416 | filter_sections_mismatch | quartzite (qz, s32 stage 2) | v0 | r2 decider, decision N14-Q180; family 264, next free per the v23 list |
+| G70110 | device_model_guard_overlap | galena (stage 7) | v0 | r2 decider, decision N14-M223; family 701 |
+| G70111 | regfield_range_multiword | galena (stage 7) | v0 | r2 decider, decision N14-M228; family 701 |
+| C50103 | internal_node_split | cuprite (ERC E1) | v0 | r2 decider, decision N14-C98 (split from C50101); family 501, next free per the v23 list |
 | R10104 | unit_compound_suffix | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10102); family 101 |
 | R10105 | literal_prefix_case_confusable | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10103); family 101 |
 | R10106 | name_case_invalid | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S19, N14-S21 (CST check); family 101 |
