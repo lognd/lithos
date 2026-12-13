@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9Q5NAQTC693JW7BEMMMJC63"
+committed = 292
+text = "r4 design review applied before slice-1 tests (dispatcher wave)"
+capacity = 100
+at = "2026-12-13T07:42:51Z"
+actor = "logandapp"
+rev = 1
