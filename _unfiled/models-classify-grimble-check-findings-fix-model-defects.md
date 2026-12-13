@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T02:29:09Z"
-updated = "2026-12-13T02:42:48Z"
+updated = "2026-12-13T02:42:55Z"
 scope = ["design/caps/repo_support.grmb", "design/model.grmb", "design/requirements.grmb", "design/usecases/lithos.grmb", "tools/arch_to_grmb.py", "tools/tests/test_arch_to_grmb.py"]
 
 [[acceptance]]
