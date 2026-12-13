@@ -107,10 +107,11 @@ fn a_fact_form_outside_the_subset_is_unsupported_naming_it() {
         with.push(path.clone());
         for set in [alone, with] {
             match compile(&read(&set)) {
-                Err(FrontFailure::Defect(FrontDefect::Unsupported(n))) => {
+                // Located since F5 (N14-L417); row 125 of slice 3 checks the place.
+                Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) => {
                     assert!(
-                        n.contains(&form),
-                        "{path}: refusal `{n}` does not name `{form}`"
+                        r.form == form && r.span.file == path,
+                        "{path}: refusal `{r}` does not name `{form}` in its file"
                     );
                 }
                 Err(e) => panic!("{path}: {e:?}, not Unsupported"),
