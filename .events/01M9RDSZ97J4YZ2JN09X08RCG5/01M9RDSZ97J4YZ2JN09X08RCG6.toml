@@ -1,0 +1,11 @@
+kind = "create"
+title = "Workspace gates on main after slice 3: cargo doc private link, cargo shear qz deps, typos test misspellings and part names"
+type = "chore"
+category = "todo"
+priority = "high"
+points = 1
+scope = ["crates/quartzite/quartzite-mid/src/body/**", "crates/quartzite/qz/Cargo.toml", "typos.toml", "Cargo.lock", "changelog.d/**"]
+acceptance = ["Given main, when RUSTDOCFLAGS=-D warnings cargo doc --workspace --no-deps, cargo shear and typos run, then each exits 0"]
+at = "2026-12-13T19:24:20Z"
+actor = "logandapp"
+rev = 1
