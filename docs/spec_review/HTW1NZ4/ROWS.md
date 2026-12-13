@@ -1,10 +1,9 @@
 # WP0 of slice 3: holes H1 to H12
 Status: current
-<!-- frob:waive DOC007 the entry is row N14-L418 of docs/spec/DECISIONS.md, a path and not a link (link_check keeps links inside docs/spec); docs/notes is outside the ticket scope -->
 
 Up: [slice 3 plan](../../notes/slice3_plan.md) (section 6). Ticket ~HTW1NZ4. Rows: N14-Q263, N14-Q264, N14-L418 to
 N14-L427 ([DECISIONS.md](../../spec/DECISIONS.md); row N14-L418 names this file). All twelve holes are decided under delegation; none is returned
-as an owner question. The plan does not link here: `docs/notes/` is outside this scope.
+as an owner question.
 
 ## 1. What was read
 

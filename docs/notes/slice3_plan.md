@@ -219,6 +219,8 @@ Refuse, never skip, and name what was not checked (the two rules of slice 2 sect
 None is an owner question of open_questions.md section 1. Each is decided by WP0 with a numbered row, or reported
 back as an owner question if WP0 finds it cannot be decided under delegation; a package that needs an undecided hole
 does not start. "Proposed" is this plan's suggestion, not a decision.
+Decided by WP0 (ticket ~HTW1NZ4, rows N14-Q263, N14-Q264, N14-L418 to N14-L427): [findings](../spec_review/HTW1NZ4/ROWS.md),
+whose section 2 holds each decision and where it differs from "Proposed", and section 3 what each asks of a package.
 
 | # | Hole | Proposed | Blocks |
 |---|---|---|---|
