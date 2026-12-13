@@ -2,7 +2,7 @@
 id = "01M9PHY1FZVDP2DCVMD1F6TDBN"
 title = "Corpus: full lithos cases for planned M/R/T/P stubs and v0 differential cases"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
