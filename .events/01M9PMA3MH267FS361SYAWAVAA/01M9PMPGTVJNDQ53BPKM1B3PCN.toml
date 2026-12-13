@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "Grammar: temporal-context rule in the PEG fence (N14-L312) and atomic as a nameless head (N14-Q182)"
+new = "Grammar: atomic as a nameless head (N14-Q182, N14-Q183)"
+at = "2026-12-13T02:46:18Z"
+actor = "logandapp"
+rev = 1

@@ -1,13 +1,13 @@
 +++
 id = "01M9PMA3MH267FS361SYAWAVAA"
-title = "Grammar: temporal-context rule in the PEG fence (N14-L312) and atomic as a nameless head (N14-Q182)"
+title = "Grammar: atomic as a nameless head (N14-Q182, N14-Q183)"
 type = "docs"
 category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:39:31Z"
-updated = "2026-12-13T02:39:41Z"
+updated = "2026-12-13T02:46:18Z"
 scope = ["docs/spec/**", "tools/grammar/**"]
 
 [[acceptance]]
