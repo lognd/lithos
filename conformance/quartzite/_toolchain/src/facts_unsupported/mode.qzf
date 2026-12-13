@@ -1,0 +1,6 @@
+// conformance/quartzite/_toolchain/src/facts_unsupported/mode.qzf, ticket ~MEQPQZ0 (slice 2 WP-D), input of row 79.
+// A fact file whose one form outside the subset of slice 2 plan 3.2 is `mode`. compile_facts of this file alone, or with
+// the files of conformance/quartzite/_fixtures/g4/ in place of the g4 stm32g474.qzf, is FrontDefect::Unsupported naming
+// `mode` (rule 1 of plan section 4). FIXTURE VALUES (cuprite 7.3b).
+priority_bits: 4;
+mode stop2 { resumes(clock: msi), wake: 5us..=12us }

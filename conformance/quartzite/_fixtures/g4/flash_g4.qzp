@@ -1,0 +1,7 @@
+block: FLASH_G4;
+// fixture: conformance/quartzite/_fixtures/g4/flash_g4.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 FLASH_ACR from memory (LATENCY 3:0, PRFTEN 8, ICEN 9, DCEN 10,
+// ICRST 11, DCRST 12); not checked against the manual text.
+register ACR @ 0x00: Acr { LATENCY: u4 rw, _: u4, PRFTEN: bool rw, ICEN: bool rw, DCEN: bool rw, ICRST: bool rw, DCRST: bool rw, _: u19 };
+sequence art_i_on(f) { steps { f.ACR.ICEN = true; } }
+sequence art_d_on(f) { steps { f.ACR.DCEN = true; } }

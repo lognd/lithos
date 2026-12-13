@@ -1,0 +1,14 @@
+// conformance/quartzite/_toolchain/src/baseline/baseline.qz, ticket ~MEQPQZ0 (slice 2 WP-D): the baseline image of
+// quartzite 20.0 for the from-source case e2e/baseline (29.5.7, N14-Q243; slice 2 plan section 7 Q, row 97).
+// `use`, `policy`, `runtime { stack, init, vectors, idle, panic }`, `let cause` and no context: the board of Blinky.
+use cuprite:sensor_board@b.board_netlist as board;
+policy { ..std.policy, startup.identity: unchecked assumed(because: "no identity check in toolchain slice 2", expires: "2027-06-30"), waivers: 1 }
+
+runtime {
+    stack: board.sram1[0x7000..0x8000],
+    init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app,
+    idle: wfi,
+    panic: reset_after(blackbox),
+}
+let cause = board.reset_cause;
