@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PKQ4780SAJ714T5QG50J2N"
+committed = 279
+text = "owner directive: models solid before more code"
+capacity = 100
+at = "2026-12-13T02:29:21Z"
+actor = "logandapp"
+rev = 1
