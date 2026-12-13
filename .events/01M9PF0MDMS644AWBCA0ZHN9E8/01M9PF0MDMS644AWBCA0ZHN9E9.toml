@@ -1,0 +1,9 @@
+kind = "create"
+title = "Grimble use-case model and V-model rework (r2 audits): real evidence links, design levels, 0.1 verbs, recovery flows"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+at = "2026-12-13T01:06:58Z"
+actor = "logandapp"
+rev = 1
