@@ -2,7 +2,8 @@
 id = "01M9QQEM6PYVGKC18TMJND80H7"
 title = "regolith-uncertain: direct tests of BandExpr::sub, apply, max, min (COV001)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
