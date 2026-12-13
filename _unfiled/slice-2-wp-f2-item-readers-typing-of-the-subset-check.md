@@ -2,7 +2,7 @@
 id = "01M9QJBG3GCKRHRVF3BQYS8995"
 title = "Slice 2 WP-F2: item readers, typing of the subset, check_program"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
