@@ -7,13 +7,13 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T00:19:24Z"
-updated = "2026-12-13T00:19:29Z"
+updated = "2026-12-13T00:30:03Z"
 idempotency_key = "band-units-time-hz-2026-12-12"
 scope = ["crates/regolith/regolith-uncertain/**", "crates/regolith/regolith-time/**"]
 
 [[acceptance]]
 text = "Band carries a runtime dimension; add/sub/max/min/narrows_ok refuse unequal dimensions (R25301 kind_mismatch, R25314 angle_exponent_mismatch); mul/div/apply compose dimensions; tests pass"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "regolith-time: ClockSource frequency is Band<Hz>; before takes counter width; Event, Window, Mask, Hold, Waveform per IC-TIME (N14-L262); tests pass"
