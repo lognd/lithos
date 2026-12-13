@@ -46,7 +46,7 @@
 | `Q10335 spelling_waiver_now` | .now(because:) instead of at: .now assumed(because:) | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10336 spelling_waiver_measured` | measured(because:) or timing: measured assumed(..) instead of timing: measured | error | 1 CST/AST | 2.6, 0.1 | row |
 | `Q10338 spelling_optional_noreturn` | `?noreturn` | error | 1 CST/AST | 2.6, 3.0 | row |
-| `Q10339 spelling_bang_noreturn` | `!noreturn` as an empty error set | error | 1 CST/AST | 2.6, 3.0 | row |
+| `Q10339 spelling_bang_noreturn` | `!noreturn` as an empty error set: an error set that is the single name `noreturn`, checked on the parsed tree (`u8!noreturn` parses; decision N14-Q182) | error | 1 CST/AST | 2.6, 3.0 | row |
 | `Q10340 spelling_noreturn_outcome` | `noreturn!E` | error | 1 CST/AST | 2.6, 3.0 | row |
 | `Q10341 spelling_top_level_var` | top-level var | error | 1 CST/AST | 2.6, 19.1 | row |
 | `Q10342 spelling_top_level_state` | `state` at top level; move it into the task or handler body, or declare `shared` | error | 1 CST/AST | 2.6, 19.1 | row |
@@ -55,7 +55,6 @@
 | `Q10347 watchdog_block_retired` | retired `watchdog .. check_in [..]` block (fix-it writes the `supervise` tree): any item headed `watchdog` whose body has a `check_in` entry, `watchdog board.iwdg every 250ms { check_in [blink, ctrl]; }` | error | 1 CST/AST | 21.4, 2.6 | row |
 | `Q10349 graph_query_retired` | retired `graph.*` intrinsic (fix-it writes the equivalent `select`) | error | 1 CST/AST | 35.1, 2.6 | row |
 | `Q10350 numeric_priority` | integer in a priority position (`priority: 3`, `#[priority(..)]`) | error | 1 CST/AST | 20.1 | row |
-| `Q10401 attribute_unknown` | unknown attribute | error | 1 CST/AST | 2.1 | row |
 | `Q15801 try_and_orelse_same_value` | try and orelse on one value | error | 1 CST/AST | 15.5 | row |
 | `Q17201 policy_level_retries_below_min` | input.level_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |
 | `Q17202 policy_remask_bus_retries_below_min` | input.remask_bus_retries below 2 | error | 1 CST/AST | 22.3, 27.5 | row |

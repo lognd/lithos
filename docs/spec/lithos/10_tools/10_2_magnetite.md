@@ -126,6 +126,8 @@ retire_waivers = 0
 
 `lithos init --member board --product cuprite` then adds `"board"` to `members`, writes `board/lithos.toml` (`[package]` with `name = "board"`) and adds `[cuprite]` with `version = "0"`. A required key or member manifest that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
 
+**Member source set (decision N14-L329).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/`. One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them.
+
 **Worked example.**
 
 ```toml
@@ -205,7 +207,7 @@ files    = ["parts/**", "facets/**", "README.md"]
 
 ## Keys
 
-`lithos key new <name>` writes the public half into `operators` and the private half to the user's config directory (10.1), never into the workspace; a private key file anywhere under the workspace root is `M00112 key_in_workspace`, class 5. The private key file is unencrypted ed25519 with file mode 0600; there is no passphrase, agent or hardware token in v0, so a shared bench PC means a shared signer (decision Q217). `key new` writes an unscoped entry; scoping it with `valid` and `signs`, and retiring it, are reviewed edits of `lithos.toml`. `adopt` and `seal` require `--by`; `bench run` and `bench import` take `--by` or the single matching key (10.1). `lithos show --keys` lists every key with its window and the entries it signed. Image signing, key rotation and revocation lists are later (decisions Q47, Q98).
+`lithos key new <name>` writes the public half into `operators` and the private half to the user's config directory (10.1), never into the workspace; a private key file anywhere under the workspace root is `M00112 key_in_workspace`, class 5. The private key file is PEM PKCS#8 (RFC 8410; first line `-----BEGIN PRIVATE KEY-----`), and `M00112 key_in_workspace` fires on any regular file of at most 4 KiB under the workspace root that holds a line `-----BEGIN PRIVATE KEY-----` or `-----BEGIN OPENSSH PRIVATE KEY-----`, by content and never by name or mode (decision N14-L335). The private key file is unencrypted ed25519 with file mode 0600; there is no passphrase, agent or hardware token in v0, so a shared bench PC means a shared signer (decision Q217). `key new` writes an unscoped entry; scoping it with `valid` and `signs`, and retiring it, are reviewed edits of `lithos.toml`. `adopt` and `seal` require `--by`; `bench run` and `bench import` take `--by` or the single matching key (10.1). `lithos show --keys` lists every key with its window and the entries it signed. Image signing, key rotation and revocation lists are later (decisions Q47, Q98).
 
 **A leaked key.** v0 has no revocation list. A leaked operator key can sign bench entries (which also need write access to the ledger store, whose mount permissions are its only write control) and custody records (which reach the tree only through a reviewed commit). When a private key leaks or is lost:
 

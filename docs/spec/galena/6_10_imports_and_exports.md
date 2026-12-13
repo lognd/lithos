@@ -85,3 +85,5 @@ Evidence: [A] enjoy-digital/litex@7b5515c and [A] lowRISC/opentitan@86db2898 (co
 | FPGA-HIL rig definition | the test author (lithos chapter 11) using `rig(<name>)` | supplies the rig bitstream |
 
 Edges are CANON K4 (cited, not restated). galena reads `cuprite -> galena: plant (i)` through `discrete_plant` and `DriverConfig@1` (v; the FET dead-time facets, `pd_skew` and `margin` are not carries, they reach the K6b proof as the row's `bounds`, CANON K8, K4 footnote); writes `galena -> cuprite: interface` (`Interface@1`, v), `clock_demands` and `io_timing` (i) and RTL register values (v: `Register@1` `board.<bridge>.t_dead_ctl`, `board.t_after_valley`, and `board.<chain>.t_sample` as ADC owner, CANON K1, K2); reads the bounds of CU-B2 row 2 (i, CANON K37) and `power_modes` (`f_pwm`, `align`; CANON K2); and writes `galena -> quartzite: regmap (v)` with the field `commit_owner`.
+
+**Reserved `Interface@1` fields (decision N14-M225).** `Interface@1` reserves the optional fields `pull`, `slew`, `term`, `open_drain`, `inout` and `diff: { partner, polarity }` (CANON K8); a value outside the tier is `G10001 construct_outside_tier`.
