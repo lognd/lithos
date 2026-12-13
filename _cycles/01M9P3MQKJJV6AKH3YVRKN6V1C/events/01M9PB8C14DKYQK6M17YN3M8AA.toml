@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PB87P5NB2BY9W6DEG8JNAW"
+committed = 202
+text = "T12 regolith-sym wave agent; cycle over capacity"
+capacity = 100
+at = "2026-12-13T00:01:17Z"
+actor = "logandapp"
+rev = 1
