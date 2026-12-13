@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9QRV5TV2ZBZYH0G2MSXBHS6"
+committed = 369
+text = "slice 2 WP-Q, last package of the plan"
+capacity = 100
+at = "2026-12-13T13:18:05Z"
+actor = "logandapp"
+rev = 1
