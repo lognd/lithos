@@ -1,0 +1,369 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T18:18:55Z"
+digest = "4133b77c0423711d0fd0bc33abf4896083ee251e6858d2108e2d18fd0d277cd7"
+exit_code = 0
+head = "50e034224ac56468ffb225166c8d39f58af3e247"
+inline = '''
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_slice_3_writer_is_the_frozen_one ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test write_artifact_refuses_a_path_outside_derived ... ok
+test one_writer_atomic_rename ... ok
+test a_failed_write_leaves_the_earlier_file_whole ... ok
+test a_set_whose_last_write_fails_replaces_no_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_slice_3_readers_are_the_frozen_ones ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test the_blinky_manifests_read_to_their_values ... ok
+test unknown_key_is_m00104 ... ok
+test a_member_manifest_without_its_package_keys_is_m00125 ... ok
+test a_missing_required_key_is_m00125_naming_the_line_to_add ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test board_led_binds_to_its_pin_polarity_and_safe_level ... ok
+test a_pin_role_outside_the_subset_is_unsupported_naming_it ... ok
+test a_carry_for_another_part_is_q07009 ... ok
+test a_carry_identity_the_facet_does_not_state_is_q07009 ... ok
+test the_board_fact_base_resolves_its_use_line ... ok
+test a_carry_that_fails_acceptance_is_refused_with_its_kernel_code ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+test an_unsupported_form_carries_its_position ... ok
+test every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+
+running 6 tests
+test a_reference_no_file_states_is_hardware_absent ... ok
+test the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence ... ok
+test the_g4_fact_files_answer_the_blinky_queries ... ok
+test the_facet_states_its_part_identity ... ok
+test equal_fact_files_compile_to_equal_answers ... ok
+test a_fact_form_outside_the_subset_is_unsupported_naming_it ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+test the_bumped_fact_records_are_the_frozen_ones ... ok
+test the_board_binding_signatures_are_the_frozen_ones ... ok
+test the_fact_compiler_signatures_are_the_frozen_ones ... ok
+test the_check_program_signature_is_the_frozen_one ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test blinky_reads_to_its_typed_items ... ok
+test a_retired_runtime_spelling_is_r10214 ... ok
+test two_readings_of_blinky_are_equal ... ok
+test an_unknown_board_name_is_r20201 ... ok
+test each_form_outside_the_subset_is_unsupported_naming_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 6 tests
+test rt::ratio::tests::canonical_text_reads_to_the_rational_it_names ... ok
+test rt::ratio::tests::arithmetic_and_order_are_exact ... ok
+test lower::tests::the_settle_count_comes_from_the_fact ... ok
+test lower::tests::the_gpio_mode_and_rcc_enable_sequences_reach_the_runtime ... ok
+test lower::tests::the_watchdog_dividers_come_from_the_divide_fact ... ok
+test lower::tests::the_clock_input_carries_the_whole_apply_list ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test a_pin_outside_the_state_space_is_unsupported ... ok
+test every_body_instruction_has_a_source_span ... ok
+test two_releases_of_blink_store_on_then_off ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test the_stage_3_to_6_signatures_are_the_frozen_ones ... ok
+test the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test a_task_that_names_board_directly_is_q34018 ... ok
+test an_unsupported_form_of_the_graph_carries_its_position ... ok
+test blinky_graph_has_its_contexts_levels_and_taken_resources ... ok
+test the_unchecked_list_is_exactly_this ... ok
+test a_released_task_no_leaf_names_is_q37210 ... ok
+test a_missing_runtime_entry_is_q34401 ... ok
+test every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 6 tests
+test a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test the_early_phase_reads_no_uninitialised_ram ... ok
+test five_hundred_tick_entries_release_blink_once ... ok
+test a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+
+running 8 tests
+test runtime::a_part_with_a_narrow_atomic_width_is_unsupported ... ok
+test runtime::a_kick_period_that_is_no_whole_number_of_ticks_is_unsupported ... ok
+test runtime::the_boot_plan_names_every_bound_vector_and_no_other ... ok
+test every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float ... ok
+test two_lowerings_give_equal_lir_text ... ok
+test runtime::the_early_phase_reads_no_uninitialised_ram ... ok
+test runtime::five_hundred_tick_entries_release_blink_once ... ok
+test runtime::a_dispatch_entry_serves_each_release_once_and_stamps_the_leaf ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test binary_verifier_mismatch_is_tool_defect ... ok
+test a_refused_lir_unit_is_a_tool_defect_naming_the_rule ... ok
+test a_hand_written_lir_build_becomes_a_verified_image ... ok
+test double_run_gives_identical_lir_obj_and_image_bytes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+
+running 11 tests
+test version_prints_the_form_h10_decides ... ok
+test qz_build_on_the_example_writes_the_image_of_row_49 ... ok
+test an_unsupported_form_exits_3_naming_the_form_and_its_line ... ok
+test a_refused_build_writes_nothing_and_leaves_the_earlier_image ... ok
+test qz_check_on_the_example_exits_0_and_writes_no_file ... ok
+test a_build_from_a_member_directory_and_with_workspace_find_the_same_root ... ok
+test a_second_build_writes_equal_bytes ... ok
+test text_and_json_report_the_same_diagnostics ... ok
+test each_first_error_is_one_diagnostic_at_the_edited_line ... ok
+test the_stated_change_clears_each_first_error ... ok
+test no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.42s
+
+
+running 3 tests
+test a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it ... ok
+test the_slice_command_lines_parse ... ok
+test an_argument_outside_the_grammar_is_refused_as_h6_decides ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 14 tests
+test a_halting_panic_is_refused ... ok
+test an_inner_attribute_is_refused_at_its_place_in_plain_words ... ok
+test a_program_without_policy_names_every_open_decision ... ok
+test no_reset_cause_let_is_q37203 ... ok
+test a_value_outside_the_subset_is_refused_at_its_column ... ok
+test a_waiver_needs_because_and_expires ... ok
+test a_missing_semicolon_points_at_itself ... ok
+test deleted_and_unknown_policy_keys_are_refused ... ok
+test a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303 ... ok
+test no_supervise_root_is_q37202 ... ok
+test blinky_still_builds ... ok
+test no_startup_identity_decision_is_q07216 ... ok
+test waivers_over_the_ceiling_are_r26344 ... ok
+test a_relaxed_std_entry_needs_its_waiver ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 1 test
+test an_internal_failure_is_a_tool_defect_exit_3 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+
+running 2 tests
+test the_seam_from_source_signatures_are_the_frozen_ones ... ok
+test the_slice_3_command_line_signatures_are_the_frozen_ones ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test a_clean_run_prints_one_summary_with_zero_counts ... ok
+test a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code ... ok
+test a_written_image_always_prints_the_unchecked_list ... ok
+test a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic ... ok
+test the_json_stream_is_one_object_per_diagnostic_then_one_summary ... ok
+test the_exit_is_the_highest_class_raised ... ok
+test the_artifacts_are_the_three_files_of_n14_l422 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 8 tests
+test the_baseline_without_a_cache_entry_is_q34401 ... ok
+test the_region_table_offers_the_stack_region_whole ... ok
+test a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic ... ok
+test the_baseline_program_builds_to_a_verified_image ... ok
+test blinky_trace_equals_the_accepted_trace ... ok
+test blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending ... ok
+test blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger ... ok
+test blinky_builds_to_a_verified_image ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+
+running 10 tests
+test the_example_packages_and_carry_equal_the_conformance_fixtures ... ok
+test the_root_is_the_nearest_ancestor_with_a_workspace_table ... ok
+test an_absent_path_package_is_m00117 ... ok
+test no_workspace_above_is_refused_as_h9_decides ... ok
+test a_listed_member_without_a_manifest_is_m00125 ... ok
+test an_undeclared_variant_is_m00104 ... ok
+test a_missing_board_carry_is_refused_as_h1_decides ... ok
+test the_blinky_selection_is_the_input_of_e2e_blinky ... ok
+test a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it ... ok
+test every_path_is_workspace_relative_with_forward_slashes ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 17 tests
+test c1_an_argument_that_is_not_unicode_is_m00104 ... ok
+test e14_a_missing_carry_is_one_diagnostic_with_a_fix ... ok
+test e13_a_hand_edited_carry_names_a_fix_this_toolchain_has ... ok
+test r2_a_member_outside_the_root_is_refused ... ok
+test e11_a_board_path_in_a_body_names_the_parameter_to_use ... ok
+test c2_an_inverted_region_is_refused_without_overflow ... ok
+test e8_a_retired_spelling_prints_its_new_spelling ... ok
+test r5_a_lexical_error_in_the_program_source_is_r10101 ... ok
+test r5_e15_an_unbuilt_construct_is_a_plain_refusal ... ok
+test r9_a_refusal_prints_its_plain_words ... ok
+test r1_a_program_without_init_is_q34401_and_builds_nothing ... ok
+test r4_a_package_name_outside_the_grammar_is_refused ... ok
+test r5_manifest_value_errors_are_the_users ... ok
+test r7_a_failed_first_write_writes_no_file ... ok
+test r6_only_the_members_own_tests_directory_is_set_aside ... ok
+test r7_a_failed_write_leaves_every_earlier_artifact_whole ... ok
+test r3_each_missing_image_entry_is_q34401_from_check_and_build ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src\lib.rs (~/Projects/Personal/lithos/target\debug\deps\lithos_io-e1cceb3ad8ad6a36.exe)
+     Running tests\freeze.rs (~/Projects/Personal/lithos/target\debug\deps\freeze-5453423a901abeea.exe)
+     Running tests\io.rs (~/Projects/Personal/lithos/target\debug\deps\io-6a2e9e897016c22d.exe)
+     Running unittests src\lib.rs (~/Projects/Personal/lithos/target\debug\deps\magnetite-e940ddba2f44ba26.exe)
+     Running tests\freeze.rs (~/Projects/Personal/lithos/target\debug\deps\freeze-d776ab7a03eff5de.exe)
+     Running tests\manifest.rs (~/Projects/Personal/lithos/target\debug\deps\manifest-1f8cd076da629d20.exe)
+     Running unittests src\lib.rs (~/Projects/Personal/lithos/target\debug\deps\quartzite_front-ad0e09c4cffc28a9.exe)
+     Running tests\board.rs (~/Projects/Personal/lithos/target\debug\deps\board-5e825b1c609df031.exe)
+     Running tests\diag.rs (~/Projects/Personal/lithos/target\debug\deps\diag-b716a6b1bc03b42c.exe)
+     Running tests\facts.rs (~/Projects/Personal/lithos/target\debug\deps\facts-be5dfba8ceb42291.exe)
+     Running tests\freeze.rs (~/Projects/Personal/lithos/target\debug\deps\freeze-51c6e3f2ae575119.exe)
+     Running tests\items.rs (~/Projects/Personal/lithos/target\debug\deps\items-8c76133247f1ca2a.exe)
+     Running unittests src\lib.rs (~/Projects/Personal/lithos/target\debug\deps\quartzite_mid-41f1d2d79e8ebaa7.exe)
+     Running tests\body.rs (~/Projects/Personal/lithos/target\debug\deps\body-77a0fdf1bd93236c.exe)
+     Running tests\freeze.rs (~/Projects/Personal/lithos/target\debug\deps\freeze-5f5b6966558cf264.exe)
+     Running tests\graph.rs (~/Projects/Personal/lithos/target\debug\deps\graph-bb8cac5c46b1a464.exe)
+     Running tests\runtime.rs (~/Projects/Personal/lithos/target\debug\deps\runtime-63bbb3839eb12637.exe)
+     Running tests\units.rs (~/Projects/Personal/lithos/target\debug\deps\units-d6a1278d4b28738e.exe)
+     Running unittests src\lib.rs (~/Projects/Personal/lithos/target\debug\deps\qz-f5147241fdd4b518.exe)
+     Running unittests src\main.rs (~/Projects/Personal/lithos/target\debug\deps\qz-464d092f4277c29e.exe)
+     Running tests\build.rs (~/Projects/Personal/lithos/target\debug\deps\build-a5027885f0594bd4.exe)
+     Running tests\cli.rs (~/Projects/Personal/lithos/target\debug\deps\cli-5a0345b3990f0f14.exe)
+     Running tests\cli_args.rs (~/Projects/Personal/lithos/target\debug\deps\cli_args-aa83e09b47f246e0.exe)
+     Running tests\decisions.rs (~/Projects/Personal/lithos/target\debug\deps\decisions-f70af2ef8d0d35ff.exe)
+     Running tests\exit_classes.rs (~/Projects/Personal/lithos/target\debug\deps\exit_classes-b3b6bb0acda9073e.exe)
+     Running tests\freeze.rs (~/Projects/Personal/lithos/target\debug\deps\freeze-b270b4b7f5a4b3ae.exe)
+     Running tests\report.rs (~/Projects/Personal/lithos/target\debug\deps\report-8b8d6d122716cde3.exe)
+     Running tests\source.rs (~/Projects/Personal/lithos/target\debug\deps\source-e72802e6627a1b1e.exe)
+     Running tests\workspace.rs (~/Projects/Personal/lithos/target\debug\deps\workspace-a541a8ce02905e66.exe)
+     Running tests\wp_r_findings.rs (~/Projects/Personal/lithos/target\debug\deps\wp_r_findings-01edcababc3e095d.exe)
+   Doc-tests lithos_io
+   Doc-tests magnetite
+   Doc-tests quartzite_front
+   Doc-tests quartzite_mid
+   Doc-tests qz
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz -p quartzite-mid -p quartzite-front -p magnetite -p lithos-io"
+size = 15956
+status = "measured"
+at = "2026-12-13T18:18:55Z"
+actor = "logandapp"
+rev = 1
