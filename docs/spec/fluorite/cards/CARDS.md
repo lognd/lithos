@@ -1270,7 +1270,7 @@ system vent1 {
         flow: >= 10[L/s] at duct1;
         medium: a;
     }
-    flownet path: Gas { medium: a, p_kind: .absolute } refines d {
+    flownet path: Gas(medium: a, p_kind: .absolute) refines d {
         inlet: Tank { level: 0m..=0m source "open inlet", vented: true }
         -> f1: Fan { curve: derived std.fans.band("ebm.w2e200", grade: .iso5801), speed: 2800rpm source "nameplate" }
         -> duct1: Duct { length: 0.5m..=0.52m source "drawing", d_hydraulic: 8mm..=8.2mm source "drawing", roughness: 0.01mm..=0.05mm source "Moody chart range" }
@@ -1295,7 +1295,7 @@ system vent1 {
         flow: >= 10[L/s] at duct1;
         medium: a;
     }
-    flownet path: Gas { medium: a, p_kind: .absolute } refines d {
+    flownet path: Gas(medium: a, p_kind: .absolute) refines d {
         inlet: Tank { level: 0m..=0m source "open inlet", vented: true }
         -> f1: Fan { curve: derived std.fans.band("ebm.w2e200", grade: .iso5801), speed: 2800rpm source "nameplate" }
         -> duct1: Duct { length: 0.5m..=0.52m source "drawing", d_hydraulic: 80mm..=82mm source "drawing", roughness: 0.01mm..=0.05mm source "Moody chart range" }
@@ -2310,7 +2310,7 @@ system vent1 {
         humidity: <= 0.6 at duct1;
         medium: a;
     }
-    flownet path: Gas { medium: a, p_kind: .absolute } refines d {
+    flownet path: Gas(medium: a, p_kind: .absolute) refines d {
         inlet: Tank { level: 0m..=0m source "open inlet", vented: true }
         -> f1: Fan { curve: derived std.fans.band("ebm.w2e200", grade: .iso5801), speed: 2800rpm source "nameplate" }
         -> duct1: Duct { length: 0.5m..=0.52m source "drawing", d_hydraulic: 20mm..=21mm source "drawing", roughness: 0.01mm..=0.05mm source "Moody chart range" }
@@ -2336,7 +2336,7 @@ system vent1 {
         humidity: <= 0.6 at duct1;
         medium: a;
     }
-    flownet path: Gas { medium: a, p_kind: .absolute } refines d {
+    flownet path: Gas(medium: a, p_kind: .absolute) refines d {
         inlet: Tank { level: 0m..=0m source "open inlet", vented: true }
         -> f1: Fan { curve: derived std.fans.band("ebm.w2e200", grade: .iso5801), speed: 2800rpm source "nameplate" }
         -> duct1: Duct { length: 0.5m..=0.52m source "drawing", d_hydraulic: 20mm..=21mm source "drawing", roughness: 0.01mm..=0.05mm source "Moody chart range" }

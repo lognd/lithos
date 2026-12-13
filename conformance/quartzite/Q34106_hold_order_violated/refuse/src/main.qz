@@ -1,0 +1,6 @@
+shared a: u8 = 0;
+shared b: u8 = 0;
+task both(pa: shared u8, pb: shared u8) {
+    hold pb within 2ms { hold pa within 1ms { pa = pb; } }
+}
+run both(a, b) every 10ms deadline 10ms budget 10us;

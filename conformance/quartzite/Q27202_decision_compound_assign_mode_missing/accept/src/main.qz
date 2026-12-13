@@ -1,0 +1,5 @@
+task tally() {
+    var class3: u8 = 0;
+    class3 +|= 1;
+}
+run tally() every 10ms deadline 10ms budget 5us;

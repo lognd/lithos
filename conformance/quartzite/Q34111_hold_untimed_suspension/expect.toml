@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34111"
+slug = "hold_untimed_suspension"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:26"
+message_contains = ["btn_ev"]
+witness = {}
+[accept]
+allow = []

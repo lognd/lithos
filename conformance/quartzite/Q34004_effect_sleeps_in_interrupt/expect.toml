@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34004"
+slug = "effect_sleeps_in_interrupt"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:40"
+message_contains = ["sleeps", "on_edge"]
+witness = {}
+[accept]
+allow = []

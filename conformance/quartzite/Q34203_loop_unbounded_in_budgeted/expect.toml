@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34203"
+slug = "loop_unbounded_in_budgeted"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:3:5"
+message_contains = ["loop"]
+witness = {}
+[accept]
+allow = []

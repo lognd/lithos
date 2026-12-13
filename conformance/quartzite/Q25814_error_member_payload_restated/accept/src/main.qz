@@ -1,0 +1,2 @@
+error ParseError = Corrupt | Version(u8);
+error LoadError = ParseError | Version;

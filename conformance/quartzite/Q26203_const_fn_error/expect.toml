@@ -1,0 +1,11 @@
+schema = 1
+code = "Q26203"
+slug = "const_fn_error"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:2:13"
+message_contains = ["dc_correct"]
+witness = {}
+[accept]
+allow = []

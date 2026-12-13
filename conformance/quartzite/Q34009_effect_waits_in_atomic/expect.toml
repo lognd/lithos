@@ -1,0 +1,11 @@
+schema = 1
+code = "Q34009"
+slug = "effect_waits_in_atomic"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:25"
+message_contains = ["waits"]
+witness = {}
+[accept]
+allow = []
