@@ -17,6 +17,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 
 # frob:tests tools/tests/test_ascii_links.py::Ascii.test_bad_utf8
@@ -59,7 +62,7 @@ def check_file(path):
 def main(argv):
     """Run the ASCII check over a directory; return the exit code."""
     if not argv or argv[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     root = argv[0]
     show = '--list' in argv
@@ -71,11 +74,11 @@ def main(argv):
             tot[k] += v
         if show:
             for n, col, what in where:
-                print('%s:%d:%d %s' % (L.rel(p, root), n, col, what))
-    print('ascii %d em_dash %d ctrl %d odd_fences %d bad_utf8 %d files %d' % (
+                LOG.info('%s:%d:%d %s' % (L.rel(p, root), n, col, what))
+    LOG.info('ascii %d em_dash %d ctrl %d odd_fences %d bad_utf8 %d files %d' % (
         tot['non_ascii'], tot['em_dash'], tot['ctrl'], tot['odd_fences'], tot['bad_utf8'], len(files)))
     fails = {k: v for k, v in sorted(tot.items()) if v}
-    print('SUMMARY %s' % json.dumps(fails, sort_keys=True))
+    LOG.info('SUMMARY %s' % json.dumps(fails, sort_keys=True))
     return 1 if fails else 0
 
 

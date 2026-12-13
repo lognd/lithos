@@ -45,6 +45,10 @@ except ImportError:  # Python < 3.11
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
+ERR = _log.get_err('tools.err')
 
 KEYS = {'schema', 'code', 'slug', 'emitter', 'stage', 'emitter_stage', 'verb', 'args', 'also_allow', 'kind',
         'inject', 'build', 'run', 'refuse', 'accept', 'status', 'edit', 'flags', 'tier', 'section',
@@ -112,6 +116,7 @@ def load_toml(path, err):
         with open(path, 'rb') as f:
             return tomllib.load(f)
     except Exception as e:  # noqa: BLE001 - any parse failure is the finding
+        LOG.debug('toml parse failed: %s: %r', path, e)
         err('toml_invalid', '%s: %s' % (path, str(e).split('\n')[0]))
         return None
 
@@ -259,7 +264,7 @@ def main(argv):
     """Run the conformance corpus lint; return the exit code."""
     args = [a for a in argv if not a.startswith('--')]
     if len(args) != 2:
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     spec, conf = args
     allow_missing, as_json, show = '--allow-missing' in argv, '--json' in argv, '--list' in argv
@@ -344,23 +349,23 @@ def main(argv):
     report = {'cases': ncases, 'counts': counts, 'totals': totals, 'differential_required_missing': len(req_missing),
               'warnings': warns, 'fails': fails}
     if as_json:
-        print(json.dumps(report, indent=1, sort_keys=True))
+        LOG.info(json.dumps(report, indent=1, sort_keys=True))
         for m in msgs:
-            print(m, file=sys.stderr)
+            ERR.info(m)
     else:
-        print('case dirs %d; codes full %d stub %d missing %d; v0 differential cases missing or stub %d' % (
+        LOG.info('case dirs %d; codes full %d stub %d missing %d; v0 differential cases missing or stub %d' % (
             ncases, totals['full'], totals['stub'], totals['missing'], len(req_missing)))
         for letter in L.LETTERS:
             if letter in counts:
                 c = counts[letter]
-                print('  %s full %4d stub %4d missing %4d' % (letter, c['full'], c['stub'], c['missing']))
+                LOG.info('  %s full %4d stub %4d missing %4d' % (letter, c['full'], c['stub'], c['missing']))
         for m in msgs:
-            print(m)
+            LOG.info(m)
         if show:
             for code in missing:
-                print('missing %s %s' % (code, reg.active[code]['slug']))
-        print('WARNINGS %s' % json.dumps(warns, sort_keys=True))
-    print('SUMMARY %s' % json.dumps(fails, sort_keys=True))
+                LOG.info('missing %s %s' % (code, reg.active[code]['slug']))
+        LOG.info('WARNINGS %s' % json.dumps(warns, sort_keys=True))
+    LOG.info('SUMMARY %s' % json.dumps(fails, sort_keys=True))
     return 1 if fails else 0
 
 

@@ -32,6 +32,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _speclib as L  # noqa: E402
+import _log  # noqa: E402
+
+LOG = _log.get('tools')
 
 COLS = ['product', 'word', 'class', 'position', 'introducer', 'arity', 'body_kind', 'params', 'meaning',
         'guess', 'near_miss', 'section', 'tier', 'naming']
@@ -236,7 +239,7 @@ def check_tsv(header, raw):
 def main(argv):
     """Run the keyword registry check; return the exit code."""
     if not argv or argv[0].startswith('-'):
-        print(__doc__)
+        LOG.info(__doc__)
         return 2
     spec = argv[0]
     write, show = '--write' in argv, '--list' in argv
@@ -265,28 +268,28 @@ def main(argv):
             errs.append(('gen_differs', '%d diff lines' % len(diff)))
             if show:
                 for d in diff[:200]:
-                    print(d[:240])
+                    LOG.info(d[:240])
             if write:
                 with open(md, 'w', encoding='utf-8', newline='\n') as f:
                     f.write('\n'.join(lines[:a] + gen + lines[b + 1:]))
-                print('wrote %s' % md)
+                LOG.info('wrote %s' % md)
     else:
         errs.append(('gen_markers_missing', md))
     sec1 = gen.index('## Words of the grouped rows (generated)')
     sec2 = gen.index('## Homonyms beside the 3.A table (generated)')
     count = lambda part: sum(1 for g in part if re.match(r'\| (`|[a-z]+ \| `)', g))
-    print('tsv rows %d; hand-table words %d; generated rows: registered_since_bootstrap %d, grouped %d, homonyms %d' % (
+    LOG.info('tsv rows %d; hand-table words %d; generated rows: registered_since_bootstrap %d, grouped %d, homonyms %d' % (
         len(rows), hand_n, count(gen[:sec1]), count(gen[sec1:sec2]), count(gen[sec2:])))
     fails, warns = {}, {}
     for kind, msg in errs:
         if kind.startswith('warn_'):
             warns[kind[5:]] = warns.get(kind[5:], 0) + 1
-            print('WARN %s %s' % (kind[5:], msg))
+            LOG.info('WARN %s %s' % (kind[5:], msg))
             continue
         fails[kind] = fails.get(kind, 0) + 1
-        print('ERROR %s %s' % (kind, msg))
-    print('WARNINGS %s' % json.dumps(warns, sort_keys=True))
-    print('SUMMARY %s' % json.dumps(fails, sort_keys=True))
+        LOG.info('ERROR %s %s' % (kind, msg))
+    LOG.info('WARNINGS %s' % json.dumps(warns, sort_keys=True))
+    LOG.info('SUMMARY %s' % json.dumps(fails, sort_keys=True))
     return 1 if fails else 0
 
 

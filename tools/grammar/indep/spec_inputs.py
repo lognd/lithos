@@ -1,7 +1,14 @@
 """Inputs of the grammar runner: spec fences, `//~` annotations, registry tables, case expectations."""
+import os
 import re
+import sys
 
 import peg
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import _log  # noqa: E402
+
+LOG = _log.get_err('tools.err')
 
 FENCE_OPEN = re.compile(r'^( *)(`{3,}|~{3,})\s*([^\s`]*)\s*$')
 ANNOT = re.compile(r'//~\s*([A-Z]\d{5})\b')
@@ -118,7 +125,8 @@ def parse_expect(text):
         refs = d.get('refuse') or []
         return {'code': d.get('code'), 'stage': d.get('stage'), 'kind': d.get('kind', 'diagnostic'),
                 'at': refs[0].get('at') if refs else None}
-    except Exception:   # malformed toml: fall back to a line scan
+    except Exception as e:   # malformed toml: fall back to a line scan
+        LOG.warning('expect.toml parse failed, scanning lines: %s', e)
         out = {'code': None, 'stage': None, 'kind': 'diagnostic', 'at': None}
         for ln in text.split('\n'):
             m = re.match(r'\s*(code|stage|kind|at)\s*=\s*"?([^"]*)"?', ln)
