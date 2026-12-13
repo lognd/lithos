@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PJANY37RPPNAYSXD5YA5NX"
+text = "Logan 2026-12-12: pass open questions to a design decider"
+at = "2026-12-13T02:04:57Z"
+actor = "logandapp"
+rev = 1
