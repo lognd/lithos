@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/*.md", "docs/spec/cuprite/*.md", "docs/spec/fluorite/*.md", "docs/spec/galena/*.md", "docs/spec/hematite/*.md", "docs/spec/hematite/fixtures/**", "docs/spec/lithos/*.md", "docs/spec/lithos/0*/**", "docs/spec/lithos/1*/**", "docs/spec/quartzite/*.md", "docs/spec/quartzite/0*/**", "docs/README.md"]
+new = ["docs/spec/*.md", "docs/spec/cuprite/*.md", "docs/spec/fluorite/*.md", "docs/spec/galena/*.md", "docs/spec/hematite/*.md", "docs/spec/hematite/fixtures/**", "docs/spec/lithos/*.md", "docs/spec/lithos/0*/**", "docs/spec/lithos/1*/**", "docs/spec/quartzite/*.md", "docs/spec/quartzite/0*/**", "docs/README.md", "docs/spec_review/DAGZFH1/**"]
+at = "2026-12-13T03:56:00Z"
+actor = "logandapp"
+rev = 1
