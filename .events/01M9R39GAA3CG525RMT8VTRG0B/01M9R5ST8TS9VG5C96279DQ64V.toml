@@ -1,0 +1,24 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-13T17:04:25Z"
+digest = "3ddf9b682f2512f9a6a29e5629bd70d00b34183e6783b35fda8e2ec3fbf96d81"
+exit_code = 0
+head = "ba3b150260d412cc6b4809b4b261fe1daf767ca2"
+inline = '''
+
+running 1 test
+test every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.26s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests\graph.rs (target\debug\deps\graph-bb8cac5c46b1a464.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p quartzite-mid --test graph every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template"
+size = 349
+status = "measured"
+at = "2026-12-13T17:04:25Z"
+actor = "logandapp"
+rev = 1

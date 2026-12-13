@@ -7,7 +7,7 @@ priority = "high"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T16:20:35Z"
-updated = "2026-12-13T17:04:24Z"
+updated = "2026-12-13T17:04:25Z"
 idempotency_key = "slice3-wp-g"
 scope = ["crates/quartzite/quartzite-mid/src/graph/**", "crates/quartzite/quartzite-mid/tests/graph.rs", "crates/quartzite/qz/tests/source.rs"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "given one input per code the graph raises, when stage 3 runs, then the diagnostic renders with render_text, holds no unfilled placeholder and its span lies inside the input; an unsupported form carries its place (row 127)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given blinky with tick: deleted, when stage 3 runs, then Q34401 runtime_entry_missing, the one code of N14-Q264 (row 88, E10)"
