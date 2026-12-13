@@ -2,7 +2,7 @@
 id = "01M9PDS7BNXPDQPD4WF2GJAT8A"
 title = "Spec edits: regolith r2 audits (vet + newbie) in 04_regolith"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
