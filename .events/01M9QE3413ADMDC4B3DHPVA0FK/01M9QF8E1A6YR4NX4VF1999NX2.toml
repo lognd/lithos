@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-13T10:30:28Z"
+digest = "79e32e43d449acedaaf6b024ce47fbc65660d867b2fde77275a7ef3609fb5f11"
+head = "620ba4c7d37ef0c0b9fc25504544292efc3a09a0"
+provider = "file"
+ref = "examples/blinky/blinky/blinky.qz"
+size = 1231
+status = "measured"
+at = "2026-12-13T10:30:28Z"
+actor = "logandapp"
+rev = 1

@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-13T10:10:05Z"
-updated = "2026-12-13T10:30:27Z"
+updated = "2026-12-13T10:30:28Z"
 scope = ["docs/spec/**", "docs/spec_review/**", "docs/notes/**", "examples/blinky/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/regolith/regolith-tir/**", "crates/quartzite/qz/**", "Cargo.toml", "Cargo.lock", "design/**", "tools/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "Given examples/blinky/blinky/blinky.qz, when it is read, then it holds no retired spelling of quartzite 2.6"
-bound = false
+bound = true
 +++
 
 WP0 and WP-S of docs/notes/slice2_plan.md, plus finding F3.
