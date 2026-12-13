@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-13T10:48:54Z"
-updated = "2026-12-13T11:02:27Z"
+updated = "2026-12-13T11:02:35Z"
 scope = ["conformance/quartzite/_fixtures/**", "conformance/quartzite/_toolchain/src/**", "conformance/quartzite/_toolchain/e2e/blinky/**", "conformance/quartzite/_toolchain/e2e/baseline/**", "examples/blinky/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "Given 29.5.7, when e2e/blinky and e2e/baseline are read, then each holds source.toml and case.toml of the from-source form, without trace.txt"
-bound = false
+bound = true
 +++
 
 WP-D of docs/notes/slice2_plan.md section 8. Inputs of rows 79 to 100.
