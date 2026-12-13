@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Cuprite stubs turned full where the spec decides them; accept/refuse cases for 0.1 and N14-C77..C93 rules not yet cased; undetermined points in docs/spec_review/AE2096H/ROWS.md; conformance lint SUMMARY {} and grammar corpus clean"]
+moved = []
+at = "2026-12-13T02:05:48Z"
+actor = "logandapp"
+rev = 1
