@@ -1,0 +1,1 @@
+inst u = std.uart(tx: board.tx, rx: board.rx) on sys;
