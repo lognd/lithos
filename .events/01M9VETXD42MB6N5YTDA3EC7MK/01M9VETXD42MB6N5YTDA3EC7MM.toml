@@ -1,0 +1,8 @@
+kind = "create"
+title = "grammar gate: fix the findings and make it blocking; R25407 -> R25416 in quartzite s11"
+type = "bug"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T23:40:03Z"
+actor = "logandapp"
+rev = 1
