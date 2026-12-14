@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "No push or schedule runs macOS; a manual workflow builds and uploads macOS binaries; the spec says supported, not a gate"
-bound = false
+bound = true
 +++

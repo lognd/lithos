@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-14T18:02:18Z"
+digest = "b73185a292e590f7010a2dc3d8c34896c964b778d84206ea1e43ff4aff7acb2b"
+exit_code = 0
+head = "615cfb95e6cc8a0fb70982b9e8380f0637a32314"
+inline = """
+.github/workflows/macos.yml:8:  workflow_dispatch:
+"""
+passed = true
+provider = "command"
+ref = "git grep -nF workflow_dispatch -- .github/workflows/macos.yml"
+size = 51
+status = "measured"
+at = "2026-12-14T18:02:18Z"
+actor = "logandapp"
+rev = 1
