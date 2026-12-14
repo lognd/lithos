@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/main"
+commit = "5d6766ec01bae2237cc5deb69ec516b0c3059e85"
+branch = "ticket/MYGYDDN"
+pushed = false
+at = "2026-12-14T17:34:01Z"
+actor = "logandapp"
+rev = 1
