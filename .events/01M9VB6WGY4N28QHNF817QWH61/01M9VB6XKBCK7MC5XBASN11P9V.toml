@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["tour, 1.7 and first-design listings show no member manifest and docs gates pass"]
+moved = []
+at = "2026-12-14T22:36:42Z"
+actor = "logandapp"
+rev = 1

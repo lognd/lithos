@@ -6,5 +6,10 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:36:41Z"
-updated = "2026-12-14T22:36:41Z"
+updated = "2026-12-14T22:36:42Z"
+scope = ["docs/spec/**"]
+
+[[acceptance]]
+text = "tour, 1.7 and first-design listings show no member manifest and docs gates pass"
+bound = false
 +++
