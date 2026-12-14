@@ -2,7 +2,8 @@
 id = "01M9RDSZ97J4YZ2JN09X08RCG5"
 title = "Workspace gates on main after slice 3: cargo doc private link, cargo shear qz deps, typos test misspellings and part names"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 1
 reporter = "logandapp"
