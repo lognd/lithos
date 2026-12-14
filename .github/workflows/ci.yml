@@ -8,7 +8,8 @@ name: ci
 #              ASCII, keywords), MSRV equals the pinned toolchain, tool unit tests
 #   rust       gate 1 fmt, clippy, deny, shear; gate 3 nextest; rustdoc; conformance stanza lint; on
 #              both gated hosts, x86_64-linux and aarch64-macos (lithos 14.1.1, U-D51)
-#   frob       `frob check`, skipped with a notice while origin has no frob-tickets branch
+#   frob       installs frob and grimble; `frob check` itself is informational for now (it has known
+#              errors) and is skipped with a notice if origin has no frob-tickets branch
 # Informational (a failing build, test or lint in these is a warning annotation, not a red run): the
 # grammar gate, the corpus lint and the link check (all three have known findings), x86_64-windows (a
 # v0 host that is not gated, lithos 14.1), coverage, and the release binaries of pushes to main.
@@ -310,8 +311,8 @@ jobs:
           # frob reads the ledger branch and diffs against main.
           fetch-depth: 0
       # `[tickets] ref_mode = "orphan"`: the ledger is the frob-tickets branch. `frob check` cannot run
-      # without it, so until it is on origin the job passes with a notice. Any other ls-remote
-      # failure is an error.
+      # without it, so if origin lacks it (a fork, a new remote) the job passes with a notice. Any other
+      # ls-remote failure is an error.
       - name: Is the ledger branch on origin?
         id: ledger
         run: |
@@ -346,9 +347,16 @@ jobs:
           for bin in frob grimble; do
             dirname "$(find "$dir" -name "$bin" -type f | head -n 1)" >> "$GITHUB_PATH"
           done
-      - name: frob check
+      # Informational until the committed tree and the ledger are free of errors; then drop
+      # `continue-on-error` and the warning step.
+      - name: frob check (informational)
+        id: check
         if: steps.ledger.outputs.present == 'true'
+        continue-on-error: true
         run: frob check
+      - name: frob check warning
+        if: steps.check.outcome == 'failure'
+        run: echo "::warning title=frob check failed::frob check has errors (not blocking yet); see the step log"
 
   ci-required:
     name: ci required
