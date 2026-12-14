@@ -2,11 +2,11 @@
 id = "01M9TMM6ZBYD49VARSAFNYRH3Z"
 title = "W3: regenerate truncated CODES.md meaning cells from the 4.11 registry rows"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T16:02:00Z"
-updated = "2026-12-14T16:02:00Z"
+updated = "2026-12-14T16:02:04Z"
 scope = ["docs/spec/CODES.md", "docs/spec/DECISIONS.md", "tools/codes_lint.py", "tools/_speclib.py", "tools/tests/test_codes_lint.py", "crates/regolith/regolith-diag/tests/registry.rs", "conformance/**", "changelog.d/**"]
 
 [[acceptance]]
