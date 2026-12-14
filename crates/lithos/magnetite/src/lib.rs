@@ -17,6 +17,8 @@ pub struct Manifest {
     pub edition: String,
     /// `[workspace] members`, in the order written.
     pub members: Vec<String>,
+    /// `[workspace] version`: the version of a member that writes no `[package]`.
+    pub version: Option<String>,
     /// `[toolchain]`.
     pub toolchain: Toolchain,
     /// `[dependencies]`, in the order written.
@@ -56,8 +58,8 @@ pub struct Dependency {
 pub struct ProductTable {
     /// The product name.
     pub product: String,
-    /// `version`, the product tier.
-    pub version: String,
+    /// `version`, the product tier, and its value's span; `None`: the tier the toolchain carries.
+    pub version: Option<(String, Span)>,
     /// The table header.
     pub span: Span,
 }
@@ -97,4 +99,53 @@ pub fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnosti
 // frob:tests crates/lithos/magnetite/tests/freeze.rs::the_slice_3_readers_are_the_frozen_ones
 pub fn read_package(path: &str, bytes: &[u8]) -> Result<Package, Vec<Diagnostic>> {
     read::read_package(path, bytes)
+}
+
+/// The product whose source extension `path` carries (lithos 10.1 file extensions): what a member
+/// without a `[package]` table is inferred to hold (10.2 Members, decision N14-L432).
+// frob:tests crates/lithos/magnetite/tests/manifest.rs::a_source_extension_names_its_product
+#[must_use]
+pub fn product_of(path: &str) -> Option<&'static str> {
+    let (_, ext) = path.rsplit_once('.')?;
+    match ext {
+        "qz" => Some("quartzite"),
+        "gln" => Some("galena"),
+        "cup" => Some("cuprite"),
+        "hem" => Some("hematite"),
+        "flu" => Some("fluorite"),
+        _ => None,
+    }
+}
+
+/// Whether `name` is a package name of 10.2: dotted lower snake segments.
+// frob:tests crates/quartzite/qz/tests/workspace.rs::a_member_that_cannot_be_inferred_is_m00125_at_its_entry
+#[must_use]
+pub fn is_package_name(name: &str) -> bool {
+    read::is_package_name(name)
+}
+
+/// The package name of the member `.`, from the root directory's name: lowercased, any other
+/// character `_`, and `p_` before a segment that does not start with a letter (10.2 Members,
+/// decision N14-L433). The root has no member manifest to say otherwise.
+// frob:tests crates/lithos/magnetite/tests/manifest.rs::a_source_extension_names_its_product
+#[must_use]
+pub fn root_package_name(dir: &str) -> String {
+    let segments: Vec<String> = dir
+        .split('.')
+        .map(|seg| {
+            let s: String = seg
+                .chars()
+                .map(|c| match c.to_ascii_lowercase() {
+                    c @ ('a'..='z' | '0'..='9' | '_') => c,
+                    _ => '_',
+                })
+                .collect();
+            if s.starts_with(|c: char| c.is_ascii_lowercase()) {
+                s
+            } else {
+                format!("p_{s}")
+            }
+        })
+        .collect();
+    segments.join(".")
 }

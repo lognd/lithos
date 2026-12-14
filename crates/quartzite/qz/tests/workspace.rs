@@ -198,31 +198,112 @@ fn no_workspace_above_is_refused_as_h9_decides() {
     }
 }
 
-/// Row 117 (E2): a listed member without its `lithos.toml` is one `M00125 manifest_incomplete`
-/// spanning that member's string in `members` (N14-L419).
+/// Row 117 (N14-L432): a member without a `lithos.toml` is read with its name, products and
+/// version inferred, and selects the same program.
 #[test]
-fn a_listed_member_without_a_manifest_is_m00125() {
-    let ws = scratch("member");
-    remove(&ws, "blinky/lithos.toml");
-    let d = one(user(load_select(&ws, None), "E2"), "M00125", "E2");
-    let (file, line, col) = at(&d);
-    let (want_line, quote) = position(&ws, "lithos.toml", "\"blinky\"");
+fn a_member_without_a_manifest_is_inferred() {
+    let ws = scratch("inferred");
+    for rel in ["blinky/lithos.toml", "board/lithos.toml"] {
+        let _ = std::fs::remove_file(ws.join(rel));
+    }
+    let loaded = load_workspace(&ws).expect("loads");
+    let got: Selected<'_> = select_program(&loaded, None).expect("selects");
+    assert_eq!(got.program.as_str(), "blinky");
+    let sources: Vec<&str> = got.sources.iter().map(|f| f.path).collect();
     assert_eq!(
-        (file.as_str(), line),
-        ("lithos.toml", want_line),
-        "E2: {}",
+        sources,
+        ["blinky/blinky.qz", "blinky/tests/blink_toggles.qz"]
+    );
+}
+
+/// A written member `[package]` still wins over the inferred values.
+#[test]
+fn a_written_member_manifest_wins() {
+    let ws = scratch("written");
+    std::fs::write(
+        ws.join("blinky/lithos.toml"),
+        "[package]\nname = \"other\"\nversion = \"2.0.0\"\nproducts = [\"quartzite\"]\n",
+    )
+    .expect("write");
+    let loaded = load_workspace(&ws).expect("loads");
+    let got = select_program(&loaded, None).expect("selects");
+    assert_eq!(got.program.as_str(), "other");
+}
+
+/// N14-L433: a `members` entry that names no directory, and N14-L432: a directory name that is
+/// no package name with no `[package]` to say otherwise, are `M00125 manifest_incomplete` at the
+/// entry.
+#[test]
+fn a_member_that_cannot_be_inferred_is_m00125_at_its_entry() {
+    for (dir, rename, needle) in [
+        ("blnky", false, "no directory"),
+        ("Blink-App", true, "not a package name"),
+    ] {
+        let ws = scratch("cannot");
+        let _ = std::fs::remove_file(ws.join("blinky/lithos.toml"));
+        if rename {
+            std::fs::rename(ws.join("blinky"), ws.join(dir)).expect("rename");
+        }
+        edit(&ws, "lithos.toml", "\"blinky\"]", &format!("\"{dir}\"]"));
+        let d = one(user(load_select(&ws, None), dir), "M00125", dir);
+        let (file, line, col) = at(&d);
+        let (want_line, quote) = position(&ws, "lithos.toml", &format!("\"{dir}\""));
+        assert_eq!(
+            (file.as_str(), line),
+            ("lithos.toml", want_line),
+            "{}",
+            text(&d)
+        );
+        assert!(col == quote || col == quote + 1, "{}", text(&d));
+        assert!(text(&d).contains(needle), "{}", text(&d));
+    }
+}
+
+/// N14-L433: a one-directory project. The root is the member, named after its directory, and its
+/// source set passes over the dependency packages, `derived/` and dot directories.
+#[test]
+fn the_root_as_sole_member_is_a_one_directory_project() {
+    let ws = scratch("flat");
+    for f in ["blinky.qz", "tests/blink_toggles.qz"] {
+        let dst = ws.join(f);
+        std::fs::create_dir_all(dst.parent().expect("a parent")).expect("mkdir");
+        std::fs::rename(ws.join("blinky").join(f), dst).expect("move");
+    }
+    std::fs::remove_dir_all(ws.join("blinky")).expect("rmdir");
+    std::fs::remove_dir_all(ws.join("board")).expect("rmdir");
+    std::fs::write(ws.join("pkgs/lib.st/stray.qz"), "stray").expect("write");
+    std::fs::create_dir_all(ws.join(".wt/copy")).expect("mkdir");
+    std::fs::write(ws.join(".wt/copy/stray.qz"), "stray").expect("write");
+    edit(&ws, "lithos.toml", "[\"board\", \"blinky\"]", "[\".\"]");
+    let loaded = load_workspace(&ws).expect("loads");
+    let got = select_program(&loaded, None).expect("selects");
+    let name = ws
+        .file_name()
+        .expect("a name")
+        .to_string_lossy()
+        .into_owned();
+    assert_eq!(got.program.as_str(), name.to_ascii_lowercase());
+    let sources: Vec<&str> = got.sources.iter().map(|f| f.path).collect();
+    assert_eq!(sources, ["blinky.qz", "tests/blink_toggles.qz"]);
+}
+
+/// N14-L434: a written tier other than the one the toolchain carries is `M00113
+/// toolchain_mismatch` at the value; an absent one is the carried tier.
+#[test]
+fn a_wrong_tier_is_m00113_and_an_absent_one_is_accepted() {
+    let ws = scratch("tier");
+    edit(&ws, "lithos.toml", "version = \"0\"", "version = \"0.5\"");
+    let d = one(user(load_select(&ws, None), "tier"), "M00113", "tier");
+    let (line, col) = position(&ws, "lithos.toml", "\"0.5\"");
+    assert_eq!(
+        at(&d),
+        ("lithos.toml".to_owned(), line, col),
+        "{}",
         text(&d)
     );
-    assert!(
-        col == quote || col == quote + 1,
-        "E2: col {col} is not the member's string (col {quote}): {}",
-        text(&d)
-    );
-    assert!(
-        text(&d).contains("blinky/lithos.toml"),
-        "E2 names the file: {}",
-        text(&d)
-    );
+    assert!(text(&d).contains("`0`"), "{}", text(&d));
+    edit(&ws, "lithos.toml", "version = \"0.5\"\n", "");
+    load_select(&ws, None).expect("loads");
 }
 
 /// Row 118 (E4): a `[dependencies]` path at no directory is one `M00117
@@ -372,7 +453,7 @@ fn every_path_is_workspace_relative_with_forward_slashes() {
         );
     }
     let ws = scratch("paths_e2");
-    remove(&ws, "blinky/lithos.toml");
+    edit(&ws, "lithos.toml", "\"blinky\"]", "\"blnky\"]");
     let ws_path = scratch("paths_e4");
     edit(
         &ws_path,

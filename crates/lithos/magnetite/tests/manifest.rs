@@ -6,7 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use magnetite::{
-    Dependency, Manifest, Package, ProductTable, Toolchain, read_manifest, read_package,
+    Dependency, Manifest, Package, ProductTable, Toolchain, product_of, read_manifest,
+    read_package, root_package_name,
 };
 use regolith_diag::{Diagnostic, Registry, render_json, render_text};
 
@@ -51,6 +52,9 @@ fn refused_manifest(bytes: &str) -> Vec<Diagnostic> {
         }
     }
 }
+
+/// A product table as `(product, version, (file, line, col))`.
+type ProductRow<'a> = (&'a str, Option<&'a str>, (String, u32, u32));
 
 /// A dependency as `(name, version, path, (file, line, col))`.
 type DepRow<'a> = (&'a str, &'a str, Option<&'a str>, (String, u32, u32));
@@ -135,14 +139,6 @@ fn a_missing_required_key_is_m00125_naming_the_line_to_add() {
     );
     assert!(text(&ds[0]).contains("members"), "{}", text(&ds[0]));
 
-    // `[quartzite] version` missing: spans the `[quartzite]` header (line 16).
-    let ds = refused_manifest(&src.replacen("version = \"0\"\n", "", 1));
-    assert_eq!(ds.len(), 1, "{ds:?}");
-    assert_eq!(
-        place(&ds[0]),
-        ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 16, 1)))
-    );
-
     // The path is a label carried into every span, never opened (N14-L419).
     let ds = read_manifest(
         "ws/lithos.toml",
@@ -199,18 +195,21 @@ fn the_blinky_manifests_read_to_their_values() {
             ),
         ]
     );
-    let products: Vec<(&str, &str, (String, u32, u32))> = m
+    let products: Vec<ProductRow<'_>> = m
         .products
         .iter()
         .map(|p: &ProductTable| {
             (
                 p.product.as_str(),
-                p.version.as_str(),
+                p.version.as_ref().map(|(v, _)| v.as_str()),
                 at(&p.span.file, p.span.line, p.span.col),
             )
         })
         .collect();
-    assert_eq!(products, [("quartzite", "0", at("lithos.toml", 16, 1))]);
+    assert_eq!(
+        products,
+        [("quartzite", Some("0"), at("lithos.toml", 16, 1))]
+    );
     assert!(m.unread.is_empty(), "{:?}", m.unread);
 
     for (rel, name, product) in [
@@ -272,4 +271,95 @@ fn a_member_manifest_without_its_package_keys_is_m00125() {
     assert_eq!(ds.len(), 1, "{ds:?}");
     assert_eq!(place(&ds[0]).0, "M00104");
     assert!(text(&ds[0]).contains("products"), "{}", text(&ds[0]));
+}
+
+/// A smallest root manifest whose `[workspace]` table holds `workspace`, then `rest`.
+fn smallest(workspace: &str, rest: &str) -> String {
+    format!(
+        "edition = \"0.1\"\n[workspace]\n{workspace}\n[toolchain]\nlithos = \"0.1.0\"\n\
+         build = {{ \"x86_64-linux\" = \"{ZERO_HASH}\" }}\n{rest}"
+    )
+}
+
+fn read(src: &str) -> Manifest {
+    read_manifest("lithos.toml", src.as_bytes())
+        .unwrap_or_else(|ds| panic!("{:?}", ds.iter().map(text).collect::<Vec<_>>()))
+}
+
+// 10.2 product tables (N14-L434): `version` is optional.
+#[test]
+fn a_product_table_needs_no_version() {
+    let m = read(&smallest("members = []", "[quartzite]\n"));
+    assert_eq!(m.products.len(), 1);
+    assert_eq!(m.products[0].version, None);
+}
+
+// 10.2 `[workspace]` (N14-L432): the version of a member that writes none.
+#[test]
+fn the_workspace_version_is_optional_and_read() {
+    assert_eq!(read(&smallest("members = []", "")).version, None);
+    let m = read(&smallest("members = []\nversion = \"1.2.0\"", ""));
+    assert_eq!(m.version.as_deref(), Some("1.2.0"));
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+}
+
+// 10.2 Members (N14-L433): no globs.
+#[test]
+fn a_glob_in_members_is_m00125_at_the_entry() {
+    for glob in ["boards/*", "fw?", "m/[ab]", "{a,b}"] {
+        let ds = refused_manifest(&smallest(&format!("members = [\"{glob}\"]"), ""));
+        assert_eq!(ds.len(), 1, "{glob}: {ds:?}");
+        assert_eq!(
+            place(&ds[0]),
+            ("M00125".to_owned(), Some(("lithos.toml".to_owned(), 3, 12))),
+            "{glob}"
+        );
+        let t = text(&ds[0]);
+        assert!(t.contains("glob") && t.contains(glob), "{t}");
+    }
+}
+
+// 10.2 Members (N14-L433): `.` alone, or subdirectories only.
+#[test]
+fn the_root_is_a_member_only_alone() {
+    for one in [".", "./"] {
+        let m = read(&smallest(&format!("members = [\"{one}\"]"), ""));
+        assert_eq!(m.members, [one]);
+    }
+    for both in [r#"".", "fw""#, r#""fw", ".""#] {
+        let ds = refused_manifest(&smallest(&format!("members = [{both}]"), ""));
+        assert_eq!(ds.len(), 1, "{both}: {ds:?}");
+        assert_eq!(place(&ds[0]).0, "M00125");
+        let t = text(&ds[0]);
+        assert!(t.contains("only entry"), "{t}");
+    }
+    // The empty string names nothing.
+    let ds = refused_manifest(&smallest("members = [\"\"]", ""));
+    assert_eq!(place(&ds[0]).0, "M00125");
+}
+
+// 10.2 Members (N14-L432, N14-L433): the inferred products and the name of the member `.`.
+#[test]
+fn a_source_extension_names_its_product() {
+    for (path, product) in [
+        ("fw/a.qz", Some("quartzite")),
+        ("a.gln", Some("galena")),
+        ("a.cup", Some("cuprite")),
+        ("a.hem", Some("hematite")),
+        ("a.flu", Some("fluorite")),
+        ("a.qzp", None),
+        ("README.md", None),
+        ("qz", None),
+    ] {
+        assert_eq!(product_of(path), product, "{path}");
+    }
+    for (dir, name) in [
+        ("blink", "blink"),
+        ("My-Board", "my_board"),
+        ("2024 esc", "p_2024_esc"),
+        ("lib.st", "lib.st"),
+        ("a..b", "a.p_.b"),
+    ] {
+        assert_eq!(root_package_name(dir), name, "{dir}");
+    }
 }

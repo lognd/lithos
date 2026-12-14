@@ -300,11 +300,19 @@ pub fn select_program<'a>(
             )),
         ]));
     }
-    let prefix = format!("{dir}/");
+    // The member `.` (empty `dir`) is every source outside the dependency packages (N14-L433).
+    let under = |p: &str, d: &str| p.strip_prefix(d).is_some_and(|rest| rest.starts_with('/'));
     let sources: Vec<File<'a>> = l
         .files
         .iter()
-        .filter(|(p, _)| p.starts_with(&prefix) && is_qz(p))
+        .filter(|(p, _)| {
+            is_qz(p)
+                && if dir.is_empty() {
+                    !l.packages.iter().any(|(d, _)| under(p, d))
+                } else {
+                    under(p, dir)
+                }
+        })
         .map(|(p, b)| File { path: p, bytes: b })
         .collect();
 

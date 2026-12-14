@@ -596,27 +596,6 @@ fn closeout_an_unchecked_startup_window_is_named() {
     );
 }
 
-/// W1 (E2): a missing member manifest read as a missing `[package]` table. It names the absent
-/// file and prints the whole skeleton, the product names among it.
-#[test]
-fn closeout_w1_a_missing_member_manifest_names_the_file_and_its_skeleton() {
-    let ws = scratch("w1");
-    std::fs::remove_file(ws.join("blinky/lithos.toml")).expect("rm");
-    let r = qz(&ws, &["check"]);
-    assert_eq!(r.exit, 1, "{r:?}");
-    assert_eq!(heads(&r), vec!["M00125 manifest_incomplete"], "{r:?}");
-    assert!(r.stdout.contains("missing `lithos.toml`"), "{r:?}");
-    assert!(r.stdout.contains("does not exist"), "{r:?}");
-    for want in [
-        "name = \"blinky\"",
-        "version = ",
-        "products = [",
-        "`quartzite`",
-    ] {
-        assert!(r.stdout.contains(want), "{want}: {r:?}");
-    }
-}
-
 /// W4 (E6): a lone CR was "byte outside the lexical table". The note names `U+000D` and says it
 /// is a CR not followed by LF.
 #[test]

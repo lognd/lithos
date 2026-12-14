@@ -189,11 +189,11 @@ fn first_errors() -> Vec<Edit> {
         ),
         e(
             "E2",
-            "blinky/lithos.toml",
-            "",
-            None,
+            "lithos.toml",
+            "\"blinky\"]",
+            Some("\"blnky\"]"),
             "M00125",
-            Some(("lithos.toml", Some("\"blinky\""))),
+            Some(("lithos.toml", Some("\"blnky\""))),
         ),
         e(
             "E3",

@@ -4,7 +4,8 @@
 //!
 //! What is read: the root manifest; each `[dependencies]` path package's manifest and, for a
 //! package whose `products` holds `quartzite`, every file under it (fact files are found by
-//! content, N14-Q263); each member's manifest and, for a `quartzite` member, every `.qz` under it
+//! content, N14-Q263); each member's manifest where it writes one (else it is inferred, N14-L432) and, for a
+//! `quartzite` member, every `.qz` under it
 //! outside `derived/` and `.lithos/` (N14-L329, N14-L420); each carry a source `use`s, at the 2.4
 //! path under `derived/`, else under `.lithos/run/<member>/` (N14-L418). A carry found nowhere is
 //! not an error here: `select` raises `R26003 subject_unresolved` at the `use` line.
@@ -185,13 +186,26 @@ pub(crate) fn carry_uses(bytes: &[u8]) -> Vec<CarryUse> {
 /// Where a carry `rel` is looked for, in order (N14-L418).
 pub(crate) fn carry_candidates(rel: &str, members: &[String]) -> Vec<String> {
     std::iter::once(format!("derived/{rel}"))
-        .chain(members.iter().map(|m| format!(".lithos/run/{m}/{rel}")))
+        .chain(members.iter().map(|m| {
+            if m.is_empty() {
+                format!(".lithos/run/{rel}")
+            } else {
+                format!(".lithos/run/{m}/{rel}")
+            }
+        }))
         .collect()
 }
 
 /// Every file under `root/rel`, recursively, as workspace-relative paths in sorted order;
-/// `derived/` and `.lithos/` directories are passed over.
-fn walk(root: &Path, rel: &str, out: &mut Vec<String>) -> Result<(), LoadFailure> {
+/// `derived/` and `.lithos/` directories are passed over, as are the directories in `skip` and,
+/// with `no_dot`, every directory whose name starts with `.` (the member `.`, N14-L433).
+fn walk(
+    root: &Path,
+    rel: &str,
+    skip: &[String],
+    no_dot: bool,
+    out: &mut Vec<String>,
+) -> Result<(), LoadFailure> {
     let entries = std::fs::read_dir(root.join(rel)).map_err(|e| io(rel, &e))?;
     let mut names = Vec::new();
     for e in entries {
@@ -202,13 +216,19 @@ fn walk(root: &Path, rel: &str, out: &mut Vec<String>) -> Result<(), LoadFailure
     }
     names.sort();
     for (name, is_dir) in names {
-        let child = format!("{rel}/{name}");
-        if is_dir {
-            if name != "derived" && name != ".lithos" {
-                walk(root, &child, out)?;
-            }
+        let child = if rel.is_empty() {
+            name.clone()
         } else {
+            format!("{rel}/{name}")
+        };
+        if !is_dir {
             out.push(child);
+        } else if name != "derived"
+            && name != ".lithos"
+            && !(no_dot && name.starts_with('.'))
+            && !skip.contains(&child)
+        {
+            walk(root, &child, skip, no_dot, out)?;
         }
     }
     Ok(())
@@ -242,29 +262,80 @@ fn member_span(text: &str, m: &str) -> Span {
     span_at(MANIFEST, 1, 1, 1)
 }
 
-/// `M00125 manifest_incomplete` for a listed member with no `lithos.toml`: it names the absent
-/// file and prints the whole skeleton, the product names among it (finding W1 of ~04Y1TJR).
-fn member_manifest_missing(dir: &str, at: Span) -> Diagnostic {
-    let name = dir.rsplit('/').next().unwrap_or(dir);
-    incomplete(
-        dir,
-        MANIFEST,
-        &format!(
-            "{dir}/{MANIFEST}` holding `[package]`, `name = \"{name}\"`, `version = \"0.1.0\"`, \
-             `products = [\"<product>\"]"
-        ),
-        at,
-    )
-    .note(format!(
-        "`{dir}/{MANIFEST}` does not exist; write it with `[package]`, `name = \"{name}\"`, \
-         `version = \"0.1.0\"` and `products = [\"<product>\"]`, the product one of `cuprite`, \
-         `quartzite`, `galena`, `hematite`, `fluorite` (lithos 10.2)"
-    ))
+/// A member directory's name (a relative path under the root; empty for the root itself).
+fn leaf(dir: &str) -> &str {
+    dir.rsplit('/').next().unwrap_or(dir)
+}
+
+/// The `[package]` of a member that writes none (10.2 Members; decisions N14-L432, N14-L433):
+/// the directory's name, the products of the source extensions among `found`, the workspace
+/// version.
+fn infer_member(
+    root: &Path,
+    dir: &str,
+    found: &[String],
+    version: Option<&str>,
+    at: Span,
+) -> Result<magnetite::Package, Box<Diagnostic>> {
+    let name = if dir.is_empty() {
+        let real = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+        let own = real.file_name().map(|n| n.to_string_lossy().into_owned());
+        magnetite::root_package_name(&own.unwrap_or_default())
+    } else {
+        leaf(dir).to_owned()
+    };
+    if !magnetite::is_package_name(&name) {
+        return Err(Box::new(
+            incomplete(
+                MANIFEST,
+                "a package name for this member",
+                &format!(
+                    "`{dir}/{MANIFEST}` holding `[package]` with `name`, `version` and `products`"
+                ),
+                at,
+            )
+            .note(format!(
+                "`{name}` is not a package name (dotted lower snake segments, as `firmware`); \
+                 rename the directory, or write `{dir}/{MANIFEST}` (lithos 10.2)"
+            )),
+        ));
+    }
+    let products = ["quartzite", "galena", "cuprite", "hematite", "fluorite"]
+        .into_iter()
+        .filter(|p| found.iter().any(|f| magnetite::product_of(f) == Some(*p)))
+        .map(str::to_owned)
+        .collect();
+    Ok(magnetite::Package {
+        name,
+        version: version.unwrap_or("0.0.0").to_owned(),
+        products,
+        files: Vec::new(),
+        unread: Vec::new(),
+    })
 }
 
 /// The specification editions this toolchain accepts (lithos 10.2, N14-L382): 0.1.x accepts
 /// `"0.1"` only, there being no earlier one.
 const EDITIONS: &[&str] = &["0.1"];
+
+/// The quartzite tier this toolchain carries: one per compiler per release (decision Q115).
+const QUARTZITE_TIER: &str = "0";
+
+/// `M00113 toolchain_mismatch` for a written tier the toolchain does not carry, at the value
+/// (lithos 10.2; decision N14-L434).
+fn tier_refused(tier: &str, at: Span) -> Diagnostic {
+    Diagnostic::new(code("M00113"))
+        .arg("tool", "qz")
+        .arg("version", env!("CARGO_PKG_VERSION"))
+        .arg("found", "none")
+        .arg("pinned", format!("[quartzite] version {tier}"))
+        .arg("expected", "(not read)")
+        .span(at)
+        .note(format!(
+            "this toolchain carries quartzite tier `{QUARTZITE_TIER}`, the manifest says `{tier}`; \
+             write `version = \"{QUARTZITE_TIER}\"`, or delete the line (lithos 10.2)"
+        ))
+}
 
 /// `M00113 toolchain_mismatch` for a manifest `edition` this toolchain does not accept, at the
 /// value, printing the edition and the accepted set (lithos 10.2; finding R8 of ~04Y1TJR).
@@ -309,7 +380,10 @@ fn incomplete(file: &str, key: &str, line: &str, at: Span) -> Diagnostic {
 /// # Errors
 /// [`LoadFailure`] as its variants say.
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
-// frob:tests crates/quartzite/qz/tests/workspace.rs::a_listed_member_without_a_manifest_is_m00125
+// frob:tests crates/quartzite/qz/tests/workspace.rs::a_member_without_a_manifest_is_inferred
+// frob:tests crates/quartzite/qz/tests/workspace.rs::a_member_that_cannot_be_inferred_is_m00125_at_its_entry
+// frob:tests crates/quartzite/qz/tests/workspace.rs::the_root_as_sole_member_is_a_one_directory_project
+// frob:tests crates/quartzite/qz/tests/workspace.rs::a_wrong_tier_is_m00113_and_an_absent_one_is_accepted
 // frob:tests crates/quartzite/qz/tests/workspace.rs::an_absent_path_package_is_m00117
 // frob:tests crates/quartzite/qz/tests/workspace.rs::a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it
 // frob:tests crates/quartzite/qz/tests/workspace.rs::every_path_is_workspace_relative_with_forward_slashes
@@ -324,6 +398,15 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
             &manifest.edition,
             &String::from_utf8_lossy(&top),
         )]));
+    }
+    if let Some((tier, at)) = manifest
+        .products
+        .iter()
+        .filter(|t| t.product == "quartzite")
+        .find_map(|t| t.version.as_ref())
+        && tier != QUARTZITE_TIER
+    {
+        return Err(LoadFailure::User(vec![tier_refused(tier, at.clone())]));
     }
     if let Some((key, _)) = manifest.unread.first() {
         return Err(LoadFailure::Unsupported(format!("lithos.toml key `{key}`")));
@@ -377,7 +460,7 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
         }
         if pkg.products.iter().any(|p| p == "quartzite") {
             let mut found = Vec::new();
-            walk(root, &dir, &mut found)?;
+            walk(root, &dir, &[], false, &mut found)?;
             for f in found {
                 if f == rel {
                     continue;
@@ -389,27 +472,58 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
         packages.push((dir, pkg));
     }
 
+    let package_dirs: Vec<String> = packages.iter().map(|(d, _)| d.clone()).collect();
     let mut members = Vec::new();
     for m in &manifest.members {
         let dir = norm(m);
-        let rel = format!("{dir}/{MANIFEST}");
-        let Some(b) = read_opt(root, &rel)? else {
-            diags.push(member_manifest_missing(&dir, member_span(&top_text, m)));
+        let at = member_span(&top_text, m);
+        if !root.join(&dir).is_dir() {
+            diags.push(
+                incomplete(
+                    MANIFEST,
+                    "a directory for this member",
+                    &format!("the directory `{m}`, or delete the entry"),
+                    at,
+                )
+                .note(format!("`{m}` names no directory under the workspace root")),
+            );
             continue;
+        }
+        // The member `.` is the root, whose `lithos.toml` is the workspace manifest.
+        let rel = format!("{dir}/{MANIFEST}");
+        let written = if dir.is_empty() {
+            None
+        } else {
+            read_opt(root, &rel)?
         };
-        let pkg = match magnetite::read_package(&rel, &b) {
-            Ok(p) => p,
-            Err(ds) => {
+        let pkg = match written.map(|b| magnetite::read_package(&rel, &b)) {
+            Some(Ok(p)) => Some(p),
+            Some(Err(ds)) => {
                 diags.extend(ds);
                 continue;
             }
+            None => None,
         };
-        if let Some((key, _)) = pkg.unread.first() {
+        if let Some((key, _)) = pkg.as_ref().and_then(|p| p.unread.first()) {
             return Err(LoadFailure::Unsupported(format!("{rel} key `{key}`")));
         }
+        let mut found = Vec::new();
+        if dir.is_empty() {
+            walk(root, "", &package_dirs, true, &mut found)?;
+        } else {
+            walk(root, &dir, &[], false, &mut found)?;
+        }
+        let pkg = match pkg {
+            Some(p) => p,
+            None => match infer_member(root, &dir, &found, manifest.version.as_deref(), at) {
+                Ok(p) => p,
+                Err(d) => {
+                    diags.push(*d);
+                    continue;
+                }
+            },
+        };
         if pkg.products.iter().any(|p| p == "quartzite") {
-            let mut found = Vec::new();
-            walk(root, &dir, &mut found)?;
             for f in found.into_iter().filter(|f| is_qz(f)) {
                 let bytes = read_opt(root, &f)?.unwrap_or_default();
                 files.insert(f, bytes);

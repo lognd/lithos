@@ -32,7 +32,14 @@ const TOP_KEYS: &[&str] = &[
     "adapters",
 ];
 const PRODUCTS: &[&str] = &["quartzite", "galena", "cuprite", "hematite", "fluorite"];
-const WORKSPACE_KEYS: &[&str] = &["members", "stores", "ledger_store", "operators", "labs"];
+const WORKSPACE_KEYS: &[&str] = &[
+    "members",
+    "version",
+    "stores",
+    "ledger_store",
+    "operators",
+    "labs",
+];
 const TOOLCHAIN_KEYS: &[&str] = &["lithos", "build", "cc"];
 const DEPENDENCY_KEYS: &[&str] = &["version", "path"];
 const SIM_KEYS: &[&str] = &["backends"];
@@ -362,33 +369,40 @@ fn required(
     }
 }
 
-fn workspace(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<String> {
+/// `[workspace]`: `members` and the optional `version`.
+fn workspace(
+    cx: &mut Ctx<'_>,
+    root: &DeTable<'_>,
+    unread: &mut Unread,
+) -> (Vec<String>, Option<String>) {
     let Some(v) = find(root, "workspace") else {
         cx.missing(None, "[workspace]", "[workspace] with members = []");
-        return Vec::new();
+        return (Vec::new(), None);
     };
     let Some(t) = table(cx, v, "[workspace]", "[workspace]") else {
-        return Vec::new();
+        return (Vec::new(), None);
     };
     closed(cx, t, "workspace", WORKSPACE_KEYS);
     for (k, _) in entries(t) {
         let n = k.get_ref().as_ref();
-        if n != "members" && WORKSPACE_KEYS.contains(&n) {
+        if n != "members" && n != "version" && WORKSPACE_KEYS.contains(&n) {
             unread.push((k.span().start, dotted("workspace", n), cx.span(&k.span())));
         }
     }
-    if let Some(m) = find(t, "members") {
+    let version = find(t, "version").and_then(|x| string(cx, x, "version", "version = \"0.1.0\""));
+    let members = if let Some(m) = find(t, "members") {
         let all = strings(cx, m, "members", "members = []").unwrap_or_default();
         check_members(cx, m);
         all
     } else {
         cx.missing(Some(v.span()), "members", "members = []");
         Vec::new()
-    }
+    };
+    (members, version)
 }
 
-/// Each `members` entry is a relative path to a directory under the root, listed once (10.2;
-/// decision N14-L430; findings R2 and R5 of ~04Y1TJR).
+/// Each `members` entry is a relative path to a directory under the root, listed once, not a
+/// glob; `.` is the root itself and stands alone (10.2; decisions N14-L430, N14-L433).
 fn check_members(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) {
     let Some(a) = v.get_ref().as_array() else {
         return;
@@ -399,18 +413,40 @@ fn check_members(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) {
         let Some(m) = x.get_ref().as_str() else {
             continue;
         };
+        if m.contains(['*', '?', '[', '{']) {
+            cx.bad(
+                &x.span(),
+                "a plain directory",
+                line,
+                format!(
+                    "`{m}` is a glob, and `members` has none: list each directory (lithos 10.2)"
+                ),
+            );
+            continue;
+        }
         let p = m.replace('\\', "/");
         let parts: Vec<&str> = p
             .split('/')
             .filter(|c| !c.is_empty() && *c != ".")
             .collect();
-        if p.starts_with('/') || p.contains(':') || parts.is_empty() || parts.contains(&"..") {
+        if p.is_empty() || p.starts_with('/') || p.contains(':') || parts.contains(&"..") {
             cx.bad(
                 &x.span(),
                 "members",
                 line,
                 format!(
                     "`{m}` is not a directory inside the workspace root; a member is a relative path under it, without `..`"
+                ),
+            );
+            continue;
+        }
+        if parts.is_empty() && a.len() > 1 {
+            cx.bad(
+                &x.span(),
+                "a member list the root is alone in",
+                "members = [\".\"] or a list of subdirectories",
+                format!(
+                    "`{m}` is the root itself and takes every source under it, so it is accepted only as the only entry"
                 ),
             );
             continue;
@@ -430,7 +466,7 @@ fn check_members(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) {
 }
 
 /// Whether `name` is a package name of 10.2: dotted lower snake segments (`lib.ti`, `firmware`).
-fn is_package_name(name: &str) -> bool {
+pub(crate) fn is_package_name(name: &str) -> bool {
     name.split('.').all(|seg| {
         let mut c = seg.chars();
         c.next().is_some_and(|f| f.is_ascii_lowercase())
@@ -528,7 +564,9 @@ fn tables(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<Prod
                     unread.push((pk.span().start, dotted(n, pn), cx.span(&pk.span())));
                 }
             }
-            let version = required(cx, t, Some(v.span()), "version", "version = \"0\"");
+            let version = find(t, "version").and_then(|x| {
+                string(cx, x, "version", "version = \"0\"").map(|s| (s, cx.span(&x.span())))
+            });
             products.push(ProductTable {
                 product: n.to_owned(),
                 version,
@@ -575,7 +613,7 @@ pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Di
     let mut unread = Unread::new();
     closed(&mut cx, root, "", TOP_KEYS);
     let edition = required(&mut cx, root, None, "edition", "edition = \"0.1\"");
-    let members = workspace(&mut cx, root, &mut unread);
+    let (members, version) = workspace(&mut cx, root, &mut unread);
     let toolchain = toolchain(&mut cx, root, &mut unread);
     let dependencies = dependencies(&mut cx, root);
     let products = tables(&mut cx, root, &mut unread);
@@ -583,6 +621,7 @@ pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Di
     let m = Manifest {
         edition,
         members,
+        version,
         toolchain,
         dependencies,
         products,
