@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 301b9b773d85 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49352365335/job/151888053254): base red only because the hosted macOS runner never acquired the rust (macos-latest) job (run 49352365335); every other job passed and this ticket removes that job"
+at = "2026-12-14T18:11:54Z"
+actor = "logandapp"
+rev = 1
