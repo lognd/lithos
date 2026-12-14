@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TXPWE9PSJ9SSXR06QHN50Y"
+text = "owner-requested example templates"
+at = "2026-12-14T18:40:52Z"
+actor = "logandapp"
+rev = 1
