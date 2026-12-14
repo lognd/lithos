@@ -1,0 +1,8 @@
+kind = "create"
+title = "examples: blinky sensor board uses the current board spellings"
+type = "chore"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T23:56:14Z"
+actor = "logandapp"
+rev = 1
