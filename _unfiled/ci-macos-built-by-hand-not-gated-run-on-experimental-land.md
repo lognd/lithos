@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-14T17:56:40Z"
-updated = "2026-12-14T18:00:01Z"
+updated = "2026-12-14T18:02:17Z"
 scope = [".github/workflows/**", "docs/spec/**", "docs/build.md", "frob.toml", "grimble.toml"]
 
 [[acceptance]]
 text = "ci.yml runs on pushes to main and experimental"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "frob land targets experimental"

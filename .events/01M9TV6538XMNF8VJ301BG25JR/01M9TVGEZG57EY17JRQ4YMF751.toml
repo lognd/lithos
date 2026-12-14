@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T18:02:17Z"
+digest = "8fba5776e1ee9e9097e4102215908f3fa20ce4e030bd4b92416ff040f534c948"
+exit_code = 0
+head = "615cfb95e6cc8a0fb70982b9e8380f0637a32314"
+inline = """
+.github/workflows/ci.yml:26:    branches: [main, experimental]
+"""
+passed = true
+provider = "command"
+ref = "git grep -nF 'branches: [main, experimental]' -- .github/workflows/ci.yml"
+size = 63
+status = "measured"
+at = "2026-12-14T18:02:17Z"
+actor = "logandapp"
+rev = 1
