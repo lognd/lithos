@@ -6,10 +6,10 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:32:47Z"
-updated = "2026-12-14T22:42:28Z"
+updated = "2026-12-14T22:49:54Z"
 scope = ["crates/**", "examples/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/10_tools/**", "docs/spec/quartzite/00_front/01_first_programs.md"]
 
 [[acceptance]]
 text = "a source policy value past its [policy] ceiling is M00128 at the entry; an unwritten key takes the manifest value"
-bound = false
+bound = true
 +++
