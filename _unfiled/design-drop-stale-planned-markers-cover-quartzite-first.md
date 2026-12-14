@@ -6,6 +6,6 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:31:15Z"
-updated = "2026-12-14T22:37:57Z"
+updated = "2026-12-14T22:38:00Z"
 scope = ["design/**", "tools/verify_links.py"]
 +++
