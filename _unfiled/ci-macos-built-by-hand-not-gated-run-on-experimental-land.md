@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-14T17:56:40Z"
-updated = "2026-12-14T18:02:18Z"
+updated = "2026-12-14T18:11:54Z"
 scope = [".github/workflows/**", "docs/spec/**", "docs/build.md", "frob.toml", "grimble.toml"]
 
 [[acceptance]]
