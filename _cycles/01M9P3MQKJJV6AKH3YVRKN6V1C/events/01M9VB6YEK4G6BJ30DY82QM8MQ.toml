@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VB6WGY4N28QHNF817QWH61"
+text = "spec listing repair requested this session"
+at = "2026-12-14T22:36:42Z"
+actor = "logandapp"
+rev = 1
