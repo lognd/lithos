@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q34134_shared_rmw_split/
+schema = 1
+code = "Q34134"
+slug = "shared_rmw_split"
+emitter = "quartzite"
+stage = 3
+[[refuse]]
+at = "src/main.qz:4:5"
+message_contains = ["ntasks"]
+witness = {}
+[accept]
+allow = []

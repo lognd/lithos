@@ -1,0 +1,12 @@
+# case: conformance/lithos/R10202_directive_unknown__quartzite/
+schema = 1
+code = "R10202"
+slug = "directive_unknown"
+emitter = "kernel(syntax)"
+stage = 1
+[[refuse]]
+at = "src/main.qz:1:3"
+message_contains = ["hot"]
+witness = {}
+[accept]
+allow = []
