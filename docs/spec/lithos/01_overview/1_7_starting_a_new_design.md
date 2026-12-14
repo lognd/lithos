@@ -33,7 +33,7 @@ The first errors and the change that clears each are [lithos 10.1](../10_tools/1
 
 Each is one workspace: a git clone with a root `lithos.toml`, one member directory per product, and a `pkgs/` directory for facet packages. The source text of each project is printed complete in the product section named; this page gives what surrounds it. Nothing here has been run (What exists today).
 
-The root manifest all three start from is the smallest manifest of [lithos 10.2](../10_tools/10_2_magnetite.md), which `lithos init` writes; `lithos init --member <dir> --product <product>` adds the member. A member directory writes no `lithos.toml`: its name is the directory name and its products follow from its source extensions (10.2, Members; decisions N14-L432, N14-L438). A package under `pkgs/` keeps its own.
+The root manifest all three start from is the smallest manifest of [lithos 10.2](../10_tools/10_2_magnetite.md), which `lithos init` writes; `lithos init --member <dir> --product <product>` adds the member. A member directory writes no `lithos.toml`: its name is the directory name and its products follow from its source extensions (10.2, Members; decisions N14-L432, N14-L439). A package under `pkgs/` keeps its own.
 
 **Project 1: an LED on a header (cuprite, toolchain 0.1).** Source: [cuprite 7.19, First board](../../cuprite/7_19_complete_example.md#first-board).
 

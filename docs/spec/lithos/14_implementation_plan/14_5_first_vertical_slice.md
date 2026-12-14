@@ -232,7 +232,7 @@ The tour of [1.3](../01_overview/1_3_tour.md) is a fixture of its own (decision 
 
 ```
 examples/tour/
-  lithos.toml                    workspace manifest (below); no member directory holds one (10.2, Members; decision N14-L438)
+  lithos.toml                    workspace manifest (below); no member directory holds one (10.2, Members; decision N14-L439)
   lithos.lock                    committed: [packages] for every [dependencies] entry, with a verified_against line for std.tol.iso and std.fasteners; [engines] for feldspar-cad, feldspar-mech, feldspar-media and the ECP5 flow (yosys, nextpnr-ecp5, ecppack), one line per gated platform, the x86_64-linux line marked release; written by lithos update (update <package>, and update engine:<id> once on each gated host, with --release on x86_64-linux)
   fpga/top.gln                   the galena design top (below)
   board/sensor_board.cup         the board sensor_board rev c (below)
