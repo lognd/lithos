@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T16:14:42Z"
+digest = "0fb2d8ece797d59fda9854ba86981bdd7b2b95f015e1c45992fada88efedb977"
+exit_code = 0
+head = "b3f65d52f726f163c4ee038181a4cc88fb062910"
+inline = """
+registry rows 1499 (active 1375, retired table 124 {'vacant': 3, 'retired': 89, 'dropped': 32})\r
+cites 14763: bare=507 data=705 slug_mismatch_allowed=1 slugged=13510 unregistered_allowed=17 vacant=23\r
+bare cites 507\r
+  bare   340 lithos/registry/RENUMBER.md\r
+  bare    85 CODES.md\r
+  bare    70 DECISIONS.md\r
+  bare     6 lithos/04_regolith/4_10_module_inventory.md\r
+  bare     1 cuprite/7_19_complete_example.md\r
+  bare     1 cuprite/7_22_decision_index.md\r
+  bare     1 cuprite/7_6_interface_protos.md\r
+  bare     1 lithos/03_syntax/3_a_retired_spellings.md\r
+  bare     1 lithos/14_implementation_plan/14_4_interface_contracts.md\r
+  bare     1 quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md\r
+cites of retired/dropped codes outside CODES, DECISIONS, registry/: 125\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/codes_lint.py docs/spec"
+size = 856
+status = "measured"
+at = "2026-12-14T16:14:42Z"
+actor = "logandapp"
+rev = 1
