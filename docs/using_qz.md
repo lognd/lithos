@@ -81,8 +81,6 @@ this toolchain does not implement yet. The program may be valid.
 
 - The board source is not compiled: `cup` is not built, so `qz` reads the committed netlist and
   an edit to `board/sensor_board.cup` changes nothing.
-- A task that has no `run` line is not reported.
-- Two owners of one pin are not reported.
 - The build's own list of checks not run names the rest.
 
 ## The subset that builds

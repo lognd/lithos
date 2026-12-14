@@ -502,6 +502,7 @@ impl Reading {
                 .unwrap_or_else(|| rd.span(Span::new(0, 0))),
         });
         let failed = |t: &Symbol| self.failed_tasks.iter().any(|f| f == t.as_str());
+        let run_names: Vec<Symbol> = self.runs.iter().map(|r| r.task().clone()).collect();
         let mut runs = Vec::new();
         for r in self.runs {
             if failed(r.task()) || self.policy_failed {
@@ -516,7 +517,7 @@ impl Reading {
         }
         let root = match self
             .root
-            .map(|r| task::resolve_root(rd, r, &self.tasks, &self.failed_tasks))
+            .map(|r| task::resolve_root(rd, r, &self.tasks, &run_names, &self.failed_tasks))
             .transpose()
         {
             Ok(r) => r,

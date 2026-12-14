@@ -501,7 +501,14 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
                 "dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],",
                 "dispatch: [board.pendsv],",
             )
-            .replacen(run, &format!("{run}\nrun blink(board.led) every 250ms budget 20us;"), 1),
+            .replacen(
+                run,
+                &format!(
+                    "{run}\ntask tock() {{ state n: bool = false; n = not n; }}\nrun tock() every 250ms budget 20us;"
+                ),
+                1,
+            )
+            .replacen("{ leaf blink; }", "{ leaf blink; leaf tock; }", 1),
         );
         add(
             "no supervise root",
@@ -523,6 +530,14 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             "no leaf names the task (E12)",
             "Q37210",
             blinky_with("{ leaf blink; }", "{ }"),
+        );
+        add(
+            "one pin passed to two run lines",
+            "Q43001",
+            blinky_with(
+                "run blink(",
+                "run blink(board.led) every 250ms budget 20us;\nrun blink(",
+            ),
         );
         v
     };

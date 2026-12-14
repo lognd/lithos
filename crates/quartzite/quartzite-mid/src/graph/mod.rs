@@ -45,6 +45,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         return Err(unsupported("task_level: tail"));
     }
     resources_not_parameters(items, board.alias().as_str())?;
+    one_owner(items, board)?;
     decisions(items, facts)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
@@ -285,6 +286,33 @@ fn empty_runtime(items: &Items) -> Runtime {
         panic: None,
         timing: None,
         span: items.policy.span.clone(),
+    }
+}
+
+/// `Q43001 resource_taken_twice` (19.1): each `run` argument takes its pin, and a pin has one
+/// owner, so a second argument naming the same pin is refused.
+fn one_owner(items: &Items, board: &Board) -> Result<(), MidFailure> {
+    let mut taken: Vec<(&Symbol, String)> = Vec::new();
+    let mut ds = Vec::new();
+    for r in &items.runs {
+        for net in &r.args {
+            let pin = board.pin(net).map_or(net, |p| &p.pin);
+            let site = format!("{}:{}:{}", r.span.file, r.span.line, r.span.col);
+            match taken.iter().find(|t| t.0 == pin) {
+                Some((_, first)) => ds.push(
+                    Diagnostic::new(code("Q43001"))
+                        .arg("r", format!("`{}.{net}`", board.alias()))
+                        .arg("site", first.clone())
+                        .span(r.span.clone()),
+                ),
+                None => taken.push((pin, site)),
+            }
+        }
+    }
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
     }
 }
 

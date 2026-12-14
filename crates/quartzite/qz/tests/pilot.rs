@@ -89,3 +89,28 @@ fn an_unregistered_attribute_on_a_program_item_is_r10202() {
     assert!(out.contains("R10202 directive_unknown"), "{out}");
     assert!(out.contains("blinky.qz:"), "{out}");
 }
+
+#[test]
+fn a_supervised_task_with_no_run_line_is_r20201() {
+    let ws = scratch("no_run");
+    edit(&ws, SRC, "run blink(", "// run blink(");
+    let (exit, out) = check(&ws);
+    assert_eq!(exit, 1, "{out}");
+    assert!(out.contains("R20201 name_unresolved"), "{out}");
+    assert!(out.contains("no `run` line"), "{out}");
+}
+
+#[test]
+fn one_pin_passed_to_two_run_lines_is_q43001() {
+    let ws = scratch("two_owners");
+    edit(
+        &ws,
+        SRC,
+        "run blink(",
+        "run blink(board.led) every 250ms budget 20us;\nrun blink(",
+    );
+    let (exit, out) = check(&ws);
+    assert_eq!(exit, 1, "{out}");
+    assert!(out.contains("Q43001 resource_taken_twice"), "{out}");
+    assert!(out.contains("board.led"), "{out}");
+}

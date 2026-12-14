@@ -489,20 +489,35 @@ pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &P
     })
 }
 
-/// Resolve a root's leaves; its startup window is written, or the kick period (21.4).
+/// Resolve a root's leaves against the contexts, which `run` lines make (21.4, N14-L436); its
+/// startup window is written, or the kick period.
 pub(super) fn resolve_root(
     rd: &mut Rd<'_>,
     r: RawRoot,
     tasks: &[Task],
+    run: &[Symbol],
     failed: &[String],
 ) -> R<Root> {
     let mut leaves = Vec::new();
     let mut user = false;
     for (l, s) in r.leaves {
-        if tasks.iter().any(|t| t.name == l) {
-            leaves.push(l);
-        } else if failed.iter().any(|f| f == l.as_str()) {
+        let declared = tasks.iter().any(|t| t.name == l);
+        if failed.iter().any(|f| f == l.as_str()) {
             user = true; // its task's finding is the one reported
+        } else if declared && run.contains(&l) {
+            leaves.push(l);
+        } else if declared {
+            // a `run` line that did not read has its own finding
+            if rd.diags.is_empty() {
+                rd.unresolved(l.as_str(), s);
+                if let Some(d) = rd.diags.pop() {
+                    rd.diags.push(d.note(format!(
+                        "task `{l}` has no `run` line, so no context of that name exists to \
+                         report alive; add `run {l}(..) every <period> ..;` or remove the leaf"
+                    )));
+                }
+            }
+            user = true;
         } else {
             rd.unresolved(l.as_str(), s);
             user = true;
