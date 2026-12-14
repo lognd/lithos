@@ -1,0 +1,11 @@
+kind = "create"
+title = "Manifest loader: inferred member manifests, optional tier version, no globs, sole '.' member"
+type = "story"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/lithos/magnetite/**", "crates/quartzite/qz/**", "docs/spec/**", "conformance/lithos/**", "changelog.d/**"]
+acceptance = ["member manifests optional and inferred from directory and source extensions", "[<product>] version optional; wrong tier is M00113", "glob in members is M00125, '.' accepted only as sole member"]
+at = "2026-12-14T18:20:34Z"
+actor = "logandapp"
+rev = 1
