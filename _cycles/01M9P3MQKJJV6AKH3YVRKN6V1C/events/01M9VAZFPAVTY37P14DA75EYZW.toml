@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VAZBWWZ1SEVSHQS4BBSW65"
+text = "corpus lint repair requested this session"
+at = "2026-12-14T22:32:38Z"
+actor = "logandapp"
+rev = 1
