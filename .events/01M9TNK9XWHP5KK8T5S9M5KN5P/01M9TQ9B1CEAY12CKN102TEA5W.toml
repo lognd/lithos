@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at e26bf87db516 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49329134046/job/151804946244; frob check (failure) https://github.com/lognd/lithos/actions/runs/49329134046/job/151793130757): this is the fix-forward for the red base: run 49329134046 failed at the missing frob-tickets branch (now published) and can only turn green after this lands and main is pushed"
+at = "2026-12-14T16:41:52Z"
+actor = "logandapp"
+rev = 1
