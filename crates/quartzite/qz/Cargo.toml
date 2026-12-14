@@ -28,12 +28,11 @@ quartzite-rt = { path = "../quartzite-rt" }
 quartzite-native = { path = "../quartzite-native" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
 regolith-syntax = { path = "../../regolith/regolith-syntax" }
-regolith-hash = { path = "../../regolith/regolith-hash" }
-lithos-protocol = { path = "../../lithos/lithos-protocol" }
 lithos-io = { path = "../../lithos/lithos-io" }
 magnetite = { path = "../../lithos/magnetite" }
 
 [dev-dependencies]
+lithos-protocol = { path = "../../lithos/lithos-protocol" }
 quartzite-corpus = { path = "../quartzite-corpus" }
 quartzite-emu = { path = "../quartzite-emu" }
 serde_json = { workspace = true }

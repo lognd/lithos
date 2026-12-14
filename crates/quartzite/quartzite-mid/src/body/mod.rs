@@ -116,11 +116,11 @@ pub(crate) fn output_ops(pin: &PinFact, facts: &FactDb) -> Result<OutputOps, Mid
     output_ops_from(pin, port, set, clear, &regs)
 }
 
-/// [`output_ops`] on facts already looked up: `registers` holds the registers of `port.block` the
-/// two sequences write. Public so the body tests can state the fixture's facts as values.
+/// `output_ops` (crate-private) on facts already looked up: `registers` holds the registers of
+/// `port.block` the two sequences write. Public so the body tests can state the fixture's facts as values.
 ///
 /// # Errors
-/// As [`output_ops`].
+/// As `output_ops`.
 // frob:tests crates/quartzite/quartzite-mid/tests/body.rs::two_releases_of_blink_store_on_then_off
 pub fn output_ops_from(
     pin: &PinFact,
