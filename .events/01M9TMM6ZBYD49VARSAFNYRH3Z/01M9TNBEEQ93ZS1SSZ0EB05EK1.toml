@@ -1,0 +1,43 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T16:14:39Z"
+digest = "51aab9fbbca2801ac6ff9d4746ab77011f18dcd8e0a65af253808d82faeb0fd1"
+exit_code = 0
+head = "b3f65d52f726f163c4ee038181a4cc88fb062910"
+inline = '''
+
+running 19 tests
+test emitter_spellings_round_trip ... ok
+test a_code_whose_letter_is_not_the_section_owner_fails_the_build ... ok
+test a_bad_slug_or_tier_fails_the_build ... ok
+test a_duplicate_code_fails_the_build ... ok
+test a_duplicate_slug_within_one_letter_fails_the_build ... ok
+test severity_spells_off_report_error_and_never_warn ... ok
+test a_role_code_lists_one_case_per_emitter ... ok
+test a_quoted_template_in_the_meaning_column_becomes_the_row_template ... ok
+test a_non_waivable_code_is_always_error ... ok
+test a_row_that_states_its_emitter_keeps_it ... ok
+test a_fixit_in_the_meaning_column_becomes_the_row_fixit ... ok
+test a_row_carries_slug_tier_section_owner_and_case ... ok
+test a_slug_shared_by_two_letters_is_ambiguous_for_explain_but_legal ... ok
+test family_default_emitters_follow_lithos_11_11 ... ok
+test the_retired_table_is_not_registered ... ok
+test explain_finds_a_row_by_code_or_by_slug ... ok
+test the_builtin_registry_loads_every_row_of_codes_md ... ok
+test no_rendered_meaning_is_truncated ... ok
+test messages_carry_no_internal_notes ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
+     Running tests\registry.rs (target\debug\deps\registry-e84529e030ea1ab0.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p regolith-diag --test registry"
+size = 1407
+status = "measured"
+at = "2026-12-14T16:14:39Z"
+actor = "logandapp"
+rev = 1
