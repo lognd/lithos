@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the design model, when tools/verify_links.py and grimble fmt --check run, then both exit 0"]
+moved = []
+at = "2026-12-14T23:22:10Z"
+actor = "logandapp"
+rev = 1
