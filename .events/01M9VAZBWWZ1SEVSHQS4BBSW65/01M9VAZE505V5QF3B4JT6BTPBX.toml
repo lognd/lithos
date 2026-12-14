@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["conformance_lint passes under --allow-missing and reports no missing code and no unregistered code"]
+moved = []
+at = "2026-12-14T22:32:37Z"
+actor = "logandapp"
+rev = 1

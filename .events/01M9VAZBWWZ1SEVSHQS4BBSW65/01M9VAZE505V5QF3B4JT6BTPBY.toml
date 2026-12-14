@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["conformance/**", "tools/conformance_lint.py", "tools/tests/test_conformance_lint.py"]
+at = "2026-12-14T22:32:37Z"
+actor = "logandapp"
+rev = 1
