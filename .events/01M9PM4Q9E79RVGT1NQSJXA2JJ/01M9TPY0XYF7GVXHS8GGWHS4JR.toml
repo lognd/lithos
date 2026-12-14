@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Since ~MYGYDDN, grimble.toml excludes tools/**, so every tools/ finding listed here is no longer reported. Still open: conformance/lithos/_fixtures/slice_prep/prep.py (COH001 at line 122, LOG001 at line 152)."
+at = "2026-12-14T16:42:19Z"
+actor = "logandapp"
+rev = 1
