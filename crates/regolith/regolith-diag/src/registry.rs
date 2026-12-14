@@ -299,9 +299,15 @@ fn split_meaning(meaning: &str) -> (String, Option<String>) {
         quoted(&meaning[i + "template: ".len()..])
     } else {
         let end = fix_at.unwrap_or(meaning.len());
-        meaning[..end]
+        let mut t = meaning[..end]
             .trim_end_matches([' ', ';', ',', '('])
-            .to_owned()
+            .to_owned();
+        // A `fix-it:` written inside a parenthesis leaves it open here.
+        let open = t.matches('(').count();
+        for _ in t.matches(')').count()..open {
+            t.push(')');
+        }
+        t
     };
     (template, fixit.filter(|f| !f.is_empty()))
 }
@@ -446,8 +452,24 @@ fn take_clause(s: &str) -> String {
     s.trim().to_owned()
 }
 
-/// The content of the quoted string `s` starts with.
+/// The content of the quoted string `s` starts with. A quote inside a code span or written
+/// `\"` does not end it.
 fn quoted(s: &str) -> String {
-    let body = &s[1..];
-    body.find('"').map_or(body, |j| &body[..j]).to_owned()
+    let mut out = String::new();
+    let mut in_code = false;
+    let mut chars = s[1..].chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.peek() == Some(&'"') => {
+                out.push('"');
+                chars.next();
+                continue;
+            }
+            '`' => in_code = !in_code,
+            '"' if !in_code => break,
+            _ => {}
+        }
+        out.push(c);
+    }
+    out
 }
