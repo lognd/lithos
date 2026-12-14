@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T19:14:42Z"
-updated = "2026-12-14T19:17:46Z"
+updated = "2026-12-14T19:17:49Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
