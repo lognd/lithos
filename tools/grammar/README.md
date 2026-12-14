@@ -13,7 +13,7 @@ scripts, imported by ticket ~QCF4TWP from the research tree
 |---|---|---|
 | `check_grammar.py <spec> [--corpus <conformance>] [--report T] [--baseline T] [--quiet]` | closure, every tagged fence, 192 seed cases, CST checks, step 6, baseline ratchet | patched (below) |
 | `peg.py` | grammar loader, closure check, packrat matcher, refusal selection, tree matcher | byte copy |
-| `cst_checks.py` | CST checks 1, 3, 5, 6, 9, 10, 13 and the galena `params` part of 7 | byte copy |
+| `cst_checks.py` | CST checks 1, 3, 5, 6, 9, 10, 13, the galena `params` part of 7, `Q10339` | patched (below) |
 | `step6.py` | Refusals step 6 marker predicates (17 rows) | byte copy |
 | `check_keywords.py <spec>` | registry words vs parsed blocks, meanings, homonyms | stack-size patch only |
 | `gen_keywords.py <spec> --check`, `gen_keywords_tsv.py <spec> --check` | keywords.md generated block; tsv bootstrap | byte copy. WITHOUT `--check` `gen_keywords.py` REWRITES docs/spec keywords.md: always pass `--check` |
@@ -34,6 +34,10 @@ Patches to the copies (diff against the source is exactly these):
 4. `cst_checks.py` check 3: a brace inside a `param` (a galena port attribute record, GA-40) is a record
    (`,` entries), never the module's body. The PEG side (`param` takes `[brace]`; `type_post` tries
    `async(..)` before `NAME`) is a grammar.ebnf.md edit proposed in `docs/spec_review/PK3D574/ROWS-C3.md`.
+5. Ticket A3EC7MK: block file names use `/` on every host (the `/cards/` refuse test failed on Windows);
+   `NOT_EMITTED` (decision N14-L440) lists the lexical codes held only by `regolith-syntax`, whose corpus
+   refuse files must parse here; `cst_checks.py` raises `Q10339 spelling_bang_noreturn` and leaves `220R`,
+   `4k7` in a quartzite file to `Q20308`, `Q20315` (N14-Q182).
 
 Source sha256 (of the originals):
 

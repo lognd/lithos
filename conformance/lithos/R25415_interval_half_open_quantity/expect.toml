@@ -5,7 +5,7 @@ slug = "interval_half_open_quantity"
 emitter = "kernel(type_spine)"
 stage = 2
 [[refuse]]
-at = "src/main.qz:2:27"
+at = "src/main.qz:1:27"
 message_contains = ["..="]
 witness = {}
 [accept]
