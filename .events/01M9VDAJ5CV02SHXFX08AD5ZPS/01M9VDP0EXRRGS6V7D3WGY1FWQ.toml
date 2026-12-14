@@ -1,0 +1,7 @@
+kind = "field"
+field = "persona"
+old = "compiler implementer"
+new = "lithos compiler implementer"
+at = "2026-12-14T23:19:53Z"
+actor = "logandapp"
+rev = 1
