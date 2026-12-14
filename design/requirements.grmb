@@ -179,8 +179,8 @@ vmodel c_t17_io {
   kind artifact;
   level component_design;
   ref "crates/lithos/lithos-io/src/lib.rs";
-  verified_by "crates/lithos/lithos-io/tests/io.rs::one_writer_atomic_rename";
   verified_by "crates/lithos/lithos-io/tests/io.rs::a_failed_write_leaves_the_earlier_file_whole";
+  verified_by "crates/lithos/lithos-io/tests/io.rs::one_writer_atomic_rename";
   verified_by "crates/lithos/lithos-io/tests/io.rs::write_artifact_refuses_a_path_outside_derived";
   satisfies sd_io;
 }
@@ -189,10 +189,10 @@ vmodel c_t18_magnetite {
   kind artifact;
   level component_design;
   ref "crates/lithos/magnetite/src/lib.rs";
-  verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
   verified_by "crates/lithos/magnetite/tests/manifest.rs::a_member_manifest_without_its_package_keys_is_m00125";
   verified_by "crates/lithos/magnetite/tests/manifest.rs::a_missing_required_key_is_m00125_naming_the_line_to_add";
   verified_by "crates/lithos/magnetite/tests/manifest.rs::the_blinky_manifests_read_to_their_values";
+  verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
   satisfies sd_magnetite;
 }
 
@@ -259,17 +259,17 @@ vmodel c_t21_qz_front {
   kind artifact;
   level component_design;
   ref "crates/quartzite/quartzite-front/src/lib.rs";
-  verified_by "crates/quartzite/quartzite-front/tests/diag.rs::an_unsupported_form_carries_its_position";
-  verified_by "crates/quartzite/quartzite-front/tests/diag.rs::every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template";
-  // planned: T21 quartzite-front is a stub
-  verified_by "crates/quartzite/qz/tests/front.rs::binds_board_and_regmap_carries";
   verified_by "crates/quartzite/quartzite-front/tests/board.rs::a_carry_that_fails_acceptance_is_refused_with_its_kernel_code";
   verified_by "crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level";
+  verified_by "crates/quartzite/quartzite-front/tests/diag.rs::an_unsupported_form_carries_its_position";
+  verified_by "crates/quartzite/quartzite-front/tests/diag.rs::every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template";
   verified_by "crates/quartzite/quartzite-front/tests/facts.rs::a_fact_form_outside_the_subset_is_unsupported_naming_it";
   verified_by "crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries";
   verified_by "crates/quartzite/quartzite-front/tests/items.rs::an_unknown_board_name_is_r20201";
   verified_by "crates/quartzite/quartzite-front/tests/items.rs::blinky_reads_to_its_typed_items";
   verified_by "crates/quartzite/quartzite-front/tests/items.rs::each_form_outside_the_subset_is_unsupported_naming_it";
+  // planned: T21 quartzite-front is a stub
+  verified_by "crates/quartzite/qz/tests/front.rs::binds_board_and_regmap_carries";
   satisfies sd_carry;
   satisfies sd_tir;
 }
@@ -283,15 +283,15 @@ vmodel c_t22_lir {
   ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-lir-quartzite-lir-t23-stage-s1";
   verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_float_operation_is_unsupported_until_s3";
   verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_run_that_leaves_a_range_or_bound_is_fact_violated";
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_run_with_waits_ends_idle_at_the_nth_wait";
   verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::an_access_outside_an_item_is_fact_violated_li6";
+  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::entry_runs_share_memory_and_nothing_else";
   verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::interpreter_traces_match_the_corpus";
   verified_by "crates/quartzite/quartzite-lir/tests/text.rs::a_noncanonical_text_is_refused_lv10";
   verified_by "crates/quartzite/quartzite-lir/tests/text.rs::print_of_parse_is_identity_on_the_corpus";
   verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::each_lv_rule_has_one_refused_unit_naming_it";
   verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::the_accept_corpus_verifies_clean";
   verified_by "crates/quartzite/quartzite-lir/tests/verify.rs::whole_build_clauses_of_lv4_lv11_lv13_are_decided_over_all_units";
-  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::a_run_with_waits_ends_idle_at_the_nth_wait";
-  verified_by "crates/quartzite/quartzite-lir/tests/interp.rs::entry_runs_share_memory_and_nothing_else";
   satisfies sd_lir;
 }
 
@@ -305,9 +305,9 @@ vmodel c_t22_qz_mid {
   verified_by "crates/quartzite/quartzite-mid/tests/body.rs::two_releases_of_blink_store_on_then_off";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_missing_runtime_entry_is_q34401";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_released_task_no_leaf_names_is_q37210";
-  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::a_task_that_names_board_directly_is_q34018";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::blinky_graph_has_its_contexts_levels_and_taken_resources";
+  verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template";
   verified_by "crates/quartzite/quartzite-mid/tests/graph.rs::the_unchecked_list_is_exactly_this";
   verified_by "crates/quartzite/quartzite-mid/tests/runtime.rs::five_hundred_tick_entries_release_blink_once";
   verified_by "crates/quartzite/quartzite-mid/tests/runtime.rs::the_boot_plan_names_every_bound_vector_and_no_other";
@@ -331,11 +331,11 @@ vmodel c_t23_emit {
   // planned: T23 test-only cc backend not written (after the S2 native gate)
   verified_by "crates/quartzite/quartzite-emit/tests/cc_oracle.rs::cc_trace_equals_interpreter_trace_on_the_corpus";
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::a_loop_without_a_bound_row_or_an_irreducible_graph_is_a_compiler_defect_an6";
+  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::a_pool_load_outside_its_pool_is_an3";
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::each_an3_refusal_names_its_cause";
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::every_executable_byte_is_in_a_block_or_a_foreign_extent";
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::frame_from_every_sp_change_over_the_cfg_equals_frame_bytes";
   verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::trusted_rows_are_named_for_the_grade_line_an5";
-  verified_by "crates/quartzite/quartzite-emit/tests/stage9.rs::a_pool_load_outside_its_pool_is_an3";
   satisfies sd_annotation;
   satisfies sd_io;
   satisfies sd_mc;
@@ -404,13 +404,13 @@ vmodel c_t23_native {
   kind artifact;
   level component_design;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#2952-obj1";
+  verified_by "crates/quartzite/quartzite-native/tests/conform.rs::entry_runs_on_the_image_equal_the_interpreter";
   verified_by "crates/quartzite/quartzite-native/tests/conform.rs::native_trace_equals_interpreter_trace_on_the_corpus";
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::a_loop_header_maps_to_one_block_row_with_its_bound_ob7";
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::a_relocation_kind_outside_the_table_fails_validation_ob5";
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_call_has_a_calls_row_and_no_other_indirect_branch";
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::every_code_byte_lies_in_one_block_map_row";
   verified_by "crates/quartzite/quartzite-native/tests/obj.rs::obj_is_a_pure_function_of_unit_backend_and_build";
-  verified_by "crates/quartzite/quartzite-native/tests/conform.rs::entry_runs_on_the_image_equal_the_interpreter";
   satisfies sd_lir;
   satisfies sd_obj;
 }
@@ -645,19 +645,6 @@ vmodel r_build_double_run {
   satisfies need_reproducible;
 }
 
-/// 10.1: `seal` and `adopt` refuse a missing `--by`, `--expires` or empty `--because` (`M00111 adopt_custody_incomplete`);
-/// a hand edit after sealing is `R26004 carry_hand_edited`; a private key in the workspace is `M00112 key_in_workspace`.
-vmodel r_custody_signed {
-  kind artifact;
-  level requirement_spec;
-  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-adopt";
-  // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml";
-  // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00112_key_in_workspace/expect.toml";
-  satisfies need_custody;
-}
-
 /// Slice 3: `qz check` and `qz build`, run as a binary in a copy of the example Blinky
 /// workspace, give the image of r_source_build under `derived/quartzite/<program>/`, twice with equal bytes; a refused
 /// build writes nothing; a form the toolchain does not compile yet exits 3 naming the form and its line.
@@ -674,18 +661,17 @@ vmodel r_cli_build {
   satisfies need_own_toolchain;
 }
 
-/// Slice 3, lithos 10.1 First errors: each mistake of the slice 3 plan 3.3 gives one diagnostic with a
-/// registered code that never prints bare, a span in the edited file at the edited line and a fix line; the change
-/// the row states makes the next run exit 0; text and JSON report the same set.
-vmodel r_first_errors {
+/// 10.1: `seal` and `adopt` refuse a missing `--by`, `--expires` or empty `--because` (`M00111 adopt_custody_incomplete`);
+/// a hand edit after sealing is `R26004 carry_hand_edited`; a private key in the workspace is `M00112 key_in_workspace`.
+vmodel r_custody_signed {
   kind artifact;
   level requirement_spec;
-  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#first-errors";
-  verified_by "crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line";
-  verified_by "crates/quartzite/qz/tests/cli.rs::text_and_json_report_the_same_diagnostics";
-  verified_by "crates/quartzite/qz/tests/cli.rs::the_stated_change_clears_each_first_error";
-  verified_by "crates/quartzite/qz/tests/report.rs::a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code";
-  satisfies need_cli_contract;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lithos-adopt";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00111_adopt_custody_incomplete/expect.toml";
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/lithos/M00112_key_in_workspace/expect.toml";
+  satisfies need_custody;
 }
 
 /// 10.1: a run that raises codes of several classes exits by the highest class in the order 5, 4, 3, 2, 1, 0,
@@ -713,6 +699,20 @@ vmodel r_firmware_own_toolchain {
   verified_by "tools/tests/test_layer_lint.py::quartzite_spawns_no_process";
   satisfies need_own_toolchain;
   satisfies need_plain_outputs;
+}
+
+/// Slice 3, lithos 10.1 First errors: each mistake of the slice 3 plan 3.3 gives one diagnostic with a
+/// registered code that never prints bare, a span in the edited file at the edited line and a fix line; the change
+/// the row states makes the next run exit 0; text and JSON report the same set.
+vmodel r_first_errors {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#first-errors";
+  verified_by "crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line";
+  verified_by "crates/quartzite/qz/tests/cli.rs::text_and_json_report_the_same_diagnostics";
+  verified_by "crates/quartzite/qz/tests/cli.rs::the_stated_change_clears_each_first_error";
+  verified_by "crates/quartzite/qz/tests/report.rs::a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code";
+  satisfies need_cli_contract;
 }
 
 /// 10.1: `lithos fmt` is the single canonical writer and is idempotent; `fmt --check` names each file it would
@@ -921,9 +921,9 @@ vmodel r_slice_image {
   level requirement_spec;
   ref "docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md#1455-fixture-constraints";
   verified_by "conformance/lithos/slice_bldc/out_1/expect.toml";
-  verified_by "crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image";
   // planned: T22 stage 6 and T23 S2 not written
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
+  verified_by "crates/quartzite/qz/tests/source.rs::blinky_builds_to_a_verified_image";
   satisfies need_own_toolchain;
   satisfies need_slice_acceptance;
 }
@@ -1317,9 +1317,9 @@ vmodel spec_toolchain_contracts {
   kind artifact;
   level system_spec;
   ref "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md#295-toolchain-contracts-lir1-obj1-the-image-annotation";
+  verified_by "crates/quartzite/qz/tests/build.rs::a_hand_written_lir_build_becomes_a_verified_image";
   verified_by "crates/quartzite/qz/tests/build.rs::a_refused_lir_unit_is_a_tool_defect_naming_the_rule";
   verified_by "crates/quartzite/qz/tests/build.rs::double_run_gives_identical_lir_obj_and_image_bytes";
-  verified_by "crates/quartzite/qz/tests/build.rs::a_hand_written_lir_build_becomes_a_verified_image";
   satisfies r_backend_conforms;
   satisfies r_build_double_run;
   satisfies r_firmware_own_toolchain;

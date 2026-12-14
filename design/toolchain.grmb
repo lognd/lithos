@@ -5,9 +5,9 @@ part of lithos;
 // lithos 14.1.2, 14.4 IC-LIR and IC-OBJ; build stages S1 to S4 of quartzite 29.1). It refines the one
 // `quartzite.quartzite` group node of model.grmb into the members of the group. These nodes carry no
 // `attr crate`, so tools/layer_lint.py does not read them (the 14.2.2 fence has one `quartzite` record),
-// and no `owns`: the member crates but `qz`, `quartzite-mid` and `quartzite-emit` do not exist yet, and the
-// regolith flows of model.grmb end at the group node. When T23 creates a crate, its node here gets `owns` and
-// the kernel flows it reads; until then SYS013 judges the group node only.
+// and no `owns`: model.grmb's group node owns every member crate, and the regolith flows end at it. So an
+// impl that names code says `in node quartzite.quartzite` (PLAN009); splitting ownership among these nodes,
+// with the kernel flows each one reads, is not done. Until then SYS013 judges the group node only.
 // Vocabulary: a flow is one of the three fixed contracts of 29.5 (`LIR@1`, `Obj@1`, image plus
 // annotation), an `mc` table, or a request of the `qz` driver. A claim is a rule of 29.5 that is a
 // statement about who may hand what to whom; the other rules (LV, LI, OB, LK, AN, MC) are vmodel rows
@@ -16,9 +16,8 @@ part of lithos;
 // LI1 to LI9, OB1 to OB7, LK1 to LK8, AN1 to AN7, MC1 to MC4. `attr stage` is the pipeline stage of 29.1;
 // `attr build` is the build stage (S1 to S4, N14-Q228 as amended by N14-Q233) in which the code is written;
 // `attr corpus` names the 29.5.7 corpus directories written before that code.
-// Contracts IC-LIR and IC-OBJ have Rust blocks in 14.4 since ~MMMJC63; they are not declared as grimble
-// contracts here because a contract needs a bound item (`shape`) and the crates that would bind them do
-// not exist. Declare them in the ticket that creates `quartzite-lir` and `quartzite-obj`.
+// Contracts IC-LIR and IC-OBJ have Rust blocks in 14.4 since ~MMMJC63; they are not yet declared as grimble
+// contracts here (a contract binds an item with `shape`).
 // Not modelled: the host `sim` engine of 29.5.6. Which process runs the interpreter is open
 // (the open-questions list T8); no node or flow stands for it until the owner answers, and it is
 // outside the first slice (the first-slice test plan).
@@ -127,8 +126,8 @@ namespace toolchain {
     attr corpus = "lir/accept, lir/build, lir/refuse, interp/";
     attr ic = ["IC-LIR"];
     attr member = "quartzite-lir";
-    attr rules = ["LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7", "LV8", "LV9", "LV10", "LV11", "LV12",
-        "LV13", "LV14", "LV15", "LI1", "LI2", "LI3", "LI4", "LI6", "LI7", "LI8", "LI9"];
+    attr rules = ["LV1", "LV2", "LV3", "LV4", "LV5", "LV6", "LV7", "LV8", "LV9", "LV10", "LV11",
+        "LV12", "LV13", "LV14", "LV15", "LI1", "LI2", "LI3", "LI4", "LI6", "LI7", "LI8", "LI9"];
     attr task = "T23";
   }
 
@@ -293,24 +292,24 @@ flow regions_front_to_link : toolchain.front -> toolchain.link {
   label Internal;
 }
 
+/// `qz flash`: the built image and the probe request.
+flow request_driver_to_flash : toolchain.driver -> toolchain.flash {
+  label Internal;
+}
+
 /// `qz build` from source: the `.qz` bytes, the carry bytes and the fact file bytes (`ProgramInput`).
 flow request_driver_to_front : toolchain.driver -> toolchain.front {
   label Internal;
 }
 
-/// `qz flash`: the built image and the probe request.
-flow request_driver_to_flash : toolchain.driver -> toolchain.flash {
+/// The region table with each placement resolved, the stack reservation and the unit order (LK3, LK4).
+flow request_driver_to_link : toolchain.driver -> toolchain.link {
   label Internal;
 }
 
 /// Hand-written or stored `LIR@1` text the driver read (the corpus path of `build_units`), and the foreign
 /// symbol list of the build.
 flow request_driver_to_lir : toolchain.driver -> toolchain.lir {
-  label Internal;
-}
-
-/// The region table with each placement resolved, the stack reservation and the unit order (LK3, LK4).
-flow request_driver_to_link : toolchain.driver -> toolchain.link {
   label Internal;
 }
 
@@ -354,6 +353,16 @@ flow verdict_verify_to_out : toolchain.verify -> toolchain.out {
 // declared flow paths), and each of them is a statement about one hop. They are vmodel rows (sd_obj,
 // sd_annotation, c_t23_rt in requirements.grmb) and invariants of the IC-OBJ block.
 
+/// Slice 3: the command line is a pure source. What it prints it takes from the value `run` returns, not from a
+/// flow of a stage, so a selection never depends on an output of the build it starts (lithos 10.1, Determinism rule).
+claim cli_not_fed_by_driver {
+  noflow toolchain.driver -> toolchain.cli;
+}
+
+claim cli_not_fed_by_out {
+  noflow toolchain.out -> toolchain.cli;
+}
+
 /// The emulator hands nothing to the backend it judges or to the linker (LI5).
 claim emulator_independent_of_link {
   noflow toolchain.emulator -> toolchain.link;
@@ -370,16 +379,6 @@ claim oracle_cc_independent_of_native {
 
 claim oracle_native_independent_of_cc {
   noflow toolchain.native -> toolchain.cc_oracle;
-}
-
-/// Slice 3: the command line is a pure source. What it prints it takes from the value `run` returns, not from a
-/// flow of a stage, so a selection never depends on an output of the build it starts (lithos 10.1, Determinism rule).
-claim cli_not_fed_by_driver {
-  noflow toolchain.driver -> toolchain.cli;
-}
-
-claim cli_not_fed_by_out {
-  noflow toolchain.out -> toolchain.cli;
 }
 
 /// 29 stage order: the stages are forward only; no later stage hands data to an earlier one.
