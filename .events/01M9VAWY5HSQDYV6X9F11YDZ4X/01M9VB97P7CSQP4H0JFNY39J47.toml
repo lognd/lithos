@@ -1,0 +1,17 @@
+kind = "evidence"
+captured_at = "2026-12-14T22:37:57Z"
+digest = "f23453a9374fe9fd21a992c52a99061c8caad60d2a479e7aa4d80e18c760491a"
+exit_code = 0
+head = "c415ae74fb18094d117f42e11026d8cb93344f29"
+inline = """
+selectors 460 resolving 233 (test 180 case 53) planned 227 (stub 79 missing 148) file 0; distinct 312 resolving 177\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/verify_links.py"
+size = 129
+status = "measured"
+at = "2026-12-14T22:37:57Z"
+actor = "logandapp"
+rev = 1
