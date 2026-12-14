@@ -4,9 +4,13 @@ title = "Grammar: authors get the temporal layer accepted only where the spec al
 type = "story"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-14T23:13:39Z"
-updated = "2026-12-14T23:13:39Z"
+updated = "2026-12-14T23:18:22Z"
+persona = "lithos source author"
+capability = "temporal forms accepted only in their context"
+outcome_text = "misplaced forms are refused with a diagnostic"
 idempotency_key = "story-temporal-context"
 
 [[acceptance]]

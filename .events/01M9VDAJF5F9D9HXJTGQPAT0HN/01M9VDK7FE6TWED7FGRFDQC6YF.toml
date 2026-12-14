@@ -1,0 +1,6 @@
+kind = "field"
+field = "outcome_text"
+new = "misplaced forms are refused with a diagnostic"
+at = "2026-12-14T23:18:22Z"
+actor = "logandapp"
+rev = 1
