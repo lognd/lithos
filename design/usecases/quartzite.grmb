@@ -13,7 +13,6 @@ system quartzite_product;
 
 system quartzite_product {
   ambient terminate {
-    // planned: T21 qz binary (panic -> class 3) not written
     verified_by "crates/quartzite/qz/tests/exit_classes.rs::an_internal_failure_is_a_tool_defect_exit_3";
   }
 }
@@ -27,8 +26,8 @@ goal firmware_engineer {
     verified_by "crates/quartzite/qz/tests/build.rs::accept_stores_the_build_report";
   }
   /// Slice 3: a person builds the example Blinky from its workspace with the `qz`
-  /// binary and can act on each first error (lithos 10.1, First errors). Evidence is on r_cli_build and
-  /// r_first_errors (requirements.grmb): the test files do not exist yet.
+  /// binary and can act on each first error (lithos 10.1, First errors). The arm evidence is on
+  /// scenario build_the_blinky_image; r_cli_build and r_first_errors (requirements.grmb) hold the rest.
   build_first_program;
   build_image requires prove_board_rows {
     // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
@@ -185,16 +184,13 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
   verified_by "conformance/quartzite/Q88003_region_capacity_exceeded/expect.toml" for firmware_engineer.runs_qz_build.region_capacity_exceeded;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml" for firmware_engineer.runs_qz_build.image_object_unprovenanced;
-  // planned: T23 S1 verifier and S2 qz build_units not written
   verified_by "crates/quartzite/qz/tests/build.rs::a_refused_lir_unit_is_a_tool_defect_naming_the_rule" for firmware_engineer.runs_qz_build.lir_unit_refused;
-  // planned: T23 quartzite-emit binary verifier not written
   verified_by "crates/quartzite/qz/tests/build.rs::binary_verifier_mismatch_is_tool_defect" for firmware_engineer.runs_qz_build.binary_verifier_mismatch;
   // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party" for firmware_engineer.runs_qz_build.ok;
 }
 
-/// Slice 3: the first build of the example. No selector here: the test files do not
-/// exist yet, and a selector in a missing file is a PLAN005 error on a scenario; r_cli_build and r_first_errors hold them.
+/// Slice 3: the first build of the example, run through the `qz` binary in a copy of `examples/blinky`.
 scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
   firmware_engineer.runs_qz_build_first => {
     design_refusal       => end err(make_the_change_the_fix_line_names);
@@ -210,6 +206,10 @@ scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
     unsupported_form     => end err(report_the_form_or_wait_for_the_slice_that_builds_it);
     workspace_incomplete => end err(add_the_line_the_message_prints);
   }
+  verified_by "crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line" for firmware_engineer.runs_qz_build_first.design_refusal;
+  verified_by "crates/quartzite/qz/tests/cli.rs::qz_build_on_the_example_writes_the_image_of_row_49" for firmware_engineer.runs_qz_build_first.ok;
+  verified_by "crates/quartzite/qz/tests/cli.rs::an_unsupported_form_exits_3_naming_the_form_and_its_line" for firmware_engineer.runs_qz_build_first.unsupported_form;
+  verified_by "crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line" for firmware_engineer.runs_qz_build_first.workspace_incomplete;
 }
 
 /// 10.1 Release recipe steps 2-3: the release build after a passing `lithos check --release`. `R26311` is never retried.

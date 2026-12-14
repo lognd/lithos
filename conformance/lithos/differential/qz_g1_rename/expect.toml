@@ -1,4 +1,4 @@
-# case: conformance/lithos/differential/qz_g0c_rename/
+# case: conformance/lithos/differential/qz_g1_rename/
 schema = 1
 kind = "differential"
 status = "stub"

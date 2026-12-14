@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q26416_filter_sections_mismatch/
+schema = 1
+code = "Q26416"
+slug = "filter_sections_mismatch"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["y", "sections"]
+witness = {}
+[accept]
+allow = []
