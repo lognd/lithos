@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given a board of the facet-part subset, when cup check runs, then it publishes BoardNetlist@1 under .lithos/run, and a board outside the subset is refused as not built without publishing"]
+moved = []
+at = "2026-12-14T23:31:36Z"
+actor = "logandapp"
+rev = 1
