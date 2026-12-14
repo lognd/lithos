@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T19:27:54Z"
+digest = "40ebb5615fab58c0cc81dfd5561ee19d084f68ba0a5b8bb2e6863b9c43bba099"
+exit_code = 0
+head = "17502bde82d2c0399e2947ea8151ca587b17d5c8"
+inline = '''
+
+running 6 tests
+test an_unregistered_attribute_on_a_program_item_is_r10202 ... ok
+test a_supervised_task_with_no_run_line_is_r20201 ... ok
+test one_pin_passed_to_two_run_lines_is_q43001 ... ok
+test a_past_expires_is_reported_as_r25904_and_does_not_fail_check ... ok
+test an_unregistered_attribute_on_a_test_is_r10202 ... ok
+test an_expires_that_is_no_date_is_q10211 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running tests\pilot.rs (~/Projects/Personal/lithos/target\debug\deps\pilot-e0a9a93dd8a74a55.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test pilot"
+size = 701
+status = "measured"
+at = "2026-12-14T19:27:54Z"
+actor = "logandapp"
+rev = 1
