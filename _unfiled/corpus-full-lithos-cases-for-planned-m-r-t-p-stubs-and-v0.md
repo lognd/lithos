@@ -13,5 +13,5 @@ scope = ["conformance/lithos", "docs/spec_review/1F6TDBN"]
 
 [[acceptance]]
 text = "planned lithos stubs converted or their gaps recorded; conformance_lint passes under --allow-missing (differential cases are a separate ticket)"
-bound = false
+bound = true
 +++
