@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-14T17:17:58Z"
+digest = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+exit_code = 0
+head = "b22bdf5065fb61b4195289bf8d2b5e2f579b02cc"
+inline = ""
+passed = true
+provider = "command"
+ref = "git ls-files COMMS docs/notes"
+size = 0
+status = "measured"
+at = "2026-12-14T17:17:58Z"
+actor = "logandapp"
+rev = 1
