@@ -236,3 +236,29 @@ fn messages_carry_no_internal_notes() {
         "{unconnected}"
     );
 }
+
+/// A message cut mid-sentence leaves a code span, quote or parenthesis open.
+fn is_closed(text: &str) -> bool {
+    let spans: Vec<&str> = text.split('`').collect();
+    let prose: String = spans.iter().step_by(2).copied().collect();
+    let prose = prose.replace("\\\"", "");
+    !spans.len().is_multiple_of(2)
+        && prose.matches('"').count().is_multiple_of(2)
+        && prose.matches('(').count() <= prose.matches(')').count()
+}
+
+#[test]
+fn no_rendered_meaning_is_truncated() {
+    let cut: Vec<String> = Registry::builtin()
+        .rows()
+        .iter()
+        .flat_map(|r| {
+            [Some(r.template()), r.fixit()]
+                .into_iter()
+                .flatten()
+                .filter(|t| !is_closed(t))
+                .map(|t| format!("{} {}: {t}", r.code(), r.slug()))
+        })
+        .collect();
+    assert!(cut.is_empty(), "{} cut: {cut:#?}", cut.len());
+}

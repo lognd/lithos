@@ -100,6 +100,24 @@ class CodesLint(unittest.TestCase):
         rc, r, out = report(make_spec(codes=CODES_MD.replace('[a.md](a.md#top)', '[gone](gone.md)')))
         self.assertEqual(r['fails'], {'registry_defining_link': 1}, out)
 
+    def test_meaning_cut_inside_a_quote_paren_or_code_span_fails(self):
+        for cut in ('lex (see', 'lex; template: "a', 'lex `a'):
+            rc, r, out = report(make_spec(codes=CODES_MD.replace('| lex |', '| %s |' % cut)))
+            self.assertEqual(r['fails'].get('registry_meaning_cut'), 1, out)
+
+    def test_meaning_cut_short_of_its_4_11_row_fails(self):
+        def spec(row, meaning):
+            return make_spec({'lithos/04_regolith/4_11_diagnostic_registry.md':
+                              '| `R10101 lexical_invalid` | %s |\n' % row},
+                             codes=CODES_MD.replace('| lex |', '| %s |' % meaning))
+        for row, meaning in (('[10. T](x.md) prints the kind', '10. T prints the'),
+                             ('lex, or not; not waivable', 'lex,')):
+            rc, r, out = report(spec(row, meaning))
+            self.assertEqual(r['fails'].get('registry_meaning_cut'), 1, out)
+        for row, meaning in (('lex; template: "x"', 'lex'), ('lex. More.', 'lex.'), ('[a](b.md) lex', 'a lex')):
+            rc, r, out = report(spec(row, meaning))
+            self.assertNotIn('registry_meaning_cut', r['fails'], out)
+
 
 if __name__ == '__main__':
     unittest.main()
