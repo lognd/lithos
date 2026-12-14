@@ -2,11 +2,11 @@
 id = "01M9VAZBWWZ1SEVSHQS4BBSW65"
 title = "Conformance lint: cases for five uncased codes, retired Q10401, qz_g1_rename"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:32:34Z"
-updated = "2026-12-14T22:32:37Z"
+updated = "2026-12-14T22:32:38Z"
 scope = ["conformance/**", "tools/conformance_lint.py", "tools/tests/test_conformance_lint.py"]
 
 [[acceptance]]
