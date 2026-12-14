@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-14T18:02:18Z"
+digest = "53183a05acdfc6044095333c3bf6227934aa51ac9ac8523d03eee2a92c46559e"
+exit_code = 0
+head = "615cfb95e6cc8a0fb70982b9e8380f0637a32314"
+inline = """
+frob.toml:124:ref = "refs/heads/experimental"
+"""
+passed = true
+provider = "command"
+ref = """git grep -nF 'ref = "refs/heads/experimental"' -- frob.toml"""
+size = 46
+status = "measured"
+at = "2026-12-14T18:02:18Z"
+actor = "logandapp"
+rev = 1
