@@ -1,0 +1,8 @@
+kind = "create"
+title = "Conformance lint: cases for five uncased codes, retired Q10401, qz_g1_rename"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T22:32:34Z"
+actor = "logandapp"
+rev = 1
