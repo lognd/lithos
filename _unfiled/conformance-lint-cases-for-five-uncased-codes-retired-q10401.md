@@ -6,10 +6,10 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:32:34Z"
-updated = "2026-12-14T22:32:38Z"
+updated = "2026-12-14T22:33:13Z"
 scope = ["conformance/**", "tools/conformance_lint.py", "tools/tests/test_conformance_lint.py"]
 
 [[acceptance]]
 text = "conformance_lint passes under --allow-missing and reports no missing code and no unregistered code"
-bound = false
+bound = true
 +++
