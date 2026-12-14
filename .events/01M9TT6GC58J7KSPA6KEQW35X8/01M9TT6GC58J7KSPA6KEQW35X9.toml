@@ -1,0 +1,8 @@
+kind = "create"
+title = "grimble should skip tools/: blocked by frob redacting sibling JSON before parsing"
+type = "bug"
+category = "todo"
+priority = "high"
+at = "2026-12-14T17:39:23Z"
+actor = "logandapp"
+rev = 1
