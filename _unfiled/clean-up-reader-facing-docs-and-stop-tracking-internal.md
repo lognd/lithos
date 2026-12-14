@@ -2,7 +2,7 @@
 id = "01M9TMPNQEJRP733V7PMYGYDDN"
 title = "Clean up reader-facing docs and stop tracking internal process files"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
