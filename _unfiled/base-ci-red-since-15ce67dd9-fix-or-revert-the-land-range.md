@@ -6,9 +6,13 @@ category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-14T23:45:57Z"
-updated = "2026-12-14T23:46:15Z"
+updated = "2026-12-14T23:46:20Z"
 idempotency_key = "culprit-15ce67dd97a087d9fd885a865b52195a01695659"
 labels = ["blocks-lands"]
+
+[[acceptance]]
+text = "given the experimental branch, when cargo shear runs, then it reports no issues"
+bound = false
 +++
 
 Base CI is red. Land commits between the last green run and the first red run:

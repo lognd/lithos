@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given the experimental branch, when cargo shear runs, then it reports no issues"]
+moved = []
+at = "2026-12-14T23:46:20Z"
+actor = "logandapp"
+rev = 1
