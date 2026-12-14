@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9V0594B9GTG285YK1BS3E59"
+text = "trial found qz accepting invalid input"
+at = "2026-12-14T19:23:35Z"
+actor = "logandapp"
+rev = 1
