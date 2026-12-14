@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-14T23:12:07Z"
-updated = "2026-12-14T23:22:10Z"
+updated = "2026-12-14T23:22:11Z"
 scope = ["design/**"]
 
 [[acceptance]]
 text = "Given the design model, when tools/verify_links.py and grimble fmt --check run, then both exit 0"
-bound = false
+bound = true
 +++
