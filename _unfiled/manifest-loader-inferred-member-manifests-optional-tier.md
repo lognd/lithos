@@ -2,7 +2,8 @@
 id = "01M9TWHXGWX77ZV5X5R2ANPEW1"
 title = "Manifest loader: inferred member manifests, optional tier version, no globs, sole '.' member"
 type = "story"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
