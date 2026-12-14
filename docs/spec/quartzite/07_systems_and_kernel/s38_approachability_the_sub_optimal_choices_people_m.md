@@ -1,4 +1,4 @@
-## 38. Approachability: the sub-optimal choices people make, and what replaces them
+# 38. Approachability: the sub-optimal choices people make, and what replaces them
 
 The expert corpus of "what firmware engineers choose because they do not know better" (Ganssle, Samek, Barr, Koopman, Regehr, Saks, Jones, Beningo, White, Grenning, Biffle; Appendix C; of these only Barr on Toyota, Ganssle's debounce measurements, Regehr's compiler studies and Biffle on Hubris are firsthand evidence, the rest expert opinion) converges on three observations: most bugs are concurrency and timing the author never modelled; the sub-optimal pattern is the first one that works on the bench; the better pattern is more structured and rarely longer. The compiler-error literature (Elm's "compiler errors for humans", Rust RFC 1644 and the rustc diagnostics guide) adds: name the concept, point at the code, print the fix, default to the safe pattern, make the safe thing the short thing, disclose progressively. Quartzite's mechanisms, one per row, with the row's source in Appendix C ([app_c](../08_appendices/app_c_external_references/00_appendix_c_external_references.md)):
 

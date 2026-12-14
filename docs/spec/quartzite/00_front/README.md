@@ -1,6 +1,6 @@
 # 00_front -- start here
 
-Up: [Quartzite specification index](../README.md) | Next: [1. A complete program](../01_core_language/s01_a_complete_program/00_intro.md)
+Up: [Quartzite specification index](../README.md) | Next: [1. A complete program](../01_core_language/s01_a_complete_program/)
 
 This group is the entry to the whole quartzite specification: what the language is for, the rules every later section instantiates, how evidence is marked, how to read a section and its cards, and which implementation tier contains what. Read it before any other section.
 
@@ -9,7 +9,7 @@ This group is the entry to the whole quartzite specification: what the language 
 | -- | Title and evidence markers | [00_title_and_evidence_markers.md](00_title_and_evidence_markers.md) | scope and edition, licence, where the appendices, conformance cards, decision register and code table are, and the evidence grades [A] [B] [C] [R] with the in-text markers that map to them |
 | -- | How to read this document | [how_to_read_this_document.md](how_to_read_this_document.md) | reading order; the six-part bug-class card and its numbering; the language-or-library test; citation forms (`CANON Kn`, section numbers, decision ids, `<code> <slug>`) |
 | G.0 | First programs | [01_first_programs.md](01_first_programs.md) | what exists today; blink, button, analog read and print, fade, each complete with its board; what `#![profile(bringup)]` leaves out and the release form; the Arduino-to-quartzite table; a quick reference of constructs and first codes (decision N14-M234) |
-| 0.1, 0.2 | Goal and rules | [s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md](s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md) | the four-outcome failure model (unrepresentable, compile error, typed outcome, counted waiver), the complete waiver shapes, timing as the A5 release premise, and the 21 rules |
+| 0.1, 0.2 | Goal and rules | [s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md](s00_goal_rules_key_ideas/) | the four-outcome failure model (unrepresentable, compile error, typed outcome, counted waiver), the complete waiver shapes, timing as the A5 release premise, and the 21 rules |
 | 0.3, 0.4, 0.5 | Key ideas, the feel, implementation tiers | [s00_goal_rules_key_ideas/01_0_3_key_ideas.md](s00_goal_rules_key_ideas/01_0_3_key_ideas.md) | the cross-cutting mechanisms (absolute vs delta, store modes, one owner, `within`, `commit at`, three-valued comparison, one engine, one release relation, one spelling, one arrow, ...), the target reader, and the tiers v0 (with its AVR subset), v0.5 and v1 |
 
 ## The goal in one paragraph

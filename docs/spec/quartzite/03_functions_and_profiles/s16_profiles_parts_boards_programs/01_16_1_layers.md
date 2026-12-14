@@ -1,4 +1,6 @@
-### 16.1 Layers
+# 16.1-16.1b Layers, presence and fact-file forms
+
+## 16.1 Layers
 
 Facts live in layers, and every fact has one owner. The test for which layer a fact belongs in: *would it change if the part number stayed the same but the board changed?* If yes it is a board fact, owned by cuprite; otherwise it is a part fact.
 
@@ -22,7 +24,7 @@ Other rules carried: regions and their capabilities (24.1a); presence (16.1a); t
 **Fuses and option bytes** are declared in the program (a `fixed` record taken `from fuses`, above, is written with the image by `qz flash` and the bench `flash` step; every other `fuses { }` value reaches a unit in v0 only through the vendor programmer, outside lithos's evidence, as cuprite 7.3 Provisioning states for boot bits; no bench step and not `qz flash` writes it, and cuprite 7.20a gives when, lithos 11.6): `fuses { bod: 2.7V, clock: external_crystal }` in the program, checked against the part's fuse table (a part's brown-out reset level is the key `bod`, whatever the vendor's field: AVR BODLEVEL, STM32 BOR_LEV) and, for a reset pin the board binds `as gpio.<dir>`, the part's high-voltage-only mark (`Q07008 fuses_remove_debug_unacked`, B16.5). A fuse setting the clock tree assumes (external crystal) and a `clock` declaration that disagrees is `Q07004 fuse_clock_disagreement`. A fuse or option bit whose value the board's `boot <part> { }` record states (boot source, debug port, reset pin function: a GPIO where the board binds the `boot` record's `reset:` pin `as gpio.<dir>` in a net) is read from `board.boot`, and a program literal for it is `Q07003 fact_duplicated_across_layers` (the acknowledgement `debug: hv_only assumed(..)` in `fuses { }`, B16.5, is no such literal). [I-50]
 **Clock tree.** The part facet declares its clock nodes, `clock_decl := "clock" ident "{" clock_node { "," clock_node } "}"` with `clock_node := "osc" ident "(" range "," "settle:" range ")" | "pll" ident "(" "in:" ident "," "vco:" range "," "div:" set ")" | "mux" ident "[" ident { "," ident } "]" [ "glitchless" ] [ "switch" "requires" "(" expr ")" ] | "div" ident "(" "in:" ident "," set ")"`, each node with `feeds [<peripheral>.kernel, ..]`; the solve of S3 (20.0) reads only these nodes, and a peripheral clock that hangs off an undeclared node is `Q07121 fact_clock_node_missing`.
 
-### 16.1a Presence
+## 16.1a Presence
 
 A hardware thing X (a peripheral, a feature, a region, a part, a net, a fabric primitive, a simulation model) is asked four questions, in order. They are the four presence questions, cited by name.
 
@@ -63,7 +65,7 @@ A hardware thing X (a peripheral, a feature, a region, a part, a net, a fabric p
 
 **Modules in v0 (decision N14-Q177).** One file is one module and every item is public. `pub`, `pub use`, nested `mod` and a variant-gated `use` are v0.5; their codes `Q26702 private_item_used`, `Q26705 private_reexported` and `Q26706 variant_gated_name_used` are v0.5 with them. `Q26701 module_cycle`, `Q26703 import_shadowed` and `Q26704 init_order_cycle` apply to files in v0.
 
-### 16.1b Fact-file forms
+## 16.1b Fact-file forms
 
 Decisions N14-Q244 to N14-Q246, N14-Q253 to N14-Q255. A `.qzp` or `.qzf` file is read by the shared grammar with the profile heads (`addrspace`, `region`, `peripheral`, `register`, `group`, `sequence`, `search`, `mode`, `bus`, `channel`, `erratum`); every other fact is a top-level entry `key: value;` or a top-level record `key { .. }`, so a new fact is a schema row and never a head word. Where 16.1 prints a fact as `cache <name> { .. }`, `clock <ident> { .. }` or `pin <name> { .. }`, the file form is one entry of the record `caches`, `clock_solved` (in v0, below) or `pins`: the registry holds no head `cache`, `clock` or `pin`. A fact file opens no other file; the fact base of a build is the set of files the manifest's packages give it, and a name is resolved across them. Three kinds of file, told apart by their first entry:
 

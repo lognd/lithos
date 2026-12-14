@@ -3,4 +3,4 @@ target/
 .grimble/
 .wt/
 archive/
-COMMS/.pipe_seen
+examples/*/derived/quartzite/

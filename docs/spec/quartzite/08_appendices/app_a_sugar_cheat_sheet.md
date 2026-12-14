@@ -1,10 +1,10 @@
-## Appendix A. Spelling cheat sheet
+# Appendix A. Spelling cheat sheet
 
 Up: [08 Appendices](README.md). Next: [Appendix B](app_b_cards_without_mined_or_incident_evidence.md).
 
 One lookup table of "you mean / write / not" for the spellings of this specification. Every row is a summary of the section named in it; the section is normative, this table is not. The "Not" column lists the spelling a C programmer reaches for, or a spelling quartzite refuses.
 
-### A.1 Core spellings
+## A.1 Core spellings
 
 | You mean | Write | Not |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ One lookup table of "you mean / write / not" for the spellings of this specifica
 | what the program may cost | `budget { flash: 28KiB, stack: 1KiB, softfloat: 0 }` | `-Wstack-usage`, a spreadsheet |
 | architecture claim | `require no_flow: (select a in arrows where a.from == logger and a.to == motor).empty();` | a slide |
 
-### A.2 Control, power stage and evidence
+## A.2 Control, power stage and evidence
 
 | You mean | Write | Not |
 | --- | --- | --- |

@@ -1,4 +1,4 @@
-### 15.5 `try` and `orelse`
+# 15.5 `try` and `orelse`
 
 `Q25810 try_none_into_optional_ok` has one source in v0: a generic outcome parameter instantiated with an optional, `fn first<V>(xs: [4]V) -> ?V!auto` called with `V = ?u8`, where `try` of a none widens into `?(?u8)` (decision N14-Q169); a written `?(?U)` is `Q25808 outcome_optional_ok_with_none`. `try E` propagates the error members and the none case of `E` to the caller (`E` must be an outcome: `T!S`, `?T` or `?T!S`; `try`, `orelse` or an outcome `match` on a value whose type has no outcome, neither a set nor a none case nor a generic bound admitting one, is `Q25815 outcome_op_on_non_outcome: x is mV<u16>, not an outcome: orelse has nothing to handle; delete it`, a fix-it, one code for the one failure path); its operand is the whole pipe and deadline expression to its right (2.0, `try` has a precedence group). **One propagation rule.** `try` propagates every member of its operand's set into the enclosing function's set and its none case into the enclosing none case, and the signature alone decides what may grow. There are six signatures, one spelling each:
 

@@ -1,6 +1,6 @@
-## 9. Floats
+# 9. Floats
 
-### 9.1 Rules
+## 9.1 Rules
 
 - Format family: `float<exp: E, man: M, sub: keep | flush, inf: yes | no, nan: yes | no | one>`. `f32 f64 f16 bf16 e4m3` are instances. The profile marks each `hard | soft | none`; hard lowers to the FPU, soft to one generic routine monomorphized per format. A `soft` format's routines have no data-dependent loop, and the architecture profile states each one's cycle interval; the RTA charges the interval's upper end per call and the report prints `softfloat: n calls x <op> at <hi>`. The rounding mode is not global state: a directed-rounding word lowers to a soft routine or to a save, set and restore of the mode inside one masked step, charged like an `atomic` body.
 - **Value classes**: normal, subnormal, zero(signed), inf(signed), nan. `f32` means *finite* and is restricted and totally ordered. `f32 | inf`, `f32 | nan` widen it. `ieee f32` is every class and plain-bit; raw bytes, DMA and C interop use it. Out of `ieee f32`: `try raw.to(f32, .check)` or `match raw { .finite(v) => .., .inf(s) => .., .nan => .. }`.
@@ -24,7 +24,7 @@
   - *Record.* `fp_env` carries, in place of the single `libm`, `elem: [{ fn, impl: law(<pkg@hash>) | intrinsic(<arch fact>) | libm(<id@hash>), bound: <ulp or absolute>, domain, basis: proved | sourced | measured | estimated | assumed }]`, one row per elementary function the image calls (lithos 4.2, CANON K19; `law` is the std kernel). A called function with no row is `T50805 lowering_field_missing`. `.ferr` reads `bound`. The row is a leaf of every claim that reads the result, so no such claim is graded above the row's `basis`. `impl: libm` occurs only for a function of a foreign object linked under 41.10a, and its `basis` is `assumed` unless a sourced or measured row states the bound.
   - *Measured basis.* An exhaustive on-target sweep (every input; the test image keeps the largest difference from the std kernel, its argument and the largest cycle count) gives a `.shop_measured` package row keyed to part, silicon revision and ROM revision, inside `expires:`. Its `basis` is `measured`, never `proved`; it rests on A1b and the report says so. A sampled sweep is `estimated`; an authored number is `assumed`. What a `measured` leaf may close is lithos 2.4.3, unchanged.
 
-### 9.2 Cards
+## 9.2 Cards
 
 **B9.1 -- `x == NAN`.** MarlinFirmware/Marlin@2031fb91 (2017): `measured_z == NAN` always false, failed probes treated as valid. [I-9]
 

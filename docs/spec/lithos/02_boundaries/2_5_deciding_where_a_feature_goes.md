@@ -1,6 +1,6 @@
 Up: [2. Boundaries](README.md) | Prev: [2.4 Interface catalogue](2_4_interface_catalogue.md) | Next: [2.6 Cross-product flows](2_6_cross_product_flows.md)
 
-## 2.5 Deciding where a new feature goes
+# 2.5 Deciding where a new feature goes
 
 Run these six questions in order; each takes seconds.
 
@@ -11,7 +11,7 @@ Run these six questions in order; each takes seconds.
 5. **Is the computation U and T?** Both -> a const in the owner's compiler. Either fails -> a producer (a feldspar pack or the owner's out-of-process tool), a checker if one exists, and a `value` carry with `computed_from`. Needs cross-product bit stability -> add it to the numeric profile.
 6. **Does a default appear?** If the default would silently choose a behaviour that is not a strict superset of the alternatives, it becomes a required declaration and its absence is an error.
 
-### Example 1: a debugger pin shared with firmware
+## Example 1: a debugger pin shared with firmware
 
 Cuprite wants quartzite to know that SWDIO is also a GPIO.
 1. It crosses, and it is a demand owed by the firmware: an export closed by a `proof`.
@@ -23,7 +23,7 @@ Cuprite wants quartzite to know that SWDIO is also a GPIO.
 
 Result: no new carry, no new route.
 
-### Example 2: a coupled electro-thermal operating point
+## Example 2: a coupled electro-thermal operating point
 
 A 200 W board's losses depend on temperature and its temperature on losses.
 1. Two crossings. The loss crosses as an intent: cuprite's `part_temp` row per part, which carries the dissipation per `power_mode` computed at the row's `limit.hi` in `bounds.heat` (CANON K61). The temperature comes back only as a proof: fluorite's `thermal_intent` on that row.

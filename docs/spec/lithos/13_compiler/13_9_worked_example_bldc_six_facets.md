@@ -1,10 +1,10 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.8 Carries at the seams and the record protocol](13_8_carries_at_the_seams.md) | Next: [13.10 Determinism, incremental work and caching](13_10_determinism_and_caching.md)
 
-## 13.9 Worked example: a BLDC three-phase inverter through six facets
+# 13.9 Worked example: a BLDC three-phase inverter through six facets
 
 The example is one workspace that holds the BLDC inverter in every facet: the board, the FPGA current loop, the MCU firmware, the enclosure, the thermal path, and the join. It follows every carry and obligation that crosses a seam, then follows one claim, the enclosure's lid clearance, through every stage of its compiler, then prints the ledger. Every number is taken from the owning specification's worked example; this section adds only the seams. IR excerpts are illustrative, not a normative format; `sha256:..` stands for a hash.
 
-### 13.9.1 The workspace
+## 13.9.1 The workspace
 
 | Facet | Unit (subject) | Binary | Source of the text and numbers |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Three statements fix how the owners' examples combine in one workspace:
 - `esc_sink` is the heatsink-wall variant of the hematite 15.5 enclosure `esc_box` (listing hematite 15.5a): the same board on four bosses, lid and mates, the 15.5 stacks and checks (`sink_gap` in place of `ped_gap`) and `MechIntent@1`, with its FET heat leaving through the board's via arrays and a gap pad to a heatsink set into the floor: it declares the eight heat paths and the `part_temp pad` row that fluorite 8.2 reads (`q0_to_sink` .. `q5_to_sink`, `sink_to_wall`, `pcb_to_wall`; `part_temp pad: -40degC..=120degC proved_by fluorite:esc_cooling`) in place of the six pedestal paths of hematite 15.5. Its `boundary.temp_op` stays authored (`-20degC..=70degC`); CANON K45 admits an authored `temp_op` beside a `part_temp` row.
 - The board's plant `drive_a` composes `hematite:arm.rotor.dynamics#fit=2` only. The workspace holds no pump system, so the board's `compose load` line is absent, and its `drive_limit motor_a.port` row (0W..=160W, cuprite 7.19) has no prover here (13.9.5); fluorite 8.1's `chiller_loop` proves the same row for `esc_a` (`shaft_power(p1).hi` 150 W <= 160 W) in a workspace that holds that loop.
 
-### 13.9.2 The seams
+## 13.9.2 The seams
 
 Every carry and obligation that crosses a product line in this workspace, in the order in which its information first exists. "Enters `hash`" is what makes the carry's identity (CANON K8: `hash` over `type@schema`, `canonical_body` and the sorted `computed_from` hashes; for `Obligation@1` the `expr_hash` inside the body; for `Proof@1` the `request_hash` inside the body). "Checked at" is the reader's stage.
 
@@ -60,7 +60,7 @@ hematite:esc_sink.conductances                                         -> fluori
 
 Galena reads `board.i_a.duty_max_allowed` (seam 3) and writes `board.bridge_a.t_dead_ctl` (seam 6), which that carry is computed from; that is a read, not a `computed_from` edge, so it closes no cycle. The CLI schedules product runs so that every carry exists before a reader needs it, which the acyclic graph makes possible (the scheduling rule is [lithos 10.1](../10_tools/10_1_lithos_cli.md)): `gln` publishes `Interface@1`, the registers and `regmap`; `cup` publishes the board carries and rows; `gln`, `qz` and `hem` prove and publish; `flu` proves; `lithos check` joins.
 
-### 13.9.3 What each compiler does with the stages
+## 13.9.3 What each compiler does with the stages
 
 | Compiler | Stage 0 accepts | Stage 2 binds | Domain stages | Returns |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ Galena reads `board.i_a.duty_max_allowed` (seam 3) and writes `board.bridge_a.t_
 | `hem check` | seams 11, 19 (views), the lid `Body@1`, material and fastener rows by hash | `pcb` as a record of `BoardMech@1` with its datums (13.9.4) | 5: skeleton, mate graph, stacks, heat paths, checks | claim rows (not carries, CANON K38), `Conductances@1`, `MechIntent@1`, the `part_temp pad` row, `Dynamics@1` of `arm` |
 | `flu check` | seams 14, 15, 16 | `ta`, `k_mech`, `pt` | 5: boundary record, thermal net with junctions, interval linear solve with the merge hull, `cool` and `hold` refinement | `Proof@1 thermal_intent` x9, `ThermalResult@1` |
 
-### 13.9.4 One claim through every stage: `esc_sink.tall.parts_clear`
+## 13.9.4 One claim through every stage: `esc_sink.tall.parts_clear`
 
 The claim is the enclosure's lid clearance over the board's tallest part: `require parts_clear: lid_gap.wc.lo >= pcb.height_max.mount_face;` (hematite 15.5).
 
@@ -153,7 +153,7 @@ Written `require parts_clear: lid_gap >= pcb.height_max.mount_face at rss(3sigma
 
 **Records out.** `hem check` returns the claim row with its `inputs` (the crossed datums and mates, the `board_mech` carry at its hash, the material and fastener rows by `(package@hash, row_id)`) as one `dependency_set` record, the sensitivity list (the form's coefficients sorted by magnitude: `pcb.thickness 0.160mm`, `lid.inner 0.100mm`, `base.boss_top 0.050mm`), the fix-it, and the view records. It writes nothing. `lithos why hematite:esc_sink.tall.parts_clear` prints the path from the recorded dependency set and does not recompute it.
 
-### 13.9.5 The join
+## 13.9.5 The join
 
 `lithos check` joins every product's record stream with `regolith_obligation::join`, checks staleness of every proof (CANON K32) and the K36 graph, and prints (rows of one kind collapsed where the owner's example prints them the same):
 
@@ -193,7 +193,7 @@ The heartbeat row is proved when the s21 response-time band of the tick row that
 
 Three edits clear every refusal but the thermal ones: `lid.inner dist(lip): +21.0mm` (`wc.lo` 13.079mm, proved), the `m3x8` screw on the four board mates (engagement 5.40mm..=6.40mm, proved), and deleting the `drive_limit motor_a.port` line (this workspace drives no pump, so the row has no prover; a pump system whose pump binds `shaft: cuprite:esc_f@r1.motor_a.port`, as fluorite 8.1's `chiller_loop` does for `esc_a`, proves it instead, CANON K61). `lithos check` then still exits with class 1 on the seven `C53904 thermal_intent_refuted` rows; they clear only by a change of the cooling design or of the limits (fluorite 8.2, the edit table and the variant that passes), never by an edit at the join. With that change made, `lithos check` exits 0. `lithos check --release` additionally refuses each hematite part and assembly with characteristics as `H52501 characteristics_uncited` until it cites a committed drawing (hematite 10.4), and the two `generic.resistor` parts of the `v_bus` divider as `R26308 sketch_at_release` until each names a facet or carries an adopted `part_pick` (cuprite 7.12), and records the galena bitstream's sha256 as `H_bit` in the release record.
 
-### 13.9.6 Edits at the seams
+## 13.9.6 Edits at the seams
 
 Each edit is applied alone to the cleared workspace. The "seam" column names the seam of 13.9.2 the effect crosses.
 

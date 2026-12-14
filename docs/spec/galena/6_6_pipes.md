@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.5 Protocols, waves and properties](6_5_protocols_waves_properties.md) | Next: [6.7 Clocks, resets and crossings](6_7_clocks_resets_crossings.md)
 
-## 6.6 Pipes
+# 6.6 Pipes
 
 A pipe (v0.5; 6.15) is a `module` whose header states `latency n ii m` after `on d` (`latency n`: a result appears n cycles after its input; `ii m`, the initiation interval: a new input may enter every m cycles) and whose body indexes values by stage. It is a module flavour, not a level, so it has no head word of its own: the head `pipe` is retired (decision GA-45; lithos 3.A), and every rule of a module header (6.3) holds. The header clause order is `on d`, `latency n ii m`, `depth <= <n>levels`, `side ..`. The stage index `x @ k` is galena-only and legal only in a body whose header states `latency`; it is not part of the shared spine of lithos chapter 3, because no other language has a cycle index.
 
@@ -36,6 +36,6 @@ G50101 comb_depth_exceeded  mac stage 1 -> 2: 8 levels, budget 6 (slack relation
 
 A std `matvec` (6.2, `vec` and `mat`) is a pipe whose `schedule: parallel | serial(macs: k)` argument fixes its `latency` and `ii`; the schedule is checked against the step that consumes it (the plant-solver budget rule L3 of [6.4](6_4_model_and_impl.md) is one such check).
 
-### Plant solvers are pipes
+## Plant solvers are pipes
 
 A generated plant solver (`lower plant(..) as solver#(.., schedule: serial(macs: k), ..)`, v1) is defined in [6.4](6_4_model_and_impl.md), Plant-solver lowering. Its `matvec` schedule is a pipe in the sense of this section: the schedule fixes its `latency` and `ii`, and rule L3 there checks `latency(schedule) <= ts.cycles_in(step_dom, .down)` (`G50301 solver_step_overrun`). The solver's one-step latency is modelled in the solver as a deterministic delay, not an `unmodelled` term (CANON K9).

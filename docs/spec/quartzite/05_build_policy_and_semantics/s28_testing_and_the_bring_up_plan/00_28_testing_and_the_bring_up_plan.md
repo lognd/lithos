@@ -1,10 +1,10 @@
-## 28. Testing and the bring-up plan
+# 28. Testing and the bring-up plan
 
 Up: [05 Build policy and semantics](../README.md) -- Prev: [27.7 Cards](../s27_budgets_variants_waivers_policy_the_build_report/03_27_7_cards.md) -- Next: [28.7 Cards](01_28_7_cards.md)
 
 Tests are the family `test` form at the family test levels ([testing](../../../lithos/11_testing/README.md) 11.2, 11.3); this section states what each level proves for firmware, how results are carried, how the build and the release use them, the fidelity ladder over those levels, and the board bring-up plan. Shared rules are cited `CANON Kn` ([registry](../../../lithos/registry/CANON.md)). A test result is evidence, never proof: no level changes a proof outcome of 27.4, and a result cannot lift a claim above the grade its level's posture gives it.
 
-### 28.1 The levels
+## 28.1 The levels
 
 Each level has one job, one posture and one carry. `proof` names the compiler, not a `TestResult@2` level; result levels are `sim | twin | bench` (CANON K12); `rig` and `article` are bench scopes, not levels. The field level is not in the toolchain.
 
@@ -51,14 +51,14 @@ The A5 timing term retires at `twin` on every core in v0 (on-target counters, `e
 
 The scenario language (world models, noise with correlation, the fault vocabulary) and the simulator are family-wide ([testing](../../../lithos/11_testing/README.md) 11.4, 11.5); this section fixes what a level proves for firmware, how its results are carried and how the build uses them.
 
-### 28.2 Results are carries
+## 28.2 Results are carries
 
 - **Verdict.** Every test, scenario and step ends in the one verdict enum of the scenario core ([testing](../../../lithos/11_testing/README.md) 11.2): `pass`, `pass(noted)`, `fail(witness)`, `fail(model_fault)`, `fail(tool_defect)`, `inconclusive(uncertainty | mode | ambient)`, `incomplete(duration | needs_runs(n) | rate | unmodelled_access)`, `blocked(by(step) | locked(level) | unreachable | uncalibrated | as_found | programmed)`, with each measured value as an interval. `inconclusive(uncertainty)` is the three-valued `.inside` of 10.1: the measurement interval straddles the bound (a rig whose resolution is coarser than the expectation). `blocked` closes nothing. A failing verdict is the witness of `refuted` for the claim it serves.
 - **Deterministic or a defect.** Every random element is seeded from the kernel RNG, `seed: u64` is recorded in the result's request, and noise streams are keyed by stable name, so a failing run prints the one command that replays it; the verdict does not depend on worker count. A verdict that changes on identical `(inputs, seed, run, backend)` is `fail(tool_defect)`. There is no pass-on-retry, no `flaky` verdict and no quarantine file. A bench `retest(..)` of one serial is not a retry but a second signed measurement of the same unit: it is kept, the earlier failing result stays a witness, and past `policy { retests: n }` (2 by default) the next one is `T50211 retest_limit`. For one (release image, overlay, serial), a `requires: tests [..]` entry is met only when no kept result at that level is a failing verdict.
 - **Carried.** Each result is a `TestResult@2` carry (27.6), id `<requesting subject>.test.<test>.<level>.<backend>.<n>` with requesting subject `quartzite:<program>.<variant>` (CANON K1; no `#` keys), carrying `fidelity`, `models[]`, `omits`, `engine_hash`, `traces[]` and `compares[]` (CANON K8). Its request covers the release image hash `H_rel` and, for a step, the overlay hash `H_ovl` (28.4), the world hash, the seed and the backend; the engine is compared by `engine_hash` at ingestion (CANON K20). Freshness is computed, so a result for an older image is `stale`, never silently reused; a stale or missing result satisfies nothing. A `measured` result carries chain of custody (`operator`, `instruments`, `board_serial`, `tool_version`, `signed_by`); without it the result cannot be `measured` (`T50301 custody_missing`).
 - **Grades do not mix upward.** A `sim` result never satisfies a requirement for `twin`, neither satisfies `bench` (`T50202 level_not_satisfied`), and no result satisfies a `require` (27.4; `R26611 evidence_below_proved`, [regolith](../../../lithos/04_regolith/README.md) 4.9). A measured value outside the `simulated` interval but inside the proved `.wc` band is `T50207 twin_disagreement` (level `report`, recorded in the result's `disagreements`, a calibration hint); outside `.wc` it is `fail(model_fault)`.
 
-### 28.3 Host tests
+## 28.3 Host tests
 
 ```quartzite
 test thermo_times_out_on_hung_part runs [sim] {
@@ -84,7 +84,7 @@ test thermo_times_out_on_hung_part runs [sim] {
 - A test that is not run is a waiver: `test t skip assumed(because: "..", expires: "..") { }`, counted and listed (27.4); `skip` without the suffix is `T10101 skip_unwaived`. There is no quarantine file that excludes tests silently.
 - Line and branch percentages are printed and gate nothing; they say nothing about faults or timing, which is where firmware fails.
 
-### 28.4 The bring-up plan
+## 28.4 The bring-up plan
 
 ```quartzite
 test bringup for board {
@@ -112,7 +112,7 @@ test bringup for board {
 - **Release gate.** `variant release { requires: tests [bench(<step>, ..)] }` (27.2) is met only by a fresh passing bench `TestResult@2` per named step whose image is the `H_rel` of the variant being released and whose overlay is the `H_ovl` recomputed from the current bring-up plan; none, a `twin` result only, or a kept failing verdict is `T50202 level_not_satisfied`, and each result for the variant's subject with another pair is reported as `T50204 bench_image_mismatch` naming both pairs. The measured values (entry `hi`, budgets) enter the build from these results, so the profile's transcribed value stays the floor and the report prints both.
 - Bench: blink codes from `on_panic` carry the blink number, which the build report of that image maps to the site ID (23.2; a blink number is valid only with the report of the image that blinks it); the black box in the `retained` section survives reset; the reset cause is reported where the entry state preserves it.
 
-### 28.5 Coverage of obligations
+## 28.5 Coverage of obligations
 
 The compiler emits a `sim_obligations` carry per variant (27.6): the list of things a level above `proof` must exercise, each reported by the suite as `covered`, `waived` (a counted `assume(sim_obligation: <address>, because: "..", expires: "..")`, bound to one entry's address, never to the code) or `open`. An `open` entry in a release build is `T50501 sim_obligation_open`. The list is a compiler output, so a `[toolchain]` bump stales it like any compiler output.
 
@@ -127,7 +127,7 @@ The compiler emits a `sim_obligations` carry per variant (27.6): the list of thi
 
 **Capture and replay.** A `probe` capture produces `Trace@1` carries (id `<subject>.trace.<test>.<level>.<backend>.<cap>`, no `#` keys, with `clock_offset`; `captured_by` names the result that captured it; CANON K1, K8). `replay(trace) against image` may stand in for a bench test only open-loop (`T50801 replay_closed_loop`), after reproducing both pass and fail on an earlier image (`T50802 retire_unreproduced`), inside the covered box (`T50803 retire_uncovered`), with the replay engine pinned (`T50804 engine_unpinned_for_retire`). Such a stand-in is a `retire` row: a waiver with evidence, counted only against `policy { retire_waivers }`, conferring no grade, capping the transferred grade at `estimated` or its replayed source grade (CANON K5), leaving the term's debt summed (CANON K35), and expiring when the image hash `H_img`, a pinned `#fit`, the term's `term_hash` or the replay engine's `engine_hash` changes (CANON K10, K12). A trace with no `captured_by` result closes nothing. Traces spent by a fit cannot validate (`T50603 spent_data_leak`). The pattern is commaai opendbc safety replay and Klipper G-code regression tests.
 
-### 28.6 Why
+## 28.6 Why
 
 - **Why a bring-up plan inside a test framework.** The system-class bugs (bootloader leftovers, clock tree, pin tables, bus recovery, part reset) are first-power-on bugs where nothing works and the question is which layer. The compiler knows the layer order, so the failure message can say "the UART step failed; what this step added is PD2, PD3, USART1 clock, and the baud computation 115200 from 16MHz". The framework around the bring-up plan (28.1 to 28.3) exists because the plan answers "which layer is broken" and nothing else: it does not say whether the controller responds correctly to an input over time, or what it does when a part stops answering.
 - **Why levels by backend.** SIL, PIL and HIL are one axis in practice but close different terms: a host run cannot see quantization, a target run cannot see the wiring, a rig cannot see the real plant. Writing them as `level x backend` with a closure map per term (28.1) makes "what did this run actually retire" a computed answer instead of a test-plan claim, and `hil_debt` prices what is still left for the bench.

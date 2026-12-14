@@ -1,10 +1,10 @@
 Up: [11. Testing](README.md) | Prev: [11.11 The conformance suite](11_11_conformance_suite.md) | Next: [11.13 Simulator harness and licence isolation](11_13_harness_and_licence.md)
 
-## 11.12 Parity suites
+# 11.12 Parity suites
 
 A parity suite holds a lithos computation against a mature external tool on the same input (decision U-D27). lithos computes enclosures and the external tool computes a point, so parity is containment: the oracle's value lies inside the lithos `.wc` enclosure on 100 percent of the corpus, plus nominal agreement within the stated tolerance where the lithos result has a nominal. A containment miss is a lithos defect (reported as `fail(tool_defect(backend_disagreement))`, exit class 3) or a documented model fault of the oracle recorded beside the case, never averaged away. Every threshold below is a pass or fail gate, not a score. Where a closed form exists, the suite compares against it as well, because an approximate oracle (CETOL, Modelica, CoolProp) has tolerances of its own.
 
-### Pinning and the corpus
+## Pinning and the corpus
 
 Every oracle is pinned in `conformance/parity/engines.toml`, one table per engine:
 
@@ -21,7 +21,7 @@ A corpus case records the oracle and version that produced its expected value (`
 
 The versions below were current on 2026-11-08 and are the pins of edition 0.1 (decision L6-D7); a product specification that pins an older line keeps it until its corpus passes on the newer one ([cuprite 7.22](../../cuprite/7_22_decision_index.md) for KiCad, [fluorite 10](../../fluorite/FLUORITE_SPEC_part3.md) for CoolProp).
 
-### Oracle table
+## Oracle table
 
 | Product | Oracle (pinned version) | What is compared | Corpus | Gate |
 |---|---|---|---|---|

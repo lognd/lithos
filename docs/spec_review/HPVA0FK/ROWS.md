@@ -1,7 +1,7 @@
 # WP0 of slice 2: holes O1 to O8 and the sections the planner skipped
 Status: current
 
-Up: [slice 2 plan](../../notes/slice2_plan.md). Ticket ~HPVA0FK. Rows: N14-Q244 to N14-Q252, N14-L412, N14-L413
+Up: slice 2 plan. Ticket ~HPVA0FK. Rows: N14-Q244 to N14-Q252, N14-L412, N14-L413
 ([DECISIONS.md](../../spec/DECISIONS.md)).
 
 ## 1. What was read

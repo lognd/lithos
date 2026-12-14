@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.2 Number model](4_2_number_model.md) | Next: [4.4 The affine engine and the two bounds](4_4_affine_engine_and_two_bounds.md)
 
-## 4.3 Units, dimensions and the kind lattice
+# 4.3 Units, dimensions and the kind lattice
 
 `regolith::units` is the single unit table (CANON K22). Every front end, every importer and the carry reader tokenize unit literals with it; no product keeps a second table. The table is one data file, `crates/regolith/regolith-units/data/units.toml`, loaded once per kernel build; its header carries the provenance line `seeded_from: github.com/lognd/cadetta@<commit>` (the table was seeded from that unit kernel; lithos has no cadetta dependency). Products contribute kind and unit rows as fragments, `crates/regolith/regolith-units/data/fragments/<letter>.toml` (4.1); the merge refuses a duplicate symbol. A unit symbol not in the table is `R25313 unit_unknown`.
 

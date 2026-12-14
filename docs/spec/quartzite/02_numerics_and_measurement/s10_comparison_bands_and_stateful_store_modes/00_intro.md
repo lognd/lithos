@@ -1,2 +1,2 @@
-## 10. Comparison, bands, and stateful store modes
+# 10. Comparison, bands, and stateful store modes
 

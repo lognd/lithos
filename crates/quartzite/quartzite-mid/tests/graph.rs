@@ -1,4 +1,4 @@
-//! Stage 3, the context graph (package WP-M1; rows 86 to 89 of `docs/notes/slice2_plan.md`).
+//! Stage 3, the context graph (package WP-M1; rows 86 to 89 of the slice 2 plan).
 //!
 //! Every test builds its inputs through stages 0 to 2 of `quartzite-front` from the from-source case
 //! `e2e/blinky` (29.5.7): its fact files, its board carry and `examples/blinky/blinky/blinky.qz`, the last

@@ -1,6 +1,6 @@
 Up: [2. Boundaries](README.md) | Prev: [2. Boundaries](README.md) | Next: [2.2 Ownership table](2_2_ownership_table.md)
 
-## 2.1 The model in one page
+# 2.1 The model in one page
 
 **Three homes.** Every concept, routine or value has exactly one owner (the kernel or one product); a carry is not an owner but the form an owned fact takes when it crosses, so a fact can be both a product's and a carry. Ask the tests in this order.
 

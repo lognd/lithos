@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 0
+
 **Stage 0.** Layer: stage 0, the fact database (profile, board netlist, artifacts, routing, clocks, release gates). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

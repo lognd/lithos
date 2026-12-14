@@ -1,6 +1,6 @@
-## 17. Registers and register groups
+# 17. Registers and register groups
 
-### 17.1 Single registers
+## 17.1 Single registers
 
 A register is a packed layout with access annotations. A register row and a field row have one order in every product, the shared register row of lithos chapter 3 (decisions N14-L351, N14-Q196, GA-49): `[register] NAME [@ off]: Type access [= reset] <facts>;`, so a field is `TOV0: bool w1c` or `CLKSEL: ClkSel rw = .rc8m`, in the vendor's case (2.1), in the order of the vendor's register table (name, type, access, reset). A galena `regmap` field is the same row (17.2a, [galena 6.8](../../../galena/6_8_register_map.md)), so the map quartzite drives reads as the map galena declares. The facts after the reset value are not grammar words: the fact slot of a register, field, `region`, `addrspace`, `part` or `bus` row resolves each word in `std.facts@1` (name, argument types, admitting declaration kinds; 2.4, N14-Q186), and an unknown fact is `Q20318 fact_unknown` at name resolution, with the near-miss list of `R10212 keyword_near_miss`. The retired order `: T reset v ro` is a lithos 3.A row (fix-it):
 
@@ -17,7 +17,7 @@ register TIFR0 @ 0x35: Tifr0 { TOV0: bool w1c, OCF0A: bool w1c, OCF0B: bool w1c,
 - **Write-to-effect latency (classes N1 and N13).** A store takes effect when the hardware says, not at the store instruction. Where a later step depends on the effect (a `settle` or `requires(settle ..)` timer, a `lock` entry that masks a vector, clearing a flag before a handler returns, the first access after a clock enable), the lowering emits the register's `effect after` action: a read-back of the same register on a posted bus, `dsb; isb` after an NVIC mask write, or the reference manual's read-back after an `RCC` enable. An IP block on a bus the architecture marks `posted` whose registers declare no `effect after` is `Q07105 fact_effect_latency_missing: missing fact: effect latency of USART1 writes (apb1 is posted)`. A register `gated_by(c)` is reachable only through a handle whose clock typestate includes `c` (`Q33103 reg_gated_clock_not_held`), which covers a gate owned by another block (B17.6). Some latency hazards need a wrap, not a trailing barrier: the architecture profile may declare `effect around(sequence)` on a register (for Cortex-M7 erratum 440977, formerly 837070, present in r0p1 and fixed in r0p2, the published workaround brackets the `BASEPRI` write with `cpsid i` / `cpsie i`: [B] Arm SDEN-1068427 v11.0 (2024-05-28); the workaround in use: [A] FreeRTOS@2dfdfc4b), and the `lock` lowering of 21.1 is routed through the architecture profile's errata for the part's core revision, so the ceiling raise is effective before the first instruction of the body.
 - **Access widths (class N12).** A register declares the widths it accepts. A fixed-width register (`access { 32 }`) makes any other width `Q51302 reg_access_width_undeclared`. A data register whose widths differ in meaning (the STM32H7 SPI `TXDR`: 8, 16 and 32-bit accesses move 1, 2 or 4 frames) declares each, and stream lowering picks the widest the element type and alignment allow, printed in the report. A single width per register would refuse the packed access (B17.7).
 
-### 17.2 Groups
+## 17.2 Groups
 
 A **group** is a logical object whose fields are drawn from several registers of one peripheral, declared in the IP-block profile:
 
@@ -43,7 +43,7 @@ peripheral tca0: TCA_SINGLE @ 0x0A00 {
 - Groups own their fields: a direct write to a member register is `Q51101 reg_field_owned_by_group: CTRLA fields are owned by group tca0.config`.
 - Handles expose group fields as configuration methods, so most users never see the group.
 
-### 17.2a Registers from a galena `regmap` carry
+## 17.2a Registers from a galena `regmap` carry
 
 A soft peripheral, one implemented in an FPGA beside the MCU, has as its IP-block layer the `regmap` carry of the galena module that implements it (CANON K4 row `galena -> quartzite: regmap`, role v; CANON K8). The program imports it by name and names how it reaches it, `use galena:<design>[.<block>].regmap as <name> over <driver>;`, `<driver>` a bus driver of 12.3 on the link the board wires to the map. The carry's body is the IP-block schema of 17.1 and 17.2: its fields have access kinds and owners (`Q51102 reg_field_not_owned_by_handle`) and every operation of 17.1 applies, each as one transaction of `<driver>`: it returns `T!E`, takes a `within d` bound, and costs the driver's transaction bound in the RTA row of the context that writes it. A grouped write is one transaction. The driver never retries (galena 6.8). An import with no `over` states that the map sits on the program's own bus; no v0 profile has such a bus, so it is `Q07009 hardware_absent` naming the map (a soft core on the fabric bus is v0.5). In toolchain 0.1 the clause is checked and the transaction lowering is not shipped: `qz build` of a program with a `regmap` import is toolchain 0.2. The program never restates a fact of the carry: a program literal for a field's reset value, access kind, commit event or reset event is `Q07003 fact_duplicated_across_layers`.
 

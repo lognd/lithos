@@ -1,10 +1,10 @@
 Up: [galena index](README.md) | Prev: [6.1 Thesis](6_1_thesis.md) | Next: [6.3 Module, inst, state, protocols](6_3_module_inst_state_protocols.md)
 
-## 6.2 The type spine as galena sees it
+# 6.2 The type spine as galena sees it
 
 Galena uses the shared spine of chapter 3, section 3.5. Representation and domain carry most of the weight; dimension appears in clock frequencies, delays and debounce times (`100MHz`, `20ms`, `16cycles`, all owned by `regolith::units`) and, optionally, on fixed-point values (`sq<3,12, A>`).
 
-### Types
+## Types
 
 | Type | Meaning | Operators |
 |---|---|---|
@@ -38,7 +38,7 @@ Per-unit values. A family of signals that share a base (phase currents, bus volt
 
 Trigonometry and matrices are std modules, not functions or operators. Sine and cosine are the std module `std.sincos` (v0, a table lookup, [6.11](6_11_complete_program.md), 6.11.1.11), whose `model` states its error bound as the published constant `err`; a CORDIC impl of the same model is v0.5. `matvec` is a std module with `schedule: parallel | serial(macs: k)` and a declared `latency` and `ii` (pipes, v0.5, [6.6](6_6_pipes.md)); its schedule is checked against the step of the block that consumes it (Plant-solver lowering, [6.4](6_4_model_and_impl.md)).
 
-### Parameter domains
+## Parameter domains
 
 Every elaboration parameter used in a width or a count carries a finite domain, `where n in 1..=64`, and the module body is checked for every value in it: totally, by enumeration or by the interval engine, at definition time rather than at the instance that happens to hit the corner. A width-bearing parameter without a finite domain is `G20301 param_domain_unbounded`. A width expression that is not representable for some value in the domain is `G22105 width_for_param`, reported with that value. The zero-width corpus is a domain fact: `w: nat where w in 0..=64` includes 0, so the empty case is checked because the domain says it exists, and reductions over it name the empty result. `policy { elab_steps: n }` (std 1_000_000) bounds, per module, the number of bodies elaborated: the product of the sizes of its width-bearing parameter domains. A module whose product exceeds it is not enumerated; the interval engine checks its body once over the whole domain, and a body check that pass does not prove is `G20302 param_domain_unchecked`, naming the check's site and the widest parameter (the first written on a tie). The engine consumes no elaborations; one that runs out of the solver budget is still `unproved: timeout` (Parameter kinds).
 
@@ -56,7 +56,7 @@ module low_half#(w: pos where w in 1..=32)(x: i<w>, q: out i<w - 1>) on sys {
 }
 ```
 
-### Domains are types
+## Domains are types
 
 Every expression node has type `T at d`. The domain `d` is the join of the domains of all operands, all index and select expressions, and the path condition of the enclosing block. Domains form a flat lattice:
 
@@ -93,7 +93,7 @@ module ctl(go: bool at a, sel: u2 at b, q: out u8) on b {
 
 The error names the node and offers two fix-its: move the logic into domain `a`, or cross `go` with `ff_sync` or `pulse_sync` ([6.7](6_7_clocks_resets_crossings.md)).
 
-### No width inference
+## No width inference
 
 Operators widen so they never lose information; narrowing is a named call with its method.
 
@@ -154,14 +154,14 @@ Decimal literals are exact constants checked for fit at the typed boundary. A de
 | `.asserted()` | a foreign pin level | `bool` read at the owner's declared polarity |
 | `.rose()`, `.fell()` | `bool` | `bool`, true for one cycle on the edge (the only spelling, in logic and in properties; there is no free function `rose(a)`). The hidden previous-value register resets to the level at which the edge cannot be seen (`true` for `.rose()`, `false` for `.fell()`), so neither fires in the first cycle after reset |
 
-### Polarity, encoding, validity
+## Polarity, encoding, validity
 
 - Inside logic every signal is `bool` and `true` means asserted. Polarity is declared once, by its owner: the board (via `board_netlist`), the part fact layer (quartzite s17, the register access words; quartzite s16, profiles), or the module author on an exported port. Binding a board pin directly to a module port applies the owner's declared polarity implicitly (`tx: board.tx`, `out_a: board.pwm_a`, `ff_sync#(...)(board.fault, ...)`); `.asserted()` is needed only when an input pin is read inside an expression (`board.fault.asserted() and armed`), and takes no polarity argument because the owner is the only place it is declared. Assigning or binding to a foreign output pin always applies the owner's polarity, so there is no write-side method. The emitted SV name (`cs` versus `cs_n`) is derived and listed in the build report.
 - Encoded types have no literal constructor. `state syn: ecc<u32> = 0;` is `G22103 literal_into_encoding`; the value is `ecc.encode(0)`, a declared constant or `.reset_value()`. `gray<w>` admits only `.next()`, `.prev()`, its reset value and `gray.encode(x)`, so a register that only steps changes one bit per cycle by construction. A binary count enters `gray<w>` with `gray.encode(x)` and leaves it as a `u<w>` with `.decode()` (which a `gray_sync` reader needs, [6.7](6_7_clocks_resets_crossings.md)); `.as_bits()` gives the raw code as `bits<w>`, not the count.
 - `match` is exhaustive and its arms disjoint (`G40102 match_not_exhaustive`, `G40101 match_overlap`), checked by the solver (a solver that exceeds `policy { solver_steps: n }` is `unproved: timeout`, which only a counted waiver accepts); `dont_care` is a value whose choice the compiler may pick (not an SV `x`: the choice is checked); simulation runs each test at `policy { x_seeds }` independent seeded choices (default 2, 6.9) and compares the observables of those runs, and formal treats a `dont_care` as a free nondeterministic value, so a property that holds is true for every choice.
 - A `?T` from `.to(T, .check)`, a FIFO pop or a framing decoder cannot be read as `T` without `match` or `orelse` (or, for a pop, under a path condition that implies `valid`, [6.3](6_3_module_inst_state_protocols.md)).
 
-### Pins and constraints
+## Pins and constraints
 
 Galena has no syntax for a pin number, a bank or an IO standard on a port. It declares demands in its `Interface` carry (`Interface@1`, CANON K8), cuprite assigns pins and runs bank rules, and galena reads `pin_map` to emit constraints ([6.10](6_10_imports_and_exports.md)). Placement hints are relational, never physical: `buffer: .regional(near: board.osc)` ([6.7](6_7_clocks_resets_crossings.md)) names a signal and cuprite resolves the bank. An `Interface` field `x` is visible to the design as `<alias>.x`, `<alias>` being the name the design gives its `board_netlist` import (`board` in this chapter); a field's role (`clock`, `reset`, `data` or `heartbeat`, [6.10](6_10_imports_and_exports.md)) decides how galena may use it. The form that binds an `interface` field to a ball of the FPGA part belongs to cuprite (cuprite 7.6, 7.17). An `io_standard` demand that is illegal at its bank's VCCIO (LVCMOS33 on a 1.8 V bank) is refused in v0, twice over: by cuprite ERC row E11 as `C51102 io_standard_illegal` (the IO-standard half of E11 is v0 by decision N14-C104), and by the target kit before the flow runs as `G90105 constraint_unsupported` with note `bank_vccio` ([6.15](6_15_v0_cut_and_tiers.md), Bank IO standard; decision GA-38). The kit check does not depend on the cuprite row having run, and a bank whose VCCIO or legal-standard table it cannot read is refused, never passed. A bank whose VCCIO rail is fed through a mating port (a module whose carrier sets the bank voltage) is checked over the whole supply range that port declares ([6.15](6_15_v0_cut_and_tiers.md), Bank supplied by a carrier; decision GA-53). The other half of E11 (`C51101 bank_rule`: pins of one bank on differing VCCIO rails, and the gate-pin placement group) stays v0.5 (cuprite 7.21); a bank with VCCIO pins on more than one rail has no single VCCIO and is refused by the same kit check. How the open ECP5 flow treats the pin file it is given is the [6.15](6_15_v0_cut_and_tiers.md) paragraph Tool behaviour of the open ECP5 flow.
 

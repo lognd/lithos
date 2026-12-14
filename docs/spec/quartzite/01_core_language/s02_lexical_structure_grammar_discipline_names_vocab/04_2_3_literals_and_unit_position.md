@@ -1,4 +1,4 @@
-### 2.3 Literals and unit position
+# 2.3 Literals and unit position
 
 A unit name is read only in **unit position**: the suffix of a number, the inside of `[..]` after a number, the head of a quantity type (`Hz<u32>`, `[rad/s]<f32>`), a format spec (`{v:mV}`), and the right side of a `unit` declaration. Everywhere else `s`, `m`, `V`, `k` are identifiers. The lexer needs no unit table: it tokenizes `number + unit-chars` as one QUANTITY token; an unknown suffix is `R25313 unit_unknown` (lithos grammar.ebnf.md, CST check 10).
 

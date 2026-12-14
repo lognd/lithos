@@ -1,4 +1,4 @@
-### 39.5 Method grades of the proofs quartzite returns
+# 39.5 Method grades of the proofs quartzite returns
 
 Every `Proof@1` a quartzite build returns has the method grade of its closing step, carried as its `method` field beside `leaves` and the per-input field paths (CANON K8, decision N14-L59), per the one kernel definition (lithos 2.4.3, decision N14-L41): `proved` exactly when the step is exhaustive and sound over the row's leaves (a kernel function inline under U+T with outward rounding, a kernel-rechecked certificate, or an analysis total over the compiled design with a conformance case), `estimated` otherwise. The table names every proof quartzite returns; a proof absent from it has method grade `estimated`. The method grade is not the row's grade: the leaves the step reads (authored, typ-only or `twin`-retired terms, the premises of 39.1) grade the row through the grade function of lithos 2.4.3, so a `proved` method can still print `grade=assumed [premise; estimated: sourced]` (lithos 14.5.6, out_1).
 

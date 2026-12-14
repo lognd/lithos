@@ -1,3 +1,5 @@
+# 34.6 Cards (continued)
+
 **B34.15 -- margins without the hardware.** *(no mined commit; rule from 34.5; keywords: anti-alias in loop, margins on plant only, oscillat after adding filter.)*
 
 C: `// margins computed on plant * controller in a notebook; the board's RC filter and ADC are not in the model`

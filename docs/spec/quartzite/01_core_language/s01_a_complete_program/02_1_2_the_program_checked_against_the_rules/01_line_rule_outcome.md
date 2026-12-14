@@ -1,3 +1,5 @@
+# 1.2 The program, checked against the rules -- line by line
+
 | Line | Rule | Outcome |
 | --- | --- | --- |
 | `policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: check, waivers: 1 }` | 27.5, 16.2 | `waivers: 1` for the one counted waiver, `bandwidth: .dc` (27.4); every run line has a budget; every periodic deadline is its period, named here because std has no default deadline (`Q37209 decision_task_deadline_missing`, 20.1); `supervision.watchdog: required` met by the `supervise` root; `startup.reset_cause: must_read` met by `let cause`; `actuator.safe_state: required` needs `safe` on `led` and `buzzer` (board fact); the restart escalation rule (23.3) met by `restart(max: ..)`; the init-error rule (12.3) met by `on .init_error -> degrade`; the execution-time monitor exists (`budget_timer`), so an overrun always faults (27.5, 20.4); `startup.identity: check` decides `Q07216 decision_startup_identity_missing` (16.2) |

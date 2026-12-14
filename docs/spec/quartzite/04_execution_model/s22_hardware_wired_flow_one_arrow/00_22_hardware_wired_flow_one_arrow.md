@@ -1,10 +1,10 @@
-## 22. Hardware-wired flow: one arrow
+# 22. Hardware-wired flow: one arrow
 
-### 22.1 Why
+## 22.1 Why
 
 Peripherals talk to each other without the core: a timer update triggers an ADC conversion, the ADC end-of-conversion raises a DMA request, the DMA half-complete raises an event, an event wakes a task. C configures this with register writes across three peripherals; the bugs are the wrong mux value, a channel used by two generators, an edge expected as a level, an event that stops in sleep, software starts racing hardware triggers. There is one spelling for "when X happens, Y happens": the arrow.
 
-### 22.2 The arrow
+## 22.2 The arrow
 
 `A -> B [clauses];` is a typed flow statement. The **kind** is decided by the operand types; the **lowering** by the profile; the report prints what was allocated.
 
@@ -35,5 +35,5 @@ board.usart1.rxne -> on_rx(rx, rx_q) budget 2us;               // vector
 board.btn.falling -> btn_event every >= 10ms;                  // signal; a pin edge is rate-bounded (22.3)
 ```
 
-### 22.3 Rules
+## 22.3 Rules
 

@@ -5,7 +5,7 @@ Status: current
 The delegated decider (rows N14-L308..L342, N14-Q171..Q182, N14-C94..C103, N14-M222..M229, N14-H50,
 N14-H51, N14-F57) and the owner rows N14-L318, N14-L343..L345 changed normative text in
 [DECISIONS.md](../../spec/DECISIONS.md). `conformance/` was not edited. Each row below is work for the
-corpus owner. Questions: [open_questions.md](../../notes/open_questions.md). No case was run; no
+corpus owner. Questions: open_questions.md. No case was run; no
 compiler exists.
 
 ## New codes (need a case directory; `conformance_lint` reports each as missing until then)

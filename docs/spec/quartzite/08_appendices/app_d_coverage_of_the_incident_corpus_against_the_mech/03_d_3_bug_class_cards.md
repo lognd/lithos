@@ -1,4 +1,4 @@
-### D.3 Bug-class cards of the conformance suite
+# D.3 Bug-class cards of the conformance suite
 
 Up: [08 Appendices](../README.md). Prev: [D.2 Mined classes](02_d_2_mined_classes_from_the_evidence_pass.md). Next: [Appendix E](../app_e_assumptions_and_their_disposition.md).
 

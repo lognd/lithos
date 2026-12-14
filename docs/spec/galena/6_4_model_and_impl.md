@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.3 Module, inst, state, protocols](6_3_module_inst_state_protocols.md) | Next: [6.5 Protocols, waves and properties](6_5_protocols_waves_properties.md)
 
-## 6.4 Model and impl
+# 6.4 Model and impl
 
 A module may state what it does before how. The `model` is the spec-bearing unit of the shared `refines` form (chapter 3, 3.6, Refinement; CANON K34); the `impl` (implementation) is the hardware; the `map` names how impl state is observed as model state. Only the impl is synthesized; the model is never emitted.
 
@@ -35,7 +35,7 @@ module m#(..)(ports) on d [side controller | plant] {
 
 **When a model is required.** Std policy requires a model on every module that exports a regmap or a proto port on the design top, or publishes a carry (`device_model`, `regmap`, `bus_proto`), the places where someone outside the design reads its behaviour; internal `Stream` ports (`uart_tx`, `mac`, `std.fifo`) are not exports; a module there without one is `G70103 model_required`. Elsewhere a module may be impl-only: leaf datapaths stay model-free, and an impl-only unit that a policy names grades `unspecified`, which a release refuses (`R26306 unspecified_at_release`). A model that exists but says nothing is visible: the build report Refinement section lists, per module, every exported `rw` or `wo` field and every pin-bound output that no action guard, action effect or invariant reads or writes, as `model_silent_on: <name>` (std policy level `report`; a release policy may raise it).
 
-### Tolerance refinement
+## Tolerance refinement
 
 The Relation row above is the default: `refines`, exact, existential on mapped observables. Two forms from the closed relation registry (CANON K34) relate a fixed-point implementation to a model it cannot match bit for bit:
 
@@ -56,7 +56,7 @@ impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 
 Tiers: `within(<eps ident>)` graded `estimated` is v0; a k-induction proof of an eps over switched steps is v0.5 ([6.15](6_15_v0_cut_and_tiers.md)).
 
-### Vendor IP and wrapped SystemVerilog
+## Vendor IP and wrapped SystemVerilog
 
 IP is a model plus impls. A std module ships its model and a galena impl; an instance may select a vendor impl, which is a counted assumption (fact word `vendor_impl`) with the same waiver machinery as a `crossing module` ([6.7](6_7_clocks_resets_crossings.md)). A vendor impl has two spellings (decision Q613): a bare name, `impl <cell>`, selects a cell registered in the target kit's cell list and versioned with the kit; a string, `impl vendor "<sv module>"`, names a SystemVerilog module among the package's own sources. The bare name is resolved only against the target kit, the string only against the package sources; one that resolves to nothing is `R20201 name_unresolved`.
 
@@ -101,7 +101,7 @@ The same module without its `model { .. }` block also compiles, prints `wrapped 
 
 **No synthesis from a model.** Galena is RTL only: a model is never synthesized, and there is no high-level-synthesis schedule (`impl derived schedule(ii, latency) of model`) at any tier (decision Q11). The one generator that writes an impl is the plant-solver lowering below, and it lowers a regolith discrete plant, not a galena `model`.
 
-### Plant-solver lowering
+## Plant-solver lowering
 
 **Position.** A plant solver is a fabric lowering of a regolith discrete plant, not synthesis from a galena `model`. Regolith owns discretisation and range analysis; galena owns a fixed-point `impl` whose relation to the regolith dynamics is `encloses within(eps)`. Galena authors no plant number. The lowering (`lower plant`, `num: auto`) is v1; the `profile test_rig` that may contain a rig plant is v0.5 with a hand-authored plant (CANON K26; [6.9](6_9_build_report_and_ledger.md), [6.15](6_15_v0_cut_and_tiers.md)).
 

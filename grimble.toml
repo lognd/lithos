@@ -41,4 +41,4 @@ lock = "grimble.packs.lock"
 
 [log]
 # The logging layer modules; every other file logs through them (LOG001).
-modules = ["tools/_log.py", "COMMS/_log.sh"]
+modules = ["tools/_log.py"]

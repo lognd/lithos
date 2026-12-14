@@ -1,4 +1,4 @@
-### 41.0 Tier placement and the gate
+# 41.0 Tier placement and the gate
 
 | Tier | Content |
 | --- | --- |

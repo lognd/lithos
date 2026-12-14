@@ -1,2 +1,2 @@
-## 3. Basic types: `void`, `noreturn`, integers
+# 3. Basic types: `void`, `noreturn`, integers
 

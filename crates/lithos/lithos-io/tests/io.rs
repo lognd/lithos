@@ -1,5 +1,5 @@
 //! IC-IO `Writer::write_artifact` (lithos 10.1 One writer and Outcomes without a code; decisions
-//! N14-L427, N14-L428; U-D3): rows 51, 104, 105 of `docs/notes/slice3_plan.md` section 7. Every test
+//! N14-L427, N14-L428; U-D3): rows 51, 104, 105 of the slice 3 plan section 7. Every test
 //! writes under its own scratch workspace in `CARGO_TARGET_TMPDIR`.
 
 use std::fs;

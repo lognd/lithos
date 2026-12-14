@@ -1,6 +1,6 @@
 Up: [3. One syntax](README.md) | Prev: [3.1 Principles](3_1_principles.md) | Next: [3.3 Shared declaration grammar](3_3_declaration_grammar.md)
 
-## 3.2 Shared lexical grammar
+# 3.2 Shared lexical grammar
 
 On a first reading, the rows a beginner needs are comments, identifiers, the global words, decimal and quantity literals, time and temperature units, strings, semicolons and directives; the clause words, pattern literals, pressure kinds, the arithmetic family, precedence groups, postfix bit slices and wave literals can wait. The productions behind this table are collected in [grammar.ebnf.md](grammar.ebnf.md).
 
@@ -32,7 +32,7 @@ On a first reading, the rows a beginner needs are comments, identifiers, the glo
 
 `lithos fmt` canonical layout: four-space indent, `key: value,` records with a trailing comma when multi-line and none on one line, no hand alignment, uppercase hex, decimals of five or more integer digits grouped by three, one blank line between top-level items, no `;` after a `}` that closes a declaration body (decision U-D67), retired spellings rewritten to their replacement (3.A). `fmt` is a function of the CST alone: it changes trivia, applies the token-level canonical forms listed here (terminators, trailing commas, hex case, digit groups, redundant parentheses, simple-unit brackets, prefix for exponent, `source` without parentheses, `require` clause order) and the retired-spelling fix-its that need no type; a rewrite that needs a type (a `degC` literal in a delta slot) is a compiler fix-it, never applied by `fmt`; `lithos fmt --check` on a file that differs exits with class 1 ([lithos 10](../10_tools/README.md)). The lossless invariant `print(parse(lex(b))) == b` holds for every input ([lithos 4](../04_regolith/README.md)).
 
-### 3.2.1 Comments and documentation
+## 3.2.1 Comments and documentation
 
 | Form | Meaning | Rule |
 |---|---|---|
@@ -58,7 +58,7 @@ shared batt_mv: mV<u16> +/- auto = 0mV;
 
 The forms in the last line are defined later: `shared` is cross-context storage (3.3, Binding); `mV<u16>` is a millivolt quantity stored in 16 bits (3.4, Spellings); `+/- auto` is a bound the compiler computes and prints (3.4, Spellings).
 
-### 3.2.2 Directives
+## 3.2.2 Directives
 
 A directive is `#[name]` or `#[name(args)]` on the next item, `#![name(args)]` on the enclosing scope. Each directive declares its legal targets; one on any other target, or an unknown name, is an error. A directive that changes what can be proved (a lint waiver, a variant gate, a placement that alters timing) is counted and reported in the build report and the ledger.
 

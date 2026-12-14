@@ -1,4 +1,4 @@
-### 41.8 Raw memory, user memory, intrusive links, work items
+# 41.8 Raw memory, user memory, intrusive links, work items
 
 - **Raw.** `raw<T> at space` is a pointer with provenance from a named region; arithmetic must be proved in-region or is `try p.offset(n) -> raw<T>!OutOfRegion`; a dereference needs proved alignment and initialization or an `unsafe { }` block (counted); an integer becomes a pointer only through `region.at(addr)` (`Q29202 provenance_from_integer` otherwise); there is no null, only `?raw<T>`. `raw` is also the honest spelling of today's `unsafe mmio` aliasing.
 - **User memory.** `user` is an address space (24.1); `User<[]u8>` cannot be dereferenced, only `copy_from` and `copy_to` (a named cross-space copy returning `void!Fault`, effect `user_access` and so `sleeps`), refused inside `lock` by the existing `Q34007 effect_sleeps_in_lock`.

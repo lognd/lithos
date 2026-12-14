@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 3 rows
+
 **Stage 3.** Layer: stage 3, the context graph (contexts, ports, modes, timing, routing and DMA ownership, clocks, locks, supervision, response-time analysis). Columns and card letters: [00_intro_and_rules.md](../00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

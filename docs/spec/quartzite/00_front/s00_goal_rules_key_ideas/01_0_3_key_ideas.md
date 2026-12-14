@@ -1,4 +1,6 @@
-### 0.3 Key ideas
+# 0.3-0.5 Key ideas, the feel, implementation tiers
+
+## 0.3 Key ideas
 
 Up: [00_front](../README.md) | Prev: [0.1 Goal, 0.2 Rules](00_0_goal_rules_key_ideas.md) | Next: [1. A complete program](../../01_core_language/s01_a_complete_program/00_intro.md)
 
@@ -24,11 +26,11 @@ The rules above are instances of a small number of mechanisms. This list is the 
 - **Context = parameters + schedule + budget.** A `task` or `inside interrupt` fn body plus a `run` line or vector arrow is a context; its resources, ceilings, period, deadline, budget and fault policy are all on that one line, and its liveness is its leaf under the supervision root (20, 21.4).
 - **Unit position.** A unit name is read only in five places: a literal suffix, a `[unit]` bracket, a quantity type head, a format spec, a `unit` declaration. Everywhere else `s`, `m`, `V` are identifiers (2.3).
 
-### 0.4 The feel
+## 0.4 The feel
 
 The target reader is a C firmware engineer. Spellings are chosen so that the *correct* program is as short as the C they would have written and the *incorrect* program does not parse or does not type. The mechanism is always the same: the information C keeps in a comment or a name (`timeout_ms`, `nRESET`, `adc_raw`, `/* must be called with interrupts off */`, `/* CPOL=0 CPHA=1 */`, `/* tuned at 100 Hz */`) becomes a type, and the type is inferred wherever a profile or an operand already carries it.
 
-### 0.5 Implementation tiers
+## 0.5 Implementation tiers
 
 The spec is larger than one implementation reaches at once. A tier names what a conforming compiler implements. The product tier is the manifest key `[quartzite] version = "0" | "0.5" | "1"`, written `v0`, `v0.5` and `v1` in prose; one compiler implements one tier per toolchain release, and the key only refuses a mismatch (decision Q115). A construct outside the implemented tier is refused at the first stage that meets it, never miscompiled: `Q10001 tier_construct_not_in_tier` (syntax), `Q20001 tier_type_feature_not_in_tier` (types), `Q30001 tier_context_feature_not_in_tier` (context graph) or `Q40001 tier_obligation_not_in_tier` (an obligation the tier cannot discharge; a program that needs a v0.5 refinement under the AVR subset gets `Q40001 tier_obligation_not_in_tier` at the failing obligation, not `Q45301 divisor_may_be_zero` or `R25001 narrowing_without_mode`), in the wording `<construct> (<section>) is not in tier <this>; added in <tier>`. The tier promise is: **a tier changes what is accepted and which scheduling model the report names; it never changes the value semantics of an accepted program, and a check an accepted program passed under a lower tier still passes under a higher one.** A tier also never changes the meaning or the report of a program that does not use what it adds.
 

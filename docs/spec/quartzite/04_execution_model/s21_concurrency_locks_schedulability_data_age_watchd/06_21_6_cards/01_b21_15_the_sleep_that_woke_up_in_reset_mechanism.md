@@ -1,3 +1,5 @@
+# 21.6 Cards (continued)
+
 **B21.15 -- the sleep that woke up in reset.** *(mechanism card. That a wake from Standby is a reset is a datasheet fact per part, read from the profile's sleep table: [B] ST RM0090 (STM32F405/407 reference manual), Table 30 "Standby mode entry and exit", wakeup latency "Reset phase", and "All registers are reset after wakeup from Standby except for PWR_CR".)*
 
 C: `HAL_PWR_EnterSTANDBYMode(); after_wake();   // never runs: wake from standby is a reset`

@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.8 Register map and memory map](6_8_register_map.md) | Next: [6.10 Imports and exports](6_10_imports_and_exports.md)
 
-## 6.9 Build report and ledger
+# 6.9 Build report and ledger
 
 The `budget { }` block is source; the toolchain's outputs are claims checked against it.
 
@@ -95,7 +95,7 @@ uart.link -> echo_q: fifo#(depth: 64)      7    24       3   11   +1.9ns  dist  
 
 `lithos why p.out_a at 14cycles` prints the causal slice behind an observed value (each operand's value at that edge, the write that set it, the model action the cycle realised); `lithos why slow sys` joins an `impl_result` path report to the source map and offers the stage or register fix. `lithos identify` (a v0 verb) fits the target kit's depth-to-slack estimator to locked `impl_result` carries through the `feldspar-stats` producer (decision Q38: approved for v0) and writes a `slack_estimator_fit` carry, subject `galena:kit.<family>@<version>.slack_estimator_fit`, whose ledger generation counts the fits (no `#` key, CANON K1); it widens estimates and never tightens a measured bound.
 
-### Tests
+## Tests
 
 Galena binds the family `test` form (lithos chapter 11, 11.2): `drive port: seq(..)` or `drive face: wave`, `expect name: obs == v within d [at <domain>]` (`d` a duration such as `2cycles`), `expect name: face.wave matches w`, `expect name: transfers(face) == seq(..) within d`, `expect name: eventually (P) within d [at <domain>] [after ev]`, `expect name: count(ev) in a..=b [within d]`, `expect name: P after d` (P at every edge from `d` after time 0 to the end of the run), and the fault classes `glitch`, `stuck`, `bit_flip`, `metastable`, `reset_skew`, `clock_stop` from the registry (lithos chapter 11, 11.4).
 
@@ -131,7 +131,7 @@ A test expectation may observe two domains (for example `within (4cycles at io) 
 
 Observation is `test`, `why`, `.view` and a waveform: `lithos test <t> --dump fst` writes the waveform of any simulation run (`sim`, `twin(model)`, `twin(impl)`) to the store as a blob named in the run record, with signal names from the source map, readable in any FST viewer. A release build contains no logic-analyser core or live probe. Probe taps are rig logic, legal only under `profile test_rig` or `profile debug` (Build profiles, below); a sample buffer read over `std.uart` for bring-up (`std.probe` under `profile debug`) is v0.5 (6.15).
 
-### Backend semantic profile
+## Backend semantic profile
 
 Every galena run records a `LoweringManifest@1` (CANON K8; fields include `profile`, `engine_hash`) with its invariant and variant facts; galena supplies the fabric fields. For the `galena` evaluator the profile is (the same facts the Verilator oracle is run under, so the parity comparison is like for like):
 
@@ -141,7 +141,7 @@ Every galena run records a `LoweringManifest@1` (CANON K8; fields include `profi
 - The refinement monitor checks the relation of 6.4 against no other result, so a galena run writes no `compares[]` entry (CANON K8); its miss is `G70101 refines_counterexample` (Tests, above).
 - Cosim with the regolith or quartzite master (its master tick, lithos 11.5): a TLM-style quantum is recorded as a `delay` term bound (the TLM-2.0 global quantum, [B] IEEE 1666-2011 SystemC, `tlm_global_quantum`). `within(eps)` across a resampler is refused, `T50406 within_across_resampler` (6.4).
 
-### Levels, backends and the fidelity ladder
+## Levels, backends and the fidelity ladder
 
 | level | backend | What runs | Closes (CANON K12) or evidences | Cannot close |
 |---|---|---|---|---|

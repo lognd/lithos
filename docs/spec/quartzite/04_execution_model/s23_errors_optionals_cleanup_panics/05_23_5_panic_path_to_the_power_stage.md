@@ -1,4 +1,4 @@
-### 23.5 Panic path to the power stage (CANON K37)
+# 23.5 Panic path to the power stage (CANON K37)
 
 Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `require hard_fault: off(<bridge>, ..) within t_bridge_off_max` over every bridge, and row 2 `require heartbeat: beats(board.<net>, interval: <= t, hold_off: >= t)` when row 2 is due (the row forms are cuprite 7.3a) (CANON K37). This section states the quartzite side of both; the rows, their bounds and the cases are CANON K37 and are not restated here.
 

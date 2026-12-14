@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.7 Producers](11_7_producers.md) | Next: [11.9 Decisions applied](11_9_decisions_applied.md)
 
-## 11.8 CLI surface
+# 11.8 CLI surface
 
 Per-language compilers decide their own compiler-level tests (`expects` fixtures, doc examples) and run their `sim` tests, returning records; `lithos` is the join and the only writer of result carries ([lithos 10.1](../10_tools/10_1_lithos_cli.md)). The Tier column is the CLI verb tier ([lithos 1.4](../01_overview/1_4_tiers.md); [lithos 10.1](../10_tools/10_1_lithos_cli.md)): core (v0), evidence (v0.5, shipping in toolchain 0.2; `test --level sim` and `identify` are pulled into v0), analysis (later).
 

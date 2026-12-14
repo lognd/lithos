@@ -1,10 +1,10 @@
-## 36. The engineering kernel (regolith)
+# 36. The engineering kernel (regolith)
 
 Up: [07_systems_and_kernel](../README.md). Prev: [35](../s35_the_architecture_model_claims_over_the_context_g.md). Next: [36.6 cards](01_36_6_cards.md).
 
 This section is quartzite's view of regolith: which kernel parts quartzite uses and for what. It defines nothing about the kernel itself; the normative kernel is [the regolith chapter](../../../lithos/04_regolith/README.md) and the shared rule registry [CANON](../../../lithos/registry/CANON.md). Where this section and those disagree, they win.
 
-### 36.1 One kernel, many products
+## 36.1 One kernel, many products
 
 Quartzite and the other lithos languages (galena, cuprite, hematite, fluorite) all need quantities with units, tolerances, intervals and affine forms, time vocabulary, log units, structured values and a claim/obligation/evidence spine. That logic exists once, in regolith: exact magnitudes, outward intervals with exact ends, `Band` affine forms, log views, corners, windows and value sources all live in the kernel (the unit table is `regolith::units`, CANON K22), and quartzite carries no units or affine code of its own. Quartzite's sections 7, 11, 14, 16.4 and 34 are *uses* of kernel types; the language adds only the typing rules that bind them to programs.
 
@@ -12,7 +12,7 @@ Quartzite and the other lithos languages (galena, cuprite, hematite, fluorite) a
 - **What regolith owns.** The shared arithmetic, the pinned numeric profile, the carry format (`.lart` files under `derived/`, hashed per CANON K8, locked in `lithos.lock` per K21), the obligation spine and the ledger join that `lithos check` runs, the shared lexer and literal grammar, the diagnostic registry, the scenario core (the shared `test` grammar) and the RNG.
 - **What sits beside quartzite, never inside it.** The producer packs (`feldspar-*`: fits, operating points, eigenvalue and Riccati solves, heuristic symbolic search, FEA) and the simulator (lithos-sim, 36.8) are separate processes; no product crate links another product, a producer or the simulator. Electrical nets are read from the `board_netlist` carry that cuprite owns (section 16). There is no symbolic engine product: the total symbolic toolbox is the regolith `sym` crate (36.7).
 
-### 36.2 Layers
+## 36.2 Layers
 
 Each row is one regolith crate (or a group); the last column is what quartzite does with it.
 
@@ -37,15 +37,15 @@ Each row is one regolith crate (or a group); the last column is what quartzite d
 
 A registered quartzite code is itself an obligation: a closed-form check proves it at compile time and its result is a row in the same ledger as a `require`; whether a code can be waived is the registry's waivable flag, and a waived code is a counted waiver. Nothing new is designed for the language's proof plumbing.
 
-### 36.3 Why `network` serves three languages
+## 36.3 Why `network` serves three languages
 
 Electrical nets (cuprite's `board_netlist`, which quartzite reads), lumped hydraulic circuits (fluorite: resistance, compliance, inertance) and lumped thermal networks (fluorite: thermal resistance and capacitance, heat budgets) are the same linear equations with different kinds. One MNA solver with kind-typed nodes serves all of them, and the kind lattice refuses connecting an electrical node to a thermal one at stage 2. Ownership (CANON K61, K62, K70): **fluorite** owns lumped thermal networks (`network<Thermal>`) and heat budgets, because convection makes fluid and thermal inseparable; hematite owns solids, materials and geometry-derived conductances and exports them as `Conductances@1` carries; cuprite emits `thermal_load` and its thermal rows under an authored ambient contract, and fluorite proves them (`Proof@1`; refutation `C53904 thermal_intent_refuted`, absence `C53905 thermal_intent_unproved`). Quartzite owns no thermal network: a program that needs a junction or board temperature bound reads it as an assumption or a proved contract, never by solving one. Cross-domain coupling is an assume-guarantee contract, never iteration between languages: the ledger join never iterates to a fixed point, and a carry cycle is `R26205 carry_cycle` (K36).
 
-### 36.4 The extensibility contract
+## 36.4 The extensibility contract
 
 A product adds exactly three things and touches no kernel code: **kinds and units** (table rows registered at kernel build time), a **front end** that registers its keywords and body grammars with the shared `syntax` crate and lowers its syntax to claims in kernel vocabulary, and **solver packs**: producers (out-of-process binaries under the producer protocol: a canonical request, a cleared environment, records out, a double-run determinism gate) and checkers (kernel functions that re-prove a producer's result on every build). Quartzite's profile constraint searches (baud, PLL, bit timing, sampling time) run inline when the kernel states the objective and a total tie-break and the space is bounded; their results are printed in the build report and are not stored in a carry. Any other search is a producer. `qz profile conform` is a producer of `measured`-posture evidence; an FEA solver (`feldspar-fe`) and a SPICE-class operating-point solver (`feldspar-net`) are producers of other products, whose results quartzite reads only as carries. The two places where a second copy silently diverges, the literal grammar and the number model, are the two things the kernel owns outright.
 
-### 36.5 Order of work (quartzite's view)
+## 36.5 Order of work (quartzite's view)
 
 1. The kernel base, in dependency order: `num`, then `units`, then `uncertain`; `hash` and `carry`; `syntax`, then `tir`; `profile` and `checkers`. The one interval and range literal syntax is ranges only, `a..=b` (closed) and `a..b` (half-open), for integer ranges and quantity intervals alike; `[a, b]` is a vector or matrix literal (14) and never an interval (`R10317 bracket_as_interval`; CANON K15).
 2. `obligation` (the claim IR, the ledger join, staleness and re-derivation), which every product's stage 2 and `lithos check` share.

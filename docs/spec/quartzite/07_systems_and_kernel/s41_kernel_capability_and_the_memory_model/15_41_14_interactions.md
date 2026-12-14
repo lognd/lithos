@@ -1,4 +1,4 @@
-### 41.14 Interactions
+# 41.14 Interactions
 
 - **Units and quantities (7).** None, except that a `lockfree` integer or pointer is a plain-bit scalar (no quantity or interval refinement survives a marked load: the value is a copy, refined only after the load, as for any `shared` value outside its lock, `Q44101 shared_refinement_outside_lock`).
 - **Shared state and timing (21).** `lockfree` is a `shared` qualifier: its ceiling is still computed (a marked access of an RMW wider than the single-instruction width is a masked region at it and enters `B_i` like an `atomic` body); the new class rows enter the same RTA; `deferred` and `thread` contexts add rows or are `best_effort`; `hold` in the kernel profile is not a ceiling and so is not in `B_i` (its inversion is the mutex's priority inheritance, outside 21.3, counted as `best_effort`).

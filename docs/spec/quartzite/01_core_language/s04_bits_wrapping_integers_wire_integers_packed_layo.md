@@ -1,6 +1,6 @@
-## 4. Bits, wrapping integers, wire integers, packed layouts
+# 4. Bits, wrapping integers, wire integers, packed layouts
 
-### 4.1 Rules
+## 4.1 Rules
 
 - **Bit access** on any `uN` or packed layout: `x[7:4]` is a `u4` field, `x[3]` is a `bool`, `hi ++ lo` concatenates (widths add), `x.set(k)`, `x.clear(k)`, and a field update is `x with { k: v }` (15.4). There is no layout method `x.set_bits(k: v)`: writing it is `Q20304 spelling_set_bits_update`, fix-it `x = x with { k: v }`. The `[hi:lo]` form (inclusive, Verilog order) is legal only on `uN` and packed layouts; `[a..b]` ranges are legal only on aggregates (section 14); each is `Q25707 slice_notation_wrong` on the other, naming the fix.
 - **`wrapping uN`** is a bit vector mod 2^N: `+ - *`, bitwise, rotates, `== !=`. No `< >` and no division: an order comparison is `R25214 wrap_ordered` and a division is `Q25215 wrapping_division`, because a wrapping value has no order. `.to_int()`, `.sext(from: k)`, `a.dist(b)`; ordering is the word operators `before`/`after` of section 13.
@@ -10,7 +10,7 @@
 - **Byte layouts**: `layout Name: be { field: raw [as value] [encode(..)] [where cond] [verify fn(bytes)], ... }`; `match tag { v => L }` variants; `rest(n)`; no recursion. Inside `where` and views, fields are native validated values; fields declared as wire types stay wire. Checksum functions receive `bytes`. `try buf.parse(L)` produces a type the rest of the program uses directly.
 - Record update on any layout or record value: `c with { f: v }` (section 15.4).
 
-### 4.2 Cards
+## 4.2 Cards
 
 **B4.1 -- host order on the wire.** [A] RIOT-OS/RIOT@97da2305, apache/nuttx@bd3d26cc, lwip@47756a8f, zephyr@ff7de521, lufa@b8fd4dd5, and 40 more rows. [I-11]
 

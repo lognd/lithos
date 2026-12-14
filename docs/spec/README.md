@@ -1,8 +1,10 @@
-# lithos handoff
+# lithos specification
 
-Status: ratified specification, edition 0.1, with shared rules CANON v22. No implementation exists yet. This directory is the complete material for planning and implementing the lithos toolchain: every cross-reference points inside it, every decision is made and recorded in [DECISIONS.md](DECISIONS.md), and scope that v0 does not build is cut into named tiers rather than left open.
+Status: current
 
-What exists today: No toolchain has been released: there is nothing to install, the repository's kernel crates hold code but no product verb exists, and no command in this specification can be run yet. Planned hosts are Linux and macOS, and Windows for build, flash and simulation without bit identity; three MCU parts and two kit boards are to ship with first-party facets, and part generators start others from vendor files the user supplies; the FPGA flow is Lattice ECP5 kits only; there is no soft CPU before v1 ([lithos 1.7, What exists today](lithos/01_overview/1_7_starting_a_new_design.md)).
+Ratified specification, edition 0.1, with shared rules CANON v22. The implementation is partial (see the next paragraph). This directory is the complete material for planning and implementing the lithos toolchain: every cross-reference points inside it, every decision is made and recorded in [DECISIONS.md](DECISIONS.md), and scope that v0 does not build is cut into named tiers rather than left open.
+
+What exists today: No toolchain has been released: there is nothing to install, from this repository `qz check` and `qz build` run on `examples/blinky` for a subset of quartzite, and no other command in this specification runs yet. Planned hosts are Linux and macOS, and Windows for build, flash and simulation without bit identity; three MCU parts and two kit boards are to ship with first-party facets, and part generators start others from vendor files the user supplies; the FPGA flow is Lattice ECP5 kits only; there is no soft CPU before v1 ([lithos 1.7, What exists today](lithos/01_overview/1_7_starting_a_new_design.md)).
 
 ## What lithos is
 
@@ -122,15 +124,15 @@ Each product has one cards file: [quartzite/cards/CARDS.md](quartzite/cards/CARD
 - **Rationale card** (bug class): title; evidence line (`[A] owner/repo@commit (date: subject)` or a datasheet locator); the naive design; the lithos form that is refused with `<code> <slug>`; the correct form; one sentence of why.
 - **Conformance case**: the directory `conformance/<dir>/<code>_<slug>/` with `refuse/` (a minimal workspace the verb must refuse with exactly that diagnostic), `accept/` (the same workspace with the one fix applied), `expect.toml` (schema 1: code, slug, emitter stage, the expected span and message substrings, allowed other codes) and `card.md`. Every registered code has a case directory and the registry build fails otherwise. A case is `full` (sources, stanza, card) or a `stub` generated from the code's registry row; the cards files hold the stanzas of the `full` cases (`tools/conformance_lint.py` prints the current counts), every other code starts as a stub that the task implementing the check converts to `full`, and a toolchain release lists its remaining stubs as `uncased` (lithos 11.11, Coverage of the registry). The format, directory rules and coverage rules are [lithos 11.11](lithos/11_testing/11_11_conformance_suite.md); parity suites against reference tools are [lithos 11.12](lithos/11_testing/11_12_parity_suites.md).
 
-## Licence
+## License
 
 - Software, every crate, the conformance fixtures and the card test cases: MIT. The std packages and all first-party code that lands in a user image (runtime, startup, helpers, law source): MIT-0.
 - This specification text and the cards: CC BY 4.0.
-- Everything linked or copied into what ships is MIT-compatible with no added obligation (MIT, MIT OR x, MIT-0, 0BSD, Unlicense). Generated output (C, HDL, runtime snippets) carries no licence condition: lithos claims nothing over it, and what lithos copies into it is MIT-0. No toolchain library (C library, `libgcc`) is linked into a firmware image; the build checks it. External tools are installed by the user and never bundled.
+- Everything linked or copied into what ships is MIT-compatible with no added obligation (MIT, MIT OR x, MIT-0, 0BSD, Unlicense). Generated output (C, HDL, runtime snippets) carries no license condition: lithos claims nothing over it, and what lithos copies into it is MIT-0. No toolchain library (C library, `libgcc`) is linked into a firmware image; the build checks it. External tools are installed by the user and never bundled.
 - GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace), which is never linked into or published with MIT code.
 - Copyright holder line: `Copyright (c) 2026 Logan Dapp`.
 
-The licence texts, the per-artifact table and the GPL isolation mechanics are [lithos 14.7](lithos/14_implementation_plan/14_7_licensing_and_docs.md) (decisions [DR-1.1](DECISIONS.md#dr-1-1), [Q815](DECISIONS.md#q815), [U-D5](DECISIONS.md#u-d5)).
+The license texts, the per-artifact table and the GPL isolation mechanics are [lithos 14.7](lithos/14_implementation_plan/14_7_licensing_and_docs.md) (decisions [DR-1.1](DECISIONS.md#dr-1-1), [Q815](DECISIONS.md#q815), [U-D5](DECISIONS.md#u-d5)).
 
 ## Implementation plan
 

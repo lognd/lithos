@@ -1,4 +1,4 @@
-### 15.1 Effects and contexts
+# 15.1 Effects and contexts
 
 - Effects are inferred bottom-up over the acyclic call graph: `waits spins traps allocs sleeps fpu softfloat mmio stateful`, plus `syncs` on SIMT backends. `spins` means the body contains a loop with no C6 trip bound (a bounded busy loop, `for _ in 0..100 { nop(); }`, is not `spins`; a loop that only sleeps is `sleeps` and `spins` both, because its trip is unbounded). Never written at call sites; written only on function-pointer types and public driver signatures as checked documentation. The kernel profile (41.3) adds the slots `acquires(L)`, `user_access` and `preempt_off`, and writes effects with one clause, `effects(..)`, after a function-pointer type's result.
 - Pure is the empty effect set. `pure fn` declares and checks it. `const fn` is pure with constant arguments. Compile-time evaluation has fuel: an evaluation that exceeds `policy.const_eval.fuel` steps (std `10_000_000`) stops with `Q26205 const_eval_fuel_exceeded: const evaluation of table_gen exceeded 10_000_000 steps; raise policy.const_eval.fuel or bound the loop`, so a non-terminating `const fn` fails the build instead of hanging it.

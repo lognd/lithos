@@ -1,4 +1,4 @@
-### 15.3 Pipelines
+# 15.3 Pipelines
 
 `x |> f` is `f(x)` when `f` has exactly one parameter. A stage calling a function with more than one parameter must write `$` for the pipeline value: `x |> f(a, $)`. (The implicit first-argument form is allowed only where there is no choice; where there is, the position is written. Elixir's first-argument convention plus `then/2` is the precedent for allowing the unary case; TC39's Hack-style placeholder is the precedent for requiring it otherwise.)
 

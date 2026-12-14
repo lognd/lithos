@@ -2,7 +2,7 @@
 Status: current
 
 Up: [conformance](../../README.md). Home and case forms: quartzite 29.5.7 "Corpus home and case forms"
-(decision N14-L407); contracts: lithos 14.4 IC-LIR and IC-OBJ; order of work: `docs/notes/test_plan_v0.md`
+(decision N14-L407); contracts: lithos 14.4 IC-LIR and IC-OBJ; order of work: the first-slice test plan
 slice 1. The directory starts with `_`, so the conformance runner of lithos 11.11 never reads it as a
 case: these are inputs of crate tests, read through the dev-only crate `quartzite-corpus`.
 

@@ -1,4 +1,4 @@
-//! Slice 3 rows 106 to 108: `qz::parse_args`, the command line of `docs/notes/slice3_plan.md`
+//! Slice 3 rows 106 to 108: `qz::parse_args`, the command line of the slice 3 plan
 //! section 3.1 (ticket ~31JW9JM, WP-A).
 //!
 //! Spec: lithos 10.1 Global flags and Per-compiler surface (`qz` verbs); decisions N14-L421 (an

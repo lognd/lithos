@@ -420,14 +420,14 @@ namespace sim {
 }
 
 /// Everything that is not a crate: root metadata, docs and the spec, design models, the conformance
-/// corpus, tools, changelog, mailbox and agent settings. Crate nodes are more specific, so they win
+/// corpus, tools, changelog and agent settings. Crate nodes are more specific, so they win
 /// their own paths (grmb 6.5).
 node repo_support : trusted {
   kind component;
   clearance Internal;
   owns "*";
   owns ".*";
-  owns "{.github,COMMS,board_study,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
+  owns "{.github,board_study,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
 }
 
 /// lithos-io -> cuprite (14.2.2: cuprite depends on lithos-io).

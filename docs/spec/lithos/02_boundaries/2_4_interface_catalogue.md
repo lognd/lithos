@@ -1,8 +1,8 @@
 Up: [2. Boundaries](README.md) | Prev: [2.3 Product sheets](2_3_product_sheets.md) | Next: [2.5 Deciding where a new feature goes](2_5_deciding_where_a_feature_goes.md)
 
-## 2.4 Interface catalogue
+# 2.4 Interface catalogue
 
-### 2.4.1 Naming
+## 2.4.1 Naming
 
 Id grammars are CANON K1 (shared), K38 (hematite) and K60 (fluorite); this table shows their shapes and examples only.
 
@@ -32,7 +32,7 @@ Rules that follow from the forms:
 - `fidelity=<digest>` is a derived key of a result (`TestResult@2.fidelity`), unordered, computed from the model subjects, `#fit` pins and `LoweringManifest@1` digest a run read, transitively; it is never authored and never a subject key (CANON K1).
 - An unregistered subject or one that no longer exists in source is `R26003 subject_unresolved` (reason `orphaned`). A `capability_proposal` subject resolves against the row id in its dependency package, and a `slack_estimator_fit` subject against the target kit, not against source. A subject of an adopted, sealed or measured carry whose product has no member in the workspace resolves against the carry file itself (decision N14-L207).
 
-### 2.4.2 The carry file
+## 2.4.2 The carry file
 
 A carry is one `.lart` text file (first header line `lart 1`; fixed header order; sections `---request`, `---values`, `---claims`, `---waivers`, `---custody`, `---notes`); its format, its JCS projection `canonical_body`, the envelope fields (`computed_from`, `inputs`, `captured_by`) and the four hash names (`hash`, `request_hash`, `self_hash`, the K7 semantic hashes `body_hash`, `term_hash`, `expr_hash`) are the one statement in CANON K8 ("Carry file and hash names") and chapter 4 ([4. Regolith](../04_regolith/README.md)). This section states only which fields a role uses. Fields a role does not use are absent, never empty.
 
@@ -52,7 +52,7 @@ A carry is one `.lart` text file (first header line `lart 1`; fixed header order
 
 `origin` and `status` are the lifecycle words of chapter 4 (`origin: derived | authored | measured | adopted | rebound`; `status: ok | failed | model_invalid | superseded`). Stored: origin, posture, status, waivers; whether a carry is locked is an entry in `lithos.lock` (CANON K21), never a header field. Computed every build, never stored: integrity (`self_hash`), freshness (recomputed `request_hash` for a value at a read; CANON K32 for a proof at the ledger join), verification (checkers re-run). `---notes` (host, wall time, logs) is excluded from every hash and never read by a compiler. `claim_mode` is `solves` (the values are the answer), `satisfies` (the values are a choice that must meet properties) or `describes` (a record). Values are stored in the type's unit as exact decimals or rationals in the canonical form CN (CANON K8); sources as `affine` with bound and distribution; enclosures as `lo..=hi`; a `Stat` is never stored.
 
-### 2.4.3 One posture lattice, one resolution set
+## 2.4.3 One posture lattice, one resolution set
 
 A posture is the kind of evidence behind a value (not a security or safety posture). Every carry, claim row and test result uses one posture set (a lattice: a partial order, in which some pairs rank and some do not); the role limits which words may appear. The set is ordered only along provenance (which source is stronger for the same question), not across questions: an adapter's verdict over an artifact is a fact about that artifact and never stands in for a test verdict or a proof of a different claim, whatever its posture. Such a fact has no door of its own: it is named as `evidence` on a `require`, never a test, and enters the authored layer only through `lithos adopt --from adapter.<id>` (decision Q81). This table is the only definition of posture; the other chapters and product specifications cite it. Posture says where a carry's content came from. The **grade** of a ledger row (how much the row is worth at release) is the one lattice of chapter 4, 4.6; the last column is the grade a row takes when this posture is its weakest evidence.
 
@@ -101,7 +101,7 @@ Posture never upgrades: a proof whose evidence is `simulated` is at most `simula
 
 Freshness (`fresh`, `stale`, `orphaned`) is a property of a carry, not a resolution. Test verdicts are the separate enum of chapter 11 ([11. Testing](../11_testing/README.md)). A coverage entry's status (`covered`, `waived`, `open`) is likewise not an outcome: an `open` entry resolves its obligation row `unproved: missing_evidence`.
 
-### 2.4.4 Carry kind registry
+## 2.4.4 Carry kind registry
 
 The kind registry is closed per kernel edition: a carry of a kind not listed here is `R00803 kind_unregistered`, and a stored type or schema version that differs from its row is `R26002 registry_mismatch`. Table A is the CANON K8 registry, presented; CANON K8 is the binding text for every schema, owner, role and `computed_from` rule in it. Table B lists the base kinds, which no CANON row touches; their schemas are in the owning product's specification. Every value kind of either table carries `computed_from` (CANON K36) and is hashed by the CANON K8 hash rule.
 
@@ -180,7 +180,7 @@ A finite search that is U and T (objective plus total tie-break, bounded space) 
 
 Not carries (each a rule of its owner, stated here so no reader looks for one): a plant input port binding (`input u: .. from quartzite:<unit>.<handle>`, CANON K4 footnote), cuprite's per-part dissipation (`thermal_load`, inlined as `bounds.heat`, CANON K61), the board ambient band (inlined as `bounds.ambient`, CANON K61), a shaft power (cuprite's `drive_limit` row and fluorite's proof carry it, CANON K4), a net (`heartbeat`, `adc_trigger`, a fault line; CANON K4 footnote), a facet field or K9 term (`t_d_off`, `pd_skew`; inlined into the K6b row), the bitstream (a store blob, `H_bit`), the firmware image (a store blob, `H_img`), `fidelity` (a derived key), and the release record as a build input (a gate, CANON K33).
 
-### 2.4.5 Obligations across a boundary
+## 2.4.5 Obligations across a boundary
 
 Two forms of cross-product obligation exist, and both close the same way: a `Proof@1` carry from the prover, joined in the ledger.
 
@@ -209,7 +209,7 @@ require imu_off_in_stop: never_both(board.u3.normal, board.u2.stop1) proves cupr
 
 The proof is `quartzite:sensor_fw.proof.imu_off_in_stop`, `proves` = the `expr_hash` of `cuprite:sensor_board@b.exclusive_imu`.
 
-### 2.4.6 What is checked at a boundary
+## 2.4.6 What is checked at a boundary
 
 A `use` is checked by the same compiler, in the same pass, with the same registered codes as a local binding; the message adds the carry's subject. Checks 4 and 5 read only carry hashes (stage 0 information) but keep their stage 2 numbers, because the `use` binding is typed at stage 2 (chapter 4, 4.11). The spine of chapter 3 applies unchanged: a carry's type is a spine type, and a cross-product mismatch is the same refusal as an in-file one.
 
@@ -248,7 +248,7 @@ let y = filter(plant.tf)(imu_rate);
 // sampled<ts: 1ms, [rad/s]>; write plant.tf.to(z, ts: 1ms, .zoh)
 ```
 
-### 2.4.7 Edge table
+## 2.4.7 Edge table
 
 This table presents CANON K4 (rows marked K4; K43 points to its hematite and fluorite rows) together with the base routes no CANON row touches (rows marked base). CANON K4 is binding for every K4 row, its conditions and its footnotes; a row marked base follows the same rules. A route not in this table does not exist (`R26001 no_edge`); a new need prefers a new field of a kind already routed between the two products (a schema bump); a new name needs a new row here and in CANON K4 (a decision row); producer results reach their requester by row 48 and need no new row. Edge rows are product routes, not edges of the cycle graph (CANON K36). Where a row has a configuration condition, exactly one writer of each carry is live per configuration (CANON K4, K2).
 

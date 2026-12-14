@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 9
+
 **Stage 9.** Layer: stage 9, the binary verifier (protected windows, final response time, WCET, stack). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

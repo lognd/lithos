@@ -1,10 +1,10 @@
 Up: [2. Boundaries](README.md) | Prev: [2.5 Deciding where a new feature goes](2_5_deciding_where_a_feature_goes.md) | Next: [2.7 Forbidden patterns](2_7_forbidden_patterns.md)
 
-## 2.6 Cross-product flows
+# 2.6 Cross-product flows
 
 Each flow is a step table: who produces, who consumes, which carry or obligation crosses (name and schema), the CANON row that governs it, and the hash rule by legend (2.4.7: **hv** value kind, **hb** base value kind, **hi** intent row, **hp** proof). "--" in the consumer column marks a step inside one product. CANON is binding for every cell that cites it.
 
-### Flow 1: board -> FPGA top interface -> firmware
+## Flow 1: board -> FPGA top interface -> firmware
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -33,7 +33,7 @@ use galena:top.uart0.regmap as soc over uart_link;   // uart_link: the bridge's 
 
 The MCU is a separate chip, so it reaches the FPGA's map through a bridge in the attached form, not as MMIO ([galena 6.8](../../galena/6_8_register_map.md)). No cycle: `interface -> board_netlist -> pin_map -> constraints` is a chain in the CANON K36 graph, because `interface` has `computed_from: []` and so no in-edge. On a board not designed in cuprite, step 4 is an adopted or hand-written `board_netlist` (posture `authored`, sealed) in the same format.
 
-### Flow 2: thermal obligation round trip (cuprite, hematite, fluorite)
+## Flow 2: thermal obligation round trip (cuprite, hematite, fluorite)
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ system esc_cooling {
 
 Cuprite never reads `thermal_result` or a proof; the CANON K36 graph has no edge from fluorite into any cuprite value, so the loop is cut by the `part_temp` intent. When the net cannot hold the load at the cuprite assumption the refusal is `C53904 thermal_intent_refuted` with its fix on the cuprite side (raise `limit` and accept the larger loss, or lower the part's power state). A `bound: .upper` conductance in the path leaves the row `unproved: conductance_upper(<edge>)` (`F51406 conductance_not_lower`, report). No product iterates electro-thermally inline.
 
-### Flow 3: control gains from a plant model
+## Flow 3: control gains from a plant model
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -92,7 +92,7 @@ const k = derived std.control.lqr(arm.plant, Q: diag([10, 1]), R: 1);
 
 `derived` is required on every producer call (on a total function the report says `inline-able`). In v0 the control pack is not shipped: the gain is a hand file sealed with `lithos seal` (posture `authored`), checked by the same checkers. Hematite dynamics never reach quartzite directly (`R26001 no_edge`); cuprite composes and republishes them.
 
-### Flow 4: one proto, three layers
+## Flow 4: one proto, three layers
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -102,7 +102,7 @@ const k = derived std.control.lqr(arm.plant, Q: diag([10, 1]), R: 1);
 | 4 | quartzite | -- | `speaks` the proto: driver traces must be included in the proto's `transactions` (the registered `speaks` refinement relation), checked by BMC, posture `simulated(bmc, depth: k)`, grade `estimated`, unless a kernel-rechecked certificate makes it `proved`; a call sequence that violates a model action's guard is a quartzite error citing the galena model | -- | -- |
 | 5 | lithos-sim | -- | builds `twin(model)` peripherals from `device_model` and `sim_model`, and runs galena `sim` on the IR evaluator (`twin(impl)` from v0.5; decision GA-55); nobody hand-writes a twin | base | -- |
 
-### Flow 5: battery life through the ledger
+## Flow 5: battery life through the ledger
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -113,7 +113,7 @@ const k = derived std.control.lqr(arm.plant, Q: diag([10, 1]), R: 1);
 
 Cuprite reads nothing from quartzite; the ledger joins the two, so the graph stays a DAG.
 
-### Flow 6: carry lifecycle
+## Flow 6: carry lifecycle
 
 One lifecycle for every carry; the role decides which steps apply. The lock file is CANON K21; staleness of proofs is CANON K32; re-derivation in every `check` is CANON K33.
 
@@ -131,7 +131,7 @@ One lifecycle for every carry; the role decides which steps apply. The lock file
 
 The compiler never runs a producer and behaves identically for locked and unlocked carries. Use locks for released board revisions, certified builds, expensive runs and non-bit-stable producers. A released cuprite revision is always locked; changing it means a new revision or an explicit relock. Never hand-merge a body.
 
-### Flow 7: panic path and heartbeat (CANON K37)
+## Flow 7: panic path and heartbeat (CANON K37)
 
 Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_max`, `t_hb_hold_off`, authored board intents with `source`); the prover of row 1 is the bridge's K6a commit owner; the prover of row 2 is quartzite's supervision root; the heartbeat net is a cuprite net, not a carry; galena's `interface` marks the beat input `role: heartbeat`. In v0 every bridge of a board has the same commit owner (`C53812 mixed_commit_owner_unsupported`).
 
@@ -144,7 +144,7 @@ Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_ma
 | 5 | quartzite (RTL PWM) | cuprite (ledger) | `Proof@1 heartbeat_ceases` on row 2 (`2 * d_hb + hb_jitter <= t_hb_max`; `startup >= t_hb_hold_off`; no beat after panic or lockup) | K4, K37 | hp |
 | 6 | lithos CLI | -- | refuted `C53807 panic_path_slow` or `C53809 heartbeat_contract_unmet` (emitter the prover); absent `C53808 panic_path_unproved` (emitter kernel ledger join; an `unproved:<what>` proof prints `<what>`, e.g. `no_supervision_root`) | K3, K37 | -- |
 
-### Flow 8: ADC sample window and dead time (CANON K2, K6)
+## Flow 8: ADC sample window and dead time (CANON K2, K6)
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|
@@ -156,7 +156,7 @@ Ownership: cuprite owns both rows and their bounds (`t_bridge_off_max`, `t_hb_ma
 
 A writer that derives a register from `duty_max_allowed` closes a value cycle (`R26205 carry_cycle`, CANON K36). A reader that authors a `SenseChain@1` or `DutyMaxAllowed@1` value is `C53706 sense_fact_restated`; a `DriverConfig@1` field, `C53710 driver_setting_restated` (CANON K3).
 
-### Flow 9: pumps across cuprite, fluorite and quartzite (CANON K61, K64, K65)
+## Flow 9: pumps across cuprite, fluorite and quartzite (CANON K61, K64, K65)
 
 | step | producer | consumer | carry or obligation | CANON | hash |
 |---|---|---|---|---|---|

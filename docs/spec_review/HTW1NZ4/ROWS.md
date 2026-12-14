@@ -1,7 +1,7 @@
 # WP0 of slice 3: holes H1 to H12
 Status: current
 
-Up: [slice 3 plan](../../notes/slice3_plan.md) (section 6). Ticket ~HTW1NZ4. Rows: N14-Q263, N14-Q264, N14-L418 to
+Up: slice 3 plan (section 6). Ticket ~HTW1NZ4. Rows: N14-Q263, N14-Q264, N14-L418 to
 N14-L427 ([DECISIONS.md](../../spec/DECISIONS.md); row N14-L418 names this file). All twelve holes are decided under delegation; none is returned
 as an owner question.
 

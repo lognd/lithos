@@ -1,4 +1,4 @@
-### 3.0 The unit type and the empty type
+# 3.0 The unit type and the empty type
 
 This is the one place that defines both; every other section refers here.
 

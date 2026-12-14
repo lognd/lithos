@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.5 The type spine](4_5_type_spine.md) | Next: [4.7 The numeric profile](4_7_numeric_profile.md)
 
-## 4.6 The obligation spine
+# 4.6 The obligation spine
 
 This spine, like the type spine of 4.5, is shared core every front end applies, not a data structure. The `obligation` module (crate `regolith-obligation`, IC-LEDGER, 4.10) defines every way a fact becomes trusted. Front ends parse the spellings ([3. Syntax](../03_syntax/README.md)); the records, outcomes, grades and join rules are kernel types, and the join `lithos check` runs is the same function the compilers link.
 
@@ -21,7 +21,7 @@ This spine, like the type spine of 4.5, is shared core every front end applies, 
 
 The two cross-product obligation forms (keyworded rows and named exports), their steps and their codes are presented in [2.4.5](../02_boundaries/2_4_interface_catalogue.md); the kernel functions behind them are `join`, `proof_stale` and `rederive` (IC-LEDGER).
 
-### Outcomes and grades
+## Outcomes and grades
 
 Every ledger row has one **outcome** and one **grade**. The outcome is `refuted(witness)`, `proved`, or `unproved: <what>` (the missing thing named from the closed reason list of [2.4.3](../02_boundaries/2_4_interface_catalogue.md); `unproved: envelope(<term>)` names an unmodelled term whose band cannot be derived, CANON K9). It is the `Proof@1.outcome` field (CANON K8). The grade says how much the row is worth, and is a chain with one order (decision U-D71: eight grades, `estimated` stays):
 
@@ -49,7 +49,7 @@ Every ledger row has one **outcome** and one **grade**. The outcome is `refuted(
 
 **Evidence conflict.** An instrument is a part: measurement evidence carries the same identity, provenance and source rules as design data. When two evidence carries for one claim cover one case element and either their verdicts on the claim differ or their value enclosures for one observable are disjoint, the row is `R26305 evidence_conflict` and neither proves it. A carry is withdrawn only by a dated waiver naming it (`assume(evidence_withdrawn, <carry or instrument>: .., because: "..", expires: "..")`, the naming argument being `carry:` for a carry and `instrument:` for an instrument, as `assume(evidence_withdrawn, instrument: bore_g, ..)` in [11. Testing](../11_testing/README.md)); one instrument never outvotes another silently.
 
-### Waivers
+## Waivers
 
 Every waiver spelling lowers to one record `Waiver{slug, site, because, expires}`. `slug` is a registry slug (`rss_kink`, `domain_crossing`) or a fact word (`access: .w1c`, `persisted`, `sim_obligation: <address>`); every other way a refusal is lowered or a fact is admitted by hand is listed in the escape index of [3. Syntax](../03_syntax/README.md). There is no approver role: version control is the only authorship record, and `lithos show ledger@release=<sel> --pack` prints the committer of each waiver site ([10. Tools](../10_tools/README.md)); the committer is usually the waiver's author, not an independent approver (decision Q345: review of the commit is the control).
 
@@ -62,7 +62,7 @@ Every waiver spelling lowers to one record `Waiver{slug, site, because, expires}
 
 **Premises and posture waivers.** A language may state premises that hold for every program: quartzite's A1a to A7 (the board matches its model, errata, wiring, WCET, numerics, the clock). They are not waivers and carry no waiver record: each is an `unmodelled` term of the language's release relation with a band, a source and a `retire:` level (CANON K9, K18; quartzite s00 and s39), so it is printed as a residual with its debt (CANON K35), never as a waiver count. The kernel also keeps the posture-waiver class, a written `Waiver` record that follows every rule above but is not counted, legal only at the one site its language registers for it, at most once per program; the same slug anywhere else is `R25221 posture_waiver_misplaced`. In edition 0.1 no language registers a posture-waiver site (quartzite timing is the A5 release premise and `timing: measured` takes no `assumed(..)` suffix), so every written waiver counts and `R25221 posture_waiver_misplaced` refuses `timing_measured` written as a waiver slug.
 
-### Relations and unmodelled terms
+## Relations and unmodelled terms
 
 A relation says one spec-bearing unit stands for another up to a named error. The relation grammar is CANON K34 (shared form in [3. Syntax](../03_syntax/README.md); products restrict it); the closed set is five relations: `refines`, `refines within(eps)`, `encloses`, `encloses within(eps)`, and the `progress` claim kind; quartzite v0 writes only `variant release within(<eps>)` and `progress` (CANON K18). Every `eps` is a named set of `unmodelled` terms (`delay`, `add_out`, `gain`, `param`, `dyn`), each an affine band source (4.4) with `source` and `retire:`; the term bands, the exact rule and the default bands per premise are CANON K9; retire rules and premise reasons are CANON K10; `eps` naming is K11; retire levels versus `proved_by` is K12; `term_hash` and `omits` are K34. The kernel checks these rows at relation check and emits:
 
@@ -78,11 +78,11 @@ A relation says one spec-bearing unit stands for another up to a named error. Th
 | `R26328 widening_zero` | an authored zero width, or a term whose band is neither authored nor derivable (K9) |
 | `R26336 premise_reason_unchecked` | a `premise(<reason>)` whose kernel check fails, or any reason outside the closed enum (K10) |
 
-### Transfer grade (CANON K5 G1)
+## Transfer grade (CANON K5 G1)
 
 A claim proved on one unit is worth something on another only through relation rows. The kernel function `transfer_grade` (IC-LEDGER) computes the transferred grade as CANON K5 G1 states: the minimum of the claim grade and every row on `via`, open residuals listed and not graded, waivers outside the minimum except the cap a live `retire` row puts on it. The result is a `Transferred@1` row (CANON K8), recomputed every check, never stored as an input. Universal safety claims (value bounds, bounded deadlines, mode invariants) transfer; `eventually` and `until` transfer only with `progress` on every controller rung; existential, statistical and resource claims do not (`R26325 claim_not_transferable`).
 
-### The ledger
+## The ledger
 
 `lithos check` builds the workspace ledger by calling `regolith_obligation::join` over every product's records and carries; no compiler sees two products. The join enforces:
 
@@ -121,6 +121,6 @@ system esc_cooling {
 
 Expected ledger rows: `cuprite:esc_a.part_temp.q[0]` .. `q[5]` and `cuprite:esc_a.part_temp.u1` each closed by `fluorite:esc_cooling.proof.thermal_intent.part_temp.<part>`: `proved` when the net holds the limit; a row with no proof prints `C53905 thermal_intent_unproved` (emitter kernel ledger join); a row the net cannot hold prints `C53904 thermal_intent_refuted` (emitter fluorite). The fragment shows the join, not a verdict: the full listing it is cut from, fluorite 8.2, is the negative case and is refuted as corrected by decision N14-F58 (`tab` 116.5degC > 100degC at `drive` on `q[0]` .. `q[5]`), so with those numbers the six FET rows print `C53904 thermal_intent_refuted`; the file as it ships, fluorite 8.2b (the same system with a fan), proves them (`tab` 97.4degC <= 100degC).
 
-### Debt and the ladder print (CANON K35, K10)
+## Debt and the ladder print (CANON K35, K10)
 
 `lithos check --ladder` (the fidelity ladder; unrelated to the bring-up plan of cuprite 7.15 and quartzite s28.4) prints, per claim named in `requires: ladder [..]` and summed per workspace, the output of `regolith_obligation::ladder` (IC-LEDGER): `bench_residuals` (open terms with `retire: bench(..)` or `identify(..)`), `hil_debt` and `gating_debt` (the CANON K35 formula: per-term swing `abs(d_k) * w_k` over the one-sided margin of the claim's slack, printed `about` because first order, `inf` when the margin is not positive), `premises` with `premise_debt`, `latent_exceptions`, `retired_by_waiver` (live `retire` rows, never subtracted) and the term reasons `engine_changed`, `retire_expired(..)`, `exception_activated`. Release gates on residuals and `gating_debt` against `envelope { max_hil_debt: p }` and the policy key `min_serials` (CANON K10, K17; `min_serials` is a policy key only, decision N14-L356, [lithos 10.2](../10_tools/10_2_magnetite.md)), never on grade alone. Grade and debt are separate outputs.

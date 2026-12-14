@@ -1,4 +1,4 @@
-### 20.4 The `runtime` block (rule 14)
+# 20.4 The `runtime` block (rule 14)
 
 ```quartzite
 runtime {

@@ -1,8 +1,8 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.1 Scope and status](13_1_scope_and_status.md) | Next: [13.3 Stage 0: the fact base](13_3_stage_0_fact_base.md)
 
-## 13.2 The pipeline at a glance
+# 13.2 The pipeline at a glance
 
-### The stage table
+## The stage table
 
 One row per stage. "Carries" says what crosses the stage boundary in each direction; a compiler never writes a carry itself, it returns carry records (13.8). The codes column gives the code shape: letter, stage digit, then family and sequence (`<L><stage><ff><nn>`); the exact rows are in each owner's code table ([lithos 4.11](../04_regolith/4_11_diagnostic_registry.md) for `R`, the product diagnostics sections for the rest).
 
@@ -30,7 +30,7 @@ The per-product fit of stages 3 to 9:
 
 The roles, writers and readers of every carry above are the CANON K4 edge table and K8 registry; this table names them only to place them on the stage line.
 
-### Where a stage digit points
+## Where a stage digit points
 
 The stage digit records **where the information first exists**, and a check is emitted at that stage (CANON K30 rule 1: stage = emitting compiler stage). It is not the order in which a compiler happens to run. A front end parses the `use` header (stage 1 work) before it knows which carries to accept, but a malformed carry is still a stage 0 code, because the carry file alone decides it. quartzite's ten stages ([quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md)) are the fullest instance of this table: its THIR is this chapter's TIR, and its context graph, QMIR, HAIR and LIR are its domain IRs.
 

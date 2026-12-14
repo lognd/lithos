@@ -2,7 +2,7 @@
 
 Status: current
 
-Ticket ~04Y1TJR, package WP-R of `docs/notes/slice3_plan.md` section 8. Findings only; each is meant
+Ticket ~04Y1TJR, package WP-R of the slice 3 plan, section 8. Findings only; each is meant
 to become a ticket. Binary: `qz` from `main` at f2154fcc (`RUSTUP_TOOLCHAIN=1.98.0-x86_64-pc-windows-gnu`,
 `cargo build -j 2 -p qz`, debug; C2 also on `--release`). Every case ran on a scratch copy of
 `examples/blinky` outside the repo: `qz check` (and `qz build` where named), text then `--format json`.

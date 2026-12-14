@@ -1,6 +1,6 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.7 The claim IR and the obligation graph](13_7_claim_ir.md) | Next: [13.9 Worked example: a BLDC inverter through six facets](13_9_worked_example_bldc_six_facets.md)
 
-## 13.8 Carries at the seams and the record protocol
+# 13.8 Carries at the seams and the record protocol
 
 Carries are the only thing that crosses between products, and between a compiler and a tool. Every seam has one direction and one owner.
 
@@ -22,7 +22,7 @@ Carries are the only thing that crosses between products, and between a compiler
 | Sources survive | a carry's affine records name its noise symbols by `SourceId`, so a reader's rss or wc combination stays correlated with the writer's ([lithos 4.8](../04_regolith/4_8_carries.md)) |
 | Provenance attested | every value carry carries `computed_from` (CANON K36), written and attested by the producing compiler; a v carry without the field is `R26337 computed_from_missing` |
 
-### The record protocol
+## The record protocol
 
 A product binary is invoked by `lithos` as a subprocess (decision U-D12):
 

@@ -1,10 +1,10 @@
 Up: [4. regolith](README.md) | Prev: [4.3 Units, dimensions and the kind lattice](4_3_units_dimensions_and_kinds.md) | Next: [4.5 The type spine](4_5_type_spine.md)
 
-## 4.4 The affine engine and the two bounds
+# 4.4 The affine engine and the two bounds
 
 The `uncertain` module (crate `regolith-uncertain`, interface contract IC-BAND, 4.10) is the engine behind every `+/-`, every `.tol(..)`, every `+/- auto`, every float error bound, every cycle-count range and every measurement uncertainty. They are one mechanism. Every product calls it; no product implements its own affine arithmetic.
 
-### Representation
+## Representation
 
 In plain words: a value with a tolerance is stored as its nominal plus one term per named source of error, so the same source read twice can cancel. A `Band<Q>` is `x0 + sum_k a_k * e_k + r * e_fresh` in the unit of `Q`, plus a kink list (a kink is a point inside a source's range where `min`, `max`, `abs`, saturation or rounding changes branch, so the band is not affine there; table below). `x0` and every `a_k` are exact. Each `e_k` is a named source variable. An enclosure interval (a measured reading, an `enclosure` record) is a band with one fresh source; an authored interval `lo..=hi` is a band with one box source that has an identity (decision N14-L288).
 
@@ -18,7 +18,7 @@ The class says what a point of the domain is. Every point of a **design** source
 
 A source has an identity, a bound `t_k`, and optionally a distribution. The identity is the pair (instance path of the object that carries the value, declaring site): one part instance, one lot field of one instance, or one `tolerance` declaration is one source wherever it is read; two instances of one facet are two sources. That is how a shared reference voltage cancels in a ratiometric reading without a correlation statement. An `unmodelled` term of the obligation spine (4.6, CANON K9, K34) is a source of the same kind, so the sensitivity pass gives the partial `d_k` of a claim's slack with respect to it, and for an affine slack `2 * abs(a_k)` is the swing that `hil_debt` sums (CANON K35).
 
-### Propagation
+## Propagation
 
 | Operation | wc (affine) | Sensitivity pass |
 |---|---|---|
@@ -31,7 +31,7 @@ A source has an identity, a bound `t_k`, and optionally a distribution. The iden
 
 Containment is the engine's one correctness property and a kernel test: for every expression of the engine's conformance corpus, every vertex of its box sources (a disc source taken at the four rim points `(+-1, 0)`, `(0, +-1)`), and every point of a pinned 4096-point Philox sample of the interior (seed in the case file), the expression's value at that point is enclosed by `band.wc()`: the engine re-evaluates the expression at the exact point (`V(p)` of the comparison below, every design source fixed), and `V(p)` must lie inside `band.wc()`; where the expression is exact at the point this is the exact value, otherwise its profile enclosure. A sample point draws one `e = 2 * u - 1` per box source from the case's stream (4.9, in `SourceId` order), and per disc source three draws `u1, u2, u3`: `t = 2 * u1 - 1`, `rho = u2`, `(u, v) = rho * ((1 - t^2) / (1 + t^2), 2 * t / (1 + t^2))`, with `u` negated when `u3 < 1/2` (a rational point strictly inside the disc; decision N14-L289).
 
-### Accessors
+## Accessors
 
 | Accessor | Computation |
 |---|---|
@@ -54,7 +54,7 @@ The fresh remainder of a nonlinear step has no distribution. `.stat` is the firs
 
 Every distribution is truncated at the written bound, so declaring one never changes `.wc`. `gauss(..)` is a retired spelling (`R10318 retired_distribution_word`, fix-it `norm(..)`). Fitting a distribution to data, Monte Carlo (many runs with random inputs), Sobol indices (the share of the output spread each input causes) and FORM (the first-order reliability method, a fast estimate of the chance of failure) are `feldspar-stats` producers: each emits a value carry, lockable with `lithos lock`, and its result is graded, never proved. Parameter fits for `lithos identify` ship in v0; Monte Carlo, Sobol and FORM ship in v0.5.
 
-### The two bounds
+## The two bounds
 
 The two bounds are a `Band`'s worst-case interval `.wc` and its statistical band `.stat` (`.q` is the quantile form of the second). Which bound a claim compares sets the claim's posture on the evidence lattice ([2.4.3](../02_boundaries/2_4_interface_catalogue.md)); a bound is not a posture.
 
@@ -102,7 +102,7 @@ require clamp: max(v_adc, 0V) <= u2.ain_abs_max;      // hard_limit: wc only
 
 Expected diagnostics: none (the three claims resolve; `adc_typ` grades `estimated`). Writing `at rss(3sigma)` on `clamp` would be `R25407 rss_on_hard_limit` (`ain_abs_max` is a `hard_limit` field); dropping `~ norm(3sigma)` from `r_bot` would make `adc_typ` `R25409 stat_without_distribution`.
 
-### Narrowing (CANON K5 E1)
+## Narrowing (CANON K5 E1)
 
 A fit narrows an `estimated` or `model_derived` band inside the old band widened by instrument resolution and the serial hull (CANON K5 E1); it never widens one, never moves one outside that enclosure, and never narrows a `measured` interval or a `valid` box (the one `identify` rule, [lithos 10.1](../10_tools/10_1_lithos_cli.md), Identification) and never rewrites the past. The rule is CANON K5 E1 (monotone narrowing) with K17 (serials): a `#fit=n+1` band for term `k` must lie inside the old band widened by the instrument resolution and the serial hull, pointwise over the fit's `covered_box`; outside `covered_box` a reader sees the pre-fit band; a short fit narrows nothing. The kernel implements it as one predicate, `regolith_uncertain::narrows_ok` (IC-BAND, 4.10), called by `lithos identify` before a `Fit@1` is written and by the ledger join when it reads one. A breach is `R26330 narrow_not_enclosed` and the verdict `fail(model_fault)` lands on the plant envelope, never on a controller claim; a fit outside the plant's `valid` box is `R26326 fit_escapes_envelope`; a fit with `serials < min_serials` is written with `R26331 fit_serials_short` and narrows nothing (CANON K17). A structure change inside a `#fit` chain is `R26329 structure_change_in_fit_chain`: a new structure is a new subject related to the old by `encloses` (4.6, Relations).
 

@@ -1,4 +1,4 @@
-## How to read this document
+# How to read this document
 
 Up: [00_front](README.md) | Prev: [Title and evidence markers](00_title_and_evidence_markers.md) | Next: [0. Goal, rules, key ideas](s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md)
 

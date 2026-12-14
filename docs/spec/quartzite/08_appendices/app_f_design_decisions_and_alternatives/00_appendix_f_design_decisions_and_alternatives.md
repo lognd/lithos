@@ -1,10 +1,10 @@
-## Appendix F. Design decisions and alternatives
+# Appendix F. Design decisions and alternatives
 
 Up: [08 Appendices](../README.md). Prev: [Appendix E](../app_e_assumptions_and_their_disposition.md). Next: [F.5 Kernel capability and the memory model](01_f_5_kernel_capability_and_the_memory_model_secti.md).
 
 Each entry states the rule the specification adopts and the alternative that was weighed, with what reversing the choice would cost. Every entry is decided; none of the alternatives is specified. They are listed so that an implementer who meets the rule knows why it is shaped that way and what would have to change to reverse it. Codes and sections are those of this specification; family-wide decisions are in [DECISIONS.md](../../../DECISIONS.md), and every former question of this specification is a decided rule in the decision index of [section 33](../../05_build_policy_and_semantics/s33_decision_index.md).
 
-### F.1 Syntax and types
+## F.1 Syntax and types
 
 - **Flat outcomes.** `?T` and `?T!E` are one flat outcome, and a chain carries one outcome with none as one more case (15.3, 23.1). No set-member none; no `?>` mark. Alternative: keep `?>` as an exact none-only mark.
 - **Tight `T!E`.** The outcome type is written without spaces. Alternative: a spaced `T ! E`.
@@ -31,7 +31,7 @@ Each entry states the rule the specification adopts and the alternative that was
 - **The naming lint is at `error` level** in `std.policy` (`policy.lint.naming`). Alternative: a lower std level that a project may keep.
 - **The `std.publish` fix-it leaves the budget for the author** (12.5): a fix-it never inserts a number, so the build fails until a budget is written. Alternative: an example budget of 50 us (one conversion start, a lock and a store on an AVR-class core), rejected because a fix-it would then write a number nobody chose.
 
-### F.2 Timing and liveness
+## F.2 Timing and liveness
 
 - **C1 is total by construction** (21.1): an untimed wait is accepted only when its waker is in the closed class. Alternative: a dependence analysis, which accepts fewer refusals of live programs (4.8 fewer per hundred in the model) but admits programs that block (96 of 20,000 accepted programs in the model).
 - **A free-running source's handler may keep its wake action behind the source's own hardware outcomes** (`on_rx`'s `orelse return`); a started source's handler acts on every exit. Alternative: require the action on every path (section 1's `console` would need `within`).
@@ -56,7 +56,7 @@ Each entry states the rule the specification adopts and the alternative that was
 - **The terminal trap after a hardware-assumed `noreturn` halts** whatever the panic policy says, and is counted in `panic_sites`. Alternatives: route it to the panic policy unless that is the failed reset; exempt it and count it in the `noreturn` ledger only. `noreturn assumed` is an A1 fact off the waiver list (39.1); alternative: a counted waiver.
 - **The uncertified `converges` contract is counted as a waiver automatically.** Alternative: a written `assumed(because:)` on it.
 
-### F.3 Diagnostic codes
+## F.3 Diagnostic codes
 
 - **Edge/level mismatch** is a pair of facts of the netlist and the part profile, so both directions are stage 0 (`Q03307 arrow_edge_on_level_source`, `Q03308 arrow_level_on_edge_source`). Alternative: the second at stage 3 with a reworded definition.
 - **Spelling forms the parser recognizes without names or types** (top-level `var`, top-level `state`, `reg.modify with { }`) are stage 1 (`Q10341 spelling_top_level_var`, `Q10342 spelling_top_level_state`, `Q10343 spelling_modify_with_sugar`); the immutable `static` (`Q20303 spelling_static_immutable`) stays stage 2. A split path takes the stage of its own check.
@@ -65,7 +65,7 @@ Each entry states the rule the specification adopts and the alternative that was
 - **`R25220 pi_powers_inexact` is `MAGNITUDE_NOT_EXACT`** and covers every magnitude outside a rational times pi^k in a proof position, not sums only. Alternative: keep the narrower sum-only slug and add a second code.
 - **New codes only for new failure paths;** an extension of an existing path keeps its code.
 
-### F.4 Derived linearization (section 40)
+## F.4 Derived linearization (section 40)
 
 - **Exact-only first.** Derived linearization differentiates over exact rationals from v0.5; the enclosed path is v1 (0.5). Alternative: the enclosed path in the same tier as the exact path (priced at about 11 dev-weeks, pessimistic), with the `Q20001 tier_type_feature_not_in_tier` sentence of 40.0 deleted.
 - **A section of its own,** not a part of 34. Alternative: move the text under 34 and renumber the cross-references.

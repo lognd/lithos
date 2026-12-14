@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 6
+
 **Stage 6.** Layer: stage 6, LIR (lowered width, frame and panic-site budgets). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

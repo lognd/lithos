@@ -1,4 +1,4 @@
-### 34.5 A controller, as written
+# 34.5 A controller, as written
 
 A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. Also not shown: `const v_supply: V<f32> = 12V` and the bridge. `motor: Pwm` is one channel driving a locked-antiphase H-bridge, so 50% duty is 0 V and the controller's signed voltage converts to a duty as a ratio of two voltages (5.1a): `((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)`. With those items supplied the task builds.
 

@@ -1,8 +1,8 @@
 Up: [3. One syntax](README.md) | Prev: [3.5 The type spine](3_5_type_spine.md) | Next: [3.7 Per-language idioms](3_7_per_language_idioms.md)
 
-## 3.6 Shared forms
+# 3.6 Shared forms
 
-### Imports
+## Imports
 
 ```
 use std.control.{lqr, lyap};                          // module items; no wildcard (`*`) import
@@ -15,7 +15,7 @@ use cuprite:sensor_board@c.part_temp as ta;           // an intent (the board's 
 
 `use a.b.c;` and `use a.b.{x, Y};` bind the last segment or the listed names; there is no wildcard form (no `*`). `use <subject id> as <local>;` always takes `as`, since a subject id is not an identifier; a subject `use` without it is `R10201 syntax_unexpected` with the fix-it ` as <last segment>`. A path that names a data row (a facet, a package row) may take `as`; a source module never does; `lithos fmt` drops an `as` that repeats the last segment (`use std.tol.iso as iso;` -> `use std.tol.iso;`). **Assumed imports.** `use <package path> [as <alias>] assumed;` marks at the use site that the file rests on assumed package data (decision N14-L366). Origin is a field of the row, not of the package, so the rule is per binding and per file: when a declaration in the file reads, through the name the `use` binds, a leaf-supplying package row of origin `.assumed` (the read that lowers to an `assumed_row` waiver, [lithos 4.6](../04_regolith/4_6_obligation_spine.md)), the `use` MUST end in `assumed`, else `R26347 assumed_import_unmarked`, which names the rows read and has the fix-it ` assumed`; when no such row is read through the binding, the mark is `R26348 assumed_import_mark_unused`, so a marked import never overstates and an unmarked file reads no assumed row. `lithos fmt` neither adds nor drops the mark. The mark is legal only on a `use` of a package data path (rows, a facet); on a source module or a carry subject it is `R10201 syntax_unexpected`. `pub use` does not carry it: each reading file writes its own. The mark changes no count and no grade: every `.assumed` row read is still one waiver counted against `waivers:` (4.6), and the mark is what makes that count visible in the source. A carry subject is spelled per CANON K1: `<product>:<path>[@<rev>]` then `.<name>`; a read site of a `#fit` subject (a plant, a dynamics, a joint, a fluorite element or edge) pins its generation literally, `cuprite:esc_a.drive_a#fit=2`, and a read without the pin is `R26332 fit_unpinned` (CANON K7); no other `#key=` exists. A `use` that binds a name already bound in the file, by another `use` or a local item, is a refusal (`Q26703 import_shadowed` in quartzite; each product registers its own code for it), never a silent shadow. `pub use` re-exports an item with its original subject and hash, so a re-export is the same carry and not a copy. Modules are ordered topologically by their `use` edges, ties broken by path, so initialisation and elaboration order is a function of the sources alone. A `use` is an item (see `#[when]`, 3.2.2). A carry `use` over a route the edge table does not list is `R26001 no_edge` (CANON K4, [lithos 2.4](../02_boundaries/2_4_interface_catalogue.md)). Freshness is computed by `lithos check`; a stale import is `R26005 carry_stale` ([lithos 4.11](../04_regolith/4_11_diagnostic_registry.md)).
 
-### The carry: one item crosses a boundary
+## The carry: one item crosses a boundary
 
 Anything that leaves one product for another is a **carry** (the family's transfer noun; not the arithmetic carry bit, and not the galena gutter `kind` value `carry`, a counter built on a carry chain). There is one declaration, one file format, one import form; a datum, a promise and a proof are one item distinguished by its `role` (the role table is [lithos 2.1](../02_boundaries/2_1_model_in_one_page.md)).
 
@@ -64,7 +64,7 @@ require part_temp lug: -40degC..=85degC proved_by fluorite:chiller_loop at assum
 
 Rules: a `proof` carry is never written by hand; a `require .. proves ..` line, or a row its proving stage proves (a fluorite demand `cool` or `hold` row, a K6a commit owner proving a cuprite `dead_time` or `hard_fault` row), is its only source (`R26204 proof_hand_written` otherwise). A `hold` row proves one row per listed node, and the obligation set it names closes only when every node is covered (`F52005 hold_nodes_incomplete`). An `intent` carry may not read any `use`d carry (`R26201 intent_reads_use`); that, with `computed_from: []` on authored values, is what keeps every physical feedback loop a DAG (CANON K36). A `value` carry read by its own exporter is `R26203 exporter_reads_own_value`; a product compiler that imports a proof is `R26202 product_reads_proof`. Edges allowed between products are the edge table (CANON K4); a cycle among value carries is `R26205 carry_cycle`. Freshness and verification are computed on every `lithos check`, never stored. A compiler returns the carry as a record; the `lithos` CLI writes the file ([lithos 13](../13_compiler/README.md)).
 
-### Derived values
+## Derived values
 
 ```
 const k = derived std.control.lqr(plant, Q: diag([10, 1]), R: 1);   // value read from derived/<product>/<path>.k.lart
@@ -74,7 +74,7 @@ A `derived` binding is a carry of role `value` whose producer is a `producer fn`
 
 A **lock** pins a `derived` carry at its content hash in the workspace `lithos.lock` (CANON K21; unrelated to the `lock x { }` statement, a critical section), so every dependent goes stale when the pinned content changes. Origin (`derived`, `authored`, `measured`, `adopted`, `rebound`) is a separate header field ([lithos 4](../04_regolith/README.md)). Locking is a CLI and workspace operation (`lithos lock <subject>`, re-issued with `lithos derive --relock <subject>`), never a source keyword. Only a `value` carry can be locked, rebound or adopted (CANON K32).
 
-### Obligations: require, proves, assume, evidence
+## Obligations: require, proves, assume, evidence
 
 The kernel records are [lithos 4](../04_regolith/README.md) (obligation spine) and the ledger join is [lithos 2.4](../02_boundaries/2_4_interface_catalogue.md); this is their spelling.
 
@@ -124,7 +124,7 @@ There is no `waive`, `in every`, `const assert` or `ensure`: `require` with `ove
 
 **Outcomes and grades.** Every claim row ends in exactly one of three outcomes: `refuted(<witness>)` (the counterexample: a trace, a path, a corner), `proved`, or `unproved: <what is missing>`; silence is never an outcome. A claim that is not refuted carries a grade from the one chain of [lithos 4](../04_regolith/README.md), lowest to highest: `unspecified` (a spec-bearing unit with no refinement), `sketch` (an interval dimension or a `Supply` with no part), `allocated` (a compiler-proposed tolerance or budget), `contract` (a `todo`-bodied unit seen through its declared ports), `assumed`, `estimated`, `measured`, `proved`. A posture such as `statistical(3sigma)`, `simulated(..)`, `model_derived` or `attested(tool, version)` (an external evidence adapter's report) is not a grade; a row with such a posture grades `estimated`. A release refuses `unspecified` (`R26306 unspecified_at_release`), `allocated` (`R26307 allocated_at_release`) and `sketch` (`R26308 sketch_at_release`) rows. Formal tools do not add a grade: a producer's formal result (k-induction, equivalence) is posture `model_derived` and grades `estimated`, bounded model checking is posture `simulated(bmc, depth: k)`, grade `estimated`, and `proved` requires a certificate the kernel rechecks, shown as a row marker (`proved(bound)` when the certificate is a conservative bound). `derived` is an origin header field, never a grade. The grade is spelled `estimated`; `est`, `meas` and `op` on a view column are provenance tags, not grades, and an `est` cell is not an `estimated` row.
 
-### Relations and terms (CANON K34)
+## Relations and terms (CANON K34)
 
 The relation, `progress`, `unmodelled` term and retire productions are CANON K34, reproduced here as the shared grammar (they are not restated elsewhere; products restrict them by table: quartzite v0 admits only the `variant` relation and `progress_claim`, with no `side` clause, CANON K18; cuprite, galena and hematite use `side plant`):
 
@@ -164,7 +164,7 @@ requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_deb
 
 `requires: tests [..]` names the tests a release must close, each under its level word; an unmet entry is `T50202 level_not_satisfied`. `requires: ladder [..]` names the claims whose residuals must close except the listed terms, and `envelope { }` the release ceilings (CANON K10, K17, K35).
 
-### Provenance: source and because
+## Provenance: source and because
 
 - `because: ".."` is always a named argument and always non-empty. On a waiver it comes with `expires:`; on a declared absence (`none(because: "..")`) and on `#[deprecated(because: "..", replace_with: name)]` it stands alone and is not counted.
 - `source <locator>` is a clause on an authored datum. A locator is a string, a locator call or a field path: `241MPa basis .b_basis source mmpds("3.6.2.0(b)")`, `source datasheet("bno055", rev: 1.9, page: 31)`, `source "site survey 2026-05"`. The parenthesized form `source(<locator>)` is the same clause; it is the form of a K34 term (`source(proof(a6_manifest))`, `source("cuprite 7.5 t_dead_eff")`) and is accepted wherever `source` is; `lithos fmt` rewrites it to `source <locator>` except inside a CANON K34 term (3.8 CH3-D2). A field a schema marks as requiring provenance is an error without it (`R25903 row_without_source` for a package row; each product names its own code for a source field).
@@ -173,7 +173,7 @@ requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_deb
 - `expires:` is the one expiry word, a string date `"YYYY-MM-DD"` or, where a kernel-hosted language's rule names it, the form `on mode_exit` (quartzite 25.1); it is required on `#[allow(..)]`, `assume(..)` and `assumed(..)` (a policy line that lowers a level included, 4.11) but the quartzite A1b fact `noreturn assumed(because: ..)`, which takes none (one written there is `R10201 syntax_unexpected`; quartzite 39.1); a waiver past its date is `R25904 waiver_expired`.
 - A typical value cannot be written into anything a proof reads. A datasheet row without min/max imports at grade `estimated` and enters a proof only through the K9 typ-only term (CANON K9, K31); the word `typ` is not a value. hematite admits `typ` as a material-row basis word only to refuse its use in a check (`H50301 allowable_without_basis`).
 
-### Case axes
+## Case axes
 
 A design is checked over cases, and a case is one point on each of its axes. An **axis** is a named, finite set of points. Three kinds exist, and they are read the same way (decision N14-L349):
 
@@ -197,7 +197,7 @@ The axis in `case` and `over` is reached through an import: `board.cells` throug
 
 `case` replaces three older spellings of the same binding: quartzite `mode drive power pm.drive` (now `case pm.drive`), the fluorite demand clause `cool: ta cases { run: full, sleep: idle }` (now the `case:` key on each state), and the per-product axis forms that were queued (a `throws` axis, a not-fitted axis, a board-revision axis); each is a 3.A row. Nothing they could say is lost: a state that maps two obligation sets differently writes the list form of `case:`.
 
-### Clauses, records and fact slots
+## Clauses, records and fact slots
 
 A fact about a declared thing is written in one of three places, and the kind of fact decides which (decision N14-L350).
 
@@ -240,13 +240,13 @@ regmap soc {
 
 The name comes first, the offset is glued to the name with `@` and may be absent in an address-free map, the type follows the colon, the access word is the first fact and is required, the reset value is `= v`, and the remaining facts (`bank`, `burst`, `requires(..)`, `commit at <event>`) follow in table order. The head word `register` is written in a quartzite part profile and omitted inside a `regmap`, whose body holds nothing else. The older orders (quartzite `register N @ off: T reset v ro`, galena `n: ro T @ off = v`) are 3.A rows; `lithos fmt` rewrites both.
 
-### Authored carries and intents
+## Authored carries and intents
 
 The words `contract`, `external` and the old `envelope` kind are not keywords. What another product reads as an authored fact is a `value` carry with `computed_from: []`: galena's `interface` (`Interface@1`, CANON K8), hematite's `mech_intent` (`MechIntent@1`, CANON K44), cuprite's `board_mech` (`BoardMech@1`). What another product must prove is an `intent`: an `Obligation@1` row (Obligations, above). The board's ambient band (`boundary { temp_amb: .. }`) is not a carry: cuprite inlines it into each `part_temp` row as `bounds.ambient` (CANON K61). What a connector promises is not a carry either: it is a `port` of a proto kind (`port j_pwr: Power.dc.in { v_oc: 24Vdc +/- 10%, i: 0A..=3A };`), whose electrical layer the proto declares once.
 
 `Interface` port fields are `name: in | out | inout Type { io_standard: .<standard>, [drive: I,] [role: .clock | .reset | .data | .heartbeat] } [over board.<axis>[.<point>]]` (`led0: out bool { io_standard: .lvcmos33, drive: 8mA },`): the attributes are a record, since they are the fields of `Interface@1` (Clauses, records and fact slots, below; the clause chain `io_standard lvcmos33 drive 8mA` is retired, galena 6.10); the IO standard is a demand cuprite checks against the bank, never a pin; `role: .heartbeat` marks the CANON K37 beat input; `over` states the board cases in which the field exists (Case axes, below).
 
-### Protocols
+## Protocols
 
 A `proto` is the one interface noun of the family. It has up to three layers; each is authored only in its owner's language, and a proto may carry any subset of them.
 
@@ -273,11 +273,11 @@ proto Apb3 {
 
 A `port` on a board, harness, system, module or task is a proto instance with a face; the `std.ports` kinds (`Power.dc.in`, `Power.dc.out`, `Ac3ph.in`, `Ac3ph.out`, `I2c.controller`, `I2c.target`, `Spi.controller`, `Spi.target`, `Uart.dte`, `Uart.dce`, `Can.node`, `Usb.device`, `Usb.host`, `Usb.C.sink`, `Stream<T>`, `Signal<T>`) are shipped protos, their roles listed in cuprite 7.6 (decision N14-L260); a `.cup` file may also declare a project `proto` whose `electrical` layer is one record (cuprite 7.3a `proto_decl`); `.in`/`.out`, `.controller`/`.target`, `.dte`/`.dce` and `.device`/`.host` are the two faces of one kind (the face follows the type: `Signal<T>.out`, written `Signal.out` when `T` is the default `void`), a mate joins complementary faces, and a kind with one face (`Can.node`) mates with itself. A layer written outside its owner's language is `R10319 proto_layer_foreign`. A proto crosses a clock domain only as a unit (`G30103 protocol_split_crossing`). Galena exports the cycle layer of each exported proto as the `bus_proto` carry; quartzite `speaks` it; cuprite reads the electrical layer from the same declaration. No product restates another product's layer.
 
-### Waves
+## Waves
 
 A `wave` is a lexer token class (3.2), so galena, quartzite and cuprite read one text. Each lane is a signal name and one character per cycle; all lanes have the same length, else `R10320 wave_lanes_ragged`. A wave names signals of one clock domain (`G30104 wave_two_domains`). A data lane written `sig<-arg` (`paddr<-a`) binds the lane to the transaction argument `arg`, so the applied wave `Apb3.write(0x400, 1).wave` fills `paddr` and `pwdata`, and the `pwrite` lane sets the direction. `drive` needs an applied wave when the wave has argument-bound lanes: the bare `Apb3.write.wave` there is `T20103 wave_args_unbound`; in `expect` the bare wave is legal and the argument-bound lanes are don't-care. On a driven lane the character `x` puts the type's zero on the wire, and in `drive` a lane the wave does not name holds its type's zero (galena 6.9); in `expect` an unnamed lane is not checked. A wave is a value: a test drives or expects it (`drive bus.req: Apb3.write(0x400, 1).wave;`), and quartzite checks a captured bus trace with `require init_ok: bus.wave matches Bno055.init.wave;`.
 
-### Refinement
+## Refinement
 
 `refines` is one shared form: a spec-bearing unit (a galena `model`, a fluorite `demand`, a proto's `transactions`) and the unit that implements it. Each use writes one ledger row `(spec, impl, relation, evidence, grade)` (`Refines@2`, CANON K8); a spec-bearing unit nothing refines grades `unspecified` (the spec is present; nothing implements it), which a release refuses (`R26306 unspecified_at_release`).
 
@@ -291,7 +291,7 @@ A `wave` is a lexer token class (3.2), so galena, quartzite and cuprite read one
 
 `demand` is a fluorite noun, not a family noun; the family form is `refines` and its ledger row. The relation, and with it any stutter condition, is per language: only galena's relation admits stutter steps, and only when no model action is enabled (the galena row above).
 
-### Mates and datums
+## Mates and datums
 
 The connector-to-connector edge is declared once, in a cuprite `system`, with the `<->` sigil: `mate h1.p2 <-> main.j_pwr;` (pin correspondence derived from the connector family's mate table). Cuprite exports `system_mech.mates.<m>`, carrying the two part identities and the hashes of the facet rows used, never copied numbers. Hematite binds it and adds the mechanical projection:
 
@@ -312,7 +312,7 @@ assembly enclosure {
 
 Identity is authored (`datum`), geometry is evidence (`body`, a STEP or CSG body bound to the datums, CANON K40). A hematite `Connector` mate that binds a mate the system does not export is `H52006 mate_not_in_system`; a system mate hematite never binds grades `unproved: mechanical` in cuprite. A query that crosses a mate whose `paths:` does not list its projection is `H52001 mate_paths_missing` (hematite 5).
 
-### Queries
+## Queries
 
 ```
 select <name> = <set> where <pred> [rank by <expr>] [from <carry>] [explain];   // declaration, binds <name>
@@ -331,11 +331,11 @@ part u1 = select regulators where v_out.nominal == 3.3Vdc rank by cost from vend
 
 `part n = select ..;` is the declaration form whose binding is a `part` rather than a fresh name: the chosen row becomes the part's facet (cuprite 7.12). A `.nominal` in a selection predicate selects; it proves nothing (3.4, No nominal in a proof).
 
-### Life and drift
+## Life and drift
 
 A case axis `over boundary.life` and the value form `drift(a ..= b over boundary.life)` spell ageing, wear and fouling the same way in every language (`fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life)`; hematite `wear: drift(..)`). Capability and material rows carry `origin`, `source` and an `expires:` date unless the origin is `.handbook`; their schema is regolith's ([lithos 4](../04_regolith/README.md); CANON K39, K66); an expired row is `R25902 capability_expired`.
 
-### Views and the CLI surface
+## Views and the CLI surface
 
 A `.view` file is a sidecar beside each source file: a derived gutter regenerated by `lithos view`, never edited. It is not a carry: it has no lock line, is never a subject, and its hash is recomputed from a regeneration; one line per value, `<path> | <value> | <est, impl, meas or op> | <row id>`; a sidecar that differs from its regeneration is `M00103 view_hand_edited` with the fix-it `lithos view` (decisions Q335, U-D61). It is one compiler output with per-language columns (galena `ff lut levels fan slack kind`, quartzite `R J C D stack flash`, fluorite `dp v re regime phase share`). Each cell carries a provenance tag `est`, `impl`, `meas` or `op` (`impl`: a galena place-and-route value from a locked `impl_result`; `op`: a value taken at a named operating point or state such as `at full`, not over the band); an `impl` cell cites its `impl_result` and a `meas` cell cites the hash of the carry that measured it (a bench `TestResult@2` in the ledger store keyed by the release image hash), and either falls back to `est` when that hash no longer matches (galena `G80102 impl_result_stale` for `impl`). A view reads and never feeds a proof.
 

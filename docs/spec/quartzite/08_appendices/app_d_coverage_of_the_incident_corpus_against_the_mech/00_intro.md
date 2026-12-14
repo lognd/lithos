@@ -1,4 +1,4 @@
-## Appendix D. Coverage of the incident corpus against the mechanisms
+# Appendix D. Coverage of the incident corpus against the mechanisms
 
 Up: [08 Appendices](../README.md). Prev: [Appendix C, semantics and kernel](../app_c_external_references/01_semantics_and_kernel.md). Next: [D.1 Incident rows](01_d_1_incident_rows.md).
 

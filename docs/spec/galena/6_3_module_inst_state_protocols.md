@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.2 The type spine as galena sees it](6_2_type_spine.md) | Next: [6.4 Model and impl](6_4_model_and_impl.md)
 
-## 6.3 Module, inst, state, protocols
+# 6.3 Module, inst, state, protocols
 
 ```text
 module name[#(param: kind [where P], ..)](port: [out] T [at d] [{ attr: value, .. }], ..) on d [latency n ii m] [depth <= <n>levels] [side controller | plant] { body }
@@ -72,7 +72,7 @@ Verilog and SystemVerilog constructs and their galena form (decision Q769; every
 | hand-written two-flop synchronizer | `ff_sync#(stages: n, dst: d)(..)` ([6.7](6_7_clocks_resets_crossings.md)) |
 | `set_max_delay`, `set_false_path`, `set_multicycle_path` in an SDC or XDC file | derived by the crossing primitives, `pin_map`, `fabric` and `require multicycle(..)` ([6.7](6_7_clocks_resets_crossings.md)); a pasted line is `G90103 raw_constraint` |
 
-### Memories
+## Memories
 
 `read_during_write` (read during write to the same address) has no default: `.old` returns the previous contents, `.new` forwards the write, `.refused` makes a same-address read and write in one cycle a simulation fault. A `mem` without it is `G60302 read_during_write_missing`. A memory with ports in two domains takes only `read_during_write: .refused`, because no target defines old or new across unrelated clocks; any other value is `G60301 read_during_write_across_domains`. A collision on a single-domain `.refused` memory is a fault in every simulation run, reported with the cycle, the two ports and the address. Across two domains a collision is a read whose address equals a write address within one read-clock period: the read data is then `dont_care` (formal: a free value), the collision is counted in the run's `read_during_write_collisions` event (printed per memory), and it is a fault only under `policy { mem.collision: fault }` (the std policy value is `count`).
 
@@ -83,7 +83,7 @@ mem tbl: mem<u32, 1024> { kind: .block, read_latency: 1cycles, ports: [rw], read
 mem xbuf: mem<u8, 512> { kind: .block, read_latency: 1cycles, ports: [w at a, r at b], read_during_write: .refused };
 ```
 
-### Protocol ports and transfers
+## Protocol ports and transfers
 
 `stream<T>` and `bundle` are retired: a port group is a chapter 3 `proto` (chapter 3, 3.6, Protocols), and the valid/ready channel is `proto Stream<T>` from `std.ports`. Galena authors the `cycle` layer; the shipped `Stream<T>` is:
 
@@ -110,7 +110,7 @@ uart.link.recv -> echo_q: fifo#(depth: 64) on_full drop(count: dropped) -> uart.
 
 The arrow picks the buffer from its operand types: a `fifo#(depth: 64)` carrying `u8` (the element type is inferred from the upstream proto) on one domain is a synchronous FIFO whose pointer type (`u<7>` at depth 64: six address bits and the wrap bit that tells full from empty; a depth that is not a power of 2, which a same-domain `fifo` admits, counts its pointers modulo the depth and keeps a separate occupancy count, printed with its width; only `async_fifo` needs a power of 2, 6.7) and memory kind (distributed or block, with the reason) appear in the build report; an arrow between two domains is `G30101 domain_crossing` at the arrow unless the buffer is an `async_fifo`, spelled as an elaborated-instance node in the arrow with its crossing arguments (chapter 3, dataflow row): `a.out -> q: async_fifo#(depth: 16, stages: 2, dst: b)(reset: write_side) on_full block -> b_in;`, where `T` is inferred from the upstream proto ([6.7](6_7_clocks_resets_crossings.md)).
 
-### State machines: `enum` plus `match`, one form
+## State machines: `enum` plus `match`, one form
 
 Galena has one way to write a state machine: an `enum` held in a `state`, advanced by `match`. There is no `fsm` block and no `seq { }` block; `model` actions ([6.4](6_4_model_and_impl.md)) are intent, not a second state-machine syntax.
 

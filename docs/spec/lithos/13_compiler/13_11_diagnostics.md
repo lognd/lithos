@@ -1,8 +1,8 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.10 Determinism, incremental work and caching](13_10_determinism_and_caching.md) | Next: [13.12 Decisions applied](13_12_decisions_applied.md)
 
-## 13.11 Diagnostics: format and where codes come from
+# 13.11 Diagnostics: format and where codes come from
 
-### Code shapes by origin
+## Code shapes by origin
 
 | Code shape | Raised by | Stage digit | Registered in |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Where an `R263nn` code is raised: the join-only codes (`R26205 carry_cycle`, `R2
 | Codes are checks | a registered code names a closed-form check run at compile time; a failed check prints a diagnostic and makes no ledger row. Ledger rows come only from `require`, `expect`, export and keyworded rows ([lithos 4.6](../04_regolith/4_6_obligation_spine.md); decision N14-L317) |
 | Stability | within one edition a code is stable and means one thing; a number is never reused for another meaning within the 0.x line; one error mode, one code (CANON K30 rule 8) |
 
-### The format
+## The format
 
 Text (decision U-D14):
 
@@ -51,7 +51,7 @@ and the summary object, one per run (the field lists of both objects are [lithos
 
 Severity is `off`, `report` or `error`, never `warn`. A fix-it is machine-applicable when `replace` is present; `lithos fmt` applies exactly the retired-spelling fix-its. `lithos explain <code | slug>` prints the registered template, the fix-it template and the code's conformance card, which is installed with the toolchain (decision U-D62).
 
-### Shared stage 1 and 2 codes
+## Shared stage 1 and 2 codes
 
 Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/README.md) calls errors. These codes are registered in [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md), and none is waivable, so policy cannot lower any of them below `error`, except the two codes registered at the fixed level `report` (`R10107 line_end_or_tab_noncanonical`, `R25415 interval_half_open_quantity`, decision N14-M199), which are not waivable and never refuse. A quantity in an inline doc code span is type-checked at stage 2 against the documented item's dimension and fails as the ordinary spine refusal `R25301 kind_mismatch` (decision Q286, 13.5); it is not a lexical error. Fenced examples become test items separately (13.4). The word-class check runs at lowering, from the keyword tables the products register (13.1, 13.4).
 
@@ -78,7 +78,7 @@ Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/R
 | `R10212` | `keyword_near_miss` | an unregistered word in a head or clause position that the registry's `near_miss` column lists for a registered word, or that is within one edit (two for words over six letters) of one (grammar.ebnf.md, Refusals step 4) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R20201` | `name_unresolved` | a name that resolves to no item in scope (the module, its imports and the std prelude), in every language, including a doc symbol link that does not resolve; a `use` subject is `R26003 subject_unresolved`; an `evidence` name that is neither a test of the unit nor a binding in scope resolves `unproved: missing_evidence` ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), never this code; in quartzite also `mode.<m>.entry` in an `on` or `ignore` item of a mode other than `m` (quartzite 20.6). A product front end prints this code, not one of its own | 13.5 |
 
-### The editor surface, by tier
+## The editor surface, by tier
 
 - **v0.** `lithos fmt`; `--format json` diagnostics with spans and machine-applicable fix-its (enough for any editor's problem matcher); `lithos explain <code | slug>`. No language server (decision U-D15).
 - **v0.5.** One shared crate `regolith-lsp` over `regolith-syntax` and `regolith-tir` (diagnostics, go-to-definition, hover with the spine type and unit, fix-its), embedded by each product binary as `<prod> lsp`: one server per product binary (decision Q25). Its caches follow 13.10.

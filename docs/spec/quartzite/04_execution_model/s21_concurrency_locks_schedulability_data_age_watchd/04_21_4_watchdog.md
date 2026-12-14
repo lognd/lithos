@@ -1,4 +1,4 @@
-### 21.4 Watchdog: the supervision root
+# 21.4 Watchdog: the supervision root
 
 A program has one supervision root, and the root owns the watchdog. Its leaves are the contexts that must report alive, and the watchdog kick is the derived conclusion of their reports: the root kicks only when every live leaf has reported alive within its alive bound. A timer that kicks the watchdog proves only that the timer runs, so a program contains no kick; the kick is generated, never hand-written.
 
@@ -47,7 +47,7 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {
 - **Required.** Under `std.policy` (`supervision.watchdog: required`) every `every` and `on e` task is named by exactly one leaf (in this section and in the codes it cites a task run `at angle` on an event-domain source, 20.1, is an `on e` task whose event is that source; it has no maximum inter-arrival, so its leaf is `leaf <t> within d assumed(..)`; a `background` task only as `leaf t within d assumed(..)`); a task named by no leaf of the root is `Q37210 unsupervised_context` (fix-it: add `leaf <t>;` to the root; for an `on e` task whose event comes from a pin or a bus, which has no maximum inter-arrival, the fix-it names both legal forms: `leaf <t> within d assumed(..)`, or a `background` task that `await`s the event, as section 1's `console`); a program with such tasks, or with a handler vector that needs a leaf (below), and no `supervise` declaration is `Q37202 decision_watchdog_missing` (fix-it: write the root, naming the part's watchdog, or `Watchdog(none) assumed(..)` where the part has none; the message states what the root takes, 20.0). A handler that releases or signals a supervised task is never a leaf: its liveness follows from that task, and its budget from the execution-time monitor (20.4). A vector whose source has a period the program states (a timer's update) and whose handler neither releases nor signals a supervised task is named as a handler leaf, `leaf <arrow name>`; a program with such a vector and no leaf for it is `Q37210 unsupervised_context`. A vector whose source has no stated period (a pin, a bus event: `on_rx` of section 1) needs no leaf: it may be named `leaf <arrow name> within d assumed(..)`, and is otherwise listed under `unsupervised handlers:` in the report; its budget is still the execution-time monitor's (20.4). A program may set `supervision.watchdog: optional assumed(because: "..", expires: "..")`, a counted waiver (27.5); the report then lists every task no leaf names under `unsupervised:`. [I-65]
 - **Report.** The report prints the root with each leaf's alive bound, its computed gaps (normal, restart, overrun, errored, deferral), the derived `T_hw`, the response of the row that carries the kick, and per mode the live leaves and each leaf's worst-case detection latency, and the line `unsupervised handlers: <arrow>, ..` (vectors with no stated period and no leaf).
 
-#### Heartbeat (CU-B2 row 2)
+## Heartbeat (CU-B2 row 2)
 
 `heartbeat board.<net> [every d_hb]` names a cuprite net (CANON K4 footnote) and the toggle period `d_hb` (default `d`):
 
@@ -62,6 +62,6 @@ supervise root: Watchdog(board.iwdg) every 250ms heartbeat board.hb every 1ms st
 - A heartbeat written anywhere other than the root is `Q33106 heartbeat_unrooted`. A missing proof on either CU-B2 row is the kernel ledger join's `C53808 panic_path_unproved` (CANON K3).
 - Nothing crosses to galena: the fabric side (the `std.heartbeat_watchdog` instance whose `t_wd` parameter sets its trip, its trip-latency band `wd.t_trip`, and the `enable` field the trip resets) is galena's, and galena proves row 1 for an RTL bridge against the two row-2 bounds it reads from the row (CANON K37). `t_bridge_off_max` sets `d_hb`, not `d`: a millisecond bridge budget needs a millisecond `d_hb`, while the watchdog kick keeps its own period and window.
 
-#### Panic path (CU-B2 row 1) and re-arm
+## Panic path (CU-B2 row 1) and re-arm
 
 The panic path to bridge off when the PWM is an MCU timer (CU-B2 row 1, `Proof@1 panic_path`, cases (a) to (d), `C53807 panic_path_slow`) and the re-arm of an RTL bridge after a reset or a trip (`regs.enable := .enabled` once the root is live) are stated once, in [23.5](../s23_errors_optionals_cleanup_panics/05_23_5_panic_path_to_the_power_stage.md).

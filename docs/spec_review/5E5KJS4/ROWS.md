@@ -2,7 +2,7 @@
 
 Status: current
 
-Source: the nine "new findings" of the correction pass in [board_study/SUMMARY.md](../../../board_study/SUMMARY.md#correction-pass-against-n14-c60c76-2026-12-12-ticket-zapjjdt).
+Source: the nine "new findings" of the correction pass in board_study/SUMMARY.md.
 Edits are on branch `ticket/5E5KJS4` in `docs/spec/cuprite/` (7.2, 7.3, 7.3a, 7.3b, 7.5, 7.6, 7.10, 7.11, 7.18, 7.22, CARDS),
 the fixture file `conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp` (5 facets) and 9 new cases under `conformance/cuprite/`.
 DECISIONS.md and CODES.md were not edited; the ids N14-C77..C85 are provisional (the next free after N14-C76 on main at

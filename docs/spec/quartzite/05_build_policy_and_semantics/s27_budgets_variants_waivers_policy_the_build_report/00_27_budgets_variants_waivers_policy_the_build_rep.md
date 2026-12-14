@@ -1,10 +1,10 @@
-## 27. Budgets, variants, waivers, policy, the build report
+# 27. Budgets, variants, waivers, policy, the build report
 
 Up: [05 Build policy and semantics](../README.md) -- Next: [27.5 Policy](01_27_5_policy_rule_17.md)
 
 This section states what a build must fit and prove (27.1-27.3), what counts as a waiver and what the build report prints (27.4), which defaults the language may hold (27.5), how solver, producer and measurement results enter a build as carries (27.6), and the rationale cards (27.7). Shared rules are cited `CANON Kn` ([registry](../../../lithos/registry/CANON.md)); the kernel's carry, waiver and grade rules are in [regolith](../../../lithos/04_regolith/README.md) (4.6 obligation spine, 4.8 carry lifecycle) and [boundaries](../../../lithos/02_boundaries/2_4_interface_catalogue.md) (2.4.3 posture lattice); test levels and results are section 28 and [testing](../../../lithos/11_testing/README.md).
 
-### 27.1 Budgets (rule 8)
+## 27.1 Budgets (rule 8)
 
 ```quartzite
 budget {
@@ -37,7 +37,7 @@ Each is checked where its information exists:
 
 **Budgets that are not known yet.** Any budget number may be written `auto` while a program is young: the row is grade `sketch` (the grade lattice of [regolith](../../../lithos/04_regolith/README.md) 4.6), shown in the build report and refused at release (`R26308 sketch_at_release`). `qz pin <file>:<line>` writes the current derived value into the source with the `est` provenance tag; measured values come from bench `TestResult@2` carries (28.2), never from a pin.
 
-### 27.2 Variants
+## 27.2 Variants
 
 One semantics; what varies is cost, instrumentation and target. A `variant` is a separate proof (fit, stack, schedulability, timing):
 
@@ -61,11 +61,11 @@ requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_deb
 - Host and simulator builds exist for the `sim` level of section 28; they are test builds, not declared `variant` bodies.
 - A release variant is a `variant` whose name is given to `--release <name>`; plain `--release` builds the variant named `release` if the program has one, else the default build. A release build reads the workspace release record only as a gate (CANON K33): the record is excluded from the build's request hash and from its `build_report`.
 
-### 27.3 Does not fit
+## 27.3 Does not fit
 
 `Q88101 size_budget_exceeded`, printed `flash 31 204 B exceeds budget 28 672 B` (stage 8), carries attribution: every emitted byte carries provenance (the `run`, arrow, function, or profile-generated item), the report prints a size tree, and the error names the top contributors and any removable by a spelling (a softfloat routine pulled in by one `f32` op, a formatter for a type printed once, a generated panic handler per unbound vector that `spurious_ok` would drop). The toolchain never shrinks a program by changing semantics; `qz explain size` prints the tree. Stage 8 and 9 errors map to source spans through the same provenance.
 
-### 27.3a The bringup profile
+## 27.3a The bringup profile
 
 `#![profile(bringup)]` at the head of a program downgrades to level `report` exactly the codes listed here (section 32 repeats the list; no row carries a mark). The profile is unrelated to the bring-up plan `test bringup for board { step .. }` (28.4); neither requires the other. They are three classes:
 
@@ -77,7 +77,7 @@ requires: ladder [i_bound: residuals_closed_except [a1b]] envelope { max_hil_deb
 
 A downgrade never turns into a proof (integration of N14-Q187, N14-Q188, N14-Q198). A row that reads a third-class default has grade `sketch` (refused at release, `R26308 sketch_at_release`), and so has every claim that reads it. A claim whose proof would read a check a default skips (the alias check, clipping detection under `rails: 0`) is `unproved: missing_fact <take>.<argument>`, not `proved` at any grade. A response-time row whose `Q34501 rta_deadline_miss` or `Q34502 rta_deadline_miss_under_constraint` was downgraded did not meet its deadline at the stated costs: its outcome is `unproved: bound(<row>)` (lithos 4.11), it is listed under `bringup:` with the three terms of N14-Q198, and no `Proof@1` with outcome `proved` is emitted for it or for any claim that reads its response time (an end-to-end `within`, an alive bound, a watchdog window, a `proves` export); the image still builds. The profile downgrades no type, unit, effect, lock or placement refusal, no timing refusal but the transcribed-number case of the third class, and none of the CANON K2, K6 or K37 rows. Every `Proof@1` the build emits carries the leaf `assumed waiver <program>.profile.bringup` in `leaves` (CANON K8; not counted against `policy { waivers }`, decision N14-Q57), so the join grades its row at most `assumed`, cause `waiver`, and `lithos why` prints the path, and the report is headed `profile: bringup`. A `--release` build of a closure that carries the profile is `Q10002 bringup_at_release`. No other code is affected.
 
-### 27.4 Waivers and the report
+## 27.4 Waivers and the report
 
 **The waiver record.** Every written waiver lowers to one kernel record `Waiver{slug, site, because, expires}` ([regolith](../../../lithos/04_regolith/README.md) 4.6). On every waiver but an `unsafe` site (below), `because:` is a non-empty string and `expires:` a date (`on mode_exit` on a `relax`, 25.1), and a missing `expires:` or a missing or empty `because:` is refused at stage 1; a waiver read after its date is `R25904 waiver_expired` (lithos 4.6), so a dated waiver cannot outlive the review that made it (`lithos show --expiring` lists the dates ahead of time). The slug is written first where the form does not imply one (`assume(<slug>, because: "..", expires: "..")`; a fact word such as `access: .w1c` or `persisted` is a slug); a clause waiver takes the slug its clause registers (the policy entry name for a relaxed policy entry, `skip` for a skipped test), and may write it explicitly (`assumed(cal_relaxation, because: "..", expires: on mode_exit)`, 25.1). Version control is the only authorship record.
 
@@ -101,7 +101,7 @@ The waivers, in two shapes, and the operator-level choices:
 
 **Outcomes and grades.** The report is a carry (kind `build_report`, 27.6) in a stable text format, so a diff of two reports is a code-review tool. Every claim row has one outcome and one grade, never a boolean ([regolith](../../../lithos/04_regolith/README.md) 4.6; [boundaries](../../../lithos/02_boundaries/2_4_interface_catalogue.md) 2.4.3): the outcome is `proved`, `refuted(witness)` or `unproved: <what>`, where `<what>` is the closed reason word `missing_fact`, `timeout` (the engine exceeded its step bound, counted in engine steps and never in wall time: `policy.const_eval.fuel`, CANON K80 clause 17) or `bounded(n)`; the grade is one of `unspecified`, `sketch`, `allocated`, `contract`, `assumed`, `estimated`, `measured`, `proved`. A claim proved under listed assumptions is `proved` graded `assumed`, and the report lists the assumptions beside it; a claim whose proof reads a context that a written `on .init_error -> degrade` (12.3) can leave unstarted carries the assumption `answering(<part>)` (16.1a, P6), one whose proof reads a context that calls foreign code carries cause `extern` (41.10a), and neither closes a `proves <other product>` export at release without a counted waiver (GNATprove, Dafny and CBMC report verification results with the same shape; Appendix C). Freshness is separate from the outcome: every check re-derives every proof, so `R26310 proof_stale` marks a prover that read an input it did not record, a defect of the tool (CANON K32; lithos 11.11). `require p` passes on `proved` (graded `assumed` only with the assumptions listed), fails with `Q26201 require_refuted` on `refuted`, and fails with `Q26202 require_unproved`, printing the outcome, on `unproved`; a `require` on a three-valued comparison that is `within` is `unproved: missing_fact`.
 
-### 27.4a The runtime ledger
+## 27.4a The runtime ledger
 
 The build report has one runtime ledger per core. It is the mechanical form of rule 14 and of Rule T (20.0): every hardware resource generated code uses is a row, with who took it, what demanded it and what it costs; RAM and flash of generated code are listed per service; a `floor` row is always printed, one cell per floor item of 20.0, each present with its cost or absent with its reason (`crt0: none`, `panic: unreachable`, `reset cause: not latched (bound, never read)`, `stack guard via: <mechanism>` or `stack guard via: declined (waiver)`, 24.3); a vectorless tick (20.4, v0.5) prints `no vector` and a `cpu` row with the poll gap or the cycles per wait; the last row lists what was not taken. It is published in the `build_report` carry, so `lithos check` joins it against the board (a timer one of whose channels the program takes for an output, or a channel of which the board netlist binds to a pin (`mcu.pb4 as tim3.ch1`; a function a pin only offers does not count), cannot be the tick: `Q43001 resource_taken_twice`, naming the take and the netlist role).
 

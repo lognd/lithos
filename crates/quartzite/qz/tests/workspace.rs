@@ -7,7 +7,7 @@
 //! (N14-L418: a carry at the 2.4 path under `derived/`, else `R26003 subject_unresolved` at the
 //! `use` line), Determinism rule (no absolute path, `/` separators); lithos 10.2 (`[workspace]`,
 //! `[dependencies]`, Member source set N14-L420); quartzite 16.1b (fact order, N14-Q263);
-//! `docs/notes/slice3_plan.md` sections 3.2, 3.3 (E2, E4, E5, E14), 4 (F2).
+//! the slice 3 plan sections 3.2, 3.3 (E2, E4, E5, E14), 4 (F2).
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};

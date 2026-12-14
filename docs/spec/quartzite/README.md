@@ -11,15 +11,15 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 | -- | [00_front/00_title_and_evidence_markers.md](00_front/00_title_and_evidence_markers.md) | scope, edition, licence, where things are, evidence grades [A] [B] [C] [R] |
 | -- | [00_front/how_to_read_this_document.md](00_front/how_to_read_this_document.md) | reading order, the bug-class card format, the language-or-library test, citation forms |
 | G.0 | [00_front/01_first_programs.md](00_front/01_first_programs.md) | first programs: blink, button, analog read and print, fade, with their board; what a first build may omit; Arduino-to-quartzite table; quick reference |
-| 0 | [00_front/s00_goal_rules_key_ideas/](00_front/s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md) | the four-outcome failure model and the waiver shapes, timing as the A5 release premise, rules 1-21, key ideas, the feel, implementation tiers |
+| 0 | [00_front/s00_goal_rules_key_ideas/](00_front/s00_goal_rules_key_ideas/) | the four-outcome failure model and the waiver shapes, timing as the A5 release premise, rules 1-21, key ideas, the feel, implementation tiers |
 
 ## 01_core_language -- program, lexical structure, basic types
 
 | Sec | Path | What it settles |
 | --- | --- | --- |
-| 1 | [01_core_language/s01_a_complete_program/](01_core_language/s01_a_complete_program/00_intro.md) | a complete v0 monitor program (battery, temperature, console, I2C IMU) checked line by line against the rules, with its response-time table |
-| 2 | [01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/](01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/00_intro.md) | rule 19 grammar, tokens, naming, attributes, literals and unit position, the complete vocabulary, and the canonical form of every construct (2.6) |
-| 3 | [01_core_language/s03_basic_types_void_noreturn_integers/](01_core_language/s03_basic_types_void_noreturn_integers/00_intro.md) | `void`, `noreturn` and the noreturn ledger; the interval integer model, narrowing stores, refinement, loop accumulators, division |
+| 1 | [01_core_language/s01_a_complete_program/](01_core_language/s01_a_complete_program/) | a complete v0 monitor program (battery, temperature, console, I2C IMU) checked line by line against the rules, with its response-time table |
+| 2 | [01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/](01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/) | rule 19 grammar, tokens, naming, attributes, literals and unit position, the complete vocabulary, and the canonical form of every construct (2.6) |
+| 3 | [01_core_language/s03_basic_types_void_noreturn_integers/](01_core_language/s03_basic_types_void_noreturn_integers/) | `void`, `noreturn` and the noreturn ledger; the interval integer model, narrowing stores, refinement, loop accumulators, division |
 | 4 | [01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md](01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md) | bit access, `wrapping uN`, wire integers, plain-bit vs restricted types, packed and byte layouts |
 | 5 | [01_core_language/s05_logic_levels_polarity_pins_and_ports.md](01_core_language/s05_logic_levels_polarity_pins_and_ports.md) | `bit`, `level`, `bool`; polarity on the board pin; pins, port reads and writes, drive, pin typestate; PWM channel outputs |
 | 6 | [01_core_language/s06_enums_and_flag_sets/](01_core_language/s06_enums_and_flag_sets/) | exclusive `enum` and set-typed `flags`, and their interaction with register access kinds |

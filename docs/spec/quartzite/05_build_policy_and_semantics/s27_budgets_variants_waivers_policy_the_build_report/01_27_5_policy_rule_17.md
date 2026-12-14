@@ -1,4 +1,4 @@
-### 27.5 Policy (rule 17)
+# 27.5 Policy (rule 17)
 
 Up: [27. Budgets, variants, waivers, policy, the build report](00_27_budgets_variants_waivers_policy_the_build_rep.md) -- Prev: [27.1-27.4](00_27_budgets_variants_waivers_policy_the_build_rep.md) -- Next: [27.6 Carries and locks](02_27_6_carries_and_locks.md)
 

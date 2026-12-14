@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 2 rows
+
 **Stage 2.** Layer: stage 2, THIR (types, units, numerics, stores, LTI, models, modules, ordering). Columns and card letters: [00_intro_and_rules.md](../00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

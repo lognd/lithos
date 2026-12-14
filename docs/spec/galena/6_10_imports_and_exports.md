@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.9 Build report and ledger](6_9_build_report_and_ledger.md) | Next: [6.11 A complete program](6_11_complete_program.md)
 
-## 6.10 Imports and exports
+# 6.10 Imports and exports
 
 Galena's carries are the general carry of lithos chapter 3; ownership and allowed edges are lithos chapter 2 and CANON K4 ([CANON](../lithos/registry/CANON.md)), cited here and not restated. Every value carry galena writes has a producer-attested `computed_from` field (CANON K36); an authored literal has `computed_from: []`.
 
@@ -40,7 +40,7 @@ The pin path is a DAG of distinct carries: `top.interface` (galena) -> `board_ne
 
 Constraint derivation: clock constraints come from the oscillator fact with its tolerance; IO delays on a board net come from `net.tf(a, b)` (lumped) plus the external part's setup and hold facet (a source-synchronous interface is v1, research target R7, 6.14); the lumped model has no trace delay until `pcb_extract` (cuprite v0.5, cuprite 7.14), so before layout a system-synchronous IO constraint is optimistic. Every IO-path slack is therefore tagged `pre_layout` in the build report and stays `est` in the gutter until a `pcb_extract` carry exists, so a timing claim over a board IO path never reads `impl` before layout (decision Q557). Each crossing primitive emits its `ASYNC_REG` and false-path lines for the target kit, or is listed `constraint_not_emitted` where the kit cannot emit them (6.7; decision Q201). Galena reads one fact a quartzite program produces, the programmed band of a board clock source (the imports row above; without it the domain is checked over the whole set the board declares, 6.7), and no other quartzite carry; it exports what quartzite reads (`regmap`, `memmap`, `device_model`, `irq_lines`, `fsm_table`, `bus_proto`, and `t_sample` for a chain whose ADC is RTL under an MCU-timer PWM, CANON K4), and co-simulation shares the simulator's scenario interface.
 
-### The `interface` carry literal
+## The `interface` carry literal
 
 `top.interface` is authored as a carry literal at file level, before any board exists:
 
@@ -61,7 +61,7 @@ carry interface: Interface role value {
 
 The literal is a v carry with `computed_from: []` (CANON K8, K36). The keys `pull:`, `slew:` and `term:` are v1; the value `drive: .open_drain` and the direction `inout` are v0.5 (6.15; decision GA-57, r3 decision S3); each is a key or a value of the record, so none adds a word. `drive: .open_drain` is the reserved spelling of an open-drain output (`<field>: out bool { io_standard: .<standard>, drive: .open_drain }`, the `open_drain` field of `Interface@1`: `false` drives the pin low and `true` releases it to the board pull-up); written in a v0 design it is `G10001 construct_outside_tier`, whose message prints the tier and the v0 workaround (three `top` fields `<n>_o`, `<n>_oe`, `<n>_i` on three pins, joined by a buffer on the board), so in v0 a net galena would share with another open-drain driver is driven from another block (cuprite 7.19 drives the `esc_f` driver enable from an `mcu` pin; decision GA-31).
 
-### Case-bound fields, binding per part
+## Case-bound fields, binding per part
 
 **Case-bound fields (decision GA-44).** A field may end with `over board.<axis>.<point>`, or `over board.<axis>.[<p1>, <p2>]`: it exists only at those points of a cuprite `axis` (cuprite 7.4; `board` is the alias of the `board_netlist` import). A field with no `over` exists at every point.
 
@@ -76,7 +76,7 @@ The literal is a v carry with `computed_from: []` (CANON K8, K36). The keys `pul
 
 **Kit board packages bind by name (decision GA-54).** A kit board package (6.15, Boards; cuprite 7.3b) is a finished board whose nets name their `fpga_if` members, so on it a field is bound by its name: a field named as a net of the package (`osc`, `btn_rst`, `led0`, `btn0`, `uart_tx`, `uart_rx`, `j<n>_<position>`; the table of cuprite 7.3b) is bound to that net's ball. A design declares any subset of them, with `role: .clock` on `osc` and `role: .reset` on `btn_rst`; a field whose name is no net of the package has no location line and is refused `G90105 constraint_unsupported` naming the field (the rule above), and a direction that disagrees with the net is cuprite's refusal. A design that needs another name or another pin writes a stub board (cuprite 7.2).
 
-### Pin-bound outputs
+## Pin-bound outputs
 
 - A pin-bound output must be driven by a register or by a std cell with a proved glitch-free model; otherwise `G50401 output_unregistered` (counted waiver); in source, a registered output is a `state` assigned to the port (`state r: bool = false; r = expr; p = r;`, 6.3). An output is a power-stage output when the cuprite net it binds is a gate net of a bridge (a net with `off:` and `arbitrated_by`, cuprite 7.3); any other pin-bound output (an LED, a UART line) takes only this rule and none of the safe-off rules below. Whether the kit packed that register into an IO cell is recorded per output in the build report's Fabric section as a fact (packed or not packed); packing is not authorable in v0. Wiring between the register and the port (`++`, a slice, `.as_bits()`, a rename through an `out` port of an enclosing module) is not logic and keeps the output registered.
 - Safe-off level: every pin-bound output that drives a power stage carries `off: <level>` from the cuprite net (the `arbitrated_by` gate nets). `std.half_bridge#(off_level: ..)` (6.11) is a binding to that net level read through the pin binding (CANON K4 footnote), not an authored level, and a literal that differs from the net's `off:` is `G70301 safe_off_unproved`. `G70301 safe_off_unproved` also fires when the check that the output equals `off` is refuted, or is unproved for a reason other than `bound_k`, while `enable` is `.disabled`, in reset or tripped by its `std.heartbeat_watchdog` (CANON K37); when a bridge whose PWM is RTL has no `enable: Enable rw = .disabled .. reset_on <wd>.trip` field (6.8, Power-stage enable; a field that is not reset by its watchdog's trip is the same refusal; duty 0 is not an off state); when such a bridge module declares two or more ports with `role: .heartbeat`; or when its `std.heartbeat_watchdog` takes its `beat` from any signal other than that port. A module with no such port has no counter and takes the CANON K37 `unproved: no_supervision_root` path (zero or one port per bridge module).
@@ -84,7 +84,7 @@ The literal is a v carry with `computed_from: []` (CANON K8, K36). The keys `pul
 
 Evidence: [A] enjoy-digital/litex@7b5515c and [A] lowRISC/opentitan@86db2898 (combinational PWM outputs glitched at reset or on shared-register writes; both fixed by registering the output); [A] stnolting/neorv32@7645363 (a disabled active-low channel drove `0` and so asserted its output).
 
-### Ownership boundary
+## Ownership boundary
 
 | Fact | Owner | galena role |
 |---|---|---|

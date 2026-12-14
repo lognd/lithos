@@ -1,4 +1,4 @@
-//! Rows 92 to 94 of the slice 2 plan (docs/notes/slice2_plan.md section 7 M): the generated units of
+//! Rows 92 to 94 of the slice 2 plan (plan section 7 M): the generated units of
 //! quartzite 29.5.5 and the boot plan, run in the reference interpreter (29.5.1 LI6, LI8, LI9).
 //! Package WP-M3.
 //!

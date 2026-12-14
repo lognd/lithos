@@ -1,6 +1,6 @@
 Up: [3. One syntax](README.md) | Prev: [3.7 Per-language idioms](3_7_per_language_idioms.md) | Next: [3.A Retired spellings](3_a_retired_spellings.md)
 
-## 3.8 Decisions applied
+# 3.8 Decisions applied
 
 Every item of the shared syntax is decided. The decisions this chapter applies are listed below with their register ids ([DECISIONS](../../DECISIONS.md)); the CANON rows they rest on are cited. The rename sweep of the register (old -> new spellings) is applied throughout and listed in [3.A](3_a_retired_spellings.md).
 

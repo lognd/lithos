@@ -1,4 +1,4 @@
-### 41.9 DMA, IOMMU, MMIO at a runtime base, page tables, entry code
+# 41.9 DMA, IOMMU, MMIO at a runtime base, page tables, entry code
 
 - **DMA.** The ring and `Transfer` typestate (19.1) generalizes to `Dma<T, Coherent | Streaming>`; a streaming buffer is `CpuOwned` or `DeviceOwned` and `sync_for_cpu()` and `sync_for_device()` are the only transitions, each emitting the cache maintenance the profile's coherence fact demands (none on a coherent part). Reading a `DeviceOwned` buffer is `Q43207 dma_buffer_device_owned` (the lent-half refusal). The barrier between a CPU write to coherent DMA memory and the doorbell is generated from the ring's typestate transition, as posted-write and `write_order` facts are today (17, 24.1); the mlx5e consumer-index class has no spelling.
 - **IOMMU, MMIO, port IO.** An IOMMU domain is the address space `iova`; `map(dma, perms) -> Mapped` is linear and `unmap` needs the invalidate token. A register base discovered at runtime gives a linear `Mmio<NvmeRegs>` from `try bar.map<NvmeRegs>()`, and all of 17 applies unchanged. `io` is the port-IO space on x86.

@@ -12,11 +12,11 @@ here is this tool's count, not the old gate's. The original strict grammar gate 
 
 | Script | Checks | Spec |
 |---|---|---|
-| `gates.py <spec> [--conformance DIR] [--baseline N]` | runs every gate below, one `name rc=N` line each | handoff section 2 |
+| `gates.py <spec> [--conformance DIR] [--baseline N]` | runs every gate below, one `name rc=N` line each | -- |
 | `codes_lint.py <spec> [--baseline N]` | R1: every cited code is registered in CODES.md; bare cites (no slug) counted; slug mismatches; registry well-formedness (duplicates, sections, Contents counts, case paths, defining section mentions the code) | CODES.md Rules, lithos 4.11 |
 | `codes_index.py check\|tsv\|explain <spec> ..` | regenerates the CODES.md Contents and tables from its rows and diffs; writes a registry TSV (with `--conformance`, a case-status column); `explain <code>` | lithos 11.11 Coverage |
 | `link_check.py <spec>` | relative links resolve: file, directory, `#anchor` (GitHub heading slugs and `<a id>`) | -- |
-| `ascii_check.py <spec>` | non-ASCII bytes, em and en dashes, control bytes, unclosed fences, invalid UTF-8 | the repo instructions rules |
+| `ascii_check.py <spec>` | non-ASCII bytes, em and en dashes, control bytes, unclosed fences, invalid UTF-8 | repository ASCII rule |
 | `keywords_check.py <spec>` | keywords.tsv schema; every hand-table word of keywords.md registered; the generated block of keywords.md equals this generator's output | grammar.ebnf.md, Specification checks |
 | `conformance_lint.py <spec> <conformance> [--allow-missing]` | every active code has a case; case names, directory rules, `expect.toml` schema 1 keys and shapes, `at` positions inside the refuse file, stubs, differential and defect cases; full / stub / missing per code letter | lithos 11.11, 14.1.7 |
 

@@ -1,4 +1,4 @@
-//! The command line of slice 3 (`docs/notes/slice3_plan.md` section 3.1; decisions N14-L421,
+//! The command line of slice 3 (plan section 3.1; decisions N14-L421,
 //! N14-L425, N14-L428). Pure: reads no file and no environment.
 
 use regolith_diag::{Code, Diagnostic, FixIt};
@@ -200,6 +200,7 @@ fn value<'a>(
 // frob:tests crates/quartzite/qz/tests/cli_args.rs::the_slice_command_lines_parse
 // frob:tests crates/quartzite/qz/tests/cli_args.rs::a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it
 // frob:tests crates/quartzite/qz/tests/cli_args.rs::an_argument_outside_the_grammar_is_refused_as_h6_decides
+// frob:doc docs/using_qz.md#verbs-and-flags
 pub fn parse_args(argv: &[String]) -> Result<Args, ArgFailure> {
     let mut verb: Option<Verb> = None;
     let mut version = false;

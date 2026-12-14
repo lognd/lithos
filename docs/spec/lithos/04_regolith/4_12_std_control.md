@@ -1,10 +1,10 @@
 Up: [4. regolith](README.md) | Prev: [4.11 The diagnostic registry](4_11_diagnostic_registry.md) | Next: [10. Tools](../10_tools/README.md)
 
-## 4.12 `std.control` specification
+# 4.12 `std.control` specification
 
 CANON K28 places the specification of the control primitives here; galena ships none (galena 6.4 rule R5). The specification is the package `packages/std.control`: regolith-checked source holding the types, the update laws below as total functions over exact values, and their lifecycle defaults. **The package is the single source (decision N14-L364).** Quartzite does not keep a second implementation beside it: the device code is the lowering of this package's laws (quartzite s34.0), the kernel evaluates the same law text for proofs and constants, and the conformance corpus tests the lowering against the kernel evaluation of the law by the CANON K19 compare modes (fixed point `bitexact`; `f32` as below), not the agreement of two hand-written texts. A lowering conforms when, on every step, it computes the law below in the order stated.
 
-### Types
+## Types
 
 ```text
 type PidCfg<Q, U> = {
@@ -28,7 +28,7 @@ type SatFace = { saturated_pos: bool, saturated_neg: bool };   // the face of a 
 
 `Saturating<T>` is an output port type whose face is a `SatFace`, one pair of bools per axis, produced by whatever clamps downstream (an allocator, a PWM limit, a current limit). Every integrating state downstream-connected to a `Saturating` output consumes the face through an anti-windup kind, or the program is refused by the language (quartzite `Q26502 saturation_unobserved`). Anti-windup kinds in v0 are `clamp` and `back_calc(kb)`; `conditional` is reserved, and writing it is quartzite `Q26503 aw_kind_reserved` (CANON K28).
 
-### `pid(e, cfg, st, sat [, r: <reference>]) -> U`
+## `pid(e, cfg, st, sat [, r: <reference>]) -> U`
 
 Inputs per step `k`: the error `e = r - y`, the configuration `cfg`, the state `st`, the face `sat`, and, only when `setpoint_weight` is not its default `SetpointWeight(b: 1, c: 1)`, the reference `r` (then `y = r - e`). The error form without `r:` is the law with `b = c = 1`; a `PidCfg` whose `setpoint_weight` is not the default called without `r:` is refused by the language at compile time. The law, in this order:
 
@@ -45,28 +45,28 @@ Inputs per step `k`: the error `e = r - y`, the configuration `cfg`, the state `
 
 `pi_aw` is `pid` with `kd = 0` and `aw: back_calc(kb)`.
 
-### `rate_limit(x, up, down) -> U`
+## `rate_limit(x, up, down) -> U`
 
 State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down * ts, up * ts)`, with `up` and `down` in `U/s`, both positive; return `y` and store it.
 
-### `limiter(x, max, rate, override) -> U`
+## `limiter(x, max, rate, override) -> U`
 
 `max: Band<U>` (the allowed range), `rate: U/s`, `override: optional U` (a driver command; an omitted argument is absent). When `override` is present, `y = clamp(override, max.wc.lo, max.wc.hi)` and the rate state is set to `y` (the driver's command wins at once, still inside `max`); otherwise `y = rate_limit(clamp(x, max.wc.lo, max.wc.hi), rate, rate)`. The limiter's rate state starts at `clamp(0, max.wc.lo, max.wc.hi)`, not at `0`: its `init` (and a reset or a non-finite value) sets `y_prev` to that value. Every step then moves `y` from a value inside `max` toward a target inside `max`, so `y` never leaves `max` (decision N14-L296).
 
-### Numeric rules for implementations
+## Numeric rules for implementations
 
 - Every product in the laws is computed exactly in a widened type, and each assignment narrows once, rounding to nearest with ties to even and saturating at the target type's range; an implementation whose types cannot hold an intermediate is refused by its language at compile time, never wrapped.
 - A `f32` implementation compares `within n ulp` on non-recurrent observables only, and the integrator, a recurrent state, compares `within(<term>)` against an authored A6 band (CANON K9, K19; the derived band of N14-L393, below, replaces the authored one when it ships).
 - `ts` is the period of the run line that calls the primitive, read as an exact rational; a primitive called from a context with no period is refused by its language.
 - Lifecycle defaults are part of the specification: `init` zeroes every state; the program names its resets (`reset_on [..]`, quartzite 10.2); a non-finite value entering a state returns it to `init` (`on_nonfinite`). Fixed point cannot hold a non-finite value, so a fixed-point state has no non-finite obligation.
 
-### Tier
+## Tier
 
 v0: every type and law above, in quartzite std. Producers that compute gains (`lqr`, `lqe`, `invariant_set`) are the `feldspar-lti` pack, v0.5 (quartzite s34.0); in v0 gains are authored consts checked by the total certificates of 4.9.
 
 **Saturation face (decision N14-L342).** `SatFace` carries `applied: U`, the value the actuator took after its own limit; `u_applied` reads it, and the back-calculation term is `k_aw * (applied - u)`, so its sign is right when a stage after the controller saturates. `clamp` freezes the integrator in the saturating direction and needs no `sat` store mode on the same binding.
 
-### The other law packages: `std.math`, `std.linalg`, `std.dsp` (decisions N14-L364, N14-L391)
+## The other law packages: `std.math`, `std.linalg`, `std.dsp` (decisions N14-L364, N14-L391)
 
 The same rule holds for the three other law packages the product specifications name: each is one package of law source under `packages/`, the single source its users lower, with no second implementation. This section fixes what every law in them must be and what each package holds (decision N14-L391). The member tables below go only as far as the product sections and decisions they cite; the law texts (the counterpart of the `pid` listing above) are not written in this edition, and a member with no text is an open item, not a licence to implement from memory.
 

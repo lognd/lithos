@@ -1,1 +1,1 @@
-qz refuses a missing fpu entry, an empty program, a panic path with no watchdog and an edition it does not accept with coded errors or plain refusals, and names the file, character or flag in five more messages; what is left is in [docs/notes/slice3_closeout_gaps.md](../docs/notes/slice3_closeout_gaps.md).
+qz refuses a missing fpu entry, an empty program, a panic path with no watchdog and an edition it does not accept with coded errors or plain refusals, and names the file, character or flag in five more messages; what is left is in docs/notes/slice3_closeout_gaps.md.

@@ -1,5 +1,5 @@
 //! IC-MAGNETITE readers (lithos 10.2, 10.1 Spans; decisions N14-L332, N14-L419): rows 41, 101 to 103
-//! of `docs/notes/slice3_plan.md` section 7. Inputs are the committed `examples/blinky` manifests and
+//! of the slice 3 plan section 7. Inputs are the committed `examples/blinky` manifests and
 //! string edits of them (plan 3.3, E1 and E3); no file is written.
 
 use std::fs;

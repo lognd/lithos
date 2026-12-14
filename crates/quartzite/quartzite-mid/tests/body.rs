@@ -1,4 +1,4 @@
-//! Rows 90 and 91 of the slice 2 plan (`docs/notes/slice2_plan.md` section 7 M): a task body to
+//! Rows 90 and 91 of the slice 2 plan (plan section 7 M): a task body to
 //! `LIR@1` (quartzite 29.5.5 `ctx.<name>`; 29.5.1 LI9, LV7). Package WP-M2.
 //!
 //! The facts are stated as values, as the G474 fixture set writes them

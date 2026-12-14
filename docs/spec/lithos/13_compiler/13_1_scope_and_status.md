@@ -1,6 +1,6 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13. Compiler architecture](README.md) | Next: [13.2 The pipeline at a glance](13_2_pipeline_at_a_glance.md)
 
-## 13.1 Scope and status
+# 13.1 Scope and status
 
 Two kinds of statement appear in this chapter, and each says which it is.
 
@@ -11,7 +11,7 @@ Two kinds of statement appear in this chapter, and each says which it is.
 
 The observable output of a compiler is fixed by the chapters around this one: the diagnostics with their codes, slugs and fix-its ([lithos 4.11](../04_regolith/4_11_diagnostic_registry.md), 13.11), the carries it returns ([lithos 4.8](../04_regolith/4_8_carries.md), CANON K8), the ledger rows its claims become ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), the record stream it prints (13.8) and the view records `lithos view` renders ([lithos 10](../10_tools/README.md)). Any IR shape that reproduces that output exactly is conforming. Two things in this chapter are normative beyond the output: the stage table of 13.2 (which stage owns which check and which code digit), and the galena IR semantic ([galena 6.9](../../galena/6_9_build_report_and_ledger.md)), the one domain IR whose semantic defines behaviour. Everything else is the reference architecture the codes and records were designed around.
 
-### What regolith ships and what a product registers
+## What regolith ships and what a product registers
 
 regolith never ships a front end and never ships a file extension other than the carry format (`.lart`, [lithos 4.1](../04_regolith/4_1_role_and_limits.md)). The shared pipeline is consistent with that rule because it is a set of library crates with no `main`, no extension and no product grammar: `regolith-syntax` (lexer, CST, AST, the K7 semantic hash), `regolith-tir` (name resolution, typed IR, `use` checks), `regolith-obligation` (claim IR, outcomes, grades, the ledger join), over `regolith-num`, `regolith-units`, `regolith-uncertain`, `regolith-structured`, `regolith-carry`, `regolith-hash`, `regolith-records`, `regolith-profile` and `regolith-diag` (the crate table is [lithos 4.10](../04_regolith/4_10_module_inventory.md); the dependency layers are the [implementation plan](../14_implementation_plan/README.md)).
 

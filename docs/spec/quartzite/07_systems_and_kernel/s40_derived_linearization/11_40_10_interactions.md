@@ -1,4 +1,4 @@
-### 40.10 Interactions
+# 40.10 Interactions
 
 - **Units and quantities (7, 14.2).** Every entry carries the Hart unit; the angle exponent makes `rad` against `deg` and electrical against mechanical angle a type error in `f`; `d_dt` adds `/s` once; a log-view or absolute-temperature row differentiates in its linear or delta unit.
 - **LTI (34).** A derived plant is an `ss` with provenance; the 34.4 certificates take it unchanged, using `A` exactly on the exact path, and `valid` and `residual` enter item 8 and 40.7. The `linearize` of 34.0 is this section, and 34.5 uses `std.control.linearize(..)`.

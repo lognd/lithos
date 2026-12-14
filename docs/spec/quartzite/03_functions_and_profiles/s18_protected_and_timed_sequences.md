@@ -1,4 +1,4 @@
-## 18. Protected and timed sequences
+# 18. Protected and timed sequences
 
 Declared in architecture, IP-block or part fact files, never in a program:
 

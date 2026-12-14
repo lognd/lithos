@@ -1,4 +1,4 @@
-//! Rows 95 and 96 of the slice 2 plan (docs/notes/slice2_plan.md section 7 M): every generated unit
+//! Rows 95 and 96 of the slice 2 plan (plan section 7 M): every generated unit
 //! of Blinky passes the verifier and holds no masked region and no float (29.5.5, decision N14-Q248;
 //! 29.5.1 LV1 to LV15, LI7), and stage 6 is a pure function (29.3). Package WP-M3.
 //!

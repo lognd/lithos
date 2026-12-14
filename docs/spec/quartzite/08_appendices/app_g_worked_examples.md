@@ -1,10 +1,10 @@
-## Appendix G. Worked examples
+# Appendix G. Worked examples
 
 Up: [08 Appendices](README.md). Prev: [Appendix F](app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md). Next: [08 Appendices](README.md).
 
 The quartzite half of the one BLDC example every facet cites (cuprite 7.19 boards `esc_a` and `esc_f`, galena 6.11 `foc_current`, lithos 14.5 vertical slice), and an EPS assist task. Every construct is defined in the section cited beside it; the expected diagnostics of each line are those of its section. Proof ids follow CANON K1. The conformance cases that use these programs ("the G.1 workspace") are in [cards/CARDS.md](../cards/CARDS.md).
 
-### G.0 The smallest programs (v0)
+## G.0 The smallest programs (v0)
 
 A newcomer's four programs (blink, button, analog read and print, fade), each with its board source, the lines a first build may omit and an Arduino-to-quartzite table are the front copy of this section, [First programs](../00_front/01_first_programs.md) (decision N14-M234). What follows here is the cost study: one waveform, three program shapes, and what each takes from the part.
 
@@ -58,7 +58,7 @@ Ledger: `runtime: tick, 1 level, monitor, supervision`; taken: tim14 and tim16 w
 
 A program-written busy wait is not one of the shapes: the language has no busy wait to build one from (18). From v0.5 a `background` super-loop may wait on a `polled` or `busy` tick (20.4), each a ledger row; G.0d shows both.
 
-### G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)
+## G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)
 
 The same waveform on a hypothetical part `tiny8` of the smallest class 31.1.42 admits: 256 words of flash, 16 B of RAM, a 2-level hardware return stack, no interrupts; an RC oscillator at 4 MHz +/- 1 % and a 1 MHz instruction clock; one 8-bit free-running `tmr0` whose prescaler is shared with the watchdog; reset flags readable, none clearable. Board `cuprite:tiny_blink@r1`: `board.led` on `mcu.gp2`, bound and pulled as `mcu.pa5` on `blinky@r1`, `identity: none`. No fixture ships before v1; word and byte figures are illustrative, the counts and durations are derived below. The profile facts (16.1):
 
@@ -142,7 +142,7 @@ runtime: tick (busy)                                                  tiny8
 
 The ledger prices the choice: here `busy` is 3 words smaller and has no phase term; `polled` leaves thread mode free to poll other conditions between reads. The full-part end of the same language is section 1 with the ledger of 27.4a: services 1 to 6 entered, each resource a row; no shipped example enters service 7 beside them, and a two-core part is v1 (31.1.31).
 
-### G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)
+## G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)
 
 The program is two files. `firmware/prelude.qz`, G.1 (prelude), declares every name the program uses and does not define; `firmware/esc.qz` is the program. `i_dq`, `fault` and `v_bus` are entries of `interface O` of the plant the pin `drive` reads and `duty_abc` is the signal of its `input u` (cuprite 7.13); an observable name in a claim, a term or an expectation resolves against the program's plant pins, and a name two pins export is written `<pin>.<observable>` (35); `vbus` is the sensor bound to the chain that observes `v_bus`. From the board carry `cuprite:esc_a` (16.2, cuprite 7.19) the program reads: `identity: strap([mcu.pc13, mcu.pc14], levels: [low, low])` (for `startup.identity: check`), the encoder pins `mcu.pb4 as tim3.ch1` and `mcu.pb5 as tim3.ch2` (for `let enc = board.tim3.count(..)`), and the chains and nets named below; G.1b additionally reads the derived role `fabric_done` of `esc_f` (17.2a).
 
@@ -230,7 +230,7 @@ Proof ids this program emits (CANON K1): `quartzite:esc.current.proof.settle_win
 
 Ladder (derived, printed by `lithos check --ladder`): SIL (`sim`, `host`) closes logic and the nonfinite monitor; PIL (`twin`, `target(stm32g4, lockstep)`) runs b2b (bit-equality evidence, grade `estimated`; a6 retires to `exact` only with both the manifest derivation and a zero-mismatch run of this release image, CANON K9) and moves a5 and t_adc to `estimated` (posture `simulated(target)`, CANON K16); HIL (`bench`, `rig(foc_rig)`, v0.5) closes controller-side residuals only; real-article bench closes a1a_off, a2, a7 and plant realization. a1b is not a premise (its retire names a level): it is an excepted term, 1 against `policy { waivers }`, still in `bench_residuals`, `hil_debt` and `gating_debt` (so against `max_hil_debt`, CANON K10, K35). t_adc retires at `twin` per its cuprite row (cuprite 7.19) (`proof` only for a static trigger offset). `fidelity` alias e.g. `sw@50us/fit2`.
 
-### G.1b The same drive with PWM in fabric (`esc_f`)
+## G.1b The same drive with PWM in fabric (`esc_f`)
 Fragment: the board `use` line (`use cuprite:esc_f@r1.board_netlist as board;`), `policy` and `runtime` are G.1's. Board `esc_f` (cuprite 7.19): the gates are FPGA pins, so this program has no PWM take; galena's `foc_current` is the K6a commit owner and quartzite is the bus master, the H14 prover and the CU-B2 row 2 prover.
 ```quartzite
 use galena:foc_current.regmap as regs over fpga_link;   // fpga_link: the 12.3 driver on spi1 (nets bus_sck, bus_cs_n, bus_mosi, bus_miso); toolchain 0.2 lowers it                 // galena's regmap carry (CANON K8): field reset values and commit events are galena's (galena 6.8)
@@ -253,7 +253,7 @@ progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;            // cup
 ```
 A write to a `regs` field needs no `commit at` in quartzite: the field's own `commit at` (galena 6.8) meets `T20202 commit_point_missing`, and its commit event is galena's (20.1). Proofs this program emits (CANON K1): `quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat` (`2 * 1ms + hb_jitter <= 2.1ms`, `1.5s >= 20ms`, premise `iwdg.start: software`; 21.4) and `quartzite:esc_f.regen.proof.regen_latency.progress.vbus_clamp`.
 
-### G.2 EPS assist torque (v0)
+## G.2 EPS assist torque (v0)
 G.2 is a fragment; its `use`, `policy`, `runtime`, modes (`run`, which is the `entry` mode, and `safe_hold`, which `eps_cal` enters on an invalid page, 25.1; neither makes `assist` dormant; the profile range `flash.cal` is taken to span the pages `switch page_flip` writes, as s25 requires of an `at` range) and supervision root are those of a program like G.1.
 ```quartzite
 unit nm_per_s = N*m/s;                                // 2.3 unit declaration: a compound unit as a type head
@@ -271,7 +271,7 @@ variant release within(eps_sense);
 ```
 Mutation suite on the limiter (28.5). Plant fault boundaries stay vehicle-level and are not displaceable.
 
-### G.3 Ladder of G.1 across two releases (illustrative numbers)
+## G.3 Ladder of G.1 across two releases (illustrative numbers)
 | release | A5 retire | bench_residuals | hil_debt (about) | gating_debt (about) | waivers / retire_waivers |
 |---|---|---|---|---|---|
 | v_n | `twin` (estimated; no static WCET) | 4 (a1a_off, a1b, a2, a7); a5 open at `twin` | 0.31 | 0.31 (no premises) | 1 (a1b) / 0 |

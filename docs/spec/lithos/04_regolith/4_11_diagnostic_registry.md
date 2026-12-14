@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.10 Module inventory](4_10_module_inventory.md) | Next: [4.12 `std.control` specification](4_12_std_control.md)
 
-## 4.11 The diagnostic registry
+# 4.11 The diagnostic registry
 
 Every refusal in the family is a registered code. The kernel owns the registry (crate `regolith-diag`, IC-DIAG, 4.10); each product publishes its own block in its specification, and the registry data is one TOML file per code letter, merged at kernel build (a duplicate code or slug is a build failure). The complete list of final codes, one line each with slug, meaning, tier, defining section and case path, is `CODES.md` at the top of the handoff (the stage is the first digit; the emitter is a field of the registry row).
 
@@ -38,7 +38,7 @@ Every product block uses the same five-digit width; hematite is `H5ffnn`; testin
 
 **Slugs are the waiver names.** `#[allow(..)]`, `assume(..)` and `assumed(..)` name the slug (`rss_kink`, `domain_crossing`), never the number. `rss_kink` is the slug of `R25408 rss_kink` and is waivable; `R25407 rss_on_hard_limit` (the `hard_limit` case) and `R25416 stat_in_bound_position` have no waiver slug and cannot be waived. `hard_limit` is a schema marker, not a slug. Rule names such as cuprite E1 to E26, hematite M1 to M51 and ledger R1 to R3 are check names; the codes they emit are registry entries. A conformance case names the code and its slug the same way. An `unproved: <what>` row ([2.4.3](../02_boundaries/2_4_interface_catalogue.md)) has no code; its waiver slug is its reason word without its argument (`missing_fact`, `missing_evidence`, `mechanical`, `bounded`, `timeout`, `trace`, `bound`, `layout_tool`, or a rule name), and a rule name is the waiver slug only for that rule's own row.
 
-### Templates and fix-its (decision N14-L14)
+## Templates and fix-its (decision N14-L14)
 
 Every registry row has a message template and a fix-it; the registry build refuses an empty one (`tools/codes_lint.py`). A row of this chapter, of [lithos 10.1](../10_tools/10_1_lithos_cli.md), of [lithos 11](../11_testing/README.md) or of a product code table (quartzite s32, galena 6.13, cuprite 7.18, hematite 14.1, fluorite 7.1) that states no fix-it gets both by this rule (decision N14-L35), applied once by `tools/registry_fill.py` (run as `python3 -I`; deterministic; it writes the two fields into the letter's registry TOML and never overwrites an authored one):
 
@@ -108,7 +108,7 @@ Every registry row has a message template and a fix-it; the registry build refus
 | `T50209 rev_netlist_changed` | "bump rev (bench records of the old revision do not carry over; `lithos impact` lists them)" |
 | `T50303 bench_ledger_stale_index` | "run `lithos sync`, commit the new ledger-index line, re-run `check --release`" |
 
-### Kernel entries
+## Kernel entries
 
 Every `R` code of edition 0.1. Section numbers in the trigger column are this chapter's unless linked.
 
@@ -276,7 +276,7 @@ Every `R` code of edition 0.1. Section numbers in the trigger column are this ch
 | `R26613 noise_model_missing` | a noise source without a noise model (4.9 Scenario core) |
 | `R26614 fault_target_kind` | a fault target of the wrong kind (4.9 Scenario core) |
 | `R26615 expect_unbounded` | a temporal `expect` with no `within` and no test `duration` (4.9 Scenario core) |
-### `unproved:` reasons (decision N14-L357)
+## `unproved:` reasons (decision N14-L357)
 
 One table for the whole family. The closed list is defined in [2.4.3](../02_boundaries/2_4_interface_catalogue.md); this table adds who owns each reason and what the reader does next. A product specification cites a reason by its word and this table, and restates neither the meaning nor the next step. The waiver slug is the reason word without its argument (4.6, the admit rule); a reason on a `hard_limit` row takes no waiver. Reasons marked r3 enter with the decision row named and are defined in the owner's section.
 
@@ -305,7 +305,7 @@ One table for the whole family. The closed list is defined in [2.4.3](../02_boun
 
 The list is closed: a prover that needs a new reason word adds a row here through a decision row, and never prints free text after `unproved:`. The r3 rows are listed here so that the three products do not each define a next step; their meaning sentences belong in 2.4.3 when the registry wave merges them.
 
-### Kernel codes that take a table argument (decision N14-L358)
+## Kernel codes that take a table argument (decision N14-L358)
 
 Four findings were one code per product, per stage or per spelling. Each is one kernel code whose argument is a row of a closed table, and conformance keeps one case per table row. Numbers are the next free in their families; the registry wave confirms them and retires the product codes with a `retired -> <kernel code>` line each.
 
@@ -318,7 +318,7 @@ Four findings were one code per product, per stage or per spelling. Each is one 
 
 Row-kind absence and refutation fold the same way: an exported row with no proof is `R26301 export_unproved` and a refuted or under-graded one is `R26302 export_refuted_or_undergraded`, each printing the row id `<subject>.<row_kind>[.<arg>]`, whose row kind tells the reader which product proves it. The per-row-kind owner codes (`C53904 thermal_intent_refuted`, `C53905 thermal_intent_unproved`, `H52401 part_temp_refuted`, `H52402 part_temp_unproved`, `F50607 speed_sync_refuted`, `F50608 speed_sync_unproved` and their like) stay printed in this edition's examples until the registry wave regenerates the cards once, after the row syntax of [3. Syntax](../03_syntax/README.md) lands; this chapter does not retire them.
 
-### Product entries whose template this chapter carries
+## Product entries whose template this chapter carries
 
 These product codes are cited by the shared chapters; their owners list them in their own code tables, and the template text below is the registry text. Every other product code is specified, with its template, in its owner's specification and listed in `CODES.md`.
 
@@ -335,7 +335,7 @@ These product codes are cited by the shared chapters; their owners list them in 
 | `Q48515 version_beyond_counter` | quartzite (an image whose declared version exceeds the part's rollback counter capacity); not waivable; template: "image `<name>` version `<v>` exceeds the rollback counter capacity `<cap>` of `<part>` (`boot_protect`, cuprite 7.3). Lower the version or use a part with a larger counter." |
 | `Q48516 handoff_by_jump` | quartzite (an `exit .. to(<slot>)` whose target is an image slot of the same `Slots`, in a program whose `vectors:` is the app image and whose `Slots` has an `anchor`; the bootloader's `exit launch` and `board.dfu_boot` are outside the rule, decision Q74); not waivable; template: "`exit <mode> to(<slot>)` in application image `<name>` jumps into an image slot of a `Slots` with an `anchor`. Write the request with `cslot.request(..)` and exit `to(reset)` (quartzite s26)." |
 | `Q82105 boot_record_mismatch` | quartzite (the request-mailbox layout hash or the `Slots` configuration hash differs between the bootloader and application images, paired by identical resolved `record:` and `mailbox:` paths); template: "the `<mailbox layout \| Slots configuration>` hash of bootloader `<image_a>` differs from application `<image_b>` (paired by `record:` `<path>`). Rebuild both images from the same `Slots` and mailbox declarations." |
-### Testing, tool and producer entries
+## Testing, tool and producer entries
 
 The `T`, `M` and `P` blocks cited by the kernel and the shared chapters, with their templates. [11. Testing](../11_testing/README.md) and [10. Tools](../10_tools/README.md) own their blocks and add the codes not listed here (among them `T20202 commit_point_missing`, `T50403 induced_delay_exceeded` to `T50407 b2b_mismatch`, `T50501 sim_obligation_open`, `T50603 spent_data_leak`, `T50801 replay_closed_loop` to `T50805 lowering_field_missing`, `M00120 engine_missing`).
 

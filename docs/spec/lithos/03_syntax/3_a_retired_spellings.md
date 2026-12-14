@@ -1,10 +1,10 @@
 Up: [3. One syntax](README.md) | Prev: [3.8 Decisions applied](3_8_decisions_applied.md) | Next: [Shared grammar](grammar.ebnf.md)
 
-## 3.A Retired spellings
+# 3.A Retired spellings
 
 One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460). A row that names no code of its own is `R10214 spelling_retired` with the row as its argument and the "use" cell as its fix-it (decision N14-L358); a front end with no edition switch reports it as an error at stage 1 and does not go on to read the retired form (decision N14-Q251).
 
-### Family-wide
+## Family-wide
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -116,7 +116,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `q<m, n>` | `sq<m, n>` | r3: N14-L369 |
 | `x^(p/q)`, `x^g`, `x^n` as a value power (never parsed as one: `^` is bitwise xor) | `pow(x, p/q)`, `pow(x, g)`, `pow(x, n)`; `sqrt(x)` for `pow(x, 1/2)` | r4: N14-L400 (amends N14-L386) |
 
-### quartzite
+## quartzite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -160,7 +160,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `x = sample;` into `hyst`, `kalman`, `madgwick`, `mahony` | `x.feed(sample);` (`Q25613`, not a 3.A row) | r3: N14-Q201 |
 | `5ddegC` | `5K` in a difference slot, else an annotated binding `let d: K<delta> = 5K;` | r3: N14-L365, N14-L371 |
 
-### galena
+## galena
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -210,7 +210,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `f: rw T in a..=b = v commit at e;` | `f: T rw = v in a..=b commit at e;` | r3: GA-49 |
 | `q<m, n>` (type; also `q<m, n, Dim>`) | `sq<m, n>` | r3: GA-52 (lithos N14-L369) |
 
-### cuprite
+## cuprite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -263,7 +263,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | facet `internal_nodes: [[..]]` | `paths` `join` rows | r3: N14-C109 |
 | facet `setting n: T from ..` | `settings: { n: { from: .. } }` | r3: N14-C109 |
 
-### hematite
+## hematite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -307,7 +307,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `paths: []` | `paths: none` | r3: N14-H71 |
 | `<n>ddegC` | `<n>K` in a difference slot, else an annotated binding | r3: N14-H72, N14-L371 |
 
-### fluorite
+## fluorite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -344,7 +344,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `use cuprite:<b>.temp_assumed` | `use cuprite:<b>.part_temp` | r3: N14-F72, N14-C115 |
 | `delta(<q>)` | `<q>` in a difference slot, else an annotated binding | r3: N14-F75, N14-L371 |
 
-### Homonyms: one word, two jobs
+## Homonyms: one word, two jobs
 
 A word that names a different job in two places is a homonym; each is one row here, and the position (a different product's file, a different introducer, or an item head against a clause after an entry) always separates the readings. [keywords.md](keywords.md) marks each in its guessability column.
 

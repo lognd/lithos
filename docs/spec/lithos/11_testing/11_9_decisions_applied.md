@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.8 CLI surface](11_8_cli_surface.md) | Next: [11.10 The derived ladder and its print](11_10_ladder_print.md)
 
-## 11.9 Decisions applied
+# 11.9 Decisions applied
 
 This chapter has no open item. Every question the base text left to a later decision is decided below, with the rule it became and a one-line rationale; the register is [DECISIONS](../../DECISIONS.md). Q ids are rows of that register; U-D ids are the umbrella decisions; L6-D ids are decisions made in this chapter. Result levels are `sim | twin | bench` (CANON K12, U-D70); the base list of five levels and the field level are retired.
 

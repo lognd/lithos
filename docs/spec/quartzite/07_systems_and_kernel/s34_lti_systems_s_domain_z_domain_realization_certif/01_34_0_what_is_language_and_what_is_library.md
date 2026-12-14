@@ -1,4 +1,4 @@
-### 34.0 What is language and what is library
+# 34.0 What is language and what is library
 
 **Language** (needs a type or a typing rule): the types `tf<s>`, `tf<z, ts: d>`, `ss<N, M, P>`; the rule that `s` and `z` domains do not mix (`Q26001 lti_domain_mixed`); the named discretization words and their required arguments (`Q26002 lti_discretization_word_missing`, `Q26406 lti_tustin_prewarp_missing`, `Q26407 lti_matched_dc_correct_missing`); the `filter(H)` store mode, its required words (`Q26401 filter_realization_missing` to `Q26405 filter_output_timing_missing`) and its checks (`Q26004 filter_quantized_unstable`, `Q26005 filter_discretization_destabilizes`, `Q26006 filter_direct_form_high_order`, `Q26007 filter_state_wrap`, `Q26008 filter_deadband_above_tolerance`, `Q26009 filter_overflow`, `Q26010 filter_accumulator_width`); the `state` lifecycle of 10.2 (`on [..] -> init | v | track(e)`, `carry_over`, `on .nonfinite`; `Q26501 state_lifecycle_incomplete`); the `Saturating<T>` output face (`Q26502 saturation_unobserved`); units on coefficients; the frequency transforms of 34.7.
 

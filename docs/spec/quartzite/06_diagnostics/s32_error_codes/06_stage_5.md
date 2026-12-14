@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 5
+
 **Stage 5.** Layer: stage 5, HAIR (register access, field ownership, protected fields, proto conformance). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

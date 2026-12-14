@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.1 Role and limits](4_1_role_and_limits.md) | Next: [4.3 Units, dimensions and the kind lattice](4_3_units_dimensions_and_kinds.md)
 
-## 4.2 Number model
+# 4.2 Number model
 
 Every exact magnitude is a rational times a power of pi: `p/q * pi^k` with `p, q` arbitrary-precision integers, `q > 0`, lowest terms, and `k` a small integer. pi is carried symbolically so that `deg`, `rev` and `rad` interconvert exactly, and so do `Hz` and `rad/s`. The integers are a pure-Rust bigint (no GMP, no C), so limb width never changes a result across hosts (crate `regolith-num`, 4.10).
 

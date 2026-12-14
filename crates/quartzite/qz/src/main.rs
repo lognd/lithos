@@ -1,7 +1,7 @@
 //! `qz` (crate `qz`, layer L6): the quartzite compiler binary.
 //!
 //! Specified by lithos 14.1 (tasks T21, T22, T23) and 10.1 (Per-compiler surface). Slice 3 builds
-//! `check`, `build` and `--version` (`docs/notes/slice3_plan.md` section 3.1); every other verb
+//! `check`, `build` and `--version` (the slice 3 plan section 3.1); every other verb
 //! and flag of the 10.1 grammar is refused by name as a tool defect, exit class 3. All of the
 //! work is [`qz::run`]; this file prints its bytes and exits with its class.
 

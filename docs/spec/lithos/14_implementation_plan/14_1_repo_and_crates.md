@@ -32,7 +32,6 @@ lithos/
   examples/                  bldc_esc (the vertical slice), tour (the chapter 1 tour, 0.2), blinky
   docs/spec/                 this text, the one normative copy; changed only through a decision row (DECISIONS.md)
   docs/spec/lithos/registry/ CANON, RENUMBER, the seeds units.tsv and keywords.tsv, the generated code_owner.tsv
-  docs/notes/                working notes; not normative
   design/                    authored grimble models (.grmb: use cases, requirements, V-model, code model; 14.7.6, N14-L311)
   tools/                     python3 -I scripts: layer_lint.py, ic_lint.py, write_lint.py, trace_lint.py, cards.py,
                              codes_lint.py, codes_index.py, code_owner.py, conformance_lint.py, case_stub.py,

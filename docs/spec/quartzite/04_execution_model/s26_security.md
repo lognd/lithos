@@ -1,4 +1,4 @@
-## 26. Security
+# 26. Security
 
 - `Untrusted<T>` for anything from outside (`Q28501 untrusted_used_unparsed`): `parse` yields `Unverified<T>`; `verify(sig, key)` yields `T` (`Q48509 unverified_used`). `inside syscall` fn parameters are untrusted and the function is `no_trap`; `UserSlice<T>` reads are untrusted on every access (TOCTOU is a type: a validated value is a copy, section 4.2). [I-75]
 - `secret T`: no branch, index, `==`, trap or division on it; only profile constant-time operations (`Q48501 secret_branch`, `Q48502 secret_index`, `Q48503 secret_equality`, `Q48504 secret_trap`, `Q48505 secret_division` and `Q48506 secret_non_ct_op`); no copy out of secret storage (`Q48508 secret_copied_out`); `ct_eq ct_select declassify`; wiped on scope exit by a store the optimizer cannot remove (the emitter marks it; the binary verifier checks it is present); `#[place(secret)]` wiped by startup and `on_panic`. Source discipline plus a post-link checker; the report says so. [I-76, I-77]

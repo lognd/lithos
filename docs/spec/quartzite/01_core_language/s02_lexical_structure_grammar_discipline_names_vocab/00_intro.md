@@ -1,2 +1,2 @@
-## 2. Lexical structure, grammar discipline, names, vocabulary
+# 2. Lexical structure, grammar discipline, names, vocabulary
 

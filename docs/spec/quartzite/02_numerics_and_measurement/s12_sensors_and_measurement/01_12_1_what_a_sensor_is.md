@@ -1,4 +1,4 @@
-### 12.1 What a sensor is
+# 12.1 What a sensor is
 
 A sensor is a **take on a channel** (19, N14-Q188): a method call on a board path that consumes the channel and returns the linear handle `Sensor<Q>`, which turns the channel into a typed, uncertainty-carrying quantity. There is no `sensor` declaration and no closed list of kinds: a channel is whatever a part facet declares (16.1), the MCU's ADC inputs, timers and pins included, and the take method names how it is read. The five takes std ships:
 

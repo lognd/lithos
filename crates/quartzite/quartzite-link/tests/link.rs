@@ -1,4 +1,4 @@
-//! Linker tests, rows 13 to 18 of `docs/notes/test_plan_v0.md` (step A3; quartzite 29.5.2 Linker LK2
+//! Linker tests, rows 13 to 18 of the first-slice test plan (step A3; quartzite 29.5.2 Linker LK2
 //! to LK8, 29.5.3 AN1, 29.5.7 Record encoding, Region table, `link/<name>/` case form).
 //!
 //! Corpus: `conformance/quartzite/_toolchain/link/<name>/` (`objs/*.obj.json`, `regions.toml`,

@@ -1,2 +1,2 @@
-## 16. Profiles: parts, boards, programs
+# 16. Profiles: parts, boards, programs
 

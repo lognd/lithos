@@ -1,10 +1,10 @@
 Up: [11. Testing](README.md) | Prev: [11.9 Decisions applied](11_9_decisions_applied.md) | Next: [11.11 The conformance suite](11_11_conformance_suite.md)
 
-## 11.10 The derived ladder and its print
+# 11.10 The derived ladder and its print
 
 The ladder of a release is derived, never authored: from the claims a release names in `requires: ladder [..]`, the `unmodelled` terms those claims read (CANON K34), the results on disk grouped by `fidelity`, the proofs and fits in the ledger, and the release `policy` and `envelope`. `lithos check --ladder` (core verb, v0) prints it; `lithos check --release` computes the same view and refuses on it. The rules it applies are CANON K9 (bands and the exact rule), K10 (retire rules, premises, waivers, retire rows, bench scopes), K11 (eps naming), K12 (the closure map), K16 (PIL posture), K17 (serials), K19 (b2b compare modes), K20 (engine changes), K34 (term grammar, `omits`, `covers`) and K35 (`hil_debt`, `gating_debt`); this section cites them and fixes only the print and the release refusals. Product views of the same ladder: [quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md) (28.1, Release and debt), [galena 6.9](../../galena/6_9_build_report_and_ledger.md) (Residual retire flow), [hematite 9](../../hematite/HEMATITE_SPEC.md), [fluorite 4](../../fluorite/FLUORITE_SPEC.md).
 
-### What the print contains, in order
+## What the print contains, in order
 
 1. **Header.** `LADDER <release subject> <relation>` (`quartzite:esc.release within(rel_eps)`, a cuprite or hematite release subject with its `requires: ladder` relation), then `as_of`, `lock`, `policy` and `envelope` on one line.
 2. **`rungs`.** One line per fidelity group of the results the claims read: `<level>/<backend>  fidelity=<first 8 hex>  models <n>  manifest <first 8 hex>  results <n> (<p> pass, <f> fail)`, then one `compare` line per `compares[]` entry (`b2b bitexact <observable> ref <rung> pass`). Groups sort by level (`sim`, `twin`, `bench`), then backend, then digest.
@@ -37,7 +37,7 @@ Term statuses, one per term line (`<ident> <term_kind> on <observable>  <status>
 
 Numbers. Margins print rounded down and debts rounded up to two significant digits, toward the refuting side (the printing convention of the whole specification); every debt is first order and prints with `about`; a claim whose margin is not positive prints `margin.wc.lo <value>`, outcome `unproved`, and debt `inf` (CANON K35). `--format json` prints the same content as one NDJSON object per line with `"v": 1` and `"kind"` one of `ladder.header`, `ladder.rung`, `ladder.claim`, `ladder.term`, `ladder.residual`, `ladder.premise`, `ladder.latent`, `ladder.activated`, `ladder.open_fidelity`, `ladder.not_verifying`, `ladder.totals`, `ladder.verdict`; exact values print as decimal strings.
 
-### Release refusals
+## Release refusals
 
 `lithos check --release` refuses when the ladder of a release does not admit it. Each condition has its own code, emitter `kernel(ledger_join)` (decision L6-D11: CANON K10 and K35 state the conditions and no code was registered for them):
 
@@ -49,7 +49,7 @@ Numbers. Margins print rounded down and debts rounded up to two significant digi
 
 A claim refuted or unproved by its own checker keeps its own code; the quartzite rung breach is `Q44302 release_eps_breach` ([quartzite s27](../../quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md)).
 
-### Example
+## Example
 
 The current-loop claim of the first vertical slice, after a `sim/host` run, a `twin/target(stm32g474)` run with a `b2b bitexact` compare, and no bench run yet (values illustrative; the arithmetic is shown below the print):
 

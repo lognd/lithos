@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.4 Model and impl](6_4_model_and_impl.md) | Next: [6.6 Pipes](6_6_pipes.md)
 
-## 6.5 Protocols, waves and properties
+# 6.5 Protocols, waves and properties
 
 The `proto` noun and its layer ownership are lithos chapter 3, 3.6, Protocols; galena owns the `cycle` layer: two directed `faces`, `rules` (single-domain temporal properties), `transactions` (named cycle sequences) and `wave` literals. The chapter 3 `Apb3` declaration is the reference example; galena exports the cycle layer of every exported proto as the `bus_proto` carry (6.10), which quartzite `speaks`.
 

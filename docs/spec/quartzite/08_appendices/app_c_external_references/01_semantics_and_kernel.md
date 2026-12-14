@@ -1,4 +1,4 @@
-### Semantics and kernel [R]
+# Semantics and kernel [R]
 
 Up: [08 Appendices](../README.md). Prev: [Appendix C](00_appendix_c_external_references.md). Next: [Appendix D](../app_d_coverage_of_the_incident_corpus_against_the_mech/00_intro.md).
 

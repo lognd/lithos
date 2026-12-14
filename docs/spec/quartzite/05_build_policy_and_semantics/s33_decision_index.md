@@ -1,4 +1,4 @@
-## 33. Decision index
+# 33. Decision index
 
 Up: [05 Build policy and semantics](README.md).
 

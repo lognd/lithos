@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.6 Design for test and the bench flow](11_6_bench_flow.md) | Next: [11.8 CLI surface](11_8_cli_surface.md)
 
-## 11.7 Emulation, FEA and CFD: producers, graded, identified
+# 11.7 Emulation, FEA and CFD: producers, graded, identified
 
 Where they sit:
 
@@ -35,7 +35,7 @@ A model whose predicted band the bench refutes twice across distinct serials (ea
 An adapter verdict (a static analyser finding, a vendor DRC pass) reaches a release only through the `require` whose `evidence` names it (a binding of `derived adapter.<id>(..)`, 4.7) ([lithos 4.7](../04_regolith/4_7_numeric_profile.md)); it never fills a `requires: tests [..]` entry, because it ran no test at any level.
 
 
-### Certification
+## Certification
 
 Lithos takes no certification position (decision Q84). A release record names what a certification case would start from: the `vcs_revision` (marked `dirty` when uncommitted edits existed, in which case the record binds no revision and is evidence for its image hashes only, decision Q113); the lock hash, which pins every `locked` carry (an unlocked, adopted or sealed carry is identified only through `vcs_revision` and the `--pack` print); the ledger head; the board name and revision (its netlist hash sits in the `locked` section, which the lock hash covers); the `geometry` field (the assembly carry's `self_hash` plus the sha256 of each bound STEP file, so a shop can compare its files by hand, decision Q396) and the `system` field; the quartzite image hash `H_img` and the bitstream hash `H_bit` (decision Q53); the `grades:` counts (decision Q230); and the earliest expiring waiver, adoption or capability row (`expires_first`, [lithos 10.1](../10_tools/10_1_lithos_cli.md)). Posture assumptions A1a, A1b, A2 to A4, A6 and A7 never expire; A5 is not a waiver: under `timing: measured` it is a release premise evidenced by the bench cycle-counter rungs, and it takes no `assumed(..)` suffix ([quartzite s27](../../quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md), [s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md)).
 

@@ -1,3 +1,5 @@
+# 12.6 Cards (continued)
+
 **B12.12 -- the oversampler and the poll the compiler chose.** *(no mined evidence; mechanism card.)*
 
 C: `ADC1->CFGR2 |= ADC_CFGR2_ROVSE;   // hardware oversampling, OVSS shift 4 truncates; the software mean it replaced rounded`

@@ -1,4 +1,4 @@
-### 1.1 What tier v0.5 adds
+# 1.1 What tier v0.5 adds
 
 The sample integrates the IMU's gyro into a shared attitude. It needs the Lie-group kernel (14.3) and a bound on float error carried across releases, so it is a v0.5 program (0.5). Its spelling, not checked in 1.2:
 

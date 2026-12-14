@@ -26,7 +26,7 @@ goal firmware_engineer {
     // planned: T23 qz accept not written
     verified_by "crates/quartzite/qz/tests/build.rs::accept_stores_the_build_report";
   }
-  /// Slice 3 (docs/notes/slice3_plan.md): a person builds the example Blinky from its workspace with the `qz`
+  /// Slice 3: a person builds the example Blinky from its workspace with the `qz`
   /// binary and can act on each first error (lithos 10.1, First errors). Evidence is on r_cli_build and
   /// r_first_errors (requirements.grmb): the test files do not exist yet.
   build_first_program;
@@ -193,7 +193,7 @@ scenario build_the_esc_image realizes firmware_engineer.build_image {
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party" for firmware_engineer.runs_qz_build.ok;
 }
 
-/// Slice 3 (docs/notes/slice3_plan.md): the first build of the example. No selector here: the test files do not
+/// Slice 3: the first build of the example. No selector here: the test files do not
 /// exist yet, and a selector in a missing file is a PLAN005 error on a scenario; r_cli_build and r_first_errors hold them.
 scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
   firmware_engineer.runs_qz_build_first => {
@@ -333,7 +333,7 @@ impl firmware_engineer.runs_qz_build for * {
 
 impl firmware_engineer.runs_qz_build_first for * {
   in node toolchain.cli;
-  sorry because = "slice 3: the qz command line is not written (docs/notes/slice3_plan.md)";
+  sorry because = "slice 3: the qz command line is not written (the slice 3 plan)";
 }
 
 impl firmware_engineer.runs_qz_build_release for * {

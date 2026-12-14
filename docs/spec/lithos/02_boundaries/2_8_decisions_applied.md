@@ -1,6 +1,6 @@
 Up: [2. Boundaries](README.md) | Prev: [2.7 Forbidden patterns](2_7_forbidden_patterns.md) | Next: [3. Syntax](../03_syntax/README.md)
 
-## 2.8 Decisions applied
+# 2.8 Decisions applied
 
 The boundary model has no open item. The decisions this chapter applies are listed below with their register ids ([DECISIONS](../../DECISIONS.md)); CANON rows they rest on are cited.
 

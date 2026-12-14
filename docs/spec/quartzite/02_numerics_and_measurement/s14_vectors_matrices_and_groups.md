@@ -1,10 +1,10 @@
-## 14. Vectors, matrices and groups
+# 14. Vectors, matrices and groups
 
-### 14.0 Arrays
+## 14.0 Arrays
 
 `[N]T` is the fixed-length array (`[64]u8`, `[4]Output`, `[N](u29, u29)`). It is plain-bit iff `T` is; a literal is `[a, b, c]`; `a.len` is `int<N..=N>`; `a[i]` needs `i` proven in `0..N` (3.1); `for x in a` and `for (i, x) in a.enumerate()` are the proven iteration forms; `a[lo..hi]` is a slice. An array of linear handles is linear element-wise. `vec<N, T>` (14.1) is the algebraic type; `[N]T` is storage.
 
-### 14.1 Types
+## 14.1 Types
 
 Four families of fixed-shape aggregates. Shapes are compile-time; nothing is heap-allocated; an aggregate is plain-bit iff its element type is.
 
@@ -30,7 +30,7 @@ Going up the lattice is never implicit. `A.sym()` averages `A` and `A.T` and is 
 
 **Groups and tangents** (14.3). **LTI systems** (`tf`, `ss`) are section 34; they are kernel value types like these.
 
-### 14.2 Operations and typing
+## 14.2 Operations and typing
 
 - `+ -` same shape, element-wise with scalar rules. `*` is the matrix product with shape check (`R25705 shape_mismatch: shape (3,4) * (3,1)`). `.*` and `./` element-wise. Scalar `*`, `dot`, `cross` (`vec3`), `outer`, `norm`, `norm_sq`, `trace`. **No broadcasting**: `vec3 + scalar` is `Q25706 shape_broadcast`.
 - Element typing composes: a `q15` dot product of length `N` is exact in a wide fixed; an `f32` product carries `.ferr` per element; an interval-int product has the interval of the sum. Narrowing the aggregate takes the scalar words once: `(A * x).to(vec<3, q15>, .round, .sat)`.
@@ -38,7 +38,7 @@ Going up the lattice is never implicit. `A.sym()` averages `A` and `A.T` and is 
 - **Units** follow Hart: element unit `rows[i] / cols[j]`. `mat<2, 2, f32, rows: [m, m/s], cols: [m, m/s]>`; `vec<2, f32, units: [m, m/s]>`; `A * x` typechecks iff `cols(A) == units(x)`. Uniform matrices `units: m`. Declare on public signatures, infer on locals. Entries may be named (section 40.1, in that section's release), `units: [theta: rad, omega: rad/s]`, and the type operator `d_dt(T)` divides each entry's unit by `s`. A covariance of `x` is `spd` with `rows: units(x), cols: units(x)`; a Kalman gain `K = P * H.T * S^-1` types as `rows: units(x), cols: units(z)`, which catches degrees against radians.
 - Views do not copy; the emitter unrolls below a profile threshold and loops above; cost under `budget`.
 
-### 14.3 Lie groups and tangents
+## 14.3 Lie groups and tangents
 
 Following Sola, Deray and Atchuthan: a group element is an *absolute*, its tangent a *delta*, with `exp`, `log`, right-plus and right-minus. Same symbols as `Instant`/`Ticks`:
 
@@ -55,7 +55,7 @@ Following Sola, Deray and Atchuthan: a group element is an *absolute*, its tange
 - `rot3<T>` carries an orthonormality bound (`policy.rot3.err_bound`, a program value: std carries none, and a `rot3` store checked against an unset entry is `Q27203 decision_rot3_err_bound_missing: rot3 err_bound unspecified and policy.rot3.err_bound is unset; write rot3.err_bound: 8ulp in the policy`); composition accumulates it; exceeding the bound on a store is `Q25701 store_orthonormality_bound_exceeded: .. write .renormalize() or widen the bound`. `.renormalize()` is a structure word (one normalize for `quat`, one Gram-Schmidt for `mat`).
 - Covariances on a group live on the tangent: `P: spd<3, f32, units: rad^2>`; the error-state Kalman filter is ordinary matrix code over tangent vectors with the update written as `+`.
 
-### 14.4 Cards
+## 14.4 Cards
 
 **B14.1 -- a gain matrix with mixed units.** *(no mined evidence; motivated by an LQR for a VTOL drone where `K` multiplies `[rad, rad/s, m, m/s]`.)*
 
@@ -94,7 +94,7 @@ Quartzite: `let theta_e = theta_m.wind(pole_pairs);` -- `rot2 -> rot2<electrical
 
 Why: the operation is exact on the representation and has a name; the kind change means an electrical angle cannot be compared with the encoder's mechanical one, which is the pole-pair slip 7.1 exists for.
 
-### 14.5 Optimisation is typed: the kernel table (owner decision N14-L344; decision N14-Q204)
+## 14.5 Optimisation is typed: the kernel table (owner decision N14-L344; decision N14-Q204)
 
 Matrix and linear-algebra optimisation lives in the type system and nowhere else. The compiler has no linear-algebra optimiser pass and never recognises a pattern in value code: the lowering of every `vec`, `mat` and factorization operation is a function of the operand **types** alone (shape, element type, structure, representation), fixed by the table below. So the same types give the same code on every build, the cost under `budget` is a number before code generation, and a program that wants the faster kernel says so with a type, never with a flag.
 

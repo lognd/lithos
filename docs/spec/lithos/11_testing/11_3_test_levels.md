@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.2 The test form](11_2_test_form.md) | Next: [11.4 Scenario, world and fault vocabulary](11_4_scenarios_worlds_faults.md)
 
-## 11.3 Test levels
+# 11.3 Test levels
 
 A test result has one of three levels, family-wide: `sim`, `twin`, `bench` (CANON K12). This section is the only list of them; the product chapters bind backends and closures to it ([quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md), [galena 6.9](../../galena/6_9_build_report_and_ledger.md), [cuprite 7.15](../../cuprite/7_15_bring_up_plan.md), [hematite 9.1](../../hematite/HEMATITE_SPEC.md), [fluorite 4.1](../../fluorite/FLUORITE_SPEC.md)). Below the three levels sits the compiler, written `proof`: it decides claims and runs the compiler-decided tests (`expects` fixtures, doc examples), but `proof` is a retire level (`retire: proof`, CANON K34), never a `TestResult@2` level. `rig` and `article` are bench scopes, not levels (CANON K10). Field telemetry is not a level: it is cut, later (decision Q30). Read `proof` as "the compiler runs here", never as "this test result is proved".
 

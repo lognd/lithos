@@ -1,6 +1,6 @@
 //! `qz` library half: the seam the build tests call in process (lithos 14.4 IC-OBJ `build_units`).
 //! The seam from source, `build_program` (IC-QZ), is in `source.rs`. The command line of slice 3
-//! (`docs/notes/slice3_plan.md` section 5; decision N14-L428) is `cli`, `workspace`, `select`,
+//! (the slice 3 plan section 5; decision N14-L428) is `cli`, `workspace`, `select`,
 //! `report` and [`run`]; `workspace` alone reads files, and `lithos-io` alone writes.
 //!
 //! `build_units` orders the stages: `verify_all`, lower each unit, link, `verify_image`. It opens no
@@ -93,6 +93,7 @@ pub fn build_units(
 // frob:tests crates/quartzite/qz/tests/cli.rs::qz_build_on_the_example_writes_the_image_of_row_49
 // frob:tests crates/quartzite/qz/tests/cli.rs::each_first_error_is_one_diagnostic_at_the_edited_line
 // frob:tests crates/quartzite/qz/tests/cli.rs::version_prints_the_form_h10_decides
+// frob:doc docs/using_qz.md#exit-status
 pub fn run(argv: &[String], cwd: &Path) -> Rendered {
     let quiet = std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {}));

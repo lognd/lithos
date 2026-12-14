@@ -1,4 +1,4 @@
-//! Finding and loading the workspace (`docs/notes/slice3_plan.md` section 3.2; decisions
+//! Finding and loading the workspace (the slice 3 plan section 3.2; decisions
 //! N14-L418, N14-L419, N14-L420, N14-L424). The only module of `qz` that reads a file; it writes
 //! none.
 //!

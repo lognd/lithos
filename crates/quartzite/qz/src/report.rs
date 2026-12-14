@@ -1,4 +1,4 @@
-//! What a run prints and writes (`docs/notes/slice3_plan.md` sections 3.4, 3.5; decisions
+//! What a run prints and writes (the slice 3 plan sections 3.4, 3.5; decisions
 //! N14-L422, N14-L423, N14-L426, N14-L427). Pure: the binary prints the bytes and writes the
 //! artifacts through `lithos-io`.
 

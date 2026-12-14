@@ -1,6 +1,6 @@
 Up: [3. One syntax](README.md) | Prev: [3.4 Quantities, units, intervals, tolerances, uncertainty](3_4_quantities.md) | Next: [3.6 Shared forms](3_6_shared_forms.md)
 
-## 3.5 The type spine
+# 3.5 The type spine
 
 Every value in every language has a type on one spine: **representation x dimension x kind x domain x frame x band**. No level converts implicitly; every conversion is a named call with its method written. A raw float or integer never enters physical code: a bare `3.3` in a quantity position is `R25201 dimensionless_literal` (the fix-it writes the unit, `3.3V`). The kernel side of the spine (the unit table, kinds, the affine `Band`) is [lithos 4](../04_regolith/README.md); the galena clock domain `T at d` fills the domain position (galena 6.2). Where a value is stored is not a spine level: a value has no location, a place has (a `static`, a borrow, a slice, a register, a handle), and quartzite types places in 24.1 and 24.1a (`&[]u8 at flash`, `#[place(..)]`). After a galena value type `at` names a clock domain; after a quartzite borrow, slice or `Retained` type it names an address space or region; `let x: T at <region>` is refused with the fix-it `#[place(..)]`. A peripheral's clock or rail being on is handle typestate (quartzite 19.1), and a rate is the `ts` of this row.
 

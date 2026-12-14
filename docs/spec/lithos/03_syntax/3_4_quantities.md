@@ -1,8 +1,8 @@
 Up: [3. One syntax](README.md) | Prev: [3.3 Shared declaration grammar](3_3_declaration_grammar.md) | Next: [3.5 The type spine](3_5_type_spine.md)
 
-## 3.4 Quantities, units, intervals, tolerances, uncertainty
+# 3.4 Quantities, units, intervals, tolerances, uncertainty
 
-### Spellings
+## Spellings
 
 On a first reading, the rows a beginner needs are exact quantity, quantity type, interval, symmetric tolerance and delta versus absolute; distributions, correlation groups, ISO classes, boxes and case mappings can wait, and so can the uncertainty rules below the accessor table from "No program-wide switch" on. Within the uncertainty part a first reading can narrow further: the first example and its plain-words paragraph, the `y.wc`, `y.stat`, `y.nominal` and `y.rel` rows of the accessor table, the first two sentences of "Claims choose a bound, per claim", "Comparing a band" and "No nominal in a proof".
 
@@ -29,7 +29,7 @@ On a first reading, the rows a beginner needs are exact quantity, quantity type,
 | Quantifier (`over`), the case space | `over power_mode`, `over boundary.temp_op`, `over boundary.states` | the one quantifier clause: a claim holds at every point of the named set or interval |
 | Case mapping | `states: [full: { case: ta.run }, idle: { case: ta.sleep }]`; quartzite `mode drive case pm.drive { }` | the binding `case <axis>.<point>` written by the reader on each of its states (3.6, Case axes; the `cases { .. }` clause is retired, 3.A); every element of the reader's set names exactly one writer case per axis; an element with none, or with two that disagree, is `R26101 case_space_unmapped` |
 
-### Uncertainty: two bounds, one value
+## Uncertainty: two bounds, one value
 
 A first example, before the full table (illustrative values):
 

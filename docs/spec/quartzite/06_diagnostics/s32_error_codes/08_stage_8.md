@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 8
+
 **Stage 8.** Layer: stage 8, link (image layout, vector table, placement, size, MPU). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |

@@ -4,7 +4,7 @@ Up: [cuprite](README.md) | Prev: [7.11 Power budget by mode](7_11_power_budget_b
 
 Cuprite source elaborates, with no search beyond pinned `select` queries, to one canonical flat netlist. Elaboration never stops on an incomplete design: an unpicked generic part, a `Supply` source with no part behind it, or an unresolved `select` grades the instance and every claim that reads it `sketch` (chapter 4, 4.6), and a release refuses any `sketch` row (`R26308 sketch_at_release`). Nothing is left nominal: a `sketch` claim is proved over the spec's whole band.
 
-### Sketch first
+## Sketch first
 
 A `Supply` is a source with no part behind it (its rows grade `sketch`, the grade of chapter 1, 1.5, refused at release; `sketch` is the grade of a design not finished yet; it is not an Arduino program), so a power tree can be checked before a regulator exists:
 
@@ -19,7 +19,7 @@ A `Supply` has one output (named by the part) and its return is the board's only
 
 Without a picker pack a generic part is resolved by hand: `part r_sda: <facet> { }` names a facet, or `lithos adopt cuprite:<board>@<rev>.r_sda.part_pick --by .. --because .. --expires .. --from <datasheet>` records a hand pick; a `generic.*` part with neither at `--release` is `R26308 sketch_at_release` naming the instance. A hand-adopted `part_pick` names the facet of the MPN it picked by hash, and the claims that read the part take their ratings from that facet; a pick with no facet hash leaves every claim that reads the part `sketch`. An adoption is per instance and expires (`--expires` is required and `lithos show --expiring` lists it); a facet is per MPN and does not, so a board with many identical passives is cheaper as facets named directly.
 
-### Selecting parts from pinned supply data
+## Selecting parts from pinned supply data
 
 ```cuprite
 part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= v3v3.i_load.wc.hi
@@ -44,7 +44,7 @@ part u5: any_of(lib.ti.tps63001drcr, lib.ti.tps63000drcr);   // refused (illustr
 
 Lifecycle is a fact with a date, read from the pinned carry: `active`, `nrnd`, `at_risk(ltb: <date>)` and `obsolete`, plus `sole_source` when one manufacturer makes every admitted member. v0 reports these states, per part, in `build_report` (`C53501 at_risk`, `C53502 sole_source`; both default to level `report`, and a `report` row never proves an obligation, so a release policy that names these states raises them to `error`); it never computes a risk score. A release policy may refuse named states (`policy { ..std.policy, cuprite.release_refuses: [.obsolete, .at_risk] }`). A part read from no supplier carry has lifecycle state `unknown`. `release_refuses` may name `.at_risk` (refused as `C53501 at_risk` at level `error`), `.nrnd`, `.obsolete` or `.unknown` (each refused at `check --release` as `C53503 lifecycle_refused`, the witness naming the part and its state) (decision Q416). Rationale: a part named by facet or hand pick is exactly the part whose lifecycle nobody checks, so it must be visible to a release policy, and one code covers one error mode, a refused lifecycle state.
 
-### The netlist carry
+## The netlist carry
 
 | Property | Rule |
 |---|---|

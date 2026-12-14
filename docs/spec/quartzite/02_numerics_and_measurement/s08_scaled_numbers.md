@@ -1,6 +1,6 @@
-## 8. Scaled numbers
+# 8. Scaled numbers
 
-### 8.1 Rules
+## 8.1 Rules
 
 - `fixed<iN, f>` and `fixed<uN, f>` have scale 2^-f; `fixed<iN | uN, dec: k>` has scale 10^-k. `q15`, `q31` aliases.
 - Same-scale add and subtract: exact (interval widens). Multiply: exact; mantissas multiply, scales multiply (`q15 * q15` is `fixed<i32, 30>`).
@@ -11,7 +11,7 @@
 - Part profiles declare register fields as `fixed<iN, f>`; the conversion rule is what makes `imu.gyro.read()` return a typed quantity (section 12.3).
 - Rounding mode is part of the type's store: `.trunc` (toward zero) and `.floor` (toward -inf) are different words because they are different filters: two's-complement floor truncation adds a DC bias and sustains limit cycles where magnitude truncation does not (section 34.4).
 
-### 8.2 Cards
+## 8.2 Cards
 
 **B8.1 -- the accumulator in the element width.** ARM-software/CMSIS-DSP@d2b8728b (2022), FastLED@15393b83.
 

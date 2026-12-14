@@ -2,7 +2,7 @@
 Status: current
 
 Up: [docs index](../../README.md). Source: the gaps the five writers of test plan v0 rows 1 to 35 marked in their test files and corpus notes
-([test plan](../../notes/test_plan_v0.md); corpus: [toolchain corpus](../../../conformance/quartzite/_toolchain/README.md)). The rows below are applied in
+(test plan; corpus: [toolchain corpus](../../../conformance/quartzite/_toolchain/README.md)). The rows below are applied in
 [DECISIONS.md](../../spec/DECISIONS.md), quartzite 29.5 and lithos 14.4 by this ticket; the tests and the corpus were changed to agree with them.
 No handoff gate (`_work/`) ran. No test of rows 1 to 35 is green: the crates are stubs.
 

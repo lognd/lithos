@@ -1,4 +1,4 @@
-### 12.3 Parts on a bus
+# 12.3 Parts on a bus
 
 A part on I2C or SPI is described once in a *part* profile (`bno055.qzf`), authored from its datasheet and shared across every board that mounts it (section 16.1):
 

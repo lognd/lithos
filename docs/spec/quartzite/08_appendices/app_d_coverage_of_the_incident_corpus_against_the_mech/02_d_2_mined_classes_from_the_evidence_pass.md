@@ -1,4 +1,4 @@
-### D.2 Mined classes from the evidence pass
+# D.2 Mined classes from the evidence pass
 
 Up: [08 Appendices](../README.md). Prev: [D.1 Incident rows](01_d_1_incident_rows.md). Next: [D.3 Bug-class cards](03_d_3_bug_class_cards.md).
 

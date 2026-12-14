@@ -1,4 +1,4 @@
-//! Selecting the one program of a loaded workspace (`docs/notes/slice3_plan.md` section 3.2;
+//! Selecting the one program of a loaded workspace (the slice 3 plan section 3.2;
 //! decisions N14-Q263, N14-L418, N14-L420). Pure.
 
 use quartzite_front::File;

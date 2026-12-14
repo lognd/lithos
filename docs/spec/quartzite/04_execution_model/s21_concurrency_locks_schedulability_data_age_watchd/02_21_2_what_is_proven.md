@@ -1,4 +1,4 @@
-### 21.2 What is proven
+# 21.2 What is proven
 
 "Theorem" in this table means `proved_under(..)` over the assumptions of section 39 (39.1), which lists the guarantees G1-G13 and their assumptions in one place; A1a-A7 are the named terms of `unmodelled rel_eps` of the release relation `variant release within(rel_eps)` (39). Every row marked "given budgets" rests on the term `a5: delay` (worst-case execution time). In v0 that term retires at `twin` on every core but an AVR target admitted to `timing: exact` (21.3 Body time) (on-target cycle counters, grade `estimated`, CANON K16), so those rows are measured on the ladder, not proved. In v0.5 it retires at `proof` on Cortex-M0+, M3 and M4 parts (no cache, in-order execution) through the stage-9 worst-path analysis of the linked image with the architecture profile's per-instruction cycle table (21.3 Body time; static posture `timing: exact`); Cortex-M7 and other cached cores stay at `twin`.
 

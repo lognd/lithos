@@ -1,4 +1,4 @@
-### 23.3 Policy
+# 23.3 Policy
 
 ```quartzite
 runtime { panic: reset_after(blackbox) }                    // system default: halt | reset_system | reset_after(blackbox)

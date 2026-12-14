@@ -1,8 +1,8 @@
-## 35. The architecture model: claims over the context graph
+# 35. The architecture model: claims over the context graph
 
 Up: [07_systems_and_kernel](README.md). Prev: [34](s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md). Next: [36](s36_the_engineering_kernel_regolith/00_36_the_engineering_kernel_regolith.md).
 
-### 35.1 Derived, not declared
+## 35.1 Derived, not declared
 
 The context graph (29.2) is a complete architecture model of the program: contexts (nodes), their resources and shared objects (owned things), arrows and lock edges (flows), levels and budgets (timing). It is **derived** from `run` lines, arrows and parameter lists, so it cannot drift from the code. A declared model (such as the `.grmb` design model of grimble, github.com/lognd/frob) is what a codebase needs when its graph cannot be derived; quartzite needs none and depends on no such tool. Statements about the graph are ordinary claims:
 
@@ -26,7 +26,7 @@ require no_direct_arrow: (select a in arrows where a.from == console and a.to ==
 
 Trust levels and capability grants (`may fs.read at ..`) have no counterpart because rule 11 is capability-by-construction: a context's parameter list *is* its grant set, inferred rather than declared; a claim that a context does not reach a resource is `not c.reaches(owner(r))`.
 
-### 35.2 What UML and its descendants contribute
+## 35.2 What UML and its descendants contribute
 
 UML's boxes survive where they bind to code and die where they are pictures (Fowler's sketch-vs-blueprint distinction). The parts that bind:
 
@@ -38,7 +38,7 @@ UML's boxes survive where they bind to code and die where they are pictures (Fow
 - **MARTE** (UML profile for real-time embedded) is the closest ancestor of the `run` line: its `SaStep` carries period, deadline, WCET and priority; its `SaEndToEndFlow` is 21.5's data age; its `HwResource` model is the profile; its value language (VSL) writes quantities with units and tolerances, which the kernel does. MARTE's failure was being a UML profile; its vocabulary is sound.
 - **SysML v2** is text-first (`part def`, `port def`, `flow`, `requirement`, `constraint`): the precedent that a textual systems model is what engineers will actually keep in version control.
 
-### 35.3 Card
+## 35.3 Card
 
 **B35.1 -- the architecture that existed only in a slide.** *(no mined commit; rule from 35.1; every project with a block diagram that the code stopped matching.)*
 
@@ -46,7 +46,7 @@ C: a block diagram says the UART logger cannot reach the motor; a shared `debug_
 Quartzite: `require logger_isolated: not logger.reaches(motor);` -- `Q26201 require_refuted`: "refuted: logger -> shared debug_level -> motor_fault (added in motor.qz:41)".
 Why: the diagram is derived from the code, the claim is a line of code, and the refutation names the path.
 
-### 35.4 Relations: the release rung (v0) and the controller model (v0.5)
+## 35.4 Relations: the release rung (v0) and the controller model (v0.5)
 
 The fidelity ladder (levels `sim | twin | bench`, backends, posture, `fidelity=`, b2b, capture and replay, `hil_debt`) is section 28; this section fixes the relation words quartzite authors. Shared rules: CANON K1 (subjects and `#fit=`), K5 (transfer grade), K7, K9-K12 (bands, retire), K18 (quartzite rungs v0), K34 (term grammar).
 

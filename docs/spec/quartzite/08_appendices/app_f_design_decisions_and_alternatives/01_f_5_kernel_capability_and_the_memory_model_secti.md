@@ -1,4 +1,6 @@
-### F.5 Kernel capability and the memory model (section 41)
+# F.5-F.7 Kernel capability, pessimistic defaults, control and the fidelity ladder
+
+## F.5 Kernel capability and the memory model (section 41)
 
 Up: [08 Appendices](../README.md). Prev: [Appendix F](00_appendix_f_design_decisions_and_alternatives.md). Next: [Appendix G](../app_g_worked_examples.md).
 
@@ -20,7 +22,7 @@ Kernel-profile acceptance is v1 (0.5); the reservations of section 41 (parsed, t
 - **A11 stays in the kernel-profile guarantee line for its spin clause** (41.4), though the rest of A11 is replaced per module. Alternative: move the spin clause to A10.
 - **Conservative detection of hand protocols** counts a `lockfree` object touched by a `.once` as a waiver even when it relies on no ordering (41.5). Alternative: a flow-sensitive detection.
 
-### F.6 Pessimistic defaults
+## F.6 Pessimistic defaults
 
 The rule (section 0, rule 17): a default may produce false-positive errors only. Each entry is a default the language does not have, with the alternative weighed.
 
@@ -66,7 +68,7 @@ The rule (section 0, rule 17): a default may produce false-positive errors only.
 - **`std.pwm3`'s `max:` defaults to `100%`**, no clamp (5). A duty the board cannot settle then refutes `C53701 settle_window`, so the default can only fail a build. Alternative: a std clamp such as 95%, a number no board chose.
 - **A heartbeat's `every d_hb` defaults to the root's kick period `d`** (21.4). The heartbeat proof `2 * d_hb + hb_jitter <= t_hb_max` only gets harder as `d_hb` grows, so the default can only fail a build. Alternative: a std heartbeat period, a number no board chose.
 
-### F.7 Control, power stage and the fidelity ladder
+## F.7 Control, power stage and the fidelity ladder
 
 - **PWM and ADC are configured by takes** (`board.<tim>.take(..)`, `<tim>.ch(n).pwm(..)`, `board.<adc>.take(..)`; 5). The compiler owns prescaler, reload, compare resolution, the dead-time grid and the break mode, which are the facts the carrier, dead-time and panic-path rows read (CANON K2, K6b, K37). Alternative: configuration by register writes interpreted through the part-facet register map; rejected because inferring alignment, dead time and break mode from arbitrary register writes is a decompiler that fails on a write in a loop or from a table and gives refusals nobody can explain.
 - **`std.pwm3(.., max: m)` is both the duty clamp and the `duty_max` the commit owner proves** against the board's `duty_max_allowed` (5; CANON K2). Alternative: a separate `duty_max` constant, which can disagree with the clamp actually applied.

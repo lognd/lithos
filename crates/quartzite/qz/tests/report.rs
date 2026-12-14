@@ -4,7 +4,7 @@
 //! Spec: lithos 10.1 Exit codes and machine output (text form, JSON stream, summary object, one
 //! order over classes 5, 4, 3, 2, 1, 0), Outcomes without a code (decisions N14-L423 not-checked
 //! block, N14-L426 tool defect line, N14-L427 io line), Per-compiler surface (N14-L422 file
-//! names); CANON K13 (a code never prints bare); `docs/notes/slice3_plan.md` sections 3.4, 3.5.
+//! names); CANON K13 (a code never prints bare); the slice 3 plan sections 3.4, 3.5.
 
 use lithos_protocol as proto;
 use quartzite_corpus::{self as corpus, CaseKind};

@@ -5,7 +5,7 @@
 //! Spec: lithos 10.1 (Global flags, Exit codes and machine output, Outcomes without a code
 //! N14-L423, N14-L426, N14-L427, The records protocol: `check` writes nothing, a failed build
 //! writes nothing, Per-compiler surface N14-L418, N14-L422, Determinism rule), 10.2 Member source
-//! set (N14-L420); `docs/notes/slice3_plan.md` sections 3.3 (E1 to E15, D1 to D5, as amended by
+//! set (N14-L420); the slice 3 plan sections 3.3 (E1 to E15, D1 to D5, as amended by
 //! `docs/spec_review/HTW1NZ4/ROWS.md` section 3: E10 deletes the `tick:` entry, E14 is `R26003
 //! subject_unresolved`), 3.4, 3.5.
 

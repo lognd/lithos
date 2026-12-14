@@ -20,8 +20,8 @@ part of lithos;
 // contracts here because a contract needs a bound item (`shape`) and the crates that would bind them do
 // not exist. Declare them in the ticket that creates `quartzite-lir` and `quartzite-obj`.
 // Not modelled: the host `sim` engine of 29.5.6. Which process runs the interpreter is open
-// (docs/notes/open_questions.md T8); no node or flow stands for it until the owner answers, and it is
-// outside the first slice (docs/notes/test_plan_v0.md).
+// (the open-questions list T8); no node or flow stands for it until the owner answers, and it is
+// outside the first slice (the first-slice test plan).
 // The driver is a pure source and `out` a pure sink on purpose: `noflow` is transitive (CLAIM001 follows
 // declared flow paths), so a flow from a late stage back to the driver would break every stage-order claim.
 
@@ -40,7 +40,7 @@ namespace toolchain {
     attr task = "T23";
   }
 
-  /// `qz`, modules `cli`, `workspace`, `select`, `report` (slice 3, docs/notes/slice3_plan.md section 5): the command
+  /// `qz`, modules `cli`, `workspace`, `select`, `report` (slice 3, the slice 3 plan section 5): the command
   /// line of `qz check` and `qz build`. Parses the arguments, finds the workspace root, reads the manifests
   /// (`magnetite`), the member sources, the fact packages and the board carry, hands the driver one `ProgramInput`,
   /// and renders the run: diagnostics as text or JSON, the summary object, the unchecked list, the exit class
@@ -88,7 +88,7 @@ namespace toolchain {
     attr task = "T23";
   }
 
-  /// `quartzite-front`, stages 0-2 of a build from source (docs/notes/slice2_plan.md, ticket ~W8M4QBE): the fact
+  /// `quartzite-front`, stages 0-2 of a build from source (the slice 2 plan, ticket ~W8M4QBE): the fact
   /// compiler for `.qzp` and `.qzf` files, the board binding over the accepted `board_netlist` carry, the item
   /// readers and the typed items of the program. A form outside the slice's subset is `Unsupported`, a tool defect.
   node front : trusted {
@@ -150,7 +150,7 @@ namespace toolchain {
   node mid : trusted {
     kind component;
     clearance Internal;
-    attr build = "slice 2 (Blinky from source: the units of docs/notes/slice2_plan.md 3.3), then the slice program";
+    attr build = "slice 2 (Blinky from source: the units of the slice 2 plan 3.3), then the slice program";
     attr ic = ["IC-LIR"];
     attr member = "quartzite-mid";
     attr stage = "3-6";

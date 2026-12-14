@@ -1,4 +1,4 @@
-//! Thumb table tests, rows 10 to 12 of `docs/notes/test_plan_v0.md` (step A2; quartzite 29.5.4 MC1,
+//! Thumb table tests, rows 10 to 12 of the first-slice test plan (step A2; quartzite 29.5.4 MC1,
 //! MC2; 29.5.7 "Thumb rows of the first slice" and the `mc/<table>/vectors.tsv` case form).
 //!
 //! Corpus: `conformance/quartzite/_toolchain/mc/thumb/vectors.tsv`, read through `quartzite-corpus`.

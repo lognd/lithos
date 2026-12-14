@@ -1,4 +1,4 @@
-### D.1 Incident rows
+# D.1 Incident rows
 
 Up: [08 Appendices](../README.md). Prev: [Appendix D](00_intro.md). Next: [D.2 Mined classes](02_d_2_mined_classes_from_the_evidence_pass.md).
 

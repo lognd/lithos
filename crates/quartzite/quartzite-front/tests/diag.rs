@@ -1,4 +1,4 @@
-//! Rows 124 and 125 of `docs/notes/slice3_plan.md` section 7 D (package WP-FD, ticket ~XJPRPJP).
+//! Rows 124 and 125 of the slice 3 plan section 7 D (package WP-FD, ticket ~XJPRPJP).
 //!
 //! Row 124: one input per code stages 0 to 2 raise; each diagnostic renders through the one printer
 //! (`render_text`, `render_json`), its message holds no template placeholder left unfilled, and its

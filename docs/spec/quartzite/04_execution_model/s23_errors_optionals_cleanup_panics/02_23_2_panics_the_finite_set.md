@@ -1,4 +1,4 @@
-### 23.2 Panics: the finite set
+# 23.2 Panics: the finite set
 
 `panic` means "this is a bug". After section 23.1 the panic sources are exactly:
 

@@ -1,9 +1,9 @@
 # ROWS-T -- package T (ticket PK3D574, first-party toolchain)
 Status: current
 
-Up: [docs index](../../README.md). Source: [toolchain_design.md](../../notes/toolchain_design.md) (recommendation and
+Up: [docs index](../../README.md). Source: toolchain_design.md (recommendation and
 section 7). Owner direction 2026-12-13: "I think we need our own tool chain from start to finish, including linking".
-Section 8 of the note is not answered: T1 to T7 in [open_questions.md](../../notes/open_questions.md).
+Section 8 of the note is not answered: T1 to T7 in open_questions.md.
 
 Edited: docs/spec/quartzite (s18, s19, s20.3, s24, s27, s29 + new 29.5, s31, s39, s41.10a, group 05 README),
 docs/spec/lithos (00_README, 1.1 to 1.7, 2.6, 4.3, 10.1, 10.2, 10.3, 10.7, 11.3, 11.7, 13.2, 13.10, 14.1, 14.3,

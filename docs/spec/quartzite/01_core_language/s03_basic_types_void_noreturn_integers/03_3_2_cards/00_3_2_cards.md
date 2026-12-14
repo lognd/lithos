@@ -1,4 +1,4 @@
-### 3.2 Cards
+# 3.2 Cards
 
 **B3.1 -- the shift that leaves the register.** zephyrproject-rtos/zephyr@538816fe (2026-09-16): `1u << 32` with 32 keyboard columns. lwip@eeae59ec: a version macro shifted past 16 bits on 16-bit targets. [I-8]
 

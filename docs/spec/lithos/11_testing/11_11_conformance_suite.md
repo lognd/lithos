@@ -1,10 +1,10 @@
 Up: [11. Testing](README.md) | Prev: [11.10 The derived ladder and its print](11_10_ladder_print.md) | Next: [11.12 Parity suites](11_12_parity_suites.md)
 
-## 11.11 The conformance suite
+# 11.11 The conformance suite
 
 The conformance suite tests the toolchain, not a design: every registered diagnostic code has at least one case, a minimal workspace that an implementation must refuse with exactly that diagnostic, beside the same workspace with the one fix applied, which it must accept (decision U-D26). The suite is the executable form of the cards: each product's `cards/CARDS.md` ([quartzite](../../quartzite/cards/CARDS.md), [galena](../../galena/cards/CARDS.md), [cuprite](../../cuprite/cards/CARDS.md), [hematite](../../hematite/cards/CARDS.md), [fluorite](../../fluorite/cards/CARDS.md)) holds one `expect.toml` stanza per case, verbatim, with the refusing and accepting sources beside it. The suite lives in the lithos repository under `conformance/` (the repository layout is in the implementation plan, [lithos 14](../14_implementation_plan/README.md)); its cases are authored from the specifications before code exists and gate every merge (11.15, gate 4).
 
-### Case kinds
+## Case kinds
 
 | Kind | What it pins | Where |
 |---|---|---|
@@ -31,7 +31,7 @@ K80 clause cases (decision N14-L75; `status = "stub"` until written, so the runn
 - clause 14: one unproved index check built in every variant the manifest names -> the `checks` section equal in each.
 - clause 15: `Q10207 waiver_because_missing`, `Q10211 waiver_expires_missing`, `R25904 waiver_expired`; report case: a policy entry cited by two guarantees printed with both.
 
-### Directory layout
+## Directory layout
 
 ```
 conformance/
@@ -82,7 +82,7 @@ Directory rules (decision L6-D6):
 4. `<ext>` is the product's source extension; `at` paths name files of the case workspace and may name any product's file (a kernel or role code may report its span in the file of the row it judges).
 5. A role code's `CODES.md` row lists one case path per emitter, joined by `;`. No other row lists more than one path; a qualified case (`__<qualifier>`, rule 3) is never listed in `CODES.md` (its card names it and `tools/conformance_lint.py` lists it under the code). Every path obeys rules 1 and 2: the absence codes `C53722 dead_time_unproved`, `C53723 regen_latency_unproved`, `C53724 settle_window_unproved`, `C53808 panic_path_unproved`, `C53905 thermal_intent_unproved`, `H52402 part_temp_unproved`, `F50608 speed_sync_unproved` and `H51601 material_row_split` live under their owner's directory (`cuprite/`, `hematite/`, `fluorite/`), never under `lithos/`.
 
-### `expect.toml`, schema 1
+## `expect.toml`, schema 1
 
 Two fields added by decision N14-L14, both optional in schema 1. `status = "full" | "stub"` (default `"full"`): a `stub` case has `expect.toml` and `card.md` only, no `refuse/` and no `accept/`; the runner reports it as `uncased` and never as a pass. `kind = "diagnostic" | "report" | "slice" | "differential" | "defect"` (decision N14-L33: a `differential` case has `a/` and `b/` workspaces and `[run]`, and passes by the Runner rule below; a `defect` case has `refuse/`, `inject = "<fault name>"` and the code it expects): a `slice` case has `[run]` (`verb`, `args`), `exit`, `[[ledger]]` (`row`, `outcome`, `grade`, `cause`, `by`) and `[[diagnostic]]` (`code`, `slug`, `subject`, `count`, `level`, `message_contains`, `witness`), and is compared against the record stream with the dated fields masked.
 
@@ -143,7 +143,7 @@ A report case passes when the records of the verb's `--format json` stream, with
 
 A differential case runs one `lithos` verb in v0: `lithos check` in `a/` and in `b/`, which publishes the carries the builds read (lithos 10.1, Scheduling; its exit must be 0 and its stream is not compared; decision N14-L78). Then, for each member of the case workspace, in manifest order, the runner runs that product's build in `a/` and in `b/` (`qz build <variant>` with the `<variant>` of `[run].verb`, `gln build`, or for a non-executing member its entry of the `[build]` table), and the case passes by the comparison its `edit` selects (CANON K80 Conformance); a difference is printed as `R26345 erasure_violated`. A defect case passes when the refuse run of the fault-injected test build emits the case's code. A slice case passes when its exit equals `exit`, each `[[ledger]]` and `[[diagnostic]]` entry matches the run's record stream with the dated fields masked, and the run emits no `error` or `report` diagnostic no entry matches (lithos 14.5.6). For a slice or shared case the runner makes the scratch workspace a git repository with one commit of its files before `build` (10.1 `lithos init` needs a clone).
 
-### How a card maps to a case
+## How a card maps to a case
 
 Each product's cards file keeps one stanza per case and the sources beside it; the conformance author copies them into the case directory without editing:
 
@@ -161,7 +161,7 @@ A carry fixture is one of three forms, all admitted: a full `.lart` file (author
 
 Every bug-class card (the six-part quartzite form or the B-card form of the other products: title, evidence, naive form, refused form with `<code> <slug>`, correct form, why) carries its case; every other code carries a three-line card (rule, refusing line, fixing line) (D_ratify 9.2). `tools/cards.py check` (run as `python3 -I`) fails CI on a card with no case directory or a case with no card.
 
-### Coverage of the registry
+## Coverage of the registry
 
 The registry build fails if a registered code has no case directory (`tools/conformance_lint.py`, run as `python3 -I`). A case is `full` or a `stub` (schema, above). Stubs are generated, never hand-written (the named K80 clause cases and differential cases are written by hand as `status = "stub"` stanzas with `card.md`; a report case is a stub while it has no `expect_report.txt`; `R26345 erasure_violated` has no unqualified case directory, and the lint counts its `__<fault>` and `differential/` cases): `tools/case_stub.py <registry dir> <conformance dir>` (run as `python3 -I`; deterministic, codes in ascending order, idempotent, never touches a directory that holds a `refuse/`) writes, for every registered code with no case directory, `conformance/<dir>/<code>_<slug>/` (`<dir>` by directory rules 1 and 2; one directory per emitter for a role code) holding `expect.toml` (`schema = 1`, `kind = "diagnostic"` (`"defect"` for a code whose CODES row says its trigger is a defect of the tool), `status = "stub"`, `code`, `slug`, `stage` = the first digit of the code, `emitter`, `tier`, `section` = the defining section of the registry row, `message_contains = []`) and `card.md` (three lines: the code and slug; the registry row's trigger; its fix-it). The task that implements the check a code belongs to converts its stubs to `full` with the compiler in hand (14.3: no task is done while a code it owns that a slice output, an example or a card stanza raises is a stub). A toolchain release may ship stubs only for codes no slice output, example or card stanza raises; it lists them as `uncased` in its change report with their count, and a code may stay `uncased` for at most one toolchain release after its emitter ships. `tools/conformance_lint.py` prints the three counts (`full`, `stub`, missing) and fails on missing, on a stub whose code a card stanza names, and on a stanza whose `stage` is not the code's first digit. `tools/conformance_lint.py` prints the `full`, `stub` and missing counts per code letter and is their only authority (no count is restated here), and the error-code index (`CODES.md` and `lithos explain`) is generated from the registry and the case tree. A code a role emits gets one case per product that can fill the role (CANON K3). The reserved tuning numbers (family 507 of the `T` block, 50701 to 50711) have no case until they are assigned. A case is the smallest workspace that triggers the code; a reviewer rejects a refusing source over 40 lines unless its card says why. Cases of codes that need state beyond source use fixtures, never scripts: a ledger store (`refuse/store/`, the `T503xx` codes), a held lock file (`refuse/store/HEAD.lck`, `T50305 bench_ledger_append_conflict`), a lock fixture (`lithos.lock`, the `M` lock codes), or a date (`--as-of`, `T50208 cal_expired`, `T50307 bench_ledger_clock_behind`). The runner executes nothing from a case directory except the case's `build` command line (schema, above), in the scratch copy.
 
@@ -196,7 +196,7 @@ The `T` block this chapter owns (11.5) has these cases (all under `conformance/l
 | `T50601 validation_overlaps_fit` to `T50603 spent_data_leak` | `check` | a fit validated on its own or a spent trace; a dirty-workspace fit | a held-out trace; a committed fit |
 | `T50801 replay_closed_loop` to `T50804 engine_unpinned_for_retire` | `check --release` | replay rows breaking each rule of [quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md), Capture and replay | a conforming replay row |
 
-### Runner stanzas
+## Runner stanzas
 
 Three of the four `T` codes of the `T50405 fidelity_requirement_unmet` row above have one runner case each under `conformance/lithos/`, written here. Each starts from the slice workspace ([lithos 14.5.2](../14_implementation_plan/14_5_first_vertical_slice.md), state of out_1), so `at` names `firmware/esc.qz` or `firmware/tests/current_step.qz` relative to `refuse/`. `T50406 within_across_resampler` has its galena case only. Result fixtures are sealed `TestResult@2` carries in `carries/` (operator `slice`, `expires: 2099-12-31`, 14.5.5). Every refuse and accept run also prints the three open rows of out_1 (`C53723 regen_latency_unproved`, `C53905 thermal_intent_unproved`, `R26301 export_unproved`, all level `report`), so each stanza allows them.
 
@@ -280,7 +280,7 @@ The release-ladder codes this chapter owns (11.10, emitter `kernel(ledger_join)`
 | `R26344 waiver_ceiling_exceeded` | `check --release` | the 11.10 workspace with both bench terms listed in `residuals_closed_except [..]` under `policy { waivers: 1 }` | `policy { waivers: 2 }` |
 | `R25315 unit_alias_collision` | `check` | a `.qz` module with `unit dps = deg/s;` and a second `unit dps = rad/s;` in the same scope | rename the second alias (`unit dps_rad = rad/s;`) |
 
-### Cards that do not conform
+## Cards that do not conform
 
 None (decisions N14-L40, N14-S22): every case directory receives exactly one stanza; a cards file that needs another product's case cites its path. The hematite report cases `walkway_splice`, `washer_engagement`, `pin_wear` and `section_15_examples` are admitted as written: a report case without `expect.toml` runs `lithos check`.
 

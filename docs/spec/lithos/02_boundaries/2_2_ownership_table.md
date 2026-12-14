@@ -1,10 +1,10 @@
 Up: [2. Boundaries](README.md) | Prev: [2.1 The model in one page](2_1_model_in_one_page.md) | Next: [2.3 Product sheets](2_3_product_sheets.md)
 
-## 2.2 Ownership table
+# 2.2 Ownership table
 
 One row per concept, grouped by owner. "Others see it as" is how every other product meets it: a carry (`name` and `Schema@n`, role), a kernel library call, a package row, or nothing. The CANON column names the binding row; where it is empty the row is base text no CANON row touches. A row here never overrides its CANON row.
 
-### 2.2.1 regolith (kernel)
+## 2.2.1 regolith (kernel)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -24,7 +24,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | record schemas: `Material@1`, medium, part-identity header, `boundary` record, capability row, instrument row, `plant_terms` facet section | regolith | schema; rows are package data or facet data | K39, K71, K8 |
 | `std.control` specification (`PidCfg`, `PidState`, `clamp`, `back_calc`, ..) | regolith; quartzite ships the implementation | kernel spec | K28 |
 
-### 2.2.2 lithos CLI and magnetite
+## 2.2.2 lithos CLI and magnetite
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -38,7 +38,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | `fidelity` (the `fidelity=<digest>` key of a result) | derived by the runner from the models, `#fit` pins and `LoweringManifest@1` digest a run read; never authored, unordered, never a subject key | a field of `TestResult@2` | K1, K34 |
 | policy entries (each a strict superset of its alternatives), waiver ceilings `policy { waivers: n, dep_waivers: k, retire_waivers: m }`, `min_serials`, `admit_attested` | workspace policy (`lithos.toml [policy]`, overridden by a product `policy { }` block); schema in regolith | declared value; absence is an error; a `budget { }` holds resources only | K10, K17 |
 
-### 2.2.3 quartzite (firmware)
+## 2.2.3 quartzite (firmware)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -51,7 +51,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | lowering of a program to its target (op sequence, rounding, `fp_env`, build profile) | quartzite (emitting compiler) | `LoweringManifest@1` (value, `computed_from: []`); its digest enters `fidelity` | K1, K8, K19 |
 | control gains, Lyapunov matrices, roots, filter coefficients a firmware const reads | the reading const (quartzite); producer feldspar | `gains.*`, `lyapunov`, `roots`, `filter_coeffs` (value, subject = the reading const) | |
 
-### 2.2.4 galena (HDL / FPGA)
+## 2.2.4 galena (HDL / FPGA)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -67,7 +67,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | depth-to-slack estimator fit | galena (subject `galena:kit.<family>@<version>`) | `slack_estimator_fit` (value, from `lithos identify`) | |
 | finite-search results (PLL, baud divider, bit timing, sync depth) | the reading compiler | inline const in the build report when U and T; else a `value` carry under the reading const | |
 
-### 2.2.5 cuprite (electrical / board)
+## 2.2.5 cuprite (electrical / board)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -94,7 +94,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | DC operating point, AC sweep | cuprite (subject), feldspar SPICE pack (producer) | `dc_op`, `ac_result` (value) | K67 |
 | part selection, PCB intent, layout extraction, layout check | cuprite (subject); a picker pack, an open layout tool's extractor, or a closed tool through an adapter at `attested` (producers) | `part_pick`, `pcb_intent` (v0.5), `pcb_extract` (v0.5), `layout_check` (v0.5) (value) | |
 
-### 2.2.6 hematite (mechanical)
+## 2.2.6 hematite (mechanical)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -110,7 +110,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | `std.mech` closed forms (`moment(arm, force)` and the mechanics formulas) | hematite; quartzite imports `std.mech.moment` | std module | K48 |
 | bench scopes (`article` or `rig`) and the fidelity mapping of hematite checks | hematite (per workspace) | ladder terms per CANON K34 | K10, K46 |
 
-### 2.2.7 fluorite (fluids and thermal)
+## 2.2.7 fluorite (fluids and thermal)
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|
@@ -129,7 +129,7 @@ One row per concept, grouped by owner. "Others see it as" is how every other pro
 | transients and coupled electro-thermal points | fluorite (subject); feldspar packs (producers) | `trace` (`Trace@1`, value, `estimated`); `electrothermal_op` is v0.5 and cuprite never reads it | K67 |
 | fluorite fits, terms and debt | fluorite | `Fit@1` on element, edge and pump subjects | K60, K68 |
 
-### 2.2.8 Producers, simulator, bench and adapters
+## 2.2.8 Producers, simulator, bench and adapters
 
 | concept / fact / value | owner | others see it as | CANON |
 |---|---|---|---|

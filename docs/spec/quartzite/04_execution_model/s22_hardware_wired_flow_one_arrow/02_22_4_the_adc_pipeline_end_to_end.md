@@ -1,4 +1,6 @@
-### 22.4 The ADC pipeline, end to end
+# 22.4-22.5 The ADC pipeline and its cards
+
+## 22.4 The ADC pipeline, end to end
 
 With the chain above and
 
@@ -13,7 +15,7 @@ the compiler writes: `TIM3` period, `TRGO` mux, the scan sequence with per-chann
 
 When the ADC's trigger is a PWM timer event (a sense chain bound to cuprite, whose CANON K2 sample window the K6a commit owner proves), the ADC is taken with `adc.take(trigger: tim1.update, offset:, sample_time:)` (the PWM and ADC takes, s05) and that take is the route: the compiler writes the same trigger mux and sampling time from it, `sample_time` must be one of the part facet's `t_sample_options` (`Q43018 sample_time_not_in_facet`), and a second arrow to the same ADC start is a second consumer of the source (`Q33301 event_source_bound_twice`).
 
-### 22.5 Cards
+## 22.5 Cards
 
 **B22.1 -- the conversion started twice.** linux@cc06e67d8f (2019-12-02) and zephyr@2e073cf07 (2026-09-10) show ADC overrun, not data read before the next conversion *(verified)*; no mined commit shows a double SWSTART, so the double-start mechanism is a datasheet-note card.
 

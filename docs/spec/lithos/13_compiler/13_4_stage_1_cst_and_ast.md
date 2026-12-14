@@ -1,8 +1,8 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.3 Stage 0: the fact base](13_3_stage_0_fact_base.md) | Next: [13.5 Stage 2: the typed IR and the type spine](13_5_stage_2_typed_ir.md)
 
-## 13.4 Stage 1: lossless CST and AST
+# 13.4 Stage 1: lossless CST and AST
 
-### The CST
+## The CST
 
 `regolith-syntax` owns the one lexer ([lithos 3.2](../03_syntax/3_2_lexical_grammar.md)). The CST it feeds is lossless: comments, blank lines and spaces are trivia attached to tokens, so `lithos fmt` and `lithos view` work from the same tree the compiler checks.
 
@@ -17,7 +17,7 @@ Up: [13. Compiler architecture](README.md) | Prev: [13.3 Stage 0: the fact base]
 
 Guidance: the first-party compilers use a green/red tree in the Rowan style (immutable, position-independent, shared green nodes; red cursors with parent links and offsets), as quartzite states ([quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md), 29.2). Another representation is conforming as long as it is lossless.
 
-### The AST
+## The AST
 
 Lowering the CST to the AST drops trivia and keeps spans. Every node points back to the byte range of the CST it came from, so every diagnostic, `why` row and view cell can name a source location.
 
@@ -34,7 +34,7 @@ Lowering the CST to the AST drops trivia and keeps spans. Every node points back
 
 The word-class check runs at lowering: the AST knows each word's position (item start, after an introducer, after `.`) and reads the word classes from the keyword table compiled into `regolith-syntax` from `registry/keywords.tsv` (13.1), never from a list in [lithos 3](../03_syntax/README.md).
 
-### The semantic hash
+## The semantic hash
 
 `regolith-syntax` also owns the one semantic normaliser, `semantic_hash(item, ctx)` (CANON K7, decision U-D8): the six steps of [CANON](../registry/CANON.md) K7 over the K7 Tag table (CANON; inside a `board` body the elided `board.` prefix is made explicit before hashing, decision U-D46). Every product calls this one function for `body_hash`, `term_hash`, `expr_hash` and `bounds.when`. The normaliser version is recorded inside the numeric profile header, so a normaliser change stales exactly the hashes it changes. The function is defined in `regolith-syntax` and called at stage 2: its input is the AST item plus a resolver (`ctx`, the qualified path of each identifier and the unit table) that `regolith-tir` supplies; no hash exists before stage 2 (decision N14-L202).
 

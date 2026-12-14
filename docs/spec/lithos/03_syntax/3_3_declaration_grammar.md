@@ -1,6 +1,6 @@
 Up: [3. One syntax](README.md) | Prev: [3.2 Shared lexical grammar](3_2_lexical_grammar.md) | Next: [3.4 Quantities, units, intervals, tolerances, uncertainty](3_4_quantities.md)
 
-## 3.3 Shared declaration grammar
+# 3.3 Shared declaration grammar
 
 On a first reading, skip the grammar below, except the first sentence of the Binding row (the one opening "In short": `state`, `let`, `var`); the rest of that row can wait, and the examples in each product specification show the same shapes. The full productions, with the lexical tokens they rest on, are [grammar.ebnf.md](grammar.ebnf.md).
 

@@ -1,10 +1,10 @@
-## 31. Scope cuts and their tiers
+# 31. Scope cuts and their tiers
 
 Up: [05 Build policy and semantics](README.md). Decisions cited as `decision 33.N` are rows of section 33 ([Decision index](s33_decision_index.md)).
 
 Every limit of what quartzite proves is listed here with the rule that holds and the tier in which it holds. Tiers: **v0** (the first quartzite compiler, CANON K18), **v0.5**, **v1** (product tiers, `[quartzite] version = "0" | "0.5" | "1"` in `lithos.toml`). **All tiers** means the stated rule is the design: no later tier adds a mechanism, and the limit is a named residual that the build report prints (a premise term of the release relation, a counted waiver, a report line or an `unproved` outcome). A construct written in a program whose tier does not yet include it is refused by the tier gate of the stage that meets it (`Q10001 tier_construct_not_in_tier` and its siblings, 29.1).
 
-### 31.1 Items added in later tiers
+## 31.1 Items added in later tiers
 
 | id | Item | v0 rule | Added in |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Every limit of what quartzite proves is listed here with the rule that holds and
 | 31.1.49 | Board identity read from an analog level, `identity: level(<chain>, bands: [..])`, one conversion in S2 after the clock is up (16.2, decision N14-Q211; the cuprite export is not yet specified) | `strap`, `otp` or `none`; a board that marks its revision with a divider gets one image per revision | v0.5 |
 | 31.1.50 | Clock trim inherited from a bootloader, `entry: via(<loader>) { leaves clock.<node>: tol(<band>) }` (16.2), and a hardware maths accelerator as the implementation of a typed kernel (14.5) | the clock tree uses the part's untrimmed tolerance; an accelerator is reached as registers (17) | v0.5 |
 
-### 31.2 Limits that hold in all tiers
+## 31.2 Limits that hold in all tiers
 
 | id | Limit | Rule that holds |
 |---|---|---|
@@ -107,7 +107,7 @@ Every limit of what quartzite proves is listed here with the rule that holds and
 | 31.2.42 | A spin on a peripheral flag inside a handler | refused by `spins` (20.2); the arrow binds the flag's own source, which moves the wait onto the vector, and the changed latency is what the RTA prints |
 | 31.2.43 | Entry latency of a vector stated in cycles | a handler's latency requirement is its deadline at tick and profile resolution; no clause states a cycle count, and a cycle-level bound exists only as the blocking term of a static-timing core (31.1.3) |
 
-### 31.3 Firmware survey: what each need got (decision N14-Q212)
+## 31.3 Firmware survey: what each need got (decision N14-Q212)
 
 board_study/FIRMWARE.md read the upstream firmware of ten studied boards against this specification. Each gap it lists is decided here: admitted with the smallest form, or stated as a scope sentence with its tier. Foreign C, assembled objects and `std.intrinsics` are v0 under the 41.10a contract, graded `assumed` (decision N14-Q217, which replaces the first reading of this section); no USB form is v0 (decision N14-Q218).
 

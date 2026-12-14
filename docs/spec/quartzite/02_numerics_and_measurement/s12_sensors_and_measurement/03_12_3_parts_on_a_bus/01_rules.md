@@ -1,3 +1,5 @@
+# 12.3 Parts on a bus (continued)
+
 Rules:
 - A `burst` register is read in one transaction, always. A channel spanning registers the datasheet does not mark burst-coherent is `burst_unsafe`; its `read()` has `Torn` in the error set unless the profile declares `latched_by(CTRL.LATCH)`, in which case the latch sequence is emitted. There is no address-level read on a part whose profile defines channels (`Q51004 reg_access_on_channel_part`).
 - `ready(..)` names how fresh data is signalled; `read()` returns `Stale` if clear; `read() within d` waits on the pin's edge (section 22) or polls at the profile's rate, as the take says when the part has both, `ready: .pin` or `ready: .poll(every: 1ms)` (with both available and neither written, `Q27208 decision_sensor_ready_path_missing: imu.gyro: ready can be the int pin or a STATUS poll; write ready: .pin or .poll(every: d)`). No `ready`, no `Stale`.

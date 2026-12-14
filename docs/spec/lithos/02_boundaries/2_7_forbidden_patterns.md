@@ -1,6 +1,6 @@
 Up: [2. Boundaries](README.md) | Prev: [2.6 Cross-product flows](2_6_cross_product_flows.md) | Next: [2.8 Decisions applied](2_8_decisions_applied.md)
 
-## 2.7 Forbidden patterns
+# 2.7 Forbidden patterns
 
 Each line is refused; where a code exists it is named. CANON rows are binding where cited.
 

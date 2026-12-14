@@ -1,8 +1,8 @@
-## 29. Compiler pipeline: stages, what each IR feels like, incremental builds
+# 29. Compiler pipeline: stages, what each IR feels like, incremental builds
 
 Up: [05 Build policy and semantics](../README.md). Shared pipeline, record protocol, determinism and caching rules: [lithos compiler](../../../lithos/13_compiler/README.md). This section is the quartzite instance of that pipeline: stages 0-2 are the shared regolith front end, stages 3-9 are quartzite's own.
 
-### 29.1 Stages
+## 29.1 Stages
 
 The stage digit of a code is the stage that emits it (CANON K30 rule 1), and a check lives at the stage where the information it needs first exists; the digit says where, not when in a run. Kernel-owned checks print kernel codes (`R` prefix) at stages 0-2; quartzite-owned checks print `Q` codes. The code catalogue is section 32 ([06 Diagnostics](../../06_diagnostics/s32_error_codes/)).
 
@@ -40,7 +40,7 @@ Rules for the table:
 - Lowering contracts (v0.5). A lowering contract is a row: construct, architecture, instruction shape, bound. Rows: a typed-pin set, clear or toggle; a register field write the profile marks `single_store`; `lock` entry and exit per `masking` word (21.1); a quantity compare with a literal; a `shared` load or store of `atomic_width` or less (one load or one store; it is a `volatile` access of `LIR@1` in every tier). Stage 9 checks each contract site in the linked image; a miss is `Q98002 lowering_shape_missed`, an error against the generator, never waivable in source. In v0 every sentence that promises an instruction shape (19.1, 12.5, 7.1) holds by construction on a `native` target (the backend emits the shape on purpose, decision N14-Q221); the stage-9 check of the rows stays v0.5.
 - Every stage-3 to stage-9 domain query records the nodes it crossed as the claim's `dependency_set` record, so an edit stales exactly the claims whose recorded path contains it.
 
-### 29.2 What each IR feels like
+## 29.2 What each IR feels like
 
 Four levels with a named analysis each, no extensible dialect system (the MLIR lesson is the discipline, not the machinery):
 
@@ -53,7 +53,7 @@ Four levels with a named analysis each, no extensible dialect system (the MLIR l
 - **LIR.** SSA with block parameters (Cranelift's shape), fixed widths, explicit loads and stores, every value typed only by width and class, every operation total (a defined result or a defined trap, 29.5.1). Ownership, intervals and units are gone by here; anything the verifier needs later travels in the side tables. The contract is `LIR@1` (29.5.1): a canonical text form, a verifier and a reference interpreter, and the interpreter is the meaning; it is also the v0 host `sim` engine (29.5.6, provisional, open_questions T7).
 - **Backend and objects.** The backend is first-party (decision N14-Q221): `native(<arch>)` selects and encodes instructions and writes `Obj@1` (29.5.2). Lowering is per context into its own unit, declaration-ordered, so units lower in parallel and content hashing works per unit. The `cc` backend (C99 for a pinned compiler, one translation unit per unit, no macros) is a test oracle in v0 and no user build selects it. Every step a service adds to a context (the monitor's arm and disarm, a carried kick or tick count, the storm arrival check, the stack-guard check, the release-end step) is emitted in that context's generated entry function, which calls the program-written function. The raise and lower of a masked region (21.1) and (v0.5) the fence steps around a generated operation in a fenced body (31.1) are emitted in the function that holds them, and so is the lock of a register that holds an `enables` field a generated mask can hold, its body included (21.1; 20.0 rule 1; CANON K80 clause 3). No object is cached in v0: every generated unit is lowered again on every build (29.3), so a moved level, vector or mask is in the object of each unit that holds it. An item no context reaches (a `fn` no call path from a linker root reaches, a `static` nothing reads or writes (a `static .. symbol` of an `extern "C"` block is read by its object and is emitted whenever a function of the block is called, 41.10a), a module nothing references) is not emitted (CANON K80 clause 1); the instances of one generic item are emitted in the source order of their first use, and no emission, section or link order is derived from the spelling of an identifier (CANON K80 clause 9). The `LIR@1` text of every unit, the `.map` file and the annotation record are archived with the release with their hashes in the build report; the pinned toolchain install rebuilds the bit-identical image from the archived `LIR@1` text on the same host platform, and the determinism test (29.3) checks that. An exit path that builds without lithos (emitted C as a product output) is open (open_questions T5).
 
-### 29.3 Incremental compilation
+## 29.3 Incremental compilation
 
 The build is a **query graph** with memoization and early cutoff (the Salsa/rust-analyzer design; rustc's red-green), and the only memoized queries are coarse ones whose outputs are small canonical summaries; from lowering to `LIR@1` on nothing is memoized in v0 (the last four rows of the table and the rules below it). Fine queries cost more in dependency bookkeeping than they save (the rustc experience); the Sorbet/Hack lesson is that mandatory declared interfaces are what make early cutoff possible, and Quartzite already has them: every function has a declared signature, every context a declared parameter list.
 

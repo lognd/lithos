@@ -1,4 +1,4 @@
-### 2.4 Vocabulary
+# 2.4 Vocabulary
 
 What a *function* can be (five kinds, decision N14-Q191): `fn` (effects inferred), `pure fn` (empty effect set, checked), `const fn` (pure, constant arguments, evaluated at compile time), `anytime fn` (interruptible solver, section 15.6) and `no_trap fn` (asks the compiler to insist on the inferred absence of `traps`). Where a function runs is not a kind: it is the clause `inside <class>` after the signature (15.1), `fn on_rx(uart: Usart<Rx>) inside interrupt { .. }`, the clause a function-pointer type already had (41.3). The classes are `interrupt` (a handler body), `syscall` (untrusted parameters, `no_trap`; v1) and the kernel profile's `thread`, `deferred`, `nmi` and `entry` (v1, 41.2); a part facet may declare further classes. The prefix forms `interrupt fn`, `syscall fn`, `thread fn`, `deferred fn`, `nmi fn` and `entry fn` are retired (lithos 3.A, fix-it). `task` is not a function: it is a stackless coroutine body instantiated by `run`.
 

@@ -1,6 +1,6 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.4 Stage 1: lossless CST and AST](13_4_stage_1_cst_and_ast.md) | Next: [13.6 Domain IRs](13_6_domain_irs.md)
 
-## 13.5 Stage 2: the typed IR and the type spine
+# 13.5 Stage 2: the typed IR and the type spine
 
 The TIR is the AST after name resolution and type checking against the regolith type spine ([lithos 4.5](../04_regolith/4_5_type_spine.md)). It is the last form all products share, and the form every domain IR hangs off. `regolith-tir` builds it (`resolve_and_type(ast, facts, units, spine)`); a product adds its own axes and rules on top (quartzite's THIR adds intervals per store, float classes, polarity, store modes and more, [quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md)).
 
@@ -16,7 +16,7 @@ The TIR is the AST after name resolution and type checking against the regolith 
 
 Shape is a TIR attribute checked alongside the spine; it is not a seventh spine level ([lithos 4.5](../04_regolith/4_5_type_spine.md)). A name that resolves to no item in scope is `R20201 name_unresolved` in every language (13.11).
 
-### Resolving a `use`
+## Resolving a `use`
 
 A `use` is checked by the same compiler, in the same pass and with the same codes as a local binding ([lithos 2.4.6](../02_boundaries/2_4_interface_catalogue.md)). In the TIR, a `use` resolves to a typed binding whose value is the accepted carry's records (`resolve_use(header, facts)`). Checks 1 to 10 of [lithos 2.4.6](../02_boundaries/2_4_interface_catalogue.md) run here:
 

@@ -1,4 +1,4 @@
-### 10.2 Stateful store modes (rule 13)
+# 10.2 Stateful store modes (rule 13)
 
 A store mode is written once after the type of a binding and applies on every store. `sat` and `trap` (section 3) have no state and may sit on any typed store site (there is no `wrap` mode, 3.1). The following have static state, sized from their parameters, listed in the build report; they need storage that outlives a release (below).
 

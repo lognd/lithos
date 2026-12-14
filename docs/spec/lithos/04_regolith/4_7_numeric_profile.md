@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.6 The obligation spine](4_6_obligation_spine.md) | Next: [4.8 Carries: file, hashes, lifecycle](4_8_carries.md)
 
-## 4.7 The numeric profile
+# 4.7 The numeric profile
 
 A routine runs inside a build only if it passes the **U+T criterion**: its specification fixes one exact output, including a total tie-break (unique), and its step count is bounded before evaluation (total). Anything else is a producer whose result arrives as a carry. The numeric profile (crate `regolith-profile`, IC-PROFILE, 4.10) is the versioned list of routines that pass, with their pinned parameters. The names in the table (Van Loan, Pade, Krawczyk, Sturm, Descartes, Bluestein, Philox) are published algorithms; the profile names each one so that two builds compute the same digits.
 
@@ -282,7 +282,7 @@ Rules:
 - **Heuristic results.** A heuristic producer result never enters a const, carry or claim without a checker: `R26601 unchecked_in_const`. A checker-less result that is not heuristic is usable at its posture grade. (The family digits 66 sit outside Scenario core, 4.9; a code number is never reused.)
 - **Licensing.** Every shipped crate, producer binary included, is MIT. GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace, never linked into or published with MIT code), reached across a process boundary ([10. Tools](../10_tools/README.md)).
 
-### External evidence adapters
+## External evidence adapters
 
 A third-party tool that no product ships (a vendor timing or DRC report, a vendor place-and-route run, a static analyser, an EMC or lab report, a certifier attestation, an instrument's exported report file) fulfils an obligation only through an **adapter**: a user-registered `Producer` declared in the workspace manifest, one table per tool ([10. Tools](../10_tools/README.md)). Adapters ship in v0.5 (toolchain 0.2, together with `lithos adapter pin`); the `[adapters.<id>]` manifest spelling and the `derived adapter.<id>(..)` call below are final. Nothing else lets a foreign file into a carry: `lithos adopt` and `lithos seal` make an `authored` carry, never a tool result. The door splits facts from verdicts. An adapter whose `carry` is a fact kind (a part facet field, a capability row) may hand its output to `lithos adopt --from adapter.<id>`, which admits it as an authored fact whose `source` names the tool, version and request digests; a verdict kind (a bench-level `TestResult@2`, a check, a verdict over the artifact the tool read) is never adopted and enters only as the adapter's own carry at its declared posture (decision Q81).
 

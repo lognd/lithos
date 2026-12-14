@@ -1,4 +1,4 @@
-## 1. A complete program
+# 1. A complete program
 
 A battery, temperature and console monitor on a Cortex-M4 board with an I2C IMU. Everything referenced is defined later; read it for the shape. The smallest programs are [First programs](../../00_front/01_first_programs.md) (four, each complete with its board) and Appendix G.0 (a blink three ways, with its cost). This is a v0 program (0.5); 1.1 shows what tier v0.5 adds, and 1.2 checks the program line by line against the rules.
 

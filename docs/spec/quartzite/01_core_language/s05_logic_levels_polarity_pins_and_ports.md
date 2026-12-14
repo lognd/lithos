@@ -1,6 +1,6 @@
-## 5. Logic levels, polarity, pins and ports
+# 5. Logic levels, polarity, pins and ports
 
-### 5.1 Rules
+## 5.1 Rules
 
 Three types, no implicit conversion between any pair:
 
@@ -24,7 +24,7 @@ Three types, no implicit conversion between any pair:
 - `out.pulse(d)` on an `Output` asserts the output, holds it for a minimum wait `d` (13.1) and releases it; it is a `waits` call and allocates no timer. If the task faults or the system panics mid-pulse, the output goes to its net's `safe` state (16.2, 23.3), else to its `initial` state. A pulse that must not block its task is a PWM or one-shot timer take (5.1a).
 - **Complementary outputs** (the `out:` and `out_n:` pins of one timer channel driving a half bridge) are one resource: they are taken together by one channel take that writes `out_n:` and a mandatory `dead_time:` interval (5.1a). `out_n:` without `dead_time:` is `Q43015 dead_time_missing`; the two pins taken by different handles (one by a channel take, the other as a GPIO or by another take) is `Q43003 resource_complementary_pair_split`. The solved dead time is the bridge's `board.<bridge>.t_dead_ctl` register carry, and the program, as the K6a commit owner when the PWM is an MCU timer, proves the bridge's cuprite H9 dead-time row against it (CANON K6a, K6b): a solved dead time below the row's bound is refuted `C53703 dead_time_short`. [I-49]
 
-### 5.1a PWM and ADC takes
+## 5.1a PWM and ADC takes
 
 A PWM is configured by a timer take and channel takes, and an ADC by an ADC take; the compiler owns prescaler, reload, compare resolution, the dead-time grid and the break mode, which are the facts CANON K2 (carrier), K6b (`t_dead_ctl`) and K37 (break path) read. Decision Q135: timer facts on the take, outputs on the channel, intervals solved to the grid, a `pct<u16>` duty, and a take written at the pin (rule 9; not sugar).
 
@@ -61,7 +61,7 @@ let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);       // duty clamp = duty_max o
 let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 0.5us);
 ```
 
-### 5.2 Cards
+## 5.2 Cards
 
 **B5.1 -- the inverted enable.** [A] PX4@85b69860 (2017-06-23: active-low `nVDD_5V_PERIPH_EN` driven with the wrong polarity), RIOT@88896211 (2026-02-09: board LEDs active low unlike sibling boards), Marlin@62bd7346 (2015-03-06).
 

@@ -1,4 +1,4 @@
-### 2.0 The grammar rules (rule 19)
+# 2.0 The grammar rules (rule 19)
 
 Every well-regarded grammar surveyed converged on the same moves, and every recorded regret came from skipping one (Appendix C: Rust struct-literal restriction and turbofish, Go composite-literal rule and FAQ, Swift SE-0056 and SE-0077, Zig's parser diagnostics, Ada 4.4, C++ N1757, Rust RFC 558). Quartzite adopts all of them as rules, so that no construct is "the exception you have to know".
 

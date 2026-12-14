@@ -1,4 +1,4 @@
-### 3.1 Rules
+# 3.1 Rules
 
 - A type is an interval: `int<lo..=hi>`. `uN`, `iN` for N in 1..=64 are aliases. Literals and `const`s are single-value intervals.
 - `+ - *`, unary `-`, `abs min max`, comparisons: exact. The result type is the interval of all possible results. These never trap and never wrap. A result needing more than 64 bits: `R25101 intermediate_over_64`. A stored value or anonymous intermediate wider than the program's `budget { width: }`: `R25104 intermediate_over_budget`. The named wide primitives (`mul_div`, `.sum()`, `.div(.., to:)`, `fma`) are exempt: their intermediate width is chosen from the operand intervals, printed (`wide ops: 2 x 64-bit mul_div in planner`) and bounded only by `budget { width.intermediate: }` where declared.

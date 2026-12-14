@@ -1,10 +1,10 @@
 Up: [3. One syntax](README.md) | Prev: [3.6 Shared forms](3_6_shared_forms.md) | Next: [3.8 Decisions applied](3_8_decisions_applied.md)
 
-## 3.7 Per-language idioms
+# 3.7 Per-language idioms
 
 Each language keeps the idioms below and nothing else; every row names its reason. Each section opens with the smallest program that is still a whole program in that language: an LED that blinks (quartzite, galena), an LED board (cuprite), a block with a pin (hematite), a chip on a heatsink (fluorite) (decision N14-L355). They are the first programs of the product specifications, which print them with the build commands and the expected report: quartzite G.0, galena 6.0, cuprite 7.19 (first board), hematite 15.0, fluorite 8.0; where a listing here and the product section differ, the product section is the checked one. The larger programs that use every idiom in the tables are quartzite s01, galena 6.11, cuprite 7.19, hematite 15.1 and fluorite 8.1. The tables list forms the first programs do not need; a row is there to say why the form exists, not to be learned first. Numbers are illustrative inputs unless a product example derives them.
 
-### quartzite (firmware)
+## quartzite (firmware)
 
 ```quartzite
 use cuprite:sensor_board@b.board_netlist as board; // the board: which pin the LED is on, which timers exist (cuprite 7.19, the board of quartzite's first programs)
@@ -36,7 +36,7 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 | `assert expr;` runtime check | the only language that executes; counted as a panic site (galena's `assert` is a checked property, see galena idioms) |
 | `variant release within(rel_eps);`, `requires: tests [..]`, `requires: ladder [..] envelope { .. }` | the release relation is the only quartzite rung in v0 (CANON K18); release premises are written beside the variant (3.6, Relations and terms) |
 
-### galena (HDL)
+## galena (HDL)
 
 ```galena
 use cuprite:kit.lattice.ice40up_brk@1.board_netlist as board;   // the kit's board package: no authored board (galena 6.15)
@@ -86,7 +86,7 @@ inst b = blink(led: board.led0);
 | `require multicycle(a -> b, 2cycles) when g;` | a multicycle path is a claim the compiler proves before it emits the constraint, so it is a `require` (the head `relax` is retired) |
 | `data @ 0x10: u8 wo = 0x00 commit at <event> [group g];` in a `regmap` | the shared register row (3.6), the same order quartzite reads the map in; `commit at` is the only coherence word; the holding register is derived, never authored (CANON K25) |
 
-### cuprite (electrical)
+## cuprite (electrical)
 
 ```cuprite
 use lib.generic.led_green_0603 as led_green;
@@ -144,7 +144,7 @@ board blink rev a {
 | `proves [..] over {..}`, `rule`/`per`/`why` | a model row states what it proves and over which case set; a rule row carries its source and reason (cuprite 7.8, 7.9, 7.11) |
 | `pin as af active_low` | the alternate function and polarity are written on the membership line, not in a comment |
 
-### hematite (mechanical)
+## hematite (mechanical)
 
 ```hematite
 use shop.example.materials as mat assumed;      // rows at origin .assumed: each row read is one counted waiver
@@ -204,7 +204,7 @@ assembly first {
 | `carry mech_intent: MechIntent role value { .. }` | what the mechanics asks of the board, authored with `computed_from: []` (CANON K44) |
 | `+/- auto` on a hematite dimension (v0.5) | a tolerance allocation graded `allocated`; accepted as literal tolerances before release |
 
-### fluorite (fluids and thermal)
+## fluorite (fluids and thermal)
 
 ```fluorite
 system chip_check {
@@ -244,7 +244,7 @@ system chip_check {
 | `Mixer` element; one medium per subnet | media never mix implicitly; a mixer is the only element that joins two medium subnets |
 | `Tank`, `Pump`, `Pipe`, `Valve`, `CheckValve`, `Exchanger`, `Exchanger2`, `Meter` typed element kinds | each element's correlation is a declared input with a validity range, not an implementation detail |
 
-### Sugar registry
+## Sugar registry
 
 The one list of sugar forms (lithos 3.1 principle 11 (6); `R10321 sugar_core_spelling_refused` refuses the core spelling inside the territory; `lithos fmt --expand` prints the expansion; decision N14-L55). A form not listed here is not sugar: a std form with one spelling and a stated lowering (galena's `rose`/`fell`, `debounce`, the FIFO arrow; quartzite's `run .. every`, `Latest<T>`, `ema`) is a library form, and rules (2), (3) and (6) of principle 11 do not apply to it (decision N14-L72).
 

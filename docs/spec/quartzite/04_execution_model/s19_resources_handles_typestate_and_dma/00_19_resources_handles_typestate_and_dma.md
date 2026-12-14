@@ -1,6 +1,6 @@
-## 19. Resources, handles, typestate and DMA
+# 19. Resources, handles, typestate and DMA
 
-### 19.1 Rules
+## 19.1 Rules
 
 - `board` hands out peripherals, pins, DMA channels, timer channels, rails and buses as **linear** values: moved, consumed, stored at top level, or `release`d exactly once (`Q43005 linear_value_used_twice`). Leaked, or live across a `try`/wait without an `errdefer`: `Q43007 linear_value_leaked`, `Q43008 linear_value_live_across_try` and `Q43009 linear_value_live_across_wait`. No `forget`. Borrows are lexical; no lifetime parameters.
 - Top-level state: `shared x: T = ..` (lock-protected; optionally `on .fault -> init`, section 23.3; optionally `age ..=d`, section 21.5). `static` is plain-bit placement storage only (`#[place(..)]`, 24.1a). One top-level immutable spelling per kind: `const` for a compile-time value, `let` for a runtime-initialized one (`let cause = board.reset_cause;`); an immutable `static` with a constant initializer is `Q20303 spelling_static_immutable` with `const` as a suggestion that `lithos fmt` never applies (`const` has no address, so an `&` or `#[place(..)]` use changes); `Q20303 spelling_static_immutable` does not fire on a `static` that carries `#[place(..)]`, and there is no top-level `var` (`Q10341 spelling_top_level_var`, suggestion `state` in a task body or `shared`). Task-private state is `state` in the task body (cross-release, static storage in the task frame); a `var` there is per-release scratch (10.2). In an `inside interrupt` fn body, `state` is one copy per arrow that binds the handler, placed with the program's statics (`.bss` or `.data`, `runtime { init: }`); it needs no `frames:`. Each storage word has one meaning: `state` only in a task or handler body (one copy per `run` instance, so a body run twice has two), `static` only at top level (one copy per program, plain-bit placement storage as above), `shared` for top-level state that contexts share; a top-level `state` is `Q10342 spelling_top_level_state` (suggestion `shared` or `static`). Merging `state` into `static` was rejected: C's function `static` is one copy, which is exactly what two `run` instances do not have. There is no `local`.
@@ -20,7 +20,7 @@
   - **More than two parts (v0.5, decision N14-Q207).** `ring<T, N, parts: k>` divides the buffer into `k` equal parts (`k` divides `N`; `parts: 2`, the default, is the form above with `half` as its event). The events are `part` (one per part filled) and the takes `try r.take_part() -> []T!Overrun` and `await r.part()`. It is the shape of an engine that swaps buffers instead of wrapping one (an nRF EasyDMA pointer reload on `STARTED`, a double-buffer mode with a spare): the part facet states `dma_mode: circular | swap`, and under `swap` the generated `part` handler writes the next part's address and length before the engine needs them, a deadline the profile states and the RTA charges. The hold obligation generalizes: the consumer's `R + J` is below `(k - 1)` part periods minus the position jitter (for `k = 2`, one half period), same code `Q34511 ring_hold_exceeds_half_period`. A triple buffer is `parts: 3`.
   - A lent half is "anything" in the lender's rely (section 30.2); every read of it except through the ring API is refused.
 
-### 19.3 Loaded parts: a payload, a facet sequence, a typestate (decision N14-Q190)
+## 19.3 Loaded parts: a payload, a facet sequence, a typestate (decision N14-Q190)
 
 A part that needs content before it works (an FPGA or CPLD the MCU configures, a programmable IO engine, a co-processor that runs a downloaded image, a clock generator with a register image) is loaded with three existing pieces and no loader construct.
 
@@ -32,7 +32,7 @@ The board states the fact and the program proves it. Cuprite's `boot <part> { lo
 
 **Programmable IO engines** (RP2040 PIO, LPC43xx SGPIO, a CPLD shifter) are the same three pieces (v0.5). The engine's program is a payload produced outside quartzite (`from blob("spi_tx.pio.bin")` or a producer's carry). The state machine is a facet part with `sequence load` and the instruction memory as a linear resource (`Sm<Empty | Loaded>`; two programs that do not fit are `Q43001 resource_taken_twice` on the memory). Its FIFOs are channels a stream arrow fills or drains (22), so DMA pacing is an ordinary stream, and a stall or done flag is its `ready`. The pins it drives are consumed by its take. What the payload does on those pins is not read: a timing or protocol claim over an engine's pins grades `assumed` with the payload hash as its leaf, and quartzite defines no engine assembly language in any tier (31.2.36).
 
-### 19.4 Irreversible actuation: arm, then fire (decision N14-Q205)
+## 19.4 Irreversible actuation: arm, then fire (decision N14-Q205)
 
 An output whose effect cannot be undone (a pyrotechnic initiator, a fuse blower, a latch release, a one-way valve) is a `OneShot`, never an `Output`. The board says which: a load driven through `inst <x> = std.one_shot(load:, fire:, arm:, sense:)` (cuprite 7.3, CU-B7) exports the row `cuprite:<board>.one_shot.<x>` (`require one_shot <x>: interlocked(<x>) .. proved_by quartzite:<fw>`), this section is the arm and fire form that row names as its prover, and an `Output` or PWM take of a net that closes the instance's `fire` or `arm` element is `Q43019 one_shot_taken_as_output`.
 
