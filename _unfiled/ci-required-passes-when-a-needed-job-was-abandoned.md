@@ -6,12 +6,12 @@ category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-14T17:04:59Z"
-updated = "2026-12-14T17:05:21Z"
+updated = "2026-12-14T17:05:32Z"
 scope = [".github/workflows/ci.yml"]
 
 [[acceptance]]
 text = "the aggregator script fails on any needed result other than success"
-bound = false
+bound = true
 +++
 
 Run 49339672941 attempt 1: rust (macos-latest) got no runner, needs results read success success success abandoned success, and ci required passed. Pass only when every needed result is exactly success.

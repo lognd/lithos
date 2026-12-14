@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T17:05:32Z"
+digest = "73ef1ff2eba334f9b56b53b0bdc42e7aafaac173b6cee39e2b7bd63839577d5e"
+exit_code = 0
+head = "33ea309905ecce95dee62ad535afcddc364c1387"
+inline = """
+HEAD:.github/workflows/ci.yml:377:            if [ "$result" != success ]; then echo "a required job did not pass: $result" >&2; exit 1; fi
+"""
+passed = true
+provider = "command"
+ref = 'git grep -nF "!= success ]" HEAD -- .github/workflows/ci.yml'
+size = 140
+status = "measured"
+at = "2026-12-14T17:05:32Z"
+actor = "logandapp"
+rev = 1
