@@ -490,6 +490,22 @@ pub struct PolicyEntry {
     pub from_std: bool,
 }
 
+/// The workspace ceilings of `[policy]` a source `policy` block may not loosen past (lithos
+/// 10.2; decisions N14-L356, N14-L438). The keys quartzite 27.5 and the manifest share.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ceilings {
+    /// `waivers`: at most.
+    pub waivers: u64,
+    /// `dep_waivers`: at most.
+    pub dep_waivers: u64,
+    /// `retire_waivers`: at most.
+    pub retire_waivers: u64,
+    /// `min_serials`: not below.
+    pub min_serials: u64,
+    /// `retire_age_report` in days: at most.
+    pub retire_age_report_days: u64,
+}
+
 /// The resolved policy record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Policy {

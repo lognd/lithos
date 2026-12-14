@@ -78,6 +78,8 @@ pub(crate) struct Rd<'a> {
     pub(crate) alias: Option<String>,
     /// User findings, in source order.
     pub(crate) diags: Vec<Diagnostic>,
+    /// The workspace `[policy]` ceilings; `None`: a program with no manifest.
+    pub(crate) ceilings: Option<crate::types::Ceilings>,
 }
 
 impl<'a> Rd<'a> {
@@ -91,6 +93,7 @@ impl<'a> Rd<'a> {
             facts,
             alias: None,
             diags: Vec::new(),
+            ceilings: None,
         }
     }
 

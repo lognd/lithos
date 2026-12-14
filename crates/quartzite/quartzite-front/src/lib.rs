@@ -17,13 +17,13 @@ pub mod items;
 mod types;
 
 pub use board::{Board, bind_board};
-pub use check::check_program;
+pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
-    Access, ArchFacts, CacheFact, Checked, ClockPlan, DivideFact, Expr, FieldFact, FieldRef, File,
-    Fpu, FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue,
-    Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry,
-    PolicyValue, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, Run, Runtime, SeqRef,
-    SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel, Tick, TimeCap,
-    Timing, UnusedMode, VectorFact, WatchdogStart,
+    Access, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DivideFact, Expr, FieldFact,
+    FieldRef, File, Fpu, FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock,
+    Let, LetValue, Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
+    PolicyEntry, PolicyValue, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, Run,
+    Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel,
+    Tick, TimeCap, Timing, UnusedMode, VectorFact, WatchdogStart,
 };

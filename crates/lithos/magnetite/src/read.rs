@@ -12,7 +12,7 @@ use regolith_diag::{Code, Diagnostic, FixIt, Span};
 use toml::Spanned;
 use toml::de::{DeTable, DeValue};
 
-use crate::{Dependency, Manifest, Package, ProductTable, Toolchain};
+use crate::{Dependency, KeyEntry, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy};
 
 const ARGUMENT_UNRESOLVED: &str = "M00104";
 const MANIFEST_INCOMPLETE: &str = "M00125";
@@ -42,6 +42,7 @@ const WORKSPACE_KEYS: &[&str] = &[
 ];
 const TOOLCHAIN_KEYS: &[&str] = &["lithos", "build", "cc"];
 const DEPENDENCY_KEYS: &[&str] = &["version", "path"];
+const KEY_ENTRY_KEYS: &[&str] = &["key", "valid", "signs"];
 const SIM_KEYS: &[&str] = &["backends"];
 const POLICY_KEYS: &[&str] = &[
     "waivers",
@@ -370,22 +371,18 @@ fn required(
 }
 
 /// `[workspace]`: `members` and the optional `version`.
-fn workspace(
-    cx: &mut Ctx<'_>,
-    root: &DeTable<'_>,
-    unread: &mut Unread,
-) -> (Vec<String>, Option<String>) {
+fn workspace(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Workspace {
     let Some(v) = find(root, "workspace") else {
         cx.missing(None, "[workspace]", "[workspace] with members = []");
-        return (Vec::new(), None);
+        return Workspace::default();
     };
     let Some(t) = table(cx, v, "[workspace]", "[workspace]") else {
-        return (Vec::new(), None);
+        return Workspace::default();
     };
     closed(cx, t, "workspace", WORKSPACE_KEYS);
     for (k, _) in entries(t) {
         let n = k.get_ref().as_ref();
-        if n != "members" && n != "version" && WORKSPACE_KEYS.contains(&n) {
+        if n == "stores" || n == "ledger_store" {
             unread.push((k.span().start, dotted("workspace", n), cx.span(&k.span())));
         }
     }
@@ -398,7 +395,102 @@ fn workspace(
         cx.missing(Some(v.span()), "members", "members = []");
         Vec::new()
     };
-    (members, version)
+    Workspace {
+        members,
+        version,
+        operators: keys(cx, t, "operators"),
+        labs: keys(cx, t, "labs"),
+    }
+}
+
+#[derive(Default)]
+struct Workspace {
+    members: Vec<String>,
+    version: Option<String>,
+    operators: Vec<KeyEntry>,
+    labs: Vec<KeyEntry>,
+}
+
+const KEY_LINE: &str = "\"<name>\" = { key = \"ed25519:<base64 public key>\" }";
+
+/// `operators` or `labs`: each entry a bare key string or a table (10.2 `[workspace]`).
+fn keys(cx: &mut Ctx<'_>, workspace: &DeTable<'_>, which: &str) -> Vec<KeyEntry> {
+    let mut out = Vec::new();
+    let Some(v) = find(workspace, which) else {
+        return out;
+    };
+    let Some(t) = table(cx, v, which, KEY_LINE) else {
+        return out;
+    };
+    for (k, e) in entries(t) {
+        let name = k.get_ref().to_string();
+        let mut entry = KeyEntry {
+            name: name.clone(),
+            key: String::new(),
+            valid: None,
+            signs: None,
+        };
+        let (key, at) = if let Some(s) = e.get_ref().as_str() {
+            (s.to_owned(), e.span())
+        } else {
+            let Some(et) = table(cx, e, &name, KEY_LINE) else {
+                continue;
+            };
+            closed(cx, et, &format!("{which}.{name}"), KEY_ENTRY_KEYS);
+            if let Some(x) = find(et, "valid") {
+                entry.valid = window(cx, x);
+            }
+            if let Some(x) = find(et, "signs") {
+                entry.signs = strings(cx, x, "signs", "signs = [\"<carry kind>\"]");
+            }
+            let Some(x) = find(et, "key") else {
+                cx.missing(Some(k.span()), "key", KEY_LINE);
+                continue;
+            };
+            let Some(s) = string(cx, x, "key", KEY_LINE) else {
+                continue;
+            };
+            (s, x.span())
+        };
+        if key.strip_prefix("ed25519:").is_none_or(str::is_empty) {
+            cx.bad(
+                &at,
+                &name,
+                KEY_LINE,
+                "a public key is written `ed25519:<base64>` (lithos 10.2)".to_owned(),
+            );
+        }
+        entry.key = key;
+        out.push(entry);
+    }
+    out
+}
+
+/// `valid = "<from>..=<to>"`, two dates with `from` not after `to`.
+fn window(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) -> Option<(String, String)> {
+    let line = "valid = \"<yyyy-mm-dd>..=<yyyy-mm-dd>\"";
+    let s = string(cx, v, "valid", line)?;
+    let date = |d: &str| {
+        d.len() == 10
+            && d.bytes().enumerate().all(|(i, c)| match i {
+                4 | 7 => c == b'-',
+                _ => c.is_ascii_digit(),
+            })
+            && (1..=12).contains(&d[5..7].parse::<u32>().unwrap_or(0))
+            && (1..=31).contains(&d[8..10].parse::<u32>().unwrap_or(0))
+    };
+    match s.split_once("..=") {
+        Some((a, b)) if date(a) && date(b) && a <= b => Some((a.to_owned(), b.to_owned())),
+        _ => {
+            cx.bad(
+                &v.span(),
+                "valid",
+                line,
+                format!("`{s}` is not a window of two dates, first to last"),
+            );
+            None
+        }
+    }
 }
 
 /// Each `members` entry is a relative path to a directory under the root, listed once, not a
@@ -548,9 +640,15 @@ fn dependencies(cx: &mut Ctx<'_>, root: &DeTable<'_>) -> Vec<Dependency> {
     out
 }
 
-/// The product tables, and the `[sim]`, `[policy]` and `[adapters.<id>]` keys as unread.
-fn tables(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<ProductTable> {
+/// The product tables, `[sim]` and `[policy]`; the `[adapters.<id>]` keys as unread.
+fn tables(
+    cx: &mut Ctx<'_>,
+    root: &DeTable<'_>,
+    unread: &mut Unread,
+) -> (Vec<ProductTable>, Vec<String>, WorkspacePolicy) {
     let mut products = Vec::new();
+    let mut backends = vec!["host".to_owned()];
+    let mut policy = WorkspacePolicy::default();
     for (k, v) in entries(root) {
         let n = k.get_ref().as_ref();
         let header = format!("[{n}]");
@@ -572,17 +670,17 @@ fn tables(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<Prod
                 version,
                 span: cx.span(&v.span()),
             });
-        } else if n == "sim" || n == "policy" {
-            let known = if n == "sim" { SIM_KEYS } else { POLICY_KEYS };
-            let Some(t) = table(cx, v, &header, &header) else {
-                continue;
-            };
-            closed(cx, t, n, known);
-            for (pk, _) in entries(t) {
-                let pn = pk.get_ref().as_ref();
-                if known.contains(&pn) {
-                    unread.push((pk.span().start, dotted(n, pn), cx.span(&pk.span())));
+        } else if n == "sim" {
+            if let Some(t) = table(cx, v, &header, &header) {
+                closed(cx, t, n, SIM_KEYS);
+                if let Some(x) = find(t, "backends") {
+                    backends = sim_backends(cx, x);
                 }
+            }
+        } else if n == "policy" {
+            if let Some(t) = table(cx, v, &header, &header) {
+                closed(cx, t, n, POLICY_KEYS);
+                policy = workspace_policy(cx, t);
             }
         } else if n == "adapters" {
             let Some(t) = table(cx, v, "[adapters.<id>]", "[adapters.<id>]") else {
@@ -603,7 +701,92 @@ fn tables(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Vec<Prod
             }
         }
     }
-    products
+    (products, backends, policy)
+}
+
+fn sim_backends(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) -> Vec<String> {
+    let line = "backends = [\"host\"]";
+    let all = strings(cx, v, "backends", line).unwrap_or_default();
+    for x in v
+        .get_ref()
+        .as_array()
+        .map(|a| a.iter())
+        .into_iter()
+        .flatten()
+    {
+        if let Some(s) = x.get_ref().as_str()
+            && s.starts_with("target(")
+        {
+            cx.bad(
+                &x.span(),
+                "backends",
+                line,
+                format!("`{s}`: a `target(..)` backend is never listed here (lithos 10.3)"),
+            );
+        }
+    }
+    all
+}
+
+/// The keys of `[policy]` over their defaults.
+fn workspace_policy(cx: &mut Ctx<'_>, t: &DeTable<'_>) -> WorkspacePolicy {
+    let mut p = WorkspacePolicy::default();
+    for (k, v) in entries(t) {
+        let n = k.get_ref().as_ref();
+        match n {
+            "waivers" => count(cx, v, n, &mut p.waivers),
+            "dep_waivers" => count(cx, v, n, &mut p.dep_waivers),
+            "retire_waivers" => count(cx, v, n, &mut p.retire_waivers),
+            "min_serials" => count(cx, v, n, &mut p.min_serials),
+            "eol_fail_serials" => count(cx, v, n, &mut p.eol_fail_serials),
+            "returns_fail_serials" => count(cx, v, n, &mut p.returns_fail_serials),
+            "retire_age_report" => {
+                let line = "retire_age_report = \"90d\"";
+                if let Some(s) = string(cx, v, n, line) {
+                    match s.strip_suffix('d').and_then(|d| d.parse().ok()) {
+                        Some(d) => p.retire_age_report_days = d,
+                        None => cx.bad(
+                            &v.span(),
+                            n,
+                            line,
+                            format!("`{s}` is not a number of days, as `90d`"),
+                        ),
+                    }
+                }
+            }
+            "admit_attested" => {
+                p.admit_attested =
+                    strings(cx, v, n, "admit_attested = [\"<tool>\"]").unwrap_or_default();
+            }
+            "admit_contract" => {
+                p.admit_contract =
+                    strings(cx, v, n, "admit_contract = [\"<board>\"]").unwrap_or_default();
+            }
+            "min_grade" => {
+                if let Some(s) = string(cx, v, n, "min_grade = \"assumed\"") {
+                    p.min_grade = s;
+                }
+            }
+            "reworked_closes" => match v.get_ref().as_bool() {
+                Some(b) => p.reworked_closes = b,
+                None => cx.wrong(&v.span(), n, "reworked_closes = false"),
+            },
+            _ => {}
+        }
+    }
+    p
+}
+
+/// A non-negative integer key.
+fn count(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>, key: &str, out: &mut u64) {
+    let n = v
+        .get_ref()
+        .as_integer()
+        .and_then(|i| u64::from_str_radix(i.as_str(), i.radix()).ok());
+    match n {
+        Some(n) => *out = n,
+        None => cx.wrong(&v.span(), key, &format!("{key} = 0")),
+    }
 }
 
 pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Diagnostic>> {
@@ -613,18 +796,22 @@ pub(crate) fn read_manifest(path: &str, bytes: &[u8]) -> Result<Manifest, Vec<Di
     let mut unread = Unread::new();
     closed(&mut cx, root, "", TOP_KEYS);
     let edition = required(&mut cx, root, None, "edition", "edition = \"0.1\"");
-    let (members, version) = workspace(&mut cx, root, &mut unread);
+    let workspace = workspace(&mut cx, root, &mut unread);
     let toolchain = toolchain(&mut cx, root, &mut unread);
     let dependencies = dependencies(&mut cx, root);
-    let products = tables(&mut cx, root, &mut unread);
+    let (products, sim_backends, policy) = tables(&mut cx, root, &mut unread);
     unread.sort_by_key(|(at, _, _)| *at);
     let m = Manifest {
         edition,
-        members,
-        version,
+        members: workspace.members,
+        version: workspace.version,
         toolchain,
         dependencies,
         products,
+        operators: workspace.operators,
+        labs: workspace.labs,
+        sim_backends,
+        policy,
         unread: unread.into_iter().map(|(_, k, s)| (k, s)).collect(),
     };
     cx.finish(m)

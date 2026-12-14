@@ -137,7 +137,7 @@ supervise root: Watchdog(board.iwdg) every 250ms startup 100ms { leaf blink; }
 | --- | --- | --- |
 | `task.deadline: period` | each periodic task must finish before its next release (20.1) | `Q37209 decision_task_deadline_missing` |
 | `startup.identity: ..` | whether startup checks that this image is on this board revision (16.2); a board with no identity strap admits only the `unchecked` waiver | `Q07216 decision_startup_identity_missing` |
-| `waivers: 1` | the ceiling on counted waivers; every `assumed(..)` is one (27.4) | the waiver is refused |
+| `waivers: 1` | the ceiling on counted waivers; every `assumed(..)` is one (27.4) | the waiver is refused. The root manifest must allow it too: `[policy] waivers = 1` or more in `lithos.toml`, else `M00128 policy_exceeds_workspace` ([lithos 10.2](../../lithos/10_tools/10_2_magnetite.md)) |
 | `runtime { ..board.runtime }` | what the generated runtime may consume: tick timer, dispatch vectors, budget timer, stack, startup init, idle, panic policy (20.4). The spread takes the record the part profile ships; G.0c in Appendix G writes every entry out | `Q34401 runtime_entry_missing`, one per entry |
 | `let cause = board.reset_cause;` | the reset cause is read, not ignored (16.2) | `Q37203 decision_reset_cause_unread` |
 | `supervise root: ..` | the watchdog, and which tasks must report alive; the kick is generated (21.4) | `Q37202 decision_watchdog_missing` |

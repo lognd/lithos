@@ -565,6 +565,7 @@ fn closeout_an_empty_program_is_a_coded_error() {
 #[test]
 fn closeout_a_panic_path_with_no_watchdog_is_refused() {
     let ws = scratch("nowdt");
+    ceiling(&ws, "[policy]\nwaivers = 2\n");
     edit(&ws, SRC, ROOT, "");
     edit(
         &ws,
@@ -668,4 +669,100 @@ fn closeout_o4_a_placement_with_no_region_has_a_span() {
     assert_eq!(r.exit, 1, "{r:?}");
     assert_eq!(heads(&r), vec!["Q88001 placement_no_region"], "{r:?}");
     assert!(r.stdout.contains("--> blinky/blinky.qz:"), "{r:?}");
+}
+
+// ---- the `[policy]` ceilings (lithos 10.2 Policy homes and precedence; N14-L356, N14-L438) ----
+
+const WRITTEN: &str = "waivers: 1 }";
+
+/// Replaces the `[policy]` table, the last one of the example's manifest, by `table`.
+fn ceiling(ws: &Path, table: &str) {
+    let p = ws.join("lithos.toml");
+    let s = std::fs::read_to_string(&p).expect("readable");
+    let (head, _) = s
+        .split_once("[policy]")
+        .expect("the example writes [policy]");
+    std::fs::write(&p, format!("{head}{table}")).expect("writable");
+}
+
+#[test]
+fn a_source_key_past_its_ceiling_is_m00128_at_the_entry() {
+    // (manifest `[policy]`, source entries in place of `waivers: 1 }`, key, ceiling line)
+    for (table, source, key, line) in [
+        ("", "waivers: 1 }", "waivers", "waivers = 1"),
+        (
+            "[policy]\nwaivers = 0\n",
+            "waivers: 1 }",
+            "waivers",
+            "waivers = 1",
+        ),
+        (
+            "[policy]\nwaivers = 1\n",
+            "waivers: 1, dep_waivers: 1 }",
+            "dep_waivers",
+            "dep_waivers = 1",
+        ),
+        (
+            "[policy]\nwaivers = 1\n",
+            "waivers: 1, retire_waivers: 2 }",
+            "retire_waivers",
+            "retire_waivers = 2",
+        ),
+        (
+            "[policy]\nwaivers = 1\n",
+            "waivers: 1, min_serials: 2 }",
+            "min_serials",
+            "min_serials = 2",
+        ),
+        (
+            "[policy]\nwaivers = 1\n",
+            "waivers: 1, retire_age_report: 100d }",
+            "retire_age_report",
+            "retire_age_report = \"100d\"",
+        ),
+    ] {
+        let ws = scratch("m00128");
+        ceiling(&ws, table);
+        edit(&ws, SRC, WRITTEN, source);
+        for verb in ["check", "build"] {
+            let r = qz(&ws, &[verb]);
+            assert_eq!(r.exit, 1, "{key} {verb}: {r:?}");
+            assert_eq!(
+                heads(&r),
+                vec!["M00128 policy_exceeds_workspace"],
+                "{key} {verb}: {r:?}"
+            );
+            assert!(r.stdout.contains("blinky/blinky.qz:"), "{key}: {r:?}");
+            assert!(r.stdout.contains(line), "{key}: the line to edit: {r:?}");
+            assert!(r.stdout.contains("[policy]"), "{key}: {r:?}");
+        }
+        assert!(!ws.join(OUT).exists(), "{key}: a refused build wrote");
+    }
+}
+
+#[test]
+fn a_source_key_at_or_under_its_ceiling_is_accepted() {
+    let ws = scratch("tighter");
+    ceiling(&ws, "[policy]\nwaivers = 5\ndep_waivers = 1\n");
+    edit(
+        &ws,
+        SRC,
+        WRITTEN,
+        "waivers: 1, dep_waivers: 0, min_serials: 4, retire_age_report: 30d }",
+    );
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 0, "{r:?}");
+}
+
+#[test]
+fn an_unwritten_waivers_key_takes_the_workspace_value() {
+    let ws = scratch("inherit");
+    edit(&ws, SRC, WRITTEN, "}");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 0, "{r:?}");
+    ceiling(&ws, "");
+    let r = qz(&ws, &["check"]);
+    assert_eq!(r.exit, 1, "{r:?}");
+    assert_eq!(heads(&r), vec!["R26344 waiver_ceiling_exceeded"], "{r:?}");
+    assert!(r.stdout.contains("[policy]"), "where to raise it: {r:?}");
 }
