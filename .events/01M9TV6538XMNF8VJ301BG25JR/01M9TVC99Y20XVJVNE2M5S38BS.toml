@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "CI: drop macOS, run on experimental, land onto experimental"
+new = "CI: macOS built by hand not gated, run on experimental, land onto experimental"
+at = "2026-12-14T18:00:00Z"
+actor = "logandapp"
+rev = 1

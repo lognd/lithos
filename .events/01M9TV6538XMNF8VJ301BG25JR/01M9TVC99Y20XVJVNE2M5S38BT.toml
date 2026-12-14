@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["No workflow runs a macOS job and the spec says macOS is not currently gated", "ci.yml runs on pushes to main and experimental", "frob land targets experimental"]
+new = ["ci.yml runs on pushes to main and experimental", "frob land targets experimental"]
+moved = [0, 1, 2]
+at = "2026-12-14T18:00:00Z"
+actor = "logandapp"
+rev = 1
