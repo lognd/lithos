@@ -5,15 +5,17 @@ name: ci
 #   workflows  actionlint and zizmor over .github/
 #   docs       typos
 #   spec       gate 1 layer_lint and root-lock GPL grep, gate 4 spec gates over docs/spec (codes lint,
-#              ASCII, keywords), MSRV equals the pinned toolchain, tool unit tests
+#              ASCII, keywords, links), MSRV equals the pinned toolchain, tool unit tests
 #   rust       gate 1 fmt, clippy, deny, shear; gate 3 nextest; rustdoc; conformance stanza lint; on
 #              the gated host, x86_64-linux (lithos 14.1.1); aarch64-macos is supported, not a gate,
-#              and built by hand with macos.yml (N14-M237)
-#   frob       installs frob and grimble; `frob check` itself is informational for now (it has known
-#              errors) and is skipped with a notice if origin has no frob-tickets branch
-# Informational (a failing build, test or lint in these is a warning annotation, not a red run): the
-# grammar gate, the corpus lint and the link check (all three have known findings), x86_64-windows (a
-# v0 host that is not gated, lithos 14.1), coverage, and the release binaries of pushes to main.
+#              and built by hand with macos.yml (N14-M237); on pushes to main, the release binaries
+#   coverage   the tests under llvm-cov and the lcov report; no threshold is set
+#   frob       installs frob and grimble and runs `frob check`; skipped with a notice if origin has no
+#              frob-tickets branch
+# Informational (a finding or failure is a warning annotation, not a red run):
+#   grammar gate  has findings (new_fail above the empty baseline)
+#   corpus lint   has findings (unregistered_code: a case expects a retired code)
+#   windows       x86_64-windows is a v0 host that is not gated (lithos 14.1.1, N14-L397)
 # Runs on pushes to main and experimental (development happens on experimental) and on pull requests.
 # MSRV is the pinned toolchain (U-D6), so no second toolchain is built.
 # Deferred until their tools exist: tools/write_lint.py and ic_lint.py (gate 1), `lithos fmt --check`
@@ -96,7 +98,7 @@ jobs:
             "$msrv"|"$msrv".*) ;;
             *) echo "rust-version $msrv differs from toolchain $channel; add an MSRV job" >&2; exit 1 ;;
           esac
-      # tools/gates.py runs these five; link_check is split off while it has findings.
+      # tools/gates.py runs these five too, but with the corpus lint, which is informational.
       - name: codes lint and codes index
         run: |
           python3 -I tools/codes_lint.py docs/spec
@@ -105,10 +107,8 @@ jobs:
         run: |
           python3 -I tools/ascii_check.py docs/spec
           python3 -I tools/keywords_check.py docs/spec
-      - name: links (informational)
-        run: |
-          python3 -I tools/link_check.py docs/spec \
-            || echo "::warning::link check has findings (backslash link paths; not blocking yet)"
+      - name: links
+        run: python3 -I tools/link_check.py docs/spec
       - name: layer lint (gate 1, rules R-a, R-b, R-d, R-e of 14.2) and code-model edges
         run: |
           python3 -I tools/layer_lint.py
@@ -191,20 +191,15 @@ jobs:
           if [ -d conformance ]; then
             cargo run --locked -q -p lithos-conformance -- lint conformance
           fi
-      - name: release binaries (informational, pushes to main)
-        id: release
+      - name: release binaries (pushes to main)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        continue-on-error: true
         run: |
           cargo build --release --workspace --bins --locked
           mkdir dist
           find target/release -maxdepth 1 -type f -perm -u+x -exec cp {} dist/ \;
           tar -czf binaries.tar.gz -C dist .
-      - name: release build warning
-        if: steps.release.outcome == 'failure'
-        run: echo "::warning::release-profile build failed (not blocking)"
       - name: Upload binaries
-        if: steps.release.outcome == 'success'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binaries-${{ matrix.os }}
@@ -252,7 +247,7 @@ jobs:
         run: echo "::warning::x86_64-windows clippy or tests failed (not a gated host)"
 
   coverage:
-    name: coverage (informational)
+    name: coverage
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -276,8 +271,6 @@ jobs:
         with:
           tool: nextest,cargo-llvm-cov@0.9.3
       - name: coverage
-        id: coverage
-        continue-on-error: true
         run: |
           cargo llvm-cov nextest --profile ci --workspace --locked --lcov --output-path lcov.info
           {
@@ -285,11 +278,7 @@ jobs:
             cargo llvm-cov report --summary-only
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: coverage warning
-        if: steps.coverage.outcome == 'failure'
-        run: echo "::warning::coverage run failed (not blocking)"
       - name: Upload coverage-lcov
-        if: steps.coverage.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-lcov
@@ -349,20 +338,13 @@ jobs:
           for bin in frob grimble; do
             dirname "$(find "$dir" -name "$bin" -type f | head -n 1)" >> "$GITHUB_PATH"
           done
-      # Informational until the committed tree and the ledger are free of errors; then drop
-      # `continue-on-error` and the warning step.
-      - name: frob check (informational)
-        id: check
+      - name: frob check
         if: steps.ledger.outputs.present == 'true'
-        continue-on-error: true
         run: frob check
-      - name: frob check warning
-        if: steps.check.outcome == 'failure'
-        run: echo "::warning title=frob check failed::frob check has errors (not blocking yet); see the step log"
 
   ci-required:
     name: ci required
-    needs: [workflows, docs, spec, rust, frob]
+    needs: [workflows, docs, spec, rust, coverage, frob]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
