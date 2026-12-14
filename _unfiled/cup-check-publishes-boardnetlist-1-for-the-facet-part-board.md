@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-14T23:10:02Z"
-updated = "2026-12-14T23:37:10Z"
+updated = "2026-12-14T23:37:12Z"
 scope = ["crates/cuprite/**", "crates/lithos/lithos-io/**", "docs/spec/cuprite/7_12_netlist_demand_select.md", "examples/*/README.md", "Cargo.lock", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
