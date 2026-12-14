@@ -1,0 +1,8 @@
+kind = "create"
+title = "cup check publishes BoardNetlist@1 for the facet-part board subset"
+type = "task"
+category = "todo"
+priority = "high"
+at = "2026-12-14T23:10:02Z"
+actor = "logandapp"
+rev = 1
