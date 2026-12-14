@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-14T16:42:19Z"
+updated = "2026-12-14T17:39:30Z"
 scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**"]
 +++
 

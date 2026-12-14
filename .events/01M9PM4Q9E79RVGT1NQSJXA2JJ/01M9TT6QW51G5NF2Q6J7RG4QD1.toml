@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Correction to the previous comment: tools/ is still in grimble scope; the exclude did not land (see ~EQW35X8). The tools/ findings stay open."
+at = "2026-12-14T17:39:30Z"
+actor = "logandapp"
+rev = 1
