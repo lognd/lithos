@@ -1,0 +1,103 @@
+//! `.cupp` facets (cuprite 7.3b): the rows the netlist reads.
+
+use std::collections::BTreeMap;
+
+use crate::cursor::{Cursor, Failure, Source};
+
+/// One facet. Rows the netlist does not read are kept only in [`Facet::text`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Facet {
+    /// The name in the package.
+    pub name: String,
+    /// `class:`.
+    pub class: String,
+    /// `package:`.
+    pub package: String,
+    /// `footprint:`, when written.
+    pub footprint: Option<String>,
+    /// The keys of `pins:` (or `positions:`).
+    pub pins: Vec<String>,
+    /// `af:`, the functions of a pin.
+    pub af: BTreeMap<String, Vec<String>>,
+    /// The keys of `power_states:`.
+    pub power_states: Vec<String>,
+    /// The keys of `debug:`.
+    pub debug: Vec<String>,
+    /// The whole declaration with comments and layout removed: what the facet hash covers.
+    pub text: String,
+}
+
+/// A record `{ k: v, .. }`, `value` reading each value.
+fn record<'a>(
+    c: &mut Cursor<'a>,
+    mut value: impl FnMut(&mut Cursor<'a>, &'a str) -> Result<(), Failure>,
+) -> Result<(), Failure> {
+    c.expect("{")?;
+    c.list("}", |c| {
+        let key = c.word()?;
+        c.expect(":")?;
+        value(c, key)
+    })
+}
+
+fn keys(c: &mut Cursor<'_>) -> Result<Vec<String>, Failure> {
+    let mut out = Vec::new();
+    record(c, |c, k| {
+        out.push(k.to_owned());
+        c.skip_until(&[",", "}"]);
+        Ok(())
+    })?;
+    Ok(out)
+}
+
+/// Every facet of a `.cupp` file.
+///
+/// # Errors
+/// The stage-1 codes of the shared parser; [`Failure::NotBuilt`] for a shape that is not a
+/// facet list.
+// frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::the_fields_quartzite_reads_match_the_authored_fixture
+pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
+    let mut c = Cursor::new(src)?;
+    let mut out = Vec::new();
+    while !c.done() {
+        let from = c.mark();
+        c.expect("facet")?;
+        let mut f = Facet {
+            name: c.word()?.to_owned(),
+            ..Facet::default()
+        };
+        record(&mut c, |c, key| {
+            match key {
+                "class" => c.word()?.clone_into(&mut f.class),
+                "package" => c.next().trim_matches('"').clone_into(&mut f.package),
+                "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
+                "pins" | "positions" => f.pins = keys(c)?,
+                "debug" => f.debug = keys(c)?,
+                "power_states" => f.power_states = keys(c)?,
+                "af" => record(c, |c, pin| {
+                    let mut list = Vec::new();
+                    c.expect("[")?;
+                    c.list("]", |c| {
+                        // A function is written bare or quoted.
+                        if c.peek().starts_with('"') {
+                            list.push(c.next().trim_matches('"').to_owned());
+                        } else {
+                            list.push(c.path()?.join("."));
+                        }
+                        Ok(())
+                    })?;
+                    f.af.insert(pin.to_owned(), list);
+                    Ok(())
+                })?,
+                _ => {}
+            }
+            c.skip_until(&[",", "}"]);
+            Ok(())
+        })?;
+        // The record-level `source` clause, up to the next declaration.
+        c.skip_until(&["facet"]);
+        f.text = c.joined(from);
+        out.push(f);
+    }
+    Ok(out)
+}

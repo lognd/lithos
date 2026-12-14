@@ -1,0 +1,323 @@
+//! `cup check [<board>] [--workspace <dir>]`: the only module of `cup` that touches files.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use cuprite_board::{Compiled, compile_board};
+use cuprite_front::{Failure, Source, read_board};
+use regolith_diag::{Diagnostic, ExitClass, Registry, exit_class, render_text};
+
+const MANIFEST: &str = "lithos.toml";
+const SUFFIX: &str = ".board_netlist.lart";
+
+/// What a run prints and how it exits.
+pub(crate) struct Run {
+    pub(crate) stdout: String,
+    pub(crate) stderr: String,
+    pub(crate) exit: ExitClass,
+}
+
+/// Why a run stopped.
+enum Stop {
+    Refused(Vec<Diagnostic>),
+    /// A form this toolchain does not build (lithos 10.1, N14-L423): the whole stderr text.
+    NotBuilt(String),
+    Io(String),
+}
+
+impl From<Failure> for Stop {
+    fn from(f: Failure) -> Stop {
+        match f {
+            Failure::User(d) => Stop::Refused(d),
+            Failure::NotBuilt {
+                what,
+                path,
+                line,
+                col,
+            } => Stop::NotBuilt(format!(
+                "{path}:{line}:{col}: cup: not built: {what}; the netlist is formed from facet \
+                 parts, nets, rails, a ground reference, unused, boot and power_mode"
+            )),
+        }
+    }
+}
+
+fn diagnostic(code: &str) -> Diagnostic {
+    Diagnostic::new(code.parse().expect("a registered code literal"))
+}
+
+fn argument(what: String) -> Stop {
+    Stop::Refused(vec![diagnostic("M00104").note(what)])
+}
+
+fn io(rel: &str, e: impl std::fmt::Display) -> Stop {
+    Stop::Io(format!("cup: io: {rel}: {e}"))
+}
+
+pub(crate) fn run(argv: &[String], cwd: &Path) -> Run {
+    let mut out = Run {
+        stdout: String::new(),
+        stderr: String::new(),
+        exit: ExitClass::Success,
+    };
+    let mut errors = 0_usize;
+    match check(argv, cwd, &mut out) {
+        Ok(()) => {}
+        Err(Stop::Refused(list)) => {
+            for d in &list {
+                errors += 1;
+                out.exit = out.exit.max(exit_class(d.code()));
+                if let Ok(t) = render_text(d, Registry::builtin()) {
+                    out.stdout.push_str(&t);
+                } else {
+                    out.exit = ExitClass::ToolDefect;
+                    out.stderr
+                        .push_str("cup: tool defect: an unregistered code\n");
+                }
+            }
+        }
+        Err(Stop::NotBuilt(line)) => {
+            out.exit = ExitClass::ToolDefect;
+            let _ = writeln!(out.stderr, "{line}");
+            out.stderr.push_str(
+                "  = note: a limit of this toolchain build; the workspace may be valid as \
+                 written\n",
+            );
+        }
+        Err(Stop::Io(line)) => {
+            out.exit = ExitClass::Infrastructure;
+            let _ = writeln!(out.stderr, "{line}");
+        }
+    }
+    let _ = writeln!(
+        out.stdout,
+        "check: {errors} error, 0 report; exit {}",
+        out.exit.code()
+    );
+    out
+}
+
+/// The board name asked for and the workspace directory, from the command line.
+fn arguments(argv: &[String]) -> Result<(Option<&str>, Option<&str>), Stop> {
+    let mut words = argv.iter().map(String::as_str);
+    match words.next() {
+        Some("check") => {}
+        Some("export") => {
+            return Err(Stop::NotBuilt(
+                "cup: not built: the verb `export`".to_owned(),
+            ));
+        }
+        Some(other) => return Err(argument(format!("`{other}` is not a verb of `cup`"))),
+        None => return Err(argument("`cup` needs a verb: `check`".to_owned())),
+    }
+    let (mut board, mut workspace) = (None, None);
+    while let Some(a) = words.next() {
+        if a == "--workspace" {
+            let dir = words.next();
+            workspace = Some(dir.ok_or_else(|| argument("`--workspace` needs a value".into()))?);
+        } else if a.starts_with('-') || board.is_some() {
+            return Err(argument(format!("unknown argument `{a}`")));
+        } else {
+            board = Some(a);
+        }
+    }
+    Ok((board, workspace))
+}
+
+fn read(root: &Path, rel: &str) -> Result<Vec<u8>, Stop> {
+    std::fs::read(root.join(rel)).map_err(|e| io(rel, e))
+}
+
+fn utf8(rel: &str, bytes: Vec<u8>) -> Result<String, Stop> {
+    String::from_utf8(bytes).map_err(|e| io(rel, e))
+}
+
+fn manifest_missing() -> Stop {
+    Stop::Refused(vec![
+        diagnostic("M00125")
+            .arg("file", MANIFEST)
+            .arg("key", "[workspace]")
+            .arg("line", "[workspace]"),
+    ])
+}
+
+/// The nearest of `start` and its ancestors whose `lithos.toml` is a workspace manifest.
+fn find_root(start: &Path) -> Result<PathBuf, Stop> {
+    let start = std::path::absolute(start).unwrap_or_else(|_| start.to_path_buf());
+    for dir in start.ancestors() {
+        match std::fs::read(dir.join(MANIFEST)) {
+            Ok(b) => {
+                if String::from_utf8_lossy(&b)
+                    .lines()
+                    .any(|l| l.split('#').next().unwrap_or("").trim() == "[workspace]")
+                {
+                    return Ok(dir.to_path_buf());
+                }
+            }
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(io(MANIFEST, e)),
+        }
+    }
+    Err(manifest_missing())
+}
+
+/// The files under `root/rel` with extension `ext`, sorted; `derived/` and directories whose
+/// name starts with `.` are passed over.
+fn walk(root: &Path, rel: &str, ext: &str, out: &mut Vec<String>) -> Result<(), Stop> {
+    let at = if rel.is_empty() { "." } else { rel };
+    let mut names = Vec::new();
+    for e in std::fs::read_dir(root.join(at)).map_err(|e| io(at, e))? {
+        let e = e.map_err(|x| io(at, x))?;
+        let ty = e.file_type().map_err(|x| io(at, x))?;
+        names.push((e.file_name().to_string_lossy().into_owned(), ty.is_dir()));
+    }
+    names.sort();
+    for (name, is_dir) in names {
+        let child = if rel.is_empty() {
+            name.clone()
+        } else {
+            format!("{rel}/{name}")
+        };
+        if !is_dir {
+            if Path::new(&name).extension().is_some_and(|e| e == ext) {
+                out.push(child);
+            }
+        } else if name != "derived" && !name.starts_with('.') {
+            walk(root, &child, ext, out)?;
+        }
+    }
+    Ok(())
+}
+
+/// The run-cache directory of a member's netlists.
+fn run_dir(member: &str) -> String {
+    if member.is_empty() {
+        ".lithos/run/cuprite".to_owned()
+    } else {
+        format!(".lithos/run/{member}/cuprite")
+    }
+}
+
+/// Remove the netlists an earlier run published for the selected boards, so that a refused
+/// check leaves none behind.
+fn forget(root: &Path, members: &[String], board: Option<&str>) -> Result<(), Stop> {
+    for member in members {
+        let dir = run_dir(member);
+        let entries = match std::fs::read_dir(root.join(&dir)) {
+            Ok(e) => e,
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            Err(e) => return Err(io(&dir, e)),
+        };
+        for e in entries {
+            let e = e.map_err(|x| io(&dir, x))?;
+            let name = e.file_name().to_string_lossy().into_owned();
+            let selected = name.strip_suffix(SUFFIX).is_some_and(|stem| {
+                board.is_none_or(|b| stem.split_once('@').is_some_and(|(n, _)| n == b))
+            });
+            if selected {
+                std::fs::remove_file(e.path()).map_err(|x| io(&format!("{dir}/{name}"), x))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
+    let (wanted, workspace) = arguments(argv)?;
+    let start = workspace.map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
+    let root = find_root(&start)?;
+    let manifest =
+        magnetite::read_manifest(MANIFEST, &read(&root, MANIFEST)?).map_err(Stop::Refused)?;
+    let members: Vec<String> = manifest
+        .members
+        .iter()
+        .map(|m| if m == "." { String::new() } else { m.clone() })
+        .collect();
+    forget(&root, &members, wanted)?;
+
+    let mut packages: Vec<(String, String, String)> = Vec::new();
+    for dep in &manifest.dependencies {
+        let Some(dir) = &dep.path else { continue };
+        if !root.join(dir).is_dir() {
+            let missing = diagnostic("M00125")
+                .arg("file", MANIFEST)
+                .arg("key", dep.name.as_str())
+                .arg("line", "a `path` that names a directory");
+            return Err(Stop::Refused(vec![missing]));
+        }
+        let mut files = Vec::new();
+        walk(&root, dir, "cupp", &mut files)?;
+        for f in files {
+            let text = utf8(&f, read(&root, &f)?)?;
+            packages.push((dep.name.clone(), f, text));
+        }
+    }
+    let packages: Vec<(&str, Source<'_>)> = packages
+        .iter()
+        .map(|(name, path, text)| (name.as_str(), Source { path, text }))
+        .collect();
+
+    // Every selected board compiles before any netlist is written.
+    let mut built: BTreeMap<String, Compiled> = BTreeMap::new();
+    for member in &members {
+        let mut files = Vec::new();
+        walk(&root, member, "cup", &mut files)?;
+        for f in files {
+            let text = utf8(&f, read(&root, &f)?)?;
+            let source = Source {
+                path: &f,
+                text: &text,
+            };
+            if wanted.is_some_and(|w| read_board(source).is_ok_and(|b| b.name != w)) {
+                continue;
+            }
+            let c = compile_board(source, &packages)?;
+            let rel = format!("{}/{}@{}{SUFFIX}", run_dir(member), c.board, c.rev);
+            if built.insert(rel, c).is_some() {
+                return Err(Stop::NotBuilt(format!(
+                    "{f}:1:1: cup: not built: two boards of one name and revision"
+                )));
+            }
+        }
+    }
+    if let Some(w) = wanted
+        && built.is_empty()
+    {
+        return Err(argument(format!("no board is named `{w}`")));
+    }
+
+    let writer = lithos_io::Writer::new(&root);
+    for (rel, c) in &built {
+        writer
+            .write_run_cache(Path::new(rel), &regolith_carry::print(&c.carry))
+            .map_err(|e| match e {
+                lithos_io::IoError::Host { text, .. } => io(rel, text),
+                lithos_io::IoError::Refused { why, .. } => {
+                    Stop::NotBuilt(format!("cup: tool defect: {rel}: {why}"))
+                }
+            })?;
+        let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
+        let mut unchecked = vec!["erc"];
+        unchecked.extend(c.skipped.iter().map(String::as_str));
+        unchecked.sort_unstable();
+        unchecked.dedup();
+        let _ = writeln!(
+            out.stderr,
+            "{}: not checked: {}",
+            c.carry.subject(),
+            unchecked.join(", ")
+        );
+        let committed = rel
+            .split_once("cuprite/")
+            .map(|(_, f)| format!("derived/cuprite/{f}"));
+        if let Some(path) = committed.filter(|p| root.join(p).exists()) {
+            let _ = writeln!(
+                out.stderr,
+                "note: the committed `{path}` is what a build reads, not the file just published"
+            );
+        }
+    }
+    Ok(())
+}

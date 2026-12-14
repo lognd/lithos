@@ -1,4 +1,9 @@
-//! `cuprite-board` (layer L6): the board model, netlist, rails, power modes, ERC rows, case space, interface protocols.
+//! `cuprite-board` (layer L6): the board model and its netlist.
 //!
-//! Specified by lithos 14.1 (tasks T20, T45); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
-//! Nothing is implemented yet: the crate exists so the workspace, its layers and CI are in place.
+//! Specified by lithos 14.1, tasks T20 and T45; the carry is cuprite 7.12. [`compile_board`]
+//! resolves the parts of one board against the facets of its packages and builds
+//! `BoardNetlist@1`. The electrical rules (ERC) are not run here. This crate opens no file.
+
+mod netlist;
+
+pub use netlist::{Compiled, compile_board};

@@ -1,9 +1,30 @@
 //! `cup` (crate `cup`, layer L6): the cuprite compiler binary (`check`, `export`).
 //!
-//! Specified by lithos 14.1 (tasks T20, T45). Toolchain 0.1. No verb is implemented yet, so every
-//! invocation exits 3 (tool defect class, lithos 10.1) without output instead of pretending to
-//! work.
+//! Specified by lithos 14.1 (tasks T20, T45) and 10.1. Built today: `cup check [<board>]`,
+//! which forms each board's `BoardNetlist@1` and publishes it under `.lithos/run/<member>/`
+//! (lithos 10.1, Publish). It runs no electrical rule and says so. Every other verb, and every
+//! construct the netlist is not built from, is refused by name with exit class 3.
+
+mod check;
+
+use std::io::Write;
 
 fn main() -> std::process::ExitCode {
-    std::process::ExitCode::from(3)
+    let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    let argv: Vec<String> = std::env::args_os()
+        .skip(1)
+        .map(|a| a.to_string_lossy().into_owned())
+        .collect();
+    let run = check::run(&argv, &cwd);
+    let _ = std::io::stderr().lock().write_all(run.stderr.as_bytes());
+    let mut exit = run.exit.code();
+    let printed = std::io::stdout()
+        .lock()
+        .write_all(run.stdout.as_bytes())
+        .and_then(|()| std::io::stdout().lock().flush());
+    if let Err(e) = printed {
+        let _ = writeln!(std::io::stderr().lock(), "cup: io: <stdout>: {e}");
+        exit = exit.max(2);
+    }
+    std::process::ExitCode::from(u8::try_from(exit).unwrap_or(3))
 }

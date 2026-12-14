@@ -229,3 +229,26 @@ fn a_set_whose_last_write_fails_replaces_no_file() {
     assert_eq!(fs::read(root.join(a)).unwrap(), b"new elf");
     assert_eq!(files(&root).len(), 3, "{:?}", files(&root));
 }
+
+#[test]
+fn the_run_cache_writer_writes_under_the_run_cache_only() {
+    let root = std::env::temp_dir().join(format!("lithos-io-run-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let w = lithos_io::Writer::new(&root);
+    let rel = ".lithos/run/board/cuprite/a@b.board_netlist.lart";
+    w.write_run_cache(std::path::Path::new(rel), b"x")
+        .expect("written");
+    assert_eq!(std::fs::read(root.join(rel)).expect("read"), b"x");
+    for bad in [
+        "derived/a",
+        ".lithos/run",
+        ".lithos/other/a",
+        ".lithos/run/../a",
+    ] {
+        let r = w.write_run_cache(std::path::Path::new(bad), b"x");
+        assert!(
+            matches!(r, Err(lithos_io::IoError::Refused { .. })),
+            "{bad}"
+        );
+    }
+}

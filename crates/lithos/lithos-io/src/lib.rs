@@ -3,7 +3,8 @@
 //! Specified by lithos 14.1 (interface contract IC-IO, task T17); its edges are the rows of lithos 14.2.2. Toolchain 0.1.
 //! Frozen for slice 3 (decision N14-L428): [`Writer::new`] and [`Writer::write_artifact`]
 //! (WP-IO, ticket ~41X9ES9); the other methods of the IC-IO block land with T17. Every write is temp and
-//! rename, under `derived/` only.
+//! rename, under `derived/` only, but for [`Writer::write_run_cache`] (the gitignored
+//! `.lithos/run/`, added for `cup check`, decision N14-Q280).
 
 use std::fs;
 use std::io::Write;
@@ -63,7 +64,21 @@ impl Writer {
     /// [`IoError::Refused`] for a path outside `derived/`; [`IoError::Host`] when the host refuses.
     // frob:tests crates/lithos/lithos-io/tests/freeze.rs::the_slice_3_writer_is_the_frozen_one
     pub fn write_artifact(&self, rel: &Path, bytes: &[u8]) -> Result<BlobRef, IoError> {
-        let parts = derived_parts(rel)?;
+        self.put(&derived_parts(rel)?, bytes)
+    }
+
+    /// Writes a published carry at `rel`, a workspace-relative path under `.lithos/run/`, the
+    /// gitignored run cache (lithos 10.1, Publish): temp file beside it, then rename.
+    ///
+    /// # Errors
+    /// [`IoError::Refused`] for a path outside `.lithos/run/`; [`IoError::Host`] when the host
+    /// refuses.
+    // frob:tests crates/lithos/lithos-io/tests/io.rs::the_run_cache_writer_writes_under_the_run_cache_only
+    pub fn write_run_cache(&self, rel: &Path, bytes: &[u8]) -> Result<BlobRef, IoError> {
+        self.put(&run_cache_parts(rel)?, bytes)
+    }
+
+    fn put(&self, parts: &[String], bytes: &[u8]) -> Result<BlobRef, IoError> {
         let shown = parts.join("/");
         let host = |e: &std::io::Error| IoError::Host {
             path: shown.clone(),
@@ -198,6 +213,21 @@ impl Writer {
 /// The components of `rel` when it names a file under `derived/`: relative, every component a
 /// plain name, the first `derived`, at least one name after it.
 fn derived_parts(rel: &Path) -> Result<Vec<String>, IoError> {
+    plain_parts(
+        rel,
+        &["derived"],
+        "write_artifact writes under `derived/` only",
+    )
+}
+
+/// The same for a file under `.lithos/run/`.
+fn run_cache_parts(rel: &Path) -> Result<Vec<String>, IoError> {
+    let why = "write_run_cache writes under `.lithos/run/` only";
+    plain_parts(rel, &[".lithos", "run"], why)
+}
+
+/// The components of `rel` when it is plain and names a file under `under`.
+fn plain_parts(rel: &Path, under: &[&str], outside: &str) -> Result<Vec<String>, IoError> {
     let shown: Vec<String> = rel
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
@@ -211,11 +241,16 @@ fn derived_parts(rel: &Path) -> Result<Vec<String>, IoError> {
             "not a plain workspace-relative path (absolute, `.` or `..`)",
         ));
     }
-    if shown.first().map(String::as_str) != Some("derived") {
-        return Err(refuse("write_artifact writes under `derived/` only"));
+    if !shown
+        .iter()
+        .map(String::as_str)
+        .take(under.len())
+        .eq(under.iter().copied())
+    {
+        return Err(refuse(outside));
     }
-    if shown.len() < 2 {
-        return Err(refuse("names `derived/` itself, not a file under it"));
+    if shown.len() <= under.len() {
+        return Err(refuse("names the directory itself, not a file under it"));
     }
     if shown.iter().any(|c| c.contains(['/', '\\', ':'])) {
         return Err(refuse("a path component holds a separator or `:`"));

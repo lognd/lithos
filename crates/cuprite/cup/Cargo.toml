@@ -14,3 +14,11 @@ path = "src/main.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+cuprite-board = { path = "../cuprite-board" }
+cuprite-front = { path = "../cuprite-front" }
+lithos-io = { path = "../../lithos/lithos-io" }
+magnetite = { path = "../../lithos/magnetite" }
+regolith-carry = { path = "../../regolith/regolith-carry" }
+regolith-diag = { path = "../../regolith/regolith-diag" }
