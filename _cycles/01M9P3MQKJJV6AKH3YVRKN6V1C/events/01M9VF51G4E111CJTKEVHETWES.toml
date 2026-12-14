@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VF4YE841WVSSS4C03ZN492"
+text = "CI on experimental is red at cargo-shear"
+at = "2026-12-14T23:45:35Z"
+actor = "logandapp"
+rev = 1
