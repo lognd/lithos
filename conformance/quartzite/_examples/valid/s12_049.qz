@@ -1,1 +1,1 @@
-sensor imu: part bno055 on board.i2c1 @ 0x28 reset via(register: sys_trigger.rst_sys) mode .imu;
+let imu = board.i2c1.part(bno055, at: 0x28, reset: via(register: sys_trigger.rst_sys), mode: .imu);

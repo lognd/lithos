@@ -1,6 +1,6 @@
 Up: [2. Boundaries](README.md) | Prev: [2.4 Interface catalogue](2_4_interface_catalogue.md) | Next: [2.6 Cross-product flows](2_6_cross_product_flows.md)
 
-## 2.5 Deciding where a new feature goes
+# 2.5 Deciding where a new feature goes
 
 Run these six questions in order; each takes seconds.
 
@@ -11,7 +11,7 @@ Run these six questions in order; each takes seconds.
 5. **Is the computation U and T?** Both -> a const in the owner's compiler. Either fails -> a producer (a feldspar pack or the owner's out-of-process tool), a checker if one exists, and a `value` carry with `computed_from`. Needs cross-product bit stability -> add it to the numeric profile.
 6. **Does a default appear?** If the default would silently choose a behaviour that is not a strict superset of the alternatives, it becomes a required declaration and its absence is an error.
 
-### Example 1: a debugger pin shared with firmware
+## Example 1: a debugger pin shared with firmware
 
 Cuprite wants quartzite to know that SWDIO is also a GPIO.
 1. It crosses, and it is a demand owed by the firmware: an export closed by a `proof`.
@@ -23,13 +23,13 @@ Cuprite wants quartzite to know that SWDIO is also a GPIO.
 
 Result: no new carry, no new route.
 
-### Example 2: a coupled electro-thermal operating point
+## Example 2: a coupled electro-thermal operating point
 
 A 200 W board's losses depend on temperature and its temperature on losses.
-1. Two crossings. The loss crosses as an intent: cuprite's `temp_assumed` row per part, which carries the dissipation per `power_mode` computed at the row's `limit.hi` in `bounds.heat` (CANON K61). The temperature comes back only as a proof: fluorite's `thermal_intent` on that row.
+1. Two crossings. The loss crosses as an intent: cuprite's `part_temp` row per part, which carries the dissipation per `power_mode` computed at the row's `limit.hi` in `bounds.heat` (CANON K61). The temperature comes back only as a proof: fluorite's `thermal_intent` on that row.
 2. No new kernel routine: the interval linear solve and node merge are already regolith (CANON K70).
 3. Owners: cuprite owns the assumed temperature and the loss law; fluorite owns the temperature field and the thermal net.
-4. No new kind and no new route: `temp_assumed` (`Obligation@1`, cuprite -> fluorite) and `Proof@1 thermal_intent` (fluorite -> cuprite) exist. The loop is cut by the intent: cuprite never reads a temperature, and fluorite never iterates against cuprite.
+4. No new kind and no new route: `part_temp` (`Obligation@1`, cuprite -> fluorite) and `Proof@1 thermal_intent` (fluorite -> cuprite) exist. The loop is cut by the intent: cuprite never reads a temperature, and fluorite never iterates against cuprite.
 5. In v0 the fixed point is never solved: cuprite assumes the temperature, fluorite proves it is not exceeded in every state and `life` corner, and a refutation (`C53904 thermal_intent_refuted`) puts the fix on the cuprite side (raise the row's `limit` and accept the larger loss, or lower the part's power state). A coupled Newton solve fails U; when it ships it is a feldspar producer carry under the fluorite system subject, checked by the Krawczyk check of 4.9 over the coupled residual, that cuprite never reads (`electrothermal_op`, v0.5, CANON K67).
 6. No default coupling: a part with no derivable heat in some `power_mode`, or `ref .junction` without the facet's `theta_jp`, is `C53906 thermal_row_inputs_missing` and the row is not published.
 

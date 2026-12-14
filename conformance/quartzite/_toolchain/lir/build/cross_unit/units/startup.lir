@@ -1,0 +1,17 @@
+lir 1
+unit startup context boot
+space mem bits 32 stack
+data @vectors mem rodata default vectors align 4 = addr @__lk.stack.hi, addr @reset
+fn @reset() -> void noreturn {
+b0():
+    call @run()
+    jump b1()
+b1():
+    wait
+    jump b1()
+}
+bound @reset b1 unbounded
+span @reset b0.0 generated(startup)
+span @reset b0.1 generated(startup)
+span @reset b1.0 generated(startup)
+span @reset b1.1 generated(startup)

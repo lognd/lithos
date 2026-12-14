@@ -1,10 +1,10 @@
 Up: [11. Testing](README.md) | Prev: [11.11 The conformance suite](11_11_conformance_suite.md) | Next: [11.13 Simulator harness and licence isolation](11_13_harness_and_licence.md)
 
-## 11.12 Parity suites
+# 11.12 Parity suites
 
 A parity suite holds a lithos computation against a mature external tool on the same input (decision U-D27). lithos computes enclosures and the external tool computes a point, so parity is containment: the oracle's value lies inside the lithos `.wc` enclosure on 100 percent of the corpus, plus nominal agreement within the stated tolerance where the lithos result has a nominal. A containment miss is a lithos defect (reported as `fail(tool_defect(backend_disagreement))`, exit class 3) or a documented model fault of the oracle recorded beside the case, never averaged away. Every threshold below is a pass or fail gate, not a score. Where a closed form exists, the suite compares against it as well, because an approximate oracle (CETOL, Modelica, CoolProp) has tolerances of its own.
 
-### Pinning and the corpus
+## Pinning and the corpus
 
 Every oracle is pinned in `conformance/parity/engines.toml`, one table per engine:
 
@@ -21,7 +21,7 @@ A corpus case records the oracle and version that produced its expected value (`
 
 The versions below were current on 2026-11-08 and are the pins of edition 0.1 (decision L6-D7); a product specification that pins an older line keeps it until its corpus passes on the newer one ([cuprite 7.22](../../cuprite/7_22_decision_index.md) for KiCad, [fluorite 10](../../fluorite/FLUORITE_SPEC_part3.md) for CoolProp).
 
-### Oracle table
+## Oracle table
 
 | Product | Oracle (pinned version) | What is compared | Corpus | Gate |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ The versions below were current on 2026-11-08 and are the pins of edition 0.1 (d
 | regolith `lti`, `network` | python-control 0.10.2; SciPy 1.18.1 (`scipy.signal`) with NumPy 2.5.4; ngspice 45.2 | `to_z(.zoh)`, `to_z(.tustin)` coefficients; `bode` magnitude and phase; `net.tf` poles against an ngspice AC sweep; the inline linear / PWL DC enclosure (cuprite 7.10) against ngspice `.op` | 300 systems, 50 netlists | containment 100 percent; nominal within 1e-9 relative (double-precision oracle) |
 | regolith `sym` | SymPy 1.14.0 with mpmath 1.4.1; textbook EOM corpus (pendulum, cart-pole, two-link arm, PMSM dq model) | `euler_lagrange`, `hamilton`, `linearize` A and B matrices | 4 systems, 1000 linearisation points each | `same_tree` after canonicalising both, or interval containment of the oracle's numeric Jacobian at every point, 100 percent |
 | regolith `syntax` | none (property) | `print(parse(lex(b))) == b` on every corpus file and fuzz inputs | every conformance and example source; 1e6 fuzz inputs | 100 percent |
-| quartzite | GCC 16.2.0 and Clang 23.1.5 over the emitted C | the same program built through both compilers yields identical `sim` and `twin` verdicts on every test with no timing expectation (bytes may differ; 10.3, Default backend) | the release corpus (every example and conformance accept workspace) | 100 percent verdict agreement |
+| quartzite | GCC 16.2.0 and Clang 23.1.5 over the C99 of the test-oracle `cc` backend (quartzite s29, Stage 7 by tier; no user build emits C, decision N14-Q221) | the same program built through both compilers yields identical `sim` and `twin` verdicts on every test with no timing expectation (bytes may differ; 10.3, Default backend) | the release corpus (every example and conformance accept workspace) | 100 percent verdict agreement |
 | quartzite | Renode 1.17.0 against the `host` backend | `host` and `renode` verdicts on every release-corpus test with no timing expectation (10.3, Default backend) on a part `renode` models | as above | 100 percent |
 | quartzite | rustc 1.99.1 (debug-mode overflow checks) and Zig 0.15.1 (safe mode) | stage-6 overflow and width verdicts on a shared arithmetic corpus translated three ways; const-eval against the exact oracle of regolith `num` | 2,000 expressions | 100 percent |
 | galena | Verilator 5.054 over the emitted SystemVerilog (v0); Icarus Verilog 13.0 (`-g2012`) as the second simulator; Yosys 0.70 with eqy (v0.5) | galena `sim` verdicts on the `galena` backend equal the galena IR semantic and Verilator's (the v0.5 differential, Verilator kept as oracle); emitted SV compiles clean under Verilator `-Wall` and Icarus `-g2012`; eqy equivalence of the IR backend's netlist (v0.5) | every galena example and conformance accept workspace that holds no vendor body (galena 6.9) | 100 percent; a Verilator lint on emitted SV is a lithos defect |

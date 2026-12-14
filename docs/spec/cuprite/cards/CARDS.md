@@ -73,7 +73,7 @@ Case: `conformance/cuprite/C53804_reverse_polarity/`.
 **CU-C9 -- the bridge left on through a hard fault.** *([A] mjbots/moteus@b733ace (2026-05-05: get the driver disabled under hard-fault on all boards, not just moteus-r4); [A] odriverobotics/ODrive@64505c0 (2018-04-24: delay before entering DFU mode, may short the brake resistor FETs otherwise).)*
 
 Naive: the hard-fault handler disables the driver on one board revision only; on the others the last duty stays latched in the timer.
-Cuprite, refused: a panic path slower than the board's `bridge_off within` bound -- `C53807 panic_path_slow`.
+Cuprite, refused: a panic path slower than the board's `off(br) within` bound -- `C53807 panic_path_slow`.
 Cuprite, correct: a trip latency inside the bound (fabric watchdog or the generated quartzite panic prologue).
 Why: the bound is a board fact every bridge inherits; no revision can opt out.
 Case: `conformance/galena/C53807_panic_path_slow/`.
@@ -603,7 +603,7 @@ facet fx_diode_cc {
     mpn: "FX-DIODE_CC", maker: "fixture", class: diode, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { a1: { pads: [1], kind: passive }, a2: { pads: [2], kind: passive }, k: { pads: [3], kind: passive } },
-    elements: [(a1, k), (a2, k)],
+    elements: [a1 <-> k, a2 <-> k],
     ratings: { i_f: { abs_max: 0mA..=200mA }, v_r: { abs_max: 0V..=30V } },
     models: { forward: pwl(a -> k, [ { i: 1mA, v: 0.15V..=0.25V }, { i: 100mA, v: 0.3V..=0.4V }, { i: 200mA, v: 0.4V..=0.5V } ]) },
 } source datasheet(page: 1, table: "fixture")
@@ -611,7 +611,7 @@ facet fx_rn4 {
     mpn: "FX-RN4", maker: "fixture", class: resistor, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive }, p3: { pads: [3], kind: passive }, p4: { pads: [4], kind: passive }, p5: { pads: [5], kind: passive }, p6: { pads: [6], kind: passive }, p7: { pads: [7], kind: passive }, p8: { pads: [8], kind: passive } },
-    elements: [(p1, p8), (p2, p7), (p3, p6), (p4, p5)],
+    elements: [p1 <-> p8, p2 <-> p7, p3 <-> p6, p4 <-> p5],
     r: 22ohm +/- 5%,
     ratings: { p: 0W..=62.5mW },
 } source datasheet(page: 1, table: "fixture")
@@ -639,7 +639,7 @@ facet fx_pfet_std {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 400mohm..=800mohm }, { vgs: 10V, at_25degc: 20mohm..=40mohm } ], v_th: 1.0V..=2.0V, qg: 0nC..=10nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -20V..=20V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_ll {
     mpn: "FX-PFET_LL", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -647,7 +647,7 @@ facet fx_pfet_ll {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: [ { vgs: 2.5V, at_25degc: 40mohm..=80mohm }, { vgs: 4.5V, at_25degc: 20mohm..=40mohm } ], v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -12V..=12V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -12V..=12V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_g20 {
     mpn: "FX-PFET_G20", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -655,7 +655,7 @@ facet fx_pfet_g20 {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -20V..=20V }, d: { abs_max: -0.3V..=40V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -20V..=20V }, d: { abs_max: -0.3V..=40V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_pfet_g30 {
     mpn: "FX-PFET_G30", maker: "fixture", class: fet, package: "FX", origin: .vendor, author: "t43",
@@ -663,7 +663,7 @@ facet fx_pfet_g30 {
     pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
     pin_roles: { gate: g, drain: d, source: s },
     switching: { channel: .p, rds_on: { vgs: 10V, at_25degc: 20mohm..=40mohm }, v_th: 1.0V..=2.5V, qg: 0nC..=20nC },
-    ratings: { vgs: { pins: (g, s), abs_max: -30V..=30V }, d: { abs_max: -0.3V..=40V } },
+    ratings: { vgs: { pins: [g, s], abs_max: -30V..=30V }, d: { abs_max: -0.3V..=40V } },
 } source datasheet(page: 1, table: "fixture")
 facet fx_load5_1a {
     mpn: "FX-LOAD5_1A", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
@@ -718,7 +718,7 @@ facet fx_nfet_so8 {
     mpn: "FX-NFET_SO8", maker: "fixture", class: fet, package: "SO-8", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { s1: { pads: [1], kind: passive }, s2: { pads: [2], kind: passive }, s3: { pads: [3], kind: passive }, g: { pads: [4], kind: signal, input: true }, d1: { pads: [5], kind: passive }, d2: { pads: [6], kind: passive }, d3: { pads: [7], kind: passive }, d4: { pads: [8], kind: passive } },
-    internal_nodes: [[s1, s2, s3], [d1, d2, d3, d4]],
+    paths: [ { a: d1, b: s1, gate: g }, { join: [d1, d2, d3, d4] }, { join: [s1, s2, s3] } ],   // 7.3b: `join` rows replace `internal_nodes` (decision N14-C109)
     pin_roles: { gate: g, drain: d1, source: s1 },
     switching: { rds_on: { vgs: 1.8V, at_25degc: 20mohm..=40mohm }, v_th: 0.5V..=1.0V, qg: 0nC..=10nC },
 } source datasheet(page: 1, table: "fixture")
@@ -774,7 +774,7 @@ slug = "construct_outside_tier"
 emitter = "cuprite"
 stage = 1
 [[refuse]]
-at = "src/board.cup:8:3"
+at = "src/board.cup:9:3"
 message_contains = ["pcb_intent", "v0.5"]
 witness = { construct = "pcb_intent", tier = "v0.5" }
 [accept]
@@ -797,8 +797,9 @@ version = "0"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out;
   part b: fx_in;
@@ -812,8 +813,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out;
   part b: fx_in;
@@ -833,8 +835,8 @@ slug = "unconnected_pin"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
-message_contains = ["connected to nothing", "no_connect"]
+at = "src/board.cup:6:8"
+message_contains = ["connected to nothing", "unused"]
 witness = { pin = "o", part = "a" }
 [accept]
 allow = []
@@ -843,8 +845,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: generic.gpio_out;
 }
@@ -853,11 +856,12 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: generic.gpio_out;
-  no_connect { a.o }
+  unused { a.o }: nc;
 }
 ```
 
@@ -873,7 +877,7 @@ slug = "dnc_connected"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:32"
+at = "src/board.cup:8:32"
 message_contains = ["dnc1", "Disconnect it"]
 witness = { pin = "dnc1", part = "u", net = "n" }
 [accept]
@@ -883,8 +887,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u: fx_dnc;
   part c: fx_in;
@@ -895,8 +900,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u: fx_dnc;
   part c: fx_in;
@@ -916,7 +922,7 @@ slug = "undriven_input"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:7"
+at = "src/board.cup:8:7"
 message_contains = ["n", "run", "floating_ok"]
 witness = { net = "n", mode = "run" }
 [accept]
@@ -926,8 +932,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part b: fx_in;
   part c: fx_in;
@@ -938,8 +945,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: generic.gpio_out;
   part b: fx_in;
@@ -960,7 +968,7 @@ slug = "driver_contention"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:7"
+at = "src/board.cup:9:7"
 message_contains = ["a.o", "b.o", "arbitrated_by"]
 witness = { a = "a.o", b = "b.o", net = "n" }
 [accept]
@@ -970,8 +978,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: generic.gpio_out;
   part b: generic.gpio_out;
@@ -983,8 +992,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: generic.gpio_out;
   part c: fx_in;
@@ -1004,7 +1014,7 @@ slug = "pull_path_count"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["pull paths", "exactly one pull"]
 witness = { net = "n", n = "2" }
 [accept]
@@ -1014,15 +1024,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_od;
   part c: fx_in;
   part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_p2: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_p1.p1, r_p2.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1033,14 +1044,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_od;
   part c: fx_in;
   part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_p1.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1060,7 +1072,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:8"
+at = "src/board.cup:10:8"
 message_contains = ["v3v3", "exactly one source"]
 witness = { rail = "v3v3", n = "2" }
 [accept]
@@ -1070,13 +1082,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, ld.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }
   rail v3v3 from j1.vin { j2.vin, ld.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1086,12 +1099,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, ld.gnd }
+  ref gnd: ground { j1.gnd, ld.gnd }
   rail v3v3 from j1.vin { ld.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1110,7 +1124,7 @@ slug = "power_in_unrailed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:27"
+at = "src/board.cup:13:27"
 message_contains = ["vdd", "ld", "Connect it to a rail"]
 witness = { pin = "vdd", part = "ld" }
 [accept]
@@ -1120,13 +1134,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load;
   part r1: generic.resistor { r: 10ohm +/- 1% ~ norm(3sigma), size: 0603 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, ld.gnd }
+  ref gnd: ground { j1.gnd, ld.gnd }
   rail v3v3 from j1.vin { r1.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1137,12 +1152,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, ld.gnd }
+  ref gnd: ground { j1.gnd, ld.gnd }
   rail v3v3 from j1.vin { ld.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1161,7 +1177,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:28"
+at = "src/board.cup:10:28"
 message_contains = ["c_bus", "abs_max", "clamp"]
 witness = { pin = "c_bus.p1", limit = "abs_max" }
 [accept]
@@ -1171,13 +1187,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board esc_a rev r1 {
-  ambient { temp: -20degC..=50degC source "product spec 4.2" }
+  boundary { temp_amb: -20degC..=50degC source "product spec 4.2" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "events listed in supply_event"),
                                supply_event from tables.fx_events [load_dump_58v] }
-  ground gnd { vin.gnd, c_bus.p2 }
+  ref gnd: ground { vin.gnd, c_bus.p2 }
   rail vbus from vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1187,13 +1204,14 @@ board esc_a rev r1 {
 accept/src/board.cup:
 ```cuprite
 board esc_a rev r1 {
-  ambient { temp: -20degC..=50degC source "product spec 4.2" }
+  boundary { temp_amb: -20degC..=50degC source "product spec 4.2" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_63v;
   port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "events listed in supply_event"),
                                supply_event from tables.fx_events [load_dump_58v] }
-  ground gnd { vin.gnd, c_bus.p2 }
+  ref gnd: ground { vin.gnd, c_bus.p2 }
   rail vbus from vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1212,7 +1230,7 @@ slug = "current_rating"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "run", "rating"]
 witness = { element = "u1.out", mode = "run" }
 [accept]
@@ -1222,13 +1240,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg50;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -1240,13 +1259,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -1257,7 +1277,7 @@ board t rev a {
 
 ### C50701 dissipation (cuprite)
 
-Rule: E7 (v0.5): with `ref .pad`, `limit.hi + P.hi / theta_jp.lo <= t_j_max.lo` at the part's `temp_assumed` row; fixture `fx_buck`: `P` 0W..=1.5W in `run`, `theta_jp` 0.05[W/K], `t_j_max` 125degC, so 100degC + 30K = 130degC is refused and 90degC + 30K = 120degC passes. No fluorite system is in the workspace, so the row's absence code is tolerated.
+Rule: E7 (v0.5): with `ref .pad`, `limit.hi + P.hi / theta_jp.lo <= t_j_max.lo` at the part's `part_temp` row; fixture `fx_buck`: `P` 0W..=1.5W in `run`, `theta_jp` 0.05[W/K], `t_j_max` 125degC, so 100degC + 30K = 130degC is refused and 90degC + 30K = 120degC passes. No fluorite system is in the workspace, so the row's absence code is tolerated.
 
 ```toml
 # case: conformance/cuprite/C50701_dissipation/
@@ -1268,8 +1288,8 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C53905"]
 [[refuse]]
-at = "src/board.cup:14:3"
-message_contains = ["u1", "run", "temp_assumed"]
+at = "src/board.cup:15:3"
+message_contains = ["u1", "run", "part_temp"]
 witness = { part = "u1", mode = "run" }
 [accept]
 allow = ["C53905"]
@@ -1291,38 +1311,40 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_buck;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  temp_assumed u1: 100degC ref .pad source "u1 pad limit, authored";
+  require part_temp u1: <= 100degC ref .pad source "u1 pad limit, authored";
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_buck;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  temp_assumed u1: 90degC ref .pad source "u1 pad limit, authored";
+  require part_temp u1: <= 90degC ref .pad source "u1 pad limit, authored";
 }
 ```
 
@@ -1339,7 +1361,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C53905"]
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "theta_jp"]
 witness = { part = "u1" }
 [accept]
@@ -1362,38 +1384,40 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_ldo_nojp;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  temp_assumed u1: 85degC ref .pad source "u1 pad limit, authored";
+  require part_temp u1: <= 85degC ref .pad source "u1 pad limit, authored";
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_ldo_jp;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  temp_assumed u1: 85degC ref .pad source "u1 pad limit, authored";
+  require part_temp u1: <= 85degC ref .pad source "u1 pad limit, authored";
 }
 ```
 
@@ -1409,7 +1433,7 @@ slug = "logic_level"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:7"
+at = "src/board.cup:8:7"
 message_contains = ["voh_min", "vih_min", "level shifter"]
 witness = { a = "a.o", b = "b.i" }
 [accept]
@@ -1419,8 +1443,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out18;
   part b: fx_in;
@@ -1431,8 +1456,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out;
   part b: fx_in;
@@ -1452,7 +1478,7 @@ slug = "missing_parasitic"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["sda1", "parasitic", "pcb_extract"]
 witness = { net = "sda1" }
 [accept]
@@ -1475,15 +1501,16 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1498,15 +1525,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1531,7 +1559,7 @@ slug = "bus_conflict"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:20:7"
+at = "src/board.cup:21:7"
 message_contains = ["0x28", "u3", "u4", "Change a strap"]
 witness = { bus = "i2c1", addr = "0x28", a = "u3", b = "u4" }
 [accept]
@@ -1541,8 +1569,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t2;
@@ -1552,7 +1581,7 @@ board t rev a {
   part r_a3: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_a4: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, r_a3.p2, r_a4.p2 }
+  ref gnd: ground { j1.gnd, r_a3.p2, r_a4.p2 }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1572,8 +1601,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t2;
@@ -1583,7 +1613,7 @@ board t rev a {
   part r_a3: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_a4: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, r_a3.p2 }
+  ref gnd: ground { j1.gnd, r_a3.p2 }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1, r_a4.p2 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1612,7 +1642,7 @@ slug = "bus_rise_time_slow"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["sda1", "rise time", "pull-up"]
 witness = { bus = "i2c1", net = "sda1", mode = "fast" }
 [accept]
@@ -1622,15 +1652,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 10kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1646,15 +1677,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1679,7 +1711,7 @@ slug = "bus_mode_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:8"
+at = "src/board.cup:8:8"
 message_contains = ["u4", "u5", "CPOL"]
 witness = { bus = "spi1", a = "u4", b = "u5" }
 [accept]
@@ -1689,8 +1721,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_spi_c;
   part u4: fx_spi_m0;
@@ -1711,8 +1744,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_spi_c;
   part u4: fx_spi_m0;
@@ -1743,7 +1777,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50801"]
 [[refuse]]
-at = "src/board.cup:7:8"
+at = "src/board.cup:8:8"
 message_contains = ["u5", "level shifter"]
 witness = { bus = "spi1", a = "u5", b = "u2" }
 [accept]
@@ -1753,8 +1787,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_spi_c;
   part u4: fx_spi_m0;
@@ -1775,8 +1810,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_spi_c;
   part u4: fx_spi_m0;
@@ -1806,7 +1842,7 @@ slug = "bank_rule"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:27"
+at = "src/board.cup:13:27"
 message_contains = ["bank0", "fpga", "VCCIO"]
 witness = { bank = "bank0", part = "fpga" }
 [accept]
@@ -1829,15 +1865,16 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in;
   part b: fx_in;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 2.4Vdc..=2.6Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, fpga.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, fpga.gnd }
   rail v3v3 from j1.vin { fpga.vccio0_a }
   rail v2v5 from j2.vin { fpga.vccio0_b }
   testpoint tp_2v5: Probe { net: v2v5, class: .pogo, side: .bottom }
@@ -1851,14 +1888,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in;
   part b: fx_in;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, fpga.gnd }
+  ref gnd: ground { j1.gnd, fpga.gnd }
   rail v3v3 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1879,7 +1917,7 @@ slug = "io_standard_illegal"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:24"
+at = "src/board.cup:15:24"
 message_contains = ["LVCMOS33", "bank0"]
 witness = { std = "LVCMOS33", pin = "fpga.b0_1", bank = "bank0" }
 [accept]
@@ -1913,18 +1951,19 @@ refuse/src/board.cup:
 use galena:top.interface as fpga_if;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in18;
   port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, fpga.gnd }
+  ref gnd: ground { j1.gnd, fpga.gnd }
   rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net led: push_pull { fpga_if.led, fpga.b0_1, a.i }
-  no_connect { fpga.b0_2 }
+  unused { fpga.b0_2 }: nc;
 }
 ```
 
@@ -1933,18 +1972,19 @@ accept/src/board.cup:
 use galena:top.interface as fpga_if;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in18;
   port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, fpga.gnd }
+  ref gnd: ground { j1.gnd, fpga.gnd }
   rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net led: push_pull { fpga_if.led, fpga.b0_1, a.i }
-  no_connect { fpga.b0_2 }
+  unused { fpga.b0_2 }: nc;
 }
 ```
 
@@ -1960,7 +2000,7 @@ slug = "ground_reference"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["gnd", "agnd", "bond"]
 witness = { net = "n", g1 = "gnd", g2 = "agnd" }
 [accept]
@@ -1970,14 +2010,15 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out_g;
   part b: fx_in_g;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, a.gnd }
-  ground agnd { b.gnd }
+  ref gnd: ground { j1.gnd, a.gnd }
+  ref agnd: ground { b.gnd }
   rail v3v3 from j1.vin { a.vdd, b.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -1989,13 +2030,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out_g;
   part b: fx_in_g;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, a.gnd, b.gnd }
+  ref gnd: ground { j1.gnd, a.gnd, b.gnd }
   rail v3v3 from j1.vin { a.vdd, b.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2015,7 +2057,7 @@ slug = "facet_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "package"]
 witness = { id = "u1", what = "package" }
 [accept]
@@ -2025,13 +2067,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: any_of(fx_reg_drc, fx_reg_dsk);
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -2043,13 +2086,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: any_of(fx_reg_drc, fx_reg_drc2);
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -2070,7 +2114,7 @@ slug = "untyped_value"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:34"
+at = "src/board.cup:6:34"
 message_contains = ["2.2k", "unit", "tolerance"]
 witness = { text = "\"2.2k\"" }
 [accept]
@@ -2080,22 +2124,24 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part r1: generic.resistor { r: "2.2k", size: 0402 }
-  no_connect { r1.p1, r1.p2 }
+  unused { r1.p1, r1.p2 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part r1: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
-  no_connect { r1.p1, r1.p2 }
+  unused { r1.p1, r1.p2 }: nc;
 }
 ```
 
@@ -2111,7 +2157,7 @@ slug = "rail_unprobed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:8"
+at = "src/board.cup:9:8"
 message_contains = ["v3v3", "testpoint"]
 witness = { rail = "v3v3" }
 [accept]
@@ -2121,12 +2167,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
@@ -2135,12 +2182,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2159,7 +2207,7 @@ slug = "net_unreachable"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:7"
+at = "src/board.cup:8:7"
 message_contains = ["imu_nrst", "programmable", "testpoint"]
 witness = { net = "imu_nrst" }
 [accept]
@@ -2169,8 +2217,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: generic.gpio_out;
   part u3: fx_rst_in;
@@ -2181,8 +2230,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: generic.gpio_out;
   part u3: fx_rst_in;
@@ -2203,7 +2253,7 @@ slug = "probe_bandwidth"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:18:13"
+at = "src/board.cup:19:13"
 message_contains = ["tp_sda", "sda1", "145.8MHz"]
 witness = { tp = "tp_sda", net = "sda1" }
 [accept]
@@ -2226,15 +2276,16 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2250,15 +2301,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2283,7 +2335,7 @@ slug = "debug_port_blocked"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:13"
+at = "src/board.cup:9:13"
 message_contains = ["j2", "access cutout"]
 witness = { j = "j2" }
 [accept]
@@ -2317,14 +2369,15 @@ refuse/src/board.cup:
 use hematite:mount.mech_intent as mech_env;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_swd;
   connector j2: fx_tc2030 { side: .top }
   net swdio: push_pull { u2.swdio, j2.swdio }
   net swclk: push_pull { u2.swclk, j2.swclk }
-  boot { mode: fixed(.flash), debug: .swd on { u2.swdio, u2.swclk }, reset: none }
+  boot u2 { mode: fixed -> .flash, debug: swd, reset: none }
   mech {
     outline: rect(40mm, 30mm) in frame.board source "layout rev a (authored)",
     thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
@@ -2338,14 +2391,15 @@ accept/src/board.cup:
 use hematite:mount.mech_intent as mech_env;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_swd;
   connector j2: fx_tc2030 { side: .top }
   net swdio: push_pull { u2.swdio, j2.swdio }
   net swclk: push_pull { u2.swclk, j2.swclk }
-  boot { mode: fixed(.flash), debug: .swd on { u2.swdio, u2.swclk }, reset: none }
+  boot u2 { mode: fixed -> .flash, debug: swd, reset: none }
   mech {
     outline: rect(40mm, 30mm) in frame.board source "layout rev a (authored)",
     thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
@@ -2376,13 +2430,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_out;
   part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
   net led: push_pull { u2.o, r_led.p1 }
-  no_connect { r_led.p2 }
+  unused { r_led.p2 }: nc;
 }
 ```
 
@@ -2398,15 +2453,16 @@ test bringup for board {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_led;
   part u2: fx_out;
   part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
   net led: push_pull { u2.o, r_led.p1 }
   net led_a: analog { r_led.p2, d1.a }
-  ground gnd { d1.k }
+  ref gnd: ground { d1.k }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -2442,15 +2498,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2475,15 +2532,16 @@ test bus_clear_on_bench runs [twin, bench] {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_i2c_c;
   part u3: fx_i2c_t;
   part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd }
+  ref gnd: ground { j1.gnd }
   rail v3v3 from j1.vin { r_sda.p1, r_scl.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2518,7 +2576,7 @@ slug = "rail_group_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:28"
+at = "src/board.cup:11:28"
 message_contains = ["u2", "partly powered"]
 witness = { group = "vdd", part = "u2" }
 [accept]
@@ -2528,13 +2586,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_rg;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=50mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   rail v3v3a from j2.vin { u2.vdda }
   testpoint tp_3v3a: Probe { net: v3v3a, class: .pogo, side: .bottom }
@@ -2546,12 +2605,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_rg;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd, u2.vdda }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2570,7 +2630,7 @@ slug = "af_illegal"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:22"
+at = "src/board.cup:8:22"
 message_contains = ["pb9", "spi1.mosi", "af"]
 witness = { pin = "pb9", function = "spi1.mosi", part = "u2" }
 [accept]
@@ -2580,26 +2640,28 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_af;
   part b: fx_in;
   net n: push_pull { u2.pb9 as spi1.mosi, b.i }
-  no_connect { u2.pa7, u2.pb7 }
+  unused { u2.pa7, u2.pb7 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_af;
   part b: fx_in;
   net n: push_pull { u2.pa7 as spi1.mosi, b.i }
-  no_connect { u2.pb9, u2.pb7 }
+  unused { u2.pb9, u2.pb7 }: nc;
 }
 ```
 
@@ -2615,7 +2677,7 @@ slug = "af_conflict"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:23"
+at = "src/board.cup:10:23"
 message_contains = ["i2c1.sda", "pb9", "pb7"]
 witness = { sig = "i2c1.sda" }
 [accept]
@@ -2625,30 +2687,32 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_af;
   part b: fx_in;
   part c: fx_in;
   net n1: push_pull { u2.pb9 as i2c1.sda, b.i }
   net n2: push_pull { u2.pb7 as i2c1.sda, c.i }
-  no_connect { u2.pa7 }
+  unused { u2.pa7 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_af;
   part b: fx_in;
   part c: fx_in;
   net n1: push_pull { u2.pb9 as i2c1.sda, b.i }
   net n2: push_pull { u2.pb7 as gpio.out, c.i }
-  no_connect { u2.pa7 }
+  unused { u2.pa7 }: nc;
 }
 ```
 
@@ -2664,7 +2728,7 @@ slug = "errata_triggered"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:19"
+at = "src/board.cup:8:19"
 message_contains = ["fx_e1", "u2", "silicon_rev"]
 witness = { id = "fx_e1", part = "u2", rev = "a" }
 [accept]
@@ -2674,26 +2738,28 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_err;
   part s: fx_vsrc;
   net n: analog { u2.pa0 as adc1.in1, s.o }
-  no_connect { u2.pa1 }
+  unused { u2.pa1 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_err;
   part s: fx_vsrc;
   net n: analog { u2.pa1 as adc1.in2, s.o }
-  no_connect { u2.pa0 }
+  unused { u2.pa0 }: nc;
 }
 ```
 
@@ -2709,7 +2775,7 @@ slug = "strap_level_ambiguous"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:40"
+at = "src/board.cup:12:40"
 message_contains = ["r_gain", "drv.gain", "decode window"]
 witness = { setting = "gain", part = "r_gain" }
 [accept]
@@ -2719,15 +2785,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rh;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     part r_gain: generic.resistor { r: 47kohm +/- 5%, size: 0402 }
     net strap_gain: strap { drv.gain, r_gain.p1 }
 }
@@ -2736,15 +2803,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rh;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     part r_gain: generic.resistor { r: 47kohm +/- 1%, size: 0402 }
     net strap_gain: strap { drv.gain, r_gain.p1 }
 }
@@ -2762,7 +2830,7 @@ slug = "bridge_netlist_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:27"
+at = "src/board.cup:14:27"
 message_contains = ["br", "q[2]", "gate_lo_out[1]"]
 witness = { bridge = "br", pin = "drv.gate_lo_out[1]", net = "g_bh" }
 [accept]
@@ -2772,15 +2840,16 @@ allow = ["C50101", "C50402", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
     net g_bh: push_pull { drv.glb, q[2].g }
@@ -2793,15 +2862,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
     net g_bh: push_pull { drv.ghb, q[2].g }
@@ -2823,7 +2893,7 @@ slug = "usbc_cc_shared"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:7"
+at = "src/board.cup:12:7"
 message_contains = ["usb", "Rd"]
 witness = { port = "usb", r = "r_rd" }
 [accept]
@@ -2833,17 +2903,18 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part r_rd: generic.resistor { r: 5.1kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part u2: fx_load5;
   port usb: Usb.C.sink on fx_usbc.receptacle(6) { v_oc: 4.75Vdc..=5.25Vdc, i: 0A..=0.5A, z_src: 0ohm..=0.2ohm source "USB 2.0 host port, case fixture",
                                                   esd: { contact: 8kV, air: none } source "IEC 61000-4-2 table 1, level 4" }
-  ground gnd { usb.gnd, r_rd.p2, u2.gnd }
+  ref gnd: ground { usb.gnd, r_rd.p2, u2.gnd }
   rail v5 from usb.vbus { u2.vdd }
   net cc: analog { usb.cc1, usb.cc2, r_rd.p1 }
-  no_connect { usb.dp, usb.dn }
+  unused { usb.dp, usb.dn }: nc;
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
@@ -2852,19 +2923,20 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part r_rd1: generic.resistor { r: 5.1kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part r_rd2: generic.resistor { r: 5.1kohm +/- 1% ~ norm(3sigma), size: 0402 }
   part u2: fx_load5;
   port usb: Usb.C.sink on fx_usbc.receptacle(6) { v_oc: 4.75Vdc..=5.25Vdc, i: 0A..=0.5A, z_src: 0ohm..=0.2ohm source "USB 2.0 host port, case fixture",
                                                   esd: { contact: 8kV, air: none } source "IEC 61000-4-2 table 1, level 4" }
-  ground gnd { usb.gnd, r_rd1.p2, r_rd2.p2, u2.gnd }
+  ref gnd: ground { usb.gnd, r_rd1.p2, r_rd2.p2, u2.gnd }
   rail v5 from usb.vbus { u2.vdd }
   net cc1: analog { usb.cc1, r_rd1.p1 }
   net cc2: analog { usb.cc2, r_rd2.p1 }
-  no_connect { usb.dp, usb.dn }
+  unused { usb.dp, usb.dn }: nc;
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
@@ -2882,7 +2954,7 @@ slug = "addr_unstrapped"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u3", "strap"]
 witness = { part = "u3" }
 [accept]
@@ -2892,27 +2964,29 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_i2c_t2;
-  no_connect { u3.sda, u3.scl, u3.a0 }
+  unused { u3.sda, u3.scl, u3.a0 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_i2c_t2;
   part r_addr: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }
-  ground gnd { r_addr.p2 }
+  ref gnd: ground { r_addr.p2 }
   net u3_addr: strap { u3.a0, r_addr.p1 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   testpoint tp_a: Probe { net: u3_addr, class: .pad, side: .top }
-  no_connect { u3.sda, u3.scl }
+  unused { u3.sda, u3.scl }: nc;
 }
 ```
 
@@ -2938,12 +3012,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -2973,12 +3048,13 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3017,7 +3093,7 @@ slug = "transient_undeclared"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:6:8"
+at = "src/board.cup:7:8"
 message_contains = ["j1", "transient"]
 witness = { port = "j1" }
 [accept]
@@ -3027,12 +3103,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3042,12 +3119,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, surge: { level: 6Vdc, duration: 1ms, z_src: 100mohm } source "cell lead hot-plug, pack ICD r1" }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3066,7 +3144,7 @@ slug = "boot_bits_mismatch"
 emitter = "cli"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:3"
+at = "src/board.cup:12:3"
 message_contains = ["SN0001", "nSWBOOT0", "Re-run provisioning"]
 witness = { serial = "SN0001" }
 [accept]
@@ -3098,8 +3176,9 @@ provision_readback = { board = "cuprite:t@a", unit = "SN0001", option_word = { n
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_swd;
   connector j2: fx_tc2030 { side: .top }
@@ -3107,15 +3186,16 @@ board t rev a {
   net swclk: push_pull { u2.swclk, j2.swclk }
   net nrst: open_drain { u2.nrst, j2.nrst }
   testpoint tp_nrst: Probe { net: nrst, class: .pad, side: .top }
-  boot { mode: option_bytes(nSWBOOT0: 0, nBOOT0: 1) -> .flash, debug: .swd on { u2.swdio, u2.swclk }, reset: u2.nrst }
+  boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_swd;
   connector j2: fx_tc2030 { side: .top }
@@ -3123,7 +3203,7 @@ board t rev a {
   net swclk: push_pull { u2.swclk, j2.swclk }
   net nrst: open_drain { u2.nrst, j2.nrst }
   testpoint tp_nrst: Probe { net: nrst, class: .pad, side: .top }
-  boot { mode: option_bytes(nSWBOOT0: 0, nBOOT0: 1) -> .flash, debug: .swd on { u2.swdio, u2.swclk }, reset: u2.nrst }
+  boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }
 }
 ```
 
@@ -3139,7 +3219,7 @@ slug = "reserved_name"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:17"
+at = "src/board.cup:12:17"
 message_contains = ["progress", "reserved"]
 witness = { name = "progress", object = "sense_chain" }
 [accept]
@@ -3149,15 +3229,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain progress: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive]; }
 }
 ```
@@ -3165,15 +3246,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive]; }
 }
 ```
@@ -3190,7 +3272,7 @@ slug = "module_param_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:3"
+at = "src/board.cup:11:3"
 message_contains = ["f1", "rc", "r_val"]
 witness = { inst = "f1", module = "rc", param = "r_val" }
 [accept]
@@ -3201,12 +3283,13 @@ refuse/src/board.cup:
 ```cuprite
 module rc(r_val: Resistance) {
   part r1: generic.resistor { r: r_val, size: 0402 }
-  no_connect { r1.p1, r1.p2 }
+  unused { r1.p1, r1.p2 }: nc;
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   inst f1 = rc();
 }
@@ -3216,12 +3299,13 @@ accept/src/board.cup:
 ```cuprite
 module rc(r_val: Resistance) {
   part r1: generic.resistor { r: r_val, size: 0402 }
-  no_connect { r1.p1, r1.p2 }
+  unused { r1.p1, r1.p2 }: nc;
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   inst f1 = rc(r_val: 10kohm +/- 1% ~ norm(3sigma));
 }
@@ -3240,8 +3324,8 @@ emitter = "cuprite"
 stage = 5
 [[refuse]]
 at = "src/board.cup:1:1"
-message_contains = ["ambient", "derating: none"]
-witness = { board = "t", what = "ambient" }
+message_contains = ["boundary", "derating: none"]
+witness = { board = "t", what = "boundary" }
 [accept]
 allow = []
 ```
@@ -3250,20 +3334,22 @@ refuse/src/board.cup:
 ```cuprite
 board t rev a {
     derating: none;
+    layout: none source "case fixture";
     power_mode on { }
     part a: generic.gpio_out;
-    no_connect { a.o }
+    unused { a.o }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     power_mode on { }
     part a: generic.gpio_out;
-    no_connect { a.o }
+    unused { a.o }: nc;
 }
 ```
 
@@ -3327,12 +3413,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3362,12 +3449,13 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3416,12 +3504,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3451,12 +3540,13 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3505,12 +3595,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3540,12 +3631,13 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3594,15 +3686,16 @@ allow = []
 refuse/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_mccb_36ka { in: 100A, trip: fx_tmd_100 }
   net l1: analog { x1.l1, q1.line1 }
   net l2: analog { x1.l2, q1.line2 }
   net l3: analog { x1.l3, q1.line3 }
-  no_connect { x1.n, q1.load1, q1.load2, q1.load3 }
+  unused { x1.n, q1.load1, q1.load2, q1.load3 }: nc;
 }
 ```
 
@@ -3623,15 +3716,16 @@ system cell rev a {
 accept/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_mccb_36ka { in: 100A, trip: fx_tmd_100 }
   net l1: analog { x1.l1, q1.line1 }
   net l2: analog { x1.l2, q1.line2 }
   net l3: analog { x1.l3, q1.line3 }
-  no_connect { x1.n, q1.load1, q1.load2, q1.load3 }
+  unused { x1.n, q1.load1, q1.load2, q1.load3 }: nc;
 }
 ```
 
@@ -3671,13 +3765,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx: fx_rx;
   port lvds: Signal.in on fx_sma2.jack(2) { kind: pair, skew: 0ps..=50ps source "receiver deskew budget, case fixture", transient: none(because: "bench supply, case fixture") }
   net s: analog { lvds.sig, rx.i }
-  ground gnd { lvds.gnd, rx.gnd }
+  ref gnd: ground { lvds.gnd, rx.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -3719,13 +3814,14 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx: fx_rx;
   port lvds: Signal.in on fx_sma2.jack(2) { kind: pair, skew: 0ps..=50ps source "receiver deskew budget, case fixture", transient: none(because: "bench supply, case fixture") }
   net s: analog { lvds.sig, rx.i }
-  ground gnd { lvds.gnd, rx.gnd }
+  ref gnd: ground { lvds.gnd, rx.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -3786,13 +3882,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx: fx_rx;
   port rf_in: Signal.in on fx_sma.plug(2) { kind: .rf, z_in: 70ohm..=80ohm @ 1MHz..=1GHz, transient: none(because: "bench supply, case fixture") }
   net s: analog { rf_in.sig, rx.i }
-  ground gnd { rf_in.gnd, rx.gnd }
+  ref gnd: ground { rf_in.gnd, rx.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -3820,13 +3917,14 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx: fx_rx;
   port rf_in: Signal.in on fx_sma.plug(2) { kind: .rf, z_in: 45ohm..=55ohm @ 1MHz..=1GHz, transient: none(because: "bench supply, case fixture") }
   net s: analog { rf_in.sig, rx.i }
-  ground gnd { rf_in.gnd, rx.gnd }
+  ref gnd: ground { rf_in.gnd, rx.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -3873,12 +3971,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -3908,12 +4007,13 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c_bus: cap_470u_35v;
   port j_vin: Power.dc.in on vin_hdr.receptacle(2) { v_oc: 18Vdc..=30Vdc, v_in: 16Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "bench supply, case fixture"), pins { vin: 1, gnd: 2 } }
-  ground gnd { j_vin.gnd, c_bus.p2 }
+  ref gnd: ground { j_vin.gnd, c_bus.p2 }
   rail vbus from j_vin.vin { c_bus.p1 }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -4001,7 +4101,7 @@ slug = "reference_loop"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:3"
+at = "src/board.cup:16:3"
 message_contains = ["gnd", "chassis", "mh1", "mh2"]
 witness = { a = "gnd", b = "chassis" }
 [accept]
@@ -4011,14 +4111,15 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   part mh1: fx_mh;
   part mh2: fx_mh;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -4031,14 +4132,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   part mh1: fx_mh;
   part mh2: fx_mh;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -4108,7 +4210,7 @@ slug = "barrier_crossed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:6:8"
+at = "src/board.cup:7:8"
 message_contains = ["r9", "iso1"]
 witness = { what = "r9", b = "iso1" }
 [accept]
@@ -4118,15 +4220,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u5: fx_iso;
   part r9: generic.resistor { r: 1Mohm +/- 1% ~ norm(3sigma), size: 1206 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u5.gnd1, r9.p1 }
-  ground gnd_iso { j2.gnd, u5.gnd2, r9.p2 }
+  ref gnd: ground { j1.gnd, u5.gnd1, r9.p1 }
+  ref gnd_iso: ground { j2.gnd, u5.gnd2, r9.p2 }
   rail v3v3 from j1.vin { u5.vdd1 }
   rail v5_iso from j2.vin { u5.vdd2 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -4135,21 +4238,22 @@ board t rev a {
   testpoint tp_gnd_iso: Probe { net: gnd_iso, class: .pogo, side: .bottom }
   barrier iso1 { sides: [gnd, gnd_iso], v_work: 250Vrms, v_peak: 400Vpk, f: 50Hz..=60Hz, v_test: 3000Vrms for 60s,
                  grade: .reinforced, ov_category: .ii, material_group: .iiia, coating: .none, parts: [u5] }
-  no_connect { u5.a, u5.b }
+  unused { u5.a, u5.b }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u5: fx_iso;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u5.gnd1 }
-  ground gnd_iso { j2.gnd, u5.gnd2 }
+  ref gnd: ground { j1.gnd, u5.gnd1 }
+  ref gnd_iso: ground { j2.gnd, u5.gnd2 }
   rail v3v3 from j1.vin { u5.vdd1 }
   rail v5_iso from j2.vin { u5.vdd2 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -4158,7 +4262,7 @@ board t rev a {
   testpoint tp_gnd_iso: Probe { net: gnd_iso, class: .pogo, side: .bottom }
   barrier iso1 { sides: [gnd, gnd_iso], v_work: 250Vrms, v_peak: 400Vpk, f: 50Hz..=60Hz, v_test: 3000Vrms for 60s,
                  grade: .reinforced, ov_category: .ii, material_group: .iiia, coating: .none, parts: [u5] }
-  no_connect { u5.a, u5.b }
+  unused { u5.a, u5.b }: nc;
 }
 ```
 
@@ -4174,7 +4278,7 @@ slug = "bond_on_insulated_finish"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:3"
+at = "src/board.cup:16:3"
 message_contains = ["mh1", "conductive", "Mask the finish"]
 witness = { datum = "mh1" }
 [accept]
@@ -4208,13 +4312,14 @@ refuse/src/board.cup:
 use hematite:mount.mech_intent as mech_env;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   part mh1: fx_mh;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -4228,13 +4333,14 @@ accept/src/board.cup:
 use hematite:mount.mech_intent as mech_env;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   part mh1: fx_mh;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -4278,15 +4384,16 @@ version = "0.5"
 refuse/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_mccb_10ka { in: 100A, trip: fx_tmd_100 }
   net l1: analog { x1.l1, q1.line1 }
   net l2: analog { x1.l2, q1.line2 }
   net l3: analog { x1.l3, q1.line3 }
-  no_connect { x1.n, q1.load1, q1.load2, q1.load3 }
+  unused { x1.n, q1.load1, q1.load2, q1.load3 }: nc;
 }
 ```
 
@@ -4308,15 +4415,16 @@ system cell rev a {
 accept/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_mccb_36ka { in: 100A, trip: fx_tmd_100 }
   net l1: analog { x1.l1, q1.line1 }
   net l2: analog { x1.l2, q1.line2 }
   net l3: analog { x1.l3, q1.line3 }
-  no_connect { x1.n, q1.load1, q1.load2, q1.load3 }
+  unused { x1.n, q1.load1, q1.load2, q1.load3 }: nc;
 }
 ```
 
@@ -4553,7 +4661,7 @@ slug = "coordination_overlap"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/panel.cup:7:8"
+at = "src/panel.cup:8:8"
 message_contains = ["q1", "q2", "overlap"]
 witness = { up = "q1", down = "q2" }
 [accept]
@@ -4576,15 +4684,16 @@ version = "0.5"
 refuse/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_cb_1p_main;
   part q2: fx_cb_1p_slow;
   net l1: analog { x1.l1, q1.line }
   net bus1: analog { q1.load, q2.line }
-  no_connect { x1.l2, x1.l3, x1.n, q2.load }
+  unused { x1.l2, x1.l3, x1.n, q2.load }: nc;
 }
 ```
 
@@ -4605,15 +4714,16 @@ system cell rev a {
 accept/src/panel.cup:
 ```cuprite
 board panel rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port x1: Ac3ph.in on fx_tb4.plug(5) { v_oc: 480Vll +/- 10%, f: 59.5Hz..=60.5Hz, scheme: .tn_s, config: .wye, seq: .abc, transient: none(because: "facility feed; the surge record is on the source port") }
   part q1: fx_cb_1p_main;
   part q2: fx_cb_1p_fast;
   net l1: analog { x1.l1, q1.line }
   net bus1: analog { q1.load, q2.line }
-  no_connect { x1.l2, x1.l3, x1.n, q2.load }
+  unused { x1.l2, x1.l3, x1.n, q2.load }: nc;
 }
 ```
 
@@ -4643,7 +4753,7 @@ slug = "inrush_trip"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["f1", "inrush"]
 witness = { device = "f1" }
 [accept]
@@ -4653,13 +4763,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part f1: fx_fuse_5a_ff;
   part c_bus: cap_470u_35v;
   port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=4A, inrush: 0A..=29A for 0ms..=2ms, transient: none(because: "bench supply, case fixture") }
-  ground gnd { vin.gnd, c_bus.p2 }
+  ref gnd: ground { vin.gnd, c_bus.p2 }
   rail vin_raw from vin.vin { f1.p1 }
   net vbus: analog { f1.p2, c_bus.p1 }
   testpoint tp_vin: Probe { net: vin_raw, class: .pogo, side: .bottom }
@@ -4670,13 +4781,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part f1: fx_fuse_5a_t;
   part c_bus: cap_470u_35v;
   port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=4A, inrush: 0A..=29A for 0ms..=2ms, transient: none(because: "bench supply, case fixture") }
-  ground gnd { vin.gnd, c_bus.p2 }
+  ref gnd: ground { vin.gnd, c_bus.p2 }
   rail vin_raw from vin.vin { f1.p1 }
   net vbus: analog { f1.p2, c_bus.p1 }
   testpoint tp_vin: Probe { net: vin_raw, class: .pogo, side: .bottom }
@@ -4696,7 +4808,7 @@ slug = "at_risk"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "at_risk", "2027-06-30"]
 witness = { part = "u1", carry = "vendor.lcsc@2026-10-01" }
 [accept]
@@ -4715,14 +4827,15 @@ vendor_lcsc = { pinned = "2026-10-01", expires = "2027-04-01", rows = [ { mpn = 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= 100mA
             rank by cost from vendor.lcsc@2026-10-01 explain;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4734,14 +4847,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= 100mA and lifecycle == .active
             rank by cost from vendor.lcsc@2026-10-01 explain;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4762,7 +4876,7 @@ slug = "sole_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:6:8"
+at = "src/board.cup:7:8"
 message_contains = ["u1", "one manufacturer"]
 witness = { part = "u1" }
 [accept]
@@ -4781,15 +4895,16 @@ vendor_lcsc = { pinned = "2026-10-01", expires = "2027-04-01", rows = [ { mpn = 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   policy { ..std.policy, waivers: 1 }
   part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= 100mA
             rank by cost from vendor.lcsc@2026-10-01 explain;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4801,8 +4916,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   policy { ..std.policy, waivers: 1 }
   part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= 100mA
@@ -4810,7 +4926,7 @@ board t rev a {
             assumed(sole_source, because: "single-source regulator accepted for the pilot lot", expires: "2027-06-30");
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4851,7 +4967,7 @@ vendor_lcsc = { pinned = "2026-10-01", expires = "2027-04-01", rows = [ { mpn = 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   layout: none source "case fixture";
   power_mode run;
@@ -4860,7 +4976,7 @@ board t rev a {
             rank by cost from vendor.lcsc@2026-10-01 explain;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4872,7 +4988,7 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   layout: none source "case fixture";
   power_mode run;
@@ -4881,7 +4997,7 @@ board t rev a {
             rank by cost from vendor.lcsc@2026-10-01 explain;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail v5 from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_5v: Probe { net: v5, class: .pogo, side: .bottom }
@@ -4902,7 +5018,7 @@ slug = "bringup_order_conflict"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:16:5"
+at = "src/board.cup:17:5"
 message_contains = ["v3v3", "vbat", "derived"]
 witness = { step = "v3v3" }
 [accept]
@@ -4912,13 +5028,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -4936,13 +5053,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "internal cell lead, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { u2.vdd }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -5002,7 +5120,7 @@ layout_check = { producer = "fx_layout@1", rows = { "length_group.g1" = "proved"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   layout: none source "case fixture";
   power_mode run;
@@ -5018,7 +5136,7 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   layout: none source "case fixture";
   power_mode run;
@@ -5054,8 +5172,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part a: fx_out;
   part b: fx_in;
@@ -5200,18 +5319,19 @@ allow = ["C53722", "C53724", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
@@ -5224,18 +5344,19 @@ let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .edge, repeat: 1, break: .
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
@@ -5267,15 +5388,16 @@ allow = ["C53722", "C53723", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require progress vbus_clamp: on v_bus within 50us when v_bus > 30V proved_by quartzite:t.regen;
 }
 ```
@@ -5289,15 +5411,16 @@ progress vbus_clamp: on v_bus within 1ms when v_bus > 30V;
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require progress vbus_clamp: on v_bus within 50us when v_bus > 30V proved_by quartzite:t.regen;
 }
 ```
@@ -5330,16 +5453,17 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    dead_time margin 20ns source "gate-loop ringing";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    require dead_time: margin >= 20ns source "gate-loop ringing";
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
     net pwm_ah: push_pull { mcu.pa8 as tim1.ch1, drv.inha }
@@ -5357,16 +5481,17 @@ let ph_a = tim1.ch(1).pwm(out: board.g_ah, out_n: board.g_al, dead_time: 20ns..=
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    dead_time margin 20ns source "gate-loop ringing";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    require dead_time: margin >= 20ns source "gate-loop ringing";
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
     net pwm_ah: push_pull { mcu.pa8 as tim1.ch1, drv.inha }
@@ -5393,7 +5518,7 @@ slug = "family_variant_unresolved"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:15"
+at = "src/board.cup:6:15"
 message_contains = ["drv8323", "drv8323rs", "drv8323rh"]
 witness = { part = "drv", candidates = ["drv8323rs", "drv8323rh", "drv8323s", "drv8323h"] }
 [accept]
@@ -5403,30 +5528,32 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -5442,7 +5569,7 @@ slug = "csa_linear_range"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:86"
+at = "src/board.cup:12:86"
 message_contains = ["i_a", "linear range", "gain"]
 witness = { chain = "i_a", gain = "40" }
 [accept]
@@ -5452,15 +5579,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 40); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5468,15 +5596,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5503,47 +5632,49 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
 }
 ```
 
 refuse/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-sensor ia: adc board.adc1.ch(1) from board.i_a { map: 0.0122[A/count] }
+let ia = board.adc1.ch(1).sense(from: board.i_a, map: 0.0122[A/count]);
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
 }
 ```
 
 accept/src/t.qz:
 ```quartzite
 use cuprite:t@a as board;
-sensor ia: adc board.adc1.ch(1) from board.i_a;
+let ia = board.adc1.ch(1).sense(from: board.i_a);
 ```
 
 ### C53707 sense_range (cuprite)
@@ -5558,7 +5689,7 @@ slug = "sense_range"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:39"
+at = "src/board.cup:8:39"
 message_contains = ["i_a", "range"]
 witness = { chain = "i_a" }
 [accept]
@@ -5568,15 +5699,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 20mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5584,15 +5716,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5609,7 +5742,7 @@ slug = "adc_source_impedance"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:112"
+at = "src/board.cup:12:112"
 message_contains = ["i_a", "t_sample", "source impedance"]
 witness = { chain = "i_a" }
 [accept]
@@ -5619,15 +5752,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage filter = rc(r: 10kohm, c: 1nF); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5635,15 +5769,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage filter = rc(r: 100ohm, c: 1nF); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5670,17 +5805,18 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
 }
 ```
 
@@ -5690,27 +5826,28 @@ use cuprite:t@a.board_netlist as board;
 use cuprite:t@a.power_modes as pm;
 event stop;
 let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
 run idle_log(ia) every 1ms budget 20us;
-mode run_d entry power pm.drive { on .stop -> idle_m; }
-mode idle_m power pm.coast { }
+mode run_d entry case pm.drive { on .stop -> idle_m; }
+mode idle_m case pm.coast { }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
 }
 ```
 
@@ -5720,11 +5857,11 @@ use cuprite:t@a.board_netlist as board;
 use cuprite:t@a.power_modes as pm;
 event stop;
 let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
 run idle_log(ia) every 1ms budget 20us;
-mode run_d entry power pm.drive { on .stop -> idle_m; }
-mode idle_m power pm.coast { dormant [idle_log]; }
+mode run_d entry case pm.drive { on .stop -> idle_m; }
+mode idle_m case pm.coast { dormant [idle_log]; }
 ```
 
 ### C53710 driver_setting_restated (quartzite)
@@ -5739,7 +5876,7 @@ slug = "driver_setting_restated"
 emitter = "quartzite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:86"
+at = "src/board.cup:12:86"
 message_contains = ["drv.csa_ctrl.gain", "register"]
 witness = { setting = "gain", part = "drv" }
 [accept]
@@ -5758,15 +5895,16 @@ regset_drv = { writer = "quartzite:t.current", gain = 20 }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 40); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5774,15 +5912,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -5799,7 +5938,7 @@ slug = "pwm_mode_runtime_change"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:10"
+at = "src/board.cup:6:10"
 message_contains = ["pwm_mode", "6x", "3x"]
 witness = { part = "drv" }
 [accept]
@@ -5818,30 +5957,32 @@ regset_drv = { writer = "quartzite:t.current", pwm_mode = [".pwm6x"] }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -5858,7 +5999,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C53711"]
 [[refuse]]
-at = "src/board.cup:5:10"
+at = "src/board.cup:6:10"
 message_contains = ["pwm_mode", "1x"]
 witness = { part = "drv", mode = "1x" }
 [accept]
@@ -5877,30 +6018,32 @@ regset_drv = { writer = "quartzite:t.current", pwm_mode = [".pwm6x"] }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -5916,7 +6059,7 @@ slug = "cal_crosstalk"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:167"
+at = "src/board.cup:13:166"
 message_contains = ["i_a", "i_b", "drive"]
 witness = { read = "i_a", calibrating = "i_b" }
 [accept]
@@ -5926,34 +6069,36 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
-    sense_chain i_b: Current { stage shunt = rs[1]; stage amp = drv.csa(ch: b, gain: 20); stage adc = mcu.adc1.ch(2); in_modes [drive, brake]; cal { driver: auto at [drive.entry] hold 100us; } }
+    sense_chain i_b: Current { stage shunt = rs[1]; stage amp = drv.csa(ch: b, gain: 20); stage adc = mcu.adc1.ch(2); in_modes [drive, brake]; cal: { driver: { at: [drive.entry], hold: 100us } }; }
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
-    sense_chain i_b: Current { stage shunt = rs[1]; stage amp = drv.csa(ch: b, gain: 20); stage adc = mcu.adc1.ch(2); in_modes [drive, brake]; cal { driver: auto at [boot, fault_safe.entry] hold 100us; zero_current window >= 64 samples in coast when omega_m <= 5[rad/s] } }
+    sense_chain i_b: Current { stage shunt = rs[1]; stage amp = drv.csa(ch: b, gain: 20); stage adc = mcu.adc1.ch(2); in_modes [drive, brake]; cal: { driver: { at: [boot, fault_safe.entry], hold: 100us }, zero_current: { window: 64, mode: coast, when: omega_m <= 5[rad/s] } }; }
 }
 ```
 
@@ -5969,7 +6114,7 @@ slug = "cal_while_switching"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:240"
+at = "src/board.cup:12:240"
 message_contains = ["i_a", "drive", "bridge"]
 witness = { chain = "i_a", mode = "drive" }
 [accept]
@@ -5979,32 +6124,34 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; cal { driver: auto at [boot, fault_safe.entry] hold 100us; zero_current window >= 64 samples in drive when omega_m <= 5[rad/s] } }
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; cal: { driver: { at: [boot, fault_safe.entry], hold: 100us }, zero_current: { window: 64, mode: drive, when: omega_m <= 5[rad/s] } }; }
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; cal { driver: auto at [boot, fault_safe.entry] hold 100us; zero_current window >= 64 samples in coast when omega_m <= 5[rad/s] } }
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; cal: { driver: { at: [boot, fault_safe.entry], hold: 100us }, zero_current: { window: 64, mode: coast, when: omega_m <= 5[rad/s] } }; }
 }
 ```
 
@@ -6020,7 +6167,7 @@ slug = "unidirectional_on_bidirectional_current"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:96"
+at = "src/board.cup:12:96"
 message_contains = ["i_a", "bidirectional"]
 witness = { chain = "i_a" }
 [accept]
@@ -6030,15 +6177,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20, bias: vref_minus(0.3V)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -6046,15 +6194,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20, bias: vref_half); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; }
 }
 ```
@@ -6071,7 +6220,7 @@ slug = "nfault_storm_unhandled"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["nfault", "retry", "storm"]
 witness = { net = "nfault", fault = "VDS_OCP" }
 [accept]
@@ -6092,15 +6241,16 @@ edge_input_pa3 = { storm = "mask_for(10ms)" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
@@ -6108,15 +6258,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
@@ -6133,8 +6284,8 @@ slug = "fault_recovery_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
-message_contains = ["drv", "latched", "fault_recovery"]
+at = "src/board.cup:12:5"
+message_contains = ["drv", "latched", "recovery"]
 witness = { part = "drv", fault = "VDS_OCP" }
 [accept]
 allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
@@ -6152,15 +6303,16 @@ regset_drv = { writer = "quartzite:t.current", ocp_mode = "latched" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
@@ -6168,17 +6320,17 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]], recovery: .spi_clear) source "CLR_FLT write by task current";
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
-    fault_recovery drv: spi_clear source "CLR_FLT write by task current";
 }
 ```
 
@@ -6194,7 +6346,7 @@ slug = "report_only_unbudgeted"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["report", "t_sc_withstand"]
 witness = { part = "drv" }
 [accept]
@@ -6213,15 +6365,16 @@ regset_drv = { writer = "quartzite:t.current", ocp_mode = "report_only" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
 }
 ```
@@ -6229,15 +6382,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net nfault: analog { drv.nfault, mcu.pa3 as gpio.in }
     require progress ocp_fw: on fault within 2us when drv.fault proved_by quartzite:t.current;
 }
@@ -6255,7 +6409,7 @@ slug = "vds_reference_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["sn_a", "VDS"]
 witness = { net = "sn_a" }
 [accept]
@@ -6274,15 +6428,16 @@ regset_drv = { writer = "quartzite:t.current", ls_ref = "sn" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net sn_a: analog { drv.sn_a, rs[0].p2 }
 }
 ```
@@ -6290,15 +6445,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net sn_a: analog { drv.sn_a, rs[0].p2 }
 }
 ```
@@ -6326,15 +6482,16 @@ allow = ["C53721", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net drv_en: push_pull { mcu.pb0 as gpio.out, drv.enable_in }
 }
 ```
@@ -6349,15 +6506,16 @@ init { en.set(true); }
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net drv_en: push_pull { mcu.pb0 as gpio.out, drv.enable_in }
 }
 ```
@@ -6392,15 +6550,16 @@ allow = ["C53720", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net drv_en: push_pull { mcu.pb0 as gpio.out, drv.enable_in }
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
@@ -6433,15 +6592,16 @@ let pwm = std.pwm3(ph_a, ph_b, ph_c, max: 88%);
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net drv_en: push_pull { mcu.pb0 as gpio.out, drv.enable_in }
     net g_ah: push_pull { drv.gha, q[0].g }
     net g_al: push_pull { drv.gla, q[1].g }
@@ -6483,7 +6643,7 @@ slug = "dead_time_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["cuprite:t.dead_time"]
 witness = { row = "cuprite:t.dead_time" }
 [accept]
@@ -6502,32 +6662,34 @@ proofs = [{ id = "quartzite:t.current.proof.dead_time.dead_time", proves = "cupr
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    dead_time margin 20ns source "ringing";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    require dead_time: margin >= 20ns source "ringing";
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    dead_time margin 20ns source "ringing";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    require dead_time: margin >= 20ns source "ringing";
 }
 ```
 
@@ -6543,7 +6705,7 @@ slug = "regen_latency_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["cuprite:t.progress.vbus_clamp"]
 witness = { row = "cuprite:t.progress.vbus_clamp" }
 [accept]
@@ -6562,15 +6724,16 @@ proofs = [{ id = "quartzite:t.regen.proof.regen_latency.progress.vbus_clamp", pr
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require progress vbus_clamp: on v_bus within 50us when v_bus > 30V proved_by quartzite:t.regen;
 }
 ```
@@ -6578,15 +6741,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require progress vbus_clamp: on v_bus within 50us when v_bus > 30V proved_by quartzite:t.regen;
 }
 ```
@@ -6603,7 +6767,7 @@ slug = "settle_window_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:5"
+at = "src/board.cup:14:5"
 message_contains = ["cuprite:t.duty_max.i_a"]
 witness = { row = "cuprite:t.duty_max.i_a" }
 [accept]
@@ -6622,36 +6786,38 @@ proofs = [{ id = "quartzite:t.current.proof.settle_window.duty_max.i_a", proves 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
@@ -6667,7 +6833,7 @@ slug = "settle_window_no_trigger"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:5"
+at = "src/board.cup:14:5"
 message_contains = ["i_a", "bridge"]
 witness = { chain = "i_a" }
 [accept]
@@ -6677,36 +6843,38 @@ allow = ["C53722", "C53724", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: 20); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     sense_chain i_a: Current { stage shunt = rs[0]; stage amp = drv.csa(ch: a, gain: register(drv.csa_ctrl.gain, reset: 20)); stage adc = mcu.adc1.ch(1); in_modes [drive, brake]; plant p; }
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid { v_bus in 9V..=30V } }
-    require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv; sense = [i_a] } valid: { v_bus: 9V..=30V } }
+    require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:t.current;
 }
 ```
 
@@ -6722,7 +6890,7 @@ slug = "switching_band_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:6:16"
+at = "src/board.cup:7:16"
 message_contains = ["fet_40v_onepoint", "qg"]
 witness = { part = "q", polarity = "idrive_n", strength = "60mA", corner = "hot" }
 [accept]
@@ -6732,30 +6900,32 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_onepoint;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -6771,7 +6941,7 @@ slug = "recovery_pulse_out_of_band"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:38"
+at = "src/board.cup:9:119"
 message_contains = ["drv", "t_rst", "8us..=40us"]
 witness = { part = "drv", t = "50us", band = "8us..=40us" }
 [accept]
@@ -6790,32 +6960,32 @@ regset_drv = { writer = "quartzite:t.current", ocp_mode = "latched" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]], recovery: enable_pulse(50us)) source "ENABLE low pulse by task current";
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    fault_recovery drv: enable_pulse(50us) source "ENABLE low pulse by task current";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]], recovery: enable_pulse(20us)) source "ENABLE low pulse by task current";
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    fault_recovery drv: enable_pulse(20us) source "ENABLE low pulse by task current";
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -6894,7 +7064,7 @@ slug = "ocp_window"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:12"
+at = "src/board.cup:9:10"
 message_contains = ["br", "rds_on", "v_ds_trip"]
 witness = { bridge = "br" }
 [accept]
@@ -6913,30 +7083,32 @@ regset_drv = { writer = "quartzite:t.current", vds_lvl = "0.45V" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -6952,7 +7124,7 @@ slug = "edge_input_unfiltered"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["enc_a"]
 witness = { net = "enc_a" }
 [accept]
@@ -6975,15 +7147,16 @@ version = "0.5"
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net enc_a: analog { enc.a, mcu.pa0 }  // no filter, 2MHz signal
 }
 ```
@@ -6991,15 +7164,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     net enc_a: analog { enc.a, r_f.p1 }
     net enc_a_f: analog { r_f.p2, c_f.p1, mcu.pa0 }
 }
@@ -7018,7 +7192,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50601"]
 [[refuse]]
-at = "src/board.cup:12:15"
+at = "src/board.cup:13:15"
 message_contains = ["tvs", "load_dump_5b"]
 witness = { event = "load_dump_5b", part = "tvs" }
 [accept]
@@ -7028,18 +7202,19 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "events listed in supply_event"), supply_event from std.tables.dc24@snoaa13 [load_dump_5b] }
     part tvs: fx_tvs_small;
-    ground gnd { vin.gnd, tvs.a }
+    ref gnd: ground { vin.gnd, tvs.a }
     rail vin_raw from vin.vin { tvs.k }
 }
 ```
@@ -7047,18 +7222,19 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { v_oc: 18Vdc..=30Vdc, i: 0A..=10A, transient: none(because: "events listed in supply_event"), supply_event from std.tables.dc24@snoaa13 [load_dump_5b] }
     part tvs: fx_tvs_ld;
-    ground gnd { vin.gnd, tvs.a }
+    ref gnd: ground { vin.gnd, tvs.a }
     rail vin_raw from vin.vin { tvs.k }
 }
 ```
@@ -7075,7 +7251,7 @@ slug = "reverse_polarity"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["reverse", "vin"]
 witness = { event = "reverse", port = "vin" }
 [accept]
@@ -7085,15 +7261,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from std.tables.dc24@snoaa13 [reverse, load_dump_5b] }
 }
 ```
@@ -7101,15 +7278,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from std.tables.dc24@snoaa13 [reverse, load_dump_5b] }
     part q_rev: fet_40v_2m5;  // reverse-blocking FET in the vin path
 }
@@ -7127,7 +7305,7 @@ slug = "uvlo_window"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:75"
+at = "src/board.cup:12:75"
 message_contains = ["pulse_4_crank", "uvlo"]
 witness = { event = "pulse_4_crank" }
 [accept]
@@ -7137,15 +7315,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from std.tables.auto12v@snoaa13 [pulse_4_crank] }
 }
 ```
@@ -7153,15 +7332,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from std.tables.auto12v@snoaa13 [pulse_4_crank] }
     power_mode cranking;
 }
@@ -7179,7 +7359,7 @@ slug = "supply_event_unsourced"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["vin", "source"]
 witness = { port = "vin" }
 [accept]
@@ -7189,15 +7369,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from tables.fx_events [load_dump_58v_unsourced] }
 }
 ```
@@ -7205,15 +7386,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { supply_event from tables.fx_events [load_dump_58v] }
 }
 ```
@@ -7240,15 +7422,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7261,15 +7444,16 @@ let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break:
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7291,7 +7475,7 @@ slug = "panic_path_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:5"
+at = "src/board.cup:11:5"
 message_contains = ["cuprite:t.hard_fault"]
 witness = { row = "cuprite:t.hard_fault" }
 [accept]
@@ -7310,30 +7494,32 @@ proofs = [{ id = "quartzite:t.current.proof.panic_path.hard_fault", proves = "cu
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7349,7 +7535,7 @@ slug = "heartbeat_row_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:5"
+at = "src/board.cup:16:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]
@@ -7370,19 +7556,20 @@ refuse/src/board.cup:
 use galena:foc.interface as fpga_if;
 
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
-    ground gnd { r_hb.p2 }
+    ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }   // fpga_if.hb is the foc module's role heartbeat port; r_hb pulls it low
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by galena:foc;
 }
 ```
 
@@ -7391,19 +7578,20 @@ accept/src/board.cup:
 use galena:foc.interface as fpga_if;
 
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
-    ground gnd { r_hb.p2 }
+    ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by galena:foc;
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
 ```
@@ -7420,7 +7608,7 @@ slug = "heartbeat_net_unbound"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:17:5"
+at = "src/board.cup:18:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]
@@ -7441,18 +7629,19 @@ refuse/src/board.cup:
 use galena:foc.interface as fpga_if;
 
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by galena:foc;
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
-    ground gnd { r_hb.p2 }
+    ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga.b0_2, r_hb.p1 }
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
@@ -7463,18 +7652,19 @@ accept/src/board.cup:
 use galena:foc.interface as fpga_if;
 
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by galena:foc;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by galena:foc;
     part fpga: fx_fpga;
     part r_hb: generic.resistor { r: 10kohm +/- 1%, size: 0402 }
-    ground gnd { r_hb.p2 }
+    ref gnd: ground { r_hb.p2 }
     net hb: push_pull { mcu.pb1 as gpio.out, fpga_if.hb, fpga.b0_1, r_hb.p1 }
     require heartbeat: beats(board.hb, interval: <= 2.1ms, hold_off: >= 20ms) source "two d_hb plus jitter" proved_by quartzite:t.root;
 }
@@ -7492,7 +7682,7 @@ slug = "mixed_commit_owner_unsupported"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:5"
+at = "src/board.cup:11:5"
 message_contains = ["hard_fault", "br", "v0"]
 witness = { board = "t" }
 [accept]
@@ -7502,30 +7692,32 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault(br): bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault br: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7541,7 +7733,7 @@ slug = "hard_fault_row_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:5"
+at = "src/board.cup:9:5"
 message_contains = ["br", "hard_fault"]
 witness = { board = "t", bridge = "br" }
 [accept]
@@ -7551,13 +7743,14 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
 }
 ```
@@ -7565,15 +7758,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7589,7 +7783,7 @@ slug = "ocp_deglitch_slow"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:12"
+at = "src/board.cup:9:10"
 message_contains = ["br", "t_sc_withstand"]
 witness = { bridge = "br" }
 [accept]
@@ -7608,30 +7802,32 @@ regset_drv = { writer = "quartzite:t.current", vds_lvl = "0.45V" }
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
 }
 ```
 
@@ -7647,7 +7843,7 @@ slug = "brownout_drive_not_off"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:9"
+at = "src/board.cup:14:9"
 message_contains = ["pulse_4_crank", "inha", "off"]
 witness = { port = "vin", event = "pulse_4_crank", net = "inha" }
 [accept]
@@ -7657,15 +7853,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { transient: none(because: "events listed in supply_event"), supply_event from std.tables.auto12v@snoaa13 [pulse_4_crank] }
     power_mode cranking;
     net inha: push_pull { mcu.pa8, drv.inha }
@@ -7675,20 +7872,21 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     port vin: Power.dc.in { transient: none(because: "events listed in supply_event"), supply_event from std.tables.auto12v@snoaa13 [pulse_4_crank] }
     power_mode cranking;
     part r_inha: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }
     net inha: push_pull { mcu.pa8, drv.inha, r_inha.p1 }
-    ground gnd { r_inha.p2 }
+    ref gnd: ground { r_inha.p2 }
     testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
@@ -7705,7 +7903,7 @@ slug = "plant_restates_foreign"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:100"
+at = "src/board.cup:12:100"
 message_contains = ["j_rotor", "hematite:arm.rotor.dynamics"]
 witness = { field = "inertia" }
 [accept]
@@ -7715,32 +7913,34 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    plant p: Plant<s> side plant { compose rotor = hematite:arm.rotor.dynamics#fit=2; electrical { j_rotor = 3.1e-5[kg*m^2]; } valid { v_bus in 9V..=30V } }
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { compose rotor = hematite:arm.rotor.dynamics#fit=2; electrical { j_rotor = 3.1e-5[kg*m^2]; } valid: { v_bus: 9V..=30V } }
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    plant p: Plant<s> side plant { compose rotor = hematite:arm.rotor.dynamics#fit=2; valid { v_bus in 9V..=30V } }
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { compose rotor = hematite:arm.rotor.dynamics#fit=2; valid: { v_bus: 9V..=30V } }
 }
 ```
 
@@ -7756,7 +7956,7 @@ slug = "plant_valid_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["p", "valid"]
 witness = { plant = "p" }
 [accept]
@@ -7766,15 +7966,16 @@ allow = ["C50101", "C50402", "C52601", "C53722", "C53808"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv } }
 }
 ```
@@ -7782,22 +7983,23 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
-    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv } valid { v_bus in 9V..=30V } }
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
+    plant p: Plant<s> side plant { electrical { bridge = br(averaged); driver = drv } valid: { v_bus: 9V..=30V } }
 }
 ```
 
 ### C53904 thermal_intent_refuted (fluorite)
 
-Rule: fluorite refutes a `temp_assumed` row when the part's reference node exceeds `limit.hi` at a witness corner of some state (fluorite 3.1), and a `drive_limit` row when the pump's shaft power exceeds `limit.hi` there (fluorite 3.4).
+Rule: fluorite refutes a `part_temp` row when the part's reference node exceeds `limit.hi` at a witness corner of some state (fluorite 3.1), and a `drive_limit` row when the pump's shaft power exceeds `limit.hi` there (fluorite 3.4).
 
 ```toml
 # case: conformance/fluorite/C53904_thermal_intent_refuted/
@@ -7808,26 +8010,26 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/cool.flu:5:9"
-message_contains = ["cuprite:t.temp_assumed.q[0]", "drive"]
-witness = { row = "cuprite:t.temp_assumed.q[0]", state = "drive" }
+message_contains = ["cuprite:t.part_temp.q[0]", "drive"]
+witness = { row = "cuprite:t.part_temp.q[0]", state = "drive" }
 [accept]
 allow = []
 ```
 
 refuse/carries/carries.toml:
 ```toml
-temp_assumed_q = { rows = ["q[0]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=60degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=60degC", ref = "pad" }
 ```
 accept/carries/carries.toml:
 ```toml
-temp_assumed_q = { rows = ["q[0]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=60degC", ref = "pad" }
+part_temp_q = { rows = ["q[0]"], limit = "100degC", heat = { drive = "0W..=2.5W", brake = "0W..=2.5W", coast = "0W..=0.05W", fault_safe = "0W" }, ambient = "-20degC..=60degC", ref = "pad" }
 ```
 
 refuse/src/cool.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 system cool_t {
-    boundary { temp_amb: -20degC..=60degC source "spec", states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }] }
+    boundary { temp_amb: -20degC..=60degC source "spec", states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }] }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
         sink: boundary.temp_amb;
@@ -7841,9 +8043,9 @@ system cool_t {
 
 accept/src/cool.flu:
 ```fluorite
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 system cool_t {
-    boundary { temp_amb: -20degC..=60degC source "spec", states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }] }
+    boundary { temp_amb: -20degC..=60degC source "spec", states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.coast }, safe: { case: ta.fault_safe }] }
     demand keep_cool: Demand over boundary.states {
         cool: ta[q] at tab;
         sink: boundary.temp_amb;
@@ -7867,9 +8069,9 @@ slug = "thermal_intent_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:5"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+at = "src/board.cup:13:5"
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]
 ```
@@ -7881,47 +8083,49 @@ facet_drv8323rs = { thermal = { t_j_max = "150degC" }, dissipation = { drive = "
 ```
 accept/carries/carries.toml:
 ```toml
-proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.temp_assumed.drv", proves = "cuprite:t.temp_assumed.drv", outcome = "proved" }]
+proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.part_temp.drv", proves = "cuprite:t.part_temp.drv", outcome = "proved" }]
 facet_drv8323rs = { thermal = { t_j_max = "150degC" }, dissipation = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" } }
 ```
 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current;
-    temp_assumed drv: 105degC ref .pad source "pad limit";
+    require part_temp drv: <= 105degC ref .pad source "pad limit";
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current;
-    temp_assumed drv: 105degC ref .pad source "pad limit";
+    require part_temp drv: <= 105degC ref .pad source "pad limit";
 }
 ```
 
 ### C53906 thermal_row_inputs_missing (cuprite)
 
-Rule: A `temp_assumed` row needs a derivable heat for every power mode, and `ref .junction` needs the facet `thermal.theta_jp`.
+Rule: A `part_temp` row needs a derivable heat for every power mode, and `ref .junction` needs the facet `thermal.theta_jp`.
 
 ```toml
 # case: conformance/cuprite/C53906_thermal_row_inputs_missing/
@@ -7931,7 +8135,7 @@ slug = "thermal_row_inputs_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:35"
+at = "src/board.cup:13:43"
 message_contains = ["drv", "theta_jp"]
 witness = { part = "drv", missing = "thermal.theta_jp" }
 [accept]
@@ -7944,41 +8148,43 @@ facet_drv8323rs = { thermal = { t_j_max = "150degC" }, dissipation = { drive = "
 ```
 accept/carries/carries.toml:
 ```toml
-proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.temp_assumed.drv", proves = "cuprite:t.temp_assumed.drv", outcome = "proved" }]
+proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.part_temp.drv", proves = "cuprite:t.part_temp.drv", outcome = "proved" }]
 facet_drv8323rs = { thermal = { t_j_max = "150degC" }, dissipation = { drive = "0W..=0.6W", brake = "0W..=0.5W", coast = "0W..=0.1W", fault_safe = "0W..=0.1W" } }
 ```
 
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current;
-    temp_assumed drv: 105degC ref .junction source "die limit";
+    require part_temp drv: <= 105degC ref .junction source "die limit";
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-    ambient { temp: -20degC..=60degC source "case fixture" }
+    boundary { temp_amb: -20degC..=60degC source "case fixture" }
     derating: none;
+    layout: none source "case fixture";
     part mcu: stm32g4;
     part drv: drv8323rs;
     part q[6]: fet_40v_2m5;
     part rs[3]: generic.resistor { r: 5mohm +/- 1%, size: 2512 }
-    bridge br: half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
+    inst br = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]]);
     power_mode drive(f_pwm: 20kHz, align: .center) brake coast fault_safe;
-    require hard_fault: bridge_off within 8ms source "SOA" proved_by quartzite:t.current;
+    require hard_fault: off(br) within 8ms source "SOA" proved_by quartzite:t.current;
     require phase_limit: i_phase(br) <= 30A source "case fixture" proved_by quartzite:t.current;
-    temp_assumed drv: 105degC ref .pad source "pad limit";
+    require part_temp drv: <= 105degC ref .pad source "pad limit";
 }
 ```
 
@@ -7998,7 +8204,7 @@ slug = "port_pin_map"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:29"
+at = "src/board.cup:10:29"
 message_contains = ["usb", "position_bound", "j1.a4b9"]
 witness = { port = "usb", what = "position_bound", position = "j1.a4b9" }
 [accept]
@@ -8008,13 +8214,14 @@ allow = ["C50101", "C53101"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load5;
   connector j1: fx_usbc16 { side: .top }
   port usb: Usb.C.sink on j1 { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture"), pins { vbus: a4b9, gnd: a1b12, cc1: a5, cc2: b5 } }
-  ground gnd { usb.gnd, ld.gnd }
+  ref gnd: ground { usb.gnd, ld.gnd }
   rail vbus from usb.vbus { j1.a4b9, ld.vdd }
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -8024,15 +8231,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part ld: fx_load5;
   connector j1: fx_usbc16 { side: .top }
   port usb: Usb.C.sink on j1 { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture"), pins { vbus: [a4b9, b4a9], gnd: [a1b12, b1a12, shell], cc1: a5, cc2: b5 } }
-  ground gnd { usb.gnd, ld.gnd }
+  ref gnd: ground { usb.gnd, ld.gnd }
   rail vbus from usb.vbus { ld.vdd }
-  no_connect { j1.a6, j1.a7, j1.a8, j1.b6, j1.b7, j1.b8 }
+  unused { j1.a6, j1.a7, j1.a8, j1.b6, j1.b7, j1.b8 }: nc;
   testpoint tp_vbus: Probe { net: vbus, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
@@ -8060,8 +8268,9 @@ allow = ["C50101"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
   todo;
@@ -8091,8 +8300,9 @@ system s rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: "bench supply, case fixture"), pins { txd: 1, rxd: 2, gnd: 3 } }
   todo;
@@ -8131,7 +8341,7 @@ slug = "net_type_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:7"
+at = "src/board.cup:10:7"
 message_contains = ["rx_in", "open_drain", "push_pull"]
 witness = { net = "rx_in", type = "open_drain" }
 [accept]
@@ -8141,8 +8351,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_out;
   part c: fx_in;
@@ -8155,8 +8366,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_out;
   part c: fx_in;
@@ -8179,7 +8391,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50302"]
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["btn", "sw1", "open"]
 witness = { net = "btn", case = "switch.sw1.open" }
 [accept]
@@ -8189,13 +8401,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_pu;
   part sw1: fx_sw2;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, sw1.p2 }
+  ref gnd: ground { j1.gnd, sw1.p2 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -8206,13 +8419,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_pu;
   part sw1: fx_sw2;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, sw1.p2 }
+  ref gnd: ground { j1.gnd, sw1.p2 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   part r_pu: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   rail v3v3 from j1.vin { u2.vdd, r_pu.p1 }
@@ -8234,7 +8448,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50201"]
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["btn", "pull path"]
 witness = { net = "btn", n = "0" }
 [accept]
@@ -8244,13 +8458,14 @@ allow = ["C50201"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_pu;
   part sw1: fx_sw2;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, sw1.p2 }
+  ref gnd: ground { j1.gnd, sw1.p2 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -8261,13 +8476,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_pu;
   part sw1: fx_sw2;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, sw1.p2 }
+  ref gnd: ground { j1.gnd, sw1.p2 }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -8287,7 +8503,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:17:8"
+at = "src/board.cup:18:8"
 message_contains = ["v5", "d2.k"]
 witness = { rail = "v5", n = "2" }
 [accept]
@@ -8297,15 +8513,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode;
   part d2: fx_diode;
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
   rail va from j1.vin { d1.a }
   rail vb from j2.vin { d2.a }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8319,15 +8536,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode;
   part d2: fx_diode;
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
   rail va from j1.vin { d1.a }
   rail vb from j2.vin { d2.a }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8350,7 +8568,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:18:8"
+at = "src/board.cup:19:8"
 message_contains = ["v5", "or_entry_not_diode", "u2.out"]
 witness = { rail = "v5", note = "or_entry_not_diode" }
 [accept]
@@ -8360,8 +8578,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode;
   part d2: fx_diode;
@@ -8369,7 +8588,7 @@ board t rev a {
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
   rail va from j1.vin { d1.a }
   rail vb from j2.vin { u2.in }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8377,15 +8596,16 @@ board t rev a {
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v5 from [u2.out, d1.k] { u1.vdd }
-  no_connect { d2.a, d2.k }
+  unused { d2.a, d2.k }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode;
   part d2: fx_diode;
@@ -8393,7 +8613,7 @@ board t rev a {
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd, u2.gnd }
   rail va from j1.vin { d1.a }
   rail vb from j2.vin { u2.in }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8408,7 +8628,7 @@ board t rev a {
 
 ### C53117 boot_incomplete (cuprite)
 
-Rule: `boot` fields (7.3, decision N14-C66): `mode`, `debug` and `reset` are all required; a part with no boot pin and no boot option word writes `mode: fixed(.flash)`, and an AVR programs over `.isp`.
+Rule: `boot` fields (7.3, decision N14-C66): `mode`, `debug` and `reset` are all required; a part with no boot pin and no boot option word writes `mode: fixed -> .flash`, and an AVR programs over `.isp`.
 
 ```toml
 # case: conformance/cuprite/C53117_boot_incomplete/
@@ -8418,7 +8638,7 @@ slug = "boot_incomplete"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:18:3"
+at = "src/board.cup:19:3"
 message_contains = ["boot", "field_missing", "mode"]
 witness = { what = "field_missing", field = "mode" }
 [accept]
@@ -8428,46 +8648,48 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_avr;
   part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   part c: fx_rx;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u3.gnd, c.gnd }
+  ref gnd: ground { j1.gnd, u3.gnd, c.gnd }
   rail v5 from j1.vin { u3.vcc, r_rst.p1 }
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net nrst: open_drain { u3.pb3, r_rst.p2 }
   net rx: push_pull { u3.pa5 as usart1.rx, d.o }
   net tx: push_pull { u3.pa6 as usart1.tx, c.i }
-  no_connect { u3.pa4 }
-  boot { reset: u3.pb3 }
+  unused { u3.pa4 }: nc;
+  boot u3 { reset: u3.pb3 }
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_avr;
   part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   part c: fx_rx;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u3.gnd, c.gnd }
+  ref gnd: ground { j1.gnd, u3.gnd, c.gnd }
   rail v5 from j1.vin { u3.vcc, r_rst.p1 }
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net nrst: open_drain { u3.pb3, r_rst.p2 }
   net rx: push_pull { u3.pa5 as usart1.rx, d.o }
   net tx: push_pull { u3.pa6 as usart1.tx, c.i }
-  no_connect { u3.pa4 }
-  boot { mode: fixed(.flash), debug: .isp on { u3.pa4, u3.pa5, u3.pa6 }, reset: u3.pb3 }
+  unused { u3.pa4 }: nc;
+  boot u3 { mode: fixed -> .flash, debug: isp, reset: u3.pb3 }
 }
 ```
 
@@ -8483,7 +8705,7 @@ slug = "addr_unstrapped"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u3", "a0"]
 witness = { part = "u3", pin = "u3.a0" }
 [accept]
@@ -8493,15 +8715,16 @@ allow = ["C50101"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_i2c_t2;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  no_connect { u3.sda, u3.scl }
-  ground gnd { j1.gnd }
+  unused { u3.sda, u3.scl }: nc;
+  ref gnd: ground { j1.gnd }
   net a0: push_pull { d.o, u3.a0 }
 }
 ```
@@ -8509,16 +8732,17 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u3: fx_i2c_t2;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  no_connect { u3.sda, u3.scl }
-  ground gnd { j1.gnd, u3.a0 }
-  no_connect { d.o }
+  unused { u3.sda, u3.scl }: nc;
+  ref gnd: ground { j1.gnd, u3.a0 }
+  unused { d.o }: nc;
 }
 ```
 
@@ -8534,7 +8758,7 @@ slug = "untyped_value"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:70"
+at = "src/board.cup:6:70"
 message_contains = ["dielectric", ".x9z"]
 witness = { text = ".x9z" }
 [accept]
@@ -8544,23 +8768,25 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c1: generic.capacitor { c: 100nF +/- 10%, v: 16V, dielectric: .x9z, size: 0402 }
-  no_connect { c1.p1, c1.p2 }
+  unused { c1.p1, c1.p2 }: nc;
 }
 ```
 
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c1: generic.capacitor { c: 100nF +/- 10%, v: 16V, dielectric: .x5r, size: 0402 }
   part c2: generic.capacitor { c: 10uF +/- 10%, v: 50V, dielectric: .x7r, size: 1812 } source "BOM r3"
-  no_connect { c1.p1, c1.p2, c2.p1, c2.p2 }
+  unused { c1.p1, c1.p2, c2.p1, c2.p2 }: nc;
 }
 ```
 
@@ -8576,7 +8802,7 @@ slug = "current_rating"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "run", "rating"]
 witness = { element = "u1.out", mode = "run" }
 [accept]
@@ -8586,13 +8812,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port out3v3: Power.dc.out { i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, out3v3.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, out3v3.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { out3v3.vin }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -8604,13 +8831,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port out3v3: Power.dc.out { i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, out3v3.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, out3v3.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { out3v3.vin }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -8631,7 +8859,7 @@ slug = "rail_unprobed"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:8"
+at = "src/board.cup:10:8"
 message_contains = ["v3v3", "testpoint"]
 witness = { rail = "v3v3" }
 [accept]
@@ -8641,12 +8869,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
 }
@@ -8655,16 +8884,17 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_load;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   connector j3: fx_hdr3 { side: .top }
   rail v3v3 from j1.vin { u2.vdd, j3.2 }
-  no_connect { j3.1, j3.3 }
+  unused { j3.1, j3.3 }: nc;
 }
 ```
 
@@ -8680,7 +8910,7 @@ slug = "driver_contention"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:45"
+at = "src/board.cup:15:50"
 message_contains = ["fpga_if.led0", "gnd"]
 witness = { a = "fpga_if.led0", rail = "gnd" }
 [accept]
@@ -8692,8 +8922,9 @@ refuse/src/board.cup:
 use galena:top.interface as fpga_if;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in18;
@@ -8701,9 +8932,9 @@ board t rev a {
   rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  no_connect { fpga.b0_2 }
-  ground gnd { j1.gnd, fpga.gnd, fpga.b0_1, fpga_if.led0 }
-  no_connect { a.i }
+  unused { fpga.b0_2 }: nc;
+  ref gnd: ground { j1.gnd, fpga.gnd, fpga.b0_1, fpga_if.led0 }
+  unused { a.i }: nc;
 }
 ```
 
@@ -8717,8 +8948,9 @@ accept/src/board.cup:
 use galena:top.interface as fpga_if;
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in18;
@@ -8726,8 +8958,8 @@ board t rev a {
   rail v1v8 from j1.vin { fpga.vccio0_a, fpga.vccio0_b }
   testpoint tp_1v8: Probe { net: v1v8, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  no_connect { fpga.b0_2 }
-  ground gnd { j1.gnd, fpga.gnd }
+  unused { fpga.b0_2 }: nc;
+  ref gnd: ground { j1.gnd, fpga.gnd }
   net led: push_pull { fpga_if.led0, fpga.b0_1, a.i }
 }
 ```
@@ -8749,7 +8981,7 @@ slug = "regulator_envelope"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "dropout"]
 witness = { part = "u1", note = "dropout" }
 [accept]
@@ -8759,14 +8991,15 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_ldo_env;
   part ld: fx_load;
   part c_o: generic.capacitor { c: 4.7uF +/- 10%, v: 10V, dielectric: .x5r, esr: 5mohm..=50mohm, size: 0805 } source "case fixture"
   port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
+  ref gnd: ground { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { ld.vdd, c_o.p1 }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -8778,14 +9011,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_ldo_env;
   part ld: fx_load;
   part c_o: generic.capacitor { c: 4.7uF +/- 10%, v: 10V, dielectric: .x5r, esr: 5mohm..=50mohm, size: 0805 } source "case fixture"
   port j1: Power.dc.in { v_oc: 3.7Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
+  ref gnd: ground { j1.gnd, u1.gnd, ld.gnd, c_o.p2 }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { ld.vdd, c_o.p1 }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -8806,7 +9040,7 @@ slug = "undriven_input"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["heater_en", "firmware_absent"]
 witness = { net = "heater_en", case = "firmware_absent" }
 [accept]
@@ -8816,13 +9050,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u5: fx_sr;
   part l: fx_in;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u5.gnd }
+  ref gnd: ground { j1.gnd, u5.gnd }
   rail v3v3 from j1.vin { u5.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -8833,13 +9068,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u5: fx_sr_rst;
   part l: fx_in;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u5.gnd }
+  ref gnd: ground { j1.gnd, u5.gnd }
   rail v3v3 from j1.vin { u5.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -8863,7 +9099,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:8"
+at = "src/board.cup:14:8"
 message_contains = ["v5", "from_not_source", "l1.p2"]
 witness = { rail = "v5", note = "from_not_source" }
 [accept]
@@ -8873,15 +9109,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_buck_async;
   part d1: fx_diode;
   part l1: generic.inductor { l: 22uH +/- 20%, i_sat: >= 1.5A, dcr: <= 100mohm, size: 1210 } source "case fixture"
   part ld: fx_load5;
   port j1: Power.dc.in { v_oc: 11Vdc..=13Vdc, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, ld.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, ld.gnd }
   rail v12 from j1.vin { u1.in, d1.a }
   net sw: analog { u1.sw, d1.k, l1.p1 }
   rail v5 from l1.p2 { u1.fb, ld.vdd }
@@ -8894,15 +9131,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_buck_async;
   part d1: fx_diode;
   part l1: generic.inductor { l: 22uH +/- 20%, i_sat: >= 1.5A, dcr: <= 100mohm, size: 1210 } source "case fixture"
   part ld: fx_load5;
   port j1: Power.dc.in { v_oc: 11Vdc..=13Vdc, i: 0A..=1A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, ld.gnd, d1.a }
+  ref gnd: ground { j1.gnd, u1.gnd, ld.gnd, d1.a }
   rail v12 from j1.vin { u1.in }
   net sw: analog { u1.sw, d1.k, l1.p1 }
   rail v5 from l1.p2 { u1.fb, ld.vdd }
@@ -8924,7 +9162,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:16:8"
+at = "src/board.cup:17:8"
 message_contains = ["v5", "d1.k"]
 witness = { rail = "v5", n = "2" }
 [accept]
@@ -8934,14 +9172,15 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode_cc;
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
   rail va from j1.vin { d1.a1 }
   rail vb from j2.vin { d1.a2 }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8955,14 +9194,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_diode_cc;
   part u1: fx_load5;
   port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
   rail va from j1.vin { d1.a1 }
   rail vb from j2.vin { d1.a2 }
   testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
@@ -8985,7 +9225,7 @@ slug = "net_type_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:10:7"
+at = "src/board.cup:11:7"
 message_contains = ["rx_in", "open_drain", "push_pull"]
 witness = { net = "rx_in", type = "open_drain" }
 [accept]
@@ -8995,13 +9235,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_out;
   part c: fx_in;
   part rn1: fx_rn4;
-  no_connect { rn1.p2, rn1.p3, rn1.p4, rn1.p5, rn1.p6, rn1.p7 }
+  unused { rn1.p2, rn1.p3, rn1.p4, rn1.p5, rn1.p6, rn1.p7 }: nc;
   net tx: push_pull { d.o, rn1.p1 }
   net rx_in: open_drain { rn1.p8, c.i }
 }
@@ -9010,13 +9251,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d: fx_out;
   part c: fx_in;
   part rn1: fx_rn4;
-  no_connect { rn1.p2, rn1.p3, rn1.p4, rn1.p5, rn1.p6, rn1.p7 }
+  unused { rn1.p2, rn1.p3, rn1.p4, rn1.p5, rn1.p6, rn1.p7 }: nc;
   net tx: push_pull { d.o, rn1.p1 }
   net rx_in: push_pull { rn1.p8, c.i }
 }
@@ -9034,7 +9276,7 @@ slug = "net_type_mismatch"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:19:7"
+at = "src/board.cup:20:7"
 message_contains = ["din_hv", "push_pull", "open_drain"]
 witness = { net = "din_hv", type = "push_pull" }
 [accept]
@@ -9044,8 +9286,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_out18;
   part q1: fx_nfet_ls;
@@ -9054,7 +9297,7 @@ board t rev a {
   part r2: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd }
   rail v1v8 from j1.vin { q1.g, r1.p1 }
   rail v3v3 from j2.vin { r2.p1 }
   testpoint tp_18: Probe { net: v1v8, class: .pogo, side: .bottom }
@@ -9068,8 +9311,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_out18;
   part q1: fx_nfet_ls;
@@ -9078,7 +9322,7 @@ board t rev a {
   part r2: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd }
   rail v1v8 from j1.vin { q1.g, r1.p1 }
   rail v3v3 from j2.vin { r2.p1 }
   testpoint tp_18: Probe { net: v1v8, class: .pogo, side: .bottom }
@@ -9102,7 +9346,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50201"]
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["lin_rx", "pull path"]
 witness = { net = "lin_rx", n = "0" }
 [accept]
@@ -9112,13 +9356,14 @@ allow = ["C50201"]
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_uart;
   part u3: fx_od;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -9129,13 +9374,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_uart;
   part u3: fx_od;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
@@ -9145,7 +9391,7 @@ board t rev a {
 
 ### C50101 unconnected_pin, required port role left open (cuprite)
 
-Rule: E1 (7.6, decision N14-C82): every required role of a board port is a member or `no_connect`; a self-powered `Usb.device` that never senses VBUS writes `no_connect { usb.vbus }`.
+Rule: E1 (7.6, decision N14-C82): every required role of a board port is a member or `no_connect`; a self-powered `Usb.device` that never senses VBUS writes `unused { usb.vbus }: nc;`.
 
 ```toml
 # case: conformance/cuprite/C50101_unconnected_pin__port_role/
@@ -9155,7 +9401,7 @@ slug = "unconnected_pin"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:7:8"
+at = "src/board.cup:8:8"
 message_contains = ["usb.vbus", "connected to nothing"]
 witness = { pin = "vbus", port = "usb" }
 [accept]
@@ -9165,13 +9411,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx1: fx_rx;
   part rx2: fx_rx;
   port usb: Usb.device { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench host, case fixture") }
-  ground gnd { usb.gnd, rx1.gnd, rx2.gnd }
+  ref gnd: ground { usb.gnd, rx1.gnd, rx2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net usb_dp: analog { usb.dp, rx1.i }
   net usb_dn: analog { usb.dn, rx2.i }
@@ -9181,17 +9428,18 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part rx1: fx_rx;
   part rx2: fx_rx;
   port usb: Usb.device { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=100mA, transient: none(because: "bench host, case fixture") }
-  ground gnd { usb.gnd, rx1.gnd, rx2.gnd }
+  ref gnd: ground { usb.gnd, rx1.gnd, rx2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net usb_dp: analog { usb.dp, rx1.i }
   net usb_dn: analog { usb.dn, rx2.i }
-  no_connect { usb.vbus }
+  unused { usb.vbus }: nc;
 }
 ```
 
@@ -9207,7 +9455,7 @@ slug = "current_rating"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:8"
+at = "src/board.cup:13:8"
 message_contains = ["u1", "run", "rating"]
 witness = { element = "u1.out", mode = "run" }
 [accept]
@@ -9224,13 +9472,14 @@ proto Tap {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port tap: Tap.supply { i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, tap.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, tap.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { tap.vout }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -9249,13 +9498,14 @@ proto Tap {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg150;
   port j1: Power.dc.in { v_oc: 3.6Vdc..=4.2Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port tap: Tap.supply { i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, tap.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, tap.gnd }
   rail vbat from j1.vin { u1.in }
   rail v3v3 from u1.out { tap.vout }
   testpoint tp_vbat: Probe { net: vbat, class: .pogo, side: .bottom }
@@ -9294,8 +9544,9 @@ proto Link {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port link: Link.node on fx_hdr3.receptacle(3) { transient: none(because: "bench harness, case fixture"), pins { tx: 1, rx: 2, gnd: 3 } }
   todo;
@@ -9330,8 +9581,9 @@ proto Link {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   port link: Link.node on fx_hdr3.receptacle(3) { transient: none(because: "bench harness, case fixture"), pins { tx: 1, rx: 2, gnd: 3 } }
   todo;
@@ -9367,7 +9619,7 @@ slug = "unconnected_pin"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:8"
+at = "src/board.cup:13:8"
 message_contains = ["ch.din.sig", "connected to nothing"]
 witness = { pin = "sig", port = "ch.din" }
 [accept]
@@ -9383,12 +9635,13 @@ module chan() {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_out;
   inst ch = chan();
-  no_connect { u1.o }
+  unused { u1.o }: nc;
 }
 ```
 
@@ -9401,8 +9654,9 @@ module chan() {
 }
 
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_out;
   inst ch = chan();
@@ -9422,7 +9676,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u2.vdd", "operating", "run"]
 witness = { pin = "u2.vdd", limit = "operating" }
 [accept]
@@ -9432,13 +9686,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_pfet_std;
   part u2: fx_load5_1a;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0A..=2A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.g, u2.gnd }
+  ref gnd: ground { j1.gnd, q1.g, u2.gnd }
   rail v5 from j1.vin { q1.s }
   rail v5_sw from q1.d { u2.vdd }
   testpoint tp_v5: Probe { net: v5, class: .pogo, side: .bottom }
@@ -9450,13 +9705,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_pfet_ll;
   part u2: fx_load5_1a;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0A..=2A, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.g, u2.gnd }
+  ref gnd: ground { j1.gnd, q1.g, u2.gnd }
   rail v5 from j1.vin { q1.s }
   rail v5_sw from q1.d { u2.vdd }
   testpoint tp_v5: Probe { net: v5, class: .pogo, side: .bottom }
@@ -9477,7 +9733,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["q1", "vgs", "abs_max"]
 witness = { part = "q1", row = "vgs", limit = "abs_max" }
 [accept]
@@ -9487,13 +9743,14 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_pfet_g20;
   part u2: fx_load24;
   port j1: Power.dc.in { v_oc: 22Vdc..=26Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.g, u2.gnd }
+  ref gnd: ground { j1.gnd, q1.g, u2.gnd }
   rail v24 from j1.vin { q1.s }
   rail v24_sw from q1.d { u2.vdd }
   testpoint tp_v24: Probe { net: v24, class: .pogo, side: .bottom }
@@ -9505,13 +9762,14 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_pfet_g30;
   part u2: fx_load24;
   port j1: Power.dc.in { v_oc: 22Vdc..=26Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.g, u2.gnd }
+  ref gnd: ground { j1.gnd, q1.g, u2.gnd }
   rail v24 from j1.vin { q1.s }
   rail v24_sw from q1.d { u2.vdd }
   testpoint tp_v24: Probe { net: v24, class: .pogo, side: .bottom }
@@ -9532,7 +9790,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:28"
+at = "src/board.cup:9:28"
 message_contains = ["u1.vcore", "abs_max"]
 witness = { pin = "u1.vcore", limit = "abs_max" }
 [accept]
@@ -9542,12 +9800,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_core18;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd }
   rail vcore from j1.vin { u1.vcore }
   testpoint tp_core: Probe { net: vcore, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -9557,12 +9816,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_core18;
   port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd }
   rail vcore from j1.vin { u1.vcore }
   testpoint tp_core: Probe { net: vcore, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -9581,7 +9841,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["c1", "v", "abs_max"]
 witness = { part = "c1", row = "v", limit = "abs_max" }
 [accept]
@@ -9591,12 +9851,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c1: fx_cap_10u_6v3;
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, c1.p2 }
+  ref gnd: ground { j1.gnd, c1.p2 }
   rail v12 from j1.vin { c1.p1 }
   testpoint tp_v12: Probe { net: v12, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -9606,12 +9867,13 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part c1: fx_cap_10u_25v;
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, c1.p2 }
+  ref gnd: ground { j1.gnd, c1.p2 }
   rail v12 from j1.vin { c1.p1 }
   testpoint tp_v12: Probe { net: v12, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -9630,7 +9892,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["d1", "v_r"]
 witness = { part = "d1", row = "v_r", limit = "abs_max" }
 [accept]
@@ -9640,12 +9902,13 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_tvs_sa5;
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, d1.a }
+  ref gnd: ground { j1.gnd, d1.a }
   rail v12 from j1.vin { d1.k }
   testpoint tp_v12: Probe { net: v12, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
@@ -9655,33 +9918,34 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_tvs_sa15;
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, d1.a }
+  ref gnd: ground { j1.gnd, d1.a }
   rail v12 from j1.vin { d1.k }
   testpoint tp_v12: Probe { net: v12, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }
 ```
 
-### C50101 unconnected_pin, internal node split across nets (cuprite)
+### C50103 internal_node_split, internal node split across nets (cuprite)
 
-Rule: E1 (7.3 `internal_nodes`, decision N14-C89): the pins of one internal node of a package (the four drain pins of an SO-8 FET) are on one net; drain pin `d4` on `gnd` while `d1`..`d3` are on `sw` shorts the switch node to ground inside the part.
+Rule: E1 (7.3b `paths` `join` rows, which replace `internal_nodes`; decision N14-C89): the pins of one internal node of a package (the four drain pins of an SO-8 FET) are on one net; drain pin `d4` on `gnd` while `d1`..`d3` are on `sw` shorts the switch node to ground inside the part.
 
 ```toml
-# case: conformance/cuprite/C50101_unconnected_pin__internal_node/
+# case: conformance/cuprite/C50103_internal_node_split/
 schema = 1
-code = "C50101"
-slug = "unconnected_pin"
+code = "C50103"
+slug = "internal_node_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:45"
-message_contains = ["q1", "internal_node_split", "d4"]
-witness = { part = "q1", note = "internal_node_split" }
+at = "src/board.cup:10:50"
+message_contains = ["q1", "d4"]
+witness = { part = "q1" }
 [accept]
 allow = []
 ```
@@ -9689,14 +9953,15 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_nfet_so8;
   part u1: fx_out;
   part r_load: generic.resistor { r: 100ohm +/- 5%, size: 2512 } source "case fixture"
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.s1, q1.s2, q1.s3, q1.d4 }
+  ref gnd: ground { j1.gnd, q1.s1, q1.s2, q1.s3, q1.d4 }
   rail v12 from j1.vin { r_load.p1 }
   net sw: analog { r_load.p2, q1.d1, q1.d2, q1.d3 }
   net gate: push_pull { u1.o, q1.g }
@@ -9708,14 +9973,15 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_nfet_so8;
   part u1: fx_out;
   part r_load: generic.resistor { r: 100ohm +/- 5%, size: 2512 } source "case fixture"
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.s1, q1.s2, q1.s3 }
+  ref gnd: ground { j1.gnd, q1.s1, q1.s2, q1.s3 }
   rail v12 from j1.vin { r_load.p1 }
   net sw: analog { r_load.p2, q1.d1, q1.d2, q1.d3, q1.d4 }
   net gate: push_pull { u1.o, q1.g }
@@ -9736,7 +10002,7 @@ slug = "current_rating"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:5:8"
+at = "src/board.cup:6:8"
 message_contains = ["u1", "run", "rating"]
 witness = { element = "u1.out", mode = "run" }
 [accept]
@@ -9746,15 +10012,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg5_100;
   part u2: fx_reg33_lin;
   part u3: fx_load5;
   part u4: fx_load;
   port j1: Power.dc.in { v_oc: 9Vdc..=12Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd, u3.gnd, u4.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd, u3.gnd, u4.gnd }
   rail vin from j1.vin { u1.in }
   rail v5 from u1.out { u2.in, u3.vdd }
   rail v3v3 from u2.out { u4.vdd }
@@ -9768,15 +10035,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_reg5_200;
   part u2: fx_reg33_lin;
   part u3: fx_load5;
   part u4: fx_load;
   port j1: Power.dc.in { v_oc: 9Vdc..=12Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u1.gnd, u2.gnd, u3.gnd, u4.gnd }
+  ref gnd: ground { j1.gnd, u1.gnd, u2.gnd, u3.gnd, u4.gnd }
   rail vin from j1.vin { u1.in }
   rail v5 from u1.out { u2.in, u3.vdd }
   rail v3v3 from u2.out { u4.vdd }
@@ -9799,7 +10067,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:13:28"
+at = "src/board.cup:14:28"
 message_contains = ["u1.i", "abs_max"]
 witness = { pin = "u1.i", limit = "abs_max" }
 [accept]
@@ -9809,15 +10077,16 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_in_rail;
   part u3: fx_load;
   part r1: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
   rail va from j1.vin { u1.vdd }
   rail vb from j2.vin { r1.p1, u3.vdd }
   net sig: analog { r1.p2, u1.i }
@@ -9830,15 +10099,16 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_in_rail;
   part u3: fx_load;
   part r1: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd, u3.gnd }
   rail va from j1.vin { u1.vdd, r1.p1 }
   rail vb from j2.vin { u3.vdd }
   net sig: analog { r1.p2, u1.i }
@@ -9860,7 +10130,7 @@ slug = "driver_contention"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:30"
+at = "src/board.cup:10:30"
 message_contains = ["u1.out", "u2.out", "aout"]
 witness = { net = "aout", a = "u1.out", b = "u2.out" }
 [accept]
@@ -9870,8 +10140,9 @@ allow = []
 refuse/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_opamp_out;
   part u2: fx_opamp_out;
@@ -9884,8 +10155,9 @@ board t rev a {
 accept/src/board.cup:
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u1: fx_opamp_out;
   part u2: fx_opamp_out;

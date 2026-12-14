@@ -1,4 +1,4 @@
-### 12.5 Sharing a sensor
+# 12.5 Sharing a sensor
 
 One task owns the sensor and publishes its latest reading into a `shared`; it is an ordinary run line:
 

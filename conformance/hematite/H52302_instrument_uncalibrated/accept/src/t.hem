@@ -1,14 +1,14 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -22,5 +22,5 @@ assembly t {
     }
     check e1: edge(blk.rim) { require r_ok: r within 0.8mm..=1.2mm; }
     check insp: inspectable(e1.r_ok) { }
-    part rad_g: Instrument { measures: blk.rim.r, u: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 1102", expires: "2027-10-01" }
+    part rad_g: Instrument { measures: blk.rim.r, accuracy: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), expires: "2027-10-01" } source "cal cert 1102"
 }

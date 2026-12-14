@@ -1,1 +1,1 @@
-runtime { tick: board.cpu busy }
+runtime { tick: busy(board.cpu) }

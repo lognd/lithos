@@ -1,14 +1,14 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -26,6 +26,6 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk];
+    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }

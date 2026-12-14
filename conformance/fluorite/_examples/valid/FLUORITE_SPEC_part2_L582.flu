@@ -1,4 +1,6 @@
-use std.media.water;
+use std.media.water assumed;
+
+policy { waivers: 3, affinity_ratio: 0.5..=1.0 source "pump vendor affinity note" }
 
 system twin_pump {
     boundary {
@@ -26,7 +28,7 @@ system twin_pump {
         -> hdr: Join
         -> main: Pipe { length: 20m..=20.2m source "layout r4", d_inner: 40.9mm..=41.1mm source "ASME B36.10 DN40 sch40",
                         roughness: 0.0015mm..=0.007mm source "new commercial steel, Moody chart range", regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 6kdPa..=9kdPa, at: 1.0[L/s] } source "cooler datasheet", ua: { rated: 300[W/K]..=360[W/K], valid: { flow: 0.5[L/s]..=2.0[L/s] } } source "cooler datasheet", area: 3.0[m^2] source "cooler datasheet", heat: out -> wall, sink_capacity: 800[W/K]..=1000[W/K] source "cooler datasheet, air side",
+        -> cooler: Exchanger { dp: { rated: 6kPa..=9kPa, at: 1.0[L/s] } source "cooler datasheet", ua: { rated: 300[W/K]..=360[W/K], valid: { flow: 0.5[L/s]..=2.0[L/s] } } source "cooler datasheet", area: 3.0[m^2] source "cooler datasheet", heat: out -> wall, sink_capacity: 800[W/K]..=1000[W/K] source "cooler datasheet, air side",
                                fouling: 0[m^2*K/W]..=1e-4[m^2*K/W] source "TEMA closed-loop treated water" }
         -> res;
     }

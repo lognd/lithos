@@ -1,1 +1,1 @@
-drive_limit motor_a.port: 0W..=160W source "motor_a rated shaft power" at assumed;   // esc_a (7.19); proved by fluorite 8.1 (chiller_loop.p1 binds shaft: cuprite:esc_a@r1.motor_a.port)
+require drive_limit motor_a.port: 0W..=160W source "motor_a rated shaft power" at assumed;   // esc_a (7.19); proved by fluorite 8.1 (chiller_loop.p1 binds shaft: cuprite:esc_a@r1.motor_a.port)

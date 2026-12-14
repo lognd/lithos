@@ -1,6 +1,6 @@
-## 6. Enums and flag sets
+# 6. Enums and flag sets
 
-### 6.1 Rules
+## 6.1 Rules
 
 - `enum E: uN { a = 0, b, c }` is exclusive and restricted when it has gaps. `match` is exhaustive. No implicit integer conversion; `e.bits()`, and from an integer `try x.to(E, .check)` (the one validating spelling for scalars, 4.1).
 - `flags F: uN { ovf = 0, ocf_a, ocf_b }` is a set type over the bits of `uN`. Ops: `|` union, `&` intersection, `~` complement within the declared members, `.a in f`, and on a `var`: `f.set(.a)` or `f.set(.a, .b)`, `f.clear(.a)`, `f.toggle(.a)`. One spelling each: `f.has(.a)` and the value form `f.set_bits(.a, .b)` do not exist (`Q20305 spelling_flag_has` for `f.has(.a)`, fix-it `.a in f`; `Q20314 spelling_flag_set_bits` for `f.set_bits(..)`, fix-it the union `|`), so `set_bits` never means one thing on flags and another on layouts. Undeclared bits are reserved; a `flags` not covering its backing width is restricted. What a write does to reserved bits is a per-field profile fact (`reserved: keep | zero`), never a guess.

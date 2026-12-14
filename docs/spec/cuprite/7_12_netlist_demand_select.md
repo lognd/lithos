@@ -4,7 +4,7 @@ Up: [cuprite](README.md) | Prev: [7.11 Power budget by mode](7_11_power_budget_b
 
 Cuprite source elaborates, with no search beyond pinned `select` queries, to one canonical flat netlist. Elaboration never stops on an incomplete design: an unpicked generic part, a `Supply` source with no part behind it, or an unresolved `select` grades the instance and every claim that reads it `sketch` (chapter 4, 4.6), and a release refuses any `sketch` row (`R26308 sketch_at_release`). Nothing is left nominal: a `sketch` claim is proved over the spec's whole band.
 
-### Sketch first
+## Sketch first
 
 A `Supply` is a source with no part behind it (its rows grade `sketch`, the grade of chapter 1, 1.5, refused at release; `sketch` is the grade of a design not finished yet; it is not an Arduino program), so a power tree can be checked before a regulator exists:
 
@@ -19,7 +19,7 @@ A `Supply` has one output (named by the part) and its return is the board's only
 
 Without a picker pack a generic part is resolved by hand: `part r_sda: <facet> { }` names a facet, or `lithos adopt cuprite:<board>@<rev>.r_sda.part_pick --by .. --because .. --expires .. --from <datasheet>` records a hand pick; a `generic.*` part with neither at `--release` is `R26308 sketch_at_release` naming the instance. A hand-adopted `part_pick` names the facet of the MPN it picked by hash, and the claims that read the part take their ratings from that facet; a pick with no facet hash leaves every claim that reads the part `sketch`. An adoption is per instance and expires (`--expires` is required and `lithos show --expiring` lists it); a facet is per MPN and does not, so a board with many identical passives is cheaper as facets named directly.
 
-### Selecting parts from pinned supply data
+## Selecting parts from pinned supply data
 
 ```cuprite
 part u1 = select regulators where v_out.nominal == 3.3Vdc and i_max >= v3v3.i_load.wc.hi
@@ -44,7 +44,7 @@ part u5: any_of(lib.ti.tps63001drcr, lib.ti.tps63000drcr);   // refused (illustr
 
 Lifecycle is a fact with a date, read from the pinned carry: `active`, `nrnd`, `at_risk(ltb: <date>)` and `obsolete`, plus `sole_source` when one manufacturer makes every admitted member. v0 reports these states, per part, in `build_report` (`C53501 at_risk`, `C53502 sole_source`; both default to level `report`, and a `report` row never proves an obligation, so a release policy that names these states raises them to `error`); it never computes a risk score. A release policy may refuse named states (`policy { ..std.policy, cuprite.release_refuses: [.obsolete, .at_risk] }`). A part read from no supplier carry has lifecycle state `unknown`. `release_refuses` may name `.at_risk` (refused as `C53501 at_risk` at level `error`), `.nrnd`, `.obsolete` or `.unknown` (each refused at `check --release` as `C53503 lifecycle_refused`, the witness naming the part and its state) (decision Q416). Rationale: a part named by facet or hand pick is exactly the part whose lifecycle nobody checks, so it must be visible to a release policy, and one code covers one error mode, a refused lifecycle state.
 
-### The netlist carry
+## The netlist carry
 
 | Property | Rule |
 |---|---|
@@ -57,7 +57,32 @@ Lifecycle is a fact with a date, read from the pinned carry: `active`, `nrnd`, `
 | Layout drift | a `pcb_extract` carry must be isomorphic to the netlist under the part matching of 7.20; a connectivity ECO fails the build naming every differing net (v0: the layout comparison of 7.20 over the `.kicad_pcb` file, `C53603 layout_netlist_mismatch`; `pcb_extract` adds track geometry from v0.5, 7.21) |
 | Locking | a released rev is a rev whose `board_netlist` is locked in `lithos.lock` (`lithos lock cuprite:<board>@<rev>`; chapter 4, 4.8; chapter 10, 10.1), and that lock is the release step of the manufacturing hand-off (7.20a) (decision Q401); an edit that changes `H_phys` is `M00101 lock_mismatch` (chapter 10, 10.1) and needs a new rev: connectivity, an element nominal value, a fitted part outside its `any_of` slot. `H_phys` is a field of `BoardNetlist`: the sha256 over parts (identity, package and the facet `footprint` string; for an `any_of` slot, the slot, its `package` string and the set of its members' `footprint` strings, not the member list; decision N14-C18: a land-pattern change is new copper and so a new rev), nets, pins by role and element nominal values; it omits facet rows and `source` fields. An edit that changes only facet rows, or adds a member to an `any_of` slot, changes the netlist hash under the same rev and is re-locked by `lithos derive --relock cuprite:<board>@<rev>` with the semantic diff printed: a model generation, not a revision. Every claim that read the row is re-proved; stored bench readings are re-judged (lithos 11.6, `step_key`); the lock pins the netlist hash, not the source text, so an edit that leaves the hash unchanged (a comment) matches the lock and is accepted with no code; the facet hash covers every facet row including its `source` field, so a facet `source` edit changes the facet hash and with it the netlist hash (decision Q456: provenance is part of the fact, and a changed citation on a released board must be visible); a refdes renumber touches only the reference map (the `[refdes]` section of `lithos.lock`, Naming above) and its derived `refdes` carry, never the locked netlist |
 
-Consequences for consumers: quartzite binds nets by name and takes the IMU address from the strap and the boot mode from `boot`; galena receives `pin_map` and bank legality; hematite receives `board_mech`, `cable_mech` and `system_mech`; fluorite receives the `drive_limit` and `temp_assumed` rows (CU-B3, CU-B4, 7.3) and returns their `thermal_intent` proofs. A new revision is a new `board <name> rev c { }` block (usually a copy in its own file, the shared part factored into a `module`); the `rev b` block stays in the tree for as long as any `use` names `@b`, and two blocks with one name and different `rev` are distinct subjects. Editing a header from `rev b` to `rev c` in place removes subject `@b`: every `use` of it is `R26003 subject_unresolved`. Adding rev c stales nothing and notifies no one: each consumer keeps reading rev b until its `use` line names `@c`, and `lithos impact` (v0.5) prints a report-only row naming each `use` still bound to a revision older than the newest (decision Q195); an edit inside rev b is read by the next `lithos check` (lithos 1.3). Restating a strap-derived fact in a consumer is a duplicate-fact error. The divider ratio and front-end transfer function a board declares are evaluated by quartzite (ADC scaling), galena (sampling budget) and the simulator (analog channel) from one enclosure.
+**The `---values` fields a quartzite program reads (decision N14-Q247).** `BoardNetlist@1` is a `.lart` value carry (lithos 4.8); its `---values` section is one canonical map, and these are the fields and spellings stage 0 of quartzite reads from it. A name is a token (`u2.pa5`, `gpio.out`, `lib.st.stm32g474ceu6`); the other fields of the Content row keep their names from 7.3 and are not listed here until a reader needs them.
+
+```text
+---values
+boot: { u2: { debug: swd, mode: flash, reset: u2.nrst } }
+h_phys: sha256:<64 hex>
+identity: none
+nets: { led: { members: [{ active: high, as: gpio.out, pin: u2.pa5 }, { pin: r_led.p1 }, { pin: r_ledpd.p1 }], safe: { off: low }, type: push_pull } }
+parts: { u2: { class: mcu, facet_hash: sha256:<64 hex>, identity: lib.st.stm32g474ceu6 } }
+power_modes: { run: { u2: { state: run, sysclk: 170MHz } } }
+unused: { u2: analog }
+```
+
+| Field | Rule |
+|---|---|
+| `parts.<name>` | `identity` (the part identity whose firmware facet stage 0 loads), `class`, `facet_hash`. The program's MCU is the one part of class `mcu` the `boot` map names (a board with two is not read by the first slices) |
+| `nets.<net>` | `type`; `members` in the order the board writes them, each `pin: <part>.<pin>` and, for a pin with a function, `as: <block>.<signal>` and `active: high \| low` (`active_low` on the member, else `high`); `safe: { off: low \| high }` where the net has the clause, written or derived (7.3). `board.<net>` in a program is the member whose part is the program's MCU |
+| `unused.<part>` | `analog`, `pull_down` or `drive_low`: the board's `unused <part>: <mode>;` line. The pins an `unused { .. }: nc;` line lists are `nc: [<part>.<pin>, ..]` |
+| `boot.<part>` | the `boot` record: `mode` (the selected boot source as a word), `debug`, `reset` |
+| `identity` | `none`, or the value source of 7.3a as one leaf (its spelling as a call leaf is not fixed here: no board of the first slices has one) |
+| `power_modes.<mode>.<part>` | `state` (the facet power state) and each argument of the mode line as a field (`sysclk: 170MHz`) |
+| `h_phys` | the hash of Locking, below |
+
+A sealed fixture carry with these fields stands in for `cup`'s output until `cup` writes one (`conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart`, `origin: authored`, with a `source` note naming 7.19); the first build that has both compares them field by field.
+
+Consequences for consumers: quartzite binds nets by name and takes the IMU address from the strap and the boot mode from `boot`; galena receives `pin_map` and bank legality; hematite receives `board_mech`, `cable_mech` and `system_mech`; fluorite receives the `drive_limit` and `part_temp` rows (CU-B3, CU-B4, 7.3) and returns their `thermal_intent` proofs. A new revision is a new `board <name> rev c { }` block (usually a copy in its own file, the shared part factored into a `module`); the `rev b` block stays in the tree for as long as any `use` names `@b`, and two blocks with one name and different `rev` are distinct subjects. Editing a header from `rev b` to `rev c` in place removes subject `@b`: every `use` of it is `R26003 subject_unresolved`. Adding rev c stales nothing and notifies no one: each consumer keeps reading rev b until its `use` line names `@c`, and `lithos impact` (v0.5) prints a report-only row naming each `use` still bound to a revision older than the newest (decision Q195); an edit inside rev b is read by the next `lithos check` (lithos 1.3). Restating a strap-derived fact in a consumer is a duplicate-fact error. The divider ratio and front-end transfer function a board declares are evaluated by quartzite (ADC scaling), galena (sampling budget) and the simulator (analog channel) from one enclosure.
 
 What-if work uses the family verbs, not cuprite machinery: `lithos vary u1.out.i_max 150mA..=300mA` re-evaluates the dependent rows with one source moved, and `lithos diff --with rev-a` compares claim rows, grades and view cells against another revision (chapter 3, 3.6, Views and the CLI surface).
 

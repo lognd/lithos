@@ -4,7 +4,7 @@ slug = "pin_as_clock"
 emitter = "galena"
 stage = 3
 [[refuse]]
-at = "src/main.gln:3:68"
+at = "src/main.gln:3:84"
 message_contains = ["bus_sck", "clock"]
 witness = {}
 [accept]

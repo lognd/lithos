@@ -1,1 +1,1 @@
-enable: rw Enable = .disabled commit at pwm.valley reset_on wd.trip;
+enable: Enable rw = .disabled commit at pwm.valley reset_on wd.trip;

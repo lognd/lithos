@@ -5,7 +5,7 @@ Rule: written alive bound (`leaf t within d`) on a task with no derived maximum 
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 task sample() { }
 rx_edge -> run sample() deadline 1ms budget 5us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf sample within 100ms; }

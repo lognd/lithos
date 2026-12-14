@@ -1,0 +1,10 @@
+entry = "reset"
+args = []
+ram = "initialised"
+step_limit = 10000
+script = ["0x00000000", "0x00000001"]
+
+[map]
+stack = ["0x2001fc00", "0x20020000"]
+symbols = { vectors = "0x08000000", reset = "0x08000101", tick = "0x08000201" }
+extents = { }

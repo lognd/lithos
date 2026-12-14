@@ -11,13 +11,13 @@ Columns:
 - **Section**: the galena section whose rule the code enforces.
 - **Card**: the conformance case id. The case lives at `conformance/galena/<code>_<slug>/` when galena emits the code and at `conformance/<directory of the code's letter>/<code>_<slug>/` (lithos 11.11, directory rule 2) when the kernel, the runner or an adapter emits it with a galena subject, with the suffix `__galena` only when another product already cases the code (decision GA-32). Cards A1-A21, A23-A34, A36-A98 and A114 are written out (A22 is not assigned) (A35 is withdrawn, decision N14-L46) in [cards/CARDS.md](cards/CARDS.md) (bug class, evidence, naive source, expected `<code> <slug>` with layer and span, corrected source, test stanza); cards A99-A113 and A115 use the three-line form (rule sentence from the Template and Section columns, one refusing line, one fixing line) with the same `expect.toml` fields.
 
-### Stage 1: tier gate
+## Stage 1: tier gate
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `G10001 construct_outside_tier` | `<construct>` at `<site>` belongs to tier `<tier>`; this compiler implements `<tier0>`. Remove the construct, or move the workspace to a toolchain whose galena tier admits it | error, not waivable | galena stage 1 (parse; decision Q153, as `C10001 construct_outside_tier` and `F10001 construct_outside_tier`) | 6.15 | A98 |
 
-### Stage 2: names, kinds, types, parameters
+## Stage 2: names, kinds, types, parameters
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
@@ -45,12 +45,12 @@ Columns:
 | `G22304 adc_sequential_sampling` | facet of `<part>` has `sampling: .sequential`: one trigger cannot place `<N>` acquisitions in one K2 window; use a simultaneous-sampling part | error, not waivable | galena stage 2 | 6.11.1.6 | A113 |
 | `T20202 commit_point_missing` | field `<f>` is read by periodic consumer `<c>` with no `commit at`; fix-it `commit at <event>` | error, not waivable | galena stage 2 (commit holds; cross-product rule, CANON K25) | 6.8 | A21 |
 
-### Stage 3: domains, resets, crossings, events, commit groups
+## Stage 3: domains, resets, crossings, events, commit groups
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `G30101 domain_crossing` | `<signal>` at `<d1>` used at `<d2>` without a crossing primitive; move the logic into `<d1>`, or cross with `ff_sync` (a `bool`), `gray_sync`, `handshake` or `async_fifo` | error; a two-domain signature is accepted only on a `crossing module` with a counted waiver on its declaration | galena stage 3 (domains) | 6.2, 6.7 | A51 |
-| `G30102 reset_domain_crossing` | reset `<r>` of `<d1>` applied in `<d2>` without `reset_sync`, or domain `<d>` has `<n>` `reset:` entries with `release_sync <d>` (exactly one is required); add or remove the fabric `reset:` entry, or cross the reset with `reset_sync` | error, not waivable | galena stage 3 (resets) | 6.7 | A52 |
+| `G30102 reset_domain_crossing` | reset `<r>` of `<d1>` applied in `<d2>` without `reset_sync`, or domain `<d>` has `<n>` `reset:` entries with `sync: <d>` (exactly one is required); add or remove the fabric `reset:` entry, or cross the reset with `reset_sync` | error, not waivable | galena stage 3 (resets) | 6.7 | A52 |
 | `G30103 protocol_split_crossing` | faces of proto `<p>` cross separately; a proto crosses as a unit (`handshake`, `async_fifo`) | error, not waivable | galena stage 3 (protocol crossings) | 6.5, 6.7 | A53 |
 | `G30104 wave_two_domains` | wave `<w>` spans domains `<d1>` and `<d2>` | error, not waivable | galena stage 3 (waves) | 6.5 | A54 |
 | `G30105 property_two_domains` | property `<p>` reads `<d1>` and `<d2>` | error, not waivable | galena stage 3 (properties) | 6.5 | A55 |
@@ -69,7 +69,7 @@ Columns:
 | `G30302 event_from_uncommitted` | event derived from `<cnt> == <reg>` where `<reg>` is writable without `commit at` | error, not waivable | galena stage 3 (events) | 6.3, 6.7 | A4 |
 | `G30303 commit_group_split_domains` | commit group `<g>` names events `<e1>` and `<e2>`, or has fields written from `<d1>` and `<d2>`; one event and one write domain per group | error, not waivable | galena stage 3 (commit groups) | 6.8 | A5 |
 
-### Stage 4: state machines and combinational structure
+## Stage 4: state machines and combinational structure
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
@@ -79,16 +79,16 @@ Columns:
 | `G40301 comb_cycle` | combinational cycle through `<nodes>` (no `state` on it); hold `<node>` in a `state` | error, not waivable | galena stage 4 (combinational structure) | 6.3 | A107 |
 | `G40302 comb_path_unassigned` | `<wire or out port>` is not assigned on the path `<path>`, or is read there before its assignment; assign it on every path, or make it a `state` if it must keep its value | error, not waivable | galena stage 4 (combinational structure) | 6.3 | A108 |
 
-### Stage 5: structural timing and I/O
+## Stage 5: structural timing and I/O
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
 | `G50101 comb_depth_exceeded` | combinational depth `<n>` on `<path>` exceeds `<limit>`; fix-it `<stage or register>` | error, counted waiver | galena stage 5 (structural timing; v0.5, a `pipe` `depth <=` clause) | 6.6 | A65 |
-| `G50201 relax_unproved` | `relax <n>cycles when <en>` not proved: `<witness or missing term>` | error, not waivable | galena stage 5 (relax) | 6.7 | A66 |
+| `G50201 relax_unproved` | `require multicycle(.., <n>cycles) when <en>` not proved: `<witness or missing term>` | error, not waivable | galena stage 5 (multicycle claim) | 6.7 | A66 |
 | `G50301 solver_step_overrun` | `latency(<schedule>) = <n>` exceeds `ts.cycles_in(<d>, .down) = <m>` | error, not waivable | galena stage 5 (solver lowering budget) | 6.4 (plant solvers) | A6 |
 | `G50401 output_unregistered` | pin-bound output `<port>` is driven by combinational logic `<node>`; assign it from a `state` (`state r: T = <off value>; r = <expr>; <port> = r;`) | error, counted waiver | galena stage 5 (I/O rules) | 6.10 | A7 |
 
-### Stage 6: requirements, tests, memories, ranges, solver lowering
+## Stage 6: requirements, tests, memories, ranges, solver lowering
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
@@ -102,7 +102,7 @@ Columns:
 | `G60402 step_too_coarse` | carrier period / ts = `<N>` < 10 | error, counted waiver (the waiver adds a `delay` term) | galena stage 6 (solver lowering, carrier/step ratio) | 6.4 (plant solvers) | A9 |
 | `G60404 capture_overflow_unhandled` | overflow event of `capture <c>` is unconnected | error, not waivable | galena stage 6 (edge capture) | 6.11.1.9 | A10 |
 
-### Stage 7: refinement, intent, register maps, profiles, safe off, prover roles
+## Stage 7: refinement, intent, register maps, profiles, safe off, prover roles
 
 The witness keys of a galena prover code are those of its case's `witness` (cards A15, A16, A17); the template below is the message.
 
@@ -117,6 +117,8 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `G70107 regfield_access_misuse` | field `<f>` (`<access>`) used as `<use>` | error, not waivable | galena stage 7 (register map) | 6.8 | A78 |
 | `G70108 regfield_access_reserved` | access word `<w>` on soft-block field `<f>` has no galena lowering | error, not waivable | galena stage 7 (register map) | 6.8 | A79 |
 | `G70109 model_reads_impl` | `<action, guard or commit>` reads `<signal>`, which depends on impl state through `<inst>.<port>`; read a signal with a model source (an input, a field, or an `inst` output that does not depend on an impl-bound input of that instance, the dependence read from the instance's `model`) | error, not waivable | galena stage 7 (intent) | 6.4 | A109 |
+| `G70110 device_model_guard_overlap` | actions `<a>` and `<b>` of a module that exports `device_model` are both enabled at `<state>`; make the guards disjoint (decision N14-M223) | error, not waivable | galena stage 7 (intent) | 6.4 | N14-M223 |
+| `G70111 regfield_range_multiword` | regmap field `<f>` is wider than one bus word and carries an `in a..=b` range; remove the range or narrow the field (decision N14-M228) | error, not waivable | galena stage 7 (register map) | 6.8 | N14-M228 |
 | `G70201 rig_logic_in_release` | release image `<top>` contains rig logic `<inst>` (`profile test_rig` only) | error, not waivable | galena stage 7 (build profiles) | 6.9 | A11 |
 | `G70301 safe_off_unproved` | outputs of `<module>` not proved at `off` while disabled, in reset or tripped: `<cause>` | error, not waivable | galena stage 7 (safe off, CANON K37) | 6.10, 6.11.1.3, 6.11.1.4 | A12 |
 | `G70302 trip_reset_missing` | `<field or state>` in the duty cone of `<bridge>` is not `reset_on <wd>.trip`; add `reset_on <wd>.trip` | error, not waivable | galena stage 7 (trip reset cone) | 6.11.1.5 | A13 |
@@ -127,7 +129,7 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `C53706 sense_fact_restated` | `<field>` of `SenseChain` `<chain>` authored by a reader; read the carry | error, not waivable | galena stage 7, reader role (cuprite-owned code, CANON K3) | 6.11.1.2, 6.11.1.6 | A80 |
 | `C53710 driver_setting_restated` | `<field>` of `DriverConfig@1` `<part>` authored by a reader; read the carry | error, not waivable | galena stage 7, reader role (cuprite-owned code, CANON K3) | 6.11.1.3 | A81 |
 
-### Stage 8: implementation result
+## Stage 8: implementation result
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
@@ -135,19 +137,19 @@ The witness keys of a galena prover code are those of its case's `witness` (card
 | `G80102 impl_result_stale` | `impl_result` `<hash>` no longer matches the source; `impl` falls back to `est` | error, not waivable | galena stage 8 (implementation result) | 6.9 | A83 |
 | `G80103 impl_flow_failed` | engine `<engine>` of the flow exited `<n>`: `<last error line>`; no `impl_result` was written; for a gate register that cannot be packed, bind the gate output to a pin whose IO cell has an output register; otherwise reduce the design or change the `seed:` | error, not waivable | galena stage 8 (implementation result) | 6.7, 6.9 | A115 |
 
-### Stage 9: target kit and constraints
+## Stage 9: target kit and constraints
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
-| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms; note `part_family`: the board's FPGA part `<part>` is not in kit `<kit>`'s `parts` list, select the kit of that part's family (decision GA-37) | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
+| `G90101 target_cannot_honor` | kit `<kit>` lacks `<primitive or feature>` used at `<site>`; note `t_co_skew`: bind both gate outputs of the bridge in one IO bank with one `io_standard` and `drive` (a cuprite pin change); note `block_param`: write `mode: <power mode>`, since `f_pwm:` and `align:` are block-kit forms; note `part_family`: the board's FPGA part `<part>` is not in kit `<kit>`'s `parts` list, select the kit of that part's family (decision GA-37); note `clock_source`: `from: kit.<name>` names no entry of the kit's `clock_sources`; note `pll_ref_set`: a `pll:` on a board clock whose band is a set of more than one band, or on a kit source with `pll_ref: false` (decision GA-41) | error, not waivable | galena stage 9 (target kit) | 6.7 | A84 |
 | `G90102 clock_region` | regional clock `<c>` reaches `<load>` outside region `<r>`; fix site cuprite pin `<pin>` | error, not waivable | galena stage 9 (clock regions) | 6.7 | A85 |
 | `G90103 raw_constraint` | hand-written constraint `<file or directive>` in the source set | error, not waivable | galena stage 9 (constraints) | 6.7 | A86 |
 | `G90104 powerup_init_unsupported` | initial value at `<site>` cannot be loaded at power-up on kit `<kit>` (`powerup_init: <value>`) | error, not waivable | galena stage 9 (target kit) | 6.7, 6.15 | A87 |
 | `G90105 constraint_unsupported` | kit `<kit>` cannot express `<constraint>` for `<site>`, or emitted line `<line>` matches no netlist port | error, not waivable | galena stage 9 (constraints) | 6.7, 6.15 | A88 |
 | `G90106 ip_version_unpinned` | import `<pkg>` is not pinned | error, not waivable | galena stage 9 (versions) | 6.10 | A89 |
-| `G90107 freq_band_unknown` | domain `<d>`: frequency band not derivable from `fabric` and the oscillator fact; the board's clock net needs a frequency band in `board_netlist` (a cuprite fix) | error, not waivable | galena stage 9 (target kit, domain frequency) | 6.7 | A14 |
+| `G90107 freq_band_unknown` | domain `<d>`: frequency band not derivable from `fabric` and the band of the clock source's owner; a board clock net needs a frequency band, or the set of bands its `setting` admits, in `board_netlist` (a cuprite fix) | error, not waivable | galena stage 9 (target kit, domain frequency) | 6.7 | A14 |
 
-### Kernel-registry codes galena emits
+## Kernel-registry codes galena emits
 
 An `R` or `T` code here keeps its case in the code's letter directory (lithos 11.11, directory rule 2), not in `conformance/galena/`.
 
@@ -163,7 +165,7 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 | `R26329 structure_change_in_fit_chain` | `#fit` chain of `<plant>` changes its mode set at fit `<n>`; a new mode set is a new subject | error, not waivable | fit chain check (CANON K1, K7) | 6.4 (plant solvers) | A31 |
 | `R26332 fit_unpinned` | read of `<plant>` has no `#fit=<n>` | error, not waivable | carry read check (CANON K7) | 6.4 (plant solvers), 6.11.2 | A32 |
 
-### Kernel and family codes galena meets (emitted by the kernel ledger join, the test runner or an engine adapter)
+## Kernel and family codes galena meets (emitted by the kernel ledger join, the test runner or an engine adapter)
 
 | Code | Template | Severity | Layer | Section | Card |
 |---|---|---|---|---|---|
@@ -190,10 +192,10 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 | `M00120 engine_missing` | the lock lacks a line of pinned engine `<id>` | error, not waivable | engine lock | 6.4, 6.9 | lithos |
 | `M00122 engine_absent` | engine `<id>` is not installed at its pinned version and hash | error, not waivable | engine lock | 6.4, 6.9 | lithos |
 
-### Codes galena does not emit
+## Codes galena does not emit
 
 Cuprite publishes and checks the board rows galena proves or reads; these are cuprite's own codes and are not galena diagnostics: `C53810 heartbeat_row_missing`, `C53811 heartbeat_net_unbound`, `C53812 mixed_commit_owner_unsupported`, `C53725 settle_window_no_trigger`, `C51101 bank_rule` (6.2). Quartzite's coherence code for a split group write over the bus is `Q33601 commit_group_split` (quartzite); the galena-side group rule is `G30303 commit_group_split_domains`.
 
-### Std form lowerings
+## Std form lowerings
 
 The std forms (the `rose`/`fell` methods, `debounce(20ms)`, `shared`, the FIFO arrow, the `.sat` narrowing at every width) lower as printed in the build report; none is a second spelling of another form, so none is sugar in the sense of lithos 3.1 principle 11, and galena has no sugar form (the `let` call of a single-output crossing primitive is a core form, 6.3; lithos 3.7, decision N14-L72); the lowerings are normative and versioned with the target kit and the galena version. Operator and method rules are in 6.2.

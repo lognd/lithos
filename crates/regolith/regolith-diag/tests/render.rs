@@ -63,8 +63,10 @@ fn the_message_is_sentence_case_with_a_closing_period() {
         .arg("part", "u1");
     let t = render_text(&d, r).expect("registered");
     let first = t.lines().next().expect("a line");
+    // the CODES.md row (N14-C82, N14-C98) is "pin `<pin>` of `<part>`, or required role ..":
+    // the first word is capitalized and the arguments are substituted
     assert!(
-        first.starts_with("C50101 unconnected_pin: Pin `3` of `u1` is connected to nothing"),
+        first.starts_with("C50101 unconnected_pin: Pin `3` of `u1`, or required role"),
         "{first}"
     );
     assert!(first.ends_with('.'), "{first}");

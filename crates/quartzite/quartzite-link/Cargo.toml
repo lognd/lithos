@@ -1,0 +1,23 @@
+[package]
+name = "quartzite-link"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }
+quartzite-obj = { path = "../quartzite-obj" }
+regolith-hash = { path = "../../regolith/regolith-hash" }
+
+[dev-dependencies]
+quartzite-corpus = { path = "../quartzite-corpus" }
+serde_json = { workspace = true }

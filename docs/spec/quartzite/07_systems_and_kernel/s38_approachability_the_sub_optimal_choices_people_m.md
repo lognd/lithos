@@ -1,4 +1,4 @@
-## 38. Approachability: the sub-optimal choices people make, and what replaces them
+# 38. Approachability: the sub-optimal choices people make, and what replaces them
 
 The expert corpus of "what firmware engineers choose because they do not know better" (Ganssle, Samek, Barr, Koopman, Regehr, Saks, Jones, Beningo, White, Grenning, Biffle; Appendix C; of these only Barr on Toyota, Ganssle's debounce measurements, Regehr's compiler studies and Biffle on Hubris are firsthand evidence, the rest expert opinion) converges on three observations: most bugs are concurrency and timing the author never modelled; the sub-optimal pattern is the first one that works on the bench; the better pattern is more structured and rarely longer. The compiler-error literature (Elm's "compiler errors for humans", Rust RFC 1644 and the rustc diagnostics guide) adds: name the concept, point at the code, print the fix, default to the safe pattern, make the safe thing the short thing, disclose progressively. Quartzite's mechanisms, one per row, with the row's source in Appendix C ([app_c](../08_appendices/app_c_external_references/00_appendix_c_external_references.md)):
 
@@ -9,7 +9,7 @@ The expert corpus of "what firmware engineers choose because they do not know be
 | a superloop polling everything | latency is the sum of all handlers; it cannot sleep | `run .. every d`, `await`, `sleep_until`; priorities derived from deadlines (20) |
 | blocking in threads everywhere; priority inversion by accident | SRP exists | `lock` is a ceiling; `hold` is ordered; inversion is bounded by theorem (21.2, B21.8) |
 | flags as a state machine | combinations form illegal states | `enum State` + exhaustive `match (state, event)`; a missing arm is an error (35.2) |
-| long work in an ISR; `printf` from an ISR | latency for others; hidden static state | effects: `waits`, `fpu` and `stateful` refused in `interrupt fn` (15.1, B15.5) |
+| long work in an ISR; `printf` from an ISR | latency for others; hidden static state | effects: `waits`, `spins`, `allocs`, `sleeps` and unsaved `fpu` are refused in `inside interrupt` fn; `stateful` is not refused there, but a `stateful` function called from two contexts is `Q34103 stateful_fn_two_contexts` unless its state is `shared` and locked (15.1, B15.5) |
 | `volatile` as a sync primitive, or omitted | it is neither atomic nor ordered; compilers miscompile it | no `volatile`; MMIO through register types; `shared` through `lock` (17.1, B20.1) |
 | globals as the module interface | hidden coupling, untestable | rule 11: everything a context touches is a parameter; host tests fall out (28) |
 | signed overflow, shifts, aliasing "that work here" | undefined behavior | no UB: exact arithmetic, store modes, no `as`, no bit-fields on registers (3, 4) |

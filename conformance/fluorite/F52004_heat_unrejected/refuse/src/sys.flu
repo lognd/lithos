@@ -1,4 +1,4 @@
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -10,7 +10,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;

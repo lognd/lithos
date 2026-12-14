@@ -1,6 +1,6 @@
-## 37. Expressiveness: from blinky to a kernel
+# 37. Expressiveness: from blinky to a kernel
 
-### 37.1 The ladder
+## 37.1 The ladder
 
 The firmware profile of sections 3-33 holds eight constraints for provability: no heap (C1), no recursion (C2), closed-world indirect calls (C3), static contexts (C4), one owner per resource (C5), no dynamic loading (C6), no undefined behavior (C7), every failure typed or unrepresentable (C8); a firmware build that links foreign C (41.10a) holds C5 and C7 only for its own code, and its foreign part rests on A10 (39). The evidence from systems that tried to build kernels under strong static guarantees says where that set holds and where it must bend:
 
@@ -15,7 +15,7 @@ The firmware profile of sections 3-33 holds eight constraints for provability: n
 
 Ada Ravenscar (no dynamic tasks, no dynamic priorities, no select, no ATC) is the profile every high-integrity schedulability analysis wants, and it is this ladder's second rung; Zephyr and FreeRTOS both grew a static-allocation mode for certification customers, which is the same rung reached from the other side.
 
-### 37.2 Verdict
+## 37.2 Verdict
 
 The firmware profile reaches the **Hubris-class microkernel** with the three additions listed. A `#![profile(systems)]` module kind admits the relaxations below, each behind an explicit marker and its own code (named per item).
 
@@ -35,7 +35,7 @@ The firmware profile reaches the **Hubris-class microkernel** with the three add
 
 Where the wall is: open-world extension and dynamic loading (the compiler cannot prove code it has not seen), demand-driven allocation at scale (provable only as "no unhandled failure"), and the hardware/concurrency boundary (MMU, TLB, DMA, device behavior, multicore memory models are proof assumptions in every verified system). Recreating the Linux kernel as a *system of such domains* is reachable in principle; recreating it with a whole-system "no runtime errors" claim is not, for reasons that are not about Quartzite. Section 41 states what a kernel-profile build proves and what stays a listed assumption.
 
-### 37.3 Card
+## 37.3 Card
 
 **B37.1 -- Rust-for-Linux's allocation.** Rust-for-Linux: `alloc` with fallible `try_*` APIs and GFP flags because panicking on OOM in kernel code was rejected outright. (No mined commit; rule from 37.2 (a).)
 

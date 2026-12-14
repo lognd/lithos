@@ -1,10 +1,10 @@
 Up: [4. regolith](README.md) | Prev: [4.8 Carries: file, hashes, lifecycle](4_8_carries.md) | Next: [4.10 Module inventory](4_10_module_inventory.md)
 
-## 4.9 Kernel libraries
+# 4.9 Kernel libraries
 
 Each library below is one crate or one module of a crate; 4.10 gives its interface contract, invariants and tier.
 
-### network<kind>
+## network<kind>
 
 One modified nodal analysis (MNA) engine, parameterized by a node kind from the kind lattice (crate `regolith-network`, IC-NET). In plain words: a network is points (nodes) joined by elements; each node has an across value, such as a voltage, measured against a reference, and each element carries a through value, such as a current, and what flows into a node flows out; one engine solves electrical, thermal, hydraulic and mechanical networks alike.
 
@@ -24,7 +24,7 @@ One modified nodal analysis (MNA) engine, parameterized by a node kind from the 
 - **All kinds live here.** A product instantiates a kind and registers element nouns (`pipe`, `pump`, `net`) and their registry words; it never adds a kind of its own. The registry words of the fluorite `Valve` noun, owned by [fluorite](../../fluorite/README.md), are `characteristic: .linear | .equal_percentage` (the latter with `rangeability: R`), beside the direction and regime words.
 - **Transient.** Trapezoidal stepping with a fixed step is available to producers and checkers; it is never a proof by itself.
 
-### lti
+## lti
 
 `tf<s>`, `tf<z, ts>`, and `ss` with band entries (crate `regolith-lti`, IC-LTI); per-row and per-column units come from `structured`. Canonical form is state space; a polynomial is a view (quartzite s34.1). Discretization methods are `.zoh` (Van Loan matrix exponential, a profile member), `.foh`, `.tustin(prewarp:)`, `.gbt(alpha)` and `.matched`; each takes its required arguments and none has a default. The library covers realization (controllable, observable; balanced realization is a producer), total stability certificates (Routh-Hurwitz and Jury on exact coefficients, Kharitonov in the s domain only, the Edge Theorem, interval Gershgorin, small-gain delay robustness, quantized-coefficient certificates) and the interval DFT. The certificate list, its order by cost and the tier of each item are quartzite s34.4, which every product cites: items 1-4, 6, 7 and 9 are total and inline in v0; items 5, 8 and 10 rest on a float `P` solve that is a `feldspar-lti` producer (v0.5) followed by an inline outward-rounded check.
 
@@ -46,7 +46,7 @@ One modified nodal analysis (MNA) engine, parameterized by a node kind from the 
 | bilateral Laplace, DTFT objects beyond the table pairs | -- | v0.5 |
 | inverse transforms outside the table pairs, closed-form integration | heuristic: the `feldspar-sym` producer, checked by `same_tree` or interval refutation | later |
 
-### sym
+## sym
 
 The total symbolic toolbox (crate `regolith-sym`, IC-SYM). Expression trees are hash-consed in a canonical form over the rationals; `canonical` and `same_tree` are the only equalities. The crate provides exact differentiation (exact partials for a compiler that derives a closed form; the band engine has its own elementary partials, 4.4), substitution, guarded rewrites that return their side conditions (a cancellation is never silent), forward-mode automatic differentiation over exact values and over bands, equations of motion from a Lagrangian (`euler_lagrange`: `d/dt(dL/dqdot_i) - dL/dq_i = Q_i`) or a Hamiltonian (`hamilton`: `qdot = dH/dp`, `pdot = -dH/dq`; `legendre` from a Lagrangian, refused with `unproved: singular_hessian` when the Hessian in `qdot` is not invertible over the stated box), reduction to a first-order system `x_dot = f(x, u)`, and linearisation with a residual bound.
 
@@ -56,7 +56,7 @@ The total symbolic toolbox (crate `regolith-sym`, IC-SYM). Expression trees are 
 - **Roots.** `root_of(p, index)` names an algebraic number; it is inline only once real root isolation passes the profile gate (v0.5, 4.7).
 - **No symbolic engine product.** There is no REPL or notebook; a later front end over `sym` would be one more product over regolith.
 
-### Checkers and solvers
+## Checkers and solvers
 
 Crate `regolith-checkers` (IC-PROFILE consumers). Every checker implements one trait, `Checker::recheck(carry) -> Verification`; a failed recheck of a certificate is `R26334 proof_recheck_failed`.
 
@@ -72,14 +72,14 @@ Crate `regolith-checkers` (IC-PROFILE consumers). Every checker implements one t
 
 The certificate kinds a kernel recheck accepts are three: an affine form, a Krawczyk box (v0.5), and a covered mode table (CANON K23 D3).
 
-### time, structured, sched
+## time, structured, sched
 
 - **time** (crate `regolith-time`). `Instant` and `Ticks` wrap with serial-number ordering (`before`, `after`, after RFC 1982, the serial-number arithmetic that survives counter wrap-around); a comparison gives the true order only when the two values are less than half the counter range apart. Wall and monotonic clocks are different kinds; instants of two epochs combined are `R25216 epoch_mismatch`. The module also holds events, windows, masks, waveform records and the `ClockTree` record (sources with tolerance, derived clocks, ratios) that galena `fabric`, the quartzite `runtime` tick and the simulator master tick all read. [B] RFC 1982, Serial Number Arithmetic, section 3.
 - **Arithmetic modes.** One enum `{trap, wrap, sat}` behind the operator families: `+` must not overflow (a possible overflow is `R25505 overflow_path`; a conversion written `.to(T, .trap)` stops the chip if it overflows at run time), `+%` wraps, `+|` saturates. The exact family `+! -! *! /!` is not a run-time mode: it is a static obligation that the operation is exact (no overflow, no rounding), refused at compile time unless the engine proves it, so it has no run-time path (decision Q511 for the kernel half; quartzite s09 and s33 use the same reading). The same enum is behind the `.to(T, mode)` words and the `state x: T wrap | sat` store modes of every language.
 - **structured** (crate `regolith-structured`). Vectors and matrices with per-row and per-column units, and the structure lattice (`sym`, `spd`, `diag`, `tri`, `orth`) as types. Factorizations are the only division. Lie groups `rot2`, `rot3`, `pose`, `sphere` have tangent spaces (after Sola, the published source whose tangent-space convention the module follows; [B] J. Sola, J. Deray, D. Atchuthan, "A micro Lie theory for state estimation in robotics", arXiv:1812.01537, section 2), used by frames and by tolerance on orientation. The frames forest lives here (4.5).
 - **sched** (crate `regolith-sched`). Stack resource policy ceilings (a scheduling rule that bounds how long a task waits for a shared resource), response-time analysis as a fixed point bounded by the deadline, data age, and stack bound as a sum over levels. `response_time` feeds the K37 `hb_jitter` (CANON K37) and the A5 band (CANON K9).
 
-### Record schemas and the part-identity header
+## Record schemas and the part-identity header
 
 regolith defines the schemas (crate `regolith-records`, IC-RECORDS-SCHEMA in 4.10). Data lives in magnetite packages pinned by hash.
 
@@ -92,7 +92,7 @@ regolith defines the schemas (crate `regolith-records`, IC-RECORDS-SCHEMA in 4.1
 
 Any record narrowed from a library row (`material m: Alloy from rec { .. valid: { temp: a..=b } }`, `medium x: Medium from rec { .. valid: { temp, p } }`; the key is `temp` in every product, the `t_` prefix meaning time) carries a validity box; a read outside it is `R25901 outside_validity_domain`, printing the state that escaped. `facet_consistency` runs in `lithos check` and compares every product's facet against the one header. A datasheet row without min and max imports at grade `estimated` with its locator and enters the ladder only through a CANON K9 typ-only term or a max row (CANON K31). An instrument row is an entry of the release article's instrument facet set (CANON K5); `cal: none` is not a legal instrument row (CANON K16).
 
-### Capability rows
+## Capability rows
 
 A capability row is the one schema for a number a process, a shop, a standard or a vendor promises: a machining tolerance, a minimum wall, a bend radius, an ampacity table row, a pump curve grade, a pipe roughness. Hematite `process` rows, cuprite `std.tables` rows and fluorite registry rows are instances of it.
 
@@ -105,21 +105,21 @@ A capability row is the one schema for a number a process, a shop, a standard or
 
 `.assumed` row reads count as [4.6](4_6_obligation_spine.md), Grade and count, states; a `.shop_measured` row is the natural `lithos identify` target. Data lives in magnetite packages; regolith owns only the schema.
 
-### Life and drift
+## Life and drift
 
 `boundary.life` is a case axis (`0h..=80_000h`) like `power_mode`. `drift(a ..= b over boundary.life)` is a `Band` whose source is indexed by the life axis: hematite wear, fluorite fouling and cuprite component ageing are one form. A claim over a drifting value is checked at every life corner the posture reads (wc: both ends and every kink), and the life axis enters the case space of every claim that reads it.
 
-### Queries
+## Queries
 
 One engine evaluates `select` in every language (crate `regolith-query`; the spelling is [3. Syntax](../03_syntax/README.md), Queries). A query is a total function of its set, its predicate and its pinned source: the set is a finite named collection a front end registers (quartzite `contexts registers pins ports arrows modes shared protos`; hematite parts, mates, datums; cuprite library and supplier rows), the predicate is a const expression, `rank by` sorts with the stable identity as the total tie-break, and `from` pins the carry the rows come from. The result is a value and is printed with the predicate that produced it; `explain` adds, per candidate, the term that admitted or excluded it. A query in a proof position reads only a pinned source.
 
 `any_of(a, b, ..)` is a set value whose guarantee is the intersection of its members' capability rows: removing a member can only widen the guarantee, adding one can only narrow it.
 
-### Protocols and waves
+## Protocols and waves
 
 `proto` and `wave` are kernel records (crate `regolith-proto`) so that three products read one declaration. A `Proto` record holds up to three layers keyed by owner (`electrical` cuprite, `cycle` galena, `driver` quartzite); the front end refuses a layer from a non-owner (`R10319 proto_layer_foreign`). A `Wave` record is a list of lanes, each a signal name and one symbol per cycle from `_ ~ / \ = . x` (low, high, rise, fall, data, hold, don't-care; [3. Syntax](../03_syntax/README.md), Wave literal; the fall symbol is written `\\` inside the literal), of one clock domain; lanes of unequal length are `R10320 wave_lanes_ragged`.
 
-### Scenario core
+## Scenario core
 
 The kernel defines the test grammar every language, simulator and bench shares (crate `regolith-scenario`); [11. Testing](../11_testing/README.md) is its catalogue. `test` is one scenario (`world`, `latent`, `fault`, `drive`, `expect`, `seed`, `runs`), `world`, `bind`, `suite` and `cosim` are its containers, `forall` quantifies a property test, and the temporal operators are `always`, `never`, `eventually`, `until` and `within`. Expressions inside a test are quartzite const syntax. Test result levels are `sim`, `twin` and `bench` (CANON K12; decision U-D70): `proof` is the compiler's own check, never a test result level, and there is no field level; `rig` and `article` are bench scopes (CANON K10), not levels. The twin level has two forms for galena, `twin(model)` (executes galena model actions) and `twin(impl)` (executes the implementation; each form's input as galena 6.9 gives it); a bare `twin` is `twin(model)` (decision U-D72); the per-product twin backends are CANON K12. The fault registry is `FaultClass{site class, owner, values}` ([11. Testing](../11_testing/README.md)); quartzite writes the same `fault site: activation;` step.
 
@@ -161,7 +161,7 @@ test brownout_recovery runs [sim] {
 }
 ```
 
-### RNG
+## RNG
 
 Random inputs come from a random number generator (RNG): a formula that turns a starting number, the seed, into a long sequence that looks random; the same seed always gives the same sequence, so a failing run can be replayed.
 

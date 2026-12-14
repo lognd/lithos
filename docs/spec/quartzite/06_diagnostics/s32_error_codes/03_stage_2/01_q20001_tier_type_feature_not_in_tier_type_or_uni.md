@@ -1,21 +1,25 @@
+# 32. Error codes -- stage 2 rows
+
 **Stage 2.** Layer: stage 2, THIR (types, units, numerics, stores, LTI, models, modules, ordering). Columns and card letters: [00_intro_and_rules.md](../00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |
 |---|---|---|---|---|---|
 | `Q20001 tier_type_feature_not_in_tier` | type or unit feature outside tier (`Wall` or `WallDelta` in a v0 program, 13.1; width, softfloat, units stub) | error | 2 THIR | 0.5 | row |
 | `Q20301 spelling_as_outcome_conversion` | .as_outcome() | error | 2 THIR | 2.6 | row |
-| `Q20302 spelling_kelvin_as_delta` | K used as a temperature delta | error | 2 THIR | 2.6, 7 | row |
+| `Q20302 spelling_kelvin_as_delta` | no trigger remains: plain `K` in a difference slot is the spelling (2.3, N14-L365). Folded into `R10214 spelling_retired` with the other `spelling_*` codes when the N14-L358 folds are applied (RENUMBER, r4 allocations); the row stays until then | error | 2 THIR | 2.6, 7 | row |
 | `Q20303 spelling_static_immutable` | immutable static | error | 2 THIR | 2.6, 19.1 | row |
 | `Q20304 spelling_set_bits_update` | layout field update x.set_bits(k: v) | error | 2 THIR | 2.6, 15.4 | row |
 | `Q20305 spelling_flag_has` | f.has(.a) on flags | error | 2 THIR | 2.6, 6.1 | row |
 | `Q20306 spelling_from_bits` | from_bits(raw, .check) | error | 2 THIR | 2.6, 4.1 | row |
 | `Q20307 spelling_sensor_shared_mux` | `mux N: shared T from S every d` instead of std.publish | error | 2 THIR | 2.6, 12.5 | row |
-| `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R) | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20308 spelling_ohm_r_alias` | R alias of ohm in .qz (220R); it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20309 spelling_round_half_up` | .round_half_up | error | 2 THIR | 2.6, 8.1 | row |
 | `Q20310 spelling_as_option_conversion` | .as_option() | error | 2 THIR | 2.6 | row |
 | `Q20314 spelling_flag_set_bits` | f.set_bits(..) on flags | error | 2 THIR | 2.6, 6.1 | row |
-| `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz | error | 2 THIR | 2.3, 2.6 | row |
+| `Q20315 spelling_ohm_rkm_code` | RKM code with a radix letter (4k7, 2R2) in .qz; it takes the token before the kernel unit checks, which print nothing for it (decision N14-Q182) | error | 2 THIR | 2.3, 2.6 | row |
 | `Q20316 spelling_tf_uppercase_type` | Tf<..> where Tf resolves to no user type; needs name resolution, stage 2 | error | 2 THIR | 2.6, 34 | row |
+| `Q20318 fact_unknown` | a word in a fact slot, a record value or a reaction action that no row of `std.facts@1` admits for that declaration kind or key; prints the near-miss list | error | 2 THIR | 2.4, 17.1 | row |
+| `Q20319 waiver_slug_unknown` | the leading slug of `assume(..)`, `assumed(..)` or `#[allow(..)]` is not in the waiver registry | error | 2 THIR | 2.4, 27.4 | row |
 | `Q21301 layout_packed_not_byte_multiple` | packed layout in a byte layout not a whole number of bytes | error | 2 THIR | 4.2 | row |
 | `Q22201 storage_layout_migration_missing` | versioned layout without migration | error | 2 THIR | 25 | row |
 | `Q22202 storage_non_transactional_store` | non-transactional store for a transactional layout | error, emitted from v1 | 2 THIR | 25 | row |
@@ -68,6 +72,8 @@
 | `Q25608 debounce_below_bounce` | debounce shorter than the declared bounce | error | 2 THIR | 10.2 | row |
 | `Q25609 store_mode_period_unknown` | period-dependent store mode with unknown period | error | 2 THIR | 10.2, 34 | row |
 | `Q25611 hyst_trip_outside_tolerance` | a solved true trip point of a bounded hyst lies beyond its trip_within | error | 2 THIR | 10.2 | row |
+| `Q25612 hyst_edge_not_certain` | a `hyst` edge that is not `lo > x` or `hi < x` (it would set or clear while the reading may be on the other side) | error | 2 THIR | 10.2 | row |
+| `Q25613 store_mode_feed_spelling` | `=` into a store mode whose sample type differs from its stored type (`hyst`, `kalman`, `madgwick`, `mahony`), or `.feed(..)` into one whose types agree; fix-it the other spelling | error | 2 THIR | 10.2 | row |
 | `Q25701 store_orthonormality_bound_exceeded` | store exceeds an orthonormality or error bound | error | 2 THIR | 14.3 | row |
 | `Q25702 group_add_group` | group + group | error | 2 THIR | 14.3 | row |
 | `Q25703 group_times_scalar` | group * scalar (incl. rot2 * scalar) | error | 2 THIR | 14.3 | row |
@@ -80,6 +86,7 @@
 | `Q25711 vec_row_literal_row_missing` | row literal omits an entry of the target type | error | 2 THIR | 40.1 | row |
 | `Q25712 vec_row_literal_order` | row literal names out of the target type's order | error | 2 THIR | 40.1 | row |
 | `Q25713 vec_entry_name_is_member` | vec units entry named like a member of vec | error | 2 THIR | 40.1 | row |
+| `Q25714 kernel_approx_unbounded` | a profile-supplied kernel implementation that is not bit-equal to the reference states no error class | error | 2 THIR | 14.5 | row |
 | `Q25801 pipe_head_fallible` | fallible value at the head of a \|> chain | error | 2 THIR | 15.3 | row |
 | `Q25802 fallible_used_as_plain` | fallible value used as a plain value | error | 2 THIR | 15.3, 23.1 | row |
 | `Q25803 chain_plain_mark_adds_member` | \|> step that adds a member (head or mid-chain) | error | 2 THIR | 15.3 | row |
@@ -143,7 +150,8 @@
 | `Q26413 lti_frequency_above_nyquist` | z-domain response read at a frequency outside 0Hz..=fs/2 | error | 2 THIR | 34.7 | row |
 | `Q26414 dft_window_missing` | dft with no window: | error | 2 THIR | 34.7 | row |
 | `Q26415 dft_norm_missing` | `dft` or `idft` without `norm:` (write `.sum`, `.unitary`, `.mean` or `.ct_density`) | error | 2 THIR | 34.7 | row |
-| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither `reset_on` nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
+| `Q26416 filter_sections_mismatch` | the product of the `sections([..])` elements is not the bound transfer function `H`, or an element has order above 2 or another domain or `ts` (decision N14-Q180) | error | 2 THIR | 34.3 | row |
+| `Q26501 state_lifecycle_incomplete` | filter, integrator or reference-model `state` in a task of a program with a `mode` block lists event `<e>` in neither a reaction (`on [..] -> ..`) nor `carry_over`, or a `limiter` or `rate_limit` call that is not the entire right-hand side of a plain `=` assignment to a whole `state` (10.2; assign the call alone to a `state` with `=`) | error | 2 THIR | 10.2 | A |
 | `Q26502 saturation_unobserved` | integrating state downstream of a `Saturating` output consumes no saturation face | error | 2 THIR | 34 | A |
 | `Q26503 aw_kind_reserved` | anti-windup kind `conditional` written (reserved word) | error | 2 THIR | 34 | B |
 | `Q26701 module_cycle` | `use` cycle between local modules | error | 2 THIR | 16.1 | row |
@@ -159,14 +167,15 @@
 | `Q27203 decision_rot3_err_bound_missing` | rot3 store checked while policy.rot3.err_bound is unset | error | 2 THIR | 14.3, 27.5 | row |
 | `Q27205 decision_anytime_diverges_after_missing` | contract-free anytime fn without diverges_after while the policy entry is unset | error | 2 THIR | 15.6, 27.5 | row |
 | `Q27206 decision_debounce_rounding_missing` | debounce duration not a whole number of store periods and no rounding written | error | 2 THIR | 10.2 | row |
-| `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via hw \| mean | error | 2 THIR | 12.2 | row |
-| `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no ready via | error | 2 THIR | 12.3 | row |
-| `Q27209 decision_part_mode_missing` | part with a mode register and no mode on its sensor line | error | 2 THIR | 12.3 | row |
+| `Q27207 decision_oversample_path_missing` | oversample n on a part with a hardware oversampler and no via: .hw \| .mean | error | 2 THIR | 12.2 | row |
+| `Q27208 decision_sensor_ready_path_missing` | part channel with both a ready pin and a ready status and no `ready:` | error | 2 THIR | 12.3 | row |
+| `Q27209 decision_part_mode_missing` | part with a mode register and no `mode:` on its take | error | 2 THIR | 12.3 | row |
 | `Q27210 decision_store_strategy_missing` | persistent layout with two legal store strategies and none written | error | 2 THIR | 25 | row |
 | `Q27211 decision_hyst_trip_tolerance_missing` | hyst storing a bounded value without trip_within | error | 2 THIR | 10.2 | row |
-| `Q27212 part_mode_not_legal` | sensor line names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
-| `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on_invalid`; write `on_invalid <mode>`, or `on_invalid defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
+| `Q27212 part_mode_not_legal` | part take names a mode outside the profile's legal list | error | 2 THIR | 12.3 | row |
+| `Q27213 decision_cal_invalid_missing` | calibration `<r>` states no `on .invalid`; write `on .invalid -> <mode>`, or `on .invalid -> defaults assumed(because: "..", expires: "..")` | error | 2 THIR | 25.1 | row |
 | `Q27214 cal_field_unsourced` | calibration field `<f>` has no source; write `from measure(<step>, map: .., neutral: <v>)` or `from external("<who>")` | report (error under `--release`) | 2 THIR | 25.1 | row |
+| `Q27215 decision_nvm_policy_missing` | take of a part with `persist` configuration fields and no `nvm:` argument; write `nvm: verify` or `nvm: program(max: n)` | error | 2 THIR | 12.3 | row |
 | `Q27302 setting_range_missing` | stored tunable field with no `where` range | error | 2 THIR | 25 | row |
 | `Q27303 claim_cal_dependent` | claim `<c>` holds for only part of the declared interval of calibration field `<f>` | error | 2 THIR | 25 | B |
 | `Q28001 pointer_cross_space_assign` | cross-space pointer assignment | error | 2 THIR | 24.1 | row |
@@ -184,8 +193,8 @@
 | `Q29107 ordering_single_core_lowering_missing` | marked access, RMW or fence on a single-core profile without ordering_lowering: compiler_barrier | error | 2 THIR | 41.5 | row |
 | `Q29201 extern_convention_missing` | extern wrapper with no errno or errptr convention | error | 2 THIR | 41.10 | row |
 | `Q29202 provenance_from_integer` | raw pointer made from an integer outside region.at | error | 2 THIR | 41.8 | row |
-| `Q29203 extern_contract_incomplete` | `<fn or block>` states no `<budget \| stack \| effects \| uses>`, or writes `<clause>` twice; write `<clause>` once | error, emitted from v0.5 | 2 THIR | 41.10a | row |
-| `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error, emitted from v0.5 | 2 THIR | 41.10a | row |
+| `Q29203 extern_contract_incomplete` | `<fn or block>` states no `<budget \| stack \| effects \| uses>`, or writes `<clause>` twice; write `<clause>` once | error | 2 THIR | 41.10a | row |
+| `Q29204 extern_export_unreached` | `export "C" fn <f>` is listed by no foreign function's `calls(..)`; add it to the function that calls it | error | 2 THIR | 41.10a | row |
 | `Q29901 lint_decided_compare` | decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "..")]` | error | 2 THIR | 4.2, 27.5 | row |
 | `Q29902 lint_error_absorb` | an error set or none absorbed by a default arm | lint (std: report) | 2 THIR | 23.1 | row |
 | `Q29903 error_set_gained_member_absorbed` | a member an error set gained is absorbed by an existing orelse or _ arm | error | 2 THIR | 23.1 | row |

@@ -147,6 +147,15 @@ fn R10202_directive_unknown__refuse() {
 }
 
 #[test]
+fn R10202_an_unregistered_bare_directive__refuse() {
+    // neither the core table nor the language's (lithos 3.2.2, N14-L262)
+    refuse("#[bogus]\nfn f() { }", QZ, "R10202", 1, 3);
+    refuse("#[trace]\nfn f() { }", QZ, "R10202", 1, 3);
+    // galena's `retime` is bare only in a galena file
+    refuse("#[retime]\nfn f() { }", QZ, "R10202", 1, 3);
+}
+
+#[test]
 fn R10202_directive_unknown__accept() {
     accept(
         "#[allow(fit_unpinned, because: \"bench\", expires: \"2027-01-01\")]\nfn f() { }",

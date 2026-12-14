@@ -21,6 +21,8 @@ pub struct Row {
     template: String,
     fixit: Option<String>,
     waivable: bool,
+    /// The meaning cell says the row is a fixed `report` where it does not refuse (N14-L359).
+    fixed_report: bool,
     emitter: Emitter,
     owner: Product,
     tier: Tier,
@@ -209,7 +211,7 @@ impl Registry {
     /// waivable (or not registered) is always `error`.
     pub fn level(&self, code: Code, requested: Severity) -> Severity {
         match self.get(code) {
-            Some(row) if row.waivable => requested,
+            Some(row) if row.waivable || row.fixed_report => requested,
             _ => Severity::Error,
         }
     }
@@ -260,12 +262,15 @@ fn parse_row(line: &str, owner: Product) -> Result<Row, String> {
         .collect();
     let emitter = stated_emitter(meaning).unwrap_or_else(|| Emitter::default_for(code));
     let (template, fixit) = split_meaning(meaning);
+    let template = strip_notes(&template);
+    let fixit = fixit.map(|f| strip_notes(&f));
     Ok(Row {
         code,
         slug: slug.to_owned(),
         template,
         fixit,
         waivable: false,
+        fixed_report: meaning.contains("fixed `report`"),
         emitter,
         owner,
         tier,
@@ -297,11 +302,136 @@ fn split_meaning(meaning: &str) -> (String, Option<String>) {
         quoted(&meaning[i + "template: ".len()..])
     } else {
         let end = fix_at.unwrap_or(meaning.len());
-        meaning[..end]
+        let mut t = meaning[..end]
             .trim_end_matches([' ', ';', ',', '('])
-            .to_owned()
+            .to_owned();
+        // A `fix-it:` written inside a parenthesis leaves it open here.
+        let open = t.matches('(').count();
+        for _ in t.matches(')').count()..open {
+            t.push(')');
+        }
+        t
     };
     (template, fixit.filter(|f| !f.is_empty()))
+}
+
+/// Drop the notes `CODES.md` keeps for spec editors (decision and task ids, split history) from a
+/// message. A parenthesis (closed or cut off) loses its `; ` and `, ` separated parts that are
+/// such notes, and goes when none is left; outside one, a `; ` clause naming a decision goes.
+fn strip_notes(s: &str) -> String {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(open) = rest.find('(') {
+        let mut depth = 0i32;
+        let close = rest[open..].char_indices().find_map(|(i, c)| {
+            depth += i32::from(c == '(') - i32::from(c == ')');
+            (depth == 0).then_some(open + i)
+        });
+        let body = &rest[open + 1..close.unwrap_or(rest.len())];
+        // `to(f32)` is a call, not a note.
+        let call = !rest[..open].is_empty() && !rest[..open].ends_with(char::is_whitespace);
+        let kept = if call {
+            body.to_owned()
+        } else {
+            strip_parts(body)
+        };
+        out.push_str(&rest[..open]);
+        if kept == body {
+            out.push_str(&rest[open..close.map_or(rest.len(), |c| c + 1)]);
+        } else if kept.is_empty() {
+            out.truncate(out.trim_end().len());
+        } else {
+            out.push('(');
+            out.push_str(&kept);
+            if close.is_some() {
+                out.push(')');
+            }
+        }
+        rest = close.map_or("", |c| &rest[c + 1..]);
+    }
+    out.push_str(rest);
+    let clauses: Vec<&str> = out
+        .split("; ")
+        .filter(|c| !c.split_whitespace().any(is_task_id))
+        .collect();
+    clauses.join("; ").trim().to_owned()
+}
+
+/// `body` without its parts that are notes, each kept part with the separator before it.
+fn strip_parts(body: &str) -> String {
+    let mut out = String::new();
+    let (mut depth, mut start, mut sep) = (0i32, 0, "");
+    let bytes = body.as_bytes();
+    for i in 0..=bytes.len() {
+        let next = match bytes.get(i) {
+            Some(b'(') => {
+                depth += 1;
+                continue;
+            }
+            Some(b')') => {
+                depth -= 1;
+                continue;
+            }
+            Some(b';') if depth == 0 => "; ",
+            Some(b',') if depth == 0 => ", ",
+            Some(_) => continue,
+            None => "",
+        };
+        let part = body[start..i].trim();
+        if !is_note(part) {
+            if !out.is_empty() {
+                out.push_str(sep);
+            }
+            out.push_str(part);
+        }
+        (start, sep) = (i + 1, next);
+    }
+    out
+}
+
+/// Whether `part` is a note: `decision ..`, `split from ..`, `CANON ..`, a renumbering row
+/// (`r7 ..`), or ids only.
+fn is_note(part: &str) -> bool {
+    ["decision ", "decisions ", "split from ", "CANON "]
+        .iter()
+        .any(|p| part.starts_with(p))
+        || part.split_whitespace().next().is_some_and(is_round)
+        || (!part.is_empty() && part.split_whitespace().all(is_id))
+}
+
+/// A decision, question or audit id (`Q174`, `H19`, `K3`, `r2`, `R3-D1`, `N14-C82`). A diagnostic
+/// code has five digits and a type name such as `f32` is lower case; neither is one.
+fn is_id(word: &str) -> bool {
+    let numbered = |w: &str| {
+        let digits = w.trim_start_matches(|c: char| c.is_ascii_alphabetic());
+        let letters = w.len() - digits.len();
+        (1..=2).contains(&letters)
+            && (1..=4).contains(&digits.len())
+            && digits.bytes().all(|b| b.is_ascii_digit())
+    };
+    is_task_id(word)
+        || is_round(word)
+        || (numbered(word) && word.starts_with(|c: char| c.is_ascii_uppercase()))
+        || word
+            .split_once('-')
+            .is_some_and(|(a, b)| (a == "U" || numbered(a)) && numbered(b))
+}
+
+/// A renumbering round, `r2`.
+fn is_round(word: &str) -> bool {
+    word.strip_prefix('r')
+        .is_some_and(|d| (1..=2).contains(&d.len()) && d.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// A decision id of a numbered task, such as `N14-L358`.
+fn is_task_id(word: &str) -> bool {
+    word.strip_prefix('N')
+        .and_then(|w| w.split_once('-'))
+        .is_some_and(|(task, row)| {
+            !task.is_empty()
+                && task.bytes().all(|b| b.is_ascii_digit())
+                && row.starts_with(|c: char| c.is_ascii_uppercase())
+        })
 }
 
 /// The text of a leading quoted string, or the clause up to `; ` or an unbalanced `)`.
@@ -325,8 +455,24 @@ fn take_clause(s: &str) -> String {
     s.trim().to_owned()
 }
 
-/// The content of the quoted string `s` starts with.
+/// The content of the quoted string `s` starts with. A quote inside a code span or written
+/// `\"` does not end it.
 fn quoted(s: &str) -> String {
-    let body = &s[1..];
-    body.find('"').map_or(body, |j| &body[..j]).to_owned()
+    let mut out = String::new();
+    let mut in_code = false;
+    let mut chars = s[1..].chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.peek() == Some(&'"') => {
+                out.push('"');
+                chars.next();
+                continue;
+            }
+            '`' => in_code = !in_code,
+            '"' if !in_code => break,
+            _ => {}
+        }
+        out.push(c);
+    }
+    out
 }

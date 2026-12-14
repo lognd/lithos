@@ -1,10 +1,10 @@
 Up: [3. One syntax](README.md) | Prev: [3.8 Decisions applied](3_8_decisions_applied.md) | Next: [Shared grammar](grammar.ebnf.md)
 
-## 3.A Retired spellings
+# 3.A Retired spellings
 
-One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460).
+One row per construct whose spelling is retired. "retired" is a spelling no file may use; "use" is the only spelling any specification or source file uses. `lithos fmt` rewrites a retired spelling where the rewrite cannot change meaning (each such rewrite is a fix-it of a registered code, CANON K30 rule 8: a slug rename is a retired spelling with a fix-it for one edition); otherwise the retired spelling is refused with the code named. The handoff glossary carries the same list word by word. This appendix is not a migration guide from other tools: the product specifications carry those tables (galena 6.3 Verilog and SystemVerilog forms, quartzite From C rows; decision Q460). A row that names no code of its own is `R10214 spelling_retired` with the row as its argument and the "use" cell as its fix-it (decision N14-L358); a front end with no edition switch reports it as an error at stage 1 and does not go on to read the retired form (decision N14-Q251).
 
-### Family-wide
+## Family-wide
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -15,8 +15,8 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `100k`, `4.7u`, `4k7`, `220R`, `2k` | `100kohm`, `4.7uF`, `4.7kohm`, `220ohm`, `2_000` | no bare prefix |
 | `100.mhz`, `4.kib`, `10.ns` | `100MHz`, `4KiB`, `10ns` | one quantity literal |
 | `R` ohm alias, `1MEG` | `ohm`, `1Mohm` | case-sensitive units |
-| `5K` as a temperature delta | `5ddegC` | delta units; inside a compound `K` and `degC` are both per degree of difference (3.2, Temperature) |
-| `kPa_abs`, `scfm` | `kPa` absolute, `kPag` gauge, `kdPa` drop; volumetric flow with declared reference | pressure kinds |
+| `5ddegC`, `5K` as a free-standing temperature difference | `5K` in a difference slot; elsewhere an annotated binding (`let d: K<delta> = 5K;`) | the kind comes from the type, not the unit (N14-L365, N14-L371) |
+| `kPa_abs`, `scfm` | `kPa` absolute, `kPag` gauge, `kPa` in a difference slot for a drop (N14-L365); volumetric flow with declared reference | pressure kinds |
 | `()` as a type or value, `?()`, `push(())` | `void`, `?void`, `push()` | one unit spelling family-wide; `()` is only an empty list (`R10208 unit_type_parens`) |
 | `#()` | omit the list | `#( )` is written only when it holds an entry (`R10209 elab_list_empty`) |
 | `f(a: 1, x)`, `(port: e, ..bus)` | `f(x, a: 1)`, `(..bus, port: e)` | positional and spread first (`R10210 argument_positional_after_named`) |
@@ -92,8 +92,31 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | the straddle reason of `inconclusive(..)` named after quanta | `inconclusive(uncertainty)` | metrology word |
 | the model-fit verb named after metrology | `lithos identify`; a fit outside its box is `R26326 fit_escapes_envelope` (`F52201 identify_valid_box` is retired, see the retired table of [CODES.md](../../CODES.md#retired-dropped-and-vacant-numbers)) | metrology keeps its own verb |
 | `cal: none` as an instrument row | not legal; an on-target counter at PIL is `simulated(target(<mcu>), runs)` | CANON K16 |
+| `temp_assumed u1: 85degC ref .pad ..;` | `require part_temp u1: <= 85degC ref .pad ..;` | r3: N14-L346 |
+| `part_temp lug: a..=b ..;` | `require part_temp lug: a..=b ..;` | r3: N14-L346 |
+| `drive_limit p: 0W..=160W ..;` | `require drive_limit p: 0W..=160W ..;` | r3: N14-L346 |
+| `require duty_max <= x ..;` | `require duty_max: <= x ..;` | r3: N14-L346 |
+| `dead_time margin ..;` | `require dead_time: ..;` (claim text: B-C N14-C114) | r3: N14-L346 |
+| `{ k: v, source "..", }` | `{ k: v } source ".."` | r3: N14-L347 |
+| `valid { a: .. }`, `valid <box>;` | `valid: { a: .. }` | r3: N14-L348 |
+| `mode m power pm.x` | `mode m case pm.x` | r3: N14-L349 |
+| `cool: ta cases { run: full, sleep: idle }` | `cool: ta` and `states: [full: { case: ta.run }, idle: { case: ta.sleep }]` | r3: N14-L349 |
+| `led0: out bool io_standard lvcmos33 drive 8mA` | `led0: out bool { io_standard: .lvcmos33, drive: 8mA }` | r3: N14-L350 |
+| `register N @ off: T reset v ro` | `register N @ off: T ro = v` | r3: N14-L351 |
+| `n: ro T @ off = v` | `n @ off: T ro = v` | r3: N14-L351 |
+| `state x: u27 wrap = 0` | `state x: wrapping u27 = 0` | r3: N14-L352 |
+| `assumed(slug, ..);` as a statement | `assume(slug, ..);` | r3: N14-L353 |
+| `delta(5K)`, `delta(360kPa)` | `5K`, `360kPa` where a type fixes the kind; else `let d: K<delta> = 5K;` | r3: N14-L371 |
+| `fixed<i16, 4>` | `sq<m, n>` / `uq<m, n>` | r3: N14-L369 (3.5 text) |
+| print form `proved [assumed: authored]` | `proved grade=assumed [authored]` | r3: N14-L370 (a print form, not source; cards and goldens change) |
+| `360kdPa`, `10dbar`, `5dpsi`, `5ddegC`, `9ddegF` in a difference slot | `360kPa`, `10bar`, `5psi`, `5K` | r3: N14-L365; slot carries the kind |
+| the same outside a difference slot | an annotated binding (`let d: K<delta> = 5K;`) where no slot or operand fixes the kind (N14-L371) | r3: N14-L365, N14-L371 |
+| `use shop.example.materials as mat;` reading an `.assumed` row | `use shop.example.materials as mat assumed;` | r3: N14-L366 |
+| `(y / y.nominal - 1)` in a claim | `y.rel` | r3: N14-L367 |
+| `q<m, n>` | `sq<m, n>` | r3: N14-L369 |
+| `x^(p/q)`, `x^g`, `x^n` as a value power (never parsed as one: `^` is bitwise xor) | `pow(x, p/q)`, `pow(x, g)`, `pow(x, n)`; `sqrt(x)` for `pow(x, 1/2)` | r4: N14-L400 (amends N14-L386) |
 
-### quartzite
+## quartzite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -112,8 +135,32 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | one checking word for a layout field, a boot-slot step and a signature call | `verify` (layout field, quartzite 25), `verify_signature` (the update step and the signature call) | one word, one job |
 | `hb` derived heartbeat context | `root.heartbeat` | a path under the root |
 | unit ids `esc.ctl`, `esc.regen_handler`, `esc_f.sv`, `ctl.pwm`, `esc_f.ctl` | `esc.current`, `esc.regen`, `esc_f.root` / `esc_f.regen`, `esc.current.pwm`, `esc_f.bus` | example ids |
+| `sensor n: adc <ch> ref R rails k .. { divider = e; map = f; }` | `let n = <ch>.sense(ref: R, rails: k, .., divider: e, map: f);` | r3: N14-Q188 |
+| `sensor n: adc <ch> from <chain> [oversample n via hw] ..;` | `let n = <ch>.sense(from: <chain>, oversample: n, via: .hw, ..);` | r3: N14-Q188 |
+| `sensor n: part p on <bus> @ a reset via(..) mode .m ready via pin;` | `let n = <bus>.part(p, at: a, reset: via(..), mode: .m, ready: .pin);` | r3: N14-Q188 |
+| `part p on <bus> cs(pin) sck f`, `.. on rail r` | `<bus>.part(p, cs: pin, sck: f, rail: r)` | r3: N14-Q188 |
+| `sensor n: capture t on p edge .e {map}`, `pulse p echo(q) max d`, `count t per_rev n` | `t.capture(on: p, edge: .e, map: f)`, `p.pulse(echo: q, max: d)`, `t.count(per_rev: n)` | r3: N14-Q188 |
+| `on_fault a`, `on_error a`, `on_init_error a` | `on .fault -> a`, `on .error -> a`, `on .init_error -> a` | r3: N14-Q189 |
+| `restart(max: n within d, ..)`, `count(c, max: n consecutive, ..)` | `restart(max: n, within: d, ..)`, `count(c, consecutive: n, ..)` | r3: N14-Q189 |
+| `alive_on_error .yes \| .no` | `alive: true \| false` in the `ignore` or `count` action | r3: N14-Q189 |
+| `on_storm .mask_for(d) \| .count \| .escalate` | `on .storm -> mask_for(d) \| count \| escalate` | r3: N14-Q189 |
+| `shared x: T = v reinit_on_fault;` | `shared x: T = v on .fault -> init;` | r3: N14-Q189 |
+| `state x: T lifecycle { init = v; reset_on [e, ..] to t; on_nonfinite to u; }` | `state x: T = v on [.e, ..] -> t on .nonfinite -> u;` (bare event names gain `.`) | r3: N14-Q189 |
+| `calibration .. on_invalid m { }` | `calibration .. on .invalid -> m { }` | r3: N14-Q189 |
+| `interrupt fn f(..) { }` (and `syscall thread deferred nmi entry`) | `fn f(..) inside interrupt { }` | r3: N14-Q191 |
+| `mode m power pm.x { }` | `mode m case pm.x { }` | r3: N14-Q192 |
+| `domain angle(teeth: n - k)`, `max_rate r`, `at angle a before tdc`, `domain speed(..)` | `domain angle(marks: n, gap: k)`, `rate ..=r`, `at angle a before <source>`, `domain angle(marks: n)` | r3: N14-Q193 |
+| `bound n benign(because: ..)` | `bound n assumed(benign, because: ..)` | r3: N14-Q194 |
+| `unused pins: input pull_down;`, `unused parts: leave assumed(..);` | policy `pins.unused: pull_down`, `parts.unused: leave assumed(..)` | r3: N14-Q195 |
+| `register N @ off: T reset v ro ..;`, field fact `reset v` | `register N @ off: T ro = v ..;`, `F: T rw = v` | r3: N14-Q196 |
+| `tick: board.t at f periodic [in sleep(m)]`, `tick: board.cpu busy`, `tick: <arrow> periodic` | `tick: periodic(board.t, at: f [, sleep: m])`, `tick: busy(board.cpu)`, `tick: periodic(<arrow>)` | r3: N14-Q187 |
+| `init: zero(.bss) copy(.data from flash)` | `init: [zero(.bss), copy(.data, from: flash)]` | r3: N14-Q187 |
+| `..board.runtime_defaults` | `..board.runtime` | r3: N14-Q187 |
+| `hyst(on_below: a, off_above: b)`, `hyst(on_above: a, off_below: b)` | `hyst(on: hi < a, off: lo > b)`, `hyst(on: lo > a, off: hi < b)` | r3: N14-Q201 |
+| `x = sample;` into `hyst`, `kalman`, `madgwick`, `mahony` | `x.feed(sample);` (`Q25613`, not a 3.A row) | r3: N14-Q201 |
+| `5ddegC` | `5K` in a difference slot, else an annotated binding `let d: K<delta> = 5K;` | r3: N14-L365, N14-L371 |
 
-### galena
+## galena
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -142,18 +189,38 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `phase += 1` on a `wrap` state | `phase +%= 1` | explicit wrapping operator |
 | `std.half_bridge#(dead: ..)` | `std.half_bridge#(dead_time: ..)` | one spelling with quartzite and cuprite |
 | `uart.link -> .. -> uart.link` | `uart.link.recv -> .. -> uart.link.send` | the std.uart faces are `recv` and `send` (decision Q138) |
+| `sys: board.osc at 100MHz via pll buffer global` | `sys: { from: board.osc, pll: 100MHz, buffer: .global }` | r3: GA-40 |
+| `sys: board.osc buffer regional(near: s)` | `sys: { from: board.osc, buffer: .regional(near: s) }` | r3: GA-40 |
+| `r: board.btn_rst release_sync sys stages 3 stretch 16cycles` | `r: { from: board.btn_rst, sync: sys, stages: 3, stretch: 16cycles }` | r3: GA-40 |
+| `led: out bool io_standard lvcmos33 drive 8mA role heartbeat source ".."` | `led: out bool { io_standard: .lvcmos33, drive: 8mA, role: .heartbeat } source ".."` | r3: GA-40 |
+| `source "..",` as the last entry of the literal | `} source "..";` | r3: GA-40 (N14-L347) |
+| `<f>: out bool io_standard s open_drain` (v1) | `<f>: out bool { io_standard: .s, drive: .open_drain }` | r3: GA-40 |
+| `mem m: mem<T, n> kind .block read_latency 1cycles ports [rw] read_during_write .old init: [..];` | `mem m: mem<T, n> { kind: .block, read_latency: 1cycles, ports: [rw], read_during_write: .old, init: [..] };` | r3: GA-40 |
+| `ports [rw] be 4` | `ports: [rw], be: 4` | r3: GA-40 |
+| `p: bool role heartbeat` | `p: bool { role: .heartbeat }` | r3: GA-40 |
+| `p: T consumes periodic` | `p: T { consumes: .periodic }` | r3: GA-40 |
+| `q: out bool irq level clear regs.f` | `q: out bool { irq: .level, clear: regs.f }` | r3: GA-40 |
+| `pipe m(..) on d latency 2 ii 1 { }` | `module m(..) on d latency 2 ii 1 { }` | r3: GA-45 |
+| `state x: T noreset init v;` | `state x: T = v noreset;` | r3: GA-46 |
+| `relax 2cycles when en for path a -> b;` | `require multicycle(a -> b, 2cycles) when en;` | r3: GA-47 |
+| `relax Ncycles when en;` | `require multicycle(Ncycles) when en;` | r3: GA-47 |
+| `state x: u27 wrap = 0;` | `state x: wrapping u27 = 0;` (or plain `u27` with `+%=` when ordered) | r3: GA-48 |
+| `ctrl: rw Ctrl;` | `ctrl: Ctrl rw;` | r3: GA-49 |
+| `data: wo u8 @ 0x10;` | `data @ 0x10: u8 wo;` | r3: GA-49 |
+| `f: rw T in a..=b = v commit at e;` | `f: T rw = v in a..=b commit at e;` | r3: GA-49 |
+| `q<m, n>` (type; also `q<m, n, Dim>`) | `sq<m, n>` | r3: GA-52 (lithos N14-L369) |
 
-### cuprite
+## cuprite
 
 | Retired | Use | Rule |
 |---|---|---|
-| `ambient: -20degC..60degC;` | the board's ambient band with a source (cuprite 7.3), inlined into each `temp_assumed` row as `bounds.ambient` | CANON K61; closed interval |
+| `ambient: -20degC..60degC;` | the board's band `boundary { temp_amb: .. source ".." }` (cuprite 7.3), inlined into each `part_temp` row as `bounds.ambient` | CANON K61; closed interval |
 | `part n: Demand { .. }` | `part n: Supply { .. }` | a power source with no part yet; `Demand` reads as a load (poll B074); fluorite keeps `demand` |
 | `ladder { .. }`, `test ladder for board { .. }` (the bring-up plan) | `bringup { .. }`, `test bringup for board { .. }` | `ladder` is the fidelity ladder only (N14-S7) |
 | `-> open because ".."` | `-> open(because: "..")` | `because:` is always a named argument |
 | `rung v3v3;` | `step v3v3;` inside `bringup { }` | poll B027 |
 | `setting x: T source strap(..)` | `setting x: T from strap(..)` | `source` after an entry is provenance only (the quartzite item head is a homonym, below) |
-| `ambient { t: .. }`, `board.ambient.t` | `ambient { temp: .. }`, `board.ambient.temp` | `t` is thickness and translation elsewhere |
+| `ambient { t: .. }`, `board.ambient.t` | `boundary { temp_amb: .. }`, `board.boundary.temp_amb` (N14-C117) | `t` is thickness and translation elsewhere |
 | `interface O [a, b];` | `interface O = [a, b];` | `=` binds a list |
 | `external j1.p1: power_in { v: 3.0V..4.2V }`, `carry vbat_in: PowerIn role intent on j1.p1 { .. }` | `port j1: Power.dc.in { v_oc: 3.0Vdc..=4.2Vdc, .. };` | a connector promise is a port of a proto kind |
 | `external j1.p2: ground;` | `ground gnd { j1.p2, .. }` | one ground spelling |
@@ -163,7 +230,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `exclusive { u3.normal, u2.stop1 }` | `require exclusive_imu: never_both(u3.normal, u2.stop1) proved_by quartzite:<prog>;` | an export is a `require` |
 | `require budget: .. in every power_mode;` | `require budget: .. over power_mode;` | quantifier clause |
 | `band: 10Hz..10MHz`, `31mA..78mA`, `slew: 100mA/us` | `band: 10Hz..=10MHz`, `31mA..=78mA`, `slew: 100[mA/us]` | closed interval, compound unit |
-| `temp_rise: ..10K` | `temp_rise: 0ddegC..=10ddegC` | delta unit, closed interval |
+| `temp_rise: ..10K` | `temp_rise: 0K..=10K` | difference slot (N14-L365), closed interval |
 | `t_assumed`, `thermal_load` carry, `TAssumed@1`, `DriveLimit@1` | `temp_assumed <part>: <limit> [ref .pad \| ref .junction] source "<text>"`, one `Obligation@1` row whose `bounds.heat` carries the dissipation per power mode; `drive_limit` rows are `Obligation@1` | CANON K8, K61 |
 | `test contention_trips expects error E3 { }` | `test contention_trips expects driver_contention { }` | a test expects a registered slug |
 | `derived(CU-B5)` | `derived(dead_time)` | name the row, not the spec item |
@@ -172,8 +239,31 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | the bespoke ground-loop waiver call | `assume(reference_loop, because: "..", expires: "..");` | one Waiver record |
 | the bespoke statement for a net no test reaches | `assumed(net_unreachable, because: "..", expires: "..")` on the net | one Waiver record |
 | harness conductor marked with the pin-policy word | `spare c1.pair2;` | the pin policy keeps `unused u2: analog;` |
+| `ambient { temp: }` | `boundary { temp_amb: }` | r3: N14-C117 |
+| `ground g { }` | `ref g: ground { }` | r3: N14-C119 |
+| `no_connect { }` | `unused { }: nc;` | r3: N14-C118 |
+| `boot { }` | `boot <part> { }` | r3: N14-C112 |
+| `option_bytes(k: v) ->` | `register(k, .., reset: v) ->` | r3: N14-C111 |
+| `fixed(.s)` | `fixed -> .s` | r3: N14-C111 |
+| `debug: .swd on { .. }` | `debug: swd` (`on { .. }` stays as an override) | r3: N14-C113 |
+| `identity: strap([..], levels:)` | `strap(.., levels:)` | r3: N14-C111 |
+| `otp(part, field, v)` | `otp(part.field, v)` | r3: N14-C111 |
+| `bridge b: half_bridges(..)` | `inst b = std.half_bridges(..)` | r3: N14-C116 |
+| `part p: chopper(r:, fet:, driver:)` | two `part` lines and `inst p = std.chopper(..)` (not a pure respelling: `fmt` cannot invent the FET nets) | r3: N14-C116 |
+| `fault_recovery d: x source ..` | `recovery: x` on the pattern line | r3: N14-C116 |
+| `bridge_off` | `off(<bridges>)` | r3: N14-C114 |
+| `require duty_max <= board.c.duty_max_allowed` | `require duty_max c: <= ..` | r3: N14-C114, N14-L346 |
+| `drive_limit p: b` | `require drive_limit p: b` | r3: N14-C114, N14-L346 |
+| `temp_assumed p: t` | `require part_temp p: <= t` | r3: N14-C115, N14-L346 |
+| facet `elements: [(p1, p8), (p2, p7)]` | `elements: [p1 <-> p8, p2 <-> p7]` | r4: N14-C151 (no tuple value) |
+| facet pair row `pins: (a, b)` | `pins: [a, b]` | r4: N14-C151 |
+| `dead_time margin t` | `require dead_time: margin >= t` | r3: N14-C114 |
+| `cal { .. }` | `cal: { .. };` | r3: N14-C121 |
+| plant `valid { x in r; }` | `valid: { x: r };` | r3: N14-L348 |
+| facet `internal_nodes: [[..]]` | `paths` `join` rows | r3: N14-C109 |
+| facet `setting n: T from ..` | `settings: { n: { from: .. } }` | r3: N14-C109 |
 
-### hematite
+## hematite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -208,8 +298,16 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `Gauge` | `Instrument`; `H52302 instrument_uncalibrated` | the measuring part |
 | the one region head with a side key, and its plural; `void` | `keepout name: .. ;`, `keepin name: .. ;`; `H52204 route_through_keepout_missing` | the head names the side |
 | the joint key `by` for fasteners and bearings; the static mode `bearing` | `fasteners:` on `Fastened`, `bearing:` on `Rolling`; the static mode `bearing_stress` | one key, one job |
+| `heat_path h = [m1, conduct(..), m2];` | `heat_path h = m1 -> conduct(..) -> m2;` | r3: N14-H58 |
+| `heat_path h = from d1 [..] to d2;` | `heat_path h = d1 -> .. -> d2;` | r3: N14-H58 |
+| `part_temp lug: a..=b proved_by s [at g] source "..";` | `require part_temp lug: a..=b source ".." proved_by s [at g];` | r3: N14-H60 |
+| `policy { .. }` inside `assembly` | the same block before the first `assembly` | r3: N14-H62 |
+| `valid { .. }` in `dynamics` | `valid: { .. };` | r3: N14-H59 |
+| `u: <q>` on `Instrument` | `accuracy: <q>` | r3: N14-H61 |
+| `paths: []` | `paths: none` | r3: N14-H71 |
+| `<n>ddegC` | `<n>K` in a difference slot, else an annotated binding | r3: N14-H72, N14-L371 |
 
-### fluorite
+## fluorite
 
 | Retired | Use | Rule |
 |---|---|---|
@@ -231,7 +329,7 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `properties: property_envelope("chilled_water@...")` | `const props = derived feldspar.media.envelope(cw);` | `derived` call |
 | `boundary:` top-level, `p_ref: 101.3kPa_abs because: "site measured"` | `boundary { p_ref: 101.3kPa source "site survey", }` inside `system` | record, provenance |
 | `pipe supply_1:` indented, `length: [11.9m, 12.1m]`, `friction: colebrook`, `path: a -> b` | `-> supply_1: Pipe { length: 12m +/- 0.1m ~ uniform source "..", .. }` in a `flownet` element chain | typed element, tolerance with distribution, chain edge |
-| `check loop_dp: dp(pump_out -> pump_in) <= 180kPa forall states`, `dp_total`, `check die_temp` | `demand cool_board: Demand over boundary.states { dp: <= 180kdPa; cool: ..; }` and `flownet primary .. refines cool_board` | a demand row, not a check; delta unit, quantifier |
+| `check loop_dp: dp(pump_out -> pump_in) <= 180kPa forall states`, `dp_total`, `check die_temp` | `demand cool_board: Demand over boundary.states { dp: <= 180kPa; cool: ..; }` and `flownet primary .. refines cool_board` | a demand row, not a check; difference slot (N14-L365), quantifier |
 | `.as_kind` Cv/Kv conversion | `x.to(Kv)` on a `Cv` quantity | one conversion spelling |
 | `fouling factor 0 because:` | `fouling: 0[m^2*K/W] assumed(fouling_zero, because: "..", expires: "..")` | clause waiver |
 | `mixer m: Mixer { }` noun | `m: Mixer { }` element in the chain | elements are chain items |
@@ -239,8 +337,14 @@ One row per construct whose spelling is retired. "retired" is a spelling no file
 | `F50701 npsh_at_nominal` (NPSH checked at the nominal point) | `rule npsh:` in the flownet, a `wc`-only rule over every case; the code is retired and never reused | the rule is the claim |
 | `F51101 thermal_assumption_exceeded` | `C53904 thermal_intent_refuted` on the cuprite row (emitter fluorite); the code is retired and never reused | CANON K13 |
 | `states: [..]` as the only case dimension; transients in prose | `events: { name: from -> to { .. } }` in `boundary`, `over boundary.events` | events are cases |
+| `rule <n>: <e>;` | `require <n>: <e>;` | r3: N14-F64 |
+| `cool: <a> cases { m: s } ..` | `case: <a>.<m>` on state `s` | r3: N14-F67 |
+| state key `<alias>: <mode>` | `case: <alias>.<mode>` | r3: N14-F67 |
+| statement `assumed(thermally_isolated, ..);` | `assume(thermally_isolated, ..);` | r3: N14-F65 |
+| `use cuprite:<b>.temp_assumed` | `use cuprite:<b>.part_temp` | r3: N14-F72, N14-C115 |
+| `delta(<q>)` | `<q>` in a difference slot, else an annotated binding | r3: N14-F75, N14-L371 |
 
-### Homonyms: one word, two jobs
+## Homonyms: one word, two jobs
 
 A word that names a different job in two places is a homonym; each is one row here, and the position (a different product's file, a different introducer, or an item head against a clause after an entry) always separates the readings. [keywords.md](keywords.md) marks each in its guessability column.
 

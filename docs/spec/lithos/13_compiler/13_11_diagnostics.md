@@ -1,8 +1,8 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.10 Determinism, incremental work and caching](13_10_determinism_and_caching.md) | Next: [13.12 Decisions applied](13_12_decisions_applied.md)
 
-## 13.11 Diagnostics: format and where codes come from
+# 13.11 Diagnostics: format and where codes come from
 
-### Code shapes by origin
+## Code shapes by origin
 
 | Code shape | Raised by | Stage digit | Registered in |
 |---|---|---|---|
@@ -23,10 +23,10 @@ Where an `R263nn` code is raised: the join-only codes (`R26205 carry_cycle`, `R2
 | One printer | every code prints `CODE slug` with its registered text template and fix-it ([lithos 3.2](../03_syntax/3_2_lexical_grammar.md)); the level of a waivable code is `off`, `report` or `error` by policy, never `warn`; a code that is not waivable is always `error`, except the two fixed-`report` codes of Shared stage 1 and 2 codes, below |
 | Waivable by slug | a waivable code is suppressed only by one `Waiver` naming its slug; a `hard_limit` refusal cannot be waived ([lithos 4.11](../04_regolith/4_11_diagnostic_registry.md)) |
 | Kernel codes keep `R` | a product front end raising a kernel check prints the kernel's `R` code, so one fact has one code in every language; quartzite keeps a `Q` code only where the check is quartzite-specific, and for a waiver's missing `expires:` or reason (`Q10211 waiver_expires_missing`, on a `relax` `Q17204 cal_relaxation_unexpired`, `Q10207 waiver_because_missing`, lithos 4.6) |
-| Codes are obligations | a registered code is an obligation a closed-form pack proves at compile time; its result is a ledger row next to the `require` rows ([lithos 4.1](../04_regolith/4_1_role_and_limits.md)) |
+| Codes are checks | a registered code names a closed-form check run at compile time; a failed check prints a diagnostic and makes no ledger row. Ledger rows come only from `require`, `expect`, export and keyworded rows ([lithos 4.6](../04_regolith/4_6_obligation_spine.md); decision N14-L317) |
 | Stability | within one edition a code is stable and means one thing; a number is never reused for another meaning within the 0.x line; one error mode, one code (CANON K30 rule 8) |
 
-### The format
+## The format
 
 Text (decision U-D14):
 
@@ -51,14 +51,14 @@ and the summary object, one per run (the field lists of both objects are [lithos
 
 Severity is `off`, `report` or `error`, never `warn`. A fix-it is machine-applicable when `replace` is present; `lithos fmt` applies exactly the retired-spelling fix-its. `lithos explain <code | slug>` prints the registered template, the fix-it template and the code's conformance card, which is installed with the toolchain (decision U-D62).
 
-### Shared stage 1 and 2 codes
+## Shared stage 1 and 2 codes
 
 Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/README.md) calls errors. These codes are registered in [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md), and none is waivable, so policy cannot lower any of them below `error`, except the two codes registered at the fixed level `report` (`R10107 line_end_or_tab_noncanonical`, `R25415 interval_half_open_quantity`, decision N14-M199), which are not waivable and never refuse. A quantity in an inline doc code span is type-checked at stage 2 against the documented item's dimension and fails as the ordinary spine refusal `R25301 kind_mismatch` (decision Q286, 13.5); it is not a lexical error. Fenced examples become test items separately (13.4). The word-class check runs at lowering, from the keyword tables the products register (13.1, 13.4).
 
 | Code | Slug | Fires on | Source rule |
 |---|---|---|---|
 | `R10101` | `lexical_invalid` | a token the lexical rules refuse: a byte outside the lexical table (lithos 3.2, Encoding), a decimal with a leading zero before another digit (`007`; `0.5` and `0.0` are legal), a decimal of four or five digits with a leading zero outside a `size` position, a date outside an `@` pin, a string the 3.2 Strings row refuses | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
-| `R10102` | `reserved_word_as_name` | one of the 14 G words or the four expression words `orelse`, `try`, `else`, `within` in a name position, or a PEG control or expression terminal (`if match for while loop return break continue select derived`) used as a name in value position (decision N14-L226); there is no raw-identifier escape in v0; a quartzite source file is an implicit module, so `module` is not a G word and is unreserved there (quartzite s02, decision Q51); in galena and cuprite it is an R item head | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
+| `R10102` | `reserved_word_as_name` | one of the 14 G words or the four expression words `orelse`, `try`, `else`, `within` in a name position, or a PEG control or expression terminal (`if match for while return break continue select`) used as a name in value position (decision N14-L226); there is no raw-identifier escape in v0; a quartzite source file is an implicit module, so `module` is not a G word and is unreserved there (quartzite s02, decision Q51); in galena and cuprite it is an R item head | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10103` | `unit_bare_si_prefix` | a number with a bare SI prefix and no unit (`100k`, `4u7`) outside an importer slot | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10104` | `unit_compound_suffix` | a compound unit written as a bare suffix (`0.5L/s`, `400mm^2`) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R10105` | `literal_prefix_case_confusable` | two literals in one file with the same number and the same unit symbol that differ only in the case of the prefix (`1mV` beside `1MV`); literals whose numbers differ (`1Mohm` beside `100mohm`) are not confusable | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
@@ -78,7 +78,7 @@ Stages 1 and 2 of the shared pipeline can fail in ways [lithos 3](../03_syntax/R
 | `R10212` | `keyword_near_miss` | an unregistered word in a head or clause position that the registry's `near_miss` column lists for a registered word, or that is within one edit (two for words over six letters) of one (grammar.ebnf.md, Refusals step 4) | [lithos 3.2](../03_syntax/3_2_lexical_grammar.md) |
 | `R20201` | `name_unresolved` | a name that resolves to no item in scope (the module, its imports and the std prelude), in every language, including a doc symbol link that does not resolve; a `use` subject is `R26003 subject_unresolved`; an `evidence` name that is neither a test of the unit nor a binding in scope resolves `unproved: missing_evidence` ([lithos 4.6](../04_regolith/4_6_obligation_spine.md)), never this code; in quartzite also `mode.<m>.entry` in an `on` or `ignore` item of a mode other than `m` (quartzite 20.6). A product front end prints this code, not one of its own | 13.5 |
 
-### The editor surface, by tier
+## The editor surface, by tier
 
 - **v0.** `lithos fmt`; `--format json` diagnostics with spans and machine-applicable fix-its (enough for any editor's problem matcher); `lithos explain <code | slug>`. No language server (decision U-D15).
 - **v0.5.** One shared crate `regolith-lsp` over `regolith-syntax` and `regolith-tir` (diagnostics, go-to-definition, hover with the spine type and unit, fix-its), embedded by each product binary as `<prod> lsp`: one server per product binary (decision Q25). Its caches follow 13.10.

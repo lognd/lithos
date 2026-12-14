@@ -1,4 +1,4 @@
-### 16.4 The circuit model
+# 16.4 The circuit model
 
 The board carry gives R, L, C, sources and declared parasitics; the cuprite part facets give each pin's output model as a piecewise-linear Thevenin equivalent by voltage region (`r_out` at a voltage, or `Iol/Ioh` at `Vol/Voh`) and each external part's pin as a PWL model (`Vf + r_d` for an LED, `Ciss + Vth` for a gate, an input capacitance and leakage for a logic input). The kernel's `network` layer (section 36), the same solver cuprite's inline analysis runs, performs **linear modified nodal analysis** over these elements and exposes three things:
 

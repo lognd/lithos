@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.12 Parity suites](11_12_parity_suites.md) | Next: [11.14 Golden-file policy](11_14_goldens.md)
 
-## 11.13 Simulator harness and licence isolation
+# 11.13 Simulator harness and licence isolation
 
 Every shipped crate is MIT. GPL code is allowed only in a separate test-only artifact that never links into, builds with or ships beside MIT code (decision U-D5, U-D28). This section fixes the mechanics.
 

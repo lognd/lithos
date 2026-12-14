@@ -1,4 +1,4 @@
-### 2.5 Cards
+# 2.5 Cards
 
 **B2.1 -- the literal that is an integer.** ArduPilot/ardupilot@355d8465 (2026-04-10), MarlinFirmware/Marlin@1a397825, simplefoc/Arduino-FOC@36e3da80.
 

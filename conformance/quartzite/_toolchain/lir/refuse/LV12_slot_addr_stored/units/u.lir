@@ -1,0 +1,15 @@
+lir 1
+unit u context main
+space mem bits 32 stack
+fn @f() -> void {
+slot s0 4 align 4
+b0():
+    v0: i32 = slot_addr s0
+    v1: i32 = iconst 536870912
+    store mem plain v1, v0
+    ret
+}
+span @f b0.0 u.qz:1:5
+span @f b0.1 u.qz:2:5
+span @f b0.2 u.qz:3:5
+span @f b0.3 u.qz:4:5

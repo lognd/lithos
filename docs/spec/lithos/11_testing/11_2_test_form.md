@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.1 Principles](11_1_principles.md) | Next: [11.3 Test levels](11_3_test_levels.md)
 
-## 11.2 The `test` form and the expectation grammar
+# 11.2 The `test` form and the expectation grammar
 
 ```
 probe name: event;                   // a file item, before the tests that read it: what an expect may observe (quartzite s28, Probes)
@@ -55,7 +55,7 @@ Expectations are typed observables under a band or a temporal operator:
 
 Rules: an observable has a spine type; a band's unit, kind, domain and frame must match (the kernel kind and frame codes `R25301 kind_mismatch` to `R25312 impedance_band_mismatch`, [lithos 4.11](../04_regolith/4_11_diagnostic_registry.md)); a bare number is `R25201 dimensionless_literal`. `within` on an expectation takes a time or cycle quantity; `within a..=b` takes an interval of the observable's type. An expectation on an observable the chosen test level cannot observe is `T50102 unobservable_at_level` (for example an internal `state` at `bench` with no `report` channel); in quartzite an `expect` reads only declared probes and test-local values (`Q18212 expect_not_probe`, [quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md)); the fault-edge events of 11.4 (`<site>.<value>.start`, `.release`) count as test-local values and are readable. A `require` inside a test body is refused: a test states `expect`, never a proof claim. Verdicts are the one enum of [lithos 4.9](../04_regolith/4_9_kernel_libraries.md): `pass`, `pass(noted)`, `fail(witness)`, `fail(model_fault)`, `fail(tool_defect(<reason>))` (reasons `nondeterministic`, `backend_disagreement`, `bound_exceeded`, `hung`; decisions Q126, Q627), `inconclusive(uncertainty | mode | ambient)`, `incomplete(duration | needs_runs(n) | rate | unmodelled_access)`, `blocked(by(step) | locked(level) | unreachable | uncalibrated | as_found | programmed)`; `blocked` means the step or session did not run, and it closes nothing, so a `requires: tests [..]` entry it would have filled stays open. A test references the design's claims and bands; it never restates a `require` or writes a derived band as a literal. In `obs conforms y` where `obs` and `y` spell the same design quantity (`sda1.rise_time conforms sda1.rise_time`), the left name is the test level's observation (measured at bench, simulated at twin) and the right name is the design `Band` of that quantity; a band literal is legal only for a quantity that has no design band.
 
-### quartzite
+## quartzite
 
 The first test, `blink_toggles`, checks Blinky: the `blink` task of [quartzite s01](../../quartzite/01_core_language/s01_a_complete_program/00_intro.md) and its `run` line, under s01's `runtime`, `unused pins` and `let cause` lines, its `policy` line with `startup.identity: unchecked assumed(because: "..", expires: "..")` in place of `check` (the 7.19 board has no `identity:` line, cuprite 7.3; this waiver is the one `waivers: 1` counts), and a `supervise` root whose one leaf is `blink` (s01's other tasks read nets the 7.19 board lacks, such as `board.buzzer`). The `sim` level needs no hardware: it runs on the `host` backend of lithos-sim ([lithos 10.3](../10_tools/10_3_lithos_sim.md)); this is the first test to write (11.3). The example workspace has the cuprite 7.19 sensor board as a member, and the `use` line names it; in a workspace whose board member has another name the line names that board (a name with no member is `R20201 name_unresolved`). In `for blinky`, `blinky` names the program under test: a quartzite program's name is its workspace member name in `lithos.toml`, which is also the program segment of its derived paths and test selectors (decision Q380).
 
@@ -106,7 +106,7 @@ test no_brick runs [sim] {
 
 `imu_hang_recovers` is not planned at `bench`: its `serviced` expectation (which, with the released bus, shows that service resumes after the hold) reads `imu_latency`, a firmware-internal event, and a firmware-internal event is observable at `bench` only through a report channel the test declares (`report board.swo`), never through a rig capture alone (decision Q818), so without one it is `T50101 level_cannot_run` and `T50102 unobservable_at_level`, and a bench result never covers a subset of a test, so the bench part is its own test, `bus_clear_on_bench`, which states the one fault and the one expectation the board can inject and read. A strict fake generated `follows:` a proto transaction answers as the part would and fails on any transaction outside it; forgetting `done()` is `Q18204 test_strict_fake_not_done`. A probe the board cannot expose is `Q18210 channel_unexposed`; a release-variant test reading a probe compiled out of release is `Q18211 probe_compiled_out` ([quartzite s28](../../quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md)), which covers only probes with a firmware endpoint: `scl_pulses`, a board-net edge, is observed by the twin or the scope, costs nothing and is never compiled out, while `imu_latency` (endpoint `sampler.imu_ready`) must be listed in the budget's `probes`. `no_brick` is graded `simulated`, never proved: `sim.power_cuts(modes, inside: ops, depth: n)` enumerates power cuts during the flash operations of the listed modes of one image (the bootloader's `boot`, `swapping` and `reverting` here, every bootloader mode that writes flash; the application image's writes are not covered, [quartzite s25](../../quartzite/04_execution_model/s25_persistent_storage.md)). `reaches(launch)` names the exit to the application; `reaches(boot)` would hold vacuously, because `boot` is the entry mode of every reset. Without `inside:` a cut falls before and after every flash erase and write, between operations only; `inside:` takes a list drawn from `erase` and `write` and adds a cut part-way through every operation of the named kinds, so a half-erased sector and a torn page are both reached; on a part whose facet states `flash_ecc: trap` ([cuprite 7.3](../../cuprite/7_3_board_model.md)) a torn page reads as an ECC fault. `depth: n` (default 1) enumerates every ordered n-tuple of cut points, each later cut drawn from the run the earlier cut resumes; with `depth: 2` `no_brick` expects `launch` within three resets (one per cut and one more) and its run ends at the third reset plus the printed boot bound (Run length, above), and `expect once` holds the run to at most one `.revert_req`, counted through the probe `revert_reqs` ([quartzite s25](../../quartzite/04_execution_model/s25_persistent_storage.md)). Bare `twin` on a quartzite test is `twin(model)` (11.3).
 
-### galena
+## galena
 
 ```galena
 // q: inst q = std.fifo#(T: u8, depth: 4)(..), with ports w: Stream<u8> and r: out Stream<u8>
@@ -135,7 +135,7 @@ test cdc_flag_survives_glitch runs [sim, twin(impl)] {
 
 `disable_stops` runs `sim` and both twin forms; its `sim` and `twin(impl)` runs carry the refinement monitor, which steps the model's actions beside the implementation (galena 6.9, Tests), and a mapped state outside the relation is galena `G70101 refines_counterexample` with the trace ([galena 6.4](../../galena/6_4_model_and_impl.md)).
 
-### cuprite
+## cuprite
 
 ```cuprite
 test i2c_rise_on_bench for quartzite:sensor_fw runs [twin, bench] {
@@ -155,7 +155,7 @@ test contention_trips expects driver_contention {
 }
 ```
 
-### hematite
+## hematite
 
 ```hematite
 test lug_first_mode for bracket runs [twin, bench] {
@@ -171,7 +171,7 @@ test slot_gap_assembles for bracket runs [bench] {               // v0.5: a benc
 }
 ```
 
-### fluorite
+## fluorite
 
 ```fluorite
 test cool_board_dp_flow_test for chiller_loop runs [twin, bench] {

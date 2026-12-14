@@ -5,7 +5,7 @@ slug = "ground_reference"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:7"
+at = "src/board.cup:15:7"
 message_contains = ["gnd", "agnd", "bond"]
 witness = { net = "n", g1 = "gnd", g2 = "agnd" }
 [accept]

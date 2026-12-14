@@ -1,0 +1,4 @@
+[package]
+name     = "lib.ti"
+version  = "0.1"
+products = ["cuprite"]

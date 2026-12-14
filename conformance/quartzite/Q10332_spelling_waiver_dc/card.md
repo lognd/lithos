@@ -7,7 +7,7 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 policy { ..std.policy, task.deadline: period, startup.identity: check, waivers: 1 }
 let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
-sensor vbus: adc adc2.ch(3) from board.v_bus dc(because: "the bus moves over seconds", expires: "2027-06-30");
+let vbus = adc2.ch(3).sense(from: board.v_bus, bandwidth: .dc assumed(because: "the bus moves over seconds", expires: "2027-06-30"));
 ```
 Expected: `Q10332 spelling_waiver_dc` at `src/main.qz:3:46`.
 

@@ -5,7 +5,7 @@ slug = "bond_on_insulated_finish"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:3"
+at = "src/board.cup:16:3"
 message_contains = ["mh1", "conductive", "Mask the finish"]
 witness = { datum = "mh1" }
 [accept]

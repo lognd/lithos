@@ -5,7 +5,7 @@ slug = "heartbeat_row_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:5"
+at = "src/board.cup:16:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]

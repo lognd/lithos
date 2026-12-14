@@ -1,4 +1,4 @@
-### 41.12 Reservations in tier v0 (rule R)
+# 41.12 Reservations in tier v0 (rule R)
 
 They accept no kernel construct in v0 and prevent rework when v1 opens the profile. Estimated cost ([R], a planning estimate): 2 to 3 developer-weeks, mostly V1 and V3.
 

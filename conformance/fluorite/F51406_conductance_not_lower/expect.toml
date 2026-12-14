@@ -12,8 +12,8 @@ witness = { edge = "fets_to_sink" }
 code = "C53905"
 slug = "thermal_intent_unproved"
 at = "src/sys.flu:17:25"
-message_contains = ["cuprite:t.temp_assumed.q[0]"]
-witness = { row = "cuprite:t.temp_assumed.q[0]" }
+message_contains = ["cuprite:t.part_temp.q[0]"]
+witness = { row = "cuprite:t.part_temp.q[0]" }
 [[refuse]]
 code = "H52402"
 slug = "part_temp_unproved"

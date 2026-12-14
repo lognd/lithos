@@ -5,7 +5,7 @@ usage: python3 -I tools/verify_links.py [<root>] [--list] [--verbs] [--files F .
 
 Why: grimble 0.533.4 does not check that a `verified_by ... for step.variant` selector resolves,
 never checks ambient selectors, counts any existing file as evidence, and `grimble trace` prints
-`[verified]` for a scenario whose every selector is missing (COMMS/frob_friction.md). This script
+`[verified]` for a scenario whose every selector is missing. This script
 is the check the model is held to (ticket ~0ZHN9E8). Default files: design/requirements.grmb and
 design/usecases/*.grmb under <root> (default: the repository holding this script).
 

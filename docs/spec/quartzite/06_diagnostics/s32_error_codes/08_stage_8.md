@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 8
+
 **Stage 8.** Layer: stage 8, link (image layout, vector table, placement, size, MPU). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |
@@ -10,8 +12,10 @@
 | `Q82106 update_task_wrong_image` | update task run, or a `Slots` part passed, outside the program whose `vectors:` is its app image | error, emitted from v1 | 8 link | 26 | row |
 | `Q82107 image_format_unmet` | bootloader `<b>` expects image format `<f>`; the image produces no `fixed .. = from link(<generator>)` record for it | error | 8 link | 16.1 | row |
 | `Q84420 runtime_ledger_escape` | generated `<unit>` writes `<register block>`; `<resource>` is not in the runtime ledger; or, note `ram`: the image reserves RAM cell `<symbol>` that is no program static, frame or ledger row (compiler defect; report it) | error (compiler defect) | 8 link | 20.0 | row |
-| `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`); `<fix>` | error, emitted from v0.5 | 8 link | 41.10a | row |
-| `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block | error, emitted from v0.5 | 8 link | 41.10a | row |
+| `Q84421 extern_object_escapes` | `<object>` `<defines \| references>` `<symbol>`, which a linked object may not (`<reason>`); `<fix>` | error | 8 link | 41.10a | row |
+| `Q84422 extern_header_mismatch` | `<fn, data symbol or record>` is declared `<qz signature or layout>`; `<header>` declares `<C prototype or type>`; correct the block | error | 8 link | 41.10a | row |
+| `Q84423 extern_relocation_unsupported` | `<object>` is not ELF32 little-endian relocatable or `ar`, or carries relocation `<type>` outside the accepted Arm subset (29.5.2); decision N14-Q222 | error | 8 link | 41.10a | row |
+| `Q84424 link_input_defect` | first-party object `<object>`, symbol `<symbol>`: `<reason>` (an undefined or doubly defined symbol, a relocation kind the table does not name, a relocation outside its section, a branch that needs a veneer the linker does not write); decision N14-Q240 (compiler defect; report it) | error (compiler defect) | 8 link | 29.5.2 | row |
 | `Q88001 placement_no_region` | no region for a placement | error | 8 link | 24.1 | row |
 | `Q88002 placement_region_overlap` | two placement regions of the profile memmap overlap | error | 8 link | 24.1 | row |
 | `Q88003 region_capacity_exceeded` | region capacity exceeded (fit) | error | 8 link | 24.1 | row |

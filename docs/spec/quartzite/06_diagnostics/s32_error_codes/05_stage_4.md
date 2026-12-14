@@ -1,3 +1,5 @@
+# 32. Error codes -- stage 4
+
 **Stage 4.** Layer: stage 4, QMIR (linearity, typestate, takes, DMA buffers, refinement, release relation, secrets, kernel objects). Columns and card letters: [00_intro_and_rules.md](00_intro_and_rules.md).
 
 | Code | Message | Severity | Layer | Sec | Card |
@@ -22,6 +24,8 @@
 | `Q43016 pwm_rate_unrepresentable` | no representable PWM frequency of timer `<t>` inside `at: <interval>` | error | 4 QMIR | 19.1 | B |
 | `Q43017 dead_time_unrepresentable` | no representable dead time inside `dead_time: <interval>` | error | 4 QMIR | 19.1 | B |
 | `Q43018 sample_time_not_in_facet` | ADC take `sample_time:` not one of the facet's `t_sample_options` | error | 4 QMIR | 12, 19.1 | B |
+| `Q43019 one_shot_taken_as_output` | `Output` or PWM take of a net that closes the `fire` or `arm` element of a `std.one_shot` instance | error | 4 QMIR | 19.4 | row |
+| `Q43020 one_shot_paths_not_independent` | the arm and fire nets of one `OneShot` are written by one register store, or a context other than its holder reaches one | error | 4 QMIR | 19.4 | row |
 | `Q43101 handle_op_wrong_typestate` | operation not admitted by the handle typestate | error | 4 QMIR | 19.1 | row |
 | `Q43102 part_used_before_init` | part used before its init completes | error | 4 QMIR | 12.3 | row |
 | `Q43103 typestate_exit_state_mismatch` | &mut H<S> parameter not in S at some exit (error exits included) | error | 4 QMIR | 19.1 | row |

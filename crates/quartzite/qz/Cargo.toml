@@ -14,3 +14,25 @@ path = "src/main.rs"
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+quartzite-lir = { path = "../quartzite-lir" }
+quartzite-mc = { path = "../quartzite-mc" }
+quartzite-obj = { path = "../quartzite-obj" }
+quartzite-link = { path = "../quartzite-link" }
+quartzite-emit = { path = "../quartzite-emit" }
+quartzite-front = { path = "../quartzite-front" }
+quartzite-mid = { path = "../quartzite-mid" }
+quartzite-rt = { path = "../quartzite-rt" }
+quartzite-native = { path = "../quartzite-native" }
+regolith-carry = { path = "../../regolith/regolith-carry" }
+regolith-syntax = { path = "../../regolith/regolith-syntax" }
+lithos-io = { path = "../../lithos/lithos-io" }
+magnetite = { path = "../../lithos/magnetite" }
+
+[dev-dependencies]
+lithos-protocol = { path = "../../lithos/lithos-protocol" }
+quartzite-corpus = { path = "../quartzite-corpus" }
+quartzite-emu = { path = "../quartzite-emu" }
+serde_json = { workspace = true }

@@ -73,3 +73,44 @@ cards, each with a three-line `card.md`.
 The examples `s22_080` and `s27_092` were re-copied from their fences (N14-Q162 `.level_stuck`;
 the spec writes it in backticks, so the copy follows the spec, not the ROWS.md old/new text). No
 card stanza changed; the 16 codes retired by N14-Q149 had no case directory.
+
+## After ticket C2NSS8F (stubs to full cases, V2PMYQM rules, grammar gate)
+
+Validated with `tools/conformance_lint.py` (no new finding) and `tools/grammar/check_grammar.py
+--corpus` (every new file passes). Nothing was run by a compiler.
+
+18. Stubs made full, the blocking defect being resolved in the spec: `Q34002`, `Q34008`,
+    `Q34011`, `Q34204`, `Q34206` (21.3 loop-versus-effect rule, N14-Q169), `Q34015`, `Q34214`,
+    `Q34218` (21.1 total precedence), `Q10331`, `Q10347` (stage 1 rows print the refusing form,
+    N14-Q169), `Q10322`, `Q10336` (the prelude omits its `runtime` when `main.qz` writes one,
+    N14-Q167), `Q20001` (N14-Q168), `Q25813` (N14-Q169), `Q29101`, `Q29102` (the 41.15 worked
+    shape, an example the 0.1 release rule needs full). Second case `Q34101_..__elided_access`
+    (N14-Q170 item 4, decided).
+19. Pending (needs Logan), under `_pending/`: `Q34013_..__value_assume` (open question B1,
+    N14-Q170 item 1) and `Q34123_error_dropped_on_return` (B6); the `Q34123` stub stays.
+20. Corrected cases: every `lock` body carries `budget 5us` (`Q34005`, `Q34006`, `Q34007`,
+    `Q34009`, `Q34101`, `Q34102`): under the prelude's `timing: measured` an unbounded lock body is
+    `Q34601 timing_lock_body_unbounded` (21.1). `Q10318` (`u8!`, not `u8 !`), `Q10349` (one retired
+    spelling, the `graph.*` call in a `require`), `Q10350` (the `priority: 3` form of its step-6
+    row). `Q19902_lint_naming` went back to a stub: `fn ReadRaw` is `R10106 name_case_invalid`
+    (lithos 3.2), and 2.1 does not say what the lint refuses beyond the kernel's letter cases.
+21. Grammar or spec defects (reported, spec not edited), each failing `tools/grammar --corpus`:
+    - `Q10339_spelling_bang_noreturn`: `u8!noreturn` parses as an error union with a set named
+      `noreturn`, so its step-6 row (applied to refused blocks only) never fires.
+    - `Q34009_effect_waits_in_atomic`: `atomic` is registered `named` in keywords.tsv, so
+      `atomic budget 2us { .. }` followed by another statement is `R10201 syntax_unexpected`
+      (2.6 and app A print that spelling; it passes only before a `}`).
+    - `Q20308_spelling_ohm_r_alias`, `Q20315_spelling_ohm_rkm_code`: the kernel unit checks
+      `R25313 unit_unknown` and `R10103 unit_bare_si_prefix` take `220R` and `4k7` first; no order
+      between the kernel CST check and these stage 2 codes is stated.
+    - Already listed by ~QCF4TWP: `loop bound n` and `while c bound n benign(..)` (`Q19901`,
+      `Q34203`, `Q34213`, `Q34245`), `mux .. shared` (`Q20307`), `anytime .. step budget`
+      (`Q25404`), filter `state` clauses (`Q26007`, `Q26403`), `hardened if` (`Q28502`).
+22. Still stubs that the toolchain 0.1 rule (14.6: every code an example raises is full) needs:
+    `Q34116 lock_order_cycle` (example `s41_102`, `#![profile(kernel)]`; no kernel-profile prelude,
+    gap2 D10). The B17.5 card's `orelse return` fix has no case: its code `Q51005 reg_rc_second_read`
+    needs the ATmega USART profile.
+23. `Q10003 runtime_key_missing` stays a stub: its row names `fpu` and `cache`, but 20.4 makes a
+    missing `cache` `Q34401 runtime_entry_missing`, and both depend on a part fact at stage 1.
+    `Q07104` and the `esc_a_io` sensor codes (`Q25303`, `Q25603`, `Q25606`, `Q25607`) wait for the
+    `esc_a_io` fixture file (pins and the `aux_in` ADC channel are not printed).

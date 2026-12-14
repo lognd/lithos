@@ -5,7 +5,7 @@ slug = "spelling_inferred_set_lone_bang"
 emitter = "quartzite"
 stage = 1
 [[refuse]]
-at = "src/main.qz:2:24"
+at = "src/main.qz:2:23"
 message_contains = ["!auto"]
 witness = {}
 [accept]

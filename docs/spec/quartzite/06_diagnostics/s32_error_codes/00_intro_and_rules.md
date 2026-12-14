@@ -1,4 +1,4 @@
-## 32. Error codes
+# 32. Error codes
 
 One code, one failure path: one predicate, one message, one fix, one stage. A code that would list several mechanisms, spellings or error-path kinds under one number is split, one code each; a spelling row of 2.6 with several spellings that need different fixes has one code per spelling. Numbers are `Q<stage><family><seq>` (stage one digit, family two digits, seq two digits) and are allocated, kept stable and retired by CANON K30 ([CANON.md](../../../lithos/registry/CANON.md)): within one edition a code means one thing; a number is never reused for another meaning; the slug is the stable name a waiver cites (`#[allow(<slug>, because: "..", expires: "..")]`, `assumed(<slug>, because: "..", expires: "..")`). A code is always written with its slug, `Q43001 resource_taken_twice`, in prose, tables, messages and reports; a bare number is a lint error of the handoff text.
 
@@ -19,7 +19,7 @@ This file holds the rules and the codes quartzite emits for another owner; the q
 
 The stage names are the compiler pipeline of section 29 (0 fact DB, 1 CST/AST, 2 THIR, 3 context graph, 4 QMIR, 5 HAIR, 6 LIR, 7 C emission, 8 link, 9 binary verifier); a check lives at the earliest stage where its information exists, and its code carries that stage digit.
 
-### Columns
+## Columns
 
 - **Code**: number and slug. The slug is lower snake case.
 - **Message**: the head of the rendered message. The diagnostic prints the primary span, this text with each `<placeholder>` filled from the span (the name, value or bound it refers to), the witness fields the code defines, and a one-line fix (the fix-it the row names, else the one the registry fills from the row's owning section, lithos 4.11 Templates and fix-its). Severity classes and the JSON stream are the ones of `lithos check --format json` (`"v": 1` objects with `severity`).
@@ -28,15 +28,15 @@ The stage names are the compiler pipeline of section 29 (0 fact DB, 1 CST/AST, 2
 - **Sec**: the section that owns the rule. A number (`27.6`) is a section of this specification; a letter (`G.1`) is an appendix.
 - **Card**: the conformance case. Every code has a case directory at `conformance/quartzite/<code>_<slug>/`, `full` or a generated stub (lithos 11.11); a full case holds (`refuse/`, `accept/`, `expect.toml`, `card.md`; format and runner rule in [cards/CARDS.md](../../cards/CARDS.md), Case layout and conventions). `A`: the bug-class card of [cards/CARDS.md](../../cards/CARDS.md) Part A is the case's `card.md`. `B`: the three-line card of Part B. `row`: the case's `card.md` is the three-line card built from this row (rule = the Message, the refusing line, the fixing line), written with the case. `C (v0.5)`: the case ships with the tier that emits the code (Part C note); no v0 workspace can emit it.
 
-### Codes downgraded by the bringup profile
+## Codes downgraded by the bringup profile
 
-`bringup: report` (27.3a): under `#![profile(bringup)]` these codes are emitted at level `report`: `Q88101 size_budget_exceeded`, `Q88103 helper_call_unbudgeted`, `Q68201 panic_site_over_budget`, `R25104 intermediate_over_budget`, `Q37202 decision_watchdog_missing`, `Q37210 unsupervised_context`, `Q37203 decision_reset_cause_unread`, `Q07104 fact_unused_pin_policy_missing`, `Q07216 decision_startup_identity_missing`, `Q37224 decision_unreferenced_part_missing`, `Q07001 erratum_unhandled`, `Q45910 errata_rev_uncovered`, `T50501 sim_obligation_open`. No other code is affected.
+`bringup: report` (27.3a): under `#![profile(bringup)]` these codes are emitted at level `report` (and, decisions N14-Q187, N14-Q188, N14-Q198, `Q37209 decision_task_deadline_missing`, `Q27201 decision_adc_rails_missing` and `Q07202 decision_adc_bandwidth_missing` on a `sense` take with no chain, `Q34401 runtime_entry_missing` where `board.runtime` supplies the entry, and `Q34501 rta_deadline_miss` and `Q34502 rta_deadline_miss_under_constraint` only where the row fits once profile costs below grade `measured` are at their `lo`, each with the default printed): `Q88101 size_budget_exceeded`, `Q88103 helper_call_unbudgeted`, `Q68201 panic_site_over_budget`, `R25104 intermediate_over_budget`, `Q37202 decision_watchdog_missing`, `Q37210 unsupervised_context`, `Q37203 decision_reset_cause_unread`, `Q07104 fact_unused_pin_policy_missing`, `Q07216 decision_startup_identity_missing`, `Q37224 decision_unreferenced_part_missing`, `Q07001 erratum_unhandled`, `Q45910 errata_rev_uncovered`, `T50501 sim_obligation_open`. No other code is affected.
 
-### Tiers
+## Tiers
 
 Tiers are v0, v0.5 and v1. A code is emitted from v0 unless its Severity names a later tier (`error, emitted from v0.5` or `error, emitted from v1`; for example `Q22202 storage_non_transactional_store` (v1) and `Q44301 refines_counterexample` (v0.5)). The rows are the list; no second list is kept.
 
-### Codes quartzite emits for another owner
+## Codes quartzite emits for another owner
 
 A cross-product code keeps its owner's number and slug (CANON K3); quartzite emits it in the role named. Severity is `error` for each. Layer is the quartzite proving step of that role (the code's stage digit is the owner's).
 
@@ -52,7 +52,7 @@ A cross-product code keeps its owner's number and slug (CANON K3); quartzite emi
 | `F50607 speed_sync_refuted` | the fluorite `speed_sync` row is refuted: the listed pump speed inputs are not driven from one port live in every named mode, or a mode outside `in_modes` drives a listed speed input (CANON K65, N14-F21) | prover of the `speed_sync` row | 12 | B |
 | `T50403 induced_delay_exceeded` | a co-simulation whose master-induced loop delay exceeds the delay the design was proved against (lithos 11.5) | the product whose loop it is (lithos 11.5) | 21.3 | C |
 
-### Codes cited by quartzite and emitted elsewhere
+## Codes cited by quartzite and emitted elsewhere
 
 Their cases live under `conformance/lithos/<code>_<slug>/` and use a quartzite program as the triggering workspace where the trigger is quartzite's ([cards/CARDS.md](../../cards/CARDS.md) Part C).
 
@@ -61,7 +61,7 @@ Their cases live under `conformance/lithos/<code>_<slug>/` and use a quartzite p
 - Kernel ledger join (absence of a proof, CANON K3): `C53722 dead_time_unproved`, `C53723 regen_latency_unproved`, `C53724 settle_window_unproved`, `C53808 panic_path_unproved`, `F50608 speed_sync_unproved`.
 - Test runner (`lithos test`): `T50503 world_model_absent` (28.1), `T50404 residual_open_at_level`, `T50405 fidelity_requirement_unmet`, `T50407 b2b_mismatch`, `T50603 spent_data_leak`, `T50801 replay_closed_loop`, `T50802 retire_unreproduced`, `T50803 retire_uncovered`, `T50804 engine_unpinned_for_retire`, `T50805 lowering_field_missing`.
 
-### Retired numbers
+## Retired numbers
 
 A retired number is never reused. Each predicate below has exactly one code, the one on the right; `lithos explain` prints it for the retired number for one edition (CANON K30 rule 8).
 
@@ -136,3 +136,4 @@ A retired number is never reused. Each predicate below has exactly one code, the
 - `Q26614 scenario_fault_target_unknown` -> `R26614 fault_target_kind`
 - `Q26615 scenario_expect_unbounded` -> `R26615 expect_unbounded`
 
+**Witness fields (decision N14-Q179).** A code's witness fields are the placeholders of its registry template (lithos 4.11, Templates and fix-its), by name and in template order; a row with no placeholder has `<site>`. The stage tables carry no witness column.

@@ -62,6 +62,18 @@ def lex_error(t):
         i += 1
     return None
 
+def load_facts(path):
+    """lithos addition (ticket PK3D574): the <FACT> table of grammar.ebnf.md, `registry/facts.tsv` (`std.facts@n`, decision N14-L354;
+    columns `word`, `args`, `admits`, `group`, `repeat`, `meaning`, `section`, `tier`). A fact word is a clause word in the PEG (CST check
+    14, not implemented here, holds it to its slot). A `product` column, when present, scopes a row; without one a row joins every product.
+    Returns {product or 'kernel': set(words)}; {} when the file is absent."""
+    if not os.path.exists(path): return {}
+    out = {}
+    for r in csv.DictReader(open(path, encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
+        w = (r.get('word') or '').strip()
+        if w and not w.startswith('#'): out.setdefault((r.get('product') or 'kernel').strip() or 'kernel', set()).add(w)
+    return out
+
 EXT_TAG = {'.qz': 'quartzite', '.qzp': 'qzp', '.qzf': 'qzp', '.gln': 'galena', '.cup': 'cuprite', '.hem': 'hematite', '.flu': 'fluorite'}
 
 def corpus_blocks(croot):
@@ -107,9 +119,11 @@ def main():
             tabs.setdefault((r['product'], r['position']), set()).add(w)
             if r['position'] == 'head' and r.get('naming') in ('nameless', 'either'): nameless.setdefault(r['product'], set()).add(w)
     units = cst_checks.load_units(os.path.join(H, 'lithos/registry/units.tsv')) if UNITS == 'strict' else None
+    facts = load_facts(os.path.join(H, 'lithos/registry/facts.tsv'))   # <FACT> (grammar.ebnf.md tables, N14-L354): every fact word is a clause word
+    print(f'FACTS rows={sum(len(v) for v in facts.values())}' if facts else 'FACTS rows=0 (lithos/registry/facts.tsv absent)')
     def tables(prod):
         base = 'quartzite' if prod == 'qzp' else prod
-        g = lambda pos: tabs.get(('kernel', pos), set()) | tabs.get((base, pos), set())
+        g = lambda pos: tabs.get(('kernel', pos), set()) | tabs.get((base, pos), set()) | (facts.get('kernel', set()) | facts.get(base, set()) if pos == 'clause' else set())
         head = g('head') | (qzp_heads if prod == 'qzp' else set())
         foreign = set().union(*(tabs.get((o, 'head'), set()) for o in PRODUCTS if o != base)) - head
         return {'HEAD': head, 'HEAD2': g('head2'), 'NAMELESS': (nameless.get('kernel', set()) | nameless.get(base, set())) & head,
@@ -335,7 +349,8 @@ def main():
     CODED_CST = [('quartzite', 'task blink() { level: 1; }', 'R10201'), ('quartzite', 'fn f() { count = 0 }', 'R10201'), ('galena', 'inst u1 = leaf;', 'R10201'),
                  ('cuprite', 'board b rev a { derating: none, }', 'R10211'), ('cuprite', 'board b rev a { derating: none; }', None),
                  ('cuprite', 'board b rev a { correlated { r1.r } }', 'R10201'), ('fluorite', 'demand d: Demand over s { dp <= 200kdPa; }', 'R10201'),
-                 ('galena', 'regmap R { ctrl: rw Ctrl; status: ro Status }', 'R10211'), ('hematite', 'part p: Solid { material: al; }', 'R10211'),
+                 ('galena', 'regmap R { ctrl: Ctrl rw; status: Status ro }' if facts else 'regmap R { ctrl: rw Ctrl; status: ro Status }', 'R10211'),   # the shared register row (N14-L351) once <FACT> is loaded (PK3D574)
+('hematite', 'part p: Solid { material: al; }', 'R10211'),
                  # round 4 (D4_shared): two-word heads and control bodies are code bodies; clause-argument braces are records; reserved parameter names
                  ('quartzite', 'interrupt fn f() { level: 1, }', 'R10201'), ('quartzite', 'fn f() { if a { count = 0 } }', 'R10201'),
                  ('quartzite', 'fn f() { if y > 200 { y = 200; } }', None), ('quartzite', 'fn f() { unsafe { level: 1, } }', 'R10201'),

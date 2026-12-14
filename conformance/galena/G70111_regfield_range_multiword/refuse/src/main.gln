@@ -1,0 +1,4 @@
+module lim(bus: Apb3, y: out u64) on sys {
+    regmap regs on bus { limit: u64 rw = 0 in 0..=1_000_000; }   // 64 bits on a 32-bit Apb3 word
+    y = regs.limit;
+}

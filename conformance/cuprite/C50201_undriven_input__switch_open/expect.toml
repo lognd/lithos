@@ -6,7 +6,7 @@ emitter = "cuprite"
 stage = 5
 also_allow = ["C50302"]
 [[refuse]]
-at = "src/board.cup:12:7"
+at = "src/board.cup:13:7"
 message_contains = ["btn", "sw1", "open"]
 witness = { net = "btn", case = "switch.sw1.open" }
 [accept]

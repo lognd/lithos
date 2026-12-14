@@ -2,8 +2,8 @@ use cuprite:t@a.board_netlist as board;
 use cuprite:t@a.power_modes as pm;
 event stop;
 let adc1 = board.adc1.take(continuous, sample_time: 0.5us);
-sensor ia: adc adc1.ch(1) from board.i_a bandwidth 2kHz alias_margin 20dB;
+let ia = adc1.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
 task idle_log(ia: Sensor<auto>) { let x = ia.read() orelse return; }
 run idle_log(ia) every 1ms budget 20us;
-mode run_d entry power pm.drive { on .stop -> idle_m; }
-mode idle_m power pm.coast { }
+mode run_d entry case pm.drive { on .stop -> idle_m; }
+mode idle_m case pm.coast { }

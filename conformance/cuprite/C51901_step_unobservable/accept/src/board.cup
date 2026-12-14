@@ -1,12 +1,13 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part d1: fx_led;
   part u2: fx_out;
   part r_led: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
   net led: push_pull { u2.o, r_led.p1 }
   net led_a: analog { r_led.p2, d1.a }
-  ground gnd { d1.k }
+  ref gnd: ground { d1.k }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
 }

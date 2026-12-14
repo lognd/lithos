@@ -1,0 +1,12 @@
+access mmio1 store mem 0x48000418 32 0x00000001
+intrinsic wait
+end idle
+run @tick
+access mmio1 store mem 0x48000414 32 0x00000001
+end ret
+run @tick
+access mmio1 store mem 0x48000414 32 0x00000002
+end ret
+run @tick
+access mmio1 store mem 0x48000414 32 0x00000003
+end ret

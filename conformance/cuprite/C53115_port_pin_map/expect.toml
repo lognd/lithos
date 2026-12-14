@@ -5,7 +5,7 @@ slug = "port_pin_map"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:9:29"
+at = "src/board.cup:10:29"
 message_contains = ["usb", "position_bound", "j1.a4b9"]
 witness = { port = "usb", what = "position_bound", position = "j1.a4b9" }
 [accept]

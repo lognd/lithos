@@ -5,7 +5,7 @@ slug = "factor_without_source"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:8:79"
+at = "src/t.hem:9:79"
 message_contains = ["limit_1", "factor: <n> source"]
 witness = { case = "limit_1" }
 [accept]

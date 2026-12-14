@@ -1,0 +1,7 @@
+not_placed = ["code.unused"]
+
+[symbols]
+reset = "0x08000001"
+tick = "0x08000009"
+
+[extents]

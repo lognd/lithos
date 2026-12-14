@@ -6,10 +6,10 @@
 //! directive table of lithos 3.2.2 (`R10202 directive_unknown`, `R10203
 //! directive_target_invalid`).
 //!
-//! Limits, from the spec as written: per-language directives have no registry (3.2.2 says
-//! each language registers its own, and no table lists them), so a bare directive that is not a
-//! kernel directive, and a directive qualified with a product name, are accepted unchecked;
-//! `R10202 directive_unknown` fires on a qualifier that names no product. A body whose kind the
+//! `R10202 directive_unknown` fires on a qualifier that names no product and, in a file of a
+//! known language, on a bare name in neither the core table nor that language's registry
+//! (3.2.2, N14-L262). Limits: a directive qualified with a product name is accepted unchecked,
+//! and the targets of a per-language directive are not checked. A body whose kind the
 //! registry does not fix (a control body outside code, a block written `name { }` outside code,
 //! a `match` body, a brace inside a bracket group) is lowered with kind `None` and rule T is not
 //! checked in it. A missing terminator is not reported here (only the wrong character). Fenced
@@ -148,6 +148,29 @@ const KERNEL_DIRECTIVES: &[(&str, Targets)] = &[
     ("doc", Targets::Items),
     ("profile", Targets::FileModule),
 ];
+
+/// The per-language registry of lithos 3.2.2 (N14-L262): the bare names of a file's language.
+fn language_directives(product: Product) -> &'static [&'static str] {
+    match product {
+        Product::Quartzite => &[
+            "place",
+            "fast_math",
+            "align",
+            "section",
+            "must_use",
+            "priority",
+            "layout",
+            "recursion",
+            "errno",
+            "errptr",
+            "errptr_or_null",
+            "contract",
+            "litmus",
+        ],
+        Product::Galena => &["retime", "map", "partition"],
+        Product::Cuprite | Product::Hematite | Product::Fluorite => &[],
+    }
+}
 
 /// What a directive is attached to.
 #[derive(Clone, Copy)]
@@ -662,7 +685,20 @@ impl<'a> Lower<'a> {
             return;
         }
         let Some((_, targets)) = KERNEL_DIRECTIVES.iter().find(|(n, _)| *n == d.name) else {
-            // a per-language directive: no registry to check it against (see the module docs)
+            // without a language there is no registry to check a bare name against
+            if let Some(p) = self.product
+                && !language_directives(p).contains(&d.name.as_str())
+            {
+                self.out.push(Diagnostic::new(
+                    "R10202",
+                    at,
+                    format!(
+                        "`{}` is registered by neither the core table nor this language \
+                         (lithos 3.2.2)",
+                        d.name
+                    ),
+                ));
+            }
             return;
         };
         let is_fn = |h: Option<&str>| h.is_some_and(|h| h == "fn" || h.ends_with(" fn"));

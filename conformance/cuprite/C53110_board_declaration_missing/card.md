@@ -4,4 +4,4 @@ Rule: 7.3 Objects: a board declares `ambient`, `derating` and at least one `powe
 
 Refused, `C53110 board_declaration_missing`: `board t rev a {` (src/board.cup)
 
-Fix: `ambient { temp: -20degC..=60degC source "case fixture" }` (src/board.cup)
+Fix: `boundary { temp_amb: -20degC..=60degC source "case fixture" }` (src/board.cup)

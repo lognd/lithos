@@ -1,11 +1,12 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part u2: fx_mcu_uart;
   part u3: fx_od;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, u2.gnd }
+  ref gnd: ground { j1.gnd, u2.gnd }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   rail v3v3 from j1.vin { u2.vdd }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }

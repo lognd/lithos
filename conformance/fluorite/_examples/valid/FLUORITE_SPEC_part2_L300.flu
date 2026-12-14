@@ -9,6 +9,6 @@ system chip_check {
     }
     thermal path refines keep {
         node chip { q: 0W..=5W source "regulator datasheet, worst-case dissipation" };
-        chip -> g(0.4166[W/K]..=0.5556[W/K] source "heatsink datasheet: 1.8..2.4 K/W, natural convection") -> boundary.temp_amb;
+        chip -> r(1.8[K/W]..=2.4[K/W] source "heatsink datasheet, natural convection") -> boundary.temp_amb;
     }
 }

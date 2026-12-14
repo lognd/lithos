@@ -51,7 +51,7 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 | T20b | `cup`, `cuprite-front`, `cuprite-board`, `cuprite-obligations` | `cup check` | IC-TIR, IC-NET, IC-LEDGER, IC-RECORDS, IC-FRONTEND | 0.1 | T10 |
 | T21 | `qz`, `quartzite-front` | `qz` stages 0-2 | IC-TIR, IC-FRONTEND, IC-CARRY | 0.1 | T10 |
 | T22 | `quartzite-mid` | `qz` stages 3-6 | T21, IC-LTI, IC-NET, IC-SCHED, IC-QUERY, IC-LEDGER | 0.1 | T21 |
-| T23 | `quartzite-emit` | `qz build`, sim image | T22, IC-IO | 0.1 | T22 |
+| T23 | `quartzite-lir`, `-obj`, `-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit` | `qz build`, sim image | T22, IC-IO | 0.1 | T22 (stages S1 and S2 up to the skeleton and Blinky images need only T07: they read hand-written `LIR@1`) |
 | T24 | `lithos-sim` | `lithos-sim`, host backend, cosim master | IC-SCENARIO, IC-RNG, IC-RECORDS, IC-COSIM, IC-LTI, IC-NET, IC-CARRY, IC-BAND, IC-TIME | 0.1 | T34b, T14, T16b |
 | T25 | `lithos-sim-verilator`, `lithos-sim-renode` | backends | T24 shape, IC-COSIM | 0.2 verilator, 0.2 renode | T24 |
 | T26 | `gln`, `galena-front`, `galena-ir` | `gln check` | IC-TIR, IC-LEDGER, IC-LTI, IC-FRONTEND | 0.2 | T10 |
@@ -70,7 +70,7 @@ Link roots used below: lithos chapters [2](../02_boundaries/README.md), [3](../0
 | T37 | `packages/std.*` | std data packages | IC-RECORDS-SCHEMA, IC-MAGNETITE | 0.1 (std.control, std.tables, std.policy.*), 0.2 rest | -- |
 | T38 | `feldspar-lti`, `feldspar-linalg`, `feldspar-sym` | quartzite producers | IC-PRODUCER, IC-CHECK, IC-SYM | 0.3 (sym later) | T11b, T12 |
 | T39 | `regolith-lsp` | IC-LSP, `<prod> lsp` | IC-CST, IC-TIR, IC-DIAG, IC-FRONTEND | 0.3 | T10 |
-| T40 | `design/lithos.arch.md`, `design/lithos.grmb`, `tools/arch_to_grmb.py`, `tools/trace_lint.py`, `tools/layer_lint.py`, `tools/ic_lint.py`, `tools/write_lint.py` | architecture graph, the repository lints | every IC | 0.1 | -- |
+| T40 | `design/*.grmb` (authored, N14-L311), `tools/trace_lint.py`, `tools/layer_lint.py`, `tools/ic_lint.py`, `tools/write_lint.py` | architecture graph, the repository lints | every IC | 0.1 | -- |
 | T41 | `test-only/lithos-sim-simavr` | AVR backend (CI only) | IC-COSIM | 0.1 (ci-avr) | T24 |
 | T42 | `.github/workflows/`, `deny.toml`, release scripts | the CI gates and release job | every task's tests | 0.1 | -- |
 | T43 | `examples/` (`bldc_esc`, `tour`, `blinky`), `conformance/lithos/slice_bldc/` | the slice and tour workspaces and their expected outputs | every product spec | 0.1 slice, 0.2 tour | -- |
@@ -191,10 +191,10 @@ A task with `--` in the last column needs no frozen shape; every other task star
 - Read: [s05](../../quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) (PWM and ADC takes), [s12](../../quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/00_intro.md), [s13](../../quartzite/02_numerics_and_measurement/s13_time/00_13_time.md), [04 execution model](../../quartzite/04_execution_model/README.md) (s19-s26), [s30](../../quartzite/05_build_policy_and_semantics/s30_semantic_model.md), [s34](../../quartzite/07_systems_and_kernel/s34_lti_systems_s_domain_z_domain_realization_certif/00_intro.md), [s35](../../quartzite/07_systems_and_kernel/s35_the_architecture_model_claims_over_the_context_g.md), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md), [s40](../../quartzite/07_systems_and_kernel/s40_derived_linearization/00_intro.md); [CANON K2, K6, K9, K10, K16, K25, K29, K37](../registry/CANON.md).
 - Done when: every `conformance/quartzite/` case of stages 3-6 passes; the quartzite role cases pass (quartzite as K6a commit owner or prover: `C53701 settle_window`, `C53702 regen_latency`, `C53703 dead_time_short`, `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `F50607 speed_sync_refuted`, `T20202 commit_point_missing`); slice outputs 1 and 2 print their proof lines.
 
-### T23 quartzite back end and build (`quartzite-emit`)
-- Consumes: T22, IC-IO, the `cc` pin. Produces: `qz build`, image, `build_report`, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`. Tier 0.1. Starts after: the column of 14.3.2.
+### T23 quartzite back end and build (`quartzite-lir`, `-obj`, `-mc`, `-native`, `-link`, `-rt`, `-flash`, `-emit`)
+- Consumes: T22, IC-IO, IC-LIR, IC-OBJ (decision N14-L399; steps T0 to T4 of the toolchain design note, section 5, tests before code). Built in the stage order S1 to S4 of decision N14-Q228 (S1 `LIR@1` verifier and integer interpreter, S2 `native(thumb)` ARMv7E-M integer code with link, startup and stage 9, S3 soft float, the float operations and ARMv6-M, S4 `native(avr)`; amended by N14-Q233). The contract crates `quartzite-lir` and `quartzite-obj` (N14-L405) depend on no stage of T22, so S1 and the skeleton image of S2 (quartzite 29.5.7) are built and tested from hand-written `LIR@1` before T22 produces a unit; a target whose stage has not exited is `Q00001 tier_profile_feature_not_in_tier`. Produces: `qz build`, image, `build_report`, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`. Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [s24](../../quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md), [s27](../../quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md), [s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) (stages 7-9), [s39](../../quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md); [10 Tools](../10_tools/README.md) (CI recipe); [CANON K19, K20](../registry/CANON.md).
-- Done when: every `conformance/quartzite/` case of stages 8 and 9 passes; the `R26311 release_image_mismatch` case passes; the double-run gate holds on emitted C and images for one `cc` pin; parity `parity/quartzite` (the 11.12 quartzite GCC / Clang and rustc / Zig rows) at 100 percent.
+- Done when: every `conformance/quartzite/` case of stages 8 and 9 passes; the `R26311 release_image_mismatch` case passes; the toolchain corpus of quartzite 29.5.7 under `conformance/quartzite/_toolchain/` (`LIR@1` text, one refused unit per rule LV1 to LV15, interpreter traces, the `mc` vectors of MC1 and MC2, link cases, the `e2e` cases with the skeleton first) exists and fails before the code it tests is written, then passes; the double-run gate holds on `LIR@1` text, `Obj@1` records and images; parity `parity/quartzite` (the 11.12 quartzite GCC / Clang and rustc / Zig rows) at 100 percent.
 
 ### T24 simulator (`lithos-sim`)
 - Consumes: IC-SCENARIO, IC-RNG, IC-RECORDS, IC-COSIM. Produces: `lithos-sim`, the `host` backend, the cosim master, `TestResult@2`, `Trace@1`. Tier 0.1. Starts after: the column of 14.3.2.
@@ -204,7 +204,7 @@ A task with `--` in the last column needs no frozen shape; every other task star
 ### T25 external simulator adapters (`lithos-sim-verilator`, `lithos-sim-renode`)
 - Consumes: the T24 shape, IC-COSIM, the `[engines]` pins. Produces: the `verilator` (0.2), `renode` (0.2) and `target(<mcu>)` (0.2; the PIL runner over the debug-probe driver, lithos 10.3) backends. Starts after: the column of 14.3.2.
 - Read: [11 Testing](../11_testing/README.md) (backends, harness boundary); [10 Tools](../10_tools/README.md) (`[engines]`); [CANON K20](../registry/CANON.md).
-- Done when: the 11.12 quartzite Renode row passes; the Verilator corpus runs `twin(impl)` with `engine_hash` recorded on every result.
+- Done when: the 11.12 quartzite Renode row passes; the Verilator parity corpus (a test-only oracle, decision GA-55) agrees with the `galena` evaluator.
 
 ### T26 galena compiler front and IR (`gln`, `galena-front`, `galena-ir`)
 - Consumes: IC-TIR, IC-LEDGER, IC-LTI, IC-FRONTEND. Produces: `gln check`, `Interface@1`, `regmap`, `io_timing`, `clock_demands`, proofs. Tier 0.2. Starts after: the column of 14.3.2.
@@ -277,9 +277,9 @@ A task with `--` in the last column needs no frozen shape; every other task star
 - Done when: diagnostics published over the LSP are identical to the `--format json` stream on every conformance case; caches are output-invisible (deleting them changes no published byte).
 
 ### T40 architecture graph (`design/`, `tools/arch_to_grmb.py`, `tools/trace_lint.py`, `tools/layer_lint.py`)
-- Consumes: every IC. Produces: `design/lithos.arch.md` (normative), `design/lithos.grmb` (generated mirror). Tier 0.1. Starts after: the column of 14.3.2.
+- Consumes: every IC. Produces: the authored `design/*.grmb` models (decision N14-L311). Tier 0.1. Starts after: the column of 14.3.2.
 - Read: [14.7.6](14_7_licensing_and_docs.md#1476-frob-and-grimble); [14.2](14_2_dependency_dag_and_layers.md).
-- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/arch_to_grmb.py` regenerates the mirror byte-identically; `tools/layer_lint.py` reads the `crate-graph` fence of 14.2.2 by its stated format, enforces rules R-a, R-b, R-d, R-e, prints the `crate-layers` fence (`--print`) and compares a design model's crate nodes and edges with the fence (`--model`); `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
+- Done when: every crate, flow and IC block has an `arch:<name>` anchor; `tools/trace_lint.py` prints the (rule, IC block, conformance case) triple for every IC block with no gap; `tools/layer_lint.py` reads the `crate-graph` fence of 14.2.2 by its stated format, enforces rules R-a, R-b, R-d, R-e, prints the `crate-layers` fence (`--print`) and compares a design model's crate nodes and edges with the fence (`--model`); `tools/ic_lint.py` and `tools/write_lint.py` (R-c) each have a self-test with one passing and one failing fixture and pass on the repository.
 
 ### T41 AVR test harness (`test-only/lithos-sim-simavr`, GPL-3.0-or-later)
 - Consumes: IC-COSIM. Produces: the `ci-avr` backend. Never a release artifact. Starts after: the column of 14.3.2.

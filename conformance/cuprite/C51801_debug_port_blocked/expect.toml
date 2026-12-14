@@ -5,7 +5,7 @@ slug = "debug_port_blocked"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:13"
+at = "src/board.cup:9:13"
 message_contains = ["j2", "access cutout"]
 witness = { j = "j2" }
 [accept]

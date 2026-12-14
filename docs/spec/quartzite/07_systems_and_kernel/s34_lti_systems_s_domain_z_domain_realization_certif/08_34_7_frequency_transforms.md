@@ -1,4 +1,4 @@
-### 34.7 Frequency transforms
+# 34.7 Frequency transforms
 
 A `tf<s>` is a Laplace-domain value and a `tf<z, ts: d>` a z-domain one, and `.mag_at(f)` and `.phase_at(f)` are their frequency responses. This section fixes the one convention (the regolith `lti` transform definitions, shared by every lithos product), the compile-time `dft`, and the rules that keep both honest (cards B34.18-B34.21).
 

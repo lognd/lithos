@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11. Testing](README.md) | Next: [11.2 The test form](11_2_test_form.md)
 
-## 11.1 Principles
+# 11.1 Principles
 
 Three things in this chapter are called "test", and they never share a rule:
 

@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4. regolith](README.md) | Next: [4.2 Number model](4_2_number_model.md)
 
-## 4.1 Role and limits
+# 4.1 Role and limits
 
 | regolith owns | regolith never |
 |---|---|

@@ -1,0 +1,469 @@
+//! Token trees of one CST entry and the value forms of the slice subset (slice 2 plan 3.1): a path,
+//! a call with positional and named arguments, an index range, a list, a spread, `not`, and the
+//! literals. Anything else is an [`Unsup`] naming its first token, its place and, in plain words,
+//! what the toolchain reads there instead.
+
+use regolith_syntax::{Delim, Element, Node, NodeKind, Span, Token, TokenKind};
+
+/// A form outside the subset before it is located (decision N14-L417): the form as written, the
+/// bytes it covers (`None`: the item the reader was in) and a plain-words sentence.
+#[derive(Debug, Clone)]
+pub(crate) struct Unsup {
+    /// The form, as its first token is written.
+    pub(crate) form: String,
+    /// The bytes; `None` is the enclosing item.
+    pub(crate) at: Option<Span>,
+    /// What is not supported and what is read instead.
+    pub(crate) what: String,
+}
+
+impl Unsup {
+    /// `form` at `at`, described by `what`.
+    pub(crate) fn new(form: impl Into<String>, at: Span, what: impl Into<String>) -> Unsup {
+        Unsup {
+            form: form.into(),
+            at: Some(at),
+            what: what.into(),
+        }
+    }
+
+    /// `form`, at the enclosing item, described by `what`.
+    pub(crate) fn item(form: impl Into<String>, what: impl Into<String>) -> Unsup {
+        Unsup {
+            form: form.into(),
+            at: None,
+            what: what.into(),
+        }
+    }
+}
+
+/// One token tree: a token, a bracket group without its brackets, or a block.
+#[derive(Debug, Clone)]
+pub(crate) enum Tt<'n> {
+    /// A token that is not trivia.
+    Tok(Token),
+    /// `( .. )` or `[ .. ]`, its inner trees.
+    Group(Delim, Vec<Tt<'n>>, Span),
+    /// `{ .. }`.
+    Block(&'n Node),
+}
+
+impl Tt<'_> {
+    /// The bytes it covers.
+    pub(crate) fn span(&self) -> Span {
+        match self {
+            Tt::Tok(t) => t.span,
+            Tt::Group(_, _, s) => *s,
+            Tt::Block(n) => n.span,
+        }
+    }
+}
+
+/// The trees of an entry, its terminator dropped.
+pub(crate) fn entry_trees<'n>(entry: &'n Node, src: &str) -> Vec<Tt<'n>> {
+    let mut out = trees(entry);
+    if let Some(Tt::Tok(t)) = out.last()
+        && t.kind == TokenKind::Punct
+        && matches!(t.text(src), ";" | ",")
+    {
+        out.pop();
+    }
+    out
+}
+
+fn trees(n: &Node) -> Vec<Tt<'_>> {
+    let mut out = Vec::new();
+    for c in &n.children {
+        match c {
+            Element::Token(t) if !t.kind.is_trivia() => out.push(Tt::Tok(*t)),
+            Element::Token(_) => {}
+            Element::Node(m) => match m.kind {
+                NodeKind::Group(d) => {
+                    let mut inner = trees(m);
+                    // The open and close brackets are the first and last tokens of a group.
+                    if matches!(inner.first(), Some(Tt::Tok(_))) {
+                        inner.remove(0);
+                    }
+                    if matches!(inner.last(), Some(Tt::Tok(_))) {
+                        inner.pop();
+                    }
+                    out.push(Tt::Group(d, inner, m.span));
+                }
+                _ => out.push(Tt::Block(m)),
+            },
+        }
+    }
+    out
+}
+
+/// The text a refusal names for a tree: the token, or its open bracket.
+pub(crate) fn describe(t: &Tt<'_>, src: &str) -> String {
+    match t {
+        Tt::Tok(k) => k.text(src).to_owned(),
+        Tt::Group(Delim::Paren, ..) => "(".to_owned(),
+        Tt::Group(Delim::Bracket, ..) => "[".to_owned(),
+        Tt::Group(Delim::Elab, ..) => "#(".to_owned(),
+        Tt::Block(_) => "{".to_owned(),
+    }
+}
+
+/// The refusal of the first tree of `rest`, where the reader expected `expected` (a plain-words
+/// phrase: "a statement `<state> = <expr>;` or `<param>.set(<expr>);`"). An empty `rest` is the
+/// end of the entry, at the enclosing item.
+pub(crate) fn unsupported_at(rest: &[Tt<'_>], src: &str, expected: &str) -> Unsup {
+    match rest.first() {
+        Some(t) => {
+            let form = describe(t, src);
+            Unsup::new(
+                form.clone(),
+                t.span(),
+                format!("`{form}` here; this toolchain reads {expected}"),
+            )
+        }
+        None => Unsup::item(
+            "end of entry",
+            format!("the entry ends early; this toolchain reads {expected}"),
+        ),
+    }
+}
+
+/// The word text of a tree, if it is a word token.
+pub(crate) fn word<'s>(t: &Tt<'_>, src: &'s str) -> Option<&'s str> {
+    match t {
+        Tt::Tok(k) if k.kind == TokenKind::Word => Some(k.text(src)),
+        _ => None,
+    }
+}
+
+/// Whether a tree is the punctuation `p`.
+pub(crate) fn is_punct(t: &Tt<'_>, src: &str, p: &str) -> bool {
+    matches!(t, Tt::Tok(k) if k.kind == TokenKind::Punct && k.text(src) == p)
+}
+
+/// Split trees at top-level `,` tokens; an empty trailing part is dropped.
+pub(crate) fn split_commas<'a, 'n>(ts: &'a [Tt<'n>], src: &str) -> Vec<&'a [Tt<'n>]> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    for (i, t) in ts.iter().enumerate() {
+        if is_punct(t, src, ",") {
+            out.push(&ts[start..i]);
+            start = i + 1;
+        }
+    }
+    if start < ts.len() {
+        out.push(&ts[start..]);
+    }
+    out
+}
+
+/// A value of the subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum V {
+    /// A bare word, `true` and `false` included.
+    Word(String),
+    /// `.<word>`.
+    Dot(String),
+    /// `a.b[.c..]`, two segments or more.
+    Path(Vec<String>),
+    /// `<path or word>(<args>)`.
+    Call(Vec<String>, Vec<Arg>),
+    /// `<path>[<lo>..<hi>]`.
+    Index(Vec<String>, u64, u64),
+    /// `[a, b, ..]`.
+    List(Vec<Val>),
+    /// `..<path>`.
+    Spread(Vec<String>),
+    /// An integer literal, decimal or hex.
+    Int(u64),
+    /// A decimal number with a glued unit, as written.
+    Qty(String),
+    /// A string literal without its quotes.
+    Str(String),
+    /// `not <v>`.
+    Not(Box<Val>),
+    /// `<word> <call>`: a value with a suffix call, `unchecked assumed(..)`.
+    Suffixed(String, Box<Val>),
+}
+
+/// A value and its span.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Val {
+    /// The form.
+    pub(crate) v: V,
+    /// The bytes it covers.
+    pub(crate) span: Span,
+}
+
+/// A call argument.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Arg {
+    /// `name:` of a named argument.
+    pub(crate) name: Option<String>,
+    /// The value.
+    pub(crate) val: Val,
+}
+
+fn join(a: Span, b: Span) -> Span {
+    Span::new(a.start.min(b.start), a.end.max(b.end))
+}
+
+/// Parse the whole of `ts` as one value.
+pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
+    let (v, used) = primary(ts, src)?;
+    let rest = &ts[used..];
+    if rest.is_empty() {
+        return Ok(v);
+    }
+    // `<word> assumed(..)`: the one suffix form of the subset.
+    if let V::Word(w) = &v.v
+        && word(&rest[0], src) == Some("assumed")
+    {
+        let (call, used2) = primary(rest, src)?;
+        if used2 == rest.len() {
+            let span = join(v.span, call.span);
+            return Ok(Val {
+                v: V::Suffixed(w.clone(), Box::new(call)),
+                span,
+            });
+        }
+        return Err(unsupported_at(
+            &rest[used2..],
+            src,
+            "the end of the value (of the operators, only `not` is read)",
+        ));
+    }
+    Err(unsupported_at(
+        rest,
+        src,
+        "the end of the value (of the operators, only `not` is read)",
+    ))
+}
+
+/// The arguments of a call group: `name: v` or `v`, comma separated.
+pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
+    let mut out = Vec::new();
+    for part in split_commas(ts, src) {
+        if part.len() > 2
+            && let Some(name) = word(&part[0], src)
+            && is_punct(&part[1], src, ":")
+        {
+            out.push(Arg {
+                name: Some(name.to_owned()),
+                val: value(&part[2..], src)?,
+            });
+        } else {
+            out.push(Arg {
+                name: None,
+                val: value(part, src)?,
+            });
+        }
+    }
+    Ok(out)
+}
+
+/// A dotted path from `ts[0]`: the words and the count of trees used.
+fn dotted(ts: &[Tt<'_>], src: &str) -> (Vec<String>, usize) {
+    let mut segs = Vec::new();
+    let mut i = 0;
+    while let Some(w) = ts.get(i).and_then(|t| word(t, src)) {
+        segs.push(w.to_owned());
+        i += 1;
+        if ts.get(i).is_some_and(|t| is_punct(t, src, "."))
+            && ts.get(i + 1).and_then(|t| word(t, src)).is_some()
+        {
+            i += 1;
+        } else {
+            break;
+        }
+    }
+    (segs, i)
+}
+
+/// One value from the front of `ts`: the value and the count of trees used.
+#[allow(clippy::too_many_lines)] // one arm per value form
+fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
+    let Some(first) = ts.first() else {
+        return Err(Unsup::item(
+            "empty value",
+            "a value is missing; this toolchain reads a path, a call, a list, a literal or `not`",
+        ));
+    };
+    let span0 = first.span();
+    match first {
+        Tt::Tok(t) if t.kind == TokenKind::Punct && t.text(src) == ".." => {
+            let (segs, used) = dotted(&ts[1..], src);
+            if segs.is_empty() {
+                return Err(unsupported_at(&ts[1..], src, "a path after `..`"));
+            }
+            let span = join(span0, ts[used].span());
+            Ok((
+                Val {
+                    v: V::Spread(segs),
+                    span,
+                },
+                used + 1,
+            ))
+        }
+        Tt::Tok(t) if t.kind == TokenKind::Punct && t.text(src) == "." => {
+            match ts.get(1).and_then(|t| word(t, src)) {
+                Some(w) => Ok((
+                    Val {
+                        v: V::Dot(w.to_owned()),
+                        span: join(span0, ts[1].span()),
+                    },
+                    2,
+                )),
+                None => Err(Unsup::new(
+                    ".",
+                    span0,
+                    "a `.` that starts no `.<name>`; this toolchain reads `.<name>` (`.bss`) or a path `a.b`",
+                )),
+            }
+        }
+        Tt::Tok(t) if t.kind == TokenKind::Word && t.text(src) == "not" => {
+            let (inner, used) = primary(&ts[1..], src)?;
+            let span = join(span0, inner.span);
+            Ok((
+                Val {
+                    v: V::Not(Box::new(inner)),
+                    span,
+                },
+                used + 1,
+            ))
+        }
+        Tt::Tok(t) if t.kind == TokenKind::Word => path_form(ts, src),
+        Tt::Tok(t) if t.kind == TokenKind::Number => {
+            let text = t.text(src);
+            let v = if text.bytes().all(|b| b.is_ascii_digit() || b == b'_') {
+                V::Int(int(text, 10).ok_or_else(|| too_big(text, span0))?)
+            } else {
+                V::Qty(text.to_owned())
+            };
+            Ok((Val { v, span: span0 }, 1))
+        }
+        Tt::Tok(t) if t.kind == TokenKind::Hex => {
+            let text = t.text(src);
+            let n = int(&text[2..], 16).ok_or_else(|| too_big(text, span0))?;
+            Ok((
+                Val {
+                    v: V::Int(n),
+                    span: span0,
+                },
+                1,
+            ))
+        }
+        Tt::Tok(t) if t.kind == TokenKind::String => {
+            let text = t.text(src);
+            let inner = text.strip_prefix('"').and_then(|s| s.strip_suffix('"'));
+            match inner {
+                Some(s) if !s.contains('\\') => Ok((
+                    Val {
+                        v: V::Str(s.to_owned()),
+                        span: span0,
+                    },
+                    1,
+                )),
+                _ => Err(Unsup::new(
+                    text,
+                    span0,
+                    format!("the string {text}: this toolchain reads strings without escapes"),
+                )),
+            }
+        }
+        Tt::Group(Delim::Bracket, inner, span) => {
+            let mut items = Vec::new();
+            for part in split_commas(inner, src) {
+                items.push(value(part, src)?);
+            }
+            Ok((
+                Val {
+                    v: V::List(items),
+                    span: *span,
+                },
+                1,
+            ))
+        }
+        _ => Err(unsupported_at(
+            ts,
+            src,
+            "a value: a path, a call, `[..]`, a number, a quantity, a string or `not`",
+        )),
+    }
+}
+
+/// An integer literal that does not fit 64 bits.
+fn too_big(text: &str, at: Span) -> Unsup {
+    Unsup::new(
+        text,
+        at,
+        format!("the integer {text}: this toolchain reads integers below 2^64"),
+    )
+}
+
+/// A word or path, then an optional call group or index group.
+fn path_form(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
+    let (segs, used) = dotted(ts, src);
+    let mut span = join(ts[0].span(), ts[used - 1].span());
+    match ts.get(used) {
+        Some(Tt::Group(Delim::Paren, inner, s)) => {
+            span = join(span, *s);
+            Ok((
+                Val {
+                    v: V::Call(segs, args(inner, src)?),
+                    span,
+                },
+                used + 1,
+            ))
+        }
+        Some(Tt::Group(Delim::Bracket, inner, s)) => {
+            span = join(span, *s);
+            let (lo, hi) = range(inner, src)?;
+            Ok((
+                Val {
+                    v: V::Index(segs, lo, hi),
+                    span,
+                },
+                used + 1,
+            ))
+        }
+        _ => {
+            let v = if segs.len() == 1 {
+                V::Word(segs.into_iter().next().unwrap_or_default())
+            } else {
+                V::Path(segs)
+            };
+            Ok((Val { v, span }, used))
+        }
+    }
+}
+
+/// `<int>..<int>` inside an index group.
+fn range(ts: &[Tt<'_>], src: &str) -> Result<(u64, u64), Unsup> {
+    let int_of = |t: &Tt<'_>| -> Option<u64> {
+        match t {
+            Tt::Tok(k) if k.kind == TokenKind::Hex => int(&k.text(src)[2..], 16),
+            Tt::Tok(k) if k.kind == TokenKind::Number => int(k.text(src), 10),
+            _ => None,
+        }
+    };
+    match ts {
+        [a, dots, b] if is_punct(dots, src, "..") => match (int_of(a), int_of(b)) {
+            (Some(lo), Some(hi)) => Ok((lo, hi)),
+            _ => Err(unsupported_at(ts, src, "an index range `[<int>..<int>]`")),
+        },
+        _ => Err(unsupported_at(
+            ts.get(1..).filter(|r| !r.is_empty()).unwrap_or(ts),
+            src,
+            "an index range `[<int>..<int>]`",
+        )),
+    }
+}
+
+/// An integer literal in `radix`, `_` digit groups allowed.
+fn int(digits: &str, radix: u32) -> Option<u64> {
+    let clean: String = digits.chars().filter(|c| *c != '_').collect();
+    if clean.is_empty() {
+        return None;
+    }
+    u64::from_str_radix(&clean, radix).ok()
+}

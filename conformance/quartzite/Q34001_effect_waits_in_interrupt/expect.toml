@@ -4,7 +4,7 @@ slug = "effect_waits_in_interrupt"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:3:34"
+at = "src/main.qz:3:41"
 message_contains = ["waits", "on_edge"]
 witness = {}
 [accept]

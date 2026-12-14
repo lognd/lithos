@@ -1,6 +1,10 @@
-# lithos handoff
+# lithos specification
 
-Status: ratified specification, edition 0.1, with shared rules CANON v22. No implementation exists yet. This directory is the complete material for planning and implementing the lithos toolchain: every cross-reference points inside it, every decision is made and recorded in [DECISIONS.md](DECISIONS.md), and scope that v0 does not build is cut into named tiers rather than left open.
+Status: current
+
+Ratified specification, edition 0.1, with shared rules CANON v22. The implementation is partial (see the next paragraph). This directory is the complete material for planning and implementing the lithos toolchain: every cross-reference points inside it, every decision is made and recorded in [DECISIONS.md](DECISIONS.md), and scope that v0 does not build is cut into named tiers rather than left open.
+
+What exists today: No toolchain has been released: there is nothing to install, from this repository `qz check` and `qz build` run on `examples/blinky` for a subset of quartzite, and no other command in this specification runs yet. Planned hosts are Linux and macOS, and Windows for build, flash and simulation without bit identity; three MCU parts and two kit boards are to ship with first-party facets, and part generators start others from vendor files the user supplies; the FPGA flow is Lattice ECP5 kits only; there is no soft CPU before v1 ([lithos 1.7, What exists today](lithos/01_overview/1_7_starting_a_new_design.md)).
 
 ## What lithos is
 
@@ -13,7 +17,7 @@ lithos is a family of typed engineering languages built on one shared kernel, re
 | specification | binary | owns | index |
 |---|---|---|---|
 | lithos (umbrella) and the regolith kernel | `lithos` (CLI with magnetite inside), `lithos-sim`, `feldspar-*` producers; regolith is library crates only | numbers, units, kinds, the type spine, bands and intervals, the carry format and hashes, the obligation spine and ledger join, the numeric profile, `sym` and `lti`, the diagnostic registry; the workspace, manifest, lock, CLI, test levels, simulator, producers, release record, compiler architecture, conformance corpus and the implementation plan | [lithos/00_README.md](lithos/00_README.md) |
-| quartzite | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; emits C for a pinned C compiler | [quartzite/README.md](quartzite/README.md) |
+| quartzite | `qz` | firmware: tasks with derived priorities, typed sensors and handles, budgets, supervision, storage; compiled, assembled and linked by the toolchain itself (no C compiler needed; decision N14-Q221) | [quartzite/README.md](quartzite/README.md) |
 | galena | `gln` | FPGA logic: clock domains as types, crossings, register maps, galena IR, the Lattice ECP5 open flow | [galena/README.md](galena/README.md) |
 | cuprite | `cup` | boards: part facets, netlist, rails, power modes, ERC rows, sense chains, the board's plant, the cross-product obligation rows | [cuprite/README.md](cuprite/README.md) |
 | hematite | `hem` | mechanics: datum skeletons on STEP bodies, tolerancing, fits, stacks, mates, heat paths, strength checks | [hematite/README.md](hematite/README.md) |
@@ -22,7 +26,7 @@ lithos is a family of typed engineering languages built on one shared kernel, re
 How they relate:
 
 - **One kernel, no product-to-product links.** Every product compiler is a front end over regolith: stages 0-2 (fact base, lossless syntax tree, typed IR) are shared, later stages belong to the product ([lithos 13](lithos/13_compiler/README.md)). No product crate depends on another, regolith depends on no product, and one crate (`lithos-io`) writes every file.
-- **Carries are the only interface.** Who owns which fact, and which carries may cross which edge, is the edge table of CANON K4 ([lithos 2](lithos/02_boundaries/README.md)). Examples: cuprite exports `board_netlist` and `board_mech`; quartzite and galena read the netlist and prove the board's obligation rows (dead time, ADC settle window, heartbeat, panic path); hematite exports heat-path conductances; fluorite proves cuprite's `temp_assumed` rows and returns `Proof@1 thermal_intent`. A plant `input .. from <product>:<path>` is a port binding (CANON K4 footnote): it names a published handle id, moves no value, and an unresolved one is `R20201 name_unresolved` at the join.
+- **Carries are the only interface.** Who owns which fact, and which carries may cross which edge, is the edge table of CANON K4 ([lithos 2](lithos/02_boundaries/README.md)). Examples: cuprite exports `board_netlist` and `board_mech`; quartzite and galena read the netlist and prove the board's obligation rows (dead time, ADC settle window, heartbeat, panic path); hematite exports heat-path conductances; fluorite proves cuprite's `part_temp` rows and returns `Proof@1 thermal_intent`. A plant `input .. from <product>:<path>` is a port binding (CANON K4 footnote): it names a published handle id, moves no value, and an unresolved one is `R20201 name_unresolved` at the join.
 - **One shared syntax and one rule registry.** The lexical and declaration grammar is shared ([lithos 3](lithos/03_syntax/README.md)); the binding cross-product rules are CANON K1-K48, K60-K72 and K80 (K49-K59 and K73-K79 reserved), cited as `CANON Kn` and never restated ([CANON](lithos/registry/CANON.md)).
 
 ## Reading order for a planner or implementer agent
@@ -31,7 +35,7 @@ How they relate:
 
 1. This file, then [lithos/00_README.md](lithos/00_README.md) (orientation, product map, citation rules).
 2. [lithos 1](lithos/01_overview/README.md), in this one order (the other entry files defer to it): [1.1 the family](lithos/01_overview/1_1_family.md), [1.5 words met early](lithos/01_overview/1_5_words_met_early.md) (only the "Read these first" list at its head; look the other rows up as you meet the words), [1.2 design values](lithos/01_overview/1_2_design_values.md), [1.4 tiers and the toolchain plan](lithos/01_overview/1_4_tiers.md), then the syntax basics of [3.2 lexical grammar](lithos/03_syntax/3_2_lexical_grammar.md) and [3.4 quantities](lithos/03_syntax/3_4_quantities.md), then [1.3 the tour](lithos/01_overview/1_3_tour.md) (one sensor board end to end), then [1.7 starting a new design](lithos/01_overview/1_7_starting_a_new_design.md) and [10.1 First errors](lithos/10_tools/10_1_lithos_cli.md).
-3. Write something small: [cuprite 7.19 First board](cuprite/7_19_complete_example.md#first-board), the quartzite program of [s01](quartzite/01_core_language/s01_a_complete_program/00_intro.md) and the smallest programs of [appendix G.0](quartzite/08_appendices/app_g_worked_examples.md#g0-the-smallest-programs-v0), and the `test` form of [11.2](lithos/11_testing/11_2_test_form.md). No single page yet prints a complete firmware program with its test, member manifest and board as one workspace.
+3. Write something small, one product at a time (each link is that product's smallest complete file): [cuprite 7.19 First board](cuprite/7_19_complete_example.md#first-board); quartzite [appendix G.0](quartzite/08_appendices/app_g_worked_examples.md#g0-the-smallest-programs-v0) (then the program of [s01](quartzite/01_core_language/s01_a_complete_program/00_intro.md)); [hematite 15.0](hematite/HEMATITE_SPEC_part2.md) (first file); [fluorite 8.0](fluorite/FLUORITE_SPEC_part2.md) (one chip, one heatsink, no imports); galena 6.0 (blink on the kit board, in the [galena specification](galena/README.md)); and the `test` form of [11.2](lithos/11_testing/11_2_test_form.md). The workspace around each (manifests, package paths, expected output) is [lithos 1.7, First three projects](lithos/01_overview/1_7_starting_a_new_design.md); the firmware project still lacks a printed board listing, as 1.7 states.
 4. [lithos 2 Boundaries](lithos/02_boundaries/README.md) (ownership, carries, roles, edges); optionally, [lithos 13.9](lithos/13_compiler/13_9_worked_example_bldc_six_facets.md) (the BLDC inverter through six facets, written for implementers) to see every seam once.
 5. [The implementation plan, lithos 14](lithos/14_implementation_plan/README.md), in particular [14.5 the first vertical slice](lithos/14_implementation_plan/14_5_first_vertical_slice.md) and [14.9 how to use this handoff](lithos/14_implementation_plan/14_9_how_to_use_this_handoff.md) (reading order per implementer role).
 6. The product specification of the task at hand: cuprite and quartzite first (toolchain 0.1), then galena, hematite and fluorite (toolchain 0.2). Each index lists its sections, its cut table and its cards.
@@ -88,7 +92,7 @@ A tier is a release step of one product, set by the manifest key `[<product>] ve
 | v0.5 | specified now and built next: items that need a producer, an engine or a model v0 does not ship (for example the dead-time driver half, the FPGA-HIL rig backend, k-induction, `regolith-lsp`). |
 | v1 | specified in this edition as a tier statement and built later (hematite and fluorite call this step "later"): items that need a model or data path no v0.5 product provides. |
 
-Tiers are delivered by toolchain releases, all 0.x: 0.1 (kernel core, CLI core, cuprite v0, quartzite v0, the vertical slice), 0.2 (galena, hematite and fluorite v0, the evidence verbs, which are the first v0.5 tools items, and the tour), 0.3 (the first v0.5 language items: `extern "C"`, block export, the skeleton importers; and the analysis verbs), later (v1). Each product's cut table is the normative list: [quartzite s31](quartzite/05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md), [galena 6.15](galena/6_15_v0_cut_and_tiers.md), [cuprite 7.21](cuprite/7_21_v0_cut_and_tiers.md), hematite section 16 and fluorite section 9 (in their part 3 files), and the [cut register](DECISIONS.md#cut-register).
+Tiers are delivered by toolchain releases, all 0.x: 0.1 (kernel core, CLI core, cuprite v0, quartzite v0, the vertical slice), 0.2 (galena, hematite and fluorite v0, the evidence verbs, which are the first v0.5 tools items, and the tour), 0.3 (the first v0.5 language items: galena block export, the skeleton importers; and the analysis verbs; quartzite `extern "C"` is v0, decision N14-Q217), later (v1). Each product's cut table is the normative list: [quartzite s31](quartzite/05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md), [galena 6.15](galena/6_15_v0_cut_and_tiers.md), [cuprite 7.21](cuprite/7_21_v0_cut_and_tiers.md), hematite section 16 and fluorite section 9 (in their part 3 files), and the [cut register](DECISIONS.md#cut-register).
 
 ## The BLDC running example
 
@@ -120,14 +124,15 @@ Each product has one cards file: [quartzite/cards/CARDS.md](quartzite/cards/CARD
 - **Rationale card** (bug class): title; evidence line (`[A] owner/repo@commit (date: subject)` or a datasheet locator); the naive design; the lithos form that is refused with `<code> <slug>`; the correct form; one sentence of why.
 - **Conformance case**: the directory `conformance/<dir>/<code>_<slug>/` with `refuse/` (a minimal workspace the verb must refuse with exactly that diagnostic), `accept/` (the same workspace with the one fix applied), `expect.toml` (schema 1: code, slug, emitter stage, the expected span and message substrings, allowed other codes) and `card.md`. Every registered code has a case directory and the registry build fails otherwise. A case is `full` (sources, stanza, card) or a `stub` generated from the code's registry row; the cards files hold the stanzas of the `full` cases (`tools/conformance_lint.py` prints the current counts), every other code starts as a stub that the task implementing the check converts to `full`, and a toolchain release lists its remaining stubs as `uncased` (lithos 11.11, Coverage of the registry). The format, directory rules and coverage rules are [lithos 11.11](lithos/11_testing/11_11_conformance_suite.md); parity suites against reference tools are [lithos 11.12](lithos/11_testing/11_12_parity_suites.md).
 
-## Licence
+## License
 
-- Software, every crate, the conformance fixtures and the card test cases: MIT.
+- Software, every crate, the conformance fixtures and the card test cases: MIT. The std packages and all first-party code that lands in a user image (runtime, startup, helpers, law source): MIT-0.
 - This specification text and the cards: CC BY 4.0.
+- Everything linked or copied into what ships is MIT-compatible with no added obligation (MIT, MIT OR x, MIT-0, 0BSD, Unlicense). Generated output (C, HDL, runtime snippets) carries no license condition: lithos claims nothing over it, and what lithos copies into it is MIT-0. No toolchain library (C library, `libgcc`) is linked into a firmware image; the build checks it. External tools are installed by the user and never bundled.
 - GPL appears only in the separate, test-only simavr-derived harness (its own Cargo workspace), which is never linked into or published with MIT code.
 - Copyright holder line: `Copyright (c) 2026 Logan Dapp`.
 
-The licence texts, the per-artifact table and the GPL isolation mechanics are [lithos 14.7](lithos/14_implementation_plan/14_7_licensing_and_docs.md) (decisions [DR-1.1](DECISIONS.md#dr-1-1), [Q815](DECISIONS.md#q815), [U-D5](DECISIONS.md#u-d5)).
+The license texts, the per-artifact table and the GPL isolation mechanics are [lithos 14.7](lithos/14_implementation_plan/14_7_licensing_and_docs.md) (decisions [DR-1.1](DECISIONS.md#dr-1-1), [Q815](DECISIONS.md#q815), [U-D5](DECISIONS.md#u-d5)).
 
 ## Implementation plan
 

@@ -7,13 +7,13 @@ Rule: a `resistor` part with one pin in each of two references that is the `at` 
 Refusing source (`refuse/src/board.cup`):
 ```cuprite
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
   power_mode run;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   part fb2: generic.resistor { r: 10ohm +/- 1% ~ norm(3sigma), size: 0402 }
-  ground gnd { j1.gnd, fb2.p1 }
-  ground agnd { fb2.p2 }
+  ref gnd: ground { j1.gnd, fb2.p1 }
+  ref agnd: ground { fb2.p2 }
   rail v3v3 from j1.vin { }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }

@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C52501_strap_level_ambiguous__internal_pull/
+schema = 1
+code = "C52501"
+slug = "strap_level_ambiguous"
+emitter = "cuprite"
+stage = 5
+also_allow = ["C50101"]
+[[refuse]]
+at = "src/board.cup:11:40"
+message_contains = ["r_gain", "drv.gain", "decode window"]
+witness = { setting = "gain", part = "r_gain" }
+[accept]
+allow = ["C50101"]

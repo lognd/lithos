@@ -5,7 +5,7 @@ slug = "pin_voltage"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:28"
+at = "src/board.cup:9:28"
 message_contains = ["u1.vcore", "abs_max"]
 witness = { pin = "u1.vcore", limit = "abs_max" }
 [accept]

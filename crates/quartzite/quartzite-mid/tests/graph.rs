@@ -1,0 +1,612 @@
+//! Stage 3, the context graph (package WP-M1; rows 86 to 89 of the slice 2 plan).
+//!
+//! Every test builds its inputs through stages 0 to 2 of `quartzite-front` from the from-source case
+//! `e2e/blinky` (29.5.7): its fact files, its board carry and `examples/blinky/blinky/blinky.qz`, the last
+//! edited in memory where a row needs another program.
+
+use std::path::{Path, PathBuf};
+
+use quartzite_front::{
+    Board, Checked, FactDb, File, FrontFailure, bind_board, check_program, compile_facts,
+};
+use quartzite_mid::{
+    Context, ContextKind, Graph, MidDefect, MidFailure, Release, Taken, UNCHECKED_SLICE_2,
+    context_graph,
+};
+use regolith_carry::{KindRegistry, PROFILE_V1, parse};
+use regolith_diag::{Code, Diagnostic, Registry, Symbol, render_json, render_text};
+
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+
+fn repo_root() -> PathBuf {
+    quartzite_corpus::root().join("../../..")
+}
+
+fn read(rel: &str) -> Vec<u8> {
+    let p = repo_root().join(rel);
+    std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// Stages 0 to 2 for `e2e/blinky`, with the program text replaced by `source` when given.
+fn front(source: Option<&str>) -> (Result<Checked, FrontFailure>, Board, FactDb) {
+    front_over(&|_, b| b, source)
+}
+
+/// As [`front`], each fact file's bytes passed through `edit` with its path first.
+fn front_over(
+    edit: &dyn Fn(&str, Vec<u8>) -> Vec<u8>,
+    source: Option<&str>,
+) -> (Result<Checked, FrontFailure>, Board, FactDb) {
+    let case = quartzite_corpus::root().join("e2e/blinky");
+    let st = quartzite_corpus::read_source(Path::new(&case)).expect("e2e/blinky/source.toml");
+    let fact_bytes: Vec<Vec<u8>> = st.facts.iter().map(|f| edit(f, read(f))).collect();
+    let fact_files: Vec<File<'_>> = st
+        .facts
+        .iter()
+        .zip(&fact_bytes)
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    let facts = compile_facts(&fact_files).expect("the G474 fact files compile");
+    let carry = parse(
+        &read(&st.carries[0]),
+        KindRegistry::builtin(),
+        &[PROFILE_V1],
+    )
+    .expect("the sensor_board rev b carry is accepted");
+    let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("the board binds");
+    let text = match source {
+        Some(s) => s.as_bytes().to_vec(),
+        None => read(&st.sources[0]),
+    };
+    let files = [File {
+        path: BLINKY,
+        bytes: &text,
+    }];
+    let checked = check_program(&Symbol::new(st.program.as_str()), &files, &board, &facts);
+    (checked, board, facts)
+}
+
+fn blinky_graph() -> Graph {
+    let (checked, board, facts) = front(None);
+    let checked = checked.expect("blinky.qz checks");
+    context_graph(&checked, &board, &facts).expect("blinky's context graph")
+}
+
+fn blinky_with(from: &str, to: &str) -> String {
+    let text = String::from_utf8(read(BLINKY)).expect("UTF-8");
+    assert!(text.contains(from), "blinky.qz holds `{from}`");
+    text.replacen(from, to, 1)
+}
+
+fn codes(ds: &[Diagnostic]) -> Vec<Code> {
+    ds.iter().map(Diagnostic::code).collect()
+}
+
+fn code(s: &str) -> Code {
+    s.parse().expect("a code")
+}
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn ctx(
+    name: &str,
+    kind: ContextKind,
+    level: Option<u32>,
+    vector: Option<&str>,
+    dispatched_by: Option<&str>,
+    releases: Vec<Release>,
+) -> Context {
+    Context {
+        name: sym(name),
+        kind,
+        level,
+        vector: vector.map(sym),
+        dispatched_by: dispatched_by.map(sym),
+        releases,
+    }
+}
+
+fn taken(resource: &str, demander: &str, extent: Option<(u64, u64)>) -> Taken {
+    Taken {
+        resource: sym(resource),
+        demander: sym(demander),
+        extent,
+    }
+}
+
+/// The extent `[base, end of the last register)` the fact compiler gives a peripheral.
+fn extent_of(facts: &FactDb, name: &str) -> (u64, u64) {
+    facts
+        .peripheral(&sym(name))
+        .unwrap_or_else(|| panic!("peripheral {name}"))
+        .extent
+}
+
+// Row 86: 3.3 of the plan, the unit order and names of 29.5.5 (N14-Q249), Rule T (20.0), the ledger order of
+// 29.5.5 (N14-Q250), the `runtime:` line of G.0c.
+#[test]
+fn blinky_graph_has_its_contexts_levels_and_taken_resources() {
+    let (checked, board, facts) = front(None);
+    let g = context_graph(&checked.expect("blinky.qz checks"), &board, &facts).expect("graph");
+
+    let want = vec![
+        ctx("boot", ContextKind::Boot, None, None, None, vec![]),
+        ctx(
+            "rt.expiry",
+            ContextKind::Expiry,
+            Some(0),
+            Some("tim7"),
+            None,
+            vec![],
+        ),
+        ctx(
+            "rt.tick",
+            ContextKind::Tick,
+            Some(1),
+            Some("tim6"),
+            None,
+            vec![Release {
+                context: sym("ctx.blink"),
+                every_ticks: 500,
+            }],
+        ),
+        ctx(
+            "rt.dispatch.0",
+            ContextKind::Dispatch,
+            Some(2),
+            Some("pendsv"),
+            None,
+            vec![],
+        ),
+        ctx(
+            "ctx.blink",
+            ContextKind::Task,
+            None,
+            None,
+            Some("rt.dispatch.0"),
+            vec![],
+        ),
+        ctx("rt.panic", ContextKind::Panic, None, None, None, vec![]),
+    ];
+    assert_eq!(g.contexts(), want.as_slice());
+
+    let flash_if = extent_of(&facts, "flash_if");
+    let want_taken = vec![
+        // the `runtime` entries in the key order of 20.4
+        taken("tim6", "tick", Some(extent_of(&facts, "tim6"))),
+        taken("tim6", "tick", None),
+        taken("pendsv", "dispatch", None),
+        taken("spare(0)", "dispatch", None),
+        taken("spare(1)", "dispatch", None),
+        taken("spare(2)", "dispatch", None),
+        taken("spare(3)", "dispatch", None),
+        taken("tim7", "budget_timer", Some(extent_of(&facts, "tim7"))),
+        taken("tim7", "budget_timer", None),
+        taken("art_i", "cache", Some(flash_if)),
+        taken("art_d", "cache", Some(flash_if)),
+        // the program's takes in source order: the port of `board.led` (pa5)
+        taken("gpioa", "ctx.blink", Some(extent_of(&facts, "gpioa"))),
+        // the root
+        taken("iwdg", "root", Some(extent_of(&facts, "iwdg"))),
+        // the blocks the generated code writes for the rows above, in the order first needed
+        taken("rcc", "tick", Some(extent_of(&facts, "rcc"))),
+        taken("nvic", "tick", Some(extent_of(&facts, "nvic"))),
+        taken("scb", "dispatch", Some(extent_of(&facts, "scb"))),
+        // the clock floor item: the blocks of its `apply` list (N14-Q258); `rcc` is a row already,
+        // and `flash_if` is a row by name though the cache rows hold its extent
+        taken("pwr", "clock", Some(extent_of(&facts, "pwr"))),
+        taken("flash_if", "clock", Some(extent_of(&facts, "flash_if"))),
+    ];
+    assert_eq!(g.taken(), want_taken.as_slice());
+
+    assert_eq!(
+        g.ledger_line(),
+        "runtime: tick, 1 level, monitor, supervision"
+    );
+}
+
+// Row 87: a task reaches hardware only through its parameters (20.1, rule 11). Stage 2 keeps the
+// statement as `Stmt::BoardPath` and stage 3 raises the code, the stage CODES.md gives it (N14-L416).
+#[test]
+fn a_task_that_names_board_directly_is_q34018() {
+    let src = blinky_with("led.set(on);", "board.led.set(on);");
+    let (checked, board, facts) = front(Some(&src));
+    let c = checked.expect("stage 2 accepts the statement; Q34018 is a stage 3 code");
+    let ds = match context_graph(&c, &board, &facts) {
+        Err(MidFailure::User(ds)) => ds,
+        other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
+    };
+    assert_eq!(codes(&ds), vec![code("Q34018")], "{ds:#?}");
+    let d = format!("{:?}", ds[0]);
+    // The whole path, and the parameter the run line already binds it to (finding E11 of
+    // ~04Y1TJR).
+    assert!(d.contains(r#"("r", "`board.led`")"#), "{d}");
+    assert!(d.contains("write `led` in place of `board.led`"), "{d}");
+}
+
+// Row 88: an entry a construct needs and the program did not write is `Q34401`, one per entry (20.0 rule 2).
+#[test]
+fn a_missing_runtime_entry_is_q34401() {
+    let mut src = blinky_with("    tick: periodic(board.tim6, at: 1kHz),\n", "");
+    src = src.replacen(
+        "    budget_timer: board.tim7, // execution-time monitor (20.4)\n",
+        "",
+        1,
+    );
+    assert!(!src.contains("tick:") && !src.contains("budget_timer:"));
+    // E10 of slice 3 plan 3.3 as N14-Q264 edits it: the `tick:` entry alone deleted is one
+    // `Q34401 runtime_entry_missing` (the one code of H3) at the run line, naming the entry.
+    let only_tick = blinky_with("    tick: periodic(board.tim6, at: 1kHz),\n", "");
+    let (checked, board, facts) = front(Some(&only_tick));
+    match context_graph(&checked.expect("checks"), &board, &facts) {
+        Err(MidFailure::User(ds)) => {
+            assert_eq!(codes(&ds), vec![code("Q34401")], "{ds:#?}");
+            let reg = Registry::builtin();
+            let j = render_json(&ds[0], reg).expect("registered");
+            let run = line_of(&only_tick, "run blink");
+            assert_eq!(
+                (j["span"]["file"].as_str(), j["span"]["line"].as_u64()),
+                (Some(BLINKY), Some(run)),
+                "{j}"
+            );
+            let m = j["message"].as_str().unwrap_or_default();
+            assert!(m.contains("`tick`"), "{m}");
+        }
+        other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
+    }
+
+    let (checked, board, facts) = front(Some(&src));
+    let checked = checked.expect("stage 2 does not need a tick");
+    match context_graph(&checked, &board, &facts) {
+        Err(MidFailure::User(ds)) => {
+            assert_eq!(codes(&ds), vec![code("Q34401"), code("Q34401")]);
+        }
+        other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
+    }
+
+    // the dispatch pool is an entry too: three entries missing, three diagnostics
+    let src = src.replacen(
+        "    dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],\n",
+        "",
+        1,
+    );
+    let (checked, board, facts) = front(Some(&src));
+    match context_graph(&checked.expect("checks"), &board, &facts) {
+        Err(MidFailure::User(ds)) => assert_eq!(codes(&ds), vec![code("Q34401"); 3]),
+        other => panic!("stage 3 gave {:?}", other.map(|g| g.ledger_line())),
+    }
+}
+
+// Row 89: rule 2 of section 4 of the plan; the names of 29.5.5 (N14-Q252), in that order. The want
+// list is read from the spec paragraph, not restated here, so the code's list and the normative one
+// cannot drift apart unseen (ticket ~G1W6MVX): the backticked names outside parentheses between "The
+// list of slice 2, in this order:" and the sentence's end.
+#[test]
+fn the_unchecked_list_is_exactly_this() {
+    let g = blinky_graph();
+    let want = spec_unchecked_list();
+    assert_eq!(want.len(), 22, "29.5.5 names twenty-two checks: {want:?}");
+    assert_eq!(g.unchecked(), want.as_slice());
+    assert_eq!(g.unchecked(), UNCHECKED_SLICE_2);
+}
+
+/// The unchecked list of 29.5.5 as the spec writes it.
+fn spec_unchecked_list() -> Vec<&'static str> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
+        "../../../docs/spec/quartzite/05_build_policy_and_semantics/\
+         s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md",
+    );
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        .leak();
+    let head = "The list of slice 2, in this order: ";
+    let at = text.find(head).expect("29.5.5 states the list") + head.len();
+    let mut out = Vec::new();
+    let (mut depth, mut open) = (0u32, None);
+    for (k, ch) in text[at..].char_indices() {
+        match ch {
+            '(' if open.is_none() => depth += 1,
+            ')' if open.is_none() => depth -= 1,
+            '`' => match open.take() {
+                None => open = Some(k + 1),
+                Some(o) if depth == 0 => out.push(&text[at + o..at + k]),
+                Some(_) => {}
+            },
+            '.' if depth == 0 && open.is_none() => break,
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The 1-based number of the first line of `src` that starts with `head`.
+fn line_of(src: &str, head: &str) -> u64 {
+    let i = src
+        .lines()
+        .position(|l| l.starts_with(head))
+        .unwrap_or_else(|| panic!("no line starts `{head}`"));
+    u64::try_from(i + 1).expect("line")
+}
+
+/// Stage 3 over `src` (and the fact files through `edit`): the user diagnostics, or what else came.
+fn graph_over(
+    edit: &dyn Fn(&str, Vec<u8>) -> Vec<u8>,
+    src: &str,
+) -> Result<Vec<Diagnostic>, String> {
+    let (checked, board, facts) = front_over(edit, Some(src));
+    let c = checked.map_err(|e| format!("stages 0 to 2 refused: {e:?}"))?;
+    match context_graph(&c, &board, &facts) {
+        Err(MidFailure::User(ds)) => Ok(ds),
+        Err(MidFailure::Defect(d)) => Err(format!("a tool defect: {d}")),
+        Ok(g) => Err(format!("accepted: {}", g.ledger_line())),
+    }
+}
+
+fn graph_of(src: &str) -> Result<Vec<Diagnostic>, String> {
+    graph_over(&|_, b| b, src)
+}
+
+/// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
+const LITERAL_IN_TEMPLATE: [&str; 1] = ["<yyyy-mm-dd>"];
+
+/// The `<name>` placeholders of a registry template.
+fn placeholders(template: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = template;
+    while let Some(i) = rest.find('<') {
+        rest = &rest[i + 1..];
+        let Some(j) = rest.find('>') else { break };
+        let inner = &rest[..j];
+        let ok = inner.chars().next().is_some_and(|c| c.is_ascii_lowercase())
+            && inner
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || " _-,".contains(c));
+        let p = format!("<{inner}>");
+        if ok && !LITERAL_IN_TEMPLATE.contains(&p.as_str()) {
+            out.push(p);
+        }
+    }
+    out
+}
+
+/// Every finding of rule D1 (slice 3 plan 3.3) on one diagnostic over the source `src`.
+fn judge(d: &Diagnostic, src: &str) -> Vec<String> {
+    let reg = Registry::builtin();
+    let Some(row) = reg.get(d.code()) else {
+        return vec![format!("{} is not registered", d.code())];
+    };
+    let mut bad = Vec::new();
+    match render_text(d, reg) {
+        Ok(t) if t.starts_with(&format!("{} {}: ", d.code(), row.slug())) => {}
+        Ok(t) => bad.push(format!("text does not start `<code> <slug>: `: {t}")),
+        Err(e) => bad.push(format!("render_text: {e}")),
+    }
+    let Ok(j) = render_json(d, reg) else {
+        bad.push("render_json refused".to_owned());
+        return bad;
+    };
+    let message = j["message"].as_str().unwrap_or_default();
+    for p in placeholders(row.template()) {
+        if message.contains(&p) {
+            bad.push(format!("placeholder {p} left in: {message}"));
+        }
+    }
+    let span = &j["span"];
+    if span.is_null() {
+        bad.push("no span".to_owned());
+        return bad;
+    }
+    let (file, line, col) = (
+        span["file"].as_str().unwrap_or_default(),
+        span["line"].as_u64().unwrap_or(0),
+        span["col"].as_u64().unwrap_or(0),
+    );
+    let lines: Vec<&str> = src.split('\n').collect();
+    let inside = file == BLINKY
+        && usize::try_from(line)
+            .ok()
+            .filter(|l| (1..=lines.len()).contains(l))
+            .is_some_and(|l| {
+                usize::try_from(col).is_ok_and(|k| (1..=lines[l - 1].len() + 1).contains(&k))
+            });
+    if !inside {
+        bad.push(format!("span {file}:{line}:{col} lies outside {BLINKY}"));
+    }
+    bad
+}
+
+// Row 126 of slice 3 plan section 7 D (E12): deleting `leaf blink;` is one `Q37210
+// unsupervised_context` at the run line of the task no leaf names, rendered whole.
+#[test]
+fn a_released_task_no_leaf_names_is_q37210() {
+    let src = blinky_with("{ leaf blink; }", "{ }");
+    let ds = graph_of(&src).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(codes(&ds), vec![code("Q37210")], "{ds:#?}");
+    let bad = judge(&ds[0], &src);
+    assert!(bad.is_empty(), "{bad:#?}");
+    let j = render_json(&ds[0], Registry::builtin()).expect("registered");
+    assert_eq!(
+        j["span"]["line"].as_u64(),
+        Some(line_of(&src, "run blink")),
+        "{j}"
+    );
+    let m = j["message"].as_str().unwrap_or_default();
+    assert!(m.contains("`blink`"), "{m}");
+}
+
+// Row 127 of slice 3 plan section 7 D (rules D1, D2): one input per code stage 3 raises; one
+// diagnostic, rendered whole, at a place inside the program.
+/// One case of row 127: its name, the code it must raise, the source and what stage 3 gave.
+type GraphCase = (
+    &'static str,
+    &'static str,
+    String,
+    Result<Vec<Diagnostic>, String>,
+);
+
+#[test]
+#[allow(clippy::too_many_lines)] // one case per code stage 3 raises
+fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template() {
+    let facet_without_caches = |p: &str, b: Vec<u8>| {
+        if !Path::new(p)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("qzf"))
+        {
+            return b;
+        }
+        let t = String::from_utf8(b).expect("ASCII");
+        t.lines()
+            .filter(|l| !l.starts_with("caches "))
+            .map(|l| l.replacen("cache: [art_i, art_d], ", "", 1))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into_bytes()
+    };
+    let run = "run blink(board.led)                              every 500ms budget 20us;";
+    let cases: Vec<GraphCase> = {
+        let mut v = Vec::new();
+        let mut add = |name, c, src: String| {
+            let got = graph_of(&src);
+            v.push((name, c, src, got));
+        };
+        add(
+            "a task that names the board (E11)",
+            "Q34018",
+            blinky_with("led.set(on);", "board.led.set(on);"),
+        );
+        add(
+            "a leaf twice",
+            "Q34303",
+            blinky_with("{ leaf blink; }", "{ leaf blink; leaf blink; }"),
+        );
+        add(
+            "the tick entry deleted (E10)",
+            "Q34401",
+            blinky_with("    tick: periodic(board.tim6, at: 1kHz),\n", ""),
+        );
+        add(
+            "the cache entry deleted on a part with caches",
+            "Q34401",
+            blinky_with(
+                "    cache: [art_i, art_d],    // the part's flash-interface caches (20.4)\n",
+                "",
+            ),
+        );
+        add(
+            "two deadlines and one dispatch vector",
+            "Q34403",
+            blinky_with(
+                "dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],",
+                "dispatch: [board.pendsv],",
+            )
+            .replacen(
+                run,
+                &format!(
+                    "{run}\ntask tock() {{ state n: bool = false; n = not n; }}\nrun tock() every 250ms budget 20us;"
+                ),
+                1,
+            )
+            .replacen("{ leaf blink; }", "{ leaf blink; leaf tock; }", 1),
+        );
+        add(
+            "no supervise root",
+            "Q37202",
+            blinky_with(
+                "supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }",
+                "",
+            ),
+        );
+        add(
+            "no reset cause read",
+            "Q37203",
+            blinky_with(
+                "let cause = board.reset_cause;                                 // consumed at startup (16.2)\n",
+                "",
+            ),
+        );
+        add(
+            "no leaf names the task (E12)",
+            "Q37210",
+            blinky_with("{ leaf blink; }", "{ }"),
+        );
+        add(
+            "one pin passed to two run lines",
+            "Q43001",
+            blinky_with(
+                "run blink(",
+                "run blink(board.led) every 250ms budget 20us;\nrun blink(",
+            ),
+        );
+        v
+    };
+    let mut all = cases;
+    let src = blinky_with("cache: [art_i, art_d],", "cache: none,");
+    let got = graph_over(&facet_without_caches, &src);
+    all.push(("a cache entry on a part without caches", "Q34402", src, got));
+
+    let mut bad: Vec<String> = Vec::new();
+    for (name, want, src, got) in &all {
+        let ds = match got {
+            Ok(ds) => ds,
+            Err(e) => {
+                bad.push(format!("{name} (want {want}): {e}"));
+                continue;
+            }
+        };
+        let cs: Vec<String> = ds.iter().map(|d| d.code().to_string()).collect();
+        if cs != [*want] {
+            bad.push(format!("{name}: want [{want}], got {cs:?}"));
+        }
+        for d in ds {
+            for b in judge(d, src) {
+                bad.push(format!("{name} ({}): {b}", d.code()));
+            }
+        }
+    }
+
+    // Every code literal of `src/graph` has a case here.
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/graph");
+    for e in std::fs::read_dir(&dir).expect("src/graph") {
+        let t = std::fs::read_to_string(e.expect("entry").path()).expect("a source file");
+        for w in t.split('"').skip(1).step_by(2) {
+            let b = w.as_bytes();
+            if b.len() == 6
+                && (b[0] == b'Q' || b[0] == b'R')
+                && b[1..].iter().all(u8::is_ascii_digit)
+                && !all.iter().any(|(_, c, _, _)| c == &w)
+            {
+                bad.push(format!("{w}: raised by the graph and no case here"));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} findings:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+// Slice 3 plan finding F5 (decision N14-L428), WP-G: a construct of the program that stage 3 does
+// not build is refused with its place, the run line of the period that is no whole number of ticks.
+#[test]
+fn an_unsupported_form_of_the_graph_carries_its_position() {
+    let src = blinky_with("every 500ms", "every 1500us");
+    let (checked, board, facts) = front(Some(&src));
+    match context_graph(&checked.expect("checks"), &board, &facts) {
+        Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
+            let line = u32::try_from(line_of(&src, "run blink")).expect("line");
+            assert_eq!((r.span.file.as_str(), r.span.line), (BLINKY, line), "{r}");
+            assert!(
+                r.to_string().starts_with(&format!("{BLINKY}:{line}:")),
+                "{r}"
+            );
+        }
+        other => panic!(
+            "not a located refusal: {:?}",
+            other.map(|g| g.ledger_line())
+        ),
+    }
+}

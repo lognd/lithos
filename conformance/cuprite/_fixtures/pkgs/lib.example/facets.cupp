@@ -28,3 +28,43 @@ facet osc_8m_50ppm {
     pin_rail: { out: vdd },
     clock: { f: 8MHz, stability: -50[ppm]..=50[ppm] },   // term a7: 50 ppm x 50 us carrier period = 2.5 ns (lithos 14.5.4)
 } source datasheet(page: 1, table: "fixture")
+// ~RT0SAZS: the bridge FET of `esc_a` and the cards (`lib.example.fet_40v_2m5`, 7.3b Excerpt). FIXTURE VALUES:
+// the `switching` and `dissipation` rows are the 7.3b excerpt's; the header, pins, pin roles and ratings that
+// the excerpt omits are fixture values, not a vendor datasheet's. No switching-time bands, so the dead-time
+// row uses the gate-charge bound (7.19, 14.5.5; `C53726 switching_band_missing` does not apply).
+facet fet_40v_2m5 {
+    mpn: "FX-FET-40V-2M5", maker: "fixture", class: fet, package: "FX-PQFN-5x6", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_fet_40v_2m5.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: {
+        g:   { pads: [4], kind: signal, input: true },
+        s:   { pads: [1, 2, 3], kind: passive },
+        d:   { pads: [5, 6, 7, 8], kind: passive },
+        tab: { pads: [9], kind: exposed_pad, joins: d },   // the drain tab (7.3b excerpt: "the drain tab is the pin of kind exposed_pad")
+    },
+    pin_roles: { gate: g, drain: d, source: s, thermal: tab },
+    ratings: {
+        vds: { pins: [d, s], abs_max: 0V..=40V },           // 7.19: "the FETs are 40 V"
+        vgs: { pins: [g, s], abs_max: -20V..=20V },
+        d:   { i_max: 0A..=100A },
+    },
+    switching: {
+        rds_on: { vgs: 10V, at_25degc: 1.9mohm..=2.5mohm, at_100degc: 2.4mohm..=3.6mohm },   // 7.3b excerpt
+        qg: 0nC..=62nC, v_th: 1.2V..=2.2V, t_sc_withstand: 3us..=10us,                       // 7.3b excerpt; 7.19 (62 nC / 2 A = 31 ns)
+    },
+    dissipation: [
+        { drive: 0W..=2.5W, brake: 0W..=2.5W, coast: 0W..=0.05W, fault_safe: 0W..=0W,
+          valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] } }
+        source "loss sheet fx-40v r2, 100degC tab",                                            // 7.3b excerpt; 14.5.5
+    ],
+    thermal: { t_j_max: 175degC, theta_jp: 1.0[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// ~RT0SAZS: the four-terminal phase shunt of `esc_a` (`lib.example.shunt_1m_2512`, 7.19 listing comment: force p1, p2;
+// Kelvin sense s1 of p1, s2 of p2; 1 mohm +/- 1%). FIXTURE VALUES; the power rating is a fixture value.
+facet shunt_1m_2512 {
+    mpn: "FX-SHUNT-1M-2512", maker: "fixture", class: resistor, package: "2512-4T", origin: .vendor, author: "t43",
+    document: { name: "docs/fx_shunt_1m.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive }, s1: { pads: [3], kind: passive }, s2: { pads: [4], kind: passive } },
+    pin_roles: { force: [p1, p2], kelvin: [s1, s2] },
+    r: 1mohm +/- 1%,
+    ratings: { p: 0W..=3W },
+} source datasheet(page: 1, table: "fixture")

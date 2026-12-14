@@ -10,18 +10,18 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A58. `G30108
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global, sck: board.bus_sck buffer global },   // data field as a clock
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles, sck_rst: board.btn_rst release_sync sck stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global }, sck: { from: board.bus_sck, buffer: .global } },   // data field as a clock
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles }, sck_rst: { from: board.btn_rst, sync: sck, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```
-- Expected: `G30108 pin_as_clock`, layer galena stage 3 (clocks), emitter `galena`, at `src/main.gln:3:68`.
+- Expected: `G30108 pin_as_clock`, layer galena stage 3 (clocks), emitter `galena`, at `src/main.gln:3:84`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
 fabric {
-    clocks: { sys: board.osc at 100MHz via pll buffer global },   // bus_sck oversampled in sys (f_sys >= 4 * f_sck)
-    reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles },
+    clocks: { sys: { from: board.osc, pll: 100MHz, buffer: .global } },   // bus_sck oversampled in sys (f_sys >= 4 * f_sck)
+    reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } },
     target: lattice.ecp5@0,
 }
 ```

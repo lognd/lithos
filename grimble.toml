@@ -1,10 +1,12 @@
 [check]
 # Lowest severity that makes `frob check` exit 1; `none` never fails.
 fail_on = "error"
+# Paths no rule inspects: material kept outside git.
+exclude = ["COMMS/**", "board_study/**"]
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.
 fail_on_unresolved = "required"
 # Ref the diff of a `--ticket` run (SCOPE001, TICK002) is taken against.
-base = "main"
+base = "experimental"
 # Wall-clock bound in seconds of one sibling `check --json` run (docs/design/shared/sibling-contract.md section 7).
 sibling_timeout_secs = 120
 # When true an unusable configured sibling is a required Unresolved (`SIB001`).
@@ -41,4 +43,4 @@ lock = "grimble.packs.lock"
 
 [log]
 # The logging layer modules; every other file logs through them (LOG001).
-modules = ["tools/_log.py", "COMMS/_log.sh"]
+modules = ["tools/_log.py"]

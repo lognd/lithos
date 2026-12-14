@@ -1,0 +1,35 @@
+access volatile load data 0x40021094 32 0xffffffff
+access volatile load data 0x40021094 32 0xfffffff4
+access mmio1 store data 0x40021094 32 0xfffffff4
+access mmio1 store data 0xe000ed08 32 0x08000000
+access volatile load data 0x40021008 32 0xffffffff
+access mmio1 store data 0x40021008 32 0xffffff8f
+access volatile load data 0x40021058 32 0xfffffff4
+access mmio1 store data 0x40021058 32 0xfffffff4
+access volatile load data 0x40007080 32 0xffffffff
+access mmio1 store data 0x40007080 32 0xfffffeff
+access volatile load data 0x40021048 32 0xfffffff4
+access mmio1 store data 0x40021048 32 0xfffffff4
+access volatile load data 0x40022000 32 0xffffffff
+access mmio1 store data 0x40022000 32 0xfffffff4
+access volatile load data 0x40022000 32 0xfffffff4
+access volatile load data 0x4002100c 32 0xffffffff
+access mmio1 store data 0x4002100c 32 0xfffffffe
+access volatile load data 0x4002100c 32 0xfffffff4
+access mmio1 store data 0x4002100c 32 0xffffff34
+access volatile load data 0x4002100c 32 0xffffffff
+access mmio1 store data 0x4002100c 32 0xffffd5ff
+access volatile load data 0x4002100c 32 0xfffffff4
+access mmio1 store data 0x4002100c 32 0xf9fffff4
+access volatile load data 0x4002100c 32 0xffffffff
+access mmio1 store data 0x4002100c 32 0xffffffff
+access volatile load data 0x40021000 32 0xfffffff4
+access mmio1 store data 0x40021000 32 0xfffffff4
+access volatile load data 0x40021000 32 0xffffffff
+access volatile load data 0x40021008 32 0xfffffff4
+access mmio1 store data 0x40021008 32 0xfffffff7
+access volatile load data 0x40021008 32 0xffffffff
+access volatile load data 0x40021008 32 0xfffffff4
+access mmio1 store data 0x40021008 32 0xffffff04
+intrinsic wait
+end idle

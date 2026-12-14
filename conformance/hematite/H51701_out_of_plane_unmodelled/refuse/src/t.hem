@@ -1,15 +1,15 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [1kN, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },

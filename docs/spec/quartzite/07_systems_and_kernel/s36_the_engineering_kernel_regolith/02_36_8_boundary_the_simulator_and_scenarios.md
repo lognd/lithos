@@ -1,4 +1,4 @@
-### 36.8 Boundary: the simulator and tests
+# 36.8 Boundary: the simulator and tests
 
 Up: [36](00_36_the_engineering_kernel_regolith.md). Prev: [36.6 cards and 36.7](01_36_6_cards.md). Next: [37](../s37_expressiveness_from_blinky_to_a_kernel.md).
 

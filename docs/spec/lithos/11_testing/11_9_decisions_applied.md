@@ -1,6 +1,6 @@
 Up: [11. Testing](README.md) | Prev: [11.8 CLI surface](11_8_cli_surface.md) | Next: [11.10 The derived ladder and its print](11_10_ladder_print.md)
 
-## 11.9 Decisions applied
+# 11.9 Decisions applied
 
 This chapter has no open item. Every question the base text left to a later decision is decided below, with the rule it became and a one-line rationale; the register is [DECISIONS](../../DECISIONS.md). Q ids are rows of that register; U-D ids are the umbrella decisions; L6-D ids are decisions made in this chapter. Result levels are `sim | twin | bench` (CANON K12, U-D70); the base list of five levels and the field level are retired.
 
@@ -26,7 +26,7 @@ This chapter has no open item. Every question the base text left to a later deci
 | Q43 | nonconformance text plus dispositions; richer rework record v0.5 | v0 needs only exclusion with a reviewer |
 | Q46 | one privilege level, no MPU model in v0 | no partitioning argument is claimed |
 | Q53 | the release record names the bitstream as `H_bit` (U-D55) | release evidence for an FPGA image |
-| Q75 | no on-chip debug surface; no `#line`, no line map | traceability stops at the emitted C |
+| Q75 | no on-chip debug surface; the `#line` and line-map half is replaced by N14-Q221 (no emitted C; DWARF line table from `LIR@1` spans) | build-time debug data adds no image byte |
 | Q79 | a bench-only test no `sim` or `twin` backend runs is exempt from `T50201 level_order` | nothing cheaper can run first |
 | Q80 | a key is retired by ending its `valid` range; the row is kept | old signatures still verify |
 | Q83 | `T50207 twin_disagreement`, `T50209 rev_netlist_changed`, `T50210 site_unresolved` are `report` under `std.policy`; `T50209 rev_netlist_changed`, `T50210 site_unresolved` error at release | policy may raise any |

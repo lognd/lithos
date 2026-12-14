@@ -1,12 +1,12 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.5 Stage 2: the typed IR and the type spine](13_5_stage_2_typed_ir.md) | Next: [13.7 The claim IR and the obligation graph](13_7_claim_ir.md)
 
-## 13.6 Domain IRs
+# 13.6 Domain IRs
 
 A domain IR is a product's own structure, built from the TIR and annotated with TIR types. It is where a product's stage 3 to 9 codes live. regolith defines none of them and never grows a feature for one product (a regolith function must name two callers, [lithos 4.1](../04_regolith/4_1_role_and_limits.md)). What every domain IR shares is the interface below.
 
 | Product | Domain IRs (code stage) | Normative? | Specification |
 |---|---|---|---|
-| quartzite | context graph (3), QMIR ownership CFG with error and cancel edges (4), HAIR hardware-access script (5), LIR in SSA with block parameters (6), emitted C (7), link (8), binary verifier (9) | the stage table and its codes; the IR shapes are guidance | [quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) |
+| quartzite | context graph (3), QMIR ownership CFG with error and cancel edges (4), HAIR hardware-access script (5), LIR in SSA with block parameters (6; the contract `LIR@1`), select and encode `LIR@1 -> Obj@1` (7), first-party link (8), binary verifier (9) | the stage table and its codes; the IR shapes are guidance | [quartzite s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) |
 | galena | the galena IR: names, kinds, types and parameters (2); domains, resets, crossings, events, commit groups (3); state machines (4); structural timing and I/O (5); requirements, tests, memories, ranges, solver lowering (6); refinement, intent, register maps, profiles, safe off, prover roles (7); implementation result (8); target kit and constraints (9); SystemVerilog emitted as a derived view with a source map | the IR semantic is normative from v0: the cycle behaviour of a design is what the IR says, and every engine answers to it | [galena 6.9](../../galena/6_9_build_report_and_ledger.md), [galena 6.13](../../galena/6_13_diagnostics.md) |
 | cuprite | the canonical flat netlist, elaborated with no search and no choice; ERC rows and board publish checks over it; the plant composer; all rules at stage 5 | the netlist is the `board_netlist` carry | [cuprite 7.3](../../cuprite/7_3_board_model.md), [cuprite 7.18](../../cuprite/7_18_diagnostics.md) |
 | hematite | the skeleton DAG of datums, frames and poses (built in one pass in exact arithmetic, no constraint solver), and the mate graph whose queries are stacks, load paths and heat paths; all rules at stage 5 | the graphs are guidance; the stale set rule is normative ([hematite 5.8](../../hematite/HEMATITE_SPEC.md)) | [hematite 3, 4.4, 5](../../hematite/HEMATITE_SPEC.md) |

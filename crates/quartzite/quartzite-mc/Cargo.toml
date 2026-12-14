@@ -1,0 +1,19 @@
+[package]
+name = "quartzite-mc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+
+[dev-dependencies]
+quartzite-corpus = { path = "../quartzite-corpus" }
+regolith-rng = { path = "../../regolith/regolith-rng" }

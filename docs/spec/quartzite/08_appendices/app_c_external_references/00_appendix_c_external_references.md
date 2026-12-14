@@ -1,4 +1,4 @@
-## Appendix C. External references
+# Appendix C. External references
 
 Up: [08 Appendices](../README.md). Prev: [Appendix B](../app_b_cards_without_mined_or_incident_evidence.md). Next: [Semantics and kernel references](01_semantics_and_kernel.md).
 
@@ -10,7 +10,7 @@ Sources by topic, each group or item graded:
 
 Mined commits (`[A] repo@commit`) are cited where they are used (cards, Appendix D); Appendix E.5 states how they were checked.
 
-### Grammar and syntax [C]
+## Grammar and syntax [C]
 
 Read at the page; used for the rationale of the syntax decisions (Appendix F.1), never as a normative source.
 
@@ -24,7 +24,7 @@ Read at the page; used for the rationale of the syntax decisions (Appendix F.1),
 - Clojure reader reference and "weird characters" guide; Stuart Sierra on `#()`; Scala 2.13 spec 6 (placeholder syntax), Odersky on `_` (contributors forum), Scala 3 wildcards; Kotlin coding conventions (`it`); Swift closures (`$0`); Elixir `Kernel.|>/2` and the 1.12 release post (`then/2`); OCaml Stdlib `|>`; TC39 pipeline operator proposal, wiki and issue #91; Elm guide and discourse (nested record update); OCaml manual (record `with`); Haskell 2010 3.15.3; GHC proposals 0282, 0366; `OverloadedRecordUpdate` docs; Rust Book ch. 5 (`..base`).
 - F# units of measure docs; Kennedy's slides (2008); fsharpforfunandprofit on units; Frink FAQ; Unitful docs (units, new units, temperature); Verilog time literals (sv-bc 1949); SPICE scale factors (EasyEDA manual); KiCad forum on `mu` (micro sign); RKM code (IEC 60062); Boost.Units temperature example; Pint non-multiplicative units; Wolfram `Quantity`; Fortress specification 0707; CSS Syntax Level 3; GNU units temperature conversions; Rust internals pre-RFC custom suffixes.
 
-### Firmware incidents, standards and expert writing
+## Firmware incidents, standards and expert writing
 
 Checked against the source named:
 
@@ -53,7 +53,7 @@ Reading context [R]; no rule rests on these:
 - Elm, "Compiler errors for humans"; Rust RFC 1644 (default and expanded errors); rustc diagnostics guide.
 - AUTOSAR OS timing protection (context for the execution-time monitor of 20.4; not read).
 
-### Compiler implementation [R]
+## Compiler implementation [R]
 
 Context for the pipeline of section 29; the pipeline is specified there, not here.
 
@@ -62,7 +62,7 @@ Context for the pipeline of section 29; the pipeline is specified there, not her
 - SPARK/GNATprove user guide; Why3; Frama-C WP manual; Dafny reference and blog (verification caching); Cousot et al., Astree (PLDI 2003); AbsInt aiT and StackAnalyzer; Wilhelm et al., "The worst-case execution-time problem" (TECS 2008); CBMC.
 - Pike, "Go at Google: language design in the service of software engineering"; Nim compiler docs (C backend); CMake `UNITY_BUILD`; ccache.
 
-### Control, DSP and LTI [R]
+## Control, DSP and LTI [R]
 
 Context for section 34; every certificate there is checked by the engine (36), not taken from a text.
 
@@ -73,7 +73,7 @@ Context for section 34; every certificate there is checked by the engine (36), n
 - Moler and Van Loan, "Nineteen dubious ways"; Bartels and Stewart (1972); Laub, numerically reliable control computations; Varga, balanced realizations; Rump, INTLAB `verifyeig`; Feret, "Static analysis of digital filters" (2004); Monniaux (2005); Feron, "From control systems to control software" (IEEE CSM 2010); Roux, Jobredeaux, Feron.
 - MATLAB `c2d`, `absorbDelay`, `thiran`, `tf` vs `ss` guidance; python-control; ControlSystems.jl; CMSIS-DSP biquad DF1/DF2T documentation; Simulink Embedded Coder fixed-point guidance; Lustre/SCADE.
 
-### Systems and kernels [R]
+## Systems and kernels [R]
 
 Context for sections 21, 37 and 41.
 

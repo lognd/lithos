@@ -1,0 +1,47 @@
+# e2e/blinky, ticket ~MEQPQZ0: Blinky from source (slice 2 plan section 7 Q, rows 49, 99, 100).
+# Reset run to the first idle `wait` (LI8), then twice: 500 tick entries and one dispatch entry (LI9), named by
+# vector slot (29.5.7). Reset-run loads read 0xffffffff and 0xfffffff4 in turn (~MVX70PM, N14-Q253), so every `await`
+# of the clock raise (`PLLRDY`, `SWS == 3`, `LATENCY == 4`) holds at one of two consecutive reads; a dispatch entry's
+# loads (the read-modify-writes of `arm` and `disarm`, tim_basic.qzp) read 0. Script lengths are upper bounds.
+# trace.txt: accepted by review (ticket ~MSXBHS6) after rows 49 and 99 passed, checked line by line against the order
+# of N14-Q250 (29.5.5) and the G474 facts; re-derived by the second review (ticket ~G1W6MVX) under N14-Q257, which moved
+# FLASHEN: S1 CSR read and RMVF clear, no re-arm (iwdg `start: software`), no identity read (`startup.identity:
+# unchecked`); S2 VTOR = the vectors address, FLASHEN (AHB1ENR bit 8), `art_i_on` then `art_d_on`; S3 the five `apply`
+# sequences in list order, PWREN before `boost_on`, each `await` one load; S4 the gates
+# of tim6, tim7, gpioa in ledger order, `clear` (BSRR bit 21) before `mode_output` (MODER5 = 01), levels of words 14,
+# 70, 71 (0x20, 0x10, 0x00), tim6 PSC 3 and ARR 42499 (170 MHz / 4 / 42500 = 1 kHz), then (N14-Q261, ticket
+# ~NE3CGSC) CR1.URS read-modify-write, EGR store 0x1 (UG, the only field), SR store 0xfffffffe (UIF w0c), DIER.UIE and
+# CR1.CEN read-modify-writes; iwdg PR 1 and RL 2125 (least reload with 2125 * 8 / 34 kHz >= 2 * 250 ms; ticket ~1GCJYXK moved the lsi top from 33 kHz to the DS12288 Table 45 34 kHz, line 68 of trace.txt only), then the
+# PVU and RVU awaits, each two SR loads (0xffffffff holds the bit set, 0xfffffff4 clear), then 0xAAAA; ISER1 bits 22
+# and 23. Re-derived by ~NE3CGSC from the sequences and the script's alternation, line by line, before acceptance. Tick entries clear UIF, kick on entries 250, 500,
+# 750, 1000, pend PENDSVSET on 500 and 1000; each dispatch entry arms tim7 for 3400 counts (20 us at 170 MHz), sets
+# (BSRR bit 5) then on the second entry clears (bit 21) the LED, disarms.
+entry = "reset"
+args = []
+ram = "reset"
+step_limit = 100000
+script = ["0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4", "0xffffffff", "0xfffffff4"]
+waits = 1
+
+[map]
+stack = ["0x20007000", "0x20008000"]   # board.sram1[0x7000..0x8000], offsets from the region's lo 0x2000_0000
+symbols = { }
+extents = { }
+
+[[then]]                             # 500 entries of the tick vector (tim6, word 70 of the part file)
+vector = 70
+times = 500
+script = []
+
+[[then]]                             # one entry of the dispatch level (pendsv, word 14 of the architecture file)
+vector = 14
+script = ["0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000"]
+
+[[then]]                             # 500 entries of the tick vector (tim6, word 70 of the part file)
+vector = 70
+times = 500
+script = []
+
+[[then]]                             # one entry of the dispatch level (pendsv, word 14 of the architecture file)
+vector = 14
+script = ["0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000", "0x00000000"]

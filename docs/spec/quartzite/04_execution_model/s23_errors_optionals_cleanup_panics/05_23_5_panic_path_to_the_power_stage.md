@@ -1,6 +1,6 @@
-### 23.5 Panic path to the power stage (CANON K37)
+# 23.5 Panic path to the power stage (CANON K37)
 
-Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `hard_fault: bridge_off within t_bridge_off_max` on every bridge, and row 2 `heartbeat: beats(board.<net>) { .. }` when row 2 is due (CANON K37). This section states the quartzite side of both; the rows, their bounds and the cases are CANON K37 and are not restated here.
+Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `require hard_fault: off(<bridge>, ..) within t_bridge_off_max` over every bridge, and row 2 `require heartbeat: beats(board.<net>, interval: <= t, hold_off: >= t)` when row 2 is due (the row forms are cuprite 7.3a) (CANON K37). This section states the quartzite side of both; the rows, their bounds and the cases are CANON K37 and are not restated here.
 
 **Row 1, PWM on an MCU timer.** When a bridge's PWM is an MCU timer, quartzite is the K6a commit owner and the prover of row 1: it returns `Proof@1 panic_path` whose `proves` is row 1's `expr_hash`.
 
@@ -20,3 +20,5 @@ Cuprite's CU-B2 obligation has two rows (CANON K37): row 1 `hard_fault: bridge_o
 **Re-arm after a reset or a trip (PWM in RTL).** The bridge starts tripped after every reset and returns to tripped after a missed beat: the `enable` field of the bridge's galena `regmap` has the reset value `.disabled` and is `reset_on` the watchdog's trip (galena regmap and `std.heartbeat_watchdog`). The program reads both facts from the `regmap` carry it `use`s (CANON K8), never from a firmware constant, and re-arms by an explicit write `regs.enable := .enabled` once its root is live. A write before the first beat is harmless (the trip clears only on an `.enabled` write while the fabric counter is below `t_wd`, so the outputs stay off), and a program that never re-arms leaves the bridge off, which is the safe direction; quartzite emits no diagnostic for re-arm order.
 
 Conformance cases: `C53807 panic_path_slow`, `C53809 heartbeat_contract_unmet`, `Q33106 heartbeat_unrooted` and `C53808 panic_path_unproved` are in [cards/CARDS.md](../../cards/CARDS.md).
+
+**Stack-guard site in v0 (decision N14-Q172).** Exception entry on an overflowed stack can lock up before the prologue runs, so the K37 proof never routes the stack-guard site through case (a); it uses case (b) or (c), which need no stack. A dedicated fault stack, a reserve below the guard and the LOCKUP-to-break facet fact are v0.5.

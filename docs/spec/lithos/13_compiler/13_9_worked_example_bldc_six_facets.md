@@ -1,10 +1,10 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.8 Carries at the seams and the record protocol](13_8_carries_at_the_seams.md) | Next: [13.10 Determinism, incremental work and caching](13_10_determinism_and_caching.md)
 
-## 13.9 Worked example: a BLDC three-phase inverter through six facets
+# 13.9 Worked example: a BLDC three-phase inverter through six facets
 
 The example is one workspace that holds the BLDC inverter in every facet: the board, the FPGA current loop, the MCU firmware, the enclosure, the thermal path, and the join. It follows every carry and obligation that crosses a seam, then follows one claim, the enclosure's lid clearance, through every stage of its compiler, then prints the ledger. Every number is taken from the owning specification's worked example; this section adds only the seams. IR excerpts are illustrative, not a normative format; `sha256:..` stands for a hash.
 
-### 13.9.1 The workspace
+## 13.9.1 The workspace
 
 | Facet | Unit (subject) | Binary | Source of the text and numbers |
 |---|---|---|---|
@@ -16,11 +16,11 @@ The example is one workspace that holds the BLDC inverter in every facet: the bo
 | lithos and regolith | the workspace ledger | `lithos` | this chapter, [lithos 10](../10_tools/README.md) |
 
 Three statements fix how the owners' examples combine in one workspace:
-- The hematite and fluorite units read `cuprite:esc_f@r1` where their examples read `esc_a@r1`; `esc_f` keeps `esc_a`'s `mech { }` block and `temp_assumed` rows unchanged (cuprite 7.19 lists the six lines in which `esc_f` differs).
+- The hematite and fluorite units read `cuprite:esc_f@r1` where their examples read `esc_a@r1`; `esc_f` keeps `esc_a`'s `mech { }` block and `part_temp` rows unchanged (cuprite 7.19 lists the six lines in which `esc_f` differs).
 - `esc_sink` is the heatsink-wall variant of the hematite 15.5 enclosure `esc_box` (listing hematite 15.5a): the same board on four bosses, lid and mates, the 15.5 stacks and checks (`sink_gap` in place of `ped_gap`) and `MechIntent@1`, with its FET heat leaving through the board's via arrays and a gap pad to a heatsink set into the floor: it declares the eight heat paths and the `part_temp pad` row that fluorite 8.2 reads (`q0_to_sink` .. `q5_to_sink`, `sink_to_wall`, `pcb_to_wall`; `part_temp pad: -40degC..=120degC proved_by fluorite:esc_cooling`) in place of the six pedestal paths of hematite 15.5. Its `boundary.temp_op` stays authored (`-20degC..=70degC`); CANON K45 admits an authored `temp_op` beside a `part_temp` row.
 - The board's plant `drive_a` composes `hematite:arm.rotor.dynamics#fit=2` only. The workspace holds no pump system, so the board's `compose load` line is absent, and its `drive_limit motor_a.port` row (0W..=160W, cuprite 7.19) has no prover here (13.9.5); fluorite 8.1's `chiller_loop` proves the same row for `esc_a` (`shaft_power(p1).hi` 150 W <= 160 W) in a workspace that holds that loop.
 
-### 13.9.2 The seams
+## 13.9.2 The seams
 
 Every carry and obligation that crosses a product line in this workspace, in the order in which its information first exists. "Enters `hash`" is what makes the carry's identity (CANON K8: `hash` over `type@schema`, `canonical_body` and the sorted `computed_from` hashes; for `Obligation@1` the `expr_hash` inside the body; for `Proof@1` the `request_hash` inside the body). "Checked at" is the reader's stage.
 
@@ -39,10 +39,10 @@ Every carry and obligation that crosses a product line in this workspace, in the
 | 11 | cuprite -> hematite | `cuprite:esc_f@r1.board_mech` (`BoardMech@1` from the authored `mech { }` block) | v, `computed_from: []` | K4, K44 | body | hem stage 0 and 2 (`use cuprite:esc_f@r1.board_mech as pcb;`); stage 5 binds the published datums (`pcb.far_face`, `pcb.mount_face`, `pcb.q[k].thermal_pad.opposite`, `pcb.mh1`..) | `R26004 carry_hand_edited` |
 | 12 | hematite -> cuprite | `hematite:esc_sink.mech_intent` (`MechIntent@1`) | v | K4, K44 | body | exported in v0; cuprite reads it from v0.5 | none in v0 |
 | 13 | hematite -> cuprite | `hematite:arm.rotor.dynamics#fit=2` (`Dynamics@1`), composed by `drive_a`; cuprite republishes `cuprite:esc_f.drive_a.dynamics#fit=2` | v | K1, K4, K64 | body and `computed_from` | cup stage 5 (plant composer) | an unpinned read is `R26332 fit_unpinned`; not followed further here |
-| 14 | cuprite -> fluorite | rows `cuprite:esc_f.temp_assumed.q[0]` .. `q[5]` (`limit` 100degC), `.drv` (105degC), `.mcu` (85degC), each with `bounds.heat` over `drive`, `brake`, `coast`, `fault_safe`, `bounds.ambient` -20degC..=50degC, `ref: .pad`, `named_carries: []`; row `cuprite:esc_f.drive_limit.motor_a.port` (`limit` 0W..=160W) (`Obligation@1`, `proved_by fluorite`) | i | K8, K61 | `expr_hash` (the `heat` map and `ambient` enter as canonical hashes) | flu stage 0 and 2 (`use cuprite:esc_f@r1.temp_assumed as ta;`); stage 5 `cool` rows | `F51103 ambient_uncovered` if `temp_amb` does not cover `bounds.ambient` |
+| 14 | cuprite -> fluorite | rows `cuprite:esc_f.part_temp.q[0]` .. `q[5]` (`limit` 100degC), `.drv` (105degC), `.mcu` (85degC), each with `bounds.heat` over `drive`, `brake`, `coast`, `fault_safe`, `bounds.ambient` -20degC..=50degC, `ref: .pad`, `named_carries: []`; row `cuprite:esc_f.drive_limit.motor_a.port` (`limit` 0W..=160W) (`Obligation@1`, `proved_by fluorite`) | i | K8, K61 | `expr_hash` (the `heat` map and `ambient` enter as canonical hashes) | flu stage 0 and 2 (`use cuprite:esc_f@r1.part_temp as ta;`); stage 5 `cool` rows | `F51103 ambient_uncovered` if `temp_amb` does not cover `bounds.ambient` |
 | 15 | hematite -> fluorite | `hematite:esc_sink.conductances` (`Conductances@1`: `q0_to_sink` .. `q5_to_sink` 0.0941W/K..=0.1843W/K each `nodes [pcb, pad]`, `sink_to_wall` 2.0153W/K..=3.9317W/K `nodes [sink]`, `pcb_to_wall` 0.5155W/K..=0.9952W/K `nodes [standoff]`, each `bound: .lower`) | v | K44, K62 | body; `computed_from` = the carries the paths read | flu stage 0 and 2 (`use hematite:esc_sink.conductances as k_mech;`); stage 5 net assembly | a `bound: .upper` record on a `cool` path is `F51406 conductance_not_lower` (report) |
 | 16 | hematite -> fluorite | row `hematite:esc_sink.part_temp.pad` (text `temp(pad) within -40degC..=120degC`, `bounds.limit`, `named_carries: []`) | i | K45, K62 | `expr_hash` | flu stage 5 `hold` row | `F52005 hold_nodes_incomplete` if the `hold` misses a node standing for the part |
-| 17 | fluorite -> cuprite | proofs `fluorite:esc_cooling.proof.thermal_intent.temp_assumed.q[0]` .. `q[5]`, `..temp_assumed.drv`, `..temp_assumed.mcu` (`Proof@1`) | p | K60, K61 | `request_hash` | the join | refuted `C53904 thermal_intent_refuted` (emitter fluorite); absent `C53905 thermal_intent_unproved` |
+| 17 | fluorite -> cuprite | proofs `fluorite:esc_cooling.proof.thermal_intent.part_temp.q[0]` .. `q[5]`, `..part_temp.drv`, `..part_temp.mcu` (`Proof@1`) | p | K60, K61 | `request_hash` | the join | refuted `C53904 thermal_intent_refuted` (emitter fluorite); absent `C53905 thermal_intent_unproved` |
 | 18 | fluorite -> hematite | proof `fluorite:esc_cooling.proof.thermal_intent.part_temp.pad` (`Proof@1`) | p | K45, K60 | `request_hash` | the join | refuted `H52401 part_temp_refuted` (emitter fluorite); absent `H52402 part_temp_unproved` |
 | 19 | fluorite -> hematite | `fluorite:esc_cooling.thermal_result` (`ThermalResult@1`) | v | K62, K63 | body; `computed_from` lists `hematite:esc_sink.conductances` | hem views only | read in a hematite proof position: `H51101 fea_in_proof` |
 
@@ -60,7 +60,7 @@ hematite:esc_sink.conductances                                         -> fluori
 
 Galena reads `board.i_a.duty_max_allowed` (seam 3) and writes `board.bridge_a.t_dead_ctl` (seam 6), which that carry is computed from; that is a read, not a `computed_from` edge, so it closes no cycle. The CLI schedules product runs so that every carry exists before a reader needs it, which the acyclic graph makes possible (the scheduling rule is [lithos 10.1](../10_tools/10_1_lithos_cli.md)): `gln` publishes `Interface@1`, the registers and `regmap`; `cup` publishes the board carries and rows; `gln`, `qz` and `hem` prove and publish; `flu` proves; `lithos check` joins.
 
-### 13.9.3 What each compiler does with the stages
+## 13.9.3 What each compiler does with the stages
 
 | Compiler | Stage 0 accepts | Stage 2 binds | Domain stages | Returns |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ Galena reads `board.i_a.duty_max_allowed` (seam 3) and writes `board.bridge_a.t_
 | `hem check` | seams 11, 19 (views), the lid `Body@1`, material and fastener rows by hash | `pcb` as a record of `BoardMech@1` with its datums (13.9.4) | 5: skeleton, mate graph, stacks, heat paths, checks | claim rows (not carries, CANON K38), `Conductances@1`, `MechIntent@1`, the `part_temp pad` row, `Dynamics@1` of `arm` |
 | `flu check` | seams 14, 15, 16 | `ta`, `k_mech`, `pt` | 5: boundary record, thermal net with junctions, interval linear solve with the merge hull, `cool` and `hold` refinement | `Proof@1 thermal_intent` x9, `ThermalResult@1` |
 
-### 13.9.4 One claim through every stage: `esc_sink.tall.parts_clear`
+## 13.9.4 One claim through every stage: `esc_sink.tall.parts_clear`
 
 The claim is the enclosure's lid clearance over the board's tallest part: `require parts_clear: lid_gap.wc.lo >= pcb.height_max.mount_face;` (hematite 15.5).
 
@@ -153,34 +153,34 @@ Written `require parts_clear: lid_gap >= pcb.height_max.mount_face at rss(3sigma
 
 **Records out.** `hem check` returns the claim row with its `inputs` (the crossed datums and mates, the `board_mech` carry at its hash, the material and fastener rows by `(package@hash, row_id)`) as one `dependency_set` record, the sensitivity list (the form's coefficients sorted by magnitude: `pcb.thickness 0.160mm`, `lid.inner 0.100mm`, `base.boss_top 0.050mm`), the fix-it, and the view records. It writes nothing. `lithos why hematite:esc_sink.tall.parts_clear` prints the path from the recorded dependency set and does not recompute it.
 
-### 13.9.5 The join
+## 13.9.5 The join
 
 `lithos check` joins every product's record stream with `regolith_obligation::join`, checks staleness of every proof (CANON K32) and the K36 graph, and prints (rows of one kind collapsed where the owner's example prints them the same):
 
 ```text
-cuprite:esc_f.duty_max.i_a              proved [estimated: model]   galena:foc_current.proof.settle_window.duty_max.i_a     window 2.886us >= 2.76us (duty_lim 0.88)   (until identify(csa_step))
-cuprite:esc_f.duty_max.i_b              proved [estimated: model]   galena:foc_current.proof.settle_window.duty_max.i_b     window 2.886us >= 2.76us (duty_lim 0.88)   (until identify(csa_step))
+cuprite:esc_f.duty_max.i_a              proved grade=estimated [model]   galena:foc_current.proof.settle_window.duty_max.i_a     window 2.886us >= 2.76us (duty_lim 0.88)   (until identify(csa_step))
+cuprite:esc_f.duty_max.i_b              proved grade=estimated [model]   galena:foc_current.proof.settle_window.duty_max.i_b     window 2.886us >= 2.76us (duty_lim 0.88)   (until identify(csa_step))
 cuprite:esc_f.bridge_a.dead_time        proved     galena:foc_current.proof.dead_time.bridge_a.dead_time   t_dead_ctl.lo (106.9945ns = 109.9945ns - t_co_skew_max.hi) + t_dead_drv.lo against the row's bounds
 cuprite:esc_f.brake_a.dead_time         proved     galena:foc_current.proof.dead_time.brake_a.dead_time    t_dead_ctl.lo (106.9945ns = 109.9945ns - t_co_skew_max.hi) + t_dead_drv.lo against the row's bounds
 cuprite:esc_f.hard_fault                proved     galena:foc_current.proof.panic_path.hard_fault          2.1ms + 4.00023ms + 0.05ms = 6.15023ms <= 8ms; wd.t_trip 3.99979ms..=4.00023ms
 cuprite:esc_f.heartbeat                 proved     quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat   2 x 1ms + hb_jitter <= 2.1ms; startup 1.5s >= 20ms (iwdg.start: software)
-cuprite:esc_f.temp_assumed.q[0]         proved [assumed: authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.temp_assumed.q[0]   tab 97.3degC <= 100degC (drive, 2.7K margin)
+cuprite:esc_f.part_temp.q[0]         C53904 thermal_intent_refuted   fluorite:esc_cooling.proof.thermal_intent.part_temp.q[0]   tab 116.5degC > 100degC (drive; witness: paths, heatsink film, outer film and radiation edge at their lower values)
   (q[1] .. q[5]: the same)
-cuprite:esc_f.temp_assumed.drv          proved [assumed: authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.temp_assumed.drv    pcb 69.8degC <= 105degC (drive)
-cuprite:esc_f.temp_assumed.mcu          proved [assumed: authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.temp_assumed.mcu    pcb 69.8degC <= 85degC (drive)
+cuprite:esc_f.part_temp.drv          proved grade=assumed [authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.part_temp.drv    pcb 91.5degC <= 105degC (drive)
+cuprite:esc_f.part_temp.mcu          C53904 thermal_intent_refuted   fluorite:esc_cooling.proof.thermal_intent.part_temp.mcu    pcb 91.5degC > 85degC (drive; 90.8degC at a written-band corner)
 cuprite:esc_f.drive_limit.motor_a.port  C53905 thermal_intent_unproved   no proof from fluorite: no pump system binds shaft cuprite:esc_f@r1.motor_a.port
-hematite:esc_sink.part_temp.pad         proved [assumed: authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.part_temp.pad     pad -20degC..=97.3degC within -40degC..=120degC
+hematite:esc_sink.part_temp.pad         proved grade=assumed [authored, waiver]   fluorite:esc_cooling.proof.thermal_intent.part_temp.pad     pad -20degC..=116.5degC within -40degC..=120degC
 hematite:esc_sink.pcb_base_1.engagement H52007 engagement_short   wc 3.45mm..=4.35mm < 4.5mm (engagement_min 1.5 * 3mm)
   fix: select screw = fast.iso4762 where d == 3mm and engagement(this).wc.lo >= 4.5mm and engagement(this).wc.hi <= 6.6mm explain;  -> m3x8 (5.40mm..=6.40mm)
   (pcb_base_2 .. pcb_base_4: the same)
 hematite:esc_sink.tall.parts_clear      refuted    wc.lo 12.079mm < 12.5mm   witness lid.inner, base.boss_top, pcb.thickness at adverse limits, -20degC
                                                    path pcb_base_1, lid_base   sens pcb.thickness 0.160mm, lid.inner 0.100mm, base.boss_top 0.050mm   thermal -0.0103mm..=+0.0128mm
   fix: lid.inner dist(lip) +20.0mm -> +21.0mm  (wc.lo 13.079mm)
-hematite:esc_sink.pad_gap.pad_fits      proved [assumed: authored]   wc 0.280mm..=0.513mm within 0.25mm..=0.55mm
-hematite:esc_sink.vin.aligned_y         proved [assumed: authored]   offset_y.wc -0.60mm..=0.60mm   note board_pose_exact
-hematite:esc_sink.vin.aligned_z         proved [assumed: authored]   offset_z.wc -0.37mm..=0.37mm   note board_pose_exact
-hematite:esc_sink.base_mass.light       proved [assumed: authored]   mass.wc 30.00g..=33.73g <= 45g
-hematite:esc_sink.vin_access.reachable  proved [assumed: authored]   access box 12 x 10 x 8mm (widened by the offset bands) disjoint from base, sink, pad, standoff (exact) and the lid bracket (sampled)   note bracket_sampled, placed_by_declaration, board_pose_exact
+hematite:esc_sink.pad_gap.pad_fits      proved grade=assumed [authored]   wc 0.280mm..=0.513mm within 0.25mm..=0.55mm
+hematite:esc_sink.vin.aligned_y         proved grade=assumed [authored]   offset_y.wc -0.60mm..=0.60mm   note board_pose_exact
+hematite:esc_sink.vin.aligned_z         proved grade=assumed [authored]   offset_z.wc -0.37mm..=0.37mm   note board_pose_exact
+hematite:esc_sink.base_mass.light       proved grade=assumed [authored]   mass.wc 30.00g..=33.73g <= 45g
+hematite:esc_sink.vin_access.reachable  proved grade=assumed [authored]   access box 12 x 10 x 8mm (widened by the offset bands) disjoint from base, sink, pad, standoff (exact) and the lid bracket (sampled)   note bracket_sampled, placed_by_declaration, board_pose_exact
 hematite:esc_sink.body.lid              bound      datums bound 5/5, unbound body faces: 9 (unnamed, fine); bracket holds
 hematite:esc_sink.conductances          exported   q0_to_sink .. q5_to_sink 0.0941W/K..=0.1843W/K each, sink_to_wall 2.0153W/K..=3.9317W/K, pcb_to_wall 0.5155W/K..=0.9952W/K, each bound: .lower
 hematite:esc_sink.mech_intent           exported   (read by cuprite from v0.5)
@@ -189,11 +189,11 @@ cycles: none        stale proofs: none        waivers: fluorite esc_cooling 1 (t
 
 The print leaves out the `cuprite:esc_f.progress.vbus_clamp` row of seam 10, which this example does not follow further (seam 10, above).
 
-The heartbeat row is proved when the s21 response-time band of the tick row that carries the `root.heartbeat` step (the generated 1ms step) is at most 0.1ms wide; a wider band is `C53809 heartbeat_contract_unmet` naming the computed `hb_jitter`. The run exits with class 1 (design refusals: `C53905 thermal_intent_unproved`, `H52007 engagement_short`, and the refuted `parts_clear` row).
+The heartbeat row is proved when the s21 response-time band of the tick row that carries the `root.heartbeat` step (the generated 1ms step) is at most 0.1ms wide; a wider band is `C53809 heartbeat_contract_unmet` naming the computed `hb_jitter`. The run exits with class 1 (design refusals: `C53904 thermal_intent_refuted` on the six FET rows and `mcu`, `C53905 thermal_intent_unproved`, `H52007 engagement_short`, and the refuted `parts_clear` row). The thermal numbers are those of fluorite 8.2 as corrected by decision N14-F58, the fan-less negative listing, which is the `esc_cooling` file this workspace holds (fluorite 8.2b, the file fluorite ships under the same system name, adds a fan and proves every thermal row: `tab` 97.4degC, `pcb` 72.7degC, `pad` at most 97.4degC; with it the seven `C53904 thermal_intent_refuted` rows of this print read `proved grade=assumed [authored, waiver]`): with the areas the hematite body has, the sealed box cannot shed 16 W at 50degC, so the example teaches a refusal; `drv` (91.5degC <= 105degC) and `pad` (at most 116.5degC, inside -40degC..=120degC) are the two thermal rows it proves.
 
-Three edits clear it: `lid.inner dist(lip): +21.0mm` (`wc.lo` 13.079mm, proved), the `m3x8` screw on the four board mates (engagement 5.40mm..=6.40mm, proved), and deleting the `drive_limit motor_a.port` line (this workspace drives no pump, so the row has no prover; a pump system whose pump binds `shaft: cuprite:esc_f@r1.motor_a.port`, as fluorite 8.1's `chiller_loop` does for `esc_a`, proves it instead, CANON K61). `lithos check` then exits 0. `lithos check --release` additionally refuses each hematite part and assembly with characteristics as `H52501 characteristics_uncited` until it cites a committed drawing (hematite 10.4), and the two `generic.resistor` parts of the `v_bus` divider as `R26308 sketch_at_release` until each names a facet or carries an adopted `part_pick` (cuprite 7.12), and records the galena bitstream's sha256 as `H_bit` in the release record.
+Three edits clear every refusal but the thermal ones: `lid.inner dist(lip): +21.0mm` (`wc.lo` 13.079mm, proved), the `m3x8` screw on the four board mates (engagement 5.40mm..=6.40mm, proved), and deleting the `drive_limit motor_a.port` line (this workspace drives no pump, so the row has no prover; a pump system whose pump binds `shaft: cuprite:esc_f@r1.motor_a.port`, as fluorite 8.1's `chiller_loop` does for `esc_a`, proves it instead, CANON K61). `lithos check` then still exits with class 1 on the seven `C53904 thermal_intent_refuted` rows; they clear only by a change of the cooling design or of the limits (fluorite 8.2, the edit table and the variant that passes), never by an edit at the join. With that change made, `lithos check` exits 0. `lithos check --release` additionally refuses each hematite part and assembly with characteristics as `H52501 characteristics_uncited` until it cites a committed drawing (hematite 10.4), and the two `generic.resistor` parts of the `v_bus` divider as `R26308 sketch_at_release` until each names a facet or carries an adopted `part_pick` (cuprite 7.12), and records the galena bitstream's sha256 as `H_bit` in the release record.
 
-### 13.9.6 Edits at the seams
+## 13.9.6 Edits at the seams
 
 Each edit is applied alone to the cleared workspace. The "seam" column names the seam of 13.9.2 the effect crosses.
 
@@ -207,7 +207,7 @@ Each edit is applied alone to the cleared workspace. The "seam" column names the
 | the `mcu` facet states `iwdg.start: option_bytes` | 5, 9 | `C53809 heartbeat_contract_unmet` with note `iwdg_option_bytes` (emitter quartzite root) |
 | cuprite deletes the `heartbeat` row | 1, 5 | `C53810 heartbeat_row_missing` (cuprite board publish): row 2 is due, because `interface` marks `hb` `role: heartbeat` and the board binds an MCU pin to it |
 | cuprite edits `thickness: 1.6mm +/- 0.20mm` in `mech { }` | 11 | `board_mech` regenerates (new `hash`); `hem check` re-runs exactly the claims whose recorded `inputs` cross `pcb.thickness` (`tall.parts_clear`: `wc.lo = 13.4 - 0.35 - 0.01024 = 13.03976mm`, printed 13.039mm, proved; `vin.aligned_z`; `vin_access.reachable`, whose access box is widened by the offset bands) and the six `q<k>_to_sink` paths (`conduct(pcb, len: pcb.thickness, ..)`: 0.0930W/K..=0.1874W/K each), so `conductances` republishes and the same `check` re-derives fluorite's FET and `pad` proofs (tab 97.6degC <= 100degC, proved); it leaves `pad.pad_fits`, `vin.aligned_y` and `base_mass.light` alone (hematite 5.8) |
-| hematite republishes `q0_to_sink` .. `q5_to_sink` with `bound: .upper` | 15, 17, 18 | `F51406 conductance_not_lower` (report); the six FET rows and `pad` read `unproved: conductance_upper(q0_to_sink)`, so the join prints `C53905 thermal_intent_unproved` for `q[0]` .. `q[5]` and `H52402 part_temp_unproved` for `pad`; `drv` and `mcu` stay proved (all FET heat crosses the six paths whatever their values) |
-| hematite 15.5a keeps the 15.5 pad grade (`gap pad ds r2`, k 3.0..=3.5) | 15, 17 | each `q<k>_to_sink` 0.0775W/K..=0.1529W/K; `conductances` republishes and the same `check` re-derives the FET proofs: `tab` 103.0degC > 100degC at `drive`, `C53904 thermal_intent_refuted` on `q[0]` .. `q[5]` (emitter fluorite); `pad` (at most 103.0degC), `drv`, `mcu` stay proved |
-| fluorite deletes the `radiate` edge | 17 | `F50401 correlation_out_of_range` on `wall__temp_amb` (outer convect dT up to 42.2 K above its 40 K edge, `drive`) and `F51405 sink_path_unguaranteed` naming `pcb` (`safe`: both edges to the sink widened); with no proof returned the join prints `C53905 thermal_intent_unproved` for the FET, `drv` and `mcu` rows and `H52402 part_temp_unproved` for `pad` |
+| hematite republishes `q0_to_sink` .. `q5_to_sink` with `bound: .upper` | 15, 17, 18 | `F51406 conductance_not_lower` (report); the six FET rows and `pad` read `unproved: conductance_upper(q0_to_sink)`, so the join prints `C53905 thermal_intent_unproved` for `q[0]` .. `q[5]` and `H52402 part_temp_unproved` for `pad`; `drv` stays proved and `mcu` stays refuted, as in the listing (all FET heat crosses the six paths whatever their values) |
+| hematite 15.5a keeps the 15.5 pad grade (`gap pad ds r2`, k 3.0..=3.5) | 15, 17 | each `q<k>_to_sink` 0.0775W/K..=0.1529W/K; `conductances` republishes and the same `check` re-derives the FET proofs: `tab` 122.2degC > 100degC at `drive`, `C53904 thermal_intent_refuted` on `q[0]` .. `q[5]` (emitter fluorite; 22 K over instead of 16.5 K); `pad` is now bounded by 122.2degC > 120degC (a hull, not attained), so it reads `unproved: bound(keep_cool.hold)` and the join prints `H52402 part_temp_unproved`; `drv` and `mcu` are unchanged |
+| fluorite deletes the `radiate` edge | 17 | `drive`: `tab` 127.5, `hs` 101.0, `pcb` 103.1, `wall` 101.1degC (the outer convect dT reaches 51.1 K, inside its 60 K edge); `q[0]` .. `q[5]` and `mcu` stay `C53904 thermal_intent_refuted`; `drv` reads `unproved: bound(keep_cool.cool__2)` (108.2degC > 105degC in `coast`, a bound) and `pad` `unproved: bound(keep_cool.hold)` (127.5degC > 120degC, a hull): `C53905 thermal_intent_unproved` and `H52402 part_temp_unproved` at the join (fluorite 8.2, edit table) |
 | a hematite check reads `fluorite:esc_cooling.thermal_result` in a proof position | 19 | `H51101 fea_in_proof` |

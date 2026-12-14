@@ -19,4 +19,3 @@ fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3 {   // lithos 14.5.4: min-max z
     let u_0 = -(max(u_a, u_b, u_c) + min(u_a, u_b, u_c)) / 2;
     return Duty3(a: 1/2 + (u_a + u_0) / v_bus_nom, b: 1/2 + (u_b + u_0) / v_bus_nom, c: 1/2 + (u_c + u_0) / v_bus_nom);
 }
-unused pins: input pull_down;

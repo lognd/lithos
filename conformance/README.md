@@ -34,6 +34,7 @@ conformance/
   lithos/_fixtures/slice_prep/prep.py   the `build` script of every slice case (14.5.6)
   lithos/slice_bldc/out_<n>[a|b]/ one run of a vertical-slice output: edits.patch over examples/bldc_esc + expect.toml (kind "slice", build = "python3 -I prep.py <steps>")
   lithos/differential/<name>/     differential case: a/, b/, expect.toml (kind "differential")
+  quartzite/_toolchain/            toolchain corpus of quartzite 29.5.7 (LIR@1, Obj@1, link, mc, e2e): crate-test inputs, never runner cases; see quartzite/_toolchain/README.md
   shared/<name>/                  multi-product workspace case (ws/, fixtures/, expect_<verb>.json, expect.toml)
   profile/                        numeric profile corpus (gate 5)
   parity/                         parity suites (11.12)

@@ -7,7 +7,7 @@ Up: [14 Implementation plan](README.md) | Prev: [14 README](README.md) | Next: [
 - Rust, one root Cargo workspace, edition 2024, MSRV pinned in `rust-toolchain.toml` (U-D6). Arbitrary precision through a pure-Rust bigint; no GMP, no C or C++ compiled into any MIT crate. `#![forbid(unsafe_code)]` is a workspace lint; an exception is a decision row naming the crate and the reason.
 - Python, run as `python3 -I` from `tools/`, is allowed for repository tooling only (card checker, code lint, conformance lint, parity oracles, index generators); no shipped verb runs Python.
 - Naming (U-D7): kernel crates `regolith-<module>` (Rust path `regolith_<module>`; the specifications write `regolith::units`); product binaries by their short name; product-internal crates `<product>-<module>` (IP-1); producer packs `feldspar-<pack>` (IP-2). Public types CamelCase, functions and fields snake_case, kind schema names CamelCase with a version (`SenseChain@1`, `DriverConfig@1`, `LoweringManifest@1`).
-- The two gated hosts are x86_64-linux and aarch64-macos (U-D51); every CI determinism and bit-identity gate runs on both.
+- The one gated host is x86_64-linux; aarch64-macos is supported and is not a gate (U-D51, amended by decision N14-M237). Every CI determinism and bit-identity gate runs on the gated host. x86_64-windows is a v0 host for build, flash and `sim` (decision N14-L397): the workspace builds there, no determinism or bit-identity gate runs there.
 
 ## 14.1.2 Monorepo layout (U-D35)
 
@@ -32,8 +32,7 @@ lithos/
   examples/                  bldc_esc (the vertical slice), tour (the chapter 1 tour, 0.2), blinky
   docs/spec/                 this text, the one normative copy; changed only through a decision row (DECISIONS.md)
   docs/spec/lithos/registry/ CANON, RENUMBER, the seeds units.tsv and keywords.tsv, the generated code_owner.tsv
-  docs/notes/                working notes; not normative
-  design/                    lithos.arch.md (architecture graph, normative) and lithos.grmb (generated mirror, 14.7.6); grimble models (.grmb)
+  design/                    authored grimble models (.grmb: use cases, requirements, V-model, code model; 14.7.6, N14-L311)
   tools/                     python3 -I scripts: layer_lint.py, ic_lint.py, write_lint.py, trace_lint.py, cards.py,
                              codes_lint.py, codes_index.py, code_owner.py, conformance_lint.py, case_stub.py,
                              registry_gen.py, registry_fill.py, gen_decimal.py, arch_to_grmb.py, parity oracles
@@ -73,6 +72,7 @@ Layers are derived in [14.2](14_2_dependency_dag_and_layers.md); the IC column n
 | `regolith-lti` | `Tf<S>`, `Tf<Z>`, `Ss` with band entries, discretisation, Routh-Hurwitz, Jury, Kharitonov and edge-theorem certificates, the closed-loop certificate, the `Certificate` type, the transform definitions, the interval DFT, `discrete_plant` (the K4 galena view) | IC-LTI | T13 | 0.1 |
 | `regolith-network` | kind-typed MNA, exact `net.tf(a, b)`, PWL regions under a cap (the one home of PWL regions), DC solve, trapezoidal stepping for producers | IC-NET | T14 | 0.1 |
 | `regolith-checkers` | interval solve, Riccati residual, outward Cholesky, fit recheck (K5 E1), the `Checker` trait and `Verification`; Krawczyk and root isolation at v0.5 | IC-CHECK | T11b | 0.1 |
+| `regolith-solve` | deterministic `F64` cores shared by the simulator and the producer packs: matrix exponential, dense solve, fixed-step integrators (classical Runge-Kutta), a Newton skeleton, the exact-discretization stepper; pure Rust, fixed operation order, no fused multiply-add, no platform `libm`; nothing here reaches a proof (lithos 4.2; decision N14-L363) | IC-SOLVE | with T24 (no task of its own yet) | 0.1 |
 | `regolith-tir` | name resolution, the typed IR over the type spine, `use` resolution and freshness, noise-symbol creation | IC-TIR | T10 | 0.1 |
 | `regolith-sched` | SRP ceilings, response-time analysis bounded by the deadline, data age, the stack bound | IC-SCHED | T32 | 0.1 |
 | `regolith-query` | the total `select` engine, `any_of`, `explain` | IC-QUERY | T32 | 0.1 |
@@ -92,7 +92,7 @@ Every product crate depends on regolith crates, `lithos-protocol`, `lithos-io` a
 
 | Product | Binary crate | Internal crates (in build order) | Spec | Tasks |
 |---|---|---|---|---|
-| quartzite | `qz` (`check`, `build`, `test`, `flash`, `lsp` at 0.3) | `quartzite-front` (keyword table and `impl FrontEnd`, part and board profile compiler `.qzp`, stage 0-2 bindings), `quartzite-mid` (stages 3-6: context graph, QMIR, HAIR, LIR), `quartzite-emit` (stages 7-9: emit C, link, binary verifier, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`) | [quartzite](../../quartzite/README.md), stage table [s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) | T21, T22, T23 |
+| quartzite | `qz` (`check`, `build`, `test`, `flash`, `lsp` at 0.3) | `quartzite-front` (keyword table and `impl FrontEnd`, part and board profile compiler `.qzp`, stage 0-2 bindings), `quartzite-mid` (stages 3-6: context graph, QMIR, HAIR, LIR; the one producer of `LIR@1`), `quartzite-lir` (the `LIR@1` contract: unit type, text form, verifier, reference interpreter; depends on `regolith-diag` only, so a backend, the linker tests and stage 9 never link stages 3-6; decision N14-L405), `quartzite-obj` (the `Obj@1` and annotation records and their canonical JSON), `quartzite-mc` (instruction tables: encode, decode, cycles), `quartzite-native` (stage 7, `LIR@1 -> Obj@1`), `quartzite-link` (stage 8: layout, image writers, annotation), `quartzite-rt` (startup and helpers, MIT-0), `quartzite-flash`, and `quartzite-emit` (what stays of it: stage 9 binary verifier, sim image, `LoweringManifest@1`, `Register@1`, `RegisterSet@1`, the test-only `cc` backend), and the dev-only `quartzite-emu` (the LI5 emulator: a dev-dependency of tests, never shipped, `publish = false`; decision N14-Q234); split by decisions N14-L399 and N14-L405 | [quartzite](../../quartzite/README.md), stage table [s29](../../quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md) | T21, T22, T23 |
 | galena | `gln` (`check`, `build`, `test`) | `galena-front` (keyword table, stages 0-2 bindings), `galena-ir` (galena IR, its normative semantics, domains, crossings, register maps, protocols, properties), `galena-emit` (SV view, constraints, `rtl_netlist`, the Yosys / nextpnr / ecppack first-party flow driver) | [galena](../../galena/README.md) | T26, T44 |
 | cuprite | `cup` (`check`, `export`) | `cuprite-front` (keyword table, stage 0-2 bindings, facet parsing), `cuprite-board` (board model, netlist, rails, power modes, ERC rows, case space, interface protocols), `cuprite-obligations` (sense chains, `SenseChain@1`, `DutyMaxAllowed@1`, `Obligation@1` rows, dead-time rows, K37 rows, the plant composer, `Plant@1`), `cuprite-interchange` (KiCad export and compare, manufacturing hand-off, views) | [cuprite](../../cuprite/README.md) | T20, T45 |
 | hematite | `hem` (`check`) | `hematite-syntax`, `hematite-skeleton`, `hematite-tol`, `hematite-mates`, `hematite-checks`, `hematite-process`, `hematite-carries`, `hematite-views` (contents and order: [hematite 18](../../hematite/HEMATITE_SPEC_part3.md)) | [hematite](../../hematite/HEMATITE_SPEC.md) | T27 |
@@ -105,7 +105,7 @@ The affine engine is the crate `regolith-uncertain` in every specification (one 
 | Crate | Contents | Task | Ships |
 |---|---|---|---|
 | `lithos-sim` | event kernel, cosim master, shrinker, `host` backend, `TestResult@2`, `Trace@1`, `counterexample`, `coverage` records | T24 | 0.1 |
-| `lithos-sim-verilator` | Verilator process adapter (`verilator` backend) | T25 | 0.2 |
+| `lithos-sim-verilator` | Verilator process adapter: a test-only parity oracle (decision GA-55) | T25 | 0.2 |
 | `lithos-sim-renode` | Renode process adapter (`renode` backend) | T25 | 0.2 |
 | `test-only/lithos-sim-simavr` | AVR instruction-level backend over simavr, GPL-3.0-or-later, speaks the cosim wire over stdio | T41 | CI only, never released |
 
@@ -115,8 +115,8 @@ Producer packs (IP-2). Each pack is one binary implementing the producer protoco
 |---|---|---|---|---|---|
 | `feldspar-stats` | `feldspar.stats.fit` (`Fit@1` with serials, spent, covered box, for `lithos identify`) | every product's `identify` | v0 (0.1) | MIT | T29 |
 | `feldspar-net` | `feldspar.network.dc_op`, `feldspar.network.ac_result` (cuprite), `feldspar.network.op_point` (fluorite `NetworkOp@1`), `sim.transient` (cuprite SPICE `trace`) | cuprite, fluorite | v0 (`dc_op`, `ac_result` 0.1; `op_point` 0.2); `sim.transient` v0.5 | MIT | T29, T36 |
-| `feldspar-cad` | `feldspar.cad.step` (`Body@1`: STEP read, face table with probe points, surface ids) | hematite | v0 (0.2) | MIT binary dynamically linking OCCT (LGPL-2.1) | T35 |
-| `feldspar-mech` | `feldspar.mech.mass_props` (`MassProps@1`), `feldspar.mech.eom` (`Dynamics@1` from an assembly, graded `model_derived`) | hematite | v0 (0.2) | MIT; OCCT or Manifold | T35 |
+| `feldspar-cad` | `feldspar.cad.step` (`Body@1`: STEP read, face table with probe points, surface ids) | hematite | v0 (0.2) | MIT; may not link or ship OCCT (LGPL-2.1; 14.7.1, owner decision N14-L383); its geometry kernel is open | T35 |
+| `feldspar-mech` | `feldspar.mech.mass_props` (`MassProps@1`), `feldspar.mech.eom` (`Dynamics@1` from an assembly, graded `model_derived`) | hematite | v0 (0.2) | MIT; neither OCCT (LGPL-2.1) nor Manifold (Apache-2.0 only) may be linked (14.7.1, owner decision N14-L383); its geometry kernel is open | T35 |
 | `feldspar-fea` | `feldspar.fea.linear_static` (`FeaResult@1`, graded), `feldspar.fea_lite` (v0.5) | hematite | v0 (0.2) | MIT; CalculiX and Code_Aster run as separate processes, never linked | T35 |
 | `feldspar-tol` | `feldspar.tol.monte_carlo` (`TolResult@1`) | hematite | v0.5 (0.3) | MIT | T35 |
 | `feldspar-alloc` | `feldspar.alloc.choose`, `feldspar.alloc.tolerances` (`Allocation@1`) | hematite | v0.5 (0.3) | MIT | T35 |

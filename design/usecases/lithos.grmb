@@ -10,6 +10,10 @@ part of lithos;
 /// Evidence: `python -I tools/verify_links.py` checks every selector. A conformance case cited here exists;
 /// no lithos binary runs it yet (lithos-cli is a stub), so a citation is not a pass. `// planned:` marks a
 /// selector whose test or full case does not exist yet (stub cases have no inputs).
+/// Design pass ~X0D7M2F: the steps here are not bound to a node (`in node`), unlike cuprite and quartzite. Tried and
+/// reverted: with every step of the model bound, grimble 0.533.4 turns SYS016 from unresolved into an error for each
+/// of the 207 crate-dependency flows of model.grmb that no scenario step exercises (a flow there is a 14.2.2 edge,
+/// not a behaviour).
 system lithos_product;
 
 system lithos_product {
@@ -380,8 +384,8 @@ scenario create_an_operator_key realizes operator.create_key {
     ok         => system.writes_operator_key
        -> end ok;
   }
-  // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for operator.runs_key_new.name_taken;
+  // planned: T19b lithos-cli key new not written; the M00104 case covers only an unknown lithos.toml key
+  verified_by "crates/lithos/lithos-cli/tests/custody.rs::key_new_with_a_taken_name_is_m00104" for operator.runs_key_new.name_taken;
   // planned: T19b lithos-cli key new not written
   verified_by "crates/lithos/lithos-cli/tests/custody.rs::key_new_writes_public_half_to_manifest_only" for operator.runs_key_new.ok;
 }
@@ -391,8 +395,8 @@ scenario explain_a_code realizes designer.explain_code {
     argument_unresolved => end err(pick_a_listed_code);
     ok                  => end ok;
   }
-  // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_explain.argument_unresolved;
+  // planned: T19b lithos-cli explain not written; the M00104 case covers only an unknown lithos.toml key
+  verified_by "crates/lithos/lithos-cli/tests/explain.rs::explain_of_an_unknown_code_is_m00104" for designer.runs_explain.argument_unresolved;
   // planned: T19b lithos-cli explain not written
   verified_by "crates/lithos/lithos-cli/tests/explain.rs::explain_prints_row_and_card" for designer.runs_explain.ok;
 }
@@ -519,9 +523,9 @@ scenario inspect_a_row realizes designer.inspect_row {
     run_cache_old       => end err(run_check_first);
   }
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_why.argument_unresolved;
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00126_run_cache_absent_or_old/expect.toml" for designer.runs_why.run_cache_old;
+  // planned: T19b lithos-cli why not written; the M00104 case covers only an unknown lithos.toml key
+  verified_by "crates/lithos/lithos-cli/tests/why.rs::why_of_an_unknown_row_is_m00104" for designer.runs_why.argument_unresolved;
   // planned: T19b lithos-cli why not written
   verified_by "crates/lithos/lithos-cli/tests/why.rs::why_prints_the_evidence_chain_of_a_row" for designer.runs_why.ok;
 }
@@ -709,8 +713,8 @@ scenario review_a_change realizes designer.review_change {
     ok                  => system.prints_request_then_body_delta
        -> end ok;
   }
-  // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_diff.argument_unresolved;
+  // planned: T19b lithos-cli diff not written; the M00104 case covers only an unknown lithos.toml key
+  verified_by "crates/lithos/lithos-cli/tests/diff.rs::diff_of_an_unknown_ref_is_m00104" for designer.runs_diff.argument_unresolved;
   // planned: T19b lithos-cli diff not written
   verified_by "crates/lithos/lithos-cli/tests/diff.rs::diff_prints_request_delta_before_body_delta" for designer.runs_diff.ok;
 }
@@ -766,9 +770,9 @@ scenario show_a_carry realizes designer.show_carry {
     ok                    => end ok;
   }
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml" for designer.runs_show.argument_unresolved;
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00110_ledger_store_unusable/expect.toml" for designer.runs_show.ledger_store_unusable;
+  // planned: T19b lithos-cli show not written; the M00104 case covers only an unknown lithos.toml key
+  verified_by "crates/lithos/lithos-cli/tests/show.rs::show_of_an_unknown_carry_is_m00104" for designer.runs_show.argument_unresolved;
   // planned: T19b lithos-cli show not written
   verified_by "crates/lithos/lithos-cli/tests/show.rs::show_prints_value_origin_posture_provenance" for designer.runs_show.ok;
 }
@@ -801,8 +805,6 @@ scenario start_a_workspace realizes designer.start_workspace {
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_update.lock_busy;
   // planned: stub case, no inputs yet (T30)
-  verified_by "conformance/lithos/M00117_package_version_unresolved/expect.toml" for designer.runs_update.package_version_unresolved;
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00121_not_a_clone/expect.toml" for designer.runs_init.not_a_clone;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00122_engine_absent/expect.toml" for designer.runs_update.engine_absent;
@@ -810,6 +812,8 @@ scenario start_a_workspace realizes designer.start_workspace {
   verified_by "crates/lithos/lithos-cli/tests/init.rs::init_writes_gitattributes_gitignore_and_manifest" for designer.runs_init.ok;
   // planned: T19b lithos-cli update not written
   verified_by "crates/lithos/lithos-cli/tests/update.rs::update_pins_a_path_package" for designer.runs_update.ok;
+  // planned: T19b lithos-cli update not written; the M00117 case runs plain check, not update
+  verified_by "crates/lithos/lithos-cli/tests/update.rs::update_with_an_unknown_package_version_is_m00117" for designer.runs_update.package_version_unresolved;
 }
 
 scenario thaw_a_carry realizes designer.thaw_carry {

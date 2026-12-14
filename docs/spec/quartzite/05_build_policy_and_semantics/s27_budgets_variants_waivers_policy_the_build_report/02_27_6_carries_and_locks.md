@@ -1,4 +1,4 @@
-### 27.6 Carries and locks
+# 27.6 Carries and locks
 
 Up: [27. Budgets, variants, waivers, policy, the build report](00_27_budgets_variants_waivers_policy_the_build_rep.md) -- Prev: [27.5 Policy](01_27_5_policy_rule_17.md) -- Next: [27.7 Cards](03_27_7_cards.md)
 

@@ -9,7 +9,7 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A78. `G70107
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module tx(bus: Apb3, q: out u8) on sys {
-    regmap regs on bus { data: wo u8; }
+    regmap regs on bus { data: u8 wo; }
     q = regs.data.value;                      // .value of a wo field
 }
 ```
@@ -17,7 +17,7 @@ module tx(bus: Apb3, q: out u8) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module tx(bus: Apb3, q: out u8) on sys {
-    regmap regs on bus { data: wo u8; }
+    regmap regs on bus { data: u8 wo; }
     state last: u8 = 0;
     if regs.data.wr { last = regs.data.wr.data; }
     q = last;

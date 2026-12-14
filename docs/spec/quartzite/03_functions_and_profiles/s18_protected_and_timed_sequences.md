@@ -1,4 +1,4 @@
-## 18. Protected and timed sequences
+# 18. Protected and timed sequences
 
 Declared in architecture, IP-block or part fact files, never in a program:
 
@@ -12,7 +12,7 @@ sequence adc_calibrate(adc) requires(adc.disabled) settle(2, clock: adc_clock) {
 ```
 
 - Variants: `needs_interrupts_masked`, `ordered`, `exclusive(P)`, `requires(..)`, `settle(n, clock: c)`. Template parameters must be declared. Every `await` inside a sequence has a `within`: there is no unbounded hardware wait (`Q04201 sequence_await_unbounded`). [I-30]
-- A sequence with a `window` or `no_other_store` clause must carry a `lower <arch> asm "..";` bundle, emitted as one asm block opaque to the C compiler; stage 9 verifies the bundle's presence and shape, never a reconstruction from compiled C. A windowed sequence without one is `Q07108 fact_sequence_bundle_missing`.
+- A sequence with a `window` or `no_other_store` clause must carry a `lower <arch> asm "..";` bundle, an instruction list in the `mc` table's mnemonics that the backend emits unchanged (29.5.4 MC4; no other assembler's syntax); stage 9 verifies the bundle's presence and shape, never a reconstruction from compiled code. A windowed sequence without one is `Q07108 fact_sequence_bundle_missing`.
 - (class N2) In a bundle a bit operand is written `bit(R.F)` or `mask(R.F)` and resolved from the profile; a literal bit operand of a bit instruction (`sbrc sbrs sbi cbi bst bld` on AVR; `tst`/`bfi`/`ubfx` immediates elsewhere) that disagrees with the field it addresses is `Q92002 bundle_bit_operand_mismatch` at stage 9 (B18.3).
 - A field marked `protected(by: s)` cannot be written by a plain store (`Q52001 protected_field_plain_store`). The window is checked on the binary (`Q92001 protected_window_missed`, stage 9): the verifier measures the emitted instructions against the cycle budget, so an optimizer that reorders or a helper that spills cannot break it silently.
 - `write_once` fields are typestates: `clk.lock_config()` consumes `Clk` and returns `ClkLocked`; a second write is `Q52002 write_once_second_write`.

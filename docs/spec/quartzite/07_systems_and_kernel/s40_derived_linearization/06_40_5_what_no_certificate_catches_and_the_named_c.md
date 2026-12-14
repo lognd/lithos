@@ -1,4 +1,4 @@
-### 40.5 What no certificate catches, and the named catch
+# 40.5 What no certificate catches, and the named catch
 
 Derivation removes the copy step: entries and their placement, the residual and the equilibrium. It cannot check that `f` is the right physics.
 

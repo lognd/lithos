@@ -1,0 +1,440 @@
+//! Stages 4 to 6: every unit but `startup`, and the boot plan (package WP-M3; quartzite 29.5.5).
+//!
+//! `lower` reads the checked program, the graph, the board and the facts into an
+//! [`RtInput`](crate::rt::RtInput) (every quantity an exact `Ratio`), writes the generated units with
+//! [`rt::generate`](crate::rt::generate) and one `ctx.<name>` unit per program context with
+//! `body::task_unit`, and returns them in the unit order of 29.5.5: `rt.boot`, the generated
+//! contexts most urgent first, the program contexts in `run` order, `rt.panic`.
+
+use quartzite_front::{
+    Board, CacheFact, Checked, ClockPlan, FactDb, PeripheralFact, PolicyValue, RegisterFact,
+    SeqStep, VectorFact,
+};
+use quartzite_lir::Symbol;
+use regolith_diag::Diagnostic;
+
+use crate::body::{BodyInput, output_ops, task_unit};
+use crate::graph::Graph;
+use crate::rt::{
+    self, BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtSeq, RtStep, RunIn, TickIn,
+};
+use crate::types::{ContextKind, Lowered, MidDefect, MidFailure};
+
+fn unsupported(what: impl Into<String>) -> MidFailure {
+    MidFailure::Defect(MidDefect::Unsupported(what.into()))
+}
+
+fn internal(what: impl Into<String>) -> MidFailure {
+    MidFailure::Defect(MidDefect::Internal(what.into()))
+}
+
+/// The power mode whose core clock startup solves (cuprite 7.12 `power_modes`; the slice reads `run`).
+pub(crate) const POWER_MODE: &str = "run";
+
+/// The divider of each prescaler value of a watchdog: the `divide` entry (N14-Q254) of its block
+/// for the second parameter of its `start(w, prescaler, reload)` sequence, which 29.5.5
+/// `kick_window` reads. A block that states no entry for it is `Q07009 hardware_absent`.
+fn watchdog_dividers(facts: &FactDb, watchdog: &Symbol) -> Result<Vec<u64>, MidFailure> {
+    let w = facts
+        .peripheral(watchdog)
+        .ok_or_else(|| internal(format!("no peripheral row `{watchdog}`")))?;
+    let absent = |thing: String| {
+        MidFailure::User(vec![
+            Diagnostic::new("Q07009".parse().expect("a registered literal code"))
+                .arg("name", watchdog.to_string())
+                .arg("layer", "block")
+                .arg("owner", w.block.to_string())
+                .arg("thing", thing),
+        ])
+    };
+    let start = facts
+        .sequence(&w.block, &Symbol::new("start"))
+        .ok_or_else(|| absent("sequence start".to_owned()))?;
+    let prescaler = start
+        .params
+        .get(1)
+        .ok_or_else(|| absent("a prescaler parameter of start".to_owned()))?;
+    facts
+        .divide(&w.block, prescaler)
+        .map(|d| d.by.clone())
+        .ok_or_else(|| absent(format!("divide {prescaler}")))
+}
+
+/// The solved clock as the generated units read it: the whole `apply` list (N14-Q253).
+fn clock_in(p: &ClockPlan) -> Result<ClockIn, MidFailure> {
+    Ok(ClockIn {
+        apply: p.apply.clone(),
+        sysclk_hz: Ratio::from_canonical(&p.sysclk_hz.to_canonical())
+            .ok_or_else(|| unsupported("sysclk"))?,
+    })
+}
+
+/// The facts the generated units read, answered by the compiled fact files.
+struct View<'a>(&'a FactDb);
+
+impl RtFacts for View<'_> {
+    fn peripheral(&self, name: &Symbol) -> Option<&PeripheralFact> {
+        self.0.peripheral(name)
+    }
+    fn register(&self, block: &Symbol, reg: &Symbol) -> Option<&RegisterFact> {
+        self.0.register(block, reg)
+    }
+    fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<RtSeq> {
+        let s = self.0.sequence(block, name)?;
+        let steps = s
+            .steps
+            .iter()
+            .map(|st| match st {
+                SeqStep::Write { target, value } => Some(RtStep::Write {
+                    target: target.clone(),
+                    value: value.clone(),
+                }),
+                SeqStep::WriteParam { param, value } => Some(RtStep::WriteParam {
+                    param: *param,
+                    value: value.clone(),
+                }),
+                SeqStep::Await {
+                    target,
+                    equals,
+                    within_s,
+                } => Some(RtStep::Await {
+                    target: target.clone(),
+                    equals: equals.clone(),
+                    within_s: Ratio::from_canonical(&within_s.to_canonical())?,
+                }),
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some(RtSeq {
+            params: s.params.clone(),
+            steps,
+            settle: s.settle,
+        })
+    }
+    fn vector(&self, source: &Symbol) -> Option<&VectorFact> {
+        self.0.vector(source)
+    }
+    fn vector_words(&self) -> u32 {
+        self.0.vector_words()
+    }
+    fn level_value(&self, level: u32) -> Option<u64> {
+        self.0.level_value(level)
+    }
+    fn cache(&self, name: &Symbol) -> Option<&CacheFact> {
+        self.0.cache(name)
+    }
+}
+
+/// The band `(lo, hi)` of the kernel clock of `periph` in the solved clock.
+fn kernel_band(
+    facts: &FactDb,
+    plan: Option<&ClockPlan>,
+    periph: &Symbol,
+) -> Result<(Ratio, Ratio), MidFailure> {
+    let p = facts
+        .peripheral(periph)
+        .ok_or_else(|| internal(format!("no peripheral row `{periph}`")))?;
+    let k = p
+        .kernel
+        .as_ref()
+        .ok_or_else(|| unsupported(format!("`{periph}` states no kernel clock")))?;
+    let plan = plan.ok_or_else(|| unsupported(format!("`{periph}` with no solved clock")))?;
+    let c = plan
+        .clocks
+        .iter()
+        .find(|c| &c.name == k)
+        .ok_or_else(|| unsupported(format!("kernel clock `{k}` not in the solved clock")))?;
+    Ok((
+        Ratio::from_canonical(&c.lo_hz.to_canonical())
+            .ok_or_else(|| unsupported(format!("kernel clock `{k}`")))?,
+        Ratio::from_canonical(&c.hi_hz.to_canonical())
+            .ok_or_else(|| unsupported(format!("kernel clock `{k}`")))?,
+    ))
+}
+
+/// Read the checked program, the graph and the board into the input of the generated units.
+#[allow(clippy::too_many_lines)] // one field after another
+fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtInput, MidFailure> {
+    let items = &c.items;
+    let rt = items
+        .runtime
+        .as_ref()
+        .ok_or_else(|| internal("no `runtime` block after stage 3"))?;
+    let missing = |key: &str| internal(format!("`runtime {{ {key}: }}` missing after stage 3"));
+    let arch = facts.arch();
+    let (stack_region, _, _) = rt.stack.as_ref().ok_or_else(|| missing("stack"))?;
+    let region = facts
+        .region(stack_region)
+        .ok_or_else(|| internal(format!("no region `{stack_region}`")))?;
+
+    let plan = match board.sysclk_hz(&Symbol::new(POWER_MODE)) {
+        None => None,
+        Some(hz) => Some(facts.clock_plan(&hz).map_err(MidFailure::User)?),
+    };
+    let clock = plan.map(clock_in).transpose()?;
+
+    let identity_check = items.policy.entries.iter().any(|e| {
+        e.key.as_str() == "startup.identity"
+            && matches!(&e.value, PolicyValue::Word(w) if w.as_str() == "check")
+    });
+
+    let tasks: Vec<_> = g
+        .contexts()
+        .iter()
+        .filter(|x| x.kind == ContextKind::Task)
+        .collect();
+    if tasks.len() != items.runs.len() {
+        return Err(internal(format!(
+            "{} program contexts for {} run lines",
+            tasks.len(),
+            items.runs.len()
+        )));
+    }
+    let mut runs = Vec::new();
+    for (ctx, run) in tasks.iter().zip(&items.runs) {
+        runs.push(RunIn {
+            context: ctx.name.clone(),
+            every_s: Ratio::from_canonical(&run.every_s.to_canonical())
+                .ok_or_else(|| unsupported("run period"))?,
+            deadline_s: Ratio::from_canonical(&run.deadline_s.to_canonical())
+                .ok_or_else(|| unsupported("run deadline"))?,
+            budget_s: Ratio::from_canonical(&run.budget_s.to_canonical())
+                .ok_or_else(|| unsupported("run budget"))?,
+        });
+    }
+
+    let mut pins = Vec::new();
+    for run in &items.runs {
+        for net in &run.args {
+            if pins
+                .iter()
+                .any(|p: &quartzite_front::PinFact| &p.net == net)
+            {
+                continue;
+            }
+            let p = board
+                .pin(net)
+                .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;
+            pins.push(p.clone());
+        }
+    }
+
+    let tick = match &rt.tick {
+        None => None,
+        Some(t) => Some(TickIn {
+            timer: t.timer.clone(),
+            hz: Ratio::from_canonical(&t.hz.to_canonical())
+                .ok_or_else(|| unsupported("tick rate"))?,
+            kernel_hz: kernel_band(facts, plan, &t.timer)?,
+        }),
+    };
+    let budget = match &rt.budget_timer {
+        None => None,
+        Some(b) => Some(BudgetIn {
+            timer: b.clone(),
+            kernel_hi_hz: kernel_band(facts, plan, b)?.1,
+        }),
+    };
+    let root = match &items.root {
+        None => None,
+        Some(r) => Some(RootIn {
+            watchdog: r.watchdog.clone(),
+            every_s: Ratio::from_canonical(&r.every_s.to_canonical())
+                .ok_or_else(|| unsupported("kick period"))?,
+            leaves: r.leaves.clone(),
+            kernel_hi_hz: kernel_band(facts, plan, &r.watchdog)?.1,
+            dividers: watchdog_dividers(facts, &r.watchdog)?,
+        }),
+    };
+
+    Ok(RtInput {
+        isa: arch.isa.clone(),
+        atomic_width: arch.atomic_width,
+        vector_base: rt.vectors.as_ref().and(arch.vector_base.clone()),
+        ram: (region.space.clone(), region.space_bits),
+        init: rt.init.clone(),
+        idle: rt.idle.ok_or_else(|| missing("idle"))?,
+        reset_cause: facts.reset_cause().cloned(),
+        identity_check,
+        caches: rt.cache.clone().unwrap_or_default(),
+        clock,
+        contexts: g.contexts().to_vec(),
+        taken: g.taken().to_vec(),
+        unused: board.unused(),
+        pins,
+        tick,
+        budget,
+        runs,
+        root,
+    })
+}
+
+/// Lower a checked program and its generated runtime to `LIR@1`.
+///
+/// # Errors
+/// [`MidFailure::User`] for a stage 4 to 6 code (`Q07121 fact_clock_node_missing` from the solved
+/// clock); `MidDefect::Unsupported` naming a construct outside the subset (a masked region, 29.5.5
+/// Intrinsic shapes; a period that is not a whole number of ticks); `MidDefect::Internal` when the
+/// graph or the front end broke an invariant.
+// frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
+// frob:tests crates/quartzite/quartzite-mid/tests/units.rs::every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float
+pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lowered, MidFailure> {
+    let input = resolve(c, g, board, facts)?;
+    let out = rt::generate(&input, &View(facts))?;
+
+    let mut ctx_units = Vec::new();
+    let tasks = g.contexts().iter().filter(|x| x.kind == ContextKind::Task);
+    for (ctx, run) in tasks.zip(&c.items.runs) {
+        // `frames:` is needed only where a task keeps state (a program with no context, the
+        // baseline image of 20.0, writes none; stage 3 reports it missing where a run needs it).
+        let frames = c
+            .items
+            .runtime
+            .as_ref()
+            .and_then(|r| r.frames.as_ref())
+            .ok_or_else(|| internal("`runtime { frames: }` missing after stage 3"))?;
+        let frames = facts
+            .region(frames)
+            .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+        let task = c
+            .items
+            .tasks
+            .iter()
+            .find(|t| t.name == run.task)
+            .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
+        let mut outputs = Vec::new();
+        for net in &run.args {
+            let pin = board
+                .pin(net)
+                .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;
+            outputs.push(output_ops(pin, facts)?);
+        }
+        ctx_units.push(task_unit(&BodyInput {
+            unit: &ctx.name,
+            task,
+            outputs: &outputs,
+            space: (&frames.space, frames.space_bits),
+        })?);
+    }
+
+    let mut units = vec![out.boot];
+    units.extend(out.levels);
+    units.extend(ctx_units);
+    units.push(out.panic);
+    Ok(Lowered {
+        units,
+        foreign: Vec::new(),
+        boot: out.plan,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    //! Ticket ~QN4FGE8: what `lower` reads of the IC-QZ bump, over the G474 fixture set.
+
+    use super::{RtFacts, View, clock_in, watchdog_dividers};
+    use crate::rt::RtStep;
+    use crate::types::MidFailure;
+    use quartzite_front::{FactDb, File, SeqRef, compile_facts};
+    use quartzite_lir::Symbol;
+
+    const G4: &str = "conformance/quartzite/_fixtures/g4";
+
+    fn g4() -> FactDb {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut names: Vec<String> = std::fs::read_dir(root.join(G4))
+            .expect("the g4 fixtures")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        let files: Vec<(String, Vec<u8>)> = names
+            .into_iter()
+            .map(|n| {
+                let p = format!("{G4}/{n}");
+                let b = std::fs::read(root.join(&p)).expect("a fact file");
+                (p, b)
+            })
+            .collect();
+        let refs: Vec<File<'_>> = files
+            .iter()
+            .map(|(p, b)| File { path: p, bytes: b })
+            .collect();
+        compile_facts(&refs).expect("the g4 facts compile")
+    }
+
+    fn s(x: &str) -> Symbol {
+        Symbol::new(x)
+    }
+
+    #[test]
+    fn the_settle_count_comes_from_the_fact() {
+        let db = g4();
+        let v = View(&db);
+        let pll = v
+            .sequence(&s("RCC_G4"), &s("sysclk_pll_170"))
+            .expect("sysclk_pll_170");
+        assert_eq!(pll.settle, Some(170));
+        let div = v.sequence(&s("RCC_G4"), &s("ahb_div2")).expect("ahb_div2");
+        assert_eq!(div.settle, None);
+    }
+
+    #[test]
+    fn the_gpio_mode_and_rcc_enable_sequences_reach_the_runtime() {
+        let db = g4();
+        let v = View(&db);
+        for n in ["mode_output", "mode_analog"] {
+            assert!(v.sequence(&s("GPIO_V2"), &s(n)).is_some(), "{n}");
+        }
+        let en = v.sequence(&s("RCC_G4"), &s("enable")).expect("enable");
+        assert!(matches!(
+            en.steps.as_slice(),
+            [RtStep::WriteParam { param: 1, .. }]
+        ));
+    }
+
+    #[test]
+    fn the_clock_input_carries_the_whole_apply_list() {
+        let db = g4();
+        // 170 MHz built from the fixture's 1 kHz tick: this crate does not depend on `regolith-num`.
+        let khz = db
+            .runtime_default()
+            .and_then(|r| r.tick.as_ref())
+            .expect("tick")
+            .hz
+            .clone();
+        let mhz = khz.checked_mul(&khz).expect("1 MHz");
+        let mut f = mhz.clone();
+        for _ in 1..170 {
+            f = f.checked_add(&mhz).expect("170 MHz");
+        }
+        let plan = db.clock_plan(&f).expect("run_170mhz");
+        let c = clock_in(plan).expect("clock");
+        let r = |p: &str, q: &str| SeqRef {
+            peripheral: s(p),
+            sequence: s(q),
+        };
+        assert_eq!(
+            c.apply,
+            vec![
+                r("rcc", "ahb_div2"),
+                r("pwr", "boost_on"),
+                r("flash_if", "latency_4ws"),
+                r("rcc", "sysclk_pll_170"),
+                r("rcc", "ahb_div1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_watchdog_dividers_come_from_the_divide_fact() {
+        let db = g4();
+        assert_eq!(
+            watchdog_dividers(&db, &s("iwdg")).expect("dividers"),
+            vec![4, 8, 16, 32, 64, 128, 256, 256]
+        );
+        // A watchdog whose `start` prescaler has no `divide` entry: `Q07009 hardware_absent`.
+        match watchdog_dividers(&db, &s("tim6")) {
+            Err(MidFailure::User(d)) => assert_eq!(d[0].code().to_string(), "Q07009"),
+            other => panic!("{other:?}"),
+        }
+    }
+}

@@ -8,10 +8,46 @@ extend-exclude = [
   # Conformance cases and board studies hold foreign identifiers (part numbers, KiCad names).
   "conformance/",
   "board_study/",
+  # Spec review records are dated evidence: they quote decision ids, symbols and tool output.
+  "docs/spec_review/",
+  # Byte copies of the research tree's grammar gate (sha256 table in tools/grammar/README.md).
+  "tools/grammar/check_grammar.py",
+  "tools/grammar/check_keywords.py",
+  "tools/grammar/cst_checks.py",
+  "tools/grammar/gen_keywords.py",
+  # Grammar gate tests: misspelled keywords are the inputs of the near-miss diagnostic.
+  "tools/grammar/indep/tests/test_peg.py",
   # Lockfiles hold hashes and crate names we do not control.
   "Cargo.lock",
 ]
 
 # ULID fragment names under changelog.d/ are random; a ULID can spell a word.
 [default]
-extend-ignore-identifiers-re = ["[0-9A-HJKMNP-TV-Z]{26}"]
+extend-ignore-identifiers-re = [
+  "[0-9A-HJKMNP-TV-Z]{26}",
+  # Decision ids `ND1`..`ND13` of decisions_overnight.md.
+  "ND[0-9]+",
+]
+
+[default.extend-words]
+# Thumb mnemonic `ands` (bitwise AND, flags set) of the `mc` table (quartzite 29.5.4).
+ands = "ands"
+# Link-order case `lk4_order_ba` and the value `b - a` beside `ab` (quartzite-link, uncertain).
+ba = "ba"
+# ECP5 evaluation board part `ecp5_evn`.
+evn = "evn"
+# `pn`/`rn`: the new and removed halves beside `po`/`ro` (regolith-uncertain narrow).
+pn = "pn"
+# THIR, the typed high-level IR.
+THIR = "THIR"
+# `fcmp` predicate `olt` (ordered less than) of LIR@1 (quartzite 29.5.1).
+olt = "olt"
+# Misspelled verbs, flags and keys that are the inputs of nearest-name tests (qz cli_args, magnetite).
+chek = "chek"
+biuld = "biuld"
+formt = "formt"
+workspce = "workspce"
+editon = "editon"
+# STM32 names in part facts: HSI (high-speed internal oscillator), UE (USART enable bit).
+HSI = "HSI"
+UE = "UE"

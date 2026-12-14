@@ -21,7 +21,8 @@ Fails (exit 1) on: unregistered cites outside allowed files, slug mismatches, re
 (duplicate code, duplicate slug within a letter among active codes, a code in the wrong section,
 a defining-section link that resolves to no file, a defining section (file, or the .md files of a
 linked directory) that never mentions the code,
-a Contents count that differs from the rows, a malformed or mismatched case path), and, with
+a Contents count that differs from the rows, a meaning cell cut mid-clause (an open code span, quote or
+parenthesis, or a prefix of its 4.11 row that stops inside a clause), a malformed or mismatched case path), and, with
 --baseline N, a bare count above N. Prints one `SUMMARY {..}` line of failure counts ({} = pass).
 """
 import json
@@ -38,6 +39,39 @@ ERR = _log.get_err('tools.err')
 
 CASE_PATH = re.compile(r'^conformance/([a-z]+)/([A-Z]\d{5})_([a-z0-9_]+)/$')
 DEFAULT_ALLOW = ('lithos/registry/RENUMBER.md',)
+KERNEL_ROWS = 'lithos/04_regolith/4_11_diagnostic_registry.md'
+MD_LINK = re.compile(r'\[((?:[^\[\]]|\[[^\]]*\])*)\]\([^)]*\)')
+
+
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_meaning_cut_inside_a_quote_paren_or_code_span_fails
+def left_open(text):
+    """True when a code span, quoted string or parenthesis is never closed."""
+    spans = text.split('`')
+    prose = ''.join(spans[::2]).replace('\\"', '')
+    return len(spans) % 2 == 0 or prose.count('"') % 2 == 1 or prose.count('(') > prose.count(')')
+
+
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_meaning_cut_short_of_its_4_11_row_fails
+def cut_short(cell, source):
+    """True when the cell stops inside a clause of its 4.11 row (links compared as their text)."""
+    cell, source = MD_LINK.sub(r'\1', cell), MD_LINK.sub(r'\1', source)
+    if len(source) <= len(cell) or not source.startswith(cell):
+        return False
+    rest = source[len(cell):]
+    return not (rest.startswith((';', ':')) or (cell.endswith('.') and rest.startswith(' ')))
+
+
+# frob:tests tools/tests/test_codes_lint.py::CodesLint.test_meaning_cut_short_of_its_4_11_row_fails
+def kernel_meanings(spec):
+    """code -> meaning cell of its 4.11 row; empty when the file is absent."""
+    path = os.path.join(spec, KERNEL_ROWS)
+    out = {}
+    if os.path.isfile(path):
+        for line in L.read_text(path).split('\n'):
+            m = L.ACTIVE_ROW.match(line)
+            if m:
+                out[m.group(1)] = L.split_row(line)[1]
+    return out
 
 
 # frob:tests tools/tests/test_codes_lint.py::CodesLint.test_bare_cites_counted_and_baseline
@@ -59,6 +93,10 @@ def check_registry(reg, spec=None):
     errs = []
     cache = {}
     if spec:
+        sources = kernel_meanings(spec)
+        for code, row in sorted(reg.active.items()):
+            if left_open(row['meaning']) or cut_short(row['meaning'], sources.get(code, '')):
+                errs.append(('registry_meaning_cut', 'CODES.md:%d %s ..%s' % (row['line'], code, row['meaning'][-40:])))
         for code, row in sorted(reg.active.items()):
             files = defining_files(spec, row['defining'])
             if not files:

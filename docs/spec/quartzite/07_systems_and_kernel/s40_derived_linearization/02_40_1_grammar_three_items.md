@@ -1,4 +1,4 @@
-### 40.1 Grammar: three items
+# 40.1 Grammar: three items
 
 ```quartzite
 type PendX = vec<2, f32, units: [theta: rad, omega: rad/s]>;      // named entries: x.theta is x[0]

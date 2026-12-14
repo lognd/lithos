@@ -10,7 +10,7 @@ use regolith_num::{Exact, Interval};
 use regolith_uncertain::{Band, SourceBox, SourceId};
 
 use crate::calc::d;
-use crate::eval::eval_band;
+use crate::eval::{dom, eval_band, one};
 use crate::expr::{Expr, Sym};
 use crate::mech::{OdeSystem, axis_of};
 use crate::{Fuel, SymError};
@@ -195,9 +195,9 @@ pub fn linearize(
         if let (true, Some(id)) = (ranged, id)
             && let Some((_, iv)) = sub.iter().find(|(x, _)| *x == id)
         {
-            return Band::authored(id, iv);
+            return Band::authored(id, iv, one());
         }
-        Band::exact(at.get(s).cloned().unwrap_or_else(Exact::zero))
+        Band::exact(at.get(s).cloned().unwrap_or_else(Exact::zero), one())
     };
     // env at the point: z exact, parameters over `sub`
     let env_at = |sub: &SubBox| -> Vec<(Sym, Band<()>)> {
@@ -252,11 +252,15 @@ pub fn linearize(
             .collect();
         env_z.extend(params.iter().map(|s| (s.clone(), band_of(s, &sub, true))));
         for (i, fi) in f.f.iter().enumerate() {
-            let mut r = eval_band(fi, &env_z, fuel)?.sub(&eval_band(fi, &env_p, fuel)?);
+            let mut r = eval_band(fi, &env_z, fuel)?
+                .sub(&eval_band(fi, &env_p, fuel)?)
+                .map_err(dom)?;
             for (j, s) in z.iter().enumerate() {
-                let dz = band_of(s, &sub, true).sub(&Band::exact(z0[j].clone()));
+                let dz = band_of(s, &sub, true)
+                    .sub(&Band::exact(z0[j].clone(), one()))
+                    .map_err(dom)?;
                 let jij = eval_band(&parts[i * z.len() + j], &env_p, fuel)?;
-                r = r.sub(&jij.mul::<(), ()>(&dz));
+                r = r.sub(&jij.mul::<(), ()>(&dz).map_err(dom)?).map_err(dom)?;
             }
             let w = r.wc();
             residual[i] = Some(match &residual[i] {

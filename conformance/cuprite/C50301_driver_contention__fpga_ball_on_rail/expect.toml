@@ -5,7 +5,7 @@ slug = "driver_contention"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:14:45"
+at = "src/board.cup:15:50"
 message_contains = ["fpga_if.led0", "gnd"]
 witness = { a = "fpga_if.led0", rail = "gnd" }
 [accept]

@@ -1,0 +1,7 @@
+block: GRP_FIXTURE;
+// conformance/quartzite/_toolchain/src/facts_unsupported/group.qzp, ticket ~MEQPQZ0 (slice 2 WP-D), input of row 79.
+// A fact file whose one form outside the subset of slice 2 plan 3.2 is `group`. compile_facts of this file alone, or with
+// the files of conformance/quartzite/_fixtures/g4/, is FrontDefect::Unsupported naming
+// `group` (rule 1 of plan section 4). FIXTURE VALUES (cuprite 7.3b).
+register CTRLA @ 0x00: Ctrla { ENABLE: bool rw, _: u31 };
+group config: [CTRLA] { enable: CTRLA.ENABLE }

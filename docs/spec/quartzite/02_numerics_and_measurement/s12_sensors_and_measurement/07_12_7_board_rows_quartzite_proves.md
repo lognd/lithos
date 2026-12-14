@@ -1,4 +1,4 @@
-### 12.7 Board rows quartzite proves
+# 12.7 Board rows quartzite proves
 
 A cuprite board exports obligation rows (`Obligation@1`, CANON K8) whose prover is the firmware: quartzite proves them when it is the CANON K6a commit owner (the PWM is an MCU timer) or the named prover of the row. Each row below is proved here, refuted under the owning product's code (emitted by quartzite as prover, CANON K3), and, when no proof is recorded, refused at the kernel ledger join under the owner's absence code (CANON K3).
 

@@ -1,4 +1,4 @@
-### 6.2 Cards
+# 6.2 Cards
 
 **B6.1 -- clearing one interrupt flag clears them all.** [A] RIOT@578bd319 (2020-05-18: `EXTI->PR |=` "will mistakenly clear all pending interrupts instead of just ours"), zephyr@03fa5a117 (2026-08-07), zephyr@c3beabd3c (2021-02-04); the inverse slip (writing 0 to a w1c field has no effect) zephyr@66e197805, zephyr@e555f2046; the rc_w0 form (read, then clear all) RIOT@dea25437. [I-40]
 

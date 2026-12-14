@@ -9,7 +9,7 @@ task solve() {
 }
 run solve() every 1ms deadline 1ms budget 50us;
 ```
-Fix (`accept/`): `while err > 1mA bound 16 benign(because: "converges in 6 steps on the declared range") { .. }`.
+Fix (`accept/`): `while err > 1mA bound 16 assumed(benign, because: "converges in 6 steps on the declared range") { .. }`.
 
 Test:
 ```toml

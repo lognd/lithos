@@ -10,15 +10,16 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 | --- | --- | --- |
 | -- | [00_front/00_title_and_evidence_markers.md](00_front/00_title_and_evidence_markers.md) | scope, edition, licence, where things are, evidence grades [A] [B] [C] [R] |
 | -- | [00_front/how_to_read_this_document.md](00_front/how_to_read_this_document.md) | reading order, the bug-class card format, the language-or-library test, citation forms |
-| 0 | [00_front/s00_goal_rules_key_ideas/](00_front/s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md) | the four-outcome failure model and the waiver shapes, timing as the A5 release premise, rules 1-21, key ideas, the feel, implementation tiers |
+| G.0 | [00_front/01_first_programs.md](00_front/01_first_programs.md) | first programs: blink, button, analog read and print, fade, with their board; what a first build may omit; Arduino-to-quartzite table; quick reference |
+| 0 | [00_front/s00_goal_rules_key_ideas/](00_front/s00_goal_rules_key_ideas/) | the four-outcome failure model and the waiver shapes, timing as the A5 release premise, rules 1-21, key ideas, the feel, implementation tiers |
 
 ## 01_core_language -- program, lexical structure, basic types
 
 | Sec | Path | What it settles |
 | --- | --- | --- |
-| 1 | [01_core_language/s01_a_complete_program/](01_core_language/s01_a_complete_program/00_intro.md) | a complete v0 monitor program (battery, temperature, console, I2C IMU) checked line by line against the rules, with its response-time table |
-| 2 | [01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/](01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/00_intro.md) | rule 19 grammar, tokens, naming, attributes, literals and unit position, the complete vocabulary, and the canonical form of every construct (2.6) |
-| 3 | [01_core_language/s03_basic_types_void_noreturn_integers/](01_core_language/s03_basic_types_void_noreturn_integers/00_intro.md) | `void`, `noreturn` and the noreturn ledger; the interval integer model, narrowing stores, refinement, loop accumulators, division |
+| 1 | [01_core_language/s01_a_complete_program/](01_core_language/s01_a_complete_program/) | a complete v0 monitor program (battery, temperature, console, I2C IMU) checked line by line against the rules, with its response-time table |
+| 2 | [01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/](01_core_language/s02_lexical_structure_grammar_discipline_names_vocab/) | rule 19 grammar, tokens, naming, attributes, literals and unit position, the complete vocabulary, and the canonical form of every construct (2.6) |
+| 3 | [01_core_language/s03_basic_types_void_noreturn_integers/](01_core_language/s03_basic_types_void_noreturn_integers/) | `void`, `noreturn` and the noreturn ledger; the interval integer model, narrowing stores, refinement, loop accumulators, division |
 | 4 | [01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md](01_core_language/s04_bits_wrapping_integers_wire_integers_packed_layo.md) | bit access, `wrapping uN`, wire integers, plain-bit vs restricted types, packed and byte layouts |
 | 5 | [01_core_language/s05_logic_levels_polarity_pins_and_ports.md](01_core_language/s05_logic_levels_polarity_pins_and_ports.md) | `bit`, `level`, `bool`; polarity on the board pin; pins, port reads and writes, drive, pin typestate; PWM channel outputs |
 | 6 | [01_core_language/s06_enums_and_flag_sets/](01_core_language/s06_enums_and_flag_sets/) | exclusive `enum` and set-typed `flags`, and their interaction with register access kinds |
@@ -32,9 +33,9 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 | 9 | [02_numerics_and_measurement/s09_floats.md](02_numerics_and_measurement/s09_floats.md) | `f32`, reported float error, partial-math domain obligations, the non-finite trust gate |
 | 10 | [02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/](02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/) | three-valued comparison and bands; stateful store modes and the `state` lifecycle |
 | 11 | [02_numerics_and_measurement/s11_compile_time_intervals_tolerances_and_the_engine.md](02_numerics_and_measurement/s11_compile_time_intervals_tolerances_and_the_engine.md) | compile-time intervals, tolerances and the affine engine |
-| 12 | [02_numerics_and_measurement/s12_sensors_and_measurement/](02_numerics_and_measurement/s12_sensors_and_measurement/) | sensors, the ADC bound to a cuprite `sense_chain`, parts on a bus, SPI without mode numbers, sharing a sensor |
+| 12 | [02_numerics_and_measurement/s12_sensors_and_measurement/](02_numerics_and_measurement/s12_sensors_and_measurement/) | a sensor as a take on a channel, the ADC bound to a cuprite `sense_chain`, parts on a bus (stored configuration, CAN FD, LIN), SPI without mode numbers, sharing a sensor |
 | 13 | [02_numerics_and_measurement/s13_time/](02_numerics_and_measurement/s13_time/) | instants, ticks, deadlines, rate contracts, event-domain sources |
-| 14 | [02_numerics_and_measurement/s14_vectors_matrices_and_groups.md](02_numerics_and_measurement/s14_vectors_matrices_and_groups.md) | vectors, matrices, rotations and Lie groups |
+| 14 | [02_numerics_and_measurement/s14_vectors_matrices_and_groups.md](02_numerics_and_measurement/s14_vectors_matrices_and_groups.md) | vectors, matrices, rotations and Lie groups; the typed kernel table that is the whole linear-algebra optimiser (14.5) |
 
 ## 03_functions_and_profiles -- code and the facts it stands on
 
@@ -49,7 +50,7 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 
 | Sec | Path | What it settles |
 | --- | --- | --- |
-| 19 | [04_execution_model/s19_resources_handles_typestate_and_dma/](04_execution_model/s19_resources_handles_typestate_and_dma/) | linear handles, typestate, DMA, takes (including PWM timers, channels and ADC triggers) |
+| 19 | [04_execution_model/s19_resources_handles_typestate_and_dma/](04_execution_model/s19_resources_handles_typestate_and_dma/) | linear handles, typestate, DMA, takes (including PWM timers, channels and ADC triggers); loaded parts (FPGA, CPLD, IO engines: 19.3); irreversible actuation, arm then fire (19.4) |
 | 20 | [04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/](04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/) | tasks and the run line, interrupt handlers and vectors, the vector table, the runtime block |
 | 21 | [04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/](04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/) | locks, what is proven, budgets and schedulability, the supervision root, watchdog and heartbeat, data age, interrupt storms |
 | 22 | [04_execution_model/s22_hardware_wired_flow_one_arrow/](04_execution_model/s22_hardware_wired_flow_one_arrow/) | hardware-wired flow: one arrow for routes, streams, vectors and run triggers |
@@ -66,7 +67,7 @@ Shared kernel rules: [../lithos/registry/CANON.md](../lithos/registry/CANON.md) 
 | 28 | [05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/](05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/) | tests, the bring-up plan, SIL/PIL/HIL as level and backend, b2b, capture and replay, mutation |
 | 29 | [05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/](05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/) | compiler pipeline stages and what each IR holds |
 | 30 | [05_build_policy_and_semantics/s30_semantic_model.md](05_build_policy_and_semantics/s30_semantic_model.md) | the semantic model |
-| 31 | [05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md](05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md) | scope cuts and their tiers: what "works" excludes, each a stated boundary or a v0.5 / v1 item |
+| 31 | [05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md](05_build_policy_and_semantics/s31_scope_cuts_and_tiers.md) | scope cuts and their tiers: what "works" excludes, each a stated boundary or a v0.5 / v1 item; what each need of the firmware survey got (31.3) |
 | 33 | [05_build_policy_and_semantics/s33_decision_index.md](05_build_policy_and_semantics/s33_decision_index.md) | decision index: every language-design item that was once open, with the rule that decides it and its tier |
 
 ## 06_diagnostics

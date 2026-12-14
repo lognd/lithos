@@ -1,6 +1,8 @@
 //! IC-DIAG `Registry`: the rows of CODES.md, one per code; duplicate code or slug fails the build.
 
-use regolith_diag::{Code, Emitter, KernelStep, Product, Registry, Severity, Tier};
+use regolith_diag::{
+    Code, Diagnostic, Emitter, KernelStep, Product, Registry, Severity, Tier, render_json,
+};
 
 fn code(s: &str) -> Code {
     s.parse().expect(s)
@@ -9,8 +11,20 @@ fn code(s: &str) -> Code {
 #[test]
 fn the_builtin_registry_loads_every_row_of_codes_md() {
     let r = Registry::builtin();
-    // CODES.md active table rows: 1335, less the 16 quartzite codes retired by N14-Q149, plus R10107 and R25415 (C939SQS), plus C53115..C53117 (89FYZG0), plus Q27002 and M00127 (4WFE9R6).
-    assert_eq!(r.rows().len(), 1326);
+    // The expected count is the sum of the "(N codes)" lines of the CODES.md Contents list, so a
+    // registry merge that updates its index does not also need a test edit; a parser that drops
+    // or double-counts a row still fails. At ~VTBBTGT (f901ae1) that sum is 1374.
+    let text = include_str!("../../../../docs/spec/CODES.md");
+    let indexed: usize = text
+        .lines()
+        .filter(|l| l.starts_with("- [") && l.ends_with(" codes)"))
+        .map(|l| {
+            let n = l.rsplit_once('(').expect(l).1.trim_end_matches(" codes)");
+            n.parse::<usize>().expect(l)
+        })
+        .sum();
+    assert!(indexed >= 1374, "CODES.md Contents lost rows: {indexed}");
+    assert_eq!(r.rows().len(), indexed);
 }
 
 #[test]
@@ -182,4 +196,69 @@ fn severity_spells_off_report_error_and_never_warn() {
     assert_eq!(Severity::Error.as_str(), "error");
     assert!("warn".parse::<Severity>().is_err());
     assert_eq!("report".parse::<Severity>(), Ok(Severity::Report));
+}
+
+#[test]
+fn messages_carry_no_internal_notes() {
+    let task_id = |w: &str| {
+        let mut c = w
+            .trim_start_matches(|c: char| !c.is_ascii_alphanumeric())
+            .chars();
+        c.next() == Some('N') && c.next().is_some_and(|d| d.is_ascii_digit()) && w.contains('-')
+    };
+    for row in Registry::builtin().rows() {
+        for text in std::iter::once(row.template()).chain(row.fixit()) {
+            assert!(
+                !text.contains("decision N") && !text.contains("decision Q"),
+                "{} {}: {text}",
+                row.code(),
+                row.slug()
+            );
+            assert!(
+                !text.split_whitespace().any(task_id),
+                "{} {}: {text}",
+                row.code(),
+                row.slug()
+            );
+        }
+    }
+    let message = |code: &str| {
+        let d = Diagnostic::new(code.parse().unwrap());
+        render_json(&d, Registry::builtin()).unwrap()["message"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let unconnected = message("C50101");
+    assert!(unconnected.contains("testpoint"), "{unconnected}");
+    assert!(
+        unconnected.contains("`C50103 internal_node_split`)"),
+        "{unconnected}"
+    );
+}
+
+/// A message cut mid-sentence leaves a code span, quote or parenthesis open.
+fn is_closed(text: &str) -> bool {
+    let spans: Vec<&str> = text.split('`').collect();
+    let prose: String = spans.iter().step_by(2).copied().collect();
+    let prose = prose.replace("\\\"", "");
+    !spans.len().is_multiple_of(2)
+        && prose.matches('"').count().is_multiple_of(2)
+        && prose.matches('(').count() <= prose.matches(')').count()
+}
+
+#[test]
+fn no_rendered_meaning_is_truncated() {
+    let cut: Vec<String> = Registry::builtin()
+        .rows()
+        .iter()
+        .flat_map(|r| {
+            [Some(r.template()), r.fixit()]
+                .into_iter()
+                .flatten()
+                .filter(|t| !is_closed(t))
+                .map(|t| format!("{} {}: {t}", r.code(), r.slug()))
+        })
+        .collect();
+    assert!(cut.is_empty(), "{} cut: {cut:#?}", cut.len());
 }

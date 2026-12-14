@@ -27,7 +27,8 @@ The root `lithos.toml` is the workspace manifest and the trust boundary (decisio
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `members` | array of relative paths | yes | the member directories; each holds a member `lithos.toml` with a `[package]` table; "first member" anywhere in this chapter means first in this order |
+| `members` | array of relative paths | yes | the member directories, one entry per directory, each naming an existing directory under the root; a glob is refused and `"."` (the root itself) is accepted only as the sole entry (Members, below); "first member" anywhere in this chapter means first in this order |
+| `version` | string | no (default `"0.0.0"`) | the package version of a member that writes no `[package]` table |
 | `stores` | table `name = "<uri>"` | no | named stores; in v0 every uri is `file://<absolute path>` |
 | `ledger_store` | string (a `stores` name) | no | the store holding the bench ledger; absent: no bench evidence (No ledger store, below) |
 | `operators` | table `name = <key entry>` | no | operator keys that sign bench runs and custody records |
@@ -46,8 +47,8 @@ A key entry is either the bare string `"ed25519:<base64 public key>"` (unscoped;
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `lithos` | string (semver) | yes | the toolchain version (`"0.1.0"`) |
-| `build` | table `"<platform>" = "sha256:<hash>"` | yes | per gated platform (`x86_64-linux`, `aarch64-macos`), the `dirHash1` of the whole extracted install tree: `lithos`, `qz`, `gln`, `cup`, `hem`, `flu`, `lithos-sim`, the std package directories and the installed cards (decision Q188, U-D19) |
-| `cc` | table | when any member uses quartzite | the stage-7 C compiler: `name` (string), `version` (string), `flags` (array of strings), `sha256` (table `"<platform>" = "sha256:<driver executable hash>"`) |
+| `build` | table `"<platform>" = "sha256:<hash>"` | yes | per host platform the workspace is built on (the gated `x86_64-linux` and `aarch64-macos`; `x86_64-windows`, not gated, decision N14-L397), the `dirHash1` of the whole extracted install tree: `lithos`, `qz`, `gln`, `cup`, `hem`, `flu`, `lithos-sim`, the std package directories and the installed cards (decision Q188, U-D19) |
+| `cc` | table | no (decision N14-L399) | a C compiler read only by the quartzite 41.10a header check; a firmware build runs no external compiler: `name` (string), `version` (string), `flags` (array of strings), `sha256` (table `"<platform>" = "sha256:<driver executable hash>"`) |
 
 **`[dependencies]`.** One entry per package: `"<name>" = "<version>"` for a std package carried by the toolchain install, or `"<name>" = { version = "<version>", path = "<relative path>" }` for any other package. A version neither carries is `M00117 package_version_unresolved`; a `path` package's own `[package] version` is not compared with the entry (decision Q109).
 
@@ -55,7 +56,7 @@ A key entry is either the bare string `"ed25519:<base64 public key>"` (unscoped;
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `version` | string `"0" \| "0.5" \| "1"` | yes when the product is used | the product tier; a toolchain release carries one tier per compiler, so the key only refuses a mismatch (`M00113 toolchain_mismatch`, decision Q115) |
+| `version` | string `"0" \| "0.5" \| "1"` | no (absent: the tier the pinned toolchain carries) | the product tier; a toolchain release carries one tier per compiler, so a written key only refuses a mismatch (`M00113 toolchain_mismatch`, decisions Q115, N14-L434) |
 | product keys | per the product specification | no | e.g. cuprite and galena keys named in their specifications |
 | `design` (`[galena]`) | string | no | the module galena elaborates as the design top; default the member's file-level top (galena 6.11) |
 
@@ -65,7 +66,7 @@ A key entry is either the bare string `"ed25519:<base64 public key>"` (unscoped;
 |---|---|---|---|
 | `backends` | array of backend names | no (default `["host"]`) | the backends, beside its own, a release CI runs every `sim` test of a subject that is not galena on (10.3, Default backend, which gives the verdict of a disagreement; U-D49); `target(<mcu>)` is never listed here: it runs only where a probe and the part are attached, and its results are committed (lithos 10.3) |
 
-**`[policy]`** (workspace defaults; a member's per-product `policy { }` block in source overrides them per product, [lithos 3](../03_syntax/README.md)):
+**`[policy]`** (the workspace ceilings). **Policy homes and precedence (decision N14-L356).** There are two homes and one order. `[policy]` in the root `lithos.toml` sets the workspace ceiling of every key below. A file-level `policy { ..std.policy, .. }` block may be written in a source file of any of the five products ([lithos 3](../03_syntax/README.md)); it applies to the items of its file, may tighten any key, and may loosen a key only up to the `[policy]` value: a count key at most the `[policy]` number, `min_grade` no lower than the `[policy]` grade, `min_serials` no lower than the `[policy]` number, a list key a subset of the `[policy]` list. A source value past the ceiling is `M00128 policy_exceeds_workspace`, naming the key, both values and the `[policy]` line to edit; raising a ceiling is therefore always one reviewed edit of the root manifest. A product with no source block reads `[policy]` as written. `min_serials` is a policy key only: no `envelope { }` or other block sets it. No third home exists (no per-member manifest table, no `policy` inside an `assembly`).
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
@@ -124,7 +125,15 @@ dep_waivers = 0
 retire_waivers = 0
 ```
 
-`lithos init --member board --product cuprite` then adds `"board"` to `members`, writes `board/lithos.toml` (`[package]` with `name = "board"`) and adds `[cuprite]` with `version = "0"`. A required key or member manifest that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
+`lithos init --member board --product cuprite` then creates `board/` and adds `"board"` to `members`; it writes no member `lithos.toml` and no product table, both being inferred (Members, below; decision N14-L432). A required key that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
+
+**Members (decisions N14-L432, N14-L433).** A project has one `lithos.toml`, at its root; a package it vendors or publishes has one more. A member directory needs none. A member without one is read as `name` = the directory name, `products` = the products whose source extensions occur in its source set (`.qz` quartzite, `.gln` galena, `.cup` cuprite, `.hem` hematite, `.flu` fluorite; possibly none), and `version` = `[workspace] version`. A member that writes a `[package]` table is read as written, with all three required keys. A directory name that is not a package name (Package manifest, below) needs a written table.
+
+`members` is an explicit list, so that a directory joins the workspace only through a reviewed line: an entry holding `*`, `?`, `[` or `{` is a glob and is refused, and an entry that names no directory is refused; each is `M00125 manifest_incomplete` at the entry.
+
+`members = ["."]` makes a one-directory project: the root is its own member. It is accepted only as the sole entry (`.` takes every source under the root, so it would overlap any other member). Its source set passes over every `[dependencies]` `path` directory and every directory whose name starts with `.`, besides `derived/`. It writes no `[package]` table (the root `lithos.toml` is the workspace manifest), and its `name` is the root directory's name lowercased, with every character outside `a-z`, `0-9`, `_` and `.` replaced by `_` and `p_` put before a segment that does not start with a letter.
+
+**Member source set (decisions N14-L329, N14-L433).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/` (for the member `.`, also outside the directories Members names). One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them. A file under a member's `tests/` directory is a source like any other (decision N14-L420): a product's `check` compiles its items, and its `build` reads the file too, so a syntax error there refuses a build. The items of lithos 11 (`test`, `world`, `bind`, `suite`, `cosim`) add no byte to an image a `build` writes, and a `probe` adds bytes only where `budget { probes: }` keeps it (quartzite 27.1); they are inputs of `lithos test` and of its `sim` build (11.3).
 
 **Worked example.**
 
@@ -141,7 +150,7 @@ labs         = { emc_house = { key = "ed25519:MCowBQYDK2VwAyEA..", valid = "2026
 [toolchain]
 lithos = "0.1.0"
 build  = { "x86_64-linux" = "sha256:c41d..", "aarch64-macos" = "sha256:2b77.." }
-cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = ["-O2"], sha256 = { "x86_64-linux" = "sha256:1f08..", "aarch64-macos" = "sha256:90ce.." } }
+cc     = { name = "arm-none-eabi-gcc", version = "13.2.1", flags = [], sha256 = { "x86_64-linux" = "sha256:1f08..", "aarch64-macos" = "sha256:90ce.." } }   # optional (N14-L399): read only by the 41.10a header check; no build compiles with it; delete the line if no foreign block needs the check
 
 [dependencies]
 "std.materials"     = "2.1"
@@ -184,7 +193,7 @@ Which carries are locked is not in the manifest: the `[locked]` lines of `lithos
 
 ## Package manifest: `[package]`
 
-A member or package directory holds a `lithos.toml` with one `[package]` table and, for a member, nothing else (per-product `policy { }` blocks live in source).
+A package directory holds a `lithos.toml` with one `[package]` table. A member directory may hold one, to override an inferred value (Members, above), with nothing else in it (per-product `policy { }` blocks live in source).
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
@@ -192,6 +201,7 @@ A member or package directory holds a `lithos.toml` with one `[package]` table a
 | `version` | string | yes | the package version |
 | `products` | array of product names | yes | the products whose sources or facets the package holds |
 | `files` | array of glob patterns | no (default: every file) | the files that are package content |
+| `requires` | table `"<name>" = "<version>"` | no (default: none) | the packages whose rows this package's files `use` (decision N14-L381). v0 resolves nothing through it: the workspace `[dependencies]` must itself list every required package at that version, and a `requires` entry the workspace lacks, or lists at another version, is `M00117 package_version_unresolved` naming the requiring package and the line to add. A package that reads another package's rows without a `requires` entry is the same code |
 
 ```toml
 [package]
@@ -205,7 +215,7 @@ files    = ["parts/**", "facets/**", "README.md"]
 
 ## Keys
 
-`lithos key new <name>` writes the public half into `operators` and the private half to the user's config directory (10.1), never into the workspace; a private key file anywhere under the workspace root is `M00112 key_in_workspace`, class 5. The private key file is unencrypted ed25519 with file mode 0600; there is no passphrase, agent or hardware token in v0, so a shared bench PC means a shared signer (decision Q217). `key new` writes an unscoped entry; scoping it with `valid` and `signs`, and retiring it, are reviewed edits of `lithos.toml`. `adopt` and `seal` require `--by`; `bench run` and `bench import` take `--by` or the single matching key (10.1). `lithos show --keys` lists every key with its window and the entries it signed. Image signing, key rotation and revocation lists are later (decisions Q47, Q98).
+`lithos key new <name>` writes the public half into `operators` and the private half to the user's config directory (10.1), never into the workspace; a private key file anywhere under the workspace root is `M00112 key_in_workspace`, class 5. The private key file is PEM PKCS#8 (RFC 8410; first line `-----BEGIN PRIVATE KEY-----`), and `M00112 key_in_workspace` fires on any regular file of at most 4 KiB under the workspace root that holds a line `-----BEGIN PRIVATE KEY-----` or `-----BEGIN OPENSSH PRIVATE KEY-----`, by content and never by name or mode (decision N14-L335). The private key file is unencrypted ed25519 with file mode 0600; there is no passphrase, agent or hardware token in v0, so a shared bench PC means a shared signer (decision Q217). `key new` writes an unscoped entry; scoping it with `valid` and `signs`, and retiring it, are reviewed edits of `lithos.toml`. `adopt` and `seal` require `--by`; `bench run` and `bench import` take `--by` or the single matching key (10.1). `lithos show --keys` lists every key with its window and the entries it signed. Image signing, key rotation and revocation lists are later (decisions Q47, Q98).
 
 **A leaked key.** v0 has no revocation list. A leaked operator key can sign bench entries (which also need write access to the ledger store, whose mount permissions are its only write control) and custody records (which reach the tree only through a reviewed commit). When a private key leaks or is lost:
 
@@ -220,10 +230,12 @@ A leaked `labs` key is retired the same way, by setting its `valid` end to the l
 
 `[toolchain]` pins the version and a per-platform `build` hash of the whole install tree; every verb of every shipped binary run by an install whose version or tree hash differs refuses with `M00113 toolchain_mismatch` (class 5), the message naming the tool and printing both values.
 
-- **Distribution** (decision Q92). Each toolchain release ships one archive per gated platform, `lithos-<version>-<platform>.tar.zst`; its extracted tree is the install whose `dirHash1` the `build` entry pins. Installation is extract and put its `bin/` on `PATH`; lithos downloads nothing and has no installer verb. A workspace starts from a hand-written `lithos.toml` and `lithos init`; there is no scaffolding verb.
+- **Distribution** (decision Q92). What exists today: no toolchain release has been made, so there is no archive to download and no install step to follow yet (lithos 1.7, What exists today). The rest of this item is the plan for a release. Each toolchain release ships one archive per gated platform, `lithos-<version>-<platform>.tar.zst`; its extracted tree is the install whose `dirHash1` the `build` entry pins. Installation is extract and put its `bin/` on `PATH`; lithos downloads nothing and has no installer verb. A workspace starts from a hand-written `lithos.toml` and `lithos init`; there is no scaffolding verb.
 - **What `build` covers.** The whole install tree: every shipped binary, the std package directories and the cards (decision Q188). A product binary run directly (`qz build`) checks itself against the same pin. A std data package is therefore bound by the toolchain pin and by its own `[packages]` line.
-- **C compiler pin.** The C compiler `qz` calls at stage 7 and its flags are pinned in `cc`; the release optimisation flags are part of `cc.flags`, and `qz` always passes `-fwrapv -fno-strict-aliasing` after them, so a pin cannot remove them. The admissible `cc` set is quartzite's ([quartzite](../../quartzite/README.md) s29). `cc.name`, `cc.version` and `cc.flags` enter the request of the image carry, so a compiler change stales the image; `cc.sha256` is enforced by `M00113 toolchain_mismatch` and recorded in the `build_report` and the release record. The toolchain's other components (compiler proper, assembler, linker, C library) are assumption A3, trusted as installed; a difference there can surface as an `R26311 release_image_mismatch` that no source change explains. A workspace with a quartzite member and no `cc` table is `M00113 toolchain_mismatch` at any quartzite verb (decision Q397).
+- **C compiler pin (optional; decision N14-L399, replaces Q397).** `qz` compiles, assembles and links firmware itself (quartzite 29.5): a build installs no C compiler, and a workspace with a quartzite member needs no `cc` table. Where `cc` is written, `qz` runs that compiler only for the header check of a foreign block (quartzite 41.10a) and links nothing it produces; `cc.sha256` is enforced by `M00113 toolchain_mismatch` and recorded in the `build_report`, and `cc.flags` reaches that check only. The compiler proper behind the driver is assumption A3b, trusted as installed. With no `cc` the check does not run and the report says so. lithos downloads no compiler (Distribution, above).
 - **Version bumps.** The pinned version, not the build hash, is what a request reads (the release record's `verifier` version, and the `producer` line of a carry whose producer ships inside the install), so a rebuild of one version stales nothing and a version bump stales those carries (`R26005 carry_stale`). Bump the pin in one commit, install the new build locally and in CI, run `lithos derive --relock --stale` and commit the relock separately; the two commits travel in one pull request, since the bump commit alone fails `check --readonly` by construction. The bump prints each product's tier before and after and the rules added, codes retired and grades moved (decisions Q667, Q668).
+- **Editions a toolchain accepts (decision N14-L382).** A toolchain accepts the specification edition it was released against and the one edition before it, in which retired spellings still carry their fix-it (`R10214 spelling_retired`); `lithos --version` prints the accepted editions. A manifest whose `edition` the running toolchain does not accept is `M00113 toolchain_mismatch`, the message printing the manifest's edition and the accepted set. Toolchain 0.1.x accepts edition `"0.1"` only, there being no earlier one.
+- **Tier `"1"` is not version 1.0.** A product table's `version = "1"` names the v1 column of that product's cut table. Toolchain versions are all 0.x (lithos 14.6.1); no toolchain 1.0 is planned in this edition, and a 0.x toolchain may carry a product at tier `"1"`.
 - **Tiers.** One tier per compiler per toolchain release (decision Q115): a product table's `version` must equal the tier the toolchain carries. A bump that moves a tier can stop a shipped product releasing (a rule not yet in its old tier now refuses); the bump report names each such rule.
 - **Numeric profiles.** A toolchain keeps every numeric profile version it has shipped and evaluates an older one when a carry's request names it (decision Q635).
 - **Tool bill of materials.** The release record's `verifier`, `cc` and `engines` fields plus the `build_report` list every pinned tool the release check and the release build ran, and every `[engines]` line a ledger result names under a key of its `engine_hash`. Not listed: the A3 components (named by assumption only), a process a pinned engine starts (Engines, below), and the install that wrote a committed `host`, `target(..)` or bench result where it is not the checking install (its build hash is in that result's `engine_hash`).

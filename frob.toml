@@ -9,7 +9,7 @@ fail_on = "error"
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.
 fail_on_unresolved = "never"
 # Ref the diff of a `--ticket` run (SCOPE001, TICK002) is taken against.
-base = "main"
+base = "experimental"
 # Wall-clock bound in seconds of one sibling `check --json` run (docs/design/shared/sibling-contract.md section 7).
 sibling_timeout_secs = 120
 # When true an unusable configured sibling is a required Unresolved (`SIB001`).
@@ -121,7 +121,7 @@ preview = []
 # A small repository worked by agents: no good-first queue (PM032 off by its own knob).
 good_first_min = 0
 # Ref holding the ledger; the ledger merge driver and `doctor` resolve it.
-ref = "refs/heads/main"
+ref = "refs/heads/experimental"
 # Name of the orphan branch `frob ticket branch init` creates for the ledger (`tickets.md` section 2.1).
 branch = "frob-tickets"
 # `trunk` commits to `ref`; `branch` commits to the checked-out branch; `orphan` commits to the ticket branch `branch` in the ticket-branch layout and keeps `ref` as the code base.

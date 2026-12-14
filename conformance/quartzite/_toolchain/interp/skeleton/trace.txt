@@ -1,0 +1,5 @@
+access volatile load mem 0x48000410 32 0x00000000
+access mmio1 store mem 0x48000414 32 0x00000001
+access volatile load mem 0x48000410 32 0x00000001
+access mmio1 store mem 0x48000414 32 0x00000000
+end script_end

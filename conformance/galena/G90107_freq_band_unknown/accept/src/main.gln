@@ -1,3 +1,3 @@
 use cuprite:esc_f@r1.board_netlist as board;
-fabric { clocks: { sys: board.osc buffer global }, reset: { sys_rst: board.btn_rst release_sync sys stretch 16cycles }, target: lattice.ecp5@0 }
+fabric { clocks: { sys: { from: board.osc, buffer: .global } }, reset: { sys_rst: { from: board.btn_rst, sync: sys, stretch: 16cycles } }, target: lattice.ecp5@0 }
 module div() on sys { let n = (1 / 115200Hz).cycles_in(sys, .down); }   // the accept board_netlist gives osc the band 100MHz +/- 50ppm

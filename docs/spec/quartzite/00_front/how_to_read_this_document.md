@@ -1,8 +1,8 @@
-## How to read this document
+# How to read this document
 
 Up: [00_front](README.md) | Prev: [Title and evidence markers](00_title_and_evidence_markers.md) | Next: [0. Goal, rules, key ideas](s00_goal_rules_key_ideas/00_0_goal_rules_key_ideas.md)
 
-**Reading order.** Section 0 first (0.1 and 0.2, then 0.3 as the index to the later sections and 0.5 for what each tier contains). The smallest complete programs (a blink three ways, with what each costs) are Appendix G.0; read them after Section 0. Section 1 is a larger complete program, for shape only: everything in it is defined later. Section 2 is needed to read any code. After that the groups can be read in order or by topic through [../README.md](../README.md).
+**Reading order.** To write something small first, read [First programs](01_first_programs.md): four complete programs with their board, and a quick reference. Then Section 0 (0.1 and 0.2, then 0.3 as the index to the later sections and 0.5 for what each tier contains). A blink three ways, with what each costs the part, is Appendix G.0. Section 1 is a larger complete program, for shape only: everything in it is defined later. Section 2 is needed to read any code. After that the groups can be read in order or by topic through [../README.md](../README.md).
 
 **Bug-class cards.** Every design decision that costs the user a keystroke is paid for by a **bug-class card** with six parts, in this order: **C** (the bug as written in C, Rust or C++, from the cited commit or lightly paraphrased) / **Quartzite, naive** (the same code typed by a C programmer) / **Error** (the diagnostic `<code> <slug>`, the pipeline stage from section 29 that produces it, and the fact that makes it checkable there) / **Quartzite, correct** / **C, correct** (the fix the project shipped, or idiomatic defensive C) / **Why** (keystrokes, things the reader no longer has to know, whether the bug can return after a refactor). If correct Quartzite is longer than correct C, the card says what the extra characters buy; a rule whose card cannot say it is not in the language.
 

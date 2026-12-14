@@ -57,42 +57,42 @@ outcome = "unproved"
 cause = "missing_evidence"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[0]"
+row = "cuprite:esc_a.part_temp.q[0]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[1]"
+row = "cuprite:esc_a.part_temp.q[1]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[2]"
+row = "cuprite:esc_a.part_temp.q[2]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[3]"
+row = "cuprite:esc_a.part_temp.q[3]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[4]"
+row = "cuprite:esc_a.part_temp.q[4]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.q[5]"
+row = "cuprite:esc_a.part_temp.q[5]"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.drv"
+row = "cuprite:esc_a.part_temp.drv"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 
 [[ledger]]
-row = "cuprite:esc_a.temp_assumed.mcu"
+row = "cuprite:esc_a.part_temp.mcu"
 outcome = "unproved"
 cause = "no_prover(fluorite)"
 

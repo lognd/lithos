@@ -1,4 +1,4 @@
-### 34.2 Discretization is a named, lossy conversion
+# 34.2 Discretization is a named, lossy conversion
 
 `H.to(z, .zoh, ts: 1ms)` and friends (`ts` from the run line when the conversion is a `filter` binding's, 34.3). The word is mandatory (`Q26002 lti_discretization_word_missing` without it), exactly as rounding is for numbers, and so are the arguments that change its result: `.tustin` takes `prewarp: f` or `prewarp: none` (`Q26406 lti_tustin_prewarp_missing` without one), and `.matched` takes `dc_correct: yes` or `dc_correct: no` (`Q26407 lti_matched_dc_correct_missing` without one). Neither has a default, because each changes the coefficients the program runs. The discretization enum is the regolith `lti` one (`.zoh`, `.foh`, `.tustin(prewarp:)`, `.matched(dc_correct:)`, `.backward_euler`, `.forward_euler`; `.gbt(alpha)` is regolith's generalized bilinear form, reached through `std.control.c2d`):
 

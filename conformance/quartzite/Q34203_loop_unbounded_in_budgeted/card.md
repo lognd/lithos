@@ -11,7 +11,7 @@ task poll(r: shared bool) {
 }
 run poll(ready) every 1ms deadline 1ms budget 20us;
 ```
-Fix (`accept/`): give the loop a trip bound with a handled or waived bound-hit exit: `while not r.read() bound 8 benign(..) { }` (21.3).
+Fix (`accept/`): give the loop a trip bound with a handled or waived bound-hit exit: `while not r.read() bound 8 assumed(benign, ..) { }` (21.3).
 
 Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
 

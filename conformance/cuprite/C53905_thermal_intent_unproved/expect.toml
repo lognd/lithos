@@ -5,8 +5,8 @@ slug = "thermal_intent_unproved"
 emitter = "kernel(ledger_join)"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:5"
-message_contains = ["cuprite:t.temp_assumed.drv"]
-witness = { row = "cuprite:t.temp_assumed.drv" }
+at = "src/board.cup:13:5"
+message_contains = ["cuprite:t.part_temp.drv"]
+witness = { row = "cuprite:t.part_temp.drv" }
 [accept]
 allow = ["C50101", "C50402", "C52601", "C53722", "C53808", "R26301"]

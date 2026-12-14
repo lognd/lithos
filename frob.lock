@@ -1,0 +1,34 @@
+version = 2
+digest_scheme = 2
+
+[[symbol]]
+identity = "crates/quartzite/qz/src/cli.rs::parse_args"
+symref = "crates/quartzite/qz/src/cli.rs::parse_args"
+sig = "641335462d1b94dc6c2201c3733ef875805d42042ade9f930294412d59777b5a"
+body = "ff34cfd02375c50e8b18ec4e9b8ce8036cbd96c8bd959b1065617450b4cd73d1"
+doc = "64cbbbf271ab4ccd3737b0e568b0d3599e34982197643d5ff84951f7dc3d4248"
+attr = "718899588405411efa60286b437630977fcff638f489bfec46b8daf5f9f7bdb7"
+contract = "95d94450691e6680475665ef09238ba076b8f7143ba83bc4e463cf5659ccf54b"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-14T16:22:07.4689977Z"
+reason = "bind the qz command line and exit status to docs/using_qz.md"
+
+[[symbol.targets]]
+ref = "docs/using_qz.md#verbs-and-flags"
+digest = "5cbbdb96265fd1a598e60962c47632228e5dbd1e358b90b97a27722f88c820e9"
+
+[[symbol]]
+identity = "crates/quartzite/qz/src/lib.rs::run"
+symref = "crates/quartzite/qz/src/lib.rs::run"
+sig = "974b09d0fe050893c4fbf26b9ca7c47150fcc6534bf6606d65fc3962c05d84e1"
+body = "d9613c88f219d170c814d679961276933fb1d7aea7dd70f20b0473eb9444ece5"
+doc = "e4f9889f94b1a47a82a20a6474c648c21efd27eeaae16d79f8d53f5d4bb233d9"
+attr = "dd0a74b2f13d8a11093fc4185d6d185066d9b8716332549a9ac2acf542899fa6"
+contract = "3f07e72ed63d474e0682edeaa0ecc96f5309a33c663038746a07770796173d8c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-14T16:22:07.4689977Z"
+reason = "bind the qz command line and exit status to docs/using_qz.md"
+
+[[symbol.targets]]
+ref = "docs/using_qz.md#exit-status"
+digest = "18a3bad9e07a660ef0291517a6e9ac2d605c7dd9f1338c87262e5c5d71059abd"

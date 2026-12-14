@@ -5,7 +5,7 @@ Rule: unknown source <s>; candidates: <list> (quartzite 20.2). Layer: quartzite 
 
 Refusing source (`refuse/src/main.qz`, prelude `pwm`):
 ```quartzite
-interrupt fn on_upd() { }
+fn on_upd() inside interrupt { }
 board.tim1.updat -> on_upd() budget 2us;
 ```
 Expected: `Q03306 vector_unknown` at `src/main.qz:2:1`.

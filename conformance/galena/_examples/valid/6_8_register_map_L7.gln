@@ -4,10 +4,10 @@ layout Status: u32 { tx_busy: bool, rx_full: bool, _: u30 }
 layout Irq: u32 { rx_ready: bool w1c, tx_empty: bool w1c, _: u30 }
 
 regmap Uart {
-    ctrl: rw Ctrl;                 // offset 0x0, reset value: the type's zero
-    status: ro Status;             // 0x4
-    irq: rw Irq;                   // 0x8
-    data: wo u8 @ 0x10;            // written offset
+    ctrl: Ctrl rw;                 // offset 0x0, reset value: the type's zero
+    status: Status ro;             // 0x4
+    irq: Irq rw;                   // 0x8
+    data @ 0x10: u8 wo;            // written offset
 }
 memmap soc on Apb3 {
     uart0: Uart base 0x400;        // a memmap entry is a declaration with a clause and ends with `;`, as a regmap field does (lithos 3.1, principle 6)

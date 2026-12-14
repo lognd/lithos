@@ -1,3 +1,2 @@
-#[priority(3)]
 task ctl() { }
-run ctl() every 10ms budget 5us;
+run ctl() every 10ms budget 5us priority: 3;

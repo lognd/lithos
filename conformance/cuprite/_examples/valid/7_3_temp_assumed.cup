@@ -1,3 +1,3 @@
-temp_assumed q: 100degC ref .pad source "FET tab limit, authored" at assumed;    // rows cuprite:esc_a.temp_assumed.q[0] .. q[5]
-temp_assumed drv: 105degC ref .pad source "driver pad limit, authored" at assumed;
-temp_assumed u1: 115degC..=125degC ref .junction source "regulator junction limit, authored";   // a generic board with a regulator u1, not esc_a
+require part_temp q: <= 100degC ref .pad source "FET tab limit, authored" at assumed;    // rows cuprite:esc_a.part_temp.q[0] .. q[5]
+require part_temp drv: <= 105degC ref .pad source "driver pad limit, authored" at assumed;
+require part_temp u1: <= 115degC..=125degC ref .junction source "regulator junction limit, authored";   // a generic board with a regulator u1, not esc_a

@@ -9,8 +9,8 @@ From [galena cards](../../../docs/spec/galena/cards/CARDS.md), `### A4. `G30302 
 - Naive galena (`refuse/src/main.gln`):
 ```galena
 module timer(bus: Apb3, top_hit: out event<sys>) on sys {
-    regmap regs on bus { top: rw u16; }
-    impl { state cnt: u16 wrap = 0; cnt +%= 1; }
+    regmap regs on bus { top: u16 rw; }
+    impl { state cnt: u16 = 0; cnt +%= 1; }
     top_hit = cnt == regs.top;                // regs.top writable without a commit
 }
 ```
@@ -18,8 +18,8 @@ module timer(bus: Apb3, top_hit: out event<sys>) on sys {
 - Correct galena (`accept/src/main.gln`):
 ```galena
 module timer(bus: Apb3, top_hit: out event<sys>) on sys {
-    regmap regs on bus { top: rw u16 commit at top_hit; }
-    impl { state cnt: u16 wrap = 0; cnt +%= 1; }
+    regmap regs on bus { top: u16 rw commit at top_hit; }
+    impl { state cnt: u16 = 0; cnt +%= 1; }
     top_hit = cnt == regs.top;                // regs.top loads only at top_hit
 }
 ```

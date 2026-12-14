@@ -1,13 +1,14 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part fpga: fx_fpga;
   part a: fx_in;
   part b: fx_in;
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
   port j2: Power.dc.in { v_oc: 2.4Vdc..=2.6Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, j2.gnd, fpga.gnd }
+  ref gnd: ground { j1.gnd, j2.gnd, fpga.gnd }
   rail v3v3 from j1.vin { fpga.vccio0_a }
   rail v2v5 from j2.vin { fpga.vccio0_b }
   testpoint tp_2v5: Probe { net: v2v5, class: .pogo, side: .bottom }

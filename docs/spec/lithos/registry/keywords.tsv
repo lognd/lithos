@@ -162,7 +162,7 @@ quartzite	exit	P	control	-	-	-	-	`module exit(r: R) { }`: the unload declaration
 quartzite	unsafe	P	control	-	-	-	-	`unsafe { .. }`, `unsafe mmio(..)`, `unsafe transmute`: an operation outside the safe rules (raw pointer, `cpu.wfi()`), a counted waiver with no `because:` or `expires:` that waives no code (27.4)	weak		quartzite 2.4	v0	-
 quartzite	lock	P	head	-	-	code	-	`lock x { .. }`: an exclusion scope on a `shared` object, at its priority ceiling	guessable		quartzite 2.4	v0	named
 quartzite	hold	P	head	-	-	code	-	`hold x { .. }`: holds an owned resource handle for the scope (released at its end); no release-and-wait	guessable		quartzite 2.4	v0	named
-quartzite	atomic	P	head	-	-	code	-	`atomic { .. }`: an exclusion scope at the top ceiling (blocks handlers too), kept short and counted in `B_i`	guessable		quartzite 2.4	v0	named
+quartzite	atomic	P	head	-	-	code	-	`atomic { .. }`: an exclusion scope at the top ceiling (blocks handlers too), kept short and counted in `B_i`	guessable		quartzite 2.4	v0	nameless
 quartzite	with	P	control	-	-	-	-	the record update `r with { field: v }` (15.4); not a word operator	guessable		quartzite 2.4	v0	-
 quartzite	within	P	control	-	-	-	-	`within`: eps of a relation `within(eps)`; wall-clock deadline `within d`; containment `x within a..=b`	guessable		quartzite 2.4	v0	-
 quartzite	undefined	P	control	-	-	-	-	initializer of a plain-bit `var` written before read	guessable	uninit|undef	quartzite 2.4	v0	-
@@ -301,12 +301,12 @@ quartzite	bound	C	clause	while	-	-	-	`while cond bound n` or `loop bound n`: the
 quartzite	domain	C	clause	source	-	-	-	`domain angle(..)` or `domain speed(..)` on a `source`: the axis that paces the source; its inter-arrival band is derived from `max_rate` (20.1)	guessable		quartzite 2.4	v0	-
 quartzite	max_rate	C	clause	source	-	-	-	`max_rate <rate>` on a source or a parameter: the largest event rate or rate of change	guessable		quartzite 2.4	v0	-
 quartzite	steps	C	clause	-	-	-	-	`steps { .. }` in a profile: the register writes of a protected or timed sequence (18)	guessable		quartzite 2.4	v0	-
-quartzite	extern	C	clause	-	-	-	-	`extern "C" from "<header>" lib "<archive>" ram <n> ..`: a foreign C contract block (41.10a, v0.5); also `extern region`	guessable		quartzite 2.4	v0.5	-
-quartzite	export	C	clause	-	-	-	-	`export "C" fn ..`: a function C code may call, with its budget	guessable		quartzite 2.4	v0.5	-
-quartzite	lib	C	clause	-	-	-	-	`lib "<archive>"` on an `extern` block: the linked static library	guessable		quartzite 2.4	v0.5	-
-quartzite	ram	C	clause	-	-	-	-	`ram <n>` on an `extern` block: the RAM the foreign code uses	guessable		quartzite 2.4	v0.5	-
-quartzite	masks	C	clause	fn	-	-	-	`masks <= <dur>` on a foreign function: the longest time it runs with interrupts masked (a `B_i` term)	guessable		quartzite 2.4	v0.5	-
-quartzite	reentrant	C	clause	-	-	-	-	`reentrant` on an `extern` block or function: it may be entered again while running	guessable		quartzite 2.4	v0.5	-
+quartzite	extern	C	clause	-	-	-	-	`extern "C" from "<header>" lib "<archive>" ram <n> ..`: a foreign C contract block (41.10a, v0); also `extern region`	guessable		quartzite 2.4	v0	-
+quartzite	export	C	clause	-	-	-	-	`export "C" fn ..`: a function C code may call, with its budget	guessable		quartzite 2.4	v0	-
+quartzite	lib	C	clause	-	-	-	-	`lib "<archive>"` on an `extern` block: the linked static library	guessable		quartzite 2.4	v0	-
+quartzite	ram	C	clause	-	-	-	-	`ram <n>` on an `extern` block: the RAM the foreign code uses	guessable		quartzite 2.4	v0	-
+quartzite	masks	C	clause	fn	-	-	-	`masks <= <dur>` on a foreign function: the longest time it runs with interrupts masked (a `B_i` term)	guessable		quartzite 2.4	v0	-
+quartzite	reentrant	C	clause	-	-	-	-	`reentrant` on an `extern` block or function: it may be entered again while running	guessable		quartzite 2.4	v0	-
 quartzite	region	C	clause	-	-	-	-	a profile declaration: a named address range with its capabilities (quartzite 24.1a); not a near-miss for `addrspace`	guessable		quartzite 2.4	v0	-
 galena	module	R	head	-	-	statements	declare	a hardware unit with elaboration args `#( )`, ports `( )` and a domain `on d`	guessable		galena 6.3	v0	named
 galena	crossing	R	head	-	-	-	-	a declared synchronizer module (vendor or custom)	guessable	cdc	galena 6.3	v0	named
@@ -433,7 +433,7 @@ cuprite	as	C	clause	net member	-	-	-	`<pin> as <function>` on a membership line:
 cuprite	pull	C	clause	net member	call	-	-	`as <row> pull(up|down)`: a program-enabled internal pull on an input-capable `af` row of a membership line, counted and configured as `gpio.in_pu` / `gpio.in_pd`; on an output or `analog` row `C52201 af_illegal` (decision N14-C81)	guessable		cuprite 7.3	v0	-
 cuprite	active_low	C	clause	net member	-	-	-	on a membership line: the signal is asserted low (`u2.pb7 as gpio.out active_low`)	guessable		cuprite 7.3	v0	-
 cuprite	no_connect	R	head	-	-	-	-	pins left unconnected	guessable		cuprite 7.3	v0	nameless
-cuprite	unused	R	head	-	-	-	-	pin disposition	guessable		cuprite 7.3	v0	named
+cuprite	unused	R	head	-	-	-	-	pin disposition	guessable		cuprite 7.3	v0	either
 cuprite	port	R	head	-	-	-	-	a board-edge proto instance with a face	guessable		cuprite 7.3	v0	named
 cuprite	power_mode	R	head	-	-	-	-	a named operating state (`power_mode run { u2: run(..) }`)	guessable		cuprite 7.3	v0	named
 cuprite	never_both	C	clause	-	-	-	-	an exclusivity claim over power states	guessable		cuprite 7.3	v0	-
@@ -487,8 +487,9 @@ cuprite	progress	R/C	head	-	-	-	-	`progress`: claim kind: an observable responds
 cuprite	progress	R/C	clause	-	-	-	-	`progress`: claim kind: an observable responds within a duration (CANON K34)	weak	response|respond|deadline	cuprite 7.3	v0	-
 cuprite	drive_limit	R/C	head	-	-	-	-	`Obligation@1` row: `drive_limit <port>: <power band>`: the largest shaft power a drive port delivers (CU-B3)	weak	power_max|shaft_power	cuprite 7.3	v0	named
 cuprite	drive_limit	R/C	clause	-	-	-	-	`Obligation@1` row: `drive_limit <port>: <power band>`: the largest shaft power a drive port delivers (CU-B3)	weak	power_max|shaft_power	cuprite 7.3	v0	-
-cuprite	temp_assumed	R/C	head	-	-	-	-	`Obligation@1` row: `temp_assumed <part>: <temp> [ref .pad | ref .junction]`: the temperature at which cuprite computes a part's dissipation (CU-B4)	weak	temp_max|t_max	cuprite 7.3	v0	named
-cuprite	temp_assumed	R/C	clause	-	-	-	-	`Obligation@1` row: `temp_assumed <part>: <temp> [ref .pad | ref .junction]`: the temperature at which cuprite computes a part's dissipation (CU-B4)	weak	temp_max|t_max	cuprite 7.3	v0	-
+cuprite	part_temp	R/C	head	-	-	-	-	`Obligation@1` row kind (N14-L346, N14-C115): `require part_temp <part>: <= <limit> [ref .pad | ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation, published with `bounds.heat` and `bounds.ambient`	guessable	temp_max|t_max	cuprite 7.3	v0	named
+cuprite	temp_assumed	R/C	head	-	-	-	-	retired spelling (3.A, decisions N14-C115, N14-L346) of the cuprite row `require part_temp <part>: <= <limit> [ref .pad | ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation	weak	temp_max|t_max	cuprite 7.3	v0	named
+cuprite	temp_assumed	R/C	clause	-	-	-	-	retired spelling (3.A, decisions N14-C115, N14-L346) of the cuprite row `require part_temp <part>: <= <limit> [ref .pad | ref .junction] source ".."`: the temperature at which cuprite computes a part's dissipation	weak	temp_max|t_max	cuprite 7.3	v0	-
 cuprite	dead_time	R/C	head	-	-	-	-	`Obligation@1` row: the bridge dead time with its FET corner bounds, proved by the PWM owner	weak		cuprite 7.3	v0	nameless
 cuprite	dead_time	R/C	clause	-	-	-	-	`Obligation@1` row: the bridge dead time with its FET corner bounds, proved by the PWM owner	weak		cuprite 7.3	v0	-
 cuprite	phase_limit	C	clause	-	-	-	-	the reserved name of the phase-current export (`require phase_limit: i_phase(<bridge>) <= <limit>`, cuprite 7.3 CU-B6)	guessable		cuprite 7.3	v0	-
@@ -510,9 +511,9 @@ cuprite	layout	R	head	-	-	-	-	where the board's layout is: `layout: kicad_pcb(..
 cuprite	safe	C	clause	-	-	-	-	trailing clause on a net whose load must hold its off level before firmware runs (`safe(off: low)`); a net cuprite makes a `safe` load by derivation (cuprite 7.3) is exported with `safe(off: <level>)`, none written; quartzite reads the level, written or derived, as the safe state of each actuator on the net (GLOSSARY `actuator`; quartzite 16.2 (d), 23.3); an actuator whose net has neither is `Q07103 fact_pin_safe_missing` under `std.policy`	guessable		cuprite 7.3	v0	-
 cuprite	sequence	R	head	-	-	-	-	authored rail order (`sequence a before b`)	guessable		cuprite 7.3	v0	named
 cuprite	inst	R	head	-	-	-	bind	board entries of 7.3a	guessable		cuprite 7.3	v0	named
-cuprite	ambient	R/C/F/T	head	-	-	-	-	the board's `ambient` band (`board.ambient.temp`), the temperature axis its claims cover	weak		cuprite 7.3	v0	nameless
-cuprite	ambient	R/C/F/T	clause	-	-	-	-	the board's `ambient` band (`board.ambient.temp`), the temperature axis its claims cover	weak		cuprite 7.3	v0	-
-cuprite	ambient	R/C/F/T	key	-	-	-	-	the board's `ambient` band (`board.ambient.temp`), the temperature axis its claims cover	weak		cuprite 7.3	v0	-
+cuprite	ambient	R/C/F/T	head	-	-	-	-	retired spelling (3.A, decision N14-C117) of the board band `boundary { temp_amb: .. }`; other products read it as `bounds.ambient` of each `part_temp` row	weak		cuprite 7.3	v0	nameless
+cuprite	ambient	R/C/F/T	clause	-	-	-	-	retired spelling (3.A, decision N14-C117) of the board band `boundary { temp_amb: .. }`; other products read it as `bounds.ambient` of each `part_temp` row	weak		cuprite 7.3	v0	-
+cuprite	ambient	R/C/F/T	key	-	-	-	-	retired spelling (3.A, decision N14-C117) of the board band `boundary { temp_amb: .. }`; other products read it as `bounds.ambient` of each `part_temp` row	weak		cuprite 7.3	v0	-
 cuprite	derating	R/C/F/T	head	-	-	-	-	`derating`: the derating policy package (required)	weak		cuprite 7.3	v0	named
 cuprite	derating	R/C/F/T	clause	-	-	-	-	`derating`: the derating policy package (required)	weak		cuprite 7.3	v0	-
 cuprite	supply_event	R/C/F/T	head	-	-	-	-	`supply_event` on a port: the set of supply transients (load dump, reverse, cranking) a case axis covers	weak		cuprite 7.3	v0	nameless
@@ -1051,6 +1052,8 @@ fluorite	c	F	key	-	-	-	-	node field: the heat capacitance band of the lump	fail	
 fluorite	q	F	key	-	-	-	-	node field: the authored heat source band of the node	fail		fluorite 5.1	v0	-
 fluorite	emissivity	F/C	key	-	-	-	-	`radiate` argument: the surface emissivity band	weak		fluorite 5.1	v0	-
 fluorite	emissivity	F/C	clause	-	-	-	-	`radiate` argument: the surface emissivity band	weak		fluorite 5.1	v0	-
+fluorite	of	F/C	key	-	-	-	-	`convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59)	weak		fluorite 2.4	v0	-
+fluorite	of	F/C	clause	-	-	-	-	`convect` and `radiate` argument: the surface binding, the hematite `MassProps@1.surface` entries (`<m>.<part>[.<datum>]` or a list) the `area` is bounded by (N14-F59)	weak		fluorite 2.4	v0	-
 fluorite	h	F/C	key	-	-	-	-	`convect` argument: the film coefficient band	weak		fluorite 5.1	v0	-
 fluorite	h	F/C	clause	-	-	-	-	`convect` argument: the film coefficient band	weak		fluorite 5.1	v0	-
 fluorite	to	F/C	key	-	-	-	-	`radiate` argument: the sink the radiation goes to (`to: boundary.<sink>`)	weak		fluorite 5.1	v0	-
@@ -1081,10 +1084,6 @@ kernel	wrapping	K	qualifier	-	-	-	-	type qualifier: integer arithmetic that wrap
 kernel	secret	K	qualifier	-	-	-	-	type qualifier: a value that must not reach an observable output and never comes from a source literal (quartzite 26)	guessable		lithos 3	v0	-
 quartzite	shared	C	qualifier	-	-	-	-	type qualifier (grammar.ebnf.md <QUAL>)	guessable		quartzite 2.4	v0	-
 galena	shared	C	qualifier	-	-	-	-	one writer, many readers: a register several blocks read and one block writes	guessable		galena 6.3	v0	-
-galena	rw	C	qualifier	-	-	-	-	regmap access word: the field is read and written by software (an input to logic)	guessable		galena 6.3	v0	-
-galena	ro	C	qualifier	-	-	-	-	regmap access word: the field is read-only to software and written by logic	guessable		galena 6.3	v0	-
-galena	wo	C	qualifier	-	-	-	-	regmap access word: the field is write-only to software (reads return nothing)	guessable		galena 6.3	v0	-
-galena	w1c	C	qualifier	-	-	-	-	regmap access word: software clears a bit by writing 1 to it (interrupt and fault flags)	guessable		galena 6.3	v0	-
 kernel	drive	K	head	-	-	-	-	a test-body entry `drive port: seq(..)` or `drive face: wave` (lithos 11.2); head so a test body parses and ends at `;`	guessable		lithos 11.2	v0	named
 kernel	expect	K	head	-	-	-	-	a test-body expectation `expect name: P within d;` (lithos 11.2)	guessable		lithos 11.2	v0	either
 kernel	fault	K	head	-	-	-	-	a test-body fault injection `fault x: kind(..) at t;` (lithos 11.2)	guessable		lithos 11.2	v0	named
@@ -1095,8 +1094,8 @@ galena	wave	K	head	-	-	-	-	a named wave literal `wave w = "..";` in a proto cycl
 quartzite	mode	P	head	-	-	statements	-	declares a program mode: its entry, safe state, power mode and dormant contexts	weak		quartzite 20.6	v0	named
 quartzite	region	P	head	-	-	record	-	declares a memory region of the part with its address range, attributes and placement classes	guessable		quartzite 24.1a	v0	named
 quartzite	addrspace	P	head	-	-	record	-	declares an address space of a Harvard or banked part: word size, pointer type, access	weak		quartzite 24.1	v0	named
-quartzite	extern	P	head	-	-	statements	-	opens a foreign-C block under an authored contract, or an extern region owned outside the program	guessable		quartzite 41.10a	v0.5	either
-quartzite	unused	P	head	-	-	-	-	states the configuration of every pin the program does not take	guessable		quartzite 16.2	v0	named
+quartzite	extern	P	head	-	-	statements	-	opens a foreign-C block under an authored contract, or an extern region owned outside the program	guessable		quartzite 41.10a	v0	either
+quartzite	unused	P	head	-	-	-	-	states the configuration of every pin the program does not take	guessable		quartzite 16.2	v0	either
 quartzite	peripheral	P	head	-	-	statements	-	declares an IP-block instance in a profile: base address, registers and groups	guessable		quartzite 17.2	v0	named
 quartzite	suite	P	head	-	-	record	-	declares a test suite with its mutation or bit-exact settings	guessable		quartzite 28.1	v0	named
 quartzite	latent	P	head	-	-	-	-	declares a latent (unobserved) scenario input with its process model	weak		quartzite 36.8	v0	named
@@ -1108,7 +1107,7 @@ quartzite	split	P	head	region	-	record	-	second word of region split: a region w
 quartzite	calibration	P	head	-	-	record	-	declares a calibration region: placement, version, checksum, switch and its fields	guessable		quartzite 25.1	v0	named
 quartzite	neutral	C	clause	-	-	-	-	`neutral: <v>` on a `from measure(..)` calibration source: the value the field holds while its source step runs; always written and inside the field's range (25.1, lithos 11.6)	guessable		quartzite 25.1	v0	-
 quartzite	relax	C	head	mode	-	-	-	a mode-scoped relaxation of a named require claim, written as a counted waiver	weak		quartzite 20.6	v0	named
-quartzite	export	P	head	-	-	-	-	exports a quartzite function to linked C code under the 41.10a contract	guessable		quartzite 41.10a	v0.5	named
+quartzite	export	P	head	-	-	-	-	exports a quartzite function to linked C code under the 41.10a contract	guessable		quartzite 41.10a	v0	named
 kernel	seed	K	head	test	-	-	-	the random seed line of a test body	guessable		lithos 11.2	v0	nameless
 kernel	duration	K	head	test	-	-	-	the simulated duration line of a test body	guessable		lithos 11.2	v0	nameless
 kernel	probe	K	head	-	-	-	-	a test-body probe `probe p: <observable>;` that records a signal	guessable		lithos 11.2	v0	named
@@ -1343,3 +1342,22 @@ galena	open_drain	F	key	-	-	-	-	`open_drain`: an open-drain output field of the 
 quartzite	no_trap fn	P	head2	-	-	code	declare	a function the compiler must show free of trap sites: it insists on the inferred absence of the `traps` effect	weak	total|nopanic	quartzite 2.4	v0	named
 galena	cover	C	lead	-	-	-	-	starts an immediate coverage statement over the current cycle (`cover hi and not lo;`)	guessable		galena 6.5	v0	-
 quartzite	mode	P	head	qzp	-	record	-	in a part profile, one row of the sleep table: what a sleep mode keeps running and what wakes it (`mode stop2 { resumes(clock: msi), wake: 5us..=12us, .. }`, 21.1)	weak		quartzite 21.1	v0	named
+kernel	case	K	clause	-	-	-	-	binds a declaration to one point of a case axis (`case: <alias>.<point>`, `mode m case pm.x`); 3.6 Case axes (N14-L349)	weak		lithos 3.6	v0	-
+cuprite	axis	R	head	-	-	-	-	`axis <name>: [..] { <state>: [..] }`: a case axis that gangs facet states moving together (N14-C108)	weak		cuprite 7.4	v0	named
+quartzite	arms	C	clause	mode	-	-	-	`arms [<handle>, ..]` on a mode: the one-shot handles a context released in that mode may arm (N14-Q190)	weak		quartzite 19.4	v0	-
+hematite	contact	R	head	-	-	-	-	`contact <name> = { .. }`: a named contact record a mate reads (N14-H64)	weak		hematite 13.1	v0	named
+hematite	accuracy	F	key	-	-	-	-	Instrument field: the reading accuracy band (N14-H61)	weak		hematite 13.1	v0	-
+fluorite	r	C	clause	-	-	-	-	edge call `r(<band> [K/W] source ..)`: a sourced resistance edge between nodes (N14-F70)	weak		fluorite 5.1	v0	-
+fluorite	thermally_isolated	std	value	-	-	-	-	waiver slug of `assume(thermally_isolated, nodes: [..], ..);`: the named nodes exchange no heat with the rest (N14-F65)	weak		fluorite 5.1	v0	-
+hematite	straightness	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(straightness)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	circularity	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(circularity)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	cylindricity	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(cylindricity)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	parallelism	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(parallelism)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	angularity	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(angularity)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	profile_line	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(profile_line)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	profile_surface	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(profile_surface)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	circular_runout	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(circular_runout)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	total_runout	F	key	-	-	-	-	GD&T zone key outside the v0 set: parsed, transcribed and reported `unproved: zone_unsupported(total_runout)` (N14-H66)	weak		hematite 13.1	v0	-
+hematite	body_unread	std	value	-	-	-	-	waiver slug of `assumed(body_unread, ..)` on a STEP body that no v0 reader reads (N14-H73)	weak		hematite 13.1	v0	-
+fluorite	natural	C	clause	-	-	-	-	`h: natural(<row>, l: <length>)`: a natural-convection film coefficient from a `std.films` row (N14-F77)	weak		fluorite 5.1	v0	-
+fluorite	l	F	key	-	-	-	-	`l:` argument of `natural(..)`: the characteristic length of the surface (N14-F77)	weak		fluorite 5.1	v0	-

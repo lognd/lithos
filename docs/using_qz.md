@@ -1,0 +1,91 @@
+# Using qz
+
+Status: current
+
+`qz` is the compiler of quartzite, the firmware language of lithos. This page says what the
+`qz` built from this tree does today. Build it first ([Building lithos](build.md)). The language
+itself is specified in the [quartzite specification](spec/quartzite/README.md), which describes
+much more than is built.
+
+## Verbs and flags
+
+| Command | What it does |
+|---|---|
+| `qz check` | reads and checks the program; writes no file |
+| `qz build` | checks, then writes the ELF image and two companion files |
+| `qz --version` | prints the version |
+
+| Flag | Meaning |
+|---|---|
+| `--workspace <dir>` | the workspace to read, instead of the one around the current directory |
+| `--format text` or `--format json` | how diagnostics are printed; `text` is the default |
+
+Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
+`--help`. The other verbs and flags of the specification (`flash`, `test`, `--release` and the
+rest) are refused by name.
+
+## The example workspace
+
+[examples/blinky](../examples/blinky) is the smallest project that builds.
+
+| Path | Contents |
+|---|---|
+| `lithos.toml` | the workspace manifest: its members and local packages |
+| `blinky/blinky.qz` | the program |
+| `board/sensor_board.cup` | the board's source |
+| `derived/cuprite/` | the netlist `qz` reads for that board, committed to the repository |
+| `pkgs/` | the two local library packages the program uses |
+
+```sh
+cd examples/blinky
+../../target/debug/qz check
+../../target/debug/qz build
+```
+
+`qz build` writes these files under `derived/quartzite/blinky/`:
+
+| File | Contents |
+|---|---|
+| `@default.elf` | the firmware image |
+| `@default.lir` | the low-level program, as `LIR@1` text |
+| `@default.annotation.json` | the annotation file |
+
+It then lists the checks that the specification requires and this build does not run, starting
+with `not a release input`. Treat the image as unverified: it has not been checked for stack
+depth, timing or electrical rules.
+
+## Diagnostics
+
+A diagnostic is a code, a slug, a message and the place in the source:
+
+```text
+<code> <slug>: <message>
+  --> <file>:<line>:<column>
+```
+
+Codes are listed in the [code registry](spec/CODES.md).
+
+A second kind of message begins with `qz: not built:`. It means that the program uses something
+this toolchain does not implement yet. The program may be valid.
+
+## Exit status
+
+| Status | Meaning |
+|---|---|
+| 0 | no error |
+| 1 | an error in the program or the command line |
+| 3 | something this toolchain has not built, or a toolchain defect |
+| 5 | a release was asked for and refused |
+
+## What is not checked yet
+
+- The board source is not compiled: `cup` is not built, so `qz` reads the committed netlist and
+  an edit to `board/sensor_board.cup` changes nothing.
+- The build's own list of checks not run names the rest.
+
+## The subset that builds
+
+The toolchain builds what the example needs and a little around it: tasks that take an `Output`,
+`bool` state, periodic `run` lines with a written budget, a runtime block, one supervision root.
+It has no profile, so the `#![profile(..)]` line that opens the programs of
+[First programs](spec/quartzite/00_front/01_first_programs.md) is refused.

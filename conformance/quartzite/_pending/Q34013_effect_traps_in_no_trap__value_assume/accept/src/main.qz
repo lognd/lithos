@@ -1,0 +1,3 @@
+no_trap fn narrow(x: u16) -> u8 {
+    return x.to(u8, .sat);
+}

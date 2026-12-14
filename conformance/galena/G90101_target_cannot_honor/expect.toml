@@ -4,7 +4,7 @@ slug = "target_cannot_honor"
 emitter = "galena"
 stage = 9
 [[refuse]]
-at = "src/main.gln:3:30"
+at = "src/main.gln:3:38"
 message_contains = ["123.456MHz", "pll"]
 witness = {}
 [accept]

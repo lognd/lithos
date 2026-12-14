@@ -1,0 +1,64 @@
+# Fixture packages of the hematite corpus (hematite cards, CARDS.md head; HEMATITE_SPEC_part2 15.0).
+# Shape copied from conformance/fluorite/_fixtures/std_fixture/std_fixture.toml: table keys are
+# `<package>.<row>`. lithos 10.2 prints no row-file format, so this file is the fixture builder's
+# input, not a package as shipped. Values are only those the spec prints; a field the spec does not
+# print is absent, never invented. Every case that reads a material narrows the strengths it uses
+# inline (`material al: Alloy from mat.al_6061_t6_plate { .. }`), so no strength row is needed here.
+# The builder writes each package under `pkgs/<package>` of the case workspace and its lock entry
+# under every `<package>@<hash>` label a case names (CARDS.md head).
+
+[packages."shop.example.materials"]
+origin = "assumed"          # one counted waiver per row read; `use .. as mat assumed;` (N14-L366, N14-H69)
+version = "0.1"
+[packages."shop.example.process"]
+origin = "handbook"         # rows `.handbook` unless stated
+version = "0.1"
+
+# shop.example.materials: Material@1 headers (12.1). Properties not printed by the spec.
+[materials.al_6061_t6_plate]
+kind = "Alloy"
+product_form = "plate"
+[materials.steel_4140_qt_bar]
+kind = "Alloy"
+product_form = "bar"
+[materials.a36_plate]
+kind = "Alloy"
+product_form = "plate"
+[materials.a356_t6_casting]
+kind = "Alloy"
+product_form = "casting"
+[materials.gap_pad_r2]
+kind = "Elastomer"
+product_form = "sheet"
+
+# shop.example.process: capability rows (9.x capability row; CARDS.md head)
+[process.cnc_3axis]
+stock = ["plate", "bar"]
+min_wall = "0.5mm"
+min_hole = "1.0mm"
+operations = { mill = "IT10", ream = "IT7", drill = "IT10..=IT12", tap = "" }   # tap: no IT grade printed
+ream_origin = "shop_measured(cpk: 1.41, at: IT7)"
+[process.cnc_lathe]
+stock = ["bar", "plate"]
+operations = { turn = "IT7" }
+[process.laser_cut]
+stock = ["plate"]
+operations = { laser = "IT11..=IT13" }
+hole_comp = { "10mm" = "-0.25mm..=-0.10mm" }
+[process.am_fdm]
+stock = ["filament"]
+min_wall = "1.6mm"
+[process.sheet_brake]
+stock = ["plate"]
+bend_r_min = { "1.5mm" = "1.5mm" }
+[process.die_cast]
+stock = ["casting"]
+draft_min = "1deg"
+[process.tig_weld]
+stock = ["plate"]
+heat_input = true
+[process.structural]
+stock = ["plate", "bar"]
+[process.die_cut]
+stock = ["sheet"]
+operations = { die_cut = "IT12" }

@@ -228,17 +228,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -249,23 +249,23 @@ assembly t {
         datum h: Axis { perpendicular: a, pos: x = 20mm, pos: y = 15mm, d: 6mm +/- H7 ~ norm(3sigma), made_by: .ream }
         body: block(on: a, size: [40mm, 30mm, 10mm]) - cylinder(axis: h, between: [a, b]) on skeleton;    // 10mm takes dist(a)
     }
-    part g: Instrument { measures: blk.h.d, u: 0.002mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 2291", expires: "2027-10-01" }
+    part g: Instrument { measures: blk.h.d, accuracy: 0.002mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), expires: "2027-10-01" } source "cal cert 2291"
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -300,17 +300,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -325,17 +325,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -369,17 +369,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -394,17 +394,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -438,17 +438,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -472,17 +472,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -525,18 +525,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -561,18 +561,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -616,18 +616,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -653,18 +653,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -709,17 +709,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -742,17 +742,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -794,17 +794,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -819,17 +819,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -863,17 +863,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -888,17 +888,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -932,17 +932,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -957,17 +957,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1001,17 +1001,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1034,17 +1034,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1086,17 +1086,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1115,7 +1115,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack, heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
@@ -1123,17 +1123,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1152,7 +1152,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack, heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     stack s = gap(blk.a, cap.top) along z in frame.base over { blk: -20degC..=60degC, cap: -20degC..=90degC };
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
@@ -1188,17 +1188,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1214,17 +1214,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1268,17 +1268,17 @@ body_blk = { header_units = "inch", shape_tol = "0.01mm", faces = [ { id = "s1,-
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1294,17 +1294,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1348,18 +1348,18 @@ fea_lug = { applied = "[0N, 10kN, 0N]", reactions = "[0N, -10.0kN, 0N]", repro_t
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1385,18 +1385,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1450,18 +1450,18 @@ fea_lug = { applied = "[0N, 10kN, 0N]", reactions = "[0N, -10.0kN, 0N]", repro_t
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1487,18 +1487,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1552,18 +1552,18 @@ fea_lug = { applied = "[0N, 10kN, 0N]", reactions = "[0N, -10.0kN, 0N]", repro_t
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1589,18 +1589,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1654,17 +1654,17 @@ allocation_tol = { request_inputs = { "t.h.tall" = "expr@77e2" }, current_inputs
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1675,24 +1675,24 @@ assembly t {
         body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
     }
     carry tol: Allocation role value = derived feldspar.alloc.tolerances(blk_h, keep: [h.tall], minimize: cost);
-    stack blk_h = gap(blk.a, blk.b) along z in frame.base;
+    stack blk_h = gap(blk.a, blk.b) along z in frame.base over boundary.temp_op;
     check h: stack(blk_h) { require tall: blk_h.wc.hi <= 10.2mm; }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -1703,7 +1703,7 @@ assembly t {
         body: block(on: a, size: [40mm, 30mm, 10mm]) on skeleton;
     }
     carry tol: Allocation role value = derived feldspar.alloc.tolerances(blk_h, keep: [h.tall], minimize: cost);
-    stack blk_h = gap(blk.a, blk.b) along z in frame.base;
+    stack blk_h = gap(blk.a, blk.b) along z in frame.base over boundary.temp_op;
     check h: stack(blk_h) { require tall: blk_h.wc.hi <= 10.2mm; }
 }
 ```
@@ -1720,7 +1720,7 @@ slug = "factor_without_source"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:8:79"
+at = "src/t.hem:9:79"
 message_contains = ["limit_1", "factor: <n> source"]
 witness = { case = "limit_1" }
 [accept]
@@ -1729,18 +1729,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1765,18 +1765,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1801,7 +1801,7 @@ assembly t {
 
 ### H51401 fatigue_modifier_missing (hematite)
 
-Rule: A fatigue check names every modifier with its source, the notch factor included. Accept derivation: net stress `2500 / ((24.9 - 10.015) * 6.3) = 26.66MPa`, times `k_f.hi` 3.1 is `S = 82.64MPa`; `R = 0.1` gives `S_a = 37.19MPa`, `S_m = 45.45MPa`, Goodman `S_ar = 44.10MPa`; `sf_eff = 400 * 0.80 * 0.95 * 0.81 = 246.2MPa`; `N = 0.5 * (44.10 / 246.2)^(1 / b)` is `3.08e6` at `b = -0.110`; `D = 1e4 / 3.08e6 = 0.0033 <= 0.5`. (At the former 10kN the same check is refuted, `D` above `3e4`: the case this card existed to hide.)
+Rule: A fatigue check names every modifier with its source, the notch factor included. Accept derivation: net stress `2500 / ((24.9 - 10.015) * 6.3) = 26.66MPa`, times `k_f.hi` 3.1 is `S = 82.64MPa`; `R = 0.1` gives `S_a = 37.19MPa`, `S_m = 45.45MPa`, Goodman `S_ar = 44.10MPa`; `sf_eff = 400 * 0.80 * 0.95 * 0.81 = 246.2MPa`; `N = 0.5 * pow(44.10 / 246.2, 1 / b)` is `3.08e6` at `b = -0.110`; `D = 1e4 / 3.08e6 = 0.0033 <= 0.5`. (At the former 10kN the same check is refuted, `D` above `3e4`: the case this card existed to hide.)
 
 ```toml
 # case: conformance/hematite/H51401_fatigue_modifier_missing/
@@ -1820,18 +1820,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 2.5kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1862,18 +1862,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 2.5kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1915,7 +1915,7 @@ slug = "vector_without_frame"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:8:33"
+at = "src/t.hem:9:33"
 message_contains = ["limit_1", "in frame."]
 witness = { case = "limit_1", field = "f" }
 [accept]
@@ -1924,18 +1924,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N], at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -1960,18 +1960,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -2015,17 +2015,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2044,17 +2044,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2092,17 +2092,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2119,17 +2119,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2175,17 +2175,17 @@ thermal_result_cool_t = { nodes = { blk = { material_row = "shop.example.materia
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials@a3f0 as mat;
+use shop.example.materials@a3f0 as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2200,17 +2200,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials@a3f0 as mat;
+use shop.example.materials@a3f0 as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2225,7 +2225,7 @@ assembly t {
 
 ### H51701 out_of_plane_unmodelled (hematite)
 
-Rule: A lug case with an out-of-plane component names the `transverse` mode.
+Rule: A lug case with a component along the lug's face normal, or a moment at the lug, is refused with or without `transverse`; v0 has no lug bending mode (7.4, N14-H53).
 
 ```toml
 # case: conformance/hematite/H51701_out_of_plane_unmodelled/
@@ -2236,7 +2236,7 @@ emitter = "hematite"
 stage = 5
 [[refuse]]
 at = "src/t.hem:29:9"
-message_contains = ["limit_1", "lug", "+ transverse"]
+message_contains = ["limit_1", "lug", "face normal"]
 witness = { case = "limit_1", part = "lug", component = "1kN" }
 [accept]
 allow = []
@@ -2244,18 +2244,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         limit_1: load_case { f: [1kN, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -2281,18 +2281,113 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
-        limit_1: load_case { f: [1kN, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
+        limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        yield_strength: 241MPa basis .b_basis source "shop row r2 (assumed)",
+        ultimate_strength: 290MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_yield: 386MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_ultimate: 480MPa basis .b_basis source "shop row r2 (assumed)",
+        shear_yield: 139MPa basis .b_basis source derived("0.577 * yield_strength, von Mises"),
+        shear_ultimate: 186MPa basis .b_basis source "shop row r2 (assumed)" }
+    part lug: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: x = 0mm, normal: -x }
+        datum hole_a: Axis { perpendicular: a, pos: y = 0mm, pos: z = 0mm, d: 10mm +/- H7, made_by: .ream }
+        body: lug(face: a, hole: hole_a, toward: +y, w: 25mm +/- 0.1mm, t: 6.35mm +/- 0.05mm, e: 12.5mm +/- 0.1mm) on skeleton;
+    }
+    check y: static(part: lug, case: boundary.limit_1) {
+        method: net_section_tension + bearing_stress + shear_out,
+        bearing_diameter: 10.000mm..=10.015mm source "close-fit pin: bearing taken on the hole diameter (illustrative)",
+        require positive: margin >= 0.0;
+    }
+}
+```
+
+### H51702 in_plane_transverse_unmodelled (hematite)
+
+Rule: A lug case with an in-plane component across the lug axis (`F_tr != 0`) lists `transverse` in `method:` with its `transverse_efficiency` (7.4, N14-H52, N14-H53).
+
+Lug axes (7.4): `u_n` is the normal of face `a` (base `-x`), `u_a` is `toward` (base `+y`), `u_t = u_n x u_a` is base `-z`. `f: [0N, 10kN, 2kN]` gives `F_axial = 10kN`, `F_tr = 2kN`, `F_oop = 0`. Accept margin (ultimate form, `F_axial = 15kN`, `F_tr = 3kN`, `k_tr.lo = 0.60`): `R_a = 161.04 / 186 = 0.8658`, `R_tr = 3000 / (0.60 * 10.0 * 6.30 * 290) = 0.2737`, `0.8658^1.6 + 0.2737^1.6 = 0.7941 + 0.1258 = 0.9199`, margin `0.9199^-0.625 - 1 = 0.0536` (printed down, 0.05; the limit form gives 0.197).
+
+```toml
+# case: conformance/hematite/H51702_in_plane_transverse_unmodelled/
+schema = 1
+code = "H51702"
+slug = "in_plane_transverse_unmodelled"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:9"
+message_contains = ["limit_1", "lug", "+ transverse"]
+witness = { case = "limit_1", part = "lug", component = "2kN" }
+[accept]
+allow = []
+```
+
+refuse/src/t.hem:
+```hematite
+use shop.example.materials as mat assumed;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+policy { waivers: 1 }
+assembly t {
+    boundary {
+        limit_1: load_case { f: [0N, 10kN, 2kN] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
+    frame base;
+    material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
+        valid: { temp: -50degC..=100degC },
+        yield_strength: 241MPa basis .b_basis source "shop row r2 (assumed)",
+        ultimate_strength: 290MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_yield: 386MPa basis .b_basis source "shop row r2 (assumed)",
+        bearing_ultimate: 480MPa basis .b_basis source "shop row r2 (assumed)",
+        shear_yield: 139MPa basis .b_basis source derived("0.577 * yield_strength, von Mises"),
+        shear_ultimate: 186MPa basis .b_basis source "shop row r2 (assumed)" }
+    part lug: Solid {
+        material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
+        datum a: Plane in frame.base { pos: x = 0mm, normal: -x }
+        datum hole_a: Axis { perpendicular: a, pos: y = 0mm, pos: z = 0mm, d: 10mm +/- H7, made_by: .ream }
+        body: lug(face: a, hole: hole_a, toward: +y, w: 25mm +/- 0.1mm, t: 6.35mm +/- 0.05mm, e: 12.5mm +/- 0.1mm) on skeleton;
+    }
+    check y: static(part: lug, case: boundary.limit_1) {
+        method: net_section_tension + bearing_stress + shear_out,
+        bearing_diameter: 10.000mm..=10.015mm source "close-fit pin: bearing taken on the hole diameter (illustrative)",
+        require positive: margin >= 0.0;
+    }
+}
+```
+
+accept/src/t.hem:
+```hematite
+use shop.example.materials as mat assumed;
+use shop.example.process as acme;
+use std.tol.iso;
+use std.fasteners as fast;
+
+policy { waivers: 1 }
+assembly t {
+    boundary {
+        limit_1: load_case { f: [0N, 10kN, 2kN] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
+        temp_op: -20degC..=60degC source "case spec",
+        temp_ref: 20degC source "ISO 1",
+    }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -2316,7 +2411,6 @@ assembly t {
     }
 }
 ```
-
 ### H51801 datum_cycle (hematite)
 
 Rule: Datum relations form a DAG; a cycle is refused with the loop printed.
@@ -2338,17 +2432,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2365,17 +2459,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2411,17 +2505,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2436,17 +2530,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2480,17 +2574,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2509,17 +2603,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2566,17 +2660,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2594,17 +2688,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2650,17 +2744,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2676,17 +2770,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2721,17 +2815,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2754,17 +2848,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2815,17 +2909,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2843,17 +2937,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2890,17 +2984,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2917,24 +3011,24 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -2951,7 +3045,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -2977,17 +3071,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3005,24 +3099,24 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3040,7 +3134,7 @@ assembly t {
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
     mate cap_blk_2: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk];
+    stack s = gap(blk.a, cap.top) along z in frame.base through [cap_blk] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3066,17 +3160,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3092,24 +3186,24 @@ assembly t {
         datum top: Plane { parallel: bot, dist(bot): +5mm +/- 0.05mm }
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3126,7 +3220,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base;
+    stack s = gap(blk.a, cap.top) along z in frame.base over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3152,17 +3246,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3179,24 +3273,24 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a)];
+    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a)] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3213,7 +3307,7 @@ assembly t {
         body: block(on: bot, size: [40mm, 30mm, 5mm]) on skeleton;
     }
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [stack] }
-    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a), cap.top.dist(bot)];
+    stack s = gap(blk.a, cap.top) along z in frame.base chain [blk.b.dist(a), cap.top.dist(bot)] over boundary.temp_op;
     check s_chk: stack(s) { require tall: s.wc.hi <= 15.5mm; }
 }
 ```
@@ -3239,17 +3333,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3268,24 +3362,24 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3304,7 +3398,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.25mm..=0.30mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
@@ -3343,18 +3437,18 @@ facet_hdr_b = { mate_datum = "face_j" }
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:avionics.system_mech as sys;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3376,18 +3470,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:avionics.system_mech as sys;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3428,17 +3522,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3463,17 +3557,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3517,18 +3611,18 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use std.bearings as brg;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3549,18 +3643,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use std.bearings as brg;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3613,18 +3707,18 @@ facet_hdr_b = { mate_datum = "face_j" }
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:avionics.system_mech as sys;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3646,18 +3740,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:avionics.system_mech as sys;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3698,17 +3792,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3733,17 +3827,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3778,7 +3872,7 @@ slug = "conduct_footprint_exceeds_contact"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:39:29"
+at = "src/t.hem:39:30"
 message_contains = ["cap", "500[mm^2]", "400[mm^2]", "cap_blk"]
 witness = { heat_path = "h", part = "cap", source_area = "500[mm^2]", contact = "400[mm^2]" }
 [accept]
@@ -3787,17 +3881,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3825,24 +3919,24 @@ assembly t {
     mate cap_sink: Fixed { a: cap.top, b: sink.bot2, paths: [heat],
         contact: { area: 400[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = [cap_blk, conduct(cap, len: 5mm, area: 400[mm^2], source_area: 500[mm^2]), cap_sink];
+    heat_path h = cap_blk -> conduct(cap, len: 5mm, area: 400[mm^2], source_area: 500[mm^2]) -> cap_sink;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3870,7 +3964,7 @@ assembly t {
     mate cap_sink: Fixed { a: cap.top, b: sink.bot2, paths: [heat],
         contact: { area: 400[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = [cap_blk, conduct(cap, len: 5mm, area: 400[mm^2], source_area: 400[mm^2]), cap_sink];
+    heat_path h = cap_blk -> conduct(cap, len: 5mm, area: 400[mm^2], source_area: 400[mm^2]) -> cap_sink;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
@@ -3887,7 +3981,7 @@ slug = "heat_path_skips_board"
 emitter = "hematite"
 stage = 5
 [[refuse]]
-at = "src/t.hem:25:44"
+at = "src/t.hem:25:41"
 message_contains = ["h", "pad", "pcb.q1.thermal_pad.opposite", "conduct(pcb"]
 witness = { heat_path = "h", mate = "pad" }
 [accept]
@@ -3905,18 +3999,18 @@ board_mech_b1 = { thickness = "1.6mm +/- 0.16mm ~ norm(3sigma)", alpha_z = "50[p
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3929,25 +4023,25 @@ assembly t {
     mate pad: Fixed { a: pcb.q1.thermal_pad.opposite, b: blk.b, paths: [heat],
         contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.3mm..=0.5mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    heat_path h = from pcb.q1.thermal_pad [pad, conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2])] to blk.a;
+    heat_path h = pcb.q1.thermal_pad -> pad -> conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2]) -> blk.a;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -3960,7 +4054,7 @@ assembly t {
     mate pad: Fixed { a: pcb.q1.thermal_pad.opposite, b: blk.b, paths: [heat],
         contact: { area: 30[mm^2], roughness: Ra(1.6um), pressure: 0.1MPa..=0.3MPa source "gap pad ds r2",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.3mm..=0.5mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad ds r2" }
-    heat_path h = from pcb.q1.thermal_pad [conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]), pad, conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2])] to blk.a;
+    heat_path h = pcb.q1.thermal_pad -> conduct(pcb, len: pcb.thickness, area: 30[mm^2], source_area: 30[mm^2]) -> pad -> conduct(blk, len: 10mm, area: 30[mm^2], source_area: 30[mm^2]) -> blk.a;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
@@ -3986,17 +4080,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4020,17 +4114,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4074,17 +4168,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4103,24 +4197,24 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = [cap_blk, conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2])];
+    heat_path h = cap_blk -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]);
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4139,7 +4233,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = [cap_blk, conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2])] to blk.a;
+    heat_path h = cap_blk -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> blk.a;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
@@ -4165,17 +4259,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4194,24 +4288,24 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1500[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4230,7 +4324,7 @@ assembly t {
     mate cap_blk: Fixed { a: cap.bot, b: blk.b, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path h = from blk.a [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), cap_blk];
+    heat_path h = blk.a -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> cap_blk;
     carry conductances: Conductances role value { h: h.conductance() }
 }
 ```
@@ -4266,18 +4360,18 @@ board_mech_b1 = { thickness = "1.6mm +/- 0.16mm ~ norm(3sigma)", alpha_z = "50[p
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4310,18 +4404,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4383,18 +4477,18 @@ board_mech_b1 = { thickness = "1.6mm +/- 0.16mm ~ norm(3sigma)", alpha_z = "50[p
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4427,18 +4521,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4490,17 +4584,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4521,17 +4615,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4571,17 +4665,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4596,17 +4690,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4640,17 +4734,17 @@ allow = []
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4671,17 +4765,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4730,17 +4824,17 @@ body_bracket_s = { header_units = "mm", shape_tol = "0.01mm", thickness = "1.5mm
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4756,17 +4850,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4810,17 +4904,17 @@ body_housing_c = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.a356_t6_casting { condition: .t6, product_form: .casting, thickness: 2mm..=20mm,
         valid: { temp: -50degC..=100degC } }
@@ -4836,17 +4930,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.a356_t6_casting { condition: .t6, product_form: .casting, thickness: 2mm..=20mm,
         valid: { temp: -50degC..=100degC } }
@@ -4890,18 +4984,18 @@ board_mech_b1 = { thickness = "1.6mm +/- 0.16mm ~ norm(3sigma)", alpha_z = "50[p
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -4934,18 +5028,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5006,18 +5100,18 @@ board_mech_b1 = { thickness = "1.6mm +/- 0.16mm ~ norm(3sigma)", alpha_z = "50[p
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5050,18 +5144,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:b1@r1.board_mech as pcb;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5122,18 +5216,18 @@ cable_mech_harness_a = { w1 = { od = "6mm", min_bend_r = "25mm", mass_per_m = "4
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:harness_a.cable_mech as harness;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5151,18 +5245,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:harness_a.cable_mech as harness;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5208,18 +5302,18 @@ cable_mech_harness_a = { w1 = { od = "6mm", min_bend_r = "25mm", mass_per_m = "4
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:harness_a.cable_mech as harness;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5237,18 +5331,18 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 use cuprite:harness_a.cable_mech as harness;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5294,17 +5388,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5323,17 +5417,17 @@ assembly t {
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5347,7 +5441,7 @@ assembly t {
     }
     check e1: edge(blk.rim) { require r_ok: r within 0.8mm..=1.2mm; }
     check insp: inspectable(e1.r_ok) { }
-    part rad_g: Instrument { measures: blk.rim.r, u: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 1102", expires: "2027-10-01" }
+    part rad_g: Instrument { measures: blk.rim.r, accuracy: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), expires: "2027-10-01" } source "cal cert 1102"
 }
 ```
 
@@ -5381,17 +5475,17 @@ body_blk = { header_units = "mm", shape_tol = "0.01mm", faces = [ { id = "s1,-,0
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5405,23 +5499,23 @@ assembly t {
     }
     check e1: edge(blk.rim) { require r_ok: r within 0.8mm..=1.2mm; }
     check insp: inspectable(e1.r_ok) { }
-    part rad_g: Instrument { measures: blk.rim.r, u: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 1102", expires: "2026-01-01" }
+    part rad_g: Instrument { measures: blk.rim.r, accuracy: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), expires: "2026-01-01" } source "cal cert 1102"
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5435,7 +5529,7 @@ assembly t {
     }
     check e1: edge(blk.rim) { require r_ok: r within 0.8mm..=1.2mm; }
     check insp: inspectable(e1.r_ok) { }
-    part rad_g: Instrument { measures: blk.rim.r, u: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), source "cal cert 1102", expires: "2027-10-01" }
+    part rad_g: Instrument { measures: blk.rim.r, accuracy: 0.01mm, origin: .shop_measured(cpk: 1.33, n: 30, date: "2026-10-01"), expires: "2027-10-01" } source "cal cert 1102"
 }
 ```
 
@@ -5475,17 +5569,17 @@ proofs = [{ id = "fluorite:cool_t.proof.thermal_intent.part_temp.blk", proves = 
 
 refuse/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5504,25 +5598,25 @@ assembly t {
     mate blk_sink: Fixed { a: blk.a, b: sink.top, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path to_sink = from blk.b [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), blk_sink];
+    heat_path to_sink = blk.b -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> blk_sink;
     carry conductances: Conductances role value { to_sink: to_sink.conductance() }
-    part_temp blk: 0degC..=85degC proved_by fluorite:cool_t source "bracket design band r1";
+    require part_temp blk: 0degC..=85degC source "bracket design band r1" proved_by fluorite:cool_t;
 }
 ```
 
 accept/src/t.hem:
 ```hematite
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC } }
@@ -5541,9 +5635,9 @@ assembly t {
     mate blk_sink: Fixed { a: blk.a, b: sink.top, paths: [heat],
         contact: { area: 1000[mm^2], roughness: Ra(0.8um), pressure: 1MPa..=2MPa source "clamp calc r1",
                    interface: .dry(h_contact: 2000[W/(m^2*K)]..=4000[W/(m^2*K)]) } source "contact test r1" }
-    heat_path to_sink = from blk.b [conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]), blk_sink];
+    heat_path to_sink = blk.b -> conduct(blk, len: 10mm, area: 1000[mm^2], source_area: 1000[mm^2]) -> blk_sink;
     carry conductances: Conductances role value { to_sink: to_sink.conductance() }
-    part_temp blk: 0degC..=85degC proved_by fluorite:cool_t source "bracket design band r1";
+    require part_temp blk: 0degC..=85degC source "bracket design band r1" proved_by fluorite:cool_t;
 }
 ```
 ### H52501 characteristics_uncited (hematite)
@@ -5604,7 +5698,7 @@ Each report case is the directory `conformance/hematite/reports/<name>/` with `s
 
 | name | source | expected rows |
 |---|---|---|
-| `walkway_splice` | specification section 15.3, both versions | first version `walkway.box4_conn.positive proved [assumed: authored] method: bearing_stress margin 0.11`; second version the refuted row and path of section 15.3 |
+| `walkway_splice` | specification section 15.3, both versions | first version `walkway.box4_conn.positive proved grade=assumed [authored] method: bearing_stress margin 0.11`; second version the refuted row and path of section 15.3 |
 | `washer_engagement` | specification section 15.1 with `fasteners: fast.iso4762.m3x6` (no washer), then with the washer | engagement `4.00mm..=4.80mm` without the washer, `3.45mm..=4.35mm` with it (difference `0.45mm..=0.55mm`); `slot_gap` contributors identical in both |
 | `pin_wear` | specification section 15.1 with `wear: drift(0mm..=0.012mm over boundary.life)` on `pin.shank` and `life: 0cycles..=2_000_000cycles source "service plan r1"` | `sensor_mount.pin_fit.not_sloppy refuted c_max 0.0635mm at life=2_000_000cycles, temp_op=85degC` |
 | `section_15_examples` | specification sections 15.1-15.6 | the expected reports of section 15 verbatim |

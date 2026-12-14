@@ -1,0 +1,898 @@
+//! Stage 9: the binary verifier (29.5.3). Takes the image, its annotation and the `mc` table; no
+//! `Obj` and no backend id (AN1).
+//!
+//! What is read from the annotation and what is re-derived (AN5). Trusted: row boundaries, `bound`
+//! values, `calls` target sets (a set of more than one, or any set at an indirect call), the function
+//! list (named through `rows @<fn>`). Re-derived from the image bytes: every
+//! instruction (decoded with the table, never taken from a row), every branch target, the
+//! control-flow graph and its loops (AN6, `bound` rows are compared against it, never used to build
+//! it), and each frame (AN4, `frame_bytes` is compared, never used). Whatever cannot be verified is
+//! a defect: an unknown row, a word outside an executable segment, a stack-pointer write of unknown
+//! value, a veneer row (no veneer shape exists in slice 1, 29.5.7).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use quartzite_lir::Symbol;
+use quartzite_mc::{Decoded, McInstr, McTable, decode};
+use quartzite_obj::{AnnBlock, AnnFn, AnnRowKind, Annotation, BlockEnd, Provenance};
+use regolith_hash::sha256;
+
+/// The causes of an AN3 refusal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An3 {
+    /// An undecodable word.
+    Undecodable,
+    /// A branch that leaves a row other than at its end.
+    BranchLeavesRow,
+    /// A direct branch target that is no `block` start, no `veneer` start and no `calls` target.
+    TargetNotAStart,
+    /// A row whose last instruction does not match its `end`.
+    EndMismatch,
+    /// An indirect branch OB4 does not admit.
+    IndirectBranch,
+    /// A PC-relative load outside a `pool` row of the same function.
+    PoolLoadOutsidePool,
+    /// A branch into a `pool` or `pad` row.
+    BranchIntoPoolOrPad,
+}
+
+/// The causes of an AN6 refusal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An6 {
+    /// A loop whose header has no `bound` row.
+    LoopWithoutBound,
+    /// An irreducible graph.
+    Irreducible,
+    /// A `bound` on a block that heads no loop.
+    BoundOnNonLoop,
+}
+
+/// The causes of an AN7 refusal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum An7 {
+    /// sha256 of the image bytes is not `Annotation.image`.
+    HashMismatch,
+    /// The bytes are not an ELF image of the form 29.5.7 gives.
+    NotElf,
+}
+
+/// One compiler defect stage 9 finds.
+#[allow(clippy::upper_case_acronyms)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VerifyDefect {
+    /// An executable byte in no `blocks` row and no foreign extent (`Q94421 image_object_unprovenanced`).
+    AN2 {
+        /// The byte.
+        addr: u64,
+    },
+    /// A decode or control-flow defect.
+    AN3 {
+        /// Where.
+        addr: u64,
+        /// Why.
+        why: An3,
+    },
+    /// The frame read from the image differs from `frame_bytes`.
+    AN4 {
+        /// The function.
+        func: Symbol,
+        /// The frame read.
+        read: u32,
+        /// The frame stated.
+        stated: u32,
+    },
+    /// A loop-shape defect.
+    AN6 {
+        /// The function.
+        func: Symbol,
+        /// Why.
+        why: An6,
+    },
+    /// The image is not the one the annotation names, or cannot be read; the only defect of its
+    /// run (no other rule is evaluated).
+    AN7 {
+        /// Why.
+        why: An7,
+    },
+}
+
+/// A verified image and what was trusted (AN5): what a grade line must name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VerifiedImage {
+    /// The trusted rows.
+    pub trusted_rows: Vec<Symbol>,
+}
+
+// ---------------------------------------------------------------------------------------------
+// The image form (29.5.7, AN7).
+
+const PT_LOAD: u32 = 1;
+const PF_X: u32 = 1;
+const ET_EXEC: u16 = 2;
+
+/// One loadable segment with file bytes.
+#[derive(Debug, Clone, Copy)]
+struct Seg {
+    va: u64,
+    off: usize,
+    len: u64,
+    exec: bool,
+}
+
+/// The parsed image: its bytes and loadable segments.
+struct Image<'a> {
+    bytes: &'a [u8],
+    segs: Vec<Seg>,
+}
+
+impl Image<'_> {
+    /// The byte at `addr` of an executable segment.
+    fn exec_byte(&self, addr: u64) -> Option<u8> {
+        let s = self
+            .segs
+            .iter()
+            .find(|s| s.exec && addr >= s.va && addr - s.va < s.len)?;
+        let o = s.off.checked_add(usize::try_from(addr - s.va).ok()?)?;
+        self.bytes.get(o).copied()
+    }
+
+    fn exec_u16(&self, addr: u64) -> Option<u16> {
+        Some(u16::from_le_bytes([
+            self.exec_byte(addr)?,
+            self.exec_byte(addr.checked_add(1)?)?,
+        ]))
+    }
+}
+
+fn rd16(b: &[u8], o: usize) -> Option<u16> {
+    Some(u16::from_le_bytes(
+        b.get(o..o.checked_add(2)?)?.try_into().ok()?,
+    ))
+}
+
+fn rd32(b: &[u8], o: usize) -> Option<u32> {
+    Some(u32::from_le_bytes(
+        b.get(o..o.checked_add(4)?)?.try_into().ok()?,
+    ))
+}
+
+/// The ELF machine of a table's architecture; `None` for a table stage 9 has no image form for.
+fn machine_of(table: &McTable) -> Option<u16> {
+    match table.name().as_str() {
+        "thumb" => Some(40), // EM_ARM
+        "avr" => Some(83),   // EM_AVR
+        _ => None,
+    }
+}
+
+/// Every table the header declares must lie inside the file; segments must not overlap.
+fn parse_elf<'a>(elf: &'a [u8], table: &McTable) -> Option<Image<'a>> {
+    if elf.len() < 52 || elf[..4] != [0x7f, b'E', b'L', b'F'] {
+        return None;
+    }
+    // ELFCLASS32, ELFDATA2LSB, EV_CURRENT.
+    if elf[4] != 1 || elf[5] != 1 || elf[6] != 1 {
+        return None;
+    }
+    if rd16(elf, 0x10)? != ET_EXEC || rd16(elf, 0x12)? != machine_of(table)? {
+        return None;
+    }
+    let len = elf.len() as u64;
+    let in_file = |off: u64, size: u64| off.checked_add(size).is_some_and(|e| e <= len);
+
+    let phoff = u64::from(rd32(elf, 0x1c)?);
+    let shoff = u64::from(rd32(elf, 0x20)?);
+    let phentsize = u64::from(rd16(elf, 0x2a)?);
+    let phnum = u64::from(rd16(elf, 0x2c)?);
+    let shentsize = u64::from(rd16(elf, 0x2e)?);
+    let shnum = u64::from(rd16(elf, 0x30)?);
+    if phnum == 0 || phentsize < 32 || !in_file(phoff, phentsize * phnum) {
+        return None;
+    }
+    if shnum > 0 && (shentsize < 40 || !in_file(shoff, shentsize * shnum)) {
+        return None;
+    }
+
+    let mut segs = Vec::new();
+    for i in 0..phnum {
+        let p = usize::try_from(phoff + i * phentsize).ok()?;
+        if rd32(elf, p)? != PT_LOAD {
+            continue;
+        }
+        let off = u64::from(rd32(elf, p + 4)?);
+        let va = u64::from(rd32(elf, p + 8)?);
+        let filesz = u64::from(rd32(elf, p + 16)?);
+        let memsz = u64::from(rd32(elf, p + 20)?);
+        let flags = rd32(elf, p + 24)?;
+        if memsz < filesz || !in_file(off, filesz) || va.checked_add(memsz)? > 1 << 32 {
+            return None;
+        }
+        if filesz > 0 {
+            segs.push(Seg {
+                va,
+                off: usize::try_from(off).ok()?,
+                len: filesz,
+                exec: flags & PF_X != 0,
+            });
+        }
+    }
+    if segs.is_empty() {
+        return None;
+    }
+    // Each placed byte lies in exactly one segment.
+    let mut by_addr: Vec<Seg> = segs.clone();
+    by_addr.sort_by_key(|s| s.va);
+    if by_addr.windows(2).any(|w| w[0].va + w[0].len > w[1].va) {
+        return None;
+    }
+    Some(Image { bytes: elf, segs })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Decoding a row.
+
+/// What an instruction does to control flow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Flow {
+    /// No control flow (a call returns here too).
+    Plain,
+    /// A direct branch (`b`, `b_cond`).
+    Branch { target: u64, cond: bool },
+    /// A call: `bl` with its target, `blx_r` with none.
+    Call { target: Option<u64> },
+    /// A return shape (`bx lr`, `pop` with `pc`).
+    Ret,
+    /// `udf`.
+    Trap { imm: i64 },
+    /// Any other write of `pc`.
+    Indirect,
+    /// A PC-relative load of the word at `at`.
+    PoolLoad { at: u64 },
+}
+
+/// What an instruction does to the stack pointer (depth grows downward from entry).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Sp {
+    Delta(i64),
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Ins {
+    addr: u64,
+    flow: Flow,
+    sp: Sp,
+}
+
+/// Rows of the Thumb table of slice 1 that neither branch nor touch the stack pointer.
+const PLAIN_ROWS: [&str; 24] = [
+    "movs_i8", "adds_i8", "subs_i8", "adds_r", "subs_r", "cmp_i8", "cmp_r", "ands", "orrs", "eors",
+    "mvns", "lsls_i5", "lsrs_i5", "asrs_i5", "ldr_i5", "str_i5", "ldrb_i5", "strb_i5", "ldr_sp",
+    "str_sp", "wfi", "cpsid_i", "cpsie_i", "nop",
+];
+
+/// Target of a branch field: the address plus 4 plus twice the field (29.5.7).
+fn rel(addr: u64, field: i64) -> Option<u64> {
+    addr.checked_add(4)?
+        .checked_add_signed(field.checked_mul(2)?)
+}
+
+fn words_bytes(n: i64, extra: i64) -> i64 {
+    4 * (i64::from(u8::try_from(n).map_or(0, u8::count_ones)) + extra)
+}
+
+/// The meaning of a decoded instruction; `None` for a row stage 9 cannot reason about.
+fn classify(addr: u64, i: &McInstr) -> Option<(Flow, Sp)> {
+    let op = |n: &str| i.operands.get(&Symbol::new(n)).copied();
+    let none = Sp::Delta(0);
+    Some(match i.row.as_str() {
+        "b" => (
+            Flow::Branch {
+                target: rel(addr, op("imm11")?)?,
+                cond: false,
+            },
+            none,
+        ),
+        "b_cond" => (
+            Flow::Branch {
+                target: rel(addr, op("imm8")?)?,
+                cond: true,
+            },
+            none,
+        ),
+        "bl" => (
+            Flow::Call {
+                target: Some(rel(addr, op("imm24")?)?),
+            },
+            none,
+        ),
+        "blx_r" => {
+            op("rm")?;
+            (Flow::Call { target: None }, none)
+        }
+        "bx" => (
+            if op("rm")? == 14 {
+                Flow::Ret
+            } else {
+                Flow::Indirect
+            },
+            none,
+        ),
+        "push" => (Flow::Plain, Sp::Delta(words_bytes(op("regs")?, op("lr")?))),
+        "pop" => {
+            let pc = op("pc")?;
+            let d = Sp::Delta(-words_bytes(op("regs")?, pc));
+            (if pc == 1 { Flow::Ret } else { Flow::Plain }, d)
+        }
+        "sub_sp_i7" => (Flow::Plain, Sp::Delta(4 * op("imm7")?)),
+        "add_sp_i7" => (Flow::Plain, Sp::Delta(-4 * op("imm7")?)),
+        "mov_r" => match op("rd")? {
+            15 => (Flow::Indirect, none),
+            13 => (Flow::Plain, Sp::Unknown),
+            _ => (Flow::Plain, none),
+        },
+        "udf" => (Flow::Trap { imm: op("imm8")? }, none),
+        "ldr_pc" => {
+            let base = addr.checked_add(4)? & !3;
+            let at = base.checked_add(u64::try_from(op("imm8")?.checked_mul(4)?).ok()?)?;
+            (Flow::PoolLoad { at }, none)
+        }
+        r if PLAIN_ROWS.contains(&r) => (Flow::Plain, none),
+        _ => return None,
+    })
+}
+
+/// One decode position of a row: an instruction, or an undecodable word.
+#[derive(Debug, Clone, Copy)]
+enum Slot {
+    Ok(Ins),
+    Bad(u64),
+}
+
+fn slot_addr(s: &Slot) -> u64 {
+    match s {
+        Slot::Ok(i) => i.addr,
+        Slot::Bad(a) => *a,
+    }
+}
+
+/// Decode one row with the table, within the row's bytes only.
+fn decode_row(img: &Image<'_>, table: &McTable, row: &AnnBlock) -> Vec<Slot> {
+    if row.size == 0 || !row.size.is_multiple_of(2) || !row.addr.is_multiple_of(2) {
+        return vec![Slot::Bad(row.addr)];
+    }
+    let mut words = Vec::new();
+    let mut a = row.addr;
+    let end = row.addr.saturating_add(row.size);
+    while a < end {
+        match img.exec_u16(a) {
+            Some(w) => words.push(w),
+            None => break,
+        }
+        a += 2;
+    }
+    let mut out = Vec::new();
+    let mut k = 0;
+    while k < words.len() {
+        let addr = row.addr + 2 * k as u64;
+        match decode(table, &words[k..]) {
+            Decoded::Row { instr, words: n } => {
+                let n = usize::from(n);
+                match classify(addr, &instr) {
+                    Some((flow, sp)) if n >= 1 && k + n <= words.len() => {
+                        out.push(Slot::Ok(Ins { addr, flow, sp }));
+                        k += n;
+                    }
+                    _ => {
+                        out.push(Slot::Bad(addr));
+                        k += n.max(1);
+                    }
+                }
+            }
+            Decoded::Undefined => {
+                out.push(Slot::Bad(addr));
+                k += 1;
+            }
+        }
+    }
+    if a < end {
+        // A word outside every executable segment: nothing to decode there.
+        out.push(Slot::Bad(a));
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lookups over the annotation.
+
+struct Rows<'a> {
+    ann: &'a Annotation,
+    fn_by_name: BTreeMap<&'a Symbol, &'a AnnFn>,
+}
+
+impl<'a> Rows<'a> {
+    fn new(ann: &'a Annotation) -> Self {
+        let fn_by_name = ann.functions.iter().map(|f| (&f.symbol, f)).collect();
+        Rows { ann, fn_by_name }
+    }
+
+    fn block_start(&self, func: &Symbol, addr: u64) -> bool {
+        self.ann
+            .blocks
+            .iter()
+            .any(|r| r.kind == AnnRowKind::Block && &r.func == func && r.addr == addr)
+    }
+
+    fn in_pool_or_pad(&self, addr: u64) -> bool {
+        self.ann.blocks.iter().any(|r| {
+            matches!(r.kind, AnnRowKind::Pool | AnnRowKind::Pad)
+                && addr >= r.addr
+                && addr - r.addr < r.size
+        })
+    }
+
+    fn in_pool_of(&self, func: &Symbol, at: u64) -> bool {
+        self.ann.blocks.iter().any(|r| {
+            r.kind == AnnRowKind::Pool
+                && &r.func == func
+                && at >= r.addr
+                && at.checked_add(4).is_some_and(|e| e <= r.addr + r.size)
+        })
+    }
+
+    /// A `bl` target is the address of a function its `calls` row names.
+    fn call_ok(&self, at: u64, target: u64) -> bool {
+        self.ann.calls.iter().filter(|c| c.addr == at).any(|c| {
+            c.targets
+                .iter()
+                .any(|t| self.fn_by_name.get(t).is_some_and(|f| f.addr == target))
+        })
+    }
+
+    fn has_calls_row(&self, at: u64) -> bool {
+        self.ann.calls.iter().any(|c| c.addr == at)
+    }
+}
+
+/// The successors of a row, read from its decoded last instruction.
+fn successors(row: &AnnBlock, ins: &[Ins]) -> Vec<u64> {
+    let next = row.addr + row.size;
+    match ins.last().map(|i| i.flow) {
+        Some(Flow::Branch {
+            target,
+            cond: false,
+        }) => vec![target],
+        Some(Flow::Branch { target, cond: true }) => vec![target, next],
+        Some(Flow::Ret | Flow::Trap { .. } | Flow::Indirect) | None => vec![],
+        Some(Flow::Plain | Flow::Call { .. } | Flow::PoolLoad { .. }) => vec![next],
+    }
+}
+
+/// The AN3 defect of one instruction, if any.
+fn an3_of(rows: &Rows<'_>, row: &AnnBlock, i: &Ins, is_last: bool) -> Option<An3> {
+    let func = &row.func;
+    let why = match i.flow {
+        Flow::Branch { target, .. } => {
+            if rows.in_pool_or_pad(target) {
+                Some(An3::BranchIntoPoolOrPad)
+            } else if !rows.block_start(func, target) {
+                Some(An3::TargetNotAStart)
+            } else if !is_last {
+                Some(An3::BranchLeavesRow)
+            } else {
+                None
+            }
+        }
+        Flow::Call {
+            target: Some(target),
+        } => {
+            if rows.in_pool_or_pad(target) {
+                Some(An3::BranchIntoPoolOrPad)
+            } else if !rows.call_ok(i.addr, target) {
+                Some(An3::TargetNotAStart)
+            } else {
+                None
+            }
+        }
+        Flow::Call { target: None } => (!rows.has_calls_row(i.addr)).then_some(An3::IndirectBranch),
+        Flow::Indirect => Some(An3::IndirectBranch),
+        Flow::Ret | Flow::Trap { .. } => (!is_last).then_some(An3::BranchLeavesRow),
+        Flow::PoolLoad { at } => (!rows.in_pool_of(func, at)).then_some(An3::PoolLoadOutsidePool),
+        Flow::Plain => None,
+    };
+    if why.is_some() || !is_last {
+        return why;
+    }
+    // The last instruction against the row's `end`.
+    let next_is_block = rows.block_start(func, row.addr + row.size);
+    let ok = match (row.end, i.flow) {
+        (Some(BlockEnd::Fall), Flow::Plain | Flow::Call { .. } | Flow::PoolLoad { .. })
+        | (Some(BlockEnd::Branch), Flow::Branch { cond: true, .. }) => next_is_block,
+        (Some(BlockEnd::Branch), Flow::Branch { cond: false, .. })
+        | (Some(BlockEnd::Ret), Flow::Ret) => true,
+        (Some(BlockEnd::Trap), Flow::Trap { imm }) => imm == 0,
+        _ => false,
+    };
+    (!ok).then_some(An3::EndMismatch)
+}
+
+// ---------------------------------------------------------------------------------------------
+// AN2.
+
+/// Maximal runs of executable bytes in no row and no foreign extent: their first bytes and ends.
+fn unprovenanced(img: &Image<'_>, rows: &Rows<'_>) -> Vec<(u64, u64)> {
+    let ann = rows.ann;
+    let mut cov: Vec<(u64, u64)> = ann
+        .blocks
+        .iter()
+        .filter(|r| rows.fn_by_name.contains_key(&r.func))
+        .map(|r| (r.addr, r.addr.saturating_add(r.size)))
+        .chain(
+            ann.functions
+                .iter()
+                .filter(|f| matches!(f.provenance, Provenance::Foreign { .. }))
+                .map(|f| (f.addr, f.addr.saturating_add(f.size))),
+        )
+        .filter(|(lo, hi)| lo < hi)
+        .collect();
+    cov.sort_unstable();
+    let mut segs: Vec<Seg> = img.segs.iter().filter(|s| s.exec).copied().collect();
+    segs.sort_by_key(|s| s.va);
+    let mut runs = Vec::new();
+    for s in segs {
+        let end = s.va + s.len;
+        let mut cur = s.va;
+        for &(lo, hi) in &cov {
+            if hi <= cur {
+                continue;
+            }
+            if lo >= end {
+                break;
+            }
+            if lo > cur {
+                runs.push((cur, lo));
+            }
+            cur = cur.max(hi);
+            if cur >= end {
+                break;
+            }
+        }
+        if cur < end {
+            runs.push((cur, end));
+        }
+    }
+    runs
+}
+
+// ---------------------------------------------------------------------------------------------
+// AN4 and AN6 over one function's graph.
+
+/// The deepest stack-pointer excursion over every path from entry; `u32::MAX` where depths at a
+/// join disagree or the depth cannot be read.
+fn frame_read(entry: u64, graph: &BTreeMap<u64, (Vec<Ins>, Vec<u64>)>) -> u32 {
+    let mut at: BTreeMap<u64, i64> = BTreeMap::new();
+    at.insert(entry, 0);
+    let mut todo = vec![entry];
+    let mut deepest = 0i64;
+    while let Some(n) = todo.pop() {
+        let Some((ins, succ)) = graph.get(&n) else {
+            return u32::MAX;
+        };
+        let mut d = at[&n];
+        for i in ins {
+            match i.sp {
+                Sp::Unknown => return u32::MAX,
+                Sp::Delta(x) => d += x,
+            }
+            if d < 0 {
+                return u32::MAX;
+            }
+            deepest = deepest.max(d);
+        }
+        for &s in succ {
+            match at.get(&s) {
+                Some(&e) if e != d => return u32::MAX,
+                Some(_) => {}
+                None => {
+                    at.insert(s, d);
+                    todo.push(s);
+                }
+            }
+        }
+    }
+    u32::try_from(deepest).unwrap_or(u32::MAX)
+}
+
+/// Loop headers found from the graph alone, and whether it is irreducible.
+fn loops(entry: u64, graph: &BTreeMap<u64, (Vec<Ins>, Vec<u64>)>) -> (BTreeSet<u64>, bool) {
+    // Reachable nodes.
+    let mut reach = BTreeSet::new();
+    let mut todo = vec![entry];
+    while let Some(n) = todo.pop() {
+        if graph.contains_key(&n) && reach.insert(n) {
+            todo.extend(graph[&n].1.iter().copied());
+        }
+    }
+    let mut preds: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+    for &n in &reach {
+        for &s in &graph[&n].1 {
+            if reach.contains(&s) {
+                preds.entry(s).or_default().push(n);
+            }
+        }
+    }
+    // Dominators, iterated to the fixed point.
+    let mut dom: BTreeMap<u64, BTreeSet<u64>> = reach
+        .iter()
+        .map(|&n| {
+            let set = if n == entry {
+                BTreeSet::from([n])
+            } else {
+                reach.clone()
+            };
+            (n, set)
+        })
+        .collect();
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for &n in &reach {
+            if n == entry {
+                continue;
+            }
+            let mut new: Option<BTreeSet<u64>> = None;
+            for p in preds.get(&n).into_iter().flatten() {
+                new = Some(match new {
+                    None => dom[p].clone(),
+                    Some(s) => s.intersection(&dom[p]).copied().collect(),
+                });
+            }
+            let mut new = new.unwrap_or_default();
+            new.insert(n);
+            if new != dom[&n] {
+                dom.insert(n, new);
+                changed = true;
+            }
+        }
+    }
+    // Back edges: u -> h with h dominating u. The rest must be acyclic.
+    let mut headers = BTreeSet::new();
+    let mut fwd: BTreeMap<u64, Vec<u64>> = BTreeMap::new();
+    for &u in &reach {
+        for &h in &graph[&u].1 {
+            if !reach.contains(&h) {
+                continue;
+            }
+            if dom[&u].contains(&h) {
+                headers.insert(h);
+            } else {
+                fwd.entry(u).or_default().push(h);
+            }
+        }
+    }
+    (headers, has_cycle(&reach, &fwd))
+}
+
+fn has_cycle(nodes: &BTreeSet<u64>, g: &BTreeMap<u64, Vec<u64>>) -> bool {
+    // Kahn: a cycle leaves nodes with in-degree > 0.
+    let mut indeg: BTreeMap<u64, usize> = nodes.iter().map(|&n| (n, 0)).collect();
+    for ss in g.values() {
+        for s in ss {
+            *indeg.entry(*s).or_default() += 1;
+        }
+    }
+    let mut ready: Vec<u64> = indeg
+        .iter()
+        .filter(|&(_, &d)| d == 0)
+        .map(|(&n, _)| n)
+        .collect();
+    let mut seen = 0;
+    while let Some(n) = ready.pop() {
+        seen += 1;
+        for s in g.get(&n).into_iter().flatten() {
+            let d = indeg.get_mut(s).expect("node");
+            *d -= 1;
+            if *d == 0 {
+                ready.push(*s);
+            }
+        }
+    }
+    seen != indeg.len()
+}
+
+// ---------------------------------------------------------------------------------------------
+// AN5.
+
+/// `indirect`: the addresses of the decoded indirect calls (`blx_r`); a `calls` row there is trusted
+/// whatever its size, since the image names no target (decision N14-Q240).
+fn trusted_rows(ann: &Annotation, indirect: &BTreeSet<u64>) -> Vec<Symbol> {
+    let mut fns: Vec<&AnnFn> = ann
+        .functions
+        .iter()
+        .filter(|f| f.provenance == Provenance::FirstParty)
+        .collect();
+    fns.sort_by_key(|f| f.addr);
+    let mut out: Vec<Symbol> = fns
+        .iter()
+        .map(|f| Symbol::new(format!("rows @{}", f.symbol)))
+        .collect();
+    let mut bounds: Vec<&AnnBlock> = ann.blocks.iter().filter(|r| r.bound.is_some()).collect();
+    bounds.sort_by_key(|r| r.addr);
+    out.extend(
+        bounds
+            .iter()
+            .map(|r| Symbol::new(format!("bound @{} {:#010x}", r.func, r.addr))),
+    );
+    let mut sets: Vec<u64> = ann
+        .calls
+        .iter()
+        .filter(|c| c.targets.len() > 1 || indirect.contains(&c.addr))
+        .map(|c| c.addr)
+        .collect();
+    sets.sort_unstable();
+    sets.dedup();
+    out.extend(sets.iter().map(|a| Symbol::new(format!("calls {a:#010x}"))));
+    out
+}
+
+/// AN4 and AN6 of one first-party function whose rows all decoded clean.
+fn graph_defects(
+    ann: &Annotation,
+    f: &AnnFn,
+    decoded: &BTreeMap<(&Symbol, u64), Vec<Ins>>,
+) -> (Option<VerifyDefect>, Vec<VerifyDefect>) {
+    let graph: BTreeMap<u64, (Vec<Ins>, Vec<u64>)> = ann
+        .blocks
+        .iter()
+        .filter(|r| r.kind == AnnRowKind::Block && r.func == f.symbol)
+        .map(|r| {
+            let ins = decoded.get(&(&r.func, r.addr)).cloned().unwrap_or_default();
+            let succ = successors(r, &ins);
+            (r.addr, (ins, succ))
+        })
+        .collect();
+    let read = frame_read(f.addr, &graph);
+    let an4 = (u64::from(read) != f.frame_bytes).then(|| VerifyDefect::AN4 {
+        func: f.symbol.clone(),
+        read,
+        stated: u32::try_from(f.frame_bytes).unwrap_or(u32::MAX),
+    });
+    let (headers, irreducible) = loops(f.addr, &graph);
+    let header_unbound = headers.iter().any(|h| {
+        !ann.blocks.iter().any(|r| {
+            r.kind == AnnRowKind::Block && r.func == f.symbol && r.addr == *h && r.bound.is_some()
+        })
+    });
+    let stray_bound = ann.blocks.iter().any(|r| {
+        r.func == f.symbol
+            && r.bound.is_some()
+            && !(r.kind == AnnRowKind::Block && headers.contains(&r.addr))
+    });
+    let an6 = [
+        (header_unbound, An6::LoopWithoutBound),
+        (irreducible, An6::Irreducible),
+        (stray_bound, An6::BoundOnNonLoop),
+    ]
+    .into_iter()
+    .filter(|(hit, _)| *hit)
+    .map(|(_, why)| VerifyDefect::AN6 {
+        func: f.symbol.clone(),
+        why,
+    })
+    .collect();
+    (an4, an6)
+}
+
+// ---------------------------------------------------------------------------------------------
+
+/// Stage 9 (AN2 to AN7).
+///
+/// # Errors
+/// Every [`VerifyDefect`] found, in the order of 29.5.3 (AN2, AN3 by address, AN4, AN6 by function
+/// address); or the one AN7 defect.
+pub fn verify_image(
+    elf: &[u8],
+    ann: &Annotation,
+    table: &McTable,
+) -> Result<VerifiedImage, Vec<VerifyDefect>> {
+    // AN7 first; nothing else runs after it fails.
+    if sha256(elf) != ann.image {
+        return Err(vec![VerifyDefect::AN7 {
+            why: An7::HashMismatch,
+        }]);
+    }
+    let Some(img) = parse_elf(elf, table) else {
+        return Err(vec![VerifyDefect::AN7 { why: An7::NotElf }]);
+    };
+    let rows = Rows::new(ann);
+    let mut bad_fns: BTreeSet<&Symbol> = BTreeSet::new();
+
+    // AN2.
+    let runs = unprovenanced(&img, &rows);
+    for &(lo, hi) in &runs {
+        for f in &ann.functions {
+            if f.addr < hi && lo < f.addr.saturating_add(f.size) {
+                bad_fns.insert(&f.symbol);
+            }
+        }
+    }
+
+    // AN3: decode every `block` and `veneer` row.
+    let mut an3: BTreeMap<u64, An3> = BTreeMap::new();
+    let mut decoded: BTreeMap<(&Symbol, u64), Vec<Ins>> = BTreeMap::new();
+    for row in &ann.blocks {
+        match row.kind {
+            AnnRowKind::Pool | AnnRowKind::Pad => continue,
+            // No veneer shape exists in slice 1 (LK5 waits for stage S3): nothing to verify it by.
+            AnnRowKind::Veneer => {
+                an3.entry(row.addr).or_insert(An3::Undecodable);
+                bad_fns.insert(&row.func);
+                continue;
+            }
+            AnnRowKind::Block => {}
+        }
+        let slots = decode_row(&img, table, row);
+        let n = slots.len();
+        let mut ins = Vec::new();
+        for (j, s) in slots.iter().enumerate() {
+            let why = match s {
+                Slot::Bad(_) => Some(An3::Undecodable),
+                Slot::Ok(i) => {
+                    ins.push(*i);
+                    an3_of(&rows, row, i, j + 1 == n)
+                }
+            };
+            if let Some(why) = why {
+                an3.entry(slot_addr(s)).or_insert(why);
+                bad_fns.insert(&row.func);
+            }
+        }
+        decoded.insert((&row.func, row.addr), ins);
+    }
+    // A first-party function is entered at a block start of its own.
+    for f in &ann.functions {
+        if f.provenance == Provenance::FirstParty && !rows.block_start(&f.symbol, f.addr) {
+            an3.entry(f.addr).or_insert(An3::TargetNotAStart);
+            bad_fns.insert(&f.symbol);
+        }
+    }
+
+    // AN4 and AN6, for a first-party function with no AN2 or AN3 defect.
+    let mut fns: Vec<&AnnFn> = ann
+        .functions
+        .iter()
+        .filter(|f| f.provenance == Provenance::FirstParty && !bad_fns.contains(&f.symbol))
+        .collect();
+    fns.sort_by_key(|f| f.addr);
+    let mut an4 = Vec::new();
+    let mut an6 = Vec::new();
+    for f in fns {
+        let (frame, shape) = graph_defects(ann, f, &decoded);
+        an4.extend(frame);
+        an6.extend(shape);
+    }
+
+    let mut out: Vec<VerifyDefect> = runs
+        .iter()
+        .map(|&(addr, _)| VerifyDefect::AN2 { addr })
+        .collect();
+    out.extend(
+        an3.into_iter()
+            .map(|(addr, why)| VerifyDefect::AN3 { addr, why }),
+    );
+    out.extend(an4);
+    out.extend(an6);
+    if out.is_empty() {
+        let indirect: BTreeSet<u64> = decoded
+            .values()
+            .flatten()
+            .filter(|i| i.flow == (Flow::Call { target: None }))
+            .map(|i| i.addr)
+            .collect();
+        Ok(VerifiedImage {
+            trusted_rows: trusted_rows(ann, &indirect),
+        })
+    } else {
+        Err(out)
+    }
+}

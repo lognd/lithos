@@ -5,7 +5,7 @@ slug = "supply_event_unsourced"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:5"
+at = "src/board.cup:12:5"
 message_contains = ["vin", "source"]
 witness = { port = "vin" }
 [accept]

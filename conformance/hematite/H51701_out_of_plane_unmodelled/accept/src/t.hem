@@ -1,15 +1,15 @@
-use shop.example.materials as mat;
+use shop.example.materials as mat assumed;
 use shop.example.process as acme;
 use std.tol.iso;
 use std.fasteners as fast;
 
+policy { waivers: 1 }
 assembly t {
     boundary {
-        limit_1: load_case { f: [1kN, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
+        limit_1: load_case { f: [0N, 10kN, 0N] in frame.base, at: lug.hole_a, factor: 1.5 source "FAR 25.303" } source "case load",
         temp_op: -20degC..=60degC source "case spec",
         temp_ref: 20degC source "ISO 1",
     }
-    policy { waivers: 1 }
     frame base;
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
@@ -26,9 +26,8 @@ assembly t {
         body: lug(face: a, hole: hole_a, toward: +y, w: 25mm +/- 0.1mm, t: 6.35mm +/- 0.05mm, e: 12.5mm +/- 0.1mm) on skeleton;
     }
     check y: static(part: lug, case: boundary.limit_1) {
-        method: net_section_tension + bearing_stress + shear_out + transverse,
+        method: net_section_tension + bearing_stress + shear_out,
         bearing_diameter: 10.000mm..=10.015mm source "close-fit pin: bearing taken on the hole diameter (illustrative)",
-        transverse_efficiency: 0.60..=0.70 source "lug method chart, shop licensed copy",
         require positive: margin >= 0.0;
     }
 }

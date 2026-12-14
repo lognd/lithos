@@ -1,5 +1,4 @@
 carry interface: Interface role value {
-    osc: in bool io_standard lvcmos33 role clock source "100MHz oscillator, 50ppm",
-    sda: inout bool io_standard lvcmos33,                // inout fields are v1
-    source "i2c_probe ICD r1",
-}
+    osc: in bool { io_standard: .lvcmos33, role: .clock } source "100MHz oscillator, 50ppm",
+    sda: inout bool { io_standard: .lvcmos33 },                // inout fields are v1
+} source "i2c_probe ICD r1";

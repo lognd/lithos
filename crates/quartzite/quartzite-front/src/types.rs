@@ -1,0 +1,760 @@
+//! The frozen types of IC-QZ that `quartzite-front` owns (lithos 14.4; decision N14-L412).
+//! No later package edits this file: a change is an IC bump on its own ticket.
+//!
+//! Order of every `Vec`: source order, or the order a fact file or carry states. Never the
+//! spelling of a name (CANON K80 clause 9).
+
+use regolith_diag::{Diagnostic, Span, Symbol};
+use regolith_num::Exact;
+use regolith_tir::Tir;
+
+/// One input file, passed as bytes. `path` is workspace-relative, as a span prints it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct File<'a> {
+    /// The path a diagnostic prints.
+    pub path: &'a str,
+    /// The bytes.
+    pub bytes: &'a [u8],
+}
+
+/// A tool defect of stages 0 to 2 (exit class 3); never a user diagnostic.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FrontDefect {
+    /// A fact form, a carry field or an input count outside the slice subset, by name.
+    Unsupported(String),
+    /// A construct of a program source outside the slice subset, at its place (decision
+    /// N14-L417).
+    UnsupportedAt(Refusal),
+    /// A broken invariant of the front end.
+    Internal(String),
+}
+
+/// A construct of a program source that this toolchain does not read (decision N14-L417).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refusal {
+    /// The form, as the source writes its first token (`#![`, `const`, `u8`).
+    pub form: String,
+    /// Where it is: file, line and column of its first byte.
+    pub span: Span,
+    /// What is not supported, in plain words, with what the toolchain reads instead.
+    pub what: String,
+}
+
+impl std::fmt::Display for Refusal {
+    /// `<file>:<line>:<col>: not supported by this toolchain: <what>`.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{}:{}:{}: not supported by this toolchain: {}",
+            self.span.file, self.span.line, self.span.col, self.what
+        )
+    }
+}
+
+impl std::fmt::Display for FrontDefect {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            FrontDefect::Unsupported(s) => write!(f, "not supported by this toolchain: {s}"),
+            FrontDefect::UnsupportedAt(r) => r.fmt(f),
+            FrontDefect::Internal(s) => write!(f, "internal error of the front end: {s}"),
+        }
+    }
+}
+
+/// Why stages 0 to 2 stopped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FrontFailure {
+    /// Registered codes only.
+    User(Vec<Diagnostic>),
+    /// A tool defect.
+    Defect(FrontDefect),
+}
+
+// ---- facts (16.1b) ----
+
+/// `masking:` of the architecture (21.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Masking {
+    /// A priority threshold register.
+    Threshold,
+    /// One enable bit per source.
+    SourceSet,
+    /// One global enable.
+    Global,
+}
+
+/// `task_level:` of the architecture (20.0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskLevel {
+    /// A task level is a software-pended vector.
+    Pended,
+    /// A task level is the tail of the releasing handler.
+    Tail,
+}
+
+/// `<peripheral>.<REGISTER>[.<FIELD>]` as a fact file writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldRef {
+    /// The peripheral instance.
+    pub peripheral: Symbol,
+    /// The register of its block.
+    pub reg: Symbol,
+    /// The field; `None` names the whole register.
+    pub field: Option<Symbol>,
+}
+
+/// `<peripheral>.<sequence>`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeqRef {
+    /// The peripheral instance, the sequence's first argument.
+    pub peripheral: Symbol,
+    /// The sequence of its block.
+    pub sequence: Symbol,
+}
+
+/// The architecture file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArchFacts {
+    /// `arch:`.
+    pub name: Symbol,
+    /// `isa:`, the `arch` of `Obj@1` and of the region table.
+    pub isa: Symbol,
+    /// `masking:`.
+    pub masking: Masking,
+    /// `task_level:`.
+    pub task_level: TaskLevel,
+    /// `atomic_width:` in bits.
+    pub atomic_width: u8,
+    /// `extent_align:` in bytes (LK8).
+    pub extent_align: u8,
+    /// `entry_return:` (29.5.1 LI9).
+    pub entry_return: u64,
+    /// `vector_base:`; `None` for a fixed table.
+    pub vector_base: Option<FieldRef>,
+    /// `level.bits`: the width of a level register field.
+    pub level_bits: u8,
+    /// `idle { .. }`: each admitted `idle:` word with the startup idle it gives.
+    pub idle: Vec<(Symbol, IdleMode)>,
+}
+
+/// A `region` row (24.1a).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegionFact {
+    /// The name.
+    pub name: Symbol,
+    /// Its address space.
+    pub space: Symbol,
+    /// The bits of that space's pointer.
+    pub space_bits: u8,
+    /// First address.
+    pub lo: u64,
+    /// One past the last address.
+    pub hi: u64,
+    /// The capability words of the row, as written (`rw`, `rx`, `cacheable`).
+    pub caps: Vec<Symbol>,
+}
+
+/// An `image { <slot>: <region>[lo..hi] }` entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImageFact {
+    /// The slot name.
+    pub name: Symbol,
+    /// The region it lies in.
+    pub region: Symbol,
+    /// First address.
+    pub lo: u64,
+    /// One past the last address.
+    pub hi: u64,
+}
+
+/// One row of a `vectors` record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VectorFact {
+    /// The source name.
+    pub source: Symbol,
+    /// The index of its slot in the `vectors` item; word 0 is the stack pointer word.
+    pub word: u32,
+    /// The field that holds its level; `None` is a fixed level.
+    pub level: Option<FieldRef>,
+    /// The field that unmasks it; `None` is never masked by source.
+    pub enable: Option<FieldRef>,
+    /// The sequence that pends it; `None` is not pendable by software.
+    pub pend: Option<SeqRef>,
+}
+
+/// A capability of a `time_source:` list (20.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimeCap {
+    /// `counter(width: n)`.
+    Counter {
+        /// The width in bits.
+        width: u8,
+    },
+    /// `period_irq`.
+    PeriodIrq,
+    /// `compare(k)`.
+    Compare {
+        /// The channel count.
+        channels: u8,
+    },
+}
+
+/// `start:` of a watchdog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WatchdogStart {
+    /// Software starts it.
+    Software,
+    /// Option bytes can start it: it may be running at S1.
+    Option,
+}
+
+/// A `peripheral` row with its body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PeripheralFact {
+    /// The instance name.
+    pub name: Symbol,
+    /// The block type.
+    pub block: Symbol,
+    /// The address space of `base`.
+    pub space: Symbol,
+    /// The base address.
+    pub base: u64,
+    /// The MMIO extent `[lo, hi)`: from `base` to the end of the block's last register.
+    pub extent: (u64, u64),
+    /// `time_source:`; empty when absent.
+    pub time_source: Vec<TimeCap>,
+    /// `vector:`.
+    pub vector: Option<Symbol>,
+    /// `gate:`, the clock-enable field.
+    pub gate: Option<FieldRef>,
+    /// `kernel:`, the name of the clock that feeds its counter.
+    pub kernel: Option<Symbol>,
+    /// `start:` of a watchdog.
+    pub start: Option<WatchdogStart>,
+}
+
+/// A register access word (17.1), slice subset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    /// `rw`.
+    Rw,
+    /// `ro`.
+    Ro,
+    /// `wo`.
+    Wo,
+    /// `w1c`.
+    W1c,
+    /// `w1s`.
+    W1s,
+    /// `w0c`.
+    W0c,
+}
+
+/// One field of a register layout.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldFact {
+    /// The name; `_` fields are not listed.
+    pub name: Symbol,
+    /// The bit position of its least significant bit. The first field written is at bit 0.
+    pub lo: u8,
+    /// Its width in bits.
+    pub bits: u8,
+    /// Its access word.
+    pub access: Access,
+}
+
+/// A `register` row of a block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegisterFact {
+    /// The block.
+    pub block: Symbol,
+    /// The name.
+    pub name: Symbol,
+    /// The offset from the peripheral's base.
+    pub offset: u64,
+    /// The width in bits.
+    pub bits: u8,
+    /// The access word of a register with no layout; `None` when `fields` is not empty.
+    pub access: Option<Access>,
+    /// The fields of a braced layout.
+    pub fields: Vec<FieldFact>,
+}
+
+/// A value in a sequence step, slice subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SeqValue {
+    /// An integer literal.
+    Int(u64),
+    /// `true` or `false`.
+    Bool(bool),
+    /// A parameter of the sequence, by index.
+    Param(u32),
+    /// `a << b`.
+    Shl(Box<SeqValue>, Box<SeqValue>),
+    /// `a + b`.
+    Add(Box<SeqValue>, Box<SeqValue>),
+    /// `a * b` (IC-QZ bump ~QN4FGE8).
+    Mul(Box<SeqValue>, Box<SeqValue>),
+    /// `a & b`, bitwise (IC-QZ bump ~QN4FGE8).
+    And(Box<SeqValue>, Box<SeqValue>),
+    /// `a | b`, bitwise (IC-QZ bump ~QN4FGE8).
+    Or(Box<SeqValue>, Box<SeqValue>),
+    /// `~a`, bitwise (IC-QZ bump ~QN4FGE8).
+    Not(Box<SeqValue>),
+    /// A read of a register or field through a peripheral parameter, `p.MODER` (IC-QZ bump
+    /// ~QN4FGE8).
+    Read(SeqTarget),
+}
+
+/// `<param>.<REGISTER>[.<FIELD>]` in a sequence step.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SeqTarget {
+    /// The index of the peripheral parameter.
+    pub param: u32,
+    /// The register.
+    pub reg: Symbol,
+    /// The field; `None` is the whole register.
+    pub field: Option<Symbol>,
+}
+
+/// One step of a sequence, slice subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SeqStep {
+    /// `target = value;`.
+    Write {
+        /// What is written.
+        target: SeqTarget,
+        /// The value.
+        value: SeqValue,
+    },
+    /// `await target == equals within d;`.
+    Await {
+        /// What is read.
+        target: SeqTarget,
+        /// The value waited for.
+        equals: SeqValue,
+        /// `d` in seconds.
+        within_s: Exact,
+    },
+    /// `<param> = value;` where the parameter is a field the caller passes, `enable(r, field)`
+    /// (IC-QZ bump ~QN4FGE8).
+    WriteParam {
+        /// The index of the field parameter.
+        param: u32,
+        /// The value.
+        value: SeqValue,
+    },
+}
+
+/// A `sequence` of a block (18), slice subset: no clause but `settle`, no `lower` bundle.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SequenceFact {
+    /// The block.
+    pub block: Symbol,
+    /// The name.
+    pub name: Symbol,
+    /// The parameter names; the first is the peripheral.
+    pub params: Vec<Symbol>,
+    /// The steps in the order written.
+    pub steps: Vec<SeqStep>,
+    /// `settle(n, clock: sysclk)`: at least `n` core cycles after the last step (N14-Q253).
+    pub settle: Option<u64>,
+}
+
+/// A `divide { <param>: { field: <REGISTER>.<FIELD>, by: [..] } }` entry of a block (N14-Q254).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DivideFact {
+    /// The block.
+    pub block: Symbol,
+    /// The sequence parameter whose value selects the divider.
+    pub param: Symbol,
+    /// The register of the field it is written to.
+    pub reg: Symbol,
+    /// The field.
+    pub field: Symbol,
+    /// The divider of each field value, by value (`2^width` entries).
+    pub by: Vec<u64>,
+}
+
+/// A `caches` entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CacheFact {
+    /// The name.
+    pub name: Symbol,
+    /// `on:`, the sequence that turns it on.
+    pub on: SeqRef,
+}
+
+/// The `reset_cause { read, clear, map }` record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResetCauseFact {
+    /// The register S1 reads once.
+    pub read: FieldRef,
+    /// The field S1 writes to clear the flags.
+    pub clear: Option<FieldRef>,
+    /// Flag field to variant name, in the order written.
+    pub map: Vec<(Symbol, Symbol)>,
+}
+
+/// A kernel clock of a solved tree, as a band in Hz.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KernelClock {
+    /// The name a `kernel:` entry uses.
+    pub name: Symbol,
+    /// The lower end in Hz.
+    pub lo_hz: Exact,
+    /// The upper end in Hz.
+    pub hi_hz: Exact,
+}
+
+/// One `clock_solved` entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClockPlan {
+    /// The entry name.
+    pub name: Symbol,
+    /// `sysclk:` in Hz.
+    pub sysclk_hz: Exact,
+    /// `apply:`, the S3 sequences in the order written (N14-Q253; one written alone is a list of one).
+    pub apply: Vec<SeqRef>,
+    /// The other entries, in the order written.
+    pub clocks: Vec<KernelClock>,
+}
+
+// ---- board (cuprite 7.12) ----
+
+/// The function a board binds a pin to, slice subset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PinRole {
+    /// `as gpio.out`.
+    GpioOut,
+}
+
+/// The MCU's member of a net, joined with the part's `pins` entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PinFact {
+    /// The net.
+    pub net: Symbol,
+    /// The pin name on the part, `pa5`.
+    pub pin: Symbol,
+    /// The GPIO port peripheral.
+    pub port: Symbol,
+    /// The bit of the port.
+    pub bit: u8,
+    /// The bound function.
+    pub role: PinRole,
+    /// `true` unless the member is `active_low`.
+    pub active_high: bool,
+    /// The pin level of the net's `safe(off: ..)` clause: `Some(true)` is high.
+    pub safe_high: Option<bool>,
+}
+
+/// The mode of a board `unused <part>: <mode>;` line (16.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnusedMode {
+    /// `analog`.
+    Analog,
+    /// `pull_down`.
+    PullDown,
+    /// `drive_low`.
+    DriveLow,
+}
+
+// ---- items ----
+
+/// A policy value, slice subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PolicyValue {
+    /// A bare word.
+    Word(Symbol),
+    /// An integer.
+    Int(u64),
+    /// `<word> assumed(because: "..", expires: "..")`: one counted waiver.
+    Waived {
+        /// The word before `assumed`.
+        word: Symbol,
+        /// `because:`.
+        because: String,
+        /// `expires:`.
+        expires: String,
+    },
+}
+
+/// One `key: value` of the `policy` record, `std.policy` entries included after the spread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PolicyEntry {
+    /// The dotted key.
+    pub key: Symbol,
+    /// The value.
+    pub value: PolicyValue,
+    /// `true` when the entry came from `..std.policy` and the program did not override it.
+    pub from_std: bool,
+}
+
+/// The resolved policy record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Policy {
+    /// The entries: std's in the order of 27.5, then the program's in source order.
+    pub entries: Vec<PolicyEntry>,
+    /// The number of counted waivers in the whole program (27.4).
+    pub waivers: u32,
+    /// The item.
+    pub span: Span,
+}
+
+/// `tick: periodic(<timer>, at: <freq>)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tick {
+    /// The timer, without the board alias.
+    pub timer: Symbol,
+    /// `at:` in Hz.
+    pub hz: Exact,
+}
+
+/// One `init:` step.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Init {
+    /// `zero(.<kind>)`.
+    Zero {
+        /// The section kind, `bss`.
+        kind: Symbol,
+    },
+    /// `copy(.<kind>, from: <region>)`.
+    Copy {
+        /// The section kind, `data`.
+        kind: Symbol,
+        /// The region of the load image.
+        from: Symbol,
+    },
+}
+
+/// The startup idle an `idle:` word gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IdleMode {
+    /// `wait` and a jump.
+    Wait,
+    /// The jump alone.
+    Spin,
+}
+
+/// `fpu: save_in_isr(<bool>)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fpu {
+    /// The argument.
+    pub save_in_isr: bool,
+}
+
+/// `panic:`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Panic {
+    /// `reset_after(blackbox)`.
+    ResetAfterBlackbox,
+    /// `reset_system`.
+    ResetSystem,
+    /// `halt`.
+    Halt,
+}
+
+/// `timing:`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Timing {
+    /// `measured`.
+    Measured,
+}
+
+/// The `runtime` record after the spread. An entry the program did not write is `None` or empty;
+/// stage 3 reports `Q34401 runtime_entry_missing` for one it needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Runtime {
+    /// `tick:`.
+    pub tick: Option<Tick>,
+    /// `dispatch:`, the pool in the order written; names without the board alias.
+    pub dispatch: Vec<Symbol>,
+    /// `budget_timer:`.
+    pub budget_timer: Option<Symbol>,
+    /// `stack:` as region and the offsets `[lo, hi)` inside it.
+    pub stack: Option<(Symbol, u64, u64)>,
+    /// `frames:`, the region of `<region>.static`.
+    pub frames: Option<Symbol>,
+    /// `init:`.
+    pub init: Vec<Init>,
+    /// `vectors:`, the image slot.
+    pub vectors: Option<Symbol>,
+    /// `cache:`, the caches in the order written; `Some([])` for `cache: none`, `None` when the
+    /// entry is not written (N14-Q259; 20.4 requires it on a part with a cache).
+    pub cache: Option<Vec<Symbol>>,
+    /// `idle:`.
+    pub idle: Option<IdleMode>,
+    /// `fpu:`.
+    pub fpu: Option<Fpu>,
+    /// `panic:`.
+    pub panic: Option<Panic>,
+    /// `timing:`.
+    pub timing: Option<Timing>,
+    /// The item.
+    pub span: Span,
+}
+
+/// What a top-level `let` binds, slice subset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LetValue {
+    /// `board.reset_cause`.
+    ResetCause,
+}
+
+/// A top-level `let`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Let {
+    /// The name.
+    pub name: Symbol,
+    /// The value.
+    pub value: LetValue,
+    /// The item.
+    pub span: Span,
+}
+
+/// A parameter type, slice subset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParamTy {
+    /// `Output`.
+    Output,
+}
+
+/// A task parameter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Param {
+    /// The name.
+    pub name: Symbol,
+    /// The type.
+    pub ty: ParamTy,
+    /// The parameter.
+    pub span: Span,
+}
+
+/// A `state` of type `bool`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct State {
+    /// The name.
+    pub name: Symbol,
+    /// The initial value.
+    pub init: bool,
+    /// The declaration.
+    pub span: Span,
+}
+
+/// An expression of type `bool`, slice subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Expr {
+    /// `true` or `false`.
+    Bool(bool),
+    /// A `state`, by index in [`Task::states`].
+    State(u32),
+    /// `not e`.
+    Not(Box<Expr>),
+}
+
+/// A statement of a task body, slice subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Stmt {
+    /// `<state> = <expr>;`.
+    Assign {
+        /// The index in [`Task::states`].
+        state: u32,
+        /// The value.
+        value: Expr,
+        /// The statement.
+        span: Span,
+    },
+    /// `<param>.set(<expr>);` on an `Output`.
+    PinSet {
+        /// The index in [`Task::params`].
+        param: u32,
+        /// The value: `true` is "on".
+        value: Expr,
+        /// The statement.
+        span: Span,
+    },
+    /// `<alias>.<resource>..<method>(..);`: the task names a board resource directly instead of a
+    /// parameter. Stage 3 refuses it as `Q34018 context_resource_not_parameter` (20.1 rule 11;
+    /// N14-L416); no later stage sees it.
+    BoardPath {
+        /// The path after the alias, without the method (`led` in `board.led.set(on)`).
+        path: Symbol,
+        /// The statement.
+        span: Span,
+    },
+}
+
+/// A `task` item.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Task {
+    /// The name.
+    pub name: Symbol,
+    /// The parameters.
+    pub params: Vec<Param>,
+    /// The `state` declarations.
+    pub states: Vec<State>,
+    /// The statements after them.
+    pub body: Vec<Stmt>,
+    /// The item.
+    pub span: Span,
+}
+
+/// `run <task>(<args>) every <d> [deadline <d>] budget <d>;`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Run {
+    /// The task.
+    pub task: Symbol,
+    /// The arguments as net names, without the board alias.
+    pub args: Vec<Symbol>,
+    /// `every` in seconds.
+    pub every_s: Exact,
+    /// `deadline` in seconds: written, or the period under `task.deadline: period`.
+    pub deadline_s: Exact,
+    /// `budget` in seconds.
+    pub budget_s: Exact,
+    /// The item.
+    pub span: Span,
+}
+
+/// `supervise root: Watchdog(<w>) every <d> [startup <d>] { leaf <t>; .. }`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Root {
+    /// The watchdog, without the board alias.
+    pub watchdog: Symbol,
+    /// The kick period in seconds.
+    pub every_s: Exact,
+    /// The startup window in seconds: written, or the kick period (21.4).
+    pub startup_s: Exact,
+    /// The leaves, in source order.
+    pub leaves: Vec<Symbol>,
+    /// The item.
+    pub span: Span,
+}
+
+/// The items of a program. Source order is kept in every `Vec`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Items {
+    /// `policy`.
+    pub policy: Policy,
+    /// `runtime`; `None` when the program has no block.
+    pub runtime: Option<Runtime>,
+    /// Top-level `let`s.
+    pub lets: Vec<Let>,
+    /// `task` items.
+    pub tasks: Vec<Task>,
+    /// `run` lines.
+    pub runs: Vec<Run>,
+    /// `supervise root`.
+    pub root: Option<Root>,
+}
+
+/// A checked program.
+#[derive(Debug, Clone)]
+pub struct Checked {
+    /// The member name.
+    pub program: Symbol,
+    /// The typed IR.
+    pub tir: Tir,
+    /// The items.
+    pub items: Items,
+}

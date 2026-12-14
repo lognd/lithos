@@ -1,6 +1,6 @@
 Up: [13. Compiler architecture](README.md) | Prev: [13.11 Diagnostics: format and where codes come from](13_11_diagnostics.md) | Next: [14. Implementation plan](../14_implementation_plan/README.md)
 
-## 13.12 Decisions applied
+# 13.12 Decisions applied
 
 The compiler architecture has no undecided item. The decisions this chapter applies are listed below with their register ids ([DECISIONS](../../DECISIONS.md)); the CANON rows they rest on are cited where they apply.
 
@@ -24,7 +24,7 @@ The compiler architecture has no undecided item. The decisions this chapter appl
 | U-D22 | exit classes 0 to 5, ordered `5 > 4 > 3 > 2 > 1 > 0` (13.8) | a design refusal never hides a tamper signal |
 | U-D23 | a producer reads only its request JSON, in a cleared environment, and returns records (13.8) | producer output is a function of its request |
 | U-D47 | a `Proof@1` request records `unit_source_hash`, `facet_set_hash` and `lock_hash` as named fields (13.6, 13.10) | a stale proof names the input that moved |
-| U-D51 | the gated hosts are x86_64-linux and aarch64-macos; the determinism test runs on both (13.10) | bit identity is claimed only where it is tested |
+| U-D51 | the gated hosts are x86_64-linux and aarch64-macos; the determinism test runs on both (13.10); aarch64-macos is supported, not a gate, decision N14-M237 | bit identity is claimed only where it is tested |
 | U-D62 | conformance cards are installed with the toolchain and printed by `lithos explain` (13.11) | the explanation of a code travels with the code |
 | U-D67 | `lithos fmt` drops a trailing `;` after a `}` body (13.4) | one canonical layout |
 | CH13-D1 | a release build refuses a missing, stale, refused or older release record as `R26341 ledger_not_released` (13.5, 13.8) | `R26310 proof_stale` is the staleness code under CANON K32; the release-record refusal needs its own number, and `R26341 ledger_not_released` is the next free `R263nn` (CANON K30 rule 4) |

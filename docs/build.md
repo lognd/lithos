@@ -1,0 +1,80 @@
+# Building lithos
+
+Status: current
+
+How to build the toolchain from source and run the repository checks. To use the compiler once it
+is built, read [Using qz](using_qz.md).
+
+## Prerequisites
+
+- `git`.
+- [rustup](https://rustup.rs). `rust-toolchain.toml` pins the compiler (1.98.0); rustup installs
+  it on the first `cargo` command in the checkout.
+- A C linker for your host, as for any Rust program.
+
+There is no release and no package: building from this repository is the only way to get `qz`.
+CI builds and gates x86_64 Linux. arm64 macOS is supported and is not a gate: the `macos` workflow,
+run by hand, builds, tests and uploads its binaries. A Windows job is informational.
+
+On Windows:
+
+- Clone with `git clone -c core.longpaths=true`: some paths in the specification are longer than
+  Windows allows by default, and the checkout fails without it.
+- The MSVC target needs the Visual Studio C++ build tools for your architecture. In Git Bash,
+  its own `link` program can hide the MSVC linker; use PowerShell.
+
+## Build the compiler
+
+```sh
+git clone https://github.com/lognd/lithos
+cd lithos
+cargo build -p qz
+```
+
+The binary is `target/debug/qz` (`target\debug\qz.exe` on Windows). On a machine with little
+memory, limit the parallel jobs with `cargo build -p qz -j 2`.
+
+Check the build on the example workspace:
+
+```sh
+cd examples/blinky
+../../target/debug/qz check
+../../target/debug/qz build
+```
+
+Both finish with `0 error, 0 report; exit 0`.
+
+## Run the tests
+
+```sh
+cargo test --workspace
+```
+
+## Repository checks
+
+CI (`.github/workflows/ci.yml`) also needs `cargo-nextest`, `cargo-deny` and `cargo-shear`, and
+runs:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo nextest run --workspace
+cargo deny check
+cargo shear
+```
+
+The conformance case runner:
+
+```sh
+cargo run -p lithos-conformance -- lint conformance/
+```
+
+The specification gates and repository scripts are described in
+[tools/README.md](../tools/README.md).
+
+## Making a change
+
+Work is tracked in frob tickets: `frob work ~ID` creates a worktree, `frob check` runs the
+repository rules, `frob ticket fragment ~ID` writes the changelog fragment and `frob land ~ID`
+lands it. A change to the specification goes through a numbered row in the
+[decision register](spec/DECISIONS.md).

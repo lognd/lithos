@@ -1,0 +1,52 @@
+//! Freeze test of IC-QZ, `quartzite-mid` (lithos 14.4.2 item 1; decision N14-L412): every public
+//! signature, as a function pointer, and the unchecked list of quartzite 29.5.5 (decision N14-Q252).
+//! It calls no stub, since every body is `todo!()`.
+
+// A frozen signature is written out whole; factoring it into aliases would hide the contract.
+#![allow(clippy::type_complexity)]
+
+use quartzite_front::{Board, Checked, FactDb};
+use quartzite_mid::{
+    Context, Graph, Lowered, MidFailure, Taken, UNCHECKED_SLICE_2, context_graph, lower,
+};
+
+#[test]
+fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
+    let _: fn(&Checked, &Board, &FactDb) -> Result<Graph, MidFailure> = context_graph;
+    let _: fn(&Graph) -> &[Context] = Graph::contexts;
+    let _: fn(&Graph) -> &[Taken] = Graph::taken;
+    let _: fn(&Graph) -> String = Graph::ledger_line;
+    let _: fn(&Graph) -> &[&'static str] = Graph::unchecked;
+    let _: fn(&Checked, &Graph, &Board, &FactDb) -> Result<Lowered, MidFailure> = lower;
+}
+
+#[test]
+fn the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5() {
+    assert_eq!(
+        UNCHECKED_SLICE_2,
+        [
+            "lock_pins",
+            "errata",
+            "electrical",
+            "clock_solve",
+            "clock_tolerance",
+            "effect_latency",
+            "rta",
+            "alive_bounds",
+            "kick_window",
+            "monitor_cover",
+            "monitor_nesting",
+            "stack_guard",
+            "stack_bound",
+            "fpu_setup",
+            "unbound_vector_trap",
+            "blackbox",
+            "startup_time",
+            "budget_estimate",
+            "build_report",
+            "ledger_escape",
+            "runtime_entry_unused",
+            "waiver_expiry",
+        ]
+    );
+}

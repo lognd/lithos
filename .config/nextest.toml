@@ -1,0 +1,10 @@
+# cargo-nextest profiles. `ci` is used by .github/workflows/ci.yml.
+[profile.ci]
+fail-fast = false
+# Hang guard, not a speed budget: a test running past 600 s is terminated and fails. The slowest
+# test takes over 80 s on two jobs, and more under coverage instrumentation.
+slow-timeout = { period = "60s", terminate-after = 10 }
+failure-output = "immediate-final"
+
+[profile.ci.junit]
+path = "junit.xml"

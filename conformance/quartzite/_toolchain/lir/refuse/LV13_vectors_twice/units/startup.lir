@@ -1,0 +1,5 @@
+lir 1
+unit startup context boot
+space mem bits 32
+data @vectors mem rodata default vectors align 4 = 00000000
+data @vectors2 mem rodata default vectors align 4 = 00000000

@@ -1,0 +1,1 @@
+quartzite-front reads the slice 2 subset of a program (policy, runtime, let, task, run, supervise) into typed items, refusing any other form as Unsupported and an unknown board name as R20201 name_unresolved

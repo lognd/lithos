@@ -1,6 +1,6 @@
 Up: [4. regolith](README.md) | Prev: [4.4 The affine engine and the two bounds](4_4_affine_engine_and_two_bounds.md) | Next: [4.6 The obligation spine](4_6_obligation_spine.md)
 
-## 4.5 The type spine, kernel-enforced
+# 4.5 The type spine, kernel-enforced
 
 The spine is the shared core of checks every front end applies, not a data structure. Every value carries **representation x dimension x kind x domain x frame x band**, plus a static **shape** for vectors and matrices. The checks run in regolith (crate `regolith-tir`, IC-TIR, 4.10), so every front end refuses the same programs with the same codes. A product's stage-2 typing calls `resolve_and_type` and adds only its own domain rules.
 

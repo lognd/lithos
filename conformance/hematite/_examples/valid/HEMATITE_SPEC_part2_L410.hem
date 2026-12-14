@@ -1,25 +1,26 @@
-use shop.example.materials as mat;              // rows at origin .assumed (2 read: 2 waivers)
+use shop.example.materials as mat assumed;              // rows at origin .assumed (2 read: 2 waivers)
 use shop.example.process as acme;               // ream .shop_measured, mill and turn .handbook
 use std.tol.iso;                         // ISO 286 / ISO 2768 rows, origin .handbook
 use std.fasteners as fast;
 use cuprite:sensor_board@b.board_mech as pcb;   // authored mech { } block
+
+policy { waivers: 3 }
 
 assembly sensor_mount {
     boundary {
         temp_op: -40degC..=85degC source "ECSS-Q-ST-70-04 cycle B",
         temp_ref: 20degC source "drawing dimensions hold at 20degC (ISO 1)",
     }
-    policy { waivers: 3 }
     assume(board_flat, board: pcb, because: "clamped at the standoff and bedded on the pad; flatness confirmed at first article", expires: "2027-06-30");
     frame base;
 
     material al: Alloy from mat.al_6061_t6_plate { condition: .t6, product_form: .plate, thickness: 6.35mm..=25.4mm,
         valid: { temp: -50degC..=100degC },
-        cte: 22.5[ppm/K]..=24.0[ppm/K] basis .min_spec source "shop row al-6061-t6 r2 (assumed)",
-        conductivity: 150[W/(m*K)]..=167[W/(m*K)] basis .min_spec source "shop row al-6061-t6 r2 (assumed)" }
+        cte: 22.5[ppm/K]..=24.0[ppm/K] source "shop row al-6061-t6 r2 (assumed)",
+        conductivity: 150[W/(m*K)]..=167[W/(m*K)] source "shop row al-6061-t6 r2 (assumed)" }
     material st: Alloy from mat.steel_4140_qt_bar { condition: .qt, product_form: .bar, thickness: 0mm..=50mm,
         valid: { temp: -60degC..=200degC },
-        cte: 11.0[ppm/K]..=12.5[ppm/K] basis .min_spec source "shop row 4140-qt r1 (assumed)" }
+        cte: 11.0[ppm/K]..=12.5[ppm/K] source "shop row 4140-qt r1 (assumed)" }
 
     part lug: Solid {
         material: al, tolerancing: .asme_y14_5_2018 tables iso, general_tolerance: .iso2768_m, process: any_of(acme.cnc_3axis),
@@ -77,7 +78,7 @@ assembly sensor_mount {
         contact: { area: 400[mm^2], overlap: 400[mm^2]..=400[mm^2] source "cold plate ICD r1: the lug foot lies inside the plate face", roughness: Ra(0.8um), pressure: 0.1MPa..=0.3MPa source "gap pad datasheet r1, deflection curve",
                    interface: .filler(k: 3.0[W/(m*K)]..=3.5[W/(m*K)], t: 0.25mm..=0.30mm, r_contact: 0.1e-4[m^2*K/W]..=0.2e-4[m^2*K/W]) } source "gap pad datasheet r1" }
 
-    heat_path die_to_plate = [die_pad, conduct(lug, len: 10mm, area: 400[mm^2], source_area: 400[mm^2]), lug_plate];
+    heat_path die_to_plate = die_pad -> conduct(lug, len: 10mm, area: 400[mm^2], source_area: 400[mm^2]) -> lug_plate;
     stack slot_gap = gap(pcb.far_face, lug.slot_r) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
     stack head_gap = gap(pcb.far_face, lug.relief_floor) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;
     stack pad_gap = gap(lug.boss, pcb.u1.thermal_pad) along x in frame.base through [sp_lug, so_sp, pcb_so] over boundary.temp_op;

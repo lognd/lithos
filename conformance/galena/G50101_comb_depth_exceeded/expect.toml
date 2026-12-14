@@ -4,7 +4,7 @@ slug = "comb_depth_exceeded"
 emitter = "galena"
 stage = 5
 [[refuse]]
-at = "src/main.gln:1:100"
+at = "src/main.gln:1:102"
 message_contains = ["levels", "6"]
 witness = { limit = "6" }
 [accept]

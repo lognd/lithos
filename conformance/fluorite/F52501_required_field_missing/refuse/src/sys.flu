@@ -1,4 +1,4 @@
-use std.media.water;
+use std.media.water assumed;
 
 system loop1 {
     boundary {
@@ -10,7 +10,7 @@ system loop1 {
     medium cw: Medium from water { formulation: .iapws95, implementation: coolprop("6.6.0"),
         valid: { temp: 5degC..=60degC, p: 20kPa..=600kPa }, }
     demand d: Demand over boundary.states {
-        dp: <= 360kdPa;
+        dp: <= 360kPa;
         power: <= 1.2kW;
         sink: boundary.temp_amb;
         medium: cw;
@@ -19,7 +19,7 @@ system loop1 {
         res: Tank { level: 1.5m..=1.8m source "tank drawing", vented: true }
         -> p1: Pump { curve: derived std.pumps.band("grundfos.cm3-4", grade: .iso9906_2b), speed: 2900rpm source "nameplate" }
         -> up: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: 1m source "layout", fittings: [air_vent], regime: .worst_case }
-        -> cooler: Exchanger { dp: { rated: 8kdPa..=12kdPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
+        -> cooler: Exchanger { dp: { rated: 8kPa..=12kPa, at: 0.5[L/s] } source "cooler datasheet", ua: { rated: 108[W/K]..=132[W/K], valid: { flow: 0.01[L/s]..=3[L/s] } } source "cooler datasheet", sink_capacity: 5000[W/K]..=6000[W/K] source "cooler datasheet", heat: out -> wall, fouling: drift(0[m^2*K/W] ..= 2e-4[m^2*K/W] over boundary.life) source "fouling table" }
         -> down: Pipe { length: 6m..=6.1m source "layout", d_inner: 26.5mm..=26.7mm source "ASME B36.10", roughness: 0.0015mm..=0.007mm source "Moody chart range", rise: -1m source "layout", regime: .worst_case }
         -> res;
     }

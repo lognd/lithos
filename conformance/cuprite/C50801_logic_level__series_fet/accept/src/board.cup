@@ -1,0 +1,22 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_out18;
+  part q1: fx_nfet_ls;
+  part c: fx_in;
+  part r1: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  part r2: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
+  part c3: fx_cap_10u_25v;
+  port j1: Power.dc.in { v_oc: 1.75Vdc..=1.85Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=100mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, j2.gnd, c3.p2 }
+  rail v1v8 from j1.vin { q1.g, r1.p1 }
+  rail v3v3 from j2.vin { r2.p1, c3.p1 }
+  testpoint tp_18: Probe { net: v1v8, class: .pogo, side: .bottom }
+  testpoint tp_33: Probe { net: v3v3, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  net din_lv: push_pull { u1.o, q1.s, r1.p2 }
+  net din_hv: open_drain { q1.d, r2.p2, c.i }
+}

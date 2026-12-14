@@ -1,0 +1,12 @@
+# case: conformance/hematite/H51702_in_plane_transverse_unmodelled/
+schema = 1
+code = "H51702"
+slug = "in_plane_transverse_unmodelled"
+emitter = "hematite"
+stage = 5
+[[refuse]]
+at = "src/t.hem:29:9"
+message_contains = ["limit_1", "lug", "+ transverse"]
+witness = { case = "limit_1", part = "lug", component = "2kN" }
+[accept]
+allow = []

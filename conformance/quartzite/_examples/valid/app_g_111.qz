@@ -7,4 +7,3 @@ shared refs: DqRef = DqRef(id: 0A, iq: 0A);             // written by the comman
 fn clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto;
 fn inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>;
 fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3;
-unused pins: input pull_down;

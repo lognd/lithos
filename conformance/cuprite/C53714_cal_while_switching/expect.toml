@@ -5,7 +5,7 @@ slug = "cal_while_switching"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:11:240"
+at = "src/board.cup:12:240"
 message_contains = ["i_a", "drive", "bridge"]
 witness = { chain = "i_a", mode = "drive" }
 [accept]

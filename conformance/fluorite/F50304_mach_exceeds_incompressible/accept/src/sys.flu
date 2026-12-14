@@ -1,4 +1,4 @@
-use std.media.air;
+use std.media.air assumed;
 
 system vent1 {
     boundary {

@@ -5,7 +5,7 @@ slug = "hard_fault_row_missing"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:8:5"
+at = "src/board.cup:9:5"
 message_contains = ["br", "hard_fault"]
 witness = { board = "t", bridge = "br" }
 [accept]

@@ -5,7 +5,7 @@ slug = "heartbeat_net_unbound"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:17:5"
+at = "src/board.cup:18:5"
 message_contains = ["hb", "heartbeat"]
 witness = { net = "hb" }
 [accept]

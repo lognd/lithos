@@ -1,0 +1,1104 @@
+//! Thumb lowering of one `LIR@1` unit to `Obj@1` (29.5.2; rows of 29.5.7).
+
+use std::collections::BTreeMap;
+
+use quartzite_lir::{
+    ArithOp, BlockLine, DataKind, IcmpPred, Init, IntMode, LirData, LirFn, LirTy, LirUnit, Op,
+    Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value,
+};
+use quartzite_mc::{McInstr, McTable, encode};
+use quartzite_obj::{
+    BackendDefect, Binding, BlockEnd, BlockRow, CallRow, FrameRow, LineRow, Obj, ObjReloc,
+    ObjSection, ObjSymbol, ObjWindow, Provenance, RowKind, SectionContents, SymKind,
+};
+
+/// The architecture profile id of slice 1.
+pub(crate) const ARCH: &str = "thumbv7em";
+
+/// Registers pushed by every prologue: `r4`..`r7` (bit list) and `lr`.
+const PUSH_REGS: i64 = 0xf0;
+/// Bytes pushed by the prologue.
+const PUSH_BYTES: u64 = 20;
+const SP: i64 = 13;
+/// `b_cond` condition `ne`.
+const COND_NE: i64 = 1;
+
+type Res<T> = Result<T, BackendDefect>;
+
+fn unsupported<T>(what: &'static str) -> Res<T> {
+    Err(BackendDefect::Unsupported(what))
+}
+
+fn internal<T>(what: impl Into<String>) -> Res<T> {
+    Err(BackendDefect::Internal(what.into()))
+}
+
+fn ins(row: &str, ops: &[(&str, i64)]) -> McInstr {
+    McInstr {
+        row: Symbol::new(row),
+        operands: ops.iter().map(|(k, v)| (Symbol::new(*k), *v)).collect(),
+    }
+}
+
+/// One item of a row before layout.
+enum Item {
+    /// A fixed instruction of one word.
+    I(McInstr),
+    /// `ldr_pc rt` of a pool entry.
+    LdrPool { rt: i64, entry: usize },
+    /// `b` to the start of a block.
+    B { block: u32 },
+    /// `b_cond` to the start of a block.
+    Bcond { cond: i64, block: u32 },
+    /// `bl` to a function, with its `calls` row.
+    Bl { callee: Symbol },
+}
+
+impl Item {
+    fn size(&self) -> u64 {
+        match self {
+            Item::Bl { .. } => 4,
+            _ => 2,
+        }
+    }
+}
+
+/// A `block` row before layout.
+struct Row {
+    block: u32,
+    items: Vec<Item>,
+    end: Option<BlockEnd>,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+enum PoolEntry {
+    Const(u32),
+    Addr { sym: Symbol, addend: i64 },
+}
+
+/// A position: (row index, item index); an item index equal to the row's length is the row's end.
+type Pos = (usize, usize);
+
+fn width(ty: LirTy) -> Res<u32> {
+    match ty {
+        LirTy::I1 => Ok(1),
+        LirTy::I8 => Ok(8),
+        LirTy::I16 => Ok(16),
+        LirTy::I32 => Ok(32),
+        LirTy::I64 => unsupported("i64 value (slice 1 lowers 32-bit integers)"),
+        LirTy::F32 | LirTy::F64 => unsupported("float value (LI7: no backend lowers floats yet)"),
+    }
+}
+
+fn mask(w: u32) -> u64 {
+    if w >= 64 { u64::MAX } else { (1u64 << w) - 1 }
+}
+
+/// The code of one function under construction.
+struct FnGen<'a> {
+    f: &'a LirFn,
+    /// Value to (frame offset, type).
+    vals: BTreeMap<Value, (u64, LirTy)>,
+    /// `iconst` values, masked to their type.
+    consts: BTreeMap<Value, u64>,
+    /// Frame offsets of the `LIR@1` slots.
+    slot_offs: BTreeMap<u32, u64>,
+    /// Bytes below the pushed registers.
+    area: u64,
+    rows: Vec<Row>,
+    pool: Vec<PoolEntry>,
+    /// Start and end of each `LIR@1` line.
+    marks: BTreeMap<BlockLine, (Pos, Pos)>,
+}
+
+impl<'a> FnGen<'a> {
+    fn new(f: &'a LirFn) -> Res<FnGen<'a>> {
+        let mut vals = BTreeMap::new();
+        let mut consts = BTreeMap::new();
+        let mut next = 0u64;
+        let mut add = |v: Value, ty: LirTy| -> Res<()> {
+            width(ty)?;
+            vals.insert(v, (next, ty));
+            next += 4;
+            Ok(())
+        };
+        for p in &f.params {
+            add(p.value, p.ty)?;
+        }
+        for b in &f.blocks {
+            for p in &b.params {
+                add(p.value, p.ty)?;
+            }
+            for i in &b.instrs {
+                if let Some(r) = i.result {
+                    add(r.value, r.ty)?;
+                    if let Op::Iconst(n) = i.op {
+                        let w = width(r.ty)?;
+                        let m = i128::from(mask(w));
+                        let bits = u64::try_from(n.rem_euclid(m + 1))
+                            .map_err(|_| BackendDefect::Internal("iconst".into()))?;
+                        consts.insert(r.value, bits);
+                    }
+                }
+            }
+        }
+        let mut slot_offs = BTreeMap::new();
+        for s in &f.slots {
+            if s.align > 8 || !s.align.is_power_of_two() {
+                return unsupported("slot alignment above 8");
+            }
+            next = next.div_ceil(s.align) * s.align;
+            slot_offs.insert(s.id, next);
+            next += s.size;
+        }
+        // sp is 8-aligned at entry; 20 bytes are pushed, so the area is 4 mod 8.
+        let mut area = next.div_ceil(4) * 4;
+        if area % 8 != 4 {
+            area += 4;
+        }
+        if area > 127 * 4 {
+            return unsupported("frame above 508 bytes (sub_sp_i7)");
+        }
+        Ok(FnGen {
+            f,
+            vals,
+            consts,
+            slot_offs,
+            area,
+            rows: Vec::new(),
+            pool: Vec::new(),
+            marks: BTreeMap::new(),
+        })
+    }
+
+    fn frame_bytes(&self) -> u64 {
+        PUSH_BYTES + self.area
+    }
+
+    fn row(&mut self) -> &mut Row {
+        self.rows.last_mut().expect("a row is open")
+    }
+
+    fn push(&mut self, i: Item) {
+        self.row().items.push(i);
+    }
+
+    fn emit(&mut self, row: &str, ops: &[(&str, i64)]) {
+        self.push(Item::I(ins(row, ops)));
+    }
+
+    fn pos(&self) -> Pos {
+        let r = self.rows.len() - 1;
+        (r, self.rows[r].items.len())
+    }
+
+    fn open_row(&mut self, block: u32) {
+        self.rows.push(Row {
+            block,
+            items: Vec::new(),
+            end: None,
+        });
+    }
+
+    fn close_row(&mut self, end: BlockEnd) {
+        self.row().end = Some(end);
+    }
+
+    fn val(&self, v: Value) -> Res<(u64, LirTy)> {
+        match self.vals.get(&v) {
+            Some(x) => Ok(*x),
+            None => internal(format!("@{}: value v{} has no slot", self.f.sym, v.0)),
+        }
+    }
+
+    fn ty(&self, v: Value) -> Res<LirTy> {
+        Ok(self.val(v)?.1)
+    }
+
+    fn w(&self, v: Value) -> Res<u32> {
+        width(self.ty(v)?)
+    }
+
+    fn sp_word(off: u64) -> i64 {
+        i64::try_from(off / 4).expect("frame offset is small")
+    }
+
+    fn ld(&mut self, r: i64, v: Value) -> Res<()> {
+        let (off, _) = self.val(v)?;
+        self.emit("ldr_sp", &[("rt", r), ("imm8", Self::sp_word(off))]);
+        Ok(())
+    }
+
+    fn st(&mut self, r: i64, v: Value) -> Res<()> {
+        let (off, _) = self.val(v)?;
+        self.emit("str_sp", &[("rt", r), ("imm8", Self::sp_word(off))]);
+        Ok(())
+    }
+
+    fn pool_entry(&mut self, e: PoolEntry) -> usize {
+        if let Some(i) = self.pool.iter().position(|x| *x == e) {
+            return i;
+        }
+        self.pool.push(e);
+        self.pool.len() - 1
+    }
+
+    fn konst(&mut self, r: i64, k: u32) {
+        if k <= 255 {
+            self.emit("movs_i8", &[("rd", r), ("imm8", i64::from(k))]);
+        } else {
+            let entry = self.pool_entry(PoolEntry::Const(k));
+            self.push(Item::LdrPool { rt: r, entry });
+        }
+    }
+
+    /// Keep the low `w` bits of `r`, zero-extended.
+    fn norm(&mut self, r: i64, w: u32) {
+        if w < 32 {
+            let s = i64::from(32 - w);
+            self.emit("lsls_i5", &[("rd", r), ("rm", r), ("imm5", s)]);
+            self.emit("lsrs_i5", &[("rd", r), ("rm", r), ("imm5", s)]);
+        }
+    }
+
+    /// Sign-extend the low `w` bits of `r` to 32 bits.
+    fn sext(&mut self, r: i64, w: u32) {
+        if w < 32 {
+            let s = i64::from(32 - w);
+            self.emit("lsls_i5", &[("rd", r), ("rm", r), ("imm5", s)]);
+            self.emit("asrs_i5", &[("rd", r), ("rm", r), ("imm5", s)]);
+        }
+    }
+
+    fn mov(&mut self, rd: i64, rm: i64) {
+        self.emit("mov_r", &[("rd", rd), ("rm", rm)]);
+    }
+
+    fn rr(&mut self, row: &str, rdn: i64, rm: i64) {
+        self.emit(row, &[("rdn", rdn), ("rm", rm)]);
+    }
+
+    fn rrr(&mut self, row: &str, rd: i64, rn: i64, rm: i64) {
+        self.emit(row, &[("rd", rd), ("rn", rn), ("rm", rm)]);
+    }
+
+    fn lsr31(&mut self, rd: i64, rm: i64) {
+        self.emit("lsrs_i5", &[("rd", rd), ("rm", rm), ("imm5", 31)]);
+    }
+
+    /// `r0 = ult(r0, r1)` (Hacker's Delight 2-12). Clobbers `r1`..`r3`.
+    fn ult(&mut self) {
+        self.emit("mvns", &[("rd", 2), ("rm", 0)]); // r2 = ~a
+        self.mov(3, 2);
+        self.rr("ands", 3, 1); // r3 = ~a & b
+        self.rr("orrs", 2, 1); // r2 = ~a | b
+        self.rrr("subs_r", 0, 0, 1); // r0 = a - b
+        self.rr("ands", 2, 0);
+        self.rr("orrs", 2, 3);
+        self.lsr31(0, 2);
+    }
+
+    /// `r0 = slt(r0, r1)` on 32-bit values. Clobbers `r1`..`r3`.
+    fn slt(&mut self) {
+        self.rrr("subs_r", 2, 0, 1); // r2 = d = a - b
+        self.mov(3, 0);
+        self.rr("eors", 3, 1); // r3 = a ^ b
+        self.mov(1, 2);
+        self.rr("eors", 1, 0); // r1 = d ^ a
+        self.rr("ands", 3, 1);
+        self.rr("eors", 3, 2);
+        self.lsr31(0, 3);
+    }
+
+    /// `r0 = (r0 == r1)`; `ne` gives the negation. Clobbers `r1`, `r2`.
+    fn eq(&mut self, ne: bool) {
+        self.rr("eors", 0, 1); // x
+        self.emit("movs_i8", &[("rd", 2), ("imm8", 0)]);
+        self.rrr("subs_r", 2, 2, 0); // -x
+        self.rr("orrs", 2, 0); // x | -x
+        if !ne {
+            self.emit("mvns", &[("rd", 2), ("rm", 2)]);
+        }
+        self.lsr31(0, 2);
+    }
+
+    fn flip_bit0(&mut self) {
+        self.emit("movs_i8", &[("rd", 1), ("imm8", 1)]);
+        self.rr("eors", 0, 1);
+    }
+
+    fn icmp(&mut self, pred: IcmpPred, a: Value, b: Value, out: Value) -> Res<()> {
+        let w = self.w(a)?;
+        let signed = matches!(pred, IcmpPred::Slt | IcmpPred::Sle);
+        // ule and sle are the negation of the swapped strict compare.
+        let (lhs, rhs) = match pred {
+            IcmpPred::Ule | IcmpPred::Sle => (b, a),
+            _ => (a, b),
+        };
+        self.ld(0, lhs)?;
+        self.ld(1, rhs)?;
+        if signed {
+            self.sext(0, w);
+            self.sext(1, w);
+        }
+        match pred {
+            IcmpPred::Eq => self.eq(false),
+            IcmpPred::Ne => self.eq(true),
+            IcmpPred::Ult => self.ult(),
+            IcmpPred::Ule => {
+                self.ult();
+                self.flip_bit0();
+            }
+            IcmpPred::Slt => self.slt(),
+            IcmpPred::Sle => {
+                self.slt();
+                self.flip_bit0();
+            }
+        }
+        self.st(0, out)
+    }
+
+    fn shift(&mut self, op: ShiftBitOp, a: Value, b: Value, out: Value) -> Res<()> {
+        let Some(&c) = self.consts.get(&b) else {
+            return unsupported("shift by a count that is no iconst (no register shift row)");
+        };
+        let w = self.w(a)?;
+        let wide = u64::from(w);
+        self.ld(0, a)?;
+        match op {
+            ShiftBitOp::Shl | ShiftBitOp::Lshr if c >= wide => {
+                self.emit("movs_i8", &[("rd", 0), ("imm8", 0)]);
+            }
+            ShiftBitOp::Shl => {
+                if c > 0 {
+                    let c = i64::try_from(c).expect("c < 32");
+                    self.emit("lsls_i5", &[("rd", 0), ("rm", 0), ("imm5", c)]);
+                    self.norm(0, w);
+                }
+            }
+            ShiftBitOp::Lshr => {
+                if c > 0 {
+                    let c = i64::try_from(c).expect("c < 32");
+                    self.emit("lsrs_i5", &[("rd", 0), ("rm", 0), ("imm5", c)]);
+                }
+            }
+            ShiftBitOp::Ashr => {
+                self.sext(0, w);
+                let c = i64::try_from(c.min(31)).expect("c <= 31");
+                if c > 0 {
+                    self.emit("asrs_i5", &[("rd", 0), ("rm", 0), ("imm5", c)]);
+                }
+                self.norm(0, w);
+            }
+            ShiftBitOp::And | ShiftBitOp::Or | ShiftBitOp::Xor => {
+                return internal("shift() of a bit operation");
+            }
+        }
+        self.st(0, out)
+    }
+
+    fn space_bits_ok(unit: &LirUnit, space: &Symbol) -> Res<()> {
+        match unit.spaces.iter().find(|s| &s.name == space) {
+            Some(s) if s.bits == 32 => Ok(()),
+            Some(_) => unsupported("address space not 32 bits wide on Thumb"),
+            None => internal(format!("space {space} is not declared")),
+        }
+    }
+
+    #[allow(clippy::too_many_lines)]
+    fn op(&mut self, unit: &LirUnit, op: &Op, result: Option<Value>) -> Res<()> {
+        let out = || result.ok_or(BackendDefect::Internal("operation without result".into()));
+        match op {
+            Op::Iconst(_) => {
+                let v = out()?;
+                let k = u32::try_from(self.consts[&v])
+                    .map_err(|_| BackendDefect::Internal("iconst width".into()))?;
+                self.konst(0, k);
+                self.st(0, v)
+            }
+            Op::Fconst(_) | Op::Fcmp { .. } | Op::Float { .. } => {
+                unsupported("float operation (LI7: no backend lowers floats yet)")
+            }
+            Op::Addr { sym, offset } => {
+                let v = out()?;
+                if self.w(v)? != 32 {
+                    return unsupported("addr in a space not 32 bits wide");
+                }
+                let addend = i64::try_from(*offset)
+                    .map_err(|_| BackendDefect::Unsupported("addr offset above i64"))?;
+                let entry = self.pool_entry(PoolEntry::Addr {
+                    sym: sym.clone(),
+                    addend,
+                });
+                self.push(Item::LdrPool { rt: 0, entry });
+                self.st(0, v)
+            }
+            Op::SlotAddr(k) => {
+                let v = out()?;
+                let Some(&off) = self.slot_offs.get(k) else {
+                    return internal(format!("slot s{k} is not declared"));
+                };
+                self.mov(0, SP);
+                if off > 0 {
+                    if off <= 255 {
+                        self.emit(
+                            "adds_i8",
+                            &[("rdn", 0), ("imm8", i64::try_from(off).expect("small"))],
+                        );
+                    } else {
+                        self.konst(1, u32::try_from(off).expect("frame is small"));
+                        self.rrr("adds_r", 0, 0, 1);
+                    }
+                }
+                self.st(0, v)
+            }
+            Op::Arith { op, mode, a, b, .. } => {
+                let v = out()?;
+                if *mode != IntMode::Wrap {
+                    return unsupported("add, sub or mul in a saturating or trapping mode");
+                }
+                let row = match op {
+                    ArithOp::Add => "adds_r",
+                    ArithOp::Sub => "subs_r",
+                    ArithOp::Mul => return unsupported("mul (no multiply row in slice 1)"),
+                };
+                let w = self.w(v)?;
+                self.ld(0, *a)?;
+                self.ld(1, *b)?;
+                self.rrr(row, 0, 0, 1);
+                self.norm(0, w);
+                self.st(0, v)
+            }
+            Op::Div { .. } => unsupported("division (no divide row or helper in slice 1)"),
+            Op::Bits { op, a, b } => {
+                let v = out()?;
+                let row = match op {
+                    ShiftBitOp::And => "ands",
+                    ShiftBitOp::Or => "orrs",
+                    ShiftBitOp::Xor => "eors",
+                    ShiftBitOp::Shl | ShiftBitOp::Lshr | ShiftBitOp::Ashr => {
+                        return self.shift(*op, *a, *b, v);
+                    }
+                };
+                self.ld(0, *a)?;
+                self.ld(1, *b)?;
+                self.rr(row, 0, 1);
+                self.st(0, v)
+            }
+            Op::Icmp { pred, a, b } => {
+                let v = out()?;
+                self.icmp(*pred, *a, *b, v)
+            }
+            Op::Unary { op, a, .. } => {
+                let v = out()?;
+                let wa = self.w(*a)?;
+                let wv = self.w(v)?;
+                self.ld(0, *a)?;
+                match op {
+                    UnaryOp::Not => {
+                        self.emit("mvns", &[("rd", 0), ("rm", 0)]);
+                        self.norm(0, wv);
+                    }
+                    UnaryOp::Zext => {}
+                    UnaryOp::Sext => {
+                        self.sext(0, wa);
+                        self.norm(0, wv);
+                    }
+                    UnaryOp::Trunc => self.norm(0, wv),
+                    _ => return unsupported("float conversion (LI7: no backend lowers floats)"),
+                }
+                self.st(0, v)
+            }
+            Op::Select { cond, a, b } => {
+                let v = out()?;
+                self.ld(0, *cond)?;
+                self.ld(1, *a)?;
+                self.ld(2, *b)?;
+                self.emit("movs_i8", &[("rd", 3), ("imm8", 0)]);
+                self.rrr("subs_r", 3, 3, 0); // mask = -c
+                self.rr("eors", 1, 2);
+                self.rr("ands", 1, 3);
+                self.rr("eors", 1, 2);
+                self.st(1, v)
+            }
+            Op::Load { space, addr, .. } => {
+                let v = out()?;
+                Self::space_bits_ok(unit, space)?;
+                let row = match self.ty(v)? {
+                    LirTy::I32 => "ldr_i5",
+                    LirTy::I8 => "ldrb_i5",
+                    _ => return unsupported("load of a width other than 8 or 32 bits"),
+                };
+                self.ld(0, *addr)?;
+                self.emit(row, &[("rt", 1), ("rn", 0), ("imm5", 0)]);
+                self.st(1, v)
+            }
+            Op::Store {
+                space, addr, value, ..
+            } => {
+                Self::space_bits_ok(unit, space)?;
+                let row = match self.ty(*value)? {
+                    LirTy::I32 => "str_i5",
+                    LirTy::I8 => "strb_i5",
+                    _ => return unsupported("store of a width other than 8 or 32 bits"),
+                };
+                self.ld(0, *addr)?;
+                self.ld(1, *value)?;
+                self.emit(row, &[("rt", 1), ("rn", 0), ("imm5", 0)]);
+                Ok(())
+            }
+            Op::Call { callee, args } => {
+                if args.len() > 4 {
+                    return unsupported("call with more than four arguments");
+                }
+                for (r, a) in (0i64..).zip(args) {
+                    self.ld(r, *a)?;
+                }
+                self.push(Item::Bl {
+                    callee: callee.clone(),
+                });
+                if let Some(v) = result {
+                    let w = self.w(v)?;
+                    self.norm(0, w);
+                    self.st(0, v)?;
+                }
+                Ok(())
+            }
+            Op::CallSet { .. } => unsupported("call_set (no checked indirect call shape yet)"),
+            Op::MaskRaise(_) => unsupported("mask_raise (no instruction shape in slice 1)"),
+            Op::MaskRestore(_) => unsupported("mask_restore (no instruction shape in slice 1)"),
+            Op::SpSet(_) => unsupported("sp_set (no instruction shape in slice 1)"),
+            Op::Barrier => unsupported("barrier (no instruction shape in slice 1)"),
+            Op::Wait => {
+                self.emit("wfi", &[]);
+                Ok(())
+            }
+        }
+    }
+
+    fn epilogue(&mut self) {
+        if self.area > 0 {
+            self.emit("add_sp_i7", &[("imm7", Self::sp_word(self.area))]);
+        }
+        self.emit("pop", &[("regs", PUSH_REGS), ("pc", 1)]);
+    }
+
+    fn term(&mut self, t: &Terminator, block: u32) -> Res<()> {
+        match t {
+            Terminator::Jump(tg) => {
+                let Some(target) = self.f.blocks.iter().find(|b| b.id == tg.block) else {
+                    return internal(format!("@{}: no block b{}", self.f.sym, tg.block));
+                };
+                if tg.args.len() != target.params.len() {
+                    return internal("jump arity");
+                }
+                if tg.args.len() > 8 {
+                    return unsupported("jump with more than eight block arguments");
+                }
+                let params: Vec<Value> = target.params.iter().map(|p| p.value).collect();
+                for (r, a) in (0i64..).zip(&tg.args) {
+                    self.ld(r, *a)?;
+                }
+                for (r, p) in (0i64..).zip(&params) {
+                    self.st(r, *p)?;
+                }
+                self.push(Item::B { block: tg.block });
+                self.close_row(BlockEnd::Branch);
+            }
+            Terminator::Br {
+                cond,
+                then,
+                otherwise,
+            } => {
+                if !then.args.is_empty() || !otherwise.args.is_empty() {
+                    return unsupported("br with block arguments (no edge block shape yet)");
+                }
+                self.ld(0, *cond)?;
+                self.emit("cmp_i8", &[("rn", 0), ("imm8", 0)]);
+                self.push(Item::Bcond {
+                    cond: COND_NE,
+                    block: then.block,
+                });
+                self.close_row(BlockEnd::Branch);
+                self.open_row(block);
+                self.push(Item::B {
+                    block: otherwise.block,
+                });
+                self.close_row(BlockEnd::Branch);
+            }
+            Terminator::Ret(v) => {
+                if let Some(v) = v {
+                    self.ld(0, *v)?;
+                }
+                self.epilogue();
+                self.close_row(BlockEnd::Ret);
+            }
+            Terminator::Trap(site) => {
+                self.konst(0, *site);
+                self.emit("udf", &[("imm8", 0)]);
+                self.close_row(BlockEnd::Trap);
+            }
+        }
+        Ok(())
+    }
+
+    fn generate(&mut self, unit: &LirUnit) -> Res<()> {
+        if self.f.params.len() > 4 {
+            return unsupported("function with more than four parameters");
+        }
+        for (k, b) in self.f.blocks.iter().enumerate() {
+            if usize::try_from(b.id).ok() != Some(k) {
+                return internal(format!("@{}: blocks not numbered in order", self.f.sym));
+            }
+        }
+        let f = self.f;
+        for b in &f.blocks {
+            self.open_row(b.id);
+            if b.id == 0 {
+                self.emit("push", &[("regs", PUSH_REGS), ("lr", 1)]);
+                if self.area > 0 {
+                    self.emit("sub_sp_i7", &[("imm7", Self::sp_word(self.area))]);
+                }
+                for (r, p) in (0i64..).zip(&f.params) {
+                    self.st(r, p.value)?;
+                }
+            }
+            for (i, instr) in b.instrs.iter().enumerate() {
+                let start = self.pos();
+                self.op(unit, &instr.op, instr.result.map(|p| p.value))?;
+                let end = self.pos();
+                let line = u32::try_from(i).map_err(|_| BackendDefect::Internal("line".into()))?;
+                self.marks
+                    .insert(BlockLine { block: b.id, line }, (start, end));
+            }
+            let start = self.pos();
+            self.term(&b.term, b.id)?;
+            let end = self.pos();
+            let line = u32::try_from(b.instrs.len())
+                .map_err(|_| BackendDefect::Internal("line".into()))?;
+            self.marks
+                .insert(BlockLine { block: b.id, line }, (start, end));
+        }
+        Ok(())
+    }
+}
+
+/// A laid-out function: its section bytes and the rows of the record.
+struct FnOut {
+    bytes: Vec<u8>,
+    block_map: Vec<BlockRow>,
+    relocs: Vec<(u64, Symbol, Symbol, i64)>,
+    calls: Vec<CallRow>,
+    windows: Vec<ObjWindow>,
+    lines: Vec<LineRow>,
+}
+
+fn field(name: &str, v: i64, lo: i64, hi: i64, what: &'static str) -> Res<(String, i64)> {
+    if v < lo || v > hi {
+        return unsupported(what);
+    }
+    Ok((name.to_owned(), v))
+}
+
+#[allow(clippy::too_many_lines)]
+fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
+    let func = g.f.sym.clone();
+    // Offsets of every row and item.
+    let mut row_off = Vec::with_capacity(g.rows.len());
+    let mut item_off: Vec<Vec<u64>> = Vec::with_capacity(g.rows.len());
+    let mut at = 0u64;
+    for r in &g.rows {
+        row_off.push(at);
+        let mut v = Vec::with_capacity(r.items.len() + 1);
+        for i in &r.items {
+            v.push(at);
+            at += i.size();
+        }
+        v.push(at);
+        item_off.push(v);
+    }
+    let code_end = at;
+    let pos_off = |p: Pos| item_off[p.0][p.1];
+    let mut block_start: BTreeMap<u32, u64> = BTreeMap::new();
+    for (k, r) in g.rows.iter().enumerate() {
+        block_start.entry(r.block).or_insert(row_off[k]);
+    }
+    let padded = code_end.div_ceil(4) * 4;
+    let pool_off = padded;
+    let total = pool_off + 4 * g.pool.len() as u64;
+
+    let mut bytes: Vec<u8> = Vec::with_capacity(usize::try_from(total).unwrap_or(0));
+    let mut relocs = Vec::new();
+    let mut calls = Vec::new();
+    for (k, r) in g.rows.iter().enumerate() {
+        for (j, it) in r.items.iter().enumerate() {
+            let p = item_off[k][j];
+            let pi = i64::try_from(p).map_err(|_| BackendDefect::Internal("offset".into()))?;
+            let mi = match it {
+                Item::I(i) => i.clone(),
+                Item::LdrPool { rt, entry } => {
+                    let base = (p + 4) & !3;
+                    let target = pool_off + 4 * *entry as u64;
+                    let imm = i64::try_from((target - base) / 4).unwrap_or(i64::MAX);
+                    let (n, v) = field("imm8", imm, 0, 255, "literal pool out of ldr_pc range")?;
+                    ins("ldr_pc", &[("rt", *rt), (n.as_str(), v)])
+                }
+                Item::B { block } => {
+                    let tgt = i64::try_from(block_start[block])
+                        .map_err(|_| BackendDefect::Internal("offset".into()))?;
+                    let (n, v) = field(
+                        "imm11",
+                        (tgt - (pi + 4)) / 2,
+                        -1024,
+                        1023,
+                        "branch out of b range",
+                    )?;
+                    ins("b", &[(n.as_str(), v)])
+                }
+                Item::Bcond { cond, block } => {
+                    let tgt = i64::try_from(block_start[block])
+                        .map_err(|_| BackendDefect::Internal("offset".into()))?;
+                    let (n, v) = field(
+                        "imm8",
+                        (tgt - (pi + 4)) / 2,
+                        -128,
+                        127,
+                        "conditional branch out of b_cond range",
+                    )?;
+                    ins("b_cond", &[("cond", *cond), (n.as_str(), v)])
+                }
+                Item::Bl { callee } => {
+                    relocs.push((p, Symbol::new("bl"), callee.clone(), 0));
+                    calls.push(CallRow {
+                        func: func.clone(),
+                        offset: p,
+                        targets: vec![callee.clone()],
+                    });
+                    ins("bl", &[("imm24", 0)])
+                }
+            };
+            let words = encode(table, &mi).map_err(|e| {
+                BackendDefect::Internal(format!("@{func}: encode {}: {e:?}", mi.row))
+            })?;
+            if words.len() as u64 * 2 != it.size() {
+                return internal(format!("@{func}: {} is not {} bytes", mi.row, it.size()));
+            }
+            for w in words {
+                bytes.extend_from_slice(&w.to_le_bytes());
+            }
+        }
+    }
+    let pad = table.pad();
+    if pad.is_empty() && padded > code_end {
+        return internal("the table states no pad bytes");
+    }
+    for j in 0..(padded - code_end) {
+        bytes.push(pad[usize::try_from(j).unwrap_or(0) % pad.len()]);
+    }
+    for (k, e) in g.pool.iter().enumerate() {
+        match e {
+            PoolEntry::Const(c) => bytes.extend_from_slice(&c.to_le_bytes()),
+            PoolEntry::Addr { sym, addend } => {
+                relocs.push((
+                    pool_off + 4 * k as u64,
+                    Symbol::new("abs32"),
+                    sym.clone(),
+                    *addend,
+                ));
+                bytes.extend_from_slice(&[0; 4]);
+            }
+        }
+    }
+
+    // block_map.
+    let bounds: BTreeMap<u32, _> = unit
+        .bounds
+        .iter()
+        .filter(|b| b.func == func)
+        .map(|b| (b.block, b.bound.clone()))
+        .collect();
+    let mut block_map = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for (k, r) in g.rows.iter().enumerate() {
+        let size = item_off[k][r.items.len()] - row_off[k];
+        if size == 0 {
+            return internal(format!("@{func}: empty row of b{}", r.block));
+        }
+        let first = seen.insert(r.block);
+        block_map.push(BlockRow {
+            func: func.clone(),
+            kind: RowKind::Block,
+            block: Some(r.block),
+            offset: row_off[k],
+            size,
+            end: r.end,
+            bound: if first {
+                bounds.get(&r.block).cloned()
+            } else {
+                None
+            },
+        });
+    }
+    if padded > code_end {
+        block_map.push(BlockRow {
+            func: func.clone(),
+            kind: RowKind::Pad,
+            block: None,
+            offset: code_end,
+            size: padded - code_end,
+            end: None,
+            bound: None,
+        });
+    }
+    if !g.pool.is_empty() {
+        block_map.push(BlockRow {
+            func: func.clone(),
+            kind: RowKind::Pool,
+            block: None,
+            offset: pool_off,
+            size: total - pool_off,
+            end: None,
+            bound: None,
+        });
+    }
+
+    let mark = |bl: BlockLine| {
+        g.marks.get(&bl).copied().ok_or_else(|| {
+            BackendDefect::Internal(format!("@{func}: no line b{}.{}", bl.block, bl.line))
+        })
+    };
+    let mut windows = Vec::new();
+    for w in unit.windows.iter().filter(|w| w.func == func) {
+        windows.push(ObjWindow {
+            id: w.id,
+            kind: w.kind,
+            func: func.clone(),
+            offset_lo: pos_off(mark(w.from)?.0),
+            offset_hi: pos_off(mark(w.to)?.1),
+        });
+    }
+    let mut lines = Vec::new();
+    for s in unit.spans.iter().filter(|s| s.func == func) {
+        lines.push(LineRow {
+            func: func.clone(),
+            offset: pos_off(mark(s.at)?.0),
+            span: s.pos.clone(),
+        });
+    }
+    lines.sort_by_key(|l| l.offset);
+    windows.sort_by_key(|w| w.id);
+    Ok(FnOut {
+        bytes,
+        block_map,
+        relocs,
+        calls,
+        windows,
+        lines,
+    })
+}
+
+fn place_sym(p: Option<&Place>) -> Symbol {
+    match p {
+        None | Some(Place::Default) => Symbol::new("default"),
+        Some(Place::Named(n)) => n.clone(),
+    }
+}
+
+fn kind_rank(k: SectionKind) -> u8 {
+    match k {
+        SectionKind::Vectors => 0,
+        SectionKind::Code => 1,
+        SectionKind::Rodata => 2,
+        SectionKind::Data => 3,
+        SectionKind::Bss => 4,
+        SectionKind::Noinit => 5,
+    }
+}
+
+fn data_section_kind(d: &LirData) -> SectionKind {
+    if d.vectors {
+        return SectionKind::Vectors;
+    }
+    match d.kind {
+        DataKind::Rodata => SectionKind::Rodata,
+        DataKind::Data => SectionKind::Data,
+        DataKind::Bss => SectionKind::Bss,
+        DataKind::Noinit => SectionKind::Noinit,
+    }
+}
+
+/// Data relocations of one item: offset, symbol, addend.
+type DataRelocs = Vec<(u64, Symbol, i64)>;
+
+/// A data item's section, its relocations (offset, symbol, addend) and its size.
+fn lower_data(unit: &LirUnit, d: &LirData) -> Res<(ObjSection, DataRelocs, u64)> {
+    let kind = data_section_kind(d);
+    let name = if d.vectors {
+        Symbol::new("vectors")
+    } else {
+        Symbol::new(format!("{}.{}", crate::thumb::kind_word(d.kind), d.sym))
+    };
+    let mut bytes = Vec::new();
+    let mut relocs = Vec::new();
+    for i in &d.init {
+        match i {
+            Init::Bytes(b) => bytes.extend_from_slice(b),
+            Init::Zero(n) => {
+                bytes.resize(bytes.len() + usize::try_from(*n).unwrap_or(0), 0);
+            }
+            Init::Addr { sym, offset } => {
+                FnGen::space_bits_ok(unit, &d.space)?;
+                let addend = i64::try_from(*offset)
+                    .map_err(|_| BackendDefect::Unsupported("addr offset above i64"))?;
+                relocs.push((bytes.len() as u64, sym.clone(), addend));
+                bytes.extend_from_slice(&[0; 4]);
+            }
+        }
+    }
+    let size = bytes.len() as u64;
+    let contents = match d.kind {
+        DataKind::Bss | DataKind::Noinit => SectionContents::Size(size),
+        DataKind::Rodata | DataKind::Data => SectionContents::Bytes(bytes),
+    };
+    Ok((
+        ObjSection {
+            name,
+            kind,
+            place: place_sym(Some(&d.place)),
+            align: d.align,
+            contents,
+        },
+        relocs,
+        size,
+    ))
+}
+
+pub(crate) fn kind_word(k: DataKind) -> &'static str {
+    match k {
+        DataKind::Rodata => "rodata",
+        DataKind::Data => "data",
+        DataKind::Bss => "bss",
+        DataKind::Noinit => "noinit",
+    }
+}
+
+/// Lower one unit (OB1 to OB7). A pure function of the unit and the table (OB6).
+#[allow(clippy::too_many_lines)] // one pass over data, one over functions, then ordering
+pub(crate) fn lower_unit(unit: &LirUnit, table: &McTable) -> Res<Obj> {
+    struct Sec {
+        section: ObjSection,
+        symbol: ObjSymbol,
+        relocs: Vec<(u64, Symbol, Symbol, i64)>,
+    }
+    let abs = Symbol::new("abs32");
+    // Functions the vector table names are roots.
+    let roots: Vec<&Symbol> = unit
+        .data
+        .iter()
+        .filter(|d| d.vectors)
+        .flat_map(|d| d.init.iter())
+        .filter_map(|i| match i {
+            Init::Addr { sym, .. } => Some(sym),
+            _ => None,
+        })
+        .collect();
+
+    let mut secs: Vec<Sec> = Vec::new();
+    for d in &unit.data {
+        let (section, relocs, size) = lower_data(unit, d)?;
+        let symbol = ObjSymbol {
+            name: d.sym.clone(),
+            section: section.name.clone(),
+            offset: 0,
+            size,
+            kind: SymKind::Object,
+            binding: Binding::Global,
+            root: d.vectors,
+        };
+        let relocs = relocs
+            .into_iter()
+            .map(|(o, s, a)| (o, abs.clone(), s, a))
+            .collect();
+        secs.push(Sec {
+            section,
+            symbol,
+            relocs,
+        });
+    }
+
+    let mut frames = Vec::new();
+    let mut block_map = Vec::new();
+    let mut calls = Vec::new();
+    let mut windows = Vec::new();
+    let mut lines = Vec::new();
+    for f in &unit.fns {
+        let mut g = FnGen::new(f)?;
+        g.generate(unit)?;
+        let out = layout(&g, unit, table)?;
+        let name = Symbol::new(format!("code.{}", f.sym));
+        frames.push(FrameRow {
+            func: f.sym.clone(),
+            bytes: g.frame_bytes(),
+        });
+        block_map.extend(out.block_map);
+        calls.extend(out.calls);
+        windows.extend(out.windows);
+        lines.extend(out.lines);
+        let size = out.bytes.len() as u64;
+        secs.push(Sec {
+            symbol: ObjSymbol {
+                name: f.sym.clone(),
+                section: name.clone(),
+                offset: 0,
+                size,
+                kind: SymKind::Fn,
+                binding: Binding::Global,
+                root: roots.contains(&&f.sym),
+            },
+            section: ObjSection {
+                name,
+                kind: SectionKind::Code,
+                place: place_sym(f.place.as_ref()),
+                align: 4,
+                contents: SectionContents::Bytes(out.bytes),
+            },
+            relocs: out.relocs,
+        });
+    }
+    // Sections by kind in LK4 order, then declaration order (stable sort).
+    secs.sort_by_key(|s| kind_rank(s.section.kind));
+
+    let mut sections = Vec::new();
+    let mut symbols = Vec::new();
+    let mut relocs = Vec::new();
+    for s in secs {
+        let mut rs = s.relocs;
+        rs.sort_by_key(|r| r.0);
+        for (offset, kind, symbol, addend) in rs {
+            relocs.push(ObjReloc {
+                section: s.section.name.clone(),
+                offset,
+                kind,
+                symbol,
+                addend,
+            });
+        }
+        symbols.push(s.symbol);
+        sections.push(s.section);
+    }
+    Ok(Obj {
+        unit: unit.name.clone(),
+        arch: Symbol::new(ARCH),
+        context: Some(unit.context.clone()),
+        provenance: Provenance::FirstParty,
+        sections,
+        symbols,
+        relocs,
+        frames,
+        block_map,
+        calls,
+        windows,
+        contracts: Vec::new(),
+        lines,
+    })
+}

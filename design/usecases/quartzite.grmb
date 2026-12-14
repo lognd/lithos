@@ -4,8 +4,11 @@ part of lithos;
 /// quartzite (`qz`): MCU firmware. Toolchain 0.1 (slice 1). Sources: lithos 1.6 step 4, 10.1 Per-compiler surface,
 /// 13.9.3, 14.5.4; quartzite s16, s21, s23, s27-s29. Rework ~0ZHN9E8: the release build (`R26311`), the bring-up exit
 /// (`Q10002`), `qz pin`, `qz show`, `qz explain`, `qz profile`, `qz accept`, flash recovery. A cited case exists; no
-/// `qz` binary runs it yet. Cross-system requires (prove_board_rows needs cuprite author_board) are MDL031 in grimble
-/// 0.533.4, so that dependency is prose only.
+/// `qz` binary runs it yet. Design pass ~X0D7M2F: `qz build` runs the toolchain's own stages 6-9 (quartzite 29.5,
+/// N14-Q221: no external compiler, assembler or linker); every step is bound to its node (`in node`), the build and
+/// flash steps to the member nodes of design/toolchain.grmb, so SYS015 checks each hop against the 29.5 flows. Cross-system requires (prove_board_rows needs cuprite author_board) are MDL031 in grimble
+/// 0.533.4, so that dependency is prose only. Ticket ~MMMJC63: the `LIR@1` verifier is its own step and node
+/// (`toolchain.lir`, `quartzite-lir`, N14-L405); rule ids current to LV15, OB7, LK8, AN7.
 system quartzite_product;
 
 system quartzite_product {
@@ -23,9 +26,13 @@ goal firmware_engineer {
     // planned: T23 qz accept not written
     verified_by "crates/quartzite/qz/tests/build.rs::accept_stores_the_build_report";
   }
+  /// Slice 3: a person builds the example Blinky from its workspace with the `qz`
+  /// binary and can act on each first error (lithos 10.1, First errors). Evidence is on r_cli_build and
+  /// r_first_errors (requirements.grmb): the test files do not exist yet.
+  build_first_program;
   build_image requires prove_board_rows {
-    // planned: T23 quartzite-emit not written
-    verified_by "crates/quartzite/qz/tests/build.rs::emitted_c_builds_with_the_pinned_cc_alone";
+    // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
+    verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
   }
   build_release_image requires build_image {
     // planned: T23 qz build --release not written
@@ -59,9 +66,21 @@ goal firmware_engineer {
 /// `qz accept`: stores the build report as the accepted one (quartzite 27.6).
 step firmware_engineer.runs_qz_accept : { ok, no_build_report } idempotent;
 
-/// `qz build [<variant>]`: stages 4-9, emits C for the pinned cc, links, runs the binary verifier, writes the image, the
-/// LoweringManifest@1 and Register@1; a binary verifier mismatch is `fail(tool_defect)` (3).
-step firmware_engineer.runs_qz_build : { ok, binary_verifier_mismatch } idempotent;
+/// `qz build [<variant>]`: stages 4-9 with the toolchain's own backend and linker (quartzite 29.5): `LIR@1` units,
+/// `Obj@1` records, the image (ELF; Intel HEX, raw binary and `.map` from S3), its annotation, the LoweringManifest@1 and
+/// Register@1. A unit the `LIR@1` verifier refuses and a binary verifier mismatch are `fail(tool_defect)` (3), never
+/// user diagnostics. User refusals (1): `Q88003 region_capacity_exceeded` (layout, LK3),
+/// `Q94421 image_object_unprovenanced` (AN2), `Q84423 extern_relocation_unsupported` (foreign import, 41.10a).
+step firmware_engineer.runs_qz_build : { ok, binary_verifier_mismatch,
+    extern_relocation_unsupported, image_object_unprovenanced, lir_unit_refused,
+    region_capacity_exceeded } idempotent;
+
+/// Slice 3: `qz build` in a copy of `examples/blinky`. `design_refusal` is one registered diagnostic with a span in
+/// the tree and a fix line (1); `workspace_incomplete` is `M00125 manifest_incomplete`, `M00104 argument_unresolved`
+/// or `M00117 package_version_unresolved` (1); `unsupported_form` is a form this toolchain build does not compile
+/// yet, named with its line (3, never a user diagnostic).
+step firmware_engineer.runs_qz_build_first : { ok, design_refusal, unsupported_form,
+    workspace_incomplete } idempotent;
 
 /// `qz build --release`: reads the passing release record, recomputes the image and refuses a different `H_img` with
 /// `R26311 release_image_mismatch` (1, never retried); a release of the `bringup` profile is `Q10002 bringup_at_release` (1).
@@ -96,7 +115,22 @@ step system.binds_board_carries;
 
 step system.builds_context_graph;
 
-step system.emits_and_links_c;
+/// Stages 0-2 of a build from source: the fact files, the board carry, parse, resolve and type (`quartzite-front`).
+step system.checks_source;
+
+/// Stage 7: the `native(<arch>)` backend maps each unit of a `VerifiedBuild` to one `Obj@1` record (OB1 to OB7).
+step system.generates_code;
+
+/// Stage 8: roots, layout from the region table (no link script), the linker-defined symbols (LK8), veneers, the
+/// image writers, the annotation record.
+step system.links_image;
+
+/// Slice 3: finds the workspace root, reads the manifests, the member sources, the fact packages and the board carry,
+/// and selects the one program as a `ProgramInput`.
+step system.loads_workspace;
+
+/// Stage 6: one `LIR@1` unit per context; `quartzite-rt` adds the startup unit (and from S3 the helper unit).
+step system.lowers_to_lir;
 
 step system.prints_bringup_plan;
 
@@ -106,6 +140,14 @@ step system.prints_projection;
 step system.returns_row_proofs;
 
 step system.verifies_binary;
+
+/// `verify_all` (IC-LIR): each unit passes the per-unit rules of LV1 to LV15 and the build passes the whole-build
+/// clauses of LV4, LV11, LV13 before any backend runs; a refusal is a tool defect naming the rule.
+step system.verifies_lir;
+
+/// Slice 3: writes the image, the `LIR@1` text and the annotation under `derived/quartzite/<program>/` through
+/// `lithos-io`, then prints the paths, the `runtime:` line and the list of checks not run.
+step system.writes_artifacts;
 
 step system.writes_est_literal;
 
@@ -124,22 +166,61 @@ scenario accept_the_build_report realizes firmware_engineer.accept_build_report 
 
 scenario build_the_esc_image realizes firmware_engineer.build_image {
   firmware_engineer.runs_qz_build => {
-    binary_verifier_mismatch => end err(report_a_tool_defect);
-    ok                       => system.emits_and_links_c
+    binary_verifier_mismatch      => end err(report_a_tool_defect);
+    extern_relocation_unsupported => end err(rebuild_the_foreign_object);
+    image_object_unprovenanced    => end err(name_the_object_in_an_extern_block);
+    lir_unit_refused              => end err(report_a_tool_defect);
+    ok                            => system.checks_source
+       -> system.lowers_to_lir
+       -> system.verifies_lir
+       -> system.generates_code
+       -> system.links_image
        -> system.verifies_binary
        -> end ok;
+    region_capacity_exceeded      => end err(shrink_the_program_or_move_the_placement);
   }
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/quartzite/Q84423_extern_relocation_unsupported/expect.toml" for firmware_engineer.runs_qz_build.extern_relocation_unsupported;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/quartzite/Q88003_region_capacity_exceeded/expect.toml" for firmware_engineer.runs_qz_build.region_capacity_exceeded;
+  // planned: stub case, no inputs yet (T30)
+  verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml" for firmware_engineer.runs_qz_build.image_object_unprovenanced;
+  // planned: T23 S1 verifier and S2 qz build_units not written
+  verified_by "crates/quartzite/qz/tests/build.rs::a_refused_lir_unit_is_a_tool_defect_naming_the_rule" for firmware_engineer.runs_qz_build.lir_unit_refused;
   // planned: T23 quartzite-emit binary verifier not written
   verified_by "crates/quartzite/qz/tests/build.rs::binary_verifier_mismatch_is_tool_defect" for firmware_engineer.runs_qz_build.binary_verifier_mismatch;
-  // planned: T23 quartzite-emit not written
-  verified_by "crates/quartzite/qz/tests/build.rs::emitted_c_builds_with_the_pinned_cc_alone" for firmware_engineer.runs_qz_build.ok;
+  // planned: T22 stage 6 and T23 S2 (native backend, linker, stage 9) not written
+  verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party" for firmware_engineer.runs_qz_build.ok;
+}
+
+/// Slice 3: the first build of the example. No selector here: the test files do not
+/// exist yet, and a selector in a missing file is a PLAN005 error on a scenario; r_cli_build and r_first_errors hold them.
+scenario build_the_blinky_image realizes firmware_engineer.build_first_program {
+  firmware_engineer.runs_qz_build_first => {
+    design_refusal       => end err(make_the_change_the_fix_line_names);
+    ok                   => system.loads_workspace
+       -> system.checks_source
+       -> system.lowers_to_lir
+       -> system.verifies_lir
+       -> system.generates_code
+       -> system.links_image
+       -> system.verifies_binary
+       -> system.writes_artifacts
+       -> end ok;
+    unsupported_form     => end err(report_the_form_or_wait_for_the_slice_that_builds_it);
+    workspace_incomplete => end err(add_the_line_the_message_prints);
+  }
 }
 
 /// 10.1 Release recipe steps 2-3: the release build after a passing `lithos check --release`. `R26311` is never retried.
 scenario build_the_release_image realizes firmware_engineer.build_release_image {
   firmware_engineer.runs_qz_build_release => {
     bringup_at_release     => end err(switch_off_the_bringup_profile);
-    ok                     => system.emits_and_links_c
+    ok                     => system.checks_source
+       -> system.lowers_to_lir
+       -> system.verifies_lir
+       -> system.generates_code
+       -> system.links_image
        -> system.verifies_binary
        -> end ok;
     record_not_passing     => end err(run_check_release_first);
@@ -240,40 +321,132 @@ scenario prove_the_esc_rows realizes firmware_engineer.prove_board_rows {
   verified_by "conformance/quartzite/Q07114_pin_netlist_mismatch/expect.toml" for firmware_engineer.runs_qz_check.pin_netlist_mismatch;
 }
 
-impl firmware_engineer.runs_qz_accept for * sorry because = "T23: qz accept not written";
+impl firmware_engineer.runs_qz_accept for * {
+  in node quartzite.quartzite;
+  sorry because = "T23: qz accept not written";
+}
 
-impl firmware_engineer.runs_qz_build for * sorry because = "T23: qz build not written";
+impl firmware_engineer.runs_qz_build for * {
+  in node toolchain.driver;
+  sorry because = "T23: qz build not written";
+}
 
-impl firmware_engineer.runs_qz_build_release for * sorry because = "T23: qz build --release not written";
+impl firmware_engineer.runs_qz_build_first for * {
+  in node toolchain.cli;
+  sorry because = "slice 3: the qz command line is not written (the slice 3 plan)";
+}
 
-impl firmware_engineer.runs_qz_check for * sorry because = "T21: qz binary not written";
+impl firmware_engineer.runs_qz_build_release for * {
+  in node toolchain.driver;
+  sorry because = "T23: qz build --release not written";
+}
 
-impl firmware_engineer.runs_qz_explain for * sorry because = "T22: qz explain not written";
+impl firmware_engineer.runs_qz_check for * {
+  in node quartzite.quartzite;
+  sorry because = "T21: qz binary not written";
+}
 
-impl firmware_engineer.runs_qz_flash for * sorry because = "T23: qz flash not written";
+impl firmware_engineer.runs_qz_explain for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz explain not written";
+}
 
-impl firmware_engineer.runs_qz_pin for * sorry because = "T22: qz pin not written";
+impl firmware_engineer.runs_qz_flash for * {
+  in node toolchain.driver;
+  sorry because = "T23: qz flash not written";
+}
 
-impl firmware_engineer.runs_qz_profile for * sorry because = "T21: qz profile not written";
+impl firmware_engineer.runs_qz_pin for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz pin not written";
+}
 
-impl firmware_engineer.runs_qz_show for * sorry because = "T22: qz show not written";
+impl firmware_engineer.runs_qz_profile for * {
+  in node quartzite.quartzite;
+  sorry because = "T21: qz profile not written";
+}
 
-impl firmware_engineer.runs_qz_test_bringup for * sorry because = "T22: qz test --bringup not written";
+impl firmware_engineer.runs_qz_show for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz show not written";
+}
 
-impl system.binds_board_carries for * sorry because = "T21: quartzite-front stage 0-2 bindings not written";
+impl firmware_engineer.runs_qz_test_bringup for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz test --bringup not written";
+}
 
-impl system.builds_context_graph for * sorry because = "T22: quartzite-mid stage 3 and regolith-sched not written";
+impl system.binds_board_carries for * {
+  in node quartzite.quartzite;
+  sorry because = "T21: quartzite-front stage 0-2 bindings not written";
+}
 
-impl system.emits_and_links_c for * sorry because = "T23: quartzite-emit not written";
+impl system.builds_context_graph for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: quartzite-mid stage 3 and regolith-sched not written";
+}
 
-impl system.prints_bringup_plan for * sorry because = "T22: bring-up plan print not written";
+impl system.checks_source for * {
+  in node toolchain.front;
+  sorry because = "T21: quartzite-front stages 0-2 not written (slice 2)";
+}
 
-impl system.prints_projection for * sorry because = "T22: qz projections not written";
+impl system.generates_code for * {
+  in node toolchain.native;
+  sorry because = "T23: quartzite-native not written";
+}
 
-impl system.returns_row_proofs for * sorry because = "T22: quartzite prover roles not written";
+impl system.links_image for * {
+  in node toolchain.link;
+  sorry because = "T23: quartzite-link not written";
+}
 
-impl system.verifies_binary for * sorry because = "T23: quartzite-emit binary verifier not written";
+impl system.loads_workspace for * {
+  in node toolchain.driver;
+  sorry because = "slice 3: qz workspace and select modules not written";
+}
 
-impl system.writes_est_literal for * sorry because = "T22: qz pin writer not written";
+impl system.lowers_to_lir for * {
+  in node toolchain.mid;
+  sorry because = "T22: quartzite-mid stage 6 not written";
+}
 
-impl system.writes_target for * sorry because = "T23: qz flash not written";
+impl system.prints_bringup_plan for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: bring-up plan print not written";
+}
+
+impl system.prints_projection for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz projections not written";
+}
+
+impl system.returns_row_proofs for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: quartzite prover roles not written";
+}
+
+impl system.verifies_lir for * {
+  in node toolchain.lir;
+  sorry because = "T23 S1: quartzite-lir not written";
+}
+
+impl system.verifies_binary for * {
+  in node toolchain.verify;
+  sorry because = "T23: quartzite-emit binary verifier not written";
+}
+
+impl system.writes_artifacts for * {
+  in node toolchain.out;
+  sorry because = "slice 3: lithos-io write_artifact and the qz report module not written";
+}
+
+impl system.writes_est_literal for * {
+  in node quartzite.quartzite;
+  sorry because = "T22: qz pin writer not written";
+}
+
+impl system.writes_target for * {
+  in node toolchain.flash;
+  sorry because = "T23: qz flash not written";
+}

@@ -1,5 +1,5 @@
 module ctrl(bus: esc_f_bus.Axil, led: out bool) on sys {
-    regmap regs on bus { on_off: rw bool; }
+    regmap regs on bus { on_off: bool rw; }
     model { state on: bool = false; action set when regs.on_off.wr { on = regs.on_off.wr.data; } }
     impl refines model map { on = regs.on_off.value } { led = regs.on_off; }
 }

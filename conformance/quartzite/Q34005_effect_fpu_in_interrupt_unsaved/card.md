@@ -5,9 +5,9 @@ Rule: fpu effect in an interrupt without save_in_isr (15.1, 20.4). Layer: quartz
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source rx_edge: event(board.exti5) max_rate 9.6kHz on_storm .mask_for(1ms);
+source rx_edge: event(board.exti5) rate ..=9.6kHz on .storm -> mask_for(1ms);
 shared level: f32 = 0.0;
-interrupt fn on_edge(m: shared f32) { m.write(m.read() * 1.5); }
+fn on_edge(m: shared f32) inside interrupt { m.write(m.read() * 1.5); }
 rx_edge -> on_edge(level) budget 2us;
 ```
 Fix (`accept/`): keep float arithmetic out of the handler: count in `u16` (the prelude runtime is G.1, `fpu: save_in_isr(false)`; s09 card).
@@ -28,3 +28,5 @@ witness = {}
 [accept]
 allow = []
 ```
+
+Corrected by ticket ~C2NSS8F: every `lock` body carries `budget 5us`. Under the CARDS prelude runtime (`timing: measured`, a non-static posture) a lock body without a declared bound is `Q34601 timing_lock_body_unbounded` (21.1 "Lock bodies are bounded everywhere"), which the runs did not allow.

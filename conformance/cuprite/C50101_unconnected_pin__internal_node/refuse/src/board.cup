@@ -1,12 +1,13 @@
 board t rev a {
-  ambient { temp: -20degC..=60degC source "case fixture" }
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
   derating: none;
+  layout: none source "case fixture";
   power_mode run;
   part q1: fx_nfet_so8;
   part u1: fx_out;
   part r_load: generic.resistor { r: 100ohm +/- 5%, size: 2512 } source "case fixture"
   port j1: Power.dc.in { v_oc: 11.4Vdc..=12.6Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
-  ground gnd { j1.gnd, q1.s1, q1.s2, q1.s3, q1.d4 }
+  ref gnd: ground { j1.gnd, q1.s1, q1.s2, q1.s3, q1.d4 }
   rail v12 from j1.vin { r_load.p1 }
   net sw: analog { r_load.p2, q1.d1, q1.d2, q1.d3 }
   net gate: push_pull { u1.o, q1.g }

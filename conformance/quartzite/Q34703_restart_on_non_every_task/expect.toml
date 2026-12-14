@@ -5,7 +5,7 @@ slug = "restart_on_non_every_task"
 emitter = "quartzite"
 stage = 3
 [[refuse]]
-at = "src/main.qz:2:35"
+at = "src/main.qz:2:39"
 message_contains = ["console", "restart"]
 witness = {}
 [accept]

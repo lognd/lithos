@@ -1,4 +1,4 @@
-## Appendix E. Assumptions and their disposition
+# Appendix E. Assumptions and their disposition
 
 Up: [08 Appendices](README.md). Prev: [D.3 Bug-class cards](app_d_coverage_of_the_incident_corpus_against_the_mech/03_d_3_bug_class_cards.md). Next: [Appendix F](app_f_design_decisions_and_alternatives/00_appendix_f_design_decisions_and_alternatives.md).
 
@@ -10,7 +10,7 @@ Every fact that the examples and the cards of this specification lean on, and th
 
 The premises that every release rests on are not listed here: they are the named terms of the release relation `variant release within(rel_eps)` (A1a-A7, 39), each with its band and retire level. This appendix covers the facts behind examples and cards.
 
-### E.1 Example values
+## E.1 Example values
 - 24.1a's region addresses (G474 `sram1`, `ccm`; an F4-class `bkp`; an FMC `sdram`), 41.10a's contract numbers (`budget 180us`, `stack 96B`, `ram 512B`) and G.1's timing profile values (half of section 1's): example values from different parts, not one part's facts. Accepted assumption; owner: the part facet, the block author and the fixture package `lib.st.stm32g474ceu6`; caught by the stack paint, budget and dispatcher steps of the bring-up plan (28.4).
 
 Each is a value in the example program of section 1 or in an example profile, not a property of any part.
@@ -25,7 +25,7 @@ Each is a value in the example program of section 1 or in an example profile, no
 - The value 24 for `input.remask_bus_retries` (22.3): a program value; std has no default (`Q37213 decision_remask_bus_retries_missing`). Not a fact; the program owns it.
 - Flash erase and write times: about 25 ms per STM32L4 page erase and up to 338 us per nRF52 word write (B21.12). Accepted assumption; owner: the part profile; the sequence durations of 18 come from the profile.
 
-### E.2 Silicon and vendor facts
+## E.2 Silicon and vendor facts
 
 - GPIO reset mode analog with the input buffer off, so an analog pin's input bit reads 0, on STM32G4 and L4 except the debug pins (PA13-PA15, PB3, PB4 reset in alternate function) (16.2). Accepted assumption; owner: the part facet (reset mode per pin); caught by the identity step of the bring-up plan (28.4).
 
@@ -47,20 +47,20 @@ Each is a value in the example program of section 1 or in an example profile, no
 - Kernels add one tick to relative timeouts (13.1, a comparison only; quartzite's own `+1` follows from its tick-phase argument). Verified for Zephyr [A] zephyrproject-rtos/zephyr `kernel/timeout.c` at a210fcb3cb6e (2026-07-28): a relative timeout expires at `timeout.ticks + ticks_elapsed + 1` except while the same CPU is announcing ticks. Not true for FreeRTOS [A] FreeRTOS/FreeRTOS-Kernel `tasks.c` at ce221a8bb468 (2026-08-07): the wake time is `xConstTickCount + xTicksToWait` with no added tick, so a FreeRTOS relative delay of `n` ticks can last less than `n` tick periods.
 - AUTOSAR OS timing protection (Appendix C). Scope-cut: context only; no rule rests on it in any tier.
 
-### E.3 Incidents and literature
+## E.3 Incidents and literature
 
 - The 787 generator-control-unit failure (13.2): verified [B] FAA AD 2015-09-07 (80 FR 24789): "a software counter internal to the GCUs that will overflow after 248 days of continuous power". The directive states no width, signedness or unit. The widely reported signed 32-bit count of hundredths of a second is an inference consistent with the number (2^31 x 10 ms = 248.55 days). Accepted assumption, used only as an illustration of the rule of 13.2; no rule rests on the representation.
 - Suspension-aware ceiling protocols (21.1) and the arbitrary-deadline effect (Lehoczky 1990; Tindell, Burns and Wellings 1994; 21.3): [R] context. Scope-cut: v0 and v0.5 require `D <= T` (21.3) and use the suspension-oblivious bound; arbitrary deadlines and a jitter-based suspension analysis are v1 (decision [33.60](../05_build_policy_and_semantics/s33_decision_index.md)).
 - The review of self-suspension analyses (Chen, Nelissen, Huang et al., 2019) and the errata series on jitter-based suspension analysis (21.3, B21.11, Appendix C): [R]. Scope-cut: the bound used in v0 and v0.5 does not depend on them; they are the literature against which the v1 analysis is checked before it is admitted (decision 33.60).
 - Grades of the references: Appendix C.
 
-### E.4 The memory model
+## E.4 The memory model
 
 - On the MCU subset one core observes its own program order and no cache or DMA affects CPU-only ordering; no `DMB` is needed for CPU-only ordering on a single-core Cortex-M4 without caches (39, 41.5). Verified [B] Arm Application Note 321 (DAI 0321A), 3.5: "All use of DMB is redundant due to the inherent ordering of all loads and stores on Cortex-M3 and Cortex-M4" (2026-11-08). It remains a profile fact: the single-core ordering lowering is stated by the profile, and a marked access on a single-core profile without it is refused (`Q29107 ordering_single_core_lowering_missing`).
 - The per-architecture fence tables (x86-64, arm64, RISC-V) (41.5). Not an assumption: a lowering uses a fence-table row only with passing litmus evidence (`Q29106 ordering_table_row_unverified`). Kernel targets are v1.
 - How LKMM excludes out-of-thin-air values beyond its documentation (41.5). Scope-cut: kernel-profile acceptance is v1. The executable reference is `tools/memory-model/linux-kernel.{cat,bell,def}` at linux@58161ead29e5 (cat sha256 prefix 250207709250d308), read as text; the litmus suite runs it under herd7 before any fence-table row is used.
 
-### E.5 Evidence base
+## E.5 Evidence base
 
 - Commit references (`repo@sha`) in the cards and Appendix D come from a keyword-biased, AI-rated mining pass over public repositories (902 candidate rows). Every citation resolves: 196 citations were resolved in local mirrors of the repositories; the 35 citations (33 distinct commits) in repositories that were not mirrored (modm, micropython, lwip, iNav, esp-hal, arduino-esp32, ArduinoCore-avr, ATTinyCore, pico-sdk, rp-hal, stm32f4xx-hal, smoltcp, nuttx, ChibiOS, CMSIS-DSP, Arduino-FOC, FastLED, Smoothieware, crazyflie-firmware) were resolved on github.com on 2026-11-08. "Resolves" means the commit exists in the repository named; that the commit shows the card's mechanism is claimed only where the card says so and was read where marked `*(verified)*`.
 - The 24 commits cited by the conformance suite's bug-class cards and by the non-finite domain table (Appendix D.3: ArduPilot, PX4, Betaflight, ODrive, moteus, opentitan, litex) were read through the GitHub API on 2026-11-08: each resolves, and its commit message states the mechanism the card attributes to it (for example ArduPilot@17800322: an interrupt storm on a soft-serial EXTI line starved the ChibiOS timer so the monitor thread never woke; moteus@49eccf6: "sharp regenerative braking triggers an over-voltage fault ... due to the filt_1ms_bus_V filter delay"; ODrive@a6587f8: "we just ignore the current limit during motor calibration"; litex@8383543: "asynchronous control updates are not an atomic period/width commit").

@@ -1,12 +1,12 @@
-use cuprite:t@a.temp_assumed as ta;
+use cuprite:t@a.part_temp as ta;
 
 system cool_t {
     boundary {
         temp_amb: -20degC..=50degC source "spec",
-        states: [drive: { ta: drive }, brake: { ta: brake }, coast: { ta: coast }, safe: { ta: fault_safe }],
+        states: [drive: { case: ta.drive }, brake: { case: ta.brake }, coast: { case: ta.cruise }, safe: { case: ta.fault_safe }],
     }
     demand keep_cool: Demand over boundary.states {
-        cool: ta[q] cases { drive: hot, } at tab;
+        cool: ta[q] at tab;
         sink: boundary.temp_amb;
     }
     thermal net refines keep_cool {

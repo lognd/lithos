@@ -1,4 +1,4 @@
-### 41.15 Two worked shapes
+# 41.15 Two worked shapes
 
 ```quartzite
 #![profile(kernel)]                           // profile fact cores: 2; 41.4 replaces 21.1's Q34109 cross_core_resources_nested and Q34113 hold_on_cross_core_resource here
@@ -6,10 +6,10 @@ lockclass hdev_lock;
 lockclass rfcomm_mtx inside hdev_lock;        // rfcomm_mtx may be taken while hdev_lock is held
 type SecurityCfm = fn(&Conn) -> void effects(waits, acquires(rfcomm_mtx));   // no inside: waits/acquires means inside thread (41.3)
 
-thread fn on_hci_event(h: shared Hdev class hdev_lock, cbs: []SecurityCfm) {
+fn on_hci_event(h: shared Hdev class hdev_lock, cbs: []SecurityCfm) inside thread {
     hold h { for cb in cbs { cb(&h.conn); } }                    // hdev_lock then rfcomm_mtx: declared, ok
 }
-thread fn sock_connect(s: shared Session class rfcomm_mtx, h: shared Hdev class hdev_lock) -> void!Errno {
+fn sock_connect(s: shared Session class rfcomm_mtx, h: shared Hdev class hdev_lock) -> void!Errno inside thread {
     hold s { hold h { try h.create_link(s.addr); } }             // rfcomm_mtx then hdev_lock: Q34116 lock_order_cycle
 }
 ```

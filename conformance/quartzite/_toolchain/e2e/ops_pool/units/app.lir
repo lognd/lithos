@@ -1,0 +1,65 @@
+lir 1
+unit app context main
+space mem bits 32
+data @tbl mem rodata default align 4 = 78563412efbeadde00ff00ff
+fn @main() -> void noreturn {
+b0():
+    v0: i32 = call @mix()
+    v1: i32 = iconst 1207960596
+    store mem mmio1 v1, v0
+    v2: i32 = call @word2()
+    store mem mmio1 v1, v2
+    jump b1()
+b1():
+    v3: i32 = iconst 1207960592
+    v4: i32 = load mem volatile v3
+    jump b1()
+}
+fn @mix() -> i32 {
+b0():
+    v0: i32 = addr @tbl
+    v1: i32 = load mem plain v0
+    v2: i32 = iconst 305419896
+    v3: i32 = xor v1, v2
+    v4: i32 = iconst 4042322160
+    v5: i32 = or v3, v4
+    v6: i32 = iconst 1207960596
+    v7: i32 = add.wrap v5, v6
+    ret v7
+}
+fn @word2() -> i32 {
+b0():
+    v0: i32 = addr @tbl + 8
+    v1: i32 = load mem plain v0
+    v2: i32 = iconst 4294901760
+    v3: i32 = and v1, v2
+    v4: i32 = iconst 256
+    v5: i32 = sub.wrap v3, v4
+    ret v5
+}
+bound @main b1 unbounded
+span @main b0.0 ops_pool.qz:1:5
+span @main b0.1 ops_pool.qz:2:5
+span @main b0.2 ops_pool.qz:3:5
+span @main b0.3 ops_pool.qz:4:5
+span @main b0.4 ops_pool.qz:5:5
+span @main b0.5 ops_pool.qz:6:5
+span @main b1.0 ops_pool.qz:7:5
+span @main b1.1 ops_pool.qz:8:5
+span @main b1.2 ops_pool.qz:9:5
+span @mix b0.0 ops_pool.qz:10:5
+span @mix b0.1 ops_pool.qz:11:5
+span @mix b0.2 ops_pool.qz:12:5
+span @mix b0.3 ops_pool.qz:13:5
+span @mix b0.4 ops_pool.qz:14:5
+span @mix b0.5 ops_pool.qz:15:5
+span @mix b0.6 ops_pool.qz:16:5
+span @mix b0.7 ops_pool.qz:17:5
+span @mix b0.8 ops_pool.qz:18:5
+span @word2 b0.0 ops_pool.qz:19:5
+span @word2 b0.1 ops_pool.qz:20:5
+span @word2 b0.2 ops_pool.qz:21:5
+span @word2 b0.3 ops_pool.qz:22:5
+span @word2 b0.4 ops_pool.qz:23:5
+span @word2 b0.5 ops_pool.qz:24:5
+span @word2 b0.6 ops_pool.qz:25:5

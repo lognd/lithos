@@ -388,6 +388,7 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | Q10101 | unit_bare_si_prefix | R10103 unit_bare_si_prefix | shared lexical rule (lithos 3.2); K30 rule 8 |
 | Q10102 | unit_compound_suffix_outside_slot | R10104 unit_compound_suffix | shared lexical rule; K30 rule 8 |
 | Q10103 | literal_prefix_case_confusable | R10105 literal_prefix_case_confusable | shared lexical rule; K30 rule 8 |
+| Q10401 | attribute_unknown | R10202 directive_unknown | shared directive registry; K30 rule 8; decision N14-L323 |
 | Q10201 | precedence_undefined_between_groups | R10205 precedence_undefined_between_groups | shared precedence rule; K30 rule 8 |
 | Q10337 | spelling_unit_type_parens | R10208 unit_type_parens | one unit type family-wide; K30 rule 8 |
 | Q10104 | literal_decimal_leading_zero | R10101 lexical_invalid | shared lexical rule; K30 rule 8; decision N14-S31 |
@@ -510,6 +511,14 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 | T50215 | eol_step_fallout | cli (`check --release`) | v0.5 | nov14 round 1, decision N14-L12; family 502 |
 | T50308 | serial_uid_mismatch | bench runner | v0.5 | nov14 round 1; family 503 |
 | R10103 | unit_bare_si_prefix | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10101); family 101 |
+| R00814 | carry_schema_invalid | kernel (carry reader, stage 0) | v0 | r2 decider, decision N14-L316 (split from R26004); family 008 |
+| R25416 | stat_in_bound_position | kernel (affine engine) | v0 | r2 decider, decision N14-L316 (split from R25407); family 254 |
+| Q34134 | shared_rmw_split | quartzite (qz, s32 stage 3) | v0 | r2 decider, decision N14-Q174; family 341, next free per the v23 list |
+| Q34511 | ring_hold_exceeds_half_period | quartzite (qz, s32 stage 3) | v0 | r2 decider, decision N14-Q173; family 345 |
+| Q26416 | filter_sections_mismatch | quartzite (qz, s32 stage 2) | v0 | r2 decider, decision N14-Q180; family 264, next free per the v23 list |
+| G70110 | device_model_guard_overlap | galena (stage 7) | v0 | r2 decider, decision N14-M223; family 701 |
+| G70111 | regfield_range_multiword | galena (stage 7) | v0 | r2 decider, decision N14-M228; family 701 |
+| C50103 | internal_node_split | cuprite (ERC E1) | v0 | r2 decider, decision N14-C98 (split from C50101); family 501, next free per the v23 list |
 | R10104 | unit_compound_suffix | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10102); family 101 |
 | R10105 | literal_prefix_case_confusable | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S3 (successor of Q10103); family 101 |
 | R10106 | name_case_invalid | regolith (shared grammar, stage 1) | v0 | nov14 round 1, decision N14-S19, N14-S21 (CST check); family 101 |
@@ -543,6 +552,28 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 - Vacant: `G60403`: adc_window_empty was a second code for C53701; vacant.
 - Added in nov14 (galena stage, tier v0, never assigned before): `G20501 port_unbound`, `G20502 elab_arg_missing`, `G20503 binding_positional`, `G20504 binding_duplicate` (new family 205, inst binding); `G30203 sync_source_unregistered`, `G30204 sync_hold_short`, `G30205 gray_not_single_step`, `G30206 sync_reconvergence` (family 302, synchronizers; next free `G30207`); `G40301 comb_cycle`, `G40302 comb_path_unassigned` (new family 403, combinational structure).
 - Next free number per family touched in v23: `C50103`, `C50303`, `C50403`, `C51005`, `C51103`, `C53728`, `C53816`, `G10002`, `G30203`, `H10002`, `Q07115`, `Q10351`, `Q18216`, `Q26416`, `Q26707`, `Q33109`, `Q33311`, `Q34134`, `Q34247`, `Q34818`, `Q37224`, `Q43019`, `Q44103`, `Q45911`, `Q48519`, `Q51107`, `Q68202`, `R25316`, `R26345`.
+
+## r3 allocations (edition 0.1, ticket ~PK3D574)
+
+Numbers proposed by the r3 packages (tickets ~S47N490, ~DAGZFH1, ~X6J5VT2, ~PK3D574) and confirmed here against CODES.md, this file and every retired, dropped and vacant number: no collision. Each is seq = max existing + 1 in its family (K30 rule 2), or the next-free number this file already listed for v23.
+
+- regolith: `R10213 construct_not_in_tier`, `R10214 spelling_retired`, `R20202 import_shadowed` (decision N14-L358, new kernel codes with a closed table argument); `R25417 rel_of_zero_nominal` (N14-L367); `R25907 spread_cycle`, `R25908 spread_kind_differs` (N14-L347); `R26347 assumed_import_unmarked`, `R26348 assumed_import_mark_unused` (N14-L366).
+- `R26346` has one name, `correction_without_refutation` (N14-L9). The second name an r3 package reported, `read_set_incomplete`, was proposed in N14-L316 and not added; no renumber is needed.
+- tools: `M00128 policy_exceeds_workspace` (N14-L356).
+- cuprite: `C53118 axis_malformed`, `C53119 case_space_exceeds_cap` (N14-C108); `C53120 refdes_conflict` (N14-C146); `C53816 one_shot_unsafe`, `C53817 one_shot_row_missing` (N14-C139; `C53816` was the v23 next-free number of family 38).
+- hematite: `H51702 in_plane_transverse_unmodelled` (N14-H53). fluorite: `F51409 area_exceeds_surface` (N14-F59).
+- quartzite: `Q06111 can_fd_loop_delay`, `Q27215 decision_nvm_policy_missing`, `Q34438 handle_live_in_foreign_case` (N14-Q212); `Q20318 fact_unknown` (N14-Q186); `Q20319 waiver_slug_unknown` (N14-Q194); `Q25612 hyst_edge_not_certain`, `Q25613 store_mode_feed_spelling` (N14-Q201); `Q25714 kernel_approx_unbounded` (N14-Q214); `Q34030 context_class_not_admitted` (N14-Q191); `Q34436 mode_case_duplicate`, `Q34437 mode_case_missing` (N14-Q192); `Q34714 overrun_skip_not_commit_group` (N14-Q189); `Q34715 one_shot_holder_restartable`, `Q34716 arm_and_fire_one_release`, `Q34717 one_shot_armed_outside_mode`, `Q37225 loaded_part_not_loaded`, `Q37226 decision_unloaded_missing`, `Q43019 one_shot_taken_as_output`, `Q43020 one_shot_paths_not_independent` (N14-Q190; `Q43019` was the v23 next-free number); `Q34818 source_lost_unhandled`, `Q34819 angle_exceeds_mark_pitch` (N14-Q193; `Q34818` was the v23 next-free number); `Q64501 budget_estimate_exceeded` (N14-Q215); `Q84423 extern_relocation_unsupported` (N14-Q222); `Q94421 image_object_unprovenanced` (N14-Q221).
+- Not yet applied: the retirements that N14-L358 names (the `Q*0001` tier codes into `R10213`, the `spelling_*` codes into `R10214`, `Q26703` into `R20202`, the product source codes into `R25903`) and the plan decision 1 folds (`H52401`, `H52402`, `F52009`, `G50201`). Each moves a code to the retired table and its case to `archive/`; until then both numbers stay active.
+
+## r4 allocations (edition 0.1, ticket ~VTBBTGT)
+
+Numbers proposed by the r4 packages P-Q, P-L and P-H and confirmed here against CODES.md, this file and every retired, dropped and vacant number: no collision. Decision rows N14-L400..L404, N14-Q223..Q229 and N14-C151, N14-C152 were the next free ids; no row or code was renumbered.
+
+- quartzite: `Q94503 region_bound_exceeds_budget` (N14-Q226; seq = max existing + 1 in family 945, after `Q94501 rta_deadline_miss_final`, `Q94502 budget_wcet_exceeded`).
+- Retiered, numbers unchanged: `Q84421 extern_object_escapes`, `Q84422 extern_header_mismatch` from v0.5 to v0 (N14-Q217, N14-Q229).
+- `Q20302 spelling_kelvin_as_delta` has no trigger left (N14-L365). It is a `spelling_*` code, so it moves with the N14-L358 folds (successor `R10214 spelling_retired`); until those are applied it stays active with its case, and its message says that no trigger remains.
+- `Q10003 runtime_key_missing` has no trigger left (N14-Q264): a missing `runtime` entry is `Q34401 runtime_entry_missing` at stage 3. Successor `Q34401 runtime_entry_missing`; until the retirement is applied (the row to the retired table, the case to `archive/`) it stays active with its case, and its message says that no trigger remains.
+- No new cuprite, hematite, fluorite, galena or regolith code: `C51301 facet_mismatch` gains a trigger (N14-C152), `R25414 operand_outside_domain` gains the ladder-exhaustion position (N14-L401).
 
 ## Not codes (unchanged from v22)
 

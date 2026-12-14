@@ -1,4 +1,4 @@
-"""Tests of tools/arch_to_grmb.py: the code model is generated from the 14.2.2 fence, never a copy."""
+"""Tests of tools/arch_to_grmb.py: the bootstrap of the authored code model (N14-L311) reads the 14.2.2 fence."""
 import os
 import re
 import shutil
@@ -142,6 +142,20 @@ class Generate(unittest.TestCase):
         rc, log = gen(spec, root, out, '--check')
         self.assertEqual(rc, 1, log)
         self.assertIn('differs', log)
+
+    def test_authored_model_is_not_overwritten(self):
+        spec, root, out = fixture()
+        gen(spec, root, out)
+        with open(out, 'a', encoding='ascii') as f:
+            f.write('// hand edit\n')
+        rc, log = gen(spec, root, out)
+        self.assertEqual(rc, 2, log)
+        self.assertIn('authored', log)
+        self.assertIn('// hand edit', read(out))
+        rc, log = gen(spec, root, out, '--force')
+        self.assertEqual(rc, 0, log)
+        self.assertNotIn('// hand edit', read(out))
+        self.assertIn('Authored (decision N14-L311', read(out))
 
     def test_bad_fence_refuses(self):
         spec, root, out = fixture(GRAPH + 'crate broken x : missing-dep\n')

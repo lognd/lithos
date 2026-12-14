@@ -10,3 +10,7 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-store = { path = "../../regolith/regolith-store" }
+regolith-hash = { path = "../../regolith/regolith-hash" }

@@ -5,7 +5,7 @@ slug = "bank_rule"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:12:27"
+at = "src/board.cup:13:27"
 message_contains = ["bank0", "fpga", "VCCIO"]
 witness = { bank = "bank0", part = "fpga" }
 [accept]

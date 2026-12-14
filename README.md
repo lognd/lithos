@@ -1,49 +1,119 @@
 # lithos
-Status: current
 
-lithos is a family of engineering languages and their toolchain: the regolith kernel and the
-products quartzite (`qz`, firmware), galena (`gln`, FPGA), cuprite (`cup`, boards), hematite
-(`hem`, mechanics) and fluorite (`flu`, fluids and thermal). The normative specification is
-[docs/spec/](docs/spec/README.md); the docs index is [docs/README.md](docs/README.md).
+lithos is a family of type-checked languages for engineering hardware: firmware, FPGA logic,
+circuit boards, mechanics and fluids. The aim is that a design mistake is reported by a
+compiler, with a file and a line, before it reaches a bench.
 
-State: specification, corpus and models come first; the Rust workspace holds the toolchain 0.1
-crates of the first vertical slice (lithos 14.5) as empty scaffolds. Only `lithos-conformance`
-(the case runner of lithos 11.11) has code. No product verb works yet.
+It is in early development, with no release. Today one path works end to end: `qz`, the compiler
+of the firmware language quartzite, checks the example program and builds it into an ARM ELF
+image.
 
-## Layout (lithos 14.1.2)
+## Why a type-checked hardware language
+
+In firmware written in C, a bare `500` may mean milliseconds, ticks or hertz, a pin is a number,
+and forgetting to supervise a task is silent. In quartzite a number carries its unit, the pins
+and peripherals of the program come from the board's netlist, and the policy a program states is
+enforced.
+
+This is the heart of [the example program](examples/blinky/blinky/blinky.qz), which blinks an
+LED on a board described by a netlist:
+
+```text
+use cuprite:sensor_board@b.board_netlist as board;
+
+task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }
+run blink(board.led)                              every 500ms budget 20us;
+
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf blink; }
+```
+
+Drop the unit, so that the line reads `every 500 budget 20us`, and `qz check` stops there:
+
+```text
+R25201 dimensionless_literal: `500` has no unit where `a duration` is expected. Write the unit after the number, for example `500ms`.
+  --> blinky/blinky.qz:21:57
+```
+
+Delete the `supervise` line, so that nothing restarts the chip if `blink` hangs, and it reports
+`Q37202 decision_watchdog_missing` and says which line to write.
+
+## Quickstart
+
+You need git, [rustup](https://rustup.rs) (the pinned Rust version is installed for you) and a C
+linker.
+
+```sh
+git clone https://github.com/lognd/lithos
+cd lithos
+cargo build -p qz
+cd examples/blinky
+../../target/debug/qz check
+../../target/debug/qz build
+```
+
+`check` prints:
+
+```text
+check: 0 error, 0 report; exit 0
+```
+
+`build` writes `@default.elf`, a low-level listing and an annotation file under
+`derived/quartzite/blinky/`. It first lists the checks that are specified and not run yet, so
+the image is not a release input.
+
+On Windows, clone with `git clone -c core.longpaths=true` (some paths are long); the binary is
+`qz.exe`. See [Building lithos](docs/build.md) and
+[Using qz](docs/using_qz.md) for more.
+
+## What works today
+
+- `qz check`: reads the workspace, the program and the board's netlist, and reports errors with a
+  code, a message and a position, as text or JSON.
+- `qz build`: compiles and links the program with lithos's own backend and linker, with no C
+  toolchain for the target.
+- A subset of quartzite: what [the example](examples/blinky) uses and a little around it. A
+  program outside it is refused as `not built`.
+
+## Planned
+
+None of this is built. It is what the specification describes.
+
+- The rest of quartzite, with `qz test`, `qz flash` and release builds that carry their timing,
+  stack and electrical checks.
+- cuprite (`cup`), which compiles a board's source. Until then the example's netlist is
+  committed to the repository, and an edit to the board source changes nothing.
+- galena (`gln`, FPGA), hematite (`hem`, mechanics) and fluorite (`flu`, fluids and thermal).
+
+Some mistakes you might expect to be caught are not yet: two tasks driving one pin, or a task
+that is never run.
+
+## Documentation
+
+| Read | For |
+|---|---|
+| [Building lithos](docs/build.md) | prerequisites, build, tests, contributing |
+| [Using qz](docs/using_qz.md) | commands, flags, outputs, diagnostics, limits |
+| [Specification](docs/spec/README.md) | the languages and the toolchain as designed |
+| [Documentation index](docs/README.md) | everything else |
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
-| `crates/regolith/` | kernel crates `regolith-<module>` |
-| `crates/lithos/` | `lithos-protocol`, `lithos-io`, `magnetite`, `lithos-cli` (binary `lithos`), `lithos-conformance` |
-| `crates/quartzite/`, `crates/cuprite/` | product binaries `qz`, `cup` and their internal crates |
-| `crates/sim/`, `crates/feldspar/` | `lithos-sim` and the producer pack `feldspar-stats` |
-| `conformance/` | conformance cases (lithos 11.11, 14.1.7; [conformance/README.md](conformance/README.md)) |
-| `design/` | grimble models (`.grmb`) |
-| `docs/` | spec, notes, spec reviews ([index](docs/README.md)) |
+| `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
+| `docs/` | the specification and guides |
+| `examples/` | example workspaces: `blinky` builds; `bldc_esc` does not yet |
+| `conformance/` | conformance cases ([about](conformance/README.md)) |
+| `design/` | grimble models of the toolchain's design |
+| `tools/` | repository scripts and specification gates ([about](tools/README.md)) |
+| `changelog.d/` | one changelog fragment per change |
 
-galena, hematite, fluorite, `regolith-lsp`, the Renode and Verilator backends and the other
-producer packs are toolchain 0.2 or later (lithos 14.6.2) and have no crate yet.
+## License
 
-## Build and test
-
-```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo nextest run --workspace
-cargo deny check
-typos
-frob check
-```
-
-The toolchain is pinned in `rust-toolchain.toml`. CI (`.github/workflows/ci.yml`) runs the same
-steps on x86_64-linux and aarch64-macos, the two gated hosts (lithos 14.1.1, U-D51). The case
-runner: `cargo run -p lithos-conformance -- lint conformance/` and
-`cargo run -p lithos-conformance -- run --lithos <path to lithos> conformance/`.
-
-Work happens in frob tickets (`frob work ~ID`); every ticket with a user-visible change carries a
-changelog fragment under `changelog.d/` (`frob ticket fragment ~ID`).
-
-## Licence
-
-Specification and book text, and the keyword cards: CC BY 4.0 (LICENSE-DOCS). Software, conformance fixtures, tools: MIT (LICENSE). simavr-derived test harness: GPL, separate artifact, never linked into MIT code.
+- Specification and book text, and the keyword cards: CC BY 4.0 ([LICENSE-DOCS](LICENSE-DOCS)).
+- Software, conformance fixtures and tools: MIT ([LICENSE](LICENSE)).
+- The `std` packages and first-party code that lands in a user image: MIT-0 (lithos 14.7.1,
+  decision N14-L394; the file `LICENSE-MIT-0` is not in the repository yet).
+- Generated output carries no license condition.
+- The simavr-derived test harness, when added: GPL, a separate artifact, never linked into MIT
+  code.

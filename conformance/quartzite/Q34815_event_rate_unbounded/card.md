@@ -3,11 +3,11 @@ Rule: an external-edge or event-domain `source` (`domain angle(..)` or `domain s
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite
-source crank: event(board.tim2.capture) domain angle(teeth: 60 - 2) on_storm .escalate;
+source crank: event(board.tim2.capture) domain angle(marks: 60, gap: 2) on .storm -> escalate;
 task injection(crank: event) { }
 run injection(crank) at angle 10deg before tdc budget 40us;
 ```
-Fix (`accept/`): write `max_rate 7000rpm` before `on_storm` on the `source` line (fixture board variant with `tim2`).
+Fix (`accept/`): write `rate ..=7000rpm` before `on .storm` on the `source` line (fixture board variant with `tim2`).
 
 Test:
 ```toml

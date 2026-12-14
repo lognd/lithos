@@ -6,7 +6,7 @@ emitter = "fluorite"
 stage = 5
 [[refuse]]
 at = "src/sys.flu:9:28"
-message_contains = ["q[0]", "temp_assumed"]
+message_contains = ["q[0]", "part_temp"]
 witness = { part = "q[0]" }
 [accept]
 allow = []

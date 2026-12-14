@@ -1,10 +1,10 @@
 Up: [4. regolith](README.md) | Prev: [4.7 The numeric profile](4_7_numeric_profile.md) | Next: [4.9 Kernel libraries](4_9_kernel_libraries.md)
 
-## 4.8 Carries: file, hashes, lifecycle
+# 4.8 Carries: file, hashes, lifecycle
 
 Chapter 2 owns the carry model, its roles and its edges ([2.4](../02_boundaries/2_4_interface_catalogue.md)); chapter 3 owns its spelling. The kernel owns the file, the hashes, the kind registry, the acceptance check and the store (crates `regolith-hash`, `regolith-carry`, `regolith-store`; IC-HASH, IC-CARRY, IC-STORE, 4.10). The one statement of the file and hash names is CANON K8 ("Carry file and hash names" and the hash rule); this section says how the kernel implements it.
 
-### The file
+## The file
 
 A carry is one `.lart` text file, `derived/<product>/<path>.<name>.lart`, written only by the `lithos-io` crate ([10. Tools](../10_tools/README.md)):
 
@@ -24,9 +24,9 @@ A carry is one `.lart` text file, `derived/<product>/<path>.<name>.lart`, writte
 | status | stored: `ok` or `failed` (the run failed; typed diagnostics stored, `R26007 carry_failed` on read); any other stored value, or one inconsistent with the stored records, is `R00811 status_invalid`. Computed every build from the ledger, never written into the file (so no signature, `self_hash` or `hash` moves): `model_invalid` (its predicted band was refuted by two measured serials, [11. Testing](../11_testing/README.md)) and `superseded` (a newer serial, seed, or the completion of a submitted partial run replaced it; readable, never evidence) |
 | claim mode | `solves` (the values are the answer, re-checked by a kernel checker, 4.9); `satisfies` (the values are a choice that must meet properties, re-checked by a certificate such as the closed-loop one, 4.9); `describes` (a record: the producer's values with no uniqueness or certificate claim); any other value, or one the producer's envelope does not allow, is `R00812 claim_mode_invalid` |
 | producer | id and exact version; an id with no exact version is `R00808 producer_version_unpinned`; there is no compatibility range |
-| platform scope | `any` (the producer declares itself bit-stable, or the carry is checked, measured or authored) or one gated host triple (a non-bit-stable producer's result). A scoped carry is read on every host; only `lithos derive` on another host refuses to compare or replace it by `hash` (`R00813 platform_scope_mismatch`, fix-it: re-derive on `<host>`, or, for a locked carry, accept within `repro_tol` with `--relock`), and `lithos reproduce` leaves it out only when its `engine_hash` names another install (lithos 10.1, Readonly compare, which reads no scope: a carry whose `engine_hash` the host's own line also holds is reproduced and compared within `repro_tol`); a result carry of scope `any` (a checked, measured or authored carry that is not a result records no `engine_hash`; a bench result records `{ bench: <build hash> }`, lithos 11.6) still records the `engine_hash` of the install that wrote it, so its `hash` is equal only between runs on one platform (lithos 13.10) |
+| platform scope | `any` (the producer declares itself bit-stable, or the carry is checked, measured or authored) or one host triple, a gated host or `x86_64-windows` (a non-bit-stable producer's result). A scoped carry is read on every host; only `lithos derive` on another host refuses to compare or replace it by `hash` (`R00813 platform_scope_mismatch`, fix-it: re-derive on `<host>`, or, for a locked carry, accept within `repro_tol` with `--relock`), and `lithos reproduce` leaves it out only when its `engine_hash` names another install (lithos 10.1, Readonly compare, which reads no scope: a carry whose `engine_hash` the host's own line also holds is reproduced and compared within `repro_tol`); a result carry of scope `any` (a checked, measured or authored carry that is not a result records no `engine_hash`; a bench result records `{ bench: <build hash> }`, lithos 11.6) still records the `engine_hash` of the install that wrote it, so its `hash` is equal only between runs on one platform and a `[locked]` pin of a result is per platform (lithos 13.10; `engine_hash` stays inside `canonical_body` for every scope, decision N14-L321) |
 
-### The four hash names
+## The four hash names
 
 Each name has one meaning (CANON K8; decision U-D11):
 
@@ -45,7 +45,7 @@ There is no section-level body hash: `body_hash` has only the K7 sense.
 
 **`len_prefixed(a, b, c)`** is `u64_le(len(a)) a u64_le(len(b)) b u64_le(len(c)) c`, with `c` the concatenation of the sorted `computed_from` hashes as raw 32-byte values. The conformance corpus ships `conformance/lithos/hash/vector_01.json` (`len_prefixed`: inputs, intermediate byte strings, expected `hash`) and `vector_02_canonical.json` (CN accept and refuse lists, one carry text with its `canonical_body` bytes and `hash`), copied byte for byte from [vectors/](vectors/README.md); `regolith-hash` passes it before any other crate builds on it.
 
-### Computed every build
+## Computed every build
 
 | Property | Values | Code when it fails at a read |
 |---|---|---|
@@ -55,26 +55,26 @@ There is no section-level body hash: `body_hash` has only the K7 sense.
 
 A stale import is a compile error listing every stale carry and its derive command (one batched `R26005 carry_stale` message, computed before any other stage-2 work); a stale, hand-edited or failed carry whose request the compiler forms is a compile error where it forms it (`R26005 carry_stale`, `R26004 carry_hand_edited`, `R26007 carry_failed`): a `derived` binding (3.6) once its arguments are evaluated (absent before its first `derive`: quartzite `Q00807 carry_missing`; in another product a row that reads it is `unproved: missing_fact <binding>`, an `evidence` clause naming it changes nothing, and a carry that reads its value is refused, `R26003 subject_unresolved` naming it and `lithos derive`, after the member returns its `request` record); a compiler-requested carry (cuprite `dc_op`, fluorite `network_op`) at stage 5, from its component's or flownet's case space, and a producer call a source field states (a hematite `body:`, a fluorite `medium`'s `property_envelope`) where its declaration is typed (absent, its rows read `unproved: missing_fact`, 4.6; fluorite 2.9: `missing_fact <medium>.property_envelope`); the compiler never runs a producer. Re-derivation with an identical `hash` leaves the file byte-identical outside `---notes` (touch; CANON K8, Header membership).
 
-### The kind registry
+## The kind registry
 
 Every carry kind is registered as `Kind@n` (CANON K8): name, schema version, owner product, role, `computed_from` rule and card. The registry is one TOML file, `crates/regolith/regolith-carry/data/kinds.toml`, one row per kind; a carry of an unregistered kind is `R00803 kind_unregistered`; a stored type or schema version that differs from the registry is `R26002 registry_mismatch`. A schema bump is a new row; the previous row stays readable for one edition, and for carries with a `---custody` section (measured, adopted, sealed) for the whole 0.x line. The registry is closed per kernel build: the rows are the CANON K8 kinds plus the base kinds of [2.4.4](../02_boundaries/2_4_interface_catalogue.md) Table B.
 
-### Lock and store
+## Lock and store
 
 - **Lock.** `lithos.lock` at the workspace root is the CANON K21 line format (first line `lithos-lock 1`; sections `[locked]`, `[packages]`, `[engines]`, `[store]`, `[refdes]` authoritative (`[refdes]`: one line `cuprite:<board>@<rev> <instance path> <reference> <uuid>` per exported component (a placed part, each FET of a `chopper`, a `testpoint`), written by `lithos lock` on a cuprite `board_netlist` subject, kept by `unlock`, merged as a union; cuprite 7.20); `[computed]` advisory for plain `check` and checked under `--release`). A `[locked]` line pins a `derived` value carry at its K8 `hash`; a change to a locked carry stales its dependents; only the CLI writes `[locked]` lines (`lithos lock`, `unlock`, `derive --relock`, `rebind` of a locked subject, and `test --accept` for the golden of a `sim` or `twin` result). The lock says nothing about the producer. `[computed]` holds the ledger index, store references and the carry graph, refreshed by `lithos sync`; a stale `[computed]` line is a `lithos check` note, never `M00101 lock_mismatch`, except a divergent ledger index (`T50304 bench_ledger_diverged`) and conflict markers (`M00108 lock_conflict_markers`); under `check --release` the ledger index is checked (`T50303 bench_ledger_stale_index`, `T50302 bench_ledger_unresolved`, `T50304 bench_ledger_diverged`, `M00110 ledger_store_unusable`). `measured` carries are never locked (their signature and hash are their identity); there is no `lock` header field and no manifest table. The verbs and the write protocol are [10. Tools](../10_tools/README.md).
 - **Store.** Blobs live content-addressed at `.lithos/store/<sha256>`, with an optional `[store] remote = <uri>` in the lock (CANON K21). A blob whose bytes hash to other than the citing hash is refused (`M00118 store_hash_mismatch`); a missing blob for a ledger-entering trace is `M00106 store_ref_missing` (error); `lithos gc` refuses blobs referenced by any `spent` set or `retire` row. A `uri` is a hint, never an identity.
 
-### Signing
+## Signing
 
 Only `origin: measured` carries and the `---custody` record that `adopt` and `seal` write are signed (derived carries are not signed: hashes are integrity, not authentication).
 
 - **Keys.** `signed_by` is an operator key named in the workspace manifest class `operators` for a bench run, or a key under the class `labs` for an imported lab or certifier report, verified over the raw report bytes named by `report_hash` (4.7, Signed reports; an operator key never makes an imported report `measured`); the `adopt` and `seal` custody record is signed by the `--by` operator key.
-- **What a signature proves.** Possession of the key, not that an instrument ran. A bench-run signature covers the same bytes as `self_hash`; custody may record the signer's `signed_at`, which for an operator key is displayed and never decides anything.
-- **Validity.** A key entry carries `valid = "<from>..=<to>"` (UTC dates, inclusive at both ends, `..=<to>` meaning through the end of that day) and `signs = [<kinds>]`. A signature whose ledger entry's `appended_at` lies outside the window, or one for an unlisted kind, is `R00810 signature_invalid`, except that an imported report signed by a `labs` key is judged at its covered `signed_at` (an absent one is `R00810 signature_invalid`), so a report signed while the key was valid still verifies after the key retires. `R00810 signature_invalid` covers every signed section, the custody record of an adopted or sealed carry included (decision Q420).
+- **What a signature proves.** Possession of the key, not that an instrument ran. Every signature (a bench run, an `adopt` or `seal` custody record) is ed25519 over the `self_hash` preimage, the bytes the `self_hash` row above defines with both tokens in place (decision N14-L322); custody may record the signer's `signed_at`, which for an operator key is displayed and never decides anything.
+- **Validity.** A key entry carries `valid = "<from>..=<to>"` (UTC dates, inclusive at both ends, `..=<to>` meaning through the end of that day) and `signs = [<kinds>]`. A signature whose ledger entry's `appended_at` lies outside the window (for the custody record of an adopted or sealed carry, which has no ledger entry: whose custody `date` does, decisions Q177, N14-L322), or one for an unlisted kind, is `R00810 signature_invalid`, except that an imported report signed by a `labs` key is judged at its covered `signed_at` (an absent one is `R00810 signature_invalid`), so a report signed while the key was valid still verifies after the key retires. `R00810 signature_invalid` covers every signed section, the custody record of an adopted or sealed carry included (decision Q420).
 - **Retiring and leaked keys.** A key is retired by setting the end of its `valid` range, never by deleting its row, so old signatures still verify; a leaked key is retired by setting its `valid` end to the last trusted signature date (decision Q80). A `labs` key has no `rules` field (decision Q80: no trust field ships without a defined pattern form). The ledger store has one supported topology: a single writer or a local mount (decision Q35).
 - **Time.** A remote store with an atomic compare-and-swap stamps `appended_at` itself; a local or in-repo store is forgeable by its writer as any entry is; v0 and v0.5 have no independent time anchor and no revocation list (decision Q88, Q177).
 - An unsigned measured carry is `measured` outside release and refused at release.
 
-### Writer
+## Writer
 
 Compilers, producers and the bench runner return records; the `lithos-io` crate writes every file under `derived/<product of the subject>/`, linked by the `lithos` CLI and by every product's `build` verb (decision U-D3). A `proof` carry written by hand is `R26204 proof_hand_written`.

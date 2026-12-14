@@ -7,28 +7,40 @@ schema = 1
 path = "valid/FLUORITE_SPEC_part2_L300.flu"
 source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
 section = "8.0 The smallest system: one chip, one heatsink, no imports"
-line = 300
+line = 296
 
 [[example]]
 path = "valid/FLUORITE_SPEC_part2_L336.flu"
 source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
 section = "8.1 Liquid-cooled board through a cold plate"
-line = 336
+line = 450
 
 [[example]]
 path = "valid/FLUORITE_SPEC_part2_L465.flu"
 source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
-section = "8.2 BLDC inverter heatsink in a sealed enclosure (thermal only)"
-line = 465
+section = "8.2 BLDC inverter heatsink in a sealed enclosure (thermal only): the negative case"
+line = 584
 
 [[example]]
 path = "valid/FLUORITE_SPEC_part2_L541.flu"
 source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
 section = "8.4 Transient: pump trip with a check valve and a `holds_for` state"
-line = 541
+line = 710
 
 [[example]]
 path = "valid/FLUORITE_SPEC_part2_L582.flu"
 source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
 section = "8.5 Parallel pumps, shared speed and pump dynamics"
-line = 582
+line = 750
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L385.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.0b The smallest liquid loop: one pump, one water block, one radiator"
+line = 385
+
+[[example]]
+path = "valid/FLUORITE_SPEC_part2_L665.flu"
+source = "docs/spec/fluorite/FLUORITE_SPEC_part2.md"
+section = "8.2b The same enclosure with a fan: the file as it ships"
+line = 665

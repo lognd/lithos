@@ -1,13 +1,13 @@
 use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
-policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1 }   // the language's opinions, named once (27.5)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1 }   // the language's opinions, named once (27.5)
 
 runtime {
-    tick: board.tim6 at 1kHz periodic,
+    tick: periodic(board.tim6, at: 1kHz),
     dispatch: [board.pendsv, board.spare(0), board.spare(1), board.spare(2), board.spare(3)],
     budget_timer: board.tim7, // execution-time monitor (20.4)
     stack: board.sram1[0x7000..0x8000],
     frames: board.sram1.static,
-    init: zero(.bss) copy(.data from flash),
+    init: [zero(.bss), copy(.data, from: flash)],
     vectors: board.image.app,
     cache: [art_i, art_d],    // the part's flash-interface caches (20.4)
     idle: wfi,
@@ -15,7 +15,6 @@ runtime {
     panic: reset_after(blackbox),
     timing: measured,         // no static WCET in v0: WCET is the A5 release premise (0.1)
 }
-unused pins: input pull_down;                                  // the board lists unused pins (16.2)
 let cause = board.reset_cause;                                 // consumed at startup (16.2)
 
 task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }

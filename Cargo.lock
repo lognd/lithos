@@ -112,6 +112,10 @@ dependencies = [
 [[package]]
 name = "lithos-io"
 version = "0.1.0"
+dependencies = [
+ "regolith-hash",
+ "regolith-store",
+]
 
 [[package]]
 name = "lithos-protocol"
@@ -128,6 +132,10 @@ version = "0.1.0"
 [[package]]
 name = "magnetite"
 version = "0.1.0"
+dependencies = [
+ "regolith-diag",
+ "toml",
+]
 
 [[package]]
 name = "memchr"
@@ -170,16 +178,115 @@ dependencies = [
 ]
 
 [[package]]
+name = "quartzite-corpus"
+version = "0.1.0"
+dependencies = [
+ "toml",
+]
+
+[[package]]
 name = "quartzite-emit"
 version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "quartzite-link",
+ "quartzite-lir",
+ "quartzite-mc",
+ "quartzite-native",
+ "quartzite-obj",
+ "regolith-hash",
+]
+
+[[package]]
+name = "quartzite-emu"
+version = "0.1.0"
+dependencies = [
+ "quartzite-lir",
+ "quartzite-mc",
+]
 
 [[package]]
 name = "quartzite-front"
 version = "0.1.0"
+dependencies = [
+ "regolith-carry",
+ "regolith-diag",
+ "regolith-num",
+ "regolith-syntax",
+ "regolith-tir",
+ "regolith-units",
+]
+
+[[package]]
+name = "quartzite-link"
+version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "quartzite-lir",
+ "quartzite-mc",
+ "quartzite-obj",
+ "regolith-diag",
+ "regolith-hash",
+ "serde_json",
+]
+
+[[package]]
+name = "quartzite-lir"
+version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "regolith-diag",
+]
+
+[[package]]
+name = "quartzite-mc"
+version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "regolith-diag",
+ "regolith-rng",
+]
 
 [[package]]
 name = "quartzite-mid"
 version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "quartzite-front",
+ "quartzite-lir",
+ "regolith-carry",
+ "regolith-diag",
+]
+
+[[package]]
+name = "quartzite-native"
+version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "quartzite-emu",
+ "quartzite-link",
+ "quartzite-lir",
+ "quartzite-mc",
+ "quartzite-obj",
+ "qz",
+]
+
+[[package]]
+name = "quartzite-obj"
+version = "0.1.0"
+dependencies = [
+ "quartzite-lir",
+ "quartzite-mc",
+ "regolith-hash",
+]
+
+[[package]]
+name = "quartzite-rt"
+version = "0.1.0"
+dependencies = [
+ "quartzite-corpus",
+ "quartzite-lir",
+]
 
 [[package]]
 name = "quote"
@@ -193,6 +300,26 @@ dependencies = [
 [[package]]
 name = "qz"
 version = "0.1.0"
+dependencies = [
+ "lithos-io",
+ "lithos-protocol",
+ "magnetite",
+ "quartzite-corpus",
+ "quartzite-emit",
+ "quartzite-emu",
+ "quartzite-front",
+ "quartzite-link",
+ "quartzite-lir",
+ "quartzite-mc",
+ "quartzite-mid",
+ "quartzite-native",
+ "quartzite-obj",
+ "quartzite-rt",
+ "regolith-carry",
+ "regolith-diag",
+ "regolith-syntax",
+ "serde_json",
+]
 
 [[package]]
 name = "r-efi"
@@ -361,6 +488,12 @@ dependencies = [
 [[package]]
 name = "regolith-tir"
 version = "0.1.0"
+dependencies = [
+ "regolith-carry",
+ "regolith-diag",
+ "regolith-syntax",
+ "regolith-units",
+]
 
 [[package]]
 name = "regolith-uncertain"

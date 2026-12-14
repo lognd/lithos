@@ -1,4 +1,4 @@
-### 16.3 The netlist and electrical checks
+# 16.3 The netlist and electrical checks
 
 The board netlist is written in cuprite's net grammar and elaborated by cuprite into the `board_netlist` carry ([cuprite](../../../cuprite/)); its value forms, slots, net types and import rules are cuprite's. A fragment, as the checks below read it:
 
@@ -9,7 +9,7 @@ net led: push_pull { u2.pa5 as gpio.out, r_led.p1, r_ledpd.p1 } safe(off: low); 
 net temp_in: analog { u2.pa1 as adc1.in2, r_th.p2, c_t.p1 }
 net batt_div: analog { u2.pa0 as adc1.in1, r_bt.p2, r_bb.p1, c_bat.p1 }
 parasitic sda1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
-no_connect { u3.int }
+unused { u3.int }: nc;
 ```
 
 The program reads members through the carry (`board.led`, `board.batt_div.ratio`). A derived value is one affine form over the parts it names: `board.batt_div.ratio` is `r_bb / (r_bt + r_bb)` with each resistor entering once, so the two appearances of `r_bb` cancel correctly (section 1).
@@ -20,7 +20,7 @@ Electrical checks split by the fact they protect (CANON K3, code-owner rule).
 
 | Check | Cuprite row |
 | --- | --- |
-| every pin connected, in `no_connect`, or covered by an `unused` line | E1 `C50101 unconnected_pin` |
+| every pin connected or covered by an `unused` line (`unused { .. }: nc;` for a pin left open) | E1 `C50101 unconnected_pin` |
 | two push-pull drivers on one net; an open-drain net with zero or two pull paths | E3 `C50301 driver_contention`, `C50302 pull_path_count` |
 | a net above a pin's operating or `abs_max` voltage (a 5 V net on a pin that is not 5 V tolerant; over-voltage into an ADC input) | E5 `C50501 pin_voltage` |
 | LED, pin, port and package current against the ratings | E6 `C50601 current_rating` |
@@ -38,4 +38,4 @@ The quartzite codes these checks carried are retired and never reused; s32 and t
 - I2C fit at the speed the take chooses: the speed grade against every part's `max` (`Q03516 elec_i2c_speed_above_part_max`), rise time at that speed (`Q03517 elec_bus_rise_time`, 16.4). Cuprite's E10 checks rise time at the mode the board declares; quartzite checks it at the speed the program runs, so a board fit for 100 kHz refuses a 400 kHz take.
 - A digital output configured on an analog net (`Q03518 elec_analog_net_digital_output`); a digital input buffer left on for an analog net (`Q03519 elec_analog_net_digital_buffer_on`): the pin mode is chosen from the net, not the program.
 - A digital input on a net whose voltage interval reaches into the pin's `[Vil max, Vih min]` band reads three-valued (`.inside`), and a read with no arm for `.inside` is `Q03528 elec_digital_read_in_threshold_band: btn_sense: net 1.2V..1.9V overlaps Vil 0.99V..Vih 2.31V; the read can be either level; handle .inside or move the threshold` (the same shape as `R25406 side_as_bool`).
-- Configuring as an output a pin that the board lists in `no_connect { }` or covers only by its `unused` line is `Q03529 elec_output_on_undeclared_pin: pb3 is configured as output and the board lists it as unused; declare its net in the board or stop driving it` (B16.7).
+- Configuring as an output a pin that the board lists in `unused { .. }: nc;` or covers only by an `unused <part>:` line is `Q03529 elec_output_on_undeclared_pin: pb3 is configured as output and the board lists it as unused; declare its net in the board or stop driving it` (B16.7).

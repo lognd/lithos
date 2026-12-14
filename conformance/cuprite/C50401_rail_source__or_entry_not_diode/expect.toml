@@ -5,7 +5,7 @@ slug = "rail_source"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:18:8"
+at = "src/board.cup:19:8"
 message_contains = ["v5", "or_entry_not_diode", "u2.out"]
 witness = { rail = "v5", note = "or_entry_not_diode" }
 [accept]

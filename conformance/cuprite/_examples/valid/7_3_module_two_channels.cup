@@ -2,13 +2,13 @@ module chan(r_sense: Resistance) {
   port vin: Power.dc.in { v_oc: 11Vdc..=13Vdc, i: 0A..=1A, transient: none(because: "board-internal, illustrative") }
   port vout: Power.dc.out { i: 0A..=1A, transient: none(because: "board-internal, illustrative") }
   part rs: generic.resistor { r: r_sense, size: 1206 } source "illustrative"
-  ground g { vin.gnd, vout.gnd }
+  ref g: ground { vin.gnd, vout.gnd }
   rail vin_r from vin.vin { rs.p1 }
   rail vout_r from rs.p2 { vout.vin }
 }
 inst ch_a = chan(r_sense: 50mohm +/- 1%);
 inst ch_b = chan(r_sense: 50mohm +/- 1%);
 rail v12 from j1.vin { ch_a.vin.vin, ch_b.vin.vin }
-ground gnd { j1.gnd, ch_a.vin.gnd, ch_a.vout.gnd, ch_b.vin.gnd, ch_b.vout.gnd, ld_a.gnd, ld_b.gnd }
+ref gnd: ground { j1.gnd, ch_a.vin.gnd, ch_a.vout.gnd, ch_b.vin.gnd, ch_b.vout.gnd, ld_a.gnd, ld_b.gnd }
 rail o_a from ch_a.vout.vin { ld_a.vdd }
 rail o_b from ch_b.vout.vin { ld_b.vdd }

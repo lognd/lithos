@@ -1,0 +1,18 @@
+lir 1
+unit trap_op context main
+space mem bits 32
+fn @f(v0: i32, v1: i32) -> i32 {
+b0():
+    v2: i32 = iconst 1207960596
+    store mem mmio1 v2, v0
+    v3: i32 = add.trap_u v0, v0 site #4
+    v4: i32 = udiv.trap v3, v1 site #9
+    store mem mmio1 v2, v4
+    ret v4
+}
+span @f b0.0 trap_op.qz:1:5
+span @f b0.1 trap_op.qz:2:5
+span @f b0.2 trap_op.qz:3:5
+span @f b0.3 trap_op.qz:4:5
+span @f b0.4 trap_op.qz:5:5
+span @f b0.5 trap_op.qz:6:5

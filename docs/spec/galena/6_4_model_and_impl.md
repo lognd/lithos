@@ -1,6 +1,6 @@
 Up: [galena index](README.md) | Prev: [6.3 Module, inst, state, protocols](6_3_module_inst_state_protocols.md) | Next: [6.5 Protocols, waves and properties](6_5_protocols_waves_properties.md)
 
-## 6.4 Model and impl
+# 6.4 Model and impl
 
 A module may state what it does before how. The `model` is the spec-bearing unit of the shared `refines` form (chapter 3, 3.6, Refinement; CANON K34); the `impl` (implementation) is the hardware; the `map` names how impl state is observed as model state. Only the impl is synthesized; the model is never emitted.
 
@@ -35,12 +35,12 @@ module m#(..)(ports) on d [side controller | plant] {
 
 **When a model is required.** Std policy requires a model on every module that exports a regmap or a proto port on the design top, or publishes a carry (`device_model`, `regmap`, `bus_proto`), the places where someone outside the design reads its behaviour; internal `Stream` ports (`uart_tx`, `mac`, `std.fifo`) are not exports; a module there without one is `G70103 model_required`. Elsewhere a module may be impl-only: leaf datapaths stay model-free, and an impl-only unit that a policy names grades `unspecified`, which a release refuses (`R26306 unspecified_at_release`). A model that exists but says nothing is visible: the build report Refinement section lists, per module, every exported `rw` or `wo` field and every pin-bound output that no action guard, action effect or invariant reads or writes, as `model_silent_on: <name>` (std policy level `report`; a release policy may raise it).
 
-### Tolerance refinement
+## Tolerance refinement
 
 The Relation row above is the default: `refines`, exact, existential on mapped observables. Two forms from the closed relation registry (CANON K34) relate a fixed-point implementation to a model it cannot match bit for bit:
 
 ```galena
-unmodelled q_eps { q_round: add_out on i_d = derived source("q<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
+unmodelled q_eps { q_round: add_out on i_d = derived source("sq<3,12> lsb of acc_d") retire: proof }   // no numeric eps (CANON K11)
 impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 ```
 
@@ -56,7 +56,7 @@ impl refines model within(q_eps) map { i_d = acc_d.si() } { }   // ..
 
 Tiers: `within(<eps ident>)` graded `estimated` is v0; a k-induction proof of an eps over switched steps is v0.5 ([6.15](6_15_v0_cut_and_tiers.md)).
 
-### Vendor IP and wrapped SystemVerilog
+## Vendor IP and wrapped SystemVerilog
 
 IP is a model plus impls. A std module ships its model and a galena impl; an instance may select a vendor impl, which is a counted assumption (fact word `vendor_impl`) with the same waiver machinery as a `crossing module` ([6.7](6_7_clocks_resets_crossings.md)). A vendor impl has two spellings (decision Q613): a bare name, `impl <cell>`, selects a cell registered in the target kit's cell list and versioned with the kit; a string, `impl vendor "<sv module>"`, names a SystemVerilog module among the package's own sources. The bare name is resolved only against the target kit, the string only against the package sources; one that resolves to nothing is `R20201 name_unresolved`.
 
@@ -71,11 +71,11 @@ inst rx_q = std.fifo#(T: u8, depth: 64)(w: uart.link.recv, r: parser.rx_in) impl
 
 - Port names. The SV module's ports are the galena port names, spelled as the build report lists them (the polarity rule of [6.2](6_2_type_spine.md) derives `cs` or `cs_n`), plus `clk` for the domain clock and `rst` for the domain's synchronous, active-high reset (on a `crossing module`, `clk_<p>` and `rst_<p>` for each domain parameter `p`). There is no port-name map in v0: a legacy module with other names (`i_data`, `rst_n`), or with an asynchronous or active-low reset, is wrapped through a hand-written SV shim that renames its ports and re-synchronizes each reset to its own domain's clock, and the shim is part of the counted `vendor_impl` body. A legacy module with more than one clock is wrapped as a `crossing module` ([6.7](6_7_clocks_resets_crossings.md)) or not at all (decision Q180).
 - Clause order. In a module with a body, `assumed(vendor_impl, ..)` comes before `impl vendor "<sv module>" [params(..)]`, which ends the module, as in a `crossing module` declaration ([6.7](6_7_clocks_resets_crossings.md)); an `inst` writes `impl` then `assumed(..)` ([6.3](6_3_module_inst_state_protocols.md)) (decision Q181).
-- With a model. The map of a wrapped body is empty: the relation and the invariants are checked on the module's ports. `sim` and `twin(impl)` run it as [6.9](6_9_build_report_and_ledger.md) gives. When Verilator cannot compile the supplied simulation model (delays, `specify` blocks, encrypted source), the run is not made, the downgrade is printed, and the assumption stands unrefined; a host without the pinned `verilator` executable is `M00122 engine_absent` (exit class 2) and a lock without its `[engines]` line, for that host or at release for a result that names it, is `M00120 engine_missing` (exit class 1) (lithos 10.1; lithos 10.2, Engines; CANON K20; decision Q237).
+- With a model. The map of a wrapped body is empty: the relation and the invariants are checked on the module's ports. `sim` and `twin(impl)` run it as [6.9](6_9_build_report_and_ledger.md) gives: no product engine executes the wrapped SV (decision GA-55), so the instance is stepped by its model, the run prints `vendor_body_by_model(<inst>)`, and the assumption stands unrefined. The rule that a missing external simulator is `M00122 engine_absent` or `M00120 engine_missing` (decision Q237) no longer has a subject in simulation; it still holds for the flow engines (lithos 10.1; lithos 10.2, Engines; CANON K20).
 - Without a model. A module with no `model`, or with an empty `model { }` (which means the same), may be wrapped: the wrap is the counted `vendor_impl` assumption with its `expires:`, its outputs are unconstrained inputs in every proof that reads them, the build report prints `wrapped without model: <module>`, and the release policy row `wrap_without_model` (`report` by default, `error` refuses the release) decides whether a release accepts it (decision Q558). A module that std policy requires to have a model (above) still needs one (`G70103 model_required`).
 - Sources. The SV file that declares the module `impl vendor` names, and every file it reads at elaboration (`include` files, `$readmemh` images, a package file), are sources the galena package lists: `lithos.lock` hashes them like any source, the build report lists their paths and hashes, and no version pin applies, since they are not std or vendor IP and `G90106 ip_version_unpinned` does not name them (decision Q179). The wrapped SV must be accepted by the pinned Yosys front end; a construct it rejects is reported with the Yosys message under `P00101 producer_input_unsupported`. VHDL is not a source language in v0 or v0.5: a VHDL block is converted once to Verilog outside lithos (for example `ghdl --synth --out=verilog`), the result is the `impl vendor` source, and the conversion command and the converter's version and hash are written in the `because:` of its `assumed(vendor_impl, ..)`; a VHDL wrapper is v1 ([6.15](6_15_v0_cut_and_tiers.md)).
-- Timing exceptions. A v0 build cannot take vendor IP that needs its own timing exceptions (a multicycle path or a false path the IP's documentation asks for): constraints come only from crossing primitives, `pin_map`, `fabric` and `relax` ([6.7](6_7_clocks_resets_crossings.md)), and a pasted line is `G90103 raw_constraint`. A target-kit cell row that declares the exceptions its cell requires, which galena then emits, is v1 (decision Q93).
-- Generated clocks. A clock generated inside vendor IP (a memory controller's `ui_clk`) has no spelling in v0; the one clock form is a board oscillator through `fabric` ([6.7](6_7_clocks_resets_crossings.md)), so a design that needs one is outside v0. An attested target-kit fact for an IP-generated clock is v1 (decision Q95).
+- Timing exceptions. A v0 build cannot take vendor IP that needs its own timing exceptions (a multicycle path or a false path the IP's documentation asks for): constraints come only from crossing primitives, `pin_map`, `fabric` and `require multicycle(..)` ([6.7](6_7_clocks_resets_crossings.md)), and a pasted line is `G90103 raw_constraint`. A target-kit cell row that declares the exceptions its cell requires, which galena then emits, is v1 (decision Q93).
+- Generated clocks. A clock generated inside vendor IP (a memory controller's `ui_clk`) has no spelling in v0; the one clock form is a source with an owner through `fabric` ([6.7](6_7_clocks_resets_crossings.md)), so a design that needs one is outside v0. An attested target-kit fact for an IP-generated clock is v1 (decision Q95).
 - Vendor-owned top. In v0 galena owns the top and wraps the blocks that do not move; a galena module placed under a vendor-owned top is not a v0 configuration (the emitted SV is plain and builds without lithos, but nothing is promised about it beyond [6.9](6_9_build_report_and_ledger.md), One semantic). From v0.5 one galena design may be exported as a block under a Vivado or Quartus top with a stable port list and a crossings manifest ([6.15](6_15_v0_cut_and_tiers.md), Block export; decision Q183 as amended by GA-12).
 
 A wrapped legacy counter with a model (the worked migration step: the model costs four lines and buys the refinement monitor in every `sim` and `twin(impl)` run):
@@ -101,7 +101,7 @@ The same module without its `model { .. }` block also compiles, prints `wrapped 
 
 **No synthesis from a model.** Galena is RTL only: a model is never synthesized, and there is no high-level-synthesis schedule (`impl derived schedule(ii, latency) of model`) at any tier (decision Q11). The one generator that writes an impl is the plant-solver lowering below, and it lowers a regolith discrete plant, not a galena `model`.
 
-### Plant-solver lowering
+## Plant-solver lowering
 
 **Position.** A plant solver is a fabric lowering of a regolith discrete plant, not synthesis from a galena `model`. Regolith owns discretisation and range analysis; galena owns a fixed-point `impl` whose relation to the regolith dynamics is `encloses within(eps)`. Galena authors no plant number. The lowering (`lower plant`, `num: auto`) is v1; the `profile test_rig` that may contain a rig plant is v0.5 with a hand-authored plant (CANON K26; [6.9](6_9_build_report_and_ledger.md), [6.15](6_15_v0_cut_and_tiers.md)).
 
@@ -118,10 +118,10 @@ The same module without its `model { .. }` block also compiles, prints `wrapped 
 **Form.**
 
 ```galena
-module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<q<3,12>, 3>, theta: out turn<16>) on step_dom side plant
+module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: out vec<sq<3,12>, 3>, theta: out turn<16>) on step_dom side plant
     lower plant(cuprite:esc_f@r1.drive_a#fit=2) as solver#(
         ts: 500ns,                       // must satisfy ts.cycles_in(step_dom, .down) >= schedule latency
-        num: q<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
+        num: sq<5,18>,                    // or `num: auto(max_bits: 24)`: widths from intervals
         schedule: serial(macs: 2),
         modes: table,                    // per-mode matrices in ROM
     )
@@ -152,6 +152,8 @@ module pmsm_plant(gates: bits<6> at cap_dom, brake: bits<2> at cap_dom, i_abc: o
 A derived band of width 0 is `exact` (closed, not refused) only when its derivation is a `Proof@1` cited `source(proof(<name> | <id>))` (CANON K34 `proof_ref`; CANON K9 exact rule); `R26328 widening_zero` applies only to an authored or underivable zero width; a term with no retire is not legal (CANON K9, K10). An authored `retire: closed(derived)` is `R26327 widening_unretirable` (CANON K34). A new mode set in a solver's `#fit` chain is a new subject (`R26329 structure_change_in_fit_chain`), and an unpinned `lower plant(..)` read is `R26332 fit_unpinned` (CANON K7).
 
 **Sensor emulation.** Synthesizable `bind` modules (SPI ADC slave, sigma-delta modulator, quadrature or hall generator, encoder) emulate the sensors the controller reads, only under `profile test_rig`. Each declares its part facet from cuprite and adds `unmodelled` terms for anything the facet has that the emulator omits (noise, INL, conversion jitter), default `retire: bench`. The std emulators (`std.emul.*`) are v1 ([6.15](6_15_v0_cut_and_tiers.md)).
+
+**Vector observables and device-model guards (decisions N14-M222, N14-M223).** `within(eps)` on a `vec` or `mat` observable is per component: every component differs by at most `eps`, and `eps` is one value or a value of the same shape. A module that exports `device_model` has pairwise disjoint action guards; two actions enabled in one step are `G70110 device_model_guard_overlap`. `DeviceModel.composition: .single | .product` is reserved, and v0 writes `.single`.
 
 ---
 Up: [galena index](README.md) | Prev: [6.3 Module, inst, state, protocols](6_3_module_inst_state_protocols.md) | Next: [6.5 Protocols, waves and properties](6_5_protocols_waves_properties.md)

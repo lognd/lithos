@@ -173,19 +173,19 @@ line = 99
 file = "valid/s05_025.qz"
 source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
 section = "5.1a PWM and ADC takes"
-line = 53
+line = 56
 
 [[example]]
 file = "valid/s05_026.qz"
 source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
 section = "5.2 Cards"
-line = 75
+line = 78
 
 [[example]]
 file = "valid/s05_027.qz"
 source = "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"
 section = "5.2 Cards"
-line = 130
+line = 133
 
 [[example]]
 file = "valid/s06_028.qz"
@@ -222,13 +222,13 @@ line = 26
 file = "valid/s09_033.qz"
 source = "docs/spec/quartzite/02_numerics_and_measurement/s09_floats.md"
 section = "9.2 Cards"
-line = 28
+line = 34
 
 [[example]]
 file = "valid/s09_034.qz"
 source = "docs/spec/quartzite/02_numerics_and_measurement/s09_floats.md"
 section = "9.2 Cards"
-line = 48
+line = 54
 
 [[example]]
 file = "valid/s10_035.qz"
@@ -276,7 +276,7 @@ line = 39
 file = "valid/s12_042.qz"
 source = "docs/spec/quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/01_12_1_what_a_sensor_is.md"
 section = "12.1 What a sensor is"
-line = 15
+line = 20
 
 [[example]]
 file = "valid/s12_043.qzp"
@@ -342,7 +342,7 @@ line = 23
 file = "valid/s14_053.qz"
 source = "docs/spec/quartzite/02_numerics_and_measurement/s14_vectors_matrices_and_groups.md"
 section = "14.4 Cards"
-line = 79
+line = 81
 
 [[example]]
 file = "valid/s15_054.qz"
@@ -653,13 +653,13 @@ note = "two refused lines"
 file = "valid/app_g_104.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.0 The smallest programs (v0)"
-line = 13
+line = 16
 
 [[example]]
 file = "valid/app_g_105.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.0 The smallest programs (v0)"
-line = 27
+line = 29
 
 [[example]]
 file = "valid/app_g_106.qz"
@@ -683,34 +683,34 @@ line = 77
 file = "valid/app_g_109.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
-line = 101
+line = 100
 
 [[example]]
 file = "valid/app_g_110.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.0d The floor on a tiny part (v1 architecture facts, v0.5 tick policies)"
-line = 129
+line = 127
 
 [[example]]
 file = "valid/app_g_111.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)"
-line = 154
+line = 152
 
 [[example]]
 file = "valid/app_g_112.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.1 BLDC FOC current loop, PWM on an MCU timer (`esc`; v0, CANON K18)"
-line = 171
+line = 168
 
 [[example]]
 file = "valid/app_g_113.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.1b The same drive with PWM in fabric (`esc_f`)"
-line = 237
+line = 236
 
 [[example]]
 file = "valid/app_g_114.qz"
 source = "docs/spec/quartzite/08_appendices/app_g_worked_examples.md"
 section = "G.2 EPS assist torque (v0)"
-line = 260
+line = 259

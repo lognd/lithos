@@ -15,6 +15,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 
 ## A
 
+| assumed import | `use <path> [as <alias>] assumed;`: the mark a file writes when it reads a package row of origin `.assumed` (N14-L366) | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `a` | one-letter argument: the first datum of a mate (`a: <datum>`); placement reads `a` and `b` symmetrically | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
@@ -25,6 +26,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `access` | check kind: a tool or hand access box is free of parts | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `access` | `access(k)` on a register field, `access: k` on an address space: the access kind (read-only, read-write and the like) where it differs from the enclosing declaration (17.1) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `accuracy` | meter field: the reading accuracy band | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
+| `accuracy` | Instrument field: the reading accuracy band (N14-H61) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `action` | the device model and its mapping (galena 6.4) | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | `active_low` | on a membership line: the signal is asserted low (`u2.pb7 as gpio.out active_low`) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | active low | the polarity where the low level means active (a button to ground, a reset pin); written on a net's membership line | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
@@ -54,10 +56,10 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `alongside` | `alongside x` on a run line: the same level as context `x` (one dispatcher vector; first in, first out and non-preemptive among them) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | alternate function (af) | one of the peripheral signals a chip pin can be switched to (`pb9` as `i2c1.sda`); a facet's `af` table lists them | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | `always` | temporal operator in a property block: the property holds on every cycle of the domain | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
-| ambient | the conditions around the unit under test, chiefly its temperature; `inconclusive(ambient)` is the verdict reason when a bench entry's measured ambient lies outside the band of the claim it would close (cuprite's `ambient` carry and | all | [11_6_bench_flow.md](lithos/11_testing/11_6_bench_flow.md) |
+| ambient | the conditions around the unit under test, chiefly its temperature; `inconclusive(ambient)` is the verdict reason when a bench entry's measured ambient lies outside the band of the claim it would close (cuprite's and fluorite's `boundary.temp_amb` are other senses, rows below) | all | [11_6_bench_flow.md](lithos/11_testing/11_6_bench_flow.md) |
 | ambient | tests: the conditions around the unit under test, chiefly its temperature `temp_amb` (a `latent` of the `world`, measured at `bench`) | all | [11_4_scenarios_worlds_faults.md](lithos/11_testing/11_4_scenarios_worlds_faults.md) |
-| ambient | cuprite: the board record `ambient { temp: .. }` (an authored band, not a carry, CANON K61; other products see it only as `bounds.ambient` of each `temp_assumed` row), the air around the board as the author states it with `source` | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
-| ambient | fluorite: `boundary.temp_amb`, the sink temperature band of a system (the air a dry cooler rejects to); it must cover the `ambient` band each imported `temp_assumed` row carries (`F51103 ambient_uncovered`) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
+| ambient | cuprite: the board record `boundary { temp_amb: .. source ".." }` (decision N14-C117, was `ambient { temp: .. }`; an authored band, not a carry, CANON K61; other products see it only as `bounds.ambient` of each `part_temp` row), the air around the board as the author states it with `source` | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| ambient | fluorite: `boundary.temp_amb`, the sink temperature band of a system (the air a dry cooler rejects to); it must cover the `bounds.ambient` band each imported cuprite `part_temp` row carries (`F51103 ambient_uncovered`) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | `analog` | net type: a net of passive or analog pins with no logic driver | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | anchor | tests: the event a window is measured from (`within d after anchor`) | all | [11_2_test_form.md](lithos/11_testing/11_2_test_form.md) |
 | anchor | secure boot: the OTP slot that holds the root key (`anchor: board.otp.root_key`) | quartzite | [s25_persistent_storage.md](quartzite/04_execution_model/s25_persistent_storage.md) |
@@ -65,11 +67,13 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `and` | boolean conjunction on `bool` operands only (`a and b`); there is no `&&` | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | `angle` | datum relation: `angle(<datum>): <toleranced quantity>` | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `angle` | `domain angle(teeth: n)` on an event source: an angle-domain axis (crank teeth) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
+| `angularity` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(angularity)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `any_of` | a value meaning any member; read as what every member guarantees | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | `anytime` | an interruptible solver that returns its best result so far | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `arbitrated_by` | who may drive a shared net | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | `area` | contact area | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `area` | exchanger or edge field: the heat-transfer area band | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
+| `arms` | `arms [<handle>, ..]` on a mode: the one-shot handles a context released in that mode may arm (N14-Q190) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `around` | `effect around(<sequence>)` on a register: the sequence wraps every access, for a hazard a trailing barrier cannot fix (17.1) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `arrangement` | `Exchanger2` field: the flow arrangement (`.counterflow`, ..) for epsilon-NTU | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | arrival check | quartzite storm handling: one step of an external-edge vector's generated entry that compares each arrival's stamp (in v0 the one 64-bit count of 13.1, whose tick is `periodic` and above the vector, else `Q34713 storm_stamp_unavailable`) with the earliest stamp `max_rate` allows (`next`, advanced by `g_min` per admitted arrival), refuses and masks an arrival ahead of it and applies the `on_storm` clause; every generated re-enable of the line clears its pending flag first (the unmask rule, 21.3); the analysis charges `A(t)` bodies in any window `t` (decisions N14-Q61, N14-Q65, N14-Q66, N14-Q67) | quartzite | [21.3](quartzite/04_execution_model/s21_concurrency_locks_schedulability_data_age_watchd/03_21_3_budgets_and_schedulability_rule_15/01_loop_bounds_in_a_budgeted_context_every_loop_is_.md) |
@@ -99,6 +103,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `axial` | static mode: axial stress `F / A` on a primitive section | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `Axis` | datum kind: an axis (bores, shafts, holes) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `axis` | `axis: <datum>` on a cylinder or tube: its axis datum | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `axis` | `axis <name>: [..] { <state>: [..] }`: a case axis that gangs facet states moving together (N14-C108) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 
 ## B
 
@@ -144,6 +149,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | board fact | a fact about the board the program runs on (pins, nets, rails, the entry state), read from the cuprite board carry, never restated in the program (quartzite 16) | quartzite | [quartzite s16](quartzite/03_functions_and_profiles/) |
 | `board_flat` | hematite waiver slug: the assembly flattens the board, so the `bow_twist` term is dropped from stacks ending on a board datum | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `board_mech` | the carry `cuprite:<board>@<rev>.board_mech` (`BoardMech@1`) the board writes for hematite from its authored `mech { }` block: outline, thickness band, expansion (`alpha_z`, `alpha_xy`), bow and twist, mount and far faces, mounting holes | cuprite, hematite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| `body_unread` | waiver slug of `assumed(body_unread, ..)` on a STEP body no v0 reader reads (N14-H73) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `bom` | hematite: the bill-of-materials view (tier v1) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `bond` | `bond <ref> -> <ref> at <point>;`: the one declared join between two reference nodes | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | `bool`, `u8`, `u16`, `u32`, `u64` | a true-or-false value; unsigned whole numbers of 8, 16, 32 or 64 bits (aliases of `int<lo..=hi>`) | quartzite, galena | [00_intro.md](quartzite/01_core_language/s03_basic_types_void_noreturn_integers/00_intro.md) |
@@ -152,7 +158,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `bounce` | `bounce ..=d` on a switch part: its longest contact bounce, the floor of any `debounce(d)` on its net (`Q25608 debounce_below_bounce`) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `boundary` | the environment and case-axis record (hematite, fluorite) | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | `bounded` | timing proved statically | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
-| `bounds.heat` | the dissipation map inside a `temp_assumed` row: one `Band<W>` per board `power_mode`, computed by cuprite at the row's limit; it is how a board's heat reaches fluorite, and no separate heat-load carry exists | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| `bounds.heat` | the dissipation map inside a cuprite `part_temp` row (spelled `temp_assumed` before N14-C115): one `Band<W>` per board `power_mode`, computed by cuprite at the row's limit; it is how a board's heat reaches fluorite, and no separate heat-load carry exists | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | `bounding` | an exact solid, written after `bounding` on a producer body (was `bracket:`), that must contain the real body; not a mounting bracket and not an interval | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `Box` | keepout and keepin volume kind (`Cylinder`, `Extrude` later) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `brake` | power mode `brake`: the bridge brakes the motor (chopper or low-side braking) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
@@ -171,11 +177,14 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | budget (on a `run` line) | the most processor time one run may use, enforced by a timer; going over is the fault `.overrun` (the run-time trip of 1.2: the budget timer raising `.overrun` when a run goes over) | all | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
 | budget (the `budget { }` block) | the quartzite block of resource ceilings checked on the build (quartzite s01: `flash`, `ram`, `stack`, `width`, `softfloat`), the sense a first reader needs; other senses share the word: the run budget above | all | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
 | `budget_timer` | `budget_timer: <timer>`: the execution-time monitor timer (20.4); `none assumed(..)` waives it | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
+| `sq<m, n>`, `uq<m, n>` | fixed point, signed and unsigned: `m` integer bits (for `sq` the sign bit included) and `n` fraction bits, width `m + n`; both are bit counts, never a value range; not the ARM/TI `Qm.n` convention (`sq<3, 12>` is their Q2.12, 15 bits, `-4..=4-2^-12`) (decision N14-L369) | all | [3_5_type_spine.md](lithos/03_syntax/3_5_type_spine.md) |
 | `stack_guard` | `stack_guard: none assumed(..)`: declines the stack guard floor item with one counted waiver (24.3, decision N14-Q59) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `buffer global \| regional(near: ..)` | fabric clock derivation and buffer | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 
 ## C
 
+| case axis | a named set of points a board, plant or program exports (`axis`, a power mode, a `.program` axis); a declaration binds one point with `case:` (N14-L349) | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
+| case point | one value of a case axis (`pm.run`); a claim is checked once per point it reads (N14-L349) | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `c` | node field: the heat capacitance band of the lump | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
@@ -195,8 +204,8 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | carries | plural of carry: the typed, hashed files that move facts between products; the carry graph is the set of all carries and their readers | all | [4_8_carries.md](lithos/04_regolith/4_8_carries.md) |
 | carry | one typed, hashed file that moves a fact from the writer that owns it to a reader; the writer is usually a product, but `lithos check` also writes carries: the `ledger` carry and each release record, `ledger@release=<selector>`; a carry file has the extension `.lart` | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
 | `carry_over` | `carry_over [<events>]`: keeps a `state` across the listed mode changes; a counted waiver (27.4) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
-| case | a part's package case, its outer body: the "pad (package case) temperature" of `temp_assumed` (`temp_assumed` row) | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
-| case | fluorite: the `cases { run: full, sleep: idle }` clause of a `cool` row, naming the system state that runs each cuprite `power_mode` | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
+| case | a part's package case, its outer body: the "pad (package case) temperature" of a `require part_temp` row (was `temp_assumed`, N14-C115) | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| case | fluorite: the `case: <alias>.<mode>` key of a state, naming the cuprite `power_mode` that state runs (the `cases { }` clause of a `cool` row is retired, N14-F67) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | case | the case space of a claim, every combination of conditions it must hold over (case space row) | cuprite | [7_4_case_space.md](cuprite/7_4_case_space.md) |
 | `cases` | power-mode-to-state map | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | case space | every combination of conditions a claim must hold over (power mode, rail state, corner, mating, silicon revision, life); a corner is one extreme combination of the case axes, such as tolerance and temperature extremes | cuprite | [7_4_case_space.md](cuprite/7_4_case_space.md) |
@@ -220,6 +229,8 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `CheckValve` | element kind: a one-way valve passing forward flow only (`dp` cracking band, `closure`) | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `choked` | rule function: `<valve>.choked`, choked flow per IEC 60534-2-1 from `fl` and `xt` | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `chopper` | `part <name>: chopper(r: .., fet: .., driver: ..)`: a brake chopper, one half-bridge into a braking resistor | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
+| `circular_runout` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(circular_runout)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `circularity` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(circularity)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `cites` | hematite: after `drawing:`, the hash of the characteristic list the released drawing was issued against | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `clear` | `clear <field>` on an irq port: the regmap field (usually `w1c`) whose write clears the interrupt | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | `Clearance` | fit kind: the shaft is never larger than the hole (`c_min >= 0mm` over the temperature set) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
@@ -265,7 +276,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `controller` | `side controller`: the unit is the controller half of a controller/plant pair | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | `convect` | edge call `convect(area: .., h: .. , ..)`: a film (convection) edge to a fluid or ambient | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `converges` | `converges <contract>` on an `anytime fn`: the written convergence contract of the solver (`bits(k) per step`, `linear(rho)`, `quadratic from err <= e0`; 15.6); absent, none is claimed | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
-| `cool`, `hold`, `sink` | fluorite rows of a `demand`: `cool: <rows> cases { .. } at <node>` keeps the imported `temp_assumed` parts at or under the temperature cuprite assumed (the older word `remove` is retired) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
+| `cool`, `hold`, `sink` | fluorite rows of a `demand`: `cool: <rows> cases { .. } at <node>` keeps the parts of the imported cuprite `part_temp` rows at or under their limits (the older word `remove` is retired); `hold: <rows> at [<nodes>]` keeps the named nodes inside the `part_temp` bands hematite designed to; `sink:` names the temperature that takes the heat, not a heatsink part | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | `coolprop` | the pinned CoolProp property producer (medium implementation) | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `copy` | `init: copy(<section> from <region>)`: the startup step that copies initialized data (`.data from flash`) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `core` | `core <name>` on a run line: the core the context runs on, for a part whose facet states more than one core (v1; 31.1.31) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
@@ -287,7 +298,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | cpk | process capability index: how well a shop's process centres inside a tolerance | hematite | [HEMATITE_SPEC.md](hematite/HEMATITE_SPEC.md#0-conventions) |
 | crate | a Rust package of the implementation (`regolith-syntax`, `regolith-query`, a product compiler); the unit the implementation plan builds and tests | all | [README.md](lithos/14_implementation_plan/README.md) |
 | `crippling_coefficient` | static check key: the web-crippling coefficient `c_w` | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
-| cross compiler | a compiler that runs on your PC and produces code for a different chip; arm-none-eabi-gcc targets ARM Cortex-M and is the C compiler quartzite's stage 7 calls (see toolchain) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
+| cross compiler | a compiler that runs on your PC and produces code for a different chip; `qz` is one: its own backend targets ARM Cortex-M and AVR, and a build installs no separate C compiler (see toolchain; decisions N14-Q221, N14-L402) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
 | crossing (CDC), synchronizer | a crossing (a clock-domain crossing, CDC) is a signal passing between parts of a design on different clocks; a synchronizer is the small circuit that makes it safe | galena | [6_7_clocks_resets_crossings.md](galena/6_7_clocks_resets_crossings.md) |
 | `crossing module` | a declared synchronizer module (vendor or custom) | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | `crossing_shape` | galena kit fact: how the flow keeps the stages of a crossing primitive from being retimed, duplicated or absorbed; `kit.path_check` checks it on the placed netlist and a miss is `fail(tool_defect(crossing_shape))` (CANON K80 clause 13) | galena | [6_7_clocks_resets_crossings.md](galena/6_7_clocks_resets_crossings.md) |
@@ -304,9 +315,11 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `cv_required` | rule function: `<valve>.cv_required`, the largest coefficient the valve uses at its stated openings over the flowing states (`Cv(x_state).hi`); an opening-margin check, not a sizing calculation | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `cylinder` | CSG primitive: `cylinder(axis: A, l: L [, d: D])` or between two planes | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `Cylinder` | `Cylinder`: a keepout or keepin volume kind (hematite 13.2) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `cylindricity` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(cylindricity)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 
 ## D
 
+| difference-typed position | a slot, field, parameter or operand whose type is a difference kind; a plain unit literal there is a difference (`dp: <= 360kPa`, `rise: 40K`) (N14-L365, N14-L371) | all | [3_4_quantities.md](lithos/03_syntax/3_4_quantities.md) |
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `d` | cylinder or datum size: the diameter | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
@@ -318,7 +331,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | datum | fluorite: the `Tank` law, the element that fixes elevation zero and, when vented, the free-surface pressure | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | datum, body, mate | hematite: a datum is the authored name of a plane, axis or point on a part, the identity of a feature | hematite | [HEMATITE_SPEC.md](hematite/HEMATITE_SPEC.md#3-identity-frames-skeleton-bodies) |
 | `datums` | coordinate frames; a datum reference frame from datums | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
-| `dbar`, `kdPa`, `ddegC` | delta units: a difference of pressure or temperature, never a point; `ddegC` is a temperature difference of one kelvin | all | [3_4_quantities.md](lithos/03_syntax/3_4_quantities.md) |
+| `dbar`, `kdPa`, `ddegC` | retired difference units (decisions N14-L365, N14-L371): no unit token marks a difference; write the plain unit (`10bar`, `360kPa`, `5K`) in a difference-typed position, else an annotated binding `let d: K<delta> = 5K;` | all | [3_a_retired_spellings.md](lithos/03_syntax/3_a_retired_spellings.md) |
 | `dc` | `bandwidth dc`: a quasi-static quantity, so the alias check is not run (a counted waiver) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `dcache` | the data cache in `cache: [.., dcache]`, turned on by the generated startup | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `debounce` | store mode: debounce a stored input (`debounce(20ms)`) | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
@@ -452,12 +465,14 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `expose` | `expose(x as T<State>)` in an `entry: via(..) { }` block: a resource the bootloader hands over already in a known typestate (16.2) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `expr` | the plain-expression arm of `band_expr` (CANON K34): a band computed from an expression over other bands | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | expression, statement, operator, argument | an expression computes a value (`a + b`); a statement is one step of a body and ends with `;`; an operator is a symbol such as `+` or `and` that combines values; an argument is a value passed into a call, written between its parentheses | all | [3_2_lexical_grammar.md](lithos/03_syntax/3_2_lexical_grammar.md) |
-| `extern export lockclass lockfree percpu rcu_read nmi deferred thread module class inside by effects` | kernel profile and memory model (v1); `extern`, `export` and `effects` also head and fill the firmware foreign-C block (v0.5, quartzite 41.10a) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
+| `extern export lockclass lockfree percpu rcu_read nmi deferred thread module class inside by effects` | kernel profile and memory model (v1); `extern`, `export` and `effects` also head and fill the firmware foreign-C block (v0 by decision N14-Q217, quartzite 41.10a) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | EXTI | the chip block that turns a pin change into an interrupt; pins share its lines | quartzite | [s05_logic_levels_polarity_pins_and_ports.md](quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md) |
 | `Extrude` | `Extrude`: a keepout or keepin volume kind, an extruded profile (hematite 13.2) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 
 ## F
 
+| fact slot | the positional slot of a tabular row (`register`, regmap entry, `region`, profile `part`) whose words come from the pinned `std.facts@n` table, such as the access words `rw ro wo w1c` (N14-L354) | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
+| file policy | a file-level `policy { }` block (fluorite, hematite, quartzite); it may tighten the workspace `[policy]`, never loosen it (`M00128 policy_exceeds_workspace`, N14-L356) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `f` | load-case field: the force vector (and, in a stack, the half-float at a fastener axis) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
@@ -600,7 +615,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `hold_off` | how long after power-up the heartbeat watcher stays silent | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | `holds_for` | fluorite: a no-flow state's bounded dwell; the bound is heat over capacitance, valid only for the stated time; not a timed exit from the state, and not FPGA hold time | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | `hole` | `hole:` names a hole datum: the hole of a `fit`, the pin hole of `lug(..)`, the clearance hole of the `a` part on a `Fastened` mate (hematite 5.1) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
-| host | the desktop or laptop the tools run on: x86_64 Linux or aarch64 macOS are the gated hosts (Windows, WSL2 included, is not a host); not the chip; the simulator's `host` backend runs a program's `sim` build on it (`simulated(host, runs)`) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
+| host | the desktop or laptop the tools run on: x86_64 Linux is the gated host and aarch64 macOS is supported but not a gate (Windows, WSL2 included, is not a host); not the chip; the simulator's `host` backend runs a program's `sim` build on it (`simulated(host, runs)`) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
 | `hot_loop` | layout intent row: a switching hot loop (converter input loop, bridge commutation loop) whose area is bounded (v0.5) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | H_rel | the sha256 of the bytes of the release image file `derived/quartzite/<program>/<variant>.bin`; the bench names it `H_rel` and the release record holds the same value in its field `H_img` | quartzite | [00_28_testing_and_the_bring_up_plan.md](quartzite/05_build_policy_and_semantics/s28_testing_and_the_bring_up_plan/00_28_testing_and_the_bring_up_plan.md) |
 | `Hydraulic` | the flownet kind: `flownet <n>: Hydraulic(medium: <m>, p_kind: .gauge \| .absolute)`, incompressible liquid flow | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
@@ -690,7 +705,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | kelvin | cuprite pin role of the separate sense terminals of a four-terminal shunt; the Kelvin rule needs each CSA input path to end on such a pin or on a Kelvin tie | cuprite | [7_5_erc_obligations.md](cuprite/7_5_erc_obligations.md) |
 | kernel | regolith, the shared base every language is built on (numbers, units, types, carries, obligations); not an operating-system kernel | all | [README.md](lithos/04_regolith/README.md) |
 | kernel | regolith, the shared base every language is built on (the kernel `R` codes, the kernel `tir` module); not an operating-system or RTOS kernel: the task scheduler is quartzite's runtime (quartzite s20) | all | [README.md](lithos/04_regolith/README.md) |
-| kernel | quartzite: the `kernel` language profile (v1), `#![profile(kernel)]`, which adds the C ABI `extern` with bindings and status conventions (firmware has the narrower contract form of quartzite 41.10a, v0.5) and replaces two port rules by its own, listing each as an `A`-assumption | quartzite | [00_27_budgets_variants_waivers_policy_the_build_rep.md](quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md) |
+| kernel | quartzite: the `kernel` language profile (v1), `#![profile(kernel)]`, which adds the C ABI `extern` with bindings and status conventions (firmware has the narrower contract form of quartzite 41.10a, v0 by decision N14-Q217) and replaces two port rules by its own, listing each as an `A`-assumption | quartzite | [00_27_budgets_variants_waivers_policy_the_build_rep.md](quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md) |
 | kernel | hematite: the CAD tool's geometry kernel, the producer that makes a part's `body`; hematite never runs one | hematite | [HEMATITE_SPEC.md](hematite/HEMATITE_SPEC.md#13-geometry-kernel-stance-h-d2-h-d12) |
 | keyword, reserved word | a keyword is a word the grammar gives a meaning, such as `task` or `fn`; a reserved word is one that can never be a name: the 14 global words (`and`, `or`, `not`, `in`, `before`, `after`, `implies`, `true`, `false`, `none`, `auto`, `use` | all | [3_2_lexical_grammar.md](lithos/03_syntax/3_2_lexical_grammar.md) |
 | KiB | kibibyte, 1024 bytes; flash and SRAM sizes are given in KiB | quartzite | [00_27_budgets_variants_waivers_policy_the_build_rep.md](quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md) |
@@ -708,6 +723,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `l` | cylinder argument: the length along its axis | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `l` | `l:` argument of `natural(..)`: the characteristic length of the surface (N14-F77) | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `ladder` | `requires: ladder [..]`: the fidelity ladder a release climbs, with its per-entry exceptions (N14-S7) | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | lane | wave literals: one signal's row of cycle characters, the rows separated by `;` (3.2); galena also uses the word for the byte-enable lanes of a bus word (6.3) and for an instance index in the hierarchical name map, `lane[3].acc` (6.9) | galena | [3_2_lexical_grammar.md](lithos/03_syntax/3_2_lexical_grammar.md) |
 | `latched` | `latched` on a snapshot group: the hardware latches the members together, so the group reads as one coherent value (17.2); in quartzite 20.6 also an event raised while a transition waits, held until it is taken | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
@@ -842,6 +858,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `.name` (leading dot) | one member of a fixed set of choices the context expects, such as `.disabled` among the values of a register field or `.round` among rounding modes; sets are declared `enum Name { .a, .b }` | all | [3_3_declaration_grammar.md](lithos/03_syntax/3_3_declaration_grammar.md) |
 | `nat` | elaboration parameter kind: a natural number (zero allowed), with a finite `where` domain | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | near-miss word | a word blind readers wrote for a meaning that has another registered word; writing it where the registered word belongs is `R10212 keyword_near_miss`, whose message names the registered word | all | [keywords.md](lithos/03_syntax/keywords.md) |
+| `natural` | `h: natural(<row>, l: <length>)`: a natural-convection film coefficient from a `std.films` row (N14-F77) | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `needs` | the bring-up steps a step depends on (`step blink .. needs [panic_path] { }`) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `needs_interrupts_masked` | a sequence variant: the steps run with interrupts masked (quartzite 18) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | net | one electrical connection, a wire on the schematic, with a declared set of member pins | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
@@ -936,12 +953,14 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `page_flip` | `page_flip` after `switch`: the calibration set is activated by switching to the newly written flash page (25) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `panic_sites` | quartzite: the `budget` key counting the runtime panic sites the image may keep (an `assert`, a `trap` store mode); `budget { panic_sites: 0 }` admits none, and a site over the count is `Q68201 panic_site_over_budget` (27) | quartzite | [00_27_budgets_variants_waivers_policy_the_build_rep.md](quartzite/05_build_policy_and_semantics/s27_budgets_variants_waivers_policy_the_build_report/00_27_budgets_variants_waivers_policy_the_build_rep.md) |
 | `parallel` | datum relation | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `parallelism` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(parallelism)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `param` | `unmodelled` term kind: an uncertain model-parameter band | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | `params` | galena: `params(<key>: <const expr>, ..)` after `impl vendor "<sv module>"` on a module or an `inst`: the wrapped SV module's elaboration parameters | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | parasitic | a resistance, capacitance or inductance that wires and pins have although nobody drew it; a check that needs one and lacks it is unproved, never given zero (`missing_parasitic`) | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | `parity` | region capability: single-bit error detection (24.1a) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `part` | `part <name>: Solid { .. }` (or `: Instrument`): a part definition; `part <i> = <def> [in frame.<f>];` an instance | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | part package | the three files a bought I2C part needs before firmware can read it: the proto's cycle layer in a `.gln` file (galena syntax), the `.qzf` firmware facet and the `.cupp` electrical facet | quartzite, galena, cuprite | [01_12_1_what_a_sensor_is.md](quartzite/02_numerics_and_measurement/s12_sensors_and_measurement/01_12_1_what_a_sensor_is.md) |
+| `part_temp` | cuprite: one obligation row per named part, `require part_temp <part>: <= <limit> [ref .pad \| ref .junction] source ".."` (spelled `temp_assumed` before decisions N14-C115 and N14-L346; 3.A): the temperature at which cuprite computes the part's dissipation per power mode (published as `bounds.heat`, with the board's `boundary.temp_amb` band as `bounds.ambient`); fluorite proves it with a `cool` row (`C53904 thermal_intent_refuted`) | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md#thermal-assumption) |
 | `part_temp` | hematite: one obligation row per named part, `part_temp <part>: <lo>..=<hi> proved_by fluorite:<system> source ".."`: the temperature band the part was designed to | hematite | [HEMATITE_SPEC.md](hematite/HEMATITE_SPEC.md#57-heat-paths-h-d39-h-d40-h-d41-h-d65) |
 | passage | fluorite: the wetted length and flow area of an element, `passage: { length: .., area: .. }`, read by the surge laws; the older word `column` is retired | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md#0-conventions) |
 | path | the address of a file, the folders from the top down to it, such as `derived/` and the files below it | all | [1_5_words_met_early.md](lithos/01_overview/1_5_words_met_early.md#programming-words) |
@@ -955,6 +974,9 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `periodic`, `armed` (tick) | quartzite tick policies: `periodic` enters the handler once per period; `armed` keeps a free-running count and arms one compare per pending deadline | quartzite | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
 | `polled`, `busy` (tick) | quartzite vectorless tick policies (v0.5): `polled` reads a free-running counter in each wait of a background context; `busy` runs the core's cycle-counted delay bundle; neither takes a vector or releases a task | quartzite | [20.4](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/04_20_4_the_runtime_block_rule_14/01_tick_board_lptim1_at_1khz_in_sleep_stop2_states_.md) |
 | provisional record | a calibration region between a bench run's first write of it and its last `calibrate` step; the runner closes the run and then erases it (its whole `at` range, every copy, read back `invalid`) when the run ends, aborts or is submitted in that state, and a sheet that calibrates a region erases it in the `restore` step, wherever it is stored, and never restores it after the flash (decisions N14-L92, N14-L96) | all | [11_6_bench_flow.md](lithos/11_testing/11_6_bench_flow.md) |
+| `profile_line` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(profile_line)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `profile_surface` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(profile_surface)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `pull` | a resistor or internal bias that holds a net at a level when nothing drives it (`pull: up`, `pull: down`) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | `time_source` | the part-facet statement that an object can be a time base, with its capabilities `counter(width: n)`, `period_irq`, `compare(k)`, `spin(resolution: r)`; a `tick:` entry is a linear take of such an object | quartzite | [20.4](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/04_20_4_the_runtime_block_rule_14/01_tick_board_lptim1_at_1khz_in_sleep_stop2_states_.md) |
 | floor (runtime ledger) | the items of the baseline image, each present only with a demander: vector table, trap, crt0, clock and pin steps, panic region, stack guard, reset-cause latch; printed in the ledger's `floor` row | quartzite | [20.0](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md) |
 | peripheral | a block inside the chip, such as a timer or a UART, named by the datasheet (`tim6`, `usart1`) | quartzite | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
@@ -1003,6 +1025,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | posture assumption, premise (A1a to A7) | a premise every firmware proof rests on (the fact layers, the hardware model, the toolchain, numeric equivalence, timing, the core count; quartzite s39) | all | [00_39_guarantees_and_assumptions.md](quartzite/07_systems_and_kernel/s39_guarantees_and_assumptions/00_39_guarantees_and_assumptions.md) |
 | posture, origin, provenance, custody | four words, four things, each with its own row: posture is the evidence kind of a value and bounds its grade (see posture); origin says how a carry file came to exist; provenance is what a value cites | all | [2_4_interface_catalogue.md](lithos/02_boundaries/2_4_interface_catalogue.md) |
 | `pos_window` | datum relation: `pos_window: <axis> = <interval>`, the coordinate window a datum may bind in | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `pow` | the power call: `pow(x, n)` (integer literal), `pow(x, p/q)` (exact rational constant), `pow(x, g)` (band, run-time or pi-carrying exponent); `sqrt(x)` is `pow(x, 1/2)`, the odd root of a negative is `root(x, n)`; `^` is bitwise xor, never a power (decision N14-L400) | all | [4_3_units_dimensions_and_kinds.md](lithos/04_regolith/4_3_units_dimensions_and_kinds.md) |
 | `power_mode` | a named operating state (`power_mode run { u2: run(..) }`) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | power mode | a named operating state of the board (the 7.19 board has `run` and `sleep`) that maps each part to a power state; a claim written `over power_mode` must hold in every mode | quartzite, cuprite, fluorite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | `p_ref` | `boundary` entry: the reference absolute pressure a gauge flownet's pressures are measured from | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
@@ -1058,9 +1081,11 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 
 ## R
 
+| row kind | one word of the closed `std.rows` set that heads an exported obligation (`require <row_kind> [<subject>]: ..`): `hard_fault`, `heartbeat`, `duty_max`, `phase_limit`, `progress`, `drive_limit`, `part_temp`, `dead_time`, `one_shot`, `loaded` (N14-L346) | all | [3_6_shared_forms.md](lithos/03_syntax/3_6_shared_forms.md) |
 | Term | Definition | Product | Defined in |
 |---|---|---|---|
 | `r` | one-letter argument: the rotation of a `pose` (`r: rot_y(90deg)`), or a radius | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `r` | edge call `r(<band> [K/W] source ..)`: a sourced resistance edge between nodes (N14-F70) | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `Ra` | `roughness: Ra(<quantity>)`: the arithmetic-mean surface roughness | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `radiate` | edge call `radiate(area, emissivity, view, to: boundary..)`: a radiation sink edge | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | rail | a supply-voltage net with exactly one source, such as 3V3 | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
@@ -1091,7 +1116,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `ref` | the converter's voltage reference | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `refines` | relation statements (CANON K34): implementation meets spec | all | [keywords.md](lithos/03_syntax/keywords.md#kernel-every-product) |
 | reflectance sensor | a light emitter and a detector side by side; the detector's output changes with how much light the surface under it reflects, so a dark line reads differently from the floor; a line follower reads it as an ADC input | all | [3_7_per_language_idioms.md](lithos/03_syntax/3_7_per_language_idioms.md) |
-| `ref .pad \| ref .junction` | what a `temp_assumed` limit refers to | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
+| `ref .pad \| ref .junction` | what a cuprite `part_temp` limit refers to | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | `refuted` | the outcome `refuted(witness)`: the claim was shown false, and the row carries the counterexample | all | [4_6_obligation_spine.md](lithos/04_regolith/4_6_obligation_spine.md) |
 | `regime` | friction branch policy | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | region | quartzite: a named address range of a part with its capabilities (`fast`, `cacheable`, `retained(mode)`, `dma(controllers)`, `requires(c)`), declared in the part facts (24.1a) | quartzite | [s24_placement_memory_spaces_startup_the_stack_bound.md](quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md) |
@@ -1285,7 +1310,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | stack | the call stack of running code; quartzite's `runtime { stack: .. }` range and `budget { stack: .. }` bound | quartzite | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
 | stack | hematite: a tolerance stack, `stack s = gap(a, b) along x in f through [mates]`, a query over the mate graph whose result is a band; a mate joins it when its `paths:` list names `stack`; not cuprite's PCB `stackup` (cuprite 7.3) | hematite | [HEMATITE_SPEC.md](hematite/HEMATITE_SPEC.md#44-stacks-are-queries) |
 | stack | the Stack Resource Policy, the locking rule behind `lock x { }` (no deadlock, inversion bounded by one critical section) | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |
-| stack | a software stack: a vendor's radio or USB library, which quartzite firmware calls only under the contract of quartzite 41.10a (v0.5: no vectors of its own, no RTOS, no allocator; callbacks through `export "C"`); a stack that needs its own vectors or an RTOS stays outside lithos | all | [1_6_bringing_a_project_in.md](lithos/01_overview/1_6_bringing_a_project_in.md) |
+| stack | a software stack: a vendor's radio or USB library, which quartzite firmware calls only under the contract of quartzite 41.10a (v0, decision N14-Q217: no vectors of its own, no RTOS, no allocator; callbacks through `export "C"`); a stack that needs its own vectors or an RTOS stays outside lithos | all | [1_6_bringing_a_project_in.md](lithos/01_overview/1_6_bringing_a_project_in.md) |
 | stack (call stack) | memory running code uses for function calls and their local values: it grows on each call and shrinks on return; a derived worst case past the bound is `Q98001 stack_bound_exceeded` | quartzite | [s24_placement_memory_spaces_startup_the_stack_bound.md](quartzite/04_execution_model/s24_placement_memory_spaces_startup_the_stack_bound.md) |
 | `stackup` | `stackup { layers, copper, dielectric }`: the board's layer stack, transcribed by hand into the layout tool in v0 | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | stage | a compiler stage: one step of the checking pipeline, whose digit a code carries ("stage 7" is this sense, never a tier, which is a release step) (`G<stage>..`, `Q<stage>..`) | all | [13_2_pipeline_at_a_glance.md](lithos/13_compiler/13_2_pipeline_at_a_glance.md) |
@@ -1312,6 +1337,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `store_head` | the release-record and build-report field naming the ledger store head the release read, so a later checkout of the release revision can tell which head that was | all | [10_1_lithos_cli.md](lithos/10_tools/10_1_lithos_cli.md) |
 | store mode | a rule on a `state` binding that filters each write, such as `hyst(..)`, `debounce(..)` or `filter(..)`; the compiler generates its state machine | quartzite | [00_intro.md](quartzite/02_numerics_and_measurement/s10_comparison_bands_and_stateful_store_modes/00_intro.md) |
 | strap pin | a pin whose level the chip samples at reset to choose a boot mode or an address | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| `straightness` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(straightness)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `stream` | the arrow kind of a buffer sink (22.2); not a keyword: a leading `stream` word on an arrow is `Q10311 spelling_arrow_kind_word` | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `stress_concentration` | fatigue check key: the notch factor `k_f`; `1.0` must be written for an unnotched section | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `stretch` | reset held n more cycles; `release_sync d` synchronizes its release | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
@@ -1355,8 +1381,9 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `to` | the far end of a conduction path (`conduct(..) to <part>`) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `tol` | `.tol(<lo>, <hi>)`: an asymmetric tolerance written as its two limits | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `torsion` | static mode: torsional shear `T * r / J` (round sections only in v0) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
+| `total_runout` | GD&T zone key outside the v0 set: parsed and reported `unproved: zone_unsupported(total_runout)` (N14-H66) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `toward` | `toward: <+-axis>` on a lug: the direction it extends | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
-| t_pad, t_j | the temperature axis of a cuprite FET `dissipation` row, at the pad or at the junction, matched to the reference of the part's `temp_assumed` row | cuprite | [7_3b_facet_files.md](cuprite/7_3b_facet_files.md) |
+| t_pad, t_j | the temperature axis of a cuprite FET `dissipation` row, at the pad or at the junction, matched to the reference of the part's `part_temp` row | cuprite | [7_3b_facet_files.md](cuprite/7_3b_facet_files.md) |
 | tail-chaining | the core starting the next pending handler directly when one finishes, without restoring and re-saving the interrupted context | quartzite | [00_intro.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/00_intro.md) |
 | take | on a board peripheral (`board.usart1.take(..)`), move the peripheral and its pins into one handle, once per program; a take, as a noun, is that form for one peripheral kind (the PWM and ADC takes are v0; SPI parts are quartzite v0.5) | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |
 | take | quartzite, on a board peripheral: `board.usart1.take(..)` moves the peripheral and its pins into one handle, once per program; a take, as a noun, is that form for one peripheral kind | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |
@@ -1368,7 +1395,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `target` | the target kit `vendor.family@version` | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
 | task | a firmware function the runtime starts by itself, on a period or in the background; it can pause at `await` and resume later | quartzite | [01_a_task_is_a_stackless_coroutine_body_with_a_para.md](quartzite/04_execution_model/s20_contexts_tasks_interrupt_handlers_vectors_the_ru/01_20_1_tasks_and_the_run_line/01_a_task_is_a_stackless_coroutine_body_with_a_para.md) |
 | `temp_amb` | `boundary` entry: the ambient temperature band, the corners every node is evaluated at | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
-| `temp_assumed` | `Obligation@1` row: `temp_assumed <part>: <temp> [ref .pad \| ref .junction]`: the temperature at which cuprite computes a part's dissipation (CU-B4) | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
+| `temp_assumed` | retired spelling of the cuprite `part_temp` row (decisions N14-C115, N14-L346; 3.A): write `require part_temp <part>: <= <limit> [ref .pad \| ref .junction] source ".."` | cuprite | [keywords.md](lithos/03_syntax/keywords.md#cuprite) |
 | template, registry | the registry is the one table of diagnostic codes, each with its number, slug, stage, template, fix-it, emitter and waivable flag (waivable: a written, attributed waiver record may accept the diagnostic | all | [4_11_diagnostic_registry.md](lithos/04_regolith/4_11_diagnostic_registry.md) |
 | `temp_op` | operating temperature band | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `temp_ref` | the reference temperature drawings hold at | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
@@ -1380,7 +1407,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | text editor | a program that edits plain text and saves it unchanged (not a word processor) | all | [1_5_words_met_early.md](lithos/01_overview/1_5_words_met_early.md#programming-words) |
 | `thermal` | `thermal <name> [refines <demand>] { node ..; edges }`: a heat net of lumped nodes and edges | fluorite | [keywords.md](lithos/03_syntax/keywords.md#fluorite) |
 | `thermally_isolated` | fluorite: the waiver slug, written with `nodes: [..]`, stating that no heat passes between the listed source nodes of one board | fluorite | [FLUORITE_SPEC_part3.md](fluorite/FLUORITE_SPEC_part3.md) |
-| `theta_jp` | a part facet's junction-to-pad conductance in `[W/K]` (`bound: .lower`), read by E7 (cuprite v0.5) as `limit.hi + P.hi / theta_jp.lo <= t_j_max.lo` for a `temp_assumed` row with `ref .pad` | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
+| `theta_jp` | a part facet's junction-to-pad conductance in `[W/K]` (`bound: .lower`), read by E7 (cuprite v0.5) as `limit.hi + P.hi / theta_jp.lo <= t_j_max.lo` for a `part_temp` row with `ref .pad`; a row with `ref .junction` carries it in `bounds.theta_jp` and fluorite carries the rise | cuprite | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | `thickness` | material record key: the thickness range the row's properties hold for | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `through` | `through [<mates>]` in a stack: the mates the stack path must cross | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `tick` | quartzite: the runtime timer that drives time-based waits and periods (`runtime { tick: board.tim6 at 1kHz periodic, }`), `periodic` or `armed` (20.4) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
@@ -1393,7 +1420,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | tolerance, `+/-` | the hard bound written around a nominal value, as in `10kohm +/- 1%`; a proof uses the bound, never the nominal | all | [3_4_quantities.md](lithos/03_syntax/3_4_quantities.md) |
 | `tolerancing` | part field: `tolerancing: <standard> [tables <package>]`, the tolerancing standard (absent is `H50201 tolerancing_missing`) | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | tombstone floor | one version number in the boot record, raised and never lowered when a verified app image is rejected; a staged candidate at or below it is refused (reason `floor`) | quartzite | [s25_persistent_storage.md](quartzite/04_execution_model/s25_persistent_storage.md) |
-| toolchain | the pinned set of lithos binaries and the stage-7 C compiler a workspace builds with (`[toolchain]`) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
+| toolchain | the pinned set of lithos binaries a workspace builds with (`[toolchain]`); firmware is compiled, assembled and linked by the toolchain itself (assumption A3a, quartzite s39). An optional `cc` entry pins a C compiler for the 41.10a header check and the test-oracle backend only (A3b; decisions N14-L399, N14-L402) | all | [10_2_magnetite.md](lithos/10_tools/10_2_magnetite.md) |
 | trace | a recorded series of values or of bus transactions: a `trace("file", sha256: "..")` stimulus or a stored `Trace@1` carry (lithos 11.2), or the transactions a driver can issue (quartzite s12); never a copper trace on a board | all | [11_2_test_form.md](lithos/11_testing/11_2_test_form.md) |
 | `track` | `reset_on [..] to track(e)`: sets the state so its output equals `e` at the reset (bumpless transfer) | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | `transactions` | the named cycle sequences of a proto's cycle layer (`transactions { transfer(x: T) when .. }`) | galena | [keywords.md](lithos/03_syntax/keywords.md#galena) |
@@ -1411,6 +1438,7 @@ Sources of the rows: the early-words table of [1.5](lithos/01_overview/1_5_words
 | `tube` | CSG primitive: `tube(axis: A, between: [P1, P2], d_out, d_in)` | hematite | [keywords.md](lithos/03_syntax/keywords.md#hematite) |
 | `.tustin` | `.tustin(prewarp: f)`: bilinear (Tustin) discretization, optional prewarp | quartzite | [keywords.md](lithos/03_syntax/keywords.md#quartzite) |
 | twin | a test level: the design under test run on a faithful stand-in, never a model of a fielded unit and never hand-written (a hand-written stand-in is a fake for `sim`) | all | [11_3_test_levels.md](lithos/11_testing/11_3_test_levels.md) |
+| twin element | fluorite: an element written as a spread of a sibling (`{ ..pump_a, .. }`), the same fields with their sources (N14-F66, N14-L347) | fluorite | [FLUORITE_SPEC.md](fluorite/FLUORITE_SPEC.md) |
 | `typ` | the "typical" value in a datasheet; it never enters a proof, because a real part may be worse | all | [7_3_board_model.md](cuprite/7_3_board_model.md) |
 | type | what kind of value a name holds (a whole number, a true-or-false, a voltage) and so which operations apply to it | all | [1_5_words_met_early.md](lithos/01_overview/1_5_words_met_early.md#programming-words) |
 | typestate | a type that records the state of a resource (`Rail<Off>`, `I2c<Ready>`, `Lent`), so using it in the wrong state is a type error | quartzite | [00_19_resources_handles_typestate_and_dma.md](quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md) |

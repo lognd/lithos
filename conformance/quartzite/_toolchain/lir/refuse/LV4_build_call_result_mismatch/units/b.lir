@@ -1,0 +1,10 @@
+lir 1
+unit b context main
+space mem bits 32
+fn @g() -> i16 {
+b0():
+    v0: i16 = iconst 1
+    ret v0
+}
+span @g b0.0 b.qz:1:5
+span @g b0.1 b.qz:2:5

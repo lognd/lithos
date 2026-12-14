@@ -1,9 +1,9 @@
-### 34.5 A controller, as written
+# 34.5 A controller, as written
 
-A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. `motor: Pwm<V>` and `motor.set(u)` stand for a channel that accepts a voltage; section 5 spells a channel's write only as `duty(pct)` (5.1a), and no conversion from a controller voltage to a duty is spelled yet, so this task does not build as written.
+A fragment, not a complete program: the toleranced consts (`kt`, `j_m`, `b`, `l`), the hand matrices, `pwm_tf`, `adc_tf`, `x0_set`, the takes of `imu` and of the timer channel, and the `use` line are not shown. Also not shown: `const v_supply: V<f32> = 12V` and the bridge. `motor: Pwm` is one channel driving a locked-antiphase H-bridge, so 50% duty is 0 V and the controller's signed voltage converts to a duty as a ratio of two voltages (5.1a): `((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)`. With those items supplied the task builds.
 
 ```quartzite
-pure fn pendulum(x: vec<2, f32, units: [rad, rad/s]>, u: V) -> vec<2, f32, units: [rad/s, rad/s/s]> {
+pure fn pendulum(x: vec<2, f32, units: [rad, rad/s]>, u: V<f32>) -> vec<2, f32, units: [rad/s, rad/s/s]> {
     [x[1], (kt * u / j_m) - (g / l) * sin(x[0]) - (b / j_m) * x[1]]     // kt, j_m, b, l are toleranced consts; l = 1/3 m gives g / l = 29.41995 1/s^2, the G of 40.2
 }
 const plant = ss(A: a_hand, B: b_hand, C: c_hand, D: 0, valid: { x[0] in -15deg..=15deg }, residual: 0.05[rad/s^2]);  // the hand form (a_hand, b_hand, c_hand: the hand-derived matrices); std.control.linearize (section 40) derives it, see below
@@ -17,15 +17,15 @@ require cl_margin: cl.phase_margin(delay: 0us..=attitude.response_time.hi) >= 45
 require starts_inside: region.contains_initial(x0_set);
 
 shared left_region_n: u16 sat = 0;
-task attitude(imu: Sensor<auto>, motor: Pwm<V>) {
+task attitude(imu: Sensor<auto>, motor: Pwm) {
     state x: vec<2, f32, units: [rad, rad/s]> kalman(plant, Q: diag([0.0001, 0.01]), R: from_sensor) = .zero;   // runtime covariance (10.2): no compile-time solve
     var u: V<fixed<i16, 11>> sat(-12V..=12V) = 0V;                             // spans -16..16 V; stateless mode: per-release var is fine
-    x = imu.read() orelse return;
-    if not region.contains(x) { motor.set(0V) commit at board.tim1.update; return error.LeftRegion; }      // a typed outcome; invariance is the theorem
+    x.feed(imu.read() orelse return);                                          // a kalman store is fed a measurement (10.2)
+    if not region.contains(x) { motor.duty(50%) commit at board.tim1.update; return error.LeftRegion; }      // a typed outcome; invariance is the theorem
     u = -(k * x);
-    motor.set(u) commit at board.tim1.update;      // a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)
+    motor.duty(((u / v_supply + 1) / 2).to(pct<u16>, .round, .sat)) commit at board.tim1.update;      // volts to duty (5.1a); a 1 ms writer into a 20 kHz PWM (T20202 commit_point_missing met, 20.1)
 }
-run attitude(imu, board.tim1.ch1) every 1ms deadline 1ms budget 200us on_error count(left_region_n);
+run attitude(imu, motor_ch) every 1ms deadline 1ms budget 200us on .error -> count(left_region_n);   // motor_ch: the channel take, not shown; attitude is no supervised leaf here, so count needs no limit (20.1)
 ```
 
 The hand `residual: 0.05[rad/s^2]` above carries no `approximates:`, so there is no model to compute a proved bound against: under `..std.policy` a hand `ss` that feeds `lqr` or `invariant_set` is `Q26309 model_hand_plant_unlinked` unless it is the derived `std.control.linearize(model, at: ..)` (40.2) or carries `approximates: model` (40.6). With `approximates:` the proved bound for this link (`l` = 1/3 m, so `g / l` is the G of 40.2; +/-15 deg) is 0.0876815 rad/s^2 for zero tolerance on `kt, j_m, b, l`, the nominal values of 40.2 and the default `residual_splits` of 64, published rounded up as 0.08769, and the hand 0.05 is then `Q26308 model_hand_residual_below_bound`; a hand 0.09 is accepted for those values. A hand `residual:` is judged against the bound the compiler computes for the tolerances and the `residual_splits` in force, not against the true supremum: with a tolerance on `l` that bound is larger and 0.09 can be `Q26308 model_hand_residual_below_bound`, and with `residual_splits: 1` it is 0.1214, so a hand value must be at least the printed bound.

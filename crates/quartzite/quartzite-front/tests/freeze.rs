@@ -1,0 +1,74 @@
+//! Freeze test of IC-QZ, `quartzite-front` (lithos 14.4.2 item 1; decision N14-L412): every public
+//! signature, as a function pointer. It compiles or the contract moved; it calls nothing, since
+//! every body is `todo!()`.
+
+// A frozen signature is written out whole; factoring it into aliases would hide the contract.
+#![allow(clippy::type_complexity)]
+
+use quartzite_front::{
+    ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
+    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef,
+    SequenceFact, Stmt, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+};
+use regolith_carry::Carry;
+use regolith_diag::{Diagnostic, Span, Symbol};
+use regolith_num::Exact;
+use regolith_tir::FactBase;
+
+#[test]
+fn the_fact_compiler_signatures_are_the_frozen_ones() {
+    let _: fn(&[File<'_>]) -> Result<FactDb, FrontFailure> = compile_facts;
+    let _: fn(&FactDb) -> &ArchFacts = FactDb::arch;
+    let _: fn(&FactDb) -> &Symbol = FactDb::part;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a RegionFact> = FactDb::region;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a ImageFact> = FactDb::image;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a VectorFact> = FactDb::vector;
+    let _: fn(&FactDb) -> u32 = FactDb::vector_words;
+    let _: fn(&FactDb, u32) -> Option<u64> = FactDb::level_value;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a PeripheralFact> = FactDb::peripheral;
+    let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a RegisterFact> = FactDb::register;
+    let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a SequenceFact> = FactDb::sequence;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a CacheFact> = FactDb::cache;
+    let _: fn(&FactDb) -> Option<&ResetCauseFact> = FactDb::reset_cause;
+    let _: fn(&FactDb) -> Option<&Runtime> = FactDb::runtime_default;
+    let _: for<'a> fn(&'a FactDb, &Exact) -> Result<&'a ClockPlan, Vec<Diagnostic>> =
+        FactDb::clock_plan;
+    // IC-QZ bump ~QN4FGE8 (N14-Q253, N14-Q254, N14-Q256).
+    let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a DivideFact> = FactDb::divide;
+    let _: fn(&FactDb, &Symbol) -> bool = FactDb::is_for;
+    // IC-QZ bump ~G1W6MVX (N14-L416): the part's caches, for `Q34401` on a missing `cache:`.
+    let _: fn(&FactDb) -> &[CacheFact] = FactDb::caches;
+}
+
+#[test]
+fn the_board_binding_signatures_are_the_frozen_ones() {
+    let _: fn(&Symbol, &Carry, &FactDb) -> Result<Board, FrontFailure> = bind_board;
+    let _: fn(&Board) -> &Symbol = Board::alias;
+    let _: fn(&Board) -> &Symbol = Board::mcu;
+    let _: fn(&Board) -> &Symbol = Board::mcu_identity;
+    let _: for<'a> fn(&'a Board, &Symbol) -> Option<&'a PinFact> = Board::pin;
+    let _: fn(&Board) -> Option<UnusedMode> = Board::unused;
+    let _: fn(&Board) -> bool = Board::has_identity;
+    let _: fn(&Board, &Symbol) -> Option<Exact> = Board::sysclk_hz;
+    let _: fn(&Board) -> &FactBase = Board::fact_base;
+}
+
+#[test]
+fn the_check_program_signature_is_the_frozen_one() {
+    let _: fn(&Symbol, &[File<'_>], &Board, &FactDb) -> Result<Checked, FrontFailure> =
+        check_program;
+}
+
+#[test]
+fn the_bumped_fact_records_are_the_frozen_ones() {
+    // IC-QZ bump ~QN4FGE8: `ClockPlan.apply` is the list (N14-Q253), a sequence carries its settle
+    // count (N14-Q253), a block's `divide` entry is a record (N14-Q254).
+    let _: fn(ClockPlan) -> Vec<SeqRef> = |c| c.apply;
+    let _: fn(SequenceFact) -> Option<u64> = |s| s.settle;
+    let _: fn(DivideFact) -> (Symbol, Symbol, Symbol, Symbol, Vec<u64>) =
+        |d| (d.block, d.param, d.reg, d.field, d.by);
+    // IC-QZ bump ~G1W6MVX (N14-L416): `cache:` written or not, and a task statement that names a
+    // board resource, kept for stage 3.
+    let _: fn(Runtime) -> Option<Vec<Symbol>> = |r| r.cache;
+    let _: fn(Symbol, Span) -> Stmt = |path, span| Stmt::BoardPath { path, span };
+}
