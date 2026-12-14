@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TNK9XWHP5KK8T5S9M5KN5P"
+text = "base CI red blocks every land"
+at = "2026-12-14T16:20:08Z"
+actor = "logandapp"
+rev = 1
