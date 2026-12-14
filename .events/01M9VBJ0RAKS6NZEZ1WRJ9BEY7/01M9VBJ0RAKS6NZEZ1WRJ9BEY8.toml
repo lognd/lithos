@@ -1,0 +1,9 @@
+kind = "create"
+title = "Corpus: write the seven v0 differential cases once a/ workspaces pass lithos check"
+type = "task"
+category = "todo"
+priority = "medium"
+idempotency_key = "corpus-differential-v0"
+at = "2026-12-14T22:42:46Z"
+actor = "logandapp"
+rev = 1
