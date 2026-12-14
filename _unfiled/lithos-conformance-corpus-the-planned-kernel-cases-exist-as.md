@@ -1,0 +1,15 @@
++++
+id = "01M9VDAJ5CV02SHXFX08AD5ZPS"
+title = "Lithos conformance corpus: the planned kernel cases exist as full cases"
+type = "story"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-14T23:13:38Z"
+updated = "2026-12-14T23:13:38Z"
+idempotency_key = "story-lithos-corpus"
+
+[[acceptance]]
+text = "Given the planned lithos M/R/T/P case stubs, when conformance_lint runs with --allow-missing, then each stub is a full case or its gap is recorded and the lint passes"
+bound = false
++++
