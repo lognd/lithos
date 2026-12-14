@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = 'Wanted: `[check] exclude` in grimble.toml gains "tools/**"; drop the tools/** grants in design/caps/repo_support.grmb, the [log] modules entry tools/_log.py, "tools" from the repo_support owns glob (design/model.grmb and tools/arch_to_grmb.py) and the two tools/tests verified_by rows in design/requirements.grmb (tests never existed). Commit a733dd48 did all of this. Blocked: frob 0.533.4 parses the secret-redacted stdout of `grimble check`, which is malformed on main (the KEY=VALUE rule matches `check_keywords.py::main`), so grimble findings are not gated at all; removing tools/ makes head parse while base does not, and 581 existing errors count as new. Needs a frob fix (parse stdout_raw), or an owner-approved override.'
+at = "2026-12-14T17:39:30Z"
+actor = "logandapp"
+rev = 1
