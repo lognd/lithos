@@ -1,0 +1,8 @@
+kind = "create"
+title = "Examples are clean templates: one root manifest, packages under pkgs/, tests per member, a README per example"
+type = "story"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T18:40:45Z"
+actor = "logandapp"
+rev = 1
