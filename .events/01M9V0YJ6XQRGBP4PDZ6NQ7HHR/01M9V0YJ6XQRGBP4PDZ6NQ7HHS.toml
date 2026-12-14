@@ -1,0 +1,10 @@
+kind = "create"
+title = "qz: fill every placeholder of Q07009 from the fact list"
+type = "bug"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/qz/**", "changelog.d/**"]
+acceptance = ["A workspace without its architecture package is Q07009 with no unfilled placeholder"]
+at = "2026-12-14T19:37:22Z"
+actor = "logandapp"
+rev = 1
