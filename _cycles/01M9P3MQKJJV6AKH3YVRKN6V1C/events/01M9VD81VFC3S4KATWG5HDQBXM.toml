@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VD7RG92H22BFGE55G7PNDM"
+text = "model gate is red on experimental; repair requested"
+at = "2026-12-14T23:12:16Z"
+actor = "logandapp"
+rev = 1
