@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TR7GW5KDY498EHMN55Z3E3"
+text = "required-checks aggregator passes on an abandoned job"
+at = "2026-12-14T17:05:08Z"
+actor = "logandapp"
+rev = 1
