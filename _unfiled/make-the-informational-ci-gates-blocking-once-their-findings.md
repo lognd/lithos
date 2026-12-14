@@ -6,7 +6,8 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T16:41:08Z"
-updated = "2026-12-14T22:35:02Z"
+updated = "2026-12-14T22:35:43Z"
+scope = [".github/**"]
 +++
 
 Follow-up of ~9M5KN5P. Each CI step below is informational; make it blocking once its findings are gone.
