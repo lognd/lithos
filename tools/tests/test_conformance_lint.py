@@ -51,7 +51,7 @@ def corpus(spec, cases):
     return c
 
 
-REQUIRED_DIFF = ('qz_g0c_rename', 'qz_g1_noclaims', 'gln_foc_noclaims', 'cup_esc_a_noclaims',
+REQUIRED_DIFF = ('qz_g1_rename', 'qz_g1_noclaims', 'gln_foc_noclaims', 'cup_esc_a_noclaims',
                  'hem_enclosure_noclaims', 'flu_loop_noclaims', 'tour_rename')
 DIFF = ('schema = 1\nkind = "differential"\ncode = "R10101"\nslug = "lexical_invalid"\nemitter = "conformance"\n'
         'stage = 1\nedit = "%s"\n[run]\nverb = "build release"\n')
