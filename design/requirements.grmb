@@ -807,7 +807,8 @@ vmodel r_firmware_own_toolchain {
   verified_by "conformance/quartzite/Q94421_image_object_unprovenanced/expect.toml";
   // planned: T23 native backend, linker and stage 9 not written (S2)
   verified_by "crates/quartzite/qz/tests/build.rs::every_function_of_the_slice_annotation_is_first_party";
-  // Not written yet: the clippy disallowed-methods row and its lint test.
+  // planned: the clippy disallowed-methods row and its lint test are not written
+  verified_by "tools/tests/test_layer_lint.py::quartzite_spawns_no_process";
   satisfies need_own_toolchain;
   satisfies need_plain_outputs;
 }
@@ -1273,7 +1274,8 @@ vmodel sd_solve {
   ref "docs/spec/lithos/04_regolith/4_10_module_inventory.md#ic-solve-regolith-solve";
   // planned: regolith-solve not written (with T24; outside the first slice)
   verified_by "crates/regolith/regolith-solve/tests/solve.rs::expm_and_rk4_are_bit_identical_on_two_runs";
-  // R-i is specified in 14.2.3 and exists in no tool yet.
+  // planned: R-i is specified in 14.2.3 and exists in no tool yet
+  verified_by "tools/tests/test_layer_lint.py::solve_is_on_no_proof_path";
   satisfies spec_determinism;
 }
 
