@@ -1,0 +1,40 @@
+kind = "evidence"
+captured_at = "2026-12-14T23:21:40Z"
+digest = "88f851d7d202f64356da042f8446d6a61bdcabca4549d878d1f4bf825e32adf8"
+exit_code = 0
+head = "4a1aab9355cc62821532b548b7db020323b86168"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 6eaaf178-39e3-4a1c-ad06-bdacb163bdf0 with nextest profile: default
+    Starting 17 tests across 7 binaries
+        PASS [   0.135s] lithos-io::freeze the_slice_3_writer_is_the_frozen_one
+        PASS [   0.250s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.172s] lithos-io::io a_failed_write_leaves_the_earlier_file_whole
+        PASS [   0.324s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.346s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.354s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.365s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.148s] lithos-io::io a_set_whose_last_write_fails_replaces_no_file
+        PASS [   0.078s] lithos-io::io the_run_cache_writer_writes_under_the_run_cache_only
+        PASS [   0.076s] lithos-io::io write_artifact_refuses_a_path_outside_derived
+        PASS [   0.137s] lithos-io::io one_writer_atomic_rename
+        PASS [   0.498s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.584s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   0.643s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.691s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   0.737s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.749s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.750s] 17 tests run: 17 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -p cuprite-board -p lithos-io"
+size = 1983
+status = "measured"
+test_count = 17
+tests_digest = "773a812e2b909be61b3d65b1c9ee262340281208d4091bea2d3b9f2f45ad2f03"
+at = "2026-12-14T23:21:40Z"
+actor = "logandapp"
+rev = 1
