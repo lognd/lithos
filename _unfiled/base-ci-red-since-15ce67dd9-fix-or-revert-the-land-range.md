@@ -2,11 +2,11 @@
 id = "01M9VF5RYNY93HR2SCB5XG25BM"
 title = "Base CI red since 15ce67dd9: fix or revert the land range after 4e82d68c8"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-14T23:45:57Z"
-updated = "2026-12-14T23:45:57Z"
+updated = "2026-12-14T23:46:05Z"
 idempotency_key = "culprit-15ce67dd97a087d9fd885a865b52195a01695659"
 labels = ["blocks-lands"]
 +++
