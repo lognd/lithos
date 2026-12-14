@@ -7,12 +7,14 @@ name: ci
 #   spec       gate 1 layer_lint and root-lock GPL grep, gate 4 spec gates over docs/spec (codes lint,
 #              ASCII, keywords), MSRV equals the pinned toolchain, tool unit tests
 #   rust       gate 1 fmt, clippy, deny, shear; gate 3 nextest; rustdoc; conformance stanza lint; on
-#              both gated hosts, x86_64-linux and aarch64-macos (lithos 14.1.1, U-D51)
+#              the gated host, x86_64-linux (lithos 14.1.1); aarch64-macos is supported, not a gate,
+#              and built by hand with macos.yml (N14-M237)
 #   frob       installs frob and grimble; `frob check` itself is informational for now (it has known
 #              errors) and is skipped with a notice if origin has no frob-tickets branch
 # Informational (a failing build, test or lint in these is a warning annotation, not a red run): the
 # grammar gate, the corpus lint and the link check (all three have known findings), x86_64-windows (a
 # v0 host that is not gated, lithos 14.1), coverage, and the release binaries of pushes to main.
+# Runs on pushes to main and experimental (development happens on experimental) and on pull requests.
 # MSRV is the pinned toolchain (U-D6), so no second toolchain is built.
 # Deferred until their tools exist: tools/write_lint.py and ic_lint.py (gate 1), `lithos fmt --check`
 # (gate 2), the conformance runs (4), profile bit identity (5), determinism (6), double-run emitters
@@ -21,7 +23,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, experimental]
   pull_request:
 
 permissions:
@@ -136,8 +138,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # ubuntu-latest is x86_64-linux; macos-latest is aarch64-macos.
-        os: [ubuntu-latest, macos-latest]
+        # ubuntu-latest is x86_64-linux. aarch64-macos is macos.yml, run by hand.
+        os: [ubuntu-latest]
     defaults:
       run:
         shell: bash
@@ -191,7 +193,7 @@ jobs:
           fi
       - name: release binaries (informational, pushes to main)
         id: release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           cargo build --release --workspace --bins --locked
@@ -308,7 +310,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # frob reads the ledger branch and diffs against main.
+          # frob reads the ledger branch and diffs against experimental, the base it lands onto.
           fetch-depth: 0
       # `[tickets] ref_mode = "orphan"`: the ledger is the frob-tickets branch. `frob check` cannot run
       # without it, so if origin lacks it (a fork, a new remote) the job passes with a notice. Any other
@@ -329,7 +331,7 @@ jobs:
       - name: Make the ledger branch resolvable
         if: steps.ledger.outputs.present == 'true'
         run: |
-          for ref in main frob-tickets; do
+          for ref in main experimental frob-tickets; do
             git rev-parse --verify -q "refs/heads/$ref" >/dev/null \
               || git fetch --no-tags origin "+refs/heads/$ref:refs/heads/$ref"
           done

@@ -49,7 +49,7 @@ A user's own release follows the CI recipe of [10 Tools](../10_tools/README.md) 
 
 ## 14.6.5 CI gates
 
-(U-D30.) In order of cost; gates 1-7 block a merge, gates 8-11 block a release tag. Gates 4, 5, 6 and 7 run on both hosts (gate 4 runs some cases on x86_64-linux only, 11.15).
+(U-D30.) In order of cost; gates 1-7 block a merge, gates 8-11 block a release tag. Gates 4, 5, 6 and 7 run on the gated host, x86_64-linux (aarch64-macos is supported, not a gate, decision N14-M237); where a row below says both hosts or each host, x86_64-linux alone satisfies it.
 
 | Gate | Contents | Owner |
 |---|---|---|

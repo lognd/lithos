@@ -7,7 +7,7 @@ Up: [14 Implementation plan](README.md) | Prev: [14 README](README.md) | Next: [
 - Rust, one root Cargo workspace, edition 2024, MSRV pinned in `rust-toolchain.toml` (U-D6). Arbitrary precision through a pure-Rust bigint; no GMP, no C or C++ compiled into any MIT crate. `#![forbid(unsafe_code)]` is a workspace lint; an exception is a decision row naming the crate and the reason.
 - Python, run as `python3 -I` from `tools/`, is allowed for repository tooling only (card checker, code lint, conformance lint, parity oracles, index generators); no shipped verb runs Python.
 - Naming (U-D7): kernel crates `regolith-<module>` (Rust path `regolith_<module>`; the specifications write `regolith::units`); product binaries by their short name; product-internal crates `<product>-<module>` (IP-1); producer packs `feldspar-<pack>` (IP-2). Public types CamelCase, functions and fields snake_case, kind schema names CamelCase with a version (`SenseChain@1`, `DriverConfig@1`, `LoweringManifest@1`).
-- The two gated hosts are x86_64-linux and aarch64-macos (U-D51); every CI determinism and bit-identity gate runs on both. x86_64-windows is a v0 host for build, flash and `sim` (decision N14-L397): the workspace builds there, no determinism or bit-identity gate runs there.
+- The one gated host is x86_64-linux; aarch64-macos is supported and is not a gate (U-D51, amended by decision N14-M237). Every CI determinism and bit-identity gate runs on the gated host. x86_64-windows is a v0 host for build, flash and `sim` (decision N14-L397): the workspace builds there, no determinism or bit-identity gate runs there.
 
 ## 14.1.2 Monorepo layout (U-D35)
 

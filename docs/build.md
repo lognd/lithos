@@ -13,7 +13,8 @@ is built, read [Using qz](using_qz.md).
 - A C linker for your host, as for any Rust program.
 
 There is no release and no package: building from this repository is the only way to get `qz`.
-CI builds on x86_64 Linux and arm64 macOS. Windows is not built in CI.
+CI builds and gates x86_64 Linux. arm64 macOS is supported and is not a gate: the `macos` workflow,
+run by hand, builds, tests and uploads its binaries. A Windows job is informational.
 
 On Windows:
 

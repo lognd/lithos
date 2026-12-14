@@ -2,7 +2,7 @@ Up: [11. Testing](README.md) | Prev: [11.14 Golden-file policy](11_14_goldens.md
 
 # 11.15 CI gates, fuzzing and mutation
 
-Eleven gates run in the lithos repository, in order of cost (decision U-D30). A red gate on any of 1 to 7 blocks a merge; a red gate on any of 8 to 11 blocks a release tag. The gated hosts are x86_64-linux and aarch64-macos (decision U-D51). Tool pins: `cargo-fuzz` 0.13.2 and `cargo-mutants` 27.1.0 in `tools/`, the Rust toolchain in `rust-toolchain.toml` (decision L6-D7).
+Eleven gates run in the lithos repository, in order of cost (decision U-D30). A red gate on any of 1 to 7 blocks a merge; a red gate on any of 8 to 11 blocks a release tag. The one gated host is x86_64-linux; aarch64-macos is supported and is not a gate (decision U-D51, amended by N14-M237), so where a gate below says both hosts or each host, x86_64-linux alone satisfies it. Tool pins: `cargo-fuzz` 0.13.2 and `cargo-mutants` 27.1.0 in `tools/`, the Rust toolchain in `rust-toolchain.toml` (decision L6-D7).
 
 | Gate | Runs | Blocks |
 |---|---|---|

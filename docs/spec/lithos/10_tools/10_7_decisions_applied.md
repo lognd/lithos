@@ -26,7 +26,7 @@ The decision-register ids this chapter applies, one line each. The register with
 | U-D34 | files read one version back; keys added never removed within an edition | compatibility | 10.1, 10.2 |
 | U-D49 | `sim` default backend `host`; release CI runs every listed backend; disagreement is `fail(tool_defect)` | cross-backend check | 10.3 |
 | U-D50 | `--level bench` without a rig is `T50202 level_not_satisfied` with fix-it | -- | 10.1 |
-| U-D51 | gated hosts x86_64-linux and aarch64-macos; `init` writes `eol=lf` | CRLF breaks carry hashes | 10.1 |
+| U-D51 | gated hosts x86_64-linux and aarch64-macos (amended: aarch64-macos is supported, not a gate, decision N14-M237); `init` writes `eol=lf` | CRLF breaks carry hashes | 10.1 |
 | U-D52 | `init` outside a git clone is `M00121 not_a_clone` | -- | 10.1 |
 | U-D53 | `fmt --check` exits class 1 (`M00124 fmt_noncanonical`) | a layout mismatch is a workspace defect | 10.1 |
 | U-D54 | one `--level` per `test` run | one stream per level | 10.1 |
