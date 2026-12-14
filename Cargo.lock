@@ -317,7 +317,6 @@ dependencies = [
  "quartzite-rt",
  "regolith-carry",
  "regolith-diag",
- "regolith-hash",
  "regolith-syntax",
  "serde_json",
 ]

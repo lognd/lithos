@@ -42,3 +42,12 @@ pn = "pn"
 THIR = "THIR"
 # `fcmp` predicate `olt` (ordered less than) of LIR@1 (quartzite 29.5.1).
 olt = "olt"
+# Misspelled verbs, flags and keys that are the inputs of nearest-name tests (qz cli_args, magnetite).
+chek = "chek"
+biuld = "biuld"
+formt = "formt"
+workspce = "workspce"
+editon = "editon"
+# STM32 names in part facts: HSI (high-speed internal oscillator), UE (USART enable bit).
+HSI = "HSI"
+UE = "UE"
