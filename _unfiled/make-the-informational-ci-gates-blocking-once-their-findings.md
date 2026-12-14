@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T16:41:08Z"
-updated = "2026-12-14T22:35:43Z"
+updated = "2026-12-14T22:35:46Z"
 scope = [".github/**"]
 +++
 
