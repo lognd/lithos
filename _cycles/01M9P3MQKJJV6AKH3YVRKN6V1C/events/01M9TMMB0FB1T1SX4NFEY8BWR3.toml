@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TMM6ZBYD49VARSAFNYRH3Z"
+text = "slice 3 close-out item W3, dispatched"
+at = "2026-12-14T16:02:04Z"
+actor = "logandapp"
+rev = 1
