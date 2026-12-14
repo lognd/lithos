@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-14T18:40:45Z"
-updated = "2026-12-14T18:40:52Z"
-scope = ["examples/**", "crates/**/tests/**", "changelog.d/**"]
+updated = "2026-12-14T18:51:19Z"
+scope = ["examples/**", "crates/**/tests/**", "changelog.d/**", "conformance/lithos/slice_bldc/**", "docs/spec/**"]
 
 [[acceptance]]
 text = "each example has one root lithos.toml plus one per package under pkgs/"
