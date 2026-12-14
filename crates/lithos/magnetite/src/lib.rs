@@ -25,10 +25,78 @@ pub struct Manifest {
     pub dependencies: Vec<Dependency>,
     /// The product tables (`[quartzite]` and the others), in the order written.
     pub products: Vec<ProductTable>,
-    /// Keys of the 10.2 grammar parsed and not modelled yet (`stores`, `ledger_store`, `operators`,
-    /// `labs`, `cc`, product keys past `version`), dotted, in file order. The caller refuses each
+    /// `[workspace] operators`, in the order written.
+    pub operators: Vec<KeyEntry>,
+    /// `[workspace] labs`, in the order written.
+    pub labs: Vec<KeyEntry>,
+    /// `[sim] backends`; `["host"]` when not written.
+    pub sim_backends: Vec<String>,
+    /// `[policy]`, the workspace ceilings, defaults filled.
+    pub policy: WorkspacePolicy,
+    /// Keys of the 10.2 grammar parsed and not modelled yet (`stores`, `ledger_store`,
+    /// `adapters`, `cc`, product keys past `version`), dotted, in file order. The caller refuses each
     /// as a tool defect naming it; it is never a user diagnostic.
     pub unread: Vec<(String, Span)>,
+}
+
+/// One `operators` or `labs` key entry (lithos 10.2, `[workspace]`). Read and typed; no
+/// signature is verified against it here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeyEntry {
+    /// The table key.
+    pub name: String,
+    /// `ed25519:<base64>`.
+    pub key: String,
+    /// `valid`: the first and last date, `YYYY-MM-DD`.
+    pub valid: Option<(String, String)>,
+    /// `signs`: the carry kinds; `None`: every signable kind.
+    pub signs: Option<Vec<String>>,
+}
+
+/// `[policy]` (lithos 10.2, decision N14-L356); [`Default`] is the table as absent.
+// frob:tests crates/lithos/magnetite/tests/manifest.rs::policy_reads_its_values_and_defaults
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkspacePolicy {
+    /// `waivers`.
+    pub waivers: u64,
+    /// `dep_waivers`.
+    pub dep_waivers: u64,
+    /// `retire_waivers`.
+    pub retire_waivers: u64,
+    /// `min_serials`.
+    pub min_serials: u64,
+    /// `retire_age_report`, in days.
+    pub retire_age_report_days: u64,
+    /// `admit_attested`.
+    pub admit_attested: Vec<String>,
+    /// `min_grade`.
+    pub min_grade: String,
+    /// `admit_contract`.
+    pub admit_contract: Vec<String>,
+    /// `eol_fail_serials`.
+    pub eol_fail_serials: u64,
+    /// `returns_fail_serials`.
+    pub returns_fail_serials: u64,
+    /// `reworked_closes`.
+    pub reworked_closes: bool,
+}
+
+impl Default for WorkspacePolicy {
+    fn default() -> Self {
+        WorkspacePolicy {
+            waivers: 0,
+            dep_waivers: 0,
+            retire_waivers: 0,
+            min_serials: 3,
+            retire_age_report_days: 90,
+            admit_attested: Vec::new(),
+            min_grade: "assumed".to_owned(),
+            admit_contract: Vec::new(),
+            eol_fail_serials: 3,
+            returns_fail_serials: 3,
+            reworked_closes: false,
+        }
+    }
 }
 
 /// `[toolchain]` (lithos 10.2, Toolchain).

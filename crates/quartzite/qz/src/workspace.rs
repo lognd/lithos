@@ -411,12 +411,6 @@ pub fn load_workspace(root: &Path) -> Result<Loaded, LoadFailure> {
     if let Some((key, _)) = manifest.unread.first() {
         return Err(LoadFailure::Unsupported(format!("lithos.toml key `{key}`")));
     }
-    if let Some(t) = manifest.products.iter().find(|t| t.product != "quartzite") {
-        return Err(LoadFailure::Unsupported(format!(
-            "lithos.toml table `[{}]`",
-            t.product
-        )));
-    }
     let top_text = String::from_utf8_lossy(&top).into_owned();
     let mut files: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     let mut diags = Vec::new();

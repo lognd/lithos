@@ -68,16 +68,18 @@ fn the_esc_packages_equal_the_conformance_fixtures() {
     }
 }
 
-/// What the `bldc_esc` README says: `qz check` stops at the operator table with exit 3.
+/// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the
+/// board netlist carry no tool of this toolchain writes.
 #[test]
-fn qz_does_not_check_the_esc_example_yet() {
+fn qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry() {
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("check")
         .current_dir(examples().join("bldc_esc"))
         .output()
         .expect("qz runs");
-    assert_eq!(out.status.code(), Some(3));
     let all = [out.stdout, out.stderr].concat();
     let all = String::from_utf8_lossy(&all);
-    assert!(all.contains("workspace.operators"), "{all}");
+    assert_eq!(out.status.code(), Some(1), "{all}");
+    assert!(all.contains("R26003 subject_unresolved"), "{all}");
+    assert!(all.contains("esc_a@r1.board_netlist"), "{all}");
 }
