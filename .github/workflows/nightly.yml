@@ -1,0 +1,60 @@
+name: nightly
+
+# lithos 14.6.5 gate 10 (mutation), report only: the 80 percent kill-rate gate blocks a release tag
+# and there is no release workflow yet. Gate 8 (parity) and gate 9 (fuzzing) are deferred until their
+# suites and targets exist.
+
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  mutants:
+    name: mutants (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [regolith-uncertain, regolith-obligation, regolith-hash, regolith-carry]
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: |
+          channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          prefix-key: v1-rust
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: cargo mutants
+        id: mutants
+        continue-on-error: true
+        env:
+          CRATE: ${{ matrix.crate }}
+        run: cargo mutants --package "$CRATE"
+      - name: surviving mutants warning
+        if: steps.mutants.outcome == 'failure'
+        run: echo "::warning::mutants survived or the run failed; see the mutants.out artifact"
+      - name: Upload mutants
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.crate }}
+          path: mutants.out
+          if-no-files-found: warn
+          retention-days: 7
