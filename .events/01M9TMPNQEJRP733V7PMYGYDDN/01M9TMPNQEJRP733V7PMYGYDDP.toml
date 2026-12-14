@@ -1,0 +1,11 @@
+kind = "create"
+title = "Clean up reader-facing docs and stop tracking internal process files"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["README.md", "docs/**", "tools/**", "design/**", "grimble.toml", "grimble.lock", ".gitignore", "COMMS/**", "changelog.d/**", "crates/quartzite/qz/**"]
+acceptance = ["Reader-facing docs match what qz check and qz build do on examples/blinky and every relative link resolves", "Internal process files are untracked, stay on disk, and no tracked config refers to them"]
+at = "2026-12-14T16:03:21Z"
+actor = "logandapp"
+rev = 1
