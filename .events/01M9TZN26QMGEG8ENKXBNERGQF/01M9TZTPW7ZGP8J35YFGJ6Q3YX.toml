@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T19:17:46Z"
+digest = "b85e95df5e1343068e5677c4a9423d4e812eb87bfe5642ceb6d48e31512bdeff"
+exit_code = 0
+head = "4424f8b52269fec4ca7ea9a1aad453836398ae27"
+inline = '''
+
+running 4 tests
+test an_unregistered_attribute_on_a_program_item_is_r10202 ... ok
+test a_supervised_task_with_no_run_line_is_r20201 ... ok
+test one_pin_passed_to_two_run_lines_is_q43001 ... ok
+test an_unregistered_attribute_on_a_test_is_r10202 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests\pilot.rs (~/Projects/Personal/lithos/target\debug\deps\pilot-e0a9a93dd8a74a55.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test pilot"
+size = 523
+status = "measured"
+at = "2026-12-14T19:17:46Z"
+actor = "logandapp"
+rev = 1
