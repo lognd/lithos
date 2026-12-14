@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-14T17:56:40Z"
-updated = "2026-12-14T18:00:00Z"
+updated = "2026-12-14T18:00:01Z"
 scope = [".github/workflows/**", "docs/spec/**", "docs/build.md", "frob.toml", "grimble.toml"]
 
 [[acceptance]]
@@ -16,5 +16,9 @@ bound = false
 
 [[acceptance]]
 text = "frob land targets experimental"
+bound = false
+
+[[acceptance]]
+text = "No push or schedule runs macOS; a manual workflow builds and uploads macOS binaries; the spec says supported, not a gate"
 bound = false
 +++

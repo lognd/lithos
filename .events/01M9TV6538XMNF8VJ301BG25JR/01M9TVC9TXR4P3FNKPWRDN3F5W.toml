@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["ci.yml runs on pushes to main and experimental", "frob land targets experimental"]
+new = ["ci.yml runs on pushes to main and experimental", "frob land targets experimental", "No push or schedule runs macOS; a manual workflow builds and uploads macOS binaries; the spec says supported, not a gate"]
+moved = [1, 2]
+at = "2026-12-14T18:00:01Z"
+actor = "logandapp"
+rev = 1
