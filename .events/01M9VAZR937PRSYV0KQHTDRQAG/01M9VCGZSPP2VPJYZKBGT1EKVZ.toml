@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "2f2be0568ceab73f33e6460f380227bb93f52d41"
+branch = "ticket/HTDRQAG"
+pushed = false
+at = "2026-12-14T22:50:06Z"
+actor = "logandapp"
+rev = 1
