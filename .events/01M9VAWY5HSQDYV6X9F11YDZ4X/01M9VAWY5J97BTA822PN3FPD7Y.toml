@@ -1,0 +1,9 @@
+kind = "create"
+title = "design: drop stale planned markers, cover quartzite first-build arms, anchor doc refs"
+type = "chore"
+category = "todo"
+priority = "medium"
+scope = ["design/**", "tools/verify_links.py"]
+at = "2026-12-14T22:31:15Z"
+actor = "logandapp"
+rev = 1
