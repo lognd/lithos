@@ -2,7 +2,8 @@
 id = "01M9PHY1FZVDP2DCVMD1F6TDBN"
 title = "Corpus: full lithos cases for planned M/R/T/P stubs and v0 differential cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 parent = "01M9VDAJ5CV02SHXFX08AD5ZPS"
