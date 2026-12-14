@@ -2,11 +2,11 @@
 id = "01M9TPVW22AJNJ9DM8SYDWBJZ7"
 title = "Make the informational CI gates blocking once their findings are fixed"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T16:41:08Z"
-updated = "2026-12-14T16:41:08Z"
+updated = "2026-12-14T22:35:02Z"
 +++
 
 Follow-up of ~9M5KN5P. Each CI step below is informational; make it blocking once its findings are gone.
