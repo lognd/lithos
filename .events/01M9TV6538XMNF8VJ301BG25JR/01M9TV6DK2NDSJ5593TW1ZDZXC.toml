@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/1BG25JR; scope: .github/workflows/**, docs/spec/**, docs/build.md, frob.toml, grimble.toml; ttl 7200s"
+at = "2026-12-14T17:56:43Z"
+actor = "logandapp"
+rev = 1
