@@ -1,10 +1,15 @@
+# case: conformance/lithos/M00108_lock_conflict_markers/
+# lithos 10.1 Computed-section notes: conflict markers anywhere in `lithos.lock` refuse even plain `check`,
+# class 5. The conflicted lines are the ledger-index lines of a textual merge (10.1, merge driver).
+# accept/ resolves the conflict by dropping the [computed] lines (advisory; rewritten by `lithos sync`).
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "M00108"
 slug = "lock_conflict_markers"
-stage = 0
 emitter = "cli"
-tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+stage = 0
+[[refuse]]
+at = "lithos.lock:8:1"
 message_contains = []
+witness = {}
+[accept]
+allow = []
