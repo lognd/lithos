@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T19:06:45Z"
+digest = "de8c30838db3633ad82f11537e0a146c4b9f7f24718d771a4fa3736d9f6dc7a7"
+exit_code = 0
+head = "88ee53dbfb04e02daceaff78cde177f6eda60a17"
+inline = '''
+
+running 2 tests
+test an_unregistered_attribute_on_a_program_item_is_r10202 ... ok
+test an_unregistered_attribute_on_a_test_is_r10202 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running tests\pilot.rs (~/Projects/Personal/lithos/target\debug\deps\pilot-e0a9a93dd8a74a55.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test pilot"
+size = 468
+status = "measured"
+at = "2026-12-14T19:06:45Z"
+actor = "logandapp"
+rev = 1
