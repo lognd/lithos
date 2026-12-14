@@ -922,9 +922,9 @@ impl system.writes_golden_line for * sorry because = "T17: lithos-io lock writer
 
 impl system.writes_lock_lines for * sorry because = "T17: lithos-io lock writer not written";
 
-impl system.writes_manifest for * sorry because = "T17: lithos-io not written";
+impl system.writes_manifest for * sorry because = "T19b: lithos-cli init not written, so nothing calls lithos-io for this file";
 
-impl system.writes_member_manifest for * sorry because = "T17: lithos-io not written";
+impl system.writes_member_manifest for * sorry because = "T19b: lithos-cli init not written, so nothing calls lithos-io for this file";
 
 impl system.writes_operator_key for * sorry because = "T19b: key generation not written";
 
