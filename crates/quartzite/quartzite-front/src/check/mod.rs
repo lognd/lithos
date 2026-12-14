@@ -13,7 +13,7 @@ use regolith_tir::Tir;
 use crate::board::Board;
 use crate::facts::FactDb;
 use crate::items::{Rd, Reading};
-use crate::types::{Checked, File, FrontDefect, FrontFailure, Refusal};
+use crate::types::{Ceilings, Checked, File, FrontDefect, FrontFailure, Refusal};
 
 /// Parse, lower, `resolve_and_type` and read the items of a program.
 ///
@@ -32,6 +32,24 @@ pub fn check_program(
     board: &Board,
     facts: &FactDb,
 ) -> Result<Checked, FrontFailure> {
+    check_program_under(program, sources, board, facts, None)
+}
+
+/// [`check_program`] in a workspace whose root manifest writes these `[policy]` ceilings (lithos
+/// 10.2 Policy homes and precedence; decisions N14-L356, N14-L438): a source key loosened past
+/// its ceiling is `M00128 policy_exceeds_workspace` at its entry, and a ceiling the source does
+/// not write is the workspace's. `None`: a program with no manifest.
+///
+/// # Errors
+/// As [`check_program`].
+// frob:tests crates/quartzite/qz/tests/wp_r_findings.rs::a_source_key_past_its_ceiling_is_m00128_at_the_entry
+pub fn check_program_under(
+    program: &Symbol,
+    sources: &[File<'_>],
+    board: &Board,
+    facts: &FactDb,
+    ceilings: Option<&Ceilings>,
+) -> Result<Checked, FrontFailure> {
     let unsupported = |s: String| FrontFailure::Defect(FrontDefect::Unsupported(s));
     let [source] = sources else {
         return Err(unsupported(format!(
@@ -46,6 +64,7 @@ pub fn check_program(
     let (cst, ast) = stage1(source.path, src)?;
     let mut rd = Rd::new(source.path, src, board, facts);
     rd.alias = Some(use_alias(&ast, board, source.path, src)?);
+    rd.ceilings = ceilings.copied();
     let mut reading = Reading::new();
     reading
         .read_file(&mut rd, &cst)

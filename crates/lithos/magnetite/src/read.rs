@@ -12,9 +12,7 @@ use regolith_diag::{Code, Diagnostic, FixIt, Span};
 use toml::Spanned;
 use toml::de::{DeTable, DeValue};
 
-use crate::{
-    Dependency, KeyEntry, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy,
-};
+use crate::{Dependency, KeyEntry, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy};
 
 const ARGUMENT_UNRESOLVED: &str = "M00104";
 const MANIFEST_INCOMPLETE: &str = "M00125";
@@ -373,11 +371,7 @@ fn required(
 }
 
 /// `[workspace]`: `members` and the optional `version`.
-fn workspace(
-    cx: &mut Ctx<'_>,
-    root: &DeTable<'_>,
-    unread: &mut Unread,
-) -> Workspace {
+fn workspace(cx: &mut Ctx<'_>, root: &DeTable<'_>, unread: &mut Unread) -> Workspace {
     let Some(v) = find(root, "workspace") else {
         cx.missing(None, "[workspace]", "[workspace] with members = []");
         return Workspace::default();
@@ -713,7 +707,13 @@ fn tables(
 fn sim_backends(cx: &mut Ctx<'_>, v: &Spanned<DeValue<'_>>) -> Vec<String> {
     let line = "backends = [\"host\"]";
     let all = strings(cx, v, "backends", line).unwrap_or_default();
-    for x in v.get_ref().as_array().map(|a| a.iter()).into_iter().flatten() {
+    for x in v
+        .get_ref()
+        .as_array()
+        .map(|a| a.iter())
+        .into_iter()
+        .flatten()
+    {
         if let Some(s) = x.get_ref().as_str()
             && s.starts_with("target(")
         {

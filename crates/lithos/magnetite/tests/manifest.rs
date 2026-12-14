@@ -6,8 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use magnetite::{
-    Dependency, Manifest, Package, ProductTable, Toolchain, product_of, read_manifest,
-    WorkspacePolicy, read_package, root_package_name,
+    Dependency, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy, product_of,
+    read_manifest, read_package, root_package_name,
 };
 use regolith_diag::{Diagnostic, Registry, render_json, render_text};
 
@@ -397,7 +397,11 @@ fn a_key_entry_outside_its_grammar_is_refused() {
     for (entry, code, word) in [
         ("\"rsa:abc\"", "M00125", "ed25519:"),
         ("{ valid = \"2026-01-01..=2027-01-01\" }", "M00125", "key"),
-        ("{ key = \"ed25519:x\", valid = \"2026\" }", "M00125", "valid"),
+        (
+            "{ key = \"ed25519:x\", valid = \"2026\" }",
+            "M00125",
+            "valid",
+        ),
         (
             "{ key = \"ed25519:x\", valid = \"2027-01-01..=2026-01-01\" }",
             "M00125",

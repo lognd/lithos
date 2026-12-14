@@ -134,6 +134,7 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
             }
             Err(d) => return Err(d),
         };
+        under_ceiling(rd, &key, &pv, e.span)?;
         if matches!(pv, PolicyValue::Waived { .. }) {
             waivers += 1;
         }
@@ -264,6 +265,75 @@ fn check_entry(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()
              assumed(because: \"..\", expires: \"<yyyy-mm-dd>\")`, which counts against `waivers`"
         ),
     ))
+}
+
+/// `M00128 policy_exceeds_workspace` at an entry that loosens a ceiling past the workspace's
+/// (lithos 10.2 Policy homes and precedence; decisions N14-L356, N14-L438).
+fn under_ceiling(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()> {
+    let Some(c) = rd.ceilings else {
+        return Ok(());
+    };
+    let (ceiling, floor) = match key {
+        "waivers" => (c.waivers, false),
+        "dep_waivers" => (c.dep_waivers, false),
+        "retire_waivers" => (c.retire_waivers, false),
+        "min_serials" => (c.min_serials, true),
+        "retire_age_report" => (c.retire_age_report_days, false),
+        _ => return Ok(()),
+    };
+    let days = key == "retire_age_report";
+    let written = match pv {
+        PolicyValue::Int(n) if !days => Some(*n),
+        PolicyValue::Word(w) if days => w.as_str().strip_suffix('d').and_then(|d| d.parse().ok()),
+        _ => None,
+    };
+    let Some(written) = written else {
+        let form = if days {
+            "a number of days, as `90d`"
+        } else {
+            "an integer"
+        };
+        return Err(Unsup::new(
+            key,
+            span,
+            format!("a `{key}` that is not {form}, the form its ceiling is compared in"),
+        )
+        .into());
+    };
+    let past = if floor {
+        written < ceiling
+    } else {
+        written > ceiling
+    };
+    if past {
+        let (source, limit, line) = if days {
+            (
+                format!("{written}d"),
+                format!("\"{ceiling}d\""),
+                format!("{key} = \"{written}d\""),
+            )
+        } else {
+            (
+                written.to_string(),
+                ceiling.to_string(),
+                format!("{key} = {written}"),
+            )
+        };
+        rd.user_note(
+            "M00128",
+            span,
+            format!("`{key}: {source}` loosens the workspace ceiling `{key} = {limit}`"),
+        );
+        if let Some(d) = rd.diags.pop() {
+            rd.diags.push(d.fixit(regolith_diag::FixIt {
+                text: format!(
+                    "tighten the value here, or write `{line}` under `[policy]` in lithos.toml"
+                ),
+                replace: None,
+            }));
+        }
+    }
+    Ok(())
 }
 
 /// `<dotted key>: <value>` of a record entry.
@@ -423,22 +493,29 @@ pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {
     if let Some(note) = finding {
         rd.diag_at("Q07216", span.clone(), note);
     }
-    let ceiling = p
+    // The file's own ceiling, else the workspace's (10.2), else 0.
+    let written = p
         .entries
         .iter()
         .find(|e| e.key.as_str() == "waivers")
         .and_then(|e| match e.value {
             PolicyValue::Int(n) => Some(n),
             _ => None,
-        })
-        .unwrap_or(0);
+        });
+    let workspace = rd.ceilings.map(|c| c.waivers);
+    let ceiling = written.or(workspace).unwrap_or(0);
+    let home = if written.is_none() && workspace.is_some() {
+        "under `[policy]` in lithos.toml"
+    } else {
+        "in the policy"
+    };
     if u64::from(p.waivers) > ceiling {
         rd.diag_at(
             "R26344",
             span,
             format!(
                 "{} counted waiver{} and the ceiling is `waivers: {ceiling}`; raise `waivers` \
-                 in the policy or remove a waiver",
+                 {home} or remove a waiver",
                 p.waivers,
                 if p.waivers == 1 { "" } else { "s" }
             ),

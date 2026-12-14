@@ -1,5 +1,5 @@
 # Blinky workspace (lithos 10.2). No toolchain release exists, so the build hash is a
-# placeholder that `qz` does not compare (N14-L425). `[cuprite]` is left out: `qz` does not read it.
+# placeholder that `qz` does not compare (N14-L425). `[cuprite]` is left out: `qz` needs none of it.
 edition = "0.1"
 
 [workspace]
@@ -15,3 +15,7 @@ build  = { "x86_64-linux" = "sha256:00000000000000000000000000000000000000000000
 
 [quartzite]
 version = "0"
+
+# The workspace ceiling: blinky.qz counts one waiver, its missing identity strap.
+[policy]
+waivers = 1

@@ -477,26 +477,16 @@ fn every_path_is_workspace_relative_with_forward_slashes() {
 /// naming it (rule 1 of slice 2 section 4: refuse, never skip).
 #[test]
 fn a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it() {
-    let cases: [(&str, &str, &str); 4] = [
+    let cases: [(&str, &str, &str); 2] = [
         (
             "members = [\"board\", \"blinky\"]",
             "members = [\"board\", \"blinky\"]\nstores = { lab = \"file:///srv/lab\" }\nledger_store = \"lab\"",
             "stores",
         ),
         (
-            "members = [\"board\", \"blinky\"]",
-            "members = [\"board\", \"blinky\"]\noperators = { alice = \"ed25519:MCowBQYDK2VwAyEA\" }",
-            "operators",
-        ),
-        (
             "lithos = \"0.1.0\"",
             "lithos = \"0.1.0\"\ncc = { name = \"arm-none-eabi-gcc\", version = \"13.2.1\", flags = [], sha256 = { \"x86_64-linux\" = \"sha256:00\" } }",
             "cc",
-        ),
-        (
-            "[quartzite]",
-            "[cuprite]\nversion = \"0\"\n\n[quartzite]",
-            "cuprite",
         ),
     ];
     for (old, new, name) in cases {
@@ -508,6 +498,29 @@ fn a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it() {
             }
             other => panic!("`{name}`: want Unsupported naming it, got {other:?}"),
         }
+    }
+}
+
+/// 10.2: operator and lab keys, `[sim]`, `[policy]` and another product's table are read (or are
+/// not `qz`'s) and do not stop the load (decision N14-L438).
+#[test]
+fn keys_and_tables_that_decide_nothing_for_qz_are_accepted() {
+    let ws = scratch("accepted");
+    edit(
+        &ws,
+        "lithos.toml",
+        "members = [\"board\", \"blinky\"]",
+        "members = [\"board\", \"blinky\"]\noperators = { ana = \"ed25519:MCowBQYDK2VwAyEA\" }\n\
+         labs = { tl = { key = \"ed25519:MCowBQYDK2VwAyEA\" } }",
+    );
+    edit(
+        &ws,
+        "lithos.toml",
+        "[quartzite]",
+        "[sim]\nbackends = [\"host\"]\n\n[cuprite]\nversion = \"0\"\n\n[quartzite]",
+    );
+    if let Err(e) = load_select(&ws, None) {
+        panic!("{e:?}");
     }
 }
 
