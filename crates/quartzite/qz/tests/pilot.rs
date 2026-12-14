@@ -144,3 +144,16 @@ fn a_past_expires_is_reported_as_r25904_and_does_not_fail_check() {
     assert_eq!(exit, 0, "{out}");
     assert!(!out.contains("R25904"), "{out}");
 }
+
+#[test]
+fn a_missing_architecture_package_is_q07009_with_every_placeholder_filled() {
+    let ws = scratch("no_arch");
+    edit(&ws, "lithos.toml", "\"lib.arm\" = ", "# \"lib.arm\" = ");
+    let (exit, out) = check(&ws);
+    assert_eq!(exit, 1, "{out}");
+    let line = out
+        .lines()
+        .find(|l| l.contains("Q07009 hardware_absent"))
+        .unwrap_or_else(|| panic!("{out}"));
+    assert!(!line.contains('<'), "{line}");
+}

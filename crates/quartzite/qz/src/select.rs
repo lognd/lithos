@@ -124,13 +124,22 @@ fn duplicated(what: &str, first: &str, second: &str) -> Diagnostic {
         .span(span_at(second, 1, 1, 1))
 }
 
-fn absent(name: &str, layer: &str, owner: &str, thing: &str, source: &str) -> Diagnostic {
+fn absent(
+    name: &str,
+    layer: &str,
+    owner: &str,
+    thing: &str,
+    source: &str,
+    fix: &str,
+) -> Diagnostic {
     Diagnostic::new(code("Q07009"))
         .arg("name", name)
         .arg("layer", layer)
         .arg("owner", owner)
         .arg("thing", thing)
-        .arg("source", source)
+        .arg("file or carry", source)
+        .arg("where, if known", "no file of this fact set")
+        .arg("spelling that works here", fix)
         .witness("name", name)
 }
 
@@ -153,7 +162,14 @@ fn pick_facet<'a>(
             match hits.as_slice() {
                 [one] => Some((one.0, one.1, id.to_owned())),
                 [] => {
-                    diags.push(absent(id, "part", id, "facet", carry));
+                    diags.push(absent(
+                        id,
+                        "part",
+                        id,
+                        "facet",
+                        carry,
+                        "add the package that holds the part's facet to `[dependencies]`",
+                    ));
                     None
                 }
                 [first, second, ..] => {
@@ -168,7 +184,14 @@ fn pick_facet<'a>(
             if let [one] = parts {
                 Some((one.0, one.1, one.2.join(", ")))
             } else {
-                diags.push(absent("mcu", "board", carry, "part identity", carry));
+                diags.push(absent(
+                    "mcu",
+                    "board",
+                    carry,
+                    "part identity",
+                    carry,
+                    "give the board's MCU a part identity and derive the carry again",
+                ));
                 None
             }
         }
@@ -217,6 +240,7 @@ fn fact_list<'a>(
                 "[dependencies]",
                 "architecture file",
                 "lithos.toml",
+                "add the architecture package to `[dependencies]`",
             ));
             None
         }
@@ -245,8 +269,15 @@ fn fact_list<'a>(
             match blocks.iter().find(|(n, _, _)| *n == block) {
                 Some((_, p, b)) => push(&mut out, p, b),
                 None => diags.push(
-                    absent(&name, layer, &owner, &format!("block file `{block}`"), path)
-                        .span(span_at(path, line, col, "peripheral".len())),
+                    absent(
+                        &name,
+                        layer,
+                        &owner,
+                        &format!("block file `{block}`"),
+                        path,
+                        "add that block file to the package",
+                    )
+                    .span(span_at(path, line, col, "peripheral".len())),
                 ),
             }
         }
