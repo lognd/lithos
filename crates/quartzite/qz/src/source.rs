@@ -527,15 +527,19 @@ fn not_utf8(src: &File<'_>, valid_up_to: usize) -> ProgramFailure {
     ])
 }
 
-/// Stage 1 of a `tests/` source: it must lex and parse (`R101xx`, `R102xx`); its test-level
+/// Stage 1 of a `tests/` source: it must lex, parse and lower (`R101xx`, `R102xx`); its test-level
 /// items are not read, typed or run by this toolchain, and `test_items` is named as not checked.
 fn parse_test_source(src: &File<'_>) -> Result<(), ProgramFailure> {
-    use regolith_syntax::{Level, LineIndex, Product, parse};
+    use regolith_syntax::{KeywordTable, Level, LineIndex, Product, lower, parse};
     let text = std::str::from_utf8(src.bytes).map_err(|e| not_utf8(src, e.valid_up_to()))?;
-    let p = parse(text, Some(Product::Quartzite));
+    let q = Some(Product::Quartzite);
+    let p = parse(text, q);
     let index = LineIndex::new(text);
-    let errors: Vec<Diagnostic> = p
-        .diagnostics
+    let mut found = p.diagnostics.clone();
+    if found.iter().all(|d| d.level() != Level::Error) {
+        found.extend(lower(text, &p.cst, q, KeywordTable::builtin()).1);
+    }
+    let errors: Vec<Diagnostic> = found
         .iter()
         .filter(|d| d.level() == Level::Error)
         .map(|d| d.to_diag(src.path, &index))

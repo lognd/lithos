@@ -94,7 +94,15 @@ fn stage1(path: &str, src: &str) -> Result<(Node, Ast), FrontFailure> {
     if !errors.is_empty() {
         return Err(FrontFailure::User(errors));
     }
-    let (ast, _) = lower(src, &p.cst, q, KeywordTable::builtin());
+    let (ast, found) = lower(src, &p.cst, q, KeywordTable::builtin());
+    let errors: Vec<_> = found
+        .iter()
+        .filter(|d| d.level() == Level::Error)
+        .map(|d| d.to_diag(path, &index))
+        .collect();
+    if !errors.is_empty() {
+        return Err(FrontFailure::User(errors));
+    }
     Ok((p.cst, ast))
 }
 

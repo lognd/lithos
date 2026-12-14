@@ -1,0 +1,91 @@
+//! Inputs `qz` must refuse, one test per finding of a trial of the binary, each run on a scratch
+//! copy of `examples/blinky`. Nothing under `examples/` is written.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use quartzite_corpus as corpus;
+
+const SRC: &str = "blinky/blinky.qz";
+const TESTS: &str = "blinky/tests/blink_toggles.qz";
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap_or_else(|e| panic!("{}: {e}", to.display()));
+    for e in std::fs::read_dir(from).unwrap_or_else(|e| panic!("{}: {e}", from.display())) {
+        let e = e.expect("a directory entry");
+        let dst = to.join(e.file_name());
+        if e.file_type().expect("a file type").is_dir() {
+            copy_dir(&e.path(), &dst);
+        } else {
+            std::fs::copy(e.path(), &dst).unwrap_or_else(|x| panic!("{}: {x}", dst.display()));
+        }
+    }
+}
+
+/// A fresh copy of `examples/blinky`, unique to this test and run.
+fn scratch(name: &str) -> PathBuf {
+    static N: AtomicU32 = AtomicU32::new(0);
+    let dir = std::env::temp_dir()
+        .join(format!(
+            "qz_pilot_{name}_{}_{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ))
+        .join("ws");
+    let _ = std::fs::remove_dir_all(&dir);
+    copy_dir(&corpus::repo_root().join("examples/blinky"), &dir);
+    dir
+}
+
+/// Replace `from`, which the file must hold, with `to`.
+fn edit(ws: &Path, rel: &str, from: &str, to: &str) {
+    let p = ws.join(rel);
+    let text = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{rel}: {e}"));
+    assert!(text.contains(from), "{rel} does not hold `{from}`");
+    std::fs::write(&p, text.replacen(from, to, 1)).unwrap_or_else(|e| panic!("{rel}: {e}"));
+}
+
+/// `qz check`: the exit status and everything printed.
+fn check(ws: &Path) -> (i32, String) {
+    let o = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("check")
+        .current_dir(ws)
+        .env_remove("QZ_TEST_INJECT")
+        .output()
+        .unwrap_or_else(|e| panic!("spawn qz: {e}"));
+    (
+        o.status.code().expect("an exit code"),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        ),
+    )
+}
+
+#[test]
+fn an_unregistered_attribute_on_a_test_is_r10202() {
+    for attr in ["#[bogus]", "#[trace]", "#[stage(1)]"] {
+        let ws = scratch("attr_test");
+        edit(
+            &ws,
+            TESTS,
+            "test blink_toggles",
+            &format!("{attr}\ntest blink_toggles"),
+        );
+        let (exit, out) = check(&ws);
+        assert_eq!(exit, 1, "{attr}: {out}");
+        assert!(out.contains("R10202 directive_unknown"), "{attr}: {out}");
+    }
+}
+
+#[test]
+fn an_unregistered_attribute_on_a_program_item_is_r10202() {
+    let ws = scratch("attr_task");
+    edit(&ws, SRC, "task blink", "#[bogus]\ntask blink");
+    let (exit, out) = check(&ws);
+    assert_eq!(exit, 1, "{out}");
+    assert!(out.contains("R10202 directive_unknown"), "{out}");
+    assert!(out.contains("blinky.qz:"), "{out}");
+}
