@@ -1,0 +1,9 @@
+kind = "field"
+field = "acceptance"
+old = ["workflows pass actionlint and zizmor, and every blocking gate added passes on the committed tree"]
+new = ["the tool unit tests that the new blocking spec job runs pass on the committed tree"]
+reason = "evidence providers cannot run actionlint or zizmor; those results are in a ticket comment"
+moved = [0]
+at = "2026-12-14T16:40:53Z"
+actor = "logandapp"
+rev = 1
