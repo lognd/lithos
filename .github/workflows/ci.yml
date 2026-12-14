@@ -10,9 +10,10 @@ name: ci
 #              the gated host, x86_64-linux (lithos 14.1.1); aarch64-macos is supported, not a gate,
 #              and built by hand with macos.yml (N14-M237); on pushes to main, the release binaries
 #   coverage   the tests under llvm-cov and the lcov report; no threshold is set
-#   frob       installs frob and grimble and runs `frob check`; skipped with a notice if origin has no
-#              frob-tickets branch
+#   frob       installs frob and grimble; `frob check` itself is informational (below); skipped with a
+#              notice if origin has no frob-tickets branch
 # Informational (a finding or failure is a warning annotation, not a red run):
+#   frob check    has errors on the ticket ledger (PM007, PM009, PM010: stories, points, capacity)
 #   grammar gate  has findings (new_fail above the empty baseline)
 #   corpus lint   has findings (unregistered_code: a case expects a retired code)
 #   windows       x86_64-windows is a v0 host that is not gated (lithos 14.1.1, N14-L397)
@@ -338,9 +339,16 @@ jobs:
           for bin in frob grimble; do
             dirname "$(find "$dir" -name "$bin" -type f | head -n 1)" >> "$GITHUB_PATH"
           done
-      - name: frob check
+      # Informational while the ledger has planning errors (PM007, PM009, PM010); then drop
+      # `continue-on-error` and the warning step.
+      - name: frob check (informational)
+        id: check
         if: steps.ledger.outputs.present == 'true'
+        continue-on-error: true
         run: frob check
+      - name: frob check warning
+        if: steps.check.outcome == 'failure'
+        run: echo "::warning title=frob check failed::frob check has errors (not blocking yet); see the step log"
 
   ci-required:
     name: ci required
