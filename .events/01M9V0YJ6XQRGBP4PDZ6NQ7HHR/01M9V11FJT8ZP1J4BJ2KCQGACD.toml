@@ -1,0 +1,30 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-14T19:38:57Z"
+digest = "477bb090af8af0ecbb6da5598131253bc626f513e7542dca892e71ec58b4e011"
+exit_code = 0
+head = "bd12ca2d9aab5be13d4fcfd9fd11d171b2def7a1"
+inline = '''
+
+running 7 tests
+test a_supervised_task_with_no_run_line_is_r20201 ... ok
+test a_missing_architecture_package_is_q07009_with_every_placeholder_filled ... ok
+test an_unregistered_attribute_on_a_program_item_is_r10202 ... ok
+test one_pin_passed_to_two_run_lines_is_q43001 ... ok
+test a_past_expires_is_reported_as_r25904_and_does_not_fail_check ... ok
+test an_unregistered_attribute_on_a_test_is_r10202 ... ok
+test an_expires_that_is_no_date_is_q10211 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests\pilot.rs (~/Projects/Personal/lithos/target\debug\deps\pilot-e0a9a93dd8a74a55.exe)
+'''
+passed = true
+provider = "command"
+ref = "cargo test -j 2 -p qz --test pilot"
+size = 728
+status = "measured"
+at = "2026-12-14T19:38:57Z"
+actor = "logandapp"
+rev = 1
