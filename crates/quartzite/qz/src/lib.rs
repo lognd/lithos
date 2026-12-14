@@ -20,6 +20,7 @@ pub use select::{Selected, select_program};
 pub use source::{
     Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
 };
+use source::{build_reporting, check_reporting};
 pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
 use lithos_io::{IoError, Writer};
@@ -290,6 +291,47 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
 /// `check` or `build` from the directory `start`: find the root, load, select, run the stages,
 /// and for `build` write the artifacts of N14-L422 through `lithos-io`. Nothing is written
 /// unless every stage passed.
+/// The host date in UTC, `YYYY-MM-DD`: the evaluation date of a run (lithos 10.1).
+fn today_utc() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    date_of(secs / 86_400)
+}
+
+/// The proleptic Gregorian date `days` after 1970-01-01.
+fn date_of(days: u64) -> String {
+    let leap = |y: u64| y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400));
+    let (mut year, mut left) = (1970u64, days);
+    while left >= 365 + u64::from(leap(year)) {
+        left -= 365 + u64::from(leap(year));
+        year += 1;
+    }
+    let lengths = [
+        31,
+        28 + u64::from(leap(year)),
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+    ];
+    let mut month = 1;
+    for len in lengths {
+        if left < len {
+            break;
+        }
+        left -= len;
+        month += 1;
+    }
+    format!("{year:04}-{month:02}-{:02}", left + 1)
+}
+
 fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
     let root = match find_root(start) {
         Ok(r) => r,
@@ -304,9 +346,11 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
         Err(e) => return load_failed(o, e),
     };
     let input = sel.input();
+    let today = today_utc();
     if o.verb == "check" {
-        return match check_program_graph(&input) {
-            Ok(g) => RunOutcome {
+        return match check_reporting(&input, &today) {
+            Ok((g, diagnostics)) => RunOutcome {
+                diagnostics,
                 ledger_line: Some(g.ledger_line),
                 unchecked: g.unchecked,
                 ..o
@@ -314,7 +358,7 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
             Err(e) => program_failed(o, e),
         };
     }
-    let built = match build_program(&input, &native_thumb(), thumb()) {
+    let (built, reports) = match build_reporting(&input, &native_thumb(), thumb(), &today) {
         Ok(b) => b,
         Err(e) => return program_failed(o, e),
     };
@@ -322,6 +366,7 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
     let mut o = RunOutcome {
         ledger_line: Some(built.ledger_line.clone()),
         unchecked: built.unchecked.clone(),
+        diagnostics: reports,
         ..o
     };
     // One set: every file is replaced, or none is (lithos 10.1, Outcomes without a code (2);
@@ -347,4 +392,19 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
         }
     }
     o
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_day_number_is_its_calendar_date() {
+        for (days, date) in [
+            (0, "1970-01-01"),
+            (59, "1970-03-01"),
+            (11_016, "2000-02-29"),
+            (20_801, "2026-12-14"),
+        ] {
+            assert_eq!(super::date_of(days), date);
+        }
+    }
 }

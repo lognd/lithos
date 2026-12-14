@@ -21,6 +21,8 @@ pub struct Row {
     template: String,
     fixit: Option<String>,
     waivable: bool,
+    /// The meaning cell says the row is a fixed `report` where it does not refuse (N14-L359).
+    fixed_report: bool,
     emitter: Emitter,
     owner: Product,
     tier: Tier,
@@ -209,7 +211,7 @@ impl Registry {
     /// waivable (or not registered) is always `error`.
     pub fn level(&self, code: Code, requested: Severity) -> Severity {
         match self.get(code) {
-            Some(row) if row.waivable => requested,
+            Some(row) if row.waivable || row.fixed_report => requested,
             _ => Severity::Error,
         }
     }
@@ -268,6 +270,7 @@ fn parse_row(line: &str, owner: Product) -> Result<Row, String> {
         template,
         fixit,
         waivable: false,
+        fixed_report: meaning.contains("fixed `report`"),
         emitter,
         owner,
         tier,

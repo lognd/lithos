@@ -2,7 +2,7 @@
 // Blinky (examples/blinky/blinky/blinky.qz) with one form outside the subset of slice 2 plan 3.1. Expected:
 // FrontDefect::Unsupported naming `and` (rule 1 of plan section 4), never a user diagnostic and never a silent accept.
 use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
-policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1 }   // the language's opinions, named once (27.5)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "..", expires: "2099-12-31"), waivers: 1 }   // the language's opinions, named once (27.5)
 
 runtime {
     tick: periodic(board.tim6, at: 1kHz),

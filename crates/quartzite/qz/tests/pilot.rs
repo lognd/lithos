@@ -114,3 +114,33 @@ fn one_pin_passed_to_two_run_lines_is_q43001() {
     assert!(out.contains("Q43001 resource_taken_twice"), "{out}");
     assert!(out.contains("board.led"), "{out}");
 }
+
+/// Blinky's waiver with the given `expires:` string.
+fn with_expiry(name: &str, date: &str) -> (i32, String) {
+    let ws = scratch(name);
+    edit(&ws, SRC, "2027-12-31", date);
+    check(&ws)
+}
+
+#[test]
+fn an_expires_that_is_no_date_is_q10211() {
+    for date in ["banana", "..", "2026-02-30", "2027-1-1"] {
+        let (exit, out) = with_expiry("no_date", date);
+        assert_eq!(exit, 1, "{date}: {out}");
+        assert!(
+            out.contains("Q10211 waiver_expires_missing"),
+            "{date}: {out}"
+        );
+    }
+}
+
+#[test]
+fn a_past_expires_is_reported_as_r25904_and_does_not_fail_check() {
+    let (exit, out) = with_expiry("past", "2001-01-01");
+    assert_eq!(exit, 0, "{out}");
+    assert!(out.contains("R25904 waiver_expired"), "{out}");
+    assert!(out.contains("startup.identity"), "{out}");
+    let (exit, out) = with_expiry("future", "2099-12-31");
+    assert_eq!(exit, 0, "{out}");
+    assert!(!out.contains("R25904"), "{out}");
+}

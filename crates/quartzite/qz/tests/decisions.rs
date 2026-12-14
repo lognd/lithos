@@ -133,14 +133,14 @@ fn no_startup_identity_decision_is_q07216() {
     let c = blinky();
     let src = edit(
         &c,
-        r#"startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1"#,
+        r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#,
         "waivers: 0",
     );
     assert_eq!(codes(build(&c, &src), "no identity"), ["Q07216"]);
     // `check` over a board with `identity: none`
     let check = edit(
         &c,
-        r#"startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1"#,
+        r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#,
         "startup.identity: check",
     );
     assert_eq!(
@@ -150,7 +150,7 @@ fn no_startup_identity_decision_is_q07216() {
     // `unchecked` without its waiver
     let bare = edit(
         &c,
-        r#"startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1"#,
+        r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#,
         "startup.identity: unchecked",
     );
     assert_eq!(codes(build(&c, &bare), "bare unchecked"), ["Q07216"]);
@@ -176,11 +176,15 @@ fn waivers_over_the_ceiling_are_r26344() {
 #[test]
 fn a_waiver_needs_because_and_expires() {
     let c = blinky();
-    let src = edit(&c, r#"because: "..", expires: "..""#, r#"because: """#);
+    let src = edit(
+        &c,
+        r#"because: "the board states no identity to compare", expires: "2027-12-31""#,
+        r#"because: """#,
+    );
     assert_eq!(codes(build(&c, &src), "empty because"), ["Q10207"]);
     let src = edit(
         &c,
-        r#"because: "..", expires: "..""#,
+        r#"because: "the board states no identity to compare", expires: "2027-12-31""#,
         r#"because: "no strap""#,
     );
     assert_eq!(codes(build(&c, &src), "no expires"), ["Q10211"]);

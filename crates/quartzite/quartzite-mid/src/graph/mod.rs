@@ -413,7 +413,7 @@ fn decisions(items: &Items, facts: &FactDb) -> Result<(), MidFailure> {
                             .arg(
                                 "listed alternatives",
                                 "`supervision.watchdog: optional assumed(because: \"..\", \
-                                 expires: \"..\")`",
+                                 expires: \"<yyyy-mm-dd>\")`",
                             )
                             .span(r.span.clone())
                             .note(format!(

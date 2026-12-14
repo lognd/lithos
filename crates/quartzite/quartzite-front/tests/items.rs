@@ -190,8 +190,8 @@ fn blinky_reads_to_its_typed_items() {
         p.entries[15].value,
         PolicyValue::Waived {
             word: sym("unchecked"),
-            because: "..".to_owned(),
-            expires: "..".to_owned()
+            because: "the board states no identity to compare".to_owned(),
+            expires: "2027-12-31".to_owned()
         }
     );
     assert_eq!(p.entries[16].value, PolicyValue::Int(1));

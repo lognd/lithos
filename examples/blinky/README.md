@@ -40,7 +40,5 @@ file under `derived/quartzite/blinky/` (not committed).
   committed netlist in `derived/cuprite/`, which was written by hand, so an edit to the board
   changes nothing.
 - The test is parsed, never run: `qz test` is not built (exit 3). A wrong expectation passes.
-- The `expires:` date of an assumption is not compared with today. The `because:` and
-  `expires:` strings in `blinky.qz` are placeholders; write real ones in your project.
 - `build` prints the checks it does not run, among them timing analysis, stack bounds, the lock
   file and package hashes. The build hash in `lithos.toml` is a placeholder.

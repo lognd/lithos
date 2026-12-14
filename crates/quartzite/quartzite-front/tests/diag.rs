@@ -151,8 +151,7 @@ fn case(name: &'static str, code: &'static str, run: (Got, Inputs)) -> Case {
 
 #[allow(clippy::too_many_lines)] // one case per code the front raises
 fn cases() -> Vec<Case> {
-    let policy_identity =
-        r#"startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1"#;
+    let policy_identity = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
     let mut v = vec![
         // ---- stage 1, the program source (plan 3.3 E6, E7) ----
         case(
@@ -221,7 +220,7 @@ fn cases() -> Vec<Case> {
             "an empty `because:`",
             "Q10207",
             program(&blinky_with(
-                r#"because: "..", expires: "..""#,
+                r#"because: "the board states no identity to compare", expires: "2027-12-31""#,
                 r#"because: """#,
             )),
         ),
@@ -229,7 +228,7 @@ fn cases() -> Vec<Case> {
             "a waiver without `expires:`",
             "Q10211",
             program(&blinky_with(
-                r#"because: "..", expires: "..""#,
+                r#"because: "the board states no identity to compare", expires: "2027-12-31""#,
                 r#"because: "no strap""#,
             )),
         ),

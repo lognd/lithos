@@ -1,5 +1,5 @@
 use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
-policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "..", expires: ".."), waivers: 1 }   // the language's opinions, named once (27.5)
+policy { ..std.policy, task.budget: explicit, task.deadline: period, startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1 }   // the language's opinions, named once (27.5)
 
 runtime {
     tick: periodic(board.tim6, at: 1kHz),

@@ -10,8 +10,8 @@
 use std::collections::BTreeMap;
 
 use quartzite_front::{
-    Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, bind_board, check_program,
-    compile_facts,
+    Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, PolicyValue, bind_board,
+    check_program, compile_facts,
 };
 use quartzite_link::{Linked, Region, RegionTable};
 use quartzite_lir::{ForeignSym, LirUnit};
@@ -20,7 +20,7 @@ use quartzite_mid::{BootPlan, MidDefect, MidFailure, context_graph, lower};
 use quartzite_obj::Backend;
 use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
 use regolith_carry::{KindRegistry, PROFILE_V1};
-use regolith_diag::{Code, Diagnostic, Span, Symbol};
+use regolith_diag::{Code, Diagnostic, Severity, Span, Symbol};
 
 use crate::{BuildFailure, build_units};
 
@@ -663,12 +663,46 @@ fn unchecked_of(graph: &quartzite_mid::Graph, tests: bool) -> Vec<&'static str> 
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/qz/tests/cli.rs::qz_check_on_the_example_exits_0_and_writes_no_file
 pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramFailure> {
-    let (_, _, _, graph, tests) = front_half(input)?;
-    Ok(Graphed {
+    check_reporting(input, "").map(|(g, _)| g)
+}
+
+/// [`check_program_graph`] with the `report` findings of a program that passes: `R25904
+/// waiver_expired` for each waiver dated before `today` (`YYYY-MM-DD`).
+pub(crate) fn check_reporting(
+    input: &ProgramInput<'_>,
+    today: &str,
+) -> Result<(Graphed, Vec<Diagnostic>), ProgramFailure> {
+    let (_, _, checked, graph, tests) = front_half(input)?;
+    let graphed = Graphed {
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, tests),
-    })
+    };
+    Ok((graphed, expired_waivers(&checked, today)))
+}
+
+/// A lapsed waiver still waives; it is a fixed `report` outside `--release` (N14-L359).
+fn expired_waivers(checked: &Checked, today: &str) -> Vec<Diagnostic> {
+    let policy = &checked.items.policy;
+    let site = format!(
+        "{}:{}:{}",
+        policy.span.file, policy.span.line, policy.span.col
+    );
+    policy
+        .entries
+        .iter()
+        .filter_map(|e| match &e.value {
+            PolicyValue::Waived { expires, .. } if expires.as_str() < today => Some(
+                Diagnostic::new(code("R25904"))
+                    .severity(Severity::Report)
+                    .arg("site", site.clone())
+                    .arg("slug", e.key.to_string())
+                    .arg("date", expires.clone())
+                    .span(policy.span.clone()),
+            ),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Each taken resource with an MMIO extent, in ledger order.
@@ -700,6 +734,16 @@ pub fn build_program(
     backend: &dyn Backend,
     table: &McTable,
 ) -> Result<Built, ProgramFailure> {
+    build_reporting(input, backend, table, "").map(|(b, _)| b)
+}
+
+/// [`build_program`] with the `report` findings of [`check_reporting`].
+pub(crate) fn build_reporting(
+    input: &ProgramInput<'_>,
+    backend: &dyn Backend,
+    table: &McTable,
+    today: &str,
+) -> Result<(Built, Vec<Diagnostic>), ProgramFailure> {
     let (facts, board, checked, graph, tests) = front_half(input)?;
     let lowered = lower(&checked, &graph, &board, &facts)?;
     init_covers(&checked, &lowered.units)?;
@@ -711,7 +755,8 @@ pub fn build_program(
     units.extend(lowered.units);
     let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
         .map_err(ProgramFailure::Build)?;
-    Ok(Built {
+    let reports = expired_waivers(&checked, today);
+    let built = Built {
         units,
         foreign: lowered.foreign,
         regions,
@@ -719,5 +764,6 @@ pub fn build_program(
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, tests),
-    })
+    };
+    Ok((built, reports))
 }

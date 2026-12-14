@@ -1,7 +1,7 @@
 ### Q29901 lint_decided_compare
 Status: current
 
-Rule: decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "..")]` (4.2, 27.5). Layer: quartzite stage 2 (THIR, typed: numerics, bounds, state roles).
+Rule: decided comparison; an error, waived per item by `#[allow(lint_decided_compare, because: "..", expires: "2099-12-31")]` (4.2, 27.5). Layer: quartzite stage 2 (THIR, typed: numerics, bounds, state roles).
 
 Refusing source (`refuse/src/main.qz`):
 ```quartzite

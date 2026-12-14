@@ -343,6 +343,13 @@ fn entry_value(rd: &mut Rd<'_>, v: &Val) -> R<PolicyValue> {
                     call.span,
                     "`expires:` is missing; write `expires: \"<yyyy-mm-dd>\"`".to_owned(),
                 )),
+                (Some(_), Some(expires)) if !is_date(&expires) => Err(rd.user_note(
+                    "Q10211",
+                    call.span,
+                    format!(
+                        "`expires: \"{expires}\"` is not a date; write `expires: \"<yyyy-mm-dd>\"`"
+                    ),
+                )),
                 (Some(because), Some(expires)) => Ok(PolicyValue::Waived {
                     word: Symbol::new(w.clone()),
                     because,
@@ -352,6 +359,29 @@ fn entry_value(rd: &mut Rd<'_>, v: &Val) -> R<PolicyValue> {
         }
         _ => Err(rd.unsupported_val_as(v, POLICY_VALUE).into()),
     }
+}
+
+/// Whether `s` is a calendar date written `YYYY-MM-DD` (lithos 3.6, N14-L437).
+fn is_date(text: &str) -> bool {
+    let shaped = text.len() == 10
+        && text.bytes().enumerate().all(|(at, c)| match at {
+            4 | 7 => c == b'-',
+            _ => c.is_ascii_digit(),
+        });
+    if !shaped {
+        return false;
+    }
+    let number = |from: usize, to: usize| text[from..to].parse::<u32>().unwrap_or(0);
+    let (year, month, day) = (number(0, 4), number(5, 7), number(8, 10));
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (1..=days).contains(&day)
 }
 
 /// The word a policy holds for `key`, if any.
