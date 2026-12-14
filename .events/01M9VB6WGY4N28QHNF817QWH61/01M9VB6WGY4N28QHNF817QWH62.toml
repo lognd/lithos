@@ -1,0 +1,8 @@
+kind = "create"
+title = "Spec listings: drop per-member manifests (N14-L432, N14-L434)"
+type = "docs"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T22:36:41Z"
+actor = "logandapp"
+rev = 1
