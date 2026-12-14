@@ -1,0 +1,12 @@
+lithos-lock 1
+[locked]
+[packages]
+[engines]
+[store]
+[refdes]
+[computed]
+<<<<<<< ours
+ledger_index lab 42 sha256:1111111111111111111111111111111111111111111111111111111111111111
+=======
+ledger_index lab 43 sha256:2222222222222222222222222222222222222222222222222222222222222222
+>>>>>>> theirs

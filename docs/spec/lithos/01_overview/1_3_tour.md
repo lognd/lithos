@@ -21,7 +21,7 @@ examples/tour/
   cooling/chiller_loop.flu     step 6 (fluorite 8.1 without its esc_a lines)
   cad/lug.step                 the STEP body of the lug (its sha256 is in the Body@1 request)
   pkgs/shop.example.materials  pkgs/shop.example.process  pkgs/lib.st  pkgs/lib.lattice  pkgs/lib.example
-  <member>/lithos.toml         one member manifest per member: [package] name = "<member>"; lithos.lock (committed) beside lithos.toml
+  lithos.lock                  committed. The members write no lithos.toml of their own (lithos 10.2, Members)
 ```
 
 ```toml

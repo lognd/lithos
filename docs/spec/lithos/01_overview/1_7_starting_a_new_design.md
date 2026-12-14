@@ -18,7 +18,7 @@ Read this before typing a command (decision N14-M230).
 ```text
 git init esc && cd esc
 lithos init                 # writes .gitattributes, .gitignore and, because there is none, the smallest lithos.toml ([toolchain] filled in)
-lithos init --member board --product cuprite   # board/lithos.toml ([package] name, version, products), "board" in members, [cuprite] version
+lithos init --member board --product cuprite   # board/ and "board" in members; no member lithos.toml and no [cuprite] table (10.2, Members)
 mkdir -p pkgs/lib.generic   # the two facets First board reads are fixtures (cuprite 7.3b): copy conformance/cuprite/_fixtures/pkgs/lib.generic/facets.cupp, or type them from the 7.3b listings
 $EDITOR pkgs/lib.generic/lithos.toml pkgs/lib.generic/facets.cupp   # the fixture directory has no lithos.toml, so write one: [package] name = "lib.generic", version = "0.1", products = ["cuprite"] (10.2); the facets led_green_0603 and hdr_2p, typed from their cuprite 7.3b listings; no docs/ file is needed: a `document` whose file is absent or whose sha256 does not match (the listing abbreviates it) leaves the facet without a document, so its rows grade as authored rows do (cuprite 7.3b, Header) and the board still checks
 $EDITOR lithos.toml         # add the table [dependencies] with "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
@@ -33,21 +33,13 @@ The first errors and the change that clears each are [lithos 10.1](../10_tools/1
 
 Each is one workspace: a git clone with a root `lithos.toml`, one member directory per product, and a `pkgs/` directory for facet packages. The source text of each project is printed complete in the product section named; this page gives what surrounds it. Nothing here has been run (What exists today).
 
-The root manifest all three start from is the smallest manifest of [lithos 10.2](../10_tools/10_2_magnetite.md), which `lithos init` writes; `lithos init --member <dir> --product <product>` adds the member and its tier line. A member manifest holds one table:
-
-```toml
-[package]
-name     = "board"
-version  = "0.1.0"
-products = ["cuprite"]
-```
+The root manifest all three start from is the smallest manifest of [lithos 10.2](../10_tools/10_2_magnetite.md), which `lithos init` writes; `lithos init --member <dir> --product <product>` adds the member. A member directory writes no `lithos.toml`: its name is the directory name and its products follow from its source extensions (10.2, Members; decisions N14-L432, N14-L439). A package under `pkgs/` keeps its own.
 
 **Project 1: an LED on a header (cuprite, toolchain 0.1).** Source: [cuprite 7.19, First board](../../cuprite/7_19_complete_example.md#first-board).
 
 ```text
 led/
-  lithos.toml                  edition, [workspace] members = ["board"], [toolchain], [dependencies], [cuprite] version = "0", [policy]
-  board/lithos.toml            [package] name = "board", version = "0.1.0", products = ["cuprite"]
+  lithos.toml                  edition, [workspace] members = ["board"], [toolchain], [dependencies], [policy]
   board/blink.cup              the First board listing
   pkgs/lib.generic/lithos.toml [package] name = "lib.generic", version = "0.1", products = ["cuprite"]
   pkgs/lib.generic/facets.cupp    the facets led_green_0603 and hdr_2p, from the fixture file or their cuprite 7.3b listings
@@ -59,10 +51,8 @@ Root manifest addition: `[dependencies]` with `"lib.generic" = { version = "0.1"
 
 ```text
 blink/
-  lithos.toml                  as project 1, members = ["board", "fw"], plus [quartzite] version = "0"
-  board/lithos.toml            [package] name = "board", version = "0.1.0", products = ["cuprite"]
+  lithos.toml                  as project 1, members = ["board", "fw"]
   board/blinky.cup             the board blinky rev r1
-  fw/lithos.toml               [package] name = "fw", version = "0.1.0", products = ["quartzite"]
   fw/blink.qz                  the G.0c listing
   pkgs/..                      the package holding the MCU facet the board reads
 ```
@@ -73,8 +63,7 @@ A firmware program always reads a board: its first line is `use cuprite:<board>@
 
 ```text
 cool/
-  lithos.toml                  the smallest manifest, members = ["cool"], plus [fluorite] version = "0"
-  cool/lithos.toml             [package] name = "cool", version = "0.1.0", products = ["fluorite"]
+  lithos.toml                  the smallest manifest, members = ["cool"]
   cool/chip_check.flu          the 8.0 listing
 ```
 

@@ -427,7 +427,7 @@ node repo_support : trusted {
   clearance Internal;
   owns "*";
   owns ".*";
-  owns "{.github,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
+  owns "{.config,.github,changelog.d,conformance,design,docs,examples,packages,spec,test-only,tools}/**";
 }
 
 /// lithos-io -> cuprite (14.2.2: cuprite depends on lithos-io).

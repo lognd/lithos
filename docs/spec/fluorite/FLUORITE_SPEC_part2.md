@@ -315,7 +315,7 @@ Compile. One state, two `temp_amb` corners. The upper enclosure takes the sink e
 ```text
 keep.hold  proved grade=assumed [authored]  chip 52.1degC <= 85degC (on, temp_amb 40degC)
 ```
-The grade is `assumed` with cause `authored` because the conductance and the heat are numbers the author typed (2.10); `lithos why` lists them. Expected diagnostics: none. To run it: in a git clone, `lithos init` then `lithos init --member cool --product fluorite` (lithos 1.7; it writes `cool/lithos.toml` with the `[fluorite] version` line, whose absence is `M00125 manifest_incomplete`), save the listing as `cool/chip_check.flu`, and run `lithos check`. It imports nothing, so the lock pins no package.
+The grade is `assumed` with cause `authored` because the conductance and the heat are numbers the author typed (2.10); `lithos why` lists them. Expected diagnostics: none. To run it: in a git clone, `lithos init` then `lithos init --member cool --product fluorite` (lithos 1.7; it creates `cool/` and adds it to `members`; neither a member manifest nor a `[fluorite]` table is needed, lithos 10.2), save the listing as `cool/chip_check.flu`, and run `lithos check`. It imports nothing, so the lock pins no package.
 
 Edits (each applied alone):
 | Edit | Result |

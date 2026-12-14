@@ -232,19 +232,14 @@ The tour of [1.3](../01_overview/1_3_tour.md) is a fixture of its own (decision 
 
 ```
 examples/tour/
-  lithos.toml                    workspace manifest (below)
+  lithos.toml                    workspace manifest (below); no member directory holds one (10.2, Members; decision N14-L439)
   lithos.lock                    committed: [packages] for every [dependencies] entry, with a verified_against line for std.tol.iso and std.fasteners; [engines] for feldspar-cad, feldspar-mech, feldspar-media and the ECP5 flow (yosys, nextpnr-ecp5, ecppack), one line per gated platform, the x86_64-linux line marked release; written by lithos update (update <package>, and update engine:<id> once on each gated host, with --release on x86_64-linux)
-  fpga/lithos.toml               member manifest: [package] name = "fpga", version = "0.1", products = ["galena"]
   fpga/top.gln                   the galena design top (below)
-  board/lithos.toml              member manifest: [package] name = "board", version = "0.1", products = ["cuprite"]
   board/sensor_board.cup         the board sensor_board rev c (below)
   board/sensor_board.kicad_pcb   the layout the board's layout line compares (made by T43 in KiCad from cup export kicad, cuprite 7.20)
-  fw/lithos.toml                 member manifest: [package] name = "fw", version = "0.1", products = ["quartzite"]
   fw/sensor_fw.qz                the program sensor_fw (below)
-  mech/lithos.toml               member manifest: [package] name = "mech", version = "0.1", products = ["hematite"]
   mech/bracket.hem               the listing of 1.3 step 5; for the release step the acceptance case's build command (11.11 build) adds the five drawing: entries of 1.3 with the hashes view characteristics prints
   dwg/BRK-100.pdf                written by the same build command (the form of hematite fixtures/build_dwg_fixtures.py): one page whose text prints the five A:<hash> tokens
-  cooling/lithos.toml            member manifest: [package] name = "cooling", version = "0.1", products = ["fluorite"]
   cooling/chiller_loop.flu       fluorite 8.1 with the four deletions below
   cad/lug.step                   the STEP body of the lug; its sha256 is in the Body@1 request
   pkgs/shop.example.materials  pkgs/shop.example.process  pkgs/lib.st  pkgs/lib.lattice  pkgs/lib.example

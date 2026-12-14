@@ -369,7 +369,7 @@ No STEP file, no board, no heat path. The workspace (lithos 1.7, 10.2):
 
 ```
 lithos init                                     # root lithos.toml, [toolchain] filled in
-lithos init --member mech --product hematite    # mech/lithos.toml, "mech" in members, [hematite] version = "0"
+lithos init --member mech --product hematite    # mech/ and "mech" in members; no member lithos.toml
 ```
 
 Save the listing as `mech/first.hem` and add to the root `lithos.toml`:

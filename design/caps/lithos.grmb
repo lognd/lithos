@@ -4,7 +4,8 @@ part of lithos;
 /// Capability grants of the lithos workspace crates. Everything not granted here is denied (CAP001).
 ///
 /// R-c (14.2.3): lithos-io is the one writer of every lithos file; no kernel or product crate `src/`
-/// is granted fs.write. lithos-io gets its grant when T17 lands the writer. Tests: R-c's write lint
+/// is granted fs.write. lithos-io holds that grant. A crate that calls the
+/// lithos-io writer carries the effect and names the calling file. Tests: R-c's write lint
 /// does not read `crates/*/tests/` (test fixtures are written from there), so a crate's tests/ get the
 /// file and environment grants their fixtures need, each scoped to that crate's tests/.
 /// lithos-conformance is tooling, not a kernel or product crate: it builds scratch case workspaces
@@ -18,8 +19,35 @@ extend node lithos.conformance {
   may stdio.write at "crates/lithos/lithos-conformance/src/log.rs" because="prints per-case results and totals (log.rs:14-40)";
 }
 
+extend node lithos.io {
+  may fs.read at "crates/lithos/lithos-io/tests/**" because="the writer tests read back and list what was written in a scratch workspace (tests/io.rs)";
+  may fs.write at "crates/lithos/lithos-io/src/lib.rs" because="the one writer: temp file and rename under derived/ only (IC-IO; write_artifact, write_artifacts)";
+  may fs.write at "crates/lithos/lithos-io/tests/**" because="the writer tests build and remove scratch workspaces in a temp dir (tests/io.rs)";
+}
+
+extend node lithos.magnetite {
+  may fs.read at "crates/lithos/magnetite/tests/**" because="the manifest tests read the examples/blinky manifests (tests/manifest.rs)";
+}
+
+extend node quartzite.quartzite {
+  may fs.read at "crates/quartzite/quartzite-corpus/src/lib.rs" because="the corpus reader, test support only, walks the quartzite cases under conformance/";
+  may fs.read at "crates/quartzite/quartzite-front/tests/**" because="the front end tests read fixture fact files, carries and sources under conformance/";
+  may fs.read at "crates/quartzite/quartzite-lir/tests/**" because="the verifier tests read the LIR corpus and fixtures";
+  may fs.read at "crates/quartzite/quartzite-mid/src/lower.rs" because="the unit tests of lower.rs (cfg(test)) read the g4 fixture fact files";
+  may fs.read at "crates/quartzite/quartzite-mid/tests/**" because="the graph tests read the fixture fact files, carry and sources";
+  may fs.read at "crates/quartzite/qz/src/workspace.rs" because="qz reads the workspace: manifests, sources, fact packages and the board carry (IC-QZ; workspace.rs alone reads)";
+  may fs.read at "crates/quartzite/qz/tests/**" because="the command line tests read examples/, the conformance fixtures and their scratch workspaces";
+  may fs.write at "crates/quartzite/quartzite-corpus/tests/**" because="the case form tests build scratch cases in a temp dir (tests/forms.rs)";
+  may fs.write at "crates/quartzite/qz/src/lib.rs" because="qz build writes its artifacts through lithos_io::Writer, the one writer (R-c); no direct fs write";
+  may fs.write at "crates/quartzite/qz/tests/**" because="the command line tests copy example workspaces into a temp dir and edit them";
+  may process.spawn at "crates/quartzite/qz/tests/**" because="the command line tests run the built qz binary (CARGO_BIN_EXE_qz)";
+}
+
 extend node regolith.carry {
   may env.read("LITHOS_FUZZ_N") at "crates/regolith/regolith-carry/tests/**" because="the parse and print fuzz test reads its iteration count (IC-CARRY cases; tests/fuzz.rs:47)";
+  may env.read("LITHOS_RESEAL") at "crates/regolith/regolith-carry/tests/**" because="the fixture sealing test rewrites the sealed carry only when this is set (tests/seal_fixtures.rs:30)";
+  may fs.read at "crates/regolith/regolith-carry/tests/**" because="the sealing test reads each authored draft and its sealed carry under conformance/ (tests/seal_fixtures.rs)";
+  may fs.write at "crates/regolith/regolith-carry/tests/**" because="reseal mode writes the sealed fixture carry (tests/seal_fixtures.rs:37); a test fixture, outside R-c";
 }
 
 extend node regolith.profile {
@@ -40,6 +68,10 @@ extend node regolith.sym {
 
 extend node regolith.syntax {
   may fs.read at "crates/regolith/regolith-syntax/tests/**" because="the corpus and fmt tests walk conformance/ and read every source file (tests/corpus.rs, tests/fmt.rs)";
+}
+
+extend node regolith.tir {
+  may fs.read at "crates/regolith/regolith-tir/tests/**" because="the accept test reads the fixture board carry under conformance/ (tests/accept.rs:20)";
 }
 
 extend node regolith.uncertain {
