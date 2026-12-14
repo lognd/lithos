@@ -1,0 +1,8 @@
+kind = "transition"
+from = "in-progress"
+to = "done"
+outcome = "wont-fix"
+reason = "duplicate of ~5XG25BM, which landed the same commit"
+at = "2026-12-14T23:59:50Z"
+actor = "logandapp"
+rev = 1
