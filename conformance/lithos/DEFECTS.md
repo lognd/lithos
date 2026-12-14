@@ -4,7 +4,8 @@ Status: current
 Found while transcribing the kernel cases, the hash vector, the vertical slice
 (`slice_bldc/`) and `examples/bldc_esc/`, `examples/blinky/` (ticket J02HADM). Each row: what is
 missing, why it cannot be transcribed, what was written instead. Nothing here was invented to fill
-a gap; where a value had to be chosen it is listed. Linked from [../README.md](../README.md).
+a gap; where a value had to be chosen it is listed. Linked from [../README.md](../README.md). Gaps found un-stubbing the planned M/R/T/P cases and the
+v0 differential cases (ticket 1F6TDBN): [ROWS.md](../../docs/spec_review/1F6TDBN/ROWS.md).
 
 ## Kernel cases
 
