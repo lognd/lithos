@@ -1,0 +1,11 @@
+# case: conformance/quartzite/Q34511_ring_hold_exceeds_half_period/
+schema = 1
+kind = "diagnostic"
+status = "stub"
+code = "Q34511"
+slug = "ring_hold_exceeds_half_period"
+stage = 3
+emitter = "quartzite"
+tier = "v0"
+section = "quartzite/04_execution_model/s19_resources_handles_typestate_and_dma/00_19_resources_handles_typestate_and_dma.md"
+message_contains = []
