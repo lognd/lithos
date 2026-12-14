@@ -1,0 +1,8 @@
+kind = "create"
+title = "ci: drop the unused regolith-diag dependency of cuprite-board"
+type = "chore"
+category = "todo"
+priority = "medium"
+at = "2026-12-14T23:45:32Z"
+actor = "logandapp"
+rev = 1
