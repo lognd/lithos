@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["free-form: grammar work; the Notation and both tools/grammar engines apply the temporal context predicate and the grammar gate passes over the spec fences and corpus (N14-L312)"]
+moved = []
+at = "2026-12-14T23:16:39Z"
+actor = "logandapp"
+rev = 1
