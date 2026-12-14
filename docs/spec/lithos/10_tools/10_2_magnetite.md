@@ -27,7 +27,8 @@ The root `lithos.toml` is the workspace manifest and the trust boundary (decisio
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `members` | array of relative paths | yes | the member directories; each holds a member `lithos.toml` with a `[package]` table; "first member" anywhere in this chapter means first in this order |
+| `members` | array of relative paths | yes | the member directories, one entry per directory, each naming an existing directory under the root; a glob is refused and `"."` (the root itself) is accepted only as the sole entry (Members, below); "first member" anywhere in this chapter means first in this order |
+| `version` | string | no (default `"0.0.0"`) | the package version of a member that writes no `[package]` table |
 | `stores` | table `name = "<uri>"` | no | named stores; in v0 every uri is `file://<absolute path>` |
 | `ledger_store` | string (a `stores` name) | no | the store holding the bench ledger; absent: no bench evidence (No ledger store, below) |
 | `operators` | table `name = <key entry>` | no | operator keys that sign bench runs and custody records |
@@ -55,7 +56,7 @@ A key entry is either the bare string `"ed25519:<base64 public key>"` (unscoped;
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `version` | string `"0" \| "0.5" \| "1"` | yes when the product is used | the product tier; a toolchain release carries one tier per compiler, so the key only refuses a mismatch (`M00113 toolchain_mismatch`, decision Q115) |
+| `version` | string `"0" \| "0.5" \| "1"` | no (absent: the tier the pinned toolchain carries) | the product tier; a toolchain release carries one tier per compiler, so a written key only refuses a mismatch (`M00113 toolchain_mismatch`, decisions Q115, N14-L434) |
 | product keys | per the product specification | no | e.g. cuprite and galena keys named in their specifications |
 | `design` (`[galena]`) | string | no | the module galena elaborates as the design top; default the member's file-level top (galena 6.11) |
 
@@ -124,9 +125,15 @@ dep_waivers = 0
 retire_waivers = 0
 ```
 
-`lithos init --member board --product cuprite` then adds `"board"` to `members`, writes `board/lithos.toml` with every required `[package]` key (`name = "board"`, `version = "0.1.0"`, `products = ["cuprite"]`; Package manifest, below; decision N14-L380: the member manifest it wrote before held `name` alone and failed `M00125 manifest_incomplete` on the next `check`) and adds `[cuprite]` with `version = "0"`. A required key or member manifest that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
+`lithos init --member board --product cuprite` then creates `board/` and adds `"board"` to `members`; it writes no member `lithos.toml` and no product table, both being inferred (Members, below; decision N14-L432). A required key that is missing is `M00125 manifest_incomplete`, naming the key and the line to add.
 
-**Member source set (decision N14-L329).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/`. One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them. A file under a member's `tests/` directory is a source like any other (decision N14-L420): a product's `check` compiles its items, and its `build` reads the file too, so a syntax error there refuses a build. The items of lithos 11 (`test`, `world`, `bind`, `suite`, `cosim`) add no byte to an image a `build` writes, and a `probe` adds bytes only where `budget { probes: }` keeps it (quartzite 27.1); they are inputs of `lithos test` and of its `sim` build (11.3).
+**Members (decisions N14-L432, N14-L433).** A project has one `lithos.toml`, at its root; a package it vendors or publishes has one more. A member directory needs none. A member without one is read as `name` = the directory name, `products` = the products whose source extensions occur in its source set (`.qz` quartzite, `.gln` galena, `.cup` cuprite, `.hem` hematite, `.flu` fluorite; possibly none), and `version` = `[workspace] version`. A member that writes a `[package]` table is read as written, with all three required keys. A directory name that is not a package name (Package manifest, below) needs a written table.
+
+`members` is an explicit list, so that a directory joins the workspace only through a reviewed line: an entry holding `*`, `?`, `[` or `{` is a glob and is refused, and an entry that names no directory is refused; each is `M00125 manifest_incomplete` at the entry.
+
+`members = ["."]` makes a one-directory project: the root is its own member. It is accepted only as the sole entry (`.` takes every source under the root, so it would overlap any other member). Its source set passes over every `[dependencies]` `path` directory and every directory whose name starts with `.`, besides `derived/`. It writes no `[package]` table (the root `lithos.toml` is the workspace manifest), and its `name` is the root directory's name lowercased, with every character outside `a-z`, `0-9`, `_` and `.` replaced by `_` and `p_` put before a segment that does not start with a letter.
+
+**Member source set (decisions N14-L329, N14-L433).** A member's sources are every file with its product's extension under the member directory, recursively, outside `derived/` and `.lithos/` (for the member `.`, also outside the directories Members names). One file holds any number of items, and a member may hold several programs or boards; `lithos check` compiles all of them. A file under a member's `tests/` directory is a source like any other (decision N14-L420): a product's `check` compiles its items, and its `build` reads the file too, so a syntax error there refuses a build. The items of lithos 11 (`test`, `world`, `bind`, `suite`, `cosim`) add no byte to an image a `build` writes, and a `probe` adds bytes only where `budget { probes: }` keeps it (quartzite 27.1); they are inputs of `lithos test` and of its `sim` build (11.3).
 
 **Worked example.**
 
@@ -186,7 +193,7 @@ Which carries are locked is not in the manifest: the `[locked]` lines of `lithos
 
 ## Package manifest: `[package]`
 
-A member or package directory holds a `lithos.toml` with one `[package]` table and, for a member, nothing else (per-product `policy { }` blocks live in source).
+A package directory holds a `lithos.toml` with one `[package]` table. A member directory may hold one, to override an inferred value (Members, above), with nothing else in it (per-product `policy { }` blocks live in source).
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
