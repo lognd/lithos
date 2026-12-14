@@ -4,9 +4,13 @@ title = "Lithos conformance corpus: the planned kernel cases exist as full cases
 type = "story"
 category = "todo"
 priority = "medium"
+points = 8
 reporter = "logandapp"
 created = "2026-12-14T23:13:38Z"
-updated = "2026-12-14T23:13:38Z"
+updated = "2026-12-14T23:18:22Z"
+persona = "compiler implementer"
+capability = "full conformance cases for the planned lithos kernel stubs"
+outcome_text = "behaviour is pinned by cases before code is written"
 idempotency_key = "story-lithos-corpus"
 
 [[acceptance]]
