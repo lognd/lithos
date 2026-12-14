@@ -14,5 +14,4 @@ workspace = true
 [dependencies]
 cuprite-front = { path = "../cuprite-front" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
-regolith-diag = { path = "../../regolith/regolith-diag" }
 regolith-hash = { path = "../../regolith/regolith-hash" }
