@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TMPNQEJRP733V7PMYGYDDN"
+text = "owner asked for a docs cleanup before showing the public repository"
+at = "2026-12-14T16:03:24Z"
+actor = "logandapp"
+rev = 1
