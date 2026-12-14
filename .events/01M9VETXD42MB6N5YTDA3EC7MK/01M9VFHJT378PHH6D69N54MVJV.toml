@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given the specification and the conformance corpus, when the grammar gate runs against the empty baseline, then it exits 0 with no new failure"]
+moved = []
+at = "2026-12-14T23:52:26Z"
+actor = "logandapp"
+rev = 1
