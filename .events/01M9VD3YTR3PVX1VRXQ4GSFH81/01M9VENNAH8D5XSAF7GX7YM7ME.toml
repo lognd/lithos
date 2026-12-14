@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/**", "crates/lithos/lithos-io/**", "docs/spec/cuprite/7_12_netlist_demand_select.md", "examples/*/README.md", "Cargo.lock"]
+new = ["crates/cuprite/**", "crates/lithos/lithos-io/**", "docs/spec/cuprite/7_12_netlist_demand_select.md", "examples/*/README.md", "Cargo.lock", "docs/spec/DECISIONS.md"]
+at = "2026-12-14T23:37:10Z"
+actor = "logandapp"
+rev = 1
