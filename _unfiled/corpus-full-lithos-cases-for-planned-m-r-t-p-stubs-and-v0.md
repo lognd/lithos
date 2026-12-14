@@ -5,9 +5,10 @@ type = "task"
 category = "in-progress"
 priority = "medium"
 points = 8
+parent = "01M9VDAJ5CV02SHXFX08AD5ZPS"
 reporter = "logandapp"
 created = "2026-12-13T01:57:59Z"
-updated = "2026-12-14T22:42:46Z"
+updated = "2026-12-14T23:13:41Z"
 idempotency_key = "corpus-lithos-planned-2026-12-12"
 scope = ["conformance/lithos", "docs/spec_review/1F6TDBN"]
 
