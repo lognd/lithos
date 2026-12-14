@@ -289,15 +289,15 @@ def generate(spec, root):
         w('}')
         w('')
     w('/// Everything that is not a crate: root metadata, docs and the spec, design models, the conformance')
-    w('/// corpus, tools, changelog and agent settings. Crate nodes are more specific, so they win')
+    w('/// corpus, changelog and agent settings. Crate nodes are more specific, so they win')
     w('/// their own paths (grmb 6.5).')
     w('node repo_support : trusted {')
     w('  kind component;')
     w('  clearance Internal;')
     w('  owns "*";')
     w('  owns ".*";')
-    w('  owns "{.github,board_study,changelog.d,conformance,design,docs,examples,packages,spec,'
-      'test-only,tools}/**";')
+    w('  owns "{.github,changelog.d,conformance,design,docs,examples,packages,spec,'
+      'test-only}/**";')
     w('}')
     w('')
     for name in sorted(contracts):
