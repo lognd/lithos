@@ -18,16 +18,16 @@ examples/bldc_esc/
   lithos.lock                        committed: [packages] for the four [dependencies] entries; [engines] feldspar-stats (out_6), one line per gated platform, the x86_64-linux line marked release; written by lithos update
   board/esc_a.cup                    cuprite 7.19 board esc_a rev r1 with the five slice edits (14.5.3)
   board/esc_a.kicad_pcb              the layout of slice edit 4 (14.5.3), slice 2 only
-  board/lithos.toml                  member manifest: [package] name = "board", version = "0.1", products = ["cuprite"] (10.2)
-  firmware/lithos.toml               member manifest: [package] name = "firmware", version = "0.1", products = ["quartzite"]
   firmware/prelude.qz                consts, the `DqRef` layout, `refs` and the helper functions the program names, with bodies (quartzite G.1 prelude; 14.5.4)
   firmware/esc.qz                    the quartzite program (14.5.4)
   fixtures/keys/slice.pub            the public half of operator `slice`; the private half is a CI secret, never in the tree
   firmware/tests/current_step.qz     the sim-level test of output 5
   derived/hematite/arm/rotor.dynamics.lart   Dynamics@1 for hematite:arm.rotor.dynamics, fit 0, hand-written and sealed (IP-6)
   fixtures/bench/s1.lart s2.lart s3.lart   sealed `bench_result` carries (TestResult@2, level bench), serials s1..s3 (output 6)
-  pkgs/                              fixture packages lib.st.stm32g474ceu6, lib.ti.drv8323rs, lib.example.*, lib.generic.mounting_hole_m3 (14.5.5)
+  pkgs/                              fixture packages lib.st, lib.ti, lib.example, lib.generic (14.5.5), each with a `[package]` manifest, facet files equal to conformance/cuprite/_fixtures/pkgs/
 ```
+
+The members carry no manifest of their own (10.2 Package manifest; decision N14-L435).
 
 `lithos.toml` (edition 0.1 grammar, [10 Tools](../10_tools/README.md)):
 

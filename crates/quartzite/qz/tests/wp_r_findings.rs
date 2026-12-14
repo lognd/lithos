@@ -118,6 +118,10 @@ fn heads(r: &Run) -> Vec<String> {
         .collect()
 }
 
+/// A written member manifest; the example carries none (N14-L435).
+const MEMBER: &str =
+    "[package]\nname     = \"blinky\"\nversion  = \"0.1.0\"\nproducts = [\"quartzite\"]\n";
+
 fn assert_no_panic(r: &Run) {
     assert!(!r.all().contains("panicked"), "{r:?}");
     assert!(!r.all().contains("overflow"), "{r:?}");
@@ -236,6 +240,7 @@ fn r2_a_member_outside_the_root_is_refused() {
 fn r4_a_package_name_outside_the_grammar_is_refused() {
     for bad in ["a/b", "../../../evil", "Blinky"] {
         let ws = scratch("r4");
+        write(&ws, "blinky/lithos.toml", MEMBER);
         edit(
             &ws,
             "blinky/lithos.toml",
@@ -359,6 +364,7 @@ fn r5_manifest_value_errors_are_the_users() {
     assert!(r.stdout.contains("twice"), "{r:?}");
 
     let ws = scratch("r5_qz");
+    write(&ws, "blinky/lithos.toml", MEMBER);
     edit(
         &ws,
         "blinky/lithos.toml",

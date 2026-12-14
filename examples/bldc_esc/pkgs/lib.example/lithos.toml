@@ -1,0 +1,4 @@
+[package]
+name     = "lib.example"
+version  = "0.1"
+products = ["cuprite"]

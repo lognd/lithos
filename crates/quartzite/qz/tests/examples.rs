@@ -1,0 +1,83 @@
+//! The committed example projects keep the template layout (lithos 14.5.2, decision N14-L435):
+//! one workspace manifest, one manifest per vendored package and none per member; each states in
+//! its README what `qz` does with it.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use quartzite_corpus as corpus;
+
+fn examples() -> PathBuf {
+    corpus::repo_root().join("examples")
+}
+
+fn entries(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+        .map(|e| e.expect("a directory entry").path())
+        .collect()
+}
+
+/// Every `lithos.toml` under `dir`, relative to `root`, with `/` separators.
+fn manifests(root: &Path, dir: &Path, out: &mut Vec<String>) {
+    for p in entries(dir) {
+        if p.is_dir() {
+            manifests(root, &p, out);
+        } else if p.ends_with("lithos.toml") {
+            let rel = p.strip_prefix(root).expect("under root");
+            out.push(rel.to_string_lossy().replace('\\', "/"));
+        }
+    }
+}
+
+#[test]
+fn an_example_has_one_root_manifest_and_one_per_package() {
+    for project in entries(&examples()) {
+        assert!(project.join("README.md").is_file(), "{}", project.display());
+        let mut found = Vec::new();
+        manifests(&project, &project, &mut found);
+        found.sort();
+        let mut want = vec!["lithos.toml".to_owned()];
+        for pkg in entries(&project.join("pkgs")) {
+            let name = pkg.file_name().expect("a name").to_string_lossy();
+            want.push(format!("pkgs/{name}/lithos.toml"));
+        }
+        want.sort();
+        assert_eq!(found, want, "{}", project.display());
+    }
+}
+
+/// The facet and fact files of `bldc_esc` are the cuprite fixture packages, byte for byte.
+#[test]
+fn the_esc_packages_equal_the_conformance_fixtures() {
+    let fixtures = corpus::repo_root().join("conformance/cuprite/_fixtures/pkgs");
+    for pkg in entries(&examples().join("bldc_esc/pkgs")) {
+        let name = pkg.file_name().expect("a name");
+        for f in entries(&pkg) {
+            if f.ends_with("lithos.toml") {
+                continue;
+            }
+            let other = fixtures.join(name).join(f.file_name().expect("a name"));
+            assert_eq!(
+                std::fs::read(&f).expect("readable"),
+                std::fs::read(&other).unwrap_or_else(|e| panic!("{}: {e}", other.display())),
+                "{}",
+                f.display()
+            );
+        }
+    }
+}
+
+/// What the `bldc_esc` README says: `qz check` stops at the operator table with exit 3.
+#[test]
+fn qz_does_not_check_the_esc_example_yet() {
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("check")
+        .current_dir(examples().join("bldc_esc"))
+        .output()
+        .expect("qz runs");
+    assert_eq!(out.status.code(), Some(3));
+    let all = [out.stdout, out.stderr].concat();
+    let all = String::from_utf8_lossy(&all);
+    assert!(all.contains("workspace.operators"), "{all}");
+}

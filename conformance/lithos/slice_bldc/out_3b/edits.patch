@@ -1,11 +1,11 @@
 --- a/board/esc_a.cup
 +++ b/board/esc_a.cup
-@@ -102,7 +102,7 @@
+@@ -103,7 +103,7 @@
  
-     require duty_max <= board.i_a.duty_max_allowed proved_by quartzite:esc.current at assumed;
-     require duty_max <= board.i_b.duty_max_allowed proved_by quartzite:esc.current at assumed;
--    require hard_fault: bridge_off within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
-+    require hard_fault: bridge_off within 10ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
+     require duty_max i_a: <= board.i_a.duty_max_allowed proved_by quartzite:esc.current at assumed;
+     require duty_max i_b: <= board.i_b.duty_max_allowed proved_by quartzite:esc.current at assumed;
+-    require hard_fault: off(bridge_a, brake_a) within 8ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
++    require hard_fault: off(bridge_a, brake_a) within 10ms source "q[0..5] SOA with one phase stuck on at 24V" proved_by quartzite:esc.current;   // CU-B2 row 1; gates are MCU pins, so no heartbeat row (CANON K37)
      require phase_limit: i_phase(bridge_a) <= 30A source "FET and shunt sizing r1" proved_by quartzite:esc.current at assumed;   // CU-B6: ties the firmware current limit to E6, H2, H3, H11 and the FET loss box
      require progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V proved_by quartzite:esc.regen at assumed;   // H14 row, id cuprite:esc_a.progress.vbus_clamp (CANON K4)
-     drive_limit motor_a.port: 0W..=160W at assumed source "motor_a rated shaft power";   // CU-B3: cuprite:esc_a.drive_limit.motor_a.port, proved by fluorite 8.1 (`chiller_loop.p1` binds this port and its `power:` row reads 150 W at `full`) (CANON K61)
+     require drive_limit motor_a.port: 0W..=160W at assumed source "motor_a rated shaft power";   // CU-B3: cuprite:esc_a.drive_limit.motor_a.port, proved by fluorite 8.1 (`chiller_loop.p1` binds this port and its `power:` row reads 150 W at `full`) (CANON K61)

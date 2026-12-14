@@ -203,9 +203,6 @@ fn no_workspace_above_is_refused_as_h9_decides() {
 #[test]
 fn a_member_without_a_manifest_is_inferred() {
     let ws = scratch("inferred");
-    for rel in ["blinky/lithos.toml", "board/lithos.toml"] {
-        let _ = std::fs::remove_file(ws.join(rel));
-    }
     let loaded = load_workspace(&ws).expect("loads");
     let got: Selected<'_> = select_program(&loaded, None).expect("selects");
     assert_eq!(got.program.as_str(), "blinky");
@@ -240,7 +237,6 @@ fn a_member_that_cannot_be_inferred_is_m00125_at_its_entry() {
         ("Blink-App", true, "not a package name"),
     ] {
         let ws = scratch("cannot");
-        let _ = std::fs::remove_file(ws.join("blinky/lithos.toml"));
         if rename {
             std::fs::rename(ws.join("blinky"), ws.join(dir)).expect("rename");
         }

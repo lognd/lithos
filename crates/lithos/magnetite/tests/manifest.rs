@@ -213,8 +213,6 @@ fn the_blinky_manifests_read_to_their_values() {
     assert!(m.unread.is_empty(), "{:?}", m.unread);
 
     for (rel, name, product) in [
-        ("blinky/lithos.toml", "blinky", "quartzite"),
-        ("board/lithos.toml", "board", "cuprite"),
         ("pkgs/lib.arm/lithos.toml", "lib.arm", "quartzite"),
         ("pkgs/lib.st/lithos.toml", "lib.st", "quartzite"),
     ] {
@@ -229,10 +227,14 @@ fn the_blinky_manifests_read_to_their_values() {
 }
 
 // Row 103 (10.2 Package manifest: `name`, `version`, `products` required; N14-L380).
+/// A written member manifest; the examples carry none (N14-L435).
+const MEMBER: &str =
+    "[package]\nname = \"blinky\"\nversion = \"0.1.0\"\nproducts = [\"quartzite\"]\n";
+
 #[test]
 fn a_member_manifest_without_its_package_keys_is_m00125() {
     let rel = "blinky/lithos.toml";
-    let src = blinky(rel);
+    let src = MEMBER;
     for key in ["name", "version", "products"] {
         let line = src
             .lines()
