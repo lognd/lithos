@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VF0YGS9BA1Q3K7V00VAN6Q"
+text = "cup check slice for the bldc_esc example"
+at = "2026-12-14T23:43:24Z"
+actor = "logandapp"
+rev = 1
