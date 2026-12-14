@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Ran the aggregator run block with bash against sample results: five successes exit 0; abandoned, failure, cancelled, skipped and empty exit 1. actionlint with shellcheck and zizmor report nothing. audit.yml and nightly.yml have no aggregator."
+at = "2026-12-14T17:05:32Z"
+actor = "logandapp"
+rev = 1
