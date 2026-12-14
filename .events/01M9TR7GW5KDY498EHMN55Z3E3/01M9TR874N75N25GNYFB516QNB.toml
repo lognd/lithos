@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["the aggregator script fails on any needed result other than success"]
+moved = []
+at = "2026-12-14T17:05:21Z"
+actor = "logandapp"
+rev = 1

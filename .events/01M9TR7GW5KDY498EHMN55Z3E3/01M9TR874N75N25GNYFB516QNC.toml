@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = [".github/workflows/ci.yml"]
+at = "2026-12-14T17:05:21Z"
+actor = "logandapp"
+rev = 1
