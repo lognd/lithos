@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Cause of base red: frob check job exited 128 because origin had no frob-tickets branch (now published); macos-latest got no hosted runner (GitHub capacity). Run by hand on this branch: actionlint 1.7.12 with shellcheck and zizmor 1.33.1 report nothing. A clean clone frob check still fails (DOC007 and DOC002 on docs/spec_review/5E5KJS4/ROWS.md, PM007 on ~1F6TDBN and ~F78BT2C, PM010 cycle over capacity; grimble timed out at 120 s), so the CI frob check step is informational."
+at = "2026-12-14T16:41:05Z"
+actor = "logandapp"
+rev = 1
