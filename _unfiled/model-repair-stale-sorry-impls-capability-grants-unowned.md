@@ -2,7 +2,8 @@
 id = "01M9VD7RG92H22BFGE55G7PNDM"
 title = "Model repair: stale sorry impls, capability grants, unowned config"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
