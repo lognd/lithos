@@ -1,0 +1,9 @@
+kind = "create"
+title = "Model repair: stale sorry impls, capability grants, unowned config"
+type = "bug"
+category = "todo"
+priority = "medium"
+scope = ["design/**"]
+at = "2026-12-14T23:12:07Z"
+actor = "logandapp"
+rev = 1
