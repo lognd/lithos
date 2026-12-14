@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["conformance_lint passes with no differential_required_missing; planned lithos stubs converted or gaps recorded"]
+new = ["planned lithos stubs converted or their gaps recorded; conformance_lint passes under --allow-missing (differential cases are a separate ticket)"]
+moved = [0]
+at = "2026-12-14T22:42:46Z"
+actor = "logandapp"
+rev = 1
