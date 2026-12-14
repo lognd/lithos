@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T22:32:34Z"
-updated = "2026-12-14T22:33:13Z"
+updated = "2026-12-14T22:33:21Z"
 scope = ["conformance/**", "tools/conformance_lint.py", "tools/tests/test_conformance_lint.py"]
 
 [[acceptance]]
