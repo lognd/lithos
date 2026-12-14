@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9TV6538XMNF8VJ301BG25JR"
+text = "owner request: drop macOS from CI and land onto experimental"
+at = "2026-12-14T17:56:43Z"
+actor = "logandapp"
+rev = 1
