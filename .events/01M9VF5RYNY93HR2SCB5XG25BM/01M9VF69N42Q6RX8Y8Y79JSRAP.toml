@@ -1,0 +1,18 @@
+kind = "evidence"
+captured_at = "2026-12-14T23:46:15Z"
+digest = "365a559d169c69e4c420dfe6092d06820ee81bcb94184468d955485a6f334b59"
+exit_code = 0
+head = "1ef2ecb257dc7f4933669db1602f5d134ecd0d09"
+inline = '''
+shear/summary
+
+  \u{2713} no issues found
+'''
+passed = true
+provider = "command"
+ref = "cargo shear"
+size = 42
+status = "measured"
+at = "2026-12-14T23:46:15Z"
+actor = "logandapp"
+rev = 1
