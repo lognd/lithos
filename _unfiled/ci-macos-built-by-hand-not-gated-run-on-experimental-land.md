@@ -2,7 +2,8 @@
 id = "01M9TV6538XMNF8VJ301BG25JR"
 title = "CI: macOS built by hand not gated, run on experimental, land onto experimental"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
