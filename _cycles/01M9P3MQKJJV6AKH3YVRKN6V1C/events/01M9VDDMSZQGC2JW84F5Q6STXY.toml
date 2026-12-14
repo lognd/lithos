@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9PMWAHT21GH2JZH2F78BT2C"
+committed = 465
+text = "capacity 100 was set before any history; the work actually dispatched in this cycle far exceeds it, and the commitment including the next grammar task is accepted here rather than removed from the cycle"
+capacity = 100
+at = "2026-12-14T23:15:19Z"
+actor = "logandapp"
+rev = 1
