@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["examples/**", "crates/**/tests/**", "changelog.d/**"]
+at = "2026-12-14T18:40:52Z"
+actor = "logandapp"
+rev = 1

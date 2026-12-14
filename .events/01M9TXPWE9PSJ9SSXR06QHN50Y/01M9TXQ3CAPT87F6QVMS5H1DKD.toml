@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["each example has one root lithos.toml plus one per package under pkgs/", "each example README states only claims that qz verifies"]
+moved = []
+at = "2026-12-14T18:40:52Z"
+actor = "logandapp"
+rev = 1
