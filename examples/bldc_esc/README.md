@@ -7,12 +7,15 @@ A three-phase BLDC motor controller: the design of the first planned vertical sl
 
 ```
 qz check
-qz: not built: `lithos.toml key `workspace.operators`` is not built by this toolchain
+R26003 subject_unresolved: ..
+  --> firmware/esc.qz:1:5
+  = note: `use cuprite:esc_a@r1.board_netlist`: no carry at `derived/cuprite/esc_a@r1.board_netlist.lart`, ..
+check: 1 error, 0 report; exit 1
 ```
 
-`qz check` and `qz build` stop there with exit 3, so no source below is checked by running them
-on this project. `qz` has no board compiler, and the board netlist the firmware imports
-(`cuprite:esc_a@r1.board_netlist`) does not exist in the tree.
+`qz check` and `qz build` read the manifest and stop there, so no source below is checked by
+running them on this project. No tool here compiles a board, and the board netlist the firmware
+imports does not exist in the tree; the fix line's `git checkout` has no file to restore.
 
 ```
 lithos.toml                        the only workspace manifest, with the policy ceilings

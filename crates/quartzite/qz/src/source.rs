@@ -10,8 +10,8 @@
 use std::collections::BTreeMap;
 
 use quartzite_front::{
-    Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, PolicyValue, bind_board,
-    check_program, compile_facts,
+    Ceilings, Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, PolicyValue,
+    bind_board, check_program_under, compile_facts,
 };
 use quartzite_link::{Linked, Region, RegionTable};
 use quartzite_lir::{ForeignSym, LirUnit};
@@ -601,6 +601,7 @@ fn hand_edited(file: &File<'_>, carry: &regolith_carry::Carry) -> Result<(), Pro
 /// its context graph, and whether a `tests/` source was set aside.
 fn front_half<'a>(
     input: &ProgramInput<'a>,
+    ceilings: Option<&Ceilings>,
 ) -> Result<
     (
         FactDb,
@@ -637,7 +638,7 @@ fn front_half<'a>(
     lexical_errors(source)?;
     let alias = use_alias(source)?;
     let board = bind_board(&alias, &carry, &facts)?;
-    let checked = check_program(input.program, &program, &board, &facts)?;
+    let checked = check_program_under(input.program, &program, &board, &facts, ceilings)?;
     for t in &tests {
         parse_test_source(t)?;
     }
@@ -663,7 +664,7 @@ fn unchecked_of(graph: &quartzite_mid::Graph, tests: bool) -> Vec<&'static str> 
 // frob:tests crates/quartzite/qz/tests/freeze.rs::the_slice_3_command_line_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/qz/tests/cli.rs::qz_check_on_the_example_exits_0_and_writes_no_file
 pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramFailure> {
-    check_reporting(input, "").map(|(g, _)| g)
+    check_reporting(input, "", None).map(|(g, _)| g)
 }
 
 /// [`check_program_graph`] with the `report` findings of a program that passes: `R25904
@@ -671,8 +672,9 @@ pub fn check_program_graph(input: &ProgramInput<'_>) -> Result<Graphed, ProgramF
 pub(crate) fn check_reporting(
     input: &ProgramInput<'_>,
     today: &str,
+    ceilings: Option<&Ceilings>,
 ) -> Result<(Graphed, Vec<Diagnostic>), ProgramFailure> {
-    let (_, _, checked, graph, tests) = front_half(input)?;
+    let (_, _, checked, graph, tests) = front_half(input, ceilings)?;
     let graphed = Graphed {
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
@@ -734,7 +736,7 @@ pub fn build_program(
     backend: &dyn Backend,
     table: &McTable,
 ) -> Result<Built, ProgramFailure> {
-    build_reporting(input, backend, table, "").map(|(b, _)| b)
+    build_reporting(input, backend, table, "", None).map(|(b, _)| b)
 }
 
 /// [`build_program`] with the `report` findings of [`check_reporting`].
@@ -743,8 +745,9 @@ pub(crate) fn build_reporting(
     backend: &dyn Backend,
     table: &McTable,
     today: &str,
+    ceilings: Option<&Ceilings>,
 ) -> Result<(Built, Vec<Diagnostic>), ProgramFailure> {
-    let (facts, board, checked, graph, tests) = front_half(input)?;
+    let (facts, board, checked, graph, tests) = front_half(input, ceilings)?;
     let lowered = lower(&checked, &graph, &board, &facts)?;
     init_covers(&checked, &lowered.units)?;
     let regions = region_table(&checked, &facts)?;

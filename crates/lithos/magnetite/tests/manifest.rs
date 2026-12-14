@@ -6,8 +6,8 @@ use std::fs;
 use std::path::Path;
 
 use magnetite::{
-    Dependency, Manifest, Package, ProductTable, Toolchain, product_of, read_manifest,
-    read_package, root_package_name,
+    Dependency, Manifest, Package, ProductTable, Toolchain, WorkspacePolicy, product_of,
+    read_manifest, read_package, root_package_name,
 };
 use regolith_diag::{Diagnostic, Registry, render_json, render_text};
 
@@ -364,4 +364,115 @@ fn a_source_extension_names_its_product() {
     ] {
         assert_eq!(root_package_name(dir), name, "{dir}");
     }
+}
+
+const KEY: &str = "ed25519:<fixture public key>";
+
+// 10.2 `[workspace]`: the two key tables, bare string or table entry.
+#[test]
+fn operator_and_lab_keys_are_read() {
+    let m = read(&smallest(
+        &format!(
+            "members = []\n\
+             operators = {{ ana = \"{KEY}\" }}\n\
+             labs = {{ tl = {{ key = \"{KEY}\", valid = \"2026-01-01..=2099-12-31\", signs = [\"bench_result\"] }} }}"
+        ),
+        "",
+    ));
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+    let (o, l) = (&m.operators[0], &m.labs[0]);
+    assert_eq!((o.name.as_str(), o.key.as_str()), ("ana", KEY));
+    assert_eq!((o.valid.as_ref(), o.signs.as_ref()), (None, None));
+    assert_eq!(l.name, "tl");
+    assert_eq!(
+        l.valid,
+        Some(("2026-01-01".to_owned(), "2099-12-31".to_owned()))
+    );
+    assert_eq!(l.signs, Some(vec!["bench_result".to_owned()]));
+}
+
+// 10.2 key entry: what its grammar refuses.
+#[test]
+fn a_key_entry_outside_its_grammar_is_refused() {
+    for (entry, code, word) in [
+        ("\"rsa:abc\"", "M00125", "ed25519:"),
+        ("{ valid = \"2026-01-01..=2027-01-01\" }", "M00125", "key"),
+        (
+            "{ key = \"ed25519:x\", valid = \"2026\" }",
+            "M00125",
+            "valid",
+        ),
+        (
+            "{ key = \"ed25519:x\", valid = \"2027-01-01..=2026-01-01\" }",
+            "M00125",
+            "valid",
+        ),
+        ("{ key = \"ed25519:x\", sign = [] }", "M00104", "signs"),
+        ("7", "M00125", "ana"),
+    ] {
+        let ds = refused_manifest(&smallest(
+            &format!("members = []\noperators = {{ ana = {entry} }}"),
+            "",
+        ));
+        assert_eq!(place(&ds[0]).0, code, "{entry}: {ds:?}");
+        assert!(text(&ds[0]).contains(word), "{entry}: {}", text(&ds[0]));
+    }
+}
+
+// 10.2 `[policy]`: the written values, and the defaults of the unwritten ones.
+#[test]
+fn policy_reads_its_values_and_defaults() {
+    let d = read(&smallest("members = []", "")).policy;
+    assert_eq!(d, WorkspacePolicy::default());
+    assert_eq!(
+        (d.waivers, d.dep_waivers, d.retire_waivers, d.min_serials),
+        (0, 0, 0, 3)
+    );
+    assert_eq!(d.retire_age_report_days, 90);
+    assert_eq!(d.min_grade, "assumed");
+    assert_eq!((d.eol_fail_serials, d.returns_fail_serials), (3, 3));
+    assert!(!d.reworked_closes && d.admit_attested.is_empty() && d.admit_contract.is_empty());
+
+    let m = read(&smallest(
+        "members = []",
+        "[policy]\nwaivers = 6\nmin_serials = 5\nretire_age_report = \"30d\"\n\
+         admit_contract = [\"stub\"]\nreworked_closes = true\n",
+    ));
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+    let p = m.policy;
+    assert_eq!((p.waivers, p.min_serials), (6, 5));
+    assert_eq!(p.retire_age_report_days, 30);
+    assert_eq!(p.admit_contract, ["stub"]);
+    assert!(p.reworked_closes);
+
+    for (line, key) in [
+        ("waivers = -1", "waivers"),
+        ("waivers = \"1\"", "waivers"),
+        ("retire_age_report = \"90\"", "retire_age_report"),
+        ("admit_attested = \"x\"", "admit_attested"),
+        ("reworked_closes = 1", "reworked_closes"),
+        ("min_grade = 3", "min_grade"),
+    ] {
+        let ds = refused_manifest(&smallest("members = []", &format!("[policy]\n{line}\n")));
+        assert_eq!(place(&ds[0]).0, "M00125", "{line}");
+        assert!(text(&ds[0]).contains(key), "{line}: {}", text(&ds[0]));
+    }
+}
+
+// 10.2 `[sim]`: `backends`, default `["host"]`; `target(..)` is never listed.
+#[test]
+fn sim_backends_are_read() {
+    assert_eq!(read(&smallest("members = []", "")).sim_backends, ["host"]);
+    let m = read(&smallest(
+        "members = []",
+        "[sim]\nbackends = [\"host\", \"renode\"]\n",
+    ));
+    assert_eq!(m.sim_backends, ["host", "renode"]);
+    assert!(m.unread.is_empty(), "{:?}", m.unread);
+    let ds = refused_manifest(&smallest(
+        "members = []",
+        "[sim]\nbackends = [\"target(stm32g474)\"]\n",
+    ));
+    assert_eq!(place(&ds[0]).0, "M00125");
+    assert!(text(&ds[0]).contains("target("), "{}", text(&ds[0]));
 }

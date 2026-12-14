@@ -347,8 +347,16 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
     };
     let input = sel.input();
     let today = today_utc();
+    let policy = &loaded.manifest.policy;
+    let ceilings = quartzite_front::Ceilings {
+        waivers: policy.waivers,
+        dep_waivers: policy.dep_waivers,
+        retire_waivers: policy.retire_waivers,
+        min_serials: policy.min_serials,
+        retire_age_report_days: policy.retire_age_report_days,
+    };
     if o.verb == "check" {
-        return match check_reporting(&input, &today) {
+        return match check_reporting(&input, &today, Some(&ceilings)) {
             Ok((g, diagnostics)) => RunOutcome {
                 diagnostics,
                 ledger_line: Some(g.ledger_line),
@@ -358,10 +366,11 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
             Err(e) => program_failed(o, e),
         };
     }
-    let (built, reports) = match build_reporting(&input, &native_thumb(), thumb(), &today) {
-        Ok(b) => b,
-        Err(e) => return program_failed(o, e),
-    };
+    let (built, reports) =
+        match build_reporting(&input, &native_thumb(), thumb(), &today, Some(&ceilings)) {
+            Ok(b) => b,
+            Err(e) => return program_failed(o, e),
+        };
     let writer = Writer::new(&root);
     let mut o = RunOutcome {
         ledger_line: Some(built.ledger_line.clone()),
