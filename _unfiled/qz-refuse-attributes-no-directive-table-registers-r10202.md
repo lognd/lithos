@@ -2,11 +2,11 @@
 id = "01M9TZ2165TAYN3PXX4FCAB9AP"
 title = "qz: refuse attributes no directive table registers (R10202)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T19:04:19Z"
-updated = "2026-12-14T19:04:19Z"
+updated = "2026-12-14T19:04:22Z"
 scope = ["crates/regolith/regolith-syntax/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
