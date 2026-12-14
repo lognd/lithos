@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VAWY5HSQDYV6X9F11YDZ4X"
+text = "stale planned markers reported by verify_links"
+at = "2026-12-14T22:31:21Z"
+actor = "logandapp"
+rev = 1
