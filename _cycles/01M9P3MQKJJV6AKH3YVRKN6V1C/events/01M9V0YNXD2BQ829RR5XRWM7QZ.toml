@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9V0YJ6XQRGBP4PDZ6NQ7HHR"
+text = "trial found unfilled placeholders"
+at = "2026-12-14T19:37:26Z"
+actor = "logandapp"
+rev = 1
