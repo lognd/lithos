@@ -6,8 +6,8 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T19:23:34Z"
-updated = "2026-12-14T19:27:54Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "conformance/**", "examples/blinky/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "changelog.d/**"]
+updated = "2026-12-14T19:33:46Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "conformance/**", "examples/blinky/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "changelog.d/**", "crates/regolith/regolith-diag/**"]
 
 [[acceptance]]
 text = "An expires that is not a calendar date is Q10211 and a past one is an R25904 report with exit 0, from qz check"
