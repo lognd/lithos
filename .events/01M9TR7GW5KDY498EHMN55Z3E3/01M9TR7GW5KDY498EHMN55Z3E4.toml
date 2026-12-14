@@ -1,0 +1,9 @@
+kind = "create"
+title = "ci required passes when a needed job was abandoned"
+type = "bug"
+category = "todo"
+priority = "high"
+body = "Run 49339672941 attempt 1: rust (macos-latest) got no runner, needs results read success success success abandoned success, and ci required passed. Pass only when every needed result is exactly success."
+at = "2026-12-14T17:04:59Z"
+actor = "logandapp"
+rev = 1
