@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:43:53Z"
-updated = "2026-12-15T20:54:44Z"
-scope = ["changelog.d/**", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "crates/quartzite/quartzite-mid/src/**", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/qz/tests/examples.rs", "docs/spec/DECISIONS.md", "docs/spec/quartzite/05_build_policy_and_semantics/**", "docs/spec/quartzite/cards/**", "conformance/quartzite/**"]
+updated = "2026-12-15T20:54:56Z"
+scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**"]
 
 [[acceptance]]
 text = "given a shared item with an evaluated value, when the front reads it, then the item keeps its value and is not deferred"
