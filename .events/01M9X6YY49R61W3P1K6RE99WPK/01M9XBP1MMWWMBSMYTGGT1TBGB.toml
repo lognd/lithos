@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T17:23:24Z"
+digest = "dbd35fb4d141e3e067e947cf8c2b0569be94f9a84657228c3b09fc65d34ef2df"
+exit_code = 0
+head = "ab3862961e8770a1e84576af174463b89e8a7c5e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8e03febe-241a-427a-b519-35f4ad46ece1 with nextest profile: default
+    Starting 1 test across 150 binaries (919 tests skipped)
+        PASS [   0.090s] quartzite-front::diag check_over_a_facet_without_the_identity_facts_is_q07119
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.092s] 1 test run: 1 passed, 919 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=check_over_a_facet_without_the_identity_facts_is_q07119)'"
+size = 572
+status = "measured"
+test_count = 1
+tests_digest = "8635aa8f6a9242d2772fab0a01c7c9789e28a8f7b095de7c06dae8770032ef73"
+at = "2026-12-15T17:23:24Z"
+actor = "logandapp"
+rev = 1
