@@ -2,7 +2,8 @@
 id = "01M9WAPD31KNFDYA7Y30KTPK19"
 title = "quartzite-native: literal pool islands mid-function"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
