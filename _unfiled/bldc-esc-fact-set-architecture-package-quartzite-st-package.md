@@ -2,7 +2,8 @@
 id = "01M9VNDQKVE5RMQ4GGGHSDRYMM"
 title = "bldc_esc fact set: architecture package, quartzite st package, boot0 strap record"
 type = "story"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 5
 reporter = "logandapp"
