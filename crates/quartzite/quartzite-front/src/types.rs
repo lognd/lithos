@@ -1107,6 +1107,9 @@ pub struct SharedItem {
     pub name: Symbol,
     /// The declared type.
     pub ty: DeclTy,
+    /// The evaluated initial value (IC-QZ bump ~8BBB3TS, additive); `None` for a value form the
+    /// reader does not evaluate, which stays deferred in [`Items::unbuilt`].
+    pub value: Option<ConstVal>,
     /// The item.
     pub span: Span,
 }

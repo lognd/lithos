@@ -618,7 +618,7 @@ fn an_unbuilt_item_is_refused_by_the_mid_at_its_line() {
     for (form, item) in [
         // an unevaluated `const` (a call of a board method) stays deferred
         ("const", "const x = tim1.ch(1).pwm(max: 88%, i: 0A);"),
-        ("shared", "shared on: bool = false;"),
+        ("shared", "shared on: int<0..=9> = 1 + 2;"),
     ] {
         let mut src = String::from_utf8(read(BLINKY)).expect("UTF-8");
         src = format!("{src}\n{item}\n");
@@ -707,4 +707,133 @@ fn a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line() {
             ),
         }
     }
+}
+
+// ---- ticket ~8BBB3TS: `shared` objects (design: docs/notes/shared_items_design_2026-12-15.md) ----
+
+const DQ: &str = "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n";
+
+/// Blinky with `extra` appended, stages 0 to 3.
+fn graph_with(extra: &str) -> (String, Result<Graph, MidFailure>) {
+    let src = format!(
+        "{}\n{extra}\n",
+        String::from_utf8(read(BLINKY)).expect("UTF-8")
+    );
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts);
+    (src, g)
+}
+
+#[test]
+fn a_shared_object_within_atomic_width_is_built_and_reported() {
+    let (_, g) = graph_with(&format!("{DQ}shared refs: DqRef = DqRef(id: 0A, iq: 0A);"));
+    let g = g.unwrap_or_else(|e| panic!("refused: {e:?}"));
+    let line = g.ledger_line();
+    assert!(
+        line.lines()
+            .any(|l| l == "shared refs: 4 bytes, .bss, one access, writers: none"),
+        "{line}"
+    );
+    assert!(
+        !line
+            .lines()
+            .any(|l| l.starts_with("carried") && l.contains("shared")),
+        "{line}"
+    );
+}
+
+#[test]
+fn a_shared_object_wider_than_atomic_width_is_refused_at_its_line() {
+    let item = "shared wide: Wide = Wide(a: 0A, b: 0A, c: 0A);";
+    let layout = "layout Wide { a: A<fixed<i16, 11>>, b: A<fixed<i16, 11>>, c: A<fixed<i16, 11>> }";
+    let (src, g) = graph_with(&format!("{layout}\n{item}"));
+    match g {
+        Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
+            let line = u32::try_from(line_of(&src, item)).expect("line");
+            assert_eq!((r.form.as_str(), r.span.line), ("shared", line), "{r}");
+            for words in ["N14-Q248", "masked region", "atomic_width", "48 bits"] {
+                assert!(r.what.contains(words), "{words}: {r}");
+            }
+        }
+        other => panic!(
+            "not a located refusal: {:?}",
+            other.map(|g| g.ledger_line())
+        ),
+    }
+}
+
+#[test]
+fn a_shared_initial_value_the_reader_does_not_evaluate_is_refused() {
+    let item = "shared n: int<0..=9> = 1 + 2;";
+    let (src, g) = graph_with(&format!("{DQ}{item}"));
+    match g {
+        Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
+            let line = u32::try_from(line_of(&src, item)).expect("line");
+            assert_eq!((r.form.as_str(), r.span.line), ("shared", line), "{r}");
+            assert!(r.what.contains("not built"), "{r}");
+        }
+        other => panic!(
+            "not a located refusal: {:?}",
+            other.map(|g| g.ledger_line())
+        ),
+    }
+}
+
+/// Stages 0 to 6 over blinky with `extra`: the lowered units.
+fn lowered_with(extra: &str) -> quartzite_mid::Lowered {
+    let src = format!(
+        "{}\n{extra}\n",
+        String::from_utf8(read(BLINKY)).expect("UTF-8")
+    );
+    let (checked, board, facts) = front(Some(&src));
+    let checked = checked.expect("checks");
+    let g = context_graph(&checked, &board, &facts).unwrap_or_else(|e| panic!("refused: {e:?}"));
+    quartzite_mid::lower(&checked, &g, &board, &facts).unwrap_or_else(|e| panic!("lower: {e:?}"))
+}
+
+#[test]
+fn a_zero_shared_object_is_one_aligned_bss_item_of_the_rt_shared_unit() {
+    use quartzite_lir::{DataKind, Init, verify_all};
+    let out = lowered_with(&format!("{DQ}shared refs: DqRef = DqRef(id: 0A, iq: 0A);"));
+    let names: Vec<&str> = out.units.iter().map(|u| u.name.as_str()).collect();
+    assert_eq!(names[..2], ["rt.boot", "rt.shared"], "{names:?}");
+    let u = &out.units[1];
+    assert_eq!(u.context.as_str(), "rt.shared");
+    assert!(u.fns.is_empty());
+    let [d] = u.data.as_slice() else {
+        panic!("{:?}", u.data)
+    };
+    assert_eq!(d.sym.as_str(), "@rt.shared.refs");
+    assert_eq!((d.kind, d.align), (DataKind::Bss, 4));
+    assert_eq!(d.init, [Init::Zero(4)]);
+    if let Err(r) = verify_all(std::slice::from_ref(u), &[]) {
+        panic!("refused: {r:#?}");
+    }
+}
+
+#[test]
+fn a_nonzero_shared_object_is_a_data_item_of_its_mantissas_little_endian() {
+    use quartzite_lir::{DataKind, Init};
+    // 1 A is 2048 at 11 fraction bits (0x0800), -0.5 A is -1024 (0xFC00)
+    let out = lowered_with(&format!(
+        "{DQ}shared refs: DqRef = DqRef(id: 1A, iq: -0.5A);\nshared on: bool = true;"
+    ));
+    let u = out
+        .units
+        .iter()
+        .find(|u| u.name.as_str() == "rt.shared")
+        .expect("rt.shared");
+    let by = |n: &str| u.data.iter().find(|d| d.sym.as_str() == n).expect(n);
+    let refs = by("@rt.shared.refs");
+    assert_eq!((refs.kind, refs.align), (DataKind::Data, 4));
+    assert_eq!(refs.init, [Init::Bytes(vec![0x00, 0x08, 0x00, 0xFC])]);
+    let on = by("@rt.shared.on");
+    assert_eq!((on.kind, on.align), (DataKind::Data, 1));
+    assert_eq!(on.init, [Init::Bytes(vec![1])]);
+}
+
+#[test]
+fn a_program_with_no_shared_object_has_no_rt_shared_unit() {
+    let out = lowered_with("");
+    assert!(out.units.iter().all(|u| u.name.as_str() != "rt.shared"));
 }

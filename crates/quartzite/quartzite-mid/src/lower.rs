@@ -10,7 +10,7 @@ use quartzite_front::{
     Board, CacheFact, Checked, ClockPlan, FactDb, Identity, ParamTy, PeripheralFact, PolicyValue,
     RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
 };
-use quartzite_lir::Symbol;
+use quartzite_lir::{LirSpace, LirUnit, Symbol};
 use regolith_diag::Diagnostic;
 
 use crate::body::{BodyInput, PinWrite, PwmBind, output_ops, task_unit};
@@ -413,6 +413,41 @@ fn pwm_binds(
     Ok(out)
 }
 
+/// The unit `rt.shared`: one item `@rt.shared.<name>` per `shared` object, in the `frames:` region
+/// (29.5.5 Runtime data; none when the program has no shared object).
+fn shared_unit(c: &Checked, facts: &FactDb) -> Result<Option<LirUnit>, MidFailure> {
+    let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
+        .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
+    if objects.is_empty() {
+        return Ok(None);
+    }
+    let frames = c
+        .items
+        .runtime
+        .as_ref()
+        .and_then(|r| r.frames.as_ref())
+        .ok_or_else(|| unsupported("a `shared` object needs `runtime { frames: }` to place it"))?;
+    let frames = facts
+        .region(frames)
+        .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+    let name = Symbol::new("rt.shared");
+    Ok(Some(LirUnit {
+        name: name.clone(),
+        context: name,
+        spaces: vec![LirSpace {
+            name: frames.space.clone(),
+            bits: frames.space_bits,
+            stack: false,
+        }],
+        data: objects.iter().map(|o| o.data(&frames.space)).collect(),
+        fns: Vec::new(),
+        bounds: Vec::new(),
+        ranges: Vec::new(),
+        windows: Vec::new(),
+        spans: Vec::new(),
+    }))
+}
+
 /// Lower a checked program and its generated runtime to `LIR@1`.
 ///
 /// # Errors
@@ -490,7 +525,9 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         })?);
     }
 
+    let shared = shared_unit(c, facts)?;
     let mut units = vec![out.boot];
+    units.extend(shared);
     units.extend(out.levels);
     units.extend(ctx_units);
     units.push(out.panic);

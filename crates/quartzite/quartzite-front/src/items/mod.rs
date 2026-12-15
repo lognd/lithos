@@ -640,13 +640,19 @@ impl<'a> Reading<'a> {
                 }
             }
             "shared" => {
-                let (ty, _) = read_binding(rd, ts, true, &self.layouts)?;
+                let (ty, value) = read_binding(rd, ts, true, &self.layouts)?;
+                let evaluated = value.is_some();
                 if let (Some(name), Some(ty)) = (name, ty) {
                     self.shared.push(crate::types::SharedItem {
                         name,
                         ty,
+                        value,
                         span: rd.span(span),
                     });
+                }
+                // an evaluated `shared` is built: the mid lays it out (or refuses it by size)
+                if evaluated {
+                    return Ok(());
                 }
             }
             "layout" => {

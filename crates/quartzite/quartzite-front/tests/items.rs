@@ -368,6 +368,9 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
         if form == "fn" && items.fns.iter().all(|f| f.typed.is_some()) {
             continue; // a typed `fn` is built (N14-L449), not carried
         }
+        if form == "shared" && items.shared.iter().all(|s| s.value.is_some()) {
+            continue; // an evaluated `shared` is built (ticket ~8BBB3TS), not carried
+        }
         let r = items
             .unbuilt
             .iter()
@@ -671,4 +674,51 @@ fn a_fn_body_outside_the_numeric_subset_stays_deferred() {
     let other = "fn spin(a: u8) -> u8 { while a > 0 { } return a; }\n";
     let items = blinky_with(other).unwrap_or_else(|e| panic!("{e:?}"));
     assert!(items.unbuilt.iter().any(|r| r.form == "fn"));
+}
+
+// ~8BBB3TS: a `shared` whose initial value the reader evaluates is built: the item keeps the value
+// (an IC-QZ additive bump) and is not deferred; a value it does not evaluate (`none`, an
+// expression) stays deferred and the mid refuses the item at its line.
+#[test]
+fn a_shared_item_keeps_its_value_and_is_not_deferred() {
+    use quartzite_front::ConstVal;
+    let items = blinky_with(
+        "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n\
+         shared refs: DqRef = DqRef(id: 0A, iq: 0A);\n\
+         shared on: bool = true;\n",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(
+        items.unbuilt.iter().all(|r| r.form != "shared"),
+        "{:?}",
+        items.unbuilt
+    );
+    let value = |n: &str| {
+        let s = items.shared.iter().find(|s| s.name.as_str() == n).expect(n);
+        s.value.clone().unwrap_or_else(|| panic!("{n}: no value"))
+    };
+    assert_eq!(value("on"), ConstVal::Bool(true));
+    match value("refs") {
+        ConstVal::Call { name, args } => {
+            assert_eq!(name.as_str(), "DqRef");
+            let names: Vec<_> = args
+                .iter()
+                .map(|(n, _)| n.as_ref().map(|n| n.as_str().to_owned()))
+                .collect();
+            assert_eq!(names, [Some("id".to_owned()), Some("iq".to_owned())]);
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_shared_item_with_a_value_the_reader_does_not_evaluate_stays_deferred() {
+    let items = blinky_with("shared n: int<0..=9> = 1 + 2;\n").unwrap_or_else(|e| panic!("{e:?}"));
+    let r = items
+        .unbuilt
+        .iter()
+        .find(|r| r.form == "shared")
+        .unwrap_or_else(|| panic!("{:?}", items.unbuilt));
+    assert!(r.what.contains("not built"), "{r}");
+    assert!(items.shared.iter().all(|s| s.value.is_none()));
 }

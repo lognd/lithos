@@ -261,14 +261,30 @@ fn an_event_run_needs_a_triggered_converter_and_a_known_event() {
 
 #[test]
 fn a_run_may_name_a_shared_item_as_a_handle() {
-    // the items are carried unbuilt (a `shared` is read, not lowered); no `name_unresolved`
+    // the item is built (its value is evaluated, ticket ~8BBB3TS); no `name_unresolved`
     let extra = "layout Ref { a: u8 }\nshared refs: Ref = Ref(a: 0);\n\
                  task probe(r: Latest<Ref>) { }\nrun probe(refs) every 1ms budget 20us;\n";
     match program(extra) {
         Ok(items) => assert!(
-            items.unbuilt.iter().any(|r| r.form == "shared"),
+            items.unbuilt.iter().all(|r| r.form != "shared") && items.shared.len() == 1,
             "{items:?}"
         ),
-        other => panic!("want the program checked with its items unbuilt, got {other:?}"),
+        other => panic!("want the program checked with its shared built, got {other:?}"),
+    }
+}
+
+// ticket ~8BBB3TS (N14-Q291): a `Latest<T>` parameter binds a `shared` of type `T`; a `shared` of
+// another type is `R25301 kind_mismatch` at the run line.
+#[test]
+fn a_latest_parameter_bound_to_a_shared_of_another_type_is_a_kind_mismatch() {
+    let extra = "layout Ref { a: u8 }\nlayout Other { b: u8 }\nshared refs: Other = Other(b: 0);\n\
+                 task probe(r: Latest<Ref>) { }\nrun probe(refs) every 1ms budget 20us;\n";
+    match program(extra) {
+        Err(FrontFailure::User(ds)) => {
+            let text = format!("{} {:?}", ds[0].code(), ds[0]);
+            assert!(text.contains("R25301"), "{text}");
+            assert!(text.contains("Other") && text.contains("Ref"), "{text}");
+        }
+        other => panic!("want R25301, got {other:?}"),
     }
 }

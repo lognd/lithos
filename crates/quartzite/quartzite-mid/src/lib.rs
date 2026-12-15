@@ -16,6 +16,7 @@ mod lower;
 mod pwm;
 pub mod rt;
 mod sensors;
+mod shared;
 mod types;
 
 pub use graph::{Graph, context_graph};

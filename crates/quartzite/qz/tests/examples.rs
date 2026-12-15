@@ -150,20 +150,38 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let all = [out.stdout, out.stderr].concat();
     let all = String::from_utf8_lossy(&all);
     assert!(!all.contains("Q07009"), "{all}");
-    assert_eq!(out.status.code(), Some(3), "{all}");
-    assert!(all.contains("not built"), "{all}");
+    assert_eq!(out.status.code(), Some(0), "{all}");
+    let built = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .output()
+        .expect("qz runs");
+    let built_code = built.status.code();
+    let built = [built.stdout, built.stderr].concat();
+    let built = String::from_utf8_lossy(&built);
+    assert_eq!(built_code, Some(3), "{built}");
+    // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
+    // `qz check` passes. `qz build` stops at the first task body: `current` takes a `Sensor` handle
+    // and calls the typed fns, whose lowering (two-word arithmetic, step 2c) and whose reading scale
+    // (hole H4) are not built.
+    assert!(
+        all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
+        "{all}"
+    );
+    assert!(
+        !all.contains("carried, not lowered: fn, layout, plant, shared"),
+        "{all}"
+    );
+    assert!(built.contains("the body of task `current`"), "{built}");
+    assert!(built.contains("`enc` is a handle"), "{built}");
+    assert!(!built.contains("`shared` is not built"), "{built}");
     // The front reads both files and every task body of the program, the `.hi` and `.lo` comparisons
     // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. The mid builds the
     // event run (22.2) and carries the `plant` as not lowered; it stops at the first item an image
-    // needs and no lowering holds yet: the first `shared` of prelude.qz (the consts are evaluated, ~GMDEY6P).
+    // needs and no lowering holds yet.
     // Step 2a (N14-L448): the front types the fn bodies and the two `fixed<i32, 31>` constants.
     // Step 2b (N14-L449): the constants are evaluated to their mantissas and the typed fns are
-    // carried (no body calls them yet), so the build stops at the first `shared`.
-    assert!(all.contains("firmware/prelude.qz:6:1"), "{all}");
-    assert!(
-        all.contains("`shared` is not built by this toolchain"),
-        "{all}"
-    );
+    // carried (no body calls them yet). Ticket ~8BBB3TS builds the `shared` (see below).
     assert!(!all.contains("`fixed`"), "{all}");
 }
 
