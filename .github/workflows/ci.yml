@@ -5,7 +5,8 @@ name: ci
 #   workflows  actionlint and zizmor over .github/
 #   docs       typos
 #   spec       gate 1 layer_lint and root-lock GPL grep, gate 4 spec gates over docs/spec (codes lint,
-#              ASCII, keywords, links), corpus lint, MSRV equals the pinned toolchain, tool unit tests
+#              ASCII, keywords, links), grammar gate over docs/spec and conformance, corpus lint, MSRV
+#              equals the pinned toolchain, tool unit tests
 #   rust       gate 1 fmt, clippy, deny, shear; gate 3 nextest; rustdoc; conformance stanza lint; on
 #              the gated host, x86_64-linux (lithos 14.1.1); aarch64-macos is supported, not a gate,
 #              and built by hand with macos.yml (N14-M237); on pushes to main, the release binaries
@@ -14,7 +15,6 @@ name: ci
 #              notice if origin has no frob-tickets branch
 # Informational (a finding or failure is a warning annotation, not a red run):
 #   frob check    has errors on the ticket ledger (PM007, PM009, PM010: stories, points, capacity)
-#   grammar gate  has findings (new_fail above the empty baseline)
 #   windows       x86_64-windows is a v0 host that is not gated (lithos 14.1.1, N14-L397)
 # Runs on pushes to main and experimental (development happens on experimental) and on pull requests.
 # MSRV is the pinned toolchain (U-D6), so no second toolchain is built.
@@ -117,14 +117,15 @@ jobs:
         run: |
           if grep -n 'lithos-sim-simavr' Cargo.lock; then exit 1; fi
       - name: tool unit tests
-        run: python3 -I -m unittest discover -s "$PWD/tools/tests"
+        run: |
+          python3 -I -m unittest discover -s "$PWD/tools/tests"
+          python3 -I -m unittest discover -s "$PWD/tools/grammar/tests"
       - name: corpus lint
         run: python3 -I tools/gates.py docs/spec --conformance conformance --allow-missing -v
-      - name: grammar gate (informational)
+      - name: grammar gate
         run: |
           python3 -I tools/grammar/check_grammar.py docs/spec --corpus conformance \
-            --baseline tools/grammar/baseline.tsv --quiet \
-            || echo "::warning::grammar gate has findings (not blocking yet)"
+            --baseline tools/grammar/baseline.tsv --quiet
 
   rust:
     name: rust (${{ matrix.os }})

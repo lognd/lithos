@@ -76,6 +76,11 @@ def load_facts(path):
 
 EXT_TAG = {'.qz': 'quartzite', '.qzp': 'qzp', '.qzf': 'qzp', '.gln': 'galena', '.cup': 'cuprite', '.hem': 'hematite', '.flu': 'fluorite'}
 
+# Lexical stage-1 codes of `regolith-syntax` that no production or check of this tool emits (grammar.ebnf.md Specification checks).
+# A corpus refuse file of one of these must still parse and pass the CST checks here; the diagnostic itself is held by
+# `crates/regolith/regolith-syntax/tests/corpus.rs`. The set is closed: implementing a code removes it.
+NOT_EMITTED = frozenset({'R10105', 'R10107', 'R10202', 'R10203', 'R10207'})
+
 def corpus_blocks(croot):
     """lithos addition (ticket QCF4TWP): every source file under a conformance root as one block. A file is expected to
     parse and pass the CST checks, except the file a stage-1 case's first [[refuse]] `at` names inside `refuse/`: that
@@ -172,7 +177,7 @@ def main():
     for dp, dn, fn in os.walk(H):
         for f in sorted(fn):
             if not f.endswith('.md'): continue
-            p = os.path.join(dp, f); rel = os.path.relpath(p, H)
+            p = os.path.join(dp, f); rel = os.path.relpath(p, H).replace('\\', '/')   # one key on every host: the `/cards/` test and the baseline read it
             lines = open(p, encoding='utf-8', errors='surrogateescape', newline='').read().split('\n')   # the bytes as written: a CR or an undecodable byte reaches lex_error (GRAM13-V-07)
             infence = None; start = 0; tag = ''; buf = []; code = None; prev = []
             for n, L in enumerate(lines, 1):
@@ -195,7 +200,7 @@ def main():
     for croot in [A[i + 1] for i, a in enumerate(A) if a == '--corpus']:   # lithos addition (QCF4TWP): conformance sources as blocks
         blocks.extend(corpus_blocks(croot))
     heads_any = set().union(*(tabs.get((p, 'head'), set()) for p in ['quartzite', 'galena', 'cuprite', 'hematite', 'fluorite']))
-    results = []; untagged = 0
+    results = []; untagged = 0; not_emitted = []
     for b in blocks:
         if b['tag'] == '':
             first = [x for x in b['text'].split('\n') if x.strip()]
@@ -211,7 +216,9 @@ def main():
             elif mm: exp_fail = ('annot_not_selectable:' + mm.group(1), i)   # a `//~` product code that no step-6 row selects never passes (GRAM8-V-03)
             n_ann += 1 if re.match(r'//~\s+\S', Lc) else 0
         if n_ann > 1: exp_fail = ('annot_twice', None)   # a block carries at most one `//~` line (GRAM9-V-05)
-        if not exp_fail and b['card_refuse_code'] and (re.match(r'R10[123]\d\d', b['card_refuse_code']) or b['card_refuse_code'] in S6c):
+        skip = b.get('corpus') and b['card_refuse_code'] in NOT_EMITTED
+        if skip: not_emitted.append(b['card_refuse_code'])
+        if not exp_fail and not skip and b['card_refuse_code'] and (re.match(r'R10[123]\d\d', b['card_refuse_code']) or b['card_refuse_code'] in S6c):
             exp_fail = (b['card_refuse_code'], b.get('refuse_line'))   # a corpus file also has the `at` line (QCF4TWP)
         ok, far, exp = matchers[prod].run('file', b['text'])
         diag = diag_of(prod, b['text']) if not ok or lex_error(b['text']) is not None else None; ok = ok and not diag
@@ -394,6 +401,7 @@ def main():
     by_reason = {}
     for r in fails: by_reason[r['reason']] = by_reason.get(r['reason'], 0) + 1
     print('FAIL_REASONS', by_reason, 'untagged_source', untagged, 'expected_fail_blocks', nexp, 'cst_fail', sum(1 for r in results if r.get('cst') and not r['passed']))
+    if not_emitted: print('NOT_EMITTED corpus refuse files held by regolith-syntax only:', len(not_emitted), ' '.join(sorted(not_emitted)))
     print('SEED', f'{len(REFUSE) + len(ACCEPT) - len(seed_bad)}/{len(REFUSE) + len(ACCEPT)} ok;', f'CST refuse cases accepted: {cst_parse}/{len(REFUSE_CST)}')
     for s in seed_bad: print('  ' + s)
     if not QUIET:

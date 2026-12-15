@@ -93,6 +93,9 @@ def restricted_forms(root, src, product):
             out.append(('R10201 syntax_unexpected', n.start, f'{shown} is not a form of {product}; it exists in {", ".join(GRANTS[f])} only (grammar, Restrictions by product).'))
     return out
 
+RKM_OR_R = re.compile(r'[0-9]+(?:\.[0-9]+)?(?:R(?![A-Za-z0-9_])|[RkKMG][0-9])')   # `220R`, `4k7`, `2R2`
+NORETURN_SET = re.compile(r'(?<=[A-Za-z0-9_>\])])[ \t]*![ \t]*(?:noreturn(?![A-Za-z0-9_])|\([ \t]*noreturn[ \t]*\))')
+
 def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code_heads=frozenset(), record_heads=frozenset(), bind_heads=frozenset(), declare_heads=frozenset(), product=None):
     found = restricted_forms(root, src, product) if product else []
     parent = {}
@@ -234,6 +237,7 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
                   for s in (SYM.findall(m.group(1)[1:-1]) if m.group(1).startswith('[') else [m.group(1)])]   # a string's format spec (GRM16-03)
         for pos, tok, s in cands:
                 if unit_known(s, units): continue
+                if product == 'quartzite' and RKM_OR_R.match(src, pos): continue   # Q20308 / Q20315 take the token at stage 2 (N14-Q182)
                 if BARE_PREFIX.match(s.split('^')[0]):
                     found.append(('R10103 unit_bare_si_prefix', pos, f'`{tok}` has an SI prefix and no unit. Write the unit (`4.7kohm`, `100kHz`).'))
                 else:
@@ -245,6 +249,11 @@ def check(root, src, heads, rows_heads, stmt_heads=frozenset(), units=None, code
                     elif lowpre: hint = f' Did you mean `{b_[0].lower() + lowpre[0]}`?'
                     else: hint = f' Did you mean `{s[0] + near[0] if near and near[0].lower() == s[1:].lower() else near[0]}`?' if near else ' Write a unit of the table (lithos 4.3) or a bracketed compound.'
                     found.append(('R25313 unit_unknown', pos, f'`{s}` is not a unit symbol.' + hint))
+    # `Q10339 spelling_bang_noreturn` (N14-Q182): a check on the parsed tree; the error set is the single name `noreturn`
+    if product == 'quartzite':
+        plain = re.sub(r'//[^\n]*|"(?:[^"\\\n]|\\.)*"', lambda m_: ' ' * len(m_.group(0)), src)
+        for mn in NORETURN_SET.finditer(plain):
+            found.append(('Q10339 spelling_bang_noreturn', mn.start() + mn.group(0).index('!'), 'the error set is `noreturn` alone. Write `-> noreturn`.'))
     # 6. spread (L6): at most one `..x` per list, written first
     for lst in [n for n in root.walk() if n.name in ('call_args', 'brace', 'list', 'params')]:
         items = [k for k in lst.kids if k.name in ('parg', 'narg', 'entry', 'elem', 'param', 'arg')]
