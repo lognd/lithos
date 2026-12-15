@@ -50,7 +50,7 @@ fn workspace(tag: &str) -> PathBuf {
     let ws = std::env::temp_dir().join(format!("qz_pwm_{}_{tag}", std::process::id()));
     clean(&ws);
     copy_dir(&repo_root().join("examples/bldc_esc"), &ws);
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    clean(&ws.join(".lithos"));
     // The prelude holds functions, which are not built.
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
     let texts: Vec<(String, String)> = std::fs::read_dir(ws.join("pkgs"))
