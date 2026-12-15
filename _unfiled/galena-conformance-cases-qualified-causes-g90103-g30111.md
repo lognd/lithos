@@ -2,12 +2,12 @@
 id = "01M9X62Q29NXMY641FCF8NM0X9"
 title = "galena: conformance cases (qualified causes, G90103/G30111 completion), audit decision rows, design model"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T15:45:30Z"
-updated = "2026-12-15T15:45:34Z"
+updated = "2026-12-15T15:45:36Z"
 labels = ["creates:design/galena_requirements.grmb"]
 scope = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**"]
 
