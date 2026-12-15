@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:43:53Z"
-updated = "2026-12-15T21:05:20Z"
+updated = "2026-12-15T21:05:21Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "given a shared item wider than atomic_width, when the mid lowers a program, then it is refused at its line citing the masked-region decision"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a Latest parameter bound to a shared of another type, when the front resolves the run, then R25301 kind_mismatch"
