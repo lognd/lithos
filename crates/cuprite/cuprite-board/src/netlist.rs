@@ -3,7 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use cuprite_front::{
-    Board, Facet, Failure, Member, Part, Pos, Source, Unused, read_board, read_facets,
+    Board, Facet, Failure, Inst, Member, Part, Port, Pos, Source, Strap, Unused, read_board,
+    read_facets,
 };
 use regolith_carry::{
     Carry, Envelope, Header, NumericEnv, PROFILE_V1, ProducerId, Section, SectionName, Value,
@@ -80,6 +81,8 @@ fn resolve<'a>(
 struct Pins<'a> {
     parts: BTreeMap<String, Resolved<'a>>,
     placed: BTreeSet<(String, String)>,
+    /// Port name: the connector it binds and the position of each role.
+    ports: BTreeMap<String, (String, BTreeMap<String, String>)>,
 }
 
 impl<'a> Pins<'a> {
@@ -88,36 +91,48 @@ impl<'a> Pins<'a> {
         Ok(part.facet)
     }
 
+    /// The part pin `m` names: a port member `<port>.<role>` is its connector's position.
+    fn physical(&self, m: &Member) -> Result<(String, String), Failure> {
+        match self.ports.get(&m.part) {
+            None => Ok((m.part.clone(), m.pin.clone())),
+            Some((connector, roles)) => roles
+                .get(&m.pin)
+                .map(|position| (connector.clone(), position.clone()))
+                .ok_or_else(|| unresolved(&format!("{}.{}", m.part, m.pin), &m.at)),
+        }
+    }
+
     /// `m` names a pin of a part, its function is one the pin has, and no other member list
     /// holds the pin.
-    fn place(&mut self, m: &Member) -> Result<(), Failure> {
-        let pin = format!("{}.{}", m.part, m.pin);
-        let facet = self.facet(&m.part, &m.at)?;
-        if !facet.pins.contains(&m.pin) {
+    fn place(&mut self, m: &Member) -> Result<String, Failure> {
+        let (part, name) = self.physical(m)?;
+        let pin = format!("{part}.{name}");
+        let facet = self.facet(&part, &m.at)?;
+        if !facet.pins.contains(&name) {
             return Err(unresolved(&pin, &m.at));
         }
         if let Some(f) = &m.function {
             // `gpio.out` and `gpio.in` are every signal pin's; a peripheral signal is an
             // `af` row.
-            let row = facet.af.get(&m.pin).is_some_and(|r| r.contains(f));
+            let row = facet.af.get(&name).is_some_and(|r| r.contains(f));
             if !row && f != "gpio.out" && f != "gpio.in" {
-                let args = [("pin", pin.as_str()), ("function", f), ("part", &m.part)];
+                let args = [("pin", pin.as_str()), ("function", f), ("part", &part)];
                 return Err(Failure::user("C52201", &m.at, &args));
             }
         }
-        if !self.placed.insert((m.part.clone(), m.pin.clone())) {
+        if !self.placed.insert((part, name)) {
             let what = format!("pin {pin} in two member lists");
             return Err(Failure::not_built(what, &m.at));
         }
-        Ok(())
+        Ok(pin)
     }
 
     fn members(&mut self, list: &[Member]) -> Result<Value, Failure> {
         let mut out = Vec::new();
         for m in list {
-            self.place(m)?;
+            let pin = self.place(m)?;
             let mut v = BTreeMap::new();
-            v.insert("pin".to_owned(), leaf(&format!("{}.{}", m.part, m.pin)));
+            v.insert("pin".to_owned(), leaf(&pin));
             if let Some(f) = &m.function {
                 v.insert("as".to_owned(), leaf(f));
             }
@@ -157,8 +172,7 @@ fn wiring(board: &Board, pins: &mut Pins<'_>) -> Result<[Value; 3], Failure> {
     }
     let mut rails = BTreeMap::new();
     for r in &board.rails {
-        pins.place(&r.from)?;
-        let from = leaf(&format!("{}.{}", r.from.part, r.from.pin));
+        let from = leaf(&pins.place(&r.from)?);
         let v = map([("from", from), ("members", pins.members(&r.members)?)]);
         unique(&mut rails, &r.name, v, &r.at)?;
     }
@@ -185,8 +199,7 @@ fn tied_off(board: &Board, pins: &mut Pins<'_>) -> Result<(Value, Vec<String>), 
             }
             Unused::Nc(list) => {
                 for m in list {
-                    pins.place(m)?;
-                    nc.push(format!("{}.{}", m.part, m.pin));
+                    nc.push(pins.place(m)?);
                 }
             }
         }
@@ -242,6 +255,197 @@ fn power_modes(board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
     Ok(Value::Map(modes))
 }
 
+fn text_map(entries: &[(String, String)]) -> Value {
+    Value::Map(entries.iter().map(|(k, v)| (k.clone(), leaf(v))).collect())
+}
+
+fn list(items: &[String]) -> Value {
+    Value::List(items.iter().map(|x| leaf(x)).collect())
+}
+
+/// The arguments of the mode heads that have them.
+fn mode_args(board: &Board) -> BTreeMap<String, Value> {
+    board
+        .modes
+        .iter()
+        .filter(|m| !m.args.is_empty())
+        .map(|m| (m.name.clone(), text_map(&m.args)))
+        .collect()
+}
+
+/// Bind each port to its connector, placing the connector a port writes by facet.
+fn bind_ports<'a>(
+    board: &Board,
+    facets: &'a BTreeMap<&str, Vec<Facet>>,
+    declared: &mut BTreeSet<String>,
+    pins: &mut Pins<'a>,
+) -> Result<(), Failure> {
+    for p in &board.ports {
+        if !declared.insert(p.name.clone()) {
+            let what = format!("`{}` declared twice", p.name);
+            return Err(Failure::not_built(what, &p.at));
+        }
+        let connector = match p.on.as_slice() {
+            [name] if pins.parts.contains_key(name) => name.clone(),
+            path => {
+                let part = Part {
+                    name: p.name.clone(),
+                    count: None,
+                    facet: path.to_vec(),
+                    at: p.at.clone(),
+                };
+                let resolved = resolve(&part, board, facets)?;
+                pins.parts.insert(p.name.clone(), resolved);
+                p.name.clone()
+            }
+        };
+        if p.pins.is_empty() {
+            return Err(Failure::not_built("a port without `pins`", &p.at));
+        }
+        let facet = pins.facet(&connector, &p.at)?;
+        let mut roles = BTreeMap::new();
+        for (role, position) in &p.pins {
+            if !facet.pins.contains(position) {
+                return Err(unresolved(&format!("{connector}.{position}"), &p.at));
+            }
+            if roles.insert(role.clone(), position.clone()).is_some() {
+                let what = format!("port role `{role}` bound twice");
+                return Err(Failure::not_built(what, &p.at));
+            }
+        }
+        pins.ports.insert(p.name.clone(), (connector, roles));
+    }
+    Ok(())
+}
+
+/// The edge ports with their bands, each value as written.
+fn ports(list: &[Port], pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
+    let mut out = BTreeMap::new();
+    for p in list {
+        let (connector, roles) = &pins.ports[&p.name];
+        let mut fields = BTreeMap::new();
+        for f in &p.fields {
+            let mut v = BTreeMap::from([("value".to_owned(), leaf(&f.value))]);
+            if let Some(s) = &f.source {
+                v.insert("source".to_owned(), leaf(s));
+            }
+            unique(&mut fields, &f.key, Value::Map(v), &f.at)?;
+        }
+        let roles = roles.iter().map(|(k, v)| (k.clone(), leaf(v))).collect();
+        let v = map([
+            ("connector", leaf(connector)),
+            ("fields", Value::Map(fields)),
+            ("pins", Value::Map(roles)),
+            ("proto", leaf(&p.proto)),
+        ]);
+        out.insert(p.name.clone(), v);
+    }
+    Ok(out)
+}
+
+/// The parameters a std pattern takes: the name and whether it must be written.
+fn parameters(pattern: &str) -> &'static [(&'static str, bool)] {
+    match pattern {
+        "chopper" => &[("r", true), ("high", true), ("low", true), ("driver", true)],
+        _ => &[
+            ("driver", true),
+            ("high", true),
+            ("low", true),
+            ("recovery", false),
+        ],
+    }
+}
+
+fn argument<'a>(inst: &'a Inst, name: &str) -> &'a [String] {
+    inst.args
+        .iter()
+        .find(|(k, _)| k == name)
+        .map_or(&[], |(_, v)| v)
+}
+
+/// Every part parameter of a std pattern names placed parts.
+fn check_inst(inst: &Inst, pins: &Pins<'_>) -> Result<(), Failure> {
+    let known = parameters(&inst.pattern);
+    if let Some((k, _)) = inst
+        .args
+        .iter()
+        .find(|(k, _)| known.iter().all(|p| p.0 != k))
+    {
+        let what = format!("parameter `{k}` of `std.{}`", inst.pattern);
+        return Err(Failure::not_built(what, &inst.at));
+    }
+    let module = format!("std.{}", inst.pattern);
+    for (name, required) in known {
+        let words = argument(inst, name);
+        let placed = *name == "recovery" || words.iter().all(|w| pins.parts.contains_key(w));
+        if (*required && words.is_empty()) || !placed {
+            let args = [
+                ("inst", inst.name.as_str()),
+                ("module", &module),
+                ("param", name),
+            ];
+            return Err(Failure::user("C53108", &inst.at, &args));
+        }
+    }
+    if argument(inst, "high").len() != argument(inst, "low").len() {
+        let what = "`high` and `low` lists of different lengths";
+        return Err(Failure::not_built(what, &inst.at));
+    }
+    Ok(())
+}
+
+/// The derived net roles of the choppers (cuprite 7.3): the nets on the two FET gates.
+fn roles(board: &Board, pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
+    let mut out = BTreeMap::new();
+    for inst in &board.insts {
+        check_inst(inst, pins)?;
+        if inst.pattern != "chopper" {
+            continue;
+        }
+        for (role, param) in [("brake_sink", "low"), ("brake_bypass", "high")] {
+            let fet = &argument(inst, param)[0];
+            let Some(gate) = pins.facet(fet, &inst.at)?.pin_roles.get("gate") else {
+                let what = format!("a chopper FET `{fet}` whose facet names no `gate` pin role");
+                return Err(Failure::not_built(what, &inst.at));
+            };
+            let net = board.nets.iter().find(|n| {
+                n.members.iter().any(|m| {
+                    pins.physical(m)
+                        .is_ok_and(|(part, pin)| part == *fet && pin == *gate)
+                })
+            });
+            if let Some(n) = net {
+                out.insert(format!("{}.{role}", inst.name), leaf(&n.name));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// `identity` of the carry: `none`, or the strap pins and their levels.
+fn identity(strap: Option<&Strap>, board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
+    let Some(s) = strap else {
+        return Ok(leaf("none"));
+    };
+    for operand in &s.operands {
+        let found = match operand.split_once('.') {
+            Some((part, pin)) => pins
+                .facet(part, &s.at)
+                .is_ok_and(|f| f.pins.iter().any(|p| p == pin)),
+            None => board.nets.iter().any(|n| n.name == *operand),
+        };
+        if !found {
+            return Err(unresolved(operand, &s.at));
+        }
+    }
+    if s.levels.len() != s.operands.len() {
+        let what = "a strap identity without one level per operand";
+        return Err(Failure::not_built(what, &s.at));
+    }
+    let v = map([("levels", list(&s.levels)), ("pins", list(&s.operands))]);
+    Ok(map([("strap", v)]))
+}
+
 /// The `---values` fields of the board.
 fn values(board: &Board, pins: &mut Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
     let [nets, rails, refs] = wiring(board, pins)?;
@@ -278,7 +482,7 @@ fn values(board: &Board, pins: &mut Pins<'_>) -> Result<BTreeMap<String, Value>,
     let mut out: BTreeMap<String, Value> = [
         ("boot", boot(board, pins)?),
         ("h_phys", hash_value(h_phys.print().as_bytes())),
-        ("identity", leaf("none")),
+        ("identity", identity(board.identity.as_ref(), board, pins)?),
         ("nets", nets),
         ("parts", Value::Map(parts)),
         ("power_modes", power_modes(board, pins)?),
@@ -288,6 +492,15 @@ fn values(board: &Board, pins: &mut Pins<'_>) -> Result<BTreeMap<String, Value>,
     ]
     .map(|(k, v)| (k.to_owned(), v))
     .into();
+    for (key, value) in [
+        ("mode_args", mode_args(board)),
+        ("ports", ports(&board.ports, pins)?),
+        ("roles", roles(board, pins)?),
+    ] {
+        if !value.is_empty() {
+            out.insert(key.to_owned(), Value::Map(value));
+        }
+    }
     if !nc.is_empty() {
         let list = Value::List(nc.iter().map(|p| leaf(p)).collect());
         out.insert("nc".to_owned(), list);
@@ -361,11 +574,12 @@ pub fn compile_board(
     let mut pins = Pins {
         parts: BTreeMap::new(),
         placed: BTreeSet::new(),
+        ports: BTreeMap::new(),
     };
     let mut declared = BTreeSet::new();
     for part in &board.parts {
         let resolved = resolve(part, &board, &facets)?;
-        if !declared.insert(part.name.as_str()) {
+        if !declared.insert(part.name.clone()) {
             let what = format!("part `{}` declared twice", part.name);
             return Err(Failure::not_built(what, &part.at));
         }
@@ -376,6 +590,13 @@ pub fn compile_board(
             Some(n) => pins
                 .parts
                 .extend((0..n).map(|i| (format!("{}[{i}]", part.name), resolved.clone()))),
+        }
+    }
+    bind_ports(&board, &facets, &mut declared, &mut pins)?;
+    for inst in &board.insts {
+        if !declared.insert(inst.name.clone()) {
+            let what = format!("`{}` declared twice", inst.name);
+            return Err(Failure::not_built(what, &inst.at));
         }
     }
     let values = values(&board, &mut pins)?;

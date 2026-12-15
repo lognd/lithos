@@ -38,7 +38,8 @@ impl From<Failure> for Stop {
                 col,
             } => Stop::NotBuilt(format!(
                 "{path}:{line}:{col}: cup: not built: {what}; the netlist is formed from facet \
-                 parts, nets, rails, a ground reference, unused, boot and power_mode"
+                 parts, connectors, ports, std bridge instances, nets, rails, a ground \
+                 reference, unused, boot, identity and power_mode"
             )),
         }
     }

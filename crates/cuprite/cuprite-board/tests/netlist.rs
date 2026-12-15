@@ -16,6 +16,10 @@ fn packages() -> Vec<(&'static str, &'static str)> {
             include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.st/facets.cupp"),
         ),
         (
+            "lib.example",
+            include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp"),
+        ),
+        (
             "lib.fx",
             include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp"),
         ),
@@ -215,5 +219,84 @@ fn a_name_is_declared_once_indexed_or_not() {
     match compile(&text) {
         Err(Failure::NotBuilt { what, .. }) => assert!(what.contains("declared twice"), "{what}"),
         other => panic!("{other:?}"),
+    }
+}
+
+/// [`BOARD`] with a connector, a port, a brake chopper, a strap identity and a power mode
+/// with arguments.
+fn esc_shaped() -> String {
+    BOARD
+        .replace(
+            "board sensor_board rev b {",
+            "use lib.fx.vin_hdr as hdr;\nuse lib.example.fet_40v_2m5 as fet;\n\
+             board sensor_board rev b {\n\
+             part q[2]: fet;\n\
+             part r_b: res;\n\
+             part drv: vsrc;\n\
+             connector j1: hdr { side: .bottom }\n\
+             connector j2: hdr { side: .bottom }\n\
+             port vin: Power.dc.in on j2 {\n\
+                 v_oc: 18Vdc..=30Vdc source \"spec 4.1\",\n\
+                 surge: { level: 33Vdc, duration: 1ms } source \"bench\",\n\
+                 pins { vin: 1, gnd: 2 },\n\
+             }\n\
+             inst brake = std.chopper(r: r_b, high: q[0], low: q[1], driver: drv) source \"x\";\n\
+             rail vr from vin.vin { r_b.p1 }\n\
+             net g_h: push_pull { q[0].g, j1.1 }\n\
+             net g_l: push_pull { q[1].g }\n\
+             net id0: strap { u2.pc13, j1.2 }\n\
+             identity: strap(u2.pc13, levels: [low]);\n\
+             power_mode drive(f_pwm: 20kHz, align: .center) brake { u2: run(sysclk: 170MHz) }",
+        )
+        .replace("u2.vss,", "u2.vss, vin.gnd,")
+}
+
+#[test]
+fn a_port_member_is_the_connector_position_it_binds() {
+    let v = values(&print(&compile(&esc_shaped()).expect("compiles").carry));
+    assert!(field(&v, &["rails", "vr", "from"]).contains("j2.1"));
+    assert!(field(&v, &["refs", "gnd", "members"]).contains("j2.2"));
+    assert_eq!(field(&v, &["parts", "j1", "class"]), "connector");
+    assert_eq!(field(&v, &["ports", "vin", "connector"]), "j2");
+    assert_eq!(field(&v, &["ports", "vin", "proto"]), "Power.dc.in");
+    let v_oc = field(&v, &["ports", "vin", "fields", "v_oc"]);
+    assert!(
+        v_oc.contains("18Vdc..=30Vdc") && v_oc.contains("spec 4.1"),
+        "{v_oc}"
+    );
+    assert!(field(&v, &["ports", "vin", "fields", "surge"]).contains("duration: 1ms"));
+}
+
+#[test]
+fn a_chopper_derives_its_gate_net_roles() {
+    let v = values(&print(&compile(&esc_shaped()).expect("compiles").carry));
+    assert_eq!(field(&v, &["roles", "brake.brake_sink"]), "g_l");
+    assert_eq!(field(&v, &["roles", "brake.brake_bypass"]), "g_h");
+}
+
+#[test]
+fn a_strap_identity_and_mode_arguments_are_carried() {
+    let v = values(&print(&compile(&esc_shaped()).expect("compiles").carry));
+    let identity = field(&v, &["identity", "strap"]);
+    assert!(
+        identity.contains("u2.pc13") && identity.contains("low"),
+        "{identity}"
+    );
+    assert_eq!(field(&v, &["mode_args", "drive", "f_pwm"]), "20kHz");
+    assert_eq!(field(&v, &["mode_args", "drive", "align"]), "center");
+    assert!(field(&v, &["power_modes", "brake"]).contains("170MHz"));
+}
+
+#[test]
+fn a_wrong_port_instance_or_identity_is_refused() {
+    for (from, to, code) in [
+        ("from vin.vin", "from vin.nope", "R20201"),
+        ("gnd: 2 },", "gnd: 7 },", "R20201"),
+        ("Power.dc.in on j2", "Power.dc.in on j9", "R20201"),
+        ("driver: drv)", "driver: nothing)", "C53108"),
+        ("low: q[1], ", "", "C53108"),
+        ("strap(u2.pc13,", "strap(u2.pz9,", "R20201"),
+    ] {
+        assert_eq!(codes(&esc_shaped().replace(from, to)), [code], "{to}");
     }
 }

@@ -76,7 +76,10 @@ unused: { u2: analog }
 | `nets.<net>` | `type`; `members` in the order the board writes them, each `pin: <part>.<pin>` and, for a pin with a function, `as: <block>.<signal>` and `active: high \| low` (`active_low` on the member, else `high`); `safe: { off: low \| high }` where the net has the clause, written or derived (7.3). `board.<net>` in a program is the member whose part is the program's MCU |
 | `unused.<part>` | `analog`, `pull_down` or `drive_low`: the board's `unused <part>: <mode>;` line. The pins an `unused { .. }: nc;` line lists are `nc: [<part>.<pin>, ..]` |
 | `boot.<part>` | the `boot` record: `mode` (the selected boot source as a word), `debug`, `reset` |
-| `identity` | `none`, or the value source of 7.3a as one leaf (its spelling as a call leaf is not fixed here: no board of the first slices has one) |
+| `identity` | `none`, or `{ strap: { levels: [low, ..], pins: [<net or pin>, ..] } }`, one level per operand in order (decision N14-L441) |
+| `mode_args.<mode>.<name>` | the arguments of a mode head (`drive(f_pwm: 20kHz, align: .center)`), an enum value without its dot; present only when a head has arguments (N14-L441) |
+| `ports.<port>` | `proto`, `connector`, `pins.<role>` (the connector position) and `fields.<key>` = `{ value, source }`, each as written with layout collapsed. Members and `from` entries carry the connector position, never `<port>.<role>` (N14-L441) |
+| `roles.<instance>.<role>` | the net on the role, e.g. `roles.brake_a.brake_sink: g_brl` (7.3); present only when the board derives one (N14-L441) |
 | `power_modes.<mode>.<part>` | `state` (the facet power state) and each argument of the mode line as a field (`sysclk: 170MHz`) |
 | `h_phys` | the hash of Locking, below |
 
