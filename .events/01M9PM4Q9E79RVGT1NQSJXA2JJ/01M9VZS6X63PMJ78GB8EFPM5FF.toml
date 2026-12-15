@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T04:36:12Z"
+digest = "b2225bb2208fc227615d5aa94847ddb37a06982f4c8db8c0ef2ac3cb4178f12c"
+exit_code = 0
+head = "2e6f39d0a2c214734c0823a474d450bc985f996f"
+inline = """
+...\r
+----------------------------------------------------------------------\r
+Ran 3 tests in 0.000s\r
+\r
+OK\r
+"""
+passed = true
+provider = "command"
+ref = "python -I -B -m unittest discover -s tools/tests -p test_slice_prep.py"
+size = 106
+status = "measured"
+at = "2026-12-15T04:36:12Z"
+actor = "logandapp"
+rev = 1
