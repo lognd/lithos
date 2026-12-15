@@ -20,7 +20,9 @@ check: 0 error, 0 report; exit 0
 (the `boot mcu` line of the board) and its facts, and stops with exit 3:
 
 ```
-qz: firmware/esc.qz:12:12: not built: `board.tim1.take(..)`: a peripheral take is not built (quartzite 5.1a)
+check: 0 error, 0 report; exit 3
+qz: not built: firmware/esc.qz:12:12: `take` is not built by this toolchain: `board.tim1.take(..)`: a peripheral take is not built (quartzite 5.1a)
+  = note: a limit of this toolchain build; the workspace may be valid as written
 ```
 
 ```
