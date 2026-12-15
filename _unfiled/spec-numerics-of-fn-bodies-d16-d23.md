@@ -7,6 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T16:19:36Z"
-updated = "2026-12-15T16:19:36Z"
-scope = ["docs/spec", "conformance", "crates/lithos/lithos-conformance", "changelog.d"]
+updated = "2026-12-15T16:19:44Z"
+labels = ["creates:conformance/lithos/**", "creates:conformance/quartzite/**"]
+scope = ["docs/spec", "crates/lithos/lithos-conformance", "changelog.d", "conformance/lithos/**", "conformance/quartzite/**"]
 +++
