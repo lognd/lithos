@@ -1,0 +1,60 @@
+kind = "evidence"
+captured_at = "2026-12-15T17:02:33Z"
+digest = "8e8e95ceac6085112b8e8f7cc979af94f264ebb234d02015ae9bb35a37338308"
+exit_code = 101
+head = "0a221279387f70b42fbfedbc3549164416d68397"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+error[E0432]: unresolved imports `cuprite_front::Axis`, `cuprite_front::Gang`
+ --> crates\cuprite\cuprite-board\src\axis.rs:6:21
+  |
+6 | use cuprite_front::{Axis, Board, Failure, Gang};
+  |                     ^^^^                  ^^^^ no `Gang` in the root
+  |                     |
+  |                     no `Axis` in the root
+
+error[E0609]: no field `states` on type `Rc<Facet>`
+  --> crates\cuprite\cuprite-board\src\axis.rs:17:34
+   |
+17 |     pins.parts.get(owner)?.facet.states.get(state).cloned()
+   |                                  ^^^^^^ unknown field
+   |
+   = note: available fields are: `name`, `class`, `package`, `footprint`, `pins` ... and 8 others
+
+error[E0609]: no field `axes` on type `&Board`
+  --> crates\cuprite\cuprite-board\src\axis.rs:66:24
+   |
+66 |     for axis in &board.axes {
+   |                        ^^^^ unknown field
+   |
+   = note: available fields are: `name`, `rev`, `uses`, `ports`, `insts` ... and 15 others
+
+error[E0560]: struct `Facet` has no field named `states`
+   --> crates\cuprite\cuprite-board\src\generic.rs:123:9
+    |
+123 |         states: if class == "switch" {
+    |         ^^^^^^ `Facet` does not have this field
+    |
+    = note: available fields are: `package`, `footprint`, `genders`, `af`, `power_states` ... and 5 others
+
+error[E0609]: no field `one_shot_rows` on type `&Board`
+  --> crates\cuprite\cuprite-board\src\one_shot.rs:61:19
+   |
+61 |         if !board.one_shot_rows.contains(&inst.name) {
+   |                   ^^^^^^^^^^^^^ unknown field
+   |
+   = note: available fields are: `name`, `rev`, `uses`, `ports`, `insts` ... and 15 others
+
+Some errors have detailed explanations: E0432, E0560, E0609.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `cuprite-board` (lib test) due to 5 previous errors
+error: command `'~\.rustup\toolchains\1.98.0-x86_64-pc-windows-gnu\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --workspace` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "--workspace"
+size = 2080
+status = "measured"
+at = "2026-12-15T17:02:33Z"
+actor = "logandapp"
+rev = 1
