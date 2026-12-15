@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "crates/cuprite/cuprite-front/src/board.rs", "crates/regolith/regolith-carry/src/value.rs", "crates/regolith/regolith-carry/tests/api.rs", "docs/spec/DECISIONS.md", "docs/spec/lithos/registry/CANON.md"]
+at = "2026-12-15T00:00:27Z"
+actor = "logandapp"
+rev = 1
