@@ -2,7 +2,8 @@
 id = "01M9PM4Q9E79RVGT1NQSJXA2JJ"
 title = "Code quality: 57 grimble code findings in tools/ and slice prep (LOG001/COH002/COH001)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
