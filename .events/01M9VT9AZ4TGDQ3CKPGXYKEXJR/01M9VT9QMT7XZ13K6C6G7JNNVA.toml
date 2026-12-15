@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T03:00:22Z"
+digest = "d887780afd17c1635c0e206a1dc2ea68fc5b2127bdd77ff28f47ba3ea01fe860"
+exit_code = 0
+head = "cf7c0ac1164f94eb93c381d918dc575350cb2921"
+inline = """
+examples/bldc_esc/README.md:24:qz: not built: firmware/esc.qz:12:12: `take` is not built by this toolchain: `board.tim1.take(..)`: a peripheral take is not built (quartzite 5.1a)
+"""
+passed = true
+provider = "command"
+ref = "git grep -n 'take. is not built by this toolchain' -- examples/bldc_esc/README.md"
+size = 179
+status = "measured"
+at = "2026-12-15T03:00:22Z"
+actor = "logandapp"
+rev = 1
