@@ -543,3 +543,21 @@ fn a_park_function_is_called_when_the_early_phase_returns_false() {
     assert_eq!(park.instrs.len(), 1, "nothing follows the park call");
     assert_eq!(otherwise.block, 1, "the park block follows b0");
 }
+
+/// Freeze of IC-OBJ `StartupSpec.park` (decision N14-L447): an `Option<Symbol>` between `early`
+/// and `init`; the field list below is the whole struct, so a new field breaks this test.
+#[test]
+fn startup_spec_park_is_an_optional_symbol_in_the_frozen_field_list() {
+    let StartupSpec {
+        arch: _,
+        space: _,
+        vectors: _,
+        early: _,
+        park,
+        init: _,
+        entry: _,
+        idle: _,
+    } = spec(Vec::new());
+    let frozen: Option<Symbol> = park;
+    assert_eq!(frozen, None);
+}

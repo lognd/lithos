@@ -250,7 +250,7 @@ pub fn import_elf(bytes: &[u8], block: &Symbol) -> Result<Vec<Obj>, Vec<Diagnost
 // quartzite-rt: startup as a unit (29.5.5)
 pub enum InitStep { Zero { region: Symbol }, Copy { region: Symbol } }
 pub enum Idle { Wait, Spin }
-pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>,
+pub struct StartupSpec { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>, pub park: Option<Symbol>,
                          pub init: Vec<InitStep>, pub entry: Symbol, pub idle: Idle }   // early: the 24.2 entry phase, called before the first init step (N14-Q241)
 pub fn startup_unit(spec: &StartupSpec) -> LirUnit;                              // plain LIR@1; passes verify_all like any unit; how the spec is read: 29.5.5
 
@@ -339,7 +339,7 @@ impl Graph {
     pub fn ledger_line(&self) -> String;                              // `runtime: tick, 1 level, monitor, supervision`
     pub fn unchecked(&self) -> &[&'static str];                       // 29.5.5, decision N14-Q252
 }
-pub struct BootPlan { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>,
+pub struct BootPlan { pub arch: Symbol, pub space: Symbol, pub vectors: Vec<Option<Symbol>>, pub early: Option<Symbol>, pub park: Option<Symbol>,
                       pub init: Vec<Init>, pub entry: Symbol, pub idle: IdleMode }   // qz maps it to IC-OBJ StartupSpec
 pub struct Lowered { pub units: Vec<LirUnit>, pub foreign: Vec<ForeignSym>, pub boot: BootPlan }   // every unit but `startup`, in unit order
 pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lowered, MidFailure>;   // stages 4 to 6
