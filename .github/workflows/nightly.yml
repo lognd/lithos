@@ -17,13 +17,15 @@ env:
 
 jobs:
   mutants:
-    name: mutants (${{ matrix.crate }})
+    name: mutants (${{ matrix.crate }} ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # Not yet measured on a hosted runner: each crate is split into four shards to stay in the bound.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         crate: [regolith-uncertain, regolith-obligation, regolith-hash, regolith-carry]
+        shard: [0, 1, 2, 3]
     env:
       CARGO_INCREMENTAL: "0"
     steps:
@@ -46,7 +48,8 @@ jobs:
         continue-on-error: true
         env:
           CRATE: ${{ matrix.crate }}
-        run: cargo mutants --package "$CRATE"
+          SHARD: ${{ matrix.shard }}
+        run: cargo mutants --package "$CRATE" --shard "$SHARD/4"
       - name: surviving mutants warning
         if: steps.mutants.outcome == 'failure'
         run: echo "::warning::mutants survived or the run failed; see the mutants.out artifact"
@@ -54,7 +57,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mutants-${{ matrix.crate }}
+          name: mutants-${{ matrix.crate }}-${{ matrix.shard }}
           path: mutants.out
           if-no-files-found: warn
           retention-days: 7

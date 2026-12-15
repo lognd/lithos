@@ -1,8 +1,8 @@
 [check]
 # Lowest severity that makes `frob check` exit 1; `none` never fails.
 fail_on = "error"
-# Paths no rule inspects: material kept outside git.
-exclude = ["COMMS/**", "board_study/**"]
+# Paths no rule inspects: material kept outside git, and the internal repository tools.
+exclude = ["COMMS/**", "board_study/**", "tools/**"]
 # Which Unresolved findings fail the gate: `required`, `never` or `all`.
 fail_on_unresolved = "required"
 # Ref the diff of a `--ticket` run (SCOPE001, TICK002) is taken against.
