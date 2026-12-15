@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T18:47:54Z"
+digest = "421464d7ca029daf546980c53813470acc4218a2de7e341f54043ec542b2b3f0"
+exit_code = 0
+head = "4ea34e99d385e707998a40ec5687b7a915b379cf"
+inline = '''
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.82s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 597238f7-d8ed-4d03-9b76-2d795d689279 with nextest profile: default
+    Starting 1 test across 151 binaries (957 tests skipped)
+        PASS [   0.023s] quartzite-front::fn_numerics clarke_park_summary_is_the_hand_verified_one
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.025s] 1 test run: 1 passed, 957 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=clarke_park_summary_is_the_hand_verified_one)'"
+size = 651
+status = "measured"
+test_count = 1
+tests_digest = "b6b20db0f907e386a6bc7e06156ae658703e9a7f9260077ce8aa41c42d90c018"
+at = "2026-12-15T18:47:54Z"
+actor = "logandapp"
+rev = 1
