@@ -37,10 +37,10 @@ Inputs per step `k`: the error `e = r - y`, the configuration `cfg`, the state `
 3. `d = kd * d_filter.step((e_d - st.e_d_prev) / ts)`; on the first step after `init` or a reset, `st.e_d_prev` is taken equal to `e_d` (no derivative kick).
 4. `u_raw = p + st.i + d`.
 5. `u = clamp(u_raw, limits.wc.lo, limits.wc.hi)`.
-6. `u_applied = limits.wc.hi` when `sat.saturated_pos`, `limits.wc.lo` when `sat.saturated_neg`, otherwise `u`.
-7. Integrator update:
-   - `clamp`: `st.i = clamp(st.i + ki * ts * e, limits.wc.lo, limits.wc.hi)`. `clamp` bounds the integrator to `limits`, not only the output: public stacks differ on which one a clamp means, so the meaning is stated here.
-   - `back_calc(kb)`: `st.i = st.i + ki * ts * e + kb * ts * (u_applied - u_raw)` ([C] K. J. Astrom and R. M. Murray, Feedback Systems, 2nd ed., Princeton University Press, chapter 11, section on integrator windup; vetting: standard control textbook, the back-calculation form is the one taught there).
+6. `di = ki * ts * e`, and for `back_calc(kb)` `di = ki * ts * e + kb * ts * (u - u_raw)`.
+7. Integrator update. `di` is taken as 0 when `sat.saturated_pos and di > 0`, or when `sat.saturated_neg and di < 0` (the hold: a port that reports a clamp stops the integrator in that direction; decision N14-L445). Then:
+   - `clamp`: `st.i = clamp(st.i + di, limits.wc.lo, limits.wc.hi)`. `clamp` bounds the integrator to `limits`, not only the output: public stacks differ on which one a clamp means, so the meaning is stated here.
+   - `back_calc(kb)`: `st.i = st.i + di` ([C] K. J. Astrom and R. M. Murray, Feedback Systems, 2nd ed., Princeton University Press, chapter 11, section on integrator windup; vetting: standard control textbook, the back-calculation form is the one taught there).
 8. `st.e_d_prev = e_d`; return `u`.
 
 `pi_aw` is `pid` with `kd = 0` and `aw: back_calc(kb)`.
@@ -64,7 +64,7 @@ State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down 
 
 v0: every type and law above, in quartzite std. Producers that compute gains (`lqr`, `lqe`, `invariant_set`) are the `feldspar-lti` pack, v0.5 (quartzite s34.0); in v0 gains are authored consts checked by the total certificates of 4.9.
 
-**Saturation face (decision N14-L342).** `SatFace` carries `applied: U`, the value the actuator took after its own limit; `u_applied` reads it, and the back-calculation term is `k_aw * (applied - u)`, so its sign is right when a stage after the controller saturates. `clamp` freezes the integrator in the saturating direction and needs no `sat` store mode on the same binding.
+**Saturation face (decision N14-L342).** `SatFace` is the two bools of the listing and carries no value (decision N14-L445, amending N14-L342): a port that clamps holds its own quantity (a duty, a current), not the controller's `U`, and the map between them is the program's. The sign under a stage that saturates after the controller is kept right by the hold of step 7, for both kinds, with no magnitude: the back-calculation term acts on the controller's own `limits` only. With neither bool set the law is the one without a face. The face a `pid` call reads is the port's state after its last write, so it is one release old where the call precedes the write (quartzite 5.1a rule 11). `clamp` needs no `sat` store mode on the same binding.
 
 ## The other law packages: `std.math`, `std.linalg`, `std.dsp` (decisions N14-L364, N14-L391)
 

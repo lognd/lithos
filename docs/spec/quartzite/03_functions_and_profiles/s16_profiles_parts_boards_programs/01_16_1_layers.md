@@ -148,11 +148,13 @@ The sequences a generated service calls have fixed names and parameter lists per
 | a vector with `pend` | the sequence the entry names | a release |
 | a GPIO port, a pin with an alternate function or a pull | `mode_af(p, bit, af)`, `pull(p, bit, dir)` | S4 pin init |
 | an ADC | `bringup(a)`, `calibrate(a)`, `start_triggered(a)`, `start_continuous(a)` | S4, at the take |
-| a timer with a `pwm:` list | `start(t, psc, arr)`, `repeat(t, rcr)`, `center(t)`, `channel<n>(t, cmp)`, `channel<n>_pair(t, cmp)`, `outputs_on(t)`, `group_commit(t, c1, c2, c3)`, `break_off(t)`; its GPIO ports `mode_af(p, bit, af)`, `mode_af_high(p, bit, af)` | S4, at the take, in the order of N14-Q289; `std.pwm3`'s `duty`; the panic prologue (5.1a rule 5) |
+| a timer with a `pwm:` list | `start(t, psc, arr)`, `repeat(t, rcr)`, `center(t)`, `channel<n>(t, cmp)`, `channel<n>_pair(t, cmp)`, `outputs_on(t)`, `duty<n>(t, cmp)`, `break_off(t)`; its GPIO ports `mode_af(p, bit, af)`, `mode_af_high(p, bit, af)` | S4, at the take, in the order of N14-Q289; every duty write (5.1a rule 11); the panic prologue (5.1a rule 5) |
 | a timer used as an encoder counter | `start_count(t, arr)` | S4, at the take |
 | a watchdog with a window | `window(w, counts)` | the end of S4, before the first kick (21.4) |
 
 A `start_periodic` sequence returns with the timer counting at the `psc` and `arr` it was passed from its first period, and with no update interrupt pending (decision N14-Q261): where the block buffers the prescaler (ST RM0440 Rev 9 32.4.7: PSC is "loaded into the active prescaler register at each update event"), the sequence raises an update event (`EGR.UG`) before it enables the counter, first selecting counter overflow as the only update request source (`CR1.URS`, 32.3.5) and then clearing the update flag, so the event raises no tick entry. A watchdog `start` whose block reports an ongoing prescaler or reload update (`SR.PVU`, `SR.RVU`, RM0440 35.4.4) awaits both before its first refresh (35.3.2 step 5), so the first timeout is the one the kick window read.
+
+A `duty<n>` sequence stores the compare value of channel `n` so that it takes effect at the block's next `update` event and not before (the holding register the take's `channel<n>` or `channel<n>_pair` sequence enabled; CANON K25), and it writes whole registers only: two contexts write channels of one timer without a lock because no store is a read-modify-write, and a `duty<n>` that writes a register field is refused as not built (decision N14-Q293). A grouped write is the `duty<n>` of each member; there is no group sequence. With `center(t)`, the `start`, `center` and `repeat` sequences of a block return with the `update` event at the centre of the window in which each channel's output is inactive, once every `repeat` carrier periods (5.1a rule 10; decision N14-Q294).
 
 A block that lacks a sequence a service needs is `Q07009 hardware_absent` at the `runtime` entry or take that demands it, naming the block and the sequence.
 
@@ -161,6 +163,7 @@ A block that lacks a sequence a service needs is `Q07009 hardware_absent` at the
 - `generators { <event>: { flag: <REGISTER>.<FIELD>, enable: <REGISTER>.<FIELD>, edge: <word> } }`: the events the block raises (`update`, `break`, `eos`), with the flag an entry tests and the field that enables it (`edge: rising | level`).
 - `dead_time { field: <REGISTER>.<FIELD>, segments: [{ codes: a..=b, ticks: <first> by <step> }, ..] }`: the dead-time grid; code `a + i` of a segment holds `first + i * step` ticks of the timer's `kernel:` clock. The 5.1a rule 1 solve reads it as `divide` is read.
 - `sample { field: <REGISTER>.<FIELD>, cycles: [..] }` (exact decimals, one per field value, in field order) and `convert { cycles: <n> }`: a sample time is `cycles` over the `kernel:` clock band, and `t_conv` is that sample time plus `convert`. `Q43018 sample_time_not_in_facet` reads `sample`. The cuprite `adc.t_sample_options` (CU-F2) stays for row H1 and must agree with it; until `cup` reads firmware facts one fixture case compares the two.
+- `results { triggered: [<REGISTER>, ..], continuous: <REGISTER>.<FIELD> }` (decision N14-Q290): where a conversion's counts are read. `triggered` lists the result registers of the group a triggered take runs, in sequence order: the channel of rank `i` of the take (the source order of its `.ch(n).sense` lines) is read from entry `i`, and the block's `eos` generator is that group's sequence end. A triggered take of more channels than the list holds follows the stream rule of 12.2. `continuous` is the register a free-running take overwrites (5.1a rule 8); a `continuous` take of more than one channel is refused as not built. A block without the entry a take needs is `Q07009 hardware_absent` at the take.
 
 Fixture values: the listing shows the form, names no vendor block and no number in it is a vendor claim.
 
@@ -175,6 +178,7 @@ block: ADC_FIXTURE;
 generators { eos: { flag: ISR.JEOS, enable: IER.JEOSIE, edge: rising } }
 sample { field: SMPR1.SMP0, cycles: [2.5, 6.5, 12.5, 24.5] }
 convert { cycles: 12.5 }
+results { triggered: [JDR1, JDR2, JDR3, JDR4], continuous: DR.RDATA }
 ```
 
 **Part records of the takes (decision N14-Q288).** Fixture values as above.
