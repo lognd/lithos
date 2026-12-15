@@ -962,6 +962,33 @@ pub struct State {
 pub enum DeclTy {
     /// `bool`, an integer or `fixed<iN, f>`.
     Scalar(Ty),
+    /// A quantity `<unit><<repr>>`, `V<fixed<i16, 11>>`: the unit as written and its
+    /// representation (lithos 4.3, quartzite 7).
+    Quantity {
+        /// The unit head, `V`, `A`, `Hz`, `s`.
+        unit: Symbol,
+        /// The number type that holds it.
+        repr: Ty,
+    },
+    /// `rot2<u16>`: an angle in turns on an unsigned integer.
+    Rot {
+        /// The integer type.
+        repr: Ty,
+    },
+    /// `int<lo..=hi>`.
+    Range {
+        /// The least value.
+        lo: i64,
+        /// The greatest value.
+        hi: i64,
+    },
+    /// `[N]<elem>`.
+    Array {
+        /// The length.
+        len: u32,
+        /// The element type.
+        elem: Box<DeclTy>,
+    },
     /// `<name>` or `<name><<args>>`.
     Named {
         /// The head.
@@ -981,6 +1008,78 @@ pub struct AggState {
     pub ty: DeclTy,
     /// The declaration.
     pub span: Span,
+}
+
+/// A top-level `const` (IC bump: additive). Its value is checked against `ty` when `ty` is a
+/// quantity or an `int<..>` range; the item is read and not built (no image holds it yet).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConstItem {
+    /// The name.
+    pub name: Symbol,
+    /// The declared type; `None` for `const <name> = <value>;`.
+    pub ty: Option<DeclTy>,
+    /// The item.
+    pub span: Span,
+}
+
+/// A top-level `shared <name>: <type> = <value>;` (IC bump: additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SharedItem {
+    /// The name.
+    pub name: Symbol,
+    /// The declared type.
+    pub ty: DeclTy,
+    /// The item.
+    pub span: Span,
+}
+
+/// A field of a `layout`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayoutField {
+    /// The name.
+    pub name: Symbol,
+    /// The type.
+    pub ty: DeclTy,
+}
+
+/// A top-level `layout <name> { <field>: <type>, .. }` (IC bump: additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayoutItem {
+    /// The name.
+    pub name: Symbol,
+    /// The fields, in source order.
+    pub fields: Vec<LayoutField>,
+    /// The item.
+    pub span: Span,
+}
+
+/// A parameter of a `fn`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FnParam {
+    /// The name.
+    pub name: Symbol,
+    /// The type.
+    pub ty: DeclTy,
+    /// `+/- auto` after the type: the tolerance is the caller's.
+    pub tol_auto: bool,
+}
+
+/// The signature of a `fn` (IC bump: additive). The body is read by no pass yet (it holds the
+/// W6 math); `body` is its span, `None` for a signature that ends in `;`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FnItem {
+    /// The name; a std function is its dotted path.
+    pub name: Symbol,
+    /// The parameters.
+    pub params: Vec<FnParam>,
+    /// The return type; `None` for none.
+    pub ret: Option<DeclTy>,
+    /// `+/- auto` after the return type.
+    pub ret_tol_auto: bool,
+    /// The item.
+    pub span: Span,
+    /// The braces of the body, when written.
+    pub body: Option<Span>,
 }
 
 /// A `let` of a task body.
@@ -1217,6 +1316,14 @@ pub struct Items {
     pub runs: Vec<Run>,
     /// `supervise root`.
     pub root: Option<Root>,
+    /// `const` items.
+    pub consts: Vec<ConstItem>,
+    /// `layout` items.
+    pub layouts: Vec<LayoutItem>,
+    /// `shared` items.
+    pub shared: Vec<SharedItem>,
+    /// `fn` items.
+    pub fns: Vec<FnItem>,
 }
 
 /// A checked program.

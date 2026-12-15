@@ -237,10 +237,9 @@ fn a_state_of_an_aggregate_type_is_zero_initialised_and_read_by_its_type() {
     let t = &items.tasks[0];
     assert_eq!(t.states.len(), 1, "the scalar state is unchanged");
     assert_eq!(t.aggregates.len(), 1);
-    let fixed = DeclTy::Scalar(num(-32768, 32767, 11));
-    let v = DeclTy::Named {
-        name: Symbol::new("V"),
-        args: vec![fixed],
+    let v = DeclTy::Quantity {
+        unit: Symbol::new("V"),
+        repr: num(-32768, 32767, 11),
     };
     assert_eq!(t.aggregates[0].name, Symbol::new("st"));
     assert_eq!(

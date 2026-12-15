@@ -309,6 +309,11 @@ fn cases() -> Vec<Case> {
             program(&blinky_with("every 500ms", "every 500Hz")),
         ),
         case(
+            "a bare unit as a type",
+            "R20102",
+            program(&format!("{}\nconst f: Hz = 20kHz;\n", blinky())),
+        ),
+        case(
             "a widening store without a mode",
             "R25001",
             program(&blinky_with(

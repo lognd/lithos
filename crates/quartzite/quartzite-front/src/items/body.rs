@@ -14,7 +14,7 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, DeclTy, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty,
+    AggState, BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -119,7 +119,7 @@ fn index(i: usize) -> R<u32> {
 }
 
 /// `bool`, an integer or `fixed<iN, f>` from its text, spaces dropped.
-fn ty_of_text(text: &str) -> Option<Ty> {
+pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
     let int = |s: &str| -> Option<(i64, i64)> {
         Some(match s {
@@ -148,48 +148,6 @@ fn ty_of_text(text: &str) -> Option<Ty> {
     Some(Ty::Num(Num { lo, hi, frac }))
 }
 
-/// A declared type from its text: a scalar, or `<name>` or `<name><<args>>` over declared types.
-fn decl_ty_of_text(text: &str) -> Option<DeclTy> {
-    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    if let Some(ty) = ty_of_text(&t) {
-        return Some(DeclTy::Scalar(ty));
-    }
-    let (name, rest) = match t.split_once('<') {
-        Some((n, r)) => (n, Some(r.strip_suffix('>')?)),
-        None => (t.as_str(), None),
-    };
-    let mut chars = name.chars();
-    if !chars.next().is_some_and(|c| c.is_ascii_alphabetic())
-        || !chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
-    {
-        return None;
-    }
-    let mut args = Vec::new();
-    if let Some(rest) = rest {
-        // split at the commas outside any `<..>`
-        let (mut depth, mut from) = (0_i32, 0);
-        for (i, c) in rest.char_indices() {
-            match c {
-                '<' => depth += 1,
-                '>' => depth -= 1,
-                ',' if depth == 0 => {
-                    args.push(decl_ty_of_text(&rest[from..i])?);
-                    from = i + 1;
-                }
-                _ => {}
-            }
-        }
-        if depth != 0 {
-            return None;
-        }
-        args.push(decl_ty_of_text(&rest[from..])?);
-    }
-    Some(DeclTy::Named {
-        name: Symbol::new(name),
-        args,
-    })
-}
-
 /// The type written in `ts`, or a refusal naming it.
 fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
@@ -212,36 +170,6 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     })
 }
 
-/// Whether every name of `t` is one this toolchain declares: `PidState<..>` (std.control, 4.12)
-/// over a quantity `V<..>`; the other std and user types are not built.
-fn declared(t: &DeclTy) -> bool {
-    match t {
-        DeclTy::Scalar(_) => true,
-        DeclTy::Named { name, args } => {
-            let known = matches!((name.as_str(), args.len()), ("PidState" | "V", 1));
-            known && args.iter().all(declared)
-        }
-    }
-}
-
-/// The declared type written in `ts`: a scalar or a named type with arguments.
-fn decl_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<DeclTy> {
-    let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
-        return Err(Unsup::item("type", "a type is missing").into());
-    };
-    let text = Span::new(first.span().start, last.span().end).text(rd.src);
-    decl_ty_of_text(text).filter(declared).ok_or_else(|| {
-        Unsup::new(
-            word(first, rd.src).unwrap_or(text),
-            first.span(),
-            format!(
-                "the type `{text}`; this toolchain reads {TYPES} or a named type `<name><<..>>`"
-            ),
-        )
-        .into()
-    })
-}
-
 /// `state <name>: <type> = <literal>;`.
 pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<()> {
     let [_, n, colon, rest @ ..] = ets else {
@@ -257,7 +185,18 @@ pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span
         && is_punct(dot, rd.src, ".")
         && word(z, rd.src) == Some("zero")
     {
-        let ty = decl_ty(rd, &rest[..eq])?;
+        let ty = super::decl::read_ty(rd, &rest[..eq])?;
+        if let Some(bad) = super::decl::unresolved(&ty, &[]) {
+            return Err(Unsup::new(
+                bad.as_str(),
+                rest[0].span(),
+                format!(
+                    "the type `{}`; this toolchain declares the std types only",
+                    bad.as_str()
+                ),
+            )
+            .into());
+        }
         cx.aggregates.push(AggState {
             name: Symbol::new(name),
             ty,

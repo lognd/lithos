@@ -337,8 +337,8 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
             "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], \
              ki: 1200[V/(A*s)], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);",
         ),
-        ("const", "const f: Hz = 20kHz +/- 0.5%;"),
-        ("const", "const d: ns = 95ns..=105ns;"),
+        ("const", "const f: Hz<u16> = 20kHz +/- 0.5%;"),
+        ("const", "const d: ns<u16> = 95ns..=105ns;"),
         (
             "const",
             "const x = tim1.ch(1).pwm(max: 88%, margin: 20dB, i: 0A);",
@@ -348,7 +348,16 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
             "layout",
             "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }",
         ),
-        ("shared", "shared refs: DqRef = DqRef(id: 0A, iq: 0A);"),
+        (
+            "layout",
+            "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n\
+             shared refs: DqRef = DqRef(id: 0A, iq: 0A);",
+        ),
+        ("shared", "shared on: bool = false;"),
+        (
+            "fn",
+            "fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3 { return Duty3(a: 0, b: 0, c: 0); }",
+        ),
         ("plant", "plant drive = cuprite:esc_a.drive_a#fit=0;"),
     ] {
         let r = refused(blinky_with(&format!("{item}\n")), item);
@@ -423,4 +432,46 @@ fn a_generic_parameter_type_outside_the_forms_is_unsupported_naming_it() {
         "an unknown generic parameter type",
     );
     assert!(format!("{r:?}").contains("Window"), "{r:?}");
+}
+
+fn codes_of(got: Result<Items, FrontFailure>, what: &str) -> Vec<String> {
+    match got {
+        Err(FrontFailure::User(ds)) => ds.iter().map(|d| d.code().to_string()).collect(),
+        other => panic!("{what}: want findings, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_const_value_is_checked_against_its_quantity_or_range_type() {
+    for (item, code) in [
+        ("const v: V<fixed<i16, 10>> = 24A;", "R25301"),
+        ("const v: V<fixed<i16, 10>> = 24;", "R25201"),
+        ("const v: V<fixed<i16, 10>> = 40V;", "R25001"),
+        ("const v: V<fixed<i16, 10>> = 0.0001V;", "R25009"),
+        ("const p: int<1..=32> = 40;", "R25001"),
+        ("const v: Hz = 5Hz;", "R20102"),
+        ("const v: Mystery<u8> = 1;", "R20201"),
+    ] {
+        assert_eq!(codes_of(blinky_with(&format!("{item}\n")), item), [code]);
+    }
+    // a value that fits is read and deferred, not found
+    for item in [
+        "const v: V<fixed<i16, 10>> = 24V;",
+        "const v: V<fixed<i16, 10>> = 24000mV;",
+        "const p: int<1..=32> = 7;",
+    ] {
+        let r = refused(blinky_with(&format!("{item}\n")), item);
+        assert_eq!(r.form, "const", "{item}: {r}");
+    }
+}
+
+#[test]
+fn the_std_signatures_are_read_from_their_spec_text() {
+    let pid = quartzite_front::items::std_fn("std.control.pid").expect("pid");
+    let names: Vec<&str> = pid.params.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["e", "cfg", "st", "sat", "r"]);
+    assert!(pid.params[0].tol_auto, "e: Q +/- auto");
+    assert!(pid.ret.is_some());
+    assert!(quartzite_front::items::std_fn("pwm.sat").is_some());
+    assert!(quartzite_front::items::std_fn("std.nothing").is_none());
 }

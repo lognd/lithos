@@ -1,0 +1,376 @@
+//! Declared types and the items that carry them (quartzite 7, 8, lithos 4.3, 4.12, 14.5.4):
+//! quantity types `V<fixed<i16, 11>>`, `rot2<u16>`, `int<lo..=hi>`, arrays `[N]T` and named types,
+//! and the typed `const`, `shared`, `layout` and `fn` items. A `fn` is read to its signature; its
+//! body holds the W6 math and is not read.
+
+use regolith_diag::Symbol;
+use regolith_syntax::Span;
+
+use super::body::ty_of_text;
+use super::{R, Rd, Tt, Unsup, V, Val, scale_of, unit_of, unsupported_at, word};
+use crate::types::{DeclTy, FnItem, FnParam, LayoutField, Ty};
+
+/// The std types and their arity (lithos 4.12, 14.5.4).
+const STD_TYPES: [(&str, usize); 6] = [
+    ("SatFace", 0),
+    ("PidState", 1),
+    ("PidCfg", 2),
+    ("Dq", 1),
+    ("AlphaBeta", 1),
+    ("Duty3", 0),
+];
+
+/// The signatures of the std names a program calls (lithos 4.12, 14.5.4), as the spec writes
+/// them. `Q` and `U` are the type parameters of the std function. Types and signatures only: the
+/// bodies are not read.
+const STD_FNS: [&str; 2] = [
+    "pid(e: Q +/- auto, cfg: PidCfg<Q, U>, st: &PidState<U>, sat: SatFace, r: Q) -> U",
+    "pwm_sat() -> SatFace",
+];
+
+/// The std function of dotted path `path` (`std.control.pid`, `pwm.sat`), its signature read from
+/// the spec's text; `None` for a name this table does not hold.
+pub fn std_fn(path: &str) -> Option<FnItem> {
+    let (key, sig) = match path {
+        "std.control.pid" | "pid" => ("pid", STD_FNS[0]),
+        "pwm.sat" => ("pwm.sat", STD_FNS[1]),
+        _ => return None,
+    };
+    let f = parse_sig(sig)?;
+    Some(FnItem {
+        name: Symbol::new(key),
+        params: f.params,
+        ret: f.ret,
+        ret_tol_auto: f.ret_tol_auto,
+        span: regolith_diag::Span {
+            file: "std".to_owned(),
+            line: 0,
+            col: 0,
+            end_line: 0,
+            end_col: 0,
+        },
+        body: None,
+    })
+}
+
+/// Whether `name` is a std type with `n` arguments.
+fn std_type(name: &str, n: usize) -> bool {
+    STD_TYPES.iter().any(|(s, a)| *s == name && *a == n)
+}
+
+fn is_ident(s: &str) -> bool {
+    let mut cs = s.chars();
+    cs.next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && cs.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Split `text` at the commas outside any bracket.
+fn split_top(text: &str) -> Option<Vec<&str>> {
+    let (mut depth, mut from) = (0_i32, 0);
+    let mut out = Vec::new();
+    for (i, c) in text.char_indices() {
+        match c {
+            '<' | '(' | '[' => depth += 1,
+            '>' | ')' | ']' => depth -= 1,
+            ',' if depth == 0 => {
+                out.push(&text[from..i]);
+                from = i + 1;
+            }
+            _ => {}
+        }
+        if depth < 0 {
+            return None;
+        }
+    }
+    (depth == 0).then(|| {
+        if !text[from..].trim().is_empty() {
+            out.push(&text[from..]);
+        }
+        out
+    })
+}
+
+/// A declared type from its text.
+pub(crate) fn parse_ty(text: &str) -> Option<DeclTy> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    // a `&T` parameter is typed as its `T`: a reference is a mode of the call, not of the type
+    let t = t.strip_prefix('&').unwrap_or(&t).to_owned();
+    if let Some(ty) = ty_of_text(&t) {
+        return Some(DeclTy::Scalar(ty));
+    }
+    if let Some(rest) = t.strip_prefix('[') {
+        let (n, elem) = rest.split_once(']')?;
+        return Some(DeclTy::Array {
+            len: n.parse().ok()?,
+            elem: Box::new(parse_ty(elem)?),
+        });
+    }
+    let (name, inner) = match t.split_once('<') {
+        Some((n, r)) => (n, Some(r.strip_suffix('>')?)),
+        None => (t.as_str(), None),
+    };
+    if !is_ident(name) {
+        return None;
+    }
+    match (name, inner) {
+        ("rot2", Some(i)) => match ty_of_text(i)? {
+            n @ Ty::Num(_) => Some(DeclTy::Rot { repr: n }),
+            Ty::Bool => None,
+        },
+        ("int", Some(i)) => {
+            let (lo, hi) = i.split_once("..=")?;
+            Some(DeclTy::Range {
+                lo: lo.parse().ok()?,
+                hi: hi.parse().ok()?,
+            })
+        }
+        (unit, Some(i)) if scale_of(unit).is_some() => match ty_of_text(i)? {
+            repr @ Ty::Num(_) => Some(DeclTy::Quantity {
+                unit: Symbol::new(unit),
+                repr,
+            }),
+            Ty::Bool => None,
+        },
+        (_, None) if scale_of(name).is_some() => None,
+        (_, inner) => {
+            let mut args = Vec::new();
+            for a in split_top(inner.unwrap_or_default())? {
+                args.push(parse_ty(a)?);
+            }
+            Some(DeclTy::Named {
+                name: Symbol::new(name),
+                args,
+            })
+        }
+    }
+}
+
+/// Whether `text` is a bare unit in a type position (`Hz`, `ns`): a kind-ambiguous type.
+fn bare_unit(text: &str) -> bool {
+    let t = text.trim();
+    is_ident(t) && scale_of(t).is_some()
+}
+
+/// The first name of `t` that is neither a std type nor in `layouts`.
+pub(crate) fn unresolved<'t>(t: &'t DeclTy, layouts: &[Symbol]) -> Option<&'t Symbol> {
+    match t {
+        DeclTy::Named { name, args } => {
+            if !(std_type(name.as_str(), args.len())
+                || args.is_empty() && layouts.iter().any(|l| l == name))
+            {
+                return Some(name);
+            }
+            args.iter().find_map(|a| unresolved(a, layouts))
+        }
+        DeclTy::Array { elem, .. } => unresolved(elem, layouts),
+        _ => None,
+    }
+}
+
+/// The declared type written in `ts`: `R20102` for a bare unit, a refusal for a form this
+/// toolchain does not read.
+pub(super) fn read_ty(rd: &mut Rd<'_>, ts: &[Tt<'_>]) -> R<DeclTy> {
+    let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
+        return Err(Unsup::item("type", "a type is missing").into());
+    };
+    let at = Span::new(first.span().start, last.span().end);
+    let text = at.text(rd.src);
+    if bare_unit(text) {
+        return Err(rd.user_note(
+            "R20102",
+            at,
+            format!("`{text}` is a unit, not a type: write `{text}<repr>` with a representation, for example `{text}<fixed<i16, 11>>`"),
+        ));
+    }
+    parse_ty(text).ok_or_else(|| {
+        Unsup::new(
+            word(first, rd.src).unwrap_or(text),
+            first.span(),
+            format!("the type `{text}`; this toolchain reads a scalar, `<unit><<repr>>`, `rot2<u16>`, `int<lo..=hi>`, `[N]T` or a named type"),
+        )
+        .into()
+    })
+}
+
+/// The decimal of a literal's number text as `mant / 10^dec`; `None` for an exponent form.
+fn decimal(num: &str) -> Option<(i128, u32)> {
+    let clean: String = num.chars().filter(|c| *c != '_').collect();
+    let (whole, frac) = clean.split_once('.').unwrap_or((&clean, ""));
+    let mant = format!("{whole}{frac}").parse().ok()?;
+    Some((mant, u32::try_from(frac.len()).ok()?))
+}
+
+/// The value `v` of a `const` or `shared` against its declared type `ty`: a quantity literal of
+/// the unit's kind, exact at the representation's scale and inside its interval, a number where a
+/// quantity is expected (`R25201`), an integer inside an `int<..>` range. Other values are not
+/// checked here.
+pub(super) fn check_value(rd: &mut Rd<'_>, ty: &DeclTy, v: &Val) -> R<()> {
+    match (ty, &v.v) {
+        (DeclTy::Quantity { unit, .. }, V::Int(_)) => Err(rd.user_note(
+            "R25201",
+            v.span,
+            format!(
+                "`{}` has no unit where a `{unit}` quantity is expected; write the unit after the number, for example `{}{unit}`",
+                v.span.text(rd.src),
+                v.span.text(rd.src)
+            ),
+        )),
+        (DeclTy::Quantity { unit, repr }, V::Qty(t)) => {
+            let lit_unit = unit_of(t);
+            let (Some((lk, lden, lmul)), Some((uk, uden, umul))) =
+                (scale_of(lit_unit), scale_of(unit.as_str()))
+            else {
+                return Ok(()); // a bracketed unit expression, an unknown unit: `units()` reported
+            };
+            if lk != uk {
+                return Err(rd.user_note(
+                    "R25301",
+                    v.span,
+                    format!("`{t}` is not a `{unit}` quantity: the dimensions differ"),
+                ));
+            }
+            let Ty::Num(n) = repr else { return Ok(()) };
+            let Some((mant, dec)) = decimal(&t[..t.len() - lit_unit.len()]) else {
+                return Ok(());
+            };
+            let num = mant
+                .checked_mul(i128::from(lmul))
+                .and_then(|x| x.checked_mul(i128::from(uden)))
+                .and_then(|x| x.checked_mul(1_i128 << n.frac));
+            let den = 10_i128
+                .checked_pow(dec)
+                .and_then(|x| x.checked_mul(i128::from(lden)))
+                .and_then(|x| x.checked_mul(i128::from(umul)));
+            let (Some(num), Some(den)) = (num, den) else {
+                return Ok(());
+            };
+            if num % den != 0 {
+                return Err(rd.user_note(
+                    "R25009",
+                    v.span,
+                    format!("`{t}` is not exact at scale 2^-{}; write `.to(<type>, .round)`", n.frac),
+                ));
+            }
+            let m = num / den;
+            if m < i128::from(n.lo) || m > i128::from(n.hi) {
+                return Err(rd.user_note(
+                    "R25001",
+                    v.span,
+                    format!("`{t}` is outside {}..={} at scale 2^-{}", n.lo, n.hi, n.frac),
+                ));
+            }
+            Ok(())
+        }
+        (DeclTy::Range { lo, hi }, V::Int(n)) => {
+            let inside = i64::try_from(*n).is_ok_and(|n| n >= *lo && n <= *hi);
+            if inside {
+                Ok(())
+            } else {
+                Err(rd.user_note(
+                    "R25001",
+                    v.span,
+                    format!("{n} is outside {lo}..={hi}"),
+                ))
+            }
+        }
+        _ => Ok(()),
+    }
+}
+
+/// `<field>: <type>` entries of a `layout` block.
+pub(super) fn layout_field(rd: &mut Rd<'_>, f: &[Tt<'_>]) -> R<LayoutField> {
+    let name = f.first().and_then(|t| word(t, rd.src));
+    let (Some(name), true) = (name, f.len() > 2) else {
+        return Err(unsupported_at(f, rd.src, "`<field>: <type>`").into());
+    };
+    Ok(LayoutField {
+        name: Symbol::new(name),
+        ty: read_ty(rd, &f[2..])?,
+    })
+}
+
+/// A parsed signature.
+struct Sig {
+    params: Vec<FnParam>,
+    ret: Option<DeclTy>,
+    ret_tol_auto: bool,
+}
+
+/// A signature `name(p: T [+/- auto], ..) [-> R [+/- auto]]` from its text.
+fn parse_sig(text: &str) -> Option<Sig> {
+    let open = text.find('(')?;
+    let mut depth = 0_i32;
+    let mut close = None;
+    for (i, c) in text.char_indices().skip(open) {
+        match c {
+            '(' | '<' | '[' => depth += 1,
+            ')' | '>' | ']' => depth -= 1,
+            _ => {}
+        }
+        if depth == 0 {
+            close = Some(i);
+            break;
+        }
+    }
+    let close = close?;
+    let mut params = Vec::new();
+    for p in split_top(&text[open + 1..close])? {
+        let (n, ty) = p.split_once(':')?;
+        let (ty, tol_auto) = split_tol(ty);
+        params.push(FnParam {
+            name: Symbol::new(n.trim()),
+            ty: parse_ty(ty)?,
+            tol_auto,
+        });
+    }
+    let rest = text[close + 1..].trim();
+    let (ret, ret_tol_auto) = match rest.strip_prefix("->") {
+        Some(r) => {
+            let (r, tol) = split_tol(r);
+            (Some(parse_ty(r)?), tol)
+        }
+        None if rest.is_empty() => (None, false),
+        None => return None,
+    };
+    Some(Sig {
+        params,
+        ret,
+        ret_tol_auto,
+    })
+}
+
+/// A type text without its `+/- auto` suffix, and whether it had one.
+fn split_tol(ty: &str) -> (&str, bool) {
+    let t = ty.trim_end();
+    match t
+        .strip_suffix("auto")
+        .map(str::trim_end)
+        .and_then(|r| r.strip_suffix("+/-"))
+    {
+        Some(r) => (r, true),
+        None => (t, false),
+    }
+}
+
+/// `fn <name>(<params>) [-> <type>] { .. }`: the signature; the body is kept as its span.
+pub(super) fn read_fn(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<FnItem> {
+    const SHAPE: &str = "`fn <name>(<param>: <type>, ..) [-> <type>] { .. }`";
+    let Some(name) = ts.get(1).and_then(|t| word(t, rd.src)) else {
+        return Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, SHAPE).into());
+    };
+    let body = ts.iter().position(|t| matches!(t, Tt::Block(_)));
+    let end = body.map_or(span.end, |b| ts[b].span().start);
+    let sig = Span::new(ts[1].span().start, end).text(rd.src);
+    let Some(f) = parse_sig(sig) else {
+        return Err(unsupported_at(&ts[1..], rd.src, SHAPE).into());
+    };
+    Ok(FnItem {
+        name: Symbol::new(name),
+        params: f.params,
+        ret: f.ret,
+        ret_tol_auto: f.ret_tol_auto,
+        span: rd.span(span),
+        body: body.map(|b| rd.span(ts[b].span())),
+    })
+}

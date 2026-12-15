@@ -156,7 +156,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), reads both `state .. = .zero` of
     // `PidState<V<fixed<i16, 11>>>`, and stops at the first statement after them, the wind of
     // the encoder count.
-    let line = 1 + read("firmware/esc.qz")
+    let line = 2 + read("firmware/esc.qz")
         .lines()
         .position(|l| l.trim_start().starts_with("state st_q"))
         .expect("a state");

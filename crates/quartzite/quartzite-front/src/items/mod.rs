@@ -14,6 +14,8 @@
 mod adc;
 mod body;
 mod count;
+mod decl;
+pub use decl::std_fn;
 mod policy;
 mod pwm;
 mod runtime;
@@ -405,6 +407,10 @@ pub(crate) struct Reading<'a> {
     /// `let` names with a user finding: a take naming one is not reported again.
     failed_lets: Vec<String>,
     tasks: Vec<crate::types::Task>,
+    consts: Vec<crate::types::ConstItem>,
+    layouts: Vec<crate::types::LayoutItem>,
+    shared: Vec<crate::types::SharedItem>,
+    fns: Vec<crate::types::FnItem>,
     /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
     failed_tasks: Vec<String>,
     /// Each with the path and text of its file.
@@ -429,6 +435,10 @@ impl<'a> Reading<'a> {
             lets: Vec::new(),
             failed_lets: Vec::new(),
             tasks: Vec::new(),
+            consts: Vec::new(),
+            layouts: Vec::new(),
+            shared: Vec::new(),
+            fns: Vec::new(),
             failed_tasks: Vec::new(),
             runs: Vec::new(),
             root: None,
@@ -496,7 +506,7 @@ impl<'a> Reading<'a> {
 
     /// One name of the program's scope; a second declaration is refused.
     fn declare(&mut self, rd: &Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
-        const DECLARING: [&str; 6] = ["let", "task", "const", "layout", "shared", "plant"];
+        const DECLARING: [&str; 7] = ["let", "task", "const", "layout", "shared", "plant", "fn"];
         if !DECLARING.contains(&head) {
             return Ok(());
         }
@@ -524,12 +534,39 @@ impl<'a> Reading<'a> {
         });
     }
 
-    /// `const`, `layout`, `shared` and `plant`: the shape is read, the item is deferred.
-    fn read_unbuilt(&mut self, rd: &mut Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
+    /// `const`, `layout`, `shared`, `fn` and `plant`: the item is read and typed, and deferred (no
+    /// image holds it yet).
+    fn read_unbuilt(&mut self, rd: &mut Rd<'_>, head: &str, ts: &[Tt<'_>], span: Span) -> R<()> {
+        let name = ts.get(1).and_then(|t| word(t, rd.src)).map(Symbol::new);
         match head {
-            "const" => read_binding(rd, ts, false)?,
-            "shared" => read_binding(rd, ts, true)?,
-            "layout" => read_layout(rd, ts)?,
+            "const" => {
+                let ty = read_binding(rd, ts, false)?;
+                if let Some(name) = name {
+                    self.consts.push(crate::types::ConstItem {
+                        name,
+                        ty,
+                        span: rd.span(span),
+                    });
+                }
+            }
+            "shared" => {
+                let ty = read_binding(rd, ts, true)?;
+                if let (Some(name), Some(ty)) = (name, ty) {
+                    self.shared.push(crate::types::SharedItem {
+                        name,
+                        ty,
+                        span: rd.span(span),
+                    });
+                }
+            }
+            "layout" => {
+                let item = read_layout(rd, ts, span)?;
+                self.layouts.push(item);
+            }
+            "fn" => {
+                let f = decl::read_fn(rd, ts, span)?;
+                self.fns.push(f);
+            }
             _ => read_plant(rd, ts)?,
         }
         self.defer(rd, head, ts[0].span());
@@ -544,7 +581,9 @@ impl<'a> Reading<'a> {
         };
         self.declare(rd, head, &ts)?;
         match head {
-            "const" | "layout" | "shared" | "plant" => self.read_unbuilt(rd, head, &ts),
+            "const" | "layout" | "shared" | "plant" | "fn" => {
+                self.read_unbuilt(rd, head, &ts, n.span)
+            }
             "use" => Ok(()), // read from the AST `use` header by `check`
             "policy" => {
                 let p = policy::read(rd, &ts, n.span).inspect_err(|e| {
@@ -644,11 +683,50 @@ impl<'a> Reading<'a> {
         }
     }
 
+    /// `R20201 name_unresolved` for a type name of an item that is no std type and no `layout`.
+    fn resolve_type_names(&self, rd: &mut Rd<'_>) {
+        let layouts: Vec<Symbol> = self.layouts.iter().map(|l| l.name.clone()).collect();
+        let mut at = |ty: &crate::types::DeclTy, span: &regolith_diag::Span| {
+            if let Some(n) = decl::unresolved(ty, &layouts) {
+                rd.diag_at(
+                    "R20201",
+                    span.clone(),
+                    format!(
+                        "the type `{}` is neither a std type nor a `layout` of the program",
+                        n.as_str()
+                    ),
+                );
+            }
+        };
+        for c in &self.consts {
+            if let Some(t) = &c.ty {
+                at(t, &c.span);
+            }
+        }
+        for s in &self.shared {
+            at(&s.ty, &s.span);
+        }
+        for l in &self.layouts {
+            for f in &l.fields {
+                at(&f.ty, &l.span);
+            }
+        }
+        for f in &self.fns {
+            for p in &f.params {
+                at(&p.ty, &f.span);
+            }
+            if let Some(r) = &f.ret {
+                at(r, &f.span);
+            }
+        }
+    }
+
     /// The items, cross-references resolved (`run` and `leaf` to tasks, deadlines by policy).
     ///
     /// # Errors
     /// The user findings of every file, or a defect.
     pub(crate) fn finish(mut self, rd: &mut Rd<'a>) -> Result<Items, FrontFailure> {
+        self.resolve_type_names(rd);
         let policy = self.policy.unwrap_or_else(|| Policy {
             entries: Vec::new(),
             waivers: 0,
@@ -705,6 +783,10 @@ impl<'a> Reading<'a> {
             tasks: self.tasks,
             runs,
             root,
+            consts: self.consts,
+            layouts: self.layouts,
+            shared: self.shared,
+            fns: self.fns,
         })
     }
 }
@@ -718,37 +800,50 @@ fn after_eq<'t, 'n>(ts: &'t [Tt<'n>], src: &str) -> Option<(usize, &'t [Tt<'n>])
     Some((at, &ts[at + 1..]))
 }
 
-/// `const <name> [: <type>] = <value>;` and, `typed`, `shared <name>: <type> = <value>;`.
-fn read_binding(rd: &mut Rd<'_>, ts: &[Tt<'_>], typed: bool) -> R<()> {
+/// `const <name> [: <type>] = <value>;` and, `typed`, `shared <name>: <type> = <value>;`: the
+/// declared type, its value checked against it.
+fn read_binding(rd: &mut Rd<'_>, ts: &[Tt<'_>], typed: bool) -> R<Option<crate::types::DeclTy>> {
     const SHAPE: &str = "`const <name>: <type> = <value>;` or `shared <name>: <type> = <value>;`";
     let named = ts.get(1).and_then(|t| word(t, rd.src)).is_some();
     let colon = ts.get(2).is_some_and(|t| is_punct(t, rd.src, ":"));
     match after_eq(ts, rd.src) {
         Some((at, rest)) if named && ((colon && at > 3) || (!typed && at == 2)) => {
             let v = value(rest, rd.src)?;
-            rd.units(&v)
+            rd.units(&v)?;
+            if !colon {
+                return Ok(None);
+            }
+            let ty = decl::read_ty(rd, &ts[3..at])?;
+            decl::check_value(rd, &ty, &v)?;
+            Ok(Some(ty))
         }
         _ => Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, SHAPE).into()),
     }
 }
 
 /// `layout <name> { <field>: <type>, .. }`.
-fn read_layout(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
+fn read_layout(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<crate::types::LayoutItem> {
     const SHAPE: &str = "`layout <name> { <field>: <type>, .. }`";
     let [_, name, Tt::Block(block)] = ts else {
         return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, SHAPE).into());
     };
-    if word(name, rd.src).is_none() {
+    let Some(name) = word(name, rd.src) else {
         return Err(unsupported_at(&ts[1..], rd.src, SHAPE).into());
-    }
+    };
+    let mut fields = Vec::new();
     for e in block.entries() {
         let f = entry_trees(e, rd.src);
         let field = f.first().and_then(|t| word(t, rd.src)).is_some();
         if !(field && f.len() > 2 && is_punct(&f[1], rd.src, ":")) {
             return Err(unsupported_at(&f, rd.src, SHAPE).into());
         }
+        fields.push(decl::layout_field(rd, &f)?);
     }
-    Ok(())
+    Ok(crate::types::LayoutItem {
+        name: Symbol::new(name),
+        fields,
+        span: rd.span(span),
+    })
 }
 
 /// `plant <name> = <carry subject>;`, its subject as written.
