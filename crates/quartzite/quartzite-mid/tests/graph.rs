@@ -929,3 +929,23 @@ fn a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call() {
         }
     }
 }
+
+#[test]
+fn a_typed_fn_binds_its_scalar_parameters_at_their_scale() {
+    use quartzite_mid::body::FnBind;
+    let src = format!(
+        "{}\n{TWICE}\n",
+        String::from_utf8(read(BLINKY)).expect("UTF-8")
+    );
+    let (checked, _, _) = front(Some(&src));
+    let checked = checked.expect("checks");
+    let binds: Vec<FnBind> = checked.items.fns.iter().filter_map(FnBind::of).collect();
+    let [b] = binds.as_slice() else {
+        panic!("{} binds", binds.len())
+    };
+    assert_eq!((b.name.as_str(), b.sym.as_str()), ("twice", "fn.twice.run"));
+    assert_eq!(b.results, 1);
+    let params = b.params.as_ref().expect("scalar parameters");
+    assert_eq!(params.len(), 1);
+    assert_eq!(params[0].frac, 11);
+}

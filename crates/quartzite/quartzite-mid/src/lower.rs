@@ -8,7 +8,7 @@
 
 use quartzite_front::{
     Board, CacheFact, Checked, ClockPlan, FactDb, Identity, ParamTy, PeripheralFact, PolicyValue,
-    RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
+    RegionFact, RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
 };
 use quartzite_lir::{LirSpace, LirUnit, SpanPos, Symbol};
 use regolith_diag::Diagnostic;
@@ -416,6 +416,23 @@ fn pwm_binds(
     Ok(out)
 }
 
+/// The region named by `runtime { frames: }`; `missing` builds the refusal when there is none.
+fn frames_region<'a>(
+    c: &Checked,
+    facts: &'a FactDb,
+    missing: impl FnOnce() -> MidFailure,
+) -> Result<&'a RegionFact, MidFailure> {
+    let name = c
+        .items
+        .runtime
+        .as_ref()
+        .and_then(|r| r.frames.as_ref())
+        .ok_or_else(missing)?;
+    facts
+        .region(name)
+        .ok_or_else(|| internal(format!("no region `{name}`")))
+}
+
 /// The unit `rt.shared`: one item `@rt.shared.<name>` per `shared` object, in the `frames:` region
 /// (29.5.5 Runtime data; none when the program has no shared object).
 fn shared_unit(c: &Checked, facts: &FactDb) -> Result<Option<LirUnit>, MidFailure> {
@@ -424,15 +441,9 @@ fn shared_unit(c: &Checked, facts: &FactDb) -> Result<Option<LirUnit>, MidFailur
     if objects.is_empty() {
         return Ok(None);
     }
-    let frames = c
-        .items
-        .runtime
-        .as_ref()
-        .and_then(|r| r.frames.as_ref())
-        .ok_or_else(|| unsupported("a `shared` object needs `runtime { frames: }` to place it"))?;
-    let frames = facts
-        .region(frames)
-        .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+    let frames = frames_region(c, facts, || {
+        unsupported("a `shared` object needs `runtime { frames: }` to place it")
+    })?;
     let name = Symbol::new("rt.shared");
     Ok(Some(LirUnit {
         name: name.clone(),
@@ -459,15 +470,9 @@ fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
     if typed.is_empty() {
         return Ok(Vec::new());
     }
-    let frames = c
-        .items
-        .runtime
-        .as_ref()
-        .and_then(|r| r.frames.as_ref())
-        .ok_or_else(|| unsupported("a typed `fn` needs `runtime { frames: }` for its results"))?;
-    let frames = facts
-        .region(frames)
-        .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+    let frames = frames_region(c, facts, || {
+        unsupported("a typed `fn` needs `runtime { frames: }` for its results")
+    })?;
     typed
         .into_iter()
         .filter_map(|f| f.typed.as_ref().map(|t| (f, t)))
@@ -510,15 +515,9 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
     for (ctx, run) in tasks.zip(&c.items.runs) {
         // `frames:` is needed only where a task keeps state (a program with no context, the
         // baseline image of 20.0, writes none; stage 3 reports it missing where a run needs it).
-        let frames = c
-            .items
-            .runtime
-            .as_ref()
-            .and_then(|r| r.frames.as_ref())
-            .ok_or_else(|| internal("`runtime { frames: }` missing after stage 3"))?;
-        let frames = facts
-            .region(frames)
-            .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+        let frames = frames_region(c, facts, || {
+            internal("`runtime { frames: }` missing after stage 3")
+        })?;
         let task = c
             .items
             .tasks
