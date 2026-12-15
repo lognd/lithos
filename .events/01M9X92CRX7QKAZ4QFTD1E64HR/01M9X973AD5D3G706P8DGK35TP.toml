@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "cuprite: C53118 axis_malformed (axis lines, facet states, generic.switch) with full corpus cases"
+new = "cuprite: C53118 axis_malformed and C53817 one_shot_row_missing full corpus cases"
+at = "2026-12-15T16:40:19Z"
+actor = "logandapp"
+rev = 1
