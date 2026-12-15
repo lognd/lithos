@@ -13,7 +13,7 @@ register SQR1 @ 0x30: Sqr1 { L: u4 rw, _: u2, SQ1: u5 rw, _: u1, SQ2: u5 rw, _: 
 register DR @ 0x40: Dr { RDATA: u16 ro, _: u16 };   // not verified: RM0440 21.7.15 ADC_DR
 generators { eos: { flag: ISR.EOS, enable: IER.EOSIE, edge: rising } }   // not verified: RM0440 21.4.5 (end of regular sequence)
 sample { field: SMPR1.SMP1, cycles: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5] }   // not verified: RM0440 21.7.6 SMP[2:0] codes 0 to 7; one entry per code, the same codes for every channel field SMP0 to SMP9
-convert: { cycles: 12.5 }   // not verified: RM0440 RM0440 chapter 21 (12.5 ADC clock cycles for a 12-bit result); sample plus convert is `t_conv`
+convert: { cycles: 12.5 };   // not verified: RM0440 RM0440 chapter 21 (12.5 ADC clock cycles for a 12-bit result); sample plus convert is `t_conv`
 sequence bringup(a) settle(3400, clock: sysclk) { steps { a.CR.DEEPPWD = false; a.CR.ADVREGEN = true; } }   // not verified: RM0440 21.4.6 (20 us regulator start-up at 170 MHz, DS12288 t_ADCVREG_STUP)
 sequence calibrate(a) { steps { a.CR.ADCALDIF = false; a.CR.ADCAL = true; await a.CR.ADCAL == false within 1ms; a.ISR.ADRDY = true; a.CR.ADEN = true; await a.ISR.ADRDY == true within 1ms; } }   // not verified: RM0440 21.4.8 (calibration, then ADEN and ADRDY)
 sequence start_triggered(a, ext, edge) { steps { a.CFGR.EXTSEL = ext; a.CFGR.EXTEN = edge; a.CFGR.CONT = false; a.ISR.EOS = true; a.IER.EOSIE = true; a.CR.ADSTART = true; } }   // not verified: RM0440 21.4.18 (hardware trigger starts the sequence after ADSTART)

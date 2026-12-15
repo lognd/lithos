@@ -1,0 +1,1 @@
+quartzite reads the adc1 take (trigger route, sample time, conversion time) from the ADC_V2 and part facts; examples/bldc_esc now stops at the adc2 take. Not built: ADC bring-up lowering, the eos event, SenseChain unchecked rows.

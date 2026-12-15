@@ -121,6 +121,21 @@ fn pwm_cases() -> Vec<Case> {
             after("let a = t.ch(1).pwm(out: board.g_h, out_n: board.g_l);"),
         ),
         case(
+            "an ADC trigger event the timer does not have",
+            "Q03306",
+            after("let a = board.adc1.take(trigger: t.nonsense, offset: 0ns, sample_time: 0.5us);"),
+        ),
+        case(
+            "an ADC trigger with no route row",
+            "Q03301",
+            after("let a = board.adc1.take(trigger: t.break, offset: 0ns, sample_time: 0.5us);"),
+        ),
+        case(
+            "an ADC sample time the facet does not list",
+            "Q43018",
+            after("let a = board.adc1.take(trigger: t.update, offset: 0ns, sample_time: 0.3us);"),
+        ),
+        case(
             "a rate no divider makes",
             "Q43016",
             pwm_program("let t = board.tim1.take(at: 20000.1Hz..=20000.2Hz, count: .center);\n"),

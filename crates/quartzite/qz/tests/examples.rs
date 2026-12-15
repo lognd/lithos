@@ -89,6 +89,35 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// The `BoardNetlist@1` text the cuprite compiler forms from `board` over the packages of `ws`.
+fn netlist_of(ws: &Path, board: &str) -> Vec<u8> {
+    let texts: Vec<(String, String)> = entries(&ws.join("pkgs"))
+        .iter()
+        .map(|p| {
+            p.file_name()
+                .expect("a name")
+                .to_string_lossy()
+                .into_owned()
+        })
+        .filter(|n| ws.join("pkgs").join(n).join("facets.cupp").is_file())
+        .map(|n| {
+            let text = std::fs::read_to_string(ws.join(format!("pkgs/{n}/facets.cupp")))
+                .expect("a facet file");
+            (n, text)
+        })
+        .collect();
+    let packages: Vec<(&str, Source<'_>)> = texts
+        .iter()
+        .map(|(n, text)| (n.as_str(), Source { path: n, text }))
+        .collect();
+    let source = Source {
+        path: "board/esc_a.cup",
+        text: board,
+    };
+    let c = compile_board(source, &packages).expect("the board compiles");
+    regolith_carry::print(&c.carry)
+}
+
 /// With the netlist formed from its board, `qz check` finds the MCU and its facts: the board
 /// states the boot record and `lib.arm` is in `[dependencies]`. What it stops at is a construct
 /// this toolchain has not built.
@@ -100,28 +129,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let _ = std::fs::remove_dir_all(ws.join(".lithos"));
     let read =
         |rel: &str| std::fs::read_to_string(ws.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
-    let texts: Vec<(String, String)> = entries(&ws.join("pkgs"))
-        .iter()
-        .map(|p| {
-            p.file_name()
-                .expect("a name")
-                .to_string_lossy()
-                .into_owned()
-        })
-        .filter(|n| ws.join("pkgs").join(n).join("facets.cupp").is_file())
-        .map(|n| (n.clone(), read(&format!("pkgs/{n}/facets.cupp"))))
-        .collect();
-    let packages: Vec<(&str, Source<'_>)> = texts
-        .iter()
-        .map(|(n, text)| (n.as_str(), Source { path: n, text }))
-        .collect();
-    let board = read("board/esc_a.cup");
-    let source = Source {
-        path: "board/esc_a.cup",
-        text: &board,
-    };
-    let c = compile_board(source, &packages).expect("the board compiles");
-    let netlist = regolith_carry::print(&c.carry);
+    let netlist = netlist_of(&ws, &read("board/esc_a.cup"));
     let boot = "boot: { mcu: { debug: swd, mode: flash, reset: mcu.nrst } }";
     let netlist_text = String::from_utf8_lossy(netlist.as_ref());
     assert!(netlist_text.contains(boot), "{netlist_text}");
@@ -191,4 +199,61 @@ fn the_blinky_board_is_the_spec_listing() {
         board_lines(&examples().join("blinky/board/sensor_board.cup")),
         board_lines(&spec)
     );
+}
+
+/// The core clock comes from the MCU's `run` rows, whatever the modes are called (decision D5): four
+/// modes with no mode named `run` give one clock; two distinct clocks are not built; a clock the
+/// part's `clock_solved` entry does not state is refused.
+#[test]
+fn the_core_clock_is_read_from_the_run_state_rows() {
+    let ws = std::env::temp_dir().join(format!("qz_clock_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&ws);
+    copy_dir(&examples().join("bldc_esc"), &ws);
+    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
+    let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
+    let end = shipped.find("let cause").expect("the first let");
+    let program = format!(
+        "{}let cause = board.reset_cause;\nlet tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n",
+        &shipped[..end]
+    );
+    std::fs::write(ws.join("firmware/esc.qz"), program).expect("write");
+    let board = std::fs::read_to_string(ws.join("board/esc_a.cup")).expect("the board");
+    let all_modes = "power_mode drive(f_pwm: 20kHz, align: .center, modulation: .svm) brake coast fault_safe { mcu: run(sysclk: 170MHz), drv: active }";
+    assert!(board.contains(all_modes));
+    let check = |board: &str| {
+        let run = ws.join(".lithos/run/board/cuprite");
+        std::fs::create_dir_all(&run).expect("mkdir");
+        std::fs::write(
+            run.join("esc_a@r1.board_netlist.lart"),
+            netlist_of(&ws, board),
+        )
+        .expect("write");
+        let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+            .arg("check")
+            .current_dir(&ws)
+            .output()
+            .expect("qz runs");
+        let all = [out.stdout, out.stderr].concat();
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&all).into_owned(),
+        )
+    };
+    let (code, out) = check(&board);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(
+        out.contains("pwm tim1: 20000 Hz center, prescaler 0, reload 4250"),
+        "{out}"
+    );
+    let two = board.replace(
+        all_modes,
+        "power_mode drive(f_pwm: 20kHz, align: .center, modulation: .svm) brake { mcu: run(sysclk: 170MHz), drv: active }\n    power_mode coast fault_safe { mcu: run(sysclk: 160MHz), drv: active }",
+    );
+    let (code, out) = check(&two);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains("two or more run core clocks"), "{out}");
+    let (code, out) = check(&board.replace("sysclk: 170MHz", "sysclk: 160MHz"));
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.contains("Q07121"), "{out}");
 }

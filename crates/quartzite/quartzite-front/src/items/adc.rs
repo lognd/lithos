@@ -63,6 +63,9 @@ pub(super) fn read(
     })))
 }
 
+/// The timer, the event and the selector codes of a trigger route.
+type Trigger = (Symbol, Symbol, Vec<(Symbol, u64)>);
+
 /// `trigger: <timer handle>.<event>`: the timer, the event and the selector codes of its route.
 fn route(
     rd: &mut Rd<'_>,
@@ -70,7 +73,7 @@ fn route(
     v: &Val,
     lets: &[Let],
     failed: &[String],
-) -> R<(Symbol, Symbol, Vec<(Symbol, u64)>)> {
+) -> R<Trigger> {
     let V::Path(segs) = &v.v else {
         return Err(rd
             .unsupported_val_as(v, "a timer handle and an event, `tim1.update`")

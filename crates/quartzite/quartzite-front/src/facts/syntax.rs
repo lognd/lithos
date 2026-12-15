@@ -376,12 +376,7 @@ impl P<'_, '_> {
             _ => {
                 if self.eat(":") {
                     let val = self.value()?;
-                    // A record value closes with its brace, as the `convert: { cycles: n }` entry is written.
-                    if matches!(val, V::Rec(_)) {
-                        self.eat(";");
-                    } else {
-                        self.expect(";")?;
-                    }
+                    self.expect(";")?;
                     Ok(Form::Entry { key: head, val })
                 } else if self.is(0, "{") {
                     let val = self.rec()?;
