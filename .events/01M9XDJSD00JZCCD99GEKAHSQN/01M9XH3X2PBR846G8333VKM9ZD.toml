@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T18:58:21Z"
+digest = "b6efdac339ac39a79d909c2e1de8b73615740bcfde900a80516634fac3c414f6"
+exit_code = 0
+head = "05d69fdcbbdcd090e71ca47a343fff761f280f1f"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 66774a5a-4a15-4015-aa9a-186b6f6c5ec2 with nextest profile: default
+    Starting 1 test across 151 binaries (957 tests skipped)
+        PASS [   0.026s] quartzite-front::fn_numerics clarke_park_vectors
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.027s] 1 test run: 1 passed, 957 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=clarke_park_vectors)'"
+size = 543
+status = "measured"
+test_count = 1
+tests_digest = "8de3a47a5dea9ac370af2acf53515b48023faf6feae9ff6abd4d2e6795520ab0"
+at = "2026-12-15T18:58:21Z"
+actor = "logandapp"
+rev = 1
