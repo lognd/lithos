@@ -10,7 +10,7 @@ This file holds the rules and the codes quartzite emits for another owner; the q
 | 1 | CST/AST | [02_stage_1.md](02_stage_1.md) | 75 |
 | 2 | THIR | [03_stage_2/](03_stage_2/00_stage_2.md) | 187 |
 | 3 | context graph | [04_stage_3/](04_stage_3/00_stage_3.md) | 246 |
-| 4 | QMIR | [05_stage_4.md](05_stage_4.md) | 82 |
+| 4 | QMIR | [05_stage_4.md](05_stage_4.md) | 83 |
 | 5 | HAIR | [06_stage_5.md](06_stage_5.md) | 25 |
 | 6 | LIR | [07_stage_6.md](07_stage_6.md) | 3 |
 | 7 | C emission | -- | 0 |

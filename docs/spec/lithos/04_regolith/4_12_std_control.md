@@ -55,7 +55,7 @@ State `y_prev` (lifecycle as `PidState`). `y = y_prev + clamp(x - y_prev, -down 
 
 ## Numeric rules for implementations
 
-- Every product in the laws is computed exactly in a widened type, and each assignment narrows once, rounding to nearest with ties to even and saturating at the target type's range; an implementation whose types cannot hold an intermediate is refused by its language at compile time, never wrapped.
+- Every product in the laws is computed exactly in a widened type, and each assignment narrows once, rounding to nearest with ties to even and saturating at the target type's range; an implementation whose types cannot hold an intermediate is refused by its language at compile time, never wrapped. The error input `e` is the difference of two `Q` values: it is taken at `Q`'s scale in a type one bit wider than `Q`, the call does not narrow it, and `pid(r - y, ..)` needs no range word (decision N14-L446).
 - A `f32` implementation compares `within n ulp` on non-recurrent observables only, and the integrator, a recurrent state, compares `within(<term>)` against an authored A6 band (CANON K9, K19; the derived band of N14-L393, below, replaces the authored one when it ships).
 - `ts` is the period of the run line that calls the primitive, read as an exact rational; a primitive called from a context with no period is refused by its language.
 - Lifecycle defaults are part of the specification: `init` zeroes every state; the program names its resets (`reset_on [..]`, quartzite 10.2); a non-finite value entering a state returns it to `init` (`on_nonfinite`). Fixed point cannot hold a non-finite value, so a fixed-point state has no non-finite obligation.
