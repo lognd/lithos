@@ -25,5 +25,5 @@ bound = true
 
 [[acceptance]]
 text = "grammar gate, corpus lint and spec gates pass as CI runs them"
-bound = false
+bound = true
 +++
