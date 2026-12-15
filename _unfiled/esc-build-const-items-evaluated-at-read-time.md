@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T13:25:31Z"
-updated = "2026-12-15T13:47:28Z"
+updated = "2026-12-15T13:48:55Z"
 scope = ["docs/spec_review/D11_D15_esc_handles.md"]
 
 [[acceptance]]
