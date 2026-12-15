@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/**", "Cargo.lock", "changelog.d/01M9WF4661ASRW8CT7NG3Q2W2P.*", "changelog.d/01M9WE237JGG4M83TK51RD27YV.*"]
+at = "2026-12-15T10:11:42Z"
+actor = "logandapp"
+rev = 1
