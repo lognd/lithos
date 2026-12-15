@@ -545,6 +545,29 @@ impl FnBuilder<'_> {
         }
     }
 
+    /// `a / b` to the nearest whole number, a tie to the even one (`.round_even`): the truncating
+    /// quotient, moved one toward the true quotient when the remainder is above half of `b` or at
+    /// half with an odd quotient.
+    fn round_even_div(&mut self, a: Value, b: Value, at: &SpanPos) -> Value {
+        let (q, r) = self.trunc_div(a, b, at);
+        let zero = self.word(0, at);
+        let one = self.word(1, at);
+        let ar = self.abs(r, at);
+        let ab = self.abs(b, at);
+        let twice = self.bits(ShiftBitOp::Shl, ar, 1, at);
+        let above = self.icmp(IcmpPred::Ult, ab, twice, at);
+        let tie = self.icmp(IcmpPred::Eq, ab, twice, at);
+        let odd = self.bitv(ShiftBitOp::And, q, one, at);
+        let tie_odd = self.select(tie, odd, zero, at);
+        let take = self.select(above, one, tie_odd, at);
+        let away = self.icmp(IcmpPred::Ne, take, zero, at);
+        let signs = self.differ(a, b, at);
+        let dir = self.bits(ShiftBitOp::Shl, signs, 1, at);
+        let dir = self.arith(ArithOp::Add, dir, one, at);
+        let adj = self.select(away, dir, zero, at);
+        self.arith(ArithOp::Add, q, adj, at)
+    }
+
     /// `a % b`, the floor modulo: `srem` plus `b` when the signs differ.
     fn floor_mod(&mut self, a: Value, b: Value, at: &SpanPos) -> Value {
         let (_, r) = self.trunc_div(a, b, at);

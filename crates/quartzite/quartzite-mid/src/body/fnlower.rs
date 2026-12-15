@@ -300,7 +300,20 @@ impl Lower<'_> {
                     Some(self.bin(ty, ArithOp::Add, m, h))
                 }
                 FnRound::RoundEven => {
-                    return Err(unsupported("fn: `.round_even` is not lowered"));
+                    // x + 2^(k-1) - 1 + bit k of x: a tie goes to the even neighbour
+                    let bit = self.shift(ty, ShiftBitOp::Ashr, v.0, i128::from(k));
+                    let one = self.b.def(ty, Op::Iconst(1), &at);
+                    let odd = self.b.def(
+                        ty,
+                        Op::Bits {
+                            op: ShiftBitOp::And,
+                            a: bit,
+                            b: one,
+                        },
+                        &at,
+                    );
+                    let h = self.b.def(ty, Op::Iconst(by / 2 - 1), &at);
+                    Some(self.bin(ty, ArithOp::Add, h, odd))
                 }
             };
             let s = match adj {
@@ -327,7 +340,7 @@ impl Lower<'_> {
                 .b
                 .divide(quartzite_front::DivMode::Nearest, v.0, b, 0, &at),
             FnRound::Trunc => self.b.trunc_div(v.0, b, &at).0,
-            FnRound::RoundEven => return Err(unsupported("fn: `.round_even` is not lowered")),
+            FnRound::RoundEven => self.b.round_even_div(v.0, b, &at),
         };
         Ok((r, LirTy::I32))
     }
