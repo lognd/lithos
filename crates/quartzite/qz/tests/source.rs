@@ -8,6 +8,7 @@
 
 #![allow(clippy::doc_markdown)] // `LIR@1` and rule ids in prose
 
+use std::fmt::Write;
 use std::path::PathBuf;
 
 use quartzite_corpus::{self as corpus, CaseKind};
@@ -1006,9 +1007,7 @@ fn led_writes(trace: &LirTrace) -> Vec<bool> {
 }
 
 /// `body` in place of blinky's task, built and run on the interpreter and the emulator: the two
-/// agree, and the LED writes of the two dispatch entries are `first` and `second`. A function's literal pool
-/// is one `ldr` reach (1020 bytes) from its first use, so a body here is a handful of `led.set`
-/// lines.
+/// agree, and the LED writes of the two dispatch entries are `first` and `second`.
 fn numeric_task(body: &str, first: &[bool], second: &[bool]) {
     let c = case("blinky");
     let old = "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
@@ -1103,4 +1102,19 @@ fn branches_and_a_persistent_state_run_to_the_stated_values() {
         &[true, true],
         &[true, false],
     );
+}
+
+/// A body of sixty `led.set` lines is far past one `ldr_pc` reach (1020 bytes) from its first use:
+/// the literal pool is placed in islands inside the function, and both engines still agree.
+#[test]
+fn a_long_body_runs_past_one_literal_pool_reach() {
+    let mut body = String::from("    let a: i16 = 100;\n");
+    let mut want = Vec::new();
+    for k in 0..60i16 {
+        let on = k % 3 != 0;
+        let cmp = if on { ">" } else { "<" };
+        let _ = writeln!(body, "    led.set(a {cmp} {});", 50 + k % 2);
+        want.push(on);
+    }
+    numeric_task(&body, &want, &want);
 }

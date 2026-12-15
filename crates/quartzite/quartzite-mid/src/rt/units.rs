@@ -567,8 +567,7 @@ impl Gen<'_> {
             fns.push(f.finish("boot"));
         }
         // One function per phase that has a step, called in phase order by `@rt.boot.entry`: the
-        // order of the accesses is N14-Q250's either way, and a function stays inside the reach of
-        // one Thumb literal pool (`ldr_pc`, 1020 bytes; ticket ~MSXBHS6).
+        // order of the accesses is N14-Q250's either way.
         let mut entry = Func::new(sym("rt.boot.entry"), false);
         for (name, ops) in self.s2_to_s4()? {
             if ops.is_empty() {

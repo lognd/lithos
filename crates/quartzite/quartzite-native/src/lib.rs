@@ -8,8 +8,9 @@
 //! its own 4-byte stack slot; each operation loads its operands into `r0`..`r3`, computes, and stores
 //! its result. A narrow integer (`i1 i8 i16`) is kept zero-extended in its slot. Compares and `select`
 //! are branch-free, so every direct branch targets the start of a `LIR@1` block. Constants above 255
-//! and `addr` values come from a literal pool at the end of the function (a `pool` row, behind a
-//! `pad` row). A multiply or a divide is emitted when the architecture file's `instructions` record
+//! and `addr` values come from a literal pool (a `pool` row, behind a `pad` row) at the end of the
+//! function, or, when a load would pass `ldr_pc`'s reach of 1020 bytes, from an island between two
+//! operations that a `b` jumps over. A multiply or a divide is emitted when the architecture file's `instructions` record
 //! has its row, with the interpreter's zero-divisor and overflow traps tested in the code (D9).
 //! An operation slice 1 has no shape for is refused with
 //! [`BackendDefect::Unsupported`], naming it.

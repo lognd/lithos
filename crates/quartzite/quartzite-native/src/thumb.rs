@@ -53,6 +53,8 @@ enum Item {
     Bcond { cond: i64, block: u32 },
     /// `b_cond` to the start of a row of this function (past a guard's trap row).
     BcondRow { cond: i64, row: usize },
+    /// `b` to the start of a row of this function (over a pool island).
+    BRow { row: usize },
     /// `bl` to a function, with its `calls` row.
     Bl { callee: Symbol },
 }
@@ -99,6 +101,19 @@ enum PoolEntry {
     Const(u32),
     Addr { sym: Symbol, addend: i64 },
 }
+
+/// A literal pool placed after a row: the entries `start..end` of the function's pool.
+struct Island {
+    after_row: usize,
+    start: usize,
+    end: usize,
+}
+
+/// The longest run of code one operation or terminator emits; a pool island is placed before an
+/// operation when, past it, the oldest `ldr_pc` of the pending entries would be out of reach.
+const OP_MAX_BYTES: u64 = 256;
+/// Bytes an `ldr_pc` reaches from its word-aligned base (`imm8` words).
+const LDR_REACH: u64 = 1020;
 
 /// A position: (row index, item index); an item index equal to the row's length is the row's end.
 type Pos = (usize, usize);
@@ -238,6 +253,12 @@ struct FnGen<'a> {
     area: u64,
     rows: Vec<Row>,
     pool: Vec<PoolEntry>,
+    /// Pools placed mid-function; the entries from `pool_start` on go behind the last row.
+    islands: Vec<Island>,
+    pool_start: usize,
+    /// Bytes of code and islands so far, and where the oldest `ldr_pc` of the pending entries is.
+    code_off: u64,
+    first_ref: Option<u64>,
     /// Start and end of each `LIR@1` line.
     marks: BTreeMap<BlockLine, (Pos, Pos)>,
 }
@@ -268,6 +289,10 @@ impl<'a> FnGen<'a> {
             area,
             rows: Vec::new(),
             pool: Vec::new(),
+            islands: Vec::new(),
+            pool_start: 0,
+            code_off: 0,
+            first_ref: None,
             marks: BTreeMap::new(),
         })
     }
@@ -291,7 +316,36 @@ impl<'a> FnGen<'a> {
     }
 
     fn push(&mut self, i: Item) {
+        if matches!(i, Item::LdrPool { .. }) {
+            self.first_ref.get_or_insert(self.code_off);
+        }
+        self.code_off += i.size();
         self.row().items.push(i);
+    }
+
+    /// Before an operation: put the pending pool entries behind a `b` here when the next operation
+    /// could carry the oldest `ldr_pc` past its reach. The island is a `pool` row between two rows of
+    /// the block, the first ending in the `b`.
+    fn island_if_due(&mut self) {
+        let pending = self.pool.len() - self.pool_start;
+        let Some(first) = self.first_ref else { return };
+        let island_end = (self.code_off + OP_MAX_BYTES + 2).div_ceil(4) * 4 + 4 * pending as u64;
+        if island_end - ((first + 4) & !3) <= LDR_REACH {
+            return;
+        }
+        let next = self.rows.len();
+        self.push(Item::BRow { row: next });
+        let block = self.row().block;
+        self.close_row(BlockEnd::Branch);
+        self.islands.push(Island {
+            after_row: next - 1,
+            start: self.pool_start,
+            end: self.pool.len(),
+        });
+        self.pool_start = self.pool.len();
+        self.code_off = self.code_off.div_ceil(4) * 4 + 4 * pending as u64;
+        self.first_ref = None;
+        self.open_row(block);
     }
 
     fn emit(&mut self, row: &str, ops: &[(&str, i64)]) {
@@ -347,8 +401,8 @@ impl<'a> FnGen<'a> {
     }
 
     fn pool_entry(&mut self, e: PoolEntry) -> usize {
-        if let Some(i) = self.pool.iter().position(|x| *x == e) {
-            return i;
+        if let Some(i) = self.pool[self.pool_start..].iter().position(|x| *x == e) {
+            return self.pool_start + i;
         }
         self.pool.push(e);
         self.pool.len() - 1
@@ -844,6 +898,7 @@ impl<'a> FnGen<'a> {
                 }
             }
             for (i, instr) in b.instrs.iter().enumerate() {
+                self.island_if_due();
                 let start = self.pos();
                 self.op(unit, &instr.op, instr.result.map(|p| p.value))?;
                 let end = self.pos();
@@ -851,6 +906,7 @@ impl<'a> FnGen<'a> {
                 self.marks
                     .insert(BlockLine { block: b.id, line }, (start, end));
             }
+            self.island_if_due();
             let start = self.pos();
             self.term(&b.term, b.id)?;
             let end = self.pos();
@@ -873,6 +929,61 @@ struct FnOut {
     lines: Vec<LineRow>,
 }
 
+/// The `pad` row from `from` to the pool at `at`, then the `pool` row of `size` bytes; a row of no
+/// bytes is not written.
+fn pool_rows(func: &Symbol, from: u64, at: u64, size: u64, rows: &mut Vec<BlockRow>) {
+    for (kind, offset, size) in [(RowKind::Pad, from, at - from), (RowKind::Pool, at, size)] {
+        if size > 0 {
+            rows.push(BlockRow {
+                func: func.clone(),
+                kind,
+                block: None,
+                offset,
+                size,
+                end: None,
+                bound: None,
+            });
+        }
+    }
+}
+
+fn pad_bytes(table: &McTable, n: u64, bytes: &mut Vec<u8>) -> Res<()> {
+    let pad = table.pad();
+    if pad.is_empty() && n > 0 {
+        return internal("the table states no pad bytes");
+    }
+    for j in 0..n {
+        bytes.push(pad[usize::try_from(j).unwrap_or(0) % pad.len()]);
+    }
+    Ok(())
+}
+
+/// The pad up to the word of the pool of `entries`, then the entries (one `abs32` relocation each
+/// for an address word).
+fn pool_bytes(
+    g: &FnGen<'_>,
+    table: &McTable,
+    entries: std::ops::Range<usize>,
+    entry_off: &[u64],
+    bytes: &mut Vec<u8>,
+    relocs: &mut Vec<(u64, Symbol, Symbol, i64)>,
+) -> Res<()> {
+    if let Some(first) = entries.clone().next() {
+        let pad = entry_off[first] - bytes.len() as u64;
+        pad_bytes(table, pad, bytes)?;
+    }
+    for k in entries {
+        match &g.pool[k] {
+            PoolEntry::Const(c) => bytes.extend_from_slice(&c.to_le_bytes()),
+            PoolEntry::Addr { sym, addend } => {
+                relocs.push((entry_off[k], Symbol::new("abs32"), sym.clone(), *addend));
+                bytes.extend_from_slice(&[0; 4]);
+            }
+        }
+    }
+    Ok(())
+}
+
 fn field(name: &str, v: i64, lo: i64, hi: i64, what: &'static str) -> Res<(String, i64)> {
     if v < lo || v > hi {
         return unsupported(what);
@@ -883,11 +994,15 @@ fn field(name: &str, v: i64, lo: i64, hi: i64, what: &'static str) -> Res<(Strin
 #[allow(clippy::too_many_lines)]
 fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
     let func = g.f.sym.clone();
-    // Offsets of every row and item.
+    // Offsets of every row and item. Behind a row with an island come the pad and the pool; the
+    // last pool goes behind the last row.
     let mut row_off = Vec::with_capacity(g.rows.len());
     let mut item_off: Vec<Vec<u64>> = Vec::with_capacity(g.rows.len());
+    // The offset of each island's pool (the last one is the tail pool) and the pad before it.
+    let mut pool_at: Vec<(u64, u64)> = Vec::new();
     let mut at = 0u64;
-    for r in &g.rows {
+    let mut islands = g.islands.iter().peekable();
+    for (k, r) in g.rows.iter().enumerate() {
         row_off.push(at);
         let mut v = Vec::with_capacity(r.items.len() + 1);
         for i in &r.items {
@@ -896,8 +1011,14 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
         }
         v.push(at);
         item_off.push(v);
+        if let Some(isl) = islands.next_if(|i| i.after_row == k) {
+            let pool_off = at.div_ceil(4) * 4;
+            pool_at.push((at, pool_off));
+            at = pool_off + 4 * (isl.end - isl.start) as u64;
+        }
     }
     let code_end = at;
+    let tail_start = g.pool_start;
     let pos_off = |p: Pos| item_off[p.0][p.1];
     let mut block_start: BTreeMap<u32, u64> = BTreeMap::new();
     for (k, r) in g.rows.iter().enumerate() {
@@ -905,7 +1026,13 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
     }
     let padded = code_end.div_ceil(4) * 4;
     let pool_off = padded;
-    let total = pool_off + 4 * g.pool.len() as u64;
+    let total = pool_off + 4 * (g.pool.len() - tail_start) as u64;
+    // The offset of each pool entry.
+    let mut entry_off: Vec<u64> = Vec::with_capacity(g.pool.len());
+    for (isl, (_, off)) in g.islands.iter().zip(&pool_at) {
+        entry_off.extend((0..(isl.end - isl.start) as u64).map(|j| off + 4 * j));
+    }
+    entry_off.extend((0..(g.pool.len() - tail_start) as u64).map(|j| pool_off + 4 * j));
 
     let mut bytes: Vec<u8> = Vec::with_capacity(usize::try_from(total).unwrap_or(0));
     let mut relocs = Vec::new();
@@ -918,13 +1045,25 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
                 Item::I(i) => i.clone(),
                 Item::LdrPool { rt, entry } => {
                     let base = (p + 4) & !3;
-                    let target = pool_off + 4 * *entry as u64;
+                    let target = entry_off[*entry];
                     let imm = i64::try_from((target - base) / 4).unwrap_or(i64::MAX);
                     let (n, v) = field("imm8", imm, 0, 255, "literal pool out of ldr_pc range")?;
                     ins("ldr_pc", &[("rt", *rt), (n.as_str(), v)])
                 }
                 Item::B { block } => {
                     let tgt = i64::try_from(block_start[block])
+                        .map_err(|_| BackendDefect::Internal("offset".into()))?;
+                    let (n, v) = field(
+                        "imm11",
+                        (tgt - (pi + 4)) / 2,
+                        -1024,
+                        1023,
+                        "branch out of b range",
+                    )?;
+                    ins("b", &[(n.as_str(), v)])
+                }
+                Item::BRow { row } => {
+                    let tgt = i64::try_from(row_off[*row])
                         .map_err(|_| BackendDefect::Internal("offset".into()))?;
                     let (n, v) = field(
                         "imm11",
@@ -979,28 +1118,28 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
                 bytes.extend_from_slice(&w.to_le_bytes());
             }
         }
-    }
-    let pad = table.pad();
-    if pad.is_empty() && padded > code_end {
-        return internal("the table states no pad bytes");
-    }
-    for j in 0..(padded - code_end) {
-        bytes.push(pad[usize::try_from(j).unwrap_or(0) % pad.len()]);
-    }
-    for (k, e) in g.pool.iter().enumerate() {
-        match e {
-            PoolEntry::Const(c) => bytes.extend_from_slice(&c.to_le_bytes()),
-            PoolEntry::Addr { sym, addend } => {
-                relocs.push((
-                    pool_off + 4 * k as u64,
-                    Symbol::new("abs32"),
-                    sym.clone(),
-                    *addend,
-                ));
-                bytes.extend_from_slice(&[0; 4]);
-            }
+        if let Some(isl) = g.islands.iter().find(|i| i.after_row == k) {
+            pool_bytes(
+                g,
+                table,
+                isl.start..isl.end,
+                &entry_off,
+                &mut bytes,
+                &mut relocs,
+            )?;
         }
     }
+    if padded > code_end {
+        pad_bytes(table, padded - code_end, &mut bytes)?;
+    }
+    pool_bytes(
+        g,
+        table,
+        tail_start..g.pool.len(),
+        &entry_off,
+        &mut bytes,
+        &mut relocs,
+    )?;
 
     // block_map.
     let bounds: BTreeMap<u32, _> = unit
@@ -1030,29 +1169,19 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
                 None
             },
         });
+        if let Some(i) = g.islands.iter().position(|i| i.after_row == k) {
+            let isl = &g.islands[i];
+            let (from, at) = pool_at[i];
+            pool_rows(
+                &func,
+                from,
+                at,
+                4 * (isl.end - isl.start) as u64,
+                &mut block_map,
+            );
+        }
     }
-    if padded > code_end {
-        block_map.push(BlockRow {
-            func: func.clone(),
-            kind: RowKind::Pad,
-            block: None,
-            offset: code_end,
-            size: padded - code_end,
-            end: None,
-            bound: None,
-        });
-    }
-    if !g.pool.is_empty() {
-        block_map.push(BlockRow {
-            func: func.clone(),
-            kind: RowKind::Pool,
-            block: None,
-            offset: pool_off,
-            size: total - pool_off,
-            end: None,
-            bound: None,
-        });
-    }
+    pool_rows(&func, code_end, pool_off, total - pool_off, &mut block_map);
 
     let mark = |bl: BlockLine| {
         g.marks.get(&bl).copied().ok_or_else(|| {
