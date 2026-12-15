@@ -7,7 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T13:25:31Z"
-updated = "2026-12-15T13:42:25Z"
+updated = "2026-12-15T13:47:28Z"
+scope = ["docs/spec_review/D11_D15_esc_handles.md"]
 
 [[acceptance]]
 text = "A const whose value is an int, quantity, variant, constructor call, interval, list or bool is evaluated at read time and carried in Items.consts; it is not deferred and the mid does not refuse it"

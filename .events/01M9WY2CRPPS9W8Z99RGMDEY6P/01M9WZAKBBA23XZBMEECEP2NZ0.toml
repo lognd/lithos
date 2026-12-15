@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec_review/D11_D15_esc_handles.md"]
+at = "2026-12-15T13:47:28Z"
+actor = "logandapp"
+rev = 1
