@@ -1,0 +1,24 @@
+kind = "evidence"
+captured_at = "2026-12-15T19:24:08Z"
+digest = "2c9e177fd095aaddb3c35fc5e8c1070e8749d589dba8a4e50a72b77f92dbc1a0"
+exit_code = 0
+head = "4f4dc82268fa27fd139056cd85c01f73c3bd9250"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d16fe48d-2a2d-42d7-8843-e6acf7ee2f62 with nextest profile: default
+    Starting 1 test across 151 binaries (961 tests skipped)
+        PASS [   0.080s] quartzite-mid::graph a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.082s] 1 test run: 1 passed, 961 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line)'"
+size = 578
+status = "measured"
+test_count = 1
+tests_digest = "935c7df070d23f0348fa0671051a62831f34deb3e1865b7748a5fbe5f4b3f7a9"
+at = "2026-12-15T19:24:08Z"
+actor = "logandapp"
+rev = 1
