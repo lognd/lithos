@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the D11..D15 patch, when the spec gates run, then they pass as on the base"]
+new = ["Given the D11..D15 patch, when the conformance corpus lint test runs, then every conformance case stanza parses and lints, including the D11..D15 stubs"]
+moved = [0]
+at = "2026-12-15T10:42:33Z"
+actor = "logandapp"
+rev = 1

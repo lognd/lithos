@@ -7,10 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T09:16:05Z"
-updated = "2026-12-15T10:39:23Z"
+updated = "2026-12-15T10:42:33Z"
 scope = ["docs/spec", "conformance", "crates/lithos/lithos-conformance/tests/corpus.rs"]
 
 [[acceptance]]
-text = "Given the D11..D15 patch, when the spec gates run, then they pass as on the base"
-bound = true
+text = "Given the D11..D15 patch, when the conformance corpus lint test runs, then every conformance case stanza parses and lints, including the D11..D15 stubs"
+bound = false
 +++
