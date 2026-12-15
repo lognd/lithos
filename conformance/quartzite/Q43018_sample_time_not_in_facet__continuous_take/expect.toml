@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q43018_sample_time_not_in_facet__continuous_take/
+schema = 1
+code = "Q43018"
+slug = "sample_time_not_in_facet"
+status = "stub"
+emitter = "quartzite"
+stage = 4
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
+message_contains = []

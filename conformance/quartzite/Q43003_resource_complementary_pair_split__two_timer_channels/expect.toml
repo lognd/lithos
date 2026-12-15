@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q43003_resource_complementary_pair_split__two_timer_channels/
+schema = 1
+code = "Q43003"
+slug = "resource_complementary_pair_split"
+emitter = "quartzite"
+stage = 4
+[[refuse]]
+at = "src/main.qz:3:29"
+message_contains = ["g_ah", "g_al"]
+witness = {}
+[accept]
+allow = []

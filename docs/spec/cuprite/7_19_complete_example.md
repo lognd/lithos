@@ -246,7 +246,7 @@ board sensor_board rev b {
     bond gnd -> chassis at mh1;
     rail vbat from j1.vin { u1.in, u1.vina, u1.en, c_in.p1, r_bt.p1 }
     rail v3v3 from u1.out { u2.vdd, u2.vdda, u2.vref_p, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
-        leak_allowed: 0uA..=50uA source "u1 facet: output clamp current tolerated with the regulator off";   // the E5 injection branch reads it (batt_div below)
+        leak_allowed: 0uA..=50uA source "u1 facet `i_inj_max`: output clamp current tolerated with the regulator off";   // the E5 injection branch reads it (batt_div below)
 
     net sda1: open_drain { u2.pb9 as i2c1.sda, u3.sda, r_sda.p2 }
     net scl1: open_drain { u2.pb8 as i2c1.scl, u3.scl, r_scl.p2 }

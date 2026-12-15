@@ -148,15 +148,13 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
 - D22. The facets the 7.19 `sensor_board` reads are written as FIXTURE VALUES (7.3b What ships, N14-C152,
   proposed): `lib.ti.tps63001drcr`, `lib.bosch.bno055`, `lib.jst.ph`, `lib.tag_connect.tc2030`,
   `lib.generic.mounting_hole_m3`, `lib.generic.cable_2c_12awg`, the added pins and rows of
-  `lib.st.stm32g474ceu6`, and the firmware facet `lib.st/stm32g474.qzf`. Spellings the spec names but
-  does not print, taken from the nearest printed or fixture form: `i2c`, `i2c_target` (as `lib.fx`),
-  `feature`, `d`, `conductive` on a mounting hole (as `fx_mh`), `regulator.eta` (7.10, 7.11 name it; the
-  7.3b regulator listing is linear and has none), `boot.word: optr`. `lib.st` keeps the earlier
-  `boot_rows` record beside the 7.3 `boot` and `debug` sections. The `leak_allowed` source of 7.19 cites
-  a `u1` facet clamp row; no facet key for it is named by the spec, so none is written. `stm32g474.qzf`
-  holds only forms quartzite prints; its header lists what no section gives a facet form for
-  (`board.runtime`, `board.vrefint`, `board.reset_cause`, sleep table, `revision_id`, interrupts, IP-block
-  files). No `bno055.qzf` is written (quartzite 12 prints that part profile with the retired `fixed<i16, 4>`).
+  `lib.st.stm32g474ceu6`, and the firmware facet `lib.st/stm32g474.qzf`. Settled since (~XHY40MB): the
+  spellings `i2c`, `i2c_target`, `feature`, `d`, `conductive`, `regulator.eta` and `boot.word` are printed
+  in 7.3b (N14-C154); `boot_rows` is retired, and a facet copy drops it with its last reader; the
+  `leak_allowed` source of 7.19 names `i_inj_max`; quartzite 16.1b prints the fact forms for vectors,
+  peripheral bodies, `reset_cause`, `runtime_default`, IP-block files and pins (N14-Q288 and earlier).
+  Still unprinted: `board.vrefint`, the sleep table, `revision_id`. No `bno055.qzf` is written
+  (quartzite 12 prints that part profile with the retired `fixed<i16, 4>`).
 - D23. `lib.st.stm32g474ceu6` gained pins (`vbat`, `pa5`, `pb3`, `pb7`, `pb9`) and its `power_states`
   currents changed (fixture values; the 7.11 worked band). No case states a number that read the old
   currents (searched: `10mA..=60mA`, `200uA`, `66mA`). The card boards wire no MCU rails (D21), so the

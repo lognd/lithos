@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03501_pin_role_unavailable__sense_chain_other_converter/
+schema = 1
+code = "Q03501"
+slug = "pin_role_unavailable"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/01_stage_0.md"
+message_contains = []

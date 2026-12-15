@@ -81,6 +81,8 @@ A chain whose measurement is made by one part that reports over a bus (a current
 
 Inside a `board` body `board.` may be omitted before a chain, net, part or port name; the canonical form every carry, hash (CANON K7) and message uses is `board.<path>`. A chain read outside its `in_modes` is `C53709 sense_chain_mode_invalid`, emitted by the reader (quartzite: power modes are read in the program mode's `power` mode (quartzite 20.6)). `sense_chain` validity is restricted to the `drive` and `brake` modes of CU-B1 unless `in_modes` lists another mode (the `v_bus` chain of 7.19 lists `coast`).
 
+`SenseChain@1` is published in two layers, and a row that is not run is named, never assumed (decision N14-Q286). (1) The structural fields, a reading of the board text and facet rows that needs no H row: `quantity`, `stages` (each stage's part and pins), `adc` (`<block>.ch(<n>)` as written, with the MCU pin and its net), `in_modes` and `plant`; the carry holds `unchecked: [h1, h2, ..]`, the H rows of this section not run. These bind `ch(n).sense(from: board.<chain>)` and give a raw reading only. (2) The transfer fields derived from facet rows (`lsb`, `range`, `map` keyed by the reachable gain set, and the others of the table below), each with its `leaf_grades` entry; a field whose derivation needs an H row that is not run is absent from the carry, never guessed. `t_valid`, `duty_max_allowed`, `phase_limit` and every `require` row are exported only when `cup` runs their rows.
+
 The kernel derives the exported fields of `SenseChain<Q>` (schema `SenseChain@1`):
 
 | Field | Type | Derivation |

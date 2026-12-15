@@ -142,6 +142,22 @@ The `regulator` section holds the envelope a regulator is checked against inline
 
 The `pin_roles` section is a record from role to pin name, and an indexed role maps to a list of pin names in channel order: `pin_roles: { gate: g, drain: d, source: s }` (a FET); `pin_roles: { gate_hi_out: [gha, ghb, ghc], gate_lo_out: [gla, glb, glc], pwm_hi_in: [inha, inhb, inhc], pwm_lo_in: [inla, inlb, inlc], csa_in_p: [spa, spb, spc], csa_in_n: [sna, snb, snc], csa_out: [soa, sob, soc] }` (part of the `drv8323rs` fixture); `pin_roles: { force: [p1, p2], kelvin: [s1, s2] }` (a four-terminal shunt: `kelvin[k]` senses `force[k]`). A channel that a board names by letter (`csa(ch: a)`) is index 0 for `a`, 1 for `b`, in alphabet order.
 
+## Sections of the first board
+
+Seven spellings the sensor board's facets use, each printed once (decision N14-C154). Fixture values.
+
+| Key | Form | On |
+|---|---|---|
+| `i2c` | `i2c: { i2c1: { mode: fast, rise_time_max: 300ns } }`: one record per bus controller of the part | an MCU or sensor that drives or joins an I2C bus |
+| `i2c_target` | `i2c_target: { addr: "0x28 + com3", strap: [com3] }`: the target address and the pins that select it | an I2C target |
+| `feature` | `feature: mounting_hole`: the mechanical feature the part is | a `mounting_hole` class facet |
+| `d` | `d: 3.2mm`: the hole diameter | the same |
+| `conductive` | `conductive: true`: a `bond .. at <hole>` may land on it (7.7) | the same |
+| `regulator.eta` | `regulator: { kind: buck_boost, .., eta: 0.85..=0.95 }`: the efficiency band a switching regulator's input current is computed with (7.11) | a switching regulator |
+| `boot.word` | `boot: { sources: [flash, bootloader], pins: [pb8], word: optr }`: the option word a `register(..)` boot mode names (7.3) | an MCU |
+
+An MCU's boot facts are the `boot` and `debug` sections of 7.3; no other record states them.
+
 ## States, paths and logic
 
 Three sections state what a part connects and when ([7.3, Conduction paths](7_3_board_model.md#conduction-paths); [7.4, State axes](7_4_case_space.md#state-axes); decisions N14-C108, N14-C109). The generic classes ship theirs, so a resistor, diode, FET or two-terminal switch facet writes none, and a multi-element resistor or diode writes `elements` instead of `paths` ([Multi-element parts](#multi-element-parts)).

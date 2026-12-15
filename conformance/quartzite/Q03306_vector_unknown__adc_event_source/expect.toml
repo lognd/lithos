@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q03306_vector_unknown__adc_event_source/
+schema = 1
+code = "Q03306"
+slug = "vector_unknown"
+status = "stub"
+emitter = "quartzite"
+stage = 0
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/01_stage_0.md"
+message_contains = []

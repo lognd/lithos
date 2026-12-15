@@ -1,0 +1,10 @@
+# case: conformance/quartzite/R20201_name_unresolved__second_source_file/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "lithos/13_compiler/13_11_diagnostics.md"
+message_contains = []

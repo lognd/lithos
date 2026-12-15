@@ -1,0 +1,10 @@
+# case: conformance/quartzite/Q25205_quantity_type_mismatch__task_param_handle_type/
+schema = 1
+code = "Q25205"
+slug = "quantity_type_mismatch"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+tier = "v0"
+section = "quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"
+message_contains = []

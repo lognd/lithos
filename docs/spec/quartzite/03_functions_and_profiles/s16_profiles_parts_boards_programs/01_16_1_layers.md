@@ -93,6 +93,7 @@ fn_addr: thumb_bit;                 // 29.5.1 Data
 entry_return: 0xFFFF_FFF9;          // 29.5.1 LI9; UNVERIFIED against the Arm manual
 vector_table: relocatable;
 vector_base: scb.VTOR;              // written in S2 when `runtime { vectors: }` is entered
+instructions { muls: { cycles: 1 }, sdiv: { cycles: 2..=12 }, udiv: { cycles: 2..=12 } }   // fixture values, not verified against the Arm manual
 level { bits: 8, top: 0 }           // a level register field is 8 bits wide; level 0 is the most urgent
 idle { wfi: wait, loop: spin }      // the `idle:` words this architecture admits and the startup idle of each (29.5.5)
 exception_frame { basic: 32, extended: 104 }
@@ -103,6 +104,8 @@ vectors {
 }
 peripheral scb: SCB @ 0xE000_ED00 { }
 ```
+
+`instructions { <row>: { cycles: <n> | <lo>..=<hi> } }` (decision N14-Q287) states the multiply and divide rows of the `mc` table (29.5.7) the core has, each with its cycle row (21.3): a divide's count is a band, and the worst-case side takes its upper end. The backend selects these instructions by the row and tests no `isa` name; a unit that multiplies or divides on an architecture without the row is `Q07009 hardware_absent`, naming the row. No soft-divide helper unit is built.
 
 `vectors` is the interrupt table. An entry is `<source>: { word: n [, level: <field>] [, enable: <field>] [, pend: <peripheral>.<sequence>] }`: `word` is the index of the slot in the `vectors` item of the image (word 0 is the stack pointer word, 29.5.5); `level` is the register field that holds the vector's level and `enable` the field that unmasks it, each written `<peripheral>.<REGISTER>.<FIELD>`; `pend` marks a vector software may pend (16.1 `pend: sequence s`) and names the sequence that pends it. A vector with no `level` has a fixed level and one with no `enable` is never masked by source. `board.spare(n)` is the entry `spare(n)` of the part file. The architecture file and the part file each hold one `vectors` record and a source is stated in one of them (`Q07003 fact_duplicated_across_layers`). The value a level field holds for the derived level `k` (0 the most urgent) is `k` shifted left by `level.bits` minus the part's `priority_bits`; a program with more levels than `2^priority_bits` is `Q34406 priority_levels_exhausted`.
 
@@ -143,10 +146,55 @@ The sequences a generated service calls have fixed names and parameter lists per
 | a flash-interface cache | the sequence its `caches` entry names | S2 |
 | the reset-cause register | none: `reset_cause` names the fields | S1 |
 | a vector with `pend` | the sequence the entry names | a release |
+| a GPIO port, a pin with an alternate function or a pull | `mode_af(p, bit, af)`, `pull(p, bit, dir)` | S4 pin init |
+| an ADC | `bringup(a)`, `calibrate(a)`, `start_triggered(a)`, `start_continuous(a)` | S4, at the take |
+| a timer with a `pwm:` list | `start(t, psc, arr)`, `group_commit(t, c1, c2, c3)`, `break_off(t)` | S4, at the take; `std.pwm3`'s `duty`; the panic prologue (5.1a rule 5) |
+| a timer used as an encoder counter | `start_count(t, arr)` | S4, at the take |
+| a watchdog with a window | `window(w, counts)` | the end of S4, before the first kick (21.4) |
 
 A `start_periodic` sequence returns with the timer counting at the `psc` and `arr` it was passed from its first period, and with no update interrupt pending (decision N14-Q261): where the block buffers the prescaler (ST RM0440 Rev 9 32.4.7: PSC is "loaded into the active prescaler register at each update event"), the sequence raises an update event (`EGR.UG`) before it enables the counter, first selecting counter overflow as the only update request source (`CR1.URS`, 32.3.5) and then clearing the update flag, so the event raises no tick entry. A watchdog `start` whose block reports an ongoing prescaler or reload update (`SR.PVU`, `SR.RVU`, RM0440 35.4.4) awaits both before its first refresh (35.3.2 step 5), so the first timeout is the one the kick window read.
 
 A block that lacks a sequence a service needs is `Q07009 hardware_absent` at the `runtime` entry or take that demands it, naming the block and the sequence.
+
+**Block records of the takes (decision N14-Q288).** A fact of a block is a record of its block file; no head word is added.
+
+- `generators { <event>: { flag: <REGISTER>.<FIELD>, enable: <REGISTER>.<FIELD>, edge: <word> } }`: the events the block raises (`update`, `break`, `eos`), with the flag an entry tests and the field that enables it (`edge: rising | level`).
+- `dead_time { field: <REGISTER>.<FIELD>, segments: [{ codes: a..=b, ticks: <first> by <step> }, ..] }`: the dead-time grid; code `a + i` of a segment holds `first + i * step` ticks of the timer's `kernel:` clock. The 5.1a rule 1 solve reads it as `divide` is read.
+- `sample { field: <REGISTER>.<FIELD>, cycles: [..] }` (exact decimals, one per field value, in field order) and `convert { cycles: <n> }`: a sample time is `cycles` over the `kernel:` clock band, and `t_conv` is that sample time plus `convert`. `Q43018 sample_time_not_in_facet` reads `sample`. The cuprite `adc.t_sample_options` (CU-F2) stays for row H1 and must agree with it; until `cup` reads firmware facts one fixture case compares the two.
+
+Fixture values: the listing shows the form, names no vendor block and no number in it is a vendor claim.
+
+```qzp
+block: TIM_FIXTURE;
+generators { update: { flag: SR.UIF, enable: DIER.UIE, edge: rising }, break: { flag: SR.BIF, enable: DIER.BIE, edge: level } }
+dead_time { field: BDTR.DTG, segments: [{ codes: 0..=127, ticks: 0 by 1 }, { codes: 128..=191, ticks: 128 by 2 }] }
+```
+
+```qzp
+block: ADC_FIXTURE;
+generators { eos: { flag: ISR.JEOS, enable: IER.JEOSIE, edge: rising } }
+sample { field: SMPR1.SMP0, cycles: [2.5, 6.5, 12.5, 24.5] }
+convert { cycles: 12.5 }
+```
+
+**Part records of the takes (decision N14-Q288).** Fixture values as above.
+
+```qzp
+pins { pa8: { port: gpioa, bit: 8, af: { tim1.ch1: 1 } } }
+vectors {
+    tim1_up: { word: 41, level: nvic.IPR6.PRI_25, enable: nvic.ISER0.SETENA_25 },
+    tim1_brk: { word: 40, level: nvic.IPR6.PRI_24, enable: nvic.ISER0.SETENA_24 },
+}
+routes { adc1.trigger: { tim1.update: { select: { tim1.CR2.MMS: 2, adc1.JSQR.JEXTSEL: 0 } } } }
+peripheral tim1: TIM_FIXTURE @ 0x4000_2000 { time_source: [counter(width: 16), period_irq]; pwm: [channels(4), complementary(3), center, break, repeat(width: 16)]; vector: { update: tim1_up, break: tim1_brk }; gate: rcc.APB2ENR.TIM1EN; kernel: timer; }
+```
+
+- `pins { <pin>: { port, bit, af: { <function>: <n> } } }`: the alternate-function number of each function a board may bind, keyed by the carry's `as` token. A bound function with no entry is `Q07009 hardware_absent`, naming the pin and the function.
+- `vector:` takes one source or a record `{ <event>: <source> }`, `<event>` a generator of the block. Two `peripheral` rows may name one `vectors` entry (a vector two converters share); the entry then tests each bound sharer's flag. Two bound sharers are not in the first slices and are refused as not built.
+- `routes { <user>.<input>: { <generator>.<event>: { select: { <field>: <code>, .. } } } }`: the selector codes that connect a generator's event to a user's input; a field is `<peripheral>.<REGISTER>.<FIELD>` of either side. A take whose route has no row is `Q03301 route_none`. No `route` head is a v0 fact form.
+- `pwm:` is the capability list of a timer row beside `time_source:`: `channels(n)`, `complementary(n)`, `center`, `break`, `repeat(width: n)`. 5.1a rules 3 and 5 read it.
+
+`board.vrefint`, the sleep table, `revision_id` and part profiles of external sensors have no form here; neither example needs one.
 
 **Part file.** Beside the `addrspace`, `region` and `peripheral` rows (24.1, 24.1a, 20.4):
 
@@ -174,7 +222,7 @@ peripheral iwdg: IWDG_V1 @ 0x4000_3000 { start: software; kernel: lsi; }
 - `image { <slot>: <region>[lo..hi] }` is a slot of 16.1; `runtime { vectors: board.image.<slot> }` places the `vectors` section at `lo` (decision N14-Q255). `<region>` names a `region` row of the part, never an `addrspace`, and `lo` and `hi` are absolute addresses of that region's space, half-open as every range of 24.1a, like the bounds of the `region` row itself: an image slot is the vendor's link address, which the vector base register takes as it is. The slot lies inside its region; one that does not is `Q82101 vector_table_misplaced` at the link of a program whose `vectors:` names it. A range a program writes, `board.<region>[lo..hi]` (`runtime { stack: }`, and the same values in `runtime_default`), is by contrast in offsets from the region's first address: `sram1[0x7000..0x8000]` is `0x2000_7000..0x2000_8000`.
 - `pins { <pin>: { port, bit } }` gives the GPIO port peripheral and bit of a pin the board binds `as gpio.<dir>`.
 - A `peripheral` body states `vector: <source>` (its row of `vectors`), `gate: <field>` (the clock-enable field S4 sets before the first access, by the clock block's `enable` sequence), `kernel: <clock>` (the row of the solved tree that clocks its counter) and, for a watchdog, `start: software | option`.
-- `clock_solved` holds solved clock trees, one entry per core clock the part can run at: `sysclk`, the sequences that apply it in S3 (`apply`), and the frequency band of each named kernel clock. `apply` is a list of `<peripheral>.<sequence>` run in the order written, from the reset clock state; one sequence alone may be written without brackets (decision N14-Q253). The list holds every step the vendor's raise procedure names, in its order, whatever block owns it: on the G474 the AHB divider, the regulator's boost mode, the flash wait states and their read-back, the switch, the 1 us settle and the AHB divider again (ST RM0440 Rev 9 6.1.5, 3.3.4). Before the first sequence of a peripheral in the list, S3 sets that peripheral's `gate` when its row has one, by the clock block's `enable` sequence; a gate is set once per build. It is the v0 stand-in for the tree of 16.1 (`clock_decl`) and its S3 solve: stage 0 picks the entry whose `sysclk` equals the board's power-mode value and solves nothing; a board value with no entry is `Q07121 fact_clock_node_missing`. A part file may hold the `clock_decl` tree too; the solve over it is not in toolchain 0.1's first slices.
+- `clock_solved` holds solved clock trees, one entry per core clock the part can run at: `sysclk`, the sequences that apply it in S3 (`apply`), and the frequency band of each named kernel clock. `apply` is a list of `<peripheral>.<sequence>` run in the order written, from the reset clock state; one sequence alone may be written without brackets (decision N14-Q253). The list holds every step the vendor's raise procedure names, in its order, whatever block owns it: on the G474 the AHB divider, the regulator's boost mode, the flash wait states and their read-back, the switch, the 1 us settle and the AHB divider again (ST RM0440 Rev 9 6.1.5, 3.3.4). Before the first sequence of a peripheral in the list, S3 sets that peripheral's `gate` when its row has one, by the clock block's `enable` sequence; a gate is set once per build. It is the v0 stand-in for the tree of 16.1 (`clock_decl`) and its S3 solve: stage 0 picks the entry whose `sysclk` equals the board's power-mode value and solves nothing; a board value with no entry is `Q07121 fact_clock_node_missing`. The board's value is read from the MCU's state, never from a mode name (decision N14-Q284): take every `power_modes.<mode>.<part>` row of the carry whose part is the program's MCU and whose `state` is `run` (cuprite 7.12), and collect their `sysclk` fields. One distinct value is the core clock; no `sysclk` means S3 has no clock step and the part runs at its reset clock; two or more distinct values are refused as not built, naming the modes and the values. A part file may hold the `clock_decl` tree too; the solve over it is not in toolchain 0.1's first slices.
 - `priority_bits`, `gpio_reset_mode: analog | input` (the mode a pin has out of reset, which decides whether a board `unused <part>: analog;` line costs a startup step, 16.2) and `mpu_regions` are part facts.
 
 **The G474 fixture set (decision N14-Q246).** The firmware facts of the fixture identity `lib.st.stm32g474ceu6` are the files of `conformance/quartzite/_fixtures/g4/`, all fixture values with a `source` line each: `cortex_m4.qzp` (above, with the `SCB` and `NVIC` blocks' peripherals `scb` and `nvic`), `stm32g474.qzf` (with `part: lib.st.stm32g474ceu6;`, N14-Q256) and one block file per block the facet names. The facet holds what the cuprite fixture `stm32g474.qzf` holds and, added for the from-source builds of 29.5.7: spaces `flash` and `data`; regions `flash` (`rx`) and `sram1`; `image.app`; `priority_bits`, `mpu_regions`, `gpio_reset_mode`; the vectors `tim6`, `tim7`, `spare(0)` to `spare(3)` (with `pendsv`, `reset` and `hard_fault` in the architecture file); the peripherals `tim6`, `tim7` (`TIM_BASIC`), `iwdg` (`IWDG_V1`), `gpioa` (`GPIO_V2`), `rcc` (`RCC_G4`), `flash_if` (`FLASH_G4`), `pwr` (`PWR_G4`, decision N14-Q253); the caches `art_i`, `art_d`; `pins.pa5`; `reset_cause`; one `clock_solved` entry for 170 MHz; `runtime_default`. The cuprite fixture file of the same name is not edited: when `cup` exists the two are one file, and until then a from-source case names the quartzite copy in its `source.toml`.
