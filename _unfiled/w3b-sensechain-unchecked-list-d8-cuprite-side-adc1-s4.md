@@ -2,7 +2,8 @@
 id = "01M9W4331DJZ65ES3K031G5WPP"
 title = "W3b: SenseChain unchecked list (D8 cuprite side), adc1 S4 lowering, sample cycles test"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
