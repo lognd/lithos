@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T03:20:48Z"
-updated = "2026-12-15T03:35:30Z"
+updated = "2026-12-15T03:36:13Z"
 labels = ["no-story", "creates:tools/tests/test_design_gate.py"]
 scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**", "tools/tests/test_design_gate.py"]
 
