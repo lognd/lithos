@@ -1,0 +1,8 @@
+kind = "create"
+title = "spec: galena rulings D30..D36 (GA-59..GA-65), E1..E17, corpus cases"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T17:26:01Z"
+actor = "logandapp"
+rev = 1
