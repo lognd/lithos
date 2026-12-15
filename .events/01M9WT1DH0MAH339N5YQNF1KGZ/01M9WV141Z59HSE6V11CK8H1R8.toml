@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["A reading compared by .hi and .lo with a quantity reads as a typed branch; a bare reading as a bool is R25406 side_as_bool", "adc1.eos -> run reads as an event run whose period is the trigger route's (front only; mid refuses it as not lowered)"]
+moved = []
+at = "2026-12-15T12:32:24Z"
+actor = "logandapp"
+rev = 1
