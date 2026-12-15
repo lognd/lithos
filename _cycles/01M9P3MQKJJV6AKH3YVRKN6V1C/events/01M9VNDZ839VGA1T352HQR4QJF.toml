@@ -1,0 +1,9 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VNDPJYSWHJ5JK6SQB80T61"
+committed = 473
+text = "ruled slice of the 2026-12-14 decisions; cycle already over capacity"
+capacity = 100
+at = "2026-12-15T01:35:19Z"
+actor = "logandapp"
+rev = 1
