@@ -7,7 +7,7 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:58:19Z"
+updated = "2026-12-15T01:58:20Z"
 scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md", "crates/lithos/magnetite/tests/**", "crates/quartzite/qz/Cargo.toml", "docs/build.md", "docs/using_qz.md", "Cargo.lock"]
 
 [[acceptance]]
