@@ -59,6 +59,8 @@ facet stm32g474ceu6 {
         r_ain: 0ohm..=1kohm,                                // ST R_ADC (7.3 `adc`), not R_AIN; fixture value
         t_sample_options: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5],   // ADC clock cycles
         ratiometric: true,
+        vref: 3.3V +/- 0.5%,                                // reference band of the 7.5 transfer fields, decision D14; fixture value
+        noise_counts: 2,                                    // input-referred peak noise in counts (`noise_floor` of 7.5 is this times the lsb); fixture value
         i_inj_adjacent: -1uA..=1uA,
     },
     boot_rows: { boot0_pad: pb8, option_bytes: [nSWBOOT0, nBOOT0] },

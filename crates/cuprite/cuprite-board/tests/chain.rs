@@ -13,13 +13,22 @@ fn example() -> PathBuf {
 
 /// The board text edited by `edit`, compiled against the facets of the example.
 fn compile(edit: impl Fn(&str) -> String) -> Result<Compiled, Failure> {
+    compile_with(edit, str::to_owned)
+}
+
+/// The board text edited by `edit` and each facet file edited by `facet_edit`.
+fn compile_with(
+    edit: impl Fn(&str) -> String,
+    facet_edit: impl Fn(&str) -> String,
+) -> Result<Compiled, Failure> {
     let root = example();
     let mut packages = Vec::new();
     for name in ["lib.st", "lib.ti", "lib.example", "lib.generic"] {
         for e in std::fs::read_dir(root.join("pkgs").join(name)).expect("package dir") {
             let path = e.expect("entry").path();
             if path.extension().is_some_and(|x| x == "cupp") {
-                packages.push((name, std::fs::read_to_string(path).expect("facet file")));
+                let text = std::fs::read_to_string(path).expect("facet file");
+                packages.push((name, facet_edit(&text)));
             }
         }
     }
@@ -122,6 +131,108 @@ fn a_chain_changes_no_physical_hash() {
             "in_modes [drive, brake]; plant drive_a; }",
             "in_modes [drive]; plant drive_a; }",
         )
+    })
+    .expect("compiles");
+    let h = |o: &Compiled| {
+        let c = parse(&print(&o.carry), KindRegistry::builtin(), &[PROFILE_V1]).expect("carry");
+        c.values()
+            .expect("values")
+            .get("h_phys")
+            .expect("h_phys")
+            .print()
+    };
+    assert_eq!(h(&a), h(&b));
+}
+
+fn transfer_of(all: &Value, chain: &str, gain: &str) -> Value {
+    at(all, &[chain, "map", gain]).clone()
+}
+
+#[test]
+fn a_current_chain_publishes_its_gain_keyed_map() {
+    let all = chains(&compile(str::to_owned).expect("compiles"));
+    let keys = at(&all, &["i_a", "map"])
+        .as_map()
+        .expect("map")
+        .keys()
+        .cloned();
+    assert_eq!(keys.collect::<Vec<_>>(), ["10", "20", "40", "5"]);
+    let g20 = transfer_of(&all, "i_a", "20");
+    // 3.3 V / 4096 / (20 * 1 mohm), and the bias at half the span.
+    assert_eq!(
+        at(&g20, &["scale", "nom"]).print(),
+        "0.040283203125[A/count]"
+    );
+    assert_eq!(at(&g20, &["zero", "nom"]).print(), "-82.5[A]");
+    assert_eq!(at(&all, &["i_a", "bits"]).print(), "12");
+    assert_eq!(at(&all, &["i_a", "unit"]).print(), "A");
+    assert_eq!(at(&all, &["i_a", "gain_reset"]).print(), "20");
+    assert_eq!(at(&all, &["i_a", "rails"]).print(), "312..=3784");
+    assert_eq!(at(&g20, &["range"]).print(), "-70[A]..=70[A]");
+}
+
+#[test]
+fn the_bands_enclose_the_nominal_and_the_error_terms_are_positive() {
+    let all = chains(&compile(str::to_owned).expect("compiles"));
+    let g20 = transfer_of(&all, "i_a", "20");
+    let num = |v: &Value| {
+        let t = v.print();
+        let end = t.find('[').unwrap_or(t.len());
+        regolith_num::Exact::from_canonical(&t[..end]).expect("canonical number")
+    };
+    for part in ["scale", "zero"] {
+        let [lo, nom, hi] = ["lo", "nom", "hi"].map(|k| num(at(&g20, &[part, k])));
+        assert!(lo <= nom && nom <= hi, "{part}");
+    }
+    assert!(num(at(&g20, &["offset"])) > regolith_num::Exact::zero());
+    assert!(num(at(&g20, &["noise_floor"])) > regolith_num::Exact::zero());
+    assert!(num(at(&g20, &["gain_err"])) > regolith_num::Exact::zero());
+}
+
+#[test]
+fn a_divider_chain_is_one_fixed_map_with_no_zero() {
+    let all = chains(&compile(str::to_owned).expect("compiles"));
+    let fixed = transfer_of(&all, "v_bus", "fixed");
+    // 3.3 V / 4096 * (100 k + 10 k) / 10 k.
+    assert_eq!(
+        at(&fixed, &["scale", "nom"]).print(),
+        "0.0088623046875[V/count]"
+    );
+    assert_eq!(at(&fixed, &["zero", "nom"]).print(), "0[V]");
+    assert_eq!(at(&fixed, &["offset"]).print(), "0[V]");
+    assert_eq!(at(&all, &["v_bus", "rails"]).print(), "1..=4094");
+    assert!(
+        at(&all, &["v_bus"])
+            .as_map()
+            .expect("map")
+            .get("gain_reset")
+            .is_none()
+    );
+}
+
+#[test]
+fn a_chain_whose_facet_row_is_absent_publishes_no_transfer_field() {
+    let out =
+        compile_with(str::to_owned, |t| t.replace("gain_tol:", "gain_tol_x:")).expect("compiles");
+    let all = chains(&out);
+    let i_a = at(&all, &["i_a"]).as_map().expect("chain");
+    for field in ["map", "rails", "bits", "unit"] {
+        assert!(!i_a.contains_key(field), "{field}");
+    }
+    // The divider chain reads other rows and is unaffected.
+    assert!(
+        at(&all, &["v_bus"])
+            .as_map()
+            .expect("chain")
+            .contains_key("map")
+    );
+}
+
+#[test]
+fn the_transfer_fields_change_no_physical_hash() {
+    let a = compile(str::to_owned).expect("compiles");
+    let b = compile_with(str::to_owned, |t| {
+        t.replace("noise_counts: 2", "noise_counts: 3")
     })
     .expect("compiles");
     let h = |o: &Compiled| {

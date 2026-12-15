@@ -7,5 +7,6 @@
 mod chain;
 mod generic;
 mod netlist;
+mod transfer;
 
 pub use netlist::{Compiled, compile_board};

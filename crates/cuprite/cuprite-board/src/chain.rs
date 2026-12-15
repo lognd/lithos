@@ -180,6 +180,7 @@ pub(crate) fn sense_chains(board: &Board, pins: &Pins) -> Result<BTreeMap<String
             };
             stages.insert(stage.name.clone(), value);
         }
+        row.extend(crate::transfer::transfer(chain, pins));
         row.insert("quantity".to_owned(), leaf(&chain.quantity));
         row.insert("stages".to_owned(), Value::Map(stages));
         row.insert("in_modes".to_owned(), list(&chain.in_modes));

@@ -88,6 +88,7 @@ facet drv8323rs {
     },
     csa: {
         gains: [5, 10, 20, 40],
+        gain_tol: 0.5%,                                                   // relative gain error of the amplifier (the 7.5 `gain_err` source); fixture value
         t_settle_1pct: { 5: 150ns, 10: 300ns, 20: 600ns, 40: 1200ns },   // 7.5 H1 (the facet store it states)
         settle_margin_ratio: 1.0,                                         // 7.3 Typ-only rows
         v_off: -4mV..=4mV, v_off_drift: -10[uV/K]..=10[uV/K],
@@ -208,6 +209,7 @@ facet drv8323rh {
     },
     csa: {
         gains: [5, 10, 20, 40],
+        gain_tol: 0.5%,                                                   // relative gain error of the amplifier (the 7.5 `gain_err` source); fixture value
         t_settle_1pct: { 5: 150ns, 10: 300ns, 20: 600ns, 40: 1200ns },
         settle_margin_ratio: 1.0,
         v_off: -4mV..=4mV, v_off_drift: -10[uV/K]..=10[uV/K],

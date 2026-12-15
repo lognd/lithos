@@ -29,9 +29,16 @@ pub struct Facet {
     pub pin_role_lists: BTreeMap<String, Vec<String>>,
     /// The keys of `debug:`.
     pub debug: Vec<String>,
+    /// The value text of the rows a sense chain reads (`r`, `adc`, `csa`), layout and comments
+    /// removed, by key (cuprite 7.5, decision N14-C155).
+    pub rows: BTreeMap<String, String>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
 }
+
+/// The facet rows whose value text a sense chain reads: a resistor's `r`, the MCU's `adc` and the
+/// gate driver's `csa`.
+const CHAIN_ROWS: [&str; 3] = ["r", "adc", "csa"];
 
 /// A record `{ k: v, .. }`, `value` reading each value.
 fn record<'a>(
@@ -73,6 +80,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
             ..Facet::default()
         };
         record(&mut c, |c, key| {
+            let value_from = c.mark();
             match key {
                 "class" => c.word()?.clone_into(&mut f.class),
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
@@ -121,6 +129,9 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 _ => {}
             }
             c.skip_until(&[",", "}"]);
+            if CHAIN_ROWS.contains(&key) {
+                f.rows.insert(key.to_owned(), c.slice(value_from));
+            }
             Ok(())
         })?;
         // The record-level `source` clause, up to the next declaration.

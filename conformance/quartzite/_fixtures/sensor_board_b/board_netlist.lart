@@ -10,15 +10,15 @@ profile: regolith-profile 1
 numeric_env: exact-rational/dyadic256
 platform_scope: any
 request_hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
-hash: sha256:631b75adcacc4f24993734c7c7ceeeac0081edd57712b9f1027f9395b9c36b47
-self_hash: sha256:63cb932b1a043aa0fc770edc4b7f0e321f3e3707c3d9437a8bc44737dc6b6eb6
+hash: sha256:ee5a5933dea51cd71699be701dfa5e8cd5b1ef3d38a057bd47c9c160008faf63
+self_hash: sha256:b93b0a5f3d981e54675fc427af741d969c508241729ca0c4e01c0f14932d48c9
 computed_from: []
 ---values
 boot: { u2: { debug: swd, mode: flash, reset: u2.nrst } }
 h_phys: sha256:484cf337a87d2f7afae93cd86ffa73cf35535026bb909fa569e2de0b66637c79
 identity: none
 nets: { led: { members: [{ active: high, as: gpio.out, pin: u2.pa5 }, { pin: r_led.p1 }, { pin: r_ledpd.p1 }], safe: { off: low }, type: push_pull } }
-parts: { u2: { class: mcu, facet_hash: sha256:2da20031335c727e16f35458ae2048b164a4f5d958b3688e58cffaf8334a2657, identity: lib.st.stm32g474ceu6 } }
+parts: { u2: { class: mcu, facet_hash: sha256:4736b43e7f13092b89f635bf1959f8d5e5b6bcf275d10c375c6ade3af37e936a, identity: lib.st.stm32g474ceu6 } }
 power_modes: { run: { u2: { state: run, sysclk: 170MHz } } }
 source: "cuprite 7.19 sensor_board rev b (examples/blinky/board/sensor_board.cup), fields of cuprite 7.12 N14-Q247, authored fixture of ticket ~MEQPQZ0"
 unused: { u2: analog }
