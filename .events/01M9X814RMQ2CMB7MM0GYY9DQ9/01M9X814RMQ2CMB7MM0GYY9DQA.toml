@@ -1,0 +1,10 @@
+kind = "create"
+title = "spec: numerics of fn bodies (D16..D23)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["docs/spec", "conformance", "crates/lithos/lithos-conformance", "changelog.d"]
+at = "2026-12-15T16:19:36Z"
+actor = "logandapp"
+rev = 1
