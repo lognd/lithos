@@ -12,5 +12,5 @@ scope = ["docs/spec", "conformance"]
 
 [[acceptance]]
 text = "Given the D11..D15 patch, when the spec gates run, then they pass as on the base"
-bound = false
+bound = true
 +++
