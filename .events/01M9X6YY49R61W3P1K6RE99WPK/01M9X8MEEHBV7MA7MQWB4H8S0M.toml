@@ -1,0 +1,17 @@
+kind = "evidence"
+captured_at = "2026-12-15T16:24:07Z"
+digest = "e44e9ca012779b7252522caaa04188e3a4c2bd06af2f0324d93a61dbe187234c"
+exit_code = 100
+failed_tests = ["the_blinky_selection_is_the_input_of_e2e_blinky"]
+head = "a07d3891820a0e6c33f503d091b7be76d0263ab8"
+passed = false
+provider = "nextest"
+ref = "--workspace"
+size = 49767
+status = "measured"
+test_count = 464
+tests_digest = "64d18ce5b6b3221c3a09a47d0f116f8576c7937441916c4ca6189d66bc89b398"
+uri = "dir:.git/frob/artifacts/e44e9ca012779b7252522caaa04188e3a4c2bd06af2f0324d93a61dbe187234c"
+at = "2026-12-15T16:24:07Z"
+actor = "logandapp"
+rev = 1
