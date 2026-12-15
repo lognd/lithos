@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["the ADC block states its results registers and injected end-of-sequence generator", "a sense chain carries its transfer fields exact and names an absent one", "a triggered take programs the injected group and reports its result register"]
+moved = []
+at = "2026-12-15T14:57:51Z"
+actor = "logandapp"
+rev = 1

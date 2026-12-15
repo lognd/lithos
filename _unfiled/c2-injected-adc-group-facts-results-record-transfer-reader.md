@@ -7,6 +7,18 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T14:44:52Z"
-updated = "2026-12-15T14:53:39Z"
+updated = "2026-12-15T14:57:51Z"
 scope = ["conformance/quartzite/_fixtures/g4/adc_v2.qzp", "conformance/quartzite/_fixtures/g4/stm32g474.qzf", "crates/quartzite/quartzite-front/src/board/mod.rs", "crates/quartzite/quartzite-front/src/board/transfer.rs", "crates/quartzite/quartzite-front/src/facts/build.rs", "crates/quartzite/quartzite-front/src/facts/mod.rs", "crates/quartzite/quartzite-front/src/lib.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/board.rs", "crates/quartzite/quartzite-front/tests/facts.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-mid/src/adc.rs", "crates/quartzite/quartzite-mid/src/graph/mod.rs", "crates/quartzite/qz/tests/pwm_cases.rs", "examples/bldc_esc/pkgs/lib.st/adc_v2.qzp", "examples/bldc_esc/pkgs/lib.st/stm32g474.qzf", "examples/blinky/pkgs/lib.st/adc_v2.qzp", "examples/blinky/pkgs/lib.st/stm32g474.qzf"]
+
+[[acceptance]]
+text = "the ADC block states its results registers and injected end-of-sequence generator"
+bound = false
+
+[[acceptance]]
+text = "a sense chain carries its transfer fields exact and names an absent one"
+bound = false
+
+[[acceptance]]
+text = "a triggered take programs the injected group and reports its result register"
+bound = false
 +++
