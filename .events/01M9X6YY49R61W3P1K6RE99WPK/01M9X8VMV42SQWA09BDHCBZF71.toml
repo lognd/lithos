@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T16:34:01Z"
+digest = "92a3d1d78fd171a1ce766669284db84a8684e5fc424e2f6ff10b3fb5aa476806"
+exit_code = 0
+head = "910d5f09cf833cdbc005d0a138c7a5faed4637fb"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3f73046c-adc4-44de-a5c7-53dec3cb662e with nextest profile: default
+    Starting 1 test across 149 binaries (916 tests skipped)
+        PASS [   0.079s] quartzite-mid::runtime a_wrong_strap_parks_after_the_pins_went_back_to_analog
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.081s] 1 test run: 1 passed, 916 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=a_wrong_strap_parks_after_the_pins_went_back_to_analog)'"
+size = 572
+status = "measured"
+test_count = 1
+tests_digest = "5ccfe409f256876143f6123ee193de2844dd26309161092703c180a53491f107"
+at = "2026-12-15T16:34:01Z"
+actor = "logandapp"
+rev = 1
