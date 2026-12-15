@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T23:40:03Z"
-updated = "2026-12-14T23:52:28Z"
+updated = "2026-12-15T00:12:30Z"
 
 [[acceptance]]
 text = "given the specification and the conformance corpus, when the grammar gate runs against the empty baseline, then it exits 0 with no new failure"
