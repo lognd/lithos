@@ -347,14 +347,13 @@ reason = "read each declaration: the match is in shape only, or the function cha
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/adc.rs::takes"
 symref = "crates/quartzite/quartzite-mid/src/adc.rs::takes"
-sig = "5b16103f26a02ef467ebb56fb6f9d67e38026783dc63fafe5e4d8c16b829758c"
+sig = "0a49d6767f0e62ba03cdc29d993812fb731f0900d99c70c8a71b9aa4606110a8"
 body = "c50bfc9359d37b61e8f24a32427bcb608005c7688c80aaca2b9868c08c9e0c72"
 doc = "537ad63ec4accdefba882cefafc202ccf590887c1353d60cd1409527a33df245"
-attr = "5831dff002717b374f42a2428c2e567cdcef83570039dd13ddc16948dac60081"
-contract = "4ea5441326d264dfa24189677d814019b30fa99119e01538de8a570439554596"
+attr = "31a56a27558e79e378a2917185faba59a6b6aa7aaa35aa610450957bbaeaa5c7"
+contract = "f615ef518cebe042b27d12a063333f3da23de3f697ce51f4604d4cc849cc2cf2"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T09:32:02.2692793Z"
-reason = "read each declaration: the match is in shape only, or the function changed legitimately in the esc stack, and there is no shared behaviour to extract"
+acked_at = "2026-12-15T15:31:17.0640271Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.bits"
