@@ -1077,8 +1077,9 @@ impl FnBuilder<'_> {
         if let Rich::Call { callee, args } = read {
             return self.call(callee, args, env, task.name.as_str(), at);
         }
-        if matches!(read, Rich::Get { .. }) {
-            return self.latest_get(name, read, env, task.name.as_str(), at);
+        if let Rich::Get { param } = read {
+            let l = latest::find(env, *param, task.name.as_str(), name)?;
+            return self.latest_get(name, l, at);
         }
         if matches!(read, Rich::Wind { .. }) {
             return self.wound_angle(name, read, env, task.name.as_str(), at);

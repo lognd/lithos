@@ -4,7 +4,6 @@
 //! it: no lock, no masked region, and the access is neither invented, removed nor fused. The
 //! object always holds its initial value, so `orelse return` is never taken and is removed.
 
-use quartzite_front::Rich;
 use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp};
 
 use super::{Env, FnBuilder, int_ty, unsupported};
@@ -23,40 +22,35 @@ pub struct LatestBind {
     pub bytes: u64,
 }
 
+/// The binding of the `Latest` parameter `param`, or the refusal that names the let.
+pub(super) fn find<'a>(
+    env: &Env<'a>,
+    param: u32,
+    task: &str,
+    name: &Symbol,
+) -> Result<&'a LatestBind, MidFailure> {
+    let hit = env.latests.iter().find(|l| l.param == param);
+    hit.ok_or_else(|| {
+        let why = format!("parameter {param} is bound to no `shared` object");
+        unsupported(format!("task `{task}`: `{name}`: {why}"))
+    })
+}
+
 impl FnBuilder<'_> {
     /// `let <name> = <latest>.get() ..;`: the object's bytes as one `i32`, held for the body.
     pub(super) fn latest_get(
         &mut self,
         name: &Symbol,
-        value: &Rich,
-        env: &Env<'_>,
-        task: &str,
+        l: &LatestBind,
         at: &SpanPos,
     ) -> Result<(), MidFailure> {
-        let refuse = |why: String| unsupported(format!("task `{task}`: `{name}`: {why}"));
-        let Rich::Get { param } = value else {
-            return Err(refuse("not a `get` of a `Latest` view".to_owned()));
-        };
-        let l = env
-            .latests
-            .iter()
-            .find(|l| l.param == *param)
-            .ok_or_else(|| refuse(format!("parameter {param} is bound to no `shared` object")))?;
         let ty = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
-            refuse(format!(
-                "`{}` is {} bytes, not 1, 2 or 4",
-                l.object, l.bytes
-            ))
+            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
+            unsupported(format!("the view `{name}`: {why}"))
         })?;
         let addr_ty = self.addr_ty;
-        let addr = self.def(
-            addr_ty,
-            Op::Addr {
-                sym: l.sym.clone(),
-                offset: 0,
-            },
-            at,
-        );
+        let sym = l.sym.clone();
+        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
         let space = self.space.clone();
         let class = MemClass::Volatile;
         let mut v = self.def(ty, Op::Load { space, class, addr }, at);
