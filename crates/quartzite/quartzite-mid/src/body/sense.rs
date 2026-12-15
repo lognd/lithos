@@ -76,13 +76,8 @@ enum Op {
 
 impl Op {
     fn parse(s: &str) -> Option<Op> {
-        match s {
-            ">" => Some(Op::Gt),
-            ">=" => Some(Op::Ge),
-            "<" => Some(Op::Lt),
-            "<=" => Some(Op::Le),
-            _ => None,
-        }
+        const OPS: [(&str, Op); 4] = [(">", Op::Gt), (">=", Op::Ge), ("<", Op::Lt), ("<=", Op::Le)];
+        OPS.iter().find(|(t, _)| *t == s).map(|(_, o)| *o)
     }
 
     /// The operator with its operands swapped: `k < x` is `x > k`.
@@ -174,7 +169,7 @@ fn at(line: &Affine, c: u64) -> Result<Exact, String> {
 }
 
 /// The line of a face: `value + bound` for `.hi`, `value - bound` for `.lo`.
-fn line(bind: &SensorBind, face: Face) -> Result<Affine, String> {
+fn face_line(bind: &SensorBind, face: Face) -> Result<Affine, String> {
     let both = |x: &Exact, y: &Exact| match face {
         Face::Hi => x.checked_add(y),
         Face::Lo => x.checked_sub(y),
@@ -206,7 +201,7 @@ pub(crate) fn threshold(bind: &SensorBind, cmp: &FaceCmp<'_>) -> Result<Counts, 
     if bind.counts == 0 || bind.counts > 32 {
         return Err(format!("a {}-bit converter", bind.counts));
     }
-    let l = line(bind, cmp.face)?;
+    let l = face_line(bind, cmp.face)?;
     if l.b.signum() <= 0 {
         return Err(format!(
             "the {} face of chain `{}` does not rise with the counts",
@@ -215,15 +210,34 @@ pub(crate) fn threshold(bind: &SensorBind, cmp: &FaceCmp<'_>) -> Result<Counts, 
         ));
     }
     let max = (1u64 << bind.counts) - 1;
-    // `up(c)`: false up to a count, true from it, since the line rises. For `>` and `>=` it is the
-    // comparison itself; for `<` and `<=` it is the negation.
-    let up = |c: u64| -> Result<bool, String> {
-        let x = at(&l, c)?;
-        Ok(match op {
-            Op::Ge | Op::Lt => x >= *cmp.k,
-            Op::Gt | Op::Le => x > *cmp.k,
-        })
-    };
+    let first = first_true(max, |c| rises_past(&l, op, cmp.k, c))?;
+    Ok(if matches!(op, Op::Gt | Op::Ge) {
+        match first {
+            0 => Counts::Always,
+            n if n > max => Counts::Never,
+            n => Counts::AtLeast(n),
+        }
+    } else {
+        match first {
+            0 => Counts::Never,
+            n if n > max => Counts::Always,
+            n => Counts::Below(n),
+        }
+    })
+}
+
+/// For `>` and `>=` the comparison itself, for `<` and `<=` its negation: false up to a count and
+/// true from it, since the line rises.
+fn rises_past(l: &Affine, op: Op, k: &Exact, c: u64) -> Result<bool, String> {
+    let x = at(l, c)?;
+    Ok(match op {
+        Op::Ge | Op::Lt => x >= *k,
+        Op::Gt | Op::Le => x > *k,
+    })
+}
+
+/// The first count in `0..=max` for which `up` holds, or `max + 1`; `up` is false then true.
+fn first_true(max: u64, up: impl Fn(u64) -> Result<bool, String>) -> Result<u64, String> {
     let (mut lo, mut hi) = (0, max + 1);
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
@@ -233,17 +247,5 @@ pub(crate) fn threshold(bind: &SensorBind, cmp: &FaceCmp<'_>) -> Result<Counts, 
             lo = mid + 1;
         }
     }
-    Ok(if matches!(op, Op::Gt | Op::Ge) {
-        match lo {
-            0 => Counts::Always,
-            n if n > max => Counts::Never,
-            n => Counts::AtLeast(n),
-        }
-    } else {
-        match lo {
-            0 => Counts::Never,
-            n if n > max => Counts::Always,
-            n => Counts::Below(n),
-        }
-    })
+    Ok(lo)
 }

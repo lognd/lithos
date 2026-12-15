@@ -125,9 +125,9 @@ fn netlist_of(ws: &Path, board: &str) -> Vec<u8> {
 #[test]
 fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let ws = std::env::temp_dir().join(format!("qz_esc_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&ws);
+    clear_dir(&ws);
     copy_dir(&examples().join("bldc_esc"), &ws);
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    clear_dir(&ws.join(".lithos"));
     let read =
         |rel: &str| std::fs::read_to_string(ws.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
     let netlist = netlist_of(&ws, &read("board/esc_a.cup"));
@@ -261,13 +261,22 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
     assert!(out.contains("Q07121"), "{out}");
 }
 
+/// Remove a directory; one that is not there is already clear.
+fn clear_dir(dir: &Path) {
+    match std::fs::remove_dir_all(dir) {
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => panic!("{}: {e}", dir.display()),
+    }
+}
+
 /// A copy of the ESC with only `regen`: no prelude, no `current`, the identity check off (the boot
 /// does not read one yet). `regen` reads `vbus` and branches on `.hi` and `.lo` (D12, ~7723AJF).
 fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&ws);
+    clear_dir(&ws);
     copy_dir(&examples().join("bldc_esc"), &ws);
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    clear_dir(&ws.join(".lithos"));
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let at = |s: &str| shipped.find(s).unwrap_or_else(|| panic!("`{s}` in esc.qz"));

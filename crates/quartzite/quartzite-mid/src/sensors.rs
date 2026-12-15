@@ -2,23 +2,16 @@
 //! `run` line's argument (quartzite 12.1; decisions D12, N14-Q290, N14-C155, N14-Q292).
 
 use quartzite_front::{
-    AdcMode, Board, ChainBand, ChainMap, FactDb, Items, LetValue, ParamTy, Run, RunArg, SenseChain,
-    SenseTake, Task,
+    AdcMode, Board, ChainBand, ChainMap, FactDb, Items, LetValue, ParamTy, PeripheralFact,
+    RegisterFact, Run, RunArg, SenseChain, SenseTake, Task,
 };
 use quartzite_lir::Symbol;
 use regolith_num::Exact;
 
 use crate::adc::{result_place, takes};
 use crate::body::{Affine, SensorBind};
-use crate::types::{MidDefect, MidFailure};
-
-fn unsupported(what: impl Into<String>) -> MidFailure {
-    MidFailure::Defect(MidDefect::Unsupported(what.into()))
-}
-
-fn internal(what: impl Into<String>) -> MidFailure {
-    MidFailure::Defect(MidDefect::Internal(what.into()))
-}
+use crate::rt::{internal, unsupported};
+use crate::types::MidFailure;
 
 fn num(r: Result<Exact, regolith_num::NumError>) -> Result<Exact, MidFailure> {
     r.map_err(|e| unsupported(format!("a sense chain term out of exact range: {e}")))
@@ -151,19 +144,7 @@ fn one(
             sense.converter, sense.channel
         ))
     })?;
-    let per = facts
-        .peripheral(&sense.converter)
-        .ok_or_else(|| internal(format!("no peripheral `{}`", sense.converter)))?;
-    let r = facts
-        .register(&per.block, &reg)
-        .ok_or_else(|| internal(format!("no register `{reg}` of `{}`", per.block)))?;
-    let (shift, width) = match (&field, r.fields.as_slice()) {
-        (Some(f), fs) => fs.iter().find(|x| &x.name == f).map(|x| (x.lo, x.bits)),
-        (None, [only]) => Some((only.lo, only.bits)),
-        (None, []) => Some((0, r.bits)),
-        (None, _) => None,
-    }
-    .ok_or_else(|| unsupported(format!("result register `{reg}` has no one counts field")))?;
+    let (per, r, shift, width) = counts_field(facts, sense, &reg, field.as_ref())?;
     Ok(SensorBind {
         param: u32::try_from(param).map_err(|_| internal("a parameter index above u32"))?,
         chain: chain.name.clone(),
@@ -177,4 +158,27 @@ fn one(
         value,
         bound,
     })
+}
+
+/// The converter's peripheral, its results register and the counts field of it: `(shift, width)`.
+fn counts_field<'f>(
+    facts: &'f FactDb,
+    sense: &SenseTake,
+    reg: &Symbol,
+    field: Option<&Symbol>,
+) -> Result<(&'f PeripheralFact, &'f RegisterFact, u8, u8), MidFailure> {
+    let per = facts
+        .peripheral(&sense.converter)
+        .ok_or_else(|| internal(format!("no peripheral `{}`", sense.converter)))?;
+    let r = facts
+        .register(&per.block, reg)
+        .ok_or_else(|| internal(format!("no register `{reg}` of `{}`", per.block)))?;
+    let (shift, width) = match (field, r.fields.as_slice()) {
+        (Some(f), fs) => fs.iter().find(|x| &x.name == f).map(|x| (x.lo, x.bits)),
+        (None, [only]) => Some((only.lo, only.bits)),
+        (None, []) => Some((0, r.bits)),
+        (None, _) => None,
+    }
+    .ok_or_else(|| unsupported(format!("result register `{reg}` has no one counts field")))?;
+    Ok((per, r, shift, width))
 }
