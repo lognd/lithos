@@ -2,11 +2,11 @@
 //! one workspace manifest, one manifest per vendored package and none per member; each states in
 //! its README what `qz` does with it.
 
+mod common;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use cuprite_board::compile_board;
-use cuprite_front::Source;
 use quartzite_corpus as corpus;
 
 fn examples() -> PathBuf {
@@ -100,34 +100,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let _ = std::fs::remove_dir_all(ws.join(".lithos"));
     let read =
         |rel: &str| std::fs::read_to_string(ws.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
-    let texts: Vec<(String, String)> = entries(&ws.join("pkgs"))
-        .iter()
-        .map(|p| {
-            p.file_name()
-                .expect("a name")
-                .to_string_lossy()
-                .into_owned()
-        })
-        .filter(|n| ws.join("pkgs").join(n).join("facets.cupp").is_file())
-        .map(|n| (n.clone(), read(&format!("pkgs/{n}/facets.cupp"))))
-        .collect();
-    let packages: Vec<(&str, Source<'_>)> = texts
-        .iter()
-        .map(|(n, text)| (n.as_str(), Source { path: n, text }))
-        .collect();
-    let board = read("board/esc_a.cup");
-    let source = Source {
-        path: "board/esc_a.cup",
-        text: &board,
-    };
-    let c = compile_board(source, &packages).expect("the board compiles");
-    let netlist = regolith_carry::print(&c.carry);
+    let netlist_text = common::write_netlist(&ws);
     let boot = "boot: { mcu: { debug: swd, mode: flash, reset: mcu.nrst } }";
-    let netlist_text = String::from_utf8_lossy(netlist.as_ref());
     assert!(netlist_text.contains(boot), "{netlist_text}");
-    let run = ws.join(".lithos/run/board/cuprite");
-    std::fs::create_dir_all(&run).expect("mkdir");
-    std::fs::write(run.join("esc_a@r1.board_netlist.lart"), netlist).expect("write");
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("check")
         .current_dir(&ws)
