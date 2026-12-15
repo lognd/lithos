@@ -2,12 +2,12 @@
 id = "01M9XHQ8ZFJVMM2HJAY92FXZQ6"
 title = "quartzite mid: carry typed fn items, evaluate .to consts (fixed<i32, 31>), step 2b"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:08:58Z"
-updated = "2026-12-15T19:08:58Z"
+updated = "2026-12-15T19:09:01Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**"]
 
 [[acceptance]]
