@@ -2,7 +2,7 @@
 id = "01M9XCA7PJMK1W3MCJ2VREQ28E"
 title = "spec: decision row for IC-OBJ park field (BootPlan, StartupSpec)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
