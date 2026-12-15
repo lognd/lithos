@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["A part facet states revision_id, silicon_rev and input_settle, the front reads them, and check over a facet without them is Q07119 fact_revision_id_missing", "The boot reads the revision id and the strap pins and a mismatch parks, with the strap pins back in their reset mode", "qz build of the ESC under startup.identity: check no longer stops at the identity read"]
+moved = []
+at = "2026-12-15T16:23:55Z"
+actor = "logandapp"
+rev = 1
