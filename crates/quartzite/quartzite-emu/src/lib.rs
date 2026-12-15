@@ -331,16 +331,16 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
         "smull" | "smlal" => {
             // Signed 32 x 32 to 64; `smlal` adds the 64-bit value of RdHi:RdLo. No flags.
             let (lo, hi) = (op(&i, "rdlo")? as usize, op(&i, "rdhi")? as usize);
-            let x = i64::from(m.r[op(&i, "rn")? as usize] as i32);
-            let y = i64::from(m.r[op(&i, "rm")? as usize] as i32);
+            let x = i64::from(m.r[op(&i, "rn")? as usize].cast_signed());
+            let y = i64::from(m.r[op(&i, "rm")? as usize].cast_signed());
             let acc = if i.row.as_str() == "smlal" {
-                (u64::from(m.r[hi]) << 32 | u64::from(m.r[lo])) as i64
+                (u64::from(m.r[hi]) << 32 | u64::from(m.r[lo])).cast_signed()
             } else {
                 0
             };
-            let r = x.wrapping_mul(y).wrapping_add(acc) as u64;
-            m.r[lo] = r as u32;
-            m.r[hi] = (r >> 32) as u32;
+            let r = x.wrapping_mul(y).wrapping_add(acc).cast_unsigned();
+            m.r[lo] = u32::try_from(r & 0xFFFF_FFFF).unwrap_or(0);
+            m.r[hi] = u32::try_from(r >> 32).unwrap_or(0);
         }
         "cmp_i8" => {
             let x = m.r[op(&i, "rn")? as usize];

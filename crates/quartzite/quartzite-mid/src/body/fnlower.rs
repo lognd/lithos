@@ -115,6 +115,7 @@ impl Lower<'_> {
         )
     }
 
+    #[allow(clippy::many_single_char_names, clippy::too_many_lines)]
     fn node(&mut self, i: u32) -> Result<(Value, LirTy), MidFailure> {
         let ix = i as usize;
         if let Some(v) = self.memo.get(ix).copied().flatten() {

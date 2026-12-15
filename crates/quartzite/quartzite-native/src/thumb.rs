@@ -290,10 +290,10 @@ impl<'a> FnGen<'a> {
                     },
                     Some(r),
                 ) = (&i.op, i.result)
+                    && r.ty == LirTy::I64
+                    && vals.get(a).is_some_and(|x| x.1 == LirTy::I32)
                 {
-                    if r.ty == LirTy::I64 && vals.get(a).is_some_and(|x| x.1 == LirTy::I32) {
-                        srcs.insert(r.value, *a);
-                    }
+                    srcs.insert(r.value, *a);
                 }
             }
             for o in terminator_operands(&b.term) {
@@ -878,6 +878,7 @@ impl<'a> FnGen<'a> {
     /// The two-word forms (N14-Q297): `sext`, `zext` and `trunc` to and from `i64`, `add` and `sub`
     /// (flag pair), `mul` of two sign-extended words (`smull`), `and`, `or`, `xor` and `ashr` by an
     /// `iconst`. Anything else on an `i64` is refused by name.
+    #[allow(clippy::too_many_lines)]
     fn op64(&mut self, op: &Op, result: Option<Value>) -> Res<()> {
         let Some(v) = result else {
             return unsupported(
@@ -1024,6 +1025,7 @@ impl<'a> FnGen<'a> {
 
     /// A `mul` of two sign-extended words directly followed by the `add` that reads it alone: one
     /// `smlal` (accumulate into the other addend) when the core has the row.
+    #[allow(clippy::many_single_char_names)]
     fn fuse_smlal(&self, ins: &[Instr], i: usize) -> Option<(Value, Value, Value, Value)> {
         if !self.instrs.has("smlal") {
             return None;

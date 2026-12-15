@@ -44,8 +44,8 @@ pub fn eval_nodes(ir: &FnIr, inputs: &[i128], kernel: &dyn Fn(bool, u16) -> i128
             FnOp::Sat { x, lo, hi } => v[*x as usize].clamp(*lo, *hi),
             FnOp::Max(a, b) => v[*a as usize].max(v[*b as usize]),
             FnOp::Min(a, b) => v[*a as usize].min(v[*b as usize]),
-            FnOp::Sin(a) => kernel(false, v[*a as usize] as u16),
-            FnOp::Cos(a) => kernel(true, v[*a as usize] as u16),
+            FnOp::Sin(a) => kernel(false, angle(v[*a as usize])),
+            FnOp::Cos(a) => kernel(true, angle(v[*a as usize])),
         };
         v.push(x);
     }
@@ -56,4 +56,9 @@ pub fn eval_nodes(ir: &FnIr, inputs: &[i128], kernel: &dyn Fn(bool, u16) -> i128
 pub fn eval_ir(ir: &FnIr, inputs: &[i128], kernel: &dyn Fn(bool, u16) -> i128) -> Vec<i128> {
     let v = eval_nodes(ir, inputs, kernel);
     ir.results.iter().map(|r| v[*r as usize]).collect()
+}
+
+/// The angle word of a mantissa: its low 16 bits (an angle is a `rot2<u16>`, so the value is in range).
+fn angle(x: i128) -> u16 {
+    u16::try_from(x & 0xFFFF).unwrap_or(0)
 }

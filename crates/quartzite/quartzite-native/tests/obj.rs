@@ -108,13 +108,13 @@ fn cortex_m4_rows() -> Vec<InstructionRow> {
         ("smull", 1, 1),
         ("smlal", 1, 1),
     ]
-        .into_iter()
-        .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
-            row: Symbol::new(row),
-            cycles_lo,
-            cycles_hi,
-        })
-        .collect()
+    .into_iter()
+    .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
+        row: Symbol::new(row),
+        cycles_lo,
+        cycles_hi,
+    })
+    .collect()
 }
 
 /// Lower every unit of a build with `native_thumb_with`, in unit order.

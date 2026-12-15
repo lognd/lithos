@@ -1,6 +1,12 @@
 //! A typed `fn` body lowered to `LIR@1` (N14-Q297, N14-L450): the interpreter returns the hand
 //! vectors of the D16 review (`clarke_park`, `inv_park`, `svm` of `examples/bldc_esc`), computed
 //! independently of this code in exact rational arithmetic (see the test names for the inputs).
+#![allow(
+    clippy::many_single_char_names,
+    clippy::format_push_string,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap
+)]
 
 use std::collections::BTreeMap;
 

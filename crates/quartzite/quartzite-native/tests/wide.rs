@@ -3,6 +3,8 @@
 //! unit that needs one the file does not state is `HardwareAbsent` naming it. Every other use of an
 //! `i64` is refused by name.
 
+use std::fmt::Write as _;
+
 use quartzite_lir::{Symbol, parse_unit, verify_all};
 use quartzite_mc::thumb;
 use quartzite_native::{Backend, BackendDefect, InstructionRow, native_thumb_with};
@@ -27,7 +29,7 @@ fn lower(body: &str, have: &[&str]) -> Result<Obj, BackendDefect> {
          fn @f(v0: i32, v1: i32, v2: i32) -> i32 {{\nb0():\n{body}}}\n"
     );
     for i in 0..n {
-        text.push_str(&format!("span @f b0.{i} app.qz:{}:5\n", i + 1));
+        let _ = writeln!(text, "span @f b0.{i} app.qz:{}:5", i + 1);
     }
     let u = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("{e:?}\n{text}"));
     let vb = verify_all(std::slice::from_ref(&u), &[]).unwrap_or_else(|e| panic!("{e:?}"));
