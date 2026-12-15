@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T11:30:34Z"
-updated = "2026-12-15T11:45:33Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/bldc_esc/**", "docs/spec_review/**", "changelog.d/**"]
+updated = "2026-12-15T11:49:07Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/bldc_esc/**", "docs/spec_review/**", "changelog.d/**", "examples/blinky/pkgs/lib.st/iwdg_v1.qzp"]
 
 [[acceptance]]
 text = "unmodelled (task body and top level), require, progress, variant and the supervise window clause are read, checked and carried by the front"
