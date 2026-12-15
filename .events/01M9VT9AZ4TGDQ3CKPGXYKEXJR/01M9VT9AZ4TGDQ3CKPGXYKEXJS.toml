@@ -1,0 +1,12 @@
+kind = "create"
+title = "bldc_esc README quotes the qz refusal as printed"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 1
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+scope = ["examples/bldc_esc/README.md", "changelog.d/**"]
+acceptance = ["the quoted output is what qz check prints"]
+at = "2026-12-15T03:00:10Z"
+actor = "logandapp"
+rev = 1
