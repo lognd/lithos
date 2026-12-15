@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:26:10Z"
+updated = "2026-12-15T15:26:12Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "the counts are the result register's field, loaded once at the reading"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a carry lacking a transfer field is refused as not built, naming sense_chain.<chain>.<field>"
