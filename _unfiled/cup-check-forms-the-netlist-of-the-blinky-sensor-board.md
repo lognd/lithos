@@ -2,12 +2,12 @@
 id = "01M9VNDPJYSWHJ5JK6SQB80T61"
 title = "cup check forms the netlist of the blinky sensor board (unpicked generic parts, strap boot mode)"
 type = "story"
-category = "todo"
+category = "in-progress"
 priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:35:10Z"
+updated = "2026-12-15T01:35:19Z"
 scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**"]
 
 [[acceptance]]
