@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Land was refused on DUP002: struct fields, enum variants and one-line fact lookups of the same shape, no shared behaviour. frob land reads the baseline of the landing base, so the 20 keys new with this ticket were added on experimental under ~15RBYGZ (nothing pre-existing). Remove them when frob ~ZQQAAW6 ships."
+at = "2026-12-15T04:48:53Z"
+actor = "logandapp"
+rev = 1
