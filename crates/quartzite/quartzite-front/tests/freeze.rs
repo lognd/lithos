@@ -124,6 +124,7 @@ fn the_const_items_are_the_frozen_ones() {
     };
     let _: fn(Vec<ConstVal>) -> ConstVal = ConstVal::List;
     let _: fn(bool) -> ConstVal = ConstVal::Bool;
+    assert_eq!(ConstVal::Bool(true), ConstVal::Bool(true));
 }
 
 #[test]

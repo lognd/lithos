@@ -1012,8 +1012,9 @@ pub struct AggState {
     pub span: Span,
 }
 
+// frob:accept DUP002 because="ConstItem is a plain item record with name, type, value and span; it matches other records only in shape; drop when frob ~ZQQAAW6 ships"
 /// A top-level `const` (IC bump: additive). Its value is checked against `ty` when `ty` is a
-/// quantity or an `int<..>` range; the item is read and not built (no image holds it yet).
+/// quantity or an `int<..>` range; an evaluated value is built, any other stays deferred.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConstItem {
     /// The name.
