@@ -1,0 +1,5 @@
+kind = "evidence-bypass"
+reason = "landed via ~M494M6Q: its commits are ancestors of experimental; evidence, criteria and check were measured once on the top ticket (803 workspace tests)"
+at = "2026-12-15T10:06:46Z"
+actor = "logandapp"
+rev = 1
