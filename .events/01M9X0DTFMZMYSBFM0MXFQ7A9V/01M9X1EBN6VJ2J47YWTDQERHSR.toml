@@ -1,0 +1,35 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-15T14:24:27Z"
+digest = "cbb891266dca223dffa012ab489444361b17687d101d50234e6e32ec1849040e"
+exit_code = 0
+head = "ae840c39c033838310e15c9b2b8438eba0047142"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 37664a0a-60be-4b34-a33c-1269fd500ba0 with nextest profile: default
+    Starting 11 tests across 1 binary (2 binaries skipped)
+        PASS [   0.159s] cuprite-board::chain a_chain_whose_facet_row_is_absent_publishes_no_transfer_field
+        PASS [   0.168s] cuprite-board::chain an_adc_channel_the_board_does_not_wire_is_name_unresolved
+        PASS [   0.249s] cuprite-board::chain a_chain_is_published_with_its_structure_and_the_rows_not_run
+        PASS [   0.262s] cuprite-board::chain a_chain_is_no_longer_a_row_that_is_not_checked
+        PASS [   0.270s] cuprite-board::chain the_adc_stage_names_the_mcu_pin_and_its_net
+        PASS [   0.278s] cuprite-board::chain a_divider_chain_is_one_fixed_map_with_no_zero
+        PASS [   0.284s] cuprite-board::chain the_bands_enclose_the_nominal_and_the_error_terms_are_positive
+        PASS [   0.291s] cuprite-board::chain a_stage_names_its_parts_and_the_pins_of_its_channel
+        PASS [   0.302s] cuprite-board::chain a_current_chain_publishes_its_gain_keyed_map
+        PASS [   0.470s] cuprite-board::chain a_chain_changes_no_physical_hash
+        PASS [   0.510s] cuprite-board::chain the_transfer_fields_change_no_physical_hash
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.511s] 11 tests run: 11 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E binary(chain)"
+size = 1530
+status = "measured"
+test_count = 11
+tests_digest = "9f862dc16deb7ef729797e320521252bf1dedbb9605731fcc267e4c637b2fdcb"
+at = "2026-12-15T14:24:27Z"
+actor = "logandapp"
+rev = 1
