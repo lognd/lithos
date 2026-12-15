@@ -1,0 +1,24 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T03:35:30Z"
+digest = "64ba69a9d256829c10ef0927c7d8ae2a32bb5a489f4332e2a39f85a869487daa"
+exit_code = 0
+head = "84ebd8b80137228e5a5c4e357f8b363d42de664e"
+inline = """
+============================= test session starts =============================\r
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.6.0\r
+rootdir: <worktree>\r
+collected 1 item\r
+\r
+tools\\tests\\test_design_gate.py .                                        [100%]\r
+\r
+============================= 1 passed in 36.46s ==============================\r
+"""
+passed = true
+provider = "command"
+ref = "python -m pytest tools/tests/test_design_gate.py"
+size = 348
+status = "measured"
+at = "2026-12-15T03:35:30Z"
+actor = "logandapp"
+rev = 1
