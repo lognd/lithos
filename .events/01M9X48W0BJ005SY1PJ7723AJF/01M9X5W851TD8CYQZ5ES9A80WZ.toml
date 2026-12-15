@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T15:41:56Z"
+digest = "f400f327fa30b1eb4605e36d7b7aad63fe7014a7605690120817798aaef55e99"
+exit_code = 0
+head = "a0761fc884efd1922834eff1a9838958c32fb228"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID de32dba9-9314-442c-81c7-246d030e3ee0 with nextest profile: default
+    Starting 1 test across 149 binaries (901 tests skipped)
+        PASS [   0.287s] qz::examples a_chain_with_no_map_is_not_built_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.288s] 1 test run: 1 passed, 901 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E test(=a_chain_with_no_map_is_not_built_by_name)"
+size = 548
+status = "measured"
+test_count = 1
+tests_digest = "aa3f418153c0df3563795e0399f04dc90331f1f239bfbd82b53c61546e986010"
+at = "2026-12-15T15:41:56Z"
+actor = "logandapp"
+rev = 1
