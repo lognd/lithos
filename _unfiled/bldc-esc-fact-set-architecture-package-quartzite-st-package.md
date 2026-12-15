@@ -2,12 +2,12 @@
 id = "01M9VNDQKVE5RMQ4GGGHSDRYMM"
 title = "bldc_esc fact set: architecture package, quartzite st package, boot0 strap record"
 type = "story"
-category = "todo"
+category = "in-progress"
 priority = "high"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T01:35:11Z"
-updated = "2026-12-15T01:35:11Z"
+updated = "2026-12-15T02:02:18Z"
 scope = ["examples/bldc_esc/**", "docs/spec/**", "conformance/**", "crates/quartzite/qz/tests/**", "crates/cuprite/cup/tests/**"]
 
 [[acceptance]]
