@@ -2,12 +2,12 @@
 id = "01M9PM4Q9E79RVGT1NQSJXA2JJ"
 title = "Code quality: 57 grimble code findings in tools/ and slice prep (LOG001/COH002/COH001)"
 type = "bug"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-15T04:36:00Z"
+updated = "2026-12-15T04:36:06Z"
 labels = ["no-story"]
 scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**", "conformance/quartzite/_toolchain/mc/thumb/**", ".gitignore"]
 
