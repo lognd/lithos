@@ -4,8 +4,9 @@ title = "spec: handle parameters in task bodies and the committed duty write (D1
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-15T09:16:05Z"
-updated = "2026-12-15T09:16:05Z"
+updated = "2026-12-15T09:16:13Z"
 scope = ["docs/spec", "conformance"]
 +++
