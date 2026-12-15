@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["cuprite-board corpus test runs every full cuprite case of C51301, C52201, C53108, C53110, C53117 and C53120 through compile_board, refuse and accept sides"]
+moved = []
+at = "2026-12-15T16:03:55Z"
+actor = "logandapp"
+rev = 1

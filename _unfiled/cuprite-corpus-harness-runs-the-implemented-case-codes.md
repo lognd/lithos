@@ -7,6 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:47:38Z"
-updated = "2026-12-15T15:47:40Z"
+updated = "2026-12-15T16:03:55Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "changelog.d/**"]
+
+[[acceptance]]
+text = "cuprite-board corpus test runs every full cuprite case of C51301, C52201, C53108, C53110, C53117 and C53120 through compile_board, refuse and accept sides"
+bound = false
 +++
