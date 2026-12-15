@@ -257,8 +257,33 @@ fn non_canonical(d: impl Into<String>) -> (Refusal, String) {
     (Refusal::RecordOrderInvalid, d.into())
 }
 
-/// A map key or record key: `[A-Za-z0-9_][A-Za-z0-9_.]*`.
+/// `t` without its `[<n>]` index groups (an instance path such as `q[0]`, CANON K8); `None`
+/// when a bracket is not a canonical index after a name.
+fn unindexed(t: &str) -> Option<String> {
+    let mut groups = t.split('[');
+    let mut out = groups.next()?.to_owned();
+    for group in groups {
+        let (n, rest) = group.split_once(']')?;
+        let canonical = !n.is_empty()
+            && n.bytes().all(|c| c.is_ascii_digit())
+            && (n == "0" || !n.starts_with('0'));
+        let named = out
+            .bytes()
+            .last()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_');
+        if !canonical || !named || !(rest.is_empty() || rest.starts_with('.')) {
+            return None;
+        }
+        out.push_str(rest);
+    }
+    (!out.contains(']')).then_some(out)
+}
+
+/// A map key or record key: `[A-Za-z0-9_][A-Za-z0-9_.]*`, with `[<n>]` indexes.
 pub(crate) fn is_key(k: &str) -> bool {
+    let Some(k) = unindexed(k) else {
+        return false;
+    };
     let b = k.as_bytes();
     !b.is_empty()
         && (b[0].is_ascii_alphanumeric() || b[0] == b'_')
@@ -313,7 +338,7 @@ impl P<'_> {
             let start = self.i;
             while self
                 .peek()
-                .is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'.')
+                .is_some_and(|c| c.is_ascii_alphanumeric() || b"_.[]".contains(&c))
             {
                 self.i += 1;
             }
@@ -440,8 +465,11 @@ impl P<'_> {
     }
 }
 
-/// `[A-Za-z.][A-Za-z0-9_.:@#=/+-]*`.
+/// `[A-Za-z.][A-Za-z0-9_.:@#=/+-]*`, with `[<n>]` indexes.
 pub(crate) fn is_token(t: &str) -> bool {
+    let Some(t) = unindexed(t) else {
+        return false;
+    };
     let b = t.as_bytes();
     !b.is_empty()
         && (b[0].is_ascii_alphabetic() || b[0] == b'.')

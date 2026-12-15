@@ -10,3 +10,7 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+regolith-syntax = { path = "../../regolith/regolith-syntax" }

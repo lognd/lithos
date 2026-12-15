@@ -1,0 +1,254 @@
+//! The token cursor both readers walk, and the refusals they return.
+
+use regolith_diag::{Code, Diagnostic, Span};
+use regolith_syntax::{Level, LineIndex, Node, Product, Token, parse};
+
+/// One source file: a workspace-relative path and its text.
+#[derive(Debug, Clone, Copy)]
+pub struct Source<'a> {
+    /// The path diagnostics name.
+    pub path: &'a str,
+    /// The text.
+    pub text: &'a str,
+}
+
+/// A 1-based place in a source.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Pos {
+    /// The file.
+    pub path: String,
+    /// The line.
+    pub line: u32,
+    /// The column.
+    pub col: u32,
+}
+
+/// Why a source was not read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Failure {
+    /// The design is wrong: registered codes.
+    User(Vec<Diagnostic>),
+    /// The design uses a construct this toolchain does not build yet.
+    NotBuilt {
+        /// The construct, in plain words.
+        what: String,
+        /// The file.
+        path: String,
+        /// The line.
+        line: u32,
+        /// The column.
+        col: u32,
+    },
+}
+
+impl Failure {
+    /// A registered code at `at` with its message arguments.
+    ///
+    /// # Panics
+    ///
+    /// When `code` is not a code literal.
+    // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::wrong_boards_are_refused_with_their_codes
+    pub fn user(code: &str, at: &Pos, args: &[(&str, &str)]) -> Failure {
+        let code: Code = code.parse().expect("a registered code literal");
+        let mut d = Diagnostic::new(code).span(Span {
+            file: at.path.clone(),
+            line: at.line,
+            col: at.col,
+            end_line: at.line,
+            end_col: at.col,
+        });
+        for (k, v) in args {
+            d = d.arg(*k, *v);
+        }
+        Failure::User(vec![d])
+    }
+
+    /// A construct this toolchain does not build.
+    // frob:tests crates/cuprite/cuprite-board/tests/netlist.rs::a_construct_the_compiler_does_not_read_is_named_never_dropped
+    pub fn not_built(what: impl Into<String>, at: &Pos) -> Failure {
+        Failure::NotBuilt {
+            what: what.into(),
+            path: at.path.clone(),
+            line: at.line,
+            col: at.col,
+        }
+    }
+}
+
+/// The significant tokens of one source, read left to right.
+pub(crate) struct Cursor<'a> {
+    src: Source<'a>,
+    toks: Vec<Token>,
+    index: LineIndex,
+    at: usize,
+}
+
+fn tokens(n: &Node) -> Vec<Token> {
+    let mut t = n.tokens();
+    t.retain(|t| !t.kind.is_trivia());
+    t
+}
+
+impl<'a> Cursor<'a> {
+    /// Parse `src` with the shared grammar; a stage-1 error stops here.
+    pub(crate) fn new(src: Source<'a>) -> Result<Cursor<'a>, Failure> {
+        let parsed = parse(src.text, Some(Product::Cuprite));
+        let index = LineIndex::new(src.text);
+        let errors: Vec<Diagnostic> = parsed
+            .diagnostics
+            .iter()
+            .filter(|d| d.level() == Level::Error)
+            .map(|d| d.to_diag(src.path, &index))
+            .collect();
+        if !errors.is_empty() {
+            return Err(Failure::User(errors));
+        }
+        Ok(Cursor {
+            src,
+            toks: tokens(&parsed.cst),
+            index,
+            at: 0,
+        })
+    }
+
+    pub(crate) fn pos(&self) -> Pos {
+        let start = self
+            .toks
+            .get(self.at)
+            .or_else(|| self.toks.last())
+            .map_or(0, |t| t.span.start);
+        let at = self.index.line_col(start);
+        Pos {
+            path: self.src.path.to_owned(),
+            line: at.line,
+            col: at.col,
+        }
+    }
+
+    pub(crate) fn peek(&self) -> &'a str {
+        self.toks.get(self.at).map_or("", |t| t.text(self.src.text))
+    }
+
+    pub(crate) fn next(&mut self) -> &'a str {
+        let t = self.peek();
+        self.at = (self.at + 1).min(self.toks.len());
+        t
+    }
+
+    pub(crate) fn done(&self) -> bool {
+        self.at >= self.toks.len()
+    }
+
+    pub(crate) fn eat(&mut self, t: &str) -> bool {
+        let hit = self.peek() == t;
+        if hit {
+            self.next();
+        }
+        hit
+    }
+
+    /// The current token is not the shape read here. The shared parser has already raised
+    /// every code a wrong source has, so what reaches this is a form this reader does not
+    /// build.
+    pub(crate) fn unexpected(&self) -> Failure {
+        let found = if self.done() {
+            "end of file"
+        } else {
+            self.peek()
+        };
+        Failure::not_built(format!("`{found}` here"), &self.pos())
+    }
+
+    pub(crate) fn expect(&mut self, t: &str) -> Result<(), Failure> {
+        if self.eat(t) {
+            Ok(())
+        } else {
+            Err(self.unexpected())
+        }
+    }
+
+    pub(crate) fn word(&mut self) -> Result<&'a str, Failure> {
+        let ok = self
+            .peek()
+            .starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_');
+        if ok {
+            Ok(self.next())
+        } else {
+            Err(self.unexpected())
+        }
+    }
+
+    /// `a`, `a.b`, `a.b.c`.
+    pub(crate) fn path(&mut self) -> Result<Vec<&'a str>, Failure> {
+        let mut out = vec![self.word()?];
+        while self.eat(".") {
+            out.push(self.word()?);
+        }
+        Ok(out)
+    }
+
+    /// Items separated by `,` up to and including `close`; a trailing `,` is allowed.
+    pub(crate) fn list(
+        &mut self,
+        close: &str,
+        mut item: impl FnMut(&mut Self) -> Result<(), Failure>,
+    ) -> Result<(), Failure> {
+        while !self.eat(close) {
+            item(self)?;
+            if !self.eat(",") {
+                return self.expect(close);
+            }
+        }
+        Ok(())
+    }
+
+    /// Skip tokens up to one of `ends` outside every bracket; the end is not consumed. A
+    /// closing bracket of an enclosing group also ends the skip.
+    pub(crate) fn skip_until(&mut self, ends: &[&str]) {
+        let mut depth = 0_u32;
+        while !self.done() {
+            let t = self.peek();
+            if depth == 0 && ends.contains(&t) {
+                return;
+            }
+            match t {
+                "{" | "(" | "[" | "#[" | "#(" => depth += 1,
+                "}" | ")" | "]" => {
+                    if depth == 0 {
+                        return;
+                    }
+                    depth -= 1;
+                }
+                _ => {}
+            }
+            self.next();
+        }
+    }
+
+    /// Skip a bracket group starting at the current token.
+    pub(crate) fn skip_group(&mut self) -> Result<(), Failure> {
+        let close = match self.peek() {
+            "{" => "}",
+            "(" => ")",
+            "[" => "]",
+            _ => return Err(self.unexpected()),
+        };
+        self.next();
+        self.skip_until(&[close]);
+        self.expect(close)
+    }
+
+    /// The tokens from mark `from` to here joined by one space: the text with comments and
+    /// layout removed.
+    pub(crate) fn joined(&self, from: usize) -> String {
+        let parts: Vec<&str> = self.toks[from..self.at]
+            .iter()
+            .map(|t| t.text(self.src.text))
+            .collect();
+        parts.join(" ")
+    }
+
+    pub(crate) fn mark(&self) -> usize {
+        self.at
+    }
+}

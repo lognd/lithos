@@ -10,3 +10,8 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+cuprite-front = { path = "../cuprite-front" }
+regolith-carry = { path = "../../regolith/regolith-carry" }
+regolith-hash = { path = "../../regolith/regolith-hash" }

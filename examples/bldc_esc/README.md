@@ -14,8 +14,9 @@ check: 1 error, 0 report; exit 1
 ```
 
 `qz check` and `qz build` read the manifest and stop there, so no source below is checked by
-running them on this project. No tool here compiles a board, and the board netlist the firmware
-imports does not exist in the tree; the fix line's `git checkout` has no file to restore.
+running them on this project. The board netlist the firmware imports does not exist in the tree:
+`cup check` forms netlists only for boards of facet parts and refuses this one as not built. The
+fix line's `git checkout` has no file to restore.
 
 ```
 lithos.toml                        the only workspace manifest, with the policy ceilings

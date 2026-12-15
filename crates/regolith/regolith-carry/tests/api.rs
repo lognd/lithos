@@ -141,3 +141,20 @@ fn registry_rows() {
     assert!(row.owner().contains("feldspar-stats"));
     assert!(r.rows().all(|k| !k.names().is_empty()));
 }
+
+#[test]
+fn an_instance_index_is_part_of_a_key_and_of_a_token() {
+    let text = "{ q[0]: q[0].d, q[10]: cuprite:esc_a.part_temp.q[10] }";
+    let v = Value::parse(text).expect("an indexed instance path");
+    assert_eq!(v.print(), text);
+    for bad in [
+        "{ q[]: 1 }",
+        "{ q[x]: 1 }",
+        "{ q[01]: 1 }",
+        "{ [0]: 1 }",
+        "{ q[0]x: 1 }",
+    ] {
+        assert!(Value::parse(bad).is_err(), "{bad}");
+    }
+    assert!(Value::leaf("q[01].d").is_err());
+}

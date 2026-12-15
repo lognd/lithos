@@ -35,7 +35,7 @@ Patches to the copies (diff against the source is exactly these):
    (`,` entries), never the module's body. The PEG side (`param` takes `[brace]`; `type_post` tries
    `async(..)` before `NAME`) is a grammar.ebnf.md edit proposed in `docs/spec_review/PK3D574/ROWS-C3.md`.
 5. Ticket A3EC7MK: block file names use `/` on every host (the `/cards/` refuse test failed on Windows);
-   `NOT_EMITTED` (decision N14-L440) lists the lexical codes held only by `regolith-syntax`, whose corpus
+   `NOT_EMITTED` (decision N14-L441) lists the lexical codes held only by `regolith-syntax`, whose corpus
    refuse files must parse here; `cst_checks.py` raises `Q10339 spelling_bang_noreturn` and leaves `220R`,
    `4k7` in a quartzite file to `Q20308`, `Q20315` (N14-Q182).
 

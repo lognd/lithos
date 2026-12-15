@@ -239,12 +239,12 @@ Zero is `0` whatever `k`. There is no `+`, no exponent form, no `_`, no leading 
 | bits | `0x` then lower-case hex, `ceil(width / 4)` digits | `0x` |
 | date | `YYYY-MM-DD` or `YYYY-MM-DDThh:mm:ssZ` (UTC) | four digits and `-` |
 | string | `"` .. `"`; the only escapes are `\"`, `\\`, `\n`, `\t`; every other byte is literal UTF-8; no other control byte | `"` |
-| token | `[A-Za-z.][A-Za-z0-9_.:@#=/+-]*`: a word, an enum word (`.pad`), a K1 id, `sha256:<64 lower-case hex>`, `true`, `false`, `none` | a letter or `.` |
+| token | `[A-Za-z.][A-Za-z0-9_.:@#=/+-]*`, with indexes `[<n>]` after a name (N14-L440): a word, an enum word (`.pad`), a K1 id, `sha256:<64 lower-case hex>`, `true`, `false`, `none` | a letter or `.` |
 | call | a token, `(`, zero or more values separated by `, `, `)` (`fail(model_fault)`, `refuted(0.022A)`); the arguments are values in canonical text | a letter or `.` |
 
 A leaf that starts with a digit or `-` and is not a date, a `bits` leaf, a number, a quantity or an interval in canonical form is `R00805 number_not_exact`. Free text, serials, versions and any value with a leading zero or a space are string leaves (`"0042"`, `"lithos 0.2.0"`).
 
-**Containers.** A map is `{ k: v, k: v }` (empty: `{}`), keys matching `[A-Za-z0-9_][A-Za-z0-9_.]*` (K1 path segments), unique, sorted by bytes. A list is `[v, v]` (empty: `[]`), order kept (the schema fixes whether the producer sorts it). A section holds records `key: value`, one per line, keys unique and sorted by bytes; a repeated or out-of-order key in a section or a map is `R00804 record_order_invalid`.
+**Containers.** A map is `{ k: v, k: v }` (empty: `{}`), keys matching `[A-Za-z0-9_][A-Za-z0-9_.]*` (K1 path segments), each name optionally indexed (`q[0]`, `part_temp.q[0]`: `[<n>]`, `<n>` a decimal with no leading zero, then `.`, another index or the end; N14-L440), unique, sorted by bytes. A list is `[v, v]` (empty: `[]`), order kept (the schema fixes whether the producer sorts it). A section holds records `key: value`, one per line, keys unique and sorted by bytes; a repeated or out-of-order key in a section or a map is `R00804 record_order_invalid`.
 
 **File layout** (what `print` writes and `self_hash` covers): line 1 `lart 1`; header lines `key: text` in the 4.8 header order, `text` one or more printable ASCII bytes with no leading or trailing space; then each present section as `---<name>` and its records; one space after `:` and after `,`, one space inside `{ }`, none inside `[ ]` or `( )`; LF line ends, a final LF, no blank line, no continuation line, no trailing space, no TAB.
 
