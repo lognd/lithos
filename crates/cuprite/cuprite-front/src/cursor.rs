@@ -202,6 +202,17 @@ impl<'a> Cursor<'a> {
         Ok(())
     }
 
+    /// `[a, b, ..]`: the words of a bracketed list.
+    pub(crate) fn word_list(&mut self) -> Result<Vec<String>, Failure> {
+        let mut out = Vec::new();
+        self.expect("[")?;
+        self.list("]", |c| {
+            out.push(c.word()?.to_owned());
+            Ok(())
+        })?;
+        Ok(out)
+    }
+
     /// Skip tokens up to one of `ends` outside every bracket; the end is not consumed. A
     /// closing bracket of an enclosing group also ends the skip.
     pub(crate) fn skip_until(&mut self, ends: &[&str]) {

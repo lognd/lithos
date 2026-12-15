@@ -89,22 +89,10 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = keys(c)?,
-                "genders" => {
-                    c.expect("[")?;
-                    c.list("]", |c| {
-                        f.genders.push(c.word()?.to_owned());
-                        Ok(())
-                    })?;
-                }
+                "genders" => f.genders = c.word_list()?,
                 "pin_roles" => record(c, |c, role| {
                     if c.peek() == "[" {
-                        let mut pins = Vec::new();
-                        c.expect("[")?;
-                        c.list("]", |c| {
-                            pins.push(c.word()?.to_owned());
-                            Ok(())
-                        })?;
-                        f.pin_role_lists.insert(role.to_owned(), pins);
+                        f.pin_role_lists.insert(role.to_owned(), c.word_list()?);
                     } else if c.peek() == "{" {
                         c.skip_group()?;
                     } else {
@@ -116,13 +104,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "power_states" => f.power_states = keys(c)?,
                 "states" => record(c, |c, state| {
                     if c.peek() == "[" && state != "levels" {
-                        let mut values = Vec::new();
-                        c.expect("[")?;
-                        c.list("]", |c| {
-                            values.push(c.word()?.to_owned());
-                            Ok(())
-                        })?;
-                        f.states.insert(state.to_owned(), values);
+                        f.states.insert(state.to_owned(), c.word_list()?);
                     } else {
                         c.skip_until(&[",", "}"]);
                     }

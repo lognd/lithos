@@ -732,11 +732,7 @@ fn chain(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Chain
         match c.word()? {
             "stage" => chain.stages.push(stage(c, at)?),
             "in_modes" => {
-                c.expect("[")?;
-                c.list("]", |c| {
-                    chain.in_modes.push(c.word()?.to_owned());
-                    Ok(())
-                })?;
+                chain.in_modes = c.word_list()?;
             }
             "plant" => chain.plant = Some(c.word()?.to_owned()),
             w @ ("ref" | "cal") => {
@@ -1097,12 +1093,7 @@ fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
 fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;
-    let mut points = Vec::new();
-    c.expect("[")?;
-    c.list("]", |c| {
-        points.push(c.word()?.to_owned());
-        Ok(())
-    })?;
+    let points = c.word_list()?;
     let on = if c.eat("on") {
         Some(c.word()?.to_owned())
     } else {
@@ -1114,12 +1105,7 @@ fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
             let at = c.pos();
             let entry = c.path()?.join(".");
             c.expect(":")?;
-            let mut values = Vec::new();
-            c.expect("[")?;
-            c.list("]", |c| {
-                values.push(c.word()?.to_owned());
-                Ok(())
-            })?;
+            let values = c.word_list()?;
             gangs.push(Gang { entry, values, at });
             Ok(())
         })?;
