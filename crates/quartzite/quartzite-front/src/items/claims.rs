@@ -38,13 +38,13 @@ fn bad(rd: &mut Rd<'_>, at: Span, note: impl Into<String>) -> Stop {
 
 /// The span of `ts`, or `fallback` for an empty list.
 fn span_of(ts: &[Tt<'_>], fallback: Span) -> Span {
+    // frob:accept DUP002 because="the first-to-last span of a slice is the same few tokens in the syntax readers; drop when frob ~ZQQAAW6 ships"
     match (ts.first(), ts.last()) {
         (Some(a), Some(b)) => Span::new(a.span().start, b.span().end),
         _ => fallback,
     }
 }
 
-// frob:accept DUP002 because="read_set matches one item token shape like the syntax readers; the shape and the fields differ; drop when frob ~ZQQAAW6 ships"
 /// `unmodelled <set> { <term>, .. }`; `owner` is the task of a set written in a task body.
 pub(super) fn read_set(
     rd: &mut Rd<'_>,
