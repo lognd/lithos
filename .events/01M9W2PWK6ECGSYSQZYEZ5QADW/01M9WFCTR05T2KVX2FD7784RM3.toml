@@ -1,0 +1,17 @@
+kind = "evidence"
+captured_at = "2026-12-15T09:08:37Z"
+digest = "a8686f51276d11e5d209bcf4e154c039de3aee75ae5e0f0d5a121c70d44d14a0"
+exit_code = 100
+failed_tests = ["the_esc_firmware_is_bound_to_the_netlist_of_its_board", "the_core_clock_is_read_from_the_run_state_rows", "the_shipped_takes_build_and_are_reported", "the_pwm_take_cases_refuse_and_accept"]
+head = "b10488f96503c54eb954338511d9082cf9b240b0"
+passed = false
+provider = "nextest"
+ref = "-p qz --test pwm_cases --test examples"
+size = 34627
+status = "measured"
+test_count = 8
+tests_digest = "08fc0b8e2870c4d593116a2ffc7d79115758018a603d18470edc5741a6715073"
+uri = "dir:.git/frob/artifacts/a8686f51276d11e5d209bcf4e154c039de3aee75ae5e0f0d5a121c70d44d14a0"
+at = "2026-12-15T09:08:37Z"
+actor = "logandapp"
+rev = 1
