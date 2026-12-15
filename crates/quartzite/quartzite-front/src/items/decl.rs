@@ -23,9 +23,12 @@ const STD_TYPES: [(&str, usize); 6] = [
 /// The signatures of the std names a program calls (lithos 4.12, 14.5.4), as the spec writes
 /// them. `Q` and `U` are the type parameters of the std function. Types and signatures only: the
 /// bodies are not read.
-const STD_FNS: [&str; 2] = [
+const STD_FNS: [&str; 5] = [
     "pid(e: Q +/- auto, cfg: PidCfg<Q, U>, st: &PidState<U>, sat: SatFace, r: Q) -> U",
     "pwm_sat() -> SatFace",
+    "clarke_park(ia: A<fixed<i16, 11>> +/- auto, ib: A<fixed<i16, 11>> +/- auto, theta: rot2<u16>) -> Dq<A<fixed<i16, 11>>> +/- auto",
+    "inv_park(v: [2]V<fixed<i16, 11>>, theta: rot2<u16>) -> AlphaBeta<V<fixed<i16, 11>>>",
+    "svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3",
 ];
 
 /// The std function of dotted path `path` (`std.control.pid`, `pwm.sat`), its signature read from
@@ -34,6 +37,9 @@ pub fn std_fn(path: &str) -> Option<FnItem> {
     let (key, sig) = match path {
         "std.control.pid" | "pid" => ("pid", STD_FNS[0]),
         "pwm.sat" => ("pwm.sat", STD_FNS[1]),
+        "std.control.clarke_park" | "clarke_park" => ("clarke_park", STD_FNS[2]),
+        "std.control.inv_park" | "inv_park" => ("inv_park", STD_FNS[3]),
+        "std.control.svm" | "svm" => ("svm", STD_FNS[4]),
         _ => return None,
     };
     let f = parse_sig(sig)?;

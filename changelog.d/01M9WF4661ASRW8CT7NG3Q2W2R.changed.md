@@ -1,0 +1,1 @@
+quartzite-mid, quartzite-front: pid (clamp and back_calc anti-windup, .wind) and the clarke_park, inv_park and svm helpers as std functions: std_fn signatures and integer reference models checked against the real-number vectors (IC-QZ: std_fn table gains three names).

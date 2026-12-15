@@ -486,3 +486,19 @@ fn the_std_signatures_are_read_from_their_spec_text() {
     assert!(quartzite_front::items::std_fn("pwm.sat").is_some());
     assert!(quartzite_front::items::std_fn("std.nothing").is_none());
 }
+
+#[test]
+fn the_foc_helpers_are_std_functions_with_their_prelude_signatures() {
+    use quartzite_front::items::std_fn;
+    let cp = std_fn("std.control.clarke_park").expect("clarke_park");
+    let names: Vec<&str> = cp.params.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["ia", "ib", "theta"]);
+    assert!(cp.params[0].tol_auto && cp.params[1].tol_auto);
+    assert!(cp.ret_tol_auto, "the result is `+/- auto`");
+    let ip = std_fn("std.control.inv_park").expect("inv_park");
+    let names: Vec<&str> = ip.params.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, ["v", "theta"]);
+    let svm = std_fn("std.control.svm").expect("svm");
+    assert_eq!(svm.params.len(), 1);
+    assert!(svm.ret.is_some());
+}

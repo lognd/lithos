@@ -19,3 +19,4 @@ quartzite-lir = { path = "../quartzite-lir" }
 [dev-dependencies]
 quartzite-corpus = { path = "../quartzite-corpus" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
+serde_json = { workspace = true }
