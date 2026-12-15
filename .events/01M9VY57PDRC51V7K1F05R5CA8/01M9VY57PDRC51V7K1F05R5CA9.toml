@@ -1,0 +1,12 @@
+kind = "create"
+title = "Lint debt: same-shape declaration clones and test-only quartzite to cuprite edges"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 3
+labels = ["debt"]
+scope = ["crates/**"]
+body = "Holds the DUP002 and SYS013 baseline entries of frob-baseline.toml. DUP002 hits are declarations and accessors of the same shape; SYS013 is a test-only edge the design model has no flow for yet. Stays open until both are removed."
+at = "2026-12-15T04:07:50Z"
+actor = "logandapp"
+rev = 1
