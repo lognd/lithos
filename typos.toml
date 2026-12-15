@@ -51,3 +51,5 @@ editon = "editon"
 # STM32 names in part facts: HSI (high-speed internal oscillator), UE (USART enable bit).
 HSI = "HSI"
 UE = "UE"
+# STM32 ADC_CFGR field EXTEN (external trigger enable), RM0440 21.7.4.
+EXTEN = "EXTEN"
