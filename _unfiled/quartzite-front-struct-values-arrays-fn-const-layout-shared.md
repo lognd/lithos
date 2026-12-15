@@ -4,7 +4,9 @@ title = "quartzite-front: struct values, arrays, fn const layout shared items, s
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T08:10:03Z"
-updated = "2026-12-15T08:10:03Z"
+updated = "2026-12-15T08:10:09Z"
 +++
