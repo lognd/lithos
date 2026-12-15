@@ -4,9 +4,10 @@ title = "quartzite: lower a Latest get of a shared object in a task body (ESC-4c
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-15T22:33:21Z"
-updated = "2026-12-15T22:33:21Z"
+updated = "2026-12-15T22:33:24Z"
 scope = ["changelog.d/**,crates/quartzite/**,docs/spec/DECISIONS.md,docs/spec/quartzite/**,conformance/quartzite/**,examples/bldc_esc/**"]
 
 [[acceptance]]
