@@ -2,7 +2,8 @@
 id = "01M9XSRVT8N540R3THVQEHEVT6"
 title = "quartzite: build typed fns into the image and lower task-body calls of them (ESC-4a)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
