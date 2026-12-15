@@ -152,8 +152,8 @@ fn svm_returns_the_d16_vectors() {
     assert_eq!(call("svm", &[-32768, 32767]), [-2365, 10557, 1098]);
 }
 
-/// The units of the e2e case `body_prelude` are this lowering, byte for byte; `LITHOS_BLESS=1`
-/// rewrites them.
+/// The units of the e2e case `body_prelude` are this lowering, byte for byte; a difference prints the
+/// lowering text to copy over the unit.
 #[test]
 fn the_e2e_fn_units_are_the_lowering() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -180,14 +180,10 @@ fn the_e2e_fn_units_are_the_lowering() {
         .expect("lowers");
         let text = quartzite_lir::print_unit(&u);
         let path = dir.join(format!("{name}.lir"));
-        if std::env::var_os("LITHOS_BLESS").is_some() {
-            std::fs::create_dir_all(&dir).expect("dir");
-            std::fs::write(&path, &text).expect("write");
-        }
         assert_eq!(
             std::fs::read(&path).unwrap_or_default(),
             text,
-            "{name}: run with LITHOS_BLESS=1 to rewrite {}",
+            "{name}: the blessed unit {} differs from the lowering; its text is\n{text}",
             path.display()
         );
     }

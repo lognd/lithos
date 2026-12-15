@@ -672,6 +672,7 @@ impl Rm {
     }
 
     /// The rounding as the exported word.
+    // frob:accept DUP002 because="a one-to-one map of the five rounding variants onto the exported enum; the arms match in shape only; drop when frob ~ZQQAAW6 ships"
     fn word(self) -> FnRound {
         match self {
             Rm::Floor => FnRound::Floor,

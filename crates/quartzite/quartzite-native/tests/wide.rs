@@ -29,7 +29,7 @@ fn lower(body: &str, have: &[&str]) -> Result<Obj, BackendDefect> {
          fn @f(v0: i32, v1: i32, v2: i32) -> i32 {{\nb0():\n{body}}}\n"
     );
     for i in 0..n {
-        let _ = writeln!(text, "span @f b0.{i} app.qz:{}:5", i + 1);
+        writeln!(text, "span @f b0.{i} app.qz:{}:5", i + 1).expect("string write");
     }
     let u = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("{e:?}\n{text}"));
     let vb = verify_all(std::slice::from_ref(&u), &[]).unwrap_or_else(|e| panic!("{e:?}"));

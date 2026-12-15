@@ -863,6 +863,7 @@ impl<'a> FnGen<'a> {
     }
 
     /// Word `k` (0 low, 1 high) of the frame value `v`, into `r`.
+    // frob:accept DUP004 because="ldw and stw emit the load and the store of one word at a frame offset; the mnemonics differ; drop when frob ~ZQQAAW6 ships"
     fn ldw(&mut self, r: i64, v: Value, k: u64) -> Res<()> {
         let (off, _) = self.val(v)?;
         self.emit("ldr_sp", &[("rt", r), ("imm8", Self::sp_word(off + 4 * k))]);

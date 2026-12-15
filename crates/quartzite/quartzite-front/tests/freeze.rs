@@ -227,6 +227,10 @@ fn the_fn_program_is_the_frozen_one() {
     let _: fn(FnIr) -> (Vec<FnNode>, Vec<IrParam>, Vec<u32>) = |i| (i.nodes, i.params, i.results);
     let _: fn(FnNode) -> (FnOp, i128, i128) = |n| (n.op, n.lo, n.hi);
     let _: fn(IrParam) -> (String, bool, i128, i128) = |p| (p.name, p.angle, p.lo, p.hi);
+}
+
+#[test]
+fn the_fn_ops_are_the_frozen_set() {
     let ops = [
         FnOp::Const(1),
         FnOp::Param(0),
