@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Every full C53118 and C53817 case passes both runs through compile_board"]
+moved = []
+at = "2026-12-15T16:41:36Z"
+actor = "logandapp"
+rev = 1
