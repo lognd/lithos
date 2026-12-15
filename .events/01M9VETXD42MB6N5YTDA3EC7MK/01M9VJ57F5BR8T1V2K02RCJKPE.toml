@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = [".github/workflows/ci.yml", "conformance/lithos/R25415_interval_half_open_quantity/**", "conformance/quartzite/_examples/valid/app_g_113.qz", "docs/spec/**", "tools/grammar/**"]
+at = "2026-12-15T00:38:06Z"
+actor = "logandapp"
+rev = 1
