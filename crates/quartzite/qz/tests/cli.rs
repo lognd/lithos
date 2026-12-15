@@ -1,3 +1,4 @@
+// frob:accept SYS013 because="the test forms the netlist with cuprite-board as the board compiler does and hands it to qz as a file; qz carries no library edge to cuprite outside tests; drop when the carry flow is declared"
 //! Slice 3 rows 128 to 136, 138, 139: the `qz` binary, end to end, on a scratch copy of
 //! `examples/blinky` (ticket ~DAKZGAD, WP-Q3). An edit of plan section 3.3 is a string
 //! replacement this file applies to the copy; nothing under `conformance/` is written.
