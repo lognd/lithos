@@ -4,10 +4,11 @@ title = "quartzite: hold the startup reset cause for a body (ESC-4d)"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-15T23:06:36Z"
-updated = "2026-12-15T23:06:36Z"
-scope = ["crates/quartzite/**", "docs/spec/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
+updated = "2026-12-15T23:06:39Z"
+scope = ["crates/quartzite/**", "docs/spec/**", "conformance/quartzite/**", "examples/bldc_esc/**", "changelog.d/01M9XZACTVQNHVZ1FJPANNFMDM.added.md"]
 
 [[acceptance]]
 text = "a &ResetCause parameter bound to the top-level reset cause let is accepted by lower and the report says reset cause: not latched (bound, never read)"
