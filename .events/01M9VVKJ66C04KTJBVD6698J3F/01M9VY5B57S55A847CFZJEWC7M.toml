@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**", "examples/blinky/**"]
+new = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**", "examples/blinky/**", "frob-baseline.toml"]
+at = "2026-12-15T04:07:53Z"
+actor = "logandapp"
+rev = 1
