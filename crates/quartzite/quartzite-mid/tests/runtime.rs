@@ -183,6 +183,57 @@ fn par(i: u32) -> SeqValue {
     SeqValue::Param(i)
 }
 
+/// The `stm32g474.qzf` peripheral rows and the cache sequences, as the generated units read them.
+fn g474_parts(f: &mut Facts) {
+    use Access::Ro;
+    // stm32g474.qzf
+    for (name, base, gate) in [
+        ("tim6", 0x4000_1000, "TIM6EN"),
+        ("tim7", 0x4000_1400, "TIM7EN"),
+    ] {
+        f.p(name, "TIM_BASIC", base, |p| {
+            p.time_source = vec![TimeCap::Counter { width: 16 }, TimeCap::PeriodIrq];
+            p.vector = Some(sym(name));
+            p.gate = Some(fref("rcc", "APB1ENR1", Some(gate)));
+            p.kernel = Some(sym("timer"));
+        });
+    }
+    f.p("iwdg", "IWDG_V1", 0x4000_3000, |p| {
+        p.start = Some(WatchdogStart::Software);
+        p.kernel = Some(sym("lsi"));
+    });
+    f.p("rcc", "RCC_G4", 0x4002_1000, |_| {});
+    f.p("flash_if", "FLASH_G4", 0x4002_2000, |p| {
+        p.gate = Some(fref("rcc", "AHB1ENR", Some("FLASHEN")));
+    });
+    f.p("gpioa", "GPIO_V2", 0x4800_0000, |p| {
+        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOAEN")));
+    });
+    f.p("gpioc", "GPIO_V2", 0x4800_0800, |p| {
+        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOCEN")));
+    });
+    f.p("dbgmcu", "DBGMCU_G4", 0xE004_2000, |_| {});
+    f.reg(
+        "DBGMCU_G4",
+        "IDCODE",
+        0x00,
+        &[("DEV_ID", 0, 12, Ro), ("REV_ID", 16, 16, Ro)],
+    );
+    f.whole("GPIO_V2", "IDR", 0x10, Ro);
+    for (name, seq) in [("art_i", "art_i_on"), ("art_d", "art_d_on")] {
+        f.caches.insert(
+            sym(name),
+            CacheFact {
+                name: sym(name),
+                on: SeqRef {
+                    peripheral: sym("flash_if"),
+                    sequence: sym(seq),
+                },
+            },
+        );
+    }
+}
+
 /// The G474 fixture set, as far as the generated units read it.
 #[allow(clippy::too_many_lines)] // one fact file after another
 pub fn g474() -> Facts {
@@ -259,52 +310,7 @@ pub fn g474() -> Facts {
             },
         );
     }
-    // stm32g474.qzf
-    for (name, base, gate) in [
-        ("tim6", 0x4000_1000, "TIM6EN"),
-        ("tim7", 0x4000_1400, "TIM7EN"),
-    ] {
-        f.p(name, "TIM_BASIC", base, |p| {
-            p.time_source = vec![TimeCap::Counter { width: 16 }, TimeCap::PeriodIrq];
-            p.vector = Some(sym(name));
-            p.gate = Some(fref("rcc", "APB1ENR1", Some(gate)));
-            p.kernel = Some(sym("timer"));
-        });
-    }
-    f.p("iwdg", "IWDG_V1", 0x4000_3000, |p| {
-        p.start = Some(WatchdogStart::Software);
-        p.kernel = Some(sym("lsi"));
-    });
-    f.p("rcc", "RCC_G4", 0x4002_1000, |_| {});
-    f.p("flash_if", "FLASH_G4", 0x4002_2000, |p| {
-        p.gate = Some(fref("rcc", "AHB1ENR", Some("FLASHEN")));
-    });
-    f.p("gpioa", "GPIO_V2", 0x4800_0000, |p| {
-        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOAEN")));
-    });
-    f.p("gpioc", "GPIO_V2", 0x4800_0800, |p| {
-        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOCEN")));
-    });
-    f.p("dbgmcu", "DBGMCU_G4", 0xE004_2000, |_| {});
-    f.reg(
-        "DBGMCU_G4",
-        "IDCODE",
-        0x00,
-        &[("DEV_ID", 0, 12, Ro), ("REV_ID", 16, 16, Ro)],
-    );
-    f.whole("GPIO_V2", "IDR", 0x10, Ro);
-    for (name, seq) in [("art_i", "art_i_on"), ("art_d", "art_d_on")] {
-        f.caches.insert(
-            sym(name),
-            CacheFact {
-                name: sym(name),
-                on: SeqRef {
-                    peripheral: sym("flash_if"),
-                    sequence: sym(seq),
-                },
-            },
-        );
-    }
+    g474_parts(&mut f);
     // tim_basic.qzp
     f.reg(
         "TIM_BASIC",

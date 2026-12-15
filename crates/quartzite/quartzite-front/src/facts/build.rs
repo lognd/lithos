@@ -1530,6 +1530,7 @@ fn render_e(e: &E) -> String {
     }
 }
 
+// frob:accept DUP002 because="revision_id walks its keyed rows like reset_cause and clock; the match arms differ per fact, so a shared walker would take a closure per arm and not shorten them; drop when frob ~ZQQAAW6 ships"
 fn revision_id(val: &V, ctx: &str) -> R<RevisionId> {
     if let V::Call(name, args) = val
         && matches!(&**name, V::Word(w) if w == "unreadable")

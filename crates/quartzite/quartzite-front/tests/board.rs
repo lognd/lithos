@@ -327,7 +327,15 @@ fn a_strap_identity_binds_its_pins_and_levels() {
             levels: vec![false, true],
         })
     );
+}
+
+#[test]
+fn no_identity_binds_to_none() {
     assert!(with_identity("none").expect("bound").identity().is_none());
+}
+
+#[test]
+fn a_strap_pin_the_facet_lacks_is_q07009() {
     // A strap pin the part facet does not state is Q07009 hardware_absent.
     let e = with_identity("{ strap: { levels: [low], pins: [u2.px99] } }").expect_err("absent");
     assert_eq!(user_codes(e), ["Q07009"]);

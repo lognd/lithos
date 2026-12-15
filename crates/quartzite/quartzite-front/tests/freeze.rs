@@ -200,4 +200,5 @@ fn the_identity_facts_signatures_are_the_frozen_ones() {
     let _: for<'a> fn(&'a FactDb) -> Option<&'a Exact> = FactDb::input_settle;
     let _: for<'a> fn(&'a Board) -> Option<&'a quartzite_front::Identity> = Board::identity;
     let _: for<'a> fn(&'a FactDb) -> Option<&'a Symbol> = FactDb::gpio_reset_mode;
+    assert!(std::any::type_name_of_val(&FactDb::input_settle).ends_with("input_settle"));
 }
