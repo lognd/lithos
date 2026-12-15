@@ -23,8 +23,10 @@ pub struct Board {
     pub nets: Vec<Net>,
     /// `rail` lines.
     pub rails: Vec<Rail>,
-    /// `ref .. : ground` lines.
+    /// `ref` lines.
     pub refs: Vec<Reference>,
+    /// `bond a -> b at x` lines.
+    pub bonds: Vec<Bond>,
     /// `unused` lines.
     pub unused: Vec<Unused>,
     /// `boot <part>` lines.
@@ -42,8 +44,36 @@ pub struct Part {
     pub name: String,
     /// `[<count>]`: the parts are `<name>[0]` to `<name>[count - 1]`.
     pub count: Option<u32>,
-    /// The facet as written: an alias or a package path.
+    /// The facet as written: an alias or a package path, a gender last on a connector.
     pub facet: Vec<String>,
+    /// `(n)`: the member of a connector family with `n` positions.
+    pub positions: Option<u32>,
+    /// The body of a `generic.<class>` part, fields in written order.
+    pub fields: Vec<GenericField>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `<key>: <value>` of a generic part's body.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GenericField {
+    /// Key.
+    pub key: String,
+    /// The value as written, layout collapsed.
+    pub value: String,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `bond <a> -> <b> at <part>;`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Bond {
+    /// One reference.
+    pub a: String,
+    /// The other.
+    pub b: String,
+    /// The part the two meet at.
+    pub at_part: String,
     /// Where.
     pub at: Pos,
 }
@@ -91,11 +121,13 @@ pub struct Rail {
     pub at: Pos,
 }
 
-/// `ref <name>: ground { .. }`.
+/// `ref <name>: <kind> [{ .. }]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reference {
     /// Name.
     pub name: String,
+    /// `ground`, `chassis` or `pe`.
+    pub kind: String,
     /// Members.
     pub members: Vec<Member>,
     /// Where.
@@ -125,6 +157,8 @@ pub struct Boot {
     pub part: String,
     /// The boot source of the mode row, without its dot.
     pub mode: String,
+    /// The nets a `strap(..)` mode row reads.
+    pub straps: Vec<String>,
     /// The debug kind.
     pub debug: String,
     /// `<part>.<pin>` or `none`.
@@ -168,6 +202,8 @@ pub struct Port {
     pub proto: String,
     /// The declared connector it binds, or the facet of the connector it places.
     pub on: Vec<String>,
+    /// `(n)` of the placed connector.
+    pub positions: Option<u32>,
     /// `pins { role: position }`.
     pub pins: Vec<(String, String)>,
     /// The other body fields.
@@ -266,13 +302,28 @@ fn members(c: &mut Cursor<'_>) -> Result<Vec<Member>, Failure> {
     Ok(out)
 }
 
-/// A clause after a member list that is not read is refused, never dropped.
-fn no_trailer(c: &Cursor<'_>) -> Result<(), Failure> {
-    match c.peek() {
-        t @ ("leak_allowed" | "assumed" | "source") => {
-            Err(Failure::not_built(format!("the `{t}` clause"), &c.pos()))
+/// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
+/// and `assumed(..)`. Each is recorded as not checked; a bare `source` is refused.
+fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure> {
+    loop {
+        match c.peek() {
+            "leak_allowed" => {
+                c.next();
+                c.expect(":")?;
+                c.skip_until(&["source", "net", "rail", "ref"]);
+                if c.eat("source") {
+                    c.next();
+                }
+                skipped.push("leak_allowed".to_owned());
+            }
+            "assumed" => {
+                c.next();
+                c.skip_group()?;
+                skipped.push("assumed".to_owned());
+            }
+            "source" => return Err(Failure::not_built("the `source` clause", &c.pos())),
+            _ => return Ok(()),
         }
-        _ => Ok(()),
     }
 }
 
@@ -285,7 +336,7 @@ fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> 
     }
 }
 
-fn net(c: &mut Cursor<'_>, at: Pos) -> Result<Net, Failure> {
+fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let ty = one_of(c, &["push_pull", "open_drain", "analog", "strap"])?.to_owned();
@@ -302,7 +353,7 @@ fn net(c: &mut Cursor<'_>, at: Pos) -> Result<Net, Failure> {
         safe = Some(one_of(c, &["low", "high"])?.to_owned());
         c.expect(")")?;
     }
-    no_trailer(c)?;
+    trailers(c, skipped)?;
     Ok(Net {
         name,
         ty,
@@ -312,7 +363,7 @@ fn net(c: &mut Cursor<'_>, at: Pos) -> Result<Net, Failure> {
     })
 }
 
-fn rail(c: &mut Cursor<'_>, at: Pos) -> Result<Rail, Failure> {
+fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, Failure> {
     let name = c.word()?.to_owned();
     c.expect("from")?;
     if c.peek() == "[" {
@@ -320,7 +371,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos) -> Result<Rail, Failure> {
     }
     let from = member(c)?;
     let members = members(c)?;
-    no_trailer(c)?;
+    trailers(c, skipped)?;
     Ok(Rail {
         name,
         from,
@@ -332,14 +383,36 @@ fn rail(c: &mut Cursor<'_>, at: Pos) -> Result<Rail, Failure> {
 fn reference(c: &mut Cursor<'_>, at: Pos) -> Result<Reference, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;
-    if !c.eat("ground") {
-        return Err(Failure::not_built(
-            "a reference other than `ground`",
-            &c.pos(),
-        ));
+    let kind_at = c.pos();
+    let kind = c.word()?.to_owned();
+    if !matches!(kind.as_str(), "ground" | "chassis" | "pe") {
+        let what = format!("a reference of kind `{kind}`");
+        return Err(Failure::not_built(what, &kind_at));
     }
-    let members = members(c)?;
-    Ok(Reference { name, members, at })
+    let members = if c.peek() == "{" {
+        members(c)?
+    } else {
+        Vec::new()
+    };
+    Ok(Reference {
+        name,
+        kind,
+        members,
+        at,
+    })
+}
+
+fn bond(c: &mut Cursor<'_>, at: Pos) -> Result<Bond, Failure> {
+    let a = c.word()?.to_owned();
+    c.expect("->")?;
+    let b = c.word()?.to_owned();
+    c.expect("at")?;
+    Ok(Bond {
+        a,
+        b,
+        at_part: part_ref(c)?,
+        at,
+    })
 }
 
 fn unused(c: &mut Cursor<'_>, at: Pos) -> Result<Unused, Failure> {
@@ -358,17 +431,26 @@ fn unused(c: &mut Cursor<'_>, at: Pos) -> Result<Unused, Failure> {
     Ok(Unused::Mode { part, mode, at })
 }
 
-/// `fixed -> .s` or `register(..) -> .s`.
-fn boot_row(c: &mut Cursor<'_>) -> Result<String, Failure> {
+/// `fixed -> .s`, `register(..) -> .s` or `strap(<net>, ..) -> .s`: the source and the
+/// strap nets.
+fn boot_row(c: &mut Cursor<'_>) -> Result<(String, Vec<String>), Failure> {
     let at = c.pos();
+    let mut straps = Vec::new();
     match c.word()? {
         "fixed" => {}
         "register" => c.skip_group()?,
+        "strap" => {
+            c.expect("(")?;
+            c.list(")", |c| {
+                straps.push(c.word()?.to_owned());
+                Ok(())
+            })?;
+        }
         other => return Err(Failure::not_built(format!("boot mode `{other}`"), &at)),
     }
     c.expect("->")?;
     c.expect(".")?;
-    Ok(c.word()?.to_owned())
+    Ok((c.word()?.to_owned(), straps))
 }
 
 fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
@@ -383,7 +465,7 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
         let key = c.word()?;
         c.expect(":")?;
         match key {
-            "mode" => b.mode = boot_row(c)?,
+            "mode" => (b.mode, b.straps) = boot_row(c)?,
             "debug" => {
                 c.word()?.clone_into(&mut b.debug);
                 if b.debug == "none" || c.eat("on") {
@@ -491,6 +573,44 @@ fn skip_row(c: &mut Cursor<'_>) -> Result<(), Failure> {
     Ok(())
 }
 
+/// `<path>` and the `(n)` of a sized connector.
+fn facet_ref(c: &mut Cursor<'_>) -> Result<(Vec<String>, Option<u32>), Failure> {
+    let path = c.path()?.iter().map(|s| (*s).to_owned()).collect();
+    let mut positions = None;
+    if c.eat("(") {
+        let Ok(n) = c.peek().parse() else {
+            return Err(c.unexpected());
+        };
+        c.next();
+        c.expect(")")?;
+        positions = Some(n);
+    }
+    Ok((path, positions))
+}
+
+/// `{ <key>: <value> [source ".."], .. }` of a generic part.
+fn generic_body(c: &mut Cursor<'_>) -> Result<Vec<GenericField>, Failure> {
+    let mut out = Vec::new();
+    c.expect("{")?;
+    c.list("}", |c| {
+        let at = c.pos();
+        let key = c.word()?.to_owned();
+        c.expect(":")?;
+        let from = c.mark();
+        c.skip_until(&[",", "source", "}"]);
+        let value = c.slice(from);
+        if value.is_empty() {
+            return Err(c.unexpected());
+        }
+        if c.eat("source") {
+            c.next();
+        }
+        out.push(GenericField { key, value, at });
+        Ok(())
+    })?;
+    Ok(out)
+}
+
 fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     let name = c.word()?.to_owned();
     let mut count = None;
@@ -505,20 +625,29 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     }
     c.expect(":")?;
     let facet_at = c.pos();
-    let facet: Vec<String> = c.path()?.iter().map(|s| (*s).to_owned()).collect();
-    if matches!(facet[0].as_str(), "generic" | "Supply" | "any_of") {
+    let (facet, positions) = facet_ref(c)?;
+    if matches!(facet[0].as_str(), "Supply" | "any_of") {
         let what = format!("a `{}` part", facet[0]);
         return Err(Failure::not_built(what, &facet_at));
+    }
+    let generic = facet[0] == "generic";
+    let mut fields = Vec::new();
+    if generic && c.peek() == "{" {
+        fields = generic_body(c)?;
     }
     if matches!(c.peek(), "{" | "when" | "assumed" | "(") {
         let what = format!("`{}` on a part", c.peek());
         return Err(Failure::not_built(what, &c.pos()));
     }
-    c.expect(";")?;
+    if !generic {
+        c.expect(";")?;
+    }
     Ok(Part {
         name,
         count,
         facet,
+        positions,
+        fields,
         at,
     })
 }
@@ -527,7 +656,7 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
 fn connector(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;
-    let facet = c.path()?.iter().map(|s| (*s).to_owned()).collect();
+    let (facet, positions) = facet_ref(c)?;
     if c.peek() == "{" {
         c.next();
         c.list("}", |c| {
@@ -549,6 +678,8 @@ fn connector(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
         name,
         count: None,
         facet,
+        positions,
+        fields: Vec::new(),
         at,
     })
 }
@@ -575,14 +706,12 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
     c.expect(":")?;
     let proto = c.path()?.join(".");
     c.expect("on")?;
-    let on = c.path()?.iter().map(|s| (*s).to_owned()).collect();
-    if c.peek() == "(" {
-        return Err(Failure::not_built("a sized connector on a port", &c.pos()));
-    }
+    let (on, positions) = facet_ref(c)?;
     let mut p = Port {
         name,
         proto,
         on,
+        positions,
         at,
         ..Port::default()
     };
@@ -706,9 +835,16 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             c.skip_until(&[";"]);
         }
         "part" => b.parts.push(part(c, at)?),
-        "net" => b.nets.push(net(c, at)?),
-        "rail" => b.rails.push(rail(c, at)?),
+        "net" => {
+            let n = net(c, at, &mut b.skipped)?;
+            b.nets.push(n);
+        }
+        "rail" => {
+            let r = rail(c, at, &mut b.skipped)?;
+            b.rails.push(r);
+        }
         "ref" => b.refs.push(reference(c, at)?),
+        "bond" => b.bonds.push(bond(c, at)?),
         "unused" => b.unused.push(unused(c, at)?),
         "boot" => b.boot.push(boot(c, at)?),
         "identity" => b.identity = identity(c, at)?,
@@ -719,7 +855,8 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "inst" => b.insts.push(inst(c, at)?),
         "power_mode" => power_mode(c, &mut b.modes)?,
-        w @ ("require" | "carry" | "testpoint" | "mech" | "sense_chain" | "plant") => {
+        w @ ("require" | "carry" | "testpoint" | "mech" | "sense_chain" | "plant"
+        | "correlated" | "parasitic") => {
             b.skipped.push(w.to_owned());
             skip_row(c)?;
         }

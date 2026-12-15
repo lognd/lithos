@@ -33,16 +33,17 @@ rest) are refused by name.
 | `lithos.toml` | the workspace manifest: its members and local packages |
 | `blinky/blinky.qz` | the program |
 | `board/sensor_board.cup` | the board's source |
-| `derived/cuprite/` | the netlist `qz` reads for that board, committed to the repository |
-| `pkgs/` | the two local library packages the program uses |
+| `pkgs/` | the local library packages: chip facts and part facets |
 
 ```sh
 cd examples/blinky
+../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
 
-`qz build` writes these files under `derived/quartzite/blinky/`:
+`cup check` (built with `cargo build -p cup`) writes the board's netlist under `.lithos/run/`,
+which `qz` reads. `qz build` writes these files under `derived/quartzite/blinky/`:
 
 | File | Contents |
 |---|---|
@@ -79,8 +80,8 @@ this toolchain does not implement yet. The program may be valid.
 
 ## What is not checked yet
 
-- The board source is not compiled: `cup` is not built, so `qz` reads the committed netlist and
-  an edit to `board/sensor_board.cup` changes nothing.
+- The board gets no electrical rule check: `cup check` forms the netlist only, and `qz` reads
+  the netlist of its last run, so run it again after editing the board.
 - The build's own list of checks not run names the rest.
 
 ## The subset that builds

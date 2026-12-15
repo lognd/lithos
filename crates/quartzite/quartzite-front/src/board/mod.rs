@@ -31,6 +31,10 @@ pub struct Board {
     mcu: Symbol,
     mcu_identity: Symbol,
     pins: Vec<PinFact>,
+    /// Nets on the MCU whose type or role is not built, with the construct.
+    unbuilt: Vec<(Symbol, String)>,
+    /// Nets on a pin the part facts do not state, with the refusal.
+    refused: Vec<(Symbol, Vec<Diagnostic>)>,
     unused: Option<UnusedMode>,
     has_identity: bool,
     sysclk: Vec<(Symbol, Exact)>,
@@ -252,11 +256,18 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
             ),
         )]));
     }
-    let mut pins = Vec::new();
+    let (mut pins, mut unbuilt, mut refused) = (Vec::new(), Vec::new(), Vec::new());
     if let Some(nets) = v.get("nets") {
         for (net, n) in map(nets, "nets")? {
-            if let Some(p) = bind_net(net, n, mcu, subject, facts)? {
-                pins.push(p);
+            match bind_net(net, n, mcu, subject, facts) {
+                Ok(p) => pins.extend(p),
+                // A net the program does not name adds nothing to the image; naming it is
+                // refused with what is missing.
+                Err(FrontFailure::Defect(FrontDefect::Unsupported(what))) => {
+                    unbuilt.push((Symbol::new(net.as_str()), what));
+                }
+                Err(FrontFailure::User(d)) => refused.push((Symbol::new(net.as_str()), d)),
+                Err(e) => return Err(e),
             }
         }
     }
@@ -300,6 +311,8 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         mcu: Symbol::new(mcu),
         mcu_identity: Symbol::new(identity),
         pins,
+        unbuilt,
+        refused,
         unused,
         has_identity,
         sysclk,
@@ -338,6 +351,23 @@ impl Board {
     // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn pin(&self, net: &Symbol) -> Option<&PinFact> {
         self.pins.iter().find(|p| &p.net == net)
+    }
+    /// What is not built about a net the MCU is on, which [`Board::pin`] therefore omits.
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::a_net_of_an_unbuilt_kind_is_refused_only_where_it_is_named
+    pub fn unbuilt(&self, net: &Symbol) -> Option<&str> {
+        self.unbuilt
+            .iter()
+            .find(|(n, _)| n == net)
+            .map(|(_, what)| what.as_str())
+    }
+    /// The refusal of a net wired to a pin the part facts do not state, raised where the
+    /// program names the net.
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::a_pin_the_facts_do_not_state_is_refused_only_where_it_is_named
+    pub fn refused(&self, net: &Symbol) -> Option<&[Diagnostic]> {
+        self.refused
+            .iter()
+            .find(|(n, _)| n == net)
+            .map(|(_, d)| d.as_slice())
     }
     /// The board's `unused <mcu>: <mode>;` line.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones

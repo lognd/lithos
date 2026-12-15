@@ -23,6 +23,16 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// Stands in for `cup check`: the netlist the corpus authored, at the carry path.
+fn put_netlist(ws: &Path) {
+    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    let to = ws.join("derived/cuprite/sensor_board@b.board_netlist.lart");
+    std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
+    let from = corpus::repo_root()
+        .join("conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart");
+    std::fs::copy(from, to).expect("the netlist fixture");
+}
+
 /// A fresh copy of `examples/blinky`, unique to this test and run.
 fn scratch(name: &str) -> PathBuf {
     static N: AtomicU32 = AtomicU32::new(0);
@@ -35,6 +45,7 @@ fn scratch(name: &str) -> PathBuf {
         .join("ws");
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(&corpus::repo_root().join("examples/blinky"), &dir);
+    put_netlist(&dir);
     dir
 }
 

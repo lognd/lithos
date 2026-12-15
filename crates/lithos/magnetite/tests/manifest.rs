@@ -193,6 +193,36 @@ fn the_blinky_manifests_read_to_their_values() {
                 Some("pkgs/lib.st"),
                 at("lithos.toml", 14, 1)
             ),
+            (
+                "lib.ti",
+                "0.1.0",
+                Some("pkgs/lib.ti"),
+                at("lithos.toml", 16, 1)
+            ),
+            (
+                "lib.bosch",
+                "0.1.0",
+                Some("pkgs/lib.bosch"),
+                at("lithos.toml", 17, 1)
+            ),
+            (
+                "lib.jst",
+                "0.1.0",
+                Some("pkgs/lib.jst"),
+                at("lithos.toml", 18, 1)
+            ),
+            (
+                "lib.tag_connect",
+                "0.1.0",
+                Some("pkgs/lib.tag_connect"),
+                at("lithos.toml", 19, 1)
+            ),
+            (
+                "lib.generic",
+                "0.1.0",
+                Some("pkgs/lib.generic"),
+                at("lithos.toml", 20, 1)
+            ),
         ]
     );
     let products: Vec<ProductRow<'_>> = m
@@ -208,19 +238,36 @@ fn the_blinky_manifests_read_to_their_values() {
         .collect();
     assert_eq!(
         products,
-        [("quartzite", Some("0"), at("lithos.toml", 16, 1))]
+        [("quartzite", Some("0"), at("lithos.toml", 22, 1))]
     );
     assert!(m.unread.is_empty(), "{:?}", m.unread);
+}
 
+// Row 102: each path package of the example reads to its name and products.
+#[test]
+fn the_blinky_package_manifests_read_to_their_values() {
     for (rel, name, product) in [
-        ("pkgs/lib.arm/lithos.toml", "lib.arm", "quartzite"),
-        ("pkgs/lib.st/lithos.toml", "lib.st", "quartzite"),
+        ("pkgs/lib.arm/lithos.toml", "lib.arm", &["quartzite"][..]),
+        (
+            "pkgs/lib.st/lithos.toml",
+            "lib.st",
+            &["cuprite", "quartzite"],
+        ),
+        ("pkgs/lib.ti/lithos.toml", "lib.ti", &["cuprite"]),
+        ("pkgs/lib.bosch/lithos.toml", "lib.bosch", &["cuprite"]),
+        ("pkgs/lib.jst/lithos.toml", "lib.jst", &["cuprite"]),
+        (
+            "pkgs/lib.tag_connect/lithos.toml",
+            "lib.tag_connect",
+            &["cuprite"],
+        ),
+        ("pkgs/lib.generic/lithos.toml", "lib.generic", &["cuprite"]),
     ] {
         let p: Package = read_package(rel, blinky(rel).as_bytes())
             .unwrap_or_else(|ds| panic!("{rel}: {:?}", ds.iter().map(text).collect::<Vec<_>>()));
         assert_eq!(p.name, name, "{rel}");
         assert_eq!(p.version, "0.1.0", "{rel}");
-        assert_eq!(p.products, [product], "{rel}");
+        assert_eq!(p.products, product, "{rel}");
         assert!(p.files.is_empty(), "{rel}: {:?}", p.files);
         assert!(p.unread.is_empty(), "{rel}: {:?}", p.unread);
     }

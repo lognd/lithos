@@ -4,8 +4,7 @@
 //! carry.
 
 use quartzite_front::{
-    Board, FactDb, File, FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode, bind_board,
-    compile_facts,
+    Board, FactDb, File, FrontFailure, PinFact, PinRole, UnusedMode, bind_board, compile_facts,
 };
 use regolith_carry::{Carry, KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -108,7 +107,7 @@ fn board_led_binds_to_its_pin_polarity_and_safe_level() {
 }
 
 #[test]
-fn a_pin_role_outside_the_subset_is_unsupported_naming_it() {
+fn a_net_of_an_unbuilt_kind_is_refused_only_where_it_is_named() {
     let text = std::fs::read_to_string(repo(BOARD)).expect("the fixture carry");
     let mut c = carry();
     let nets = text
@@ -121,12 +120,11 @@ fn a_pin_role_outside_the_subset_is_unsupported_naming_it() {
     values.insert("nets", v);
     c.set_section(regolith_carry::SectionName::Values, Some(values));
     c.seal();
-    match bind(&c) {
-        Err(FrontFailure::Defect(FrontDefect::Unsupported(s))) => {
-            assert!(s.contains("gpio.in"), "{s}");
-        }
-        other => panic!("not Unsupported: {other:?}"),
-    }
+    let b = bind(&c).expect("binds");
+    let led = Symbol::new("led");
+    assert!(b.pin(&led).is_none());
+    let why = b.unbuilt(&led).expect("a reason");
+    assert!(why.contains("gpio.in"), "{why}");
 }
 
 #[test]
@@ -189,4 +187,30 @@ fn a_carry_identity_the_facet_does_not_state_is_q07009() {
     c.set_section(regolith_carry::SectionName::Values, Some(values));
     c.seal();
     assert_eq!(user_codes(bind(&c).expect_err("absent")), ["Q07009"]);
+}
+
+#[test]
+fn a_pin_the_facts_do_not_state_is_refused_only_where_it_is_named() {
+    let text = std::fs::read_to_string(repo(BOARD)).expect("the fixture carry");
+    let mut c = carry();
+    let nets = text
+        .lines()
+        .find_map(|l| l.strip_prefix("nets: "))
+        .expect("a nets line")
+        .replace("u2.pa5", "u2.pb7");
+    let v = regolith_carry::Value::parse(&nets).expect("a value");
+    let mut values = c.values().expect("values").clone();
+    values.insert("nets", v);
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    let b = bind(&c).expect("binds");
+    let led = Symbol::new("led");
+    assert!(b.pin(&led).is_none());
+    let codes: Vec<String> = b
+        .refused(&led)
+        .expect("a refusal")
+        .iter()
+        .map(|d| d.code().to_string())
+        .collect();
+    assert!(codes[0].starts_with("Q07009"), "{codes:?}");
 }

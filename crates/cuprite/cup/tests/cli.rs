@@ -99,13 +99,13 @@ fn a_wrong_board_is_refused_and_leaves_no_netlist() {
 
 #[test]
 fn an_unbuilt_construct_and_an_unbuilt_verb_exit_3() {
-    let bad = BOARD.replace("part u9: vsrc;", "part u9: generic.resistor { r: 1kohm }");
+    let bad = BOARD.replace("part u9: vsrc;", "part u9: generic.ferrite { z: 600ohm }");
     let root = workspace("unbuilt", &bad);
     let out = cup(&root, &["check"]);
     assert_eq!(out.status.code(), Some(3));
     let err = text(&out.stderr);
     assert!(err.starts_with("board/sensor_board.cup:"), "{err}");
-    assert!(err.contains("cup: not built: a `generic` part"), "{err}");
+    assert!(err.contains("cup: not built: `generic.ferrite`"), "{err}");
     assert!(!root.join(OUT).exists());
     let out = cup(&root, &["export", "kicad", "sensor_board"]);
     assert_eq!(out.status.code(), Some(3));

@@ -7,8 +7,7 @@ lithos.toml                     the only workspace manifest: members, toolchain,
 board/sensor_board.cup          the board (cuprite): parts, nets, rails, requirements
 blinky/blinky.qz                the firmware (quartzite): runtime, one task, supervision
 blinky/tests/blink_toggles.qz   a simulation test: 2 or 3 LED rises in 2 s
-pkgs/lib.arm, pkgs/lib.st       vendored chip facts, each a package with its own lithos.toml
-derived/cuprite/                the board netlist the firmware imports
+pkgs/                           vendored packages: chip facts for the firmware, part facets for the board
 ```
 
 The members have no manifest: the name is the directory name and the product follows from
@@ -16,14 +15,17 @@ the source extensions.
 
 ## Run it
 
-From this directory, after `cargo build -p qz` at the repository root:
+From this directory, after `cargo build -p cup -p qz` at the repository root:
 
 ```
+../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
 
-Both report `0 error` and exit 0. `build` writes the ELF, its lowered form and an annotation
+`cup check` compiles the board and writes its netlist under `.lithos/run/` (not committed),
+which the firmware imports; run it again after editing the board. `qz` reports `0 error` and
+exit 0. `build` writes the ELF, its lowered form and an annotation
 file under `derived/quartzite/blinky/` (not committed).
 
 ## What is checked today
@@ -36,10 +38,9 @@ file under `derived/quartzite/blinky/` (not committed).
 
 ## What is not checked today
 
-- `board/sensor_board.cup` is not read: `qz` compiles no board, and `cup check` refuses this one
-  (it reads facet parts only, not this board's generic parts). The firmware reads the
-  committed netlist in `derived/cuprite/`, which was written by hand, so an edit to the board
-  changes nothing.
+- `cup check` forms the netlist and runs no electrical rule check: it names the rows it did not
+  check (`require`, `test`, `mech` and others).
+- The part facets under `pkgs/` are fixtures with illustrative values, not vendor data.
 - The test is parsed, never run: `qz test` is not built (exit 3). A wrong expectation passes.
 - `build` prints the checks it does not run, among them timing analysis, stack bounds, the lock
   file and package hashes. The build hash in `lithos.toml` is a placeholder.

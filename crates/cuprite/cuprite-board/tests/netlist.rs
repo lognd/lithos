@@ -115,7 +115,11 @@ fn connectivity_moves_h_phys_and_a_power_mode_does_not() {
 }
 
 fn codes(text: &str) -> Vec<String> {
-    match compile(text) {
+    codes_of(compile(text))
+}
+
+fn codes_of(out: Result<Compiled, Failure>) -> Vec<String> {
+    match out {
         Err(Failure::User(ds)) => ds.iter().map(|d| d.code().to_string()).collect(),
         other => panic!("expected a user refusal, got {other:?}"),
     }
@@ -141,13 +145,13 @@ fn a_construct_the_compiler_does_not_read_is_named_never_dropped() {
     let cases = [
         (
             "part u9: vsrc;",
-            "part u9: generic.resistor { r: 1kohm }",
-            "generic",
+            "part u9: generic.ferrite { z: 600ohm }",
+            "generic.ferrite",
         ),
         (
             "    unused u2: analog;",
-            "    parasitic led { c: 1pF..=2pF }",
-            "parasitic",
+            "    rail q from [led.a, led.k] { }",
+            "several feeds",
         ),
         ("{ u2.vss,", "{ u2.vss, u2.vss,", "u2.vss"),
         // A shape the reader does not know is not called the user's error.
@@ -298,5 +302,204 @@ fn a_wrong_port_instance_or_identity_is_refused() {
         ("strap(u2.pc13,", "strap(u2.pz9,", "R20201"),
     ] {
         assert_eq!(codes(&esc_shaped().replace(from, to)), [code], "{to}");
+    }
+}
+
+/// The board of `examples/blinky`, against the facet packages that workspace vendors.
+fn blinky(edit: impl Fn(&str) -> String) -> Result<Compiled, Failure> {
+    let pk = [
+        (
+            "lib.st",
+            include_str!("../../../../examples/blinky/pkgs/lib.st/facets.cupp"),
+        ),
+        (
+            "lib.ti",
+            include_str!("../../../../examples/blinky/pkgs/lib.ti/facets.cupp"),
+        ),
+        (
+            "lib.bosch",
+            include_str!("../../../../examples/blinky/pkgs/lib.bosch/facets.cupp"),
+        ),
+        (
+            "lib.jst",
+            include_str!("../../../../examples/blinky/pkgs/lib.jst/facets.cupp"),
+        ),
+        (
+            "lib.tag_connect",
+            include_str!("../../../../examples/blinky/pkgs/lib.tag_connect/facets.cupp"),
+        ),
+        (
+            "lib.generic",
+            include_str!("../../../../examples/blinky/pkgs/lib.generic/facets.cupp"),
+        ),
+    ];
+    let facets: Vec<(&str, Source<'_>)> = pk
+        .iter()
+        .map(|(name, text)| (*name, Source { path: name, text }))
+        .collect();
+    let text = edit(include_str!(
+        "../../../../examples/blinky/board/sensor_board.cup"
+    ));
+    let board = Source {
+        path: "board/sensor_board.cup",
+        text: &text,
+    };
+    compile_board(board, &facets)
+}
+
+fn blinky_values(from: &str, to: &str) -> Vec<(String, Value)> {
+    let out = blinky(|t| {
+        assert!(t.contains(from), "{from}");
+        t.replace(from, to)
+    });
+    values(&print(&out.expect("compiles").carry))
+}
+
+/// Every leaf under `want`, as `(path, text)`.
+fn leaves(prefix: &str, want: &Value, out: &mut Vec<(String, String)>) {
+    match want.as_map() {
+        Some(m) => {
+            for (k, v) in m {
+                leaves(&format!("{prefix}/{k}"), v, out);
+            }
+        }
+        None => out.push((prefix.to_owned(), want.print())),
+    }
+}
+
+/// The fixture is a subset of the netlist: every leaf it states is ours, but for the two
+/// fields its notes call fixture hashes.
+#[test]
+fn the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture() {
+    let out = blinky(str::to_owned).expect("compiles");
+    let ours = values(&print(&out.carry));
+    let mut want = Vec::new();
+    for (k, v) in values(FIXTURE) {
+        if !["h_phys", "source"].contains(&k.as_str()) {
+            leaves(&k, &v, &mut want);
+        }
+    }
+    want.retain(|(path, _)| !path.ends_with("/facet_hash"));
+    assert!(want.len() > 8, "{want:?}");
+    for (path, text) in want {
+        let path: Vec<&str> = path.split('/').collect();
+        assert_eq!(field(&ours, &path), text, "{path:?}");
+    }
+    for row in ["assumed", "correlated", "leak_allowed", "parasitic"] {
+        assert!(
+            out.skipped.iter().any(|s| s == row),
+            "{row}: {:?}",
+            out.skipped
+        );
+    }
+}
+
+#[test]
+fn an_unpicked_generic_part_is_a_row_of_its_spec() {
+    let v = blinky_values("board sensor_board", "board sensor_board");
+    let parts = field(&v, &["parts"]);
+    assert_eq!(parts.matches("identity: generic.").count(), 17, "{parts}");
+    assert_eq!(field(&v, &["parts", "r_sda", "class"]), "resistor");
+    assert_eq!(field(&v, &["parts", "r_sda", "facet_hash"]), "none");
+    assert_eq!(
+        field(&v, &["parts", "r_sda", "identity"]),
+        "generic.resistor"
+    );
+    assert_eq!(
+        field(&v, &["parts", "r_sda", "spec"]),
+        "{ r: \"2.2kohm +/- 1% ~ norm(3sigma)\", size: \"0402\" }"
+    );
+    assert_eq!(field(&v, &["parts", "l1", "class"]), "inductor");
+    assert_eq!(field(&v, &["parts", "c_in", "class"]), "capacitor");
+}
+
+#[test]
+fn h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value() {
+    let h = |from: &str, to: &str| field(&blinky_values(from, to), &["h_phys"]);
+    let base = h("board sensor_board", "board sensor_board");
+    let sda = "r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }";
+    let as_is = |r: &str, size: &str| format!("r_sda: generic.resistor {{ r: {r}, size: {size} }}");
+    assert_eq!(base, h(sda, &as_is("2200ohm +/- 5%", "0402")));
+    assert_ne!(
+        base,
+        h(sda, &as_is("2.3kohm +/- 1% ~ norm(3sigma)", "0402"))
+    );
+    assert_ne!(
+        base,
+        h(sda, &as_is("2.2kohm +/- 1% ~ norm(3sigma)", "0603"))
+    );
+    assert_ne!(base, h(sda, &as_is(">= 2.2kohm", "0402")));
+    assert_eq!(
+        h(sda, &as_is(">= 2.2kohm", "0402")),
+        h(sda, &as_is("2kohm..=3kohm", "0402"))
+    );
+    let cap = "c: 4.7uF.tol(-20%, +10%) ~ uniform";
+    assert_eq!(base, h(cap, "c: 4700nF"));
+}
+
+#[test]
+fn a_generic_part_has_its_class_pins_only() {
+    let wrong = |from: &str, to: &str| codes_of(blinky(|t| t.replace(from, to)));
+    assert_eq!(wrong("r_sda.p2", "r_sda.a"), ["R20201"]);
+    assert_eq!(wrong("l1.p2 }", "l1.p3 }"), ["R20201"]);
+    assert_eq!(
+        wrong(
+            "r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }\n    part r_scl",
+            "r: 2.2nF }\n    part r_scl"
+        ),
+        ["R25301"]
+    );
+}
+
+#[test]
+fn a_connector_variant_takes_a_count_the_family_has() {
+    let j3 = "connector j3: jst_ph.receptacle(3)";
+    let v = blinky_values(j3, j3);
+    assert_eq!(
+        field(&v, &["parts", "j3", "identity"]),
+        "lib.jst.ph.receptacle(3)"
+    );
+    let wrong = |to: &str| codes_of(blinky(|t| t.replace(j3, to)));
+    assert_eq!(wrong("connector j3: jst_ph.receptacle(99)"), ["C51301"]);
+    assert_eq!(wrong("connector j3: jst_ph.header(3)"), ["R20201"]);
+    // Position 3 is a net member, so two positions do not hold it.
+    assert_eq!(wrong("connector j3: jst_ph.receptacle(2)"), ["R20201"]);
+}
+
+#[test]
+fn a_bond_joins_two_declared_references() {
+    let v = blinky_values("board sensor_board", "board sensor_board");
+    assert_eq!(
+        field(&v, &["refs", "chassis"]),
+        "{ kind: chassis, members: [] }"
+    );
+    assert_eq!(field(&v, &["bonds"]), "[{ a: gnd, at: mh1, b: chassis }]");
+    let wrong = |to: &str| codes_of(blinky(|t| t.replace("bond gnd -> chassis at mh1;", to)));
+    assert_eq!(wrong("bond gnd -> earth at mh1;"), ["R20201"]);
+    assert_eq!(wrong("bond gnd -> chassis at mh9;"), ["R20201"]);
+    let h = |to: &str| {
+        field(
+            &blinky_values("bond gnd -> chassis at mh1;", to),
+            &["h_phys"],
+        )
+    };
+    assert_ne!(h("bond gnd -> chassis at mh1;"), h(""));
+}
+
+#[test]
+fn a_strap_boot_mode_names_a_strap_net() {
+    let row = "boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash";
+    let v = blinky_values(row, "boot u2 { mode: strap(imu_addr) -> .flash");
+    assert_eq!(
+        field(&v, &["boot", "u2"]),
+        "{ debug: swd, mode: flash, reset: u2.nrst }"
+    );
+    for net in ["sda1", "no_such"] {
+        let to = format!("boot u2 {{ mode: strap(imu_addr, {net}) -> .flash");
+        assert_eq!(
+            codes_of(blinky(|t| t.replace(row, &to))),
+            ["R20201"],
+            "{net}"
+        );
     }
 }

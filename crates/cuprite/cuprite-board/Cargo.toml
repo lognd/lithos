@@ -15,3 +15,5 @@ workspace = true
 cuprite-front = { path = "../cuprite-front" }
 regolith-carry = { path = "../../regolith/regolith-carry" }
 regolith-hash = { path = "../../regolith/regolith-hash" }
+regolith-num = { path = "../../regolith/regolith-num" }
+regolith-units = { path = "../../regolith/regolith-units" }

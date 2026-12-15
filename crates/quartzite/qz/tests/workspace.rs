@@ -38,6 +38,16 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// Stands in for `cup check`: the netlist the corpus authored, at the carry path.
+fn put_netlist(ws: &Path) {
+    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    let to = ws.join("derived/cuprite/sensor_board@b.board_netlist.lart");
+    std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
+    let from = corpus::repo_root()
+        .join("conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart");
+    std::fs::copy(from, to).expect("the netlist fixture");
+}
+
 /// A fresh copy of `examples/blinky`, unique to this test and run.
 fn scratch(name: &str) -> PathBuf {
     static N: AtomicU32 = AtomicU32::new(0);
@@ -48,6 +58,7 @@ fn scratch(name: &str) -> PathBuf {
     ));
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(&example(), &dir);
+    put_netlist(&dir);
     dir
 }
 
@@ -524,11 +535,10 @@ fn keys_and_tables_that_decide_nothing_for_qz_are_accepted() {
     }
 }
 
-/// Row 137 (F2): the fact files of the example's path packages and its committed board carry
-/// equal the conformance fixtures `e2e/blinky` names, byte for byte; each fact file is found
-/// once.
+/// Row 137 (F2): the fact files of the example's path packages equal the conformance fixtures
+/// `e2e/blinky` names, byte for byte; each fact file is found once.
 #[test]
-fn the_example_packages_and_carry_equal_the_conformance_fixtures() {
+fn the_example_packages_equal_the_conformance_fixtures() {
     let case = corpus::find(CaseKind::E2eSource, "blinky").expect("e2e/blinky");
     let st = corpus::read_source(&case.path).unwrap_or_else(|e| panic!("corpus: {e}"));
     let root = corpus::repo_root();
@@ -557,10 +567,4 @@ fn the_example_packages_and_carry_equal_the_conformance_fixtures() {
             "{name}: bytes differ from {fact}"
         );
     }
-    assert_eq!(st.carries.len(), 1);
-    assert!(
-        read(&example().join(CARRY)) == read(&root.join(&st.carries[0])),
-        "{CARRY}: bytes differ from {}",
-        st.carries[0]
-    );
 }

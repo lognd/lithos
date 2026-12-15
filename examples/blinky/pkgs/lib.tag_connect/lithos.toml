@@ -1,0 +1,4 @@
+[package]
+name     = "lib.tag_connect"
+version  = "0.1.0"
+products = ["cuprite"]

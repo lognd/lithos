@@ -45,13 +45,14 @@ linker.
 ```sh
 git clone https://github.com/lognd/lithos
 cd lithos
-cargo build -p qz
+cargo build -p cup -p qz
 cd examples/blinky
+../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
 
-`check` prints:
+`cup check` prints the netlist it wrote and the rows it did not check. `qz check` prints:
 
 ```text
 check: 0 error, 0 report; exit 0
@@ -67,6 +68,8 @@ On Windows, clone with `git clone -c core.longpaths=true` (some paths are long);
 
 ## What works today
 
+- `cup check`: compiles a board of the supported subset to its netlist, which `qz` reads. No
+  electrical rule check runs yet.
 - `qz check`: reads the workspace, the program and the board's netlist, and reports errors with a
   code, a message and a position, as text or JSON.
 - `qz build`: compiles and links the program with lithos's own backend and linker, with no C
@@ -80,8 +83,7 @@ None of this is built. It is what the specification describes.
 
 - The rest of quartzite, with `qz test`, `qz flash` and release builds that carry their timing,
   stack and electrical checks.
-- cuprite (`cup`), which compiles a board's source. Until then the example's netlist is
-  committed to the repository, and an edit to the board source changes nothing.
+- The rest of cuprite (`cup`): electrical rule checks, part picks and exports.
 - galena (`gln`, FPGA), hematite (`hem`, mechanics) and fluorite (`flu`, fluids and thermal).
 
 Some mistakes you might expect to be caught are not yet: two tasks driving one pin, or a task

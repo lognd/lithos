@@ -1,6 +1,7 @@
 //! One board to `BoardNetlist@1` (cuprite 7.12).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
 
 use cuprite_front::{
     Board, Facet, Failure, Inst, Member, Part, Port, Pos, Source, Strap, Unused, read_board,
@@ -11,6 +12,8 @@ use regolith_carry::{
     request_hash,
 };
 use regolith_hash::sha256;
+
+use crate::generic::{Generic, generic};
 
 const PRODUCER: &str = "cuprite";
 const NUMERIC_ENV: &str = "exact-rational/dyadic256";
@@ -28,11 +31,14 @@ pub struct Compiled {
     pub skipped: Vec<String>,
 }
 
-fn leaf(text: &str) -> Value {
-    Value::leaf(text).unwrap_or_else(|_| {
-        let quoted = text.replace('\\', "\\\\").replace('"', "\\\"");
-        Value::leaf(&format!("\"{quoted}\"")).expect("a quoted string is a leaf")
-    })
+/// `text` as a quoted string.
+pub(crate) fn quoted(text: &str) -> Value {
+    let quoted = text.replace('\\', "\\\\").replace('"', "\\\"");
+    Value::leaf(&format!("\"{quoted}\"")).expect("a quoted string is a leaf")
+}
+
+pub(crate) fn leaf(text: &str) -> Value {
+    Value::leaf(text).unwrap_or_else(|_| quoted(text))
 }
 
 fn map<const N: usize>(entries: [(&str, Value); N]) -> Value {
@@ -43,11 +49,12 @@ fn hash_value(bytes: &[u8]) -> Value {
     leaf(&sha256(bytes).to_prefixed())
 }
 
-/// A part resolved to its facet.
+/// A part resolved to its facet, or to the class pins of a `generic.<class>` part.
 #[derive(Clone)]
-struct Resolved<'a> {
-    identity: String,
-    facet: &'a Facet,
+pub(crate) struct Resolved {
+    pub(crate) identity: String,
+    pub(crate) facet: Rc<Facet>,
+    pub(crate) generic: Option<Generic>,
 }
 
 fn unresolved(name: &str, at: &Pos) -> Failure {
@@ -55,40 +62,74 @@ fn unresolved(name: &str, at: &Pos) -> Failure {
     Failure::user("R20201", at, &[("name", name), ("span", &line)])
 }
 
-fn resolve<'a>(
+fn find<'a>(path: &[String], packages: &'a BTreeMap<&str, Vec<Facet>>) -> Option<&'a Facet> {
+    let (name, package) = path.split_last()?;
+    packages
+        .get(package.join(".").as_str())?
+        .iter()
+        .find(|f| f.name == *name)
+}
+
+/// The member of a connector family with positions `1` to `n` (cuprite 7.3b).
+fn member_of(family: &Facet, n: u32, identity: &str, at: &Pos) -> Result<Facet, Failure> {
+    let wanted: Vec<String> = (1..=n.min(1024)).map(|i| i.to_string()).collect();
+    if n == 0 || n > 1024 || !wanted.iter().all(|p| family.pins.contains(p)) {
+        let what = format!("{n} positions of {}", family.pins.len());
+        let args = [("id", identity), ("what", what.as_str())];
+        return Err(Failure::user("C51301", at, &args));
+    }
+    let mut member = family.clone();
+    member.pins = wanted;
+    Ok(member)
+}
+
+fn resolve(
     part: &Part,
     board: &Board,
-    packages: &'a BTreeMap<&str, Vec<Facet>>,
-) -> Result<Resolved<'a>, Failure> {
-    let path = match board.uses.iter().find(|(alias, _)| *alias == part.facet[0]) {
+    packages: &BTreeMap<&str, Vec<Facet>>,
+) -> Result<Resolved, Failure> {
+    if part.facet[0] == "generic" {
+        return generic(part);
+    }
+    let path: Vec<String> = match board.uses.iter().find(|(alias, _)| *alias == part.facet[0]) {
         Some((_, target)) => target.iter().chain(&part.facet[1..]).cloned().collect(),
         None => part.facet.clone(),
     };
-    let identity: String = path.join(".");
-    let found = path.split_last().and_then(|(name, package)| {
-        packages
-            .get(package.join(".").as_str())?
-            .iter()
-            .find(|f| f.name == *name)
-    });
-    match found {
-        Some(facet) => Ok(Resolved { identity, facet }),
-        None => Err(unresolved(&identity, &part.at)),
+    let mut identity = path.join(".");
+    if let Some(n) = part.positions {
+        identity = format!("{identity}({n})");
     }
+    // `<facet>.<gender>` is the facet of the family.
+    let facet = find(&path, packages).or_else(|| {
+        let (gender, rest) = path.split_last()?;
+        find(rest, packages).filter(|f| f.genders.contains(gender))
+    });
+    let Some(facet) = facet else {
+        return Err(unresolved(&identity, &part.at));
+    };
+    let facet = match part.positions {
+        Some(n) => member_of(facet, n, &identity, &part.at)?,
+        None => facet.clone(),
+    };
+    Ok(Resolved {
+        identity,
+        facet: Rc::new(facet),
+        generic: None,
+    })
 }
 
 /// The parts of a board and the pins already placed in a member list.
-struct Pins<'a> {
-    parts: BTreeMap<String, Resolved<'a>>,
+struct Pins {
+    parts: BTreeMap<String, Resolved>,
     placed: BTreeSet<(String, String)>,
     /// Port name: the connector it binds and the position of each role.
     ports: BTreeMap<String, (String, BTreeMap<String, String>)>,
 }
 
-impl<'a> Pins<'a> {
-    fn facet(&self, name: &str, at: &Pos) -> Result<&'a Facet, Failure> {
+impl Pins {
+    fn facet(&self, name: &str, at: &Pos) -> Result<Rc<Facet>, Failure> {
         let part = self.parts.get(name).ok_or_else(|| unresolved(name, at))?;
-        Ok(part.facet)
+        Ok(Rc::clone(&part.facet))
     }
 
     /// The part pin `m` names: a port member `<port>.<role>` is its connector's position.
@@ -159,7 +200,7 @@ fn unique(
 }
 
 /// The connectivity: `nets`, `rails`, `refs`.
-fn wiring(board: &Board, pins: &mut Pins<'_>) -> Result<[Value; 3], Failure> {
+fn wiring(board: &Board, pins: &mut Pins) -> Result<[Value; 3], Failure> {
     let mut nets = BTreeMap::new();
     for n in &board.nets {
         let mut v = BTreeMap::new();
@@ -179,7 +220,7 @@ fn wiring(board: &Board, pins: &mut Pins<'_>) -> Result<[Value; 3], Failure> {
     let mut refs = BTreeMap::new();
     for r in &board.refs {
         let v = map([
-            ("kind", leaf("ground")),
+            ("kind", leaf(&r.kind)),
             ("members", pins.members(&r.members)?),
         ]);
         unique(&mut refs, &r.name, v, &r.at)?;
@@ -188,7 +229,7 @@ fn wiring(board: &Board, pins: &mut Pins<'_>) -> Result<[Value; 3], Failure> {
 }
 
 /// `unused` and `nc`.
-fn tied_off(board: &Board, pins: &mut Pins<'_>) -> Result<(Value, Vec<String>), Failure> {
+fn tied_off(board: &Board, pins: &mut Pins) -> Result<(Value, Vec<String>), Failure> {
     let mut unused = BTreeMap::new();
     let mut nc = Vec::new();
     for u in &board.unused {
@@ -208,7 +249,7 @@ fn tied_off(board: &Board, pins: &mut Pins<'_>) -> Result<(Value, Vec<String>), 
     Ok((Value::Map(unused), nc))
 }
 
-fn boot(board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
+fn boot(board: &Board, pins: &Pins) -> Result<Value, Failure> {
     let mut out = BTreeMap::new();
     for b in &board.boot {
         let facet = pins.facet(&b.part, &b.at)?;
@@ -224,6 +265,12 @@ fn boot(board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
                 return Err(unresolved(&b.reset, &b.at));
             }
         }
+        for net in &b.straps {
+            let strap = board.nets.iter().any(|n| n.name == *net && n.ty == "strap");
+            if !strap {
+                return Err(unresolved(net, &b.at));
+            }
+        }
         let v = map([
             ("debug", leaf(&b.debug)),
             ("mode", leaf(&b.mode)),
@@ -234,7 +281,7 @@ fn boot(board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
     Ok(Value::Map(out))
 }
 
-fn power_modes(board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
+fn power_modes(board: &Board, pins: &Pins) -> Result<Value, Failure> {
     let mut modes = BTreeMap::new();
     for m in &board.modes {
         let mut on = BTreeMap::new();
@@ -274,11 +321,11 @@ fn mode_args(board: &Board) -> BTreeMap<String, Value> {
 }
 
 /// Bind each port to its connector, placing the connector a port writes by facet.
-fn bind_ports<'a>(
+fn bind_ports(
     board: &Board,
-    facets: &'a BTreeMap<&str, Vec<Facet>>,
+    facets: &BTreeMap<&str, Vec<Facet>>,
     declared: &mut BTreeSet<String>,
-    pins: &mut Pins<'a>,
+    pins: &mut Pins,
 ) -> Result<(), Failure> {
     for p in &board.ports {
         if !declared.insert(p.name.clone()) {
@@ -286,12 +333,14 @@ fn bind_ports<'a>(
             return Err(Failure::not_built(what, &p.at));
         }
         let connector = match p.on.as_slice() {
-            [name] if pins.parts.contains_key(name) => name.clone(),
+            [name] if p.positions.is_none() && pins.parts.contains_key(name) => name.clone(),
             path => {
                 let part = Part {
                     name: p.name.clone(),
                     count: None,
                     facet: path.to_vec(),
+                    positions: p.positions,
+                    fields: Vec::new(),
                     at: p.at.clone(),
                 };
                 let resolved = resolve(&part, board, facets)?;
@@ -319,7 +368,7 @@ fn bind_ports<'a>(
 }
 
 /// The edge ports with their bands, each value as written.
-fn ports(list: &[Port], pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
+fn ports(list: &[Port], pins: &Pins) -> Result<BTreeMap<String, Value>, Failure> {
     let mut out = BTreeMap::new();
     for p in list {
         let (connector, roles) = &pins.ports[&p.name];
@@ -364,7 +413,7 @@ fn argument<'a>(inst: &'a Inst, name: &str) -> &'a [String] {
 }
 
 /// Every part parameter of a std pattern names placed parts.
-fn check_inst(inst: &Inst, pins: &Pins<'_>) -> Result<(), Failure> {
+fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
     let known = parameters(&inst.pattern);
     if let Some((k, _)) = inst
         .args
@@ -395,7 +444,7 @@ fn check_inst(inst: &Inst, pins: &Pins<'_>) -> Result<(), Failure> {
 }
 
 /// The derived net roles of the choppers (cuprite 7.3): the nets on the two FET gates.
-fn roles(board: &Board, pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
+fn roles(board: &Board, pins: &Pins) -> Result<BTreeMap<String, Value>, Failure> {
     let mut out = BTreeMap::new();
     for inst in &board.insts {
         check_inst(inst, pins)?;
@@ -404,7 +453,8 @@ fn roles(board: &Board, pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Fail
         }
         for (role, param) in [("brake_sink", "low"), ("brake_bypass", "high")] {
             let fet = &argument(inst, param)[0];
-            let Some(gate) = pins.facet(fet, &inst.at)?.pin_roles.get("gate") else {
+            let facet = pins.facet(fet, &inst.at)?;
+            let Some(gate) = facet.pin_roles.get("gate") else {
                 let what = format!("a chopper FET `{fet}` whose facet names no `gate` pin role");
                 return Err(Failure::not_built(what, &inst.at));
             };
@@ -423,7 +473,7 @@ fn roles(board: &Board, pins: &Pins<'_>) -> Result<BTreeMap<String, Value>, Fail
 }
 
 /// `identity` of the carry: `none`, or the strap pins and their levels.
-fn identity(strap: Option<&Strap>, board: &Board, pins: &Pins<'_>) -> Result<Value, Failure> {
+fn identity(strap: Option<&Strap>, board: &Board, pins: &Pins) -> Result<Value, Failure> {
     let Some(s) = strap else {
         return Ok(leaf("none"));
     };
@@ -446,42 +496,69 @@ fn identity(strap: Option<&Strap>, board: &Board, pins: &Pins<'_>) -> Result<Val
     Ok(map([("strap", v)]))
 }
 
+/// `bond` rows: each joins two declared references at a placed part.
+fn bonds(board: &Board, pins: &Pins) -> Result<Vec<Value>, Failure> {
+    let mut out = Vec::new();
+    for b in &board.bonds {
+        for r in [&b.a, &b.b] {
+            if !board.refs.iter().any(|x| x.name == *r) {
+                return Err(unresolved(r, &b.at));
+            }
+        }
+        pins.facet(&b.at_part, &b.at)?;
+        out.push(map([
+            ("a", leaf(&b.a)),
+            ("at", leaf(&b.at_part)),
+            ("b", leaf(&b.b)),
+        ]));
+    }
+    Ok(out)
+}
+
 /// The `---values` fields of the board.
-fn values(board: &Board, pins: &mut Pins<'_>) -> Result<BTreeMap<String, Value>, Failure> {
+fn values(board: &Board, pins: &mut Pins) -> Result<BTreeMap<String, Value>, Failure> {
     let [nets, rails, refs] = wiring(board, pins)?;
     let (unused, nc) = tied_off(board, pins)?;
     let mut parts = BTreeMap::new();
     let mut physical = BTreeMap::new();
     for (name, p) in &pins.parts {
         let footprint = p.facet.footprint.as_deref().unwrap_or("none");
-        parts.insert(
-            name.clone(),
-            map([
-                ("class", leaf(&p.facet.class)),
-                ("facet_hash", hash_value(p.facet.text.as_bytes())),
-                ("identity", leaf(&p.identity)),
-            ]),
-        );
-        physical.insert(
-            name.clone(),
-            map([
-                ("footprint", leaf(footprint)),
-                ("identity", leaf(&p.identity)),
-                ("package", leaf(&p.facet.package)),
-            ]),
-        );
+        let mut row = BTreeMap::from([
+            ("class".to_owned(), leaf(&p.facet.class)),
+            ("identity".to_owned(), leaf(&p.identity)),
+        ]);
+        let mut copper = BTreeMap::from([
+            ("footprint".to_owned(), leaf(footprint)),
+            ("identity".to_owned(), leaf(&p.identity)),
+        ]);
+        let (facet_hash, package) = match &p.generic {
+            None => (hash_value(p.facet.text.as_bytes()), leaf(&p.facet.package)),
+            Some(g) => {
+                row.insert("spec".to_owned(), g.spec());
+                copper.insert("value".to_owned(), leaf(&g.value));
+                (leaf("none"), leaf(&g.package))
+            }
+        };
+        row.insert("facet_hash".to_owned(), facet_hash);
+        copper.insert("package".to_owned(), package);
+        parts.insert(name.clone(), Value::Map(row));
+        physical.insert(name.clone(), Value::Map(copper));
     }
     // H_phys (cuprite 7.12, Locking): the copper, not the facet rows and not the firmware
     // settings.
-    let h_phys = map([
-        ("nets", nets.clone()),
-        ("parts", Value::Map(physical)),
-        ("rails", rails.clone()),
-        ("refs", refs.clone()),
+    let bonds = bonds(board, pins)?;
+    let mut copper = BTreeMap::from([
+        ("nets".to_owned(), nets.clone()),
+        ("parts".to_owned(), Value::Map(physical)),
+        ("rails".to_owned(), rails.clone()),
+        ("refs".to_owned(), refs.clone()),
     ]);
+    if !bonds.is_empty() {
+        copper.insert("bonds".to_owned(), Value::List(bonds.clone()));
+    }
     let mut out: BTreeMap<String, Value> = [
         ("boot", boot(board, pins)?),
-        ("h_phys", hash_value(h_phys.print().as_bytes())),
+        ("h_phys", hash_value(Value::Map(copper).print().as_bytes())),
         ("identity", identity(board.identity.as_ref(), board, pins)?),
         ("nets", nets),
         ("parts", Value::Map(parts)),
@@ -500,6 +577,9 @@ fn values(board: &Board, pins: &mut Pins<'_>) -> Result<BTreeMap<String, Value>,
         if !value.is_empty() {
             out.insert(key.to_owned(), Value::Map(value));
         }
+    }
+    if !bonds.is_empty() {
+        out.insert("bonds".to_owned(), Value::List(bonds));
     }
     if !nc.is_empty() {
         let list = Value::List(nc.iter().map(|p| leaf(p)).collect());

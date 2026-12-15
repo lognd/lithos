@@ -17,6 +17,8 @@ pub struct Facet {
     pub footprint: Option<String>,
     /// The keys of `pins:` (or `positions:`).
     pub pins: Vec<String>,
+    /// `genders:` of a connector family.
+    pub genders: Vec<String>,
     /// `af:`, the functions of a pin.
     pub af: BTreeMap<String, Vec<String>>,
     /// The keys of `power_states:`.
@@ -74,6 +76,13 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = keys(c)?,
+                "genders" => {
+                    c.expect("[")?;
+                    c.list("]", |c| {
+                        f.genders.push(c.word()?.to_owned());
+                        Ok(())
+                    })?;
+                }
                 "pin_roles" => record(c, |c, role| {
                     if matches!(c.peek(), "[" | "{") {
                         c.skip_group()?;

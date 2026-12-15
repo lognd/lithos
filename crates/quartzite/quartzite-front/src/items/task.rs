@@ -333,6 +333,16 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
         }
         match rd.board_name(&a.val) {
             Ok(n) if rd.board.pin(&n).is_some() => nets.push(n),
+            Ok(n) if rd.board.refused(&n).is_some() => {
+                let found = rd.board.refused(&n).unwrap_or_default().to_vec();
+                rd.diags.extend(found);
+                user = true;
+            }
+            Ok(n) if rd.board.unbuilt(&n).is_some() => {
+                let why = rd.board.unbuilt(&n).unwrap_or_default();
+                let what = format!("{why}, needed by net `{n}`");
+                return Err(Unsup::new(n.to_string(), a.val.span, what).into());
+            }
             Ok(_) => {
                 let text = a.val.span.text(rd.src).to_owned();
                 rd.unresolved(&text, a.val.span);

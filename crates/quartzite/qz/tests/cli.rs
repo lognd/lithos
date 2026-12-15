@@ -14,6 +14,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use cuprite_board::compile_board;
+use cuprite_front::Source;
 use quartzite_corpus::{self as corpus, CaseKind};
 use quartzite_front::File;
 use quartzite_mc::thumb;
@@ -45,6 +47,16 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// Stands in for `cup check`: the netlist the corpus authored, at the carry path.
+fn put_netlist(ws: &Path) {
+    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    let to = ws.join("derived/cuprite/sensor_board@b.board_netlist.lart");
+    std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
+    let from = corpus::repo_root()
+        .join("conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart");
+    std::fs::copy(from, to).expect("the netlist fixture");
+}
+
 /// A fresh copy of `examples/blinky`, unique to this test and run.
 fn scratch(name: &str) -> PathBuf {
     static N: AtomicU32 = AtomicU32::new(0);
@@ -55,6 +67,7 @@ fn scratch(name: &str) -> PathBuf {
     ));
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(&example(), &dir);
+    put_netlist(&dir);
     dir
 }
 
@@ -726,4 +739,46 @@ fn a_build_from_a_member_directory_and_with_workspace_find_the_same_root() {
         !a.join("blinky/tests/derived").exists(),
         "written at the root"
     );
+}
+
+/// cuprite 7.12: the netlist `cuprite-board` forms from the example's board is what `qz check`
+/// and `qz build` read, from the run cache `cup check` publishes to; no netlist is authored.
+#[test]
+fn the_netlist_formed_from_the_board_is_what_a_build_reads() {
+    let ws = scratch("chain");
+    std::fs::remove_dir_all(ws.join("derived/cuprite")).expect("no committed netlist");
+    let read =
+        |rel: &str| std::fs::read_to_string(ws.join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"));
+    let texts: Vec<(String, String)> = std::fs::read_dir(ws.join("pkgs"))
+        .expect("pkgs")
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .filter(|n| ws.join("pkgs").join(n).join("facets.cupp").is_file())
+        .map(|n| (n.clone(), read(&format!("pkgs/{n}/facets.cupp"))))
+        .collect();
+    let packages: Vec<(&str, Source<'_>)> = texts
+        .iter()
+        .map(|(n, text)| (n.as_str(), Source { path: n, text }))
+        .collect();
+    let board = read("board/sensor_board.cup");
+    let source = Source {
+        path: "board/sensor_board.cup",
+        text: &board,
+    };
+    let c = compile_board(source, &packages).expect("the board compiles");
+    let run = ws.join(".lithos/run/board/cuprite");
+    std::fs::create_dir_all(&run).expect("mkdir");
+    std::fs::write(
+        run.join("sensor_board@b.board_netlist.lart"),
+        regolith_carry::print(&c.carry),
+    )
+    .expect("write");
+    for verb in ["check", "build"] {
+        let r = qz(&ws, &[verb]);
+        assert_eq!(r.exit, 0, "{verb}: {r:?}");
+    }
 }

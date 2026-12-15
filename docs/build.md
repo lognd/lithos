@@ -28,21 +28,22 @@ On Windows:
 ```sh
 git clone https://github.com/lognd/lithos
 cd lithos
-cargo build -p qz
+cargo build -p cup -p qz
 ```
 
-The binary is `target/debug/qz` (`target\debug\qz.exe` on Windows). On a machine with little
-memory, limit the parallel jobs with `cargo build -p qz -j 2`.
+The binaries are `target/debug/cup` and `target/debug/qz` (`.exe` on Windows). On a machine with little
+memory, limit the parallel jobs with `cargo build -p cup -p qz -j 2`.
 
 Check the build on the example workspace:
 
 ```sh
 cd examples/blinky
+../../target/debug/cup check
 ../../target/debug/qz check
 ../../target/debug/qz build
 ```
 
-Both finish with `0 error, 0 report; exit 0`.
+The `qz` verbs finish with `0 error, 0 report; exit 0`.
 
 ## Run the tests
 

@@ -65,6 +65,8 @@ dependencies = [
  "cuprite-front",
  "regolith-carry",
  "regolith-hash",
+ "regolith-num",
+ "regolith-units",
 ]
 
 [[package]]
@@ -318,6 +320,8 @@ dependencies = [
 name = "qz"
 version = "0.1.0"
 dependencies = [
+ "cuprite-board",
+ "cuprite-front",
  "lithos-io",
  "lithos-protocol",
  "magnetite",
