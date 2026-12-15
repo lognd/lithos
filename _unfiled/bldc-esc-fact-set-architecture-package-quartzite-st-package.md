@@ -7,12 +7,12 @@ priority = "high"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T01:35:11Z"
-updated = "2026-12-15T02:02:25Z"
+updated = "2026-12-15T02:11:13Z"
 scope = ["examples/bldc_esc/**", "docs/spec/**", "conformance/**", "crates/quartzite/qz/tests/**", "crates/cuprite/cup/tests/**", "crates/quartzite/**", "docs/using_qz.md", "README.md"]
 
 [[acceptance]]
 text = "qz check on examples/bldc_esc raises no Q07009 hardware_absent"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "spec 14.5.2, 14.5.5, 14.5.8 and 7.19 agree with the example, with a decision row"
