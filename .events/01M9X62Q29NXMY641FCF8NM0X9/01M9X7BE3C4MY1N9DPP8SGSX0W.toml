@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**"]
+new = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**", "design/model.grmb", "docs/README.md"]
+at = "2026-12-15T16:07:43Z"
+actor = "logandapp"
+rev = 1
