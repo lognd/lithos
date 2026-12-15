@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-15T18:31:39Z"
+digest = "1a3c9c9b7aa20995f774fd681ce829df378c4183ea198ba4bd2e69a7dcc10cb8"
+exit_code = 0
+head = "b8fb029a247a33fd06702f241ceef68f93177b63"
+passed = true
+provider = "nextest"
+ref = "--workspace"
+size = 85427
+status = "measured"
+test_count = 957
+tests_digest = "fcb825c3e90481fc93e031d07357da82c9fc035896c75d678c75332f5f32c6da"
+uri = "dir:.git/frob/artifacts/1a3c9c9b7aa20995f774fd681ce829df378c4183ea198ba4bd2e69a7dcc10cb8"
+at = "2026-12-15T18:31:39Z"
+actor = "logandapp"
+rev = 1
