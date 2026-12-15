@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:08:58Z"
-updated = "2026-12-15T19:24:10Z"
+updated = "2026-12-15T19:24:19Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**"]
 
 [[acceptance]]
 text = "given the bldc_esc prelude, when the front reads it, then the two fixed<i32, 31> consts are evaluated to their hand-verified mantissas"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a typed fn and an untyped or not-built fn, when the mid builds the graph, then the typed one is carried and reported and the other is refused at its line"
