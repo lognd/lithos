@@ -1,0 +1,14 @@
+lir 1
+unit end_trap_srem_zero context main
+space mem bits 32
+fn @f(v0: i32, v1: i32) -> i32 {
+b0():
+    v2: i32 = iconst 1207960596
+    v3: i32 = srem.trap v0, v1 site #4
+    store mem mmio1 v2, v3
+    ret v3
+}
+span @f b0.0 end_trap_srem_zero.qz:1:5
+span @f b0.1 end_trap_srem_zero.qz:2:5
+span @f b0.2 end_trap_srem_zero.qz:3:5
+span @f b0.3 end_trap_srem_zero.qz:4:5

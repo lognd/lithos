@@ -35,12 +35,24 @@ use quartzite_emit::{An3, An6, An7, VerifiedImage, VerifyDefect, verify_image};
 use quartzite_link::{LinkInput, Region, RegionTable, link};
 use quartzite_lir::{ForeignSym, LirTy, LirUnit, Symbol, parse_unit, verify_all};
 use quartzite_mc::{Decoded, decode, thumb};
-use quartzite_native::{Backend, native_thumb};
+use quartzite_native::{Backend, InstructionRow, native_thumb_with};
 use quartzite_obj::{AnnBlock, AnnBound, AnnFn, AnnRowKind, Annotation, BlockEnd, Obj, Provenance};
 use regolith_hash::sha256;
 
 // ---------------------------------------------------------------------------------------------
 // Building an e2e case in process.
+
+/// The `instructions` record of the Cortex-M4 fixture (`_fixtures/g4/cortex_m4.qzp`).
+fn cortex_m4_rows() -> Vec<InstructionRow> {
+    [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]
+        .into_iter()
+        .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
+            row: Symbol::new(row),
+            cycles_lo,
+            cycles_hi,
+        })
+        .collect()
+}
 
 /// One linked e2e case.
 #[derive(Debug, Clone)]
@@ -118,7 +130,7 @@ fn build(case: &Case) -> Built {
     let foreign = foreign_syms(dir);
     let vb = verify_all(&units, &foreign)
         .unwrap_or_else(|r| panic!("{}: verify_all refused: {r:?}", case.name));
-    let backend = native_thumb();
+    let backend = native_thumb_with(&cortex_m4_rows());
     let objs: Vec<Obj> = units
         .iter()
         .map(|u| {

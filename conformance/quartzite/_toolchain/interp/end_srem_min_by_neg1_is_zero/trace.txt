@@ -1,0 +1,2 @@
+access mmio1 store mem 0x48000414 32 0x00000000
+end ret 0x00000000

@@ -142,6 +142,13 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
         a.idle,
         vec![(s("wfi"), IdleMode::Wait), (s("loop"), IdleMode::Spin)]
     );
+    // The `instructions` rows a backend may use (N14-Q287); a divide states a band of cycles.
+    let rows: Vec<_> = a
+        .instructions
+        .iter()
+        .map(|i| (i.row.as_str(), i.cycles_lo, i.cycles_hi))
+        .collect();
+    assert_eq!(rows, [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]);
 
     // Regions and the image slot.
     let flash = db.region(&s("flash")).expect("region flash");

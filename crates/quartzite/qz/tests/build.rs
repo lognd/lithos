@@ -17,11 +17,23 @@ use quartzite_lir::{
     interpret_in, parse_unit, print_trace, print_unit, verify_all,
 };
 use quartzite_mc::{McTable, thumb};
-use quartzite_native::native_thumb;
+use quartzite_native::{InstructionRow, native_thumb, native_thumb_with};
 use quartzite_obj::{
     Backend, BackendDefect, BlockEnd, Obj, SectionContents, annotation_to_json, obj_to_json,
 };
 use qz::{BuildFailure, build_units};
+
+/// The `instructions` record of the Cortex-M4 fixture (`_fixtures/g4/cortex_m4.qzp`).
+fn cortex_m4_rows() -> Vec<InstructionRow> {
+    [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]
+        .into_iter()
+        .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
+            row: Symbol::new(row),
+            cycles_lo,
+            cycles_hi,
+        })
+        .collect()
+}
 
 // ---------------------------------------------------------------------------------------------
 // Corpus to IC-LIR / IC-OBJ values.
@@ -408,9 +420,14 @@ fn a_hand_written_lir_build_becomes_a_verified_image() {
         assert_eq!(print_runs(&it), want, "e2e/{}: interpreter trace", e.name);
 
         // The build.
-        let linked: Linked =
-            build_units(&e.units, &e.foreign, &native_thumb(), &e.regions, table())
-                .unwrap_or_else(|f| panic!("e2e/{}: build_units failed: {f:?}", e.name));
+        let linked: Linked = build_units(
+            &e.units,
+            &e.foreign,
+            &native_thumb_with(&cortex_m4_rows()),
+            &e.regions,
+            table(),
+        )
+        .unwrap_or_else(|f| panic!("e2e/{}: build_units failed: {f:?}", e.name));
         verify_image(&linked.image.elf, &linked.annotation, table())
             .unwrap_or_else(|d| panic!("e2e/{}: stage 9 refused the built image: {d:?}", e.name));
 
@@ -667,7 +684,7 @@ fn one_run(c: &corpus::Case) -> RunBytes {
     }
     let vb = verify_all(&e.units, &e.foreign)
         .unwrap_or_else(|r| panic!("e2e/{}: verify_all refused: {r:?}", e.name));
-    let be = native_thumb();
+    let be = native_thumb_with(&cortex_m4_rows());
     let objs = e
         .units
         .iter()

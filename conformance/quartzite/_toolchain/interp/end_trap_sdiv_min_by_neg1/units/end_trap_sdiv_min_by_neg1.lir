@@ -1,0 +1,14 @@
+lir 1
+unit end_trap_sdiv_min_by_neg1 context main
+space mem bits 32
+fn @f(v0: i32, v1: i32) -> i32 {
+b0():
+    v2: i32 = iconst 1207960596
+    v3: i32 = sdiv.trap v0, v1 site #5
+    store mem mmio1 v2, v3
+    ret v3
+}
+span @f b0.0 end_trap_sdiv_min_by_neg1.qz:1:5
+span @f b0.1 end_trap_sdiv_min_by_neg1.qz:2:5
+span @f b0.2 end_trap_sdiv_min_by_neg1.qz:3:5
+span @f b0.3 end_trap_sdiv_min_by_neg1.qz:4:5
