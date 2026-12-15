@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T14:34:05Z"
+digest = "36ee68da191ebc7ab2c03935a5f246f584cc010444f561a903a1ff7ab8353c6c"
+exit_code = 0
+head = "b00830b98ef87434d833c096017c95dd7f025e2b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID dfd1014f-990b-4dd9-9e0a-963fdd566c46 with nextest profile: default
+    Starting 2 tests across 1 binary (8 binaries skipped)
+        PASS [   0.024s] regolith-carry::seal_fixtures every_sealed_fixture_is_its_draft_sealed
+        PASS [   0.025s] regolith-carry::seal_fixtures the_sensor_board_fixture_hashes_are_the_files_it_names
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.025s] 2 tests run: 2 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p regolith-carry -E binary(seal_fixtures)"
+size = 672
+status = "measured"
+test_count = 2
+tests_digest = "8b235fef8e7f51b0b11218db3cf91bbc1d02416438489b2140ae3c2f1754f3d7"
+at = "2026-12-15T14:34:05Z"
+actor = "logandapp"
+rev = 1
