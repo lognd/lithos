@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-15T21:59:31Z"
+digest = "ba7affb6b07892ee65c50ad6b187816eeb9cc3f29b9f080992ec9b2dda9a46e6"
+exit_code = 0
+head = "cc6f9d0fe73a1ecac0dc4997649894e43571a154"
+inline = '''
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.20s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d87feaa7-c2b2-4c4d-985e-7b8d71bed65c with nextest profile: default
+    Starting 1 test across 15 binaries (128 tests skipped)
+        PASS [   2.049s] qz::examples the_esc_firmware_is_bound_to_the_netlist_of_its_board
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.049s] 1 test run: 1 passed, 128 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E test(the_esc_firmware_is_bound_to_the_netlist_of_its_board)"
+size = 769
+status = "measured"
+test_count = 1
+tests_digest = "db2ff12ac44cbf31dbbdaed1692c1d2c6bd5258068986f66be987c3cbce23d75"
+at = "2026-12-15T21:59:31Z"
+actor = "logandapp"
+rev = 1
