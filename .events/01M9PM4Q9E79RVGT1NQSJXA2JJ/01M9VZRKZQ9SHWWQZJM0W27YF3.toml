@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the ticket branch, when grimble check runs, then it reports no error finding under conformance/"]
+new = ["Given the ticket branch, when grimble check runs, then it reports no error finding under conformance/", "Given slice steps, when prep.plan runs, then it yields each step's actions followed by its commit and refuses an unknown or empty step list"]
+moved = [1]
+at = "2026-12-15T04:35:53Z"
+actor = "logandapp"
+rev = 1
