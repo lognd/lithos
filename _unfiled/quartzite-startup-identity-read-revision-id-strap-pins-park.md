@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T16:00:55Z"
-updated = "2026-12-15T16:59:43Z"
+updated = "2026-12-15T16:59:48Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "examples/*/pkgs/lib.st/**", "examples/*/README.md", "conformance/quartzite/_fixtures/g4/**", "conformance/quartzite/_toolchain/e2e/**", "crates/quartzite/quartzite-rt/**", "Cargo.lock"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = false
 
 [[acceptance]]
 text = "qz build of the ESC under startup.identity: check no longer stops at the identity read"
-bound = true
+bound = false
 +++

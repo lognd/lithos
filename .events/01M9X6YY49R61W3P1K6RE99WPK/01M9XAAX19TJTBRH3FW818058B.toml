@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T16:59:48Z"
+digest = "bfa92fd6706bf2b1764b7c9b1d1e33d4208cfcb72c1e1030e29e5b256f40e7c4"
+exit_code = 101
+head = "cb6a2e0024201be30c385eec83deade97d103618"
+inline = '''
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+error[E0063]: missing field `park` in initializer of `StartupSpec`
+   --> crates\quartzite\qz\src\source.rs:404:8
+    |
+404 |     Ok(StartupSpec {
+    |        ^^^^^^^^^^^ missing `park`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `qz` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `'~\.rustup\toolchains\1.98.0-x86_64-pc-windows-gnu\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "-E 'test(=a_regen_task_reading_the_bus_sensor_builds)'"
+size = 682
+status = "measured"
+at = "2026-12-15T16:59:48Z"
+actor = "logandapp"
+rev = 1
