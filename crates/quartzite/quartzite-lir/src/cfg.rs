@@ -241,3 +241,25 @@ pub(crate) fn op_has_result(op: &Op) -> Option<bool> {
         _ => Some(true),
     }
 }
+
+/// The values an operation reads, in text order.
+pub fn operands(op: &Op) -> Vec<Value> {
+    op_uses(op).into_iter().map(|(v, _)| v).collect()
+}
+
+/// The values a terminator reads: the condition and the block arguments, in text order.
+pub fn terminator_operands(t: &Terminator) -> Vec<Value> {
+    match t {
+        Terminator::Jump(t) => t.args.clone(),
+        Terminator::Br {
+            cond,
+            then,
+            otherwise,
+        } => std::iter::once(*cond)
+            .chain(then.args.iter().copied())
+            .chain(otherwise.args.iter().copied())
+            .collect(),
+        Terminator::Ret(v) => v.iter().copied().collect(),
+        Terminator::Trap(_) => Vec::new(),
+    }
+}

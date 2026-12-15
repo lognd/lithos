@@ -1,10 +1,11 @@
 //! Thumb lowering of one `LIR@1` unit to `Obj@1` (29.5.2; rows of 29.5.7).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use quartzite_lir::{
     ArithOp, BlockLine, DataKind, DivOp, IcmpPred, Init, IntMode, LirData, LirFn, LirTy, LirUnit,
-    Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value,
+    Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value, operands,
+    terminator_operands,
 };
 use quartzite_mc::{McInstr, McTable, encode};
 use quartzite_obj::{
@@ -117,6 +118,112 @@ fn mask(w: u32) -> u64 {
     if w >= 64 { u64::MAX } else { (1u64 << w) - 1 }
 }
 
+/// The most one `sub sp` or `add sp` moves sp: a 7-bit word count.
+const MAX_SP_STEP: u64 = 127 * 4;
+/// The highest frame offset of a value: the 8-bit word offset of `ldr`/`str` from sp.
+const MAX_VALUE_OFFSET: u64 = 255 * 4;
+
+/// The frame offset and type of every value, the `iconst` values and the end of the value area.
+type Values = (BTreeMap<Value, (u64, LirTy)>, BTreeMap<Value, u64>, u64);
+
+/// Where each value lives in the frame. A parameter, a block parameter and a value read outside
+/// the block that makes it keep a slot of their own; the others are alive inside one block and
+/// share temporary slots: a result takes a slot freed by a value last read before its instruction.
+fn assign_values(f: &LirFn) -> Res<Values> {
+    let mut vals = BTreeMap::new();
+    let mut consts = BTreeMap::new();
+    let mut next = 0u64;
+    let mut own = |v: Value, ty: LirTy| -> Res<()> {
+        width(ty)?;
+        vals.insert(v, (next, ty));
+        next += 4;
+        Ok(())
+    };
+    // The block that makes each value, and the last position that reads it in that block.
+    let mut made: BTreeMap<Value, usize> = BTreeMap::new();
+    let mut pinned: BTreeSet<Value> = BTreeSet::new();
+    let mut last: BTreeMap<Value, usize> = BTreeMap::new();
+    for p in &f.params {
+        own(p.value, p.ty)?;
+    }
+    for (k, b) in f.blocks.iter().enumerate() {
+        for p in &b.params {
+            own(p.value, p.ty)?;
+        }
+        for i in &b.instrs {
+            if let Some(r) = i.result {
+                made.insert(r.value, k);
+            }
+        }
+    }
+    for (k, b) in f.blocks.iter().enumerate() {
+        let reads = b
+            .instrs
+            .iter()
+            .map(|i| operands(&i.op))
+            .chain([terminator_operands(&b.term)]);
+        for (at, vs) in reads.enumerate() {
+            for v in vs {
+                match made.get(&v) {
+                    Some(&m) if m == k => {
+                        last.insert(v, at);
+                    }
+                    Some(_) => {
+                        pinned.insert(v);
+                    }
+                    None => {}
+                }
+            }
+        }
+    }
+    for b in &f.blocks {
+        for i in &b.instrs {
+            let Some(r) = i.result else { continue };
+            width(r.ty)?;
+            if pinned.contains(&r.value) {
+                own(r.value, r.ty)?;
+            }
+            if let Op::Iconst(n) = i.op {
+                let m = i128::from(mask(width(r.ty)?));
+                let bits = u64::try_from(n.rem_euclid(m + 1))
+                    .map_err(|_| BackendDefect::Internal("iconst".into()))?;
+                consts.insert(r.value, bits);
+            }
+        }
+    }
+    // The temporaries, after the owned slots; each block starts with every one free.
+    let base = next;
+    let mut count = 0u64;
+    for b in &f.blocks {
+        let mut busy: Vec<(usize, u64)> = Vec::new();
+        let mut free: BTreeSet<u64> = BTreeSet::new();
+        for (at, i) in b.instrs.iter().enumerate() {
+            busy.retain(|&(end, slot)| {
+                let live = end >= at;
+                if !live {
+                    free.insert(slot);
+                }
+                live
+            });
+            let Some(r) = i.result else { continue };
+            if pinned.contains(&r.value) {
+                continue;
+            }
+            let slot = free.pop_first().unwrap_or_else(|| {
+                count += 1;
+                count - 1
+            });
+            vals.insert(r.value, (base + slot * 4, r.ty));
+            busy.push((last.get(&r.value).copied().unwrap_or(at), slot));
+        }
+    }
+    next = base + count * 4;
+    if next > MAX_VALUE_OFFSET + 4 {
+        return unsupported("more than 255 values alive at once (ldr_sp offset)");
+    }
+    Ok((vals, consts, next))
+}
+
 /// The code of one function under construction.
 struct FnGen<'a> {
     f: &'a LirFn,
@@ -137,35 +244,7 @@ struct FnGen<'a> {
 
 impl<'a> FnGen<'a> {
     fn new(f: &'a LirFn, instrs: &'a Instrs) -> Res<FnGen<'a>> {
-        let mut vals = BTreeMap::new();
-        let mut consts = BTreeMap::new();
-        let mut next = 0u64;
-        let mut add = |v: Value, ty: LirTy| -> Res<()> {
-            width(ty)?;
-            vals.insert(v, (next, ty));
-            next += 4;
-            Ok(())
-        };
-        for p in &f.params {
-            add(p.value, p.ty)?;
-        }
-        for b in &f.blocks {
-            for p in &b.params {
-                add(p.value, p.ty)?;
-            }
-            for i in &b.instrs {
-                if let Some(r) = i.result {
-                    add(r.value, r.ty)?;
-                    if let Op::Iconst(n) = i.op {
-                        let w = width(r.ty)?;
-                        let m = i128::from(mask(w));
-                        let bits = u64::try_from(n.rem_euclid(m + 1))
-                            .map_err(|_| BackendDefect::Internal("iconst".into()))?;
-                        consts.insert(r.value, bits);
-                    }
-                }
-            }
-        }
+        let (vals, consts, mut next) = assign_values(f)?;
         let mut slot_offs = BTreeMap::new();
         for s in &f.slots {
             if s.align > 8 || !s.align.is_power_of_two() {
@@ -179,9 +258,6 @@ impl<'a> FnGen<'a> {
         let mut area = next.div_ceil(4) * 4;
         if area % 8 != 4 {
             area += 4;
-        }
-        if area > 127 * 4 {
-            return unsupported("frame above 508 bytes (sub_sp_i7)");
         }
         Ok(FnGen {
             f,
@@ -198,6 +274,16 @@ impl<'a> FnGen<'a> {
 
     fn frame_bytes(&self) -> u64 {
         PUSH_BYTES + self.area
+    }
+
+    /// `row` (`sub_sp_i7` or `add_sp_i7`) by the whole area, one instruction per 508 bytes.
+    fn adjust_sp(&mut self, row: &str) {
+        let mut left = self.area;
+        while left > 0 {
+            let by = left.min(MAX_SP_STEP);
+            self.emit(row, &[("imm7", Self::sp_word(by))]);
+            left -= by;
+        }
     }
 
     fn row(&mut self) -> &mut Row {
@@ -675,9 +761,7 @@ impl<'a> FnGen<'a> {
     }
 
     fn epilogue(&mut self) {
-        if self.area > 0 {
-            self.emit("add_sp_i7", &[("imm7", Self::sp_word(self.area))]);
-        }
+        self.adjust_sp("add_sp_i7");
         self.emit("pop", &[("regs", PUSH_REGS), ("pc", 1)]);
     }
 
@@ -754,9 +838,7 @@ impl<'a> FnGen<'a> {
             self.open_row(b.id);
             if b.id == 0 {
                 self.emit("push", &[("regs", PUSH_REGS), ("lr", 1)]);
-                if self.area > 0 {
-                    self.emit("sub_sp_i7", &[("imm7", Self::sp_word(self.area))]);
-                }
+                self.adjust_sp("sub_sp_i7");
                 for (r, p) in (0i64..).zip(&f.params) {
                     self.st(r, p.value)?;
                 }

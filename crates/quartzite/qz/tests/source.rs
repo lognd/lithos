@@ -1006,8 +1006,9 @@ fn led_writes(trace: &LirTrace) -> Vec<bool> {
 }
 
 /// `body` in place of blinky's task, built and run on the interpreter and the emulator: the two
-/// agree, and the LED writes of the two dispatch entries are `first` and `second`. A frame holds 127
-/// values (the Thumb backend spills each), so a body here is a handful of `led.set` lines.
+/// agree, and the LED writes of the two dispatch entries are `first` and `second`. A function's literal pool
+/// is one `ldr` reach (1020 bytes) from its first use, so a body here is a handful of `led.set`
+/// lines.
 fn numeric_task(body: &str, first: &[bool], second: &[bool]) {
     let c = case("blinky");
     let old = "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";

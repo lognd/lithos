@@ -8,6 +8,7 @@
 //! IC-LIR follow their line of the 29.5.7 grammar and are this task's choice (IP-10).
 
 mod cfg;
+pub use cfg::{operands, terminator_operands};
 mod engine;
 pub mod interp;
 pub mod text;
