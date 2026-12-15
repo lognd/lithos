@@ -89,6 +89,7 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+// frob:accept SYS013 because="the test forms the netlist with cuprite-board as the board compiler does and hands it to qz as a file; qz carries no library edge to cuprite outside tests; drop when the carry flow is declared"
 /// The `BoardNetlist@1` text the cuprite compiler forms from `board` over the packages of `ws`.
 fn netlist_of(ws: &Path, board: &str) -> Vec<u8> {
     let texts: Vec<(String, String)> = entries(&ws.join("pkgs"))
@@ -210,9 +211,13 @@ fn the_blinky_board_is_the_spec_listing() {
 #[test]
 fn the_core_clock_is_read_from_the_run_state_rows() {
     let ws = std::env::temp_dir().join(format!("qz_clock_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&ws);
+    if ws.exists() {
+        std::fs::remove_dir_all(&ws).expect("clear the scratch copy");
+    }
     copy_dir(&examples().join("bldc_esc"), &ws);
-    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    if ws.join(".lithos").exists() {
+        std::fs::remove_dir_all(ws.join(".lithos")).expect("clear the run dir");
+    }
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let end = shipped.find("let cause").expect("the first let");

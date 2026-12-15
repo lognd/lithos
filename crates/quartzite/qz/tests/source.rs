@@ -1135,7 +1135,7 @@ fn a_long_body_runs_past_one_literal_pool_reach() {
     for k in 0..60i16 {
         let on = k % 3 != 0;
         let cmp = if on { ">" } else { "<" };
-        let _ = writeln!(body, "    led.set(a {cmp} {});", 50 + k % 2);
+        writeln!(body, "    led.set(a {cmp} {});", 50 + k % 2).expect("a write to a String");
         want.push(on);
     }
     numeric_task(&body, &want, &want);

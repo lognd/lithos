@@ -9,6 +9,7 @@ use super::tree::{Arg, V, Val};
 use super::{Kind, R, Rd, Stop};
 use crate::types::{AdcMode, AdcTake, Let, LetValue, PeripheralFact};
 
+// frob:accept DUP002 because="adc, count and pwm takes each read one resource kind; the shared lines are the take lookup, the checks differ; drop when frob ~ZQQAAW6 ships"
 /// The `let` value of `board.<adc>.take(..)`; `None` when `v` is no converter take.
 pub(super) fn read(
     rd: &mut Rd<'_>,

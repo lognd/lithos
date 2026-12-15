@@ -741,6 +741,7 @@ fn a_build_from_a_member_directory_and_with_workspace_find_the_same_root() {
     );
 }
 
+// frob:accept SYS013 because="the test forms the netlist with cuprite-board as the board compiler does and hands it to qz as a file; qz carries no library edge to cuprite outside tests; drop when the carry flow is declared"
 /// cuprite 7.12: the netlist `cuprite-board` forms from the example's board is what `qz check`
 /// and `qz build` read, from the run cache `cup check` publishes to; no netlist is authored.
 #[test]

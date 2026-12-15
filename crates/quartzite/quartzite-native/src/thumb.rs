@@ -388,6 +388,7 @@ impl<'a> FnGen<'a> {
         i64::try_from(off / 4).expect("frame offset is small")
     }
 
+    // frob:accept DUP004 because="ld and st emit the load and the store of one frame slot; the mnemonics differ; drop when frob ~ZQQAAW6 ships"
     fn ld(&mut self, r: i64, v: Value) -> Res<()> {
         let (off, _) = self.val(v)?;
         self.emit("ldr_sp", &[("rt", r), ("imm8", Self::sp_word(off))]);
@@ -417,6 +418,7 @@ impl<'a> FnGen<'a> {
         }
     }
 
+    // frob:accept DUP004 because="norm and sext differ in the instruction pair emitted for the same width test; drop when frob ~ZQQAAW6 ships"
     /// Keep the low `w` bits of `r`, zero-extended.
     fn norm(&mut self, r: i64, w: u32) {
         if w < 32 {
@@ -991,6 +993,7 @@ fn field(name: &str, v: i64, lo: i64, hi: i64, what: &'static str) -> Res<(Strin
     Ok((name.to_owned(), v))
 }
 
+// frob:accept DUP002 because="the layout match resolves one item kind per arm with its own range message; the arms match in shape only; drop when frob ~ZQQAAW6 ships"
 #[allow(clippy::too_many_lines)]
 fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
     let func = g.f.sym.clone();

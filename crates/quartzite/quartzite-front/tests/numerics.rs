@@ -130,13 +130,17 @@ fn let_if_else_and_exact_operators_are_read_typed() {
 }
 
 #[test]
-fn multiply_adds_scales_and_a_widening_store_is_a_narrowing_without_mode() {
+fn multiply_adds_scales() {
     // 4 * 3 fixed multiply: scales add, so the product is not a store into scale 11.
     let c = codes(with_task(
         "task blink(led: Output) { state a: fixed<i16, 11> = 0; state on: bool = false; \
          a = a * a; led.set(on); }",
     ));
     assert_eq!(c, ["R25009"]);
+}
+
+#[test]
+fn a_widening_store_is_a_narrowing_without_mode() {
     // the sum of two u8 is one bit wider than a u8
     let c = codes(with_task(
         "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
@@ -185,7 +189,7 @@ fn mixed_scales_in_one_operation_are_q25505() {
 }
 
 #[test]
-fn a_coarser_scale_needs_a_rounding_word_and_a_literal_must_be_exact() {
+fn a_coarser_scale_needs_a_rounding_word() {
     let c = codes(with_task(
         "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
          state on: bool = false; s = a.to(fixed<i16, 11>); led.set(on); }",
@@ -195,6 +199,10 @@ fn a_coarser_scale_needs_a_rounding_word_and_a_literal_must_be_exact() {
         "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
         state on: bool = false; s = a.to(fixed<i16, 11>, .round, .sat); led.set(on); }",
     );
+}
+
+#[test]
+fn a_fixed_literal_must_be_exact() {
     let c = codes(with_task(
         "task blink(led: Output) { state s: fixed<i16, 4> = 0.1; state on: bool = false; \
          led.set(on); }",

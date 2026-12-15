@@ -15,27 +15,27 @@ fn chain(n: usize, keep: usize) -> String {
     s.push_str("fn @f(v0: i32, v1: i32) -> i32 {\nb0():\n");
     let mut next = 2;
     for _ in 0..keep {
-        let _ = writeln!(s, "    v{next}: i32 = add.wrap v0, v1");
+        writeln!(s, "    v{next}: i32 = add.wrap v0, v1").expect("a write to a String");
         next += 1;
     }
     let mut acc = 0;
     for _ in 0..n {
-        let _ = writeln!(s, "    v{next}: i32 = add.wrap v{acc}, v1");
+        writeln!(s, "    v{next}: i32 = add.wrap v{acc}, v1").expect("a write to a String");
         acc = next;
         next += 1;
     }
     s.push_str("    jump b1()\nb1():\n");
     let mut sum = acc;
     for k in 2..2 + keep {
-        let _ = writeln!(s, "    v{next}: i32 = add.wrap v{sum}, v{k}");
+        writeln!(s, "    v{next}: i32 = add.wrap v{sum}, v{k}").expect("a write to a String");
         sum = next;
         next += 1;
     }
-    let _ = writeln!(s, "    ret v{sum}\n}}");
+    writeln!(s, "    ret v{sum}\n}}").expect("a write to a String");
     // One span row for each line of each block (LV7).
     for (b, lines) in [(0, keep + n + 1), (1, keep + 1)] {
         for l in 0..lines {
-            let _ = writeln!(s, "span @f b{b}.{l} app.qz:1:{}", l + 1);
+            writeln!(s, "span @f b{b}.{l} app.qz:1:{}", l + 1).expect("a write to a String");
         }
     }
     s

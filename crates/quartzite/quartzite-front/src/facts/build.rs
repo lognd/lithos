@@ -661,6 +661,7 @@ impl B {
         Ok(())
     }
 
+    // frob:accept DUP002 because="dead_time, sample and divide each read one keyed fact record with its own fields and diagnostics; a shared reader would be longer than the three bodies; drop when frob ~ZQQAAW6 ships"
     /// The `dead_time` record of a block (16.1b).
     fn dead_time(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("dead_time of `{block}`");
@@ -691,6 +692,7 @@ impl B {
         }
     }
 
+    // frob:accept DUP002 because="generators, convert and part read different keyed records; the loops match in shape, the fields differ; drop when frob ~ZQQAAW6 ships"
     /// The `generators` record of a block (16.1b).
     fn generators(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("generators of `{block}`");

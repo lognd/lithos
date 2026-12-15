@@ -7,6 +7,7 @@ use quartzite_lir::Symbol;
 use crate::rt::{AdcArm, AdcIn, internal, unsupported};
 use crate::types::MidFailure;
 
+// frob:accept DUP004 because="takes filters the let list for one take variant; count.rs does the same for another variant, and a generic helper would need a variant projection; drop when frob ~ZQQAAW6 ships"
 /// Every converter take, in source order.
 fn takes(items: &Items) -> impl Iterator<Item = &AdcTake> {
     items.lets.iter().filter_map(|l| match &l.value {

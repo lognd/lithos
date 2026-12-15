@@ -18,17 +18,18 @@ fn long_body(n: u32) -> String {
     let mut next = 1;
     for k in 0..n {
         if k % 9 == 8 {
-            let _ = writeln!(s, "    v{next}: i32 = addr @tbl");
+            writeln!(s, "    v{next}: i32 = addr @tbl").expect("a write to a String");
         } else {
-            let _ = writeln!(s, "    v{next}: i32 = iconst {}", 0x1234_5600 + 7 * k);
+            writeln!(s, "    v{next}: i32 = iconst {}", 0x1234_5600 + 7 * k)
+                .expect("a write to a String");
         }
-        let _ = writeln!(s, "    v{}: i32 = xor v{acc}, v{next}", next + 1);
+        writeln!(s, "    v{}: i32 = xor v{acc}, v{next}", next + 1).expect("a write to a String");
         acc = next + 1;
         next += 2;
     }
-    let _ = writeln!(s, "    ret v{acc}\n}}");
+    writeln!(s, "    ret v{acc}\n}}").expect("a write to a String");
     for l in 0..=2 * n {
-        let _ = writeln!(s, "span @f b0.{l} app.qz:1:{}", l + 1);
+        writeln!(s, "span @f b0.{l} app.qz:1:{}", l + 1).expect("a write to a String");
     }
     s
 }

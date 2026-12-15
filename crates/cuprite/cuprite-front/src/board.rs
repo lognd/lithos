@@ -396,6 +396,7 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
     })
 }
 
+// frob:accept DUP002 because="rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
 fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, Failure> {
     let name = c.word()?.to_owned();
     c.expect("from")?;

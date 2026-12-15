@@ -826,6 +826,7 @@ fn read_binding(
     }
 }
 
+// frob:accept DUP002 because="read_layout, read_task and read_run each match their item's token shape; the shape text and the fields differ; drop when frob ~ZQQAAW6 ships"
 /// `layout <name> { <field>: <type>, .. }`.
 fn read_layout(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<crate::types::LayoutItem> {
     const SHAPE: &str = "`layout <name> { <field>: <type>, .. }`";

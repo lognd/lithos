@@ -640,6 +640,7 @@ impl Cx<'_> {
         }
     }
 
+    // frob:accept DUP002 because="the operator tables map spellings to distinct enums of different crates; they are tables, not logic; drop when frob ~ZQQAAW6 ships"
     fn binary(
         &self,
         rd: &mut Rd<'_>,

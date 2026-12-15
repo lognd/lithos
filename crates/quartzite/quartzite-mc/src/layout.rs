@@ -216,6 +216,7 @@ fn imm5() -> FieldDef {
     ("imm5", 0, 31, I5_6, false)
 }
 
+// frob:accept DUP002 because="thumb_rows is the Thumb encoding table; each row differs in mnemonic and encoding, so the rows match in shape only; drop when frob ~ZQQAAW6 ships"
 /// The rows of 29.5.7, in the order printed there.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {

@@ -61,6 +61,7 @@ impl std::fmt::Display for FrontDefect {
     }
 }
 
+// frob:accept DUP002 because="an enum of failure variants; it matches other records only in shape; drop when frob ~ZQQAAW6 ships"
 /// Why stages 0 to 2 stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FrontFailure {
@@ -569,6 +570,7 @@ pub enum UnusedMode {
 
 // ---- items ----
 
+// frob:accept DUP002 because="an enum of one policy entry per variant; it matches other enums only in shape; drop when frob ~ZQQAAW6 ships"
 /// A policy value, slice subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PolicyValue {
