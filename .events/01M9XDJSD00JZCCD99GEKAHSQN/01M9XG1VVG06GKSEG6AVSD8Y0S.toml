@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T18:39:14Z"
+digest = "fba8a0fa2adc8a6dda73e03bad8b2726510a7ffaa98de2755658477a589992b0"
+exit_code = 0
+head = "24370c26636d692c1cb49c143d75cf1b3e779d4d"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.29s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c701b2c5-987a-49d1-8355-fd478736d28d with nextest profile: default
+    Starting 1 test across 151 binaries (957 tests skipped)
+        PASS [   0.044s] quartzite-front::fn_numerics clarke_park_summary_is_the_hand_verified_one
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.046s] 1 test run: 1 passed, 957 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=clarke_park_summary_is_the_hand_verified_one)'"
+size = 869
+status = "measured"
+test_count = 1
+tests_digest = "b6b20db0f907e386a6bc7e06156ae658703e9a7f9260077ce8aa41c42d90c018"
+at = "2026-12-15T18:39:14Z"
+actor = "logandapp"
+rev = 1
