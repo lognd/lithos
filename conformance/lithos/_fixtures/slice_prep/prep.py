@@ -117,19 +117,26 @@ def write_manifest(env):
     manifest.write_text(text, encoding="utf-8", newline="\n")
 
 
-def plan(steps, exe, key):
-    """The actions of `steps`, in order: callables taking the environment, or argv lists."""
+def check_steps(steps):
+    """Refuse an unknown step or an empty list."""
     unknown = [s for s in steps if s != "base" and s not in VERBS]
     raise_if(f"unknown step {unknown[0]}" if unknown else None)
     raise_if(None if steps else "no step given")
+
+
+def step_actions(step, exe, key):
+    """The actions of one checked step, then its commit."""
     engine = [[exe, "update", "engine:feldspar-stats", "--release"]] * (key == "x86_64-linux")
-    actions = []
-    for step in steps:
-        actions += ([write_manifest, [exe, "init"], *engine] if step == "base"
-                    else [[exe, *VERBS.get(step, [])]])
-        actions += [["git", *GIT_ID, "add", "-A"],
-                    ["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", f"prep: {step}"]]
-    return actions
+    own = ([write_manifest, [exe, "init"], *engine] if step == "base"
+           else [[exe, *VERBS.get(step, [])]])
+    return own + [["git", *GIT_ID, "add", "-A"],
+                  ["git", *GIT_ID, "commit", "-q", "--allow-empty", "-m", f"prep: {step}"]]
+
+
+def plan(steps, exe, key):
+    """The actions of `steps`, in order: callables taking the environment, or argv lists."""
+    check_steps(steps)
+    return [action for step in steps for action in step_actions(step, exe, key)]
 
 
 def execute(actions, env):
@@ -149,5 +156,4 @@ def main(argv, env):
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
     sys.exit(main(sys.argv[1:], dict(os.environ)))
