@@ -2,12 +2,12 @@
 id = "01M9XSRVT8N540R3THVQEHEVT6"
 title = "quartzite: build typed fns into the image and lower task-body calls of them (ESC-4a)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T21:29:39Z"
-updated = "2026-12-15T21:29:39Z"
+updated = "2026-12-15T21:29:41Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
