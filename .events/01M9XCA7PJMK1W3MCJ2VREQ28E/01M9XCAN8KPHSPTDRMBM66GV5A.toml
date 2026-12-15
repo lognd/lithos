@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["DECISIONS carries a row for the additive IC-OBJ field park on BootPlan and StartupSpec and 14.4 shows it", "A freeze test names StartupSpec.park as Option<Symbol>"]
+moved = []
+at = "2026-12-15T17:34:42Z"
+actor = "logandapp"
+rev = 1
