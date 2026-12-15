@@ -1,0 +1,29 @@
+kind = "evidence"
+captured_at = "2026-12-15T09:35:16Z"
+digest = "552e9c2e58a9c23752269e9d73130629c608f32d227beb9ce115a21c66d4b775"
+exit_code = 101
+head = "e2987f10f736b74e92f62c664236f6bc0282a676"
+inline = '''
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+error[E0432]: unresolved imports `quartzite_lir::operands`, `quartzite_lir::terminator_operands`
+ --> crates\quartzite\quartzite-native\src\thumb.rs:7:77
+  |
+7 |     Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value, operands,
+  |                                                                             ^^^^^^^^ no `operands` in the root
+8 |     terminator_operands,
+  |     ^^^^^^^^^^^^^^^^^^^ no `terminator_operands` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `quartzite-native` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `'~\.rustup\toolchains\1.98.0-x86_64-pc-windows-gnu\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --workspace` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "--workspace"
+size = 1010
+status = "measured"
+at = "2026-12-15T09:35:16Z"
+actor = "logandapp"
+rev = 1
