@@ -1,0 +1,277 @@
+//! The values a task body builds from its handles and from calls (lithos 12.1, 12.5, B14.4;
+//! quartzite 15.5): `s.read()`, `l.get()`, `<v> orelse return`, `<v>.wind(<k>)`, a call of a program
+//! `fn` and the names and lists that carry them to one.
+//!
+//! These are not numbers of the interval typer: a reading has the error bound of its sense chain,
+//! which the board decides, so the front types only the form here. A name that a later file
+//! declares (a `const`, a `fn`) is checked at the end of the program, from [`Pending`].
+
+use regolith_diag::Symbol;
+use regolith_syntax::Span;
+
+use super::body::Cx;
+use super::{R, Rd, Unsup, V, Val};
+use crate::types::{ConstItem, DeclTy, FnItem, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty};
+
+/// The forms, for a message.
+const RICH: &str = "a `<sensor>.read()`, a `<latest>.get()`, `<v> orelse return`, `<v>.wind(<const>)`, \
+                    a call of a program `fn`, a bound name or a list of them";
+
+/// A name a later file may declare, to be checked when every file is read.
+pub(crate) struct Pending {
+    /// Where it is written.
+    pub(crate) at: regolith_diag::Span,
+    /// What is to hold.
+    pub(crate) check: Check,
+}
+
+/// What is checked of a name at the end of the program.
+pub(crate) enum Check {
+    /// A `const` of an integer type, the `k` of `.wind(k)`.
+    Count(Symbol),
+    /// A `const` or `shared` object.
+    Name(Symbol),
+    /// A program `fn` called with this many arguments.
+    Call(Symbol, usize),
+}
+
+/// Whether `v` is a value of this module rather than an expression of the interval typer.
+pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
+    match &v.v {
+        V::OrReturn(_) => true,
+        V::Method(_, name, _) => name == "wind",
+        V::List(_) => true,
+        V::Word(w) => cx.bind(w).is_some(),
+        V::Call(segs, _) => match segs.as_slice() {
+            [p, m] if cx.param(p).is_some() => m == "read" || m == "get",
+            [f] => !cx.names_a_number(f),
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// `let <name> = <value>;` of such a value.
+pub(super) fn bind(cx: &mut Cx<'_>, rd: &mut Rd<'_>, name: &str, v: &Val, span: Span) -> R<Stmt> {
+    let (value, ty) = value(cx, rd, v)?;
+    cx.binds.push((Symbol::new(name), ty));
+    Ok(Stmt::Bind {
+        name: Symbol::new(name),
+        ty,
+        value,
+        span: rd.span(span),
+    })
+}
+
+/// `?T` and a fallible reading are not plain values (Q25802).
+fn plain(rd: &mut Rd<'_>, ty: RichTy, at: Span) -> R<()> {
+    match ty {
+        RichTy::Value => Ok(()),
+        RichTy::Read | RichTy::Get => Err(rd.user_note(
+            "Q25802",
+            at,
+            format!(
+                "`{}` is {} here; add `orelse return` to handle it",
+                at.text(rd.src),
+                if ty == RichTy::Get {
+                    "a `?T`"
+                } else {
+                    "a `T ! Err`"
+                }
+            ),
+        )),
+    }
+}
+
+fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
+    match &v.v {
+        V::Word(w) => match cx.bind(w) {
+            Some(ty) => Ok((Rich::Bound(Symbol::new(w)), ty)),
+            None => {
+                rd.pending.push(Pending {
+                    at: rd.span(v.span),
+                    check: Check::Name(Symbol::new(w)),
+                });
+                Ok((Rich::Bound(Symbol::new(w)), RichTy::Value))
+            }
+        },
+        V::Call(segs, args) => match segs.as_slice() {
+            [p, m] if cx.param(p).is_some() && (m == "read" || m == "get") => {
+                handle(cx, rd, p, m, args.is_empty(), v)
+            }
+            [f] => {
+                let mut out = Vec::new();
+                for a in args {
+                    if a.name.is_some() {
+                        return Err(rd.unsupported_val_as(&a.val, RICH).into());
+                    }
+                    let (r, ty) = value(cx, rd, &a.val)?;
+                    plain(rd, ty, a.val.span)?;
+                    out.push(r);
+                }
+                rd.pending.push(Pending {
+                    at: rd.span(v.span),
+                    check: Check::Call(Symbol::new(f), out.len()),
+                });
+                Ok((
+                    Rich::Call {
+                        callee: Symbol::new(f),
+                        args: out,
+                    },
+                    RichTy::Value,
+                ))
+            }
+            _ => Err(rd.unsupported_val_as(v, RICH).into()),
+        },
+        V::OrReturn(inner) => {
+            let (r, ty) = value(cx, rd, inner)?;
+            if ty == RichTy::Value {
+                return Err(Unsup::new(
+                    "orelse",
+                    inner.span,
+                    format!(
+                        "`orelse return` after `{}`, which cannot fail; this toolchain reads it \
+                         after a `read()` or a `get()`",
+                        inner.span.text(rd.src)
+                    ),
+                )
+                .into());
+            }
+            Ok((Rich::OrReturn(Box::new(r)), RichTy::Value))
+        }
+        V::Method(base, name, Some(args)) if name == "wind" => {
+            let (r, ty) = value(cx, rd, base)?;
+            if ty == RichTy::Get {
+                plain(rd, ty, base.span)?;
+            }
+            let [k] = args.as_slice() else {
+                return Err(rd.unsupported_val_as(v, "`.wind(<const>)`").into());
+            };
+            let V::Word(by) = &k.val.v else {
+                return Err(rd
+                    .unsupported_val_as(&k.val, "the name of a `const`, `.wind(pole_pairs)`")
+                    .into());
+            };
+            rd.pending.push(Pending {
+                at: rd.span(k.val.span),
+                check: Check::Count(Symbol::new(by)),
+            });
+            Ok((
+                Rich::Wind {
+                    of: Box::new(r),
+                    by: Symbol::new(by),
+                },
+                RichTy::Value,
+            ))
+        }
+        V::Int(n) => match i64::try_from(*n) {
+            Ok(n) => Ok((Rich::Int(n), RichTy::Value)),
+            Err(_) => Err(rd.unsupported_val_as(v, RICH).into()),
+        },
+        V::List(items) => {
+            let mut out = Vec::new();
+            for i in items {
+                let (r, ty) = value(cx, rd, i)?;
+                plain(rd, ty, i.span)?;
+                out.push(r);
+            }
+            Ok((Rich::List(out), RichTy::Value))
+        }
+        _ => Err(rd.unsupported_val_as(v, RICH).into()),
+    }
+}
+
+/// `<param>.read()` or `<param>.get()`.
+fn handle(
+    cx: &Cx<'_>,
+    rd: &mut Rd<'_>,
+    param: &str,
+    method: &str,
+    no_args: bool,
+    v: &Val,
+) -> R<(Rich, RichTy)> {
+    let Some((i, p)) = cx.param(param) else {
+        return Err(rd.unresolved(param, v.span));
+    };
+    let (want, rich, ty) = match method {
+        "read" => (
+            matches!(p.ty, ParamTy::Sensor(_)),
+            Rich::Read { param: i },
+            RichTy::Read,
+        ),
+        _ => (
+            matches!(p.ty, ParamTy::Latest(_)),
+            Rich::Get { param: i },
+            RichTy::Get,
+        ),
+    };
+    if !want || !no_args {
+        let on = if method == "read" {
+            "a `Sensor<..>`"
+        } else {
+            "a `Latest<..>`"
+        };
+        return Err(Unsup::new(
+            method,
+            v.span,
+            format!(
+                "`{}`; `.{method}()` is read on {on} parameter, with no arguments \
+                 (`{param}` is `{}`)",
+                v.span.text(rd.src),
+                p.ty.spelling()
+            ),
+        )
+        .into());
+    }
+    Ok((rich, ty))
+}
+
+/// The names the bodies wrote that a later file declares, against the program's items: `R20201`
+/// for a name no item declares, `R25301` for a `.wind(k)` whose `k` is no integer and a call with
+/// the wrong count of arguments.
+pub(super) fn resolve(
+    rd: &mut Rd<'_>,
+    consts: &[ConstItem],
+    shared: &[SharedItem],
+    fns: &[FnItem],
+) {
+    for Pending { at, check } in std::mem::take(&mut rd.pending) {
+        let (code, note) = match check {
+            Check::Count(k) => match consts.iter().find(|c| c.name == k) {
+                None => ("R20201", format!("`{k}` is not a `const` of the program")),
+                Some(c) if is_integer(c.ty.as_ref()) => continue,
+                Some(_) => (
+                    "R25301",
+                    format!("`{k}` is not an integer; `.wind(k)` covers the circle `k` times"),
+                ),
+            },
+            Check::Name(n) => {
+                if consts.iter().any(|c| c.name == n) || shared.iter().any(|s| s.name == n) {
+                    continue;
+                }
+                ("R20201", format!("`{n}` is not in scope"))
+            }
+            Check::Call(f, got) => match fns.iter().find(|d| d.name == f) {
+                None => ("R20201", format!("`{f}` is not a `fn` of the program")),
+                Some(d) if d.params.len() == got => continue,
+                Some(d) => (
+                    "R25301",
+                    format!(
+                        "`{f}` takes {} arguments, the call passes {got}",
+                        d.params.len()
+                    ),
+                ),
+            },
+        };
+        rd.diag_at(code, at, note);
+    }
+}
+
+/// An integer type, or one not written (`const k = 7;`).
+fn is_integer(ty: Option<&DeclTy>) -> bool {
+    match ty {
+        None | Some(DeclTy::Range { .. }) => true,
+        Some(DeclTy::Scalar(Ty::Num(n))) => n.frac == 0,
+        Some(_) => false,
+    }
+}

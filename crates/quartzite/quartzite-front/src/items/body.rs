@@ -14,7 +14,7 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty,
+    AggState, BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, RichTy, Round, State, Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -85,6 +85,8 @@ pub(super) struct Cx<'a> {
     pub(super) aggregates: Vec<AggState>,
     pub(super) locals: Vec<Local>,
     visible: Vec<u32>,
+    /// The handle values bound by `let`, in scope (see `rich`).
+    pub(super) binds: Vec<(Symbol, RichTy)>,
 }
 
 impl<'a> Cx<'a> {
@@ -95,7 +97,28 @@ impl<'a> Cx<'a> {
             aggregates: Vec::new(),
             locals: Vec::new(),
             visible: Vec::new(),
+            binds: Vec::new(),
         }
+    }
+
+    /// The type of the handle value bound to `name`.
+    pub(super) fn bind(&self, name: &str) -> Option<RichTy> {
+        self.binds
+            .iter()
+            .rev()
+            .find(|(n, _)| n.as_str() == name)
+            .map(|(_, t)| *t)
+    }
+
+    /// The parameter `name`, with its index.
+    pub(super) fn param(&self, name: &str) -> Option<(u32, &Param)> {
+        let i = self.params.iter().position(|p| p.name.as_str() == name)?;
+        Some((u32::try_from(i).ok()?, &self.params[i]))
+    }
+
+    /// Whether `name` is a `state` or a `let` number.
+    pub(super) fn names_a_number(&self, name: &str) -> bool {
+        self.lookup(name).is_some()
     }
 
     fn lookup(&self, name: &str) -> Option<(Expr, Ty)> {
@@ -231,9 +254,10 @@ pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span
 
 /// The statements of a block, one scope.
 fn block(cx: &mut Cx<'_>, rd: &mut Rd<'_>, b: &Node) -> R<Vec<Stmt>> {
-    let mark = cx.visible.len();
+    let (mark, binds) = (cx.visible.len(), cx.binds.len());
     let out = stmts(cx, rd, b, b.entries());
     cx.visible.truncate(mark);
+    cx.binds.truncate(binds);
     out
 }
 
@@ -364,6 +388,9 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
         }
     };
     let v = value(&ts[eq + 1..], rd.src)?;
+    if declared.is_none() && super::rich::is_rich(cx, &v) {
+        return super::rich::bind(cx, rd, n, &v, span);
+    }
     let opd = cx.operand(rd, &v)?;
     let (e, ty) = match (declared, opd) {
         (Some(t), o) => (store(rd, o, t, v.span)?, t),
@@ -593,6 +620,15 @@ impl Cx<'_> {
             V::Word(w) if w == "false" => Ok(Opd::Typed(Expr::Bool(false), Ty::Bool)),
             V::Word(w) => match self.lookup(w) {
                 Some((e, t)) => Ok(Opd::Typed(e, t)),
+                None if self.bind(w).is_some() => Err(Unsup::new(
+                    w.as_str(),
+                    v.span,
+                    format!(
+                        "`{w}` is a handle value, not a number; this toolchain reads it only as \
+                         a call argument"
+                    ),
+                )
+                .into()),
                 None => Err(rd.unresolved(w, v.span)),
             },
             V::Int(_) | V::Qty(_) => match lit_of(rd, v)? {

@@ -305,10 +305,19 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .find(|t| t.name == run.task)
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
         if let Some(p) = task.params.iter().find(|p| p.ty != ParamTy::Output) {
+            let typed = task
+                .body
+                .iter()
+                .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
+            let why = if typed {
+                "its readings and calls are typed, but a reading carries the scale and error \
+                 bound of its sense chain (open hole H4), so no body is lowered"
+            } else {
+                "the graph and the periods read it, but the sensor, shared-object and PWM \
+                 bodies of 12.1, 12.5 and 5.1a are not lowered"
+            };
             return Err(unsupported(format!(
-                "the body of task `{}`, whose parameter `{}` is a handle (`{}`): the graph and \
-                 the periods read it, but the sensor, shared-object and PWM bodies of 12.1, 12.5 \
-                 and 5.1a are not lowered",
+                "the body of task `{}`, whose parameter `{}` is a handle (`{}`): {why}",
                 task.name,
                 p.name,
                 p.ty.spelling()

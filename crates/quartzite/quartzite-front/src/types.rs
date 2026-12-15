@@ -1230,6 +1230,66 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `let <name> = <handle value>;`: a value of a `Sensor`, a `Latest` or a program `fn` call
+    /// (IC-QZ bump ~Q8NC22A). Not a number of the interval typer: it has no [`Local`].
+    Bind {
+        /// The name.
+        name: Symbol,
+        /// What the value is.
+        ty: RichTy,
+        /// The value.
+        value: Rich,
+        /// The statement.
+        span: Span,
+    },
+}
+
+/// What a [`Rich`] value is, as far as this toolchain types it (IC-QZ bump ~Q8NC22A).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RichTy {
+    /// `x.read()`: `T +/- e ! Err`, not yet handled (12.1).
+    Read,
+    /// `x.get()`: `?T`, `none` until the first write (12.5).
+    Get,
+    /// A handled reading, a wound angle or a call result.
+    Value,
+}
+
+/// A value built from the handles of a task and calls (IC-QZ bump ~Q8NC22A).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Rich {
+    /// `<sensor>.read()`; the index in [`Task::params`].
+    Read {
+        /// The `Sensor` parameter.
+        param: u32,
+    },
+    /// `<latest>.get()`; the index in [`Task::params`].
+    Get {
+        /// The `Latest` parameter.
+        param: u32,
+    },
+    /// `<v> orelse return`: the error or `none` ends this release.
+    OrReturn(Box<Rich>),
+    /// `<v>.wind(<k>)`: the `k`-fold cover of an angle, `k` a named `const` (B14.4).
+    Wind {
+        /// The angle.
+        of: Box<Rich>,
+        /// The `const` that holds `k`.
+        by: Symbol,
+    },
+    /// A call of a program `fn`.
+    Call {
+        /// The function.
+        callee: Symbol,
+        /// The arguments, in order.
+        args: Vec<Rich>,
+    },
+    /// An integer literal argument.
+    Int(i64),
+    /// A name bound by an earlier [`Stmt::Bind`].
+    Bound(Symbol),
+    /// `[a, b]`.
+    List(Vec<Rich>),
 }
 
 /// A `task` item.

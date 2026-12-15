@@ -154,15 +154,17 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert!(all.contains("not built"), "{all}");
     // The front reads both files, takes the timer, its channels, both converters, the three
     // channel reads and the encoder count of tim3, reads the parameters of `current` (`Sensor<auto>`,
-    // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), reads both `state .. = .zero` of
-    // `PidState<V<fixed<i16, 11>>>`, and stops at the first statement after them, the wind of
-    // the encoder count.
-    let line = 2 + read("firmware/esc.qz")
+    // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), both `state .. = .zero` of
+    // `PidState<V<fixed<i16, 11>>>`, and the three lets of ~Q8NC22A (`enc.read().wind(..)`,
+    // `r.get() orelse return`, the call of `clarke_park`), and stops at the first `pid` call: its
+    // argument `&st_d` is a reference, which no value form of this toolchain reads (~1RD27YV).
+    // The line is the one of `let vd`, 1-based: one more than its 0-based position.
+    let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.trim_start().starts_with("state st_q"))
-        .expect("a state");
+        .position(|l| l.trim_start().starts_with("let vd"))
+        .expect("a pid call");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("wind"), "{all}");
+    assert!(all.contains("`&` is not built"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

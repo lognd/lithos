@@ -696,6 +696,13 @@ impl FnBuilder<'_> {
                     }
                     self.cur = join;
                 }
+                Stmt::Bind { name, .. } => {
+                    return Err(unsupported(format!(
+                        "task `{}`: the value `{name}` of a sensor, a shared object or a call \
+                         is not lowered",
+                        task.name
+                    )));
+                }
                 Stmt::BoardPath { path, .. } => {
                     return Err(internal(format!(
                         "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",

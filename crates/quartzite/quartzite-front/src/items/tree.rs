@@ -196,6 +196,8 @@ pub(crate) enum V {
     Binary(String, Span, Box<Val>, Box<Val>),
     /// A `fixed<iN, f>` type written as a call argument, as its text.
     Ty(String),
+    /// `<v> orelse return`: the error or `none` ends the release (15.5).
+    OrReturn(Box<Val>),
     /// `<v>.<name>` after a call or another value that is no path, with its `(..)` when written.
     Method(Box<Val>, String, Option<Vec<Arg>>),
 }
@@ -239,6 +241,17 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
     let rest = &ts[used..];
     if rest.is_empty() {
         return Ok(v);
+    }
+    // `<v> orelse return`: the handled read.
+    if let [o, r] = rest
+        && word(o, src) == Some("orelse")
+        && word(r, src) == Some("return")
+    {
+        let span = join(v.span, r.span());
+        return Ok(Val {
+            v: V::OrReturn(Box::new(v)),
+            span,
+        });
     }
     // `<word> assumed(..)`: the one suffix form of the subset.
     if let V::Word(w) = &v.v

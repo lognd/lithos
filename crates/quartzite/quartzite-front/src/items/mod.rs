@@ -18,6 +18,7 @@ mod decl;
 pub use decl::std_fn;
 mod policy;
 mod pwm;
+mod rich;
 mod runtime;
 mod sense;
 mod task;
@@ -135,6 +136,8 @@ pub(crate) struct Rd<'a> {
     pub(crate) diags: Vec<Diagnostic>,
     /// The workspace `[policy]` ceilings; `None`: a program with no manifest.
     pub(crate) ceilings: Option<crate::types::Ceilings>,
+    /// The names of task bodies that a later file may declare, checked at the end.
+    pub(super) pending: Vec<rich::Pending>,
 }
 
 impl<'a> Rd<'a> {
@@ -149,6 +152,7 @@ impl<'a> Rd<'a> {
             alias: None,
             diags: Vec::new(),
             ceilings: None,
+            pending: Vec::new(),
         }
     }
 
@@ -344,7 +348,9 @@ impl<'a> Rd<'a> {
                 args.iter().flatten().try_for_each(|a| self.units(&a.val))
             }
             V::List(items) => items.iter().try_for_each(|i| self.units(i)),
-            V::Not(inner) | V::Neg(inner) | V::Suffixed(_, inner) => self.units(inner),
+            V::Not(inner) | V::Neg(inner) | V::Suffixed(_, inner) | V::OrReturn(inner) => {
+                self.units(inner)
+            }
             V::Binary(_, _, l, r) => {
                 self.units(l)?;
                 self.units(r)
@@ -727,6 +733,7 @@ impl<'a> Reading<'a> {
     /// The user findings of every file, or a defect.
     pub(crate) fn finish(mut self, rd: &mut Rd<'a>) -> Result<Items, FrontFailure> {
         self.resolve_type_names(rd);
+        rich::resolve(rd, &self.consts, &self.shared, &self.fns);
         let policy = self.policy.unwrap_or_else(|| Policy {
             entries: Vec::new(),
             waivers: 0,

@@ -1,0 +1,188 @@
+//! Values of a task body built from its handles (slice 3 W6, ticket ~Q8NC22A): `s.read()`,
+//! `l.get()`, `orelse return`, `.wind(k)` and the call of a program `fn`, through `check_program`
+//! against the G474 fixture set.
+
+use std::path::{Path, PathBuf};
+
+use quartzite_front::{
+    Board, FactDb, File, FrontFailure, Items, ParamTy, Rich, RichTy, Stmt, bind_board,
+    check_program, compile_facts,
+};
+use regolith_carry::{KindRegistry, PROFILE_V1, parse};
+use regolith_diag::Symbol;
+
+const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.toml";
+const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+const BLINK_TASK: &str =
+    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+/// A constant and a function that a body may use, declared after the task as in a prelude file.
+const PRELUDE: &str = "const turns: int<1..=32> = 7; const gain: bool = true; \
+                       fn twice(a: u8, b: u8) -> u8 { return a; }";
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+fn read(rel: &str) -> Vec<u8> {
+    std::fs::read(repo_root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+fn world() -> (FactDb, Board) {
+    let toml = String::from_utf8(read(SOURCE_TOML)).expect("utf-8");
+    let paths: Vec<String> = toml
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.split('"').next())
+        .filter(|p| {
+            Path::new(p)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("qzp") || e.eq_ignore_ascii_case("qzf"))
+        })
+        .map(str::to_owned)
+        .collect();
+    let bytes: Vec<(&str, Vec<u8>)> = paths.iter().map(|p| (p.as_str(), read(p))).collect();
+    let files: Vec<File<'_>> = bytes
+        .iter()
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    let facts = compile_facts(&files).unwrap_or_else(|e| panic!("facts: {e:?}"));
+    let carry = parse(&read(CARRY), KindRegistry::builtin(), &[PROFILE_V1]).expect("carry");
+    let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("board");
+    (facts, board)
+}
+
+/// Blinky with its task replaced by a task `blink(led: Output, s: Sensor<auto>, l: Latest<T>)`
+/// whose body is `body`, and the prelude after it. The run line passes the led only.
+fn with_body(body: &str) -> Result<Items, FrontFailure> {
+    program(body, PRELUDE)
+}
+
+fn program(body: &str, prelude: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    assert!(src.contains(BLINK_TASK));
+    let task = format!(
+        "task blink(led: Output, s: Sensor<auto>, l: Latest<u8>) {{ state on: bool = false; \
+         {body} led.set(on); }} {prelude}"
+    );
+    let src = src.replace(BLINK_TASK, &task).replace(
+        "run blink(board.led) ",
+        "run blink(board.led, board.led, board.led) ",
+    );
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+fn codes(got: Result<Items, FrontFailure>) -> Vec<String> {
+    match got {
+        Err(FrontFailure::User(ds)) => ds.iter().map(|d| d.code().to_string()).collect(),
+        other => panic!("want findings, got {other:?}"),
+    }
+}
+
+fn refused(got: Result<Items, FrontFailure>) -> String {
+    match got {
+        Err(FrontFailure::Defect(d)) => format!("{d:?}"),
+        other => panic!("want a refusal, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_read_a_get_orelse_and_a_list_are_typed() {
+    let items = match program(
+        "let theta = s.read() orelse return; let v = l.get() orelse return; let r = [theta, v];",
+        "",
+    ) {
+        Ok(i) => i,
+        Err(e) => panic!("{e:?}"),
+    };
+    let t = &items.tasks[0];
+    assert!(matches!(t.params[1].ty, ParamTy::Sensor(_)));
+    let binds: Vec<_> = t
+        .body
+        .iter()
+        .filter_map(|s| match s {
+            Stmt::Bind {
+                name, ty, value, ..
+            } => Some((name.as_str(), *ty, value)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(binds.len(), 3);
+    assert_eq!(
+        (binds[0].0, binds[0].1, binds[0].2),
+        (
+            "theta",
+            RichTy::Value,
+            &Rich::OrReturn(Box::new(Rich::Read { param: 1 }))
+        )
+    );
+    assert_eq!(
+        (binds[1].1, binds[1].2),
+        (
+            RichTy::Value,
+            &Rich::OrReturn(Box::new(Rich::Get { param: 2 }))
+        )
+    );
+    assert_eq!(
+        binds[2].2,
+        &Rich::List(vec![
+            Rich::Bound(Symbol::new("theta")),
+            Rich::Bound(Symbol::new("v"))
+        ])
+    );
+}
+
+/// A `const` or a `fn` is read and not built, and that refusal is the program's last: a body that
+/// reaches it has no finding of its own.
+fn reaches_the_items(got: Result<Items, FrontFailure>) {
+    let why = refused(got);
+    assert!(why.contains("form: \"const\""), "{why}");
+}
+
+#[test]
+fn wind_by_a_const_and_a_call_of_a_later_fn_pass_the_body_checks() {
+    reaches_the_items(with_body(
+        "let theta = s.read().wind(turns); let v = l.get() orelse return; \
+         let r = twice(s.read() orelse return, 1); let w = twice(v, r);",
+    ));
+}
+
+#[test]
+fn a_get_used_as_a_plain_value_is_q25802() {
+    assert_eq!(codes(with_body("let r = twice(l.get(), 1);")), ["Q25802"]);
+}
+
+#[test]
+fn a_call_with_the_wrong_count_of_arguments_is_r25301() {
+    assert_eq!(codes(with_body("let r = twice(1);")), ["R25301"]);
+}
+
+#[test]
+fn a_call_of_no_fn_and_a_wind_by_no_const_are_r20201() {
+    assert_eq!(codes(with_body("let r = nowhere(1);")), ["R20201"]);
+    assert_eq!(
+        codes(with_body("let t = s.read().wind(missing);")),
+        ["R20201"]
+    );
+}
+
+#[test]
+fn a_wind_by_a_const_that_is_no_integer_is_r25301() {
+    assert_eq!(codes(with_body("let t = s.read().wind(gain);")), ["R25301"]);
+}
+
+#[test]
+fn read_on_a_latest_and_orelse_on_a_plain_value_are_refused_by_name() {
+    assert!(refused(with_body("let r = l.read();")).contains("read"));
+    assert!(refused(with_body("let r = s.get();")).contains("get"));
+    assert!(
+        refused(with_body(
+            "let a = s.read() orelse return; let b = a orelse return;"
+        ))
+        .contains("orelse")
+    );
+}

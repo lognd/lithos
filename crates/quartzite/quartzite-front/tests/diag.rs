@@ -309,6 +309,14 @@ fn cases() -> Vec<Case> {
             program(&blinky_with("every 500ms", "every 500Hz")),
         ),
         case(
+            "a `?T` read from a Latest and used as a plain argument",
+            "Q25802",
+            program(&blinky_with(
+                "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Output, l: Latest<u8>) { let v = twice(l.get(), 1); led.set(true); }",
+            )),
+        ),
+        case(
             "a bare unit as a type",
             "R20102",
             program(&format!("{}\nconst f: Hz = 20kHz;\n", blinky())),
