@@ -2,7 +2,8 @@
 id = "01M9VVF4673YGVG71RC7TY6GKN"
 title = "grimble: skip internal tools, model the real capability uses and stale sorries, bound the nightly mutants job"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
