@@ -8,7 +8,9 @@ use regolith_syntax::{Delim, Span};
 use super::body;
 use super::policy::word_of;
 use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unsupported_at, value, word};
-use crate::types::{Let, Param, ParamTy, Policy, Root, Run, RunArg, Task, UnmodelledSet};
+use crate::types::{
+    AdcMode, Let, LetValue, Param, ParamTy, Policy, Root, Run, RunArg, Task, UnmodelledSet,
+};
 
 /// The task form of this toolchain, for a message.
 const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
@@ -26,9 +28,11 @@ pub(super) struct RawRun {
     task: Symbol,
     task_span: Span,
     args: Vec<(RunArg, Span)>,
-    every_s: Exact,
+    every_s: Option<Exact>,
     deadline_s: Option<Exact>,
     budget_s: Exact,
+    /// `<handle>.<event> ->`: the handle, the event and the span of the head.
+    event: Option<(Symbol, Symbol, Span)>,
     span: Span,
 }
 
@@ -224,6 +228,33 @@ fn clause_qty(rd: &mut Rd<'_>, t: &Tt<'_>) -> R<Exact> {
 
 /// `run <task>(board.<net>, ..) every <d> [deadline <d>] budget <d>;`.
 pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> {
+    read_run_from(rd, ts, span, None)
+}
+
+/// `<handle>.<event> -> run <task>(..) [deadline <d>] budget <d>;` (quartzite 22.2): `ts` is the whole item.
+pub(super) fn read_event_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> {
+    let [h, dot, e, arrow, rest @ ..] = ts else {
+        return Err(unsupported_at(ts, rd.src, RUN).into());
+    };
+    let (Some(h), Some(e)) = (word(h, rd.src), word(e, rd.src)) else {
+        return Err(unsupported_at(ts, rd.src, RUN).into());
+    };
+    if !is_punct(dot, rd.src, ".")
+        || !is_punct(arrow, rd.src, "->")
+        || rest.first().and_then(|t| word(t, rd.src)) != Some("run")
+    {
+        return Err(unsupported_at(ts, rd.src, RUN).into());
+    }
+    let head = Span::new(ts[0].span().start, ts[2].span().end);
+    read_run_from(rd, rest, span, Some((Symbol::new(h), Symbol::new(e), head)))
+}
+
+fn read_run_from(
+    rd: &mut Rd<'_>,
+    ts: &[Tt<'_>],
+    span: Span,
+    event: Option<(Symbol, Symbol, Span)>,
+) -> R<RawRun> {
     let [_, t, Tt::Group(Delim::Paren, args, _), rest @ ..] = ts else {
         return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, RUN).into());
     };
@@ -276,7 +307,12 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
             Err(d) => return Err(d),
         }
     }
-    let cl = clauses(rd, rest, &["every", "deadline", "budget"])?;
+    let allowed: &[&str] = if event.is_some() {
+        &["deadline", "budget"]
+    } else {
+        &["every", "deadline", "budget"]
+    };
+    let cl = clauses(rd, rest, allowed)?;
     let mut every = None;
     let mut deadline = None;
     let mut budget = None;
@@ -298,7 +334,7 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
     if user {
         return Err(Stop::User);
     }
-    let (Some(every_s), Some(budget_s)) = (every, budget) else {
+    let (Some(budget_s), true) = (budget, every.is_some() || event.is_some()) else {
         return Err(Unsup::item(
             "run",
             "a `run` line without both `every <d>` and `budget <d>`; this toolchain reads \
@@ -310,9 +346,10 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
         task: Symbol::new(task),
         task_span: t.span(),
         args: nets,
-        every_s,
+        every_s: every,
         deadline_s: deadline,
         budget_s,
+        event,
         span,
     })
 }
@@ -453,18 +490,87 @@ pub(super) fn resolve_run(
     if rd.diags.len() > before {
         return Err(Stop::User);
     }
+    let (every_s, event) = match (&r.event, r.every_s.clone()) {
+        (Some((h, e, at)), _) => (
+            event_period(rd, h, e, *at, lets)?,
+            Some((h.clone(), e.clone())),
+        ),
+        (None, Some(every)) => (every, None),
+        (None, None) => return Err(Unsup::item("run", "a `run` line without `every <d>`").into()),
+    };
     let deadline_s = match r.deadline_s {
         Some(d) => d,
-        None if word_of(policy, "task.deadline") == Some("period") => r.every_s.clone(),
+        None if word_of(policy, "task.deadline") == Some("period") => every_s.clone(),
         None => return Err(rd.user("Q37209", r.span, &[("task", r.task.to_string())])),
     };
     Ok(Run {
         task: r.task,
         args: r.args.into_iter().map(|(a, _)| a).collect(),
-        every_s: r.every_s,
+        every_s,
         deadline_s,
         budget_s: r.budget_s,
+        event,
         span: rd.span(r.span),
+    })
+}
+
+/// The period of an event run (quartzite 22.2): the converter `handle` must be a triggered take whose
+/// route is a timer's event, and `event` one of the converter's generators; the period is the timer's
+/// take period, `1 / hz`.
+fn event_period(
+    rd: &mut Rd<'_>,
+    handle: &Symbol,
+    event: &Symbol,
+    at: Span,
+    lets: &[Let],
+) -> R<Exact> {
+    let Some(take) = lets.iter().find_map(|l| match &l.value {
+        LetValue::AdcTake(t) if &l.name == handle => Some(t),
+        _ => None,
+    }) else {
+        return Err(rd.unresolved(handle.as_str(), at));
+    };
+    let block = rd
+        .facts
+        .peripheral(&take.converter)
+        .map(|p| p.block.clone())
+        .unwrap_or_default();
+    if rd.facts.generator(&block, event).is_none() {
+        return Err(rd.user(
+            "Q03306",
+            at,
+            &[
+                ("s", format!("{}.{event}", take.converter)),
+                (
+                    "list",
+                    "the events of the converter's `generators` record".to_owned(),
+                ),
+            ],
+        ));
+    }
+    let AdcMode::Triggered { trigger, .. } = &take.mode else {
+        return Err(rd.user_note(
+            "Q03301",
+            at,
+            format!(
+                "`{handle}` is a continuous take; an event run needs a triggered converter, whose route gives the period"
+            ),
+        ));
+    };
+    let hz = lets.iter().find_map(|l| match &l.value {
+        LetValue::PwmTimer(p) if p.timer == trigger.0 => Some(p.hz.clone()),
+        _ => None,
+    });
+    let period = hz.and_then(|hz| Exact::from_int(1).checked_div(&hz).ok());
+    period.ok_or_else(|| {
+        rd.user_note(
+            "Q03301",
+            at,
+            format!(
+                "the trigger `{}.{}` has no timer take to give a period",
+                trigger.0, trigger.1
+            ),
+        )
     })
 }
 

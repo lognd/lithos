@@ -741,6 +741,13 @@ impl<'a> Reading<'a> {
                 }
                 Err(stop)
             }
+            _ if ts.get(1).is_some_and(|t| is_punct(t, rd.src, "."))
+                && ts.get(3).is_some_and(|t| is_punct(t, rd.src, "->")) =>
+            {
+                let r = task::read_event_run(rd, &ts, n.span)?;
+                self.runs.push(((rd.path, rd.src), r));
+                Ok(())
+            }
             other => Err(Unsup::new(
                 other,
                 ts[0].span(),

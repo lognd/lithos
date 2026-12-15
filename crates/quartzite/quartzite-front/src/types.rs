@@ -1455,6 +1455,9 @@ pub struct Run {
     pub deadline_s: Exact,
     /// `budget` in seconds.
     pub budget_s: Exact,
+    /// `<handle>.<event> -> run ..` (quartzite 22.2): the converter handle and its event that release
+    /// the task; `every_s` is then the period of the trigger route. `None` for `run .. every <d>`.
+    pub event: Option<(Symbol, Symbol)>,
     /// The item.
     pub span: Span,
 }

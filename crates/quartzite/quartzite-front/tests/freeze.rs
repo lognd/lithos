@@ -8,7 +8,7 @@
 use quartzite_front::{
     ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
     ImageFact, Items, PeripheralFact, PinFact, Progress, RegionFact, RegisterFact, Require,
-    ResetCauseFact, Retire, Rich, Root, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind,
+    ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind,
     TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board, check_program,
     compile_facts,
 };
@@ -97,6 +97,8 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
         els,
         span,
     };
+    // IC-QZ bump ~QNF1KGZ: `<handle>.<event> -> run ..` records its release.
+    let _: fn(Run) -> Option<(Symbol, Symbol)> = |r| r.event;
     let _: fn(Exact, Symbol) -> Rich = |value, unit| Rich::Quantity { value, unit };
     let _: fn(Symbol, Rich, Rich) -> Rich = |op, l, r| Rich::Cmp {
         op,

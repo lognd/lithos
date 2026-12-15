@@ -212,3 +212,49 @@ fn a_run_handle_that_no_let_declares_is_unresolved() {
 fn sym(s: &str) -> Symbol {
     Symbol::new(s)
 }
+
+// quartzite 22.2: `adc1.eos -> run t(..) deadline d budget b;` is released by the converter's event; its
+// period is the trigger route's, here the tim1 update at 20kHz (ticket ~GQPSGPN).
+const EVENT_LETS: &str = "\
+let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let adc1 = board.adc1.take(trigger: t.update, offset: 0ns, sample_time: 0.5us);
+task probe() { }
+";
+
+#[test]
+fn an_event_run_takes_its_period_from_the_trigger_route() {
+    let extra = format!("{EVENT_LETS}adc1.eos -> run probe() deadline 40us budget 18us;\n");
+    let items = program(&extra).unwrap_or_else(|e| panic!("{e:?}"));
+    let r = items
+        .runs
+        .iter()
+        .find(|r| r.task == sym("probe"))
+        .expect("run probe");
+    assert_eq!(r.event, Some((sym("adc1"), sym("eos"))));
+    assert_eq!(r.every_s.to_canonical(), "0.00005");
+    assert_eq!(r.deadline_s.to_canonical(), "0.00004");
+}
+
+#[test]
+fn an_event_run_needs_a_triggered_converter_and_a_known_event() {
+    for (lets, run, want) in [
+        (
+            EVENT_LETS,
+            "adc1.nonsense -> run probe() deadline 40us budget 18us;",
+            "nonsense",
+        ),
+        (
+            EVENT_LETS,
+            "nope.eos -> run probe() deadline 40us budget 18us;",
+            "nope",
+        ),
+    ] {
+        match program(&format!("{lets}{run}\n")) {
+            Err(FrontFailure::User(ds)) => {
+                let text = format!("{ds:?}");
+                assert!(text.contains(want), "{text}");
+            }
+            other => panic!("want a finding naming `{want}`, got {other:?}"),
+        }
+    }
+}
