@@ -1,0 +1,9 @@
+kind = "create"
+title = "C2: injected ADC group facts, results record, transfer reader, injected take"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+at = "2026-12-15T14:44:52Z"
+actor = "logandapp"
+rev = 1
