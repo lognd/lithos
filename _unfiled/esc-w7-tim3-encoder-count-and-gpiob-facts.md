@@ -2,7 +2,8 @@
 id = "01M9W9GF424JSD1BSFFYESHT47"
 title = "ESC W7: tim3 encoder count and gpiob facts"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
