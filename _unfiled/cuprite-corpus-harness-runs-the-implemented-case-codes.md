@@ -2,7 +2,8 @@
 id = "01M9X66M6SSBYC0AZG01K6Y8DX"
 title = "Cuprite: corpus harness runs the implemented case codes through compile_board; read source rows; refdes_conflict"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
