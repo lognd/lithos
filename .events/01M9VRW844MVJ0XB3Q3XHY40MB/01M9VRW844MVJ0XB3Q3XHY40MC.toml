@@ -1,0 +1,11 @@
+kind = "create"
+title = "W0: rulings D5..D10 in the spec, with red cases for each slice-3 gap"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["docs/spec/**", "conformance/cuprite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
+acceptance = ["D5..D10 are in docs/spec, each with a numbered DECISIONS row", "every construct row of the slice-3 gap table has a conformance case, full or marked stub", "DEFECTS D22 no longer lists forms the spec prints", "grammar gate, corpus lint and spec gates pass as CI runs them"]
+at = "2026-12-15T02:35:32Z"
+actor = "logandapp"
+rev = 1
