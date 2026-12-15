@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T15:45:30Z"
-updated = "2026-12-15T16:07:43Z"
+updated = "2026-12-15T16:07:48Z"
 labels = ["creates:design/galena_requirements.grmb"]
 scope = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**", "design/model.grmb", "docs/README.md"]
 
