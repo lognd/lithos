@@ -481,7 +481,7 @@ fn e13_a_hand_edited_carry_names_a_fix_this_toolchain_has() {
     edit(
         &ws,
         CARRY,
-        "class: mcu, facet_hash: sha256:2",
+        "class: mcu, facet_hash: sha256:4",
         "class: mcu, facet_hash: sha256:3",
     );
     let r = qz(&ws, &["check"]);
