@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T21:29:39Z"
-updated = "2026-12-15T21:45:59Z"
+updated = "2026-12-15T21:46:00Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "given a task body that calls a built fn with literal arguments, when the mid lowers it, then the call passes the scalars and a result-block pointer and the result fields are readable"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a call whose argument the mid cannot scale exactly, when the mid lowers it, then it is refused at the call by name"
