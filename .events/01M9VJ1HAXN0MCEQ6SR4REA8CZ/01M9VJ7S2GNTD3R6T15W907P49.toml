@@ -1,0 +1,164 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T00:37:37Z"
+digest = "f1228e34069c8acbaa63f76e2c3bda5493918c582069ad17a99ab337dbff656e"
+exit_code = 0
+head = "d758e796e1b1139c3afd35653488dd86e34eab58"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling winnow v1.0.5
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 20s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 00f7c0eb-5152-4488-a25e-918d0786ebb6 with nextest profile: default
+    Starting 106 tests across 14 binaries
+        PASS [   0.093s] qz tests::a_day_number_is_its_calendar_date
+        PASS [   0.352s] qz::build a_refused_lir_unit_is_a_tool_defect_naming_the_rule
+        PASS [   0.364s] qz::build binary_verifier_mismatch_is_tool_defect
+        PASS [   0.533s] qz::build a_hand_written_lir_build_becomes_a_verified_image
+        PASS [   0.633s] qz::build double_run_gives_identical_lir_obj_and_image_bytes
+        PASS [   0.097s] qz::cli_args a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it
+        PASS [   0.554s] qz::cli_args an_argument_outside_the_grammar_is_refused_as_h6_decides
+        PASS [   0.354s] qz::cli_args the_slice_command_lines_parse
+        PASS [   0.348s] qz::decisions a_halting_panic_is_refused
+        PASS [   1.556s] qz::cli version_prints_the_form_h10_decides
+        PASS [   0.533s] qz::decisions a_missing_semicolon_points_at_itself
+        PASS [   0.437s] qz::decisions a_program_without_policy_names_every_open_decision
+        PASS [   0.830s] qz::decisions a_relaxed_std_entry_needs_its_waiver
+        PASS [   0.876s] qz::decisions a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303
+        PASS [   3.410s] qz::cli qz_check_on_the_example_exits_0_and_writes_no_file
+        PASS [   3.621s] qz::cli an_unsupported_form_exits_3_naming_the_form_and_its_line
+        PASS [   0.790s] qz::decisions a_value_outside_the_subset_is_refused_at_its_column
+        PASS [   0.768s] qz::decisions a_waiver_needs_because_and_expires
+        PASS [   0.715s] qz::decisions an_inner_attribute_is_refused_at_its_place_in_plain_words
+        PASS [   4.256s] qz::cli a_refused_build_writes_nothing_and_leaves_the_earlier_image
+        PASS [   4.492s] qz::cli qz_build_on_the_example_writes_the_image_of_row_49
+        PASS [   0.433s] qz::decisions deleted_and_unknown_policy_keys_are_refused
+        PASS [   0.460s] qz::decisions no_reset_cause_let_is_q37203
+        PASS [   1.010s] qz::decisions blinky_still_builds
+        PASS [   0.463s] qz::decisions no_supervise_root_is_q37202
+        PASS [   0.163s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+        PASS [   0.519s] qz::decisions no_startup_identity_decision_is_q07216
+        PASS [   0.141s] qz::examples the_blinky_board_is_the_spec_listing
+        PASS [   0.158s] qz::examples the_esc_packages_equal_the_conformance_fixtures
+        PASS [   0.167s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+        PASS [   0.141s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.549s] qz::decisions waivers_over_the_ceiling_are_r26344
+        PASS [   0.567s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+        PASS [   0.573s] qz::exit_classes an_internal_failure_is_a_tool_defect_exit_3
+        PASS [   0.460s] qz::pilot a_missing_architecture_package_is_q07009_with_every_placeholder_filled
+        PASS [   5.363s] qz::cli a_build_from_a_member_directory_and_with_workspace_find_the_same_root
+        PASS [   0.229s] qz::report a_clean_run_prints_one_summary_with_zero_counts
+        PASS [   0.867s] qz::pilot a_supervised_task_with_no_run_line_is_r20201
+        PASS [   0.262s] qz::report a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code
+        PASS [   0.771s] qz::pilot an_unregistered_attribute_on_a_program_item_is_r10202
+        PASS [   0.276s] qz::report a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic
+        PASS [   6.066s] qz::cli a_second_build_writes_equal_bytes
+        PASS [   0.487s] qz::report a_written_image_always_prints_the_unchecked_list
+        PASS [   1.289s] qz::pilot one_pin_passed_to_two_run_lines_is_q43001
+        PASS [   0.697s] qz::report the_exit_is_the_highest_class_raised
+        PASS [   0.688s] qz::report the_json_stream_is_one_object_per_diagnostic_then_one_summary
+        PASS [   1.280s] qz::report the_artifacts_are_the_three_files_of_n14_l422
+        PASS [   1.159s] qz::source a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic
+        PASS [   2.813s] qz::pilot a_past_expires_is_reported_as_r25904_and_does_not_fail_check
+        PASS [   0.545s] qz::source the_baseline_without_a_cache_entry_is_q34401
+        PASS [   1.442s] qz::source the_baseline_program_builds_to_a_verified_image
+        PASS [   3.946s] qz::pilot an_expires_that_is_no_date_is_q10211
+        PASS [   0.792s] qz::source the_region_table_offers_the_stack_region_whole
+        PASS [   2.395s] qz::source blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending
+        PASS [   1.903s] qz::source blinky_trace_equals_the_accepted_trace
+        PASS [   0.336s] qz::workspace a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it
+        PASS [   0.297s] qz::workspace a_missing_board_carry_is_refused_as_h1_decides
+        PASS [   2.801s] qz::source blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger
+        PASS [   0.604s] qz::workspace a_member_without_a_manifest_is_inferred
+        PASS [   4.460s] qz::pilot an_unregistered_attribute_on_a_test_is_r10202
+        PASS [   0.794s] qz::workspace a_member_that_cannot_be_inferred_is_m00125_at_its_entry
+        PASS [   0.558s] qz::workspace a_wrong_tier_is_m00113_and_an_absent_one_is_accepted
+        PASS [   0.472s] qz::workspace an_absent_path_package_is_m00117
+        PASS [   0.794s] qz::workspace a_written_member_manifest_wins
+        PASS [   0.178s] qz::workspace the_example_packages_and_carry_equal_the_conformance_fixtures
+        PASS [   0.315s] qz::workspace no_workspace_above_is_refused_as_h9_decides
+        PASS [   0.553s] qz::workspace an_undeclared_variant_is_m00104
+        PASS [   0.193s] qz::workspace the_root_is_the_nearest_ancestor_with_a_workspace_table
+        PASS [   0.356s] qz::workspace the_root_as_sole_member_is_a_one_directory_project
+        PASS [   0.489s] qz::workspace the_blinky_selection_is_the_input_of_e2e_blinky
+        PASS [   0.803s] qz::workspace every_path_is_workspace_relative_with_forward_slashes
+        PASS [   0.729s] qz::workspace keys_and_tables_that_decide_nothing_for_qz_are_accepted
+        PASS [   0.386s] qz::wp_r_findings c1_an_argument_that_is_not_unicode_is_m00104
+        PASS [   4.436s] qz::source blinky_builds_to_a_verified_image
+        PASS [   1.202s] qz::wp_r_findings a_source_key_at_or_under_its_ceiling_is_accepted
+        PASS [   1.080s] qz::wp_r_findings c2_an_inverted_region_is_refused_without_overflow
+        PASS [   0.397s] qz::wp_r_findings closeout_o3_a_workspace_flag_at_no_directory_says_so
+        PASS [   1.399s] qz::wp_r_findings closeout_a_missing_fpu_entry_is_q34401
+        PASS [   1.201s] qz::wp_r_findings closeout_an_empty_program_is_a_coded_error
+        PASS [   0.872s] qz::wp_r_findings closeout_o2_format_twice_and_the_equals_form
+        PASS [   1.977s] qz::wp_r_findings an_unwritten_waivers_key_takes_the_workspace_value
+        PASS [   2.189s] qz::wp_r_findings closeout_a_panic_path_with_no_watchdog_is_refused
+        PASS [   1.678s] qz::wp_r_findings closeout_an_unchecked_startup_window_is_named
+        PASS [   1.104s] qz::wp_r_findings closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113
+        PASS [   1.362s] qz::wp_r_findings closeout_w4_a_lone_cr_is_named
+        PASS [   1.161s] qz::wp_r_findings e13_a_hand_edited_carry_names_a_fix_this_toolchain_has
+        PASS [   1.344s] qz::wp_r_findings e11_a_board_path_in_a_body_names_the_parameter_to_use
+        PASS [   1.713s] qz::wp_r_findings closeout_o4_a_placement_with_no_region_has_a_span
+        PASS [   0.980s] qz::wp_r_findings e14_a_missing_carry_is_one_diagnostic_with_a_fix
+        PASS [   0.444s] qz::wp_r_findings r2_a_member_outside_the_root_is_refused
+        PASS [   1.115s] qz::wp_r_findings e8_a_retired_spelling_prints_its_new_spelling
+        PASS [   1.556s] qz::wp_r_findings r1_a_program_without_init_is_q34401_and_builds_nothing
+        PASS [   1.196s] qz::wp_r_findings r5_manifest_value_errors_are_the_users
+        PASS [   2.291s] qz::wp_r_findings r5_a_lexical_error_in_the_program_source_is_r10101
+        PASS [   2.408s] qz::wp_r_findings r4_a_package_name_outside_the_grammar_is_refused
+        PASS [   2.154s] qz::wp_r_findings r6_only_the_members_own_tests_directory_is_set_aside
+        PASS [   2.548s] qz::wp_r_findings r5_e15_an_unbuilt_construct_is_a_plain_refusal
+        PASS [   1.141s] qz::wp_r_findings r9_a_refusal_prints_its_plain_words
+        PASS [   2.486s] qz::wp_r_findings r7_a_failed_first_write_writes_no_file
+        PASS [   3.024s] qz::wp_r_findings r7_a_failed_write_leaves_every_earlier_artifact_whole
+        PASS [   5.901s] qz::wp_r_findings r3_each_missing_image_entry_is_q34401_from_check_and_build
+        PASS [   9.433s] qz::wp_r_findings a_source_key_past_its_ceiling_is_m00128_at_the_entry
+        PASS [  19.377s] qz::cli text_and_json_report_the_same_diagnostics
+        PASS [  20.033s] qz::cli each_first_error_is_one_diagnostic_at_the_edited_line
+        PASS [  20.964s] qz::cli no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date
+        PASS [  20.792s] qz::cli the_stated_change_clears_each_first_error
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  21.156s] 106 tests run: 106 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz"
+size = 11782
+status = "measured"
+test_count = 106
+tests_digest = "c8bd16c98bea7ba23421ec78706e4cffb3c61edf84a7b300dc80c9d4d052e035"
+at = "2026-12-15T00:37:37Z"
+actor = "logandapp"
+rev = 1
