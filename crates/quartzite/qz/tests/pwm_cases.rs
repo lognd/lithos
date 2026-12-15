@@ -28,7 +28,7 @@ const CASES: [&str; 21] = [
     "Q07009_hardware_absent__counter_too_narrow",
     "Q03301_route_none__duty_commit_other_timer",
     "R26324_eps_unaccounted__variant_within_nothing",
-    "R26327_widening_unretirable__retire_never",
+    "R26327_widening_unretirable__closed_derived",
     "R26328_widening_zero__zero_band",
 ];
 

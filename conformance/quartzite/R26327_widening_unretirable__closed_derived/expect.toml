@@ -5,7 +5,7 @@ emitter = "quartzite"
 stage = 2
 [[refuse]]
 at = "src/main.qz:1:77"
-message_contains = ["retire: never"]
+message_contains = ["closed(derived)"]
 witness = {}
 [accept]
 allow = []
