@@ -1,0 +1,34 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T11:45:32Z"
+digest = "ff796eb389f8e3dd809f5929272a8ad3cc6f05d88e62aa574936b606ad98114b"
+exit_code = 0
+head = "c83112d0563467ba6e29a14759fadc258bbd1426"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 2f02723e-eb05-4588-9123-a9a812394c61 with nextest profile: default
+    Starting 10 tests across 1 binary (9 binaries skipped)
+        PASS [   0.048s] quartzite-front::claims a_set_in_a_task_body_is_owned_by_its_task
+        PASS [   0.056s] quartzite-front::claims a_top_level_set_is_read_and_carried_term_by_term
+        PASS [   0.066s] quartzite-front::claims a_never_retired_term_is_r26327
+        PASS [   0.066s] quartzite-front::claims a_window_on_a_watchdog_with_no_window_register_is_q07009
+        PASS [   0.071s] quartzite-front::claims a_variant_within_nothing_is_r26324
+        PASS [   0.076s] quartzite-front::claims a_cited_term_names_the_board
+        PASS [   0.077s] quartzite-front::claims a_band_of_no_width_is_r26328
+        PASS [   0.080s] quartzite-front::claims the_window_clause_is_a_ratio_and_the_iwdg_has_no_register_for_it_to_name_a_percent
+        PASS [   0.085s] quartzite-front::claims require_progress_and_variant_are_read_and_carried
+        PASS [   0.161s] quartzite-front::claims a_malformed_claim_is_r10201
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.161s] 10 tests run: 10 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'binary(claims)'"
+size = 1392
+status = "measured"
+test_count = 10
+tests_digest = "e5ab0adcf11baa92ef62d72342d3dc9632ae18f364ff55447aaceea7b453ee51"
+at = "2026-12-15T11:45:32Z"
+actor = "logandapp"
+rev = 1
