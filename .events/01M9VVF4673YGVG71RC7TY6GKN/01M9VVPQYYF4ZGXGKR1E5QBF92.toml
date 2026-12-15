@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T03:24:57Z"
+digest = "0a4eaa9518de9b07c2a7e81203004bd9d55972c41841712f02d8d5f855a2d10c"
+exit_code = 0
+head = "14444b1f9507667d8c4099ea23843a698f99112d"
+inline = """
+grimble.toml:5:exclude = ["COMMS/**", "board_study/**", "tools/**"]
+"""
+passed = true
+provider = "command"
+ref = 'git grep -n -F "tools/**" -- grimble.toml'
+size = 68
+status = "measured"
+at = "2026-12-15T03:24:57Z"
+actor = "logandapp"
+rev = 1

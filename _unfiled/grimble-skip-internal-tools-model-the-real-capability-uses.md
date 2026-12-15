@@ -7,13 +7,13 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T03:20:48Z"
-updated = "2026-12-15T03:20:50Z"
+updated = "2026-12-15T03:24:57Z"
 labels = ["no-story"]
 scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**"]
 
 [[acceptance]]
 text = "grimble check reports no finding under tools/ or COMMS/"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "grimble check reports no CAP001 error and frob check no CI005"
