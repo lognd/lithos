@@ -1,0 +1,10 @@
+kind = "create"
+title = "esc build: cuprite sense-chain transfer fields and the g4 injected ADC group (D11, D14)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["crates/cuprite/**", "examples/bldc_esc/pkgs/**", "examples/blinky/pkgs/lib.st/**", "conformance/quartzite/_fixtures/g4/**", "conformance/cuprite/_fixtures/pkgs/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "docs/spec_review/**", "changelog.d/**"]
+at = "2026-12-15T14:06:43Z"
+actor = "logandapp"
+rev = 1
