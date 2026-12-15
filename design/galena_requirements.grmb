@@ -1,0 +1,142 @@
+grimble = "2";
+part of lithos;
+
+// V-model of galena (`gln`), goal level (ticket ~F8NM0X9). Product code is toolchain 0.2 (T26/T44), so no crate
+// test exists: every verified_by is a conformance case that exists in the tree and is run by no binary yet, or
+// carries a `// planned:` line. Same evidence rule as requirements.grmb. Three needs, each closed by the
+// requirement_spec rows that satisfy it: crossings are written (6.7), safe off is proved (6.10, 6.11.1), and the
+// language refuses what it cannot check (6.2 to 6.6).
+
+/// A clock-domain crossing, a reset crossing and a shared register are always written and always checked; the compiler never inserts one.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_galena_crossings_written {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
+}
+
+/// A power-stage output has one proved off state for reset, disable and heartbeat loss.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_galena_safe_off {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/galena/6_10_imports_and_exports.md";
+}
+
+/// Widths, domains, matches and combinational structure are checked before any simulation.
+/// Closed by the requirement_spec rows that satisfy it (no evidence of its own).
+vmodel need_galena_static_checks {
+  kind artifact;
+  level requirements;
+  ref "docs/spec/galena/6_3_module_inst_state_protocols.md";
+}
+
+vmodel r_galena_domain_crossing_refused {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
+  verified_by "conformance/galena/G30101_domain_crossing/expect.toml";
+  verified_by "conformance/galena/G30102_reset_domain_crossing/expect.toml";
+  verified_by "conformance/galena/G30103_protocol_split_crossing/expect.toml";
+  verified_by "conformance/galena/G30111_shared_second_writer/expect.toml";
+  satisfies need_galena_crossings_written;
+}
+
+vmodel r_galena_synchronizer_rules {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
+  verified_by "conformance/galena/G30201_sync_stages_unsafe/expect.toml";
+  verified_by "conformance/galena/G30201_sync_stages_unsafe__stages_zero/expect.toml";
+  verified_by "conformance/galena/G30202_pulse_spacing_unsafe/expect.toml";
+  verified_by "conformance/galena/G30204_sync_hold_short/expect.toml";
+  verified_by "conformance/galena/G30205_gray_not_single_step/expect.toml";
+  satisfies need_galena_crossings_written;
+}
+
+vmodel r_galena_safe_off_proved {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_10_imports_and_exports.md";
+  verified_by "conformance/galena/G70301_safe_off_unproved/expect.toml";
+  verified_by "conformance/galena/G70301_safe_off_unproved__off_level_literal/expect.toml";
+  verified_by "conformance/galena/G70301_safe_off_unproved__enable_not_reset_on_trip/expect.toml";
+  verified_by "conformance/galena/G70301_safe_off_unproved__two_heartbeat_ports/expect.toml";
+  verified_by "conformance/galena/G70301_safe_off_unproved__idle_level_literal/expect.toml";
+  satisfies need_galena_safe_off;
+}
+
+vmodel r_galena_trip_reset_cone {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_11_complete_program.md";
+  verified_by "conformance/galena/G70302_trip_reset_missing/expect.toml";
+  verified_by "conformance/galena/G70303_state_runs_while_off/expect.toml";
+  verified_by "conformance/galena/G50401_output_unregistered/expect.toml";
+  satisfies need_galena_safe_off;
+}
+
+vmodel r_galena_match_and_comb_structure {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_3_module_inst_state_protocols.md";
+  verified_by "conformance/galena/G40101_match_overlap/expect.toml";
+  verified_by "conformance/galena/G40101_match_overlap__enum_arm_twice/expect.toml";
+  verified_by "conformance/galena/G40102_match_not_exhaustive/expect.toml";
+  verified_by "conformance/galena/G40102_match_not_exhaustive__int_range/expect.toml";
+  verified_by "conformance/galena/G40301_comb_cycle/expect.toml";
+  verified_by "conformance/galena/G40302_comb_path_unassigned/expect.toml";
+  verified_by "conformance/galena/G40302_comb_path_unassigned__if_without_else/expect.toml";
+  satisfies need_galena_static_checks;
+}
+
+vmodel r_galena_widths_and_params {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_2_type_spine.md";
+  verified_by "conformance/galena/G20301_param_domain_unbounded/expect.toml";
+  verified_by "conformance/galena/G22101_width_overflow/expect.toml";
+  verified_by "conformance/galena/G22102_sign_mismatch/expect.toml";
+  verified_by "conformance/galena/G22106_index_range_mismatch/expect.toml";
+  satisfies need_galena_static_checks;
+}
+
+vmodel r_galena_no_raw_constraints {
+  kind artifact;
+  level requirement_spec;
+  ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
+  verified_by "conformance/galena/G90103_raw_constraint/expect.toml";
+  verified_by "conformance/galena/G90101_target_cannot_honor/expect.toml";
+  satisfies need_galena_static_checks;
+}
+
+vmodel spec_galena_crossings {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
+  // planned: toolchain 0.2 (T26): the galena checker does not exist
+  verified_by "crates/lithos/lithos-conformance/tests/galena_corpus.rs::every_galena_crossing_case_refuses_then_accepts";
+  satisfies r_galena_domain_crossing_refused;
+  satisfies r_galena_synchronizer_rules;
+}
+
+vmodel spec_galena_safe_off {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/galena/6_10_imports_and_exports.md";
+  // planned: toolchain 0.2 (T26): the galena checker does not exist
+  verified_by "crates/lithos/lithos-conformance/tests/galena_corpus.rs::every_galena_safe_off_case_refuses_then_accepts";
+  satisfies r_galena_safe_off_proved;
+  satisfies r_galena_trip_reset_cone;
+}
+
+vmodel spec_galena_static_checks {
+  kind artifact;
+  level system_spec;
+  ref "docs/spec/galena/6_3_module_inst_state_protocols.md";
+  // planned: toolchain 0.2 (T26): the galena checker does not exist
+  verified_by "crates/lithos/lithos-conformance/tests/galena_corpus.rs::every_galena_static_case_refuses_then_accepts";
+  satisfies r_galena_match_and_comb_structure;
+  satisfies r_galena_widths_and_params;
+  satisfies r_galena_no_raw_constraints;
+}

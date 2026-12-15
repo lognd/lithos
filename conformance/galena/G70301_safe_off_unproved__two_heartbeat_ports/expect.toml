@@ -1,0 +1,11 @@
+schema = 1
+code = "G70301"
+slug = "safe_off_unproved"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:3:70"
+message_contains = ["heartbeat"]
+witness = {}
+[accept]
+allow = []

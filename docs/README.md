@@ -36,6 +36,10 @@ directory under `spec_review/` is named for an area or a ticket.
 
 ### By ticket
 
+#### F8NM0X9
+
+- [galena audit and proposed decision rows](spec_review/F8NM0X9/galena_audit.md)
+
 #### CD8T17G
 
 galena, hematite, fluorite rows (products_rest, corpus_02, products_02 S2).

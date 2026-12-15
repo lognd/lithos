@@ -1,0 +1,3 @@
+module t(go: bool, a: bool, led: out bool) on sys {
+    if go { led = a; } else { led = false; }
+}

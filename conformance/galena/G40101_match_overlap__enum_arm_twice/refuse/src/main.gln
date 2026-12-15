@@ -1,0 +1,4 @@
+enum Tx { .idle, .start, .data, .stop }
+module tx_line(st: Tx, line: out bool) on sys {
+    line = match st { .idle => true, .start => false, .data => false, .idle => false, .stop => true };   // .idle twice
+}

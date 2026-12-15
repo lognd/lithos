@@ -1,0 +1,4 @@
+shared dropped: u16 sat = 0;
+shared dropped_q2: u16 sat = 0;
+a.send -> q1: fifo#(depth: 4) on_full drop(count: dropped) -> b.recv;
+c.send -> q2: fifo#(depth: 4) on_full drop(count: dropped_q2) -> d.recv;
