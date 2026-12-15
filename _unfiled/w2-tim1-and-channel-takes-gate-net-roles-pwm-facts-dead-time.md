@@ -2,13 +2,13 @@
 id = "01M9VVKJ66C04KTJBVD6698J3F"
 title = "W2: tim1 and channel takes, gate-net roles, PWM facts, dead-time solve, S4 and panic writes"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T03:23:13Z"
-updated = "2026-12-15T03:23:13Z"
+updated = "2026-12-15T03:23:16Z"
 idempotency_key = "esc-w2-pwm"
 scope = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**"]
 
