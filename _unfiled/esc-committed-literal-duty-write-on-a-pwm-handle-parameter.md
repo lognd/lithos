@@ -2,7 +2,8 @@
 id = "01M9WNFFVY5BYB6H582PBN2A1S"
 title = "esc: committed literal duty write on a Pwm handle parameter (D15)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
