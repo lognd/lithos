@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the ticket branch, when grimble check runs, then it reports no error finding under conformance/"]
+moved = []
+at = "2026-12-15T04:34:14Z"
+actor = "logandapp"
+rev = 1
