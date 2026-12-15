@@ -1,0 +1,18 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T03:26:29Z"
+digest = "588c1c5bb535e8095def540a7297e6ace2c861ed7741e68e081be552c9e2d05e"
+exit_code = 0
+head = "14444b1f9507667d8c4099ea23843a698f99112d"
+inline = """
+selectors 478 resolving 254 (test 198 case 56) planned 224 (stub 76 missing 148) file 0; distinct 314 resolving 181\r
+SUMMARY {}\r
+"""
+passed = true
+provider = "command"
+ref = "python -I tools/verify_links.py"
+size = 129
+status = "measured"
+at = "2026-12-15T03:26:29Z"
+actor = "logandapp"
+rev = 1

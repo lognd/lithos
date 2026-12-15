@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T03:20:48Z"
-updated = "2026-12-15T03:24:58Z"
+updated = "2026-12-15T03:26:29Z"
 labels = ["no-story"]
 scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**"]
 
@@ -21,5 +21,5 @@ bound = false
 
 [[acceptance]]
 text = "no design sorry names code that exists; remaining PLAN005 and PLAN015 findings are unwritten code"
-bound = false
+bound = true
 +++
