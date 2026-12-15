@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-15T23:06:36Z"
-updated = "2026-12-15T23:28:57Z"
+updated = "2026-12-15T23:28:58Z"
 scope = ["crates/quartzite/**", "docs/spec/**", "conformance/quartzite/**", "examples/bldc_esc/**", "changelog.d/01M9XZACTVQNHVZ1FJPANNFMDM.added.md"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "bldc_esc qz build stop moves past cause and is still an honest named refusal"
-bound = false
+bound = true
 +++
