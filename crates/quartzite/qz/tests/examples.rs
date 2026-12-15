@@ -125,6 +125,11 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let boot = "boot: { mcu: { debug: swd, mode: flash, reset: mcu.nrst } }";
     let netlist_text = String::from_utf8_lossy(netlist.as_ref());
     assert!(netlist_text.contains(boot), "{netlist_text}");
+    // The PWM cases read this copy instead of compiling the board again.
+    let copy =
+        corpus::repo_root().join("conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart");
+    let copy = std::fs::read_to_string(copy).expect("the netlist fixture");
+    assert_eq!(netlist_text, copy, "the netlist fixture is stale");
     let run = ws.join(".lithos/run/board/cuprite");
     std::fs::create_dir_all(&run).expect("mkdir");
     std::fs::write(run.join("esc_a@r1.board_netlist.lart"), netlist).expect("write");

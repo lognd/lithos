@@ -6,8 +6,6 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use cuprite_board::compile_board;
-use cuprite_front::Source;
 use quartzite_corpus::repo_root;
 
 const CASES: [&str; 8] = [
@@ -53,37 +51,14 @@ fn workspace(tag: &str) -> PathBuf {
     clean(&ws.join(".lithos"));
     // The prelude holds functions, which are not built.
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
-    let texts: Vec<(String, String)> = std::fs::read_dir(ws.join("pkgs"))
-        .expect("pkgs")
-        .map(|e| {
-            e.expect("an entry")
-                .file_name()
-                .to_string_lossy()
-                .into_owned()
-        })
-        .filter(|n| ws.join("pkgs").join(n).join("facets.cupp").is_file())
-        .map(|n| {
-            let text = read(&ws.join("pkgs").join(&n).join("facets.cupp"));
-            (n, text)
-        })
-        .collect();
-    let packages: Vec<(&str, Source<'_>)> = texts
-        .iter()
-        .map(|(n, text)| (n.as_str(), Source { path: n, text }))
-        .collect();
-    let board = read(&ws.join("board/esc_a.cup"));
-    let source = Source {
-        path: "board/esc_a.cup",
-        text: &board,
-    };
-    let c = compile_board(source, &packages).expect("the board compiles");
     let run = ws.join(".lithos/run/board/cuprite");
     std::fs::create_dir_all(&run).expect("mkdir");
-    std::fs::write(
+    // The netlist of `board/esc_a.cup`, which `examples.rs` holds equal to what it compiles to.
+    std::fs::copy(
+        repo_root().join("conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart"),
         run.join("esc_a@r1.board_netlist.lart"),
-        regolith_carry::print(&c.carry),
     )
-    .expect("write");
+    .expect("the netlist");
     ws
 }
 
