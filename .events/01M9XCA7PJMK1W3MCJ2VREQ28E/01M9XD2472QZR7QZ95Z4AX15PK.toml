@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T17:47:31Z"
+digest = "21cbf54664880ba163423ac2b4ca2959044d5aff928a0e77e8e275814801b016"
+head = "f7bec134b7e89593d7177a69dea53da02e99f5e3"
+provider = "file"
+ref = "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md"
+size = 49685
+status = "measured"
+at = "2026-12-15T17:47:31Z"
+actor = "logandapp"
+rev = 1
