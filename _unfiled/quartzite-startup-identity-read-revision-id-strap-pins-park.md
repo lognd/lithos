@@ -7,6 +7,6 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T16:00:55Z"
-updated = "2026-12-15T16:00:57Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "conformance/quartzite/**", "examples/*/pkgs/lib.st/**", "examples/*/README.md", "docs/spec_review/**", "changelog.d/*RE99WPK*"]
+updated = "2026-12-15T16:01:02Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "conformance/quartzite/**", "examples/*/pkgs/lib.st/**", "examples/*/README.md", "changelog.d/*RE99WPK*", "docs/spec_review/D17_*"]
 +++
