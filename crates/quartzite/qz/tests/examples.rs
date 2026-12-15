@@ -161,9 +161,8 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let built = String::from_utf8_lossy(&built);
     assert_eq!(built_code, Some(3), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
-    // `qz check` passes. `qz build` stops at the first task body: `current` takes a `Sensor` handle
-    // and calls the typed fns, whose lowering (two-word arithmetic, step 2c) and whose reading scale
-    // (hole H4) are not built.
+    // `qz build` stops at the first task body: `current` takes a `Sensor<auto>` handle whose reading
+    // scale (hole H4) is not built. The typed fns are built (N14-L452) and are no longer carried.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
