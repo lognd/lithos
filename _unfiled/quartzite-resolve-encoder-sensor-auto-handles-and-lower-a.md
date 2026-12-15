@@ -2,7 +2,8 @@
 id = "01M9XVY6YYXR7TYQ27W9JHY6EC"
 title = "quartzite: resolve encoder Sensor<auto> handles and lower a wound angle read (ESC-4b)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
