@@ -72,29 +72,33 @@ pub(crate) fn objects(items: &Items, atomic_width_bits: u8) -> Result<Vec<Object
 }
 
 fn object(s: &SharedItem, layouts: &[LayoutItem], atomic_bits: u8) -> Result<Object, Refusal> {
-    let refuse = |what: String| Refusal {
+    build(s, layouts, atomic_bits).map_err(|what| Refusal {
         form: "shared".to_owned(),
         span: s.span.clone(),
         what,
-    };
+    })
+}
+
+/// The object of `s`, or the words of why it cannot be built.
+fn build(s: &SharedItem, layouts: &[LayoutItem], atomic_bits: u8) -> Result<Object, String> {
     let value = s.value.as_ref().ok_or_else(|| {
-        refuse("the item `shared` is read and not built: its initial value is not evaluated".into())
+        "the item `shared` is read and not built: its initial value is not evaluated".to_owned()
     })?;
-    let (size, align) = layout(&s.ty, layouts).map_err(&refuse)?;
+    let (size, align) = layout(&s.ty, layouts)?;
     let raw = size;
     let align = size.next_power_of_two().max(align);
     let size = size.div_ceil(align) * align;
     if size * 8 > u64::from(atomic_bits) {
-        let raw = raw * 8;
-        return Err(refuse(format!(
+        return Err(format!(
             "`{}` is {} bits and the architecture's atomic_width is {atomic_bits} bits: its access \
              would need a masked region (quartzite 21.1), which this toolchain does not emit \
              (decision N14-Q248)",
-            s.name, raw
-        )));
+            s.name,
+            raw * 8
+        ));
     }
     let mut bytes = Vec::new();
-    emit(&s.ty, value, layouts, &mut bytes).map_err(&refuse)?;
+    emit(&s.ty, value, layouts, &mut bytes)?;
     bytes.resize(usize::try_from(size).unwrap_or(usize::MAX), 0);
     Ok(Object {
         name: s.name.clone(),
