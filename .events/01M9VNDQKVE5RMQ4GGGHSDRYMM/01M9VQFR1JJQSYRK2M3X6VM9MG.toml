@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T02:11:14Z"
+digest = "c0dd789d3b3c134e116a96f356f34bdaf901b1ead5ba822e0394dd5bb31ebb7f"
+exit_code = 9009
+head = "f262b26d1b878f558f385fb12cfe17ff38cb394d"
+inline = """
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.\r
+"""
+passed = false
+provider = "command"
+ref = "python3 -I tools/gates.py docs/spec --conformance conformance --allow-missing"
+size = 177
+status = "measured"
+at = "2026-12-15T02:11:14Z"
+actor = "logandapp"
+rev = 1
