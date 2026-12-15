@@ -42,7 +42,8 @@ pub(crate) fn floor_p(x: &Exact, p: u32) -> Dyadic {
     }
     // `round_outward` keeps at most p + 1 bits on a grid at least as fine as the p-bit grid;
     // dropping the odd last bit downward lands on the p-bit floor.
-    step_from(&d, p, false)
+    let step = ulp(&d);
+    point(&sub(&d.to_exact(), &step), p)
 }
 
 /// The least dyadic with at most `p` mantissa bits that is `>= x`.
@@ -51,18 +52,8 @@ pub(crate) fn ceil_p(x: &Exact, p: u32) -> Dyadic {
     if d.mantissa_bits() <= u64::from(p) {
         return d;
     }
-    step_from(&d, p, true)
-}
-
-/// `d` moved one ulp up (`up`) or down, as a `p`-bit dyadic.
-fn step_from(d: &Dyadic, p: u32, up: bool) -> Dyadic {
-    let step = ulp(d);
-    let moved = if up {
-        add(&d.to_exact(), &step)
-    } else {
-        sub(&d.to_exact(), &step)
-    };
-    point(&moved, p)
+    let step = ulp(&d);
+    point(&add(&d.to_exact(), &step), p)
 }
 
 fn ulp(d: &Dyadic) -> Exact {

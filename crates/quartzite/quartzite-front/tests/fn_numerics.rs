@@ -32,7 +32,7 @@ fn run(src: &str, name: &str, inputs: Option<Vec<i128>>) -> FnRun {
         .unwrap_or_else(|| panic!("no fn {name}"))
 }
 
-fn point(src: &str, name: &str, inputs: &[i128]) -> Vec<i128> {
+fn run_point(src: &str, name: &str, inputs: &[i128]) -> Vec<i128> {
     let r = run(src, name, Some(inputs.to_vec()));
     let s = r
         .summary
@@ -175,7 +175,7 @@ fn clarke_park_vectors() {
         (1000, -500, 8192, [707, -707]),
         (32767, 32767, 10923, [32767, -3]),
     ] {
-        let got = point(PRELUDE, "clarke_park", &[ia, ib, th]);
+        let got = run_point(PRELUDE, "clarke_park", &[ia, ib, th]);
         assert_eq!(got, want, "({ia}, {ib}, {th})");
     }
 }
@@ -187,7 +187,7 @@ fn inv_park_vectors() {
         ([-2048, 1024], 49152, [1024, 2048]),
         ([24576, 24576], 8192, [0, 32767]),
     ] {
-        let got = point(PRELUDE, "inv_park", &[v[0], v[1], th]);
+        let got = run_point(PRELUDE, "inv_park", &[v[0], v[1], th]);
         assert_eq!(got, want, "({v:?}, {th})");
     }
 }
@@ -200,7 +200,7 @@ fn svm_vectors() {
         ([2048, 2048], [4500, 4283, 3692]),
         ([-32768, 32767], [-2365, 10557, 1098]),
     ] {
-        let got = point(PRELUDE, "svm", &ab);
+        let got = run_point(PRELUDE, "svm", &ab);
         assert_eq!(got, want, "{ab:?}");
     }
 }
