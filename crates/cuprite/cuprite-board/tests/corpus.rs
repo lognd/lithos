@@ -1,0 +1,253 @@
+//! The cuprite conformance corpus run through `compile_board` (lithos 11.11 refuse and accept
+//! runs, without the `lithos` binary: it runs no verb yet).
+//!
+//! A case is `refuse/src/*.cup` and `accept/src/*.cup`. The refuse side must raise exactly the
+//! case's code at its `at`, with every `message_contains` entry in the rendered message; the
+//! accept side must compile. Cases of codes this compiler does not check yet are counted, not
+//! run. `witness` fields are not compared here: the diagnostic type keeps them with its message
+//! arguments, and only the `lithos` runner reads them.
+
+use std::collections::BTreeSet;
+use std::fmt::Write as _;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use cuprite_board::compile_board;
+use cuprite_front::{Failure, Source, read_facets};
+use regolith_diag::{Registry, render_json};
+
+/// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
+/// the stage-2 name check. Every full case of these codes must pass.
+const CHECKED: [&str; 6] = ["C51301", "C52201", "C53108", "C53110", "C53117", "C53120"];
+
+fn corpus() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")
+}
+
+fn read(path: &Path) -> String {
+    fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// Every package of the shared fixtures, as `(name, text)`.
+fn packages() -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let dir = corpus().join("_fixtures/pkgs");
+    for e in fs::read_dir(&dir).expect("fixture packages") {
+        let p = e.expect("entry").path();
+        let facets = p.join("facets.cupp");
+        if facets.is_file() {
+            let name = p.file_name().expect("name").to_string_lossy().into_owned();
+            out.push((name, read(&facets)));
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The one `.cup` of a side, relative path and text.
+fn board(side: &Path) -> Option<(String, String)> {
+    let src = side.join("src");
+    let mut files: Vec<PathBuf> = fs::read_dir(&src)
+        .ok()?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "cup"))
+        .collect();
+    files.sort();
+    let [only] = files.as_slice() else {
+        return None;
+    };
+    let name = only.file_name()?.to_string_lossy().into_owned();
+    Some((format!("src/{name}"), read(only)))
+}
+
+/// The generated head of the cards preamble: one `use` line per bare facet name the source
+/// writes and does not bind itself. Returns the head and its line count.
+fn head(text: &str, pk: &[(String, String)]) -> (String, u64) {
+    let words: BTreeSet<&str> = text
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .collect();
+    let bound: Vec<&str> = text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("use "))
+        .collect();
+    let mut out = String::new();
+    let mut n = 0;
+    for (pkg, facets) in pk {
+        let src = Source {
+            path: pkg,
+            text: facets,
+        };
+        for f in read_facets(src).expect("fixture facets read") {
+            let alias = if f.name == "stm32g474ceu6" {
+                "stm32g4"
+            } else {
+                f.name.as_str()
+            };
+            if words.contains(alias) && !bound.iter().any(|l| l.contains(alias)) {
+                let name = &f.name;
+                let as_ = if alias == name {
+                    String::new()
+                } else {
+                    format!(" as {alias}")
+                };
+                let _ = writeln!(out, "use {pkg}.{name}{as_};");
+                n += 1;
+            }
+        }
+    }
+    (out, n)
+}
+
+/// Compile one source behind its generated head; the line count of the head comes back so a
+/// diagnostic's line can be read from the first line of the printed source.
+fn compile(rel: &str, text: &str, pk: &[(String, String)]) -> (Result<(), Failure>, u64) {
+    let (head, lines) = head(text, pk);
+    let text = format!("{head}{text}");
+    (compile_text(rel, &text, pk), lines)
+}
+
+fn compile_text(rel: &str, text: &str, pk: &[(String, String)]) -> Result<(), Failure> {
+    let facets: Vec<(&str, Source<'_>)> = pk
+        .iter()
+        .map(|(n, t)| {
+            (
+                n.as_str(),
+                Source {
+                    path: n.as_str(),
+                    text: t.as_str(),
+                },
+            )
+        })
+        .collect();
+    compile_board(Source { path: rel, text }, &facets).map(|_| ())
+}
+
+fn parse_at(at: &str) -> (String, u64, u64) {
+    let mut it = at.rsplitn(3, ':');
+    let col = it.next().and_then(|c| c.parse().ok()).expect("col");
+    let line = it.next().and_then(|c| c.parse().ok()).expect("line");
+    (it.next().expect("path").to_owned(), line, col)
+}
+
+/// What one side of one case came to.
+enum Side {
+    Pass,
+    NotBuilt(String),
+    Fail(String),
+}
+
+fn refuse_side(case: &toml::Table, text: &str, rel: &str, pk: &[(String, String)]) -> Side {
+    let entry = case["refuse"][0].as_table().expect("first refuse entry");
+    let want = case["code"].as_str().expect("code");
+    let (_, line, col) = parse_at(entry["at"].as_str().expect("at"));
+    let (out, lines) = compile(rel, text, pk);
+    let ds = match out {
+        Ok(()) => return Side::Fail("compiled".to_owned()),
+        Err(Failure::NotBuilt {
+            what, line, col, ..
+        }) => return Side::NotBuilt(format!("{what} at {line}:{col}")),
+        Err(Failure::User(ds)) => ds,
+    };
+    let reg = Registry::builtin();
+    let json: Vec<serde_json::Value> = ds
+        .iter()
+        .map(|d| render_json(d, reg).expect("registered"))
+        .collect();
+    let [one] = json.as_slice() else {
+        return Side::Fail(format!("{} diagnostics", json.len()));
+    };
+    let got = one["code"].as_str().unwrap_or_default();
+    if got != want {
+        return Side::Fail(format!("code {got}: {}", one["message"]));
+    }
+    let span = &one["span"];
+    if span["line"].as_u64() != Some(line + lines) || span["col"] != col {
+        return Side::Fail(format!("at {}:{}", span["line"], span["col"]));
+    }
+    let message = one["message"].as_str().unwrap_or_default();
+    let missing: Vec<&str> = entry["message_contains"]
+        .as_array()
+        .map(|a| a.iter().filter_map(toml::Value::as_str).collect())
+        .unwrap_or_default();
+    match missing.iter().find(|m| !message.contains(**m)) {
+        Some(m) => Side::Fail(format!("message lacks {m:?}: {message}")),
+        None => Side::Pass,
+    }
+}
+
+fn accept_side(text: &str, rel: &str, pk: &[(String, String)]) -> Side {
+    match compile(rel, text, pk).0 {
+        Ok(()) => Side::Pass,
+        Err(Failure::NotBuilt {
+            what, line, col, ..
+        }) => Side::NotBuilt(format!("{what} at {line}:{col}")),
+        Err(Failure::User(ds)) => Side::Fail(format!(
+            "refused: {}",
+            ds.iter()
+                .map(|d| render_json(d, Registry::builtin()).map_or_else(
+                    |_| String::new(),
+                    |j| format!("{} {}", j["code"], j["message"])
+                ))
+                .collect::<Vec<_>>()
+                .join(" ")
+        )),
+    }
+}
+
+/// One line per side of every full case of a checked code, `case: side: verdict`.
+fn run() -> (Vec<String>, Vec<String>) {
+    let pk = packages();
+    let mut bad = Vec::new();
+    let mut seen = Vec::new();
+    let mut dirs: Vec<PathBuf> = fs::read_dir(corpus())
+        .expect("corpus")
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    for dir in dirs {
+        let Ok(text) = fs::read_to_string(dir.join("expect.toml")) else {
+            continue;
+        };
+        let case: toml::Table = text.parse().expect("expect.toml parses");
+        let code = case["code"].as_str().unwrap_or_default();
+        if case
+            .get("status")
+            .is_some_and(|s| s.as_str() == Some("stub"))
+            || !CHECKED.contains(&code)
+        {
+            continue;
+        }
+        let name = dir
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .into_owned();
+        let (Some((rr, rt)), Some((ar, at))) =
+            (board(&dir.join("refuse")), board(&dir.join("accept")))
+        else {
+            bad.push(format!("{name}: a side is not one .cup file"));
+            continue;
+        };
+        seen.push(name.clone());
+        for (label, side) in [
+            ("refuse", refuse_side(&case, &rt, &rr, &pk)),
+            ("accept", accept_side(&at, &ar, &pk)),
+        ] {
+            match side {
+                Side::Pass => {}
+                Side::NotBuilt(w) => bad.push(format!("{name}: {label}: not built: {w}")),
+                Side::Fail(m) => bad.push(format!("{name}: {label}: {m}")),
+            }
+        }
+    }
+    (seen, bad)
+}
+
+#[test]
+fn every_case_of_a_checked_code_passes_both_runs() {
+    let (seen, bad) = run();
+    assert!(seen.len() >= 6, "{seen:?}");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

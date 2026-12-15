@@ -15,6 +15,14 @@ pub struct Board {
     pub ports: Vec<Port>,
     /// `inst` lines of std patterns.
     pub insts: Vec<Inst>,
+    /// `refdes { parts: { <path>: "<ref>", .. } }`; `by_class` is read and not kept.
+    pub refdes: Option<Refdes>,
+    /// The names of the `testpoint` rows, which are not entered into the netlist.
+    pub testpoints: Vec<String>,
+    /// `module <name>(<params>) { .. }` declarations; the bodies are not read.
+    pub modules: Vec<Module>,
+    /// `inst <name> = <module>(..)` lines.
+    pub module_insts: Vec<ModuleInst>,
     /// `identity: strap(..)`; `None` is `identity: none(..)` or no line.
     pub identity: Option<Strap>,
     /// `part` and `connector` lines in source order.
@@ -50,6 +58,10 @@ pub struct Part {
     pub facet: Vec<String>,
     /// `(n)`: the member of a connector family with `n` positions.
     pub positions: Option<u32>,
+    /// `any_of(..)`: the alternates, each a facet as written; `facet` is empty then.
+    pub alternates: Vec<Vec<String>>,
+    /// Where the name is.
+    pub name_at: Pos,
     /// The body of a `generic.<class>` part, fields in written order.
     pub fields: Vec<GenericField>,
     /// Where.
@@ -90,6 +102,8 @@ pub struct Member {
     pub pin: String,
     /// `as <function>`.
     pub function: Option<String>,
+    /// `pull(up|down)`.
+    pub pull: Option<String>,
     /// `active_low`.
     pub active_low: bool,
     /// Where.
@@ -271,6 +285,39 @@ pub struct Inst {
     pub at: Pos,
 }
 
+/// `refdes { .. }`: the references a board gives its parts.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Refdes {
+    /// `parts` entries: instance path, reference (unquoted) and where.
+    pub parts: Vec<(String, String, Pos)>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `module <name>(<param>: <type>, ..) [proves ..] { .. }`; the body is skipped.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Module {
+    /// Name.
+    pub name: String,
+    /// Parameter names.
+    pub params: Vec<String>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `inst <name> = <module>(<param>: <value>, ..);`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ModuleInst {
+    /// Instance name.
+    pub name: String,
+    /// The module.
+    pub module: String,
+    /// The parameters given.
+    pub args: Vec<String>,
+    /// Where.
+    pub at: Pos,
+}
+
 /// `identity: strap(<operand>, .., levels: [..]);`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Strap {
@@ -318,8 +365,10 @@ fn member(c: &mut Cursor<'_>) -> Result<Member, Failure> {
     if c.eat("as") {
         m.function = Some(c.path()?.join("."));
     }
-    if c.peek() == "pull" {
-        return Err(Failure::not_built("`pull(..)` on a member", &c.pos()));
+    if c.eat("pull") {
+        c.expect("(")?;
+        m.pull = Some(c.word()?.to_owned());
+        c.expect(")")?;
     }
     m.active_low = c.eat("active_low");
     Ok(m)
@@ -714,6 +763,7 @@ fn generic_body(c: &mut Cursor<'_>) -> Result<Vec<GenericField>, Failure> {
 }
 
 fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     let mut count = None;
     if c.eat("[") {
@@ -727,6 +777,23 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     }
     c.expect(":")?;
     let facet_at = c.pos();
+    if c.eat("any_of") {
+        let mut alternates = Vec::new();
+        c.expect("(")?;
+        c.list(")", |c| {
+            alternates.push(c.path()?.iter().map(|s| (*s).to_owned()).collect());
+            Ok(())
+        })?;
+        c.expect(";")?;
+        return Ok(Part {
+            name,
+            count,
+            alternates,
+            name_at,
+            at,
+            ..Part::default()
+        });
+    }
     let (facet, positions) = facet_ref(c)?;
     if matches!(facet[0].as_str(), "Supply" | "any_of") {
         let what = format!("a `{}` part", facet[0]);
@@ -736,6 +803,12 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     let mut fields = Vec::new();
     if generic && c.peek() == "{" {
         fields = generic_body(c)?;
+        if c.eat("source") {
+            c.next();
+            if c.peek() == "(" {
+                c.skip_group()?;
+            }
+        }
     }
     if matches!(c.peek(), "{" | "when" | "assumed" | "(") {
         let what = format!("`{}` on a part", c.peek());
@@ -749,8 +822,10 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
         count,
         facet,
         positions,
+        name_at,
         fields,
         at,
+        ..Part::default()
     })
 }
 
@@ -783,6 +858,7 @@ fn connector(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
         positions,
         fields: Vec::new(),
         at,
+        ..Part::default()
     })
 }
 
@@ -807,8 +883,11 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let proto = c.path()?.join(".");
-    c.expect("on")?;
-    let (on, positions) = facet_ref(c)?;
+    let (on, positions) = if c.eat("on") {
+        facet_ref(c)?
+    } else {
+        (Vec::new(), None)
+    };
     let mut p = Port {
         name,
         proto,
@@ -841,11 +920,43 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
     Ok(p)
 }
 
-fn inst(c: &mut Cursor<'_>, at: Pos) -> Result<Inst, Failure> {
+/// The rest of `inst <name> = <module>(..) [source ".."];`: the parameter names given.
+fn module_inst(
+    c: &mut Cursor<'_>,
+    name: String,
+    module: String,
+    at: Pos,
+) -> Result<ModuleInst, Failure> {
+    let mut args = Vec::new();
+    c.expect("(")?;
+    c.list(")", |c| {
+        args.push(c.word()?.to_owned());
+        c.expect(":")?;
+        c.skip_until(&[",", ")"]);
+        Ok(())
+    })?;
+    if c.eat("source") {
+        c.next();
+    }
+    Ok(ModuleInst {
+        name,
+        module,
+        args,
+        at,
+    })
+}
+
+fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
     let name = c.word()?.to_owned();
     c.expect("=")?;
     let target_at = c.pos();
     let target = c.path()?;
+    if let [module] = target.as_slice() {
+        let mi = module_inst(c, name, (*module).to_owned(), at)?;
+        b.skipped.push("module".to_owned());
+        b.module_insts.push(mi);
+        return Ok(());
+    }
     let ["std", pattern @ ("chopper" | "half_bridges")] = target.as_slice() else {
         let what = format!("an instance of `{}`", target.join("."));
         return Err(Failure::not_built(what, &target_at));
@@ -876,12 +987,13 @@ fn inst(c: &mut Cursor<'_>, at: Pos) -> Result<Inst, Failure> {
     if c.eat("source") {
         c.next();
     }
-    Ok(Inst {
+    b.insts.push(Inst {
         name,
         pattern,
         args,
         at,
-    })
+    });
+    Ok(())
 }
 
 fn identity(c: &mut Cursor<'_>, at: Pos) -> Result<Option<Strap>, Failure> {
@@ -918,10 +1030,53 @@ fn identity(c: &mut Cursor<'_>, at: Pos) -> Result<Option<Strap>, Failure> {
     Ok(Some(s))
 }
 
+/// `refdes { [by_class: {..},] [parts: { <path>: "<ref>", .. },] }`, after the word `refdes`.
+fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
+    let mut r = Refdes {
+        at,
+        ..Refdes::default()
+    };
+    c.expect("{")?;
+    c.list("}", |c| {
+        match c.word()? {
+            "by_class" => {
+                c.expect(":")?;
+                c.skip_group()?;
+            }
+            "parts" => {
+                c.expect(":")?;
+                c.expect("{")?;
+                c.list("}", |c| {
+                    let at = c.pos();
+                    let path = c.path()?.join(".");
+                    c.expect(":")?;
+                    let value = c.next().trim_matches('"').to_owned();
+                    r.parts.push((path, value, at));
+                    Ok(())
+                })?;
+            }
+            _ => return Err(c.unexpected()),
+        }
+        Ok(())
+    })?;
+    Ok(r)
+}
+
 /// One board entry. `seen` holds the declarations a board must write.
 fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Result<(), Failure> {
     let at = c.pos();
     match c.word()? {
+        "refdes" => {
+            if b.refdes.is_some() {
+                return Err(Failure::not_built("a second `refdes`", &at));
+            }
+            b.refdes = Some(refdes(c, at)?);
+        }
+        "testpoint" => {
+            b.skipped.push("testpoint".to_owned());
+            b.testpoints.push(c.word()?.to_owned());
+            skip_row(c)?;
+        }
         "boundary" => {
             seen.push("boundary");
             c.skip_group()?;
@@ -955,13 +1110,13 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             let p = port(c, at, &mut b.skipped)?;
             b.ports.push(p);
         }
-        "inst" => b.insts.push(inst(c, at)?),
+        "inst" => inst(c, at, b)?,
         "power_mode" => power_mode(c, &mut b.modes)?,
         "sense_chain" => {
             let ch = chain(c, at, &mut b.skipped)?;
             b.chains.push(ch);
         }
-        w @ ("require" | "carry" | "testpoint" | "mech" | "plant" | "correlated" | "parasitic") => {
+        w @ ("require" | "carry" | "mech" | "plant" | "correlated" | "parasitic") => {
             b.skipped.push(w.to_owned());
             skip_row(c)?;
         }
@@ -996,6 +1151,22 @@ fn board(c: &mut Cursor<'_>, b: &mut Board, at: &Pos) -> Result<(), Failure> {
     Ok(())
 }
 
+/// `module <name>(<params>) [proves ..] { .. }`, after the word `module`; the body is skipped.
+fn module(c: &mut Cursor<'_>, at: Pos) -> Result<Module, Failure> {
+    let name = c.word()?.to_owned();
+    let mut params = Vec::new();
+    c.expect("(")?;
+    c.list(")", |c| {
+        params.push(c.word()?.to_owned());
+        c.expect(":")?;
+        c.skip_until(&[",", ")"]);
+        Ok(())
+    })?;
+    c.skip_until(&["{"]);
+    c.skip_group()?;
+    Ok(Module { name, params, at })
+}
+
 /// Read the one board of a `.cup` file.
 ///
 /// # Errors
@@ -1023,6 +1194,11 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
             "board" if !found => {
                 found = true;
                 board(&mut c, &mut b, &at)?;
+            }
+            "module" => {
+                let m = module(&mut c, at)?;
+                b.skipped.push("module".to_owned());
+                b.modules.push(m);
             }
             "test" => {
                 b.skipped.push("test".to_owned());

@@ -477,6 +477,7 @@ facet fx_avr {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { vcc: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground }, pb3: { pads: [3], kind: signal, input: true, role: reset, reset: pull_up }, pa4: { pads: [4], kind: signal, reset: high_z }, pa5: { pads: [5], kind: signal, reset: high_z }, pa6: { pads: [6], kind: signal, reset: high_z } },
     af: { pa4: ["spi.sck"], pa5: ["usart1.rx", "spi.miso"], pa6: ["usart1.tx", "spi.mosi"] },
+    debug: { isp: [pb3] },
     power_states: { run: { vcc: 2mA..=8mA } },
     ratings: { vcc: { operating: 1.8V..=5.5V, abs_max: -0.5V..=6.0V } },
 } source datasheet(page: 1, table: "fixture")

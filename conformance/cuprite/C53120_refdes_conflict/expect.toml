@@ -1,10 +1,12 @@
+# case: conformance/cuprite/C53120_refdes_conflict/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C53120"
 slug = "refdes_conflict"
-stage = 5
 emitter = "cuprite"
-tier = "v0"
-section = "cuprite/7_18_diagnostics.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/board.cup:9:31"
+message_contains = ["R1", "r1", "r2"]
+witness = { ref = "R1", a = "r1", b = "r2" }
+[accept]
+allow = []
