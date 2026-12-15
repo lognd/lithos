@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VG2PNQN4SMXGFG4WGTBPDM"
+text = "esc_a needs these constructs next"
+at = "2026-12-15T00:01:56Z"
+actor = "logandapp"
+rev = 1
