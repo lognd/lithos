@@ -1,0 +1,87 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T00:00:28Z"
+digest = "d1a1c10862e0a868dfda8c740c00af8faec542a9f959d6768c7195613e508851"
+exit_code = 0
+head = "174ddd350c84f54b510764aa7e26ee6c5af045c5"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 307be91f-172b-4d03-b3d8-0d98c8961ef4 with nextest profile: default
+    Starting 63 tests across 11 binaries
+        PASS [   0.091s] regolith-carry::accept a_refusal_renders_as_a_registered_diagnostic
+        PASS [   0.123s] regolith-carry::accept every_emitted_code_is_registered_with_its_slug
+        PASS [   0.123s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.038s] regolith-carry::accept inline_body_over_64_kib_is_refused
+        PASS [   0.128s] cuprite-board::netlist an_indexed_part_places_each_element
+        PASS [   0.143s] cuprite-board::netlist a_name_is_declared_once_indexed_or_not
+        PASS [   0.157s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.161s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.042s] regolith-carry::accept r00801_format_version_unsupported
+        PASS [   0.167s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.045s] regolith-carry::accept r00802_header_order_invalid
+        PASS [   0.043s] regolith-carry::accept r00803_kind_unregistered
+        PASS [   0.038s] regolith-carry::accept r00805_number_not_exact
+        PASS [   0.053s] regolith-carry::accept r00804_record_order_invalid
+        PASS [   0.031s] regolith-carry::accept r00807_profile_version_unsupported
+        PASS [   0.035s] regolith-carry::accept r00806_enclosure_malformed
+        PASS [   0.042s] regolith-carry::accept r00808_producer_version_unpinned
+        PASS [   0.043s] regolith-carry::accept r00809_origin_fields_missing
+        PASS [   0.048s] regolith-carry::accept r00810_signature_invalid
+        PASS [   0.045s] regolith-carry::accept r00813_platform_scope_mismatch
+        PASS [   0.058s] regolith-carry::accept r00811_status_invalid
+        PASS [   0.050s] regolith-carry::accept r00812_claim_mode_invalid
+        PASS [   0.039s] regolith-carry::accept the_base_fixture_is_accepted_and_round_trips
+        PASS [   0.041s] regolith-carry::accept r26002_registry_mismatch
+        PASS [   0.030s] regolith-carry::api an_instance_index_is_part_of_a_key_and_of_a_token
+        PASS [   0.026s] regolith-carry::api refusal_codes_and_slugs
+        PASS [   0.045s] regolith-carry::api a_built_carry_round_trips_and_is_intact
+        PASS [   0.035s] regolith-carry::api registry_rows
+        PASS [   0.034s] regolith-carry::api value_accessors
+        PASS [   0.056s] regolith-carry::integrity a_header_edit_is_refused
+        PASS [   0.066s] regolith-carry::integrity a_failed_carry_reports_r26007
+        PASS [   0.063s] regolith-carry::integrity a_hand_edited_value_is_refused
+        PASS [   0.046s] regolith-carry::integrity a_sealed_carry_is_intact
+        PASS [   0.050s] regolith-carry::integrity a_notes_edit_leaves_the_carry_intact
+        PASS [   0.059s] regolith-carry::integrity a_locked_carry_at_another_hash_is_stale
+        PASS [   0.034s] regolith-carry::integrity an_edit_that_recomputes_self_hash_but_not_hash_is_refused
+        PASS [   0.040s] regolith-carry::integrity computed_from_is_optional_at_parse
+        PASS [   0.353s] cuprite-board::netlist an_index_that_names_no_element_is_unresolved
+        PASS [   0.053s] regolith-carry::integrity an_edited_hash_field_is_refused
+        PASS [   0.041s] regolith-carry::integrity request_hash_matches_the_composite_vector
+        PASS [   0.046s] regolith-carry::integrity freshness_fresh_stale_orphaned
+        PASS [   0.023s] regolith-carry::kinds a_duplicate_row_fails_the_registry_build
+        PASS [   0.058s] regolith-carry::integrity malformed_bytes_are_malformed
+        PASS [   0.038s] regolith-carry::kinds every_table_a_and_b_kind_has_a_row
+        PASS [   0.041s] regolith-carry::kinds lookup_refusals
+        PASS [   0.040s] regolith-carry::lock empty_sections_print_as_headers_alone
+        PASS [   0.041s] regolith-carry::kinds roles_and_computed_from_rules
+        PASS [   0.398s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+        PASS [   0.042s] regolith-carry::lock lock_hash_covers_locked_through_the_line_before_computed
+        PASS [   0.041s] regolith-carry::lock m00101_malformed_lines
+        PASS [   0.401s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   0.035s] regolith-carry::lock m00108_conflict_markers
+        PASS [   0.025s] regolith-carry::lock the_sample_round_trips
+        PASS [   0.028s] regolith-carry::seal_fixtures every_sealed_fixture_is_its_draft_sealed
+        PASS [   0.033s] regolith-carry::seal_fixtures the_sensor_board_fixture_hashes_are_the_files_it_names
+        PASS [   0.035s] regolith-carry::vector_02 a_value_edit_moves_the_hash_and_a_notes_edit_does_not
+        PASS [   0.034s] regolith-carry::vector_02 the_vector_text_prints_back_byte_for_byte
+        PASS [   0.041s] regolith-carry::vector_02 hash_with_two_unsorted_computed_from_matches
+        PASS [   0.044s] regolith-carry::vector_02 hash_with_empty_computed_from_matches
+        PASS [   0.050s] regolith-carry::vector_02 canonical_body_matches_the_vector_bytes
+        PASS [   0.489s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.550s] regolith-carry::fuzz lock_round_trip_under_mutation
+        PASS [   1.264s] regolith-carry::fuzz carry_round_trip_under_mutation
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.496s] 63 tests run: 63 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p regolith-carry"
+size = 5779
+status = "measured"
+test_count = 63
+tests_digest = "cf7a67f7533cd1827df3e6ca03de0db29ccd2efb301f7e28bfab60e957663a3b"
+at = "2026-12-15T00:00:28Z"
+actor = "logandapp"
+rev = 1
