@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/8BBB3TS; scope: changelog.d/**, crates/quartzite/quartzite-front/src/types.rs, crates/quartzite/quartzite-front/src/items/mod.rs, crates/quartzite/quartzite-front/src/items/task.rs, crates/quartzite/quartzite-front/tests/items.rs, crates/quartzite/quartzite-front/tests/freeze.rs, crates/quartzite/quartzite-front/tests/handles.rs, crates/quartzite/quartzite-mid/src/**, crates/quartzite/quartzite-mid/tests/**, crates/quartzite/qz/tests/examples.rs, docs/spec/DECISIONS.md, docs/spec/quartzite/05_build_policy_and_semantics/**, docs/spec/quartzite/cards/**, conformance/quartzite/**; ttl 7200s"
+at = "2026-12-15T20:54:44Z"
+actor = "logandapp"
+rev = 1

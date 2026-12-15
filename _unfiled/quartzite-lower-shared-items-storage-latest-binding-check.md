@@ -2,12 +2,12 @@
 id = "01M9XKQ6K0MGAAA7GN98BBB3TS"
 title = "quartzite: lower shared items (storage, Latest binding check), step ESC-3"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:43:53Z"
-updated = "2026-12-15T19:44:38Z"
+updated = "2026-12-15T20:54:44Z"
 scope = ["changelog.d/**", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/tests/items.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "crates/quartzite/quartzite-mid/src/**", "crates/quartzite/quartzite-mid/tests/**", "crates/quartzite/qz/tests/examples.rs", "docs/spec/DECISIONS.md", "docs/spec/quartzite/05_build_policy_and_semantics/**", "docs/spec/quartzite/cards/**", "conformance/quartzite/**"]
 
 [[acceptance]]
