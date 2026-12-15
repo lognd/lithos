@@ -17,3 +17,8 @@ regolith-carry = { path = "../../regolith/regolith-carry" }
 regolith-hash = { path = "../../regolith/regolith-hash" }
 regolith-num = { path = "../../regolith/regolith-num" }
 regolith-units = { path = "../../regolith/regolith-units" }
+
+[dev-dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+serde_json = { workspace = true }
+toml = { workspace = true }

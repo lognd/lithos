@@ -83,11 +83,93 @@ fn member_of(family: &Facet, n: u32, identity: &str, at: &Pos) -> Result<Facet, 
     Ok(member)
 }
 
+/// The `refdes` declaration: a reference is `<prefix><number>` and names one component; a `parts`
+/// key is an exported component (cuprite 7.20, decision N14-C149). Exported are the placed parts,
+/// the testpoints and the parts of an `inst`, which is written `<inst>.<part>`.
+fn check_refdes(board: &Board, pins: &Pins) -> Result<(), Failure> {
+    let Some(r) = &board.refdes else {
+        return Ok(());
+    };
+    let mut given: BTreeMap<&str, &str> = BTreeMap::new();
+    for (path, reference, at) in &r.parts {
+        let base = path.split('[').next().unwrap_or(path);
+        let ported = board.ports.iter().any(|p| p.name == base);
+        let exported = (pins.parts.contains_key(base) && !ported)
+            || pins
+                .parts
+                .keys()
+                .any(|k| k.starts_with(&format!("{path}[")))
+            || board.testpoints.iter().any(|t| t == path)
+            || board.insts.iter().any(|i| {
+                path.strip_prefix(&i.name)
+                    .is_some_and(|s| s.starts_with('.'))
+            });
+        if !exported {
+            return Err(Failure::user("C53120", at, &[("path", path)]));
+        }
+        let digits = reference.trim_start_matches(|c: char| c.is_ascii_uppercase());
+        let prefix = reference.len() - digits.len();
+        if prefix == 0 || digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(Failure::user("C53120", at, &[("ref", reference)]));
+        }
+        if let Some(first) = given.insert(reference, path) {
+            let args = [
+                ("ref", reference.as_str()),
+                ("a", first),
+                ("b", path.as_str()),
+            ];
+            return Err(Failure::user("C53120", at, &args));
+        }
+    }
+    Ok(())
+}
+
+/// A slot of alternates: the members share the `package` string and the pin set (cuprite 7.12).
+fn any_of(
+    part: &Part,
+    board: &Board,
+    packages: &BTreeMap<&str, Vec<Facet>>,
+) -> Result<Resolved, Failure> {
+    let mut members = Vec::new();
+    for alt in &part.alternates {
+        let sub = Part {
+            facet: alt.clone(),
+            at: part.name_at.clone(),
+            ..Part::default()
+        };
+        members.push(resolve(&sub, board, packages)?);
+    }
+    let first = &members[0];
+    for m in &members[1..] {
+        let what = if m.facet.package != first.facet.package {
+            "package"
+        } else if m.facet.pins != first.facet.pins {
+            "pin set"
+        } else {
+            continue;
+        };
+        let args = [("id", part.name.as_str()), ("what", what)];
+        return Err(Failure::user("C51301", &part.name_at, &args));
+    }
+    let identity = members
+        .iter()
+        .map(|m| m.identity.as_str())
+        .collect::<Vec<_>>();
+    Ok(Resolved {
+        identity: format!("any_of({})", identity.join(", ")),
+        facet: Rc::clone(&first.facet),
+        generic: None,
+    })
+}
+
 fn resolve(
     part: &Part,
     board: &Board,
     packages: &BTreeMap<&str, Vec<Facet>>,
 ) -> Result<Resolved, Failure> {
+    if !part.alternates.is_empty() {
+        return any_of(part, board, packages);
+    }
     if part.facet[0] == "generic" {
         return generic(part);
     }
@@ -147,6 +229,15 @@ impl Pins {
     /// holds the pin.
     fn place(&mut self, m: &Member) -> Result<String, Failure> {
         let (part, name) = self.physical(m)?;
+        if part.is_empty() {
+            // A role of a connector-less port.
+            let pin = format!("{}.{}", m.part, m.pin);
+            if !self.placed.insert((m.part.clone(), m.pin.clone())) {
+                let what = format!("pin {pin} in two member lists");
+                return Err(Failure::not_built(what, &m.at));
+            }
+            return Ok(pin);
+        }
         let pin = format!("{part}.{name}");
         let facet = self.facet(&part, &m.at)?;
         if !facet.pins.contains(&name) {
@@ -157,6 +248,10 @@ impl Pins {
             // `af` row.
             let row = facet.af.get(&name).is_some_and(|r| r.contains(f));
             if !row && f != "gpio.out" && f != "gpio.in" {
+                let args = [("pin", pin.as_str()), ("function", f), ("part", &part)];
+                return Err(Failure::user("C52201", &m.at, &args));
+            }
+            if m.pull.is_some() && matches!(f.as_str(), "gpio.out" | "gpio.od" | "analog") {
                 let args = [("pin", pin.as_str()), ("function", f), ("part", &part)];
                 return Err(Failure::user("C52201", &m.at, &args));
             }
@@ -332,6 +427,17 @@ fn bind_ports(
             let what = format!("`{}` declared twice", p.name);
             return Err(Failure::not_built(what, &p.at));
         }
+        if p.on.is_empty() {
+            // A connector-less edge port: its roles are the proto's own (7.2); no part holds them.
+            if p.proto != "Power.dc.in" || !p.pins.is_empty() {
+                let what = format!("a `{}` port without `on`", p.proto);
+                return Err(Failure::not_built(what, &p.at));
+            }
+            let roles = ["vin", "gnd"].map(|r| (r.to_owned(), r.to_owned()));
+            pins.ports
+                .insert(p.name.clone(), (String::new(), roles.into()));
+            continue;
+        }
         let connector = match p.on.as_slice() {
             [name] if p.positions.is_none() && pins.parts.contains_key(name) => name.clone(),
             path => {
@@ -342,6 +448,7 @@ fn bind_ports(
                     positions: p.positions,
                     fields: Vec::new(),
                     at: p.at.clone(),
+                    ..Part::default()
                 };
                 let resolved = resolve(&part, board, facets)?;
                 pins.parts.insert(p.name.clone(), resolved);
@@ -773,12 +880,30 @@ pub fn compile_board(
         }
     }
     bind_ports(&board, &facets, &mut declared, &mut pins)?;
+    for mi in &board.module_insts {
+        let Some(m) = board.modules.iter().find(|m| m.name == mi.module) else {
+            return Err(unresolved(&mi.module, &mi.at));
+        };
+        if let Some(param) = m.params.iter().find(|p| !mi.args.contains(p)) {
+            let args = [
+                ("inst", mi.name.as_str()),
+                ("module", &mi.module),
+                ("param", param),
+            ];
+            return Err(Failure::user("C53108", &mi.at, &args));
+        }
+        if !declared.insert(mi.name.clone()) {
+            let what = format!("`{}` declared twice", mi.name);
+            return Err(Failure::not_built(what, &mi.at));
+        }
+    }
     for inst in &board.insts {
         if !declared.insert(inst.name.clone()) {
             let what = format!("`{}` declared twice", inst.name);
             return Err(Failure::not_built(what, &inst.at));
         }
     }
+    check_refdes(&board, &pins)?;
     let values = values(&board, &mut pins)?;
 
     let mut request = Section::new();

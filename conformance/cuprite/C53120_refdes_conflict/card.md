@@ -1,4 +1,7 @@
-C53120 refdes_conflict
-`refdes`: reference `<ref>` is given to `<a>` and `<b>`
+Status: current
 
-Status: current. Stub: code registered by ticket ~PK3D574 (r3 wave C registry merge, decision N14-C146); the full case is corpus work.
+Rule: Declared references (7.20, decision N14-C149): one reference names one component; a reference given to two parts is refused.
+
+Refused, `C53120 refdes_conflict`: `r1: "R1", r2: "R1"` (src/board.cup)
+
+Fix: `r1: "R1", r2: "R2"` (src/board.cup)
