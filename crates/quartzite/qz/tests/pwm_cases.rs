@@ -25,6 +25,13 @@ fn read(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+/// Removes a scratch directory left by an earlier run.
+fn clean(dir: &Path) {
+    if dir.exists() {
+        std::fs::remove_dir_all(dir).expect("the scratch directory is removed");
+    }
+}
+
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).expect("mkdir");
     for e in std::fs::read_dir(from).expect("a directory") {
@@ -41,7 +48,7 @@ fn copy_dir(from: &Path, to: &Path) {
 /// A scratch copy of the ESC workspace with the netlist of its board written.
 fn workspace(tag: &str) -> PathBuf {
     let ws = std::env::temp_dir().join(format!("qz_pwm_{}_{tag}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&ws);
+    clean(&ws);
     copy_dir(&repo_root().join("examples/bldc_esc"), &ws);
     let _ = std::fs::remove_dir_all(ws.join(".lithos"));
     // The prelude holds functions, which are not built.
@@ -144,7 +151,7 @@ fn the_pwm_take_cases_refuse_and_accept() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-    let _ = std::fs::remove_dir_all(&ws);
+    clean(&ws);
 }
 
 /// The takes of the shipped firmware's first six `let` lines on tim1 build into an image: the
@@ -185,5 +192,5 @@ fn the_shipped_takes_build_and_are_reported() {
             && all.contains("(17 ticks), compare resolution 1/4250, 0% and 100% held"),
         "{all}"
     );
-    let _ = std::fs::remove_dir_all(&ws);
+    clean(&ws);
 }

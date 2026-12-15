@@ -26,7 +26,7 @@ fn facts() -> FactDb {
         .expect("the g4 fixtures")
         .map(|e| {
             let n = e.expect("an entry").file_name();
-            format!("{G4}/{}", n.to_string_lossy())
+            std::path::Path::new(G4).join(n).display().to_string()
         })
         .map(|p| {
             let bytes = std::fs::read(repo(&p)).expect("a fact file");

@@ -17,8 +17,8 @@ const AFTER: &str = "other: { members: [{ pin: r1.p1 }], type: push_pull }, \
 const ROLES: &str =
     "{ br: { gate_hi[0]: [g_h], gate_lo[0]: [g_l], pwm_hi[0]: pwm_h, pwm_lo[0]: pwm_l } }";
 
-/// `carry` with the PWM nets and roles, sealed again.
-pub fn with_pwm(mut carry: Carry, text: &str) -> Carry {
+/// The `nets:` map of `text` with the timer nets around it, in key order.
+fn nets_with_pwm(text: &str) -> String {
     let nets = text
         .lines()
         .find_map(|l| l.strip_prefix("nets: "))
@@ -29,7 +29,12 @@ pub fn with_pwm(mut carry: Carry, text: &str) -> Carry {
         .and_then(|n| n.strip_suffix('}'))
         .expect("a map")
         .trim();
-    let nets = format!("{{ {BEFORE}, {led}, {AFTER} }}");
+    format!("{{ {BEFORE}, {led}, {AFTER} }}")
+}
+
+/// `carry` with the PWM nets and roles, sealed again.
+pub fn with_pwm(mut carry: Carry, text: &str) -> Carry {
+    let nets = nets_with_pwm(text);
     let mut values = carry.values().expect("values").clone();
     values.insert("nets", Value::parse(&nets).expect("the nets"));
     values.insert("roles", Value::parse(ROLES).expect("the roles"));

@@ -1,8 +1,6 @@
 //! The PWM takes of a program (quartzite 5.1a): what startup writes for each taken timer, and the
 //! report line of each (rule 1).
 
-use std::fmt::Write as _;
-
 use quartzite_front::{FactDb, FieldRef, Items, LetValue, PwmChannel, PwmPin, PwmTake, TimeCap};
 
 use crate::rt::{PwmChannelIn, PwmIn, PwmPinIn, internal};
@@ -99,7 +97,7 @@ pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
                     s.to_shortest_decimal().unwrap_or_else(|_| s.to_canonical())
                 });
                 let ticks = c.dead.map_or(0, |d| d.1);
-                let _ = write!(line, ", dead time {s} s ({ticks} ticks)");
+                line = format!("{line}, dead time {s} s ({ticks} ticks)");
             }
             // 100% is a compare value above the reload, which a reload at the counter's maximum
             // does not leave (rule 6).
@@ -110,17 +108,13 @@ pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
                 })
             });
             let full = top.is_none_or(|top| u64::from(t.arr) < top);
-            let _ = write!(
-                line,
-                ", compare resolution 1/{}, {}",
-                t.arr + u32::from(!t.center),
-                if full {
-                    "0% and 100% held"
-                } else {
-                    "100% not held"
-                }
-            );
-            line
+            let steps = t.arr + u32::from(!t.center);
+            let held = if full {
+                "0% and 100% held"
+            } else {
+                "100% not held"
+            };
+            format!("{line}, compare resolution 1/{steps}, {held}")
         })
         .collect()
 }
