@@ -23,6 +23,9 @@ pub struct Facet {
     pub af: BTreeMap<String, Vec<String>>,
     /// The keys of `power_states:`.
     pub power_states: Vec<String>,
+    /// `states:`: each state's values (`pos: [open, closed]`); `set_by`, `pin` and `levels` are
+    /// not states.
+    pub states: BTreeMap<String, Vec<String>>,
     /// The `pin_roles:` rows that name one pin.
     pub pin_roles: BTreeMap<String, String>,
     /// The `pin_roles:` rows that list one pin per channel.
@@ -111,6 +114,20 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 })?,
                 "debug" => f.debug = keys(c)?,
                 "power_states" => f.power_states = keys(c)?,
+                "states" => record(c, |c, state| {
+                    if c.peek() == "[" && state != "levels" {
+                        let mut values = Vec::new();
+                        c.expect("[")?;
+                        c.list("]", |c| {
+                            values.push(c.word()?.to_owned());
+                            Ok(())
+                        })?;
+                        f.states.insert(state.to_owned(), values);
+                    } else {
+                        c.skip_until(&[",", "}"]);
+                    }
+                    Ok(())
+                })?,
                 "af" => record(c, |c, pin| {
                     let mut list = Vec::new();
                     c.expect("[")?;

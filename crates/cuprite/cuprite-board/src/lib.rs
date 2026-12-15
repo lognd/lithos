@@ -4,9 +4,11 @@
 //! resolves the parts of one board against the facets of its packages and builds
 //! `BoardNetlist@1`. The electrical rules (ERC) are not run here. This crate opens no file.
 
+mod axis;
 mod chain;
 mod generic;
 mod netlist;
+mod one_shot;
 mod transfer;
 
 pub use netlist::{Compiled, compile_board};

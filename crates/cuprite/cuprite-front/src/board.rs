@@ -43,8 +43,38 @@ pub struct Board {
     pub modes: Vec<Mode>,
     /// `sense_chain` rows in source order.
     pub chains: Vec<Chain>,
+    /// The instance of each `require one_shot <inst>: ..` row (cuprite 7.3, CU-B7).
+    pub one_shot_rows: Vec<String>,
+    /// `axis` lines in source order (cuprite 7.4, decision N14-C108).
+    pub axes: Vec<Axis>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
+}
+
+/// `axis <name>: [<point>, ..] [on <connector>] [{ <entry>: [<value>, ..], .. }]`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Axis {
+    /// The axis name.
+    pub name: String,
+    /// The points, in order.
+    pub points: Vec<String>,
+    /// `on <connector>`.
+    pub on: Option<String>,
+    /// The gang entries in written order.
+    pub gangs: Vec<Gang>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// One gang entry of an axis: `<part>.<state>` or `<net>.level`, one value per point.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Gang {
+    /// The entry as written.
+    pub entry: String,
+    /// The values, in point order.
+    pub values: Vec<String>,
+    /// Where the entry is.
+    pub at: Pos,
 }
 
 /// `part <name>: <facet>;` or `part <name>[<count>]: <facet>;`.
@@ -272,12 +302,13 @@ pub struct PortField {
     pub at: Pos,
 }
 
-/// `inst <name> = std.<pattern>(..) [source ".."];`.
+/// `inst <name> = std.<pattern>(..) [source ".."];`; `pattern` is `chopper`, `half_bridges` or
+/// `one_shot`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Inst {
     /// Instance name.
     pub name: String,
-    /// `chopper` or `half_bridges`.
+    /// The pattern name.
     pub pattern: String,
     /// The arguments: each is the words it lists (one word unless written `[..]`).
     pub args: Vec<(String, Vec<String>)>,
@@ -957,7 +988,7 @@ fn inst(c: &mut Cursor<'_>, at: Pos, b: &mut Board) -> Result<(), Failure> {
         b.module_insts.push(mi);
         return Ok(());
     }
-    let ["std", pattern @ ("chopper" | "half_bridges")] = target.as_slice() else {
+    let ["std", pattern @ ("chopper" | "half_bridges" | "one_shot")] = target.as_slice() else {
         let what = format!("an instance of `{}`", target.join("."));
         return Err(Failure::not_built(what, &target_at));
     };
@@ -1062,6 +1093,46 @@ fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
     Ok(r)
 }
 
+/// `axis <name>: [..] [on <connector>] [{ .. }]`, after the word `axis`.
+fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect(":")?;
+    let mut points = Vec::new();
+    c.expect("[")?;
+    c.list("]", |c| {
+        points.push(c.word()?.to_owned());
+        Ok(())
+    })?;
+    let on = if c.eat("on") {
+        Some(c.word()?.to_owned())
+    } else {
+        None
+    };
+    let mut gangs = Vec::new();
+    if c.eat("{") {
+        c.list("}", |c| {
+            let at = c.pos();
+            let entry = c.path()?.join(".");
+            c.expect(":")?;
+            let mut values = Vec::new();
+            c.expect("[")?;
+            c.list("]", |c| {
+                values.push(c.word()?.to_owned());
+                Ok(())
+            })?;
+            gangs.push(Gang { entry, values, at });
+            Ok(())
+        })?;
+    }
+    Ok(Axis {
+        name,
+        points,
+        on,
+        gangs,
+        at,
+    })
+}
+
 /// One board entry. `seen` holds the declarations a board must write.
 fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Result<(), Failure> {
     let at = c.pos();
@@ -1100,6 +1171,10 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             let r = rail(c, at, &mut b.skipped)?;
             b.rails.push(r);
         }
+        "axis" => {
+            let a = axis(c, at)?;
+            b.axes.push(a);
+        }
         "ref" => b.refs.push(reference(c, at)?),
         "bond" => b.bonds.push(bond(c, at)?),
         "unused" => b.unused.push(unused(c, at)?),
@@ -1118,6 +1193,9 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         w @ ("require" | "carry" | "mech" | "plant" | "correlated" | "parasitic") => {
             b.skipped.push(w.to_owned());
+            if w == "require" && c.eat("one_shot") {
+                b.one_shot_rows.push(c.word()?.to_owned());
+            }
             skip_row(c)?;
         }
         other => return Err(Failure::not_built(format!("`{other}`"), &at)),
