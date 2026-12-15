@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T21:59:20Z"
+digest = "cf8b67e64c687060389822bffa67475b75b1ed81dcebf31f6c1557a5b792c54a"
+exit_code = 0
+head = "cc6f9d0fe73a1ecac0dc4997649894e43571a154"
+inline = '''
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.34s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 074e8aae-f03f-4f6a-9894-314cce606c07 with nextest profile: default
+    Starting 1 test across 9 binaries (90 tests skipped)
+        PASS [   0.207s] quartzite-mid::graph a_typed_fn_is_one_unit_of_the_image
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.207s] 1 test run: 1 passed, 90 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(a_typed_fn_is_one_unit_of_the_image)"
+size = 625
+status = "measured"
+test_count = 1
+tests_digest = "68908b273987105c46104b77312519ca1bf290ed1b6f4f03a5030cb7c9c44b07"
+at = "2026-12-15T21:59:20Z"
+actor = "logandapp"
+rev = 1
