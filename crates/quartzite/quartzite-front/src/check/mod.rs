@@ -1,7 +1,7 @@
 //! Stages 1 and 2: parse, lower, resolve and type one program (package WP-F2).
 //!
-//! Order: the source is parsed and lowered (stage 1; an error finding stops the program), its
-//! `use` line is checked against the board binding, its items are read (a form outside the
+//! Order: every source is parsed and lowered (stage 1; an error finding stops the program), the
+//! `use` lines are checked against the board binding, the items are read into one scope (N14-L443) (a form outside the
 //! subset is `FrontDefect::UnsupportedAt`, located, N14-L417; a name that does not resolve is `R20201
 //! name_unresolved`), and the lowered file is typed by `regolith-tir` (IC-TIR).
 //! The board carry reaches `resolve_and_type` through [`Board::fact_base`] (N14-L414).
@@ -50,27 +50,55 @@ pub fn check_program_under(
     facts: &FactDb,
     ceilings: Option<&Ceilings>,
 ) -> Result<Checked, FrontFailure> {
-    let unsupported = |s: String| FrontFailure::Defect(FrontDefect::Unsupported(s));
-    let [source] = sources else {
-        return Err(unsupported(format!(
-            "a program of {} source files",
-            sources.len()
+    if sources.is_empty() {
+        return Err(FrontFailure::Defect(FrontDefect::Unsupported(
+            "a program of 0 source files".to_owned(),
         )));
+    }
+    let (mut files, mut errors) = (Vec::new(), Vec::new());
+    for source in sources {
+        let read = match std::str::from_utf8(source.bytes) {
+            Ok(src) => stage1(source.path, src).map(|(cst, ast)| (source.path, src, cst, ast)),
+            Err(e) => Err(not_utf8(source, e.valid_up_to())),
+        };
+        match read {
+            Ok(f) => files.push(f),
+            Err(FrontFailure::User(mut ds)) => errors.append(&mut ds),
+            Err(d) => return Err(d),
+        }
+    }
+    if !errors.is_empty() {
+        return Err(FrontFailure::User(errors));
+    }
+    let mut bound = None;
+    for (path, src, _, ast) in &files {
+        if let Some(alias) = use_alias(ast, board, path, src)? {
+            bound.get_or_insert((alias, ast));
+        }
+    }
+    let (path, src, ..) = &files[0];
+    let Some((alias, used)) = bound else {
+        return Err(use_refusal(
+            path,
+            src,
+            regolith_syntax::Span::new(0, 0),
+            "a program of 0 `use` lines; this toolchain reads one, \
+             `use cuprite:<board>@<rev>.board_netlist as <alias>;`"
+                .to_owned(),
+        ));
     };
-    let src = match std::str::from_utf8(source.bytes) {
-        Ok(src) => src,
-        Err(e) => return Err(not_utf8(source, e.valid_up_to())),
-    };
-    let (cst, ast) = stage1(source.path, src)?;
-    let mut rd = Rd::new(source.path, src, board, facts);
-    rd.alias = Some(use_alias(&ast, board, source.path, src)?);
+    let mut rd = Rd::new(path, src, board, facts);
+    rd.alias = Some(alias);
     rd.ceilings = ceilings.copied();
     let mut reading = Reading::new();
-    reading
-        .read_file(&mut rd, &cst)
-        .map_err(FrontFailure::Defect)?;
+    for (path, src, cst, _) in &files {
+        rd.enter(path, src);
+        reading
+            .read_file(&mut rd, cst)
+            .map_err(FrontFailure::Defect)?;
+    }
     let items = reading.finish(&mut rd)?;
-    let tir = typed(&ast, board)?;
+    let tir = typed(used, board)?;
     Ok(Checked {
         program: program.clone(),
         tir,
@@ -125,69 +153,77 @@ fn stage1(path: &str, src: &str) -> Result<(Node, Ast), FrontFailure> {
     Ok((p.cst, ast))
 }
 
-/// The alias of the program's one `use` line, `use cuprite:<board>@<rev>.board_netlist as <a>;`,
-/// which must be the alias the board was bound to.
-fn use_alias(ast: &Ast, board: &Board, path: &str, src: &str) -> Result<String, FrontFailure> {
+/// A located refusal of a `use` line.
+fn use_refusal(path: &str, src: &str, s: regolith_syntax::Span, what: String) -> FrontFailure {
     let index = LineIndex::new(src);
-    let at = |s: regolith_syntax::Span, form: &str, what: String| {
-        let a = index.line_col(s.start);
-        let b = index.line_col(s.end);
-        FrontFailure::Defect(FrontDefect::UnsupportedAt(Refusal {
-            form: form.to_owned(),
-            span: regolith_diag::Span {
-                file: path.to_owned(),
-                line: a.line,
-                col: a.col,
-                end_line: b.line,
-                end_col: b.col,
-            },
-            what,
-        }))
-    };
+    let (a, b) = (index.line_col(s.start), index.line_col(s.end));
+    FrontFailure::Defect(FrontDefect::UnsupportedAt(Refusal {
+        form: "use".to_owned(),
+        span: regolith_diag::Span {
+            file: path.to_owned(),
+            line: a.line,
+            col: a.col,
+            end_line: b.line,
+            end_col: b.col,
+        },
+        what,
+    }))
+}
+
+/// The alias of the `use` line of one file, if it writes one:
+/// `use cuprite:<board>@<rev>.board_netlist as <a>;`, the alias the board was bound to.
+fn use_alias(
+    ast: &Ast,
+    board: &Board,
+    path: &str,
+    src: &str,
+) -> Result<Option<String>, FrontFailure> {
+    let at = |s, what| Err(use_refusal(path, src, s, what));
     let uses: Vec<_> = ast
         .entries
         .iter()
         .filter_map(|e| e.use_header.as_ref())
         .collect();
-    let [u] = uses.as_slice() else {
-        let s = uses
-            .get(1)
-            .map_or(regolith_syntax::Span::new(0, 0), |u| u.span);
-        return Err(at(
-            s,
-            "use",
-            format!(
-                "a program of {} `use` lines; this toolchain reads one, \
-                 `use cuprite:<board>@<rev>.board_netlist as <alias>;`",
-                uses.len()
-            ),
-        ));
+    let u = match uses.as_slice() {
+        [] => return Ok(None),
+        [u] => u,
+        [_, second, ..] => {
+            return at(
+                second.span,
+                format!(
+                    "a program of {} `use` lines; this toolchain reads one, \
+                     `use cuprite:<board>@<rev>.board_netlist as <alias>;`",
+                    uses.len()
+                ),
+            );
+        }
     };
     if u.product != "cuprite" || u.path != ["board_netlist"] {
-        return Err(at(
+        return at(
             u.span,
-            "use",
             format!(
                 "`use {}:{}`; this toolchain reads `use cuprite:<board>@<rev>.board_netlist as \
                  <alias>;`",
                 u.product, u.subject
             ),
-        ));
+        );
     }
     let Some(alias) = &u.alias else {
-        return Err(at(
+        return at(
             u.span,
-            "use",
             "a `use` line without `as <alias>`; write `.. as board;`".to_owned(),
-        ));
+        );
     };
     if alias != board.alias().as_str() {
-        return Err(FrontFailure::Defect(FrontDefect::Internal(format!(
-            "the board is bound as `{}`, the use line names `{alias}`",
-            board.alias()
-        ))));
+        return at(
+            u.span,
+            format!(
+                "`as {alias}` where another file binds the board as `{}`; write one alias",
+                board.alias()
+            ),
+        );
     }
-    Ok(alias.clone())
+    Ok(Some(alias.clone()))
 }
 
 /// `resolve_and_type` of IC-TIR over the lowered file, against the board's fact base.

@@ -20,7 +20,7 @@ check: 0 error, 0 report; exit 0
 (the `boot mcu` line of the board) and its facts, and stops with exit 3:
 
 ```
-qz: not built: `a program of 2 source files outside the member's `tests/` (`firmware/esc.qz`, `firmware/prelude.qz`); this toolchain builds one` is not built by this toolchain
+qz: firmware/esc.qz:12:12: not built: `board.tim1.take(..)`: a peripheral take is not built (quartzite 5.1a)
 ```
 
 ```

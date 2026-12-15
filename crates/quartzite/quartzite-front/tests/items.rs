@@ -309,3 +309,107 @@ fn two_readings_of_blinky_are_equal() {
     let b = check(BLINKY, &read(BLINKY)).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(a, b);
 }
+
+// Slice 3 W1: `const`, `layout`, `shared` and `plant` are read, then refused as not built after
+// every other finding (decision N14-L444).
+fn blinky_with(extra: &str) -> Result<Items, FrontFailure> {
+    let mut src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    src.push_str(extra);
+    check("blinky.qz", src.as_bytes())
+}
+
+fn refused(got: Result<Items, FrontFailure>, what: &str) -> quartzite_front::Refusal {
+    match got {
+        Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) => r,
+        other => panic!("{what}: want a located refusal, got {other:?}"),
+    }
+}
+
+#[test]
+fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
+    for (form, item) in [
+        ("const", "const pole_pairs: int<1..=32> = 7;"),
+        ("const", "const v: V<fixed<i16, 10>> = 24V;"),
+        (
+            "const",
+            "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], \
+             ki: 1200[V/(A*s)], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);",
+        ),
+        ("const", "const f: Hz = 20kHz +/- 0.5%;"),
+        ("const", "const d: ns = 95ns..=105ns;"),
+        (
+            "const",
+            "const x = tim1.ch(1).pwm(max: 88%, margin: 20dB, i: 0A);",
+        ),
+        ("const", "const y = (1 + 2) * 3 - 4 / 5 >= 6;"),
+        (
+            "layout",
+            "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }",
+        ),
+        ("shared", "shared refs: DqRef = DqRef(id: 0A, iq: 0A);"),
+        ("plant", "plant drive = cuprite:esc_a.drive_a#fit=0;"),
+    ] {
+        let r = refused(blinky_with(&format!("{item}\n")), item);
+        assert_eq!(r.form, form, "{item}: {r}");
+        assert!(r.what.contains("not built"), "{item}: {r}");
+    }
+}
+
+#[test]
+fn a_read_item_of_a_wrong_shape_or_unit_is_reported_at_its_own_place() {
+    let r = refused(blinky_with("const a = 1 + ;\n"), "dangling operator");
+    assert!(!r.what.contains("not built"), "{r}");
+    let r = refused(blinky_with("layout L = 3;\n"), "layout without a block");
+    assert!(!r.what.contains("not built"), "{r}");
+    let Err(FrontFailure::User(ds)) = blinky_with("const a = 3furlong;\n") else {
+        panic!("an unknown unit");
+    };
+    assert_eq!(ds[0].code().to_string(), "R25313");
+}
+
+#[test]
+fn a_read_item_yields_to_every_other_finding_and_a_name_is_declared_once() {
+    let r = refused(
+        blinky_with("const a = 1;\nlet t = board.tim6.take(at: 1kHz);\n"),
+        "a take after a const",
+    );
+    assert_eq!(r.form, "take", "{r}");
+    let r = refused(blinky_with("const a = 1;\nconst a = 2;\n"), "twice");
+    assert!(r.what.contains("declared twice"), "{r}");
+}
+
+// Q07104: an MCU pin the board lists `nc` with no board line and no policy entry (16.2).
+#[test]
+fn an_unconnected_mcu_pin_needs_the_unused_pin_policy() {
+    let (facts, _) = world();
+    let text = String::from_utf8(read(CARRY))
+        .expect("utf-8")
+        .replacen("unused: { u2: analog }", "unused: {}", 1)
+        .replacen("\nnets: ", "\nnc: [u2.pa3]\nnets: ", 1);
+    let mut carry = parse(text.as_bytes(), KindRegistry::builtin(), &[PROFILE_V1])
+        .unwrap_or_else(|e| panic!("carry: {e:?}"));
+    carry.seal();
+    let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("bound");
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let run = |src: &str| {
+        let sources = [File {
+            path: "blinky.qz",
+            bytes: src.as_bytes(),
+        }];
+        check_program(&Symbol::new("blinky"), &sources, &board, &facts).map(|c| c.items)
+    };
+    let Err(FrontFailure::User(ds)) = run(&src) else {
+        panic!("no policy");
+    };
+    assert_eq!(ds[0].code().to_string(), "Q07104");
+    let with = |mode: &str| {
+        src.replacen(
+            "task.budget: explicit,",
+            &format!("task.budget: explicit, pins.unused: {mode},"),
+            1,
+        )
+    };
+    run(&with("analog")).expect("analog is the reset mode");
+    let r = refused(run(&with("pull_down")), "pull_down");
+    assert_eq!(r.form, "pins.unused", "{r}");
+}

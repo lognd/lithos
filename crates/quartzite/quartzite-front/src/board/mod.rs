@@ -36,6 +36,7 @@ pub struct Board {
     /// Nets on a pin the part facts do not state, with the refusal.
     refused: Vec<(Symbol, Vec<Diagnostic>)>,
     unused: Option<UnusedMode>,
+    unconnected: Vec<Symbol>,
     has_identity: bool,
     sysclk: Vec<(Symbol, Exact)>,
     fact_base: FactBase,
@@ -218,6 +219,23 @@ fn bind_net(
     }))
 }
 
+/// The pins of `mcu` that the board lists `nc`.
+fn own_nc(v: &BTreeMap<String, Value>, mcu: &str) -> Result<Vec<Symbol>, FrontFailure> {
+    let pins = match v.get("nc") {
+        None => return Ok(Vec::new()),
+        Some(Value::List(pins)) => pins,
+        Some(_) => return Err(unsupported("an `nc` that is no list".to_owned())),
+    };
+    let mut own = Vec::new();
+    for p in pins {
+        let pin = word(p, "nc")?;
+        if pin.split_once('.').is_some_and(|(part, _)| part == mcu) {
+            own.push(Symbol::new(pin));
+        }
+    }
+    Ok(own)
+}
+
 /// Bind an accepted carry: find the program's MCU and join each of its pins with the part facts.
 ///
 /// # Errors
@@ -285,6 +303,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
             Some(o) => return Err(unsupported(format!("unused mode {o}"))),
         },
     };
+    let unconnected = own_nc(&v, mcu)?;
     // `none`, or a source written as a map (`{ strap: .. }`, decision N14-L441).
     let has_identity = match v.get("identity") {
         None => false,
@@ -314,6 +333,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         unbuilt,
         refused,
         unused,
+        unconnected,
         has_identity,
         sysclk,
         fact_base,
@@ -369,6 +389,11 @@ impl Board {
             .find(|(n, _)| n == net)
             .map(|(_, d)| d.as_slice())
     }
+    /// The MCU pins the board lists `nc`.
+    pub(crate) fn unconnected(&self) -> &[Symbol] {
+        &self.unconnected
+    }
+
     /// The board's `unused <mcu>: <mode>;` line.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
     // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level

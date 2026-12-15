@@ -3,7 +3,7 @@
 //! Package WP-Q (ticket ~MSXBHS6). `build_program` orders `compile_facts`, the acceptance of the one
 //! board carry, `bind_board`, `check_program`, `context_graph`, `lower`, `startup_unit`,
 //! `region_table` and `build_units`; it opens no file. A construct outside the slice subset (more
-//! than one carry, more than one source, a `use` line without `as`) is a tool defect naming it,
+//! than one carry, no program source, a `use` line without `as`) is a tool defect naming it,
 //! located where it is in a source (N14-L417), never a silent accept (slice 2 plan section 4,
 //! rule 1).
 
@@ -316,46 +316,44 @@ fn empty_program(path: &str) -> ProgramFailure {
     ])
 }
 
-/// The alias of the program's one `use` line, which the board is bound to. Stage 1 errors are
-/// left to `check_program`, which reports them; a source this reading cannot take is a defect.
-fn use_alias(src: &File<'_>) -> Result<Symbol, ProgramFailure> {
+/// The alias of the program's `use` line, which the board is bound to: the first file that
+/// writes one (N14-L443; `check_program` checks the others). Stage 1 errors are left to it; a
+/// source this reading cannot take is a defect.
+fn use_alias(sources: &[File<'_>]) -> Result<Symbol, ProgramFailure> {
     use regolith_syntax::{KeywordTable, Product, lower, parse};
-    let text = std::str::from_utf8(src.bytes)
-        .map_err(|_| front_unsupported(format!("{}: source that is not UTF-8", src.path)))?;
-    let q = Some(Product::Quartzite);
-    let p = parse(text, q);
-    let (ast, _) = lower(text, &p.cst, q, KeywordTable::builtin());
-    let uses: Vec<&regolith_syntax::UseHeader> = ast
-        .entries
-        .iter()
-        .filter_map(|e| e.use_header.as_ref())
-        .collect();
-    if let [u] = uses.as_slice() {
-        return match &u.alias {
-            Some(a) => Ok(Symbol::new(a.as_str())),
-            None => Err(front_at(
-                src.path,
-                text,
-                u.span,
-                "a `use` line without `as <alias>`; write `.. as board;`",
-            )),
-        };
+    let (mut empty, mut first) = (true, None);
+    for src in sources {
+        let text = std::str::from_utf8(src.bytes)
+            .map_err(|_| front_unsupported(format!("{}: source that is not UTF-8", src.path)))?;
+        let q = Some(Product::Quartzite);
+        let p = parse(text, q);
+        let (ast, _) = lower(text, &p.cst, q, KeywordTable::builtin());
+        empty &= ast.entries.is_empty();
+        first.get_or_insert((src.path, text));
+        if let Some(u) = ast.entries.iter().find_map(|e| e.use_header.as_ref()) {
+            return match &u.alias {
+                Some(a) => Ok(Symbol::new(a.as_str())),
+                None => Err(front_at(
+                    src.path,
+                    text,
+                    u.span,
+                    "a `use` line without `as <alias>`; write `.. as board;`",
+                )),
+            };
+        }
     }
-    if ast.entries.is_empty() {
-        return Err(empty_program(src.path));
+    let Some((path, text)) = first else {
+        return Err(front_unsupported("a program of 0 source files"));
+    };
+    if empty {
+        return Err(empty_program(path));
     }
-    let at = uses
-        .get(1)
-        .map_or(regolith_syntax::Span::new(0, 0), |u| u.span);
     Err(front_at(
-        src.path,
+        path,
         text,
-        at,
-        &format!(
-            "a program of {} `use` lines; this toolchain reads one, \
-             `use cuprite:<board>@<rev>.board_netlist as <alias>;`",
-            uses.len()
-        ),
+        regolith_syntax::Span::new(0, 0),
+        "a program of 0 `use` lines; this toolchain reads one, \
+         `use cuprite:<board>@<rev>.board_netlist as <alias>;`",
     ))
 }
 
@@ -627,16 +625,11 @@ fn front_half<'a>(
     let carry = regolith_carry::parse(carry_file.bytes, KindRegistry::builtin(), &[PROFILE_V1])
         .map_err(|e| ProgramFailure::User(vec![e.to_diag()]))?;
     hand_edited(carry_file, &carry)?;
-    let [source] = program.as_slice() else {
-        let names: Vec<String> = program.iter().map(|f| format!("`{}`", f.path)).collect();
-        return Err(front_unsupported(format!(
-            "a program of {} source files outside the member's `tests/` ({}); this toolchain builds one",
-            program.len(),
-            names.join(", ")
-        )));
-    };
-    lexical_errors(source)?;
-    let alias = use_alias(source)?;
+    // The member's files are one program with one scope (decision N14-L443).
+    for source in &program {
+        lexical_errors(source)?;
+    }
+    let alias = use_alias(&program)?;
     let board = bind_board(&alias, &carry, &facts)?;
     let checked = check_program_under(input.program, &program, &board, &facts, ceilings)?;
     for t in &tests {

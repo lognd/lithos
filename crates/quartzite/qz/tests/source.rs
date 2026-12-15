@@ -502,6 +502,38 @@ fn a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic() {
 /// emulator the reset run and every entry run of `case.toml` (two rounds of 500 tick entries and
 /// one dispatch entry) give equal traces (LI5, LI9); two builds are byte equal. Unit order, ledger
 /// line and unchecked list are those of 29.5.5 and G.0c.
+/// The files of one member share one scope (decision N14-L443): Blinky cut before its first
+/// `task` builds the image of the one file, in either path order.
+#[test]
+fn a_two_file_blinky_builds_the_same_image() {
+    let c = case("blinky");
+    let one = build(&c);
+    let text = source_text(&c);
+    let at = text.find("\ntask ").expect("a task") + 1;
+    let (head, tail) = text.split_at(at);
+    let path = c.sources[0].0.clone();
+    for other in ["a_tasks.qz", "z_tasks.qz"] {
+        let mut split = vec![
+            (path.clone(), head.as_bytes().to_vec()),
+            (other.to_owned(), tail.as_bytes().to_vec()),
+        ];
+        split.sort();
+        let (s, k, f) = (refs(&split), refs(&c.carries), refs(&c.facts));
+        let two = build_program(
+            &ProgramInput {
+                program: &c.program,
+                sources: &s,
+                carries: &k,
+                facts: &f,
+            },
+            &native_thumb(),
+            table(),
+        )
+        .unwrap_or_else(|e| panic!("{other}: {e}"));
+        assert_eq!(two.linked.image.elf, one.linked.image.elf, "{other}");
+    }
+}
+
 #[test]
 fn blinky_builds_to_a_verified_image() {
     let c = case("blinky");

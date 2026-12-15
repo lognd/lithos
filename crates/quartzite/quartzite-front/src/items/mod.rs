@@ -2,7 +2,9 @@
 //! here: `check_program` is the one entry.
 //!
 //! The subset is slice 2 plan 3.1: `use`, `policy`, `runtime`, `let`, `task`, `run`,
-//! `supervise`. Every other item head, clause, expression or type is
+//! `supervise`. The files of a program share one scope (decision N14-L443). `const`, `layout`,
+//! `shared` and `plant` are read for their shape and refused as not built once nothing else is
+//! reported (N14-L444). Every other item head, clause, expression or type is
 //! `FrontDefect::UnsupportedAt`: its form, file, line, column and a plain-words sentence (rule 1 of
 //! plan section 4; decision N14-L417). A form outside the subset that starts a line where an item
 //! or statement could start is read as a missing `;` before it, `R10201 syntax_unexpected` at the
@@ -61,6 +63,52 @@ pub(crate) enum Kind {
     Time,
     /// A frequency, in Hz.
     Freq,
+    /// A voltage, in V.
+    Volt,
+    /// A current, in A.
+    Amp,
+    /// A ratio written in dB or %.
+    Ratio,
+}
+
+/// The unit suffix of a quantity literal.
+fn unit_of(text: &str) -> &str {
+    let b = text.as_bytes();
+    let mut i = 0;
+    while let Some(&c) = b.get(i) {
+        let exponent = matches!(c, b'e' | b'E')
+            && b.get(i + 1)
+                .is_some_and(|n| n.is_ascii_digit() || matches!(n, b'+' | b'-'));
+        if c.is_ascii_digit() || matches!(c, b'.' | b'_') {
+            i += 1;
+        } else if exponent {
+            i += 2;
+        } else {
+            break;
+        }
+    }
+    &text[i..]
+}
+
+/// The kind of a unit this toolchain reads and its scale to the base unit, `mul / den`.
+fn scale_of(unit: &str) -> Option<(Kind, i64, i64)> {
+    Some(match unit {
+        "s" => (Kind::Time, 1, 1),
+        "ms" => (Kind::Time, 1_000, 1),
+        "us" => (Kind::Time, 1_000_000, 1),
+        "ns" => (Kind::Time, 1_000_000_000, 1),
+        "Hz" => (Kind::Freq, 1, 1),
+        "kHz" => (Kind::Freq, 1, 1_000),
+        "MHz" => (Kind::Freq, 1, 1_000_000),
+        "GHz" => (Kind::Freq, 1, 1_000_000_000),
+        "V" => (Kind::Volt, 1, 1),
+        "mV" => (Kind::Volt, 1_000, 1),
+        "A" => (Kind::Amp, 1, 1),
+        "mA" => (Kind::Amp, 1_000, 1),
+        "dB" => (Kind::Ratio, 1, 1),
+        "%" => (Kind::Ratio, 100, 1),
+        _ => return None,
+    })
 }
 
 /// The state of one source file's reading.
@@ -95,6 +143,13 @@ impl<'a> Rd<'a> {
             diags: Vec::new(),
             ceilings: None,
         }
+    }
+
+    /// Read `src` from here on: spans are of that file, the findings accumulate.
+    pub(crate) fn enter(&mut self, path: &'a str, src: &'a str) {
+        self.path = path;
+        self.src = src;
+        self.index = LineIndex::new(src);
     }
 
     /// The `regolith-diag` span of `s`.
@@ -188,6 +243,13 @@ impl<'a> Rd<'a> {
     /// The refusal of a value outside the subset where `expected` is read (plain words).
     pub(crate) fn unsupported_val_as(&self, v: &Val, expected: &str) -> Unsup {
         let text = v.span.text(self.src);
+        if let V::Binary(op, at, ..) = &v.v {
+            return Unsup::new(
+                op.clone(),
+                *at,
+                format!("`{op}` in `{text}`; this toolchain reads {expected} here"),
+            );
+        }
         let head: String = text
             .chars()
             .take_while(|c| c.is_alphanumeric() || *c == '_')
@@ -257,6 +319,39 @@ impl<'a> Rd<'a> {
         true
     }
 
+    /// Every quantity literal of `v` has a unit this toolchain reads, else `R25313`. A unit
+    /// expression in brackets (`0.8[V/A]`) is taken as written.
+    pub(crate) fn units(&mut self, v: &Val) -> R<()> {
+        match &v.v {
+            V::Qty(t) => {
+                let unit = unit_of(t);
+                if unit.starts_with('[') || scale_of(unit).is_some() {
+                    Ok(())
+                } else {
+                    Err(self.user("R25313", v.span, &[("unit", unit.to_owned())]))
+                }
+            }
+            V::Call(_, args) => args.iter().try_for_each(|a| self.units(&a.val)),
+            V::Method(base, _, args) => {
+                self.units(base)?;
+                args.iter().flatten().try_for_each(|a| self.units(&a.val))
+            }
+            V::List(items) => items.iter().try_for_each(|i| self.units(i)),
+            V::Not(inner) | V::Neg(inner) | V::Suffixed(_, inner) => self.units(inner),
+            V::Binary(_, _, l, r) => {
+                self.units(l)?;
+                self.units(r)
+            }
+            V::Word(_)
+            | V::Dot(_)
+            | V::Path(_)
+            | V::Index(..)
+            | V::Spread(_)
+            | V::Int(_)
+            | V::Str(_) => Ok(()),
+        }
+    }
+
     /// A quantity of `kind` in its base unit: seconds or Hz.
     pub(crate) fn qty(&mut self, v: &Val, kind: Kind) -> R<Exact> {
         let text = match &v.v {
@@ -279,20 +374,10 @@ impl<'a> Rd<'a> {
             }
             _ => return Err(self.unsupported_val(v).into()),
         };
-        let cut = text
-            .find(|c: char| c.is_ascii_alphabetic())
-            .unwrap_or(text.len());
-        let (num, unit) = text.split_at(cut);
-        let (k, den, mul): (Kind, i64, i64) = match unit {
-            "s" => (Kind::Time, 1, 1),
-            "ms" => (Kind::Time, 1_000, 1),
-            "us" => (Kind::Time, 1_000_000, 1),
-            "ns" => (Kind::Time, 1_000_000_000, 1),
-            "Hz" => (Kind::Freq, 1, 1),
-            "kHz" => (Kind::Freq, 1, 1_000),
-            "MHz" => (Kind::Freq, 1, 1_000_000),
-            "GHz" => (Kind::Freq, 1, 1_000_000_000),
-            _ => return Err(self.user("R25313", v.span, &[("unit", unit.to_owned())])),
+        let unit = unit_of(&text);
+        let num = &text[..text.len() - unit.len()];
+        let Some((k, den, mul)) = scale_of(unit) else {
+            return Err(self.user("R25313", v.span, &[("unit", unit.to_owned())]));
         };
         if k != kind {
             return Err(self.user("R25301", v.span, &[("expr", text.clone())]));
@@ -307,24 +392,29 @@ impl<'a> Rd<'a> {
 }
 
 /// The items of one program, read from its sources in order.
-pub(crate) struct Reading {
+pub(crate) struct Reading<'a> {
     policy: Option<Policy>,
     runtime: Option<crate::types::Runtime>,
     lets: Vec<Let>,
     tasks: Vec<crate::types::Task>,
     /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
     failed_tasks: Vec<String>,
-    runs: Vec<task::RawRun>,
-    root: Option<task::RawRoot>,
+    /// Each with the path and text of its file.
+    runs: Vec<((&'a str, &'a str), task::RawRun)>,
+    root: Option<((&'a str, &'a str), task::RawRoot)>,
+    /// The names declared at the top level, over every file.
+    names: Vec<String>,
+    /// The first item that is read and not built.
+    deferred: Option<Refusal>,
     first_span: Option<regolith_diag::Span>,
     /// The `policy` item has a user finding: the checks that read the policy are not run, so its
     /// finding is the one reported.
     policy_failed: bool,
 }
 
-impl Reading {
+impl<'a> Reading<'a> {
     /// No items yet.
-    pub(crate) fn new() -> Reading {
+    pub(crate) fn new() -> Reading<'a> {
         Reading {
             policy: None,
             runtime: None,
@@ -333,6 +423,8 @@ impl Reading {
             failed_tasks: Vec::new(),
             runs: Vec::new(),
             root: None,
+            names: Vec::new(),
+            deferred: None,
             first_span: None,
             policy_failed: false,
         }
@@ -342,7 +434,7 @@ impl Reading {
     ///
     /// # Errors
     /// A form outside the subset; user findings go to `rd.diags`.
-    pub(crate) fn read_file(&mut self, rd: &mut Rd<'_>, cst: &Node) -> Result<(), FrontDefect> {
+    pub(crate) fn read_file(&mut self, rd: &mut Rd<'a>, cst: &Node) -> Result<(), FrontDefect> {
         if self.first_span.is_none() {
             self.first_span = Some(rd.span(Span::new(0, 0)));
         }
@@ -393,12 +485,56 @@ impl Reading {
         Ok(())
     }
 
-    fn item(&mut self, rd: &mut Rd<'_>, n: &Node) -> R<()> {
+    /// One name of the program's scope; a second declaration is refused.
+    fn declare(&mut self, rd: &Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
+        const DECLARING: [&str; 6] = ["let", "task", "const", "layout", "shared", "plant"];
+        if !DECLARING.contains(&head) {
+            return Ok(());
+        }
+        let Some((name, at)) = ts.get(1).and_then(|t| Some((word(t, rd.src)?, t.span()))) else {
+            return Ok(()); // the item's reader refuses its shape
+        };
+        if self.names.iter().any(|n| n == name) {
+            return Err(Unsup::new(
+                name,
+                at,
+                format!("`{name}` declared twice: the files of a program share one scope"),
+            )
+            .into());
+        }
+        self.names.push(name.to_owned());
+        Ok(())
+    }
+
+    /// Keep the first item that is read and not built.
+    fn defer(&mut self, rd: &Rd<'_>, head: &str, at: Span) {
+        self.deferred.get_or_insert_with(|| Refusal {
+            form: head.to_owned(),
+            span: rd.span(at),
+            what: format!("the item `{head}` is read and not built: no image holds it yet"),
+        });
+    }
+
+    /// `const`, `layout`, `shared` and `plant`: the shape is read, the item is deferred.
+    fn read_unbuilt(&mut self, rd: &mut Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
+        match head {
+            "const" => read_binding(rd, ts, false)?,
+            "shared" => read_binding(rd, ts, true)?,
+            "layout" => read_layout(rd, ts)?,
+            _ => read_plant(rd, ts)?,
+        }
+        self.defer(rd, head, ts[0].span());
+        Ok(())
+    }
+
+    fn item(&mut self, rd: &mut Rd<'a>, n: &Node) -> R<()> {
         let ts = entry_trees(n, rd.src);
         let Some(head) = ts.first().and_then(|t| word(t, rd.src)) else {
             return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
+        self.declare(rd, head, &ts)?;
         match head {
+            "const" | "layout" | "shared" | "plant" => self.read_unbuilt(rd, head, &ts),
             "use" => Ok(()), // read from the AST `use` header by `check`
             "policy" => {
                 let p = policy::read(rd, &ts, n.span).inspect_err(|e| {
@@ -448,12 +584,12 @@ impl Reading {
             },
             "run" => {
                 let r = task::read_run(rd, &ts, n.span)?;
-                self.runs.push(r);
+                self.runs.push(((rd.path, rd.src), r));
                 Ok(())
             }
             "supervise" => {
                 let r = task::read_root(rd, &ts, n.span)?;
-                if self.root.replace(r).is_some() {
+                if self.root.replace(((rd.path, rd.src), r)).is_some() {
                     return Err(Unsup::new(
                         "supervise",
                         n.span,
@@ -495,7 +631,7 @@ impl Reading {
     ///
     /// # Errors
     /// The user findings of every file, or a defect.
-    pub(crate) fn finish(self, rd: &mut Rd<'_>) -> Result<Items, FrontFailure> {
+    pub(crate) fn finish(mut self, rd: &mut Rd<'a>) -> Result<Items, FrontFailure> {
         let policy = self.policy.unwrap_or_else(|| Policy {
             entries: Vec::new(),
             waivers: 0,
@@ -505,9 +641,10 @@ impl Reading {
                 .unwrap_or_else(|| rd.span(Span::new(0, 0))),
         });
         let failed = |t: &Symbol| self.failed_tasks.iter().any(|f| f == t.as_str());
-        let run_names: Vec<Symbol> = self.runs.iter().map(|r| r.task().clone()).collect();
+        let run_names: Vec<Symbol> = self.runs.iter().map(|(_, r)| r.task().clone()).collect();
         let mut runs = Vec::new();
-        for r in self.runs {
+        for ((path, src), r) in self.runs {
+            rd.enter(path, src);
             if failed(r.task()) || self.policy_failed {
                 continue; // its task's finding is the one reported
             }
@@ -520,7 +657,10 @@ impl Reading {
         }
         let root = match self
             .root
-            .map(|r| task::resolve_root(rd, r, &self.tasks, &run_names, &self.failed_tasks))
+            .map(|((path, src), r)| {
+                rd.enter(path, src);
+                task::resolve_root(rd, r, &self.tasks, &run_names, &self.failed_tasks)
+            })
             .transpose()
         {
             Ok(r) => r,
@@ -534,6 +674,12 @@ impl Reading {
         }
         if !rd.diags.is_empty() {
             return Err(FrontFailure::User(std::mem::take(&mut rd.diags)));
+        }
+        if let Some(r) = policy::unbuilt(rd, &policy) {
+            self.deferred.get_or_insert(r);
+        }
+        if let Some(r) = self.deferred {
+            return Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r)));
         }
         Ok(Items {
             policy,
@@ -549,6 +695,58 @@ impl Reading {
 /// The items a program of this toolchain holds, for a message.
 const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run` and `supervise`";
 
+/// The trees after the first top-level `=`.
+fn after_eq<'t, 'n>(ts: &'t [Tt<'n>], src: &str) -> Option<(usize, &'t [Tt<'n>])> {
+    let at = ts.iter().position(|t| is_punct(t, src, "="))?;
+    Some((at, &ts[at + 1..]))
+}
+
+/// `const <name> [: <type>] = <value>;` and, `typed`, `shared <name>: <type> = <value>;`.
+fn read_binding(rd: &mut Rd<'_>, ts: &[Tt<'_>], typed: bool) -> R<()> {
+    const SHAPE: &str = "`const <name>: <type> = <value>;` or `shared <name>: <type> = <value>;`";
+    let named = ts.get(1).and_then(|t| word(t, rd.src)).is_some();
+    let colon = ts.get(2).is_some_and(|t| is_punct(t, rd.src, ":"));
+    match after_eq(ts, rd.src) {
+        Some((at, rest)) if named && ((colon && at > 3) || (!typed && at == 2)) => {
+            let v = value(rest, rd.src)?;
+            rd.units(&v)
+        }
+        _ => Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, SHAPE).into()),
+    }
+}
+
+/// `layout <name> { <field>: <type>, .. }`.
+fn read_layout(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
+    const SHAPE: &str = "`layout <name> { <field>: <type>, .. }`";
+    let [_, name, Tt::Block(block)] = ts else {
+        return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, SHAPE).into());
+    };
+    if word(name, rd.src).is_none() {
+        return Err(unsupported_at(&ts[1..], rd.src, SHAPE).into());
+    }
+    for e in block.entries() {
+        let f = entry_trees(e, rd.src);
+        let field = f.first().and_then(|t| word(t, rd.src)).is_some();
+        if !(field && f.len() > 2 && is_punct(&f[1], rd.src, ":")) {
+            return Err(unsupported_at(&f, rd.src, SHAPE).into());
+        }
+    }
+    Ok(())
+}
+
+/// `plant <name> = <carry subject>;`, its subject as written.
+fn read_plant(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
+    match after_eq(ts, rd.src) {
+        Some((2, rest)) if !rest.is_empty() && word(&ts[1], rd.src).is_some() => Ok(()),
+        _ => Err(unsupported_at(
+            ts.get(1..).unwrap_or_default(),
+            rd.src,
+            "`plant <name> = <product>:<subject>#fit=<n>;`",
+        )
+        .into()),
+    }
+}
+
 /// The one `let` of this toolchain, for a message.
 const LET: &str = "`let <name> = board.reset_cause;` only";
 
@@ -562,6 +760,18 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
     };
     let name = Symbol::new(name);
     let v = value(&ts[3..], rd.src)?;
+    if let V::Call(segs, _) = &v.v
+        && segs.len() > 2
+        && segs.last().is_some_and(|s| s == "take")
+    {
+        let take = segs.join(".");
+        return Err(Unsup::new(
+            "take",
+            v.span,
+            format!("`{take}(..)`: a peripheral take is not built (quartzite 5.1a)"),
+        )
+        .into());
+    }
     let V::Path(segs) = &v.v else {
         return Err(rd.unsupported_val_as(&v, LET).into());
     };

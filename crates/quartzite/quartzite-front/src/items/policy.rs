@@ -37,7 +37,7 @@ const LIMITS: [&str; 2] = ["control.residual_splits", "const_eval.fuel"];
 
 /// The ceilings and ladder settings, and the program values, of 27.5: no std value, so no
 /// relaxation.
-const OTHER_KEYS: [&str; 17] = [
+const OTHER_KEYS: [&str; 18] = [
     "waivers",
     "dep_waivers",
     "retire_waivers",
@@ -46,6 +46,7 @@ const OTHER_KEYS: [&str; 17] = [
     "retests",
     "task.deadline",
     "startup.identity",
+    "pins.unused",
     "adc.rails",
     "adc.alias_margin",
     "rot3.err_bound",
@@ -166,6 +167,47 @@ pub(super) fn read(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Policy> {
     })
 }
 
+/// An entry that no std value covers: a ceiling or a program value of 27.5.
+fn check_program_value(key: &str, pv: &PolicyValue, span: Span) -> R<()> {
+    if !OTHER_KEYS.contains(&key) {
+        return Err(Unsup::new(
+            key,
+            span,
+            format!(
+                "the policy key `{key}`; this toolchain reads the 14 `std.policy` entries, \
+                 the ceilings and the program values of quartzite 27.5"
+            ),
+        )
+        .into());
+    }
+    if matches!(pv, PolicyValue::Waived { .. }) && key != "startup.identity" {
+        return Err(Unsup::new(
+            key,
+            span,
+            format!(
+                "a waiver on `{key}`, which has no std value to relax; quartzite 27.4 lists \
+                 no clause waiver for it"
+            ),
+        )
+        .into());
+    }
+    if key == "pins.unused" {
+        let mode = match pv {
+            PolicyValue::Word(w) | PolicyValue::Waived { word: w, .. } => w.as_str().to_owned(),
+            PolicyValue::Int(n) => n.to_string(),
+        };
+        if !matches!(mode.as_str(), "pull_down" | "analog") {
+            return Err(Unsup::new(
+                mode.clone(),
+                span,
+                format!("`pins.unused: {mode}`; the modes are `pull_down` and `analog`"),
+            )
+            .into());
+        }
+    }
+    Ok(())
+}
+
 /// The key of one entry is one of 27.5, and its value is no unwaived relaxation of a std entry.
 fn check_entry(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()> {
     if DELETED.contains(&key) {
@@ -177,29 +219,7 @@ fn check_entry(rd: &mut Rd<'_>, key: &str, pv: &PolicyValue, span: Span) -> R<()
     }
     let std = STD_POLICY.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
     let Some(std) = std else {
-        if !OTHER_KEYS.contains(&key) {
-            return Err(Unsup::new(
-                key,
-                span,
-                format!(
-                    "the policy key `{key}`; this toolchain reads the 14 `std.policy` entries, \
-                     the ceilings and the program values of quartzite 27.5"
-                ),
-            )
-            .into());
-        }
-        if matches!(pv, PolicyValue::Waived { .. }) && key != "startup.identity" {
-            return Err(Unsup::new(
-                key,
-                span,
-                format!(
-                    "a waiver on `{key}`, which has no std value to relax; quartzite 27.4 lists \
-                     no clause waiver for it"
-                ),
-            )
-            .into());
-        }
-        return Ok(());
+        return check_program_value(key, pv, span);
     };
     if LIMITS.contains(&key) {
         return match pv {
@@ -454,6 +474,29 @@ fn is_date(text: &str) -> bool {
     (1..=days).contains(&day)
 }
 
+/// The MCU pins the board lists `nc` with no `unused` line of its own: what the program's
+/// `pins.unused` configures (16.2; N14-Q150, N14-Q195).
+fn open_pins<'b>(rd: &Rd<'b>) -> &'b [Symbol] {
+    if rd.board.unused().is_some() {
+        &[]
+    } else {
+        rd.board.unconnected()
+    }
+}
+
+/// `pins.unused: pull_down` with a pin to configure: startup does not write it yet.
+pub(super) fn unbuilt(rd: &Rd<'_>, p: &crate::types::Policy) -> Option<crate::types::Refusal> {
+    (word_of(p, "pins.unused") == Some("pull_down") && !open_pins(rd).is_empty()).then(|| {
+        crate::types::Refusal {
+            form: "pins.unused".to_owned(),
+            span: p.span.clone(),
+            what: "`pins.unused: pull_down` over unconnected MCU pins is not built; write \
+                   `analog`, their reset mode"
+                .to_owned(),
+        }
+    })
+}
+
 /// The word a policy holds for `key`, if any.
 pub(super) fn word_of<'p>(p: &'p crate::types::Policy, key: &str) -> Option<&'p str> {
     p.entries
@@ -471,6 +514,19 @@ pub(super) fn word_of<'p>(p: &'p crate::types::Policy, key: &str) -> Option<&'p 
 /// policy item, which carries no entry spans.
 pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {
     let span = p.span.clone();
+    let open = open_pins(rd);
+    if !open.is_empty() && word_of(p, "pins.unused").is_none() {
+        let pins: Vec<&str> = open.iter().map(Symbol::as_str).collect();
+        rd.diag_at(
+            "Q07104",
+            span.clone(),
+            format!(
+                "the board lists {} unconnected; write the policy entry `pins.unused: pull_down` \
+                 or `pins.unused: analog`",
+                pins.join(", ")
+            ),
+        );
+    }
     let identity = p
         .entries
         .iter()

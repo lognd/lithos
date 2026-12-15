@@ -230,9 +230,28 @@ fn deleted_and_unknown_policy_keys_are_refused() {
     let c = blinky();
     let src = edit(&c, "task.budget: explicit,", "timing.overrun: fault,");
     assert_eq!(codes(build(&c, &src), "deleted"), ["Q10321"]);
-    let src = edit(&c, "task.budget: explicit,", "pins.unused: pull_down,");
+    let src = edit(&c, "task.budget: explicit,", "parts.sparkle: on,");
     let r = refusal(build(&c, &src), "unknown key");
-    assert_eq!((r.form.as_str(), r.span.line), ("pins.unused", 2));
+    assert_eq!((r.form.as_str(), r.span.line), ("parts.sparkle", 2));
+}
+
+// The board's `unused u2: analog;` covers every unconnected MCU pin, so the program's entry has
+// nothing to act on (quartzite 16.2; N14-Q150, N14-Q195).
+#[test]
+fn pins_unused_is_a_policy_key() {
+    let c = blinky();
+    for mode in ["pull_down", "analog"] {
+        let entry = format!("task.budget: explicit, pins.unused: {mode},");
+        let src = edit(&c, "task.budget: explicit,", &entry);
+        build(&c, &src).unwrap_or_else(|e| panic!("{mode}: {e}"));
+    }
+    let src = edit(
+        &c,
+        "task.budget: explicit,",
+        "task.budget: explicit, pins.unused: drive_low,",
+    );
+    let r = refusal(build(&c, &src), "drive_low");
+    assert_eq!((r.form.as_str(), r.span.line), ("drive_low", 2));
 }
 
 #[test]

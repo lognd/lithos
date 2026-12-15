@@ -1,0 +1,1 @@
+qz reads a program of several files as one scope, the pins.unused policy, const, layout, shared and plant items (refused as not built), and operator, range and method-chain values; the shipped bldc_esc now stops at its first peripheral take.

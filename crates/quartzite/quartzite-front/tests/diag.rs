@@ -320,6 +320,32 @@ fn cases() -> Vec<Case> {
         }),
     ];
 
+    // ---- the board's unconnected MCU pins and no `pins.unused` entry ----
+    v.push({
+        let files = fact_files();
+        let db = compile(&files).expect("the g4 facts");
+        let text = String::from_utf8(read(CARRY))
+            .expect("ASCII")
+            .replacen("unused: { u2: analog }", "unused: {}", 1)
+            .replacen("\nnets: ", "\nnc: [u2.pa3]\nnets: ", 1);
+        // The edit leaves the carry's hashes stale; nothing here reads them.
+        let c = parse(text.as_bytes(), KindRegistry::builtin(), &[PROFILE_V1]).expect("a carry");
+        let board = bind_board(&Symbol::new("board"), &c, &db).expect("bound");
+        let src = blinky().into_bytes();
+        let sources = [File {
+            path: BLINKY,
+            bytes: &src,
+        }];
+        let got = user(check_program(&Symbol::new("blinky"), &sources, &board, &db));
+        Case {
+            name: "an unconnected MCU pin and no unused-pin policy",
+            code: "Q07104",
+            got,
+            inputs: vec![(BLINKY.to_owned(), src)],
+            located: true,
+        }
+    });
+
     // ---- stage 0, the board carry: no path reaches `bind_board` ----
     let unlocated = |name, code, f: &dyn Fn(&mut Carry)| {
         let files = fact_files();

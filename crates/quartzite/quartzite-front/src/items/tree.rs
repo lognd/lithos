@@ -1,6 +1,7 @@
 //! Token trees of one CST entry and the value forms of the slice subset (slice 2 plan 3.1): a path,
-//! a call with positional and named arguments, an index range, a list, a spread, `not`, and the
-//! literals. Anything else is an [`Unsup`] naming its first token, its place and, in plain words,
+//! a call with positional and named arguments, an index range, a list, a spread, a method call on
+//! a value (`a.ch(1).pwm(..)`), `not`, unary `-`, the infix operators (`* /`, `+ -`, the
+//! comparisons, `+/-`, `..` and `..=`, tightest first) and the literals. Anything else is an [`Unsup`] naming its first token, its place and, in plain words,
 //! what the toolchain reads there instead.
 
 use regolith_syntax::{Delim, Element, Node, NodeKind, Span, Token, TokenKind};
@@ -183,6 +184,12 @@ pub(crate) enum V {
     Not(Box<Val>),
     /// `<word> <call>`: a value with a suffix call, `unchecked assumed(..)`.
     Suffixed(String, Box<Val>),
+    /// `-<v>`.
+    Neg(Box<Val>),
+    /// `<l> <op> <r>`: the operator, its bytes and its operands.
+    Binary(String, Span, Box<Val>, Box<Val>),
+    /// `<v>.<name>` after a call or another value that is no path, with its `(..)` when written.
+    Method(Box<Val>, String, Option<Vec<Arg>>),
 }
 
 /// A value and its span.
@@ -207,9 +214,18 @@ fn join(a: Span, b: Span) -> Span {
     Span::new(a.start.min(b.start), a.end.max(b.end))
 }
 
+/// The infix operators, loosest binding first.
+const LEVELS: [&[&str]; 5] = [
+    &["..=", ".."],
+    &["+/-"],
+    &["==", "!=", "<=", ">=", "<", ">"],
+    &["+", "-"],
+    &["*", "/"],
+];
+
 /// Parse the whole of `ts` as one value.
 pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
-    let (v, used) = primary(ts, src)?;
+    let (v, used) = infix(ts, src, 0)?;
     let rest = &ts[used..];
     if rest.is_empty() {
         return Ok(v);
@@ -226,17 +242,61 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
                 span,
             });
         }
-        return Err(unsupported_at(
-            &rest[used2..],
-            src,
-            "the end of the value (of the operators, only `not` is read)",
-        ));
+        return Err(unsupported_at(&rest[used2..], src, "the end of the value"));
     }
-    Err(unsupported_at(
-        rest,
-        src,
-        "the end of the value (of the operators, only `not` is read)",
-    ))
+    Err(unsupported_at(rest, src, "the end of the value"))
+}
+
+/// The operands of level `level` and tighter, joined left to right.
+fn infix(ts: &[Tt<'_>], src: &str, level: usize) -> Result<(Val, usize), Unsup> {
+    let Some(ops) = LEVELS.get(level) else {
+        return prefix(ts, src);
+    };
+    let (mut lhs, mut used) = infix(ts, src, level + 1)?;
+    while let Some(t) = ts.get(used)
+        && let Some(op) = ops.iter().find(|op| is_punct(t, src, op))
+    {
+        let (rhs, more) = infix(&ts[used + 1..], src, level + 1)?;
+        used += 1 + more;
+        let span = join(lhs.span, rhs.span);
+        lhs = Val {
+            v: V::Binary((*op).to_owned(), t.span(), Box::new(lhs), Box::new(rhs)),
+            span,
+        };
+    }
+    Ok((lhs, used))
+}
+
+/// `not <v>`, `-<v>`, or a value with its method calls.
+fn prefix(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
+    if let Some(first) = ts.first() {
+        let not = word(first, src) == Some("not");
+        if not || is_punct(first, src, "-") {
+            let (inner, used) = prefix(&ts[1..], src)?;
+            let span = join(first.span(), inner.span);
+            let inner = Box::new(inner);
+            let v = if not { V::Not(inner) } else { V::Neg(inner) };
+            return Ok((Val { v, span }, used + 1));
+        }
+    }
+    let (mut v, mut used) = primary(ts, src)?;
+    while ts.get(used).is_some_and(|t| is_punct(t, src, "."))
+        && let Some(name) = ts.get(used + 1).and_then(|t| word(t, src))
+    {
+        let mut span = join(v.span, ts[used + 1].span());
+        used += 2;
+        let mut call = None;
+        if let Some(Tt::Group(Delim::Paren, inner, s)) = ts.get(used) {
+            call = Some(args(inner, src)?);
+            span = join(span, *s);
+            used += 1;
+        }
+        v = Val {
+            v: V::Method(Box::new(v), name.to_owned(), call),
+            span,
+        };
+    }
+    Ok((v, used))
 }
 
 /// The arguments of a call group: `name: v` or `v`, comma separated.
@@ -285,7 +345,7 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
     let Some(first) = ts.first() else {
         return Err(Unsup::item(
             "empty value",
-            "a value is missing; this toolchain reads a path, a call, a list, a literal or `not`",
+            "a value is missing; this toolchain reads a path, a call, a list or a literal",
         ));
     };
     let span0 = first.span();
@@ -320,16 +380,10 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
                 )),
             }
         }
-        Tt::Tok(t) if t.kind == TokenKind::Word && t.text(src) == "not" => {
-            let (inner, used) = primary(&ts[1..], src)?;
-            let span = join(span0, inner.span);
-            Ok((
-                Val {
-                    v: V::Not(Box::new(inner)),
-                    span,
-                },
-                used + 1,
-            ))
+        // `(<v>)`: grouping only.
+        Tt::Group(Delim::Paren, inner, s) if !inner.is_empty() => {
+            let v = value(inner, src)?;
+            Ok((Val { v: v.v, span: *s }, 1))
         }
         Tt::Tok(t) if t.kind == TokenKind::Word => path_form(ts, src),
         Tt::Tok(t) if t.kind == TokenKind::Number => {
@@ -386,7 +440,7 @@ fn primary(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
         _ => Err(unsupported_at(
             ts,
             src,
-            "a value: a path, a call, `[..]`, a number, a quantity, a string or `not`",
+            "a value: a path, a call, `[..]`, a number, a quantity or a string",
         )),
     }
 }
