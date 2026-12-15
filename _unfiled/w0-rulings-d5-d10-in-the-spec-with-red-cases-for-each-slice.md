@@ -8,12 +8,12 @@ points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T02:35:32Z"
-updated = "2026-12-15T03:03:02Z"
+updated = "2026-12-15T03:06:52Z"
 scope = ["docs/spec/**", "conformance/cuprite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "D5..D10 are in docs/spec, each with a numbered DECISIONS row"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "every construct row of the slice-3 gap table has a conformance case, full or marked stub"
