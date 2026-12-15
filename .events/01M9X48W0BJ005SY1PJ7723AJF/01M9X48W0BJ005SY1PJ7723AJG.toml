@@ -1,0 +1,9 @@
+kind = "create"
+title = "quartzite: Sensor handle parameters lower in a task body (D1)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+at = "2026-12-15T15:13:55Z"
+actor = "logandapp"
+rev = 1
