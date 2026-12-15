@@ -1,0 +1,3 @@
+module blink(btn: bool at async(btn), led: out bool) on sys {
+    led = ff_sync#(stages: 2, dst: sys)(btn, init: false, reset: dst);
+}

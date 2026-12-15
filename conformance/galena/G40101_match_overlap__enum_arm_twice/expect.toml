@@ -1,0 +1,11 @@
+schema = 1
+code = "G40101"
+slug = "match_overlap"
+emitter = "galena"
+stage = 4
+[[refuse]]
+at = "src/main.gln:3:71"
+message_contains = ["match st", ".idle"]
+witness = { value = ".idle" }
+[accept]
+allow = []

@@ -161,3 +161,11 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 - N14-M200: the example `6_3_module_inst_state_protocols_L91.gln` re-copied (`past(.., 1)`).
 - Open for a later pass: N14-M209 makes `G50101 comb_depth_exceeded` v0.5, but CODES still says v0
   (registry row pending), so its case is not yet tier-pinned.
+
+## After ticket F8NM0X9
+
+- `G90103_raw_constraint`: `src/main.gln` written on both sides (a one-module design); the refuse side keeps `src/pins.lpf`. No longer unrunnable for want of a source.
+- `G30111_shared_second_writer`: `accept/src/` written (`fabric.gln` copied from the refuse side; `main.gln` counts the second FIFO into `dropped_q2`). Still a fragment (`a`, `b`, `c`, `d` are undeclared UART links) and needs the fabric fixture.
+- New qualified cases (lithos 11.11 directory rule 3), second causes of codes whose template or section names several: `G30201_sync_stages_unsafe__stages_zero`, `G40101_match_overlap__enum_arm_twice`, `G40102_match_not_exhaustive__int_range`, `G40302_comb_path_unassigned__if_without_else`, and four causes of `G70301 safe_off_unproved` (`__off_level_literal`, `__enable_not_reset_on_trip`, `__two_heartbeat_ports`, `__idle_level_literal`; A12's cuprite fixtures, accept side identical to A12's).
+- The `G50101 comb_depth_exceeded` note above is stale: CODES.md now carries tier v0.5 (N14-M209 applied).
+- Audit findings and proposed decision rows: `docs/spec_review/F8NM0X9/galena_audit.md`.

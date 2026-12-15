@@ -3,6 +3,7 @@ module lithos;
 
 use "caps/*.grmb";
 use "requirements.grmb";
+use "galena_requirements.grmb";
 use "toolchain.grmb";
 use "usecases/*.grmb";
 
