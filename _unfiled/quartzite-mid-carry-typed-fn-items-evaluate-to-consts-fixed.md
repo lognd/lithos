@@ -2,7 +2,8 @@
 id = "01M9XHQ8ZFJVMM2HJAY92FXZQ6"
 title = "quartzite mid: carry typed fn items, evaluate .to consts (fixed<i32, 31>), step 2b"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
