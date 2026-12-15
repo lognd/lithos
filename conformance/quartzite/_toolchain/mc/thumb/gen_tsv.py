@@ -1,4 +1,5 @@
-import json, sys
+import json, logging, sys
+log = logging.getLogger(__name__)
 S, out = sys.argv[1], sys.argv[2]
 SRC = {
  "mov_r": "A6.7.76 MOV (register) T1", "movs_i8": "A6.7.75 MOV (immediate) T1",
@@ -24,4 +25,4 @@ with open(out, "w", newline="\n", encoding="ascii") as f:
     for row, ops, text, words in rows:
         src = "ARMv7-M ARM DDI0403C_errata_v3 %s; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: %s" % (SRC[row], text)
         f.write("%s\t%s\t%s\t%s\n" % (" ".join("%04x" % w for w in words), row, ops, src))
-print(len(rows), len(set(r[0] for r in rows)))
+log.info("%d vectors over %d rows", len(rows), len(set(r[0] for r in rows)))

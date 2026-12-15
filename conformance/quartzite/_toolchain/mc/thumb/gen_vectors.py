@@ -5,12 +5,18 @@
 # then adds the manual citation per row and writes vectors.tsv.
 # Use: python gen_vectors.py <scratch dir>; python gen_tsv.py <scratch dir> vectors.tsv
 # Needs toolchain 1.98.0-aarch64-pc-windows-msvc (any host toolchain with rust-objcopy works).
-import subprocess, os, sys, json
+import subprocess, os, sys, json, logging
+log = logging.getLogger(__name__)
 S = sys.argv[1]
 W = os.path.join(S, "asm")
 os.makedirs(W, exist_ok=True)
-_sysroot = subprocess.run(["rustc", "+1.98.0-aarch64-pc-windows-msvc", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
-_host = [l.split(": ")[1] for l in subprocess.run(["rustc", "+1.98.0-aarch64-pc-windows-msvc", "-vV"], capture_output=True, text=True, check=True).stdout.splitlines() if l.startswith("host: ")][0]
+TOOLCHAIN = "+1.98.0-aarch64-pc-windows-msvc"
+def rustc_lines(*args):
+    done = subprocess.run(["rustc", TOOLCHAIN, *args], capture_output=True, text=True, check=True)
+    text = done.stdout
+    return text.strip().splitlines()
+_sysroot = rustc_lines("--print", "sysroot")[0]
+_host = [l.split(": ")[1] for l in rustc_lines("-vV") if l.startswith("host: ")][0]
 RT = os.path.join(_sysroot, "lib", "rustlib", _host, "bin", "rust-objcopy")
 HDR = '''#![feature(no_core, rustc_attrs, decl_macro, lang_items)]
 #![no_core]
@@ -27,11 +33,12 @@ def asm(lines, target, tag):
     src = os.path.join(W, tag + ".rs"); obj = os.path.join(W, tag + ".o"); bin_ = os.path.join(W, tag + ".bin")
     open(src, "w").write(HDR + "global_asm!(" + body + ");\n")
     env = dict(os.environ, RUSTC_BOOTSTRAP="1")
-    r = subprocess.run(["rustc", "+1.98.0-aarch64-pc-windows-msvc", "--target", target, "--emit", "obj", "-o", obj, src], env=env, capture_output=True, text=True)
+    r = subprocess.run(["rustc", TOOLCHAIN, "--target", target, "--emit", "obj", "-o", obj, src], env=env, capture_output=True, text=True)
     if r.returncode: raise SystemExit(tag + " " + r.stderr)
     rel = subprocess.run([RT, "--dump-section", ".rel.text=" + os.path.join(W, tag + ".rel"), obj, os.path.join(W, tag + ".tmp")], capture_output=True, text=True)
     if rel.returncode == 0: raise SystemExit(tag + ": relocation emitted")
-    subprocess.run([RT, "-O", "binary", "--only-section=.text", obj, bin_], check=True)
+    cut = subprocess.run([RT, "-O", "binary", "--only-section=.text", obj, bin_], capture_output=True, text=True)
+    if cut.returncode: raise SystemExit(tag + " " + cut.stderr)
     return open(bin_, "rb").read()
 
 # (row, operands, asm lines, byte offset of the instruction, length)
@@ -115,8 +122,8 @@ for i, (row, ops, lines, off, n) in enumerate(V):
         b = asm(lines, tgt, "v%03d_%s" % (i, tgt[:7]))
         res[tgt] = b[off:off + n]
     a, c = res.values()
-    if a != c: print("DIFF v7em/v6m", row, ops, a.hex(), c.hex())
+    if a != c: log.warning("DIFF v7em/v6m %s %s %s %s", row, ops, a.hex(), c.hex())
     words = [int.from_bytes(a[j:j + 2], "little") for j in range(0, n, 2)]
     out.append((row, ops, " ; ".join(lines), words))
-    print("%-10s %-22s %-40s %s" % (row, ops, " ; ".join(lines)[:40], " ".join("%04x" % w for w in words)))
+    log.info("%-10s %-22s %-40s %s", row, ops, " ; ".join(lines)[:40], " ".join("%04x" % w for w in words))
 json.dump(out, open(os.path.join(S, "vectors.json"), "w"))

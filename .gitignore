@@ -5,3 +5,4 @@ target/
 archive/
 examples/*/derived/quartzite/
 .lithos/
+__pycache__/
