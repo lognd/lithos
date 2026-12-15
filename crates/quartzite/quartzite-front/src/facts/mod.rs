@@ -26,7 +26,7 @@ use regolith_num::Exact;
 use crate::types::{
     ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, FieldRef, File, FrontFailure,
     GeneratorFact, ImageFact, Masking, PeripheralFact, RegionFact, RegisterFact, ResetCauseFact,
-    RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
+    ResultFact, RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.
@@ -65,6 +65,7 @@ pub struct FactDb {
     generators: Vec<GeneratorFact>,
     routes: Vec<RouteFact>,
     samples: Vec<SampleFact>,
+    results: Vec<ResultFact>,
     mpu_regions: Option<u32>,
     gpio_reset_mode: Option<Symbol>,
     /// `level.bits - priority_bits` and `priority_bits`.
@@ -128,6 +129,7 @@ impl FactDb {
             generators: Vec::new(),
             routes: Vec::new(),
             samples: Vec::new(),
+            results: Vec::new(),
             mpu_regions: None,
             gpio_reset_mode: None,
             level_shift: None,
@@ -200,6 +202,10 @@ impl FactDb {
         self.routes.iter().find(|r| {
             r.user == *user && r.input == *input && (&r.generator.0, &r.generator.1) == generator
         })
+    }
+    /// The `results` record of a converter block (decision N14-Q290).
+    pub fn results(&self, block: &Symbol) -> Option<&ResultFact> {
+        self.results.iter().find(|r| r.block == *block)
     }
     /// The sample-time record of a converter block.
     pub fn sample(&self, block: &Symbol) -> Option<&SampleFact> {

@@ -12,8 +12,8 @@ use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
     InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
-    ResetCauseFact, RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget, SeqValue,
-    SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    ResetCauseFact, ResultFact, RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget,
+    SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -654,6 +654,7 @@ impl B {
                 Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
                 Form::Entry { key, val } if key == "sample" => self.sample(block, val)?,
                 Form::Entry { key, val } if key == "convert" => self.convert(block, val)?,
+                Form::Entry { key, val } if key == "results" => self.results(block, val)?,
                 Form::Entry { key, .. } => return unsupported(format!("block file entry `{key}`")),
                 other => return unsupported(format!("block file form `{}`", form_name(other))),
             }
@@ -749,6 +750,37 @@ impl B {
                 Ok(())
             }
             _ => unsupported(format!("{ctx}: no `field` or no `cycles`")),
+        }
+    }
+
+    /// The `results` record of a converter block (16.1b, decision N14-Q290).
+    fn results(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("results of `{block}`");
+        let (mut triggered, mut continuous) = (None, None);
+        for it in items(val, &ctx)? {
+            let (k, v) = keyed(it, &ctx)?;
+            match (k.as_str(), v) {
+                ("triggered", V::List(l)) => {
+                    let mut regs = Vec::new();
+                    for r in l {
+                        regs.push(name_of(r, &ctx)?);
+                    }
+                    triggered = Some(regs);
+                }
+                ("continuous", v) => continuous = Some(register_field(v, &ctx)?),
+                _ => return unsupported(format!("{ctx}: `{k}`")),
+            }
+        }
+        match (triggered, continuous) {
+            (Some(triggered), Some(continuous)) if !triggered.is_empty() => {
+                self.db.results.push(ResultFact {
+                    block: block.clone(),
+                    triggered,
+                    continuous,
+                });
+                Ok(())
+            }
+            _ => unsupported(format!("{ctx}: no `triggered` list or no `continuous`")),
         }
     }
 

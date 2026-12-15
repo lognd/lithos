@@ -265,9 +265,9 @@ fn the_adc1_take_builds_and_is_reported() {
         "{all}"
     );
     for line in [
-        "sense i_a: adc1.ch(1) on mcu.pa0, bandwidth 2000 Hz, alias margin 20 dB",
-        "sense i_b: adc1.ch(2)",
-        "sense v_bus: adc2.ch(3)",
+        "sense i_a: adc1.ch(1) on mcu.pa0, result JDR1, bandwidth 2000 Hz, alias margin 20 dB",
+        "sense i_b: adc1.ch(2) on mcu.pa1, result JDR2",
+        "sense v_bus: adc2.ch(3) on mcu.pa6, result DR.RDATA",
     ] {
         assert!(all.contains(line), "{line}: {all}");
     }
@@ -280,7 +280,36 @@ fn the_adc1_take_builds_and_is_reported() {
         assert!(all.lines().any(|l| l == row), "{row}: {all}");
     }
     assert!(!all.contains("sense_chain.v_bus.h1"), "{all}");
+    injected_group_is_programmed(&ws);
     clean(&ws);
+}
+
+/// The two channels of the triggered `adc1` take are the converter's injected group (D11, quartzite
+/// 12.2): JSQR holds the length, the two channels and the route's selectors, and the regular
+/// sequence register SQR1 (0x30) is written by the free-running `adc2` only, never by `adc1`.
+fn injected_group_is_programmed(ws: &Path) {
+    let dir = ws.join("derived/quartzite");
+    let lir = std::fs::read_dir(&dir)
+        .expect("derived")
+        .flat_map(|e| std::fs::read_dir(e.expect("program").path()).expect("stem dir"))
+        .map(|e| e.expect("file").path())
+        .find(|p| p.extension().is_some_and(|x| x == "lir"))
+        .expect("the lir file");
+    let text = read(&lir);
+    let touches = |addr: u64| {
+        text.lines().any(|l| {
+            l.contains(&format!("{addr:#x}"))
+                || l.contains(&format!("{addr:#X}"))
+                || l.contains(&addr.to_string())
+        })
+    };
+    let near: Vec<&str> = text
+        .lines()
+        .filter(|l| l.contains("5000") || l.contains("13421"))
+        .collect();
+    assert!(touches(0x5000_004C), "adc1 JSQR is written: {near:#?}");
+    assert!(!touches(0x5000_0030), "adc1 SQR1 is not written: {near:#?}");
+    assert!(touches(0x5000_0130), "adc2 SQR1 is written: {near:#?}");
 }
 
 /// The sample times the facet states for a converter (cuprite `adc.t_sample_options`, in ADC

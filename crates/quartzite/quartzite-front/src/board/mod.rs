@@ -18,6 +18,10 @@ use regolith_num::Exact;
 use regolith_tir::FactBase;
 use regolith_units::UnitTable;
 
+mod transfer;
+
+pub use transfer::{ChainBand, ChainMap, ChainTransfer};
+
 use crate::facts::FactDb;
 use crate::types::{FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode};
 
@@ -64,6 +68,8 @@ pub struct SenseChain {
     pub pin: Symbol,
     /// The H rows of cuprite 7.5 the chain was not checked against, `h1`.
     pub unchecked: Vec<Symbol>,
+    /// The transfer fields of cuprite 7.5 (D14); each is absent when the carry lacks it.
+    pub transfer: ChainTransfer,
 }
 
 /// An MCU pin bound `as tim<N>.ch<M>[n]`.
@@ -356,6 +362,7 @@ fn sense_chains(v: &BTreeMap<String, Value>) -> Result<Vec<SenseChain>, FrontFai
                 .map_err(|_| unsupported(format!("adc channel {channel}")))?,
             pin: Symbol::new(word(field(adc, "pin", name)?, "sense_chain.adc.pin")?),
             unchecked: names(field(c, "unchecked", name)?),
+            transfer: transfer::read(name, c)?,
         });
     }
     Ok(out)

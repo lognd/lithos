@@ -759,3 +759,24 @@ fn the_pwm_timer_its_grid_and_its_pins_are_facts() {
         assert!(db.sequence(&s("GPIO_V2"), &s(name)).is_some(), "{name}");
     }
 }
+
+/// Decision N14-Q290 (16.1b): the `results` record names where a conversion's counts are read.
+#[test]
+fn the_adc_block_states_where_its_results_are_read() {
+    let db = g4();
+    let r = db.results(&s("ADC_V2")).expect("the results record");
+    let names: Vec<&str> = r.triggered.iter().map(Symbol::as_str).collect();
+    assert_eq!(names, ["JDR1", "JDR2", "JDR3", "JDR4"]);
+    assert_eq!(
+        (r.continuous.0.as_str(), r.continuous.1.as_str()),
+        ("DR", "RDATA")
+    );
+    // the injected group is the take's group: the end-of-group event is JEOS.
+    let eos = db.generator(&s("ADC_V2"), &s("eos")).expect("eos");
+    assert_eq!(eos.flag.1.as_str(), "JEOS");
+    assert_eq!(eos.enable.1.as_str(), "JEOSIE");
+    for name in ["JSQR", "JDR1", "JDR4"] {
+        assert!(db.register(&s("ADC_V2"), &s(name)).is_some(), "{name}");
+    }
+    assert!(db.results(&s("TIM_ADV")).is_none());
+}

@@ -469,6 +469,18 @@ pub struct SampleFact {
     pub convert: Option<Exact>,
 }
 
+/// The `results` record of a converter block (16.1b, decision N14-Q290): where a conversion's counts
+/// are read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResultFact {
+    /// The block.
+    pub block: Symbol,
+    /// The result registers of the injected group a triggered take runs, in sequence order.
+    pub triggered: Vec<Symbol>,
+    /// The register and field a free-running take overwrites.
+    pub continuous: (Symbol, Symbol),
+}
+
 // frob:accept DUP002 because="GeneratorFact is a fact table row; the match spans its last field and the next type; drop when frob ~ZQQAAW6 ships"
 /// One entry of a block's `generators` record (16.1b).
 #[derive(Debug, Clone, PartialEq, Eq)]

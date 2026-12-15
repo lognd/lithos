@@ -273,7 +273,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     let ledger_line = std::iter::once(ledger_line)
         .chain(crate::pwm::report(items, facts))
         .chain(crate::pwm::commit_report(items))
-        .chain(crate::adc::report(items))
+        .chain(crate::adc::report(items, facts))
         .chain(crate::count::report(items))
         .collect::<Vec<_>>()
         .join("\n");

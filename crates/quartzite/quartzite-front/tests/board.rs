@@ -245,3 +245,63 @@ fn the_core_clock_is_that_of_the_run_state_rows() {
         Err(FrontFailure::Defect(FrontDefect::Unsupported(_)))
     ));
 }
+
+/// One chain with the transfer fields of cuprite 7.5 (D14), gain 20 only, and one chain with none.
+const CHAINS: &str = "{ i_a: { adc: { block: adc1, channel: 1, net: so_a, pin: mcu.pa0 }, bits: 12, \
+    gain_reset: 20, in_modes: [drive], \
+    map: { 20: { gain_err: 8889/444500, lsb: 273625/6929408[A/count]..=8375/203776[A/count], \
+    noise_floor: 8375/101888[A], offset: 4000/19701[A], range: -70[A]..=70[A], \
+    scale: { hi: 8375/203776[A/count], lo: 273625/6929408[A/count], nom: 0.040283203125[A/count] }, \
+    zero: { hi: -547250/6767[A], lo: -16750/199[A], nom: -82.5[A] } } }, \
+    plant: drive_a, quantity: Current, rails: 312..=3784, \
+    stages: { adc: { function: adc1.ch, parts: [mcu], pins: [mcu.pa0] } }, unchecked: [h1], unit: A }, \
+    i_b: { adc: { block: adc1, channel: 2, net: so_b, pin: mcu.pa1 }, in_modes: [drive], \
+    plant: drive_a, quantity: Current, \
+    stages: { adc: { function: adc1.ch, parts: [mcu], pins: [mcu.pa1] } }, unchecked: [h1] } }";
+
+fn with_chains(text: &str) -> Board {
+    let mut c = carry();
+    let mut values = c.values().expect("values").clone();
+    values.insert(
+        "sense_chain",
+        regolith_carry::Value::parse(text).expect("a value"),
+    );
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    bind(&c).expect("binds")
+}
+
+/// D14: the reader keeps the transfer fields of a chain as exact values; a field the carry lacks
+/// stays absent and the lookup names it.
+#[test]
+fn a_sense_chain_carries_its_transfer_fields_exact() {
+    let b = with_chains(CHAINS);
+    let a = &b.sense_chains()[0];
+    let t = &a.transfer;
+    assert_eq!(t.bits, Some(12));
+    assert_eq!(t.unit.as_ref().map(Symbol::as_str), Some("A"));
+    assert_eq!(t.rails, Some((312, 3784)));
+    assert_eq!(t.gain_reset, Some(20));
+    let m = a.map_for(None).expect("the reset gain");
+    assert_eq!(m.gain.as_str(), "20");
+    let ex = |s: &str| Exact::from_canonical(s).expect("exact");
+    let scale = m.scale.as_ref().expect("scale");
+    assert_eq!(scale.nom, Exact::from_decimal("0.040283203125").unwrap());
+    assert_eq!(scale.lo, ex("273625/6929408"));
+    assert_eq!(scale.hi, ex("8375/203776"));
+    let zero = m.zero.as_ref().expect("zero");
+    assert_eq!(zero.nom, Exact::from_decimal("-82.5").unwrap());
+    assert_eq!(m.offset, Some(ex("4000/19701")));
+    assert_eq!(m.noise_floor, Some(ex("8375/101888")));
+    assert_eq!(m.gain_err, Some(ex("8889/444500")));
+    assert_eq!(m.range, Some((ex("-70"), ex("70"))));
+    assert_eq!(m.lsb, Some((ex("273625/6929408"), ex("8375/203776"))));
+    assert_eq!(a.map_for(Some(20)).expect("gain 20").gain.as_str(), "20");
+    assert!(a.map_for(Some(10)).is_err(), "gain 10 has no entry here");
+    let bare = &b.sense_chains()[1];
+    assert_eq!(bare.transfer.bits, None);
+    assert_eq!(
+        bare.map_for(None).expect_err("no map"),
+        "sense_chain.i_b.map"
+    );
+}

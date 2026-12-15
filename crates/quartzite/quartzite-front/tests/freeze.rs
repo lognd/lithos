@@ -46,6 +46,14 @@ fn the_fact_compiler_signatures_are_the_frozen_ones() {
         FactDb::dead_time;
     let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a quartzite_front::GeneratorFact> =
         FactDb::generator;
+    // IC-QZ bump ~XPF5X4A (N14-Q290, D11, D14): where a block's results are read, and the transfer
+    // fields of a sense chain.
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a quartzite_front::ResultFact> =
+        FactDb::results;
+    let _: for<'a> fn(
+        &'a quartzite_front::SenseChain,
+        Option<u32>,
+    ) -> Result<&'a quartzite_front::ChainMap, String> = quartzite_front::SenseChain::map_for;
 }
 
 #[test]

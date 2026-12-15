@@ -90,6 +90,8 @@ pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, Mi
                 }
             };
             let channels = senses(items, &t.converter);
+            let injected =
+                matches!(t.mode, AdcMode::Triggered { .. }) && facts.results(&conv).is_some();
             let (sample, sequence) = if channels.is_empty() {
                 let at = FieldRef {
                     peripheral: t.converter.clone(),
@@ -98,7 +100,13 @@ pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, Mi
                 };
                 (vec![(at, t.sample_code)], Vec::new())
             } else {
-                regular_sequence(&t.converter, &conv, facts, &sample.field.0, t, &channels)?
+                let group = Group {
+                    converter: &t.converter,
+                    block: &conv,
+                    sample_reg: &sample.field.0,
+                    injected,
+                };
+                channel_sequence(facts, &group, t, &channels)?
             };
             Ok(AdcIn {
                 converter: t.converter.clone(),
@@ -110,25 +118,45 @@ pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, Mi
         .collect()
 }
 
-/// The sample-time fields and the regular sequence of a converter.
+/// The sample-time fields and the channel sequence of a converter.
 type Channels = (Vec<(FieldRef, u32)>, Vec<(FieldRef, u64)>);
 
-/// The sample-time field of each channel and the regular sequence of a converter that reads
-/// `channels`: place `i` holds the `i`-th channel read and the length field holds the count less
-/// one. The sample time is the take's, written for every channel the converter reads.
-fn regular_sequence(
-    converter: &Symbol,
-    block: &Symbol,
+/// The converter a channel sequence is programmed on.
+struct Group<'a> {
+    converter: &'a Symbol,
+    block: &'a Symbol,
+    sample_reg: &'a Symbol,
+    /// The injected group (`JSQ<n>`, `JL`; decision N14-Q290) and not the regular sequence.
+    injected: bool,
+}
+
+/// The sample-time field of each channel and the sequence of a converter that reads `channels`:
+/// place `i` holds the `i`-th channel read and the length field holds the count less one. A
+/// triggered take of a block with a `results` record runs the injected group (`JSQ<n>`, `JL`);
+/// any other take runs the regular sequence (`SQ<n>`, `L`). The sample time is the take's, written
+/// for every channel the converter reads.
+fn channel_sequence(
     facts: &FactDb,
-    sample_reg: &Symbol,
+    group: &Group<'_>,
     take: &AdcTake,
     channels: &[&SenseTake],
 ) -> Result<Channels, MidFailure> {
-    let Some(seq) = home(facts, block, &Symbol::new("SQ1")) else {
+    let (converter, block, sample_reg) = (group.converter, group.block, group.sample_reg);
+    let (place_prefix, length) = if group.injected {
+        ("JSQ", "JL")
+    } else {
+        ("SQ", "L")
+    };
+    let Some(seq) = home(facts, block, &Symbol::new(format!("{place_prefix}1"))) else {
         return Err(unsupported(format!(
-            "converter `{converter}` has no regular sequence registers in its facts"
+            "converter `{converter}` has no `{place_prefix}1` sequence register in its facts"
         )));
     };
+    if !group.injected && matches!(take.mode, AdcMode::Continuous) && channels.len() > 1 {
+        return Err(unsupported(format!(
+            "`{converter}` is free-running and reads more than one channel; a continuous take has one"
+        )));
+    }
     let mut sample = Vec::new();
     let mut sequence = Vec::new();
     for (place, c) in channels.iter().enumerate() {
@@ -144,15 +172,15 @@ fn regular_sequence(
         ));
         if place >= 4 {
             return Err(unsupported(format!(
-                "`{converter}` reads more than four channels; only SQR1 is programmed"
+                "`{converter}` reads more than four channels; only {seq} is programmed"
             )));
         }
         sequence.push((
-            field(converter, &seq, &format!("SQ{}", place + 1)),
+            field(converter, &seq, &format!("{place_prefix}{}", place + 1)),
             u64::from(c.channel),
         ));
     }
-    sequence.push((field(converter, &seq, "L"), channels.len() as u64 - 1));
+    sequence.push((field(converter, &seq, length), channels.len() as u64 - 1));
     Ok((sample, sequence))
 }
 
@@ -163,10 +191,28 @@ macro_rules! seconds {
     };
 }
 
+/// The register a channel read takes its counts from (decision N14-Q290): entry `i` of the
+/// `triggered` list for the `i`-th channel of a triggered take, the `continuous` field for a
+/// free-running take. `None` where the block states no `results` record or the list is shorter.
+pub(crate) fn result_of(items: &Items, facts: &FactDb, sense: &SenseTake) -> Option<String> {
+    let take = takes(items).find(|t| t.converter == sense.converter)?;
+    let block = &facts.peripheral(&take.converter)?.block;
+    let results = facts.results(block)?;
+    match &take.mode {
+        AdcMode::Continuous => Some(format!("{}.{}", results.continuous.0, results.continuous.1)),
+        AdcMode::Triggered { .. } => {
+            let rank = senses(items, &sense.converter)
+                .iter()
+                .position(|s| s.channel == sense.channel)?;
+            results.triggered.get(rank).map(ToString::to_string)
+        }
+    }
+}
+
 /// One line per converter take: how it starts, the sample time and its field code, and the time
 /// one channel of a take reads is at most `(k + 1) * t_conv - t_sample` old for a sequence of k
 /// channels (rule 8).
-pub(crate) fn report(items: &Items) -> Vec<String> {
+pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
     let mut lines: Vec<String> = takes(items)
         .map(|t| {
             let times = format!(
@@ -211,8 +257,11 @@ pub(crate) fn report(items: &Items) -> Vec<String> {
         .collect();
     for l in &items.lets {
         if let LetValue::Sense(c) = &l.value {
+            let result = result_of(items, facts, c)
+                .map(|r| format!(", result {r}"))
+                .unwrap_or_default();
             lines.push(format!(
-                "sense {}: {}.ch({}) on {}, bandwidth {} Hz, alias margin {} dB",
+                "sense {}: {}.ch({}) on {}{result}, bandwidth {} Hz, alias margin {} dB",
                 c.chain,
                 c.converter,
                 c.channel,
