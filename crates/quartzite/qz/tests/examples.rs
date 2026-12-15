@@ -162,7 +162,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert_eq!(built_code, Some(3), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
-    // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); `current` still takes `&ResetCause`.
+    // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);\n    // `qz build` stops at the call of `clarke_park`, whose angle and reading arguments are not lowered.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -171,11 +171,15 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         !all.contains("carried, not lowered: fn, layout, plant, shared"),
         "{all}"
     );
-    assert!(built.contains("the body of task `current`"), "{built}");
     assert!(
-        built.contains("`cause` is a handle (`&ResetCause`)"),
+        all.contains("reset cause: not latched (bound, never read)"),
+        "{all}"
+    );
+    assert!(
+        built.contains("`task `current`: the call of `clarke_park`: an angle parameter`"),
         "{built}"
     );
+    assert!(!built.contains("is a handle"), "{built}");
     assert!(!built.contains("`shared` is not built"), "{built}");
     // The front reads both files and every task body of the program, the `.hi` and `.lo` comparisons
     // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. The mid builds the

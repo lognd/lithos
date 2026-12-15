@@ -949,3 +949,60 @@ fn a_typed_fn_binds_its_scalar_parameters_at_their_scale() {
     assert_eq!(params.len(), 1);
     assert_eq!(params[0].frac, 11);
 }
+
+// ---- ticket ~ANNFMDM: the startup reset cause held for a body (spec 16.2) ----
+
+/// Blinky whose task `blink` also takes `param`, bound by `arg` on its run line.
+fn blink_taking(param: &str, arg: &str) -> String {
+    let src = blinky_with(
+        "task blink(led: Output)",
+        &format!("task blink(led: Output, {param})"),
+    );
+    src.replacen(
+        "run blink(board.led)",
+        &format!("run blink(board.led, {arg})"),
+        1,
+    )
+}
+
+#[test]
+fn a_reset_cause_parameter_is_held_and_the_report_says_it_is_not_latched() {
+    let src = blink_taking("c: &ResetCause", "&cause");
+    let (checked, board, facts) = front(Some(&src));
+    let checked = checked.expect("checks");
+    let g = context_graph(&checked, &board, &facts).unwrap_or_else(|e| panic!("refused: {e:?}"));
+    assert!(
+        g.ledger_line()
+            .lines()
+            .any(|l| l == "reset cause: not latched (bound, never read)"),
+        "{}",
+        g.ledger_line()
+    );
+    let out = quartzite_mid::lower(&checked, &g, &board, &facts)
+        .unwrap_or_else(|e| panic!("lower: {e:?}"));
+    // the cause is no data: no latch and no extra unit
+    assert!(out.units.iter().all(|u| !u.name.as_str().contains("cause")));
+}
+
+#[test]
+fn a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name() {
+    let src = blink_taking("c: &ResetCause", "&t");
+    let take = "let t = board.tim1.take(at: 1kHz +/- 0.0%, count: .edge);";
+    let src = src.replacen(
+        "let cause = board.reset_cause;",
+        &format!("let cause = board.reset_cause;\n{take}"),
+        1,
+    );
+    let (checked, board, facts) = front(Some(&src));
+    let checked = checked.expect("checks");
+    let g = context_graph(&checked, &board, &facts).unwrap_or_else(|e| panic!("refused: {e:?}"));
+    match quartzite_mid::lower(&checked, &g, &board, &facts) {
+        Err(MidFailure::Defect(MidDefect::Unsupported(w))) => {
+            assert!(
+                w.contains("`c`") && w.contains("`t`") && w.contains("no reset cause"),
+                "{w}"
+            );
+        }
+        other => panic!("not a named refusal: {:?}", other.map(|l| l.units.len())),
+    }
+}

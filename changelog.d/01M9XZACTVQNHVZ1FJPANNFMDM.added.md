@@ -1,0 +1,1 @@
+A task parameter `&ResetCause` bound to the program's reset cause is held for the body and the build report says `reset cause: not latched (bound, never read)`; `qz build` of the ESC example now stops at the call of `clarke_park`.

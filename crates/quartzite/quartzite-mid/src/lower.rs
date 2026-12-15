@@ -331,6 +331,37 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
     })
 }
 
+/// The `&ResetCause` parameters of `task`, by index: each is bound to the top-level
+/// `let <x> = board.reset_cause;` (16.2). No body form reads a cause (the typer has none), so the
+/// runtime latches nothing for it and the report says `not latched (bound, never read)`.
+///
+/// # Errors
+/// `MidDefect::Unsupported` when the argument names a `let` that is no reset cause.
+fn cause_binds(
+    items: &quartzite_front::Items,
+    task: &quartzite_front::Task,
+    run: &quartzite_front::Run,
+) -> Result<Vec<usize>, MidFailure> {
+    let mut out = Vec::new();
+    for (i, p, h) in handle_params(task, run, |t| {
+        matches!(t, quartzite_front::ParamTy::ResetCause)
+    })? {
+        let is_cause = items
+            .lets
+            .iter()
+            .any(|l| &l.name == h && l.value == quartzite_front::LetValue::ResetCause);
+        if !is_cause {
+            return Err(unsupported(format!(
+                "parameter `{}` is `&ResetCause` but is bound to `{h}`, which is no reset cause \
+                 (Q25205 quantity_type_mismatch; the front does not check run argument types yet)",
+                p.name
+            )));
+        }
+        out.push(i);
+    }
+    Ok(out)
+}
+
 /// The `Pwm` and `Saturating<..>` parameters of `task`, bound to the channels the `run` line passes:
 /// the holding-register write of each channel is the register of its `duty<n>` sequence (D15).
 fn pwm_binds(
@@ -522,8 +553,10 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
             .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
         let latests = crate::shared::latest_binds(&c.items, &objects, task, run)?;
+        let causes = cause_binds(&c.items, task, run)?;
         let bound = |i: usize| {
-            sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
+            causes.contains(&i)
+                || sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
                 || latests.iter().any(|s| usize::try_from(s.param) == Ok(i))
                 || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
         };
@@ -540,9 +573,6 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             let why = match (&p.ty, typed) {
                 (ParamTy::Latest(_), _) => {
                     "it is bound to no `shared` object, so its `get` has nothing to read (12.5)"
-                }
-                (ParamTy::ResetCause, _) => {
-                    "the cause the startup consumed (16.2) is not held for a body yet"
                 }
                 (_, true) => {
                     "its readings and calls are typed, but a reading carries the scale and error \

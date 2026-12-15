@@ -275,6 +275,14 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(crate::pwm::commit_report(items))
         .chain(crate::adc::report(items, facts))
         .chain(crate::count::report(items))
+        .chain(
+            // 16.2: no body form reads the cause, so the runtime latches nothing for it.
+            items
+                .lets
+                .iter()
+                .any(|l| l.value == LetValue::ResetCause)
+                .then(|| "reset cause: not latched (bound, never read)".to_owned()),
+        )
         .collect::<Vec<_>>()
         .join("\n");
 
