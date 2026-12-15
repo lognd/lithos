@@ -1,0 +1,12 @@
+kind = "create"
+title = "grimble: skip internal tools, model the real capability uses and stale sorries, bound the nightly mutants job"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 3
+labels = ["no-story"]
+scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**"]
+acceptance = ["grimble check reports no finding under tools/ or COMMS/", "grimble check reports no CAP001 error and frob check no CI005", "no design sorry names code that exists; remaining PLAN005 and PLAN015 findings are unwritten code"]
+at = "2026-12-15T03:20:48Z"
+actor = "logandapp"
+rev = 1
