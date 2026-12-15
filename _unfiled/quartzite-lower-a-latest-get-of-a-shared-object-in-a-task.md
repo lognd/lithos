@@ -2,7 +2,8 @@
 id = "01M9XXDFY4JTJS8VFMKSRF239D"
 title = "quartzite: lower a Latest get of a shared object in a task body (ESC-4c)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
