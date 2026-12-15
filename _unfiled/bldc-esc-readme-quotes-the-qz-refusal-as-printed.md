@@ -8,7 +8,7 @@ points = 1
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T03:00:10Z"
-updated = "2026-12-15T03:00:22Z"
+updated = "2026-12-15T03:00:23Z"
 scope = ["examples/bldc_esc/README.md", "changelog.d/**"]
 
 [[acceptance]]
