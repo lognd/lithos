@@ -34,8 +34,8 @@ mod ratio;
 mod units;
 
 use quartzite_front::{
-    CacheFact, FieldRef, IdleMode, Init, PeripheralFact, PinFact, RegisterFact, ResetCauseFact,
-    SeqRef, SeqTarget, SeqValue, UnusedMode, VectorFact,
+    CacheFact, FieldRef, IdleMode, Init, PeripheralFact, PinFact, PwmPin, RegisterFact,
+    ResetCauseFact, SeqRef, SeqTarget, SeqValue, UnusedMode, VectorFact,
 };
 use quartzite_lir::{LirUnit, Symbol};
 
@@ -111,17 +111,6 @@ pub trait RtFacts {
     fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
 }
 
-/// A pin of a PWM channel take.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PwmPinIn {
-    /// The GPIO port.
-    pub port: Symbol,
-    /// The pin's bit.
-    pub bit: u8,
-    /// Its alternate function number.
-    pub af: u8,
-}
-
 /// A channel take (quartzite 5.1a).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmChannelIn {
@@ -130,9 +119,9 @@ pub struct PwmChannelIn {
     /// The compare value held at the end of startup.
     pub compare: u32,
     /// The pin of `out:`.
-    pub out: PwmPinIn,
+    pub out: PwmPin,
     /// The pin of `out_n:`.
-    pub out_n: Option<PwmPinIn>,
+    pub out_n: Option<PwmPin>,
 }
 
 /// A timer take and its channels.

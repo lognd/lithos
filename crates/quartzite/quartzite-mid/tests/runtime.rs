@@ -16,8 +16,8 @@ use std::collections::BTreeMap;
 
 use quartzite_front::{
     Access, CacheFact, FieldFact, FieldRef, IdleMode, Init, PeripheralFact, PinFact, PinRole,
-    RegisterFact, ResetCauseFact, SeqRef, SeqTarget, SeqValue, TimeCap, UnusedMode, VectorFact,
-    WatchdogStart,
+    PwmPin, RegisterFact, ResetCauseFact, SeqRef, SeqTarget, SeqValue, TimeCap, UnusedMode,
+    VectorFact, WatchdogStart,
 };
 use quartzite_lir::{
     AccessClass, AddressMap, Block, BlockLine, BoundKind, BoundRow, DataKind, Extent, ForeignCall,
@@ -26,8 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    BudgetIn, ClockIn, PwmChannelIn, PwmIn, PwmPinIn, Ratio, RootIn, RtFacts, RtInput, RtOut,
-    RtSeq, RtStep, RunIn, TickIn,
+    BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep,
+    RunIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -1161,7 +1161,8 @@ fn pwm_build() -> RtOut {
         one("BSRR", None, par(2)),
     );
     let mut input = blinky();
-    let pin = |bit| PwmPinIn {
+    let pin = |bit| PwmPin {
+        net: sym("n"),
         port: sym("gpiob"),
         bit,
         af: 6,

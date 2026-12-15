@@ -1,9 +1,9 @@
 //! The PWM takes of a program (quartzite 5.1a): what startup writes for each taken timer, and the
 //! report line of each (rule 1).
 
-use quartzite_front::{FactDb, FieldRef, Items, LetValue, PwmChannel, PwmPin, PwmTake, TimeCap};
+use quartzite_front::{FactDb, FieldRef, Items, LetValue, PwmChannel, PwmTake, TimeCap};
 
-use crate::rt::{PwmChannelIn, PwmIn, PwmPinIn, internal};
+use crate::rt::{PwmChannelIn, PwmIn, internal};
 use crate::types::MidFailure;
 
 /// Every timer take, in source order, with the channel takes on it.
@@ -22,14 +22,6 @@ fn takes(items: &Items) -> impl Iterator<Item = (&PwmTake, Vec<&PwmChannel>)> {
         }
         _ => None,
     })
-}
-
-fn pin(p: &PwmPin) -> PwmPinIn {
-    PwmPinIn {
-        port: p.port.clone(),
-        bit: p.bit,
-        af: p.af,
-    }
 }
 
 /// The startup input of each timer take.
@@ -70,8 +62,8 @@ pub(crate) fn timers(items: &Items, facts: &FactDb) -> Result<Vec<PwmIn>, MidFai
                     .map(|c| PwmChannelIn {
                         channel: c.channel,
                         compare: c.compare,
-                        out: pin(&c.out),
-                        out_n: c.out_n.as_ref().map(pin),
+                        out: c.out.clone(),
+                        out_n: c.out_n.clone(),
                     })
                     .collect(),
             })
