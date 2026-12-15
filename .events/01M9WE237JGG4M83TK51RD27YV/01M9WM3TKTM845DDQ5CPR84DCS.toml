@@ -1,0 +1,5 @@
+kind = "changelog-exempt"
+reason = "landed via ~G3Q2W2P: its commits are in experimental; evidence (853 workspace tests), criteria and check were measured once on the top ticket; the changelog fragment is on ~G3Q2W2P and ~1RD27YV"
+at = "2026-12-15T10:31:32Z"
+actor = "logandapp"
+rev = 1
