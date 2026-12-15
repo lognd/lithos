@@ -1,3 +1,4 @@
+#![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 //! The numeric kernels of a task body (lithos 14.5.4): the error bounds of the integer `sin`,
 //! `cos` and `sqrt` against the exact functions, over the whole input range.
 

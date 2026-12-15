@@ -421,6 +421,7 @@ impl FnBuilder<'_> {
     }
 
     /// `(a << shift) / b` rounded by `mode`: `sdiv` and `srem` corrected from the truncation.
+    #[allow(clippy::many_single_char_names)] // dividend, divisor, quotient, remainder
     fn divide(&mut self, mode: DivMode, a: Value, b: Value, shift: u8, at: &SpanPos) -> Value {
         let a = if shift == 0 {
             a

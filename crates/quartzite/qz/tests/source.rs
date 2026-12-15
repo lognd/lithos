@@ -1222,11 +1222,13 @@ fn sin_and_cos_run_to_the_reference_models_values() {
     ];
     let mut body = String::new();
     for (i, a) in angles.iter().enumerate() {
-        body += &format!(
+        writeln!(
+            body,
             "    let a{i}: rot2<u16> = {a};\n    led.set(sin(a{i}) == {});\n    led.set(cos(a{i}) == {});\n",
             dyadic(sin_q15(*a), 15),
             dyadic(cos_q15(*a), 15)
-        );
+        )
+        .unwrap();
     }
     let t = vec![true; angles.len() * 2];
     numeric_task(&body, &t, &t);

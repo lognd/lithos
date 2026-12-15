@@ -701,7 +701,7 @@ impl Cx<'_> {
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
         let (left, right) = (left?, right?);
         if let Some(kind) = DivKind::of(op) {
-            return self.quotient(rd, kind, at, (lhs.span, rhs.span, whole), (left, right));
+            return Self::quotient(rd, kind, at, (lhs.span, rhs.span, whole), (left, right));
         }
         let bin = match op {
             "+" => Some(BinOp::Add),
@@ -833,7 +833,9 @@ impl Cx<'_> {
                 g += 1;
             }
             let shift = u8::try_from(2 * g - f).unwrap_or(0);
-            let root = |m: i64| isqrt(u64::try_from(m << shift).unwrap_or(0));
+            let root = |m: i64| {
+                i64::try_from(isqrt_wide(u128::try_from(m << shift).unwrap_or(0))).unwrap_or(0)
+            };
             let ty = checked_num(
                 rd,
                 Num {
@@ -873,7 +875,6 @@ impl Cx<'_> {
 
     /// `a /_ b`, `a /^ b`, `a /~ b`, `a % b`, and the bare `/` that is `Q25304`.
     fn quotient(
-        &self,
         rd: &mut Rd<'_>,
         kind: DivKind,
         at: Span,
@@ -1212,18 +1213,6 @@ pub(super) fn is_kernel(name: &str) -> bool {
     matches!(name, "sqrt" | "sin" | "cos")
 }
 
-/// `floor(sqrt(n))`.
-fn isqrt(n: u64) -> i64 {
-    let mut r = (n as f64).sqrt() as u64;
-    while r * r > n {
-        r -= 1;
-    }
-    while (r + 1) * (r + 1) <= n {
-        r += 1;
-    }
-    i64::try_from(r).unwrap_or(0)
-}
-
 /// `sqrt` of a written number is read at 2^-24: `floor(sqrt(v) * 2^24) / 2^24`, below one unit
 /// of error.
 fn sqrt_literal(rd: &mut Rd<'_>, l: Lit, at: Span) -> R<Opd> {
@@ -1232,8 +1221,8 @@ fn sqrt_literal(rd: &mut Rd<'_>, l: Lit, at: Span) -> R<Opd> {
         return Err(Unsup::new("sqrt", at, "the `sqrt` of a negative literal").into());
     }
     // sqrt(m / 10^dec) * 2^24 = sqrt(m * 2^48 / 10^dec)
-    let wide = (l.mant as u128) << (2 * u32::from(SCALE));
-    let n = wide / 10u128.pow(u32::from(l.dec));
+    let wide = u128::try_from(l.mant).unwrap_or(0) << (2 * u32::from(SCALE));
+    let n = wide / 10u128.pow(l.dec);
     let root = isqrt_wide(n);
     let m = checked_i64(rd, i128::try_from(root).ok(), at)?;
     Ok(Opd::Typed(
@@ -1250,7 +1239,7 @@ fn sqrt_literal(rd: &mut Rd<'_>, l: Lit, at: Span) -> R<Opd> {
 fn isqrt_wide(n: u128) -> u128 {
     let (mut lo, mut hi) = (0u128, 1u128 << 64);
     while lo + 1 < hi {
-        let mid = (lo + hi) / 2;
+        let mid = lo.midpoint(hi);
         if mid * mid <= n {
             lo = mid;
         } else {
@@ -1310,20 +1299,24 @@ fn divide(n: i128, d: i128, mode: DivMode) -> i128 {
     }
 }
 
-/// The exact interval of `(a << b.frac) / b` rounded by `mode`, at the scale of `a`; `b` excludes 0.
-/// Each of the three forms is monotone in either operand while the divisor keeps one sign.
-fn div_range(a: Num, b: Num, mode: DivMode) -> Num {
-    let n = [i128::from(a.lo) << b.frac, i128::from(a.hi) << b.frac];
-    let d = [i128::from(b.lo), i128::from(b.hi)];
-    let mut q = n
+/// The exact interval of `(dividend << divisor.frac) / divisor` rounded by `mode`, at the scale of
+/// the dividend; the divisor excludes 0. Each of the three forms is monotone in either operand
+/// while the divisor keeps one sign.
+fn div_range(dividend: Num, divisor: Num, mode: DivMode) -> Num {
+    let top = [
+        i128::from(dividend.lo) << divisor.frac,
+        i128::from(dividend.hi) << divisor.frac,
+    ];
+    let bottom = [i128::from(divisor.lo), i128::from(divisor.hi)];
+    let mut all = top
         .iter()
-        .flat_map(|n| d.iter().map(|d| divide(*n, *d, mode)));
-    let first = q.next().unwrap_or(0);
-    let (lo, hi) = q.fold((first, first), |(lo, hi), x| (lo.min(x), hi.max(x)));
+        .flat_map(|t| bottom.iter().map(|b| divide(*t, *b, mode)));
+    let first = all.next().unwrap_or(0);
+    let (lo, hi) = all.fold((first, first), |(lo, hi), x| (lo.min(x), hi.max(x)));
     Num {
         lo: i64::try_from(lo).unwrap_or(i64::MIN),
         hi: i64::try_from(hi).unwrap_or(i64::MAX),
-        frac: a.frac,
+        frac: dividend.frac,
     }
 }
 
@@ -1349,9 +1342,9 @@ fn rem_range(a: Num, b: Num) -> Num {
 }
 
 /// A quotient of two literals, both whole numbers.
-fn lit_quotient(rd: &mut Rd<'_>, a: Lit, b: Lit, op: DivOp, at: Span) -> R<Opd> {
+fn lit_quotient(rd: &mut Rd<'_>, num: Lit, den: Lit, op: DivOp, at: Span) -> R<Opd> {
     let whole = |l: Lit| (l.dec == 0).then_some(l.mant);
-    let (Some(x), Some(y)) = (whole(a), whole(b)) else {
+    let (Some(top), Some(bottom)) = (whole(num), whole(den)) else {
         return Err(Unsup::new(
             at.text(rd.src),
             at,
@@ -1359,12 +1352,15 @@ fn lit_quotient(rd: &mut Rd<'_>, a: Lit, b: Lit, op: DivOp, at: Span) -> R<Opd> 
         )
         .into());
     };
-    if y == 0 {
+    if bottom == 0 {
         return Err(rd.user_note("Q45301", at, "a divisor of zero".to_owned()));
     }
     let m = match op {
-        DivOp::Round(mode) => divide(x, y, mode),
-        DivOp::Modulo => x.rem_euclid(y) + if y < 0 && x.rem_euclid(y) != 0 { y } else { 0 },
+        DivOp::Round(mode) => divide(top, bottom, mode),
+        DivOp::Modulo => {
+            let r = top.rem_euclid(bottom);
+            if bottom < 0 && r != 0 { r + bottom } else { r }
+        }
     };
     Ok(Opd::Lit(Lit { mant: m, dec: 0 }))
 }

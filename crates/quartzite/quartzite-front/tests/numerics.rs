@@ -457,5 +457,5 @@ fn sqrt_of_a_written_number_is_a_constant_at_2_pow_minus_24() {
     // floor(sqrt(3) * 2^24) = 29058990
     let items = ok("task blink(led: Output) { state on: bool = false; \
          let r = sqrt(3); led.set(on); }");
-    assert_eq!(items.tasks[0].locals[0].ty, num(29058990, 29058990, 24));
+    assert_eq!(items.tasks[0].locals[0].ty, num(29_058_990, 29_058_990, 24));
 }

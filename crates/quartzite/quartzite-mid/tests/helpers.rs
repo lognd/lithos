@@ -1,3 +1,4 @@
+#![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 //! The std helpers of lithos 14.5.4 and 4.12 against the real-number vectors and the stated laws.
 
 use quartzite_mid::body::model::{
@@ -155,5 +156,5 @@ fn the_first_step_takes_no_derivative_kick() {
     assert_eq!(pid_step(&c, &mut st, 2048, SatFace::default(), 0), 1638);
     // second: e rises by 1.0, d = 0.25 * 1.0 = 512; u = p(3.0) + i + d
     let u = pid_step(&c, &mut st, 4096, SatFace::default(), 0);
-    assert_eq!(u, (3277 + 1024 + 512).min(2048));
+    assert_eq!(u, 2048);
 }

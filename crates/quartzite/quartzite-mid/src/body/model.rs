@@ -170,6 +170,7 @@ pub struct SatFace {
 
 /// One `pid` step (lithos 4.12), in the spec's order: `e` is `r - y` in Q11; `r` is the reference
 /// and only read when the setpoint weights are not the default.
+#[allow(clippy::many_single_char_names)] // the prelude's own letters
 pub fn pid_step(cfg: &PidCfg, st: &mut PidState, e: i64, sat: SatFace, r: i64) -> i64 {
     const ONE: i64 = 32768;
     let (e_p, e_d) = if cfg.b == ONE && cfg.c == ONE {
