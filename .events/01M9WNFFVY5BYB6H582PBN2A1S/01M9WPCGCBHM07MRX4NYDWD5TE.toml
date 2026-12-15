@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "esc: committed duty write, handle params, injected adc facts, FOC calls in task bodies (D11..D15)"
+new = "esc: committed literal duty write on a Pwm handle parameter (D15)"
+at = "2026-12-15T11:11:14Z"
+actor = "logandapp"
+rev = 1
