@@ -111,6 +111,37 @@ pub trait RtFacts {
     fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
 }
 
+/// The revision check of the startup identity: the field read and the raw codes of `silicon_rev`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RevisionIn {
+    /// The `revision_id` field.
+    pub read: FieldRef,
+    /// The raw codes that name a revision of the `silicon_rev` set.
+    pub accepted: Vec<u64>,
+}
+
+/// The strap read of the startup identity (the board states no pull: an external resistor sets
+/// each level, the pin reads as an input after `settle_s`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StrapIn {
+    /// The strap pins as (port peripheral, bit), in the order written.
+    pub pins: Vec<(Symbol, u8)>,
+    /// The level each pin reads at a good board, `true` high.
+    pub levels: Vec<bool>,
+    /// The part's `input_settle` in seconds.
+    pub settle_s: Ratio,
+}
+
+/// `startup.identity: check` (quartzite 16.2): the revision read, the strap read, or both. The
+/// part's `gpio_reset_mode` is `analog`: a strap pin returns to analog after its read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IdentityIn {
+    /// The revision id read; `None` for `revision_id: unreadable(..)`.
+    pub revision: Option<RevisionIn>,
+    /// The board identity read.
+    pub strap: Option<StrapIn>,
+}
+
 /// A channel take (quartzite 5.1a).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PwmChannelIn {
@@ -259,8 +290,8 @@ pub struct RtInput {
     pub idle: IdleMode,
     /// The part's `reset_cause` record.
     pub reset_cause: Option<ResetCauseFact>,
-    /// `startup.identity: check` (no identity read exists in this slice).
-    pub identity_check: bool,
+    /// `startup.identity: check`: what the first step of S1 reads and compares (quartzite 16.2).
+    pub identity: Option<IdentityIn>,
     /// `cache:`, in the order of the list.
     pub caches: Vec<Symbol>,
     /// The solved clock of the board's power mode.

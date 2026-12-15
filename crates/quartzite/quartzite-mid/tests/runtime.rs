@@ -26,8 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    AdcArm, AdcIn, BudgetIn, ClockIn, CountIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts,
-    RtInput, RtOut, RtSeq, RtStep, RunIn, TickIn,
+    AdcArm, AdcIn, BudgetIn, ClockIn, CountIn, IdentityIn, PwmChannelIn, PwmIn, Ratio, RevisionIn,
+    RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, StrapIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -282,6 +282,17 @@ pub fn g474() -> Facts {
     f.p("gpioa", "GPIO_V2", 0x4800_0000, |p| {
         p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOAEN")));
     });
+    f.p("gpioc", "GPIO_V2", 0x4800_0800, |p| {
+        p.gate = Some(fref("rcc", "AHB2ENR", Some("GPIOCEN")));
+    });
+    f.p("dbgmcu", "DBGMCU_G4", 0xE004_2000, |_| {});
+    f.reg(
+        "DBGMCU_G4",
+        "IDCODE",
+        0x00,
+        &[("DEV_ID", 0, 12, Ro), ("REV_ID", 16, 16, Ro)],
+    );
+    f.whole("GPIO_V2", "IDR", 0x10, Ro);
     for (name, seq) in [("art_i", "art_i_on"), ("art_d", "art_d_on")] {
         f.caches.insert(
             sym(name),
@@ -415,6 +426,42 @@ pub fn g474() -> Facts {
             )
         })],
     );
+    let at = |k: u64| {
+        let b = Box::new;
+        SeqValue::Shl(b(int(k)), b(SeqValue::Mul(b(int(2)), b(par(1)))))
+    };
+    let moder = || {
+        SeqValue::Read(SeqTarget {
+            param: 0,
+            reg: Symbol::new("MODER"),
+            field: None,
+        })
+    };
+    f.seq(
+        "GPIO_V2",
+        "mode_input",
+        &["p", "bit"],
+        vec![w(
+            0,
+            "MODER",
+            None,
+            SeqValue::And(
+                Box::new(moder()),
+                Box::new(SeqValue::Not(Box::new(at(0b11)))),
+            ),
+        )],
+    );
+    f.seq(
+        "GPIO_V2",
+        "mode_analog",
+        &["p", "bit"],
+        vec![w(
+            0,
+            "MODER",
+            None,
+            SeqValue::Or(Box::new(moder()), Box::new(at(0b11))),
+        )],
+    );
     // rcc_g4.qzp
     f.reg(
         "RCC_G4",
@@ -467,7 +514,12 @@ pub fn g474() -> Facts {
         }],
     );
     f.reg("RCC_G4", "AHB1ENR", 0x48, &[("FLASHEN", 8, 1, Rw)]);
-    f.reg("RCC_G4", "AHB2ENR", 0x4C, &[("GPIOAEN", 0, 1, Rw)]);
+    f.reg(
+        "RCC_G4",
+        "AHB2ENR",
+        0x4C,
+        &[("GPIOAEN", 0, 1, Rw), ("GPIOCEN", 2, 1, Rw)],
+    );
     f.reg(
         "RCC_G4",
         "APB1ENR1",
@@ -614,7 +666,7 @@ pub fn blinky() -> RtInput {
             clear: Some(fref("rcc", "CSR", Some("RMVF"))),
             map: vec![(sym("BORRSTF"), sym("PowerOn"))],
         }),
-        identity_check: false,
+        identity: None,
         caches: vec![sym("art_i"), sym("art_d")],
         clock: Some(ClockIn {
             apply: [
@@ -1581,4 +1633,141 @@ fn an_event_entry_clears_its_flag_and_releases_the_task_to_its_dispatch_level() 
         let t = run(&build, &map, &mut mem, "rt.dispatch.0.isr", &mut world);
         assert_eq!(blinks(&t), 1, "entry {n}: one release, one run");
     }
+}
+
+// ---- startup identity (quartzite 16.2) ----
+
+fn with_identity() -> RtInput {
+    let mut input = blinky();
+    input.identity = Some(IdentityIn {
+        revision: Some(RevisionIn {
+            read: fref("dbgmcu", "IDCODE", Some("REV_ID")),
+            accepted: vec![0x1000, 0x1001],
+        }),
+        strap: Some(StrapIn {
+            pins: vec![(sym("gpioc"), 13), (sym("gpioc"), 14)],
+            levels: vec![false, false],
+            settle_s: r(1, 1_000_000),
+        }),
+    });
+    input
+}
+
+fn early_of(input: &RtInput) -> RtOut {
+    quartzite_mid::rt::generate(input, &g474()).expect("the runtime generates")
+}
+
+/// A world answering each load by address: IDCODE, GPIOC IDR, else ones.
+struct Strapped {
+    rev: u64,
+    idr: u64,
+}
+
+impl InterpWorld for Strapped {
+    fn load(&mut self, _space: &Symbol, addr: u64, _width: u8) -> Option<u64> {
+        Some(match addr {
+            0xE004_2000 => self.rev << 16,
+            0x4800_0810 => self.idr,
+            0x4002_2000 => 0xffff_fff4,
+            _ => 0xffff_ffff,
+        })
+    }
+    fn store(&mut self, _space: &Symbol, _addr: u64, _width: u8, _value: u64) {}
+    fn foreign(&mut self, _sym: &Symbol, _args: &[LirValue]) -> Option<ForeignCall> {
+        None
+    }
+    fn wait(&mut self) -> bool {
+        false
+    }
+}
+
+/// The units of an identity build: the real startup unit (no `init` steps), `rt.boot` and the rest.
+fn identity_units(out: &RtOut) -> Vec<LirUnit> {
+    let spec = quartzite_rt::StartupSpec {
+        arch: out.plan.arch.clone(),
+        space: out.plan.space.clone(),
+        vectors: out.plan.vectors.clone(),
+        early: out.plan.early.clone(),
+        park: out.plan.park.clone(),
+        init: Vec::new(),
+        entry: out.plan.entry.clone(),
+        idle: quartzite_rt::Idle::Wait,
+    };
+    let mut u = build_units(out);
+    u[0] = quartzite_rt::startup_unit(&spec);
+    u
+}
+
+/// A run of `entry` on the identity build against a part of revision `rev` and strap level `idr`.
+fn identity_run(entry: &str, rev: u64, idr: u64) -> (TraceEnd, Vec<(u64, u64)>) {
+    let out = early_of(&with_identity());
+    let units = identity_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let mut world = Strapped { rev, idr };
+    let entry = sym(entry);
+    let r = InterpRun {
+        build: &build,
+        entry: &entry,
+        args: &[],
+        map: &map,
+        ram: RamMode::Initialised,
+        step_limit: 20_000,
+    };
+    let t = interpret_in(&r, &mut mem, &mut world).expect("the run is well formed");
+    let s = stores(&t);
+    (t.end, s)
+}
+
+#[test]
+fn a_matching_identity_returns_with_the_strap_pins_back_in_analog() {
+    let (end, s) = identity_run("rt.boot.early", 0x1001, 0);
+    assert!(matches!(end, TraceEnd::Ret(Some(_))), "{end:?}");
+    let moder: Vec<u64> = s
+        .iter()
+        .filter(|x| x.0 == 0x4800_0800)
+        .map(|x| x.1)
+        .collect();
+    assert_eq!(moder.len(), 4, "two pins to input, two back: {s:?}");
+    assert_eq!(
+        moder[2] & 0xf000_0000,
+        0xf000_0000,
+        "pc14 and pc13 analog again"
+    );
+}
+
+#[test]
+fn a_revision_outside_the_set_parks() {
+    let (end, _) = identity_run("reset", 0x3000, 0);
+    assert_eq!(end, TraceEnd::StepLimit, "the park loop never returns");
+}
+
+#[test]
+fn a_wrong_strap_parks_after_the_pins_went_back_to_analog() {
+    let (end, s) = identity_run("reset", 0x1000, 1 << 13);
+    assert_eq!(end, TraceEnd::StepLimit, "the park loop never returns");
+    let last = s.iter().rev().find(|x| x.0 == 0x4800_0800).unwrap();
+    assert_eq!(
+        last.1 & 0x3c00_0000,
+        0x3c00_0000,
+        "pins analog before the park: {s:?}"
+    );
+}
+
+#[test]
+fn an_identity_with_no_solved_clock_cannot_count_the_settle() {
+    let mut input = with_identity();
+    input.clock = None;
+    let e = quartzite_mid::rt::generate(&input, &g474()).unwrap_err();
+    assert!(
+        matches!(&e, quartzite_mid::MidFailure::Defect(quartzite_mid::MidDefect::Unsupported(s)) if s.contains("input_settle")),
+        "{e:?}"
+    );
+}
+
+#[test]
+fn a_matching_identity_lets_reset_run_to_idle() {
+    let (end, _) = identity_run("reset", 0x1000, 0);
+    assert_eq!(end, TraceEnd::Idle);
 }

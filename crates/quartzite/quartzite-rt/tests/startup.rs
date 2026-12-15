@@ -95,6 +95,7 @@ fn spec(init: Vec<InitStep>) -> StartupSpec {
         space: Symbol::new("mem"),
         vectors: vec![Some(Symbol::new("reset"))],
         early: None,
+        park: None,
         init,
         entry: Symbol::new("main"),
         idle: Idle::Wait,
@@ -510,4 +511,35 @@ fn without_early_the_unit_is_the_slice_1_unit() {
         Op::Call { callee, .. } if callee.as_str() == "early"
     ));
     assert!(bare.fns[0].noreturn);
+}
+
+/// A failed identity read parks (24.2): with `park` named, `early` is `() -> i1`, a false result
+/// calls the `noreturn` park function, and the call is the last of its path.
+#[test]
+fn a_park_function_is_called_when_the_early_phase_returns_false() {
+    let u = startup_unit(&StartupSpec {
+        early: Some(Symbol::new("early")),
+        park: Some(Symbol::new("park")),
+        ..spec(copy_and_zero())
+    });
+    let blocks = &u.fns[0].blocks;
+    let first = &blocks[0];
+    assert!(matches!(
+        &first.instrs[0].op,
+        Op::Call { callee, .. } if callee.as_str() == "early"
+    ));
+    assert!(
+        first.instrs[0].result.is_some(),
+        "the result of early is read"
+    );
+    let quartzite_lir::Terminator::Br { otherwise, .. } = &first.term else {
+        panic!("b0 ends in a branch on the early result");
+    };
+    let park = &blocks[otherwise.block as usize];
+    assert!(matches!(
+        &park.instrs[0].op,
+        Op::Call { callee, .. } if callee.as_str() == "park"
+    ));
+    assert_eq!(park.instrs.len(), 1, "nothing follows the park call");
+    assert_eq!(otherwise.block, 1, "the park block follows b0");
 }

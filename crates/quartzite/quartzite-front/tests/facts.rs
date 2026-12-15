@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use quartzite_front::{
     Access, DeadSegment, FactDb, FieldRef, File, FrontDefect, FrontFailure, IdleMode, Init,
-    Masking, Panic, PwmCap, SeqRef, SeqStep, SeqTarget, SeqValue, TaskLevel, TimeCap,
+    Masking, Panic, PwmCap, RevisionId, SeqRef, SeqStep, SeqTarget, SeqValue, TaskLevel, TimeCap,
     WatchdogStart, compile_facts,
 };
 use regolith_diag::Symbol;
@@ -779,4 +779,29 @@ fn the_adc_block_states_where_its_results_are_read() {
         assert!(db.register(&s("ADC_V2"), &s(name)).is_some(), "{name}");
     }
     assert!(db.results(&s("TIM_ADV")).is_none());
+}
+
+#[test]
+fn the_g4_facet_states_its_identity_facts() {
+    // quartzite 16.2: the revision id the first S1 step reads, the silicon set it is compared to,
+    // and the settle time of a strap read (ticket ~RE99WPK).
+    let db = g4();
+    assert_eq!(
+        db.revision_id(),
+        Some(&RevisionId::Readable {
+            read: fref("dbgmcu", "IDCODE", Some("REV_ID")),
+            map: vec![
+                (0x1000, s("a")),
+                (0x1001, s("z")),
+                (0x2000, s("b")),
+                (0x2001, s("y")),
+            ],
+        })
+    );
+    assert_eq!(db.silicon_rev(), [s("a"), s("z"), s("b"), s("y")]);
+    assert_eq!(db.gpio_reset_mode(), Some(&s("analog")));
+    assert_eq!(
+        db.input_settle(),
+        Some(&Exact::ratio(1, 1_000_000).expect("1 us"))
+    );
 }

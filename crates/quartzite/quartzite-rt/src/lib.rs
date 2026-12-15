@@ -56,6 +56,10 @@ pub struct StartupSpec {
     /// another unit, called once before the first `init` step (decision N14-Q241). `None`: the reset
     /// function is the one of decision N14-Q239, byte for byte.
     pub early: Option<Symbol>,
+    /// The park function of a failed identity read (24.2, 16.2): a `noreturn` function `() -> void`
+    /// of another unit. With it, `early` is `() -> i1`; a false result calls `park` and nothing
+    /// else runs. `None`: `early` is `() -> void` as above.
+    pub park: Option<Symbol>,
     /// The init steps, by region.
     pub init: Vec<InitStep>,
     /// The entry function.
@@ -289,6 +293,35 @@ fn call_void(callee: &Symbol) -> Instr {
     }
 }
 
+/// The call of the early phase in `b0`. With a park function, the result of `early` is read, the
+/// park block follows `b0` (the Thumb conditional branch reaches 256 bytes) and the code goes on in
+/// block 2; the park block's jump to the idle loop is patched by the caller. Returns whether that
+/// was done.
+fn open_early(fb: &mut FnBuilder, spec: &StartupSpec) -> Option<Value> {
+    let early = spec.early.as_ref()?;
+    let Some(park) = &spec.park else {
+        fb.push(call_void(early));
+        return None;
+    };
+    let ok = fb.def(
+        LirTy::I1,
+        Op::Call {
+            callee: early.clone(),
+            args: Vec::new(),
+        },
+    );
+    fb.close(Terminator::Br {
+        cond: ok,
+        then: target(2, Vec::new()),
+        otherwise: target(1, Vec::new()),
+    });
+    fb.open(&[]);
+    fb.push(call_void(park));
+    fb.close(Terminator::Jump(target(0, Vec::new())));
+    fb.open(&[]);
+    Some(ok)
+}
+
 /// The startup unit: plain `LIR@1`, passes `verify_all` like any unit.
 ///
 /// # Panics
@@ -307,9 +340,7 @@ pub fn startup_unit(spec: &StartupSpec) -> LirUnit {
     let mut fb = FnBuilder::new();
     let mut bounds = Vec::new();
     fb.open(&[]);
-    if let Some(early) = &spec.early {
-        fb.push(call_void(early));
-    }
+    let early_br = open_early(&mut fb, spec);
     for step in &spec.init {
         init_loop(&mut fb, &mut bounds, &reset, &spec.space, &facts, step);
     }
@@ -330,7 +361,11 @@ pub fn startup_unit(spec: &StartupSpec) -> LirUnit {
         bound: BoundKind::Unbounded,
     });
 
-    let blocks = fb.blocks;
+    let mut blocks = fb.blocks;
+    if early_br.is_some() {
+        // The call of `park` is the last of its path: the idle loop has no call.
+        blocks[1].term = Terminator::Jump(target(idle, Vec::new()));
+    }
     let spans = blocks
         .iter()
         .flat_map(|b| {

@@ -517,6 +517,20 @@ pub struct ResetCauseFact {
     pub map: Vec<(Symbol, Symbol)>,
 }
 
+/// The part's `revision_id` fact (quartzite 16.2, startup identity).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RevisionId {
+    /// `revision_id { register, field, map }`: the field S1 reads and its codes.
+    Readable {
+        /// The field holding the revision code.
+        read: FieldRef,
+        /// Code to silicon revision name, in the order written.
+        map: Vec<(u64, Symbol)>,
+    },
+    /// `revision_id: unreadable(source: "..")`: only the board identity is checked.
+    Unreadable(String),
+}
+
 /// A kernel clock of a solved tree, as a band in Hz.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KernelClock {

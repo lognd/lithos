@@ -19,6 +19,7 @@ struct Blk {
 pub(crate) struct Func {
     sym: Symbol,
     noreturn: bool,
+    result: Option<LirTy>,
     blocks: BTreeMap<u32, Blk>,
     bounds: Vec<(u32, BoundKind)>,
     next_block: u32,
@@ -39,6 +40,7 @@ impl Func {
         let mut f = Func {
             sym,
             noreturn,
+            result: None,
             blocks: BTreeMap::new(),
             bounds: Vec::new(),
             next_block: 0,
@@ -47,6 +49,12 @@ impl Func {
         };
         f.block(&[]);
         f
+    }
+
+    /// The function returns a value of `ty` (`() -> ty`).
+    pub(crate) fn returning(mut self, ty: LirTy) -> Func {
+        self.result = Some(ty);
+        self
     }
 
     fn fresh(&mut self, ty: LirTy) -> Param {
@@ -236,7 +244,7 @@ impl Func {
             func: LirFn {
                 sym: self.sym,
                 params: Vec::new(),
-                result: None,
+                result: self.result,
                 noreturn: self.noreturn,
                 place: None,
                 slots: Vec::new(),

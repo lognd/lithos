@@ -42,6 +42,7 @@ pub struct Board {
     unused: Option<UnusedMode>,
     unconnected: Vec<Symbol>,
     has_identity: bool,
+    identity: Option<Identity>,
     /// The distinct `sysclk` values of the MCU's `run`-state rows (decision N14-Q284).
     sysclk: Vec<Exact>,
     /// The MCU pins on nets of the board that are bound to a timer channel.
@@ -53,6 +54,21 @@ pub struct Board {
     /// The sense chains of the board and the H rows each leaves unrun (cuprite 7.5, D8).
     chains: Vec<SenseChain>,
     fact_base: FactBase,
+}
+
+/// The board identity source the carry states (quartzite 16.2, N14-L441).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Identity {
+    /// `identity: { strap: { pins, levels } }`: the pins, as (port, bit), and the level each reads at
+    /// a good board (`true` high). The board carries no pull; an external resistor sets the level.
+    Strap {
+        /// The strap pins in the order written.
+        pins: Vec<(Symbol, u8)>,
+        /// The expected level of each pin.
+        levels: Vec<bool>,
+    },
+    /// Any other source (`otp`, `level`): not built.
+    Other(Symbol),
 }
 
 /// One `sense_chain` of the board netlist: the ADC channel it ends on and the H rows not run.
@@ -411,6 +427,66 @@ fn own_nc(v: &BTreeMap<String, Value>, mcu: &str) -> Result<Vec<Symbol>, FrontFa
     Ok(own)
 }
 
+/// The identity source of the carry: `None` for `none` or no key.
+fn identity_source(
+    v: Option<&Value>,
+    (mcu, subject): (&str, &str),
+    facts: &FactDb,
+) -> Result<Option<Identity>, FrontFailure> {
+    let Some(x) = v else { return Ok(None) };
+    let Some(m) = x.as_map() else {
+        return Ok(None);
+    };
+    let Some(strap) = m.get("strap") else {
+        let kind = m.keys().next().map_or("identity", String::as_str);
+        return Ok(Some(Identity::Other(Symbol::new(kind))));
+    };
+    let strap = map(strap, "identity.strap")?;
+    let (Some(Value::List(pins)), Some(Value::List(levels))) =
+        (strap.get("pins"), strap.get("levels"))
+    else {
+        return Err(unsupported(
+            "identity.strap without `pins` and `levels` lists",
+        ));
+    };
+    if pins.len() != levels.len() {
+        return Err(unsupported(
+            "identity.strap: `pins` and `levels` differ in length",
+        ));
+    }
+    let prefix = format!("{mcu}.");
+    let mut out = Vec::new();
+    for p in pins {
+        let text = word(p, "identity.strap.pins")?;
+        let resolved = text
+            .strip_prefix(&prefix)
+            .and_then(|pin| port_and_bit(pin, facts));
+        let Some(pb) = resolved else {
+            return Err(FrontFailure::User(vec![hardware_absent(
+                text,
+                "part",
+                facts.part().as_str(),
+                &format!("strap pin {text}"),
+                subject,
+                (
+                    "no `pins` record of the part facet",
+                    "strap a pin the part facet's `pins` record states",
+                ),
+            )]));
+        };
+        out.push(pb);
+    }
+    let levels = levels
+        .iter()
+        .map(|l| match word(l, "identity.strap.levels")? {
+            "high" => Ok(true),
+            "low" => Ok(false),
+            o => Err(unsupported(format!("strap level {o}"))),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Some(Identity::Strap { pins: out, levels }))
+}
+
 /// Bind an accepted carry: find the program's MCU and join each of its pins with the part facts.
 ///
 /// # Errors
@@ -488,6 +564,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         Some(x) if x.as_map().is_some() => true,
         Some(x) => word(x, "identity")? != "none",
     };
+    let identity_src = identity_source(v.get("identity"), (mcu, subject), facts)?;
     let sysclk = run_clocks(&v, mcu)?;
     let roles = channel_roles(&v)?;
     let chains = sense_chains(&v)?;
@@ -501,6 +578,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         unused,
         unconnected,
         has_identity,
+        identity: identity_src,
         sysclk,
         timer_pins,
         nets: all_nets,
@@ -575,6 +653,11 @@ impl Board {
     // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
     pub fn has_identity(&self) -> bool {
         self.has_identity
+    }
+    /// The identity source the carry states; `None` for `identity: none`.
+    // frob:tests crates/quartzite/quartzite-front/tests/board.rs::a_strap_identity_binds_its_pins_and_levels
+    pub fn identity(&self) -> Option<&Identity> {
+        self.identity.as_ref()
     }
     /// The core clock of the MCU in Hz: the `sysclk` of its `run`-state rows (decision
     /// N14-Q284); `None` when they state none, and the reset clock then runs.

@@ -24,7 +24,7 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 2] = ["<yyyy-mm-dd>", "<rig scope>"];
+const LITERAL_IN_TEMPLATE: [&str; 3] = ["<yyyy-mm-dd>", "<rig scope>", "<dur>"];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
@@ -397,6 +397,11 @@ fn cases() -> Vec<Case> {
             "no startup identity decision",
             "Q07216",
             program(&blinky_with(policy_identity, "waivers: 0")),
+        ),
+        case(
+            "check over a facet with no revision id",
+            "Q07119",
+            under_check_run(&without_line("revision_id {")),
         ),
         case(
             "waivers over the ceiling",
@@ -825,4 +830,57 @@ fn an_unsupported_form_carries_its_position() {
         bad.len(),
         bad.join("\n")
     );
+}
+
+/// The blinky program over a board with a strap identity and `startup.identity: check`, over
+/// `files`; the diagnostics it raises.
+fn under_check_run(files: &Inputs) -> (Got, Inputs) {
+    let facts = compile(files).unwrap_or_else(|e| panic!("facts: {e:?}"));
+    let mut c = carry();
+    let v =
+        regolith_carry::Value::parse("{ strap: { levels: [low, low], pins: [u2.pc13, u2.pc14] } }")
+            .expect("a value");
+    let mut values = c.values().expect("values").clone();
+    values.insert("identity", v);
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    let board = bind_board(&Symbol::new("board"), &c, &facts).expect("bound");
+    let policy_identity = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
+    let src = blinky_with(policy_identity, "startup.identity: check, waivers: 0");
+    let f = [File {
+        path: BLINKY,
+        bytes: src.as_bytes(),
+    }];
+    let got = user(check_program(&Symbol::new("blinky"), &f, &board, &facts));
+    (got, vec![(BLINKY.to_owned(), src.into_bytes())])
+}
+
+fn under_check(files: &Inputs) -> Vec<Diagnostic> {
+    under_check_run(files).0.unwrap_or_default()
+}
+
+/// `files` with the first line holding `needle` of the part facet removed.
+fn without_line(needle: &'static str) -> Inputs {
+    facts_with("stm32g474.qzf", |b| {
+        let s = String::from_utf8(b).expect("UTF-8");
+        let at = s.find(needle).expect("the line");
+        let end = at + s[at..].find('\n').expect("a line end");
+        format!("{}{}", &s[..at], &s[end + 1..]).into_bytes()
+    })
+}
+
+fn count_q07119(files: &Inputs) -> usize {
+    let ds = under_check(files);
+    ds.iter()
+        .filter(|d| d.code().to_string() == "Q07119")
+        .count()
+}
+
+#[test]
+fn check_over_a_facet_without_the_identity_facts_is_q07119() {
+    // The facet states `revision_id` and `input_settle`: no finding.
+    assert_eq!(count_q07119(&fact_files()), 0);
+    // No `revision_id`: one finding naming the register; no `input_settle`: one naming it.
+    assert_eq!(count_q07119(&without_line("revision_id {")), 1);
+    assert_eq!(count_q07119(&without_line("input_settle:")), 1);
 }

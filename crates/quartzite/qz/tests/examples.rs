@@ -268,8 +268,8 @@ fn clear_dir(dir: &Path) {
     }
 }
 
-/// A copy of the ESC with only `regen`: no prelude, no `current`, the identity check off (the boot
-/// does not read one yet). `regen` reads `vbus` and branches on `.hi` and `.lo` (D12, ~7723AJF).
+/// A copy of the ESC with only `regen`: no prelude, no `current`; the identity check is the shipped `check`
+/// (the boot reads the revision id and the strap pins, quartzite 16.2). `regen` reads `vbus` and branches on `.hi` and `.lo` (D12, ~7723AJF).
 fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
     clear_dir(&ws);
@@ -278,7 +278,8 @@ fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let at = |s: &str| shipped.find(s).unwrap_or_else(|| panic!("`{s}` in esc.qz"));
-    let policy = "policy { ..std.policy, startup.identity: unchecked assumed(because: \"the boot reads no identity yet\", expires: \"2027-12-31\"), pins.unused: pull_down, waivers: 1 }\n";
+    let policy =
+        "policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 0 }\n";
     let head = &shipped[shipped.find('\n').expect("a first line") + 1..at("task current(")];
     let head = &head[head.find('\n').expect("a policy line") + 1..];
     let first = &shipped[..=shipped.find('\n').expect("a first line")];
@@ -289,7 +290,6 @@ fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     );
     std::fs::write(ws.join("firmware/esc.qz"), program).expect("write");
     let manifest = std::fs::read_to_string(ws.join("lithos.toml")).expect("the manifest");
-    let manifest = manifest.replace("waivers = 0", "waivers = 1");
     std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
     let part = ws.join("pkgs/lib.st/facets.cupp");
     let text = std::fs::read_to_string(&part).expect("the facets");

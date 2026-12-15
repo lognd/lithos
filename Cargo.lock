@@ -276,6 +276,7 @@ dependencies = [
  "quartzite-corpus",
  "quartzite-front",
  "quartzite-lir",
+ "quartzite-rt",
  "regolith-carry",
  "regolith-diag",
  "regolith-num",

@@ -12,8 +12,8 @@ use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
     InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
-    ResetCauseFact, ResultFact, RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget,
-    SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef, SeqStep,
+    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -1079,6 +1079,17 @@ impl B {
                         "vectors" => self.vectors(p, val)?,
                         "routes" => self.routes(val)?,
                         "reset_cause" => self.db.reset_cause = reset_cause(val, &ctx)?,
+                        "revision_id" => self.db.revision_id = Some(revision_id(val, &ctx)?),
+                        "silicon_rev" => {
+                            let V::List(vs) = val else {
+                                return unsupported(format!("{ctx}: `silicon_rev` is a list"));
+                            };
+                            self.db.silicon_rev = vs
+                                .iter()
+                                .map(|v| Ok(Symbol::new(word(v, &ctx)?)))
+                                .collect::<R<Vec<_>>>()?;
+                        }
+                        "input_settle" => self.db.input_settle = Some(qty(val, "s", &ctx)?),
                         "clock_solved" => {
                             self.db.clock_at = Some(p.span(*at));
                             for it in items(val, &ctx)? {
@@ -1209,6 +1220,9 @@ impl B {
                 f.field = Some(flag.clone());
                 fields.push(("reset_cause".into(), f));
             }
+        }
+        if let Some(RevisionId::Readable { read, .. }) = &self.db.revision_id {
+            fields.push(("revision_id".into(), read.clone()));
         }
         for (owner, f) in fields {
             if !self.db.resolves_field(&f) {
@@ -1513,6 +1527,45 @@ fn render_e(e: &E) -> String {
     match e {
         E::Path(p) => p.join("."),
         _ => "expression".to_owned(),
+    }
+}
+
+fn revision_id(val: &V, ctx: &str) -> R<RevisionId> {
+    if let V::Call(name, args) = val
+        && matches!(&**name, V::Word(w) if w == "unreadable")
+    {
+        for (k, v) in args {
+            if k.as_deref() == Some("source")
+                && let V::Str(s) = v
+            {
+                return Ok(RevisionId::Unreadable(s.clone()));
+            }
+        }
+        return unsupported(format!("{ctx}: `unreadable` without `source`"));
+    }
+    let (mut read, mut field, mut map) = (None, None, Vec::new());
+    for it in items(val, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        match k.as_str() {
+            "register" => read = Some(field_ref(v, ctx)?),
+            "field" => field = Some(Symbol::new(word(v, ctx)?)),
+            "map" => {
+                for m in items(v, ctx)? {
+                    let (V::Int(code), Some(var)) = (&m.key, &m.val) else {
+                        return unsupported(format!("{ctx}: revision map row"));
+                    };
+                    map.push((*code, Symbol::new(word(var, ctx)?)));
+                }
+            }
+            _ => return unsupported(format!("revision_id key `{k}`")),
+        }
+    }
+    match (read, field) {
+        (Some(mut read), Some(f)) if read.field.is_none() => {
+            read.field = Some(f);
+            Ok(RevisionId::Readable { read, map })
+        }
+        _ => unsupported(format!("{ctx}: `revision_id` needs `register` and `field`")),
     }
 }
 

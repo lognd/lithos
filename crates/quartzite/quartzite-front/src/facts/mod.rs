@@ -26,7 +26,7 @@ use regolith_num::Exact;
 use crate::types::{
     ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, FieldRef, File, FrontFailure,
     GeneratorFact, ImageFact, Masking, PeripheralFact, RegionFact, RegisterFact, ResetCauseFact,
-    ResultFact, RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
+    ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.
@@ -55,6 +55,9 @@ pub struct FactDb {
     refused: Vec<RefusedSequence>,
     caches: Vec<CacheFact>,
     reset_cause: Option<ResetCauseFact>,
+    revision_id: Option<RevisionId>,
+    silicon_rev: Vec<Symbol>,
+    input_settle: Option<Exact>,
     runtime_default: Option<Runtime>,
     clocks: Vec<ClockPlan>,
     divides: Vec<DivideFact>,
@@ -120,6 +123,9 @@ impl FactDb {
             refused: Vec::new(),
             caches: Vec::new(),
             reset_cause: None,
+            revision_id: None,
+            silicon_rev: Vec::new(),
+            input_settle: None,
             runtime_default: None,
             clocks: Vec::new(),
             divides: Vec::new(),
@@ -281,6 +287,21 @@ impl FactDb {
     pub fn reset_cause(&self) -> Option<&ResetCauseFact> {
         self.reset_cause.as_ref()
     }
+    /// The part's `revision_id` fact; `None` when the facet states none.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_facet_states_its_identity_facts
+    pub fn revision_id(&self) -> Option<&RevisionId> {
+        self.revision_id.as_ref()
+    }
+    /// The `silicon_rev` set the part runs on, in the order written.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_facet_states_its_identity_facts
+    pub fn silicon_rev(&self) -> &[Symbol] {
+        &self.silicon_rev
+    }
+    /// `input_settle:` in seconds: how long a pin set to input waits before it is read.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_facet_states_its_identity_facts
+    pub fn input_settle(&self) -> Option<&Exact> {
+        self.input_settle.as_ref()
+    }
     /// The `runtime_default` record, names without the `board.` prefix.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
     pub fn runtime_default(&self) -> Option<&Runtime> {
@@ -323,7 +344,8 @@ impl FactDb {
 
     /// `gpio_reset_mode:` of the part.
     #[allow(dead_code)] // read by the board binding (WP-F1)
-    pub(crate) fn gpio_reset_mode(&self) -> Option<&Symbol> {
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    pub fn gpio_reset_mode(&self) -> Option<&Symbol> {
         self.gpio_reset_mode.as_ref()
     }
 

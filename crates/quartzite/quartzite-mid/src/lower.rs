@@ -7,8 +7,8 @@
 //! contexts most urgent first, the program contexts in `run` order, `rt.panic`.
 
 use quartzite_front::{
-    Board, CacheFact, Checked, ClockPlan, FactDb, ParamTy, PeripheralFact, PolicyValue,
-    RegisterFact, RunArg, SeqStep, VectorFact,
+    Board, CacheFact, Checked, ClockPlan, FactDb, Identity, ParamTy, PeripheralFact, PolicyValue,
+    RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
 };
 use quartzite_lir::Symbol;
 use regolith_diag::Diagnostic;
@@ -16,7 +16,8 @@ use regolith_diag::Diagnostic;
 use crate::body::{BodyInput, PinWrite, PwmBind, output_ops, task_unit};
 use crate::graph::Graph;
 use crate::rt::{
-    self, BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtSeq, RtStep, RunIn, TickIn,
+    self, BudgetIn, ClockIn, IdentityIn, Ratio, RevisionIn, RootIn, RtFacts, RtInput, RtSeq,
+    RtStep, RunIn, StrapIn, TickIn,
 };
 use crate::sensors::sensor_binds;
 use crate::types::{ContextKind, Lowered, MidDefect, MidFailure};
@@ -122,6 +123,56 @@ impl RtFacts for View<'_> {
     }
 }
 
+/// What `startup.identity: check` reads: the revision id against the `silicon_rev` set, and the
+/// board's strap pins (quartzite 16.2). The first S1 step returns each strap pin to its reset mode,
+/// which only an `analog` reset mode lets it do with the `mode_analog` sequence.
+fn identity_in(board: &Board, facts: &FactDb) -> Result<IdentityIn, MidFailure> {
+    let revision = match facts.revision_id() {
+        Some(RevisionId::Readable { read, map }) => {
+            let set = facts.silicon_rev();
+            let accepted: Vec<u64> = map
+                .iter()
+                .filter(|(_, name)| set.is_empty() || set.contains(name))
+                .map(|(code, _)| *code)
+                .collect();
+            if accepted.is_empty() {
+                return Err(unsupported(
+                    "a `silicon_rev` set naming no code of `revision_id`",
+                ));
+            }
+            Some(RevisionIn {
+                read: read.clone(),
+                accepted,
+            })
+        }
+        Some(RevisionId::Unreadable(_)) => None,
+        None => return Err(internal("startup.identity: check without a `revision_id`")),
+    };
+    let strap = match board.identity() {
+        Some(Identity::Strap { pins, levels }) => {
+            if facts.gpio_reset_mode().map(Symbol::as_str) != Some("analog") {
+                return Err(unsupported(
+                    "a strap read on a part whose gpio_reset_mode is not analog",
+                ));
+            }
+            let settle = facts
+                .input_settle()
+                .ok_or_else(|| internal("a strap read without `input_settle`"))?;
+            Some(StrapIn {
+                pins: pins.clone(),
+                levels: levels.clone(),
+                settle_s: Ratio::from_canonical(&settle.to_canonical())
+                    .ok_or_else(|| unsupported("input_settle"))?,
+            })
+        }
+        Some(Identity::Other(kind)) => {
+            return Err(unsupported(format!("a board identity of kind `{kind}`")));
+        }
+        None => None,
+    };
+    Ok(IdentityIn { revision, strap })
+}
+
 /// The band `(lo, hi)` of the kernel clock of `periph` in the solved clock.
 fn kernel_band(
     facts: &FactDb,
@@ -177,6 +228,11 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         e.key.as_str() == "startup.identity"
             && matches!(&e.value, PolicyValue::Word(w) if w.as_str() == "check")
     });
+    let identity = if identity_check {
+        Some(identity_in(board, facts)?)
+    } else {
+        None
+    };
 
     let tasks: Vec<_> = g
         .contexts()
@@ -255,7 +311,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         init: rt.init.clone(),
         idle: rt.idle.ok_or_else(|| missing("idle"))?,
         reset_cause: facts.reset_cause().cloned(),
-        identity_check,
+        identity,
         caches: rt.cache.clone().unwrap_or_default(),
         clock,
         contexts: g.contexts().to_vec(),
