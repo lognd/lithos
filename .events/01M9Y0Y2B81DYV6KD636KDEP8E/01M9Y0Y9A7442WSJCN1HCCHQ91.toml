@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["fnlower lowers round_even by a divisor that is not a power of two, bit-exact against the exact model", "a round_even by a two-word value or divisor still refuses by name"]
+moved = []
+at = "2026-12-15T23:34:56Z"
+actor = "logandapp"
+rev = 1
