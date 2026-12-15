@@ -206,6 +206,8 @@ pub(crate) struct Val {
 pub(crate) struct Arg {
     /// `name:` of a named argument.
     pub(crate) name: Option<String>,
+    /// The bytes of the written name.
+    pub(crate) name_span: Option<Span>,
     /// The value.
     pub(crate) val: Val,
 }
@@ -309,11 +311,13 @@ pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
         {
             out.push(Arg {
                 name: Some(name.to_owned()),
+                name_span: Some(part[0].span()),
                 val: value(&part[2..], src)?,
             });
         } else {
             out.push(Arg {
                 name: None,
+                name_span: None,
                 val: value(part, src)?,
             });
         }

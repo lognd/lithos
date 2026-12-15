@@ -217,6 +217,11 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     } else {
         format!("runtime: {}", services.join(", "))
     };
+    // The report line of each PWM take follows the `runtime:` line (5.1a rule 1).
+    let ledger_line = std::iter::once(ledger_line)
+        .chain(crate::pwm::report(items, facts))
+        .collect::<Vec<_>>()
+        .join("\n");
 
     Ok(Graph {
         contexts,
@@ -809,6 +814,23 @@ fn ledger(
             .ok_or_else(|| internal(format!("cache {c} has no caches entry")))?;
         rows.push(row(c, "cache", Some(extent(facts, &f.on.peripheral)?)));
     }
+    // A PWM take holds its timer, and each port of a channel's pins once (5.1a).
+    for l in &items.lets {
+        let held: Vec<&Symbol> = match &l.value {
+            LetValue::PwmTimer(t) => vec![&t.timer],
+            LetValue::PwmChannel(c) => std::iter::once(&c.out)
+                .chain(&c.out_n)
+                .map(|p| &p.port)
+                .collect(),
+            _ => Vec::new(),
+        };
+        for r in held {
+            if rows.iter().any(|t| &t.resource == r) {
+                continue;
+            }
+            rows.push(row(r, l.name.as_str(), Some(extent(facts, r)?)));
+        }
+    }
     for (r, name) in items.runs.iter().zip(names) {
         for a in &r.args {
             let pin = board
@@ -871,7 +893,7 @@ fn ledger(
     }
     // The clock floor item (20.0; N14-Q258): each block a sequence of the solved clock's `apply`
     // list writes, and the block of its gate. An unsolved clock is reported by `lower`.
-    if let Some(hz) = board.sysclk_hz(&Symbol::new(crate::lower::POWER_MODE))
+    if let Ok(Some(hz)) = board.sysclk_hz()
         && let Ok(plan) = facts.clock_plan(&hz)
     {
         let clock = Symbol::new("clock");

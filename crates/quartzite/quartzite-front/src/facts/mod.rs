@@ -24,9 +24,9 @@ use regolith_diag::{Diagnostic, Span, Symbol};
 use regolith_num::Exact;
 
 use crate::types::{
-    ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, GeneratorFact, FieldRef, File, FrontFailure, ImageFact, Masking,
-    PeripheralFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact, TaskLevel,
-    VectorFact,
+    ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, FieldRef, File, FrontFailure,
+    GeneratorFact, ImageFact, Masking, PeripheralFact, RegionFact, RegisterFact, ResetCauseFact,
+    Runtime, SequenceFact, TaskLevel, VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.

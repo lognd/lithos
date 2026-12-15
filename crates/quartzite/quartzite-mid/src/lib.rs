@@ -11,6 +11,7 @@
 pub mod body;
 pub mod graph;
 mod lower;
+mod pwm;
 pub mod rt;
 mod types;
 

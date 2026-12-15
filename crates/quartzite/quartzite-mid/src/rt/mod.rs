@@ -111,6 +111,51 @@ pub trait RtFacts {
     fn cache(&self, name: &Symbol) -> Option<&CacheFact>;
 }
 
+/// A pin of a PWM channel take.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmPinIn {
+    /// The GPIO port.
+    pub port: Symbol,
+    /// The pin's bit.
+    pub bit: u8,
+    /// Its alternate function number.
+    pub af: u8,
+}
+
+/// A channel take (quartzite 5.1a).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmChannelIn {
+    /// The channel number, 1 based.
+    pub channel: u8,
+    /// The compare value held at the end of startup.
+    pub compare: u32,
+    /// The pin of `out:`.
+    pub out: PwmPinIn,
+    /// The pin of `out_n:`.
+    pub out_n: Option<PwmPinIn>,
+}
+
+/// A timer take and its channels.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmIn {
+    /// The timer.
+    pub timer: Symbol,
+    /// `count: .center`.
+    pub center: bool,
+    /// `break:` was written.
+    pub brk: bool,
+    /// The prescaler register value.
+    pub psc: u32,
+    /// The reload register value.
+    pub arr: u32,
+    /// The repetition register value.
+    pub rcr: u32,
+    /// The dead-time field and its code.
+    pub dead: Option<(FieldRef, u32)>,
+    /// The channels, in source order.
+    pub channels: Vec<PwmChannelIn>,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -199,6 +244,8 @@ pub struct RtInput {
     pub unused: Option<UnusedMode>,
     /// The named pins, in the source order of their first naming.
     pub pins: Vec<PinFact>,
+    /// The timer takes, in source order.
+    pub pwm: Vec<PwmIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

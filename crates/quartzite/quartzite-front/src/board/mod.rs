@@ -38,8 +38,48 @@ pub struct Board {
     unused: Option<UnusedMode>,
     unconnected: Vec<Symbol>,
     has_identity: bool,
-    sysclk: Vec<(Symbol, Exact)>,
+    /// The distinct `sysclk` values of the MCU's `run`-state rows (decision N14-Q284).
+    sysclk: Vec<Exact>,
+    /// The MCU pins on nets of the board that are bound to a timer channel.
+    timer_pins: Vec<TimerPin>,
+    /// Every net of the carry.
+    nets: Vec<Symbol>,
+    /// The gate and PWM input nets of each channel of each bridge (cuprite 7.12, N14-C153).
+    roles: Vec<ChannelRole>,
     fact_base: FactBase,
+}
+
+/// An MCU pin bound `as tim<N>.ch<M>[n]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct TimerPin {
+    pub(crate) net: Symbol,
+    pub(crate) pin: Symbol,
+    pub(crate) port: Symbol,
+    pub(crate) bit: u8,
+    /// The function, `tim1.ch1n`.
+    pub(crate) function: Symbol,
+}
+
+/// The nets of one side of one channel of a driver instance.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ChannelRole {
+    /// The bridge or chopper instance.
+    pub(crate) instance: Symbol,
+    /// `gate_hi[i]` or `gate_lo[i]`.
+    pub(crate) gates: Vec<Symbol>,
+    /// The net of `pwm_hi[i]` or `pwm_lo[i]`.
+    pub(crate) pwm: Option<Symbol>,
+}
+
+/// The timer, channel and complement of a function `tim1.ch1n`.
+pub(crate) fn timer_function(f: &str) -> Option<(&str, u8, bool)> {
+    let (timer, ch) = f.split_once('.')?;
+    if !timer.starts_with("tim") {
+        return None;
+    }
+    let ch = ch.strip_prefix("ch")?;
+    let (ch, complement) = ch.strip_suffix('n').map_or((ch, false), |c| (c, true));
+    Some((timer, ch.parse().ok()?, complement))
 }
 
 fn unsupported(what: impl Into<String>) -> FrontFailure {
@@ -219,6 +259,94 @@ fn bind_net(
     }))
 }
 
+/// The MCU member of a net when it is bound to a timer channel on a pin the facts state.
+fn timer_pin(net: &str, n: &Value, mcu: &str, facts: &FactDb) -> Option<TimerPin> {
+    let Some(Value::List(members)) = n.as_map()?.get("members") else {
+        return None;
+    };
+    let prefix = format!("{mcu}.");
+    members.iter().find_map(|m| {
+        let m = m.as_map()?;
+        let pin = m.get("pin")?.as_leaf()?.text().strip_prefix(&prefix)?;
+        let function = m.get("as")?.as_leaf()?.text();
+        timer_function(function)?;
+        let (port, bit) = port_and_bit(pin, facts)?;
+        Some(TimerPin {
+            net: Symbol::new(net),
+            pin: Symbol::new(pin),
+            port,
+            bit,
+            function: Symbol::new(function),
+        })
+    })
+}
+
+/// A net name or a list of net names.
+fn names(v: &Value) -> Vec<Symbol> {
+    match v {
+        Value::List(l) => l
+            .iter()
+            .filter_map(|x| x.as_leaf().map(|l| Symbol::new(l.text())))
+            .collect(),
+        x => x
+            .as_leaf()
+            .map(|l| Symbol::new(l.text()))
+            .into_iter()
+            .collect(),
+    }
+}
+
+/// `roles.<inst>.gate_hi[i]` / `gate_lo[i]` with the matching `pwm_hi[i]` / `pwm_lo[i]` net.
+fn channel_roles(v: &BTreeMap<String, Value>) -> Result<Vec<ChannelRole>, FrontFailure> {
+    let Some(roles) = v.get("roles") else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    for (inst, rows) in map(roles, "roles")? {
+        let rows = map(rows, "roles")?;
+        for (key, gates) in rows {
+            let Some(side) = key.strip_prefix("gate_") else {
+                continue;
+            };
+            let pwm = rows
+                .get(&format!("pwm_{side}"))
+                .and_then(|p| names(p).into_iter().next());
+            out.push(ChannelRole {
+                instance: Symbol::new(inst.as_str()),
+                gates: names(gates),
+                pwm,
+            });
+        }
+    }
+    Ok(out)
+}
+
+/// The distinct core clocks of the MCU's `run`-state rows (decision N14-Q284).
+fn run_clocks(v: &BTreeMap<String, Value>, mcu: &str) -> Result<Vec<Exact>, FrontFailure> {
+    let mut out: Vec<Exact> = Vec::new();
+    let Some(modes) = v.get("power_modes") else {
+        return Ok(out);
+    };
+    for m in map(modes, "power_modes")?.values() {
+        let Some(on_mcu) = map(m, "power_modes")?.get(mcu) else {
+            continue;
+        };
+        let on_mcu = map(on_mcu, "power_modes")?;
+        let state = word(field(on_mcu, "state", "power_modes")?, "state")?;
+        let Some(s) = on_mcu.get("sysclk").filter(|_| state == "run") else {
+            continue;
+        };
+        let t = word(s, "sysclk")?;
+        let Some(f) = hz(t) else {
+            return Err(unsupported(format!("sysclk spelling {t}")));
+        };
+        if !out.contains(&f) {
+            out.push(f);
+        }
+    }
+    Ok(out)
+}
+
 /// The pins of `mcu` that the board lists `nc`.
 fn own_nc(v: &BTreeMap<String, Value>, mcu: &str) -> Result<Vec<Symbol>, FrontFailure> {
     let pins = match v.get("nc") {
@@ -275,8 +403,11 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         )]));
     }
     let (mut pins, mut unbuilt, mut refused) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut timer_pins, mut all_nets) = (Vec::new(), Vec::new());
     if let Some(nets) = v.get("nets") {
         for (net, n) in map(nets, "nets")? {
+            all_nets.push(Symbol::new(net.as_str()));
+            timer_pins.extend(timer_pin(net, n, mcu, facts));
             match bind_net(net, n, mcu, subject, facts) {
                 Ok(p) => pins.extend(p),
                 // A net the program does not name adds nothing to the image; naming it is
@@ -310,21 +441,8 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         Some(x) if x.as_map().is_some() => true,
         Some(x) => word(x, "identity")? != "none",
     };
-    let mut sysclk = Vec::new();
-    if let Some(modes) = v.get("power_modes") {
-        for (mode, m) in map(modes, "power_modes")? {
-            let Some(on_mcu) = map(m, "power_modes")?.get(mcu) else {
-                continue;
-            };
-            if let Some(s) = map(on_mcu, "power_modes")?.get("sysclk") {
-                let t = word(s, "sysclk")?;
-                let Some(f) = hz(t) else {
-                    return Err(unsupported(format!("sysclk spelling {t}")));
-                };
-                sysclk.push((Symbol::new(mode.as_str()), f));
-            }
-        }
-    }
+    let sysclk = run_clocks(&v, mcu)?;
+    let roles = channel_roles(&v)?;
     Ok(Board {
         alias: alias.clone(),
         mcu: Symbol::new(mcu),
@@ -336,6 +454,9 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         unconnected,
         has_identity,
         sysclk,
+        timer_pins,
+        nets: all_nets,
+        roles,
         fact_base,
     })
 }
@@ -406,13 +527,33 @@ impl Board {
     pub fn has_identity(&self) -> bool {
         self.has_identity
     }
-    /// The core clock of the MCU in a power mode, in Hz.
+    /// The core clock of the MCU in Hz: the `sysclk` of its `run`-state rows (decision
+    /// N14-Q284); `None` when they state none, and the reset clock then runs.
+    ///
+    /// # Errors
+    /// `FrontDefect::Unsupported` when the rows state two or more values.
     // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_board_binding_signatures_are_the_frozen_ones
     // frob:tests crates/quartzite/quartzite-front/tests/board.rs::board_led_binds_to_its_pin_polarity_and_safe_level
-    pub fn sysclk_hz(&self, mode: &Symbol) -> Option<Exact> {
-        self.sysclk
-            .iter()
-            .find(|(m, _)| m == mode)
-            .map(|(_, f)| f.clone())
+    pub fn sysclk_hz(&self) -> Result<Option<Exact>, FrontFailure> {
+        match self.sysclk.as_slice() {
+            [] => Ok(None),
+            [one] => Ok(Some(one.clone())),
+            _ => Err(unsupported("a board with two or more run core clocks")),
+        }
+    }
+
+    /// The timer pins of the MCU.
+    pub(crate) fn timer_pins(&self) -> &[TimerPin] {
+        &self.timer_pins
+    }
+
+    /// Whether the carry has a net of this name.
+    pub(crate) fn is_net(&self, net: &Symbol) -> bool {
+        self.nets.contains(net)
+    }
+
+    /// The driver channels of the bridges and choppers.
+    pub(crate) fn roles(&self) -> &[ChannelRole] {
+        &self.roles
     }
 }

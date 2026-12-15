@@ -148,7 +148,7 @@ The sequences a generated service calls have fixed names and parameter lists per
 | a vector with `pend` | the sequence the entry names | a release |
 | a GPIO port, a pin with an alternate function or a pull | `mode_af(p, bit, af)`, `pull(p, bit, dir)` | S4 pin init |
 | an ADC | `bringup(a)`, `calibrate(a)`, `start_triggered(a)`, `start_continuous(a)` | S4, at the take |
-| a timer with a `pwm:` list | `start(t, psc, arr)`, `group_commit(t, c1, c2, c3)`, `break_off(t)` | S4, at the take; `std.pwm3`'s `duty`; the panic prologue (5.1a rule 5) |
+| a timer with a `pwm:` list | `start(t, psc, arr)`, `repeat(t, rcr)`, `center(t)`, `channel<n>(t, cmp)`, `channel<n>_pair(t, cmp)`, `outputs_on(t)`, `group_commit(t, c1, c2, c3)`, `break_off(t)`; its GPIO ports `mode_af(p, bit, af)`, `mode_af_high(p, bit, af)` | S4, at the take, in the order of N14-Q289; `std.pwm3`'s `duty`; the panic prologue (5.1a rule 5) |
 | a timer used as an encoder counter | `start_count(t, arr)` | S4, at the take |
 | a watchdog with a window | `window(w, counts)` | the end of S4, before the first kick (21.4) |
 

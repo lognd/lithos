@@ -674,10 +674,82 @@ pub struct Runtime {
 }
 
 /// What a top-level `let` binds, slice subset.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LetValue {
     /// `board.reset_cause`.
     ResetCause,
+    /// `board.<tim>.take(..)`, a PWM timer take (quartzite 5.1a).
+    PwmTimer(PwmTake),
+    /// `<timer>.ch(n).pwm(..)`, a channel take (quartzite 5.1a).
+    PwmChannel(PwmChannel),
+    /// `std.pwm3(..)` (quartzite 5.1a rule 7).
+    Pwm3(Pwm3),
+}
+
+/// A solved PWM timer take.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmTake {
+    /// The timer instance.
+    pub timer: Symbol,
+    /// `count: .center`.
+    pub center: bool,
+    /// `repeat:`, 1 when absent.
+    pub repeat: u32,
+    /// `break:` was written.
+    pub brk: bool,
+    /// The prescaler register value.
+    pub psc: u32,
+    /// The reload register value.
+    pub arr: u32,
+    /// The repetition register value.
+    pub rcr: u32,
+    /// The solved frequency in Hz.
+    pub hz: Exact,
+}
+
+/// One pin a channel take drives.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmPin {
+    /// The net of the timer pin.
+    pub net: Symbol,
+    /// The port peripheral.
+    pub port: Symbol,
+    /// The bit in the port.
+    pub bit: u8,
+    /// The alternate function number.
+    pub af: u8,
+}
+
+/// A solved channel take.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmChannel {
+    /// The timer instance.
+    pub timer: Symbol,
+    /// The channel number, 1 based.
+    pub channel: u8,
+    /// The pin of `out:`.
+    pub out: PwmPin,
+    /// The pin of `out_n:`.
+    pub out_n: Option<PwmPin>,
+    /// The dead-time field code and its length in kernel clock ticks.
+    pub dead: Option<(u32, u32)>,
+    /// The dead time in seconds.
+    pub dead_time: Option<Exact>,
+    /// The bridge whose gates are on the channel's nets, `board.<bridge>.t_dead_ctl`.
+    pub bridge: Option<Symbol>,
+    /// The compare value held at the end of startup.
+    pub compare: u32,
+    /// The names the program wrote after `out:` and `out_n:`.
+    pub named: Vec<Symbol>,
+}
+
+/// `std.pwm3(..)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pwm3 {
+    /// The `let` names of the three channel handles.
+    pub channels: [Symbol; 3],
+    /// `max:`, a ratio.
+    pub max: Exact,
 }
 
 /// A top-level `let`.

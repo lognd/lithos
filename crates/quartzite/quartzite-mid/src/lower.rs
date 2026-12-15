@@ -28,9 +28,6 @@ fn internal(what: impl Into<String>) -> MidFailure {
     MidFailure::Defect(MidDefect::Internal(what.into()))
 }
 
-/// The power mode whose core clock startup solves (cuprite 7.12 `power_modes`; the slice reads `run`).
-pub(crate) const POWER_MODE: &str = "run";
-
 /// The divider of each prescaler value of a watchdog: the `divide` entry (N14-Q254) of its block
 /// for the second parameter of its `start(w, prescaler, reload)` sequence, which 29.5.5
 /// `kick_window` reads. A block that states no entry for it is `Q07009 hardware_absent`.
@@ -166,7 +163,10 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         .region(stack_region)
         .ok_or_else(|| internal(format!("no region `{stack_region}`")))?;
 
-    let plan = match board.sysclk_hz(&Symbol::new(POWER_MODE)) {
+    let core_clock = board
+        .sysclk_hz()
+        .map_err(|_| unsupported("a board with two or more run core clocks"))?;
+    let plan = match core_clock {
         None => None,
         Some(hz) => Some(facts.clock_plan(&hz).map_err(MidFailure::User)?),
     };
@@ -261,6 +261,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         taken: g.taken().to_vec(),
         unused: board.unused(),
         pins,
+        pwm: crate::pwm::timers(items, facts)?,
         tick,
         budget,
         runs,

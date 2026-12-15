@@ -4,7 +4,8 @@
 //! carry.
 
 use quartzite_front::{
-    Board, FactDb, File, FrontFailure, PinFact, PinRole, UnusedMode, bind_board, compile_facts,
+    Board, FactDb, File, FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode, bind_board,
+    compile_facts,
 };
 use regolith_carry::{Carry, KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -100,10 +101,9 @@ fn board_led_binds_to_its_pin_polarity_and_safe_level() {
     assert_eq!(b.unused(), Some(UnusedMode::Analog));
     assert!(!b.has_identity());
     assert_eq!(
-        b.sysclk_hz(&Symbol::new("run")),
+        b.sysclk_hz().expect("one run clock"),
         Some(Exact::from_int(170_000_000))
     );
-    assert_eq!(b.sysclk_hz(&Symbol::new("sleep")), None);
 }
 
 #[test]
@@ -213,4 +213,35 @@ fn a_pin_the_facts_do_not_state_is_refused_only_where_it_is_named() {
         .map(|d| d.code().to_string())
         .collect();
     assert!(codes[0].starts_with("Q07009"), "{codes:?}");
+}
+
+/// Decision N14-Q284: the core clock is read from the MCU's rows in the `run` state, whatever
+/// the board calls its modes.
+#[test]
+fn the_core_clock_is_that_of_the_run_state_rows() {
+    let modes = |rows: &str| {
+        let mut c = carry();
+        let v = regolith_carry::Value::parse(rows).expect("a value");
+        let mut values = c.values().expect("values").clone();
+        values.insert("power_modes", v);
+        c.set_section(regolith_carry::SectionName::Values, Some(values));
+        c.seal();
+        bind(&c).expect("binds").sysclk_hz()
+    };
+    let one = modes(
+        "{ brake: { u2: { state: run, sysclk: 170MHz } }, \
+           doze: { u2: { state: stop, sysclk: 16MHz } }, \
+           drive: { u2: { state: run, sysclk: 170MHz } } }",
+    );
+    assert_eq!(one.expect("one"), Some(Exact::from_int(170_000_000)));
+    let none = modes("{ drive: { u2: { state: run } } }");
+    assert_eq!(none.expect("none"), None);
+    let two = modes(
+        "{ drive: { u2: { state: run, sysclk: 170MHz } }, \
+           slow: { u2: { state: run, sysclk: 16MHz } } }",
+    );
+    assert!(matches!(
+        two,
+        Err(FrontFailure::Defect(FrontDefect::Unsupported(_)))
+    ));
 }

@@ -141,10 +141,10 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // The front reads both files and stops at the first peripheral take.
     let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.contains("board.tim1.take("))
+        .position(|l| l.contains("board.adc1.take("))
         .expect("a take");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("`board.tim1.take(..)`"), "{all}");
+    assert!(all.contains("`board.adc1.take(..)`"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

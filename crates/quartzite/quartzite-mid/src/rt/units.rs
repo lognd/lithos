@@ -91,6 +91,9 @@ pub fn generate(input: &RtInput, facts: &dyn RtFacts) -> Result<RtOut, MidFailur
     })
 }
 
+/// The accesses of one generated PWM startup function.
+const PWM_STEPS: usize = 12;
+
 impl Gen<'_> {
     fn ctx(&self, kind: ContextKind) -> Option<&Context> {
         self.input.contexts.iter().find(|c| c.kind == kind)
@@ -217,7 +220,7 @@ impl Gen<'_> {
     }
 
     /// The steps of `@rt.boot.entry` by phase: S2, S3, S4 (N14-Q250).
-    fn s2_to_s4(&self) -> Result<[Vec<Mmio>; 3], MidFailure> {
+    fn s2_to_s4(&self) -> Result<Vec<(Symbol, Vec<Mmio>)>, MidFailure> {
         let i = self.input;
         let mut ops = Vec::new();
         // Before the first startup sequence of a peripheral, in S2 or S3, its gate (N14-Q253,
@@ -279,6 +282,19 @@ impl Gen<'_> {
                 PinRole::GpioOut => ops.extend(self.seq("mode_output", &args)?),
             }
         }
+        // S4: the PWM takes (5.1a; N14-Q289), in their own functions, a few accesses each, so a
+        // frame stays inside the reach of one `sub sp` (508 bytes).
+        let mut s4 = Vec::new();
+        if !i.pwm.is_empty() {
+            let mut pwm = Vec::new();
+            for t in &i.pwm {
+                pwm.extend(self.pwm_start(t)?);
+            }
+            s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
+            for (n, chunk) in pwm.chunks(PWM_STEPS).enumerate() {
+                s4.push((Symbol::new(format!("rt.boot.s4.pwm{n}")), chunk.to_vec()));
+            }
+        }
         // S4: levels of the bound vectors, ascending word.
         let bound = self.bound_vectors()?;
         for (_, c, v) in &bound {
@@ -304,7 +320,60 @@ impl Gen<'_> {
                 ops.push(mmio::field_write(self.facts, e, 1)?);
             }
         }
-        Ok([s2, s3, ops])
+        let last = if s4.is_empty() {
+            "rt.boot.s4"
+        } else {
+            "rt.boot.s4.end"
+        };
+        s4.push((sym(last), ops));
+        let mut phases = vec![(sym("rt.boot.s2"), s2), (sym("rt.boot.s3"), s3)];
+        phases.extend(s4);
+        Ok(phases)
+    }
+
+    /// A timer take: the timer is set up and started before its pins leave their reset mode, so a
+    /// pin is never driven by a timer whose compare and dead time are not written (N14-Q289).
+    fn pwm_start(&self, t: &super::PwmIn) -> Result<Vec<Mmio>, MidFailure> {
+        let timer = Arg::Periph(t.timer.clone());
+        let with = |v: u32| [timer.clone(), Arg::Int(u64::from(v))];
+        let alone = std::slice::from_ref(&timer);
+        let mut ops = Vec::new();
+        if t.center {
+            ops.extend(self.seq("center", alone)?);
+        }
+        ops.extend(self.seq("repeat", &with(t.rcr))?);
+        if let Some((field, code)) = &t.dead {
+            ops.push(mmio::field_write(self.facts, field, u64::from(*code))?);
+        }
+        for c in &t.channels {
+            let pair = if c.out_n.is_some() { "_pair" } else { "" };
+            ops.extend(self.seq(&format!("channel{}{pair}", c.channel), &with(c.compare))?);
+        }
+        ops.extend(self.seq(
+            "start",
+            &[
+                timer.clone(),
+                Arg::Int(u64::from(t.psc)),
+                Arg::Int(u64::from(t.arr)),
+            ],
+        )?);
+        ops.extend(self.seq("outputs_on", alone)?);
+        for p in t
+            .channels
+            .iter()
+            .flat_map(|c| std::iter::once(&c.out).chain(&c.out_n))
+        {
+            let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
+            ops.extend(self.seq(
+                name,
+                &[
+                    Arg::Periph(p.port.clone()),
+                    Arg::Int(u64::from(p.bit)),
+                    Arg::Int(u64::from(p.af)),
+                ],
+            )?);
+        }
+        Ok(ops)
     }
 
     /// `(word, context, vector row)` of every context a vector enters, ascending word.
@@ -422,19 +491,16 @@ impl Gen<'_> {
         // order of the accesses is N14-Q250's either way, and a function stays inside the reach of
         // one Thumb literal pool (`ldr_pc`, 1020 bytes; ticket ~MSXBHS6).
         let mut entry = Func::new(sym("rt.boot.entry"), false);
-        for (name, ops) in ["rt.boot.s2", "rt.boot.s3", "rt.boot.s4"]
-            .into_iter()
-            .zip(self.s2_to_s4()?)
-        {
+        for (name, ops) in self.s2_to_s4()? {
             if ops.is_empty() {
                 continue;
             }
-            let mut f = Func::new(sym(name), false);
+            let mut f = Func::new(name.clone(), false);
             self.emit(&mut f, &ops)?;
             f.term(Terminator::Ret(None));
             fns.push(f.finish("boot"));
             entry.emit(Op::Call {
-                callee: sym(name),
+                callee: name,
                 args: Vec::new(),
             });
         }
@@ -829,6 +895,10 @@ impl Gen<'_> {
     fn panic(&mut self) -> Result<LirUnit, MidFailure> {
         let mut f = Func::new(sym("rt.panic.enter"), true);
         let mut ops = Vec::new();
+        // First the break of every timer taken with `break:` (5.1a rule 5).
+        for t in self.input.pwm.iter().filter(|t| t.brk) {
+            ops.extend(self.seq("break_off", &[Arg::Periph(t.timer.clone())])?);
+        }
         for p in &self.input.pins {
             if let Some(high) = p.safe_high {
                 let args = [Arg::Periph(p.port.clone()), Arg::Int(u64::from(p.bit))];

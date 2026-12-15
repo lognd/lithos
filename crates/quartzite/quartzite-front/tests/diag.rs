@@ -28,6 +28,8 @@ const LITERAL_IN_TEMPLATE: [&str; 1] = ["<yyyy-mm-dd>"];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
+mod common;
+
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
@@ -67,6 +69,78 @@ fn world(files: &Inputs) -> (FactDb, Board) {
     let board = bind_board(&Symbol::new("board"), &carry(), &facts)
         .unwrap_or_else(|e| panic!("board: {e:?}"));
     (facts, board)
+}
+
+/// Stages 0 to 2 on blinky with `lets` appended, over the board with timer nets.
+fn pwm_program(lets: &str) -> (Got, Inputs) {
+    let files = fact_files();
+    let db = compile(&files).expect("the g4 facts");
+    let text = String::from_utf8(read(CARRY)).expect("ASCII");
+    let board = bind_board(
+        &Symbol::new("board"),
+        &common::with_pwm(carry(), &text),
+        &db,
+    )
+    .unwrap_or_else(|e| panic!("board: {e:?}"));
+    let src = format!("{}\n{lets}", blinky()).into_bytes();
+    let input = [File {
+        path: BLINKY,
+        bytes: &src,
+    }];
+    let got = user(check_program(&Symbol::new("blinky"), &input, &board, &db));
+    (got, vec![(BLINKY.to_owned(), src.clone())])
+}
+
+fn pwm_cases() -> Vec<Case> {
+    const T: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n";
+    let after = |rest: &str| pwm_program(&format!("{T}{rest}\n"));
+    vec![
+        case(
+            "a timer taken twice",
+            "Q43001",
+            after(T.replace("let t", "let u").trim_end()),
+        ),
+        case(
+            "the pair pins of a channel taken apart",
+            "Q43003",
+            after(
+                "let a = t.ch(1).pwm(out: board.g_h);\nlet o = board.g_l.output(initial: false);",
+            ),
+        ),
+        case(
+            "a channel handle in two places of a pwm3",
+            "Q43005",
+            after(
+                "let a = t.ch(1).pwm(out: board.g_h);\nlet c = t.ch(3).pwm(out: board.three);\n\
+                 let p = std.pwm3(a, c, a);",
+            ),
+        ),
+        case(
+            "a pair with no dead time",
+            "Q43015",
+            after("let a = t.ch(1).pwm(out: board.g_h, out_n: board.g_l);"),
+        ),
+        case(
+            "a rate no divider makes",
+            "Q43016",
+            pwm_program("let t = board.tim1.take(at: 20000.1Hz..=20000.2Hz, count: .center);\n"),
+        ),
+        case(
+            "a dead time between two ticks",
+            "Q43017",
+            after("let a = t.ch(1).pwm(out: board.g_h, out_n: board.g_l, dead_time: 2ns..=3ns);"),
+        ),
+        case(
+            "an out net on no timer pin",
+            "R20201",
+            after("let a = t.ch(1).pwm(out: board.other);"),
+        ),
+        case(
+            "a pin of another channel",
+            "Q07009",
+            after("let a = t.ch(1).pwm(out: board.two);"),
+        ),
+    ]
 }
 
 fn blinky() -> String {
@@ -360,6 +434,8 @@ fn cases() -> Vec<Case> {
             located: false,
         }
     };
+    v.extend(pwm_cases());
+
     v.push(unlocated("a carry for another part", "Q07009", &|c| {
         let text = String::from_utf8(read(CARRY)).expect("ASCII");
         let parts = text

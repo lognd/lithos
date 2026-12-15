@@ -9,8 +9,9 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    Access, DeadSegment, FactDb, FieldRef, File, FrontDefect, FrontFailure, IdleMode, Init, Masking, Panic, PwmCap,
-    SeqRef, SeqStep, SeqTarget, SeqValue, TaskLevel, TimeCap, WatchdogStart, compile_facts,
+    Access, DeadSegment, FactDb, FieldRef, File, FrontDefect, FrontFailure, IdleMode, Init,
+    Masking, Panic, PwmCap, SeqRef, SeqStep, SeqTarget, SeqValue, TaskLevel, TimeCap,
+    WatchdogStart, compile_facts,
 };
 use regolith_diag::Symbol;
 use regolith_num::Exact;

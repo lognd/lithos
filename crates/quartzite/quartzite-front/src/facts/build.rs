@@ -9,10 +9,11 @@ use regolith_num::Exact;
 use super::syntax::{At, E, FieldDecl, Form, Item, Parsed, Step, V, code, int_of};
 use super::{FactDb, RefusedSequence};
 use crate::types::{
-    Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, GeneratorFact, PwmCap, FieldFact, FieldRef, Fpu, FrontDefect,
-    FrontFailure, IdleMode, ImageFact, Init, KernelClock, Masking, Panic, PeripheralFact,
-    RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef, SeqStep, SeqTarget, SeqValue,
-    SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
+    FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
+    KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact, ResetCauseFact,
+    Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing,
+    VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;

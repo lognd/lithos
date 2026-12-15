@@ -20,11 +20,11 @@ pub use board::{Board, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
-    Access, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, GeneratorFact,
-    PwmCap, Expr, FieldFact,
-    FieldRef, File, Fpu, FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock,
-    Let, LetValue, Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
-    PolicyEntry, PolicyValue, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, Run,
-    Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel,
-    Tick, TimeCap, Timing, UnusedMode, VectorFact, WatchdogStart,
+    Access, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DeadSegment, DeadTimeFact,
+    DivideFact, Expr, FieldFact, FieldRef, File, Fpu, FrontDefect, FrontFailure, GeneratorFact,
+    IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue, Masking, Panic, Param, ParamTy,
+    PeripheralFact, PinFact, PinRole, Policy, PolicyEntry, PolicyValue, Pwm3, PwmCap, PwmChannel,
+    PwmPin, PwmTake, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, Run, Runtime, SeqRef,
+    SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel, Tick, TimeCap,
+    Timing, UnusedMode, VectorFact, WatchdogStart,
 };

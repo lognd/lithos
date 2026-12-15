@@ -2,9 +2,11 @@
 schema = 1
 code = "Q43005"
 slug = "linear_value_used_twice"
-status = "stub"
 emitter = "quartzite"
 stage = 4
-tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/05_stage_4.md"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:5:26"
+message_contains = ["used twice", "a"]
+witness = {}
+[accept]
+allow = []

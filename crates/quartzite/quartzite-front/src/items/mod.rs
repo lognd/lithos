@@ -12,6 +12,7 @@
 //! base, or is `R20201 name_unresolved`.
 
 mod policy;
+mod pwm;
 mod runtime;
 mod task;
 mod tree;
@@ -396,6 +397,8 @@ pub(crate) struct Reading<'a> {
     policy: Option<Policy>,
     runtime: Option<crate::types::Runtime>,
     lets: Vec<Let>,
+    /// `let` names with a user finding: a take naming one is not reported again.
+    failed_lets: Vec<String>,
     tasks: Vec<crate::types::Task>,
     /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
     failed_tasks: Vec<String>,
@@ -419,6 +422,7 @@ impl<'a> Reading<'a> {
             policy: None,
             runtime: None,
             lets: Vec::new(),
+            failed_lets: Vec::new(),
             tasks: Vec::new(),
             failed_tasks: Vec::new(),
             runs: Vec::new(),
@@ -527,6 +531,7 @@ impl<'a> Reading<'a> {
         Ok(())
     }
 
+    #[allow(clippy::too_many_lines)] // one arm per item kind
     fn item(&mut self, rd: &mut Rd<'a>, n: &Node) -> R<()> {
         let ts = entry_trees(n, rd.src);
         let Some(head) = ts.first().and_then(|t| word(t, rd.src)) else {
@@ -565,7 +570,14 @@ impl<'a> Reading<'a> {
                 Ok(())
             }
             "let" => {
-                let l = read_let(rd, &ts, n.span)?;
+                let l =
+                    read_let(rd, &ts, n.span, &self.lets, &self.failed_lets).inspect_err(|e| {
+                        if matches!(e, Stop::User)
+                            && let Some(name) = ts.get(1).and_then(|t| word(t, rd.src))
+                        {
+                            self.failed_lets.push(name.to_owned());
+                        }
+                    })?;
                 self.lets.push(l);
                 Ok(())
             }
@@ -747,11 +759,11 @@ fn read_plant(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
     }
 }
 
-/// The one `let` of this toolchain, for a message.
-const LET: &str = "`let <name> = board.reset_cause;` only";
+/// What a `let` of this toolchain binds, for a message.
+const LET: &str = "`board.reset_cause` or a PWM take";
 
-/// `let <name> = board.reset_cause;`.
-fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
+/// `let <name> = board.reset_cause;` or a PWM take (quartzite 5.1a).
+fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[String]) -> R<Let> {
     let (Some(name), true) = (
         ts.get(1).and_then(|t| word(t, rd.src)),
         ts.get(2).is_some_and(|t| is_punct(t, rd.src, "=")),
@@ -760,6 +772,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Let> {
     };
     let name = Symbol::new(name);
     let v = value(&ts[3..], rd.src)?;
+    if let Some(value) = pwm::read(rd, &v, lets, failed)? {
+        return Ok(Let {
+            name,
+            value,
+            span: rd.span(span),
+        });
+    }
     if let V::Call(segs, _) = &v.v
         && segs.len() > 2
         && segs.last().is_some_and(|s| s == "take")

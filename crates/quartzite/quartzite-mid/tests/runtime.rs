@@ -26,7 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, TickIn,
+    BudgetIn, ClockIn, PwmChannelIn, PwmIn, PwmPinIn, Ratio, RootIn, RtFacts, RtInput, RtOut,
+    RtSeq, RtStep, RunIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -661,6 +662,7 @@ pub fn blinky() -> RtInput {
             active_high: true,
             safe_high: Some(false),
         }],
+        pwm: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -1100,5 +1102,140 @@ fn a_part_with_a_narrow_atomic_width_is_unsupported() {
     assert!(
         matches!(&e, quartzite_mid::MidFailure::Defect(quartzite_mid::MidDefect::Unsupported(s)) if s.contains("atomic_width")),
         "{e:?}"
+    );
+}
+
+// ---- PWM takes (5.1a, N14-Q289) ----
+
+const TIM1: u64 = 0x4001_2C00;
+
+/// Blinky with one centre-aligned timer take with `break:` and one complementary channel, and the
+/// sequences such a take calls.
+fn pwm_build() -> RtOut {
+    use Access::{Rw, Wo};
+    let mut f = g474();
+    f.p("tim1", "TIM_ADV", TIM1, |_| {});
+    for (name, offset) in [("CR1", 0x00), ("ARR", 0x2C), ("RCR", 0x30), ("CCR1", 0x34)] {
+        f.whole("TIM_ADV", name, offset, Rw);
+    }
+    f.reg("TIM_ADV", "EGR", 0x14, &[("BG", 7, 1, Wo)]);
+    f.reg(
+        "TIM_ADV",
+        "BDTR",
+        0x44,
+        &[("DTG", 0, 8, Rw), ("MOE", 15, 1, Rw)],
+    );
+    let one = |reg: &str, field: Option<&str>, v: SeqValue| vec![w(0, reg, field, v)];
+    f.seq("TIM_ADV", "center", &["t"], one("CR1", None, int(0x20)));
+    f.seq("TIM_ADV", "repeat", &["t", "rcr"], one("RCR", None, par(1)));
+    f.seq(
+        "TIM_ADV",
+        "channel1_pair",
+        &["t", "cmp"],
+        one("CCR1", None, par(1)),
+    );
+    f.seq(
+        "TIM_ADV",
+        "start",
+        &["t", "psc", "arr"],
+        vec![w(0, "ARR", None, par(2)), w(0, "CR1", None, int(0x21))],
+    );
+    f.seq(
+        "TIM_ADV",
+        "outputs_on",
+        &["t"],
+        one("BDTR", Some("MOE"), yes()),
+    );
+    f.seq(
+        "TIM_ADV",
+        "break_off",
+        &["t"],
+        one("EGR", Some("BG"), yes()),
+    );
+    // AFRH of port B, standing in for the whole `mode_af_high`.
+    f.p("gpiob", "GPIO_V2", 0x4800_0400, |_| {});
+    f.seq(
+        "GPIO_V2",
+        "mode_af_high",
+        &["p", "bit", "af"],
+        one("BSRR", None, par(2)),
+    );
+    let mut input = blinky();
+    let pin = |bit| PwmPinIn {
+        port: sym("gpiob"),
+        bit,
+        af: 6,
+    };
+    input.pwm = vec![PwmIn {
+        timer: sym("tim1"),
+        center: true,
+        brk: true,
+        psc: 0,
+        arr: 4250,
+        rcr: 1,
+        dead: Some((fref("tim1", "BDTR", Some("DTG")), 17)),
+        channels: vec![PwmChannelIn {
+            channel: 1,
+            compare: 7,
+            out: pin(13),
+            out_n: Some(pin(14)),
+        }],
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+#[test]
+fn a_pwm_take_starts_its_timer_before_its_pins_and_the_panic_path_breaks_first() {
+    let out = pwm_build();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    let at = |addr: u64| {
+        s.iter()
+            .position(|x| x.0 == addr)
+            .unwrap_or_else(|| panic!("no store to {addr:#x}"))
+    };
+    // center, repeat, dead time, channel, start, outputs on, pins.
+    let order = [
+        at(TIM1),
+        at(TIM1 + 0x30),
+        at(TIM1 + 0x44),
+        at(TIM1 + 0x34),
+        at(TIM1 + 0x2C),
+        s.iter()
+            .rposition(|x| x.0 == TIM1 + 0x44)
+            .expect("the outputs on"),
+        at(0x4800_0418),
+    ];
+    assert!(order.is_sorted(), "{order:?}");
+    // The world reads ones: only the dead-time byte changes.
+    assert_eq!(s[order[2]].1, 0xffff_ff11);
+    assert_eq!(s[order[3]].1, 7);
+    assert_eq!(
+        s.iter().filter(|x| x.0 == 0x4800_0418).count(),
+        2,
+        "both pins of the pair"
+    );
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "rt.panic.enter",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(
+        stores(&t).first(),
+        Some(&(TIM1 + 0x14, 1 << 7)),
+        "break generation is the first store"
     );
 }

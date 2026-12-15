@@ -186,6 +186,11 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 .as_deref()
                 .map(|s| format!(" {s}"))
                 .unwrap_or_default();
+            // The lines after the `runtime:` line are what the takes solved (quartzite 5.1a
+            // rule 1), printed as they are.
+            for l in o.ledger_line.iter().flat_map(|l| l.lines().skip(1)) {
+                let _ = writeln!(stdout, "{l}");
+            }
             let _ = writeln!(
                 stdout,
                 "{}{sel}: {errors} error, {reports} report; exit {}",

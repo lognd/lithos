@@ -55,7 +55,7 @@ fn the_board_binding_signatures_are_the_frozen_ones() {
     let _: for<'a> fn(&'a Board, &Symbol) -> Option<&'a PinFact> = Board::pin;
     let _: fn(&Board) -> Option<UnusedMode> = Board::unused;
     let _: fn(&Board) -> bool = Board::has_identity;
-    let _: fn(&Board, &Symbol) -> Option<Exact> = Board::sysclk_hz;
+    let _: fn(&Board) -> Result<Option<Exact>, FrontFailure> = Board::sysclk_hz;
     let _: fn(&Board) -> &FactBase = Board::fact_base;
 }
 
