@@ -1,0 +1,10 @@
+kind = "create"
+title = "quartzite: hold the startup reset cause for a body (ESC-4d)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/**", "docs/spec/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
+acceptance = ["a &ResetCause parameter bound to the top-level reset cause let is accepted by lower and the report says reset cause: not latched (bound, never read)", "a &ResetCause parameter bound to anything but the reset cause let, or a part with no reset cause record, is refused by name", "bldc_esc qz build stop moves past cause and is still an honest named refusal"]
+at = "2026-12-15T23:06:36Z"
+actor = "logandapp"
+rev = 1
