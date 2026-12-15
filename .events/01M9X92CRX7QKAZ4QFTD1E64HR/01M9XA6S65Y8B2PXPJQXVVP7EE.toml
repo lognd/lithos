@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T16:57:23Z"
+digest = "d0d57e515206f1a29f7163424b699277af120dc66d84951a39642edd0b9c3504"
+exit_code = 0
+head = "e1a1346f58e9283df5995cc4a3af7f2349bb68d6"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 99d9e632-3101-4342-ae8b-ed747b76facd with nextest profile: default
+    Starting 1 test across 4 binaries (39 tests skipped)
+        PASS [  13.327s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  13.327s] 1 test run: 1 passed, 39 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(=every_case_of_a_checked_code_passes_both_runs)'"
+size = 558
+status = "measured"
+test_count = 1
+tests_digest = "518b6820324d786617532db1de610c9411eea6a34c1dd73ea6d49bf59d8bfafc"
+at = "2026-12-15T16:57:23Z"
+actor = "logandapp"
+rev = 1
