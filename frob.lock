@@ -314,6 +314,42 @@ acked_at = "2026-12-15T09:32:02.2692793Z"
 reason = "read each declaration: the match is in shape only, or the function changed legitimately in the esc stack, and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.bits"
+symref = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.bits"
+sig = "dd0bb8f5a6898f6c04f14484dbc539a3ca4c571b3d27a099f5870359a31631dd"
+body = "4ec71a428d072a3796b6a1cdac4a4dc489a5cedfd13fb86df92b0cd3d655bc86"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "e454da32598650355b27783bf2cffebc57fc53e9c22c7fbab2e50fb403a0aac6"
+contract = "1c774b6f0ef5ed032410194eada05fa8b4afb7bdb882a781e5490d5abfb63f49"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T10:20:25.1531287Z"
+reason = "read each declaration: the match is in shape only (one-line op builders and compare-select steps), and there is no shared behaviour to extract"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.icmp"
+symref = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.icmp"
+sig = "50ed6b2d971cc3fca1aa9bc61c8d7c0bd3b8b55a0cfa5be4b6e562dd16bf6ac7"
+body = "95492f6ccb266225ca17326561b2404ad78690154937cd3b1e2f091f582fa008"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "e454da32598650355b27783bf2cffebc57fc53e9c22c7fbab2e50fb403a0aac6"
+contract = "9612e1d30a30edf66662f2f58d1c01e2cad2f3c13c93d9c41764e2a4df3270ea"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T10:20:25.1531287Z"
+reason = "read each declaration: the match is in shape only (one-line op builders and compare-select steps), and there is no shared behaviour to extract"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.sign_split"
+symref = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.sign_split"
+sig = "33b48b32c431cc75707deaa8e4a278c47929097a219589d7bcd57eea4404232a"
+body = "586aa82bd6bfb4f86999494dcf2b623332c06728644e92ddab2b4234a0adec04"
+doc = "3dc559721a1001a5966103f19036e71148b8707ff4726d7c9093b65c42e673d5"
+attr = "e454da32598650355b27783bf2cffebc57fc53e9c22c7fbab2e50fb403a0aac6"
+contract = "a41c05b003cc7fd880027d092d20c3ad975a0503f52a75855181a016a53be40c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T10:20:25.1531287Z"
+reason = "read each declaration: the match is in shape only (one-line op builders and compare-select steps), and there is no shared behaviour to extract"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 symref = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 sig = "acb088d18743cbec2943344a58bd2c85b224ccb56a0daf9fe0642c79c93778df"
