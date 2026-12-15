@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T04:44:22Z"
+digest = "ec652d93e7f9ecdff1881abdae675efe289b809624726372b76c66083dc3ba88"
+exit_code = 0
+head = "94e2e1cbed17c543b151dc7ffc835dca0010d5f1"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 526d8f33-8eda-4cff-8a8a-b35a12118384 with nextest profile: default
+    Starting 7 tests across 2 binaries
+        PASS [   0.020s] qz::examples the_blinky_board_is_the_spec_listing
+        PASS [   0.026s] qz::examples the_esc_packages_equal_the_conformance_fixtures
+        PASS [   0.033s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+        PASS [   0.092s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+        PASS [   0.295s] qz::pwm_cases the_shipped_takes_build_and_are_reported
+        PASS [   0.300s] qz::examples the_esc_firmware_is_bound_to_the_netlist_of_its_board
+        PASS [   2.690s] qz::pwm_cases the_pwm_take_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.692s] 7 tests run: 7 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test pwm_cases --test examples"
+size = 1048
+status = "measured"
+test_count = 7
+tests_digest = "466f9b22d6641efe60d3a022c1e0df27b14bb4db07d3b7fdc503507f8e3c9fb7"
+at = "2026-12-15T04:44:22Z"
+actor = "logandapp"
+rev = 1
