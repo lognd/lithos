@@ -818,7 +818,7 @@ impl<'a> Reading<'a> {
             if failed(r.task()) || self.policy_failed {
                 continue; // its task's finding is the one reported
             }
-            match task::resolve_run(rd, r, &self.tasks, &self.lets, &policy) {
+            match task::resolve_run(rd, r, &self.tasks, &self.lets, &self.shared, &policy) {
                 Ok(r) => runs.push(r),
                 Err(Stop::User) => {}
                 Err(Stop::Defect(d)) => return Err(FrontFailure::Defect(d)),

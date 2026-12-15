@@ -453,6 +453,7 @@ pub(super) fn resolve_run(
     r: RawRun,
     tasks: &[Task],
     lets: &[Let],
+    shared: &[crate::types::SharedItem],
     policy: &Policy,
 ) -> R<Run> {
     let Some(t) = tasks.iter().find(|t| t.name == r.task) else {
@@ -476,6 +477,7 @@ pub(super) fn resolve_run(
     for (a, s) in &r.args {
         if let RunArg::Handle(h) = a
             && !lets.iter().any(|l| &l.name == h)
+            && !shared.iter().any(|s| &s.name == h)
         {
             rd.unresolved(h.as_str(), *s);
             missing = true;

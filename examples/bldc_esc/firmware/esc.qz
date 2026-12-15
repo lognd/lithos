@@ -44,8 +44,8 @@ require i_bound: norm(i_dq) <= 30A observe [i_dq, duty_abc, fault] evidence i_bo
 progress vbus_clamp: on v_bus within 125us when v_bus > 31.2V;             // regen path, H14; matches cuprite 7.19's row (same bound, observable `v_bus`, same `when` arm, CANON K7)
 unmodelled rel_eps {
     a1a_on:  dyn     on i_dq = band(+-0.5%) source("lib.st.stm32g474ceu6 timer and adc rows, authored") retire: twin,
-    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: bench(conform),
-    a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: bench(fault_inject),   // not excepted in slice 1 (IP-7)
+    a1a_off: dyn     on i_dq = band(+-1%) source("lib.example.shunt_1m_2512 tolerance row, authored") retire: identify(conform),
+    a1b:     dyn     on fault = band(0..=1) source("stm32g4 errata ES0430, authored") retire: identify(fault_inject),   // not excepted in slice 1 (IP-7)
     a2       = board.i_a.terms.offset,                                  // cited, owned by cuprite (CANON K3)
     t_adc    = board.i_a.terms.trigger_delay,                           // cited; not re-banded
     a5:      delay   on duty_abc = band(expr(max(0, response_time.hi - deadline_assumed) + jitter.hi)) source(wcet.current) retire: twin,   // CANON K9 A5 row

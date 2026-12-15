@@ -258,3 +258,14 @@ fn an_event_run_needs_a_triggered_converter_and_a_known_event() {
         }
     }
 }
+
+#[test]
+fn a_run_may_name_a_shared_item_as_a_handle() {
+    // the items are then refused as not built (a `shared` is read, not lowered); no `name_unresolved`
+    let extra = "layout Ref { a: u8 }\nshared refs: Ref = Ref(a: 0);\n\
+                 task probe(r: Latest<Ref>) { }\nrun probe(refs) every 1ms budget 20us;\n";
+    match program(extra) {
+        Err(FrontFailure::Defect(_)) => {}
+        other => panic!("want the not-built refusal, got {other:?}"),
+    }
+}

@@ -1,0 +1,1 @@
+quartzite front reads a reading's .hi and .lo compared with a quantity (10.1, 12.1) and an event-released run, adc1.eos -> run t(..) deadline d budget b (22.2), with its period taken from the trigger route; a run may name a shared item. IC-QZ bumped additively (Stmt::Branch, Rich::Quantity, Rich::Cmp, Run.event). The mid stage refuses both as not lowered.
