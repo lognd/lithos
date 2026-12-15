@@ -23,79 +23,79 @@ CASE = ROOT / "conformance/quartzite/_toolchain/e2e/body_prelude"
 SINK = 1207960596  # 0x48000414, mmio1 word the driver stores results to
 
 
-def rnd(x):
+def _rnd(x):
     """Round half away from zero."""
     x = Fraction(x)
     n = (abs(x) + Fraction(1, 2)).__floor__()
     return -n if x < 0 else n
 
 
-def sat(x, lo=-32768, hi=32767):
+def _sat(x, lo=-32768, hi=32767):
     return max(lo, min(hi, x))
 
 
-def rshift(v, n):
+def _rshift(v, n):
     return (v + (1 << (n - 1))) >> n
 
 
-def sin_q15(theta):
+def _sin_q15(theta):
     low = theta & 0x3FFF
     x = 0x4000 - low if (theta >> 14) & 1 else low
-    u2 = rshift(x * x, 14)
+    u2 = _rshift(x * x, 14)
     t = -284
     for c in (5207, -42330, 102943):
-        t = c + rshift(u2 * t, 14)
-    r = rshift(x * t, 15)
+        t = c + _rshift(u2 * t, 14)
+    r = _rshift(x * t, 15)
     return -r if theta >> 15 else r
 
 
-def cos_q15(theta):
-    return sin_q15((theta + 0x4000) & 0xFFFF)
+def _cos_q15(theta):
+    return _sin_q15((theta + 0x4000) & 0xFFFF)
 
 
-def const31(x):
+def _const31(x):
     return int(x * Decimal(2**31) + Decimal("0.5"))  # positive: floor(x + 1/2)
 
 
-INV_SQRT3 = const31(1 / Decimal(3).sqrt())
-HALF_SQRT3 = const31(Decimal(3).sqrt() / 2)
+INV_SQRT3 = _const31(1 / Decimal(3).sqrt())
+HALF_SQRT3 = _const31(Decimal(3).sqrt() / 2)
 
 
-def clarke_park(ia, ib, theta):
-    beta = rnd(Fraction((ia + 2 * ib) * INV_SQRT3, 2**31))
-    c, s = cos_q15(theta), sin_q15(theta)
-    d = sat(rnd(Fraction(ia * c + beta * s, 32768)))
-    q = sat(rnd(Fraction(beta * c - ia * s, 32768)))
+def _clarke_park(ia, ib, theta):
+    beta = _rnd(Fraction((ia + 2 * ib) * INV_SQRT3, 2**31))
+    c, s = _cos_q15(theta), _sin_q15(theta)
+    d = _sat(_rnd(Fraction(ia * c + beta * s, 32768)))
+    q = _sat(_rnd(Fraction(beta * c - ia * s, 32768)))
     return [d, q]
 
 
-def inv_park(v0, v1, theta):
-    c, s = cos_q15(theta), sin_q15(theta)
+def _inv_park(v0, v1, theta):
+    c, s = _cos_q15(theta), _sin_q15(theta)
     return [
-        sat(rnd(Fraction(v0 * c - v1 * s, 32768))),
-        sat(rnd(Fraction(v0 * s + v1 * c, 32768))),
+        _sat(_rnd(Fraction(v0 * c - v1 * s, 32768))),
+        _sat(_rnd(Fraction(v0 * s + v1 * c, 32768))),
     ]
 
 
-def svm(alpha, beta):
+def _svm(alpha, beta):
     ua = 2 * alpha  # mantissa at 2^-12
-    w = rnd(Fraction(HALF_SQRT3 * beta, 2**30))
+    w = _rnd(Fraction(HALF_SQRT3 * beta, 2**30))
     ub = -alpha + w
     uc = -alpha - w
     m = max(ua, ub, uc) + min(ua, ub, uc)
     # 1/2 + (2u - m) 2^-12 / (2 * 24) at 2^-13
-    return [4096 + rnd(Fraction(2 * u - m, 24)) for u in (ua, ub, uc)]
+    return [4096 + _rnd(Fraction(2 * u - m, 24)) for u in (ua, ub, uc)]
 
 
 VECTORS = [
-    ("clarke_park", clarke_park, [(2048, -1024, 0), (2048, 2048, 0), (1000, -500, 8192), (32767, 32767, 10923)]),
-    ("inv_park", inv_park, [(2048, 0, 16384), (-2048, 1024, 49152), (24576, 24576, 8192)]),
-    ("svm", svm, [(0, 0), (24576, 0), (2048, 2048), (-32768, 32767)]),
+    ("clarke_park", _clarke_park, [(2048, -1024, 0), (2048, 2048, 0), (1000, -500, 8192), (32767, 32767, 10923)]),
+    ("inv_park", _inv_park, [(2048, 0, 16384), (-2048, 1024, 49152), (24576, 24576, 8192)]),
+    ("svm", _svm, [(0, 0), (24576, 0), (2048, 2048), (-32768, 32767)]),
 ]
 NRES = {"clarke_park": 2, "inv_park": 2, "svm": 3}
 
 
-def driver():
+def _driver():
     lines = []
     n = [0]
 
@@ -136,8 +136,8 @@ def driver():
     return lines
 
 
-def app():
-    body = driver()
+def _app():
+    body = _driver()
     out = ["lir 1", "unit app context main", "space mem bits 32 stack", "fn @main() -> void noreturn {", "slot s0 12 align 4", "b0():"]
     split = len(body) - 2
     out += body[:split]
@@ -150,7 +150,7 @@ def app():
     return "\n".join(out) + "\n"
 
 
-def trace():
+def _trace():
     out = []
     for name, fn, vecs in VECTORS:
         for args in vecs:
@@ -160,7 +160,7 @@ def trace():
     return "\n".join(out) + "\n"
 
 
-def files():
+def _files():
     ob = ROOT / "conformance/quartzite/_toolchain/e2e/ops_branch"
     case = (ob / "case.toml").read_text()
     syms = 'symbols = { vectors = "0x08000000", reset = "0x08000101", main = "0x08000201", clarke_park = "0x08000301", inv_park = "0x08000401", svm = "0x08000501" }'
@@ -172,16 +172,16 @@ def files():
         "case.toml": case,
         "build.toml": build,
         "regions.toml": order((ob / "regions.toml").read_text()),
-        "trace.txt": trace(),
+        "trace.txt": _trace(),
         "units/startup.lir": (ob / "units/startup.lir").read_text(),
-        "units/app.lir": app(),
+        "units/app.lir": _app(),
     }
 
 
-def main():
+def _main():
     check = "--check" in sys.argv
     bad = 0
-    for rel, text in files().items():
+    for rel, text in _files().items():
         p = CASE / rel
         if check:
             if not p.exists() or p.read_text() != text:
@@ -194,4 +194,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    _main()
