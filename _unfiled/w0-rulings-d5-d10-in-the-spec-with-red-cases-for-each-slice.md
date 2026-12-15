@@ -8,7 +8,7 @@ points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T02:35:32Z"
-updated = "2026-12-15T03:06:52Z"
+updated = "2026-12-15T03:06:53Z"
 scope = ["docs/spec/**", "conformance/cuprite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -21,7 +21,7 @@ bound = true
 
 [[acceptance]]
 text = "DEFECTS D22 no longer lists forms the spec prints"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "grammar gate, corpus lint and spec gates pass as CI runs them"
