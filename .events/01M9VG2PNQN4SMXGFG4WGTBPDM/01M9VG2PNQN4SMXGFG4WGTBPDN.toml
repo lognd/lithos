@@ -1,0 +1,10 @@
+kind = "create"
+title = "cup check: connectors, ports, std bridge instances, identity straps, power_mode arguments"
+type = "task"
+category = "todo"
+priority = "medium"
+acceptance = ["given a board with a connector, a port, std.chopper and std.half_bridges instances, an identity strap and power-mode head arguments, when cup check runs, then the netlist carry holds them and a wrong reference is refused with a registered code"]
+body = "What examples/bldc_esc needs behind indexed parts. Carry leaf spellings the spec leaves open get a decision row."
+at = "2026-12-15T00:01:47Z"
+actor = "logandapp"
+rev = 1
