@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T21:29:39Z"
-updated = "2026-12-15T21:46:00Z"
+updated = "2026-12-15T21:46:01Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "given a call whose argument the mid cannot scale exactly, when the mid lowers it, then it is refused at the call by name"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given the bldc_esc example, when qz builds it, then the build still stops honestly at the body of task current"

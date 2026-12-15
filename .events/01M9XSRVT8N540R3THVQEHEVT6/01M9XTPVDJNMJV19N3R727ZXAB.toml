@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T21:46:01Z"
+digest = "611ff9926c8825d5b36362e5d89ca587942f19866bb14e47978ee8bd938abc26"
+exit_code = 0
+head = "4dbb9fc068709e68602aaee318af7078d5eb82dd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 69b38ff4-bf6e-422f-b5b2-99988b80d863 with nextest profile: default
+    Starting 1 test across 9 binaries (89 tests skipped)
+        PASS [   0.105s] quartzite-mid::graph a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.105s] 1 test run: 1 passed, 89 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call)"
+size = 579
+status = "measured"
+test_count = 1
+tests_digest = "624d4cc925964f6812243b9cdf30cd5916a0c34db99bfb0ca01a8c98c8fbb52c"
+at = "2026-12-15T21:46:01Z"
+actor = "logandapp"
+rev = 1
