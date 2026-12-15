@@ -1,0 +1,10 @@
+kind = "create"
+title = "ESC build: .hi/.lo, adc1.eos run, item deferral, D11/D14, handle lowering"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 13
+idempotency_key = "esc3"
+at = "2026-12-15T12:15:05Z"
+actor = "logandapp"
+rev = 1
