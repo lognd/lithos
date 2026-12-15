@@ -265,7 +265,7 @@ fn a_run_may_name_a_shared_item_as_a_handle() {
     let extra = "layout Ref { a: u8 }\nshared refs: Ref = Ref(a: 0);\n\
                  task probe(r: Latest<Ref>) { }\nrun probe(refs) every 1ms budget 20us;\n";
     match program(extra) {
-        Err(FrontFailure::Defect(_)) => {}
+        Err(FrontFailure::Defect(d)) => assert!(format!("{d:?}").contains("not built"), "{d:?}"),
         other => panic!("want the not-built refusal, got {other:?}"),
     }
 }
