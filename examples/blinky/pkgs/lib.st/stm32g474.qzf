@@ -33,7 +33,9 @@ pins {
     pb14: { port: gpiob, bit: 14, af: { tim1.ch2n: 6 } },
     pb15: { port: gpiob, bit: 15, af: { tim1.ch3n: 4 } },
     pc5: { port: gpioc, bit: 5, af: { tim1.ch4n: 6 } },
-}                                   // PA5 verified RM0440 9.4; the bits are the pin names; the AF numbers not verified (DS12288 4.11 Table 13; tim3.ch1 and tim3.ch2 on PB4 and PB5 are AF2)
+    pc13: { port: gpioc, bit: 13 },
+    pc14: { port: gpioc, bit: 14 },
+}                                   // PC13 and PC14 (strap pins of the esc board) not verified: DS12288 pinout; PA5 verified RM0440 9.4; the bits are the pin names; the AF numbers not verified (DS12288 4.11 Table 13; tim3.ch1 and tim3.ch2 on PB4 and PB5 are AF2)
 vectors {
     adc1_2: { word: 34, level: nvic.IPR4.PRI_18, enable: nvic.ISER0.SETENA_18 },
     tim1_brk: { word: 40, level: nvic.IPR6.PRI_24, enable: nvic.ISER0.SETENA_24 },
@@ -46,6 +48,9 @@ vectors {
     spare(3): { word: 104, level: nvic.IPR22.PRI_88, enable: nvic.ISER2.SETENA_88, pend: nvic.pend_88 },
 }                                   // TIM1 positions 24 and 25 not verified; verified RM0440 14.3 Table 100: TIM6_DACUNDER position 54, TIM7_DACUNDER 55, word = position + 16 (DDI0403E.e B1.5.2); IRQ 85 is AES (absent on the G474, AES parts are G484), 86 to 88 are FDCAN2_IT0, FDCAN2_IT1, FDCAN3_IT0, taken as spare (fixture choice: FDCAN2 and FDCAN3 unused)
 reset_cause { read: rcc.CSR, clear: rcc.CSR.RMVF, map { BORRSTF => PowerOn, IWDGRSTF => Watchdog, SFTRSTF => Software, PINRSTF => External } }   // verified RM0440 7.4.28: RMVF clears the flags; no PORRSTF bit, a power-on sets BORRSTF and PINRSTF (reset 0x0C00_0000)
+revision_id { register: dbgmcu.IDCODE, field: REV_ID, map { 0x1000 => a, 0x1001 => z, 0x2000 => b, 0x2001 => y } }   // not verified: RM0440 DBGMCU_IDCODE REV_ID codes (G474 revisions A, Z, B, Y); register offset and field not verified
+silicon_rev: [a, z, b, y];   // not verified: RM0440 / ES0430 revision list; the set the facet is for, a revision outside it parks
+input_settle: 1us;   // not verified: RM0440 GPIO input Schmitt trigger settle; conservative fixture value (quartzite 16.2)
 clock_solved { run_170mhz: { sysclk: 170MHz, apply: [rcc.ahb_div2, pwr.boost_on, flash_if.latency_4ws, rcc.sysclk_pll_170, rcc.ahb_div1], timer: 170MHz, adc: 49MHz, lsi: 29.5kHz..=34kHz } }   // source: quartzite 16.1b example; `adc: 49MHz` is a FIXTURE VALUE, not verified (it makes 24.5 cycles exactly 0.5 us; `apply` does not set ADC12SEL); HSI16 /4 x85 /2 (verified RM0440 7.4.4; DS12288 5.3.9 Table 46); lsi verified DS12288 5.3.8 Table 45 over VDD 1.62 to 3.6 V, -40 to 125 C (~1GCJYXK: was 31kHz..=33kHz, the VDD 3.0 V, 30 C row); apply order RM0440 Rev 9 6.1.5 "switch from Range1 normal mode to Range1 boost mode" and 3.3.4 (N14-Q253)
 runtime_default { tick: periodic(tim6, at: 1kHz), dispatch: [pendsv, spare(0)], budget_timer: tim7, stack: sram1[0x7000..0x8000], frames: sram1.static, init: [zero(.bss), copy(.data, from: flash)], vectors: image.app, cache: [art_i, art_d], idle: wfi, fpu: save_in_isr(false), panic: reset_after(blackbox), timing: measured }   // source: quartzite 16.1b example (not a vendor fact)
 peripheral tim1: TIM_ADV @ 0x4001_2C00 { time_source: [counter(width: 16), period_irq]; pwm: [channels(4), complementary(4), center, break, repeat(width: 16)]; vector: { update: tim1_up, break: tim1_brk }; gate: rcc.APB2ENR.TIM1EN; kernel: timer; }   // not verified: RM0440 2.2.2 Table 3, 29.2, 7.4.19
@@ -61,6 +66,7 @@ peripheral rcc: RCC_G4 @ 0x4002_1000 { }                                // verif
 peripheral flash_if: FLASH_G4 @ 0x4002_2000 { gate: rcc.AHB1ENR.FLASHEN; }   // verified RM0440 2.2.2 Table 3 (Flash interface 0x4002_2000), 7.4.14 FLASHEN 8
 peripheral gpioa: GPIO_V2 @ 0x4800_0000 { gate: rcc.AHB2ENR.GPIOAEN; }  // verified RM0440 2.2.2 Table 3, 7.4.15 GPIOAEN 0
 peripheral gpiob: GPIO_V2 @ 0x4800_0400 { gate: rcc.AHB2ENR.GPIOBEN; }  // not verified: RM0440 2.2.2 Table 3, 7.4.15 GPIOBEN 1
+peripheral dbgmcu: DBGMCU_G4 @ 0xE004_2000 { }   // not verified: RM0440 DBGMCU base 0xE004_2000 (core view)
 peripheral gpioc: GPIO_V2 @ 0x4800_0800 { gate: rcc.AHB2ENR.GPIOCEN; }  // not verified: RM0440 2.2.2 Table 3, 7.4.15 GPIOCEN 2
 peripheral adc1: ADC_V2 @ 0x5000_0000 { vector: { eos: adc1_2 }; gate: rcc.AHB2ENR.ADC12EN; kernel: adc; }   // verified RM0440 2.2.2 Table 3 (ADC1 - ADC2 at 0x5000_0000); not verified: gate ADC12EN 13 (7.4.15), vector ADC1_2 position 18 (14.3 Table 100)
 peripheral adc2: ADC_V2 @ 0x5000_0100 { vector: { eos: adc1_2 }; gate: rcc.AHB2ENR.ADC12EN; kernel: adc; }   // not verified: RM0440 2.2.2 Table 3 (ADC2 at offset 0x100 of the ADC1 - ADC2 block); the gate ADC12EN and the vector ADC1_2 are shared with adc1 (14.3 Table 100); a `continuous` take binds no vector

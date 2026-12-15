@@ -108,6 +108,8 @@ pub struct BootPlan {
     pub vectors: Vec<Option<Symbol>>,
     /// The S1 function, when S1 has a step.
     pub early: Option<Symbol>,
+    /// The `noreturn` park function; with it, `early` is `() -> i1` and a false result calls it.
+    pub park: Option<Symbol>,
     /// The `init:` steps.
     pub init: Vec<Init>,
     /// The function that runs the rest of S2, S3 and S4.

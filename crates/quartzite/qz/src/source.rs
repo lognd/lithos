@@ -406,6 +406,7 @@ fn startup_spec(boot: &BootPlan, regions: &RegionTable) -> Result<StartupSpec, P
         space: boot.space.clone(),
         vectors: boot.vectors.clone(),
         early: boot.early.clone(),
+        park: boot.park.clone(),
         init,
         entry: boot.entry.clone(),
         idle: match boot.idle {

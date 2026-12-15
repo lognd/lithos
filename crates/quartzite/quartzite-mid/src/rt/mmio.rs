@@ -17,6 +17,7 @@
 use quartzite_front::{Access, FieldRef, RegisterFact, SeqTarget, SeqValue};
 use quartzite_lir::{
     ArithOp, BoundKind, IcmpPred, IntMode, LirTy, MemClass, Op, ShiftBitOp, Symbol, Terminator,
+    Value,
 };
 
 use super::lir::Func;
@@ -202,6 +203,81 @@ pub(crate) fn field_write_addr(
         ty: ty_of(r.fact.bits)?,
         sym,
     })
+}
+
+/// Where a value is loaded from: the space, address, register type, and the field's shift and mask.
+pub(crate) struct Load {
+    pub(crate) space: Symbol,
+    pub(crate) addr: u64,
+    pub(crate) ty: LirTy,
+    shift: u8,
+    mask: u64,
+}
+
+/// The load of `periph.reg` bits `lo .. lo + bits`, or of a named field of it.
+pub(crate) fn load_of(
+    facts: &dyn RtFacts,
+    (periph, name): (&Symbol, &Symbol),
+    at: LoadAt<'_>,
+) -> Result<Load, MidFailure> {
+    let field = match at {
+        LoadAt::Field(f) => Some(f),
+        LoadAt::Bits(_) => None,
+    };
+    let r = reg(facts, periph, name, field)?;
+    let (shift, mask) = match (at, r.field) {
+        (LoadAt::Bits(m), _) => (0, m),
+        (LoadAt::Field(_), Some((lo, bits, _))) => (lo, ones(bits)),
+        (LoadAt::Field(_), None) => return Err(internal("a field load without its field")),
+    };
+    Ok(Load {
+        space: r.space,
+        addr: r.addr,
+        ty: ty_of(r.fact.bits)?,
+        shift,
+        mask,
+    })
+}
+
+/// Which bits of a register a [`Load`] keeps.
+#[derive(Clone, Copy)]
+pub(crate) enum LoadAt<'a> {
+    Bits(u64),
+    Field(&'a Symbol),
+}
+
+/// Emit the load and keep its bits under the mask, shifted down to bit 0; the value is of the
+/// register's type.
+pub(crate) fn emit_load(f: &mut Func, load: &Load) -> Value {
+    let addr = f.konst(LirTy::I32, load.addr);
+    let mut word = f.def(
+        load.ty,
+        Op::Load {
+            space: load.space.clone(),
+            class: MemClass::Volatile,
+            addr,
+        },
+    );
+    if load.shift > 0 {
+        let by = f.konst(load.ty, u64::from(load.shift));
+        word = f.def(
+            load.ty,
+            Op::Bits {
+                op: ShiftBitOp::Lshr,
+                a: word,
+                b: by,
+            },
+        );
+    }
+    let mask = f.konst(load.ty, load.mask);
+    f.def(
+        load.ty,
+        Op::Bits {
+            op: ShiftBitOp::And,
+            a: word,
+            b: mask,
+        },
+    )
 }
 
 /// One load of the register a fact names.

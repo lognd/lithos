@@ -16,7 +16,7 @@ pub mod facts;
 pub mod items;
 mod types;
 
-pub use board::{Board, ChainBand, ChainMap, ChainTransfer, SenseChain, bind_board};
+pub use board::{Board, ChainBand, ChainMap, ChainTransfer, Identity, SenseChain, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
@@ -26,9 +26,9 @@ pub use types::{
     IdleMode, ImageFact, Init, Items, Kernel, KernelClock, LayoutField, LayoutItem, Let, LetValue,
     Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
     PolicyEntry, PolicyValue, Progress, Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode,
-    Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, ResultFact, Retire, Rich, RichTy,
-    Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact, SenseTake, SeqRef, SeqStep,
-    SeqTarget, SeqValue, SequenceFact, SharedItem, State, Stmt, Task, TaskLevel, Term, TermKind,
-    TermSource, Tick, TimeCap, Timing, Ty, UnmodelledSet, UnusedMode, Variant, VectorFact,
-    WatchdogStart,
+    Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, ResultFact, Retire, RevisionId,
+    Rich, RichTy, Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact, SenseTake, SeqRef,
+    SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, State, Stmt, Task, TaskLevel, Term,
+    TermKind, TermSource, Tick, TimeCap, Timing, Ty, UnmodelledSet, UnusedMode, Variant,
+    VectorFact, WatchdogStart,
 };

@@ -4,8 +4,8 @@
 //! carry.
 
 use quartzite_front::{
-    Board, FactDb, File, FrontDefect, FrontFailure, PinFact, PinRole, UnusedMode, bind_board,
-    compile_facts,
+    Board, FactDb, File, FrontDefect, FrontFailure, Identity, PinFact, PinRole, UnusedMode,
+    bind_board, compile_facts,
 };
 use regolith_carry::{Carry, KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -304,4 +304,39 @@ fn a_sense_chain_carries_its_transfer_fields_exact() {
         bare.map_for(None).expect_err("no map"),
         "sense_chain.i_b.map"
     );
+}
+
+fn with_identity(text: &str) -> Result<Board, FrontFailure> {
+    let mut c = carry();
+    let v = regolith_carry::Value::parse(text).expect("a value");
+    let mut values = c.values().expect("values").clone();
+    values.insert("identity", v);
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    bind(&c)
+}
+
+#[test]
+fn a_strap_identity_binds_its_pins_and_levels() {
+    let b = with_identity("{ strap: { levels: [low, high], pins: [u2.pc13, u2.pc14] } }")
+        .expect("bound");
+    assert_eq!(
+        b.identity(),
+        Some(&Identity::Strap {
+            pins: vec![(Symbol::new("gpioc"), 13), (Symbol::new("gpioc"), 14)],
+            levels: vec![false, true],
+        })
+    );
+}
+
+#[test]
+fn no_identity_binds_to_none() {
+    assert!(with_identity("none").expect("bound").identity().is_none());
+}
+
+#[test]
+fn a_strap_pin_the_facet_lacks_is_q07009() {
+    // A strap pin the part facet does not state is Q07009 hardware_absent.
+    let e = with_identity("{ strap: { levels: [low], pins: [u2.px99] } }").expect_err("absent");
+    assert_eq!(user_codes(e), ["Q07009"]);
 }

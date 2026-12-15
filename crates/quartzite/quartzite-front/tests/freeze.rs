@@ -191,3 +191,14 @@ fn the_claim_items_are_the_frozen_ones() {
     };
     assert_eq!(TermKind::Delay, TermKind::Delay);
 }
+
+#[test]
+fn the_identity_facts_signatures_are_the_frozen_ones() {
+    // IC-QZ additive bump ~RE99WPK (quartzite 16.2): the revision id, the silicon set, the settle.
+    let _: for<'a> fn(&'a FactDb) -> Option<&'a quartzite_front::RevisionId> = FactDb::revision_id;
+    let _: fn(&FactDb) -> &[Symbol] = FactDb::silicon_rev;
+    let _: for<'a> fn(&'a FactDb) -> Option<&'a Exact> = FactDb::input_settle;
+    let _: for<'a> fn(&'a Board) -> Option<&'a quartzite_front::Identity> = Board::identity;
+    let _: for<'a> fn(&'a FactDb) -> Option<&'a Symbol> = FactDb::gpio_reset_mode;
+    assert!(std::any::type_name_of_val(&FactDb::input_settle).ends_with("input_settle"));
+}

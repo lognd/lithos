@@ -20,5 +20,6 @@ facts = [
     "conformance/quartzite/_fixtures/g4/rcc_g4.qzp",
     "conformance/quartzite/_fixtures/g4/flash_g4.qzp",
     "conformance/quartzite/_fixtures/g4/gpio_v2.qzp",
+    "conformance/quartzite/_fixtures/g4/dbgmcu_g4.qzp",
     "conformance/quartzite/_fixtures/g4/adc_v2.qzp",
 ]

@@ -508,6 +508,33 @@ pub(super) fn word_of<'p>(p: &'p crate::types::Policy, key: &str) -> Option<&'p 
         })
 }
 
+/// `Q07119 fact_revision_id_missing` (16.2): `startup.identity: check` over a board that states an
+/// identity needs the part's `revision_id` (readable or `unreadable`) and, for a strap read, its
+/// `input_settle`.
+fn fact_gaps(rd: &mut Rd<'_>, span: &regolith_diag::Span) {
+    use regolith_diag::{Code, Diagnostic};
+    let Some(src) = rd.board.identity() else {
+        return;
+    };
+    let mut missing = Vec::new();
+    if rd.facts.revision_id().is_none() {
+        missing.push("revision id register");
+    }
+    if matches!(src, crate::board::Identity::Strap { .. }) && rd.facts.input_settle().is_none() {
+        missing.push("input_settle");
+    }
+    let part = rd.facts.part().to_string();
+    for what in missing {
+        let code: Code = "Q07119".parse().expect("a registered literal code");
+        rd.diags.push(
+            Diagnostic::new(code)
+                .span(span.clone())
+                .arg("revision id register \\| input_settle", what.to_owned())
+                .arg("part", part.clone()),
+        );
+    }
+}
+
 /// `Q07216 decision_startup_identity_missing` (16.2): `startup.identity` is `check` over a board
 /// that states an identity, or `unchecked assumed(..)`; and `R26344 waiver_ceiling_exceeded`:
 /// the counted waivers are at most `waivers` (0 unless written; 27.4, CANON K10). Both at the
@@ -548,6 +575,9 @@ pub(super) fn decisions(rd: &mut Rd<'_>, p: &Policy) {
     };
     if let Some(note) = finding {
         rd.diag_at("Q07216", span.clone(), note);
+    }
+    if matches!(identity.map(|e| &e.value), Some(PolicyValue::Word(w)) if w.as_str() == "check") {
+        fact_gaps(rd, &span);
     }
     // The file's own ceiling, else the workspace's (10.2), else 0.
     let written = p

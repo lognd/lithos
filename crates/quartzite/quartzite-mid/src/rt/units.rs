@@ -10,8 +10,8 @@ use quartzite_lir::{
 use super::lir::{Built, Func};
 use super::mmio::{self, Arg, Mmio};
 use super::{
-    DISPATCH_CAP, RESET_FN, Ratio, RtFacts, RtInput, RtOut, RunIn, VECTORS_ITEM, internal,
-    unsupported,
+    DISPATCH_CAP, IdentityIn, RESET_FN, Ratio, RtFacts, RtInput, RtOut, RunIn, StrapIn,
+    VECTORS_ITEM, internal, unsupported,
 };
 use crate::types::{BootPlan, Context, ContextKind, MidFailure};
 
@@ -60,11 +60,6 @@ pub fn generate(input: &RtInput, facts: &dyn RtFacts) -> Result<RtOut, MidFailur
             "atomic_width {} below a 32-bit runtime word (needs a masked region, N14-Q248)",
             input.atomic_width
         )));
-    }
-    if input.identity_check {
-        return Err(unsupported(
-            "startup.identity: check (no identity read in slice 2)",
-        ));
     }
     let mut g = Gen {
         input,
@@ -203,6 +198,170 @@ impl Gen<'_> {
         Ok(ops)
     }
 
+    fn check_load_space(&self, l: &mmio::Load) -> Result<(), MidFailure> {
+        if l.space == self.input.ram.0 {
+            Ok(())
+        } else {
+            Err(unsupported(format!(
+                "a register in the space `{}`, not the space of the stack",
+                l.space
+            )))
+        }
+    }
+
+    /// The first step of S1 (quartzite 16.2): the revision id against the `silicon_rev` codes, then
+    /// each strap port: its gate, the pins to input, `input_settle`, one load, the pins back to
+    /// analog (their reset mode), the comparison. Any mismatch goes to the park block.
+    fn identity(&mut self, f: &mut Func, id: &IdentityIn) -> Result<(), MidFailure> {
+        if let Some(rev) = &id.revision {
+            let field = rev
+                .read
+                .field
+                .as_ref()
+                .ok_or_else(|| internal("revision_id names a register, not a field"))?;
+            let load = mmio::load_of(
+                self.facts,
+                (&rev.read.peripheral, &rev.read.reg),
+                mmio::LoadAt::Field(field),
+            )?;
+            self.check_load_space(&load)?;
+            // Each code is one test, reading the register again; a hit joins at `ok`, the miss of
+            // the last returns false. The tests, the failure and the join are allocated before the
+            // code that follows, so each branch is short: the Thumb conditional branch reaches 256
+            // bytes.
+            let tests: Vec<u32> = (1..rev.accepted.len()).map(|_| f.block(&[]).0).collect();
+            let (fail, _) = f.block(&[]);
+            let (ok, _) = f.block(&[]);
+            for (i, code) in rev.accepted.iter().enumerate() {
+                let v = mmio::emit_load(f, &load);
+                let c = f.konst(load.ty, *code);
+                let hit = f.def(
+                    LirTy::I1,
+                    Op::Icmp {
+                        pred: IcmpPred::Eq,
+                        a: v,
+                        b: c,
+                    },
+                );
+                f.br(hit, ok, tests.get(i).copied().unwrap_or(fail));
+                if let Some(next) = tests.get(i) {
+                    f.switch(*next);
+                }
+            }
+            Self::fails(f, fail);
+            f.switch(ok);
+        }
+        if let Some(strap) = &id.strap {
+            self.strap(f, strap)?;
+        }
+        Ok(())
+    }
+
+    /// Fill `fail` with the return of false: a mismatch returns to the startup unit, which calls the
+    /// `noreturn` `rt.boot.park` (`unbounded` needs one, LV11).
+    fn fails(f: &mut Func, fail: u32) {
+        f.switch(fail);
+        let no = f.konst(LirTy::I1, 0);
+        f.term(Terminator::Ret(Some(no)));
+    }
+
+    /// The strap pins by port, in the order of first naming, each with its bit and level.
+    fn strap_ports(s: &StrapIn) -> Vec<(Symbol, Vec<(u8, bool)>)> {
+        let mut ports: Vec<(Symbol, Vec<(u8, bool)>)> = Vec::new();
+        for ((port, bit), level) in s.pins.iter().zip(&s.levels) {
+            match ports.iter_mut().find(|(p, _)| p == port) {
+                Some((_, v)) => v.push((*bit, *level)),
+                None => ports.push((port.clone(), vec![(*bit, *level)])),
+            }
+        }
+        ports
+    }
+
+    /// One strap port: gate, `mode_input` per pin, the settle, one load of `IDR`, `mode_analog` per
+    /// pin, and the compare of the loaded bits with the levels.
+    fn strap(&mut self, f: &mut Func, s: &StrapIn) -> Result<(), MidFailure> {
+        let hz = self
+            .clock_hi()
+            .ok_or_else(|| unsupported("input_settle without a solved clock to count it in"))?;
+        let turns = to_u64(
+            s.settle_s
+                .times(hz)
+                .ok_or_else(|| unsupported("input_settle: overflow"))?
+                .ceil(),
+            "input_settle",
+        )?;
+        for (port, pins) in Self::strap_ports(s) {
+            let mut ops = Vec::new();
+            if let Some(gate) = self.facts.peripheral(&port).and_then(|p| p.gate.clone()) {
+                ops.extend(self.gate(&gate)?);
+            }
+            for (bit, _) in &pins {
+                ops.extend(self.seq(
+                    "mode_input",
+                    &[Arg::Periph(port.clone()), Arg::Int(u64::from(*bit))],
+                )?);
+            }
+            ops.push(Mmio::Settle { turns });
+            self.emit(f, &ops)?;
+            let (mask, want) = pins.iter().fold((0u64, 0u64), |(m, w), (bit, level)| {
+                (m | 1 << bit, w | u64::from(*level) << bit)
+            });
+            let load = mmio::load_of(self.facts, (&port, &sym("IDR")), mmio::LoadAt::Bits(mask))?;
+            self.check_load_space(&load)?;
+            let v = mmio::emit_load(f, &load);
+            // Back to the reset mode before the comparison.
+            let mut back = Vec::new();
+            for (bit, _) in &pins {
+                back.extend(self.seq(
+                    "mode_analog",
+                    &[Arg::Periph(port.clone()), Arg::Int(u64::from(*bit))],
+                )?);
+            }
+            self.emit(f, &back)?;
+            let c = f.konst(load.ty, want);
+            let same = f.def(
+                LirTy::I1,
+                Op::Icmp {
+                    pred: IcmpPred::Eq,
+                    a: v,
+                    b: c,
+                },
+            );
+            let (fail, _) = f.block(&[]);
+            let (ok, _) = f.block(&[]);
+            f.br(same, ok, fail);
+            Self::fails(f, fail);
+            f.switch(ok);
+        }
+        Ok(())
+    }
+
+    /// The park block: every pin is in its reset state (the strap pins went back before the
+    /// compare); a watchdog that runs from reset is kicked from the loop, one that starts in
+    /// software has not started.
+    fn park(&mut self) -> Result<Func, MidFailure> {
+        let mut f = Func::new(sym("rt.boot.park"), true);
+        let (park, _) = f.block(&[]);
+        f.jump(park, Vec::new());
+        f.switch(park);
+        if let Some(root) = &self.input.root {
+            let w = self
+                .facts
+                .peripheral(&root.watchdog)
+                .ok_or_else(|| internal(format!("no peripheral row `{}`", root.watchdog)))?;
+            if w.start == Some(WatchdogStart::Option) {
+                let ops = self.seq("kick", &[Arg::Periph(root.watchdog.clone())])?;
+                if ops.iter().any(|o| !matches!(o, Mmio::Write { .. })) {
+                    return Err(unsupported("a park loop kick that is not plain stores"));
+                }
+                self.emit(&mut f, &ops)?;
+            }
+        }
+        f.jump(park, Vec::new());
+        f.bound(park, BoundKind::Unbounded);
+        Ok(f)
+    }
+
     /// The gate of `periph`, where its row has one and no earlier step set it (N14-Q257).
     fn gate_once<'s>(
         &'s self,
@@ -226,7 +385,18 @@ impl Gen<'_> {
         let mut ops = Vec::new();
         // Before the first startup sequence of a peripheral, in S2 or S3, its gate (N14-Q253,
         // N14-Q257); a gate is set once per build.
-        let mut gated: Vec<&Symbol> = Vec::new();
+        // The strap ports of the identity read set theirs in S1.
+        let mut gated: Vec<&Symbol> = i
+            .identity
+            .iter()
+            .filter_map(|id| id.strap.as_ref())
+            .flat_map(|s| s.pins.iter().map(|(port, _)| port))
+            .filter(|port| {
+                self.facts
+                    .peripheral(port)
+                    .is_some_and(|p| p.gate.is_some())
+            })
+            .collect();
         // S2: the vector base, the caches.
         if let Some(vb) = &i.vector_base {
             ops.push(mmio::field_write_addr(self.facts, vb, sym(VECTORS_ITEM))?);
@@ -560,12 +730,25 @@ impl Gen<'_> {
     fn boot(&mut self) -> Result<(LirUnit, bool), MidFailure> {
         let mut fns = Vec::new();
         let early = self.s1()?;
-        let has_early = !early.is_empty();
+        let has_early = !early.is_empty() || self.input.identity.is_some();
         if has_early {
             let mut f = Func::new(sym("rt.boot.early"), false);
+            if let Some(id) = &self.input.identity {
+                f = f.returning(LirTy::I1);
+                self.identity(&mut f, id)?;
+            }
             self.emit(&mut f, &early)?;
-            f.term(Terminator::Ret(None));
+            if self.input.identity.is_some() {
+                let ok = f.konst(LirTy::I1, 1);
+                f.term(Terminator::Ret(Some(ok)));
+            } else {
+                f.term(Terminator::Ret(None));
+            }
             fns.push(f.finish("boot"));
+            if self.input.identity.is_some() {
+                let park = self.park()?;
+                fns.push(park.finish("boot"));
+            }
         }
         // One function per phase that has a step, called in phase order by `@rt.boot.entry`: the
         // order of the accesses is N14-Q250's either way.
@@ -1047,6 +1230,7 @@ impl Gen<'_> {
             space: self.input.ram.0.clone(),
             vectors,
             early: has_early.then(|| sym("rt.boot.early")),
+            park: self.input.identity.is_some().then(|| sym("rt.boot.park")),
             init: self.input.init.clone(),
             entry: sym("rt.boot.entry"),
             idle: self.input.idle,
