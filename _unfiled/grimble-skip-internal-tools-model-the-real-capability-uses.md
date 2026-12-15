@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T03:20:48Z"
-updated = "2026-12-15T03:24:57Z"
+updated = "2026-12-15T03:24:58Z"
 labels = ["no-story"]
 scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**"]
 

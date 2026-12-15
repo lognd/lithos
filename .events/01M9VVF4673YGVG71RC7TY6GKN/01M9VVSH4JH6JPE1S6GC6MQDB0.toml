@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T03:24:58Z"
+digest = "485852b68ffcd38ca3f28e63fcf748624cbf032ba5253300be11d997e53a40b8"
+exit_code = 1
+head = "14444b1f9507667d8c4099ea23843a698f99112d"
+passed = false
+provider = "command"
+ref = "grimble check --only CAP,MDL,CI"
+size = 35519792
+status = "measured"
+uri = "dir:.git/frob/artifacts/485852b68ffcd38ca3f28e63fcf748624cbf032ba5253300be11d997e53a40b8"
+at = "2026-12-15T03:24:58Z"
+actor = "logandapp"
+rev = 1
