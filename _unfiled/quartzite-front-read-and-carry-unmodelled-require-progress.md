@@ -2,7 +2,8 @@
 id = "01M9WQFX6NAVXKP8JYYDJ88BTH"
 title = "quartzite front: read and carry unmodelled, require, progress, variant, supervise window (W8)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
