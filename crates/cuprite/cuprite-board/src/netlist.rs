@@ -43,6 +43,7 @@ fn hash_value(bytes: &[u8]) -> Value {
 }
 
 /// A part resolved to its facet.
+#[derive(Clone)]
 struct Resolved<'a> {
     identity: String,
     facet: &'a Facet,
@@ -361,11 +362,20 @@ pub fn compile_board(
         parts: BTreeMap::new(),
         placed: BTreeSet::new(),
     };
+    let mut declared = BTreeSet::new();
     for part in &board.parts {
         let resolved = resolve(part, &board, &facets)?;
-        if pins.parts.insert(part.name.clone(), resolved).is_some() {
+        if !declared.insert(part.name.as_str()) {
             let what = format!("part `{}` declared twice", part.name);
             return Err(Failure::not_built(what, &part.at));
+        }
+        match part.count {
+            None => {
+                pins.parts.insert(part.name.clone(), resolved);
+            }
+            Some(n) => pins
+                .parts
+                .extend((0..n).map(|i| (format!("{}[{i}]", part.name), resolved.clone()))),
         }
     }
     let values = values(&board, &mut pins)?;

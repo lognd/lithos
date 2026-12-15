@@ -29,18 +29,20 @@ pub struct Board {
     pub skipped: Vec<String>,
 }
 
-/// `part <name>: <facet>;`.
+/// `part <name>: <facet>;` or `part <name>[<count>]: <facet>;`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Part {
-    /// Instance name.
+    /// Declared name.
     pub name: String,
+    /// `[<count>]`: the parts are `<name>[0]` to `<name>[count - 1]`.
+    pub count: Option<u32>,
     /// The facet as written: an alias or a package path.
     pub facet: Vec<String>,
     /// Where.
     pub at: Pos,
 }
 
-/// `<part>.<pin> [as <function>] [active_low]`.
+/// `<part>.<pin> [as <function>] [active_low]`; `<part>` is `<name>` or `<name>[<index>]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Member {
     /// The part.
@@ -149,12 +151,32 @@ pub struct Mode {
     pub at: Pos,
 }
 
+/// The most parts one declaration places.
+const MAX_COUNT: u32 = 1024;
+
+/// The digits of `[<n>]`, after its `[`, and the `]`.
+fn index(c: &mut Cursor<'_>) -> Result<u32, Failure> {
+    let Ok(n) = c.peek().parse() else {
+        return Err(c.unexpected());
+    };
+    c.next();
+    c.expect("]")?;
+    Ok(n)
+}
+
+/// `<name>` or `<name>[<index>]`: the instance path of one part.
+fn part_ref(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    let name = c.word()?.to_owned();
+    if c.eat("[") {
+        let i = index(c)?;
+        return Ok(format!("{name}[{i}]"));
+    }
+    Ok(name)
+}
+
 fn member(c: &mut Cursor<'_>) -> Result<Member, Failure> {
     let at = c.pos();
-    let part = c.word()?.to_owned();
-    if c.peek() == "[" {
-        return Err(Failure::not_built("an indexed part", &at));
-    }
+    let part = part_ref(c)?;
     c.expect(".")?;
     let mut m = Member {
         part,
@@ -265,7 +287,7 @@ fn unused(c: &mut Cursor<'_>, at: Pos) -> Result<Unused, Failure> {
         c.expect("nc")?;
         return Ok(Unused::Nc(pins));
     }
-    let part = c.word()?.to_owned();
+    let part = part_ref(c)?;
     if c.peek() == "{" {
         return Err(Failure::not_built("`unused` with a pin list", &c.pos()));
     }
@@ -289,7 +311,7 @@ fn boot_row(c: &mut Cursor<'_>) -> Result<String, Failure> {
 
 fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
     let mut b = Boot {
-        part: c.word()?.to_owned(),
+        part: part_ref(c)?,
         at,
         ..Boot::default()
     };
@@ -306,7 +328,15 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
                     c.skip_group()?;
                 }
             }
-            "reset" => b.reset = c.path()?.join("."),
+            "reset" => {
+                b.reset = if c.eat("none") {
+                    "none".to_owned()
+                } else {
+                    let part = part_ref(c)?;
+                    c.expect(".")?;
+                    format!("{part}.{}", c.word()?)
+                }
+            }
             other => {
                 return Err(Failure::not_built(format!("boot field `{other}`"), &key_at));
             }
@@ -324,7 +354,7 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
 
 fn mode_entry(c: &mut Cursor<'_>) -> Result<ModeEntry, Failure> {
     let at = c.pos();
-    let part = c.word()?.to_owned();
+    let part = part_ref(c)?;
     c.expect(":")?;
     let mut e = ModeEntry {
         part,
@@ -388,6 +418,16 @@ fn skip_row(c: &mut Cursor<'_>) -> Result<(), Failure> {
 
 fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     let name = c.word()?.to_owned();
+    let mut count = None;
+    if c.eat("[") {
+        let count_at = c.pos();
+        let n = index(c)?;
+        if n > MAX_COUNT {
+            let what = format!("more than {MAX_COUNT} parts in one declaration");
+            return Err(Failure::not_built(what, &count_at));
+        }
+        count = Some(n);
+    }
     c.expect(":")?;
     let facet_at = c.pos();
     let facet: Vec<String> = c.path()?.iter().map(|s| (*s).to_owned()).collect();
@@ -400,7 +440,12 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
         return Err(Failure::not_built(what, &c.pos()));
     }
     c.expect(";")?;
-    Ok(Part { name, facet, at })
+    Ok(Part {
+        name,
+        count,
+        facet,
+        at,
+    })
 }
 
 /// One board entry. `seen` holds the declarations a board must write.

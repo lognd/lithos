@@ -147,7 +147,11 @@ fn a_construct_the_compiler_does_not_read_is_named_never_dropped() {
         ),
         ("{ u2.vss,", "{ u2.vss, u2.vss,", "u2.vss"),
         // A shape the reader does not know is not called the user's error.
-        ("part u9: vsrc;", "part u9[2]: vsrc;", "`[` here"),
+        (
+            "part u9: vsrc;",
+            "part u9: vsrc when fitted;",
+            "`when` on a part",
+        ),
     ];
     for (from, to, what) in cases {
         match compile(&BOARD.replace(from, to)) {
@@ -165,4 +169,51 @@ fn rows_that_do_not_enter_the_netlist_are_reported_as_skipped() {
     let extra = "    require budget: v3v3.i_load <= 1mA over power_mode;\n    testpoint tp: Probe { net: led, class: .pad }\n    unused u2: analog;";
     let out = compile(&BOARD.replace("    unused u2: analog;", extra)).expect("compiles");
     assert_eq!(out.skipped, ["require", "testpoint"]);
+}
+
+/// The two LED resistors of [`BOARD`] written as one indexed part.
+fn indexed() -> String {
+    BOARD
+        .replace(
+            "part r_led: res;\n    part r_ledpd: res;",
+            "part r[2]: res;",
+        )
+        .replace("r_ledpd.", "r[1].")
+        .replace("r_led.", "r[0].")
+}
+
+#[test]
+fn an_indexed_part_places_each_element() {
+    let v = values(&print(&compile(&indexed()).expect("compiles").carry));
+    let parts = field(&v, &["parts"]);
+    assert!(
+        parts.contains("r[0]: {") && parts.contains("r[1]: {"),
+        "{parts}"
+    );
+    assert!(!parts.contains("r_led:"), "{parts}");
+    let led = field(&v, &["nets", "led", "members"]);
+    assert!(
+        led.contains("pin: r[0].p1") && led.contains("pin: r[1].p1"),
+        "{led}"
+    );
+}
+
+#[test]
+fn an_index_that_names_no_element_is_unresolved() {
+    for (from, to) in [
+        ("r[1].p1", "r[2].p1"),
+        ("r[1].p1", "r.p1"),
+        ("u2.vss", "u2[0].vss"),
+    ] {
+        assert_eq!(codes(&indexed().replace(from, to)), ["R20201"], "{to}");
+    }
+}
+
+#[test]
+fn a_name_is_declared_once_indexed_or_not() {
+    let text = indexed().replace("part r[2]: res;", "part r[2]: res;\n    part r: res;");
+    match compile(&text) {
+        Err(Failure::NotBuilt { what, .. }) => assert!(what.contains("declared twice"), "{what}"),
+        other => panic!("{other:?}"),
+    }
 }
