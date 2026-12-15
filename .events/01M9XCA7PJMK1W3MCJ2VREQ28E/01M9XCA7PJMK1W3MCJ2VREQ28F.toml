@@ -1,0 +1,8 @@
+kind = "create"
+title = "spec: decision row for IC-OBJ park field (BootPlan, StartupSpec)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T17:34:28Z"
+actor = "logandapp"
+rev = 1
