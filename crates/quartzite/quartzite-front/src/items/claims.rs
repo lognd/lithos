@@ -196,7 +196,7 @@ fn declared(rd: &mut Rd<'_>, name: Symbol, ts: &[Tt<'_>], span: Span) -> R<Term>
             format!("`source(..)` is missing; {shape}"),
         ));
     };
-    let band = band_of(rd, &rest[..src_at], span)?;
+    let band = read_band(rd, &rest[..src_at], span)?;
     let after = &rest[src_at + 1..];
     let [Tt::Group(Delim::Paren, src_in, _), r, colon, level @ ..] = after else {
         return Err(bad(
@@ -242,7 +242,7 @@ fn declared(rd: &mut Rd<'_>, name: Symbol, ts: &[Tt<'_>], span: Span) -> R<Term>
 }
 
 /// `band(<form>)`, `derived` or `exact`.
-fn band_of(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Band> {
+fn read_band(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Band> {
     const SHAPE: &str = "a band: `band(lo..=hi)`, `band(+-q)`, `band(<field path>)`, \
                          `band(expr(..))`, `derived` or `exact`";
     match ts {
