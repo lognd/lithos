@@ -1,0 +1,10 @@
+kind = "create"
+title = "W3b: SenseChain unchecked list (D8 cuprite side), adc1 S4 lowering, sample cycles test"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+at = "2026-12-15T05:51:31Z"
+actor = "logandapp"
+rev = 1
