@@ -6,7 +6,8 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-15T00:14:13Z"
-updated = "2026-12-15T00:14:18Z"
+updated = "2026-12-15T00:17:07Z"
+scope = [".gitignore", "conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp", "conformance/lithos/DEFECTS.md", "crates/cuprite/cup/tests/cli.rs", "examples/bldc_esc/README.md", "examples/bldc_esc/pkgs/lib.example/facets.cupp"]
 
 [[acceptance]]
 text = "given examples/bldc_esc, when cup check runs, then board_netlist is formed for esc_a or the first unbuilt construct is named"
