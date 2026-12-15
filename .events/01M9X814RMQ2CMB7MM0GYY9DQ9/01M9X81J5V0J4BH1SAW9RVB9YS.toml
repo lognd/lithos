@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:conformance/lithos/**", "creates:conformance/quartzite/**"]
+new = ["creates:conformance/lithos/R2*__*/**", "creates:conformance/quartzite/Q25304_int_runtime_slash__*/**", "creates:conformance/quartzite/Q25505_fixed_scales_mixed__*/**", "creates:conformance/quartzite/Q45302_*/**"]
+at = "2026-12-15T16:19:49Z"
+actor = "logandapp"
+rev = 1
