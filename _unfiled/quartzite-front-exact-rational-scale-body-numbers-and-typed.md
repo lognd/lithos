@@ -2,7 +2,8 @@
 id = "01M9XDJSD00JZCCD99GEKAHSQN"
 title = "quartzite front: exact rational-scale body numbers and typed fn bodies (D16-D23, step 2a)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
