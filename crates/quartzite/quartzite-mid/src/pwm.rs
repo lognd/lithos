@@ -127,22 +127,6 @@ pub(crate) fn report(items: &Items, facts: &FactDb) -> Vec<String> {
         .collect()
 }
 
-/// The `duty` statements of `body`, nested ones included.
-fn duties(body: &[Stmt]) -> Vec<&Stmt> {
-    let mut out = Vec::new();
-    for s in body {
-        match s {
-            Stmt::Duty { .. } => out.push(s),
-            Stmt::If { then, els, .. } => {
-                out.extend(duties(then));
-                out.extend(duties(els));
-            }
-            _ => {}
-        }
-    }
-    out
-}
-
 /// One line per committed write site (D15 item 7): the channels written, the event, how many
 /// stores, and whether the writer is in phase with the event. A task released by an `every` run is
 /// not in phase; a store lands at the next update, at most one update period after it.
@@ -152,7 +136,7 @@ pub(crate) fn commit_report(items: &Items) -> Vec<String> {
         let Some(task) = items.tasks.iter().find(|t| t.name == run.task) else {
             continue;
         };
-        for d in duties(&task.body) {
+        for d in quartzite_front::items::duties(&task.body) {
             let Stmt::Duty {
                 param,
                 timer,

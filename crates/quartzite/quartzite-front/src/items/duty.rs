@@ -78,7 +78,8 @@ fn duty_value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<Rich> {
 }
 
 /// Every `.duty(..)` statement of `body`, nested ones included.
-fn duties(body: &[Stmt]) -> Vec<&Stmt> {
+#[must_use]
+pub fn duties(body: &[Stmt]) -> Vec<&Stmt> {
     let mut out = Vec::new();
     for s in body {
         match s {

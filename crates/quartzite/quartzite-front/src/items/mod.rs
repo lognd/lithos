@@ -17,6 +17,7 @@ mod count;
 mod decl;
 mod duty;
 pub use decl::std_fn;
+pub use duty::duties;
 pub use pwm::compare as duty_compare;
 mod policy;
 mod pwm;
