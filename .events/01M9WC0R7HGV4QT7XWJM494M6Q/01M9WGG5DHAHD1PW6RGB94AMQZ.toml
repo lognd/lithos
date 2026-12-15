@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["design/**", "crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/**", "docs/spec/**", "changelog.d/01M9W2PWK6ECGSYSQZYEZ5QADW.*"]
+new = ["design/**", "crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/**", "docs/spec/**", "changelog.d/01M9W2PWK6ECGSYSQZYEZ5QADW.*", "changelog.d/01M9W4331DJZ65ES3K031G5WPP.*"]
+at = "2026-12-15T09:28:22Z"
+actor = "logandapp"
+rev = 1

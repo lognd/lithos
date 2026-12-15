@@ -8,6 +8,6 @@ points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T08:10:03Z"
-updated = "2026-12-15T09:28:21Z"
-scope = ["design/**", "crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/**", "docs/spec/**", "changelog.d/01M9W2PWK6ECGSYSQZYEZ5QADW.*"]
+updated = "2026-12-15T09:28:22Z"
+scope = ["design/**", "crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/**", "docs/spec/**", "changelog.d/01M9W2PWK6ECGSYSQZYEZ5QADW.*", "changelog.d/01M9W4331DJZ65ES3K031G5WPP.*"]
 +++
