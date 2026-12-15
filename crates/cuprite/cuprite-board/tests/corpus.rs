@@ -91,7 +91,7 @@ fn head(text: &str, pk: &[(String, String)]) -> (String, u64) {
                 } else {
                     format!(" as {alias}")
                 };
-                let _ = writeln!(out, "use {pkg}.{name}{as_};");
+                writeln!(out, "use {pkg}.{name}{as_};").expect("write to a String");
                 n += 1;
             }
         }
