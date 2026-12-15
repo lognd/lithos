@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T17:26:01Z"
-updated = "2026-12-15T17:51:17Z"
+updated = "2026-12-15T17:51:20Z"
 scope = ["docs/spec/**", "conformance/galena/**", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/*ZDBBA96*"]
 
 [[acceptance]]
