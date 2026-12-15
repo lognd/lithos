@@ -99,6 +99,7 @@ facet cap_470u_35v {
 facet gate_driver_hb_60v {
     mpn: "FX-GATE_DRIVER_HB_60V", maker: "fixture", class: gate_driver, package: "FX-SOIC-8", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pin_roles: { gate_hi_out: [out_h], gate_lo_out: [out_l], pwm_hi_in: [in_h], pwm_lo_in: [in_l] },
     pins: {
         vcc:   { pads: [1], kind: power_in },
         gnd:   { pads: [2], kind: ground },

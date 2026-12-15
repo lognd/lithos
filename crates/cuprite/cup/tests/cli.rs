@@ -155,5 +155,6 @@ fn the_bldc_esc_example_board_forms_its_netlist() {
         .expect("published");
     let carry = text(&carry);
     assert!(carry.contains("lib.example.enc_hdr"), "{carry}");
-    assert!(carry.contains("brake_a.brake_sink: g_brl"), "{carry}");
+    assert!(carry.contains("brake_sink: g_brl"), "{carry}");
+    assert!(carry.contains("pwm_hi[0]: pwm_ah"), "{carry}");
 }

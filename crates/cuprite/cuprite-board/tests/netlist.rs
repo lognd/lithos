@@ -274,8 +274,30 @@ fn a_port_member_is_the_connector_position_it_binds() {
 #[test]
 fn a_chopper_derives_its_gate_net_roles() {
     let v = values(&print(&compile(&esc_shaped()).expect("compiles").carry));
-    assert_eq!(field(&v, &["roles", "brake.brake_sink"]), "g_l");
-    assert_eq!(field(&v, &["roles", "brake.brake_bypass"]), "g_h");
+    assert_eq!(field(&v, &["roles", "brake", "brake_sink"]), "g_l");
+    assert_eq!(field(&v, &["roles", "brake", "brake_bypass"]), "g_h");
+}
+
+#[test]
+fn gate_and_pwm_roles_follow_the_driver_through_a_series_resistor() {
+    let text = esc_shaped()
+        .replace("part drv: vsrc;", "part drv: hb;\n             part r_g: rg;")
+        .replace(
+            "use lib.fx.vin_hdr as hdr;",
+            "use lib.fx.vin_hdr as hdr;\nuse lib.example.gate_driver_hb_60v as hb;\nuse lib.example.r_10k_0603_0p1pct as rg;",
+        )
+        .replace("net g_h: push_pull { q[0].g, j1.1 }", "net g_h: push_pull { drv.out_h, r_g.p1 }\n             net g_hg: push_pull { r_g.p2, q[0].g, j1.1 }")
+        .replace(
+            "net g_l: push_pull { q[1].g }",
+            "net g_l: push_pull { drv.out_l, q[1].g }\n             net p_h: push_pull { u2.pa8, drv.in_h }\n             net p_l: push_pull { u2.pa9, drv.in_l }",
+        );
+    let v = values(&print(&compile(&text).expect("compiles").carry));
+    let roles = |role| field(&v, &["roles", "brake", role]);
+    assert_eq!(roles("gate_hi[0]"), "[g_h, g_hg]");
+    assert_eq!(roles("gate_lo[0]"), "[g_l]");
+    assert_eq!(roles("pwm_hi[0]"), "p_h");
+    assert_eq!(roles("pwm_lo[0]"), "p_l");
+    assert_eq!(roles("brake_bypass"), "g_hg");
 }
 
 #[test]

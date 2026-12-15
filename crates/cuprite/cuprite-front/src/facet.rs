@@ -25,6 +25,8 @@ pub struct Facet {
     pub power_states: Vec<String>,
     /// The `pin_roles:` rows that name one pin.
     pub pin_roles: BTreeMap<String, String>,
+    /// The `pin_roles:` rows that list one pin per channel.
+    pub pin_role_lists: BTreeMap<String, Vec<String>>,
     /// The keys of `debug:`.
     pub debug: Vec<String>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
@@ -84,7 +86,15 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                     })?;
                 }
                 "pin_roles" => record(c, |c, role| {
-                    if matches!(c.peek(), "[" | "{") {
+                    if c.peek() == "[" {
+                        let mut pins = Vec::new();
+                        c.expect("[")?;
+                        c.list("]", |c| {
+                            pins.push(c.word()?.to_owned());
+                            Ok(())
+                        })?;
+                        f.pin_role_lists.insert(role.to_owned(), pins);
+                    } else if c.peek() == "{" {
                         c.skip_group()?;
                     } else {
                         f.pin_roles.insert(role.to_owned(), c.next().to_owned());

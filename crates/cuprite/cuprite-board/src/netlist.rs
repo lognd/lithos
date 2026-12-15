@@ -443,33 +443,132 @@ fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
     Ok(())
 }
 
-/// The derived net roles of the choppers (cuprite 7.3): the nets on the two FET gates.
+/// The derived net roles of the std pattern instances (cuprite 7.3, 7.12): per channel `i` the
+/// nets from the driver's gate output to the FET gate and the nets on the driver's PWM inputs, and
+/// the chopper's two gate nets.
 fn roles(board: &Board, pins: &Pins) -> Result<BTreeMap<String, Value>, Failure> {
+    let nets = pin_nets(board, pins);
     let mut out = BTreeMap::new();
     for inst in &board.insts {
         check_inst(inst, pins)?;
-        if inst.pattern != "chopper" {
-            continue;
-        }
-        for (role, param) in [("brake_sink", "low"), ("brake_bypass", "high")] {
-            let fet = &argument(inst, param)[0];
-            let facet = pins.facet(fet, &inst.at)?;
-            let Some(gate) = facet.pin_roles.get("gate") else {
-                let what = format!("a chopper FET `{fet}` whose facet names no `gate` pin role");
-                return Err(Failure::not_built(what, &inst.at));
-            };
-            let net = board.nets.iter().find(|n| {
-                n.members.iter().any(|m| {
-                    pins.physical(m)
-                        .is_ok_and(|(part, pin)| part == *fet && pin == *gate)
-                })
-            });
-            if let Some(n) = net {
-                out.insert(format!("{}.{role}", inst.name), leaf(&n.name));
+        let mut rows = BTreeMap::new();
+        if inst.pattern == "chopper" {
+            for (role, param) in [("brake_sink", "low"), ("brake_bypass", "high")] {
+                let fet = &argument(inst, param)[0];
+                let gate = chopper_gate(fet, pins, inst)?;
+                if let Some(n) = nets.get(&(fet.clone(), gate)) {
+                    rows.insert(role.to_owned(), leaf(n));
+                }
             }
+        }
+        channel_roles(inst, pins, &nets, &mut rows)?;
+        if !rows.is_empty() {
+            out.insert(inst.name.clone(), Value::Map(rows));
         }
     }
     Ok(out)
+}
+
+/// The net of each pin that a net holds.
+fn pin_nets(board: &Board, pins: &Pins) -> BTreeMap<(String, String), String> {
+    let mut out = BTreeMap::new();
+    for n in &board.nets {
+        for m in &n.members {
+            if let Ok(pin) = pins.physical(m) {
+                out.insert(pin, n.name.clone());
+            }
+        }
+    }
+    out
+}
+
+fn chopper_gate(fet: &str, pins: &Pins, inst: &Inst) -> Result<String, Failure> {
+    let facet = pins.facet(fet, &inst.at)?;
+    facet.pin_roles.get("gate").cloned().ok_or_else(|| {
+        let what = format!("a chopper FET `{fet}` whose facet names no `gate` pin role");
+        Failure::not_built(what, &inst.at)
+    })
+}
+
+/// The pin of channel `i` of a driver role: element `i` of a list, or the one pin for channel 0.
+fn channel_pin<'a>(facet: &'a Facet, role: &str, i: usize) -> Option<&'a String> {
+    match facet.pin_role_lists.get(role) {
+        Some(list) => list.get(i),
+        None => facet.pin_roles.get(role).filter(|_| i == 0),
+    }
+}
+
+/// `gate_hi[i]`, `gate_lo[i]`, `pwm_hi[i]`, `pwm_lo[i]`; a role the driver's facet does not name
+/// is absent.
+fn channel_roles(
+    inst: &Inst,
+    pins: &Pins,
+    nets: &BTreeMap<(String, String), String>,
+    rows: &mut BTreeMap<String, Value>,
+) -> Result<(), Failure> {
+    let Some(driver) = argument(inst, "driver").first() else {
+        return Ok(());
+    };
+    let facet = pins.facet(driver, &inst.at)?;
+    for (param, out, gate_role, pwm_role, input) in [
+        ("high", "gate_hi_out", "gate_hi", "pwm_hi", "pwm_hi_in"),
+        ("low", "gate_lo_out", "gate_lo", "pwm_lo", "pwm_lo_in"),
+    ] {
+        for (i, fet) in argument(inst, param).iter().enumerate() {
+            if let Some(pin) = channel_pin(&facet, input, i)
+                && let Some(net) = nets.get(&(driver.clone(), pin.clone()))
+            {
+                rows.insert(format!("{pwm_role}[{i}]"), leaf(net));
+            }
+            let gate = pins.facet(fet, &inst.at)?.pin_roles.get("gate").cloned();
+            if let (Some(pin), Some(gate)) = (channel_pin(&facet, out, i), gate) {
+                let from = (driver.clone(), pin.clone());
+                if let Some(path) = gate_path(pins, nets, &from, &(fet.clone(), gate)) {
+                    rows.insert(format!("{gate_role}[{i}]"), list(&path));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The nets from pin `from` to pin `to`, through series two-pin passives, `from`'s end first.
+fn gate_path(
+    pins: &Pins,
+    nets: &BTreeMap<(String, String), String>,
+    from: &(String, String),
+    to: &(String, String),
+) -> Option<Vec<String>> {
+    let goal = nets.get(to)?;
+    let mut paths = vec![vec![nets.get(from)?.clone()]];
+    let mut seen = BTreeSet::from([paths[0][0].clone()]);
+    let mut at = 0;
+    while let Some(path) = paths.get(at).cloned() {
+        at += 1;
+        let here = path.last()?;
+        if here == goal {
+            return Some(path);
+        }
+        for ((part, pin), _) in nets.iter().filter(|(_, n)| *n == here) {
+            let Some(p) = pins.parts.get(part) else {
+                continue;
+            };
+            let series = matches!(p.facet.class.as_str(), "resistor" | "ferrite" | "inductor");
+            if !series || p.facet.pins.len() != 2 {
+                continue;
+            }
+            for other in p.facet.pins.iter().filter(|o| *o != pin) {
+                if let Some(n) = nets.get(&(part.clone(), other.clone()))
+                    && seen.insert(n.clone())
+                {
+                    let mut next = path.clone();
+                    next.push(n.clone());
+                    paths.push(next);
+                }
+            }
+        }
+    }
+    None
 }
 
 /// `identity` of the carry: `none`, or the strap pins and their levels.
