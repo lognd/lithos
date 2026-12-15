@@ -113,13 +113,12 @@ reason = "read each declaration: the DUP002 match is in shape only and there is 
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 sig = "0edae867ef85b85994bd226de9aedfb43a489348e4a9ad0ffd2cae69a2bbbc98"
-body = "b60add3a89638537e47cd020f154298f967ce333f2eb73dacb32b86c70aa5293"
+body = "b34a67aa724ec46e7cc9b8ec72f049e74b382ddfeec3ec09bb9817f2edbb9956"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "84553cdfa0fb254246045ccad296348a7dc765b6621966fe8cb25ca711ec51fb"
 contract = "81370fbedb36b59a589c1e43ea630ff733e3e80f6a82e3cdc5c1d306e03ab72d"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T09:32:02.2692793Z"
-reason = "read each declaration: the match is in shape only, or the function changed legitimately in the esc stack, and there is no shared behaviour to extract"
+acked_at = "2026-12-15T15:02:47.554172Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.generator"
