@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T12:32:29Z"
+digest = "db60409963bbf08a08026121269d130fae53b0542151e8d801d316a397046767"
+exit_code = 0
+head = "ae9bd6ae96f4e22c964d7d1d0b2dedffc7b76411"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8623c976-f3ab-44e6-b717-a477a5875d15 with nextest profile: default
+    Starting 2 tests across 10 binaries (100 tests skipped)
+        PASS [   0.044s] quartzite-front::handles a_reading_compares_by_its_ends_with_a_quantity_and_the_branch_is_typed
+        PASS [   0.079s] quartzite-front::handles a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.079s] 2 tests run: 2 passed, 100 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(=a_reading_compares_by_its_ends_with_a_quantity_and_the_branch_is_typed) | test(=a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused)'"
+size = 709
+status = "measured"
+test_count = 2
+tests_digest = "c3189e24a228de69a51b76a4dcbf4401f99287abde842657a30a8433f23a463d"
+at = "2026-12-15T12:32:29Z"
+actor = "logandapp"
+rev = 1
