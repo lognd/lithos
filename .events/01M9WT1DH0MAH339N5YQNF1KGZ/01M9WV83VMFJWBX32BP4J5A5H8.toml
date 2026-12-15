@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/quartzite/quartzite-front/src/items/body.rs", "crates/quartzite/quartzite-front/src/items/duty.rs", "crates/quartzite/quartzite-front/src/items/mod.rs", "crates/quartzite/quartzite-front/src/items/rich.rs", "crates/quartzite/quartzite-front/src/items/task.rs", "crates/quartzite/quartzite-front/src/types.rs", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/quartzite-front/tests/freeze.rs", "crates/quartzite/quartzite-front/tests/handles.rs", "crates/quartzite/quartzite-front/tests/pwm.rs", "crates/quartzite/quartzite-mid/src/body/mod.rs", "crates/quartzite/qz/tests/examples.rs", "examples/bldc_esc/firmware/esc.qz"]
+at = "2026-12-15T12:36:12Z"
+actor = "logandapp"
+rev = 1
