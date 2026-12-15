@@ -9,7 +9,7 @@ use regolith_num::Exact;
 use super::syntax::{At, E, FieldDecl, Form, Item, Parsed, Step, V, code, int_of};
 use super::{FactDb, RefusedSequence};
 use crate::types::{
-    Access, ArchFacts, CacheFact, ClockPlan, DivideFact, FieldFact, FieldRef, Fpu, FrontDefect,
+    Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, GeneratorFact, PwmCap, FieldFact, FieldRef, Fpu, FrontDefect,
     FrontFailure, IdleMode, ImageFact, Init, KernelClock, Masking, Panic, PeripheralFact,
     RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef, SeqStep, SeqTarget, SeqValue,
     SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
@@ -58,6 +58,7 @@ pub(crate) fn render(v: &V) -> String {
             format!("{}({})", render(f), a.join(", "))
         }
         V::Index(b, i) => format!("{}[{}]", render(b), render(i)),
+        V::By(a, b) => format!("{} by {}", render(a), render(b)),
         V::Range(a, b, incl) => format!(
             "{}{}{}",
             render(a),
@@ -469,6 +470,8 @@ impl B {
             extent: (0, 0),
             time_source: Vec::new(),
             vector: None,
+            vectors: Vec::new(),
+            pwm: Vec::new(),
             gate: None,
             kernel: None,
             start: None,
@@ -484,7 +487,24 @@ impl B {
                         pf.time_source.push(time_cap(c, &ctx)?);
                     }
                 }
-                "vector" => pf.vector = Some(name_of(v, &ctx)?),
+                "vector" => match v {
+                    V::Rec(events) => {
+                        for e in events {
+                            let (event, source) = keyed(e, &ctx)?;
+                            pf.vectors
+                                .push((Symbol::new(event), name_of(source, &ctx)?));
+                        }
+                    }
+                    one => pf.vector = Some(name_of(one, &ctx)?),
+                },
+                "pwm" => {
+                    let V::List(caps) = v else {
+                        return unsupported(format!("{ctx}: pwm `{}`", render(v)));
+                    };
+                    for c in caps {
+                        pf.pwm.push(pwm_cap(c, &ctx)?);
+                    }
+                }
                 "gate" => pf.gate = Some(field_ref(v, &ctx)?),
                 "kernel" => pf.kernel = Some(Symbol::new(word(v, &ctx)?)),
                 "start" => {
@@ -574,9 +594,70 @@ impl B {
                 // `search` lines feed the period search, which no stage of the slice runs.
                 Form::Search { .. } => {}
                 Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
+                Form::Entry { key, val } if key == "dead_time" => self.dead_time(block, val)?,
+                Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
                 Form::Entry { key, .. } => return unsupported(format!("block file entry `{key}`")),
                 other => return unsupported(format!("block file form `{}`", form_name(other))),
             }
+        }
+        Ok(())
+    }
+
+    /// The `dead_time` record of a block (16.1b).
+    fn dead_time(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("dead_time of `{block}`");
+        let (mut field, mut segments) = (None, Vec::new());
+        for it in items(val, &ctx)? {
+            let (k, v) = keyed(it, &ctx)?;
+            match (k.as_str(), v) {
+                ("field", v) => field = Some(register_field(v, &ctx)?),
+                ("segments", V::List(l)) => {
+                    for s in l {
+                        segments.push(segment(s, &ctx)?);
+                    }
+                }
+                _ => return unsupported(format!("{ctx}: `{k}`")),
+            }
+        }
+        match field {
+            Some((reg, field)) if !segments.is_empty() => {
+                self.db.dead_times.push(DeadTimeFact {
+                    block: block.clone(),
+                    reg,
+                    field,
+                    segments,
+                });
+                Ok(())
+            }
+            _ => unsupported(format!("{ctx}: no `field` or no `segments`")),
+        }
+    }
+
+    /// The `generators` record of a block (16.1b).
+    fn generators(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("generators of `{block}`");
+        for it in items(val, &ctx)? {
+            let (event, body) = keyed(it, &ctx)?;
+            let (mut flag, mut enable, mut edge) = (None, None, None);
+            for f in items(body, &ctx)? {
+                let (k, v) = keyed(f, &ctx)?;
+                match k.as_str() {
+                    "flag" => flag = Some(register_field(v, &ctx)?),
+                    "enable" => enable = Some(register_field(v, &ctx)?),
+                    "edge" => edge = Some(name_of(v, &ctx)?),
+                    _ => return unsupported(format!("{ctx}: `{k}`")),
+                }
+            }
+            let (Some(flag), Some(enable), Some(edge)) = (flag, enable, edge) else {
+                return unsupported(format!("{ctx}: `{event}` lacks flag, enable or edge"));
+            };
+            self.db.generators.push(GeneratorFact {
+                block: block.clone(),
+                name: Symbol::new(event),
+                flag,
+                enable,
+                edge,
+            });
         }
         Ok(())
     }
@@ -784,6 +865,20 @@ impl B {
                                     match fk.as_str() {
                                         "port" => port = Some(Symbol::new(word(fv, &ctx)?)),
                                         "bit" => bit = Some(small(fv, &ctx)?),
+                                        "af" => {
+                                            for a in items(fv, &ctx)? {
+                                                let Some(n) = &a.val else {
+                                                    return unsupported(format!(
+                                                        "{ctx}: af without a number"
+                                                    ));
+                                                };
+                                                self.db.pin_afs.push((
+                                                    Symbol::new(k.clone()),
+                                                    Symbol::new(render(&a.key)),
+                                                    small(n, &ctx)?,
+                                                ));
+                                            }
+                                        }
                                         _ => return unsupported(format!("pins entry key `{fk}`")),
                                     }
                                 }
@@ -1055,6 +1150,55 @@ fn register(
         access: None,
         fields: out,
     })
+}
+
+/// `<REGISTER>.<FIELD>` of the block.
+fn register_field(v: &V, ctx: &str) -> R<(Symbol, Symbol)> {
+    match v {
+        V::Dot(r, f) => Ok((Symbol::new(word(r, ctx)?), Symbol::new(f.clone()))),
+        _ => unsupported(format!("{ctx}: field `{}`", render(v))),
+    }
+}
+
+/// `{ codes: lo..=hi, ticks: first by step }`.
+fn segment(v: &V, ctx: &str) -> R<DeadSegment> {
+    let (mut codes, mut ticks) = (None, None);
+    for it in items(v, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        match (k.as_str(), v) {
+            ("codes", v) => codes = Some(lo_hi(v, ctx)?),
+            ("ticks", V::By(first, step)) => ticks = Some((int(first, ctx)?, int(step, ctx)?)),
+            _ => return unsupported(format!("{ctx}: segment `{k}`")),
+        }
+    }
+    match (codes, ticks) {
+        (Some((lo, end)), Some((first, step))) if end > lo => Ok(DeadSegment {
+            code_lo: lo,
+            code_hi: end - 1,
+            first,
+            step,
+        }),
+        _ => unsupported(format!("{ctx}: segment without `codes` and `ticks`")),
+    }
+}
+
+/// One entry of a timer's `pwm:` list.
+fn pwm_cap(v: &V, ctx: &str) -> R<PwmCap> {
+    match v {
+        V::Word(w) if w == "center" => Ok(PwmCap::Center),
+        V::Word(w) if w == "break" => Ok(PwmCap::Break),
+        V::Call(f, args) => match (&**f, args.as_slice()) {
+            (V::Word(w), [(None, n)]) if w == "channels" => Ok(PwmCap::Channels(small(n, ctx)?)),
+            (V::Word(w), [(None, n)]) if w == "complementary" => {
+                Ok(PwmCap::Complementary(small(n, ctx)?))
+            }
+            (V::Word(w), [(Some(k), n)]) if w == "repeat" && k == "width" => Ok(PwmCap::Repeat {
+                width: small(n, ctx)?,
+            }),
+            _ => unsupported(format!("{ctx}: pwm `{}`", render(v))),
+        },
+        _ => unsupported(format!("{ctx}: pwm `{}`", render(v))),
+    }
 }
 
 /// A sequence in the step subset, or why it is not.

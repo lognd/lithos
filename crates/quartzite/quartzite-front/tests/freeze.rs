@@ -38,6 +38,12 @@ fn the_fact_compiler_signatures_are_the_frozen_ones() {
     let _: fn(&FactDb, &Symbol) -> bool = FactDb::is_for;
     // IC-QZ bump ~G1W6MVX (N14-L416): the part's caches, for `Q34401` on a missing `cache:`.
     let _: fn(&FactDb) -> &[CacheFact] = FactDb::caches;
+    // IC-QZ bump ~6698J3F (N14-Q288): pin alternate functions, the dead-time grid, generators.
+    let _: fn(&FactDb, &Symbol, &Symbol) -> Option<u8> = FactDb::pin_af;
+    let _: for<'a> fn(&'a FactDb, &Symbol) -> Option<&'a quartzite_front::DeadTimeFact> =
+        FactDb::dead_time;
+    let _: for<'a> fn(&'a FactDb, &Symbol, &Symbol) -> Option<&'a quartzite_front::GeneratorFact> =
+        FactDb::generator;
 }
 
 #[test]

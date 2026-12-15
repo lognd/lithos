@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    Access, FactDb, FieldRef, File, FrontDefect, FrontFailure, IdleMode, Init, Masking, Panic,
+    Access, DeadSegment, FactDb, FieldRef, File, FrontDefect, FrontFailure, IdleMode, Init, Masking, Panic, PwmCap,
     SeqRef, SeqStep, SeqTarget, SeqValue, TaskLevel, TimeCap, WatchdogStart, compile_facts,
 };
 use regolith_diag::Symbol;
@@ -221,7 +221,7 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
     let pa = db.peripheral(&s("gpioa")).expect("gpioa");
     assert_eq!(
         (pa.block.as_str(), pa.base, pa.extent.1),
-        ("GPIO_V2", 0x4800_0000, 0x4800_001C)
+        ("GPIO_V2", 0x4800_0000, 0x4800_0028)
     );
     assert_eq!(pa.gate, Some(fref("rcc", "AHB2ENR", Some("GPIOAEN"))));
     let rcc = db.peripheral(&s("rcc")).expect("rcc");
@@ -700,5 +700,53 @@ fn the_facet_states_its_part_identity() {
             assert_eq!(d[0].code().to_string(), "Q07009");
         }
         other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn the_pwm_timer_its_grid_and_its_pins_are_facts() {
+    let db = g4();
+    let tim1 = db.peripheral(&s("tim1")).expect("tim1");
+    assert_eq!(
+        tim1.pwm,
+        [
+            PwmCap::Channels(4),
+            PwmCap::Complementary(4),
+            PwmCap::Center,
+            PwmCap::Break,
+            PwmCap::Repeat { width: 16 },
+        ]
+    );
+    assert_eq!(
+        tim1.vectors,
+        [(s("update"), s("tim1_up")), (s("break"), s("tim1_brk"))]
+    );
+    assert_eq!(db.vector(&s("tim1_up")).map(|v| v.word), Some(41));
+    let grid = db.dead_time(&s("TIM_ADV")).expect("dead_time");
+    assert_eq!((grid.reg.as_str(), grid.field.as_str()), ("BDTR", "DTG"));
+    let seg = |code_lo, code_hi, first, step| DeadSegment {
+        code_lo,
+        code_hi,
+        first,
+        step,
+    };
+    assert_eq!(grid.segments[1], seg(128, 191, 128, 2));
+    assert_eq!(grid.segments.len(), 4);
+    assert_eq!(db.pin_af(&s("pb15"), &s("tim1.ch3n")), Some(4));
+    assert_eq!(db.pin_af(&s("pa5"), &s("tim1.ch1")), None);
+    for name in [
+        "start",
+        "center",
+        "repeat",
+        "channel1",
+        "channel4_pair",
+        "outputs_on",
+        "group_commit",
+        "break_off",
+    ] {
+        assert!(db.sequence(&s("TIM_ADV"), &s(name)).is_some(), "{name}");
+    }
+    for name in ["mode_af", "mode_af_high"] {
+        assert!(db.sequence(&s("GPIO_V2"), &s(name)).is_some(), "{name}");
     }
 }

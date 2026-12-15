@@ -24,7 +24,7 @@ use regolith_diag::{Diagnostic, Span, Symbol};
 use regolith_num::Exact;
 
 use crate::types::{
-    ArchFacts, CacheFact, ClockPlan, DivideFact, FieldRef, File, FrontFailure, ImageFact, Masking,
+    ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, GeneratorFact, FieldRef, File, FrontFailure, ImageFact, Masking,
     PeripheralFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SequenceFact, TaskLevel,
     VectorFact,
 };
@@ -59,6 +59,10 @@ pub struct FactDb {
     clocks: Vec<ClockPlan>,
     divides: Vec<DivideFact>,
     pins: Vec<(Symbol, Symbol, u8)>,
+    /// Pin, bound function and alternate-function number.
+    pin_afs: Vec<(Symbol, Symbol, u8)>,
+    dead_times: Vec<DeadTimeFact>,
+    generators: Vec<GeneratorFact>,
     mpu_regions: Option<u32>,
     gpio_reset_mode: Option<Symbol>,
     /// `level.bits - priority_bits` and `priority_bits`.
@@ -115,6 +119,9 @@ impl FactDb {
             clocks: Vec::new(),
             divides: Vec::new(),
             pins: Vec::new(),
+            pin_afs: Vec::new(),
+            dead_times: Vec::new(),
+            generators: Vec::new(),
             mpu_regions: None,
             gpio_reset_mode: None,
             level_shift: None,
@@ -153,6 +160,26 @@ impl FactDb {
     // frob:tests crates/quartzite/quartzite-front/tests/board.rs::a_carry_identity_the_facet_does_not_state_is_q07009
     pub fn is_for(&self, identity: &Symbol) -> bool {
         self.parts.contains(identity)
+    }
+    /// The alternate function that puts `function` (`tim1.ch1`) on `pin`.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
+    pub fn pin_af(&self, pin: &Symbol, function: &Symbol) -> Option<u8> {
+        self.pin_afs
+            .iter()
+            .find(|(p, f, _)| p == pin && f == function)
+            .map(|(_, _, af)| *af)
+    }
+    /// The dead-time grid of a block.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
+    pub fn dead_time(&self, block: &Symbol) -> Option<&DeadTimeFact> {
+        self.dead_times.iter().find(|d| d.block == *block)
+    }
+    /// A generator of a block.
+    // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
+    pub fn generator(&self, block: &Symbol, name: &Symbol) -> Option<&GeneratorFact> {
+        self.generators
+            .iter()
+            .find(|g| g.block == *block && g.name == *name)
     }
     /// A region of the part.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries

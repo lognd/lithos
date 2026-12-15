@@ -285,7 +285,7 @@ fn cases() -> Vec<Case> {
         }),
         case("a block no file states", "Q07009", {
             let mut files = fact_files();
-            files.retain(|(p, _)| !p.ends_with("gpio_v2.qzp"));
+            files.retain(|(p, _)| !p.ends_with("iwdg_v1.qzp"));
             facts_run(files)
         }),
         case(

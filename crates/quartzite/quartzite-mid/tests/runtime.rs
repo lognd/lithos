@@ -92,6 +92,8 @@ impl Facts {
             extent: (base, base + 0x400),
             time_source: Vec::new(),
             vector: None,
+            vectors: Vec::new(),
+            pwm: Vec::new(),
             gate: None,
             kernel: None,
             start: None,

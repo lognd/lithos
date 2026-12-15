@@ -31,6 +31,8 @@ pub(crate) enum V {
     Index(Box<V>, Box<V>),
     /// `lo..hi` (`false`) or `lo..=hi` (`true`).
     Range(Box<V>, Box<V>, bool),
+    /// `first by step`: an arithmetic run.
+    By(Box<V>, Box<V>),
     /// `[a, b]`.
     List(Vec<V>),
     /// `{ k: v, k => v, k { .. }, w }`: an item with no value is a bare word or call.
@@ -587,6 +589,8 @@ impl P<'_, '_> {
             true
         } else if self.is(0, "..") {
             false
+        } else if self.eat("by") {
+            return Ok(V::By(Box::new(lo), Box::new(self.postfix()?)));
         } else {
             return Ok(lo);
         };

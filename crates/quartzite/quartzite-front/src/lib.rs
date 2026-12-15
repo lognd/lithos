@@ -20,7 +20,8 @@ pub use board::{Board, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
-    Access, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DivideFact, Expr, FieldFact,
+    Access, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, GeneratorFact,
+    PwmCap, Expr, FieldFact,
     FieldRef, File, Fpu, FrontDefect, FrontFailure, IdleMode, ImageFact, Init, Items, KernelClock,
     Let, LetValue, Masking, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
     PolicyEntry, PolicyValue, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, Run,

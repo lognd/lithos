@@ -225,6 +225,10 @@ pub struct PeripheralFact {
     pub time_source: Vec<TimeCap>,
     /// `vector:`.
     pub vector: Option<Symbol>,
+    /// The record form of `vector:`: each event and its source, in the order written.
+    pub vectors: Vec<(Symbol, Symbol)>,
+    /// `pwm:`, what the timer can make; empty when absent.
+    pub pwm: Vec<PwmCap>,
     /// `gate:`, the clock-enable field.
     pub gate: Option<FieldRef>,
     /// `kernel:`, the name of the clock that feeds its counter.
@@ -374,6 +378,65 @@ pub struct DivideFact {
     pub field: Symbol,
     /// The divider of each field value, by value (`2^width` entries).
     pub by: Vec<u64>,
+}
+
+/// One capability of a timer's `pwm:` list (16.1b, N14-Q288).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PwmCap {
+    /// `channels(n)`.
+    Channels(u8),
+    /// `complementary(n)`: channels 1 to `n` have a complementary output.
+    Complementary(u8),
+    /// Center-aligned counting.
+    Center,
+    /// A break input and break state.
+    Break,
+    /// `repeat(width: n)`: a repetition counter of `n` bits.
+    Repeat {
+        /// Bits of the counter.
+        width: u8,
+    },
+}
+
+/// A run of a dead-time grid: codes `code_lo..=code_hi` hold `first`, `first + step`, .. ticks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeadSegment {
+    /// The first code.
+    pub code_lo: u64,
+    /// The last code.
+    pub code_hi: u64,
+    /// The ticks of the first code.
+    pub first: u64,
+    /// The ticks between two codes.
+    pub step: u64,
+}
+
+/// The `dead_time` record of a block (16.1b).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeadTimeFact {
+    /// The block.
+    pub block: Symbol,
+    /// The register of the field.
+    pub reg: Symbol,
+    /// The field.
+    pub field: Symbol,
+    /// The grid, in code order.
+    pub segments: Vec<DeadSegment>,
+}
+
+/// One entry of a block's `generators` record (16.1b).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GeneratorFact {
+    /// The block.
+    pub block: Symbol,
+    /// The event name (`update`, `break`).
+    pub name: Symbol,
+    /// The status flag, register and field.
+    pub flag: (Symbol, Symbol),
+    /// The interrupt enable, register and field.
+    pub enable: (Symbol, Symbol),
+    /// `rising` or `level`.
+    pub edge: Symbol,
 }
 
 /// A `caches` entry.

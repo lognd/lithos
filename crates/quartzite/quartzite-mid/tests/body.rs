@@ -109,6 +109,8 @@ fn led_ops(active_high: bool) -> OutputOps {
         extent: (0x4800_0000, 0x4800_001c),
         time_source: Vec::new(),
         vector: None,
+        vectors: Vec::new(),
+        pwm: Vec::new(),
         gate: None,
         kernel: None,
         start: None,
