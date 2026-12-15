@@ -616,7 +616,8 @@ fn an_unsupported_form_of_the_graph_carries_its_position() {
 #[test]
 fn an_unbuilt_item_is_refused_by_the_mid_at_its_line() {
     for (form, item) in [
-        ("const", "const turns: int<1..=32> = 7;"),
+        // an unevaluated `const` (a call of a board method) stays deferred
+        ("const", "const x = tim1.ch(1).pwm(max: 88%, i: 0A);"),
         ("shared", "shared on: bool = false;"),
     ] {
         let mut src = String::from_utf8(read(BLINKY)).expect("UTF-8");
@@ -634,6 +635,17 @@ fn an_unbuilt_item_is_refused_by_the_mid_at_its_line() {
             ),
         }
     }
+}
+
+// ~GMDEY6P: an evaluated `const` is built, the mid does not refuse it.
+#[test]
+fn an_evaluated_const_is_not_refused_by_the_mid() {
+    let mut src = String::from_utf8(read(BLINKY)).expect("UTF-8");
+    src = format!("{src}\nconst turns: int<1..=32> = 7;\n");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts)
+        .unwrap_or_else(|e| panic!("refused: {e:?}"));
+    assert!(!g.ledger_line().contains("const"), "{}", g.ledger_line());
 }
 
 // ~4JFPNC2: a `plant` and a `layout` put nothing in an image (a model reference and a type): they

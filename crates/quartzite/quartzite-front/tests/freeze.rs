@@ -6,11 +6,11 @@
 #![allow(clippy::type_complexity)]
 
 use quartzite_front::{
-    ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
-    ImageFact, Items, PeripheralFact, PinFact, Progress, Refusal, RegionFact, RegisterFact,
-    Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term,
-    TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board,
-    check_program, compile_facts,
+    ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, ConstItem, ConstVal, DeclTy, DivideFact,
+    FactDb, File, FrontFailure, ImageFact, Items, PeripheralFact, PinFact, Progress, Refusal,
+    RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef,
+    SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact,
+    bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -105,6 +105,25 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
         l: Box::new(l),
         r: Box::new(r),
     };
+}
+
+#[test]
+fn the_const_items_are_the_frozen_ones() {
+    // IC-QZ bump ~GMDEY6P (additive): a `const` carries its evaluated value.
+    let _: fn(ConstItem) -> (Symbol, Option<DeclTy>, Option<ConstVal>, Span) =
+        |c| (c.name, c.ty, c.value, c.span);
+    let _: fn(Exact, Symbol) -> ConstVal = |value, unit| ConstVal::Quantity { value, unit };
+    let _: fn(i64) -> ConstVal = ConstVal::Int;
+    let _: fn(Symbol) -> ConstVal = ConstVal::Variant;
+    let _: fn(Symbol, Vec<(Option<Symbol>, ConstVal)>) -> ConstVal =
+        |name, args| ConstVal::Call { name, args };
+    let _: fn(ConstVal, ConstVal, bool) -> ConstVal = |lo, hi, inclusive| ConstVal::Range {
+        lo: Box::new(lo),
+        hi: Box::new(hi),
+        inclusive,
+    };
+    let _: fn(Vec<ConstVal>) -> ConstVal = ConstVal::List;
+    let _: fn(bool) -> ConstVal = ConstVal::Bool;
 }
 
 #[test]

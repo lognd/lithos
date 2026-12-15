@@ -365,6 +365,9 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
         ("plant", "plant drive = cuprite:esc_a.drive_a#fit=0;"),
     ] {
         let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
+        if form == "const" && items.consts.iter().all(|c| c.value.is_some()) {
+            continue; // an evaluated `const` is built (~GMDEY6P), not carried
+        }
         let r = items
             .unbuilt
             .iter()
@@ -373,6 +376,65 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
         assert_eq!(r.form, form, "{item}: {r}");
         assert!(r.what.contains("not built"), "{item}: {r}");
     }
+}
+
+// ~GMDEY6P: a `const` whose value the reader can evaluate is built: its value is carried in
+// `Items.consts` and the item is no longer deferred; a value it cannot evaluate stays deferred.
+#[test]
+fn a_const_is_evaluated_and_not_deferred() {
+    use quartzite_front::ConstVal;
+    let items = blinky_with(
+        "const pole_pairs: int<1..=32> = 7;\n\
+         const v_bus_nom: V<fixed<i16, 10>> = 24V;\n\
+         const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = PidCfg(kp: 0.8[V/A], \
+         ki: 1200[V/(A*s)], d_filter: .identity, aw: back_calc(0.5Hz), limits: -12V..=12V);\n",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(
+        items.unbuilt.iter().all(|r| r.form != "const"),
+        "{:?}",
+        items.unbuilt
+    );
+    let value = |n: &str| {
+        let c = items.consts.iter().find(|c| c.name.as_str() == n).expect(n);
+        c.value.clone().unwrap_or_else(|| panic!("{n}: no value"))
+    };
+    assert_eq!(value("pole_pairs"), ConstVal::Int(7));
+    assert_eq!(
+        value("v_bus_nom"),
+        ConstVal::Quantity {
+            value: Exact::from_int(24),
+            unit: Symbol::new("V")
+        }
+    );
+    let ConstVal::Call { name, args } = value("cfg") else {
+        panic!("a constructor call")
+    };
+    assert_eq!(name.as_str(), "PidCfg");
+    let field = |f: &str| {
+        let (_, v) = args
+            .iter()
+            .find(|(n, _)| n.as_ref().is_some_and(|n| n.as_str() == f))
+            .unwrap_or_else(|| panic!("field {f}"));
+        v.clone()
+    };
+    assert_eq!(
+        field("kp"),
+        ConstVal::Quantity {
+            value: Exact::ratio(4, 5).expect("4/5"),
+            unit: Symbol::new("V/A")
+        }
+    );
+    assert_eq!(
+        field("d_filter"),
+        ConstVal::Variant(Symbol::new("identity"))
+    );
+    assert!(matches!(field("limits"), ConstVal::Range { .. }));
+    // a value of a form the evaluator does not read stays deferred, unevaluated
+    let items =
+        blinky_with("const y = (1 + 2) * 3 - 4 / 5 >= 6;\n").unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(items.unbuilt.iter().any(|r| r.form == "const"));
+    assert!(items.consts.iter().all(|c| c.value.is_none()));
 }
 
 #[test]
@@ -474,14 +536,15 @@ fn a_const_value_is_checked_against_its_quantity_or_range_type() {
         let src = format!("{layout}{item}\n");
         assert_eq!(codes_of(blinky_with(&src), item), [code], "{item}");
     }
-    // a value that fits is read and deferred, not found
+    // a value that fits is read and evaluated, not found
     for item in [
         "const v: V<fixed<i16, 10>> = 24V;",
         "const v: V<fixed<i16, 10>> = 24000mV;",
         "const p: int<1..=32> = 7;",
     ] {
         let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
-        assert_eq!(items.unbuilt[0].form, "const", "{item}");
+        assert!(items.unbuilt.is_empty(), "{item}: {:?}", items.unbuilt);
+        assert!(items.consts[0].value.is_some(), "{item}");
     }
 }
 

@@ -1020,8 +1020,49 @@ pub struct ConstItem {
     pub name: Symbol,
     /// The declared type; `None` for `const <name> = <value>;`.
     pub ty: Option<DeclTy>,
+    /// The evaluated value (IC-QZ bump ~GMDEY6P, additive); `None` for a value form the reader
+    /// does not evaluate, which stays deferred in [`Items::unbuilt`].
+    pub value: Option<ConstVal>,
     /// The item.
     pub span: Span,
+}
+
+/// The value of a `const`, evaluated at read time (IC-QZ bump ~GMDEY6P, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConstVal {
+    /// An integer literal.
+    Int(i64),
+    /// A quantity: the magnitude in the base unit of a known unit (`24000mV` is 24 `V`), or as
+    /// written with the unit expression of a bracketed unit (`0.8[V/A]` is 4/5 `V/A`).
+    Quantity {
+        /// The magnitude.
+        value: Exact,
+        /// The base unit, or the bracketed unit expression without its brackets.
+        unit: Symbol,
+    },
+    /// `.<name>`: a variant.
+    Variant(Symbol),
+    /// `<name>(<args>)`: a constructor call or a std helper; the arguments in order, a named one
+    /// carrying its field name.
+    Call {
+        /// The callee, a dotted path joined by `.`.
+        name: Symbol,
+        /// The arguments.
+        args: Vec<(Option<Symbol>, ConstVal)>,
+    },
+    /// `lo..=hi` or `lo..`: an interval; `inclusive` for `..=`.
+    Range {
+        /// The least value.
+        lo: Box<ConstVal>,
+        /// The greatest value.
+        hi: Box<ConstVal>,
+        /// `..=`.
+        inclusive: bool,
+    },
+    /// `[a, b, ..]`.
+    List(Vec<ConstVal>),
+    /// `true` or `false`.
+    Bool(bool),
 }
 
 /// A top-level `shared <name>: <type> = <value>;` (IC bump: additive).

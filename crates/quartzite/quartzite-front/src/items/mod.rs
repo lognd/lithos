@@ -14,6 +14,7 @@
 mod adc;
 mod body;
 mod claims;
+mod constval;
 mod count;
 mod decl;
 mod duty;
@@ -571,17 +572,23 @@ impl<'a> Reading<'a> {
         let name = ts.get(1).and_then(|t| word(t, rd.src)).map(Symbol::new);
         match head {
             "const" => {
-                let ty = read_binding(rd, ts, false, &self.layouts)?;
+                let (ty, value) = read_binding(rd, ts, false, &self.layouts)?;
+                let evaluated = value.is_some();
                 if let Some(name) = name {
                     self.consts.push(crate::types::ConstItem {
                         name,
                         ty,
+                        value,
                         span: rd.span(span),
                     });
                 }
+                // an evaluated `const` is built: nothing in an image reads it before a body does
+                if evaluated {
+                    return Ok(());
+                }
             }
             "shared" => {
-                let ty = read_binding(rd, ts, true, &self.layouts)?;
+                let (ty, _) = read_binding(rd, ts, true, &self.layouts)?;
                 if let (Some(name), Some(ty)) = (name, ty) {
                     self.shared.push(crate::types::SharedItem {
                         name,
@@ -886,7 +893,7 @@ fn read_binding(
     ts: &[Tt<'_>],
     typed: bool,
     layouts: &[crate::types::LayoutItem],
-) -> R<Option<crate::types::DeclTy>> {
+) -> R<(Option<crate::types::DeclTy>, Option<crate::types::ConstVal>)> {
     const SHAPE: &str = "`const <name>: <type> = <value>;` or `shared <name>: <type> = <value>;`";
     let named = ts.get(1).and_then(|t| word(t, rd.src)).is_some();
     let colon = ts.get(2).is_some_and(|t| is_punct(t, rd.src, ":"));
@@ -895,11 +902,11 @@ fn read_binding(
             let v = value(rest, rd.src)?;
             rd.units(&v)?;
             if !colon {
-                return Ok(None);
+                return Ok((None, constval::eval(rd, &v)?));
             }
             let ty = decl::read_ty(rd, &ts[3..at])?;
             decl::check_value(rd, &ty, &v, layouts)?;
-            Ok(Some(ty))
+            Ok((Some(ty), constval::eval(rd, &v)?))
         }
         _ => Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, SHAPE).into()),
     }
