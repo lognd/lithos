@@ -54,6 +54,7 @@ pub fn fn_symbol(name: &Symbol) -> Symbol {
 
 impl FnBind {
     /// The binding of a typed `fn`; `None` for one the front did not build.
+    // frob:tests crates/quartzite/quartzite-mid/tests/graph.rs::a_typed_fn_binds_its_scalar_parameters_at_their_scale
     #[must_use]
     pub fn of(item: &FnItem) -> Option<FnBind> {
         let s = item.typed.as_ref()?;
