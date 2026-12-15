@@ -37,7 +37,7 @@ file under `derived/quartzite/blinky/` (not committed).
 ## What is not checked today
 
 - `board/sensor_board.cup` is not read: `qz` compiles no board, and `cup check` refuses this one
-  (it reads facet parts only, not this board's generic parts and ports). The firmware reads the
+  (it reads facet parts only, not this board's generic parts). The firmware reads the
   committed netlist in `derived/cuprite/`, which was written by hand, so an edit to the board
   changes nothing.
 - The test is parsed, never run: `qz test` is not built (exit 3). A wrong expectation passes.

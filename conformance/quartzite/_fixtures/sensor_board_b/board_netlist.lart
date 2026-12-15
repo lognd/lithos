@@ -10,12 +10,12 @@ profile: regolith-profile 1
 numeric_env: exact-rational/dyadic256
 platform_scope: any
 request_hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
-hash: sha256:4cb36918e58a6e1d77a5876c60ac20df4f8afffbeee251b0b03e183d98a97eef
-self_hash: sha256:11e0a090894854a65e2fbc62ee33d3cebb89d95017d3854c539133e73f807718
+hash: sha256:631b75adcacc4f24993734c7c7ceeeac0081edd57712b9f1027f9395b9c36b47
+self_hash: sha256:63cb932b1a043aa0fc770edc4b7f0e321f3e3707c3d9437a8bc44737dc6b6eb6
 computed_from: []
 ---values
 boot: { u2: { debug: swd, mode: flash, reset: u2.nrst } }
-h_phys: sha256:c00c0f351bc0294e534faeed915c4ab6db72dc99bd357f953ce26eacc58f0c21
+h_phys: sha256:484cf337a87d2f7afae93cd86ffa73cf35535026bb909fa569e2de0b66637c79
 identity: none
 nets: { led: { members: [{ active: high, as: gpio.out, pin: u2.pa5 }, { pin: r_led.p1 }, { pin: r_ledpd.p1 }], safe: { off: low }, type: push_pull } }
 parts: { u2: { class: mcu, facet_hash: sha256:2da20031335c727e16f35458ae2048b164a4f5d958b3688e58cffaf8334a2657, identity: lib.st.stm32g474ceu6 } }
