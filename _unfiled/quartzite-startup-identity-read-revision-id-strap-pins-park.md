@@ -2,7 +2,7 @@
 id = "01M9X6YY49R61W3P1K6RE99WPK"
 title = "quartzite: startup identity read (revision id, strap pins, park)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
