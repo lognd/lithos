@@ -1,0 +1,16 @@
+kind = "create"
+title = "W3: adc1 take, ADC-released task, D5 clock from facet state run, D8 SenseChain structure"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+scope = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**"]
+acceptance = ["Given the shipped bldc_esc, when qz build runs, then it passes the adc1 take and stops at the next unbuilt construct"]
+at = "2026-12-15T05:27:22Z"
+actor = "logandapp"
+rev = 1
+
+[[links]]
+kind = "blocked-by"
+target = "01M9VVKJ66C04KTJBVD6698J3F"
