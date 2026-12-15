@@ -2,7 +2,7 @@
 id = "01M9VT9AZ4TGDQ3CKPGXYKEXJR"
 title = "bldc_esc README quotes the qz refusal as printed"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
