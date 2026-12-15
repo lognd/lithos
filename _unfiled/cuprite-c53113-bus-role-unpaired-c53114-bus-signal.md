@@ -1,0 +1,20 @@
++++
+id = "01M9XRFH4SMVWGZCK1NHAG151G"
+title = "cuprite: C53113 bus_role_unpaired, C53114 bus_signal_redeclared, C53119 case_space_exceeds_cap full corpus cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+reporter = "logandapp"
+created = "2026-12-15T21:07:04Z"
+updated = "2026-12-15T21:07:04Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**"]
+
+[[acceptance]]
+text = "Every full C53113 and C53114 case passes both runs through compile_board"
+bound = false
+
+[[acceptance]]
+text = "Every full C53119 case passes both runs through compile_board"
+bound = false
++++

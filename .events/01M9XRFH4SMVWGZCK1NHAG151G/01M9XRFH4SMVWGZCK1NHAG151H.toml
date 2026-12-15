@@ -1,0 +1,11 @@
+kind = "create"
+title = "cuprite: C53113 bus_role_unpaired, C53114 bus_signal_redeclared, C53119 case_space_exceeds_cap full corpus cases"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**"]
+acceptance = ["Every full C53113 and C53114 case passes both runs through compile_board", "Every full C53119 case passes both runs through compile_board"]
+at = "2026-12-15T21:07:04Z"
+actor = "logandapp"
+rev = 1
