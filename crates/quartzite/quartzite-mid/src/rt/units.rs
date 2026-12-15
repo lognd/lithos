@@ -78,6 +78,7 @@ pub fn generate(input: &RtInput, facts: &dyn RtFacts) -> Result<RtOut, MidFailur
             ContextKind::Expiry => levels.push(g.expiry(c)),
             ContextKind::Tick => levels.push(g.tick(c)?),
             ContextKind::Dispatch => levels.push(g.dispatch(c)?),
+            ContextKind::Event => levels.push(g.event(c)?),
             ContextKind::Boot | ContextKind::Task | ContextKind::Panic => {}
         }
     }
@@ -831,6 +832,59 @@ impl Gen<'_> {
             .collect()
     }
 
+    /// The context that releases `task`: the tick for a periodic run, a converter event context
+    /// for an event run (22.2).
+    fn releaser(&self, task: &Symbol) -> Result<&Symbol, MidFailure> {
+        self.input
+            .contexts
+            .iter()
+            .find(|c| c.releases.iter().any(|r| &r.context == task))
+            .map(|c| &c.name)
+            .ok_or_else(|| internal(format!("`{task}` is released by no context")))
+    }
+
+    // ---- rt.<converter>.<event> ----
+
+    /// A converter event handler: clear the flag (`clear_<event>`), then release each event run
+    /// (count the release, pend its dispatch level).
+    #[allow(clippy::many_single_char_names)] // as `tick`: the value names of one handler
+    fn event(&mut self, c: &Context) -> Result<LirUnit, MidFailure> {
+        let space = self.input.ram.0.clone();
+        let name = c.name.as_str();
+        let (conv, event) = name
+            .strip_prefix("rt.")
+            .and_then(|r| r.split_once('.'))
+            .ok_or_else(|| {
+                internal(format!(
+                    "event context `{name}` is not rt.<converter>.<event>"
+                ))
+            })?;
+        let mut data = Vec::new();
+        let mut f = Func::new(Symbol::new(format!("{name}.isr")), false);
+        let clear = self.seq(&format!("clear_{event}"), &[Arg::Periph(Symbol::new(conv))])?;
+        self.emit(&mut f, &clear)?;
+        for r in &c.releases {
+            let d = self.dispatcher(&r.context)?;
+            let rel = format!("{name}.released.{}", short(&r.context));
+            data.push(self.word(rel.clone()));
+            let ra = f.def(
+                LirTy::I32,
+                Op::Addr {
+                    sym: Symbol::new(rel),
+                    offset: 0,
+                },
+            );
+            let v = load(&mut f, &space, ra);
+            let one = f.konst(LirTy::I32, 1);
+            let v2 = add(&mut f, v, one);
+            store(&mut f, &space, ra, v2);
+            let p = self.pend(d)?;
+            self.emit(&mut f, &p)?;
+        }
+        f.term(Terminator::Ret(None));
+        Ok(self.unit(name, name, data, vec![f.finish("event")]))
+    }
+
     // ---- rt.dispatch.<k> ----
 
     #[allow(clippy::too_many_lines, clippy::many_single_char_names)] // one handler, step by step
@@ -852,6 +906,7 @@ impl Gen<'_> {
             .collect();
         for t in served {
             let short = short(&t.name);
+            let releaser = self.releaser(&t.name)?.clone();
             let srv = format!("{name}.served.{short}");
             let alive = format!("{name}.alive.{short}");
             data.push(self.word(srv.clone()));
@@ -895,7 +950,7 @@ impl Gen<'_> {
             let ra = f.def(
                 LirTy::I32,
                 Op::Addr {
-                    sym: Symbol::new(format!("{tick}.released.{short}")),
+                    sym: Symbol::new(format!("{releaser}.released.{short}")),
                     offset: 0,
                 },
             );

@@ -610,3 +610,44 @@ fn an_unsupported_form_of_the_graph_carries_its_position() {
         ),
     }
 }
+
+// ~4JFPNC2: an item the front reads and carries unbuilt (`const`, `shared`, `fn`) is refused by
+// the mid, at its own line, after the graph checks pass.
+#[test]
+fn an_unbuilt_item_is_refused_by_the_mid_at_its_line() {
+    for (form, item) in [
+        ("const", "const turns: int<1..=32> = 7;"),
+        ("shared", "shared on: bool = false;"),
+    ] {
+        let mut src = String::from_utf8(read(BLINKY)).expect("UTF-8");
+        src = format!("{src}\n{item}\n");
+        let (checked, board, facts) = front(Some(&src));
+        match context_graph(&checked.expect("checks"), &board, &facts) {
+            Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
+                let line = u32::try_from(line_of(&src, item)).expect("line");
+                assert_eq!((r.form.as_str(), r.span.line), (form, line), "{r}");
+                assert!(r.what.contains("not built"), "{r}");
+            }
+            other => panic!(
+                "{item}: not a located refusal: {:?}",
+                other.map(|g| g.ledger_line())
+            ),
+        }
+    }
+}
+
+// ~4JFPNC2: a `plant` and a `layout` put nothing in an image (a model reference and a type): they
+// are carried, reported as not lowered, and do not stop the build.
+#[test]
+fn a_plant_and_a_layout_are_carried_and_reported_not_lowered() {
+    let mut src = String::from_utf8(read(BLINKY)).expect("UTF-8");
+    src.push_str("\nlayout Ref { a: u8 }\nplant drive = cuprite:esc_a.drive_a#fit=0;\n");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts).expect("the graph builds");
+    let line = g.ledger_line();
+    assert!(
+        line.lines()
+            .any(|l| l == "carried, not lowered: layout, plant"),
+        "{line}"
+    );
+}

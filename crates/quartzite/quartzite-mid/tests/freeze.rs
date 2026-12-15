@@ -7,7 +7,8 @@
 
 use quartzite_front::{Board, Checked, FactDb};
 use quartzite_mid::{
-    Context, Graph, Lowered, MidFailure, Taken, UNCHECKED_SLICE_2, context_graph, lower,
+    Context, ContextKind, Graph, Lowered, MidFailure, Taken, UNCHECKED_SLICE_2, context_graph,
+    lower,
 };
 
 #[test]
@@ -18,6 +19,8 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _: fn(&Graph) -> String = Graph::ledger_line;
     let _: fn(&Graph) -> &[&'static str] = Graph::unchecked;
     let _: fn(&Checked, &Graph, &Board, &FactDb) -> Result<Lowered, MidFailure> = lower;
+    // IC-QZ bump ~4JFPNC2: `ContextKind::Event`, a converter event handler (22.2); additive.
+    let _ = ContextKind::Event;
 }
 
 #[test]

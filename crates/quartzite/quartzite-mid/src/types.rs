@@ -50,13 +50,17 @@ pub enum ContextKind {
     Tick,
     /// One dispatch level.
     Dispatch,
+    /// A converter event handler (`rt.<converter>.<event>`): it clears the flag and releases the
+    /// event runs of that converter (22.2). IC-QZ bump ~4JFPNC2 (additive variant).
+    Event,
     /// A `run` instance.
     Task,
     /// S7.
     Panic,
 }
 
-/// One release a context makes: the tick releases a task every `every_ticks` entries.
+/// One release a context makes: the tick releases a task every `every_ticks` entries; an event
+/// context releases it on each entry (`every_ticks` is 1).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Release {
     /// The released context.

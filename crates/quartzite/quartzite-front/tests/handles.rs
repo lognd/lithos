@@ -137,11 +137,11 @@ fn a_read_a_get_orelse_and_a_list_are_typed() {
     );
 }
 
-/// A `const` or a `fn` is read and not built, and that refusal is the program's last: a body that
-/// reaches it has no finding of its own.
+/// A `const` or a `fn` is read and carried unbuilt (the mid refuses it): a body that reaches it
+/// has no finding of its own.
 fn reaches_the_items(got: Result<Items, FrontFailure>) {
-    let why = refused(got);
-    assert!(why.contains("form: \"const\""), "{why}");
+    let items = got.unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(items.unbuilt[0].form, "const", "{:?}", items.unbuilt);
 }
 
 #[test]

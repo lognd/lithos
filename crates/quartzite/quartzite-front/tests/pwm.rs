@@ -261,11 +261,14 @@ fn an_event_run_needs_a_triggered_converter_and_a_known_event() {
 
 #[test]
 fn a_run_may_name_a_shared_item_as_a_handle() {
-    // the items are then refused as not built (a `shared` is read, not lowered); no `name_unresolved`
+    // the items are carried unbuilt (a `shared` is read, not lowered); no `name_unresolved`
     let extra = "layout Ref { a: u8 }\nshared refs: Ref = Ref(a: 0);\n\
                  task probe(r: Latest<Ref>) { }\nrun probe(refs) every 1ms budget 20us;\n";
     match program(extra) {
-        Err(FrontFailure::Defect(d)) => assert!(format!("{d:?}").contains("not built"), "{d:?}"),
-        other => panic!("want the not-built refusal, got {other:?}"),
+        Ok(items) => assert!(
+            items.unbuilt.iter().any(|r| r.form == "shared"),
+            "{items:?}"
+        ),
+        other => panic!("want the program checked with its items unbuilt, got {other:?}"),
     }
 }

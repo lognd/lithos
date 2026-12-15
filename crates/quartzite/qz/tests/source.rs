@@ -424,6 +424,11 @@ fn assert_front_unsupported(got: Result<Built, ProgramFailure>, what: &str) -> S
             assert!(!r.what.is_empty(), "{what}: a refusal says what it refuses");
             r.form
         }
+        // an item the front reads and carries unbuilt is refused by the mid stage (~4JFPNC2)
+        Err(ProgramFailure::Mid(MidDefect::UnsupportedAt(r))) if what.contains("unsupported/") => {
+            assert!(r.span.line > 0 && r.span.col > 0, "{what}: {r}");
+            r.form
+        }
         Err(other) => panic!("{what}: want Front(Unsupported), got {other:?}"),
         Ok(_) => panic!("{what}: built"),
     }

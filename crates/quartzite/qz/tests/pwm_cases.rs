@@ -302,3 +302,40 @@ fn the_sample_record_cycles_are_the_facet_sample_options() {
     assert_eq!(facet.len(), 8, "{facet:?}");
     assert_eq!(facet, record);
 }
+
+/// An event run builds (quartzite 22.2): `adc1.eos -> run ..` is released by the converter's end of
+/// sequence interrupt, not by the tick, so its 50 us route period is no tick count (ticket ~4JFPNC2).
+#[test]
+fn an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release() {
+    let ws = workspace("event");
+    let shipped = read(&ws.join("firmware/esc.qz"));
+    let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
+    std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+    let takes: Vec<&str> = shipped
+        .lines()
+        .filter(|l| l.starts_with("let tim1") || l.starts_with("let adc") || l.contains(".sense("))
+        .collect();
+    std::fs::write(
+        ws.join("firmware/esc.qz"),
+        format!(
+            "{}{}\ntask probe() {{ }}\nadc1.eos -> run probe() deadline 40us budget 18us;\n\
+             supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {{ leaf probe; }}\n",
+            preamble(&shipped),
+            takes.join("\n")
+        )
+        .replace(
+            "startup.identity: check,",
+            "startup.identity: unchecked assumed(because: \"test\", expires: \"2099-01-01\"),",
+        )
+        .replace("waivers: 0 }", "waivers: 1 }"),
+    )
+    .expect("write");
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .output()
+        .expect("qz runs");
+    let all = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
+    assert!(out.status.success(), "{all}");
+    clean(&ws);
+}

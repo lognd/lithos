@@ -123,6 +123,10 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     if let Some(t) = tick {
         let mut releases = Vec::new();
         for (r, name) in items.runs.iter().zip(&names) {
+            // an event run is released by its converter's event, not by the tick (22.2)
+            if r.event.is_some() {
+                continue;
+            }
             releases.push(Release {
                 context: name.clone(),
                 every_ticks: whole_ticks(
@@ -152,6 +156,54 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         });
         level += 1;
     }
+    // One event context per converter event that releases a run (22.2), in source order.
+    let mut events: Vec<Context> = Vec::new();
+    for (r, name) in items.runs.iter().zip(&names) {
+        let Some((handle, event)) = &r.event else {
+            continue;
+        };
+        let converter = items
+            .lets
+            .iter()
+            .find_map(|l| match &l.value {
+                LetValue::AdcTake(t) if &l.name == handle => Some(t.converter.clone()),
+                _ => None,
+            })
+            .ok_or_else(|| internal(format!("event run: `{handle}` is no converter take")))?;
+        let row = facts
+            .peripheral(&converter)
+            .ok_or_else(|| internal(format!("peripheral {converter} has no fact row")))?;
+        let vector = row
+            .vectors
+            .iter()
+            .find(|(e, _)| e == event)
+            .map(|(_, v)| v.clone())
+            .ok_or_else(|| unsupported(&format!("{converter} without a vector for `{event}`")))?;
+        if facts.vector(&vector).is_none() {
+            return Err(internal(format!("vector {vector} has no vectors row")));
+        }
+        let ename = Symbol::new(format!("rt.{converter}.{event}"));
+        let release = Release {
+            context: name.clone(),
+            every_ticks: 1,
+        };
+        match events.iter_mut().find(|c| c.name == ename) {
+            Some(c) => c.releases.push(release),
+            None => events.push(Context {
+                name: ename,
+                kind: ContextKind::Event,
+                level: Some(level),
+                vector: Some(vector),
+                dispatched_by: None,
+                releases: vec![release],
+            }),
+        }
+    }
+    for c in &mut events {
+        c.level = Some(level);
+        level += 1;
+    }
+    contexts.extend(events);
     for k in 0..task_levels {
         let v = &rt.dispatch[k];
         if facts.vector(v).is_none() {
@@ -225,6 +277,29 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(crate::count::report(items))
         .collect::<Vec<_>>()
         .join("\n");
+
+    // Items the front read and carried unbuilt: a `plant` (a model reference) and a `layout` (a
+    // type) put nothing in an image and are reported as carried; the rest (`const`, `shared`, `fn`,
+    // a policy row) are what an image needs, so the first, in source order, is the refusal
+    // (~4JFPNC2).
+    if let Some(r) = items
+        .unbuilt
+        .iter()
+        .find(|r| !CARRIED.contains(&r.form.as_str()))
+    {
+        return Err(MidFailure::Defect(MidDefect::UnsupportedAt(r.clone())));
+    }
+    let mut carried: Vec<&str> = items.unbuilt.iter().map(|r| r.form.as_str()).collect();
+    carried.sort_unstable();
+    carried.dedup();
+    let ledger_line = if carried.is_empty() {
+        ledger_line
+    } else {
+        format!(
+            "{ledger_line}\ncarried, not lowered: {}",
+            carried.join(", ")
+        )
+    };
 
     Ok(Graph {
         contexts,
@@ -722,6 +797,9 @@ fn parse_decimal(s: &str) -> Option<(u128, u128)> {
     let num = format!("{int}{frac}").parse::<u128>().ok()?;
     Some((num, den))
 }
+
+/// The unbuilt item forms that put nothing in an image: carried and reported, not refused.
+const CARRIED: [&str; 2] = ["layout", "plant"];
 
 /// The deadline as a fraction, for ordering levels.
 fn fraction(canonical: &str) -> Result<(u128, u128), MidFailure> {

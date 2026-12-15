@@ -3,8 +3,8 @@
 //!
 //! The subset is slice 2 plan 3.1: `use`, `policy`, `runtime`, `let`, `task`, `run`,
 //! `supervise`. The files of a program share one scope (decision N14-L443). `const`, `layout`,
-//! `shared` and `plant` are read for their shape and refused as not built once nothing else is
-//! reported (N14-L444). Every other item head, clause, expression or type is
+//! `shared`, `fn` and `plant` are read for their shape and carried in `Items.unbuilt`; the mid stage
+//! refuses them as not built (N14-L444, ticket ~4JFPNC2). Every other item head, clause, expression or type is
 //! `FrontDefect::UnsupportedAt`: its form, file, line, column and a plain-words sentence (rule 1 of
 //! plan section 4; decision N14-L417). A form outside the subset that starts a line where an item
 //! or statement could start is read as a missing `;` before it, `R10201 syntax_unexpected` at the
@@ -435,8 +435,8 @@ pub(crate) struct Reading<'a> {
     root: Option<((&'a str, &'a str), task::RawRoot)>,
     /// The names declared at the top level, over every file.
     names: Vec<String>,
-    /// The first item that is read and not built.
-    deferred: Option<Refusal>,
+    /// The items that are read and not built, in source order: the mid refuses them.
+    unbuilt: Vec<Refusal>,
     first_span: Option<regolith_diag::Span>,
     /// The `policy` item has a user finding: the checks that read the policy are not run, so its
     /// finding is the one reported.
@@ -464,7 +464,7 @@ impl<'a> Reading<'a> {
             runs: Vec::new(),
             root: None,
             names: Vec::new(),
-            deferred: None,
+            unbuilt: Vec::new(),
             first_span: None,
             policy_failed: false,
         }
@@ -556,9 +556,9 @@ impl<'a> Reading<'a> {
         Ok(())
     }
 
-    /// Keep the first item that is read and not built.
+    /// Carry an item that is read and not built (the mid stage refuses it).
     fn defer(&mut self, rd: &Rd<'_>, head: &str, at: Span) {
-        self.deferred.get_or_insert_with(|| Refusal {
+        self.unbuilt.push(Refusal {
             form: head.to_owned(),
             span: rd.span(at),
             what: format!("the item `{head}` is read and not built: no image holds it yet"),
@@ -847,10 +847,7 @@ impl<'a> Reading<'a> {
             return Err(FrontFailure::User(std::mem::take(&mut rd.diags)));
         }
         if let Some(r) = policy::unbuilt(rd, &policy) {
-            self.deferred.get_or_insert(r);
-        }
-        if let Some(r) = self.deferred {
-            return Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r)));
+            self.unbuilt.push(r);
         }
         Ok(Items {
             policy,
@@ -867,6 +864,7 @@ impl<'a> Reading<'a> {
             requires: self.requires,
             progress: self.progress,
             variants: self.variants,
+            unbuilt: self.unbuilt,
         })
     }
 }

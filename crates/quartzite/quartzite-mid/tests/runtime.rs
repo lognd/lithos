@@ -1508,3 +1508,77 @@ fn a_converter_take_programs_its_channel_sequence_before_it_starts() {
     let start = s.iter().position(|x| x.0 == ADC1 + 0x0C).expect("start");
     assert!(sqr.iter().all(|i| *i < start), "before the start: {s:?}");
 }
+
+// ---- event runs (quartzite 22.2, ticket ~4JFPNC2) ----
+
+/// Blinky with `ctx.blink` released by the converter's end of sequence instead of the tick.
+fn event_build() -> RtOut {
+    use Access::W1c;
+    let mut f = g474();
+    f.p("adc1", "ADC_V2", ADC1, |_| {});
+    f.reg("ADC_V2", "ISR", 0x00, &[("EOS", 3, 1, W1c)]);
+    f.seq(
+        "ADC_V2",
+        "clear_eos",
+        &["a"],
+        vec![w(0, "ISR", Some("EOS"), yes())],
+    );
+    f.vectors.insert(
+        sym("adc1_2"),
+        VectorFact {
+            source: sym("adc1_2"),
+            word: 52,
+            level: Some(fref("nvic", "IPR13", Some("PRI_52"))),
+            enable: None,
+            pend: None,
+        },
+    );
+    let mut input = blinky();
+    for c in &mut input.contexts {
+        if c.kind == ContextKind::Tick {
+            c.releases.clear();
+        }
+    }
+    let mut eos = ctx("rt.adc1.eos", ContextKind::Event, Some(2), Some("adc1_2"));
+    eos.releases = vec![Release {
+        context: sym("ctx.blink"),
+        every_ticks: 1,
+    }];
+    let at = input
+        .contexts
+        .iter()
+        .position(|c| c.kind == ContextKind::Dispatch)
+        .expect("a dispatch level");
+    input.contexts.insert(at, eos);
+    quartzite_mid::rt::generate(&input, &f).expect("the event runtime generates")
+}
+
+#[test]
+fn an_event_entry_clears_its_flag_and_releases_the_task_to_its_dispatch_level() {
+    let out = event_build();
+    let names: Vec<&str> = out.levels.iter().map(|u| u.name.as_str()).collect();
+    assert!(names.contains(&"rt.adc1.eos"), "{names:?}");
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let blinks = |t: &LirTrace| stores(t).iter().filter(|x| x.0 == BSRR).count();
+    // Ticks release nothing: the run is the event's.
+    let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+    let t = run(&build, &map, &mut mem, "rt.tick.isr", &mut world);
+    assert!(!stores(&t).contains(&(ICSR, PENDSVSET)), "{t:?}");
+    for n in 1..=3 {
+        let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+        let t = run(&build, &map, &mut mem, "rt.adc1.eos.isr", &mut world);
+        assert_eq!(t.end, TraceEnd::Ret(None), "entry {n}: {t:?}");
+        let s = stores(&t);
+        assert!(
+            s.contains(&(ADC1, 1 << 3)),
+            "clear_eos writes ISR.EOS: {s:?}"
+        );
+        assert!(s.contains(&(ICSR, PENDSVSET)), "pends dispatch: {s:?}");
+        let mut world = ScriptWorld::new(vec![0; 16], Vec::new());
+        let t = run(&build, &map, &mut mem, "rt.dispatch.0.isr", &mut world);
+        assert_eq!(blinks(&t), 1, "entry {n}: one release, one run");
+    }
+}

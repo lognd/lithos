@@ -7,10 +7,10 @@
 
 use quartzite_front::{
     ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
-    ImageFact, Items, PeripheralFact, PinFact, Progress, RegionFact, RegisterFact, Require,
-    ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind,
-    TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board, check_program,
-    compile_facts,
+    ImageFact, Items, PeripheralFact, PinFact, Progress, Refusal, RegionFact, RegisterFact,
+    Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term,
+    TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board,
+    check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -116,6 +116,8 @@ fn the_claim_items_are_the_frozen_ones() {
     let _: fn(Items) -> Vec<Require> = |i| i.requires;
     let _: fn(Items) -> Vec<Progress> = |i| i.progress;
     let _: fn(Items) -> Vec<Variant> = |i| i.variants;
+    // IC-QZ bump ~4JFPNC2: the items read and not built travel to the mid stage, which refuses them.
+    let _: fn(Items) -> Vec<Refusal> = |i| i.unbuilt;
     let _: fn(UnmodelledSet) -> (Symbol, Option<Symbol>, Vec<Term>, Span) =
         |s| (s.name, s.owner, s.terms, s.span);
     let _: fn(Require) -> (Symbol, String, Option<String>, Option<String>, Vec<Symbol>) =

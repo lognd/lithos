@@ -1681,6 +1681,9 @@ pub struct Items {
     pub progress: Vec<Progress>,
     /// `variant` lines (read, not lowered).
     pub variants: Vec<Variant>,
+    /// Items read and not built (`const`, `layout`, `shared`, `fn`, `plant`, a policy row), in source
+    /// order, each with its place; the mid stage refuses them (IC-QZ bump ~4JFPNC2).
+    pub unbuilt: Vec<Refusal>,
 }
 
 /// A checked program.

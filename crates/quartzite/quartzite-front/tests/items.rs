@@ -86,9 +86,13 @@ fn each_form_outside_the_subset_is_unsupported_naming_it() {
     for (file, form) in cases {
         let rel = format!("{UNSUPPORTED}/{file}");
         let src = String::from_utf8(read(&rel)).expect("utf-8");
-        let Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) = check(&rel, src.as_bytes())
-        else {
-            panic!("{file}: not a located refusal");
+        // an item head the front reads and carries unbuilt (~4JFPNC2) is the mid stage's refusal
+        let r = match check(&rel, src.as_bytes()) {
+            Err(FrontFailure::Defect(FrontDefect::UnsupportedAt(r))) => r,
+            Ok(items) if matches!(form, "const" | "fn" | "shared") => {
+                items.unbuilt.into_iter().next().expect("carried unbuilt")
+            }
+            other => panic!("{file}: not a located refusal: {other:?}"),
         };
         assert_eq!(r.form, form, "{file}");
         assert_eq!(r.span.file, rel, "{file}");
@@ -312,8 +316,8 @@ fn two_readings_of_blinky_are_equal() {
     assert_eq!(a, b);
 }
 
-// Slice 3 W1: `const`, `layout`, `shared` and `plant` are read, then refused as not built after
-// every other finding (decision N14-L444).
+// Slice 3 W1: `const`, `layout`, `shared`, `fn` and `plant` are read and carried in `Items.unbuilt`;
+// the mid stage refuses them (decision N14-L444, ticket ~4JFPNC2).
 fn blinky_with(extra: &str) -> Result<Items, FrontFailure> {
     let mut src = String::from_utf8(read(BLINKY)).expect("utf-8");
     src.push_str(extra);
@@ -360,7 +364,12 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
         ),
         ("plant", "plant drive = cuprite:esc_a.drive_a#fit=0;"),
     ] {
-        let r = refused(blinky_with(&format!("{item}\n")), item);
+        let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
+        let r = items
+            .unbuilt
+            .iter()
+            .find(|r| r.form == form)
+            .unwrap_or_else(|| panic!("{item}: carried"));
         assert_eq!(r.form, form, "{item}: {r}");
         assert!(r.what.contains("not built"), "{item}: {r}");
     }
@@ -421,8 +430,8 @@ fn an_unconnected_mcu_pin_needs_the_unused_pin_policy() {
         )
     };
     run(&with("analog")).expect("analog is the reset mode");
-    let r = refused(run(&with("pull_down")), "pull_down");
-    assert_eq!(r.form, "pins.unused", "{r}");
+    let items = run(&with("pull_down")).expect("carried");
+    assert_eq!(items.unbuilt[0].form, "pins.unused", "{:?}", items.unbuilt);
 }
 
 #[test]
@@ -471,8 +480,8 @@ fn a_const_value_is_checked_against_its_quantity_or_range_type() {
         "const v: V<fixed<i16, 10>> = 24000mV;",
         "const p: int<1..=32> = 7;",
     ] {
-        let r = refused(blinky_with(&format!("{item}\n")), item);
-        assert_eq!(r.form, "const", "{item}: {r}");
+        let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
+        assert_eq!(items.unbuilt[0].form, "const", "{item}");
     }
 }
 
