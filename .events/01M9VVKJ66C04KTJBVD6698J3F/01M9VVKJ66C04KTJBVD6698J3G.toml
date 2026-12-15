@@ -1,0 +1,13 @@
+kind = "create"
+title = "W2: tim1 and channel takes, gate-net roles, PWM facts, dead-time solve, S4 and panic writes"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+idempotency_key = "esc-w2-pwm"
+scope = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**"]
+acceptance = ["Given the shipped bldc_esc, when qz build runs, then it passes the tim1 take and stops at the adc1 take"]
+at = "2026-12-15T03:23:13Z"
+actor = "logandapp"
+rev = 1
