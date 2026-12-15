@@ -2,7 +2,8 @@
 id = "01M9X814RMQ2CMB7MM0GYY9DQ9"
 title = "spec: numerics of fn bodies (D16..D23)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
