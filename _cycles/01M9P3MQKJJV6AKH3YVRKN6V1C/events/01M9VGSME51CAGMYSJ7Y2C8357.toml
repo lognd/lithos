@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VGSFXV28A52YF9Y4QNX54S"
+text = "follows the board reader tickets"
+at = "2026-12-15T00:14:18Z"
+actor = "logandapp"
+rev = 1
