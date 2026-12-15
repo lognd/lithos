@@ -183,8 +183,9 @@ fn the_e2e_fn_units_are_the_lowering() {
         assert_eq!(
             std::fs::read(&path).unwrap_or_default(),
             text,
-            "{name}: the blessed unit {} differs from the lowering; its text is\n{text}",
-            path.display()
+            "{name}: the blessed unit {} differs from the lowering; its text is\n{}",
+            path.display(),
+            String::from_utf8_lossy(&text)
         );
     }
 }
