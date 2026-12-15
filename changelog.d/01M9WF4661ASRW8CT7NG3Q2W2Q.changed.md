@@ -1,0 +1,1 @@
+quartzite-front, quartzite-mid: sqrt, sin and cos in task bodies as unrolled 32-bit integer kernels (sin and cos of a rot2<u16> angle in Q15 within 2 LSB; sqrt floors at the finest scale the body holds); reference models in quartzite_mid::body::model (IC-QZ: public Expr::Kernel and Kernel).

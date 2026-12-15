@@ -346,6 +346,22 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a bare slash on numbers",
+            "Q25304",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: i16 = 0; let q = a / 2;",
+            )),
+        ),
+        case(
+            "a divisor that may be zero",
+            "Q45301",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: i16 = 0; state d: u8 = 1; let q = a /_ d;",
+            )),
+        ),
+        case(
             "no startup identity decision",
             "Q07216",
             program(&blinky_with(policy_identity, "waivers: 0")),

@@ -20,7 +20,7 @@
 //! the task item (LV7); the entry's lines carry `generated(entry)`.
 
 use quartzite_front::{
-    Access, BinOp, CmpOp, DivMode, Expr, FactDb, Num, PeripheralFact, PinFact, RangeMode,
+    Access, BinOp, CmpOp, DivMode, Expr, FactDb, Kernel, Num, PeripheralFact, PinFact, RangeMode,
     RegisterFact, Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
 };
 use quartzite_lir::{
@@ -32,6 +32,10 @@ use quartzite_lir::{BlockLine, Symbol};
 use regolith_diag::Span;
 
 use crate::types::{MidDefect, MidFailure};
+
+pub mod model;
+
+use model::{QUARTER_TURN, SIN_COEFF};
 
 /// The panic site of the division rows; the reader has excluded a zero divisor, so none fires.
 const DIV_SITE: u32 = 1;
@@ -468,6 +472,68 @@ impl FnBuilder<'_> {
         self.arith(ArithOp::Add, r, fix, at)
     }
 
+    /// `floor(sqrt(v << shift))` of an unsigned 32-bit value: the digit-by-digit square root, its
+    /// 16 steps unrolled, so the cycle bound is the straight-line count (no loop to bound).
+    fn isqrt(&mut self, v: Value, shift: u8, at: &SpanPos) -> Value {
+        let mut x = if shift == 0 {
+            v
+        } else {
+            self.bits(ShiftBitOp::Shl, v, i64::from(shift), at)
+        };
+        let mut res = self.word(0, at);
+        for step in 0..16 {
+            let bit = self.word(1 << (30 - 2 * step), at);
+            let t = self.arith(ArithOp::Add, res, bit, at);
+            let ge = self.icmp(IcmpPred::Ule, t, x, at);
+            let rest = self.arith(ArithOp::Sub, x, t, at);
+            x = self.select(ge, rest, x, at);
+            let half = self.bits(ShiftBitOp::Lshr, res, 1, at);
+            let up = self.arith(ArithOp::Add, half, bit, at);
+            res = self.select(ge, up, half, at);
+        }
+        res
+    }
+
+    /// `sin` of a `rot2<u16>` angle (65536 to the turn) in Q15: the quadrant folds the angle to a
+    /// quarter wave `x` in 0..=16384, and an odd Horner polynomial (coefficients in Q16, one rounded
+    /// shift per step) gives `sin(pi/2 * x / 16384)`. The error against the exact sine is at most
+    /// 2 LSB (2^-14); `sin_error_bound` in the tests measures it over all 65536 angles.
+    fn sin_q15(&mut self, theta: Value, at: &SpanPos) -> Value {
+        let mask = self.word(0x3FFF, at);
+        let zero = self.word(0, at);
+        let low = self.bitv(ShiftBitOp::And, theta, mask, at);
+        let quadrant = self.bits(ShiftBitOp::Lshr, theta, 14, at);
+        let one = self.word(1, at);
+        let odd = self.bitv(ShiftBitOp::And, quadrant, one, at);
+        let turn = self.word(QUARTER_TURN, at);
+        let mirrored = self.arith(ArithOp::Sub, turn, low, at);
+        let is_odd = self.icmp(IcmpPred::Ne, odd, zero, at);
+        let x = self.select(is_odd, mirrored, low, at);
+        // u2 = x^2 in Q14
+        let sq = self.arith(ArithOp::Mul, x, x, at);
+        let u2 = self.round_shift(sq, 14, at);
+        let mut t = self.word(SIN_COEFF[3], at);
+        for c in SIN_COEFF[..3].iter().rev() {
+            let p = self.arith(ArithOp::Mul, u2, t, at);
+            let p = self.round_shift(p, 14, at);
+            let c = self.word(*c, at);
+            t = self.arith(ArithOp::Add, c, p, at);
+        }
+        let p = self.arith(ArithOp::Mul, x, t, at);
+        let r = self.round_shift(p, 15, at);
+        let negative = self.bits(ShiftBitOp::Lshr, theta, 15, at);
+        let flip = self.icmp(IcmpPred::Ne, negative, zero, at);
+        let neg = self.arith(ArithOp::Sub, zero, r, at);
+        self.select(flip, neg, r, at)
+    }
+
+    /// `(v + 2^(n-1)) >> n`, arithmetic.
+    fn round_shift(&mut self, v: Value, n: u8, at: &SpanPos) -> Value {
+        let half = self.word(1 << (n - 1), at);
+        let v = self.arith(ArithOp::Add, v, half, at);
+        self.bits(ShiftBitOp::Ashr, v, i64::from(n), at)
+    }
+
     fn abs(&mut self, v: Value, at: &SpanPos) -> Value {
         let zero = self.word(0, at);
         let neg = self.arith(ArithOp::Sub, zero, v, at);
@@ -524,6 +590,20 @@ impl FnBuilder<'_> {
             Expr::Rem(a, b) => {
                 let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
                 self.floor_mod(a, b, at)
+            }
+            Expr::Kernel(k, arg) => {
+                let v = self.expr(arg, env, at)?;
+                match k {
+                    Kernel::Sqrt { shift } => self.isqrt(v, *shift, at),
+                    Kernel::Sin => self.sin_q15(v, at),
+                    Kernel::Cos => {
+                        let quarter = self.word(QUARTER_TURN, at);
+                        let turned = self.arith(ArithOp::Add, v, quarter, at);
+                        let full = self.word(0xFFFF, at);
+                        let turned = self.bitv(ShiftBitOp::And, turned, full, at);
+                        self.sin_q15(turned, at)
+                    }
+                }
             }
             Expr::Neg(inner) => {
                 let v = self.expr(inner, env, at)?;

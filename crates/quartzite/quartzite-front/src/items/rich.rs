@@ -48,7 +48,7 @@ pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
         V::Word(w) => cx.bind(w).is_some(),
         V::Call(segs, _) => match segs.as_slice() {
             [p, m] if cx.param(p).is_some() => m == "read" || m == "get",
-            [f] => !cx.names_a_number(f),
+            [f] => !super::body::is_kernel(f) && !cx.names_a_number(f),
             [s, ..] => s == "std",
             _ => false,
         },

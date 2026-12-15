@@ -1117,6 +1117,20 @@ pub enum DivMode {
     Nearest,
 }
 
+/// The numeric kernels the body computes in integers (lithos 14.5.4, decision D9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kernel {
+    /// `floor(sqrt(v << shift))`, shift even or odd as the result scale needs.
+    Sqrt {
+        /// The left shift of the argument, `2 * result_frac - arg_frac`.
+        shift: u8,
+    },
+    /// `sin` of a `rot2<u16>` angle in Q15, within 2 LSB.
+    Sin,
+    /// `cos` of a `rot2<u16>` angle in Q15, within 2 LSB.
+    Cos,
+}
+
 /// A comparison operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CmpOp {
@@ -1186,6 +1200,8 @@ pub enum Expr {
         /// The left shift of the dividend.
         shift: u8,
     },
+    /// A numeric kernel applied to one value: `sqrt`, `sin` or `cos`.
+    Kernel(Kernel, Box<Expr>),
     /// `a % b`: floor modulo, the sign of `b`. The reader has shown `b` is never zero.
     Rem(Box<Expr>, Box<Expr>),
     /// `-e`.

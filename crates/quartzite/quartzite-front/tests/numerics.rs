@@ -403,3 +403,59 @@ fn literals_divide_at_read_time() {
     assert_eq!(e, Expr::Const(-1));
     assert_eq!(ty, num(-1, -1, 0));
 }
+
+// ---------------------------------------------------------------------------------------------
+// sqrt, sin, cos (lithos 14.5.4): integer kernels with a stated error.
+
+#[test]
+fn sin_and_cos_of_an_angle_are_q15_from_minus_one_to_one() {
+    let items = ok(
+        "task blink(led: Output) { state t: rot2<u16> = 0; state on: bool = false; \
+         let s = sin(t); let c = cos(t); led.set(on); }",
+    );
+    let t = &items.tasks[0];
+    assert_eq!(t.locals[0].ty, num(-32768, 32768, 15));
+    assert_eq!(t.locals[1].ty, num(-32768, 32768, 15));
+}
+
+#[test]
+fn sin_of_something_that_is_not_an_angle_is_refused() {
+    let got = with_task(
+        "task blink(led: Output) { state t: i16 = 0; state on: bool = false; \
+         let s = sin(t); led.set(on); }",
+    );
+    assert!(matches!(got, Err(FrontFailure::Defect(_))), "{got:?}");
+}
+
+#[test]
+fn sqrt_reads_at_the_finest_scale_the_32_bit_body_holds() {
+    // u16 at scale 0: hi << 16 fits 32 bits, so scale 8; the root of 65535 is 255 at 2^-8
+    let items = ok(
+        "task blink(led: Output) { state a: u16 = 0; state on: bool = false; \
+         let r = sqrt(a); led.set(on); }",
+    );
+    assert_eq!(items.tasks[0].locals[0].ty, num(0, 65535, 8));
+    // u8 at scale 0 reads at scale 12: 255 << 24 fits, and the root of 255 is 65407 at 2^-12
+    let items = ok(
+        "task blink(led: Output) { state a: u8 = 0; state on: bool = false; \
+         let r = sqrt(a); led.set(on); }",
+    );
+    assert_eq!(items.tasks[0].locals[0].ty, num(0, 65407, 12));
+}
+
+#[test]
+fn sqrt_of_a_possibly_negative_number_is_refused() {
+    let got = with_task(
+        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+         let r = sqrt(a); led.set(on); }",
+    );
+    assert!(matches!(got, Err(FrontFailure::Defect(_))), "{got:?}");
+}
+
+#[test]
+fn sqrt_of_a_written_number_is_a_constant_at_2_pow_minus_24() {
+    // floor(sqrt(3) * 2^24) = 29058990
+    let items = ok("task blink(led: Output) { state on: bool = false; \
+         let r = sqrt(3); led.set(on); }");
+    assert_eq!(items.tasks[0].locals[0].ty, num(29058990, 29058990, 24));
+}

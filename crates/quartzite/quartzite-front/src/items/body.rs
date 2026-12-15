@@ -14,8 +14,8 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, DivMode, Expr, Local, Num, Param, RangeMode, RichTy, Round, State,
-    Stmt, Ty,
+    AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, RangeMode, RichTy, Round,
+    State, Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -157,6 +157,14 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     };
     if t == "bool" {
         return Some(Ty::Bool);
+    }
+    // an angle, 65536 to the turn: a wrapping `u16` for the integer kernels
+    if t == "rot2<u16>" {
+        return Some(Ty::Num(Num {
+            lo: 0,
+            hi: 65535,
+            frac: 0,
+        }));
     }
     if let Some(r) = int(&t) {
         return Some(Ty::Num(Num {
@@ -664,6 +672,9 @@ impl Cx<'_> {
             },
             V::Binary(op, at, l, r) => self.binary(rd, op, *at, l, r, v.span),
             V::Method(inner, name, Some(args)) if name == "to" => self.convert(rd, inner, args, v),
+            V::Call(segs, args) if segs.len() == 1 && is_kernel(&segs[0]) => {
+                self.kernel(rd, &segs[0], args, v)
+            }
             // `x.to(..)` reads as a path call
             V::Call(segs, args) if segs.len() == 2 && segs[1] == "to" => {
                 let end = v.span.start + u32::try_from(segs[0].len()).unwrap_or(0);
@@ -770,6 +781,94 @@ impl Cx<'_> {
         };
         let ty = checked_num(rd, res, whole)?;
         Ok(Opd::Typed(Expr::Bin(kind, Box::new(ea), Box::new(eb)), ty))
+    }
+
+    /// `sqrt(x)`, `sin(t)`, `cos(t)`: integer kernels with a stated error (lithos 14.5.4).
+    /// `sin` and `cos` take a `rot2<u16>` angle, 65536 to the turn, and give Q15 with an error of
+    /// at most 2 LSB; `sqrt` takes a non-negative number and rounds toward zero at the finest scale
+    /// the 32-bit body holds, so its error is below one unit of the result.
+    fn kernel(
+        &self,
+        rd: &mut Rd<'_>,
+        name: &str,
+        args: &[super::tree::Arg],
+        whole: &Val,
+    ) -> R<Opd> {
+        let [arg] = args else {
+            return Err(Unsup::new(name, whole.span, format!("`{name}` takes one value")).into());
+        };
+        let (e, n) = match self.operand(rd, &arg.val)? {
+            Opd::Lit(l) if name == "sqrt" => return sqrt_literal(rd, l, whole.span),
+            Opd::Lit(_) => {
+                return Err(Unsup::new(
+                    name,
+                    arg.val.span,
+                    format!("`{name}` of a literal angle; this toolchain reads a typed angle"),
+                )
+                .into());
+            }
+            Opd::Typed(e, Ty::Num(n)) => (e, n),
+            Opd::Typed(..) => {
+                return Err(rd.user_note(
+                    "R25301",
+                    arg.val.span,
+                    "a `bool` where a number is expected".to_owned(),
+                ));
+            }
+        };
+        if name == "sqrt" {
+            if n.lo < 0 {
+                return Err(Unsup::new(
+                    name,
+                    arg.val.span,
+                    "the argument of `sqrt` may be negative; this toolchain reads a non-negative interval",
+                )
+                .into());
+            }
+            // the finest result scale g with `hi << (2g - f)` inside 32 unsigned bits
+            let f = i64::from(n.frac);
+            let fits = |g: i64| (n.hi << (2 * g - f)) <= i64::from(u32::MAX);
+            let mut g = (f + 1) / 2;
+            while g < 30 && fits(g + 1) {
+                g += 1;
+            }
+            let shift = u8::try_from(2 * g - f).unwrap_or(0);
+            let root = |m: i64| isqrt(u64::try_from(m << shift).unwrap_or(0));
+            let ty = checked_num(
+                rd,
+                Num {
+                    lo: root(n.lo),
+                    hi: root(n.hi),
+                    frac: u8::try_from(g).unwrap_or(0),
+                },
+                whole.span,
+            )?;
+            return Ok(Opd::Typed(
+                Expr::Kernel(Kernel::Sqrt { shift }, Box::new(e)),
+                ty,
+            ));
+        }
+        if n.frac != 0 || n.lo < 0 || n.hi > 65535 {
+            return Err(Unsup::new(
+                name,
+                arg.val.span,
+                format!("`{name}` takes a `rot2<u16>` angle, a whole number in 0..=65535"),
+            )
+            .into());
+        }
+        let k = if name == "sin" {
+            Kernel::Sin
+        } else {
+            Kernel::Cos
+        };
+        Ok(Opd::Typed(
+            Expr::Kernel(k, Box::new(e)),
+            Ty::Num(Num {
+                lo: -32768,
+                hi: 32768,
+                frac: 15,
+            }),
+        ))
     }
 
     /// `a /_ b`, `a /^ b`, `a /~ b`, `a % b`, and the bare `/` that is `Q25304`.
@@ -1106,6 +1205,59 @@ fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
         .into());
     }
     Ok(Ty::Num(n))
+}
+
+/// `sqrt`, `sin` or `cos`: the names this toolchain computes in the body.
+pub(super) fn is_kernel(name: &str) -> bool {
+    matches!(name, "sqrt" | "sin" | "cos")
+}
+
+/// `floor(sqrt(n))`.
+fn isqrt(n: u64) -> i64 {
+    let mut r = (n as f64).sqrt() as u64;
+    while r * r > n {
+        r -= 1;
+    }
+    while (r + 1) * (r + 1) <= n {
+        r += 1;
+    }
+    i64::try_from(r).unwrap_or(0)
+}
+
+/// `sqrt` of a written number is read at 2^-24: `floor(sqrt(v) * 2^24) / 2^24`, below one unit
+/// of error.
+fn sqrt_literal(rd: &mut Rd<'_>, l: Lit, at: Span) -> R<Opd> {
+    const SCALE: u8 = 24;
+    if l.mant < 0 {
+        return Err(Unsup::new("sqrt", at, "the `sqrt` of a negative literal").into());
+    }
+    // sqrt(m / 10^dec) * 2^24 = sqrt(m * 2^48 / 10^dec)
+    let wide = (l.mant as u128) << (2 * u32::from(SCALE));
+    let n = wide / 10u128.pow(u32::from(l.dec));
+    let root = isqrt_wide(n);
+    let m = checked_i64(rd, i128::try_from(root).ok(), at)?;
+    Ok(Opd::Typed(
+        Expr::Const(m),
+        Ty::Num(Num {
+            lo: m,
+            hi: m,
+            frac: SCALE,
+        }),
+    ))
+}
+
+/// `floor(sqrt(n))` of a 128-bit number.
+fn isqrt_wide(n: u128) -> u128 {
+    let (mut lo, mut hi) = (0u128, 1u128 << 64);
+    while lo + 1 < hi {
+        let mid = (lo + hi) / 2;
+        if mid * mid <= n {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
 }
 
 /// The division family of a `Binary` operator word.

@@ -1196,3 +1196,67 @@ fn fixed_division_runs_to_the_stated_values() {
         &t,
     );
 }
+
+/// `m / 2^f` as an exact decimal literal.
+fn dyadic(m: i64, f: u32) -> String {
+    let scaled = i128::from(m.unsigned_abs()) * 5i128.pow(f);
+    let digits = format!("{scaled:0>width$}", width = f as usize + 1);
+    let (whole, frac) = digits.split_at(digits.len() - f as usize);
+    let sign = if m < 0 { "-" } else { "" };
+    if f == 0 {
+        format!("{sign}{whole}")
+    } else {
+        format!("{sign}{whole}.{frac}")
+    }
+}
+
+/// `sin` and `cos` of a `rot2<u16>` angle run to the reference model's values, to the bit, on the
+/// interpreter and the emulator (the model's 2 LSB bound is checked over all 65536 angles in
+/// quartzite-mid).
+#[test]
+fn sin_and_cos_run_to_the_reference_models_values() {
+    use quartzite_mid::body::model::{cos_q15, sin_q15};
+    let angles: [u16; 14] = [
+        0, 1, 4095, 8192, 10_000, 16_383, 16_384, 20_000, 32_768, 40_000, 49_152, 50_000, 60_001,
+        65_535,
+    ];
+    let mut body = String::new();
+    for (i, a) in angles.iter().enumerate() {
+        body += &format!(
+            "    let a{i}: rot2<u16> = {a};\n    led.set(sin(a{i}) == {});\n    led.set(cos(a{i}) == {});\n",
+            dyadic(sin_q15(*a), 15),
+            dyadic(cos_q15(*a), 15)
+        );
+    }
+    let t = vec![true; angles.len() * 2];
+    numeric_task(&body, &t, &t);
+}
+
+/// `sqrt` of an integer and of a fixed value reads at the finest scale the 32-bit body holds, and
+/// rounds down; `sqrt` of a written number is a constant at 2^-24.
+#[test]
+fn sqrt_runs_to_the_stated_values() {
+    use quartzite_mid::body::model::isqrt;
+    // u16: result scale 8; fixed<u16, 8>: result scale 12
+    let int = |n: u32| dyadic(i64::from(isqrt(n << 16)), 8);
+    let fixed = |m: u32| dyadic(i64::from(isqrt(m << 16)), 12);
+    let body = format!(
+        "    let a: u16 = 50000;
+    let b: u16 = 1;
+    let c: u16 = 65535;
+    let z: u16 = 0;
+    led.set(sqrt(a) == {});
+    led.set(sqrt(b) == 1);
+    led.set(sqrt(c) == {});
+    led.set(sqrt(z) == 0);
+    let x: fixed<u16, 8> = 2.0;
+    led.set(sqrt(x) == {});
+    led.set(sqrt(3).to(fixed<i16, 12>, .floor) == {});",
+        int(50_000),
+        int(65_535),
+        fixed(512),
+        dyadic(i64::from(isqrt(3 << 24)), 12),
+    );
+    let t = vec![true; 6];
+    numeric_task(&body, &t, &t);
+}
