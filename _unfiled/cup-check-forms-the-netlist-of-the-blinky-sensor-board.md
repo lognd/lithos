@@ -7,8 +7,8 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:35:19Z"
-scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**"]
+updated = "2026-12-15T01:39:30Z"
+scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md"]
 
 [[acceptance]]
 text = "cup check in examples/blinky writes BoardNetlist@1 and every non-fixture-hash leaf of the authored sensor_board_b fixture matches"
