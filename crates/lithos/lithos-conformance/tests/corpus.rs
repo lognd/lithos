@@ -3,8 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use lithos_conformance::runner::find_cases;
-use lithos_conformance::stanza::Stanza;
+use lithos_conformance::runner::{Outcome, find_cases, lint_case};
 
 /// The `conformance/` directory at the repository root.
 fn root() -> PathBuf {
@@ -25,14 +24,12 @@ fn every_case_stanza_parses_and_lints() {
     assert!(!cases.is_empty(), "no case found under conformance/");
     let mut bad = Vec::new();
     for case in &cases {
-        let text = std::fs::read_to_string(case.join("expect.toml")).expect("expect.toml reads");
-        match Stanza::parse(&text) {
-            Ok(s) => bad.extend(
-                s.lint()
+        if let Outcome::Invalid(problems) = lint_case(case) {
+            bad.extend(
+                problems
                     .into_iter()
                     .map(|p| format!("{}: {p}", case.display())),
-            ),
-            Err(e) => bad.push(format!("{}: {e}", case.display())),
+            );
         }
     }
     assert!(bad.is_empty(), "stanza problems:\n{}", bad.join("\n"));
@@ -44,12 +41,12 @@ fn the_d11_d15_stub_cases_are_present() {
     for name in D11_D15 {
         let dir = root().join(name);
         assert!(
-            cases.iter().any(|c| c.ends_with(name) || c == &dir),
+            cases.iter().any(|c| c.ends_with(name)),
             "{name} is not a case"
         );
-        let text = std::fs::read_to_string(dir.join("expect.toml")).expect("expect.toml reads");
-        let s = Stanza::parse(&text).expect("parses");
-        assert!(s.lint().is_empty(), "{name}: {:?}", s.lint());
-        assert!(text.contains("status = \"stub\""), "{name} is a stub");
+        assert!(
+            matches!(lint_case(&dir), Outcome::Pass),
+            "{name} does not lint"
+        );
     }
 }

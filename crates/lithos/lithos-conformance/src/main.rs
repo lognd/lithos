@@ -16,8 +16,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use lithos_conformance::runner::{Outcome, ProcessInvoker, find_cases, run_case};
-use lithos_conformance::stanza::Stanza;
+use lithos_conformance::runner::{Outcome, ProcessInvoker, find_cases, lint_case, run_case};
 
 /// Usage text.
 const USAGE: &str = "usage: lithos-conformance lint <dir>...\n       lithos-conformance run --lithos <path> <dir>...";
@@ -28,18 +27,6 @@ enum Mode {
     Lint,
     /// Run the case against this `lithos`.
     Run(PathBuf),
-}
-
-/// Lint one case: invalid or pass.
-fn lint_case(case: &Path) -> Outcome {
-    let parsed = std::fs::read_to_string(case.join("expect.toml"))
-        .map_err(|e| format!("expect.toml: {e}"))
-        .and_then(|text| Stanza::parse(&text));
-    match parsed.map(|s| s.lint()) {
-        Err(e) => Outcome::Invalid(vec![e]),
-        Ok(errs) if errs.is_empty() => Outcome::Pass,
-        Ok(errs) => Outcome::Invalid(errs),
-    }
 }
 
 /// Parse the command line into a mode and the directories; `None` on a usage error.

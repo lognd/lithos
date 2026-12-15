@@ -241,6 +241,18 @@ fn run_side(
     Ok(RunOutput { exit, records })
 }
 
+/// Lint one case: invalid or pass.
+pub fn lint_case(case: &Path) -> Outcome {
+    let parsed = std::fs::read_to_string(case.join("expect.toml"))
+        .map_err(|e| format!("expect.toml: {e}"))
+        .and_then(|text| Stanza::parse(&text));
+    match parsed.map(|s| s.lint()) {
+        Err(e) => Outcome::Invalid(vec![e]),
+        Ok(errs) if errs.is_empty() => Outcome::Pass,
+        Ok(errs) => Outcome::Invalid(errs),
+    }
+}
+
 /// Run one case directory against the install whose `lithos` binary is `lithos`.
 pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
     let text = match fs::read_to_string(case.join("expect.toml")) {
