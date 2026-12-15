@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T09:16:05Z"
-updated = "2026-12-15T10:39:19Z"
+updated = "2026-12-15T10:39:23Z"
 scope = ["docs/spec", "conformance", "crates/lithos/lithos-conformance/tests/corpus.rs"]
 
 [[acceptance]]

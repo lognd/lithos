@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T10:39:23Z"
+digest = "82a56d76f523cc7baab4dec167fde6ca43f409d2058a196de2b35bd0b2b9146e"
+exit_code = 0
+head = "08dabbc89d873108a44a298928a026663c2ab741"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a38e4cfc-2f20-4f95-a293-b1b91d13abf2 with nextest profile: default
+    Starting 2 tests across 1 binary
+        PASS [   0.067s] lithos-conformance::corpus the_d11_d15_stub_cases_are_present
+        PASS [   0.290s] lithos-conformance::corpus every_case_stanza_parses_and_lints
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.290s] 2 tests run: 2 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance --test corpus"
+size = 619
+status = "measured"
+test_count = 2
+tests_digest = "48a7fac917bb9d817a7c5ac269df3352e58c1a798f92d6227b1b64cfc9b76fa9"
+at = "2026-12-15T10:39:23Z"
+actor = "logandapp"
+rev = 1
