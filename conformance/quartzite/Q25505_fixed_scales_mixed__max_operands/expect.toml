@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q25505_fixed_scales_mixed__max_operands/
+schema = 1
+code = "Q25505"
+slug = "fixed_scales_mixed"
+status = "stub"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:82"
+message_contains = ["scale"]
+witness = {}
+[accept]
+allow = []

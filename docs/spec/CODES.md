@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (773 codes)
+- [quartzite](#quartzite) (774 codes)
 - [galena](#galena) (84 codes)
 - [cuprite](#cuprite) (135 codes)
 - [hematite](#hematite) (66 codes)
@@ -236,7 +236,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q25219 noreturn_on_task` | noreturn on a task, which has no return type | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25219_noreturn_on_task/` |
 | `Q25251 horizon_short` | counter, timer or `Instant` width wraps inside `budget { mission: d }` | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25251_horizon_short/` |
 | `Q25303 sensor_map_rounding_missing` | sensor map without a rounding word | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25303_sensor_map_rounding_missing/` |
-| `Q25304 int_runtime_slash` | runtime / on integers | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25304_int_runtime_slash/` |
+| `Q25304 int_runtime_slash` | runtime `/` on an integer or `fixed` dividend by a divisor that is not a compile-time constant | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25304_int_runtime_slash/` |
 | `Q25305 duration_runtime_slash` | runtime / of a duration by a tick period or duration | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25305_duration_runtime_slash/` |
 | `Q25306 calibrate_without_residual` | calibrate field `<f>` states no residual, so the reading's bound is unchanged; add `residual +/-<e> source ".."` | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25306_calibrate_without_residual/` |
 | `Q25402 interval_compare_indeterminate` | indeterminate interval comparison | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25402_interval_compare_indeterminate/` |
@@ -699,6 +699,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q45201 noreturn_fn_returns` | return in a fn declared -> noreturn | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45201_noreturn_fn_returns/` |
 | `Q45202 noreturn_fn_path_completes` | path of a -> noreturn fn that can complete | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45202_noreturn_fn_path_completes/` |
 | `Q45301 divisor_may_be_zero` | divisor interval may contain zero | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45301_divisor_may_be_zero/` |
+| `Q45302 index_may_be_out_of_range` | index `<i>` is `<lo>..=<hi>`, not inside `0..<n>` of `<a>`; prove it (`if i < a.len`), iterate (`for x in a`), or use `a.get(i)` | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45302_index_may_be_out_of_range/` |
 | `Q45801 fallible_unconsumed` | fallible value never consumed | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45801_fallible_unconsumed/` |
 | `Q45802 must_use_field_unread` | must-use field never read on some path | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45802_must_use_field_unread/` |
 | `Q45901 dispatch_subset_to_wildcard` | subset sent to a wildcard arm (not exhaustive with exact patterns) | v0 | [05_stage_4.md](quartzite/06_diagnostics/s32_error_codes/05_stage_4.md) | `conformance/quartzite/Q45901_dispatch_subset_to_wildcard/` |

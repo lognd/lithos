@@ -93,7 +93,7 @@ fn_addr: thumb_bit;                 // 29.5.1 Data
 entry_return: 0xFFFF_FFF9;          // 29.5.1 LI9; UNVERIFIED against the Arm manual
 vector_table: relocatable;
 vector_base: scb.VTOR;              // written in S2 when `runtime { vectors: }` is entered
-instructions { muls: { cycles: 1 }, sdiv: { cycles: 2..=12 }, udiv: { cycles: 2..=12 } }   // fixture values, not verified against the Arm manual
+instructions { muls: { cycles: 1 }, sdiv: { cycles: 2..=12 }, udiv: { cycles: 2..=12 }, smull: { cycles: 1 }, smlal: { cycles: 1 } }   // fixture values, not verified against the Arm manual
 level { bits: 8, top: 0 }           // a level register field is 8 bits wide; level 0 is the most urgent
 idle { wfi: wait, loop: spin }      // the `idle:` words this architecture admits and the startup idle of each (29.5.5)
 exception_frame { basic: 32, extended: 104 }
@@ -105,7 +105,7 @@ vectors {
 peripheral scb: SCB @ 0xE000_ED00 { }
 ```
 
-`instructions { <row>: { cycles: <n> | <lo>..=<hi> } }` (decision N14-Q287) states the multiply and divide rows of the `mc` table (29.5.7) the core has, each with its cycle row (21.3): a divide's count is a band, and the worst-case side takes its upper end. The backend selects these instructions by the row and tests no `isa` name; a unit that multiplies or divides on an architecture without the row is `Q07009 hardware_absent`, naming the row. No soft-divide helper unit is built.
+`instructions { <row>: { cycles: <n> | <lo>..=<hi> } }` (decision N14-Q287) states the multiply and divide rows of the `mc` table (29.5.7) the core has, each with its cycle row (21.3): a divide's count is a band, and the worst-case side takes its upper end. The backend selects these instructions by the row and tests no `isa` name; a unit that multiplies or divides on an architecture without the row is `Q07009 hardware_absent`, naming the row. No soft-divide helper unit is built. `smull` and `smlal` (the signed 32 by 32 to 64 bit multiply and multiply-accumulate) are the rows of a two-word accumulation (29.5; decision N14-Q297); a body that needs one on an architecture without them is `Q07009 hardware_absent`, naming the row.
 
 `vectors` is the interrupt table. An entry is `<source>: { word: n [, level: <field>] [, enable: <field>] [, pend: <peripheral>.<sequence>] }`: `word` is the index of the slot in the `vectors` item of the image (word 0 is the stack pointer word, 29.5.5); `level` is the register field that holds the vector's level and `enable` the field that unmasks it, each written `<peripheral>.<REGISTER>.<FIELD>`; `pend` marks a vector software may pend (16.1 `pend: sequence s`) and names the sequence that pends it. A vector with no `level` has a fixed level and one with no `enable` is never masked by source. `board.spare(n)` is the entry `spare(n)` of the part file. The architecture file and the part file each hold one `vectors` record and a source is stated in one of them (`Q07003 fact_duplicated_across_layers`). The value a level field holds for the derived level `k` (0 the most urgent) is `k` shifted left by `level.bits` minus the part's `priority_bits`; a program with more levels than `2^priority_bits` is `Q34406 priority_levels_exhausted`.
 

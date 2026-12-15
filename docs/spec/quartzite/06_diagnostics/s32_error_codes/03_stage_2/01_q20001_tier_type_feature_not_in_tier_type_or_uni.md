@@ -48,7 +48,7 @@
 | `Q25219 noreturn_on_task` | noreturn on a task, which has no return type | error | 2 THIR | 3.0 | row |
 | `Q25251 horizon_short` | counter, timer or `Instant` width wraps inside `budget { mission: d }` | error | 2 THIR | 27.1 | row |
 | `Q25303 sensor_map_rounding_missing` | sensor map without a rounding word | error | 2 THIR | 12.1 | row |
-| `Q25304 int_runtime_slash` | runtime / on integers | error | 2 THIR | 3.2 | row |
+| `Q25304 int_runtime_slash` | runtime `/` on an integer or `fixed` dividend by a divisor that is not a compile-time constant | error | 2 THIR | 3.2 | row |
 | `Q25305 duration_runtime_slash` | runtime / of a duration by a tick period or duration | error | 2 THIR | 3.1, 13.2 | row |
 | `Q25306 calibrate_without_residual` | calibrate field `<f>` states no residual, so the reading's bound is unchanged; add `residual +/-<e> source ".."` | report | 2 THIR | 12.1 | row |
 | `Q25402 interval_compare_indeterminate` | indeterminate interval comparison | error | 2 THIR | 11.1 | row |
