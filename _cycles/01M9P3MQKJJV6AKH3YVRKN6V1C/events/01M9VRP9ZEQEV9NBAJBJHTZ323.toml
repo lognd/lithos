@@ -1,0 +1,7 @@
+kind = "transition"
+from = "active"
+to = "closed"
+ended = "2026-12-15"
+at = "2026-12-15T02:32:17Z"
+actor = "logandapp"
+rev = 1
