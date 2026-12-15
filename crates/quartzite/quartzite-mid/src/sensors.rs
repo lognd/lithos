@@ -13,6 +13,32 @@ use crate::body::{Affine, CountBind, SensorBind};
 use crate::rt::{internal, unsupported};
 use crate::types::MidFailure;
 
+/// The parameters of `task` whose type `keep` accepts, each with its index and the handle the
+/// `run` line binds it to.
+///
+/// # Errors
+/// An internal defect when a kept parameter is bound to something that is no handle.
+pub(crate) fn handle_params<'a>(
+    task: &'a Task,
+    run: &'a Run,
+    keep: fn(&ParamTy) -> bool,
+) -> Result<Vec<(usize, &'a quartzite_front::Param, &'a regolith_diag::Symbol)>, MidFailure> {
+    let mut out = Vec::new();
+    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
+        if !keep(&p.ty) {
+            continue;
+        }
+        let RunArg::Handle(h) = a else {
+            return Err(internal(format!(
+                "parameter `{}` not bound to a handle",
+                p.name
+            )));
+        };
+        out.push((i, p, h));
+    }
+    Ok(out)
+}
+
 fn num(r: Result<Exact, regolith_num::NumError>) -> Result<Exact, MidFailure> {
     r.map_err(|e| unsupported(format!("a sense chain term out of exact range: {e}")))
 }
@@ -80,14 +106,7 @@ pub(crate) fn sensor_binds(
     facts: &FactDb,
 ) -> Result<Vec<SensorBind>, MidFailure> {
     let mut out = Vec::new();
-    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
-        let ParamTy::Sensor(_) = &p.ty else { continue };
-        let RunArg::Handle(h) = a else {
-            return Err(internal(format!(
-                "sensor parameter `{}` not bound to a handle",
-                p.name
-            )));
-        };
+    for (i, p, h) in handle_params(task, run, |t| matches!(t, ParamTy::Sensor(_)))? {
         let Some(sense) = sense_of(items, h) else {
             continue;
         };
@@ -108,10 +127,7 @@ pub(crate) fn count_binds(
     facts: &FactDb,
 ) -> Result<Vec<CountBind>, MidFailure> {
     let mut out = Vec::new();
-    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
-        let (ParamTy::Sensor(_), RunArg::Handle(h)) = (&p.ty, a) else {
-            continue;
-        };
+    for (i, _, h) in handle_params(task, run, |t| matches!(t, ParamTy::Sensor(_)))? {
         let Some(take) = items.lets.iter().find_map(|l| match &l.value {
             LetValue::Count(c) if l.name == *h => Some(c),
             _ => None,

@@ -22,7 +22,7 @@ use crate::rt::{
     self, BudgetIn, ClockIn, IdentityIn, Ratio, RevisionIn, RootIn, RtFacts, RtInput, RtSeq,
     RtStep, RunIn, StrapIn, TickIn,
 };
-use crate::sensors::{count_binds, sensor_binds};
+use crate::sensors::{count_binds, handle_params, sensor_binds};
 use crate::types::{ContextKind, Lowered, MidDefect, MidFailure};
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
@@ -341,16 +341,9 @@ fn pwm_binds(
 ) -> Result<Vec<PwmBind>, MidFailure> {
     use quartzite_front::{LetValue, ParamTy};
     let mut out = Vec::new();
-    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
-        if !matches!(p.ty, ParamTy::Pwm | ParamTy::Saturating(_)) {
-            continue;
-        }
-        let RunArg::Handle(h) = a else {
-            return Err(internal(format!(
-                "pwm parameter `{}` not bound to a handle",
-                p.name
-            )));
-        };
+    for (i, _, h) in handle_params(task, run, |t| {
+        matches!(t, ParamTy::Pwm | ParamTy::Saturating(_))
+    })? {
         let value =
             |n: &regolith_diag::Symbol| items.lets.iter().find(|l| &l.name == n).map(|l| &l.value);
         let names: Vec<_> = match value(h) {
