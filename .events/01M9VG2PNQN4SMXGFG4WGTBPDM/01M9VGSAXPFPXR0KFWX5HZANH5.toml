@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 15ce67dd97a0 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49421787336/job/152124916486; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/49421787336/job/152123823845): base red is the unused dependency already fixed on local experimental by ~5XG25BM; not pushed, so CI has not re-run"
+at = "2026-12-15T00:08:00Z"
+actor = "logandapp"
+rev = 1
