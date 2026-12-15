@@ -161,13 +161,13 @@ reason = "read each declaration: the match is in shape only, or the function cha
 identity = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 symref = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 sig = "55d2180c17bd7762810c44c149b83675c5a2c8f57671b354d2a696059f3de854"
-body = "17d1fc716a7902a27d48d40e3ac75099f7f22405836f6e0895e45e00b437c1c1"
+body = "aae45794e20ae094ad3e4b582b951e5c943618a32b6265e3997ef258e9d32772"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "3157d6564a4c5f39d085cfd2aace3356bcf9965958e74c518a32cd52f7cfc52b"
 contract = "51816a5ce6912130c17cc563e2367728586c9bdf5512ff90f7ef347b187f1827"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T09:32:02.2692793Z"
-reason = "read each declaration: the match is in shape only, or the function changed legitimately in the esc stack, and there is no shared behaviour to extract"
+acked_at = "2026-12-15T10:11:45.8791417Z"
+reason = "read the declaration: the match is in shape only, and the function gained the division and modulo arms in the W6 numerics; there is no shared behaviour to extract"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/mod.rs::read_layout"
