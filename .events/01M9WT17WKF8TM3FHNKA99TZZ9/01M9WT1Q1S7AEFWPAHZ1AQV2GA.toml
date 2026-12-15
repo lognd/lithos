@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "duplicate of ~QNF1KGZ"
+at = "2026-12-15T12:15:14Z"
+actor = "logandapp"
+rev = 1
