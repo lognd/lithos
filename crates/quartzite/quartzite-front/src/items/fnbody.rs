@@ -990,7 +990,7 @@ impl Ty<'_> {
         }
         let (a, b) = if a.konst && b.konst {
             let v = if sub {
-                a.value().and_then(|x| b.value().and_then(|y| x.sub(y)))
+                a.value().and_then(|x| b.value().and_then(|y| x.minus(y)))
             } else {
                 a.value().and_then(|x| b.value().and_then(|y| x.add(y)))
             };

@@ -68,7 +68,7 @@ impl Rat {
         }
     }
 
-    pub(crate) fn sub(self, o: Rat) -> Option<Rat> {
+    pub(crate) fn minus(self, o: Rat) -> Option<Rat> {
         self.add(o.neg())
     }
 
