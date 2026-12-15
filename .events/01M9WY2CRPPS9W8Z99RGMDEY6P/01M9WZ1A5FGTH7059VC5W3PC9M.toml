@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["A const whose value is an int, quantity, variant, constructor call, interval, list or bool is evaluated at read time and carried in Items.consts; it is not deferred and the mid does not refuse it", "A const whose value form is not evaluated stays deferred and the mid refuses it at its line; qz build of the ESC now stops at the first shared item"]
+moved = []
+at = "2026-12-15T13:42:24Z"
+actor = "logandapp"
+rev = 1
