@@ -10,7 +10,7 @@ use regolith_diag::Symbol;
 use regolith_syntax::Span;
 
 use super::body::Cx;
-use super::{Arg, R, Rd, Unsup, V, Val};
+use super::{Arg, Kind, R, Rd, Unsup, V, Val, scale_of, unit_of};
 use crate::types::{
     ConstItem, DeclTy, FnItem, FnParam, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty,
 };
@@ -58,9 +58,92 @@ pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
     }
 }
 
+/// The comparison operators of a condition.
+const COMPARE: [&str; 6] = ["==", "!=", "<=", ">=", "<", ">"];
+
+/// The condition of an `if` over values of the handles: one comparison, as `v.hi > 31.2V`.
+pub(super) fn condition(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<Rich> {
+    match &v.v {
+        V::Binary(op, ..) if COMPARE.contains(&op.as_str()) => Ok(value(cx, rd, v)?.0),
+        _ => Err(rd
+            .unsupported_val_as(v, "a comparison of values, `v.hi > 31.2V`")
+            .into()),
+    }
+}
+
+/// A reading: `<sensor>.read() orelse return`, or a name bound to one.
+fn is_reading(cx: &Cx<'_>, r: &Rich) -> bool {
+    match r {
+        Rich::OrReturn(inner) => matches!(**inner, Rich::Read { .. }),
+        Rich::Bound(n) => cx.readings.contains(n),
+        _ => false,
+    }
+}
+
+/// `<l> <cmp> <r>`: a `bool`. A reading carries an error bound, so it is compared by its ends
+/// (`.hi`, `.lo`) and never as a whole (`R25406 side_as_bool`, 10.1).
+fn compare(cx: &Cx<'_>, rd: &mut Rd<'_>, op: &str, lhs: &Val, rhs: &Val) -> R<(Rich, RichTy)> {
+    let (left, lt) = value(cx, rd, lhs)?;
+    plain(rd, lt, lhs.span)?;
+    let (right, rt) = value(cx, rd, rhs)?;
+    plain(rd, rt, rhs.span)?;
+    for (side, operand) in [(lhs, &left), (rhs, &right)] {
+        if is_reading(cx, operand) {
+            return Err(rd.user_note(
+                "R25406",
+                side.span,
+                format!(
+                    "`{}` carries an error bound, so `{op}` is three-valued, not a `bool`; \
+                     write `.hi` or `.lo` to choose a side",
+                    side.span.text(rd.src)
+                ),
+            ));
+        }
+    }
+    Ok((
+        Rich::Cmp {
+            op: Symbol::new(op),
+            l: Box::new(left),
+            r: Box::new(right),
+        },
+        RichTy::Value,
+    ))
+}
+
+/// A quantity literal: a ratio (`%`), or a magnitude in its base unit.
+fn quantity(rd: &mut Rd<'_>, text: &str, v: &Val) -> R<(Rich, RichTy)> {
+    let unit = unit_of(text);
+    let kind = scale_of(unit).map_or(Kind::Volt, |(k, ..)| k);
+    let base = match kind {
+        Kind::Time => "s",
+        Kind::Freq => "Hz",
+        Kind::Volt => "V",
+        Kind::Amp => "A",
+        Kind::Ratio if unit == "%" => {
+            return super::pwm::ratio(rd, v).map(|r| (Rich::Ratio(r), RichTy::Value));
+        }
+        Kind::Ratio => {
+            return Err(rd
+                .unsupported_val_as(v, "a quantity in s, Hz, V, A or a percentage")
+                .into());
+        }
+    };
+    let value = rd.qty(v, kind)?;
+    Ok((
+        Rich::Quantity {
+            value,
+            unit: Symbol::new(base),
+        },
+        RichTy::Value,
+    ))
+}
+
 /// `let <name> = <value>;` of such a value.
 pub(super) fn bind(cx: &mut Cx<'_>, rd: &mut Rd<'_>, name: &str, v: &Val, span: Span) -> R<Stmt> {
     let (value, ty) = value(cx, rd, v)?;
+    if is_reading(cx, &value) {
+        cx.readings.push(Symbol::new(name));
+    }
     cx.binds.push((Symbol::new(name), ty));
     Ok(Stmt::Bind {
         name: Symbol::new(name),
@@ -167,6 +250,16 @@ fn path(cx: &Cx<'_>, rd: &mut Rd<'_>, segs: &[String], v: &Val) -> R<(Rich, Rich
                 .unsupported_val_as(v, "`.sat` of a `Saturating` parameter")
                 .into()),
         },
+        [name, field]
+            if cx.readings.iter().any(|r| r.as_str() == name)
+                && !matches!(field.as_str(), "hi" | "lo" | "nominal") =>
+        {
+            Err(rd.user_note(
+                "R25301",
+                v.span,
+                format!("`{name}` is a reading: its fields are `.hi`, `.lo` and `.nominal`, not `.{field}`"),
+            ))
+        }
         [name, field] if cx.bind(name).is_some() => Ok((
             Rich::Field {
                 of: Box::new(Rich::Bound(Symbol::new(name))),
@@ -294,6 +387,10 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
         V::Binary(op, _, lhs, rhs) if matches!(op.as_str(), "+" | "-" | "*" | "/") => {
             arithmetic(cx, rd, op, lhs, rhs)
         }
+        V::Binary(op, _, lhs, rhs) if COMPARE.contains(&op.as_str()) => {
+            compare(cx, rd, op, lhs, rhs)
+        }
+        V::Qty(text) => quantity(rd, text, v),
         V::Path(segs) => path(cx, rd, segs, v),
         V::Ref(inner) => reference(cx, rd, inner, v),
         V::Int(n) => match i64::try_from(*n) {

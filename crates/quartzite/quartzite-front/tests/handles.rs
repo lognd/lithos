@@ -10,6 +10,7 @@ use quartzite_front::{
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
+use regolith_num::Exact;
 
 const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.toml";
 const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
@@ -235,4 +236,59 @@ fn a_pid_call_with_the_wrong_count_a_missing_state_or_an_unknown_std_name_is_ref
     );
     let why = refused(pid_program("let v = std.control.nothing(i);"));
     assert!(why.contains("nothing"), "{why}");
+}
+
+#[test]
+fn a_reading_compares_by_its_ends_with_a_quantity_and_the_branch_is_typed() {
+    // quartzite 10.1, 12.1: `.hi` and `.lo` are plain values, so the comparison is a `bool`.
+    let items = program(
+        "let v = s.read() orelse return; \
+         if v.hi > 31.2V { on = true; } else if v.lo < 30.5V { on = false; }",
+        "",
+    );
+    // the program reaches the end of its items (no `const` or `fn` here: it is built)
+    let items = items.expect("typed");
+    let Stmt::Branch { cond, els, .. } = &items.tasks[0].body[1] else {
+        panic!("want a branch, got {:?}", items.tasks[0].body[1]);
+    };
+    let hi = Rich::Field {
+        of: Box::new(Rich::Bound(Symbol::new("v"))),
+        name: Symbol::new("hi"),
+    };
+    let Rich::Cmp { op, l, r } = cond else {
+        panic!("want a comparison, got {cond:?}");
+    };
+    assert_eq!(op.as_str(), ">");
+    assert_eq!(**l, hi);
+    let Rich::Quantity { value, unit } = &**r else {
+        panic!("want a quantity, got {r:?}");
+    };
+    assert_eq!(unit.as_str(), "V");
+    assert_eq!(value, &Exact::from_decimal("31.2").expect("exact"));
+    assert!(matches!(&els[0], Stmt::Branch { .. }));
+}
+
+#[test]
+fn a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused() {
+    assert_eq!(
+        codes(program(
+            "let v = s.read() orelse return; if v > 3V { on = true; }",
+            ""
+        )),
+        ["R25406"]
+    );
+    assert_eq!(
+        codes(program(
+            "let v = s.read() orelse return; if v.mid > 3V { on = true; }",
+            ""
+        )),
+        ["R25301"]
+    );
+    assert_eq!(
+        codes(program(
+            "let v = s.read() orelse return; if v.hi > 3furlong { on = true; }",
+            ""
+        )),
+        ["R25313"]
+    );
 }

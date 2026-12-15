@@ -90,6 +90,19 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
             span,
         };
     let _: fn(Exact) -> Rich = Rich::Ratio;
+    // IC-QZ bump ~QNF1KGZ: a branch on a comparison of handle values, a quantity and a comparison.
+    let _: fn(Rich, Vec<Stmt>, Vec<Stmt>, Span) -> Stmt = |cond, then, els, span| Stmt::Branch {
+        cond,
+        then,
+        els,
+        span,
+    };
+    let _: fn(Exact, Symbol) -> Rich = |value, unit| Rich::Quantity { value, unit };
+    let _: fn(Symbol, Rich, Rich) -> Rich = |op, l, r| Rich::Cmp {
+        op,
+        l: Box::new(l),
+        r: Box::new(r),
+    };
 }
 
 #[test]

@@ -966,6 +966,13 @@ impl FnBuilder<'_> {
                     })?;
                     self.duty(bind, value, &source(span), task)?;
                 }
+                Stmt::Branch { .. } => {
+                    return Err(unsupported(format!(
+                        "task `{}`: a branch on a comparison of a reading's `.hi` or `.lo` is \
+                         not lowered",
+                        task.name
+                    )));
+                }
                 Stmt::Bind { name, .. } => {
                     return Err(unsupported(format!(
                         "task `{}`: the value `{name}` of a sensor, a shared object or a call \

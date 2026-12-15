@@ -84,7 +84,7 @@ pub fn duties(body: &[Stmt]) -> Vec<&Stmt> {
     for s in body {
         match s {
             Stmt::Duty { .. } => out.push(s),
-            Stmt::If { then, els, .. } => {
+            Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
                 out.extend(duties(then));
                 out.extend(duties(els));
             }

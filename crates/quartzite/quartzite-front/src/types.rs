@@ -1283,6 +1283,19 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `if <cond> { .. } [else { .. }]` whose condition compares values built from the handles,
+    /// as `if v.hi > 31.2V` (10.1, 12.1; IC-QZ bump ~QNF1KGZ). An `else if` is a `Branch` alone in
+    /// the else arm.
+    Branch {
+        /// The comparison, a [`Rich::Cmp`].
+        cond: Rich,
+        /// The statements when true.
+        then: Vec<Stmt>,
+        /// The statements when false.
+        els: Vec<Stmt>,
+        /// The statement.
+        span: Span,
+    },
     /// `<param>.duty(<value>) commit at <timer>.update;` on a `Pwm` or `Saturating<..>` parameter
     /// (5.1a rule 11; D15, N14-Q293; IC-QZ bump ~PBN2A1S). The write lands at the named event.
     Duty {
@@ -1368,6 +1381,22 @@ pub enum Rich {
     Int(i64),
     /// A ratio literal, `100%` (IC-QZ bump ~PBN2A1S).
     Ratio(Exact),
+    /// A quantity literal in its base unit, `31.2V` is 31.2 `V` (IC-QZ bump ~QNF1KGZ).
+    Quantity {
+        /// The magnitude in the base unit.
+        value: Exact,
+        /// The base unit: `V`, `A`, `s` or `Hz`.
+        unit: Symbol,
+    },
+    /// `<l> <op> <r>` with a comparison operator; a `bool` (IC-QZ bump ~QNF1KGZ).
+    Cmp {
+        /// The operator as written.
+        op: Symbol,
+        /// The left operand.
+        l: Box<Rich>,
+        /// The right operand.
+        r: Box<Rich>,
+    },
     /// A name bound by an earlier [`Stmt::Bind`].
     Bound(Symbol),
     /// `[a, b]`.

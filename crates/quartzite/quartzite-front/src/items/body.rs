@@ -14,8 +14,8 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, RangeMode, RichTy, Round,
-    State, Stmt, Ty,
+    AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, RangeMode, Rich, RichTy,
+    Round, State, Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -88,6 +88,9 @@ pub(super) struct Cx<'a> {
     visible: Vec<u32>,
     /// The handle values bound by `let`, in scope (see `rich`).
     pub(super) binds: Vec<(Symbol, RichTy)>,
+    /// The names among `binds` that hold a reading (`let v = s.read() orelse return;`): a value
+    /// with an error bound, compared by its ends and never as a `bool` (10.1).
+    pub(super) readings: Vec<Symbol>,
     /// The `unmodelled` sets written at the top of the body (quartzite 35): read and carried,
     /// they are no statement.
     pub(super) sets: Vec<crate::types::UnmodelledSet>,
@@ -104,6 +107,7 @@ impl<'a> Cx<'a> {
             locals: Vec::new(),
             visible: Vec::new(),
             binds: Vec::new(),
+            readings: Vec::new(),
             sets: Vec::new(),
             depth: 0,
         }
@@ -469,6 +473,12 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
     })
 }
 
+/// The condition of an `if`: a number expression or a comparison of handle values.
+enum Cond {
+    Plain(Expr),
+    Rich(Rich),
+}
+
 /// `if <cond> { .. } [else { .. } | else if ..]`.
 fn if_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt> {
     let Some(at) = ets.iter().position(|t| matches!(t, Tt::Block(_))) else {
@@ -481,9 +491,14 @@ fn if_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<St
         return Err(unsupported_at(&ets[1..], rd.src, "a condition after `if`").into());
     }
     let v = value(&ets[1..at], rd.src)?;
-    let cond = cx
-        .operand(rd, &v)
-        .and_then(|o| store(rd, o, Ty::Bool, v.span));
+    // A comparison of values built from the handles (`v.hi > 31.2V`) is a branch of its own.
+    let cond = if super::rich::is_rich(cx, &v) {
+        super::rich::condition(cx, rd, &v).map(Cond::Rich)
+    } else {
+        cx.operand(rd, &v)
+            .and_then(|o| store(rd, o, Ty::Bool, v.span))
+            .map(Cond::Plain)
+    };
     let then = block(cx, rd, then_block);
     let els = match &ets[at + 1..] {
         [] => Ok(Vec::new()),
@@ -494,11 +509,20 @@ fn if_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<St
         }
         rest => Err(unsupported_at(rest, rd.src, "`else { .. }` or `else if ..`").into()),
     };
-    Ok(Stmt::If {
-        cond: cond?,
-        then: then?,
-        els: els?,
-        span: rd.span(span),
+    let (then, els, span) = (then?, els?, rd.span(span));
+    Ok(match cond? {
+        Cond::Rich(cond) => Stmt::Branch {
+            cond,
+            then,
+            els,
+            span,
+        },
+        Cond::Plain(cond) => Stmt::If {
+            cond,
+            then,
+            els,
+            span,
+        },
     })
 }
 
