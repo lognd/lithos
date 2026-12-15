@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:26:14Z"
+updated = "2026-12-15T15:26:17Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
@@ -24,5 +24,5 @@ bound = true
 
 [[acceptance]]
 text = "the regen task of the ESC builds in a cut-down copy"
-bound = false
+bound = true
 +++

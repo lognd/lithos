@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-15T15:26:17Z"
+digest = "ad680b94d0834d3e1fbdcebd3b8e1bb5a1fd9162a81e72ed5b1dce7e1e60cae2"
+exit_code = 0
+head = "7c40ac748ab6a8600d500aff0784d4e1d1a78293"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 5b0a2d34-46dd-4169-8300-14bf5fb1e0ad with nextest profile: default
+    Starting 1 test across 149 binaries (901 tests skipped)
+        PASS [   0.483s] qz::examples a_regen_task_reading_the_bus_sensor_builds
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.484s] 1 test run: 1 passed, 901 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E test(=a_regen_task_reading_the_bus_sensor_builds)"
+size = 550
+status = "measured"
+test_count = 1
+tests_digest = "e7bd9d43f1997d9e9aa46e782312ded15749c9545cdac3d6a9153c8e3b68022b"
+at = "2026-12-15T15:26:17Z"
+actor = "logandapp"
+rev = 1
