@@ -7,7 +7,7 @@ priority = "high"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T01:35:11Z"
-updated = "2026-12-15T02:11:14Z"
+updated = "2026-12-15T02:11:20Z"
 scope = ["examples/bldc_esc/**", "docs/spec/**", "conformance/**", "crates/quartzite/qz/tests/**", "crates/cuprite/cup/tests/**", "crates/quartzite/**", "docs/using_qz.md", "README.md"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "spec 14.5.2, 14.5.5, 14.5.8 and 7.19 agree with the example, with a decision row"
-bound = false
+bound = true
 +++
