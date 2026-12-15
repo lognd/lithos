@@ -150,13 +150,22 @@ const D30_STUB: [&str; 5] = [
 /// The six `G70301 safe_off_unproved` cases with a cause word (D33), by directory.
 const G70301_CAUSES: [(&str, &str); 6] = [
     ("G70301_safe_off_unproved", "enable_field_missing"),
-    ("G70301_safe_off_unproved__off_level_literal", "off_level_literal"),
-    ("G70301_safe_off_unproved__idle_level_literal", "idle_level_literal"),
+    (
+        "G70301_safe_off_unproved__off_level_literal",
+        "off_level_literal",
+    ),
+    (
+        "G70301_safe_off_unproved__idle_level_literal",
+        "idle_level_literal",
+    ),
     (
         "G70301_safe_off_unproved__enable_not_reset_on_trip",
         "enable_not_reset_on_trip",
     ),
-    ("G70301_safe_off_unproved__heartbeat_ports", "heartbeat_ports"),
+    (
+        "G70301_safe_off_unproved__heartbeat_ports",
+        "heartbeat_ports",
+    ),
     ("G70301_safe_off_unproved__kill_not_trip", "kill_not_trip"),
 ];
 
@@ -215,8 +224,12 @@ fn the_g70301_cases_carry_their_cause_word() {
 
 #[test]
 fn the_a108_second_site_is_the_port_in_the_header() {
-    let expect = std::fs::read_to_string(root().join("galena/G40302_comb_path_unassigned/expect.toml"))
-        .expect("expect.toml");
+    let expect =
+        std::fs::read_to_string(root().join("galena/G40302_comb_path_unassigned/expect.toml"))
+            .expect("expect.toml");
     assert!(expect.contains("src/main.gln:1:20"), "GA-60: the port span");
-    assert!(!expect.contains("src/main.gln:1:77"), "GA-60: not the assignment");
+    assert!(
+        !expect.contains("src/main.gln:1:77"),
+        "GA-60: not the assignment"
+    );
 }
