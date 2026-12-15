@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given the bldc_esc prelude, when the front types clarke_park, then its d and q carry the hand-verified F, c and intervals", "given the three bodies and the D16 vectors, when run in point mode, then every vector matches", "given a constant index outside the array, when typed, then Q45302 index_may_be_out_of_range is raised at the index"]
+moved = []
+at = "2026-12-15T18:20:51Z"
+actor = "logandapp"
+rev = 1
