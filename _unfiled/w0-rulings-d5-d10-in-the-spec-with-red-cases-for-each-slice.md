@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "every construct row of the slice-3 gap table has a conformance case, full or marked stub"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "DEFECTS D22 no longer lists forms the spec prints"
