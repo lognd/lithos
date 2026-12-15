@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:43:53Z"
-updated = "2026-12-15T21:05:11Z"
+updated = "2026-12-15T21:05:19Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**"]
 
 [[acceptance]]
 text = "given a shared item with an evaluated value, when the front reads it, then the item keeps its value and is not deferred"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a shared item of a type no wider than atomic_width, when the mid lowers a program, then the object is one aligned item in the rt.shared unit, bss when zero, and the report names it and its writers"
