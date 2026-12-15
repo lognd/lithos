@@ -2,13 +2,13 @@
 id = "01M9VRW844MVJ0XB3Q3XHY40MB"
 title = "W0: rulings D5..D10 in the spec, with red cases for each slice-3 gap"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T02:35:32Z"
-updated = "2026-12-15T02:42:13Z"
+updated = "2026-12-15T02:59:46Z"
 scope = ["docs/spec/**", "conformance/cuprite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
