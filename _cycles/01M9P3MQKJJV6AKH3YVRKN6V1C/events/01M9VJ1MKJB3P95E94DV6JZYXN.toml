@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9VJ1HAXN0MCEQ6SR4REA8CZ"
+text = "clippy failure on experimental"
+at = "2026-12-15T00:36:09Z"
+actor = "logandapp"
+rev = 1
