@@ -44,6 +44,7 @@ fn span_of(ts: &[Tt<'_>], fallback: Span) -> Span {
     }
 }
 
+// frob:accept DUP002 because="read_set matches one item token shape like the syntax readers; the shape and the fields differ; drop when frob ~ZQQAAW6 ships"
 /// `unmodelled <set> { <term>, .. }`; `owner` is the task of a set written in a task body.
 pub(super) fn read_set(
     rd: &mut Rd<'_>,

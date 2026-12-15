@@ -1,5 +1,9 @@
 # W8 front: claim items read and carried (ticket ~DJ88BTH)
 
+Status: proposed, not applied
+
+<!-- frob:defer DOC007 because="a spec-review note, linked from no root page until the decision row lands" ticket=~DJ88BTH -->
+
 No new code was needed: R26324 eps_unaccounted, R26327 widening_unretirable, R26328 widening_zero,
 R10201 syntax_unexpected, R20201 name_unresolved and Q07009 hardware_absent cover every refusal.
 

@@ -1553,6 +1553,7 @@ impl Term {
     }
 }
 
+// frob:accept DUP002 because="a plain accessor over a two-variant record, the same shape as the lir unit accessors; %s"
 /// An `unmodelled <set> { .. }`, top level or owned by a task (CANON K34). Read and carried: its
 /// terms are not resolved against a plant and nothing lowers them yet.
 #[derive(Debug, Clone, PartialEq, Eq)]

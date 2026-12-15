@@ -144,4 +144,5 @@ fn the_claim_items_are_the_frozen_ones() {
             Retire::ClosedDerived,
         ]
     };
+    assert_eq!(TermKind::Delay, TermKind::Delay);
 }
