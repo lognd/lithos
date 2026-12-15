@@ -24,7 +24,7 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 1] = ["<yyyy-mm-dd>"];
+const LITERAL_IN_TEMPLATE: [&str; 2] = ["<yyyy-mm-dd>", "<rig scope>"];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
@@ -297,6 +297,30 @@ fn cases() -> Vec<Case> {
             "a bare literal for a period",
             "R25201",
             program(&blinky_with("every 500ms", "every 500")),
+        ),
+        case(
+            "a variant within a set nothing declares",
+            "R26324",
+            program(&blinky_with(
+                "run blink(board.led)",
+                "variant v within(nothing);\nrun blink(board.led)",
+            )),
+        ),
+        case(
+            "a term that is never retired",
+            "R26327",
+            program(&blinky_with(
+                "run blink(board.led)",
+                "unmodelled s { t: delay on x = band(1ms..=2ms) source(\"a\") retire: never }\nrun blink(board.led)",
+            )),
+        ),
+        case(
+            "a band of no width",
+            "R26328",
+            program(&blinky_with(
+                "run blink(board.led)",
+                "unmodelled s { t: delay on x = band(+-0ms) source(\"a\") retire: sim }\nrun blink(board.led)",
+            )),
         ),
         case(
             "a unit not in the table",

@@ -1439,8 +1439,180 @@ pub struct Root {
     pub every_s: Exact,
     /// The startup window in seconds: written, or the kick period (21.4).
     pub startup_s: Exact,
+    /// `window p%` as a fraction of one (a kick earlier than that share of `T_hw` resets); `None`
+    /// when not written.
+    pub window: Option<Exact>,
     /// The leaves, in source order.
     pub leaves: Vec<Symbol>,
+    /// The item.
+    pub span: Span,
+}
+
+/// What a term of an `unmodelled` set widens (CANON K34 `term_kind`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TermKind {
+    /// `delay`.
+    Delay,
+    /// `add_out`.
+    AddOut,
+    /// `gain`.
+    Gain,
+    /// `param`.
+    Param,
+    /// `dyn`.
+    Dyn,
+}
+
+/// The band of a declared term (CANON K34 `band_expr`), numbers kept as written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Band {
+    /// `band(lo..=hi)`.
+    Range(String, String),
+    /// `band(+-q)` or `band(+/-q)`.
+    Sym(String),
+    /// `band(<field path>)`.
+    Field(Vec<Symbol>),
+    /// `band(expr(..))`, the expression as written.
+    Expr(String),
+    /// `derived`.
+    Derived,
+    /// `exact`.
+    Exact,
+}
+
+/// Where a declared term's number comes from (`source(..)`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TermSource {
+    /// A string, the authored source.
+    Text(String),
+    /// `proof(<ref>)`.
+    Proof(String),
+    /// A field path, such as `wcet.regen`.
+    Path(Vec<Symbol>),
+}
+
+/// How a term is retired (`retire: ..`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Retire {
+    /// `proof`.
+    Proof,
+    /// `sim`.
+    Sim,
+    /// `twin`.
+    Twin,
+    /// `bench(<scope>)`.
+    Bench(Symbol),
+    /// `identify(<scope>)`.
+    Identify(Symbol),
+    /// `premise(<word>)`.
+    Premise(Symbol),
+    /// `closed(derived)`, which only the compiler writes.
+    ClosedDerived,
+}
+
+/// One term of an `unmodelled` set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Term {
+    /// `<name>: <kind> on <observable> = <band> source(..) retire: <level> [corrects ..]`.
+    Declared {
+        /// The term name, unique in its set.
+        name: Symbol,
+        /// What it widens.
+        kind: TermKind,
+        /// The observable, a name the plant's pins resolve; not resolved by this toolchain.
+        observable: Symbol,
+        /// The band.
+        band: Band,
+        /// The source.
+        source: TermSource,
+        /// The retire level.
+        retire: Retire,
+        /// The tail after `corrects`, as written.
+        corrects: Option<String>,
+        /// The term.
+        span: Span,
+    },
+    /// `<name> = <path>`: a term owned elsewhere, cited and not re-banded.
+    Cited {
+        /// The term name.
+        name: Symbol,
+        /// The path cited, `board.i_a.terms.offset`.
+        path: Vec<Symbol>,
+        /// The term.
+        span: Span,
+    },
+}
+
+impl Term {
+    /// The name.
+    #[must_use]
+    pub fn name(&self) -> &Symbol {
+        match self {
+            Term::Declared { name, .. } | Term::Cited { name, .. } => name,
+        }
+    }
+}
+
+/// An `unmodelled <set> { .. }`, top level or owned by a task (CANON K34). Read and carried: its
+/// terms are not resolved against a plant and nothing lowers them yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnmodelledSet {
+    /// The set name.
+    pub name: Symbol,
+    /// The task that owns it; `None` for a file-level set.
+    pub owner: Option<Symbol>,
+    /// The terms, in source order.
+    pub terms: Vec<Term>,
+    /// The item.
+    pub span: Span,
+}
+
+/// `require <name>: <pred> [over ..] [at ..] observe [..] [evidence <e>] [proves <ref>];`,
+/// carried as written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Require {
+    /// The name.
+    pub name: Symbol,
+    /// The predicate, as written.
+    pub pred: String,
+    /// `over <window>`, as written.
+    pub over: Option<String>,
+    /// `at <point>`, as written.
+    pub at: Option<String>,
+    /// The `observe [..]` names; empty when the clause is absent.
+    pub observe: Vec<Symbol>,
+    /// `evidence <e>`.
+    pub evidence: Option<Symbol>,
+    /// `proved_by <ref>`, as written.
+    pub proved_by: Option<String>,
+    /// `proves <ref>`, as written.
+    pub proves: Option<String>,
+    /// The item.
+    pub span: Span,
+}
+
+/// `progress <name>: on <observable> within <d> [when <expr>];`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Progress {
+    /// The name.
+    pub name: Symbol,
+    /// The observable.
+    pub observable: Symbol,
+    /// `within` in seconds.
+    pub within_s: Exact,
+    /// The `when` condition, as written.
+    pub when: Option<String>,
+    /// The item.
+    pub span: Span,
+}
+
+/// `variant <name> within(<eps>);`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Variant {
+    /// The name.
+    pub name: Symbol,
+    /// The set named; `None` for `derived`.
+    pub eps: Option<Symbol>,
     /// The item.
     pub span: Span,
 }
@@ -1468,6 +1640,14 @@ pub struct Items {
     pub shared: Vec<SharedItem>,
     /// `fn` items.
     pub fns: Vec<FnItem>,
+    /// `unmodelled` sets, file-level and task-owned, in source order (read, not lowered).
+    pub unmodelled: Vec<UnmodelledSet>,
+    /// `require` claims (read, not lowered).
+    pub requires: Vec<Require>,
+    /// `progress` claims (read, not lowered).
+    pub progress: Vec<Progress>,
+    /// `variant` lines (read, not lowered).
+    pub variants: Vec<Variant>,
 }
 
 /// A checked program.

@@ -220,7 +220,7 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
     let w = db.peripheral(&s("iwdg")).expect("iwdg");
     assert_eq!(
         (w.block.as_str(), w.base, w.extent.1),
-        ("IWDG_V1", 0x4000_3000, 0x4000_3010)
+        ("IWDG_V1", 0x4000_3000, 0x4000_3014)
     );
     assert_eq!(
         (w.start, w.kernel.clone()),

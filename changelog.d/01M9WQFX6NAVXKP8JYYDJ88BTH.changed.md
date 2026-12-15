@@ -1,0 +1,1 @@
+quartzite: read and carry task-body and top-level `unmodelled`, `require`, `progress`, `variant` and the `supervise ... window p%` clause (R26324, R26327, R26328, Q07009 window); the ESC now stops at `v.hi` of `regen` (W8, IC-QZ bump).

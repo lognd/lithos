@@ -657,9 +657,22 @@ fn intern(name: String) -> &'static str {
 fn unchecked_of(
     graph: &quartzite_mid::Graph,
     board: &quartzite_front::Board,
+    items: &quartzite_front::Items,
     tests: bool,
 ) -> Vec<&'static str> {
     let mut u = graph.unchecked().to_vec();
+    // The claim items are read and carried, not proved (D7): each kind written is named.
+    let claims = [
+        ("unmodelled", !items.unmodelled.is_empty()),
+        ("require", !items.requires.is_empty()),
+        ("progress", !items.progress.is_empty()),
+        ("variant", !items.variants.is_empty()),
+    ];
+    for (name, written) in claims {
+        if written && !u.contains(&name) {
+            u.push(name);
+        }
+    }
     // The H rows the board carry says were not run, beside `plant` and `require` (D8).
     u.extend(board.unchecked_rows().into_iter().map(intern));
     if tests && !u.contains(&TEST_ITEMS) {
@@ -691,7 +704,7 @@ pub(crate) fn check_reporting(
     let graphed = Graphed {
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, &board, tests),
+        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
     };
     Ok((graphed, expired_waivers(&checked, today)))
 }
@@ -791,7 +804,7 @@ pub(crate) fn build_reporting(
         linked,
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, &board, tests),
+        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
     };
     Ok((built, reports))
 }

@@ -1,0 +1,11 @@
+schema = 1
+code = "R26328"
+slug = "widening_zero"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:18"
+message_contains = ["no width"]
+witness = {}
+[accept]
+allow = []

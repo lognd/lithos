@@ -13,6 +13,7 @@
 
 mod adc;
 mod body;
+mod claims;
 mod count;
 mod decl;
 mod duty;
@@ -422,6 +423,11 @@ pub(crate) struct Reading<'a> {
     layouts: Vec<crate::types::LayoutItem>,
     shared: Vec<crate::types::SharedItem>,
     fns: Vec<crate::types::FnItem>,
+    /// The `unmodelled` sets, file-level and task-owned, and the claims (read, carried).
+    unmodelled: Vec<crate::types::UnmodelledSet>,
+    requires: Vec<crate::types::Require>,
+    progress: Vec<crate::types::Progress>,
+    variants: Vec<crate::types::Variant>,
     /// Tasks whose body has a user finding: a `run` or `leaf` naming one is not reported again.
     failed_tasks: Vec<String>,
     /// Each with the path and text of its file.
@@ -450,6 +456,10 @@ impl<'a> Reading<'a> {
             layouts: Vec::new(),
             shared: Vec::new(),
             fns: Vec::new(),
+            unmodelled: Vec::new(),
+            requires: Vec::new(),
+            progress: Vec::new(),
+            variants: Vec::new(),
             failed_tasks: Vec::new(),
             runs: Vec::new(),
             root: None,
@@ -488,7 +498,8 @@ impl<'a> Reading<'a> {
                     describe(&Tt::Block(n), rd.src),
                     n.span,
                     "a block outside an item; this toolchain reads `use`, `policy`, `runtime`, \
-                     `let`, `task`, `run` and `supervise` items",
+                     `let`, `task`, `run`, `supervise`, `unmodelled`, `require`, `progress` and \
+                     `variant` items",
                 )),
             };
             let r = match u {
@@ -517,7 +528,16 @@ impl<'a> Reading<'a> {
 
     /// One name of the program's scope; a second declaration is refused.
     fn declare(&mut self, rd: &Rd<'_>, head: &str, ts: &[Tt<'_>]) -> R<()> {
-        const DECLARING: [&str; 7] = ["let", "task", "const", "layout", "shared", "plant", "fn"];
+        const DECLARING: [&str; 8] = [
+            "let",
+            "task",
+            "const",
+            "layout",
+            "shared",
+            "plant",
+            "fn",
+            "unmodelled",
+        ];
         if !DECLARING.contains(&head) {
             return Ok(());
         }
@@ -636,9 +656,45 @@ impl<'a> Reading<'a> {
                 self.lets.push(l);
                 Ok(())
             }
+            "unmodelled" => {
+                let s = claims::read_set(rd, &ts, n.span, None)?;
+                self.unmodelled.push(s);
+                Ok(())
+            }
+            "require" => {
+                let r = claims::read_require(rd, &ts, n.span)?;
+                self.requires.push(r);
+                Ok(())
+            }
+            "progress" => {
+                let p = claims::read_progress(rd, &ts, n.span)?;
+                self.progress.push(p);
+                Ok(())
+            }
+            "variant" => {
+                let v = claims::read_variant(rd, &ts, n.span)?;
+                self.variants.push(v);
+                Ok(())
+            }
             "task" => match task::read_task(rd, &ts, n.span) {
-                Ok(t) => {
+                Ok((t, sets)) => {
+                    for s in &sets {
+                        if self.unmodelled.iter().any(|o| o.name == s.name)
+                            || self.names.iter().any(|o| o == s.name.as_str())
+                        {
+                            return Err(Unsup::new(
+                                s.name.as_str(),
+                                n.span,
+                                format!(
+                                    "`{}` declared twice: the files of a program share one scope",
+                                    s.name
+                                ),
+                            )
+                            .into());
+                        }
+                    }
                     self.tasks.push(t);
+                    self.unmodelled.extend(sets);
                     Ok(())
                 }
                 Err(Stop::User) => {
@@ -779,6 +835,7 @@ impl<'a> Reading<'a> {
         if !self.policy_failed {
             policy::decisions(rd, &policy);
         }
+        claims::check_variants(rd, &self.unmodelled, &self.variants);
         if !rd.diags.is_empty() {
             return Err(FrontFailure::User(std::mem::take(&mut rd.diags)));
         }
@@ -799,12 +856,17 @@ impl<'a> Reading<'a> {
             layouts: self.layouts,
             shared: self.shared,
             fns: self.fns,
+            unmodelled: self.unmodelled,
+            requires: self.requires,
+            progress: self.progress,
+            variants: self.variants,
         })
     }
 }
 
 /// The items a program of this toolchain holds, for a message.
-const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run` and `supervise`";
+const ITEMS: &str = "the items `use`, `policy`, `runtime`, `let`, `task`, `run`, `supervise`, \
+                     `unmodelled`, `require`, `progress` and `variant`";
 
 /// The trees after the first top-level `=`.
 fn after_eq<'t, 'n>(ts: &'t [Tt<'n>], src: &str) -> Option<(usize, &'t [Tt<'n>])> {

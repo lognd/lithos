@@ -88,6 +88,11 @@ pub(super) struct Cx<'a> {
     visible: Vec<u32>,
     /// The handle values bound by `let`, in scope (see `rich`).
     pub(super) binds: Vec<(Symbol, RichTy)>,
+    /// The `unmodelled` sets written at the top of the body (quartzite 35): read and carried,
+    /// they are no statement.
+    pub(super) sets: Vec<crate::types::UnmodelledSet>,
+    /// How many blocks deep the reader is; a set belongs to the body, not to an `if` arm.
+    depth: u32,
 }
 
 impl<'a> Cx<'a> {
@@ -99,6 +104,8 @@ impl<'a> Cx<'a> {
             locals: Vec::new(),
             visible: Vec::new(),
             binds: Vec::new(),
+            sets: Vec::new(),
+            depth: 0,
         }
     }
 
@@ -264,7 +271,9 @@ pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span
 /// The statements of a block, one scope.
 fn block(cx: &mut Cx<'_>, rd: &mut Rd<'_>, b: &Node) -> R<Vec<Stmt>> {
     let (mark, binds) = (cx.visible.len(), cx.binds.len());
+    cx.depth += 1;
     let out = stmts(cx, rd, b, b.entries());
+    cx.depth -= 1;
     cx.visible.truncate(mark);
     cx.binds.truncate(binds);
     out
@@ -293,6 +302,14 @@ pub(super) fn stmts<'n>(
             )
             .into());
         }
+        if ets.first().and_then(|t| word(t, rd.src)) == Some("unmodelled") {
+            match task_set(cx, rd, &ets, e.span) {
+                Ok(()) => {}
+                Err(Stop::User) => user = true,
+                Err(d) => return Err(d),
+            }
+            continue;
+        }
         match stmt(cx, rd, &ets, e.span) {
             Ok(s) => out.push(s),
             Err(Stop::User) => user = true,
@@ -300,6 +317,22 @@ pub(super) fn stmts<'n>(
         }
     }
     if user { Err(Stop::User) } else { Ok(out) }
+}
+
+/// An `unmodelled <set> { .. }` of the task body: read and kept in `cx`, not a statement.
+fn task_set(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<()> {
+    if cx.depth > 0 {
+        return Err(rd.user_note(
+            "R10201",
+            ets[0].span(),
+            "an `unmodelled` set belongs to the task body, not to an `if` arm: write it before \
+             the statements"
+                .to_owned(),
+        ));
+    }
+    let set = super::claims::read_set(rd, ets, span, None)?;
+    cx.sets.push(set);
+    Ok(())
 }
 
 /// One statement.

@@ -69,6 +69,18 @@ pub(super) fn absent(
     fix: &str,
 ) -> Stop {
     let part = rd.facts.part().to_string();
+    absent_in(rd, s, (name, layer, &part), thing, fix)
+}
+
+/// `Q07009` with the owner named: `(name, layer, owner)`.
+fn absent_in(
+    rd: &mut Rd<'_>,
+    s: Span,
+    (name, layer, part): (&str, &str, &str),
+    thing: &str,
+    fix: &str,
+) -> Stop {
+    let part = part.to_owned();
     rd.user(
         "Q07009",
         s,
@@ -104,6 +116,24 @@ pub(super) fn need(rd: &mut Rd<'_>, s: Span, peripheral: &Symbol, sequence: &str
         "part",
         &format!("sequence `{sequence}`"),
         "state the sequence in the block's fact file",
+    ))
+}
+
+/// `Q07009 hardware_absent: window: <block> has no window register` for a `window p%` on a
+/// watchdog whose block states no `window` sequence (quartzite 21.4, feature words).
+pub(super) fn need_window(rd: &mut Rd<'_>, s: Span, watchdog: &Symbol) -> R<()> {
+    let Some(block) = rd.facts.peripheral(watchdog).map(|p| p.block.clone()) else {
+        return Ok(()); // an unresolved watchdog has its own finding
+    };
+    if rd.facts.sequence(&block, &Symbol::new("window")).is_some() {
+        return Ok(());
+    }
+    Err(absent_in(
+        rd,
+        s,
+        ("window", "block", block.as_str()),
+        "a window register",
+        "remove `window`, or name a window watchdog as the root",
     ))
 }
 

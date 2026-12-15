@@ -159,14 +159,15 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // `r.get() orelse return`, the call of `clarke_park`), and the two `std.control.pid` calls of
     // ~1RD27YV (`&st_d`, `pwm.sat`, `rf.id - i.d`), the committed duty write of ~PBN2A1S
     // (`pwm.duty(..) commit at tim1.update;`, `brake.duty(100%) commit at ..`), and stops at the
-    // `unmodelled` declaration inside `regen`, which no statement form of this toolchain reads.
-    // The line is 1-based: one more than its 0-based position.
+    // `unmodelled regen_eps { .. }` of `regen` (read and carried, ~DJ88BTH, with `window 50%` of
+    // `supervise`), and stops at `v.hi`, the bound of a measurement, which no expression form of
+    // this toolchain reads. The line is 1-based: one more than its 0-based position.
     let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.trim_start().starts_with("unmodelled regen_eps"))
-        .expect("the unmodelled line");
+        .position(|l| l.trim_start().starts_with("if v.hi >"))
+        .expect("the `if v.hi` line");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("`unmodelled` is not built"), "{all}");
+    assert!(all.contains("the value `v.hi`"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

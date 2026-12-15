@@ -8,7 +8,7 @@ use regolith_syntax::{Delim, Span};
 use super::body;
 use super::policy::word_of;
 use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unsupported_at, value, word};
-use crate::types::{Let, Param, ParamTy, Policy, Root, Run, RunArg, Task};
+use crate::types::{Let, Param, ParamTy, Policy, Root, Run, RunArg, Task, UnmodelledSet};
 
 /// The task form of this toolchain, for a message.
 const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
@@ -19,8 +19,7 @@ const PARAM: &str = "a parameter `<name>: <type>`, a type being `Output`, `Pwm`,
 const RUN: &str =
     "`run <task>(board.<net> | <let> | &<let>, ..) every <d> [deadline <d>] budget <d>;`";
 /// The supervise form, for a message.
-const ROOT: &str =
-    "`supervise root: Watchdog(board.<w>) every <d> [startup <d>] { leaf <task>; .. }`";
+const ROOT: &str = "`supervise root: Watchdog(board.<w>) every <d> [startup <d>] [window <p>%] { leaf <task>; .. }`";
 
 /// A `run` line before its task is resolved.
 pub(super) struct RawRun {
@@ -45,12 +44,17 @@ pub(super) struct RawRoot {
     watchdog: Symbol,
     every_s: Exact,
     startup_s: Option<Exact>,
+    window: Option<Exact>,
     leaves: Vec<(Symbol, Span)>,
     span: Span,
 }
 
 /// `task <name>(<p>: Output, ..) { state ..; <stmt>; .. }`.
-pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
+pub(super) fn read_task(
+    rd: &mut Rd<'_>,
+    ts: &[Tt<'_>],
+    span: Span,
+) -> R<(Task, Vec<UnmodelledSet>)> {
     let [_, name, Tt::Group(Delim::Paren, ps, _), Tt::Block(block)] = ts else {
         return Err(unsupported_at(ts.get(2..).unwrap_or_default(), rd.src, TASK).into());
     };
@@ -104,7 +108,11 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
         return Err(Stop::User);
     }
     let (states, aggregates, locals) = (cx.states, cx.aggregates, cx.locals);
-    Ok(Task {
+    let mut sets = cx.sets;
+    for s in &mut sets {
+        s.owner = Some(Symbol::new(name));
+    }
+    let task = Task {
         name: Symbol::new(name),
         params,
         states,
@@ -112,7 +120,8 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
         locals,
         body,
         span: rd.span(span),
-    })
+    };
+    Ok((task, sets))
 }
 
 /// A parameter type: `Output`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>` or
@@ -332,13 +341,33 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
     let watchdog = rd.peripheral(&w);
     let mut every = None;
     let mut startup = None;
+    let mut window = None;
     let mut user = false;
-    for (k, t) in clauses(rd, rest, &["every", "startup"])? {
+    for (k, t) in clauses(rd, rest, &["every", "startup", "window"])? {
+        if k == "window" {
+            // `window p%`: a ratio, not a duration (quartzite 21.4)
+            let v = value(std::slice::from_ref(t), rd.src)?;
+            match rd.qty(&v, Kind::Ratio) {
+                Ok(q) => window = Some(q),
+                Err(Stop::User) => user = true,
+                Err(d) => return Err(d),
+            }
+            continue;
+        }
         match clause_qty(rd, t) {
             Ok(q) if k == "every" => every = Some(q),
             Ok(q) => startup = Some(q),
             Err(Stop::User) => user = true,
             Err(d) => return Err(d),
+        }
+    }
+    if window.is_some()
+        && let Ok(w) = &watchdog
+        && let Some(at) = rest.iter().find(|t| word(t, rd.src) == Some("window"))
+    {
+        // the feature word names a register the block must state (16.1b)
+        if let Err(Stop::User) = super::pwm::need_window(rd, at.span(), w) {
+            user = true;
         }
     }
     let mut leaves = Vec::new();
@@ -374,6 +403,7 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
         watchdog,
         every_s,
         startup_s: startup,
+        window,
         leaves,
         span,
     })
@@ -480,6 +510,7 @@ pub(super) fn resolve_root(
         watchdog: r.watchdog,
         every_s: r.every_s,
         startup_s,
+        window: r.window,
         leaves,
         span: rd.span(r.span),
     })

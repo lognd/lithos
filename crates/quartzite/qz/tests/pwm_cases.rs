@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 18] = [
+const CASES: [&str; 21] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -27,6 +27,9 @@ const CASES: [&str; 18] = [
     "Q07009_hardware_absent__timer_without_encoder",
     "Q07009_hardware_absent__counter_too_narrow",
     "Q03301_route_none__duty_commit_other_timer",
+    "R26324_eps_unaccounted__variant_within_nothing",
+    "R26327_widening_unretirable__retire_never",
+    "R26328_widening_zero__zero_band",
 ];
 
 fn read(p: &Path) -> String {

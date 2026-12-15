@@ -6,9 +6,11 @@
 #![allow(clippy::type_complexity)]
 
 use quartzite_front::{
-    ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
-    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Rich, Runtime,
-    SeqRef, SequenceFact, Stmt, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+    ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
+    ImageFact, Items, PeripheralFact, PinFact, Progress, RegionFact, RegisterFact, Require,
+    ResetCauseFact, Retire, Rich, Root, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind,
+    TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board, check_program,
+    compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -88,4 +90,58 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
             span,
         };
     let _: fn(Exact) -> Rich = Rich::Ratio;
+}
+
+#[test]
+fn the_claim_items_are_the_frozen_ones() {
+    // IC-QZ bump ~DJ88BTH (quartzite 35, CANON K34): the `unmodelled` sets, `require`, `progress`
+    // and `variant` items are read and carried; the root's `window` percentage is read.
+    let _: fn(Root) -> Option<Exact> = |r| r.window;
+    let _: fn(Items) -> Vec<UnmodelledSet> = |i| i.unmodelled;
+    let _: fn(Items) -> Vec<Require> = |i| i.requires;
+    let _: fn(Items) -> Vec<Progress> = |i| i.progress;
+    let _: fn(Items) -> Vec<Variant> = |i| i.variants;
+    let _: fn(UnmodelledSet) -> (Symbol, Option<Symbol>, Vec<Term>, Span) =
+        |s| (s.name, s.owner, s.terms, s.span);
+    let _: fn(Require) -> (Symbol, String, Option<String>, Option<String>, Vec<Symbol>) =
+        |r| (r.name, r.pred, r.over, r.at, r.observe);
+    let _: fn(Require) -> (Option<Symbol>, Option<String>, Option<String>, Span) =
+        |r| (r.evidence, r.proved_by, r.proves, r.span);
+    let _: fn(Progress) -> (Symbol, Symbol, Exact, Option<String>, Span) =
+        |p| (p.name, p.observable, p.within_s, p.when, p.span);
+    let _: fn(Variant) -> (Symbol, Option<Symbol>, Span) = |v| (v.name, v.eps, v.span);
+    let _: fn(&Term) -> &Symbol = Term::name;
+    let _: fn(Symbol, Vec<Symbol>, Span) -> Term =
+        |name, path, span| Term::Cited { name, path, span };
+    let _: [TermKind; 5] = [
+        TermKind::Delay,
+        TermKind::AddOut,
+        TermKind::Gain,
+        TermKind::Param,
+        TermKind::Dyn,
+    ];
+    let _: [Band; 6] = [
+        Band::Range(String::new(), String::new()),
+        Band::Sym(String::new()),
+        Band::Field(Vec::new()),
+        Band::Expr(String::new()),
+        Band::Derived,
+        Band::Exact,
+    ];
+    let _: [TermSource; 3] = [
+        TermSource::Text(String::new()),
+        TermSource::Proof(String::new()),
+        TermSource::Path(Vec::new()),
+    ];
+    let _: fn(Symbol) -> [Retire; 7] = |s| {
+        [
+            Retire::Proof,
+            Retire::Sim,
+            Retire::Twin,
+            Retire::Bench(s.clone()),
+            Retire::Identify(s.clone()),
+            Retire::Premise(s),
+            Retire::ClosedDerived,
+        ]
+    };
 }
