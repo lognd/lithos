@@ -5,6 +5,8 @@
 //! `BoardNetlist@1`. The electrical rules (ERC) are not run here. This crate opens no file.
 
 mod axis;
+mod bus;
+mod case_space;
 mod chain;
 mod generic;
 mod netlist;

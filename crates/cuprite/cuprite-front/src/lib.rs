@@ -12,9 +12,9 @@ mod cursor;
 mod facet;
 
 pub use board::{
-    Axis, Board, Bond, Boot, Chain, Gang, GenericField, Inst, Member, Mode, ModeEntry, Module,
-    ModuleInst, Net, Part, Port, PortField, Rail, Refdes, Reference, Stage, Strap, Unused,
-    read_board,
+    Axis, Board, Bond, Boot, Bus, BusMember, Chain, Gang, GenericField, Inst, Member, Mode,
+    ModeEntry, Module, ModuleInst, Net, Part, Port, PortField, Rail, Refdes, Reference, Stage,
+    Strap, Unused, read_board,
 };
 pub use cursor::{Failure, Pos, Source};
-pub use facet::{Facet, read_facets};
+pub use facet::{Facet, Interface, read_facets};

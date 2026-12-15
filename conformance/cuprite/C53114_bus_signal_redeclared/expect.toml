@@ -1,10 +1,12 @@
+# case: conformance/cuprite/C53114_bus_signal_redeclared/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C53114"
 slug = "bus_signal_redeclared"
-stage = 5
 emitter = "cuprite"
-tier = "v0.5"
-section = "cuprite/7_21_v0_cut_and_tiers.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:29"
+message_contains = ["i2c_main.sda", "except"]
+witness = { bus = "i2c_main", signal = "sda" }
+[accept]
+allow = []

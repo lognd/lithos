@@ -273,6 +273,29 @@ impl<'a> Cursor<'a> {
         out
     }
 
+    /// The name of the row read from mark `from` to here: the word before a `:` that is one or
+    /// two tokens in (`budget:`, `part_temp u1:`), else the tokens before the first `over`.
+    pub(crate) fn name_before_colon(&self, from: usize) -> String {
+        let text = |i: usize| {
+            self.toks
+                .get(from + i)
+                .filter(|_| from + i < self.at)
+                .map_or("", |t| t.text(self.src.text))
+        };
+        if text(1) == ":" {
+            return text(0).to_owned();
+        }
+        if text(2) == ":" {
+            return format!("{} {}", text(0), text(1));
+        }
+        let words: Vec<&str> = self.toks[from..self.at]
+            .iter()
+            .map(|t| t.text(self.src.text))
+            .take_while(|w| *w != "over")
+            .collect();
+        words.join(" ")
+    }
+
     pub(crate) fn mark(&self) -> usize {
         self.at
     }

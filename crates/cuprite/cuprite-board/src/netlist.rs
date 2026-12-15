@@ -865,7 +865,7 @@ pub fn compile_board(
     source: Source<'_>,
     packages: &[(&str, Source<'_>)],
 ) -> Result<Compiled, Failure> {
-    let board = read_board(source)?;
+    let mut board = read_board(source)?;
     let mut facets: BTreeMap<&str, Vec<Facet>> = BTreeMap::new();
     for (name, file) in packages {
         facets.entry(name).or_default().extend(read_facets(*file)?);
@@ -917,7 +917,9 @@ pub fn compile_board(
     }
     check_refdes(&board, &pins)?;
     crate::axis::check_axes(&board, &pins)?;
+    crate::case_space::check_case_space(&board, &pins)?;
     crate::one_shot::check_one_shots(&board, &pins)?;
+    crate::bus::expand_buses(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
 
     let mut request = Section::new();

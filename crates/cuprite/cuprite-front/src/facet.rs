@@ -30,6 +30,8 @@ pub struct Facet {
     pub pin_roles: BTreeMap<String, String>,
     /// The `pin_roles:` rows that list one pin per channel.
     pub pin_role_lists: BTreeMap<String, Vec<String>>,
+    /// `interfaces:` (v0.5): the named pin groups of one signal proto, by group name.
+    pub interfaces: BTreeMap<String, Interface>,
     /// The keys of `debug:`.
     pub debug: Vec<String>,
     /// The value text of the rows a sense chain reads (`r`, `adc`, `csa`), layout and comments
@@ -37,6 +39,15 @@ pub struct Facet {
     pub rows: BTreeMap<String, String>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
+}
+
+/// One `interfaces` group: `i2c1: { proto: I2c.controller, sda: pb9, scl: pb8 }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Interface {
+    /// `proto:`, the proto path with its face (`I2c.controller`).
+    pub proto: String,
+    /// The signal and the pin that carries it, in written order.
+    pub signals: Vec<(String, String)>,
 }
 
 /// The facet rows whose value text a sense chain reads: a resistor's `r`, the MCU's `adc` and the
@@ -98,6 +109,19 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                     } else {
                         f.pin_roles.insert(role.to_owned(), c.next().to_owned());
                     }
+                    Ok(())
+                })?,
+                "interfaces" => record(c, |c, group| {
+                    let mut i = Interface::default();
+                    record(c, |c, key| {
+                        if key == "proto" {
+                            i.proto = c.path()?.join(".");
+                        } else {
+                            i.signals.push((key.to_owned(), c.word()?.to_owned()));
+                        }
+                        Ok(())
+                    })?;
+                    f.interfaces.insert(group.to_owned(), i);
                     Ok(())
                 })?,
                 "debug" => f.debug = keys(c)?,

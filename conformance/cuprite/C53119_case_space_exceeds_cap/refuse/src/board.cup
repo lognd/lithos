@@ -1,0 +1,12 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  policy { ..std.policy, cases.max: 4 }
+  part j1: generic.switch { package: "SW" } source "case fixture"
+  part j2: generic.switch { package: "SW" } source "case fixture"
+  part j3: generic.switch { package: "SW" } source "case fixture"
+  unused { j1.p1, j1.p2, j2.p1, j2.p2, j3.p1, j3.p2 }: nc;
+  require stack_ok: j1.p1.v <= 5V over switch;
+}

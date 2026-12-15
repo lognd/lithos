@@ -1,10 +1,12 @@
+# case: conformance/cuprite/C53119_case_space_exceeds_cap/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C53119"
 slug = "case_space_exceeds_cap"
-stage = 5
 emitter = "cuprite"
-tier = "v0"
-section = "cuprite/7_18_diagnostics.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:3"
+message_contains = ["stack_ok", "8", "4", "j1.pos", "j2.pos", "j3.pos", "axis"]
+witness = { row = "stack_ok", n = 8, cap = 4 }
+[accept]
+allow = []

@@ -1,5 +1,7 @@
-C53114 bus_signal_redeclared
-net <bus>.<signal> is derived by a bus and declared again. List it in except or delete the net line.
-fix: list the signal in `except [..]` or delete the `net` line
+Status: current
 
-Status: current. Stub: v0.5 construct (`bus` line over a facet `interfaces` section): no fixture facet in `_fixtures/pkgs` has an `interfaces` section, and 11.11 gives no manifest that selects the v0.5 cuprite tier.
+Rule: Net authoring, v0.5 (7.21 row (2), decision N14-C102 U6): a `bus` derives one net `<bus>.<signal>` per proto signal; a member of a hand `net` that the `bus` already places on a derived net is `C53114 bus_signal_redeclared`, spanning that member. The case pins cuprite tier 0.5 (`lithos.toml` in both workspaces).
+
+Refused, `C53114 bus_signal_redeclared`: `net sda_raw: open_drain { m.sda, s.sda }` while `bus i2c_main` places `m.sda` on `i2c_main.sda` (src/board.cup)
+
+Fix: `} except [sda];` on the `bus` line (src/board.cup)

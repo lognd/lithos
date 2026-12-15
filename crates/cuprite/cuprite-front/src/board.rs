@@ -47,8 +47,56 @@ pub struct Board {
     pub one_shot_rows: Vec<String>,
     /// `axis` lines in source order (cuprite 7.4, decision N14-C108).
     pub axes: Vec<Axis>,
+    /// `bus` lines in source order (v0.5, cuprite 7.21).
+    pub buses: Vec<Bus>,
+    /// `cases.max` of a `policy { }` (cuprite 7.4 The cap); `None` is the default.
+    pub cases_max: Option<u64>,
+    /// `require` rows that are not an exported row of its own reader, in source order.
+    pub rows: Vec<Row>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
+}
+
+/// A `require` row: its name and the axes it quantifies with `over` (cuprite 7.4).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Row {
+    /// The row name: `<name>` of `require <name>: ..`, `<kind> <subject>` of an exported row,
+    /// or the claim text of a nameless row.
+    pub name: String,
+    /// The path after each `over`, as written (`cells`, `j1.pos`, `power_mode.run`).
+    pub over: Vec<String>,
+    /// Where the row starts.
+    pub at: Pos,
+}
+
+/// `bus <name>: <Proto> { <role>: <part>.<interface>[(<signal>: <pin>, ..)], .. } [except [<signal>, ..]]`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Bus {
+    /// The bus name.
+    pub name: String,
+    /// The proto as written, without a face (`I2c`).
+    pub proto: String,
+    /// The members in written order.
+    pub members: Vec<BusMember>,
+    /// `except [..]`: the signals declared by hand.
+    pub except: Vec<String>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// One member of a `bus`: the role it plays and the interface group of a part.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct BusMember {
+    /// The role, a face of the proto (`controller`).
+    pub role: String,
+    /// The part, `<name>` or `<name>[<index>]`.
+    pub part: String,
+    /// The group of the part's facet `interfaces`.
+    pub interface: String,
+    /// `(<signal>: <pin>, ..)`: pins that replace the group's; empty for `(..)` or no list.
+    pub pins: Vec<(String, String)>,
+    /// Where the role is.
+    pub at: Pos,
 }
 
 /// `axis <name>: [<point>, ..] [on <connector>] [{ <entry>: [<value>, ..], .. }]`.
@@ -1089,6 +1137,102 @@ fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
     Ok(r)
 }
 
+/// `require <row>`, after the word `require`: the row ends at its `;` or after its `{ }` block;
+/// every `over <axis>` is recorded.
+fn require(c: &mut Cursor<'_>, at: Pos) -> Result<Row, Failure> {
+    let from = c.mark();
+    let mut over = Vec::new();
+    loop {
+        c.skip_until(&[";", "{", "over"]);
+        if !c.eat("over") {
+            break;
+        }
+        over.push(c.path()?.join("."));
+    }
+    if c.peek() == "{" {
+        c.skip_group()?;
+    }
+    Ok(Row {
+        name: c.name_before_colon(from),
+        over,
+        at,
+    })
+}
+
+/// `policy { ..<base>, cases.max: <n> }`, after the word `policy`: the base and `cases.max` are
+/// read; any other key is a construct this reader does not build.
+fn policy(c: &mut Cursor<'_>, cases_max: &mut Option<u64>) -> Result<(), Failure> {
+    c.expect("{")?;
+    c.list("}", |c| {
+        if c.eat("..") {
+            c.path()?;
+            return Ok(());
+        }
+        let at = c.pos();
+        let key = c.path()?.join(".");
+        c.expect(":")?;
+        if key != "cases.max" {
+            return Err(Failure::not_built(format!("policy key `{key}`"), &at));
+        }
+        let n = c.word()?;
+        *cases_max = Some(
+            n.parse()
+                .map_err(|_| Failure::not_built("a `cases.max` that is no integer", &at))?,
+        );
+        Ok(())
+    })
+}
+
+/// `bus <name>: <Proto> { .. } [except [..]]`, after the word `bus`.
+fn bus(c: &mut Cursor<'_>, at: Pos) -> Result<Bus, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect(":")?;
+    let proto = c.path()?.join(".");
+    let mut members = Vec::new();
+    c.expect("{")?;
+    c.list("}", |c| {
+        let at = c.pos();
+        let role = c.word()?.to_owned();
+        c.expect(":")?;
+        let part = part_ref(c)?;
+        c.expect(".")?;
+        let interface = c.word()?.to_owned();
+        let mut pins = Vec::new();
+        if c.eat("(") {
+            if !c.eat("..") {
+                c.list(")", |c| {
+                    let signal = c.word()?.to_owned();
+                    c.expect(":")?;
+                    pins.push((signal, c.word()?.to_owned()));
+                    Ok(())
+                })?;
+            } else {
+                c.expect(")")?;
+            }
+        }
+        members.push(BusMember {
+            role,
+            part,
+            interface,
+            pins,
+            at,
+        });
+        Ok(())
+    })?;
+    let except = if c.eat("except") {
+        c.word_list()?
+    } else {
+        Vec::new()
+    };
+    Ok(Bus {
+        name,
+        proto,
+        members,
+        except,
+        at,
+    })
+}
+
 /// `axis <name>: [..] [on <connector>] [{ .. }]`, after the word `axis`.
 fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
     let name = c.word()?.to_owned();
@@ -1161,6 +1305,11 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             let a = axis(c, at)?;
             b.axes.push(a);
         }
+        "policy" => policy(c, &mut b.cases_max)?,
+        "bus" => {
+            let x = bus(c, at)?;
+            b.buses.push(x);
+        }
         "ref" => b.refs.push(reference(c, at)?),
         "bond" => b.bonds.push(bond(c, at)?),
         "unused" => b.unused.push(unused(c, at)?),
@@ -1181,8 +1330,13 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             b.skipped.push(w.to_owned());
             if w == "require" && c.eat("one_shot") {
                 b.one_shot_rows.push(c.word()?.to_owned());
+                skip_row(c)?;
+            } else if w == "require" {
+                let r = require(c, at)?;
+                b.rows.push(r);
+            } else {
+                skip_row(c)?;
             }
-            skip_row(c)?;
         }
         other => return Err(Failure::not_built(format!("`{other}`"), &at)),
     }
@@ -1259,6 +1413,7 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
                 found = true;
                 board(&mut c, &mut b, &at)?;
             }
+            "policy" => policy(&mut c, &mut b.cases_max)?,
             "module" => {
                 let m = module(&mut c, at)?;
                 b.skipped.push("module".to_owned());
