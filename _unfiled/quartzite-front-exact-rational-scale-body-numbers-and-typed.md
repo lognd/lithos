@@ -4,7 +4,8 @@ title = "quartzite front: exact rational-scale body numbers and typed fn bodies 
 type = "task"
 category = "todo"
 priority = "medium"
+points = 8
 reporter = "logandapp"
 created = "2026-12-15T17:56:37Z"
-updated = "2026-12-15T17:56:37Z"
+updated = "2026-12-15T17:56:40Z"
 +++
