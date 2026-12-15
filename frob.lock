@@ -301,6 +301,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/types.rs::UnmodelledSet"
+symref = "crates/quartzite/quartzite-front/src/types.rs::UnmodelledSet"
+sig = "5e4e2ccd37f7a29ac7ebaaeb1e7084983afc8d8adf13632b0a87fa7ab65ca92b"
+body = "896e71d8988c6f5f5e0df607f68c5c09aec97c6ab12a19ca5f1b584543e7a340"
+doc = "642a7530a0ade5ec70b18900457bc28cf0a8147502c4829c0e4d43bf22e9d875"
+attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
+contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T11:57:17.378186Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-mc/src/layout.rs::thumb_rows"
 symref = "crates/quartzite/quartzite-mc/src/layout.rs::thumb_rows"
 sig = "675a1a4427f10735d0853a2e92c0ae95fd2b12d99da0f6db17ac87b0427cd3f5"
