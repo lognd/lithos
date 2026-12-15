@@ -2,7 +2,8 @@
 id = "01M9XZACTVQNHVZ1FJPANNFMDM"
 title = "quartzite: hold the startup reset cause for a body (ESC-4d)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
