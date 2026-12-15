@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T19:43:30Z"
-updated = "2026-12-15T20:17:53Z"
+updated = "2026-12-15T20:17:54Z"
 scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**", "tools/quartzite_body_vectors.py"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "given a two-word accumulate, when the Thumb backend lowers it with the smull and smlal rows, then the emulator returns the same values as the interpreter"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a unit that needs smull on an architecture without the row, then the backend reports hardware_absent naming the row"
