@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T17:47:21Z"
+digest = "35ac79d5a087e56104c9ab11c952a28eae216937608d779283931477be5b5539"
+exit_code = 0
+head = "f7bec134b7e89593d7177a69dea53da02e99f5e3"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 77de63ca-4da6-47cc-9a6a-f04edba19163 with nextest profile: default
+    Starting 1 test across 150 binaries (921 tests skipped)
+        PASS [   0.017s] quartzite-rt::startup startup_spec_park_is_an_optional_symbol_in_the_frozen_field_list
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.018s] 1 test run: 1 passed, 921 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E 'test(=startup_spec_park_is_an_optional_symbol_in_the_frozen_field_list)'"
+size = 581
+status = "measured"
+test_count = 1
+tests_digest = "b5b4633605e9f293120bb893eb0d33fd75af6a8c87b83a8b9ac34b2dc20c34ac"
+at = "2026-12-15T17:47:21Z"
+actor = "logandapp"
+rev = 1
