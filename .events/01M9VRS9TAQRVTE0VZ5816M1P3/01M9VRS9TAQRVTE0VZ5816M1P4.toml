@@ -1,0 +1,11 @@
+kind = "create"
+title = "W1: multi-file program, pins.unused, const/layout/shared read, value syntax"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "examples/bldc_esc/**"]
+acceptance = ["a Blinky split into two files builds the same image as the one-file source", "policy pins.unused is read; MCU pins listed nc with no policy is Q07104", "const, layout, shared and plant are read and refused as not built only after every other finding", "operators, ranges, +/-, method chains and units V, A, dB parse", "qz check of the shipped two-file bldc_esc stops at board.tim1.take"]
+at = "2026-12-15T02:33:56Z"
+actor = "logandapp"
+rev = 1
