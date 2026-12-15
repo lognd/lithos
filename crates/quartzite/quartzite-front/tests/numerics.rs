@@ -299,15 +299,23 @@ fn div(mode: DivMode, a: Expr, b: Expr, shift: u8) -> Expr {
 }
 
 #[test]
-fn floor_ceil_and_nearest_division_by_a_literal_have_exact_result_bounds() {
+fn floor_division_by_a_literal_has_an_exact_result_bound() {
     // a in -32768..=32767 over 3: floor -10923..=10922, ceil -10922..=10923, nearest
     // (ties away from zero) -10923..=10922
     let (ty, e) = quotient("a /_ 3");
     assert_eq!(ty, num(-10923, 10922, 0));
     assert_eq!(e, div(DivMode::Floor, Expr::State(0), Expr::Const(3), 0));
+}
+
+#[test]
+fn ceil_division_by_a_literal_has_an_exact_result_bound() {
     let (ty, e) = quotient("a /^ 3");
     assert_eq!(ty, num(-10922, 10923, 0));
     assert_eq!(e, div(DivMode::Ceil, Expr::State(0), Expr::Const(3), 0));
+}
+
+#[test]
+fn nearest_division_by_a_literal_has_an_exact_result_bound() {
     let (ty, _) = quotient("a /~ 3");
     assert_eq!(ty, num(-10923, 10922, 0));
 }
@@ -323,6 +331,10 @@ fn a_divisor_interval_without_zero_is_enough() {
     // d + 1 is 1..=256
     let (ty, _) = quotient("a /_ (d + 1)");
     assert_eq!(ty, num(-32768, 32767, 0));
+}
+
+#[test]
+fn a_divisor_interval_without_zero_bounds_a_literal_dividend() {
     let (ty, _) = quotient("200 /_ (d + 1)");
     assert_eq!(ty, num(0, 200, 0));
 }
@@ -334,6 +346,10 @@ fn a_divisor_that_may_be_zero_is_q45301() {
          let q = a /_ d; led.set(on); }",
     ));
     assert_eq!(c, ["Q45301"]);
+}
+
+#[test]
+fn a_zero_literal_divisor_is_q45301() {
     let c = codes(with_task(
         "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
          let q = a % 0; led.set(on); }",
@@ -379,7 +395,7 @@ fn a_dividend_that_does_not_fit_32_bits_after_the_shift_is_not_built() {
 }
 
 #[test]
-fn modulo_is_floor_modulo_with_the_divisor_signs_bound() {
+fn modulo_is_floor_modulo() {
     // a % 5: 0..=4 for every sign of a
     let (ty, e) = quotient("a % 5");
     assert_eq!(ty, num(0, 4, 0));
@@ -387,12 +403,19 @@ fn modulo_is_floor_modulo_with_the_divisor_signs_bound() {
         e,
         Expr::Rem(Box::new(Expr::State(0)), Box::new(Expr::Const(5)))
     );
+}
+
+#[test]
+fn modulo_takes_the_divisor_signs_bound() {
     // a divisor 1..=256 gives 0..=255; a negative divisor gives -4..=0
     let (ty, _) = quotient("a % (d + 1)");
     assert_eq!(ty, num(0, 255, 0));
     let (ty, _) = quotient("a % -5");
     assert_eq!(ty, num(-4, 0, 0));
-    // a dividend already below the divisor is unchanged
+}
+
+#[test]
+fn a_modulo_dividend_already_below_the_divisor_is_unchanged() {
     let (ty, _) = quotient("d % 300");
     assert_eq!(ty, num(0, 255, 0));
 }
@@ -435,6 +458,10 @@ fn sqrt_reads_at_the_finest_scale_the_32_bit_body_holds() {
          let r = sqrt(a); led.set(on); }",
     );
     assert_eq!(items.tasks[0].locals[0].ty, num(0, 65535, 8));
+}
+
+#[test]
+fn sqrt_of_a_byte_reads_at_scale_12() {
     // u8 at scale 0 reads at scale 12: 255 << 24 fits, and the root of 255 is 65407 at 2^-12
     let items = ok(
         "task blink(led: Output) { state a: u8 = 0; state on: bool = false; \

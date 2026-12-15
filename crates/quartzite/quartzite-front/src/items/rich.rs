@@ -11,7 +11,9 @@ use regolith_syntax::Span;
 
 use super::body::Cx;
 use super::{Arg, R, Rd, Unsup, V, Val};
-use crate::types::{ConstItem, DeclTy, FnItem, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty};
+use crate::types::{
+    ConstItem, DeclTy, FnItem, FnParam, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty,
+};
 
 /// The forms, for a message.
 const RICH: &str = "a `<sensor>.read()`, a `<latest>.get()`, `<v> orelse return`, `<v>.wind(<const>)`, \
@@ -68,6 +70,24 @@ pub(super) fn bind(cx: &mut Cx<'_>, rd: &mut Rd<'_>, name: &str, v: &Val, span: 
     })
 }
 
+/// The count of arguments of a std call is the parameters', the trailing reference `r` of `pid`
+/// optional (R25301).
+fn arity(rd: &mut Rd<'_>, path: &str, params: &[FnParam], args: &[Arg], v: &Val) -> R<()> {
+    let optional = usize::from(params.last().is_some_and(|p| p.name.as_str() == "r"));
+    if args.len() > params.len() || args.len() + optional < params.len() {
+        return Err(rd.user_note(
+            "R25301",
+            v.span,
+            format!(
+                "`{path}` takes {} arguments, the call passes {}",
+                params.len() - optional,
+                args.len()
+            ),
+        ));
+    }
+    Ok(())
+}
+
 /// A call of a std function: the name is in the table and the count of arguments is its, with
 /// the trailing reference `r` of `pid` optional.
 fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> R<(Rich, RichTy)> {
@@ -79,18 +99,7 @@ fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> 
             )
             .into());
     };
-    let optional = usize::from(f.params.last().is_some_and(|p| p.name.as_str() == "r"));
-    if args.len() > f.params.len() || args.len() + optional < f.params.len() {
-        return Err(rd.user_note(
-            "R25301",
-            v.span,
-            format!(
-                "`{path}` takes {} arguments, the call passes {}",
-                f.params.len() - optional,
-                args.len()
-            ),
-        ));
-    }
+    arity(rd, path, &f.params, args, v)?;
     let mut out = Vec::new();
     for a in args {
         let (r, ty) = value(cx, rd, &a.val)?;

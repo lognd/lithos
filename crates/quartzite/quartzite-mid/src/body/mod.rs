@@ -411,12 +411,20 @@ impl FnBuilder<'_> {
         (q, r)
     }
 
-    /// `-1` where the signs of a non-zero remainder `r` and the divisor `b` differ, else `0`.
-    fn sign_split(&mut self, r: Value, b: Value, at: &SpanPos) -> Value {
+    /// The sign mask (`-1` or `0`) of `x ^ y`: set where the signs of `x` and `y` differ.
+    fn differ(&mut self, x: Value, y: Value, at: &SpanPos) -> Value {
+        let x = self.bitv(ShiftBitOp::Xor, x, y, at);
+        self.bits(ShiftBitOp::Ashr, x, 31, at)
+    }
+
+    /// The `differ` mask of a non-zero remainder `r` and the divisor `b`, `fill` (a word whose sign
+    /// is the mask) where `r` is zero: `-1` where the signs differ, else `0` for a `0` fill.
+    fn sign_split(&mut self, r: Value, b: Value, fill: i64, at: &SpanPos) -> Value {
         let zero = self.word(0, at);
+        let fill = self.word(fill, at);
         let x = self.bitv(ShiftBitOp::Xor, r, b, at);
         let nz = self.icmp(IcmpPred::Ne, r, zero, at);
-        let x = self.select(nz, x, zero, at);
+        let x = self.select(nz, x, fill, at);
         self.bits(ShiftBitOp::Ashr, x, 31, at)
     }
 
@@ -432,17 +440,12 @@ impl FnBuilder<'_> {
         match mode {
             // truncation is one too high when the exact quotient is negative and inexact
             DivMode::Floor => {
-                let adj = self.sign_split(r, b, at);
+                let adj = self.sign_split(r, b, 0, at);
                 self.arith(ArithOp::Add, q, adj, at)
             }
             // ... and one too low when it is positive and inexact
             DivMode::Ceil => {
-                let zero = self.word(0, at);
-                let minus = self.word(-1, at);
-                let x = self.bitv(ShiftBitOp::Xor, r, b, at);
-                let nz = self.icmp(IcmpPred::Ne, r, zero, at);
-                let x = self.select(nz, x, minus, at);
-                let adj = self.bits(ShiftBitOp::Ashr, x, 31, at);
+                let adj = self.sign_split(r, b, -1, at);
                 let one = self.word(1, at);
                 let q = self.arith(ArithOp::Add, q, one, at);
                 self.arith(ArithOp::Add, q, adj, at)
@@ -454,8 +457,7 @@ impl FnBuilder<'_> {
                 let ab = self.abs(b, at);
                 let twice = self.bits(ShiftBitOp::Shl, ar, 1, at);
                 let away = self.icmp(IcmpPred::Ule, ab, twice, at);
-                let signs = self.bitv(ShiftBitOp::Xor, a, b, at);
-                let signs = self.bits(ShiftBitOp::Ashr, signs, 31, at);
+                let signs = self.differ(a, b, at);
                 let dir = self.bits(ShiftBitOp::Shl, signs, 1, at);
                 let one = self.word(1, at);
                 let dir = self.arith(ArithOp::Add, dir, one, at);
@@ -468,7 +470,7 @@ impl FnBuilder<'_> {
     /// `a % b`, the floor modulo: `srem` plus `b` when the signs differ.
     fn floor_mod(&mut self, a: Value, b: Value, at: &SpanPos) -> Value {
         let (_, r) = self.trunc_div(a, b, at);
-        let split = self.sign_split(r, b, at);
+        let split = self.sign_split(r, b, 0, at);
         let fix = self.bitv(ShiftBitOp::And, split, b, at);
         self.arith(ArithOp::Add, r, fix, at)
     }
