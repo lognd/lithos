@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the esc stack from W3 (adc1 take) through the type layer (c) landed as one ticket, when the whole workspace test suite runs, then every test passes"]
+moved = []
+at = "2026-12-15T09:54:26Z"
+actor = "logandapp"
+rev = 1
