@@ -1,0 +1,134 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T00:17:08Z"
+digest = "511944c5f1a07c307caf659cbd48aa3b54d623197781833e2a6240ce4a78f6f8"
+exit_code = 0
+head = "229b02e57a553e79c2b0491a2461269e55e63adb"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 1dad23da-8aff-4e72-a87c-cf9e6e6a72bc with nextest profile: default
+    Starting 110 tests across 16 binaries
+        PASS [   0.045s] qz tests::a_day_number_is_its_calendar_date
+        PASS [   0.113s] qz::build binary_verifier_mismatch_is_tool_defect
+        PASS [   0.152s] qz::build a_hand_written_lir_build_becomes_a_verified_image
+        PASS [   0.215s] qz::build a_refused_lir_unit_is_a_tool_defect_naming_the_rule
+        PASS [   0.235s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.240s] qz::build double_run_gives_identical_lir_obj_and_image_bytes
+        PASS [   0.357s] cup::cli the_bldc_esc_example_board_forms_its_netlist
+        PASS [   0.466s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.508s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.421s] qz::cli an_unsupported_form_exits_3_naming_the_form_and_its_line
+        PASS [   0.573s] qz::cli a_refused_build_writes_nothing_and_leaves_the_earlier_image
+        PASS [   0.606s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   0.105s] qz::cli_args a_verb_or_flag_the_slice_does_not_build_is_unsupported_naming_it
+        PASS [   0.662s] qz::cli a_build_from_a_member_directory_and_with_workspace_find_the_same_root
+        PASS [   0.061s] qz::cli_args the_slice_command_lines_parse
+        PASS [   0.139s] qz::cli_args an_argument_outside_the_grammar_is_refused_as_h6_decides
+        PASS [   0.204s] qz::cli version_prints_the_form_h10_decides
+        PASS [   0.120s] qz::decisions a_halting_panic_is_refused
+        PASS [   0.546s] qz::cli qz_build_on_the_example_writes_the_image_of_row_49
+        PASS [   0.131s] qz::decisions a_program_without_policy_names_every_open_decision
+        PASS [   0.137s] qz::decisions a_missing_semicolon_points_at_itself
+        PASS [   0.602s] qz::cli qz_check_on_the_example_exits_0_and_writes_no_file
+        PASS [   0.106s] qz::decisions a_value_outside_the_subset_is_refused_at_its_column
+        PASS [   0.161s] qz::decisions a_task_no_leaf_names_is_q37210_and_a_leaf_twice_is_q34303
+        PASS [   0.168s] qz::decisions a_relaxed_std_entry_needs_its_waiver
+        PASS [   0.853s] qz::cli a_second_build_writes_equal_bytes
+        PASS [   0.100s] qz::decisions an_inner_attribute_is_refused_at_its_place_in_plain_words
+        PASS [   0.136s] qz::decisions a_waiver_needs_because_and_expires
+        PASS [   0.163s] qz::decisions blinky_still_builds
+        PASS [   0.113s] qz::decisions no_reset_cause_let_is_q37203
+        PASS [   0.159s] qz::decisions deleted_and_unknown_policy_keys_are_refused
+        PASS [   0.102s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+        PASS [   0.122s] qz::decisions no_supervise_root_is_q37202
+        PASS [   0.044s] qz::examples the_esc_packages_equal_the_conformance_fixtures
+        PASS [   0.165s] qz::decisions no_startup_identity_decision_is_q07216
+        PASS [   0.053s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+        PASS [   0.156s] qz::decisions waivers_over_the_ceiling_are_r26344
+        PASS [   0.059s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.192s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+        PASS [   0.223s] qz::pilot a_missing_architecture_package_is_q07009_with_every_placeholder_filled
+        PASS [   0.277s] qz::exit_classes an_internal_failure_is_a_tool_defect_exit_3
+        PASS [   0.267s] qz::pilot a_supervised_task_with_no_run_line_is_r20201
+        PASS [   0.280s] qz::pilot an_unregistered_attribute_on_a_program_item_is_r10202
+        PASS [   0.261s] qz::pilot one_pin_passed_to_two_run_lines_is_q43001
+        PASS [   0.150s] qz::report a_clean_run_prints_one_summary_with_zero_counts
+        PASS [   0.147s] qz::report a_diagnostic_prints_code_slug_span_and_fix_and_never_a_bare_code
+        PASS [   0.132s] qz::report a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic
+        PASS [   0.145s] qz::report a_written_image_always_prints_the_unchecked_list
+        PASS [   0.133s] qz::report the_exit_is_the_highest_class_raised
+        PASS [   0.510s] qz::pilot a_past_expires_is_reported_as_r25904_and_does_not_fail_check
+        PASS [   0.137s] qz::report the_json_stream_is_one_object_per_diagnostic_then_one_summary
+        PASS [   0.203s] qz::report the_artifacts_are_the_three_files_of_n14_l422
+        PASS [   0.276s] qz::source a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic
+        PASS [   0.797s] qz::pilot an_expires_that_is_no_date_is_q10211
+        PASS [   0.818s] qz::pilot an_unregistered_attribute_on_a_test_is_r10202
+        PASS [   0.310s] qz::source the_baseline_program_builds_to_a_verified_image
+        PASS [   0.184s] qz::source the_baseline_without_a_cache_entry_is_q34401
+        PASS [   0.108s] qz::workspace a_manifest_key_the_slice_does_not_read_is_unsupported_naming_it
+        PASS [   0.168s] qz::source the_region_table_offers_the_stack_region_whole
+        PASS [   0.129s] qz::workspace a_member_without_a_manifest_is_inferred
+        PASS [   0.126s] qz::workspace a_written_member_manifest_wins
+        PASS [   0.226s] qz::workspace a_missing_board_carry_is_refused_as_h1_decides
+        PASS [   0.690s] qz::source blinky_trace_equals_the_accepted_trace
+        PASS [   0.352s] qz::workspace a_member_that_cannot_be_inferred_is_m00125_at_its_entry
+        PASS [   0.190s] qz::workspace an_absent_path_package_is_m00117
+        PASS [   0.908s] qz::source blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending
+        PASS [   0.402s] qz::workspace a_wrong_tier_is_m00113_and_an_absent_one_is_accepted
+        PASS [   0.160s] qz::workspace no_workspace_above_is_refused_as_h9_decides
+        PASS [   0.081s] qz::workspace the_example_packages_and_carry_equal_the_conformance_fixtures
+        PASS [   0.279s] qz::workspace keys_and_tables_that_decide_nothing_for_qz_are_accepted
+        PASS [   0.150s] qz::workspace the_blinky_selection_is_the_input_of_e2e_blinky
+        PASS [   0.382s] qz::workspace an_undeclared_variant_is_m00104
+        PASS [   0.099s] qz::workspace the_root_as_sole_member_is_a_one_directory_project
+        PASS [   0.099s] qz::workspace the_root_is_the_nearest_ancestor_with_a_workspace_table
+        PASS [   0.430s] qz::workspace every_path_is_workspace_relative_with_forward_slashes
+        PASS [   0.323s] qz::wp_r_findings a_source_key_at_or_under_its_ceiling_is_accepted
+        PASS [   0.246s] qz::wp_r_findings c1_an_argument_that_is_not_unicode_is_m00104
+        PASS [   0.304s] qz::wp_r_findings c2_an_inverted_region_is_refused_without_overflow
+        PASS [   1.478s] qz::source blinky_drives_the_led_once_per_500_ticks_and_touches_nothing_outside_its_ledger
+        PASS [   0.447s] qz::wp_r_findings an_unwritten_waivers_key_takes_the_workspace_value
+        PASS [   0.224s] qz::wp_r_findings closeout_an_empty_program_is_a_coded_error
+        PASS [   0.505s] qz::wp_r_findings closeout_a_missing_fpu_entry_is_q34401
+        PASS [   0.200s] qz::wp_r_findings closeout_o3_a_workspace_flag_at_no_directory_says_so
+        PASS [   0.427s] qz::wp_r_findings closeout_a_panic_path_with_no_watchdog_is_refused
+        PASS [   0.299s] qz::wp_r_findings closeout_o2_format_twice_and_the_equals_form
+        PASS [   0.230s] qz::wp_r_findings closeout_o4_a_placement_with_no_region_has_a_span
+        PASS [   0.686s] qz::wp_r_findings closeout_an_unchecked_startup_window_is_named
+        PASS [   0.361s] qz::wp_r_findings e14_a_missing_carry_is_one_diagnostic_with_a_fix
+        PASS [   0.491s] qz::wp_r_findings closeout_r8_an_edition_the_toolchain_does_not_accept_is_m00113
+        PASS [   0.370s] qz::wp_r_findings e13_a_hand_edited_carry_names_a_fix_this_toolchain_has
+        PASS [   2.197s] qz::source blinky_builds_to_a_verified_image
+        PASS [   0.451s] qz::wp_r_findings closeout_w4_a_lone_cr_is_named
+        PASS [   0.425s] qz::wp_r_findings e11_a_board_path_in_a_body_names_the_parameter_to_use
+        PASS [   0.212s] qz::wp_r_findings r2_a_member_outside_the_root_is_refused
+        PASS [   0.308s] qz::wp_r_findings e8_a_retired_spelling_prints_its_new_spelling
+        PASS [   0.484s] qz::wp_r_findings r1_a_program_without_init_is_q34401_and_builds_nothing
+        PASS [   0.507s] qz::wp_r_findings r5_a_lexical_error_in_the_program_source_is_r10101
+        PASS [   0.630s] qz::wp_r_findings r4_a_package_name_outside_the_grammar_is_refused
+        PASS [   0.439s] qz::wp_r_findings r5_manifest_value_errors_are_the_users
+        PASS [   0.400s] qz::wp_r_findings r6_only_the_members_own_tests_directory_is_set_aside
+        PASS [   0.625s] qz::wp_r_findings r5_e15_an_unbuilt_construct_is_a_plain_refusal
+        PASS [   0.203s] qz::wp_r_findings r9_a_refusal_prints_its_plain_words
+        PASS [   0.389s] qz::wp_r_findings r7_a_failed_first_write_writes_no_file
+        PASS [   4.376s] qz::cli text_and_json_report_the_same_diagnostics
+        PASS [   0.572s] qz::wp_r_findings r7_a_failed_write_leaves_every_earlier_artifact_whole
+        PASS [   4.803s] qz::cli each_first_error_is_one_diagnostic_at_the_edited_line
+        PASS [   2.603s] qz::wp_r_findings a_source_key_past_its_ceiling_is_m00128_at_the_entry
+        PASS [   1.923s] qz::wp_r_findings r3_each_missing_image_entry_is_q34401_from_check_and_build
+        PASS [   5.213s] qz::cli the_stated_change_clears_each_first_error
+        PASS [   5.585s] qz::cli no_stdout_byte_holds_an_absolute_path_a_backslash_or_a_date
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.801s] 110 tests run: 110 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -p qz"
+size = 10006
+status = "measured"
+test_count = 110
+tests_digest = "f096ab274da13b11534ae2c6d57e3e5ce50b1d93ab99ad213d241ff687e2ba14"
+at = "2026-12-15T00:17:08Z"
+actor = "logandapp"
+rev = 1

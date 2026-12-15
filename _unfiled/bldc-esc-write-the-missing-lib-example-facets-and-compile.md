@@ -6,12 +6,12 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-15T00:14:13Z"
-updated = "2026-12-15T00:17:07Z"
+updated = "2026-12-15T00:17:08Z"
 scope = [".gitignore", "conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp", "conformance/lithos/DEFECTS.md", "crates/cuprite/cup/tests/cli.rs", "examples/bldc_esc/README.md", "examples/bldc_esc/pkgs/lib.example/facets.cupp"]
 
 [[acceptance]]
 text = "given examples/bldc_esc, when cup check runs, then board_netlist is formed for esc_a or the first unbuilt construct is named"
-bound = false
+bound = true
 +++
 
 Nine lib.example facets esc_a places are unwritten, so cup check cannot read the board. Fixture values, byte-identical in the example and the conformance fixtures; then fix whatever else refuses the board.
