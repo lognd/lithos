@@ -358,15 +358,15 @@ fn const_layout_shared_and_plant_are_read_with_their_value_forms() {
              shared refs: DqRef = DqRef(id: 0A, iq: 0A);",
         ),
         ("shared", "shared on: bool = false;"),
-        (
-            "fn",
-            "fn svm(v: AlphaBeta<V<fixed<i16, 11>>>) -> Duty3 { return Duty3(a: 0, b: 0, c: 0); }",
-        ),
+        ("fn", "fn spin(a: u8) -> u8 { while a > 0 { } return a; }"),
         ("plant", "plant drive = cuprite:esc_a.drive_a#fit=0;"),
     ] {
         let items = blinky_with(&format!("{item}\n")).unwrap_or_else(|e| panic!("{item}: {e:?}"));
         if form == "const" && items.consts.iter().all(|c| c.value.is_some()) {
             continue; // an evaluated `const` is built (~GMDEY6P), not carried
+        }
+        if form == "fn" && items.fns.iter().all(|f| f.typed.is_some()) {
+            continue; // a typed `fn` is built (N14-L449), not carried
         }
         let r = items
             .unbuilt
@@ -582,4 +582,83 @@ fn svm_is_a_std_function_with_its_prelude_signature() {
     let svm = std_fn("std.control.svm").expect("svm");
     assert_eq!(svm.params.len(), 1);
     assert!(svm.ret.is_some());
+}
+
+// ~step 2b (N14-L449): a `const` whose value is a `.to` of an exact expression is evaluated at
+// read time, to its mantissa at the scale of its `fixed<iN, f>` type (f up to 31, the two prelude
+// constants of lithos 14.5.4); a typed `fn` is built (it puts no code in an image until a body
+// calls it); an untyped or not-built `fn` stays a refusal.
+#[test]
+fn a_to_const_is_evaluated_to_its_mantissa_at_31_bits() {
+    use quartzite_front::ConstVal;
+    let items = blinky_with(
+        "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);\n\
+         const half_sqrt3: fixed<i32, 31> = (sqrt(3) / 2).to(fixed<i32, 31>, .round);\n\
+         const small: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>, .floor);\n",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(
+        items.unbuilt.iter().all(|r| r.form != "const"),
+        "{:?}",
+        items.unbuilt
+    );
+    let value = |n: &str| {
+        let c = items.consts.iter().find(|c| c.name.as_str() == n).expect(n);
+        c.value.clone().unwrap_or_else(|| panic!("{n}: no value"))
+    };
+    assert_eq!(
+        value("inv_sqrt3"),
+        ConstVal::Fixed {
+            mant: 1_239_850_262,
+            frac: 31
+        }
+    );
+    assert_eq!(
+        value("half_sqrt3"),
+        ConstVal::Fixed {
+            mant: 1_859_775_393,
+            frac: 31
+        }
+    );
+    assert_eq!(value("small"), ConstVal::Fixed { mant: 22, frac: 4 });
+}
+
+#[test]
+fn a_to_const_that_does_not_round_or_fit_is_a_finding_not_a_silent_deferral() {
+    // an inexact value with no rounding word is R25009 (the same finding as in a fn body)
+    let got = blinky_with("const c: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>);\n");
+    assert_eq!(codes_of(got, "no rounding word"), ["R25009"]);
+    // 4000 at 4 fraction bits is 64000, beyond the 32767 of an i16
+    let got = blinky_with("const c: fixed<i16, 4> = (4000).to(fixed<i16, 4>, .round);\n");
+    assert_eq!(codes_of(got, "out of range"), ["R25001"]);
+}
+
+#[test]
+fn a_typed_fn_is_built_and_an_untyped_or_not_built_fn_stays_a_refusal() {
+    let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }\n";
+    let items = blinky_with(typed).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(
+        items.unbuilt.iter().all(|r| r.form != "fn"),
+        "{:?}",
+        items.unbuilt
+    );
+    let f = items
+        .fns
+        .iter()
+        .find(|f| f.name.as_str() == "twice")
+        .expect("twice");
+    assert!(f.typed.is_some());
+    // a runtime index is typed but not built: the refusal stays, at the fn, with its words
+    let idx = "fn pick(v: [2]V<fixed<i16, 11>>, i: u8) -> V<fixed<i16, 11>> { return v[i]; }\n";
+    let items = blinky_with(idx).unwrap_or_else(|e| panic!("{e:?}"));
+    let r = items
+        .unbuilt
+        .iter()
+        .find(|r| r.form == "fn")
+        .expect("refused");
+    assert!(r.what.contains("constant index"), "{r}");
+    // a body outside the numeric subset stays deferred as before
+    let other = "fn spin(a: u8) -> u8 { while a > 0 { } return a; }\n";
+    let items = blinky_with(other).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(items.unbuilt.iter().any(|r| r.form == "fn"));
 }

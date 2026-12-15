@@ -19,6 +19,18 @@ fn bspan((a, b): (usize, usize)) -> Span {
     )
 }
 
+/// Push the findings of a typed `const` or `fn` body as diagnostics.
+fn report_body_findings(rd: &mut Rd<'_>, ds: &[fnbody::Dg]) {
+    for d in ds {
+        if d.args.is_empty() {
+            rd.user_note(d.code, bspan(d.at), d.note.clone());
+        } else {
+            let args: Vec<(&str, String)> = d.args.iter().map(|(k, v)| (*k, v.clone())).collect();
+            rd.user(d.code, bspan(d.at), &args);
+        }
+    }
+}
+
 /// The first byte of `s` as a `usize`.
 fn at_of(s: Span) -> usize {
     usize::try_from(s.start).unwrap_or(0)
@@ -590,11 +602,29 @@ impl<'a> Reading<'a> {
         let name = ts.get(1).and_then(|t| word(t, rd.src)).map(Symbol::new);
         match head {
             "const" => {
-                let (ty, value) = read_binding(rd, ts, false, &self.layouts)?;
-                let evaluated = value.is_some();
+                let (ty, mut value) = read_binding(rd, ts, false, &self.layouts)?;
                 let src = rd.src;
-                rd.bconsts
-                    .const_item(span.text(src), at_of(span), &fnbody::Opts::default());
+                let found =
+                    rd.bconsts
+                        .const_item(span.text(src), at_of(span), &fnbody::Opts::default());
+                if !found.is_empty() {
+                    report_body_findings(rd, &found);
+                    return Err(Stop::User);
+                }
+                // a `.to` of an exact expression into a `fixed<iN, f>` is its mantissa (N14-L449)
+                if let (
+                    None,
+                    Some(crate::types::DeclTy::Scalar(crate::types::Ty::Num(n))),
+                    Some(name),
+                ) = (&value, &ty, &name)
+                {
+                    value = rd
+                        .bconsts
+                        .const_mant(name.as_str())
+                        .and_then(|m| i64::try_from(m).ok())
+                        .map(|mant| crate::types::ConstVal::Fixed { mant, frac: n.frac });
+                }
+                let evaluated = value.is_some();
                 if let Some(name) = name {
                     self.consts.push(crate::types::ConstItem {
                         name,
@@ -628,18 +658,11 @@ impl<'a> Reading<'a> {
                 let run = rd
                     .bconsts
                     .fn_item(span.text(src), at_of(span), &fnbody::Opts::default());
-                for d in &run.diags {
-                    if d.args.is_empty() {
-                        rd.user_note(d.code, bspan(d.at), d.note.clone());
-                    } else {
-                        let args: Vec<(&str, String)> =
-                            d.args.iter().map(|(k, v)| (*k, v.clone())).collect();
-                        rd.user(d.code, bspan(d.at), &args);
-                    }
-                }
+                report_body_findings(rd, &run.diags);
                 if let Some(s) = &run.summary {
                     f.typed = Some(s.finish(&|r| rd.span(bspan(r))));
                 }
+                let f_typed = f.typed.is_some();
                 self.fns.push(f);
                 if !run.diags.is_empty() {
                     return Err(Stop::User);
@@ -650,6 +673,11 @@ impl<'a> Reading<'a> {
                         span: rd.span(bspan(at)),
                         what: format!("not built: {what}"),
                     });
+                    return Ok(());
+                }
+                // a typed body is built: it puts no code in an image until a body calls it, and a
+                // call is lowered (or refused) at the call (N14-L449)
+                if f_typed {
                     return Ok(());
                 }
             }

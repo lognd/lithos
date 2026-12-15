@@ -187,7 +187,7 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
     let (repr, f) = inner.split_once(',')?;
     let (lo, hi) = int(repr)?;
-    let frac: u8 = f.parse().ok().filter(|f| *f <= 30)?;
+    let frac: u8 = f.parse().ok().filter(|f| *f <= 31)?;
     Some(Ty::Num(Num { lo, hi, frac }))
 }
 

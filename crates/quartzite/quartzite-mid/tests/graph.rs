@@ -663,3 +663,48 @@ fn a_plant_and_a_layout_are_carried_and_reported_not_lowered() {
         "{line}"
     );
 }
+
+// ~step 2b (N14-L449): a `fn` the front typed is carried by the mid and reported as not lowered
+// (it puts no code in an image until a body calls it); a `fn` the front read and cannot build
+// (outside the numeric subset, or typed with a form the mid has no lowering for) is refused at its
+// own line with the front's words; the two `fixed<i32, 31>` constants are built.
+#[test]
+fn a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line() {
+    let base = String::from_utf8(read(BLINKY)).expect("UTF-8");
+    let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }";
+    let consts = "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);";
+    let src = format!("{base}\n{consts}\n{typed}\n");
+    let (checked, board, facts) = front(Some(&src));
+    let g = context_graph(&checked.expect("checks"), &board, &facts)
+        .unwrap_or_else(|e| panic!("refused: {e:?}"));
+    let line = g.ledger_line();
+    assert!(
+        line.lines().any(|l| l == "carried, not lowered: fn"),
+        "{line}"
+    );
+    assert!(!line.contains("const"), "{line}");
+    for (item, words) in [
+        (
+            "fn pick(v: [2]V<fixed<i16, 11>>, i: u8) -> V<fixed<i16, 11>> { return v[i]; }",
+            "constant index",
+        ),
+        (
+            "fn spin(a: u8) -> u8 { while a > 0 { } return a; }",
+            "no image",
+        ),
+    ] {
+        let src = format!("{base}\n{item}\n");
+        let (checked, board, facts) = front(Some(&src));
+        match context_graph(&checked.expect("checks"), &board, &facts) {
+            Err(MidFailure::Defect(MidDefect::UnsupportedAt(r))) => {
+                let line = u32::try_from(line_of(&src, item)).expect("line");
+                assert_eq!((r.form.as_str(), r.span.line), ("fn", line), "{r}");
+                assert!(r.what.contains(words), "{r}");
+            }
+            other => panic!(
+                "{item}: not a located refusal: {:?}",
+                other.map(|g| g.ledger_line())
+            ),
+        }
+    }
+}

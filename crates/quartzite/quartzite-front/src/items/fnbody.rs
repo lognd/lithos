@@ -1530,22 +1530,34 @@ fn auto_split(t: &str) -> (&str, bool) {
 }
 
 impl Ctx {
-    /// Read a `const` item at `base` of its file, and remember a value it types.
-    pub(crate) fn const_item(&mut self, item: &str, base: usize, opts: &Opts<'_>) {
+    /// The mantissa of a typed constant that was read, at the scale of its type.
+    pub(crate) fn const_mant(&self, name: &str) -> Option<i128> {
+        self.consts
+            .iter()
+            .find(|(n, _)| n == name)
+            .and_then(|(_, v)| match v {
+                Val::N(n) if n.konst => Some(n.lo),
+                _ => None,
+            })
+    }
+
+    /// Read a `const` item at `base` of its file, and remember a value it types; the findings of
+    /// its value, when it is in the numeric subset and wrong.
+    pub(crate) fn const_item(&mut self, item: &str, base: usize, opts: &Opts<'_>) -> Vec<Dg> {
         let Some((head, rest)) = item.split_once(':') else {
-            return;
+            return Vec::new();
         };
         let name = head.trim().trim_start_matches("const").trim().to_owned();
         let Some((ty_text, e)) = rest.split_once('=') else {
-            return;
+            return Vec::new();
         };
         let Some(Tp::Leaf(l)) = tp(ty_text) else {
-            return;
+            return Vec::new();
         };
         let e_off = item.len() - e.len();
         let e = e.split(';').next().unwrap_or(e);
         let Some(toks) = lex(e, base + e_off) else {
-            return;
+            return Vec::new();
         };
         let mut p = P {
             toks,
@@ -1553,9 +1565,11 @@ impl Ctx {
             src: e,
             base: base + e_off,
         };
-        let Some(x) = p.expr() else { return };
+        let Some(x) = p.expr() else {
+            return Vec::new();
+        };
         if p.pos != p.toks.len() {
-            return;
+            return Vec::new();
         }
         let mut ty = Ty {
             src: e,
@@ -1569,25 +1583,28 @@ impl Ctx {
             wide: Vec::new(),
             sats: Vec::new(),
         };
-        let Ok(Val::N(mut n)) = ty.eval(&x) else {
-            return;
+        let value = ty.eval(&x);
+        let diags = std::mem::take(&mut ty.diags);
+        let Ok(Val::N(mut n)) = value else {
+            return diags;
         };
         if !n.konst || n.dim != l.dim {
-            return;
+            return diags;
         }
         if n.s != l.s {
             let Some(v) = n.value().and_then(|v| v.div(l.s)).filter(|m| m.is_int()) else {
-                return;
+                return diags;
             };
             n.lo = v.n;
             n.hi = v.n;
             n.s = l.s;
         }
         if n.lo < l.lo || n.hi > l.hi {
-            return;
+            return diags;
         }
         n.lit = false;
         self.consts.push((name, Val::N(n)));
+        diags
     }
 
     /// Type one `fn` item at `base` of its file.

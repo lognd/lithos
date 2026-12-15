@@ -1090,6 +1090,14 @@ pub enum ConstVal {
     List(Vec<ConstVal>),
     /// `true` or `false`.
     Bool(bool),
+    /// A number of a `fixed<iN, f>` type, exact (IC-QZ bump, N14-L449, additive): `mant` is the
+    /// value times `2^frac`, as `(1 / sqrt(3)).to(fixed<i32, 31>, .round)` rounds it once.
+    Fixed {
+        /// The mantissa, inside the interval of the declared type.
+        mant: i64,
+        /// The fraction bits of the declared type.
+        frac: u8,
+    },
 }
 
 /// A top-level `shared <name>: <type> = <value>;` (IC bump: additive).
