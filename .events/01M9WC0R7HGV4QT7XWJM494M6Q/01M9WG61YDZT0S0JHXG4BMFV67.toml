@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["design/**"]
+new = ["design/**", "crates/quartzite/**"]
+at = "2026-12-15T09:22:50Z"
+actor = "logandapp"
+rev = 1
