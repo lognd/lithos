@@ -1,0 +1,1 @@
+unmodelled eps { d: delay on v = band(1us..=2us) source("rig note") retire: closed(derived) }
