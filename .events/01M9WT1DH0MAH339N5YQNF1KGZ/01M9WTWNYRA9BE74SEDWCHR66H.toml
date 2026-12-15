@@ -1,0 +1,17 @@
+kind = "evidence"
+captured_at = "2026-12-15T12:27:59Z"
+digest = "fe2a701d165e4c4b47c667379682b36b0bf2ed6188ffcb7016f0eb4d923b506c"
+exit_code = 100
+failed_tests = ["the_esc_firmware_is_bound_to_the_netlist_of_its_board"]
+head = "22c7a1b8de77f76d3d4f8bcd92386729e1d1f1c4"
+passed = false
+provider = "nextest"
+ref = "--workspace"
+size = 36570
+status = "measured"
+test_count = 368
+tests_digest = "f4f7b52544b7dbde0d45d76527fbb5eb9e4d0e555e86a525b93f3bd3049e15d1"
+uri = "dir:.git/frob/artifacts/fe2a701d165e4c4b47c667379682b36b0bf2ed6188ffcb7016f0eb4d923b506c"
+at = "2026-12-15T12:27:59Z"
+actor = "logandapp"
+rev = 1
