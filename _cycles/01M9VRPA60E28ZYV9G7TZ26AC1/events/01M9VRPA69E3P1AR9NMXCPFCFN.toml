@@ -1,0 +1,9 @@
+kind = "create"
+object = "cycle"
+goal = "ESC program tests-first slice: construct table for esc.qz and prelude.qz, the g4 facts it names, red cases, then waves"
+start = "2026-12-15"
+end = "2026-12-16"
+capacity_points = 400
+at = "2026-12-15T02:32:18Z"
+actor = "logandapp"
+rev = 1

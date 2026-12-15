@@ -1,0 +1,10 @@
++++
+id = "01M9VRPA60E28ZYV9G7TZ26AC1"
+start = "2026-12-15"
+end = "2026-12-16"
+goal = "ESC program tests-first slice: construct table for esc.qz and prelude.qz, the g4 facts it names, red cases, then waves"
+capacity_points = 400
+state = "planned"
+created = "2026-12-15T02:32:18Z"
+updated = "2026-12-15T02:32:18Z"
++++
