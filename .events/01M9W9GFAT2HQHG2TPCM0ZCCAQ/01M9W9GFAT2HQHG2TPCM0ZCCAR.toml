@@ -1,0 +1,10 @@
+kind = "create"
+title = "quartzite-native: frame-size fix, slot reuse by liveness"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+at = "2026-12-15T07:26:12Z"
+actor = "logandapp"
+rev = 1
