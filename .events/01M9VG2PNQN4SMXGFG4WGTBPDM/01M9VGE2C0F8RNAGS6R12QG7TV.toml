@@ -1,0 +1,66 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T00:07:58Z"
+digest = "322f62327de9dd8a9ee975349c858a7a6bdfadbbd49ad0c00c069bb4a9ab542f"
+exit_code = 0
+head = "ad023a90da18573ed5b4cc0ddd3f96859b6098dd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ad82274c-0121-465f-bde7-fcdc5cfafbc9 with nextest profile: default
+    Starting 42 tests across 10 binaries
+        PASS [   0.117s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.130s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.150s] cuprite-board::netlist a_name_is_declared_once_indexed_or_not
+        PASS [   0.162s] cuprite-board::netlist a_chopper_derives_its_gate_net_roles
+        PASS [   0.218s] cuprite-board::netlist a_port_member_is_the_connector_position_it_binds
+        PASS [   0.233s] cuprite-board::netlist an_indexed_part_places_each_element
+        PASS [   0.239s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.242s] cuprite-board::netlist a_strap_identity_and_mode_arguments_are_carried
+        PASS [   0.164s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.065s] quartzite-front::board a_carry_for_another_part_is_q07009
+        PASS [   0.071s] quartzite-front::board a_carry_identity_the_facet_does_not_state_is_q07009
+        PASS [   0.166s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.160s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.324s] cuprite-board::netlist an_index_that_names_no_element_is_unresolved
+        PASS [   0.074s] quartzite-front::board a_carry_that_fails_acceptance_is_refused_with_its_kernel_code
+        PASS [   0.070s] quartzite-front::board a_pin_role_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.061s] quartzite-front::board a_strap_identity_is_a_board_identity
+        PASS [   0.377s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   0.067s] quartzite-front::board the_board_fact_base_resolves_its_use_line
+        PASS [   0.096s] quartzite-front::board board_led_binds_to_its_pin_polarity_and_safe_level
+        PASS [   0.101s] quartzite-front::diag an_unsupported_form_carries_its_position
+        PASS [   0.060s] quartzite-front::facts a_reference_no_file_states_is_hardware_absent
+        PASS [   0.060s] quartzite-front::facts a_fact_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.063s] quartzite-front::facts equal_fact_files_compile_to_equal_answers
+        PASS [   0.450s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.061s] quartzite-front::facts the_facet_states_its_part_identity
+        PASS [   0.039s] quartzite-front::facts the_g4_fact_files_answer_the_blinky_queries
+        PASS [   0.034s] quartzite-front::facts the_ic_qz_bump_answers_apply_settle_divide_and_every_g4_sequence
+        PASS [   0.031s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.037s] quartzite-front::freeze the_check_program_signature_is_the_frozen_one
+        PASS [   0.029s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.050s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.063s] quartzite-front::items blinky_reads_to_its_typed_items
+        PASS [   0.104s] quartzite-front::items a_retired_runtime_spelling_is_r10214
+        PASS [   0.080s] quartzite-front::items two_readings_of_blinky_are_equal
+        PASS [   0.114s] quartzite-front::items an_unknown_board_name_is_r20201
+        PASS [   0.378s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   0.141s] quartzite-front::items each_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.490s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.420s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+        PASS [   0.686s] cuprite-board::netlist a_wrong_port_instance_or_identity_is_refused
+        PASS [   0.385s] quartzite-front::diag every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.753s] 42 tests run: 42 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p cup -p quartzite-front"
+size = 4399
+status = "measured"
+test_count = 42
+tests_digest = "a5e1efff136b788c121e4bf03f193a0b85c992e00a109229e23efb6355f6e115"
+at = "2026-12-15T00:07:58Z"
+actor = "logandapp"
+rev = 1
