@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite-front: state declarations with .zero and PidState<V<fixed<i16, 11>>> (esc type layer a)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T08:09:59Z"
+actor = "logandapp"
+rev = 1
