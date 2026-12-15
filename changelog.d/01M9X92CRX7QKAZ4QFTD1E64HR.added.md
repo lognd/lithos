@@ -1,0 +1,1 @@
+The cuprite board compiler reads `axis` lines and a facet `states` section (`C53118 axis_malformed`: a gang of the wrong length, an unknown value, a state ganged twice, or a name that is no state), the generic `switch` class, and `std.one_shot` instances with their `OneShot.out` ports (`C53817 one_shot_row_missing`).

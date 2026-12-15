@@ -23,6 +23,9 @@ pub struct Facet {
     pub af: BTreeMap<String, Vec<String>>,
     /// The keys of `power_states:`.
     pub power_states: Vec<String>,
+    /// `states:`: each state's values (`pos: [open, closed]`); `set_by`, `pin` and `levels` are
+    /// not states.
+    pub states: BTreeMap<String, Vec<String>>,
     /// The `pin_roles:` rows that name one pin.
     pub pin_roles: BTreeMap<String, String>,
     /// The `pin_roles:` rows that list one pin per channel.
@@ -86,22 +89,10 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = keys(c)?,
-                "genders" => {
-                    c.expect("[")?;
-                    c.list("]", |c| {
-                        f.genders.push(c.word()?.to_owned());
-                        Ok(())
-                    })?;
-                }
+                "genders" => f.genders = c.word_list()?,
                 "pin_roles" => record(c, |c, role| {
                     if c.peek() == "[" {
-                        let mut pins = Vec::new();
-                        c.expect("[")?;
-                        c.list("]", |c| {
-                            pins.push(c.word()?.to_owned());
-                            Ok(())
-                        })?;
-                        f.pin_role_lists.insert(role.to_owned(), pins);
+                        f.pin_role_lists.insert(role.to_owned(), c.word_list()?);
                     } else if c.peek() == "{" {
                         c.skip_group()?;
                     } else {
@@ -111,6 +102,14 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 })?,
                 "debug" => f.debug = keys(c)?,
                 "power_states" => f.power_states = keys(c)?,
+                "states" => record(c, |c, state| {
+                    if c.peek() == "[" && state != "levels" {
+                        f.states.insert(state.to_owned(), c.word_list()?);
+                    } else {
+                        c.skip_until(&[",", "}"]);
+                    }
+                    Ok(())
+                })?,
                 "af" => record(c, |c, pin| {
                     let mut list = Vec::new();
                     c.expect("[")?;

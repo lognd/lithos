@@ -1,10 +1,12 @@
+# case: conformance/cuprite/C53118_axis_malformed/
 schema = 1
-kind = "diagnostic"
-status = "stub"
 code = "C53118"
 slug = "axis_malformed"
-stage = 5
 emitter = "cuprite"
-tier = "v0"
-section = "cuprite/7_18_diagnostics.md"
-message_contains = []
+stage = 5
+[[refuse]]
+at = "src/board.cup:10:5"
+message_contains = ["cells", "gang_length", "j1.pos", "3 values for 2 points"]
+witness = { axis = "cells", what = "gang_length" }
+[accept]
+allow = []

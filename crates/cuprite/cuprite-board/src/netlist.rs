@@ -429,13 +429,18 @@ fn bind_ports(
         }
         if p.on.is_empty() {
             // A connector-less edge port: its roles are the proto's own (7.2); no part holds them.
-            if p.proto != "Power.dc.in" || !p.pins.is_empty() {
+            let names: &[&str] = match p.proto.as_str() {
+                "Power.dc.in" => &["vin", "gnd"],
+                "OneShot.out" => &["fire", "rtn"],
+                _ => &[],
+            };
+            if names.is_empty() || !p.pins.is_empty() {
                 let what = format!("a `{}` port without `on`", p.proto);
                 return Err(Failure::not_built(what, &p.at));
             }
-            let roles = ["vin", "gnd"].map(|r| (r.to_owned(), r.to_owned()));
+            let roles = names.iter().map(|r| ((*r).to_owned(), (*r).to_owned()));
             pins.ports
-                .insert(p.name.clone(), (String::new(), roles.into()));
+                .insert(p.name.clone(), (String::new(), roles.collect()));
             continue;
         }
         let connector = match p.on.as_slice() {
@@ -521,6 +526,10 @@ fn argument<'a>(inst: &'a Inst, name: &str) -> &'a [String] {
 
 /// Every part parameter of a std pattern names placed parts.
 fn check_inst(inst: &Inst, pins: &Pins) -> Result<(), Failure> {
+    if inst.pattern == "one_shot" {
+        // Its parameters and rows are read by `one_shot::check_one_shots`.
+        return Ok(());
+    }
     let known = parameters(&inst.pattern);
     if let Some((k, _)) = inst
         .args
@@ -558,6 +567,9 @@ fn roles(board: &Board, pins: &Pins) -> Result<BTreeMap<String, Value>, Failure>
     let mut out = BTreeMap::new();
     for inst in &board.insts {
         check_inst(inst, pins)?;
+        if inst.pattern == "one_shot" {
+            continue;
+        }
         let mut rows = BTreeMap::new();
         if inst.pattern == "chopper" {
             for (role, param) in [("brake_sink", "low"), ("brake_bypass", "high")] {
@@ -904,6 +916,8 @@ pub fn compile_board(
         }
     }
     check_refdes(&board, &pins)?;
+    crate::axis::check_axes(&board, &pins)?;
+    crate::one_shot::check_one_shots(&board, &pins)?;
     let values = values(&board, &mut pins)?;
 
     let mut request = Section::new();
