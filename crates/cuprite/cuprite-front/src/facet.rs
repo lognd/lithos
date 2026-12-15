@@ -21,6 +21,8 @@ pub struct Facet {
     pub af: BTreeMap<String, Vec<String>>,
     /// The keys of `power_states:`.
     pub power_states: Vec<String>,
+    /// The `pin_roles:` rows that name one pin.
+    pub pin_roles: BTreeMap<String, String>,
     /// The keys of `debug:`.
     pub debug: Vec<String>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
@@ -72,6 +74,14 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = keys(c)?,
+                "pin_roles" => record(c, |c, role| {
+                    if matches!(c.peek(), "[" | "{") {
+                        c.skip_group()?;
+                    } else {
+                        f.pin_roles.insert(role.to_owned(), c.next().to_owned());
+                    }
+                    Ok(())
+                })?,
                 "debug" => f.debug = keys(c)?,
                 "power_states" => f.power_states = keys(c)?,
                 "af" => record(c, |c, pin| {

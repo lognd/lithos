@@ -248,6 +248,20 @@ impl<'a> Cursor<'a> {
         parts.join(" ")
     }
 
+    /// The source text from mark `from` to here, each run of layout or comments one space.
+    pub(crate) fn slice(&self, from: usize) -> String {
+        let mut out = String::new();
+        let mut end = None;
+        for t in &self.toks[from..self.at] {
+            if end.is_some_and(|e| e != t.span.start) {
+                out.push(' ');
+            }
+            out.push_str(t.text(self.src.text));
+            end = Some(t.span.end);
+        }
+        out
+    }
+
     pub(crate) fn mark(&self) -> usize {
         self.at
     }

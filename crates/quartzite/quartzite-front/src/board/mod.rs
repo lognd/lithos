@@ -274,9 +274,11 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
             Some(o) => return Err(unsupported(format!("unused mode {o}"))),
         },
     };
-    let has_identity = match v.get("identity").map(|x| word(x, "identity")).transpose()? {
-        None | Some("none") => false,
-        Some(_) => true,
+    // `none`, or a source written as a map (`{ strap: .. }`, decision N14-L441).
+    let has_identity = match v.get("identity") {
+        None => false,
+        Some(x) if x.as_map().is_some() => true,
+        Some(x) => word(x, "identity")? != "none",
     };
     let mut sysclk = Vec::new();
     if let Some(modes) = v.get("power_modes") {

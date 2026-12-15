@@ -147,6 +147,18 @@ fn a_carry_for_another_part_is_q07009() {
 }
 
 #[test]
+fn a_strap_identity_is_a_board_identity() {
+    let mut c = carry();
+    let v = regolith_carry::Value::parse("{ strap: { levels: [low], pins: [u2.pc13] } }")
+        .expect("a value");
+    let mut values = c.values().expect("values").clone();
+    values.insert("identity", v);
+    c.set_section(regolith_carry::SectionName::Values, Some(values));
+    c.seal();
+    assert!(bind(&c).expect("bound").has_identity());
+}
+
+#[test]
 fn the_board_fact_base_resolves_its_use_line() {
     let b = bind(&carry()).expect("bound");
     let src = "use cuprite:sensor_board@b.board_netlist as board;\n";

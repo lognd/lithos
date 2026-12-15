@@ -11,7 +11,13 @@ pub struct Board {
     pub rev: String,
     /// `use a.b.c [as x];`: alias (or the last segment) and the path.
     pub uses: Vec<(String, Vec<String>)>,
-    /// `part` lines in source order.
+    /// `port` lines.
+    pub ports: Vec<Port>,
+    /// `inst` lines of std patterns.
+    pub insts: Vec<Inst>,
+    /// `identity: strap(..)`; `None` is `identity: none(..)` or no line.
+    pub identity: Option<Strap>,
+    /// `part` and `connector` lines in source order.
     pub parts: Vec<Part>,
     /// `net` lines.
     pub nets: Vec<Net>,
@@ -145,8 +151,64 @@ pub struct ModeEntry {
 pub struct Mode {
     /// Name.
     pub name: String,
+    /// The arguments of the mode's own head, as written without a leading dot.
+    pub args: Vec<(String, String)>,
     /// The parts it names.
     pub entries: Vec<ModeEntry>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `port <name>: <proto> on <connector> { .. }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Port {
+    /// Name.
+    pub name: String,
+    /// The proto path as written.
+    pub proto: String,
+    /// The declared connector it binds, or the facet of the connector it places.
+    pub on: Vec<String>,
+    /// `pins { role: position }`.
+    pub pins: Vec<(String, String)>,
+    /// The other body fields.
+    pub fields: Vec<PortField>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `<key>: <value> [source ".."]` of a port body.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PortField {
+    /// Key.
+    pub key: String,
+    /// The value as written, layout collapsed.
+    pub value: String,
+    /// The `source` string, quotes included.
+    pub source: Option<String>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `inst <name> = std.<pattern>(..) [source ".."];`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Inst {
+    /// Instance name.
+    pub name: String,
+    /// `chopper` or `half_bridges`.
+    pub pattern: String,
+    /// The arguments: each is the words it lists (one word unless written `[..]`).
+    pub args: Vec<(String, Vec<String>)>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `identity: strap(<operand>, .., levels: [..]);`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Strap {
+    /// Nets or pins.
+    pub operands: Vec<String>,
+    /// `low` or `high`, one per operand.
+    pub levels: Vec<String>,
     /// Where.
     pub at: Pos,
 }
@@ -352,6 +414,25 @@ fn boot(c: &mut Cursor<'_>, at: Pos) -> Result<Boot, Failure> {
     Ok(b)
 }
 
+/// `( k: v, .. )` with each value one word, an enum value without its dot.
+fn mode_args(c: &mut Cursor<'_>) -> Result<Vec<(String, String)>, Failure> {
+    let mut out = Vec::new();
+    c.expect("(")?;
+    c.list(")", |c| {
+        let key = c.word()?.to_owned();
+        c.expect(":")?;
+        let value_at = c.pos();
+        c.eat(".");
+        let value = c.word()?.to_owned();
+        if !matches!(c.peek(), "," | ")") {
+            return Err(Failure::not_built("this mode argument", &value_at));
+        }
+        out.push((key, value));
+        Ok(())
+    })?;
+    Ok(out)
+}
+
 fn mode_entry(c: &mut Cursor<'_>) -> Result<ModeEntry, Failure> {
     let at = c.pos();
     let part = part_ref(c)?;
@@ -362,18 +443,8 @@ fn mode_entry(c: &mut Cursor<'_>) -> Result<ModeEntry, Failure> {
         args: Vec::new(),
         at,
     };
-    if c.eat("(") {
-        c.list(")", |c| {
-            let key = c.word()?.to_owned();
-            c.expect(":")?;
-            let value_at = c.pos();
-            let value = c.word()?.to_owned();
-            if !matches!(c.peek(), "," | ")") {
-                return Err(Failure::not_built("this mode argument", &value_at));
-            }
-            e.args.push((key, value));
-            Ok(())
-        })?;
+    if c.peek() == "(" {
+        e.args = mode_args(c)?;
     }
     Ok(e)
 }
@@ -382,10 +453,13 @@ fn power_mode(c: &mut Cursor<'_>, out: &mut Vec<Mode>) -> Result<(), Failure> {
     let mut heads = Vec::new();
     while !matches!(c.peek(), "{" | ";" | "}" | "") {
         let at = c.pos();
-        heads.push((c.word()?.to_owned(), at));
-        if c.peek() == "(" {
-            return Err(Failure::not_built("a power mode with arguments", &c.pos()));
-        }
+        let name = c.word()?.to_owned();
+        let args = if c.peek() == "(" {
+            mode_args(c)?
+        } else {
+            Vec::new()
+        };
+        heads.push((name, args, at));
     }
     if heads.is_empty() {
         return Err(c.unexpected());
@@ -397,9 +471,10 @@ fn power_mode(c: &mut Cursor<'_>, out: &mut Vec<Mode>) -> Result<(), Failure> {
             Ok(())
         })?;
     }
-    for (name, at) in heads {
+    for (name, args, at) in heads {
         out.push(Mode {
             name,
+            args,
             entries: entries.clone(),
             at,
         });
@@ -448,6 +523,170 @@ fn part(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
     })
 }
 
+/// `connector <name>: <facet> [{ side: .x }]`: a placed part; the side is layout.
+fn connector(c: &mut Cursor<'_>, at: Pos) -> Result<Part, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect(":")?;
+    let facet = c.path()?.iter().map(|s| (*s).to_owned()).collect();
+    if c.peek() == "{" {
+        c.next();
+        c.list("}", |c| {
+            let key_at = c.pos();
+            let key = c.word()?;
+            if key != "side" {
+                let what = format!("connector field `{key}`");
+                return Err(Failure::not_built(what, &key_at));
+            }
+            c.expect(":")?;
+            c.expect(".")?;
+            c.word()?;
+            Ok(())
+        })?;
+    } else if c.peek() != ";" {
+        return Err(c.unexpected());
+    }
+    Ok(Part {
+        name,
+        count: None,
+        facet,
+        at,
+    })
+}
+
+fn port_field(c: &mut Cursor<'_>, key: String, at: Pos) -> Result<PortField, Failure> {
+    c.expect(":")?;
+    let from = c.mark();
+    c.skip_until(&[",", "source", "}"]);
+    let value = c.slice(from);
+    if value.is_empty() {
+        return Err(c.unexpected());
+    }
+    let source = c.eat("source").then(|| c.next().to_owned());
+    Ok(PortField {
+        key,
+        value,
+        source,
+        at,
+    })
+}
+
+fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect(":")?;
+    let proto = c.path()?.join(".");
+    c.expect("on")?;
+    let on = c.path()?.iter().map(|s| (*s).to_owned()).collect();
+    if c.peek() == "(" {
+        return Err(Failure::not_built("a sized connector on a port", &c.pos()));
+    }
+    let mut p = Port {
+        name,
+        proto,
+        on,
+        at,
+        ..Port::default()
+    };
+    c.expect("{")?;
+    c.list("}", |c| {
+        let key_at = c.pos();
+        match c.word()? {
+            "pins" => {
+                c.expect("{")?;
+                c.list("}", |c| {
+                    let role = c.word()?.to_owned();
+                    c.expect(":")?;
+                    p.pins.push((role, c.word()?.to_owned()));
+                    Ok(())
+                })?;
+            }
+            "supply_event" => {
+                skipped.push("supply_event".to_owned());
+                c.skip_until(&[",", "}"]);
+            }
+            key => p.fields.push(port_field(c, key.to_owned(), key_at)?),
+        }
+        Ok(())
+    })?;
+    Ok(p)
+}
+
+fn inst(c: &mut Cursor<'_>, at: Pos) -> Result<Inst, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect("=")?;
+    let target_at = c.pos();
+    let target = c.path()?;
+    let ["std", pattern @ ("chopper" | "half_bridges")] = target.as_slice() else {
+        let what = format!("an instance of `{}`", target.join("."));
+        return Err(Failure::not_built(what, &target_at));
+    };
+    let pattern = (*pattern).to_owned();
+    let mut args = Vec::new();
+    c.expect("(")?;
+    c.list(")", |c| {
+        let key = c.word()?.to_owned();
+        c.expect(":")?;
+        let mut words = Vec::new();
+        if c.eat("[") {
+            c.list("]", |c| {
+                words.push(part_ref(c)?);
+                Ok(())
+            })?;
+        } else if c.eat(".") {
+            words.push(c.word()?.to_owned());
+        } else {
+            words.push(part_ref(c)?);
+            if c.peek() == "(" {
+                c.skip_group()?;
+            }
+        }
+        args.push((key, words));
+        Ok(())
+    })?;
+    if c.eat("source") {
+        c.next();
+    }
+    Ok(Inst {
+        name,
+        pattern,
+        args,
+        at,
+    })
+}
+
+fn identity(c: &mut Cursor<'_>, at: Pos) -> Result<Option<Strap>, Failure> {
+    c.expect(":")?;
+    if c.eat("none") {
+        c.skip_group()?;
+        return Ok(None);
+    }
+    if !c.eat("strap") {
+        return Err(Failure::not_built("this board identity source", &at));
+    }
+    let mut s = Strap {
+        at,
+        ..Strap::default()
+    };
+    c.expect("(")?;
+    c.list(")", |c| {
+        let first = part_ref(c)?;
+        if first == "levels" && c.eat(":") {
+            c.expect("[")?;
+            return c.list("]", |c| {
+                s.levels.push(one_of(c, &["low", "high"])?.to_owned());
+                Ok(())
+            });
+        }
+        let operand = if c.eat(".") {
+            format!("{first}.{}", c.word()?)
+        } else {
+            first
+        };
+        s.operands.push(operand);
+        Ok(())
+    })?;
+    Ok(Some(s))
+}
+
 /// One board entry. `seen` holds the declarations a board must write.
 fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Result<(), Failure> {
     let at = c.pos();
@@ -472,15 +711,15 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         "ref" => b.refs.push(reference(c, at)?),
         "unused" => b.unused.push(unused(c, at)?),
         "boot" => b.boot.push(boot(c, at)?),
-        "identity" => {
-            c.expect(":")?;
-            if !c.eat("none") {
-                return Err(Failure::not_built("a board identity source", &at));
-            }
-            c.skip_group()?;
+        "identity" => b.identity = identity(c, at)?,
+        "connector" => b.parts.push(connector(c, at)?),
+        "port" => {
+            let p = port(c, at, &mut b.skipped)?;
+            b.ports.push(p);
         }
+        "inst" => b.insts.push(inst(c, at)?),
         "power_mode" => power_mode(c, &mut b.modes)?,
-        w @ ("require" | "carry" | "testpoint" | "mech") => {
+        w @ ("require" | "carry" | "testpoint" | "mech" | "sense_chain" | "plant") => {
             b.skipped.push(w.to_owned());
             skip_row(c)?;
         }
