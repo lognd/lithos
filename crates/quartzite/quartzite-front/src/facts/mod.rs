@@ -89,6 +89,7 @@ pub fn compile_facts(files: &[File<'_>]) -> Result<FactDb, FrontFailure> {
 }
 
 impl FactDb {
+    // frob:accept DUP002 because="FactDb empty lists one default per field; a list of initialisers has nothing to extract; drop when frob ~ZQQAAW6 ships"
     fn empty() -> FactDb {
         FactDb {
             arch: ArchFacts {
@@ -161,6 +162,7 @@ impl FactDb {
     pub fn is_for(&self, identity: &Symbol) -> bool {
         self.parts.contains(identity)
     }
+    // frob:accept DUP002 because="pin_af is a one-line lookup by its own key; extraction would not shorten it; drop when frob ~ZQQAAW6 ships"
     /// The alternate function that puts `function` (`tim1.ch1`) on `pin`.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn pin_af(&self, pin: &Symbol, function: &Symbol) -> Option<u8> {
@@ -169,11 +171,13 @@ impl FactDb {
             .find(|(p, f, _)| p == pin && f == function)
             .map(|(_, _, af)| *af)
     }
+    // frob:accept DUP002 because="dead_time is a one-line lookup by block; a generic helper would not shorten it; drop when frob ~ZQQAAW6 ships"
     /// The dead-time grid of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn dead_time(&self, block: &Symbol) -> Option<&DeadTimeFact> {
         self.dead_times.iter().find(|d| d.block == *block)
     }
+    // frob:accept DUP002 because="generator is a one-line lookup by block and name over its own fact table; drop when frob ~ZQQAAW6 ships"
     /// A generator of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn generator(&self, block: &Symbol, name: &Symbol) -> Option<&GeneratorFact> {

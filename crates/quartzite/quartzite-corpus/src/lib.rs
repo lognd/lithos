@@ -160,6 +160,7 @@ pub struct ForeignDecl {
     pub result: Option<String>,
 }
 
+// frob:accept DUP002 because="BuildToml mirrors one stanza of a case file; its list fields match other records only in shape; drop when frob ~ZQQAAW6 ships"
 /// `build.toml`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BuildToml {
@@ -259,6 +260,7 @@ pub struct CaseToml {
     pub then: Vec<ThenRow>,
 }
 
+// frob:accept DUP002 because="SourceToml lists the sources, carries and facts of a case; the string lists share no behaviour; drop when frob ~ZQQAAW6 ships"
 /// `source.toml` of a from-source `e2e` case (29.5.7; decision N14-Q243): what `qz::build_program`
 /// is given. Every path is relative to the repository root, as written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -273,6 +275,7 @@ pub struct SourceToml {
     pub facts: Vec<String>,
 }
 
+// frob:accept DUP002 because="RegionHex is the text form of one region row; its string fields match unrelated records; drop when frob ~ZQQAAW6 ships"
 /// One `[[region]]` of `regions.toml`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegionHex {

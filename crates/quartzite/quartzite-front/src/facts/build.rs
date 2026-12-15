@@ -141,6 +141,7 @@ fn qty(v: &V, want: &str, ctx: &str) -> R<Exact> {
     unsupported(format!("{ctx}: quantity `{}`", render(v)))
 }
 
+// frob:accept DUP002 because="field_ref shares only its closing unsupported arm with the time and PWM capability readers; drop when frob ~ZQQAAW6 ships"
 fn field_ref(v: &V, ctx: &str) -> R<FieldRef> {
     match v {
         V::Dot(b, reg) => match &**b {

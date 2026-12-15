@@ -103,6 +103,7 @@ pub struct FieldRef {
     pub field: Option<Symbol>,
 }
 
+// frob:accept DUP002 because="SeqRef is a plain reference record; the match spans its fields and the next declaration; drop when frob ~ZQQAAW6 ships"
 /// `<peripheral>.<sequence>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SeqRef {
@@ -137,6 +138,7 @@ pub struct ArchFacts {
     pub idle: Vec<(Symbol, IdleMode)>,
 }
 
+// frob:accept DUP002 because="RegionFact is a fact table row; the match spans its closing fields and the next type; drop when frob ~ZQQAAW6 ships"
 /// A `region` row (24.1a).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegionFact {
@@ -237,6 +239,7 @@ pub struct PeripheralFact {
     pub start: Option<WatchdogStart>,
 }
 
+// frob:accept DUP002 because="the match spans the end of Access and the head of FieldFact, two unrelated declarations; drop when frob ~ZQQAAW6 ships"
 /// A register access word (17.1), slice subset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Access {
@@ -254,6 +257,7 @@ pub enum Access {
     W0c,
 }
 
+// frob:accept DUP002 because="FieldFact is a register layout row; only its field shape matches other records; drop when frob ~ZQQAAW6 ships"
 /// One field of a register layout.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FieldFact {
@@ -424,6 +428,7 @@ pub struct DeadTimeFact {
     pub segments: Vec<DeadSegment>,
 }
 
+// frob:accept DUP002 because="GeneratorFact is a fact table row; the match spans its last field and the next type; drop when frob ~ZQQAAW6 ships"
 /// One entry of a block's `generators` record (16.1b).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GeneratorFact {
@@ -640,6 +645,7 @@ pub enum Timing {
     Measured,
 }
 
+// frob:accept DUP002 because="Runtime records the optional clauses of a runtime block; optional fields share no behaviour; drop when frob ~ZQQAAW6 ships"
 /// The `runtime` record after the spread. An entry the program did not write is `None` or empty;
 /// stage 3 reports `Q34401 runtime_entry_missing` for one it needs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -743,6 +749,7 @@ pub struct PwmChannel {
     pub named: Vec<Symbol>,
 }
 
+// frob:accept DUP002 because="Pwm3 is a declared item record; only its closing fields match other declarations; drop when frob ~ZQQAAW6 ships"
 /// `std.pwm3(..)`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pwm3 {

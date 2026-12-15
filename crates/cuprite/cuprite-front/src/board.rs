@@ -54,6 +54,7 @@ pub struct Part {
     pub at: Pos,
 }
 
+// frob:accept DUP002 because="GenericField is a plain record; it matches unrelated records only in shape; drop with frob ~ZQQAAW6"
 /// `<key>: <value>` of a generic part's body.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GenericField {

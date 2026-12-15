@@ -202,6 +202,7 @@ pub struct ClockIn {
     pub sysclk_hz: Ratio,
 }
 
+// frob:accept DUP002 because="RtInput is the lowering input table; a list of optional and vector fields is not shared logic; drop when frob ~ZQQAAW6 ships"
 /// What the generated units are made from (resolved by `lower`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RtInput {
