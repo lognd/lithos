@@ -2,7 +2,8 @@
 id = "01M9VRW844MVJ0XB3Q3XHY40MB"
 title = "W0: rulings D5..D10 in the spec, with red cases for each slice-3 gap"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
