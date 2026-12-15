@@ -7,12 +7,12 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T19:43:30Z"
-updated = "2026-12-15T20:17:43Z"
+updated = "2026-12-15T20:17:52Z"
 scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**", "tools/quartzite_body_vectors.py"]
 
 [[acceptance]]
 text = "given a typed fn of the prelude, when the front types it, then it exports a typed op list whose exact evaluation equals the point-mode vectors"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a typed fn, when the mid lowers it, then a verified LIR unit holds one function per built fn and the interpreter returns the hand-computed vectors"
