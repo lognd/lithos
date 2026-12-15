@@ -2,7 +2,8 @@
 id = "01M9WF4661ASRW8CT7NG3Q2W2P"
 title = "W6 numerics: division, sqrt/sin/cos, pid and FOC helpers"
 type = "story"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
