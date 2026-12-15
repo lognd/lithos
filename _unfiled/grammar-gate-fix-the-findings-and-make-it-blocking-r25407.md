@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-14T23:40:03Z"
-updated = "2026-12-15T00:38:06Z"
+updated = "2026-12-15T00:38:09Z"
 scope = [".github/workflows/ci.yml", "conformance/lithos/R25415_interval_half_open_quantity/**", "conformance/quartzite/_examples/valid/app_g_113.qz", "docs/spec/**", "tools/grammar/**"]
 
 [[acceptance]]
