@@ -2,12 +2,12 @@
 id = "01M9VRS9TAQRVTE0VZ5816M1P3"
 title = "W1: multi-file program, pins.unused, const/layout/shared read, value syntax"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T02:33:56Z"
-updated = "2026-12-15T02:33:56Z"
+updated = "2026-12-15T02:34:03Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "examples/bldc_esc/**"]
 
 [[acceptance]]
