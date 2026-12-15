@@ -121,3 +121,39 @@ fn an_unknown_argument_and_an_unknown_board_are_refused() {
         assert!(text(&out.stdout).contains("M00104 argument_unresolved"));
     }
 }
+
+fn copy_tree(from: &Path, to: &Path) {
+    fs::create_dir_all(to).expect("create");
+    for entry in fs::read_dir(from).expect("readable") {
+        let entry = entry.expect("an entry");
+        let dest = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_tree(&entry.path(), &dest);
+        } else {
+            fs::copy(entry.path(), dest).expect("copy");
+        }
+    }
+}
+
+/// The `bldc_esc` example's board, on a copy of the example as a user would take it.
+#[test]
+fn the_bldc_esc_example_board_forms_its_netlist() {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../examples/bldc_esc");
+    let root = std::env::temp_dir().join(format!("cup-{}-esc", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    copy_tree(&example, &root);
+    let _ = fs::remove_dir_all(root.join(".lithos"));
+    let out = cup(&root, &["check"]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}{}",
+        text(&out.stdout),
+        text(&out.stderr)
+    );
+    let carry = fs::read(root.join(".lithos/run/board/cuprite/esc_a@r1.board_netlist.lart"))
+        .expect("published");
+    let carry = text(&carry);
+    assert!(carry.contains("lib.example.enc_hdr"), "{carry}");
+    assert!(carry.contains("brake_a.brake_sink: g_brl"), "{carry}");
+}

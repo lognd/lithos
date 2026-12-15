@@ -3,20 +3,22 @@
 A three-phase BLDC motor controller: the design of the first planned vertical slice
 (`docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md`).
 
-**The toolchain cannot check this project today.** It is here to read.
+**The toolchain cannot check this whole project today.** The board's netlist forms; the firmware
+is not checked yet.
 
 ```
-qz check
-R26003 subject_unresolved: ..
-  --> firmware/esc.qz:1:5
-  = note: `use cuprite:esc_a@r1.board_netlist`: no carry at `derived/cuprite/esc_a@r1.board_netlist.lart`, ..
-check: 1 error, 0 report; exit 1
+cup check
+cuprite:esc_a@r1: not checked: erc, mech, plant, require, sense_chain, testpoint
+cuprite:esc_a@r1 -> .lithos/run/board/cuprite/esc_a@r1.board_netlist.lart
+check: 0 error, 0 report; exit 0
 ```
 
-`qz check` and `qz build` read the manifest and stop there, so no source below is checked by
-running them on this project. The board netlist the firmware imports does not exist in the tree:
-`cup check` forms netlists only for boards of facet parts and refuses this one as not built. The
-fix line's `git checkout` has no file to restore.
+`cup check` reads the parts, ports, nets, rails, references, identity straps and power modes into
+`board_netlist`. No rule, requirement, sense chain or plant of the board is checked.
+
+`qz check` without that file stops at `R26003 subject_unresolved`. With it, it stops at two
+`Q07009 hardware_absent`: `[dependencies]` has no architecture package for the MCU, and the board
+listing has no `boot mcu` line, so the netlist names no MCU for the program.
 
 ```
 lithos.toml                        the only workspace manifest, with the policy ceilings
@@ -40,10 +42,9 @@ The sources record what is known and how it is meant to be tightened:
 
 ## What is missing
 
-- `pkgs/` holds only part of what the board imports. The facet files are the toolchain's test
-  fixtures (illustrative values, not datasheet data). Not yet written in `lib.example`:
-  `vin_hdr`, `enc_hdr`, `cap_470u_35v`, `gate_driver_hb_60v`, `reverse_block_40v`,
-  `res_2r2_50w`, `r_100k_0603_0p1pct`, `r_10k_0603_0p1pct` and `r_10k_0402_1pct`.
+- The facet files under `pkgs/` are the toolchain's test fixtures: illustrative values, not
+  datasheet data. Replace them before using a part.
+- No architecture package in `[dependencies]`.
 - The board listing is partial: see the `not in this listing yet` comment in `esc_a.cup`.
 - No `lithos.lock`, operator key, PCB layout, rotor model or bench data.
 - The `<..>` hashes and key in `lithos.toml` are placeholders.
