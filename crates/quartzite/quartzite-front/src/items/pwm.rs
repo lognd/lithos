@@ -52,11 +52,11 @@ pub(super) fn read(
     }
 }
 
-fn unsup(span: Span, form: &str, what: impl Into<String>) -> Stop {
+pub(super) fn unsup(span: Span, form: &str, what: impl Into<String>) -> Stop {
     Unsup::new(form, span, what.into()).into()
 }
 
-fn internal(e: &NumError) -> Stop {
+pub(super) fn internal(e: &NumError) -> Stop {
     Stop::Defect(FrontDefect::Internal(format!("pwm solve: {e:?}")))
 }
 
@@ -100,13 +100,13 @@ fn need(rd: &mut Rd<'_>, s: Span, peripheral: &Symbol, sequence: &str) -> R<()> 
     ))
 }
 
-fn twice(rd: &mut Rd<'_>, s: Span, what: String, first: &regolith_diag::Span) -> Stop {
+pub(super) fn twice(rd: &mut Rd<'_>, s: Span, what: String, first: &regolith_diag::Span) -> Stop {
     let site = format!("{}:{}:{}", first.file, first.line, first.col);
     rd.user("Q43001", s, &[("r", what), ("site", site)])
 }
 
 /// The named arguments of a take: each name of `names` at most once and no other argument.
-fn named<'v>(args: &'v [Arg], names: &[&str], at: Span) -> R<Vec<Option<&'v Arg>>> {
+pub(super) fn named<'v>(args: &'v [Arg], names: &[&str], at: Span) -> R<Vec<Option<&'v Arg>>> {
     let mut out = vec![None; names.len()];
     for a in args {
         let i = a
@@ -243,7 +243,7 @@ fn solve_rate(
 }
 
 /// The clock that feeds the counter of `p`, at the core clock of the board's `run` state.
-fn kernel_clock(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<Exact> {
+pub(super) fn kernel_clock(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<Exact> {
     let hz = match rd.board.sysclk_hz() {
         Ok(Some(hz)) => hz,
         Ok(None) => return Err(unsup(s, "take", "PWM on the reset clock is not built")),
@@ -410,7 +410,7 @@ fn timer_take(
 }
 
 /// The timer take that the handle `name` holds.
-fn timer_handle(
+pub(super) fn timer_handle(
     rd: &mut Rd<'_>,
     name: &str,
     span: Span,

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q03306_vector_unknown__adc_trigger_event_unknown/
+schema = 1
+code = "Q03306"
+slug = "vector_unknown"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:37"
+message_contains = ["tim1.nonsense"]
+witness = {}
+[accept]
+allow = []

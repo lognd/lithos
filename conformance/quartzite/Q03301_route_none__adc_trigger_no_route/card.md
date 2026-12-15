@@ -1,6 +1,24 @@
 ### Q03301 route_none
-Status: current
+Rule: `adc1.take(trigger: tim1.break, ..)`: the part facet has no `routes` row from that event to the ADC trigger input (N14-Q288, D10).
 
-Rule: Q03301 route_none. Construct under test: `adc1.take(trigger: tim1.update, ..)` read from the `routes` rows (N14-Q288). Slice 3 wave W3.
+Refusing source (`refuse/src/main.qz`):
+```quartzite
+let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
+let adc1 = board.adc1.take(trigger: tim1.break, offset: 0ns, sample_time: 0.5us);
+```
+Fix (`accept/`): `trigger: tim1.update`, the route the part states.
 
-Stub (`status = "stub"` in expect.toml): no workspace yet, so the case is `uncased` and never a pass. The task of its wave writes the pair. Accept: the part has the route row and the selector codes are written. Refuse: the part has no row from that event to that input.
+Test:
+```toml
+schema = 1
+code = "Q03301"
+slug = "route_none"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:37"
+message_contains = ["tim1.break", "adc1"]
+witness = {}
+[accept]
+allow = []
+```

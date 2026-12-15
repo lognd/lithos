@@ -143,13 +143,14 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert!(!all.contains("Q07009"), "{all}");
     assert_eq!(out.status.code(), Some(3), "{all}");
     assert!(all.contains("not built"), "{all}");
-    // The front reads both files and stops at the first peripheral take.
+    // The front reads both files, takes the timer, its channels and the triggered converter, and
+    // stops at the first take it does not build: the continuous converter (slice 3 wave W5).
     let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.contains("board.adc1.take("))
+        .position(|l| l.contains("board.adc2.take("))
         .expect("a take");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("`board.adc1.take(..)`"), "{all}");
+    assert!(all.contains("`board.adc2.take(..)`"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

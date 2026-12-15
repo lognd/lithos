@@ -12,8 +12,8 @@ use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
     KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact, ResetCauseFact,
-    Runtime, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing,
-    VectorFact, WatchdogStart,
+    RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel,
+    TimeCap, Timing, VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -100,6 +100,20 @@ fn int(v: &V, ctx: &str) -> R<u64> {
 fn small<T: TryFrom<u64>>(v: &V, ctx: &str) -> R<T> {
     let i = int(v, ctx)?;
     T::try_from(i).map_or_else(|_| unsupported(format!("{ctx}: `{i}` out of range")), Ok)
+}
+
+/// An exact decimal without a unit: `12.5`.
+fn number(v: &V, ctx: &str) -> R<Exact> {
+    match v {
+        V::Num(s)
+            if s.chars()
+                .all(|c| c.is_ascii_digit() || c == '.' || c == '_') =>
+        {
+            let digits: String = s.chars().filter(|c| *c != '_').collect();
+            Exact::from_decimal(&digits).or_else(|_| unsupported(format!("{ctx}: number `{s}`")))
+        }
+        _ => unsupported(format!("{ctx}: number `{}`", render(v))),
+    }
 }
 
 fn boolean(v: &V, ctx: &str) -> R<bool> {
@@ -598,6 +612,8 @@ impl B {
                 Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
                 Form::Entry { key, val } if key == "dead_time" => self.dead_time(block, val)?,
                 Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
+                Form::Entry { key, val } if key == "sample" => self.sample(block, val)?,
+                Form::Entry { key, val } if key == "convert" => self.convert(block, val)?,
                 Form::Entry { key, .. } => return unsupported(format!("block file entry `{key}`")),
                 other => return unsupported(format!("block file form `{}`", form_name(other))),
             }
@@ -660,6 +676,100 @@ impl B {
                 enable,
                 edge,
             });
+        }
+        Ok(())
+    }
+
+    /// The `sample` record of a converter block (16.1b, D10).
+    fn sample(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("sample of `{block}`");
+        let (mut field, mut cycles) = (None, Vec::new());
+        for it in items(val, &ctx)? {
+            let (k, v) = keyed(it, &ctx)?;
+            match (k.as_str(), v) {
+                ("field", v) => field = Some(register_field(v, &ctx)?),
+                ("cycles", V::List(l)) => {
+                    for c in l {
+                        cycles.push(number(c, &ctx)?);
+                    }
+                }
+                _ => return unsupported(format!("{ctx}: `{k}`")),
+            }
+        }
+        match field {
+            Some(field) if !cycles.is_empty() => {
+                self.db.samples.push(SampleFact {
+                    block: block.clone(),
+                    field,
+                    cycles,
+                    convert: None,
+                });
+                Ok(())
+            }
+            _ => unsupported(format!("{ctx}: no `field` or no `cycles`")),
+        }
+    }
+
+    /// The `convert` record of a converter block: it follows the block's `sample` record.
+    fn convert(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("convert of `{block}`");
+        let mut cycles = None;
+        for it in items(val, &ctx)? {
+            let (k, v) = keyed(it, &ctx)?;
+            match k.as_str() {
+                "cycles" => cycles = Some(number(v, &ctx)?),
+                _ => return unsupported(format!("{ctx}: `{k}`")),
+            }
+        }
+        let (Some(cycles), Some(s)) = (
+            cycles,
+            self.db.samples.iter_mut().find(|s| s.block == *block),
+        ) else {
+            return unsupported(format!(
+                "{ctx}: no `cycles`, or no `sample` record before it"
+            ));
+        };
+        s.convert = Some(cycles);
+        Ok(())
+    }
+
+    /// The `routes` record of the part (16.1b, D10).
+    fn routes(&mut self, val: &V) -> R<()> {
+        let ctx = "routes";
+        for it in items(val, ctx)? {
+            let key = render(&it.key);
+            let Some((user, input)) = key.split_once('.') else {
+                return unsupported(format!("{ctx}: key `{key}`"));
+            };
+            let Some(body) = &it.val else {
+                return unsupported(format!("{ctx}: `{key}` without a value"));
+            };
+            for g in items(body, ctx)? {
+                let source = render(&g.key);
+                let Some((generator, event)) = source.split_once('.') else {
+                    return unsupported(format!("{ctx}: generator `{source}`"));
+                };
+                let Some(row) = &g.val else {
+                    return unsupported(format!("{ctx}: `{source}` without a value"));
+                };
+                let mut select = Vec::new();
+                for f in items(row, ctx)? {
+                    let (k, v) = keyed(f, ctx)?;
+                    if k != "select" {
+                        return unsupported(format!("{ctx}: `{k}`"));
+                    }
+                    for s in items(v, ctx)? {
+                        let (field, code) = keyed(s, ctx)?;
+                        select.push((Symbol::new(field), int(code, ctx)?));
+                    }
+                }
+                self.db.routes.push(RouteFact {
+                    user: Symbol::new(user),
+                    input: Symbol::new(input),
+                    generator: (Symbol::new(generator), Symbol::new(event)),
+                    select,
+                });
+            }
         }
         Ok(())
     }
@@ -893,6 +1003,7 @@ impl B {
                             }
                         }
                         "vectors" => self.vectors(p, val)?,
+                        "routes" => self.routes(val)?,
                         "reset_cause" => self.db.reset_cause = reset_cause(val, &ctx)?,
                         "clock_solved" => {
                             self.db.clock_at = Some(p.span(*at));

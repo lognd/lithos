@@ -26,7 +26,7 @@ use regolith_num::Exact;
 use crate::types::{
     ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, FieldRef, File, FrontFailure,
     GeneratorFact, ImageFact, Masking, PeripheralFact, RegionFact, RegisterFact, ResetCauseFact,
-    Runtime, SequenceFact, TaskLevel, VectorFact,
+    RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.
@@ -63,6 +63,8 @@ pub struct FactDb {
     pin_afs: Vec<(Symbol, Symbol, u8)>,
     dead_times: Vec<DeadTimeFact>,
     generators: Vec<GeneratorFact>,
+    routes: Vec<RouteFact>,
+    samples: Vec<SampleFact>,
     mpu_regions: Option<u32>,
     gpio_reset_mode: Option<Symbol>,
     /// `level.bits - priority_bits` and `priority_bits`.
@@ -123,6 +125,8 @@ impl FactDb {
             pin_afs: Vec::new(),
             dead_times: Vec::new(),
             generators: Vec::new(),
+            routes: Vec::new(),
+            samples: Vec::new(),
             mpu_regions: None,
             gpio_reset_mode: None,
             level_shift: None,
@@ -184,6 +188,21 @@ impl FactDb {
         self.generators
             .iter()
             .find(|g| g.block == *block && g.name == *name)
+    }
+    /// The route that wires `generator` (`tim1`, `update`) to `input` (`trigger`) of `user`.
+    pub fn route(
+        &self,
+        user: &Symbol,
+        input: &Symbol,
+        generator: (&Symbol, &Symbol),
+    ) -> Option<&RouteFact> {
+        self.routes.iter().find(|r| {
+            r.user == *user && r.input == *input && (&r.generator.0, &r.generator.1) == generator
+        })
+    }
+    /// The sample-time record of a converter block.
+    pub fn sample(&self, block: &Symbol) -> Option<&SampleFact> {
+        self.samples.iter().find(|s| s.block == *block)
     }
     /// A region of the part.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries

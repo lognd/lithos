@@ -11,6 +11,7 @@
 //! place the `;` belongs. A name of the board resolves against the board binding and the fact
 //! base, or is `R20201 name_unresolved`.
 
+mod adc;
 mod policy;
 mod pwm;
 mod runtime;
@@ -773,6 +774,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
     let name = Symbol::new(name);
     let v = value(&ts[3..], rd.src)?;
     if let Some(value) = pwm::read(rd, &v, lets, failed)? {
+        return Ok(Let {
+            name,
+            value,
+            span: rd.span(span),
+        });
+    }
+    if let Some(value) = adc::read(rd, &v, lets, failed)? {
         return Ok(Let {
             name,
             value,

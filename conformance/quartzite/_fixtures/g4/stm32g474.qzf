@@ -19,7 +19,10 @@ gpio_reset_mode: analog;            // verified RM0440 9.4.1: MODER reset 0xABFF
 image { app: flash[0x0800_0000..0x0808_0000] }                          // source: quartzite 16.1b example; region `flash`, absolute addresses (N14-Q255); bounds verified as region `flash`
 caches { art_i: { line: 16, speculative_fill: no, can_disable: yes, on: flash_if.art_i_on }, art_d: { line: 16, on: flash_if.art_d_on } }   // source: quartzite 16.1b example; RM0440 3.3.5: ICEN, DCEN enable each (verified), both on after reset; `line: 16` not verified: 3.3.5 states 32 I-cache lines and 8 D-cache rows of 2 x 128 bits (single bank) or 4 x 64 bits (dual bank), and 16 bytes is the 128-bit flash read of 3.3.4, not a stated line
 pins {
+    pa0: { port: gpioa, bit: 0 },
+    pa1: { port: gpioa, bit: 1 },
     pa5: { port: gpioa, bit: 5 },
+    pa6: { port: gpioa, bit: 6 },
     pa8: { port: gpioa, bit: 8, af: { tim1.ch1: 6 } },
     pa9: { port: gpioa, bit: 9, af: { tim1.ch2: 6 } },
     pa10: { port: gpioa, bit: 10, af: { tim1.ch3: 6 } },
@@ -30,6 +33,7 @@ pins {
     pc5: { port: gpioc, bit: 5, af: { tim1.ch4n: 6 } },
 }                                   // PA5 verified RM0440 9.4; the bits are the pin names; the AF numbers not verified (DS12288 4.11 Table 13)
 vectors {
+    adc1_2: { word: 34, level: nvic.IPR4.PRI_18, enable: nvic.ISER0.SETENA_18 },
     tim1_brk: { word: 40, level: nvic.IPR6.PRI_24, enable: nvic.ISER0.SETENA_24 },
     tim1_up: { word: 41, level: nvic.IPR6.PRI_25, enable: nvic.ISER0.SETENA_25 },
     tim6: { word: 70, level: nvic.IPR13.PRI_54, enable: nvic.ISER1.SETENA_54 },
@@ -40,7 +44,7 @@ vectors {
     spare(3): { word: 104, level: nvic.IPR22.PRI_88, enable: nvic.ISER2.SETENA_88, pend: nvic.pend_88 },
 }                                   // TIM1 positions 24 and 25 not verified; verified RM0440 14.3 Table 100: TIM6_DACUNDER position 54, TIM7_DACUNDER 55, word = position + 16 (DDI0403E.e B1.5.2); IRQ 85 is AES (absent on the G474, AES parts are G484), 86 to 88 are FDCAN2_IT0, FDCAN2_IT1, FDCAN3_IT0, taken as spare (fixture choice: FDCAN2 and FDCAN3 unused)
 reset_cause { read: rcc.CSR, clear: rcc.CSR.RMVF, map { BORRSTF => PowerOn, IWDGRSTF => Watchdog, SFTRSTF => Software, PINRSTF => External } }   // verified RM0440 7.4.28: RMVF clears the flags; no PORRSTF bit, a power-on sets BORRSTF and PINRSTF (reset 0x0C00_0000)
-clock_solved { run_170mhz: { sysclk: 170MHz, apply: [rcc.ahb_div2, pwr.boost_on, flash_if.latency_4ws, rcc.sysclk_pll_170, rcc.ahb_div1], timer: 170MHz, lsi: 29.5kHz..=34kHz } }   // source: quartzite 16.1b example; HSI16 /4 x85 /2 (verified RM0440 7.4.4; DS12288 5.3.9 Table 46); lsi verified DS12288 5.3.8 Table 45 over VDD 1.62 to 3.6 V, -40 to 125 C (~1GCJYXK: was 31kHz..=33kHz, the VDD 3.0 V, 30 C row); apply order RM0440 Rev 9 6.1.5 "switch from Range1 normal mode to Range1 boost mode" and 3.3.4 (N14-Q253)
+clock_solved { run_170mhz: { sysclk: 170MHz, apply: [rcc.ahb_div2, pwr.boost_on, flash_if.latency_4ws, rcc.sysclk_pll_170, rcc.ahb_div1], timer: 170MHz, adc: 49MHz, lsi: 29.5kHz..=34kHz } }   // source: quartzite 16.1b example; `adc: 49MHz` is a FIXTURE VALUE, not verified (it makes 24.5 cycles exactly 0.5 us; `apply` does not set ADC12SEL); HSI16 /4 x85 /2 (verified RM0440 7.4.4; DS12288 5.3.9 Table 46); lsi verified DS12288 5.3.8 Table 45 over VDD 1.62 to 3.6 V, -40 to 125 C (~1GCJYXK: was 31kHz..=33kHz, the VDD 3.0 V, 30 C row); apply order RM0440 Rev 9 6.1.5 "switch from Range1 normal mode to Range1 boost mode" and 3.3.4 (N14-Q253)
 runtime_default { tick: periodic(tim6, at: 1kHz), dispatch: [pendsv, spare(0)], budget_timer: tim7, stack: sram1[0x7000..0x8000], frames: sram1.static, init: [zero(.bss), copy(.data, from: flash)], vectors: image.app, cache: [art_i, art_d], idle: wfi, fpu: save_in_isr(false), panic: reset_after(blackbox), timing: measured }   // source: quartzite 16.1b example (not a vendor fact)
 peripheral tim1: TIM_ADV @ 0x4001_2C00 { time_source: [counter(width: 16), period_irq]; pwm: [channels(4), complementary(4), center, break, repeat(width: 16)]; vector: { update: tim1_up, break: tim1_brk }; gate: rcc.APB2ENR.TIM1EN; kernel: timer; }   // not verified: RM0440 2.2.2 Table 3, 29.2, 7.4.19
 peripheral tim2: TIM_GP32 @ 0x4000_0000 { time_source: [counter(width: 32), period_irq, compare(4)]; }   // verified RM0440 2.2.2 Table 3 (0x4000_0000), 30.3 Table 284 (32-bit), 30.2 (four channels)
@@ -55,4 +59,5 @@ peripheral flash_if: FLASH_G4 @ 0x4002_2000 { gate: rcc.AHB1ENR.FLASHEN; }   // 
 peripheral gpioa: GPIO_V2 @ 0x4800_0000 { gate: rcc.AHB2ENR.GPIOAEN; }  // verified RM0440 2.2.2 Table 3, 7.4.15 GPIOAEN 0
 peripheral gpiob: GPIO_V2 @ 0x4800_0400 { gate: rcc.AHB2ENR.GPIOBEN; }  // not verified: RM0440 2.2.2 Table 3, 7.4.15 GPIOBEN 1
 peripheral gpioc: GPIO_V2 @ 0x4800_0800 { gate: rcc.AHB2ENR.GPIOCEN; }  // not verified: RM0440 2.2.2 Table 3, 7.4.15 GPIOCEN 2
-peripheral adc1: ADC_V2 @ 0x5000_0000 { }                               // verified RM0440 2.2.2 Table 3 (ADC1 - ADC2 at 0x5000_0000)
+peripheral adc1: ADC_V2 @ 0x5000_0000 { vector: { eos: adc1_2 }; gate: rcc.AHB2ENR.ADC12EN; kernel: adc; }   // verified RM0440 2.2.2 Table 3 (ADC1 - ADC2 at 0x5000_0000); not verified: gate ADC12EN 13 (7.4.15), vector ADC1_2 position 18 (14.3 Table 100)
+routes { adc1.trigger: { tim1.update: { select: { EXTSEL: 9, EXTEN: 1, MMS: 2 } } } }   // not verified: RM0440 21.4.18 Table 140 (EXTSEL 9 is TIM1_TRGO; EXTEN 01 rising edge) and 29.6.2 (MMS 010 update)

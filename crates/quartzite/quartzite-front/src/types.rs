@@ -428,6 +428,33 @@ pub struct DeadTimeFact {
     pub segments: Vec<DeadSegment>,
 }
 
+/// One row of the part's `routes` record (16.1b, D10): an event generator wired to the input of a
+/// user, with the selector code each side takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RouteFact {
+    /// The peripheral that takes the event (`adc1`).
+    pub user: Symbol,
+    /// The input of the user (`trigger`).
+    pub input: Symbol,
+    /// The peripheral and event that raise it (`tim1`, `update`).
+    pub generator: (Symbol, Symbol),
+    /// The selector fields and the code each takes, in the order written.
+    pub select: Vec<(Symbol, u64)>,
+}
+
+/// The `sample` and `convert` records of a converter block (16.1b, D10).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SampleFact {
+    /// The block.
+    pub block: Symbol,
+    /// The register and field that select a sample time.
+    pub field: (Symbol, Symbol),
+    /// The sample time of each field value, in cycles of the `kernel:` clock.
+    pub cycles: Vec<Exact>,
+    /// The conversion time in cycles of the same clock; `None` before the `convert` record.
+    pub convert: Option<Exact>,
+}
+
 // frob:accept DUP002 because="GeneratorFact is a fact table row; the match spans its last field and the next type; drop when frob ~ZQQAAW6 ships"
 /// One entry of a block's `generators` record (16.1b).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -690,6 +717,27 @@ pub enum LetValue {
     PwmChannel(PwmChannel),
     /// `std.pwm3(..)` (quartzite 5.1a rule 7).
     Pwm3(Pwm3),
+    /// `board.<adc>.take(..)`, a triggered converter take (quartzite 5.1a rule 8).
+    AdcTake(AdcTake),
+}
+
+/// A solved ADC take: the trigger route and the sample time as a field code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdcTake {
+    /// The converter instance.
+    pub converter: Symbol,
+    /// The timer and event that start a conversion.
+    pub trigger: (Symbol, Symbol),
+    /// `offset:` after the event, in seconds.
+    pub offset_s: Exact,
+    /// The value of the sample-time field.
+    pub sample_code: u32,
+    /// The sample time in seconds.
+    pub sample_s: Exact,
+    /// Sample plus convert, in seconds.
+    pub t_conv_s: Exact,
+    /// The selector fields of the route and the code each takes.
+    pub select: Vec<(Symbol, u64)>,
 }
 
 /// A solved PWM timer take.

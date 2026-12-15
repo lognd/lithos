@@ -3,6 +3,7 @@ block: TIM_ADV;
 // FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 advanced-control timer registers, from memory and not checked
 // against the document: every row is `not verified`. Only the registers and fields the sequences write are stated.
 register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: RM0440 29.6.1
+register CR2 @ 0x04: Cr2 { CCPC: bool rw, _: u3, MMS: u3 rw, _: u25 };   // not verified: RM0440 29.6.2 TIMx_CR2, MMS 6:4 (010 update is the trigger output)
 register DIER @ 0x0C: Dier { UIE: bool rw, _: u6, BIE: bool rw, _: u24 };   // not verified: RM0440 29.6.4
 register SR @ 0x10: Sr { UIF: bool w0c, _: u6, BIF: bool w0c, _: u24 };   // not verified: RM0440 29.6.5
 register EGR @ 0x14: Egr { UG: bool wo, _: u6, BG: bool wo, _: u24 };   // not verified: RM0440 29.6.6
