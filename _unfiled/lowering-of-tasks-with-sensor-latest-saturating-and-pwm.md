@@ -2,7 +2,8 @@
 id = "01M9WE23DFV93XY95RG6Z48WZ1"
 title = "Lowering of tasks with Sensor, Latest, Saturating and Pwm handle params"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
