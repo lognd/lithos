@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T19:43:30Z"
-updated = "2026-12-15T19:43:42Z"
-scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**"]
+updated = "2026-12-15T20:05:48Z"
+scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**", "tools/quartzite_body_vectors.py"]
 
 [[acceptance]]
 text = "given a typed fn of the prelude, when the front types it, then it exports a typed op list whose exact evaluation equals the point-mode vectors"
