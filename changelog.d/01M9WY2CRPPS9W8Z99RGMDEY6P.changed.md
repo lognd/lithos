@@ -1,0 +1,1 @@
+quartzite front: a `const` is evaluated at read time (ints, quantities, variants, constructor calls, intervals, lists); an evaluated const is built and no longer refused by the mid. IC-QZ bump, additive (`ConstItem.value`, `ConstVal`).
