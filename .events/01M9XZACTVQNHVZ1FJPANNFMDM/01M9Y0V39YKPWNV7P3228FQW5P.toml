@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "eca537012c65ebf4ed8f935c993baebf1bc74d43"
+branch = "ticket/ANNFMDM"
+pushed = false
+at = "2026-12-15T23:29:12Z"
+actor = "logandapp"
+rev = 1
