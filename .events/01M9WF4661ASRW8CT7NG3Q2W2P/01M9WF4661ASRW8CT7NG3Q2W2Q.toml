@@ -1,0 +1,8 @@
+kind = "create"
+title = "W6 numerics: division, sqrt/sin/cos, pid and FOC helpers"
+type = "story"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T09:04:21Z"
+actor = "logandapp"
+rev = 1
