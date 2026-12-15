@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:21:18Z"
+updated = "2026-12-15T15:26:10Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
 text = "a comparison of .hi or .lo with a constant lowers to counts against the exact crossing count"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the counts are the result register's field, loaded once at the reading"
