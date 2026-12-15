@@ -1,0 +1,12 @@
+kind = "create"
+title = "PM cycle length is two days"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["frob.toml", "changelog.d/**"]
+acceptance = ["frob.toml [pm] cycle_days is 2"]
+body = "A cycle is two days with one goal, so three closed cycles give frob a history soon."
+at = "2026-12-15T02:32:25Z"
+actor = "logandapp"
+rev = 1
