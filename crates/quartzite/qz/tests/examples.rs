@@ -156,15 +156,16 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // channel reads and the encoder count of tim3, reads the parameters of `current` (`Sensor<auto>`,
     // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), both `state .. = .zero` of
     // `PidState<V<fixed<i16, 11>>>`, and the three lets of ~Q8NC22A (`enc.read().wind(..)`,
-    // `r.get() orelse return`, the call of `clarke_park`), and stops at the first `pid` call: its
-    // argument `&st_d` is a reference, which no value form of this toolchain reads (~1RD27YV).
-    // The line is the one of `let vd`, 1-based: one more than its 0-based position.
+    // `r.get() orelse return`, the call of `clarke_park`), and the two `std.control.pid` calls of
+    // ~1RD27YV (`&st_d`, `pwm.sat`, `rf.id - i.d`), and stops at the committed duty write
+    // `pwm.duty(..) commit at tim1.update;`, which no statement form of this toolchain reads.
+    // The line is 1-based: one more than its 0-based position.
     let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.trim_start().starts_with("let vd"))
-        .expect("a pid call");
+        .position(|l| l.trim_start().starts_with("pwm.duty"))
+        .expect("the duty write");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("`&` is not built"), "{all}");
+    assert!(all.contains("`pwm` is not built"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

@@ -198,6 +198,8 @@ pub(crate) enum V {
     Ty(String),
     /// `<v> orelse return`: the error or `none` ends the release (15.5).
     OrReturn(Box<Val>),
+    /// `&<v>`: a reference to a `state` (4.12 `&st`).
+    Ref(Box<Val>),
     /// `<v>.<name>` after a call or another value that is no path, with its `(..)` when written.
     Method(Box<Val>, String, Option<Vec<Arg>>),
 }
@@ -293,6 +295,12 @@ fn infix(ts: &[Tt<'_>], src: &str, level: usize) -> Result<(Val, usize), Unsup> 
 /// `not <v>`, `-<v>`, or a value with its method calls.
 fn prefix(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
     if let Some(first) = ts.first() {
+        if is_punct(first, src, "&") {
+            let (inner, used) = prefix(&ts[1..], src)?;
+            let span = join(first.span(), inner.span);
+            let v = V::Ref(Box::new(inner));
+            return Ok((Val { v, span }, used + 1));
+        }
         let not = word(first, src) == Some("not");
         if not || is_punct(first, src, "-") {
             let (inner, used) = prefix(&ts[1..], src)?;

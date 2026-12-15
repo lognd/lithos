@@ -186,3 +186,53 @@ fn read_on_a_latest_and_orelse_on_a_plain_value_are_refused_by_name() {
         .contains("orelse")
     );
 }
+
+/// A task of `blink` with the aggregate state `st` and the saturating face `sat` of ~1RD27YV.
+fn pid_program(call: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let task = format!(
+        "task blink(led: Output, s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
+         state st: PidState<V<fixed<i16, 11>>> = .zero; \
+         let i = s.read() orelse return; let e = 1; {call} led.set(true); }}"
+    );
+    let src = src.replace(BLINK_TASK, &task).replace(
+        "run blink(board.led) ",
+        "run blink(board.led, board.led, board.led) ",
+    );
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn a_pid_call_takes_values_a_state_reference_and_the_saturation_face() {
+    let items = pid_program("let v = std.control.pid(i - i, cfg, &st, p.sat);");
+    // `cfg` is declared by no file: the one finding is that name.
+    assert_eq!(codes(items), ["R20201"]);
+    // the optional reference `r` makes five arguments
+    let items = pid_program("let v = std.control.pid(i - i, i, &st, p.sat, i);").expect("typed");
+    assert!(matches!(
+        items.tasks[0].body[2],
+        Stmt::Bind {
+            ty: RichTy::Value,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn a_pid_call_with_the_wrong_count_a_missing_state_or_an_unknown_std_name_is_refused() {
+    assert_eq!(
+        codes(pid_program("let v = std.control.pid(i, i, &st);")),
+        ["R25301"]
+    );
+    assert_eq!(
+        codes(pid_program("let v = std.control.pid(i, i, &nope, p.sat);")),
+        ["R20201"]
+    );
+    let why = refused(pid_program("let v = std.control.nothing(i);"));
+    assert!(why.contains("nothing"), "{why}");
+}

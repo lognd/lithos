@@ -1284,6 +1284,29 @@ pub enum Rich {
         /// The arguments, in order.
         args: Vec<Rich>,
     },
+    /// `&<state>`: a reference to an aggregate `state`.
+    Ref(Symbol),
+    /// `<v>.<field>`.
+    Field {
+        /// The aggregate value.
+        of: Box<Rich>,
+        /// The field.
+        name: Symbol,
+    },
+    /// `<saturating>.sat`: the saturation face of a `Saturating` parameter (5.1a).
+    Sat {
+        /// The parameter.
+        param: u32,
+    },
+    /// `<l> <op> <r>` with `+ - * /` over values; not yet typed by unit (~1RD27YV).
+    Bin {
+        /// The operator as written.
+        op: Symbol,
+        /// The left operand.
+        l: Box<Rich>,
+        /// The right operand.
+        r: Box<Rich>,
+    },
     /// An integer literal argument.
     Int(i64),
     /// A name bound by an earlier [`Stmt::Bind`].

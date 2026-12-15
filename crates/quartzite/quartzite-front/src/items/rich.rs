@@ -10,7 +10,7 @@ use regolith_diag::Symbol;
 use regolith_syntax::Span;
 
 use super::body::Cx;
-use super::{R, Rd, Unsup, V, Val};
+use super::{Arg, R, Rd, Unsup, V, Val};
 use crate::types::{ConstItem, DeclTy, FnItem, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty};
 
 /// The forms, for a message.
@@ -38,13 +38,19 @@ pub(crate) enum Check {
 /// Whether `v` is a value of this module rather than an expression of the interval typer.
 pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
     match &v.v {
-        V::OrReturn(_) => true,
+        V::OrReturn(_) | V::Ref(_) => true,
         V::Method(_, name, _) => name == "wind",
+        V::Binary(_, _, l, r) => is_rich(cx, l) || is_rich(cx, r),
+        V::Path(segs) => match segs.as_slice() {
+            [p, f] => cx.bind(p).is_some() || (f == "sat" && cx.param(p).is_some()),
+            _ => false,
+        },
         V::List(_) => true,
         V::Word(w) => cx.bind(w).is_some(),
         V::Call(segs, _) => match segs.as_slice() {
             [p, m] if cx.param(p).is_some() => m == "read" || m == "get",
             [f] => !cx.names_a_number(f),
+            [s, ..] => s == "std",
             _ => false,
         },
         _ => false,
@@ -61,6 +67,44 @@ pub(super) fn bind(cx: &mut Cx<'_>, rd: &mut Rd<'_>, name: &str, v: &Val, span: 
         value,
         span: rd.span(span),
     })
+}
+
+/// A call of a std function: the name is in the table and the count of arguments is its, with
+/// the trailing reference `r` of `pid` optional.
+fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> R<(Rich, RichTy)> {
+    let Some(f) = super::decl::std_fn(path) else {
+        return Err(rd
+            .unsupported_val_as(
+                v,
+                "a call of a std function this toolchain declares (`std.control.pid`)",
+            )
+            .into());
+    };
+    let optional = usize::from(f.params.last().is_some_and(|p| p.name.as_str() == "r"));
+    if args.len() > f.params.len() || args.len() + optional < f.params.len() {
+        return Err(rd.user_note(
+            "R25301",
+            v.span,
+            format!(
+                "`{path}` takes {} arguments, the call passes {}",
+                f.params.len() - optional,
+                args.len()
+            ),
+        ));
+    }
+    let mut out = Vec::new();
+    for a in args {
+        let (r, ty) = value(cx, rd, &a.val)?;
+        plain(rd, ty, a.val.span)?;
+        out.push(r);
+    }
+    Ok((
+        Rich::Call {
+            callee: Symbol::new(path),
+            args: out,
+        },
+        RichTy::Value,
+    ))
 }
 
 /// `?T` and a fallible reading are not plain values (Q25802).
@@ -99,6 +143,7 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
             [p, m] if cx.param(p).is_some() && (m == "read" || m == "get") => {
                 handle(cx, rd, p, m, args.is_empty(), v)
             }
+            [s, ..] if s == "std" => std_call(cx, rd, &segs.join("."), args, v),
             [f] => {
                 let mut out = Vec::new();
                 for a in args {
@@ -164,6 +209,50 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
                 RichTy::Value,
             ))
         }
+        V::Binary(op, _, l, r) if matches!(op.as_str(), "+" | "-" | "*" | "/") => {
+            let (a, at) = value(cx, rd, l)?;
+            plain(rd, at, l.span)?;
+            let (b, bt) = value(cx, rd, r)?;
+            plain(rd, bt, r.span)?;
+            Ok((
+                Rich::Bin {
+                    op: Symbol::new(op),
+                    l: Box::new(a),
+                    r: Box::new(b),
+                },
+                RichTy::Value,
+            ))
+        }
+        V::Path(segs) => match segs.as_slice() {
+            [p, f]
+                if f == "sat"
+                    && cx
+                        .param(p)
+                        .is_some_and(|(_, q)| matches!(q.ty, ParamTy::Saturating(_))) =>
+            {
+                let Some((i, _)) = cx.param(p) else {
+                    return Err(rd.unresolved(p, v.span));
+                };
+                Ok((Rich::Sat { param: i }, RichTy::Value))
+            }
+            [p, f] if cx.bind(p).is_some() => Ok((
+                Rich::Field {
+                    of: Box::new(Rich::Bound(Symbol::new(p))),
+                    name: Symbol::new(f),
+                },
+                RichTy::Value,
+            )),
+            _ => Err(rd.unsupported_val_as(v, RICH).into()),
+        },
+        V::Ref(inner) => match &inner.v {
+            V::Word(w) if cx.aggregates.iter().any(|a| a.name.as_str() == w) => {
+                Ok((Rich::Ref(Symbol::new(w)), RichTy::Value))
+            }
+            V::Word(w) => Err(rd.unresolved(w, inner.span)),
+            _ => Err(rd
+                .unsupported_val_as(v, "`&<state>` of an aggregate `state`")
+                .into()),
+        },
         V::Int(n) => match i64::try_from(*n) {
             Ok(n) => Ok((Rich::Int(n), RichTy::Value)),
             Err(_) => Err(rd.unsupported_val_as(v, RICH).into()),

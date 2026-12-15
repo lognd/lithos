@@ -348,9 +348,11 @@ impl<'a> Rd<'a> {
                 args.iter().flatten().try_for_each(|a| self.units(&a.val))
             }
             V::List(items) => items.iter().try_for_each(|i| self.units(i)),
-            V::Not(inner) | V::Neg(inner) | V::Suffixed(_, inner) | V::OrReturn(inner) => {
-                self.units(inner)
-            }
+            V::Not(inner)
+            | V::Neg(inner)
+            | V::Suffixed(_, inner)
+            | V::OrReturn(inner)
+            | V::Ref(inner) => self.units(inner),
             V::Binary(_, _, l, r) => {
                 self.units(l)?;
                 self.units(r)
