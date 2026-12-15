@@ -1,0 +1,45 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T01:48:11Z"
+digest = "cc0bfe1289bd68c838257d52872692739f7e7d6b3a42a3263f5b2845e4b6e088"
+exit_code = 0
+head = "76474994c005c614901b79221faa2160cdda8f40"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e2eb3029-a277-4db0-b93a-60795ecf8ac7 with nextest profile: default
+    Starting 21 tests across 1 binary
+        PASS [   0.180s] cuprite-board::netlist a_chopper_derives_its_gate_net_roles
+        PASS [   0.186s] cuprite-board::netlist a_strap_identity_and_mode_arguments_are_carried
+        PASS [   0.215s] cuprite-board::netlist a_port_member_is_the_connector_position_it_binds
+        PASS [   0.237s] cuprite-board::netlist an_indexed_part_places_each_element
+        PASS [   0.241s] cuprite-board::netlist a_name_is_declared_once_indexed_or_not
+        PASS [   0.241s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.382s] cuprite-board::netlist an_index_that_names_no_element_is_unresolved
+        PASS [   0.236s] cuprite-board::netlist an_unpicked_generic_part_is_a_row_of_its_spec
+        PASS [   0.416s] cuprite-board::netlist a_generic_part_has_its_class_pins_only
+        PASS [   0.192s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.235s] cuprite-board::netlist the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture
+        PASS [   0.235s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.537s] cuprite-board::netlist a_strap_boot_mode_names_a_strap_net
+        PASS [   0.159s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.676s] cuprite-board::netlist a_wrong_port_instance_or_identity_is_refused
+        PASS [   0.490s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.698s] cuprite-board::netlist a_connector_variant_takes_a_count_the_family_has
+        PASS [   0.368s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   0.411s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+        PASS [   0.829s] cuprite-board::netlist a_bond_joins_two_declared_references
+        PASS [   1.227s] cuprite-board::netlist h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.442s] 21 tests run: 21 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board --test netlist"
+size = 2464
+status = "measured"
+test_count = 21
+tests_digest = "05857a50a5f7328fa8f81c69e360c86ea3a698af69118db35ebbb35aaa9e2774"
+at = "2026-12-15T01:48:11Z"
+actor = "logandapp"
+rev = 1

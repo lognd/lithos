@@ -7,7 +7,7 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:48:10Z"
+updated = "2026-12-15T01:48:11Z"
 scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "generic resistor, capacitor, inductor and gpio_out parts follow the decision row; a respelled value keeps h_phys"
-bound = false
+bound = true
 +++
