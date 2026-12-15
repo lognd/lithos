@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T04:36:33Z"
+digest = "0ad412e1f12de843b4c1474ae4f8a42985e5b00300fe42e9eededc237af8313a"
+exit_code = 0
+head = "2e6f39d0a2c214734c0823a474d450bc985f996f"
+inline = """
+============================= test session starts =============================\r
+platform win32 -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0\r
+rootdir: <worktree>\r
+collected 3 items\r
+\r
+tools\\tests\\test_slice_prep.py ...                                       [100%]\r
+\r
+- generated xml file: ~\\AppData\\Local\\Temp\\frob-pytest-24592-0\\report.xml -\r
+============================== 3 passed in 0.13s ==============================\r
+"""
+passed = true
+provider = "pytest"
+ref = "tools/tests/test_slice_prep.py -p no:cacheprovider"
+size = 426
+status = "measured"
+test_count = 3
+tests_digest = "65788566b15575c5d2eb8a8c816b4258c1c6f4f636d781cbf20ca7b6e5697abd"
+at = "2026-12-15T04:36:33Z"
+actor = "logandapp"
+rev = 1
