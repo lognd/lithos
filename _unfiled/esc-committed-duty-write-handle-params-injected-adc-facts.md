@@ -4,7 +4,8 @@ title = "esc: committed duty write, handle params, injected adc facts, FOC calls
 type = "task"
 category = "todo"
 priority = "medium"
+points = 8
 reporter = "logandapp"
 created = "2026-12-15T10:55:23Z"
-updated = "2026-12-15T10:55:23Z"
+updated = "2026-12-15T10:55:26Z"
 +++
