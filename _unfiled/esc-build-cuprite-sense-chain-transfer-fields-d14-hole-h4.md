@@ -2,7 +2,8 @@
 id = "01M9X0DTFMZMYSBFM0MXFQ7A9V"
 title = "esc build: cuprite sense-chain transfer fields (D14, hole H4 cuprite half)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
