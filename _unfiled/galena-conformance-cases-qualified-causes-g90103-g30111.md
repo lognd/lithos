@@ -2,7 +2,8 @@
 id = "01M9X62Q29NXMY641FCF8NM0X9"
 title = "galena: conformance cases (qualified causes, G90103/G30111 completion), audit decision rows, design model"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
