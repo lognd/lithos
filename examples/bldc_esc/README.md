@@ -47,8 +47,7 @@ The sources record what is known and how it is meant to be tightened:
 ## What is missing
 
 - The facet and fact files under `pkgs/` are the toolchain's test fixtures: illustrative values,
-  not
-  datasheet data. Replace them before using a part.
+  not datasheet data. Replace them before using a part.
 - The board listing is partial: see the `not in this listing yet` comment in `esc_a.cup`.
 - No `lithos.lock`, operator key, PCB layout, rotor model or bench data.
 - The `<..>` hashes and key in `lithos.toml` are placeholders.
