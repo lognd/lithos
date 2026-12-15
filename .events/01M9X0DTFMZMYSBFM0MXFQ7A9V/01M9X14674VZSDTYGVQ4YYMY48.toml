@@ -1,0 +1,7 @@
+kind = "field"
+field = "title"
+old = "esc build: cuprite sense-chain transfer fields and the g4 injected ADC group (D11, D14)"
+new = "esc build: cuprite sense-chain transfer fields (D14, hole H4 cuprite half)"
+at = "2026-12-15T14:18:55Z"
+actor = "logandapp"
+rev = 1

@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Each ADC-read chain publishes bits, unit, rails and a gain-keyed map (scale, zero, lsb, offset, range, gain_err, noise_floor) in the BoardNetlist sense_chain values (cuprite-board chain tests)", "A chain whose facet row is absent publishes no transfer field; the transfer fields move no physical hash (cuprite-board chain tests)", "Netlist and sealed fixtures follow the fixture facet rows (qz examples, regolith-carry seal_fixtures)"]
+moved = []
+at = "2026-12-15T14:18:55Z"
+actor = "logandapp"
+rev = 1
