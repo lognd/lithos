@@ -359,6 +359,23 @@ const fn state_bytes(t: Ty) -> u64 {
     }
 }
 
+impl<'a> FnBuilder<'a> {
+    /// An empty builder over `space`, with `locals` slots for the `let`s.
+    fn new(space: &'a Symbol, addr_ty: LirTy, locals: usize) -> Self {
+        FnBuilder {
+            space,
+            addr_ty,
+            blocks: Vec::new(),
+            cur: 0,
+            locals: vec![None; locals],
+            reads: Vec::new(),
+            angles: Vec::new(),
+            blocks_data: Vec::new(),
+            next: 0,
+        }
+    }
+}
+
 impl FnBuilder<'_> {
     fn block(&mut self) -> &mut BlockB {
         &mut self.blocks[self.cur]
@@ -1077,23 +1094,28 @@ impl FnBuilder<'_> {
         Ok(())
     }
 
-    /// The counts of `s`: the field of its result register, as an `i32`.
-    fn counts(&mut self, s: &SensorBind, at: &SpanPos) -> Result<Value, MidFailure> {
-        let ty = int_ty(s.reg_bits)
-            .ok_or_else(|| unsupported(format!("a {}-bit result register", s.reg_bits)))?;
+    /// One load of the `bits`-wide register at `addr`, zero-extended to an `i32`.
+    fn mmio_word(&mut self, addr: u64, bits: u8, at: &SpanPos) -> Result<Value, MidFailure> {
+        let ty = int_ty(bits).ok_or_else(|| unsupported(format!("a {bits}-bit register")))?;
         let addr_ty = self.addr_ty;
-        let addr = self.iconst(addr_ty, s.addr, at);
+        let addr = self.iconst(addr_ty, addr, at);
         let class = MemClass::Mmio1;
         let space = self.space.clone();
-        let mut v = self.def(ty, Op::Load { space, class, addr }, at);
-        if ty != LirTy::I32 {
-            let op = Op::Unary {
-                op: UnaryOp::Zext,
-                a: v,
-                site: None,
-            };
-            v = self.def(LirTy::I32, op, at);
+        let v = self.def(ty, Op::Load { space, class, addr }, at);
+        if ty == LirTy::I32 {
+            return Ok(v);
         }
+        let op = Op::Unary {
+            op: UnaryOp::Zext,
+            a: v,
+            site: None,
+        };
+        Ok(self.def(LirTy::I32, op, at))
+    }
+
+    /// The counts of `s`: the field of its result register, as an `i32`.
+    fn counts(&mut self, s: &SensorBind, at: &SpanPos) -> Result<Value, MidFailure> {
+        let mut v = self.mmio_word(s.addr, s.reg_bits, at)?;
         if s.shift > 0 {
             v = self.bits(ShiftBitOp::Lshr, v, i64::from(s.shift), at);
         }
@@ -1211,11 +1233,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         task,
         outputs,
         pwms,
-        sensors,
-        fns,
-        counts,
-        consts,
         space: (space, space_bits),
+        ..
     } = *input;
     let out_ix = output_index(task);
     if outputs.len() != out_ix.iter().flatten().count() {
@@ -1278,24 +1297,14 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         tys: task.states.iter().map(|s| s.ty).collect(),
         outputs,
         pwms,
-        sensors,
-        fns,
-        counts,
-        consts,
+        sensors: input.sensors,
+        fns: input.fns,
+        counts: input.counts,
+        consts: input.consts,
         unit,
         out_ix,
     };
-    let mut b = FnBuilder {
-        space,
-        addr_ty,
-        blocks: Vec::new(),
-        cur: 0,
-        locals: vec![None; task.locals.len()],
-        reads: Vec::new(),
-        angles: Vec::new(),
-        blocks_data: Vec::new(),
-        next: 0,
-    };
+    let mut b = FnBuilder::new(space, addr_ty, task.locals.len());
     b.new_block();
     b.stmts(&task.body, &env, task)?;
     b.end(Terminator::Ret(None), &source(&task.span));

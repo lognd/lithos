@@ -6,9 +6,9 @@
 //! product would leave 32 bits, is refused by name.
 
 use quartzite_front::{ConstItem, ConstVal, Rich};
-use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp, Value};
+use quartzite_lir::{SpanPos, Symbol, Value};
 
-use super::{ArithOp, Env, FnBuilder, ShiftBitOp, int_ty, unsupported};
+use super::{ArithOp, Env, FnBuilder, ShiftBitOp, unsupported};
 use crate::types::MidFailure;
 
 /// What an encoder `Sensor<auto>` parameter is bound to (IC-QZ bump N14-L453, additive).
@@ -77,28 +77,7 @@ impl FnBuilder<'_> {
         if m >= 1 << 15 {
             return Err(refuse(format!("the factor {m} of the cover is above 2^15")));
         }
-        let ty = int_ty(c.reg_bits)
-            .ok_or_else(|| refuse(format!("a {}-bit counter register", c.reg_bits)))?;
-        let addr_ty = self.addr_ty;
-        let addr = self.iconst(addr_ty, c.addr, at);
-        let space = self.space.clone();
-        let mut v = self.def(
-            ty,
-            Op::Load {
-                space,
-                class: MemClass::Mmio1,
-                addr,
-            },
-            at,
-        );
-        if ty != LirTy::I32 {
-            let op = Op::Unary {
-                op: UnaryOp::Zext,
-                a: v,
-                site: None,
-            };
-            v = self.def(LirTy::I32, op, at);
-        }
+        let mut v = self.mmio_word(c.addr, c.reg_bits, at)?;
         if c.width < c.reg_bits {
             let field = self.word((1_i64 << c.width) - 1, at);
             v = self.bitv(ShiftBitOp::And, v, field, at);
