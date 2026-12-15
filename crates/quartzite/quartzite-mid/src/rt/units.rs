@@ -284,16 +284,11 @@ impl Gen<'_> {
         }
         // S4: the PWM takes (5.1a; N14-Q289), in their own functions, a few accesses each, so a
         // frame stays inside the reach of one `sub sp` (508 bytes).
+        // The converter takes follow them: a converter armed for a timer event waits for it.
         let mut s4 = Vec::new();
-        if !i.pwm.is_empty() {
-            let mut pwm = Vec::new();
-            for t in &i.pwm {
-                pwm.extend(self.pwm_start(t)?);
-            }
+        if !i.pwm.is_empty() || !i.adc.is_empty() {
             s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
-            for (n, chunk) in pwm.chunks(PWM_STEPS).enumerate() {
-                s4.push((Symbol::new(format!("rt.boot.s4.pwm{n}")), chunk.to_vec()));
-            }
+            s4.extend(self.take_phases()?);
         }
         // S4: levels of the bound vectors, ascending word.
         let bound = self.bound_vectors()?;
@@ -373,6 +368,51 @@ impl Gen<'_> {
                 ],
             )?);
         }
+        Ok(ops)
+    }
+
+    /// The functions of the PWM takes, a few accesses each, then one per converter take: bring-up
+    /// settles for thousands of cycles and calibration waits, so each is kept apart.
+    fn take_phases(&self) -> Result<Vec<(Symbol, Vec<Mmio>)>, MidFailure> {
+        let mut pwm = Vec::new();
+        for t in &self.input.pwm {
+            pwm.extend(self.pwm_start(t)?);
+        }
+        let mut out = Vec::new();
+        for (n, chunk) in pwm.chunks(PWM_STEPS).enumerate() {
+            out.push((Symbol::new(format!("rt.boot.s4.pwm{n}")), chunk.to_vec()));
+        }
+        for (n, t) in self.input.adc.iter().enumerate() {
+            out.push((
+                Symbol::new(format!("rt.boot.s4.adc{n}")),
+                self.adc_start(t)?,
+            ));
+        }
+        Ok(out)
+    }
+
+    /// A converter take: regulator bring-up, calibration and enable, the sample time, the route's
+    /// selectors, then armed for its trigger (5.1a rule 8). Its vector is held, not enabled: no
+    /// context is bound to it.
+    fn adc_start(&self, t: &super::AdcIn) -> Result<Vec<Mmio>, MidFailure> {
+        let conv = Arg::Periph(t.converter.clone());
+        let alone = std::slice::from_ref(&conv);
+        let mut ops = self.seq("bringup", alone)?;
+        ops.extend(self.seq("calibrate", alone)?);
+        let (field, code) = &t.sample;
+        ops.push(mmio::field_write(self.facts, field, u64::from(*code))?);
+        for (field, code) in &t.at_timer {
+            ops.push(mmio::field_write(self.facts, field, *code)?);
+        }
+        let [ext, edge] = t.start[..] else {
+            return Err(internal(
+                "a converter route without an `ext` and an `edge` selector",
+            ));
+        };
+        ops.extend(self.seq(
+            "start_triggered",
+            &[conv.clone(), Arg::Int(ext), Arg::Int(edge)],
+        )?);
         Ok(ops)
     }
 

@@ -26,8 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep,
-    RunIn, TickIn,
+    AdcIn, BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq,
+    RtStep, RunIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -663,6 +663,7 @@ pub fn blinky() -> RtInput {
             safe_high: Some(false),
         }],
         pwm: Vec::new(),
+        adc: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -1239,4 +1240,96 @@ fn a_pwm_take_starts_its_timer_before_its_pins_and_the_panic_path_breaks_first()
         Some(&(TIM1 + 0x14, 1 << 7)),
         "break generation is the first store"
     );
+}
+
+// ---- converter takes (5.1a rule 8) ----
+
+const ADC1: u64 = 0x5000_0000;
+
+/// Blinky with one triggered converter take on tim1.update, and the sequences such a take calls.
+fn adc_build() -> RtOut {
+    use Access::Rw;
+    let mut f = g474();
+    f.p("adc1", "ADC_V2", ADC1, |_| {});
+    f.p("tim1", "TIM_ADV", TIM1, |_| {});
+    f.reg(
+        "ADC_V2",
+        "CR",
+        0x08,
+        &[("ADEN", 0, 1, Rw), ("ADCAL", 31, 1, Rw)],
+    );
+    f.reg(
+        "ADC_V2",
+        "CFGR",
+        0x0C,
+        &[("EXTSEL", 5, 5, Rw), ("EXTEN", 10, 2, Rw)],
+    );
+    f.reg("ADC_V2", "SMPR1", 0x14, &[("SMP1", 3, 3, Rw)]);
+    f.reg("TIM_ADV", "CR2", 0x04, &[("MMS", 4, 3, Rw)]);
+    let one = |reg: &str, field: Option<&str>, v: SeqValue| vec![w(0, reg, field, v)];
+    f.seq("ADC_V2", "bringup", &["a"], one("CR", Some("ADEN"), no()));
+    f.seq(
+        "ADC_V2",
+        "calibrate",
+        &["a"],
+        one("CR", Some("ADCAL"), yes()),
+    );
+    f.seq(
+        "ADC_V2",
+        "start_triggered",
+        &["a", "ext", "edge"],
+        vec![
+            w(0, "CFGR", Some("EXTSEL"), par(1)),
+            w(0, "CFGR", Some("EXTEN"), par(2)),
+        ],
+    );
+    let mut input = blinky();
+    input.adc = vec![AdcIn {
+        converter: sym("adc1"),
+        sample: (fref("adc1", "SMPR1", Some("SMP1")), 3),
+        start: vec![9, 1],
+        at_timer: vec![(fref("tim1", "CR2", Some("MMS")), 2)],
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+#[test]
+fn a_converter_take_is_brought_up_then_given_its_sample_time_and_route_then_armed() {
+    let out = adc_build();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    let at = |addr: u64| {
+        s.iter()
+            .position(|x| x.0 == addr)
+            .unwrap_or_else(|| panic!("no store to {addr:#x}"))
+    };
+    // bring-up (ADEN), calibration (ADCAL, the same register), the sample time, the timer's
+    // trigger output, then the route's selectors in one register.
+    let cr = s.iter().position(|x| x.0 == ADC1 + 0x08).expect("bring-up");
+    let order = [cr, at(ADC1 + 0x14), at(TIM1 + 0x04), at(ADC1 + 0x0C)];
+    assert!(order.is_sorted(), "{order:?}");
+    // The world reads ones: SMP1 (bits 3 to 5) holds code 3, MMS (bits 4 to 6) code 2.
+    assert_eq!(s[order[1]].1 & 0x38, 3 << 3);
+    assert_eq!(s[order[2]].1 & 0x70, 2 << 4);
+    // EXTSEL 9 in bits 5 to 9, EXTEN 1 in bits 10 and 11.
+    // (each field is its own store, and the world reads ones for the rest.)
+    let route: Vec<u64> = s
+        .iter()
+        .filter(|x| x.0 == ADC1 + 0x0C)
+        .map(|x| x.1)
+        .collect();
+    assert_eq!(route.len(), 2, "{route:?}");
+    assert_eq!((route[0] >> 5) & 0x1f, 9);
+    assert_eq!((route[1] >> 10) & 0x3, 1);
 }

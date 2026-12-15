@@ -33,6 +33,8 @@ pub struct Board {
     pub boot: Vec<Boot>,
     /// `power_mode` lines, one per head.
     pub modes: Vec<Mode>,
+    /// `sense_chain` rows in source order.
+    pub chains: Vec<Chain>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
 }
@@ -190,6 +192,36 @@ pub struct Mode {
     pub args: Vec<(String, String)>,
     /// The parts it names.
     pub entries: Vec<ModeEntry>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `stage <name> = <head>[(<args>)];` of a sense chain.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Stage {
+    /// The stage name (`shunt`, `amp`, `adc`).
+    pub name: String,
+    /// The part or function as written, without its arguments: `rs[0]`, `drv.csa`, `mcu.adc1.ch`.
+    pub head: String,
+    /// The text of the parenthesised arguments, when written.
+    pub args: Option<String>,
+    /// Where.
+    pub at: Pos,
+}
+
+/// `sense_chain <name>: <quantity> { .. }`: the rows that read the board text alone.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Chain {
+    /// Name.
+    pub name: String,
+    /// The quantity word (`Current`, `Voltage`).
+    pub quantity: String,
+    /// Stages in written order.
+    pub stages: Vec<Stage>,
+    /// `in_modes [..]`.
+    pub in_modes: Vec<String>,
+    /// `plant <name>`, when written.
+    pub plant: Option<String>,
     /// Where.
     pub at: Pos,
 }
@@ -574,6 +606,74 @@ fn skip_row(c: &mut Cursor<'_>) -> Result<(), Failure> {
     Ok(())
 }
 
+/// `stage <name> = <head>[(<args>)];`, after the word `stage`.
+fn stage(c: &mut Cursor<'_>, at: Pos) -> Result<Stage, Failure> {
+    let name = c.word()?.to_owned();
+    c.expect("=")?;
+    let from = c.mark();
+    c.word()?;
+    while c.peek() == "[" || c.eat(".") {
+        if c.peek() == "[" {
+            c.skip_group()?;
+        } else {
+            c.word()?;
+        }
+    }
+    let head = c.slice(from);
+    let args = if c.peek() == "(" {
+        let from = c.mark();
+        c.skip_group()?;
+        Some(c.slice(from))
+    } else {
+        None
+    };
+    Ok(Stage {
+        name,
+        head,
+        args,
+        at,
+    })
+}
+
+/// `sense_chain <name>: <quantity> { .. }`, after the word `sense_chain`. `ref` and `cal` rows do
+/// not enter the carry and are named in `skipped`.
+fn chain(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Chain, Failure> {
+    let mut chain = Chain {
+        name: c.word()?.to_owned(),
+        at,
+        ..Chain::default()
+    };
+    c.expect(":")?;
+    c.word()?.clone_into(&mut chain.quantity);
+    c.expect("{")?;
+    while !c.eat("}") {
+        let at = c.pos();
+        match c.word()? {
+            "stage" => chain.stages.push(stage(c, at)?),
+            "in_modes" => {
+                c.expect("[")?;
+                c.list("]", |c| {
+                    chain.in_modes.push(c.word()?.to_owned());
+                    Ok(())
+                })?;
+            }
+            "plant" => chain.plant = Some(c.word()?.to_owned()),
+            w @ ("ref" | "cal") => {
+                skipped.push(format!("sense_chain.{w}"));
+                c.skip_until(&[";"]);
+            }
+            other => {
+                return Err(Failure::not_built(
+                    format!("sense_chain row `{other}`"),
+                    &at,
+                ));
+            }
+        }
+        c.expect(";")?;
+    }
+    Ok(chain)
+}
+
 /// `<path>` and the `(n)` of a sized connector.
 fn facet_ref(c: &mut Cursor<'_>) -> Result<(Vec<String>, Option<u32>), Failure> {
     let path = c.path()?.iter().map(|s| (*s).to_owned()).collect();
@@ -856,8 +956,11 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "inst" => b.insts.push(inst(c, at)?),
         "power_mode" => power_mode(c, &mut b.modes)?,
-        w @ ("require" | "carry" | "testpoint" | "mech" | "sense_chain" | "plant"
-        | "correlated" | "parasitic") => {
+        "sense_chain" => {
+            let ch = chain(c, at, &mut b.skipped)?;
+            b.chains.push(ch);
+        }
+        w @ ("require" | "carry" | "testpoint" | "mech" | "plant" | "correlated" | "parasitic") => {
             b.skipped.push(w.to_owned());
             skip_row(c)?;
         }

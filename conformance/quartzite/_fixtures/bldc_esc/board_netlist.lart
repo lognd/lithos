@@ -11,8 +11,8 @@ profile: regolith-profile 1
 numeric_env: exact-rational/dyadic256
 platform_scope: any
 request_hash: sha256:f6b12f0edf8a473da6540f9875ad541fe360ee8c875a86ab8416c9c37b0f2aee
-hash: sha256:a4f1f77d006b5cdf46c528d52c077d89a238bf3080b7bcb3798e0216865cf5d3
-self_hash: sha256:ff20029386088ab9b4ab6a2d0c7541640445804fee587559e90f1023ad8136da
+hash: sha256:3350c0c6344935ceeca81325ae286635b8c8a21e6f085e655dc203ec0f7ecf8a
+self_hash: sha256:d0c005c195a3034f589b14ab3e6e2409c37ff8167a8aa64a54d9e27d32d67c21
 computed_from: []
 ---request
 facets: { lib.example: sha256:f642a1ced7cc390f1b419085442d65cf763235fdf6d40054d849724d240f0741, lib.generic: sha256:83707d6f87ae303c56273385768cc93f53e76498080e1420364c6f1f9e74d537, lib.st: sha256:2da20031335c727e16f35458ae2048b164a4f5d958b3688e58cffaf8334a2657, lib.ti: sha256:036e43a035e8aff6bb7462cf5d24a9d85d3ae1bf1896886dbdb31686ed843936 }
@@ -29,4 +29,5 @@ power_modes: { brake: { drv: { state: active }, mcu: { state: run, sysclk: 170MH
 rails: { vbus: { from: q_rev.out, members: [{ pin: c_bus.p1 }, { pin: drv.vm }, { pin: drv.vdrain }, { pin: q[0].d }, { pin: q[2].d }, { pin: q[4].d }, { pin: r_vt.p1 }, { pin: r_brake.p1 }, { pin: q_br[0].d }, { pin: drv_b.vcc }] }, vin_raw: { from: j_vin.1, members: [{ pin: q_rev.in }] } }
 refs: { gnd: { kind: ground, members: [{ pin: j_vin.2 }, { pin: q_rev.gnd }, { pin: c_bus.p2 }, { pin: rs[0].p2 }, { pin: rs[1].p2 }, { pin: rs[2].p2 }, { pin: drv.pgnd }, { pin: drv.agnd }, { pin: r_vb.p2 }, { pin: q_br[1].s }, { pin: drv_b.gnd }, { pin: mcu.vss }, { pin: j_enc.4 }, { pin: r_id[0].p2 }, { pin: r_id[1].p2 }, { pin: r_boot.p2 }] } }
 roles: { brake_a: { brake_bypass: g_brh, brake_sink: g_brl, gate_hi[0]: [g_brh], gate_lo[0]: [g_brl], pwm_hi[0]: pwm_brh, pwm_lo[0]: pwm_brl }, bridge_a: { gate_hi[0]: [g_ah], gate_hi[1]: [g_bh], gate_hi[2]: [g_ch], gate_lo[0]: [g_al], gate_lo[1]: [g_bl], gate_lo[2]: [g_cl], pwm_hi[0]: pwm_ah, pwm_hi[1]: pwm_bh, pwm_hi[2]: pwm_ch, pwm_lo[0]: pwm_al, pwm_lo[1]: pwm_bl, pwm_lo[2]: pwm_cl } }
+sense_chain: { i_a: { adc: { block: adc1, channel: 1, net: so_a, pin: mcu.pa0 }, in_modes: [drive, brake], plant: drive_a, quantity: Current, stages: { adc: { function: adc1.ch, parts: [mcu], pins: [mcu.pa0] }, amp: { function: csa, parts: [drv], pins: [drv.sna, drv.soa, drv.spa] }, shunt: { parts: [rs[0]], pins: [rs[0].p1, rs[0].s1, rs[0].s2] } }, unchecked: [h1, h2, h3, h4] }, i_b: { adc: { block: adc1, channel: 2, net: so_b, pin: mcu.pa1 }, in_modes: [drive, brake], plant: drive_a, quantity: Current, stages: { adc: { function: adc1.ch, parts: [mcu], pins: [mcu.pa1] }, amp: { function: csa, parts: [drv], pins: [drv.snb, drv.sob, drv.spb] }, shunt: { parts: [rs[1]], pins: [rs[1].p1, rs[1].s1, rs[1].s2] } }, unchecked: [h1, h2, h3, h4] }, v_bus: { adc: { block: adc2, channel: 3, net: vbus_div, pin: mcu.pa6 }, in_modes: [drive, brake, coast], plant: drive_a, quantity: Voltage, stages: { adc: { function: adc2.ch, parts: [mcu], pins: [mcu.pa6] }, div: { function: divider, parts: [r_vt, r_vb], pins: [r_vb.p1, r_vt.p2] } }, unchecked: [h3, h4] } }
 unused: {}

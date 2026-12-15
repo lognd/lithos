@@ -46,7 +46,24 @@ pub struct Board {
     nets: Vec<Symbol>,
     /// The gate and PWM input nets of each channel of each bridge (cuprite 7.12, N14-C153).
     roles: Vec<ChannelRole>,
+    /// The sense chains of the board and the H rows each leaves unrun (cuprite 7.5, D8).
+    chains: Vec<SenseChain>,
     fact_base: FactBase,
+}
+
+/// One `sense_chain` of the board netlist: the ADC channel it ends on and the H rows not run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SenseChain {
+    /// The chain name, `i_a`.
+    pub name: Symbol,
+    /// The ADC block and channel as written, `adc1` and `1`.
+    pub adc_block: Symbol,
+    /// The channel number, `1` of `adc1.ch(1)`.
+    pub adc_channel: u8,
+    /// The MCU pin the chain ends on.
+    pub pin: Symbol,
+    /// The H rows of cuprite 7.5 the chain was not checked against, `h1`.
+    pub unchecked: Vec<Symbol>,
 }
 
 /// An MCU pin bound `as tim<N>.ch<M>[n]`.
@@ -321,6 +338,29 @@ fn channel_roles(v: &BTreeMap<String, Value>) -> Result<Vec<ChannelRole>, FrontF
     Ok(out)
 }
 
+/// `sense_chain.<name>`: its `adc` stage and the `unchecked` list (absent on an older carry).
+fn sense_chains(v: &BTreeMap<String, Value>) -> Result<Vec<SenseChain>, FrontFailure> {
+    let Some(chains) = v.get("sense_chain") else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    for (name, c) in map(chains, "sense_chain")? {
+        let c = map(c, "sense_chain")?;
+        let adc = map(field(c, "adc", name)?, "sense_chain.adc")?;
+        let channel = word(field(adc, "channel", name)?, "sense_chain.adc.channel")?;
+        out.push(SenseChain {
+            name: Symbol::new(name.as_str()),
+            adc_block: Symbol::new(word(field(adc, "block", name)?, "sense_chain.adc.block")?),
+            adc_channel: channel
+                .parse()
+                .map_err(|_| unsupported(format!("adc channel {channel}")))?,
+            pin: Symbol::new(word(field(adc, "pin", name)?, "sense_chain.adc.pin")?),
+            unchecked: names(field(c, "unchecked", name)?),
+        });
+    }
+    Ok(out)
+}
+
 /// The distinct core clocks of the MCU's `run`-state rows (decision N14-Q284).
 fn run_clocks(v: &BTreeMap<String, Value>, mcu: &str) -> Result<Vec<Exact>, FrontFailure> {
     let mut out: Vec<Exact> = Vec::new();
@@ -443,6 +483,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
     };
     let sysclk = run_clocks(&v, mcu)?;
     let roles = channel_roles(&v)?;
+    let chains = sense_chains(&v)?;
     Ok(Board {
         alias: alias.clone(),
         mcu: Symbol::new(mcu),
@@ -457,6 +498,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         timer_pins,
         nets: all_nets,
         roles,
+        chains,
         fact_base,
     })
 }
@@ -550,6 +592,21 @@ impl Board {
     /// Whether the carry has a net of this name.
     pub(crate) fn is_net(&self, net: &Symbol) -> bool {
         self.nets.contains(net)
+    }
+
+    /// The sense chains of the board.
+    pub fn sense_chains(&self) -> &[SenseChain] {
+        &self.chains
+    }
+
+    /// `sense_chain.<chain>.<row>` for each H row a chain was not checked against (D8).
+    pub fn unchecked_rows(&self) -> Vec<String> {
+        let rows = self.chains.iter().flat_map(|c| {
+            c.unchecked
+                .iter()
+                .map(move |r| format!("sense_chain.{}.{}", c.name, r))
+        });
+        rows.collect()
     }
 
     /// The driver channels of the bridges and choppers.

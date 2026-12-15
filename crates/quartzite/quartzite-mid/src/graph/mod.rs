@@ -220,6 +220,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     // The report line of each PWM take follows the `runtime:` line (5.1a rule 1).
     let ledger_line = std::iter::once(ledger_line)
         .chain(crate::pwm::report(items, facts))
+        .chain(crate::adc::report(items))
         .collect::<Vec<_>>()
         .join("\n");
 
@@ -818,6 +819,8 @@ fn ledger(
     for l in &items.lets {
         let held: Vec<&Symbol> = match &l.value {
             LetValue::PwmTimer(t) => vec![&t.timer],
+            // A converter take holds the converter and, below, the vectors of its events.
+            LetValue::AdcTake(t) => vec![&t.converter],
             LetValue::PwmChannel(c) => std::iter::once(&c.out)
                 .chain(&c.out_n)
                 .map(|p| &p.port)
@@ -829,6 +832,16 @@ fn ledger(
                 continue;
             }
             rows.push(row(r, l.name.as_str(), Some(extent(facts, r)?)));
+        }
+        if let LetValue::AdcTake(t) = &l.value {
+            let p = facts
+                .peripheral(&t.converter)
+                .ok_or_else(|| internal(format!("peripheral {} has no fact row", t.converter)))?;
+            for v in p.vectors.iter().map(|(_, v)| v).chain(&p.vector) {
+                if !rows.iter().any(|r| &r.resource == v) {
+                    rows.push(row(v, l.name.as_str(), None));
+                }
+            }
         }
     }
     for (r, name) in items.runs.iter().zip(names) {

@@ -172,3 +172,74 @@ fn the_shipped_takes_build_and_are_reported() {
     );
     clean(&ws);
 }
+
+/// The first `adc1` take of the shipped firmware builds after the timer it triggers from: the
+/// converter is brought up, calibrated, given its sample time and route, and armed, and the
+/// report states the route and the times (5.1a rule 8).
+#[test]
+fn the_adc1_take_builds_and_is_reported() {
+    let ws = workspace("adc1");
+    let shipped = read(&ws.join("firmware/esc.qz"));
+    let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
+    std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+    let takes: Vec<&str> = shipped
+        .lines()
+        .filter(|l| {
+            l.starts_with("let tim1") || l.contains("= tim1.ch(") || l.starts_with("let adc1")
+        })
+        .collect();
+    assert_eq!(takes.len(), 6, "{takes:?}");
+    std::fs::write(
+        ws.join("firmware/esc.qz"),
+        format!("{}{}\n", preamble(&shipped), takes.join("\n"))
+            .replace(
+                "startup.identity: check,",
+                "startup.identity: unchecked assumed(because: \"test\", expires: \"2099-01-01\"),",
+            )
+            .replace("waivers: 0 }", "waivers: 1 }"),
+    )
+    .expect("write");
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .output()
+        .expect("qz runs");
+    let all = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
+    assert!(out.status.success(), "{all}");
+    // 24.5 cycles of the 49 MHz converter clock are 0.5 us; sample plus 12.5 is 37 cycles.
+    assert!(
+        all.contains("adc adc1: trigger tim1.update, offset 0 s, sample time 0.0000005 s (code 3)")
+            && all.contains("conversion 37/49000000 s"),
+        "{all}"
+    );
+    // The board carry's H rows not run are listed beside the toolchain's own (D8).
+    for row in [
+        "sense_chain.i_a.h1",
+        "sense_chain.i_b.h4",
+        "sense_chain.v_bus.h3",
+    ] {
+        assert!(all.lines().any(|l| l == row), "{row}: {all}");
+    }
+    assert!(!all.contains("sense_chain.v_bus.h1"), "{all}");
+    clean(&ws);
+}
+
+/// The sample times the facet states for a converter (cuprite `adc.t_sample_options`, in ADC
+/// clock cycles) are the `cycles` of the `sample` record the take reads (N14-Q288).
+#[test]
+fn the_sample_record_cycles_are_the_facet_sample_options() {
+    let root = repo_root().join("examples/bldc_esc/pkgs/lib.st");
+    let cycles = |text: &str, key: &str| -> Vec<String> {
+        let at = text.find(key).unwrap_or_else(|| panic!("no `{key}`"));
+        let list = &text[at..];
+        let list = &list[list.find('[').expect("a list") + 1..];
+        list[..list.find(']').expect("a list end")]
+            .split(',')
+            .map(|c| c.trim().to_owned())
+            .collect()
+    };
+    let facet = cycles(&read(&root.join("facets.cupp")), "t_sample_options");
+    let record = cycles(&read(&root.join("adc_v2.qzp")), "sample {");
+    assert_eq!(facet.len(), 8, "{facet:?}");
+    assert_eq!(facet, record);
+}

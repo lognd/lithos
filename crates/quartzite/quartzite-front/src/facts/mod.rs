@@ -246,6 +246,12 @@ impl FactDb {
             .iter()
             .find(|r| r.block == *block && r.name == *reg)
     }
+    /// The register of `block` that has a field `field`.
+    pub fn register_of(&self, block: &Symbol, field: &Symbol) -> Option<&RegisterFact> {
+        self.registers
+            .iter()
+            .find(|r| r.block == *block && r.fields.iter().any(|f| f.name == *field))
+    }
     /// A sequence of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
     pub fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<&SequenceFact> {

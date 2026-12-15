@@ -145,6 +145,19 @@ pub struct PwmIn {
     pub channels: Vec<PwmChannelIn>,
 }
 
+/// A triggered converter take (quartzite 5.1a rule 8).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdcIn {
+    /// The converter.
+    pub converter: Symbol,
+    /// The sample-time field and the code written to it.
+    pub sample: (FieldRef, u32),
+    /// The route's selector codes in the converter's block, the arguments of `start_triggered`.
+    pub start: Vec<u64>,
+    /// The route's selector fields in the trigger timer's block and their codes.
+    pub at_timer: Vec<(FieldRef, u64)>,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -236,6 +249,8 @@ pub struct RtInput {
     pub pins: Vec<PinFact>,
     /// The timer takes, in source order.
     pub pwm: Vec<PwmIn>,
+    /// The converter takes, in source order.
+    pub adc: Vec<AdcIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

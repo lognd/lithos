@@ -16,7 +16,7 @@ pub mod facts;
 pub mod items;
 mod types;
 
-pub use board::{Board, bind_board};
+pub use board::{Board, SenseChain, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{

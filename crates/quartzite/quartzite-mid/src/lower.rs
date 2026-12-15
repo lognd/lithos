@@ -262,6 +262,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         unused: board.unused(),
         pins,
         pwm: crate::pwm::timers(items, facts)?,
+        adc: crate::adc::converters(items, facts)?,
         tick,
         budget,
         runs,

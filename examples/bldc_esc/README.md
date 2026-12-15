@@ -8,20 +8,21 @@ firmware binds to it; the program itself is not checked yet.
 
 ```
 cup check
-cuprite:esc_a@r1: not checked: erc, mech, plant, require, sense_chain, testpoint
+cuprite:esc_a@r1: not checked: erc, mech, plant, require, testpoint
 cuprite:esc_a@r1 -> .lithos/run/board/cuprite/esc_a@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
 
 `cup check` reads the parts, ports, nets, rails, references, identity straps and power modes into
-`board_netlist`. No rule, requirement, sense chain or plant of the board is checked.
+`board_netlist`, with each sense chain's stages and ADC pin and the list of rules not run on it
+(`unchecked`). No rule, requirement or plant of the board is checked.
 
 `qz check` without that file stops at `R26003 subject_unresolved`. With it, it finds the MCU
 (the `boot mcu` line of the board) and its facts, and stops with exit 3:
 
 ```
 check: 0 error, 0 report; exit 3
-qz: not built: firmware/esc.qz:18:12: `take` is not built by this toolchain: `board.adc1.take(..)`: a peripheral take is not built (quartzite 5.1a)
+qz: not built: firmware/esc.qz:19:12: `take` is not built by this toolchain: `board.adc2.take(..)`: a peripheral take is not built (quartzite 5.1a)
   = note: a limit of this toolchain build; the workspace may be valid as written
 ```
 

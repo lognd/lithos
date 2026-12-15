@@ -8,6 +8,7 @@
 //! Every function is pure in its arguments. A construct outside the slice subset is
 //! [`MidDefect::Unsupported`], never a silent accept.
 
+mod adc;
 pub mod body;
 pub mod graph;
 mod lower;

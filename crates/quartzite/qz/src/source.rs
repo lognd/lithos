@@ -7,7 +7,7 @@
 //! located where it is in a source (N14-L417), never a silent accept (slice 2 plan section 4,
 //! rule 1).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use quartzite_front::{
     Ceilings, Checked, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, PolicyValue,
@@ -639,9 +639,29 @@ fn front_half<'a>(
     Ok((facts, board, checked, graph, !tests.is_empty()))
 }
 
+/// A name that lives as long as the program: the set is the board's rows, a few dozen at most.
+fn intern(name: String) -> &'static str {
+    static NAMES: std::sync::Mutex<BTreeSet<&'static str>> = std::sync::Mutex::new(BTreeSet::new());
+    let mut names = NAMES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(n) = names.get(name.as_str()) {
+        return n;
+    }
+    let n: &'static str = Box::leak(name.into_boxed_str());
+    names.insert(n);
+    n
+}
+
 /// The graph's unchecked names, and `test_items` when a `tests/` source was set aside.
-fn unchecked_of(graph: &quartzite_mid::Graph, tests: bool) -> Vec<&'static str> {
+fn unchecked_of(
+    graph: &quartzite_mid::Graph,
+    board: &quartzite_front::Board,
+    tests: bool,
+) -> Vec<&'static str> {
     let mut u = graph.unchecked().to_vec();
+    // The H rows the board carry says were not run, beside `plant` and `require` (D8).
+    u.extend(board.unchecked_rows().into_iter().map(intern));
     if tests && !u.contains(&TEST_ITEMS) {
         u.push(TEST_ITEMS);
     }
@@ -667,11 +687,11 @@ pub(crate) fn check_reporting(
     today: &str,
     ceilings: Option<&Ceilings>,
 ) -> Result<(Graphed, Vec<Diagnostic>), ProgramFailure> {
-    let (_, _, checked, graph, tests) = front_half(input, ceilings)?;
+    let (_, board, checked, graph, tests) = front_half(input, ceilings)?;
     let graphed = Graphed {
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, tests),
+        unchecked: unchecked_of(&graph, &board, tests),
     };
     Ok((graphed, expired_waivers(&checked, today)))
 }
@@ -759,7 +779,7 @@ pub(crate) fn build_reporting(
         linked,
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, tests),
+        unchecked: unchecked_of(&graph, &board, tests),
     };
     Ok((built, reports))
 }

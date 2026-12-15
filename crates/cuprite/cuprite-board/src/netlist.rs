@@ -41,7 +41,7 @@ pub(crate) fn leaf(text: &str) -> Value {
     Value::leaf(text).unwrap_or_else(|_| quoted(text))
 }
 
-fn map<const N: usize>(entries: [(&str, Value); N]) -> Value {
+pub(crate) fn map<const N: usize>(entries: [(&str, Value); N]) -> Value {
     Value::Map(entries.map(|(k, v)| (k.to_owned(), v)).into())
 }
 
@@ -57,7 +57,7 @@ pub(crate) struct Resolved {
     pub(crate) generic: Option<Generic>,
 }
 
-fn unresolved(name: &str, at: &Pos) -> Failure {
+pub(crate) fn unresolved(name: &str, at: &Pos) -> Failure {
     let line = format!("{}:{}", at.line, at.col);
     Failure::user("R20201", at, &[("name", name), ("span", &line)])
 }
@@ -119,21 +119,21 @@ fn resolve(
 }
 
 /// The parts of a board and the pins already placed in a member list.
-struct Pins {
-    parts: BTreeMap<String, Resolved>,
+pub(crate) struct Pins {
+    pub(crate) parts: BTreeMap<String, Resolved>,
     placed: BTreeSet<(String, String)>,
     /// Port name: the connector it binds and the position of each role.
     ports: BTreeMap<String, (String, BTreeMap<String, String>)>,
 }
 
 impl Pins {
-    fn facet(&self, name: &str, at: &Pos) -> Result<Rc<Facet>, Failure> {
+    pub(crate) fn facet(&self, name: &str, at: &Pos) -> Result<Rc<Facet>, Failure> {
         let part = self.parts.get(name).ok_or_else(|| unresolved(name, at))?;
         Ok(Rc::clone(&part.facet))
     }
 
     /// The part pin `m` names: a port member `<port>.<role>` is its connector's position.
-    fn physical(&self, m: &Member) -> Result<(String, String), Failure> {
+    pub(crate) fn physical(&self, m: &Member) -> Result<(String, String), Failure> {
         match self.ports.get(&m.part) {
             None => Ok((m.part.clone(), m.pin.clone())),
             Some((connector, roles)) => roles
@@ -470,7 +470,7 @@ fn roles(board: &Board, pins: &Pins) -> Result<BTreeMap<String, Value>, Failure>
 }
 
 /// The net of each pin that a net holds.
-fn pin_nets(board: &Board, pins: &Pins) -> BTreeMap<(String, String), String> {
+pub(crate) fn pin_nets(board: &Board, pins: &Pins) -> BTreeMap<(String, String), String> {
     let mut out = BTreeMap::new();
     for n in &board.nets {
         for m in &n.members {
@@ -672,6 +672,7 @@ fn values(board: &Board, pins: &mut Pins) -> Result<BTreeMap<String, Value>, Fai
         ("mode_args", mode_args(board)),
         ("ports", ports(&board.ports, pins)?),
         ("roles", roles(board, pins)?),
+        ("sense_chain", crate::chain::sense_chains(board, pins)?),
     ] {
         if !value.is_empty() {
             out.insert(key.to_owned(), Value::Map(value));
