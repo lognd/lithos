@@ -1,0 +1,8 @@
+kind = "land"
+base_ref = "refs/heads/experimental"
+commit = "39cbfbc5d3db4876d3a91ea23577e68b9a31d1e2"
+branch = "ticket/WGTBPDM"
+pushed = false
+at = "2026-12-15T00:08:00Z"
+actor = "logandapp"
+rev = 1
