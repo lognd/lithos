@@ -1,0 +1,10 @@
+kind = "create"
+title = "ESC W5: adc2 continuous take, regen facts and lowering"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
+at = "2026-12-15T07:09:01Z"
+actor = "logandapp"
+rev = 1
