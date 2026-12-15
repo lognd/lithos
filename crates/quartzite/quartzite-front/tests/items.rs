@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use quartzite_front::{
     Board, Expr, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, Items, LetValue, Panic,
-    ParamTy, PolicyValue, Stmt, Timing, bind_board, check_program, compile_facts,
+    ParamTy, PolicyValue, Stmt, Timing, Ty, bind_board, check_program, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -79,8 +79,7 @@ fn each_form_outside_the_subset_is_unsupported_naming_it() {
         ("item_const.qz", "const"),
         ("item_fn.qz", "fn"),
         ("item_shared.qz", "shared"),
-        ("stmt_if.qz", "if"),
-        ("type_u8.qz", "u8"),
+        ("stmt_while.qz", "while"),
     ];
     let dir = std::fs::read_dir(repo_root().join(UNSUPPORTED)).expect("unsupported dir");
     assert_eq!(dir.count(), cases.len(), "one case per refused-form file");
@@ -246,7 +245,10 @@ fn blinky_reads_to_its_typed_items() {
         ("led", ParamTy::Output)
     );
     assert_eq!(t.states.len(), 1);
-    assert_eq!((t.states[0].name.as_str(), t.states[0].init), ("on", false));
+    assert_eq!(
+        (t.states[0].name.as_str(), t.states[0].init, t.states[0].ty),
+        ("on", 0, Ty::Bool)
+    );
     assert_eq!(t.body.len(), 2);
     let Stmt::Assign { state, value, .. } = &t.body[0] else {
         panic!("assign first")

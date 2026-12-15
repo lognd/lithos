@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use quartzite_front::{
     Access, Expr, Param, ParamTy, PeripheralFact, PinFact, PinRole, RegisterFact, SeqStep,
-    SeqTarget, SeqValue, SequenceFact, State, Stmt, Task,
+    SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, Ty,
 };
 use quartzite_lir::{
     AccessClass, AddressMap, Extent, InterpRun, LirMemory, LirUnit, RamMode, ScriptWorld, SpanPos,
@@ -50,9 +50,11 @@ fn blink() -> Task {
         }],
         states: vec![State {
             name: sym("on"),
-            init: false,
+            ty: Ty::Bool,
+            init: 0,
             span: span(27, 50),
         }],
+        locals: Vec::new(),
         body: vec![
             Stmt::Assign {
                 state: 0,

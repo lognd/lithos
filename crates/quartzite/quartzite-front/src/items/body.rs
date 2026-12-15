@@ -1,0 +1,975 @@
+//! The statements and expressions of a task body (quartzite 3.1, 7, 8), slice subset: `state`s and
+//! `let`s of type `bool`, an integer (`i8 i16 i32 u8 u16`) or `fixed<iN, f>`; `if`/`else`; `+ - *`
+//! (exact), the comparisons, `not`, unary `-` and `.to(T, ..)`.
+//!
+//! Every number carries its mantissa interval and its scale (a [`Num`]). `+ - *` never wrap: the
+//! interval of the result is computed, and a store (`let T`, `<state> = ..`, a `state` initial value)
+//! needs the interval inside the target, else `R25001 narrowing_without_mode`. A scale that
+//! coarsens needs a rounding word (`R25009 fixed_precision_lost`); two scales in one operation are
+//! `Q25505 fixed_scales_mixed`. This toolchain computes in 32 bits, so an interval outside `i32` is a
+//! refusal as not built (a 64-bit result is `R25101 intermediate_over_64` only above 64 bits).
+
+use regolith_diag::Symbol;
+use regolith_syntax::{Delim, Node, Span};
+
+use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
+use crate::types::{BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty};
+
+/// The statement forms, for a message.
+const STMT: &str = "a statement `<state> = <expr>;`, `<param>.set(<expr>);`, \
+                    `let <name> [: <type>] = <expr>;` or `if <bool> { .. } [else { .. }]`";
+/// The expression forms, for a message.
+const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let`, `not`, `-`, \
+                    `+ - *`, a comparison or `.to(<type>, ..)`";
+/// The state form, for a message.
+const STATE: &str = "`state <name>: <type> = <literal>;`";
+/// The types, for a message.
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32";
+
+const I32_LO: i64 = -(1 << 31);
+const I32_HI: i64 = (1 << 31) - 1;
+
+/// A decimal literal `mant / 10^dec`, before it is stored.
+#[derive(Debug, Clone, Copy)]
+struct Lit {
+    mant: i128,
+    dec: u32,
+}
+
+impl Lit {
+    fn pow10(self) -> i128 {
+        10_i128.pow(self.dec)
+    }
+
+    /// The mantissa at scale `frac` when exact.
+    fn at(self, frac: u8) -> Option<i128> {
+        let num = self.mant.checked_mul(1_i128 << frac)?;
+        (num % self.pow10() == 0).then(|| num / self.pow10())
+    }
+
+    /// The least scale at which the literal is exact.
+    fn exact_frac(self) -> Option<u8> {
+        (0..=24).find(|f| self.at(*f).is_some())
+    }
+
+    /// The mantissa at scale `frac`, rounded by `mode`.
+    fn rounded(self, frac: u8, mode: Round) -> Option<i128> {
+        let num = self.mant.checked_mul(1_i128 << frac)?;
+        let p = self.pow10();
+        let (q, r) = (num.div_euclid(p), num.rem_euclid(p));
+        Some(match mode {
+            Round::Floor => q,
+            Round::Ceil => q + i128::from(r != 0),
+            Round::Trunc => q + i128::from(r != 0 && num < 0),
+            Round::Nearest => {
+                // nearest, ties away from zero
+                let up = 2 * r > p || (2 * r == p && num >= 0);
+                q + i128::from(up)
+            }
+        })
+    }
+}
+
+/// An operand before it is typed by its place.
+enum Opd {
+    Lit(Lit),
+    Typed(Expr, Ty),
+}
+
+/// The names in scope of one task body.
+pub(super) struct Cx<'a> {
+    pub(super) params: &'a [Param],
+    pub(super) states: Vec<State>,
+    pub(super) locals: Vec<Local>,
+    visible: Vec<u32>,
+}
+
+impl<'a> Cx<'a> {
+    pub(super) fn new(params: &'a [Param]) -> Cx<'a> {
+        Cx {
+            params,
+            states: Vec::new(),
+            locals: Vec::new(),
+            visible: Vec::new(),
+        }
+    }
+
+    fn lookup(&self, name: &str) -> Option<(Expr, Ty)> {
+        for i in self.visible.iter().rev() {
+            let l = &self.locals[*i as usize];
+            if l.name.as_str() == name {
+                return Some((Expr::Local(*i), l.ty));
+            }
+        }
+        let i = self.states.iter().position(|s| s.name.as_str() == name)?;
+        Some((Expr::State(u32::try_from(i).ok()?), self.states[i].ty))
+    }
+}
+
+fn index(i: usize) -> R<u32> {
+    u32::try_from(i).map_err(|_| {
+        Stop::Defect(crate::types::FrontDefect::Internal(
+            "index over u32".to_owned(),
+        ))
+    })
+}
+
+/// `bool`, an integer or `fixed<iN, f>` from its text, spaces dropped.
+fn ty_of_text(text: &str) -> Option<Ty> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let int = |s: &str| -> Option<(i64, i64)> {
+        Some(match s {
+            "i8" => (-128, 127),
+            "i16" => (-32768, 32767),
+            "i32" => (I32_LO, I32_HI),
+            "u8" => (0, 255),
+            "u16" => (0, 65535),
+            _ => return None,
+        })
+    };
+    if t == "bool" {
+        return Some(Ty::Bool);
+    }
+    if let Some(r) = int(&t) {
+        return Some(Ty::Num(Num {
+            lo: r.0,
+            hi: r.1,
+            frac: 0,
+        }));
+    }
+    let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
+    let (repr, f) = inner.split_once(',')?;
+    let (lo, hi) = int(repr)?;
+    let frac: u8 = f.parse().ok().filter(|f| *f <= 30)?;
+    Some(Ty::Num(Num { lo, hi, frac }))
+}
+
+/// The type written in `ts`, or a refusal naming it.
+fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
+    let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
+        return Err(Unsup::item(
+            "type",
+            format!("a type is missing; this toolchain reads {TYPES}"),
+        )
+        .into());
+    };
+    let at = Span::new(first.span().start, last.span().end);
+    let text = at.text(rd.src);
+    ty_of_text(text).ok_or_else(|| {
+        let form = word(first, rd.src).unwrap_or(text);
+        Unsup::new(
+            form,
+            first.span(),
+            format!("the type `{text}`; this toolchain reads {TYPES}"),
+        )
+        .into()
+    })
+}
+
+/// `state <name>: <type> = <literal>;`.
+pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<()> {
+    let [_, n, colon, rest @ ..] = ets else {
+        return Err(unsupported_at(ets.get(2..).unwrap_or_default(), rd.src, STATE).into());
+    };
+    let eq = rest.iter().position(|t| is_punct(t, rd.src, "="));
+    let (Some(name), true, Some(eq)) = (word(n, rd.src), is_punct(colon, rd.src, ":"), eq) else {
+        return Err(unsupported_at(&ets[2..], rd.src, STATE).into());
+    };
+    let ty = read_ty(rd, &rest[..eq])?;
+    let v = value(&rest[eq + 1..], rd.src)?;
+    let opd = cx.operand(rd, &v)?;
+    let e = store(rd, opd, ty, v.span)?;
+    let init = match e {
+        Expr::Bool(b) => i64::from(b),
+        Expr::Const(c) => c,
+        _ => {
+            return Err(Unsup::new(
+                v.span.text(rd.src),
+                v.span,
+                "a `state` initial value that is not a literal; write a literal",
+            )
+            .into());
+        }
+    };
+    cx.states.push(State {
+        name: Symbol::new(name),
+        ty,
+        init,
+        span: rd.span(span),
+    });
+    Ok(())
+}
+
+/// The statements of a block, one scope.
+fn block(cx: &mut Cx<'_>, rd: &mut Rd<'_>, b: &Node) -> R<Vec<Stmt>> {
+    let mark = cx.visible.len();
+    let out = stmts(cx, rd, b, b.entries());
+    cx.visible.truncate(mark);
+    out
+}
+
+/// The statements of the entries of `b`; a finding in one does not stop the next.
+pub(super) fn stmts<'n>(
+    cx: &mut Cx<'_>,
+    rd: &mut Rd<'_>,
+    _b: &Node,
+    entries: impl Iterator<Item = &'n Node>,
+) -> R<Vec<Stmt>> {
+    let mut out = Vec::new();
+    let mut user = false;
+    for e in entries {
+        if rd.unterminated(e) {
+            user = true;
+            continue;
+        }
+        let ets = entry_trees(e, rd.src);
+        if ets.first().and_then(|t| word(t, rd.src)) == Some("state") {
+            return Err(Unsup::new(
+                "state",
+                e.span,
+                "a `state` after a statement; write every `state` first in the body",
+            )
+            .into());
+        }
+        match stmt(cx, rd, &ets, e.span) {
+            Ok(s) => out.push(s),
+            Err(Stop::User) => user = true,
+            Err(d) => return Err(d),
+        }
+    }
+    if user { Err(Stop::User) } else { Ok(out) }
+}
+
+/// One statement.
+fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt> {
+    // `<alias>.<resource>..<method>(..)`: the task names a board resource instead of a parameter.
+    // Kept as `Stmt::BoardPath`; stage 3 raises `Q34018 context_resource_not_parameter` (20.1
+    // rule 11; N14-L416).
+    if let [head, dot, .., last_dot, _, Tt::Group(Delim::Paren, _, _)] = ets
+        && rd
+            .alias
+            .as_deref()
+            .is_some_and(|a| word(head, rd.src) == Some(a))
+        && is_punct(dot, rd.src, ".")
+        && is_punct(last_dot, rd.src, ".")
+        && ets.len() >= 6
+    {
+        let (a, b) = (ets[2].span().start as usize, last_dot.span().start as usize);
+        let r = rd.src.get(a..b).unwrap_or_default();
+        return Ok(Stmt::BoardPath {
+            path: Symbol::new(r),
+            span: rd.span(span),
+        });
+    }
+    match ets {
+        [k, rest @ ..] if word(k, rd.src) == Some("let") => let_stmt(cx, rd, rest, span),
+        [k, ..] if word(k, rd.src) == Some("if") => if_stmt(cx, rd, ets, span),
+        [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
+            let name = word(n, rd.src).unwrap_or_default();
+            let v = value(rest, rd.src)?;
+            let Some(i) = cx.states.iter().position(|s| s.name.as_str() == name) else {
+                return Err(rd.unresolved(name, n.span()));
+            };
+            let opd = cx.operand(rd, &v);
+            let target = cx.states[i].ty;
+            Ok(Stmt::Assign {
+                state: index(i)?,
+                value: store(rd, opd?, target, v.span)?,
+                span: rd.span(span),
+            })
+        }
+        [p, dot, m, Tt::Group(Delim::Paren, args, _)]
+            if is_punct(dot, rd.src, ".")
+                && word(p, rd.src).is_some()
+                && word(m, rd.src).is_some() =>
+        {
+            let (pname, method) = (
+                word(p, rd.src).unwrap_or_default(),
+                word(m, rd.src).unwrap_or_default(),
+            );
+            let Some(i) = cx.params.iter().position(|q| q.name.as_str() == pname) else {
+                return Err(rd.unresolved(pname, p.span()));
+            };
+            if method != "set" {
+                return Err(Unsup::new(
+                    method,
+                    m.span(),
+                    format!("the method `.{method}(..)`; on an `Output` this toolchain reads `.set(<expr>)`"),
+                )
+                .into());
+            }
+            let v = value(args, rd.src)?;
+            let opd = cx.operand(rd, &v)?;
+            Ok(Stmt::PinSet {
+                param: index(i)?,
+                value: store(rd, opd, Ty::Bool, v.span)?,
+                span: rd.span(span),
+            })
+        }
+        _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
+    }
+}
+
+/// The tree a refused statement is named by: its first tree, or for `<word> = ..` the first tree
+/// after the part that was read.
+fn stmt_rest<'a, 'n>(ets: &'a [Tt<'n>], src: &str) -> &'a [Tt<'n>] {
+    match ets {
+        [n, eq, ..] if word(n, src).is_some() && is_punct(eq, src, "=") => &ets[2..],
+        _ => ets,
+    }
+}
+
+/// `let <name> [: <type>] = <expr>;` after the `let`.
+fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Stmt> {
+    let eq = ts.iter().position(|t| is_punct(t, rd.src, "="));
+    let (Some(n), Some(eq)) = (ts.first().and_then(|t| word(t, rd.src)), eq) else {
+        return Err(unsupported_at(ts, rd.src, "`let <name> [: <type>] = <expr>;`").into());
+    };
+    let declared = match ts.get(1..eq) {
+        Some([colon, ty @ ..]) if is_punct(colon, rd.src, ":") => Some(read_ty(rd, ty)?),
+        Some([]) => None,
+        _ => {
+            return Err(
+                unsupported_at(&ts[1..], rd.src, "`let <name> [: <type>] = <expr>;`").into(),
+            );
+        }
+    };
+    let v = value(&ts[eq + 1..], rd.src)?;
+    let opd = cx.operand(rd, &v)?;
+    let (e, ty) = match (declared, opd) {
+        (Some(t), o) => (store(rd, o, t, v.span)?, t),
+        (None, Opd::Typed(e, t)) => (e, t),
+        (None, Opd::Lit(l)) => {
+            let Some(frac) = l.exact_frac() else {
+                return Err(rd.user_note(
+                    "R25009",
+                    v.span,
+                    format!(
+                        "{} is not exact at any scale this toolchain reads",
+                        v.span.text(rd.src)
+                    ),
+                ));
+            };
+            let m = checked_i64(rd, l.at(frac), v.span)?;
+            (Expr::Const(m), Ty::Num(Num { lo: m, hi: m, frac }))
+        }
+    };
+    let local = index(cx.locals.len())?;
+    cx.locals.push(Local {
+        name: Symbol::new(n),
+        ty,
+        span: rd.span(span),
+    });
+    cx.visible.push(local);
+    Ok(Stmt::Let {
+        local,
+        value: e,
+        span: rd.span(span),
+    })
+}
+
+/// `if <cond> { .. } [else { .. } | else if ..]`.
+fn if_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt> {
+    let Some(at) = ets.iter().position(|t| matches!(t, Tt::Block(_))) else {
+        return Err(unsupported_at(&ets[1..], rd.src, "`if <bool> { .. }`").into());
+    };
+    let Tt::Block(then_block) = &ets[at] else {
+        return Err(unsupported_at(ets, rd.src, STMT).into());
+    };
+    if at == 1 {
+        return Err(unsupported_at(&ets[1..], rd.src, "a condition after `if`").into());
+    }
+    let v = value(&ets[1..at], rd.src)?;
+    let cond = cx
+        .operand(rd, &v)
+        .and_then(|o| store(rd, o, Ty::Bool, v.span));
+    let then = block(cx, rd, then_block);
+    let els = match &ets[at + 1..] {
+        [] => Ok(Vec::new()),
+        [e, Tt::Block(b)] if word(e, rd.src) == Some("else") => block(cx, rd, b),
+        [e, rest @ ..] if word(e, rd.src) == Some("else") && !rest.is_empty() => {
+            let inner = Span::new(rest[0].span().start, span.end);
+            if_stmt(cx, rd, rest, inner).map(|s| vec![s])
+        }
+        rest => Err(unsupported_at(rest, rd.src, "`else { .. }` or `else if ..`").into()),
+    };
+    Ok(Stmt::If {
+        cond: cond?,
+        then: then?,
+        els: els?,
+        span: rd.span(span),
+    })
+}
+
+fn checked_i64(rd: &mut Rd<'_>, v: Option<i128>, at: Span) -> R<i64> {
+    v.and_then(|v| i64::try_from(v).ok())
+        .ok_or_else(|| Unsup::new(at.text(rd.src), at, "a number outside 64 bits").into())
+}
+
+fn within(a: Num, t: Num) -> bool {
+    a.lo >= t.lo && a.hi <= t.hi
+}
+
+/// The value stored into a place of type `target`: a literal at the place's scale, a number inside
+/// its interval, a `bool` for `bool`; else `R25001`, `R25009`, `Q25505` or `R25301`.
+fn store(rd: &mut Rd<'_>, opd: Opd, target: Ty, at: Span) -> R<Expr> {
+    let text = at.text(rd.src).to_owned();
+    match (opd, target) {
+        (Opd::Typed(e, Ty::Bool), Ty::Bool) => Ok(e),
+        (Opd::Lit(l), Ty::Bool) => Err(rd.user_note(
+            "R25301",
+            at,
+            format!("a number `{}` where a `bool` is expected", fmt_lit(l)),
+        )),
+        (Opd::Typed(_, Ty::Num(_)), Ty::Bool) => Err(rd.user_note(
+            "R25301",
+            at,
+            format!("a number `{text}` where a `bool` is expected"),
+        )),
+        (Opd::Typed(_, Ty::Bool), Ty::Num(_)) => Err(rd.user_note(
+            "R25301",
+            at,
+            format!("a `bool` `{text}` where a number is expected"),
+        )),
+        (Opd::Lit(l), Ty::Num(t)) => {
+            let Some(m) = l.at(t.frac) else {
+                return Err(rd.user_note(
+                    "R25009",
+                    at,
+                    format!(
+                        "{text} is not exact at scale 2^-{}; write {text}.to(<type>, .round)",
+                        t.frac
+                    ),
+                ));
+            };
+            let m = checked_i64(rd, Some(m), at)?;
+            if m < t.lo || m > t.hi {
+                return Err(rd.user_note(
+                    "R25001",
+                    at,
+                    format!(
+                        "{text} is outside {}..={}; write .to(<type>, .sat)",
+                        t.lo, t.hi
+                    ),
+                ));
+            }
+            Ok(Expr::Const(m))
+        }
+        (Opd::Typed(e, Ty::Num(a)), Ty::Num(t)) => {
+            if a.frac > t.frac {
+                return Err(rd.user_note(
+                    "R25009",
+                    at,
+                    format!(
+                        "`{text}` has scale 2^-{} and the place 2^-{}; write .to(<type>, .round)",
+                        a.frac, t.frac
+                    ),
+                ));
+            }
+            if a.frac < t.frac {
+                return Err(rd.user_note(
+                    "Q25505",
+                    at,
+                    format!(
+                        "`{text}` has scale 2^-{} and the place 2^-{}; write .to(<type>)",
+                        a.frac, t.frac
+                    ),
+                ));
+            }
+            if !within(a, t) {
+                return Err(rd.user_note(
+                    "R25001",
+                    at,
+                    format!(
+                        "`{text}` is {}..={}, outside {}..={}; write .to(<type>, .wrap), \
+                         .to(<type>, .sat) or .to(<type>, .trap)",
+                        a.lo, a.hi, t.lo, t.hi
+                    ),
+                ));
+            }
+            Ok(e)
+        }
+    }
+}
+
+fn fmt_lit(l: Lit) -> String {
+    if l.dec == 0 {
+        l.mant.to_string()
+    } else {
+        format!("{}e-{}", l.mant, l.dec)
+    }
+}
+
+/// A literal from a number value; a quantity with a unit is not read here.
+fn lit_of(rd: &Rd<'_>, v: &Val) -> R<Option<Lit>> {
+    match &v.v {
+        V::Int(n) => Ok(Some(Lit {
+            mant: i128::from(*n),
+            dec: 0,
+        })),
+        V::Qty(t) => {
+            let digits: String = t.chars().filter(|c| *c != '_').collect();
+            if !digits.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+                return Err(Unsup::new(
+                    t.clone(),
+                    v.span,
+                    format!("the quantity `{t}` in a task body; this toolchain reads {EXPR}"),
+                )
+                .into());
+            }
+            let (whole, fracpart) = digits.split_once('.').unwrap_or((&digits, ""));
+            let dec = u32::try_from(fracpart.len()).unwrap_or(u32::MAX);
+            let mant: Option<i128> = format!("{whole}{fracpart}").parse().ok();
+            match mant {
+                Some(mant) if dec <= 18 => Ok(Some(Lit { mant, dec })),
+                _ => Err(Unsup::new(
+                    t.clone(),
+                    v.span,
+                    "a decimal literal with more than 18 digits after the point",
+                )
+                .into()),
+            }
+        }
+        _ => {
+            let _ = rd;
+            Ok(None)
+        }
+    }
+}
+
+fn lit_ops(l: Lit, r: Lit, op: BinOp) -> Option<Lit> {
+    let d = l.dec.max(r.dec);
+    let up = |x: Lit| x.mant.checked_mul(10_i128.pow(d - x.dec));
+    Some(match op {
+        BinOp::Add => Lit {
+            mant: up(l)?.checked_add(up(r)?)?,
+            dec: d,
+        },
+        BinOp::Sub => Lit {
+            mant: up(l)?.checked_sub(up(r)?)?,
+            dec: d,
+        },
+        BinOp::Mul => Lit {
+            mant: l.mant.checked_mul(r.mant)?,
+            dec: l.dec + r.dec,
+        },
+    })
+}
+
+impl Cx<'_> {
+    /// The operand a value is: a literal, or a typed expression.
+    fn operand(&self, rd: &mut Rd<'_>, v: &Val) -> R<Opd> {
+        match &v.v {
+            V::Word(w) if w == "true" => Ok(Opd::Typed(Expr::Bool(true), Ty::Bool)),
+            V::Word(w) if w == "false" => Ok(Opd::Typed(Expr::Bool(false), Ty::Bool)),
+            V::Word(w) => match self.lookup(w) {
+                Some((e, t)) => Ok(Opd::Typed(e, t)),
+                None => Err(rd.unresolved(w, v.span)),
+            },
+            V::Int(_) | V::Qty(_) => match lit_of(rd, v)? {
+                Some(l) => Ok(Opd::Lit(l)),
+                None => Err(rd.unsupported_val_as(v, EXPR).into()),
+            },
+            V::Not(inner) => {
+                let o = self.operand(rd, inner)?;
+                Ok(Opd::Typed(
+                    Expr::Not(Box::new(store(rd, o, Ty::Bool, inner.span)?)),
+                    Ty::Bool,
+                ))
+            }
+            V::Neg(inner) => match self.operand(rd, inner)? {
+                Opd::Lit(l) => Ok(Opd::Lit(Lit { mant: -l.mant, ..l })),
+                Opd::Typed(e, Ty::Num(n)) => {
+                    let r = Num {
+                        lo: -n.hi,
+                        hi: -n.lo,
+                        frac: n.frac,
+                    };
+                    Ok(Opd::Typed(
+                        Expr::Neg(Box::new(e)),
+                        checked_num(rd, r, v.span)?,
+                    ))
+                }
+                Opd::Typed(..) => Err(rd.user_note(
+                    "R25301",
+                    inner.span,
+                    "a `bool` where a number is expected".to_owned(),
+                )),
+            },
+            V::Binary(op, at, l, r) => self.binary(rd, op, *at, l, r, v.span),
+            V::Method(inner, name, Some(args)) if name == "to" => self.convert(rd, inner, args, v),
+            // `x.to(..)` reads as a path call
+            V::Call(segs, args) if segs.len() == 2 && segs[1] == "to" => {
+                let end = v.span.start + u32::try_from(segs[0].len()).unwrap_or(0);
+                let inner = Val {
+                    v: V::Word(segs[0].clone()),
+                    span: Span::new(v.span.start, end),
+                };
+                self.convert(rd, &inner, args, v)
+            }
+            _ => Err(rd.unsupported_val_as(v, EXPR).into()),
+        }
+    }
+
+    fn binary(
+        &self,
+        rd: &mut Rd<'_>,
+        op: &str,
+        at: Span,
+        lhs: &Val,
+        rhs: &Val,
+        whole: Span,
+    ) -> R<Opd> {
+        let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
+        let (left, right) = (left?, right?);
+        let bin = match op {
+            "+" => Some(BinOp::Add),
+            "-" => Some(BinOp::Sub),
+            "*" => Some(BinOp::Mul),
+            _ => None,
+        };
+        let cmp = match op {
+            "==" => Some(CmpOp::Eq),
+            "!=" => Some(CmpOp::Ne),
+            "<" => Some(CmpOp::Lt),
+            "<=" => Some(CmpOp::Le),
+            ">" => Some(CmpOp::Gt),
+            ">=" => Some(CmpOp::Ge),
+            _ => None,
+        };
+        if bin.is_none() && cmp.is_none() {
+            return Err(Unsup::new(
+                op,
+                at,
+                format!(
+                    "`{op}` in `{}`; this toolchain reads {EXPR}",
+                    whole.text(rd.src)
+                ),
+            )
+            .into());
+        }
+        if let (Opd::Lit(lx), Opd::Lit(ly)) = (&left, &right) {
+            if let Some(kind) = bin {
+                return lit_ops(*lx, *ly, kind)
+                    .map(Opd::Lit)
+                    .ok_or_else(|| Unsup::new(op, at, "a literal outside 128 bits").into());
+            }
+            return Err(Unsup::new(op, at, "a comparison of two literals").into());
+        }
+        let mul = bin == Some(BinOp::Mul);
+        let (ea, na, eb, nb) = pair(rd, left, right, mul, (lhs.span, rhs.span))?;
+        if let Some(cmp_op) = cmp {
+            if na.frac != nb.frac {
+                return Err(mixed(rd, whole, na, nb));
+            }
+            return Ok(Opd::Typed(
+                Expr::Cmp(cmp_op, Box::new(ea), Box::new(eb)),
+                Ty::Bool,
+            ));
+        }
+        let kind = bin.unwrap_or(BinOp::Add);
+        let res = match kind {
+            BinOp::Add | BinOp::Sub if na.frac != nb.frac => return Err(mixed(rd, whole, na, nb)),
+            BinOp::Add => Num {
+                lo: na.lo + nb.lo,
+                hi: na.hi + nb.hi,
+                frac: na.frac,
+            },
+            BinOp::Sub => Num {
+                lo: na.lo - nb.hi,
+                hi: na.hi - nb.lo,
+                frac: na.frac,
+            },
+            BinOp::Mul => {
+                let corners = [na.lo * nb.lo, na.lo * nb.hi, na.hi * nb.lo, na.hi * nb.hi];
+                let frac = na.frac + nb.frac;
+                if frac > 30 {
+                    return Err(Unsup::new(
+                        whole.text(rd.src),
+                        whole,
+                        "a product whose scale is over 2^-30",
+                    )
+                    .into());
+                }
+                Num {
+                    lo: corners.into_iter().min().unwrap_or(0),
+                    hi: corners.into_iter().max().unwrap_or(0),
+                    frac,
+                }
+            }
+        };
+        let ty = checked_num(rd, res, whole)?;
+        Ok(Opd::Typed(Expr::Bin(kind, Box::new(ea), Box::new(eb)), ty))
+    }
+
+    /// `<value>.to(<type>, <word>, ..)`.
+    fn convert(&self, rd: &mut Rd<'_>, inner: &Val, args: &[super::Arg], v: &Val) -> R<Opd> {
+        let cv = conv_target(rd, args, v)?;
+        let src_text = inner.span.text(rd.src).to_owned();
+        match self.operand(rd, inner)? {
+            Opd::Lit(lit) => conv_lit(rd, lit, inner.span, &src_text, cv),
+            Opd::Typed(e, Ty::Num(from)) => conv_num(rd, e, from, v.span, &src_text, cv),
+            Opd::Typed(..) => Err(rd.user_note(
+                "R25301",
+                inner.span,
+                "a `bool` where a number is expected".to_owned(),
+            )),
+        }
+    }
+}
+
+/// The target of a conversion and its words.
+#[derive(Clone, Copy)]
+struct Conv {
+    to: Num,
+    round: Option<Round>,
+    range: Option<RangeMode>,
+}
+
+/// The target type and words of `.to(<type>, <word>, ..)`.
+fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
+    let Some(first) = args.first().filter(|arg| arg.name.is_none()) else {
+        return Err(Unsup::new(".to", v.span, "`.to(..)` without a type").into());
+    };
+    let text = match &first.val.v {
+        V::Word(w) | V::Ty(w) => w.clone(),
+        _ => first.val.span.text(rd.src).to_owned(),
+    };
+    let Some(Ty::Num(to)) = ty_of_text(&text) else {
+        return Err(Unsup::new(
+            text.clone(),
+            first.val.span,
+            format!("`.to({text}, ..)`; this toolchain converts to an integer or a `fixed` type"),
+        )
+        .into());
+    };
+    let (mut round, mut range) = (None, None);
+    for arg in &args[1..] {
+        let V::Dot(w) = &arg.val.v else {
+            return Err(rd
+                .unsupported_val_as(&arg.val, "a rounding or range word `.round`")
+                .into());
+        };
+        match w.as_str() {
+            "floor" => round = Some(Round::Floor),
+            "ceil" => round = Some(Round::Ceil),
+            "trunc" => round = Some(Round::Trunc),
+            "round" => round = Some(Round::Nearest),
+            "sat" => range = Some(RangeMode::Sat),
+            "wrap" => range = Some(RangeMode::Wrap),
+            other => {
+                return Err(Unsup::new(
+                    other,
+                    arg.val.span,
+                    format!(
+                        "the word `.{other}`; this toolchain reads `.floor .ceil .trunc .round` \
+                         and `.sat .wrap`"
+                    ),
+                )
+                .into());
+            }
+        }
+    }
+    Ok(Conv { to, round, range })
+}
+
+/// A literal converted: the mantissa at the target's scale, rounded and ranged as written.
+fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
+    let Conv { to, round, range } = cv;
+    let m = match (l.at(to.frac), round) {
+        (Some(m), _) => m,
+        (None, Some(mode)) => l.rounded(to.frac, mode).unwrap_or(0),
+        (None, None) => {
+            return Err(rd.user_note(
+                "R25009",
+                at,
+                format!(
+                    "{src_text} is not exact at scale 2^-{}; write .round, .floor, .ceil or .trunc",
+                    to.frac
+                ),
+            ));
+        }
+    };
+    let m = checked_i64(rd, Some(m), at)?;
+    let m = match range {
+        _ if (to.lo..=to.hi).contains(&m) => m,
+        Some(RangeMode::Sat) => m.clamp(to.lo, to.hi),
+        Some(RangeMode::Wrap) => wrap(m, to),
+        None => {
+            return Err(rd.user_note(
+                "R25001",
+                at,
+                format!(
+                    "{src_text} is outside {}..={}; write .sat or .wrap",
+                    to.lo, to.hi
+                ),
+            ));
+        }
+    };
+    Ok(Opd::Typed(Expr::Const(m), Ty::Num(to)))
+}
+
+/// A typed number converted: the scale first, then the range word.
+fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
+    let Conv { to, round, range } = cv;
+    let coarser = to.frac < from.frac;
+    if coarser && round.is_none() {
+        return Err(rd.user_note(
+            "R25009",
+            at,
+            format!(
+                "`{src_text}` has scale 2^-{} and the target 2^-{}; write .round, \
+                     .floor, .ceil or .trunc",
+                from.frac, to.frac
+            ),
+        ));
+    }
+    let (lo, hi) = if coarser {
+        let d = from.frac - to.frac;
+        let mode = round.unwrap_or(Round::Floor);
+        (shift_right(from.lo, d, mode), shift_right(from.hi, d, mode))
+    } else {
+        let d = to.frac - from.frac;
+        checked_num(
+            rd,
+            Num {
+                lo: from.lo << d,
+                hi: from.hi << d,
+                frac: to.frac,
+            },
+            at,
+        )?;
+        (from.lo << d, from.hi << d)
+    };
+    let contained = lo >= to.lo && hi <= to.hi;
+    if !contained && range.is_none() {
+        return Err(rd.user_note(
+            "R25001",
+            at,
+            format!(
+                "`{src_text}` is {lo}..={hi}, outside {}..={}; write .sat or .wrap",
+                to.lo, to.hi
+            ),
+        ));
+    }
+    Ok(Opd::Typed(
+        Expr::Conv {
+            value: Box::new(e),
+            from,
+            to,
+            round: if coarser { round } else { None },
+            range: if contained { None } else { range },
+        },
+        // a conversion that cannot leave `t` keeps the interval it computed
+        Ty::Num(if contained {
+            Num {
+                lo,
+                hi,
+                frac: to.frac,
+            }
+        } else {
+            to
+        }),
+    ))
+}
+
+/// `m` wrapped into the interval of `t` (a power-of-two width, signed or not).
+fn wrap(m: i64, t: Num) -> i64 {
+    let span = t.hi - t.lo + 1;
+    (m - t.lo).rem_euclid(span) + t.lo
+}
+
+/// `x >> d` with the rounding of `mode`; each is monotone, so it maps interval ends to ends.
+fn shift_right(x: i64, d: u8, mode: Round) -> i64 {
+    let p = 1_i64 << d;
+    match mode {
+        Round::Floor => x >> d,
+        Round::Ceil => -((-x) >> d),
+        Round::Trunc => x / p,
+        Round::Nearest => {
+            let q = (x.abs() + p / 2) >> d;
+            if x < 0 { -q } else { q }
+        }
+    }
+}
+
+/// `Q25505 fixed_scales_mixed` for two operands of different scales.
+fn mixed(rd: &mut Rd<'_>, whole: Span, a: Num, b: Num) -> Stop {
+    rd.user_note(
+        "Q25505",
+        whole,
+        format!(
+            "scales 2^-{} and 2^-{} in one operation; write `.to(<type>)` on each operand to one scale",
+            a.frac, b.frac
+        ),
+    )
+}
+
+/// Two operands as typed numbers: a literal takes the scale of its partner (the least exact scale
+/// of its own for `*`), `bool` is `R25301`.
+fn pair(
+    rd: &mut Rd<'_>,
+    a: Opd,
+    b: Opd,
+    mul: bool,
+    spans: (Span, Span),
+) -> R<(Expr, Num, Expr, Num)> {
+    let point = |rd: &mut Rd<'_>, l: Lit, frac: Option<u8>, at: Span| -> R<(Expr, Num)> {
+        let f = frac.or_else(|| l.exact_frac());
+        let Some(m) = f.and_then(|f| l.at(f)) else {
+            return Err(rd.user_note(
+                "R25009",
+                at,
+                format!(
+                    "{} is not exact at the scale of its operand",
+                    at.text(rd.src)
+                ),
+            ));
+        };
+        let m = checked_i64(rd, Some(m), at)?;
+        Ok((
+            Expr::Const(m),
+            Num {
+                lo: m,
+                hi: m,
+                frac: f.unwrap_or(0),
+            },
+        ))
+    };
+    let not_num = |rd: &mut Rd<'_>, at: Span| {
+        rd.user_note(
+            "R25301",
+            at,
+            "a `bool` where a number is expected".to_owned(),
+        )
+    };
+    match (a, b) {
+        (Opd::Typed(ea, Ty::Num(na)), Opd::Typed(eb, Ty::Num(nb))) => Ok((ea, na, eb, nb)),
+        (Opd::Typed(_, Ty::Bool), _) => Err(not_num(rd, spans.0)),
+        (_, Opd::Typed(_, Ty::Bool)) => Err(not_num(rd, spans.1)),
+        (Opd::Typed(ea, Ty::Num(na)), Opd::Lit(l)) => {
+            let (eb, nb) = point(rd, l, (!mul).then_some(na.frac), spans.1)?;
+            Ok((ea, na, eb, nb))
+        }
+        (Opd::Lit(l), Opd::Typed(eb, Ty::Num(nb))) => {
+            let (ea, na) = point(rd, l, (!mul).then_some(nb.frac), spans.0)?;
+            Ok((ea, na, eb, nb))
+        }
+        (Opd::Lit(_), Opd::Lit(_)) => Err(Unsup::new("literal", spans.0, "two literals").into()),
+    }
+}
+
+fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
+    if n.lo < I32_LO || n.hi > I32_HI {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            format!(
+                "an intermediate of {}..={}; this toolchain computes in 32 bits",
+                n.lo, n.hi
+            ),
+        )
+        .into());
+    }
+    Ok(Ty::Num(n))
+}

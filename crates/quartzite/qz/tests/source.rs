@@ -980,3 +980,126 @@ fn blinky_timers_start_with_their_prescaler_loaded_and_no_update_pending() {
         assert_eq!(active, psc, "tim7 counts with the prescaler its PSC holds");
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numeric task bodies (ESC wave W4).
+
+/// The LED writes of one run: `true` for the on word of the pin, `false` for the off word.
+fn led_writes(trace: &LirTrace) -> Vec<bool> {
+    trace
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                class: AccessClass::Mmio1,
+                store: true,
+                value,
+                ..
+            } => match value {
+                0x20 => Some(true),
+                0x20_0000 => Some(false),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+/// `body` in place of blinky's task, built and run on the interpreter and the emulator: the two
+/// agree, and the LED writes of the two dispatch entries are `first` and `second`. A frame holds 127
+/// values (the Thumb backend spills each), so a body here is a handful of `led.set` lines.
+fn numeric_task(body: &str, first: &[bool], second: &[bool]) {
+    let c = case("blinky");
+    let old = "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+    let src = source_text(&c);
+    assert!(src.contains(old));
+    let task = format!("task blink(led: Output) {{\n{body}\n}}");
+    let b = build_with(&c, Some(&src.replace(old, &task)), &native_thumb())
+        .unwrap_or_else(|f| panic!("the numeric task builds: {f:?}"));
+    let it = interp_runs(&c, &b);
+    let et = emu_runs(&c, &b);
+    assert_eq!(it, et, "interpreter against emulator (LI5)");
+    let dispatch = vector_fn(&b.units, 14);
+    let got: Vec<Vec<bool>> = it
+        .iter()
+        .filter(|(e, _)| e.as_ref() == Some(&dispatch))
+        .map(|(_, t)| led_writes(t))
+        .collect();
+    assert_eq!(got.len(), 2, "two dispatch entries");
+    assert_eq!(got[0], first, "first release");
+    assert_eq!(got[1], second, "second release");
+}
+
+/// Exact integer `+ - *`, the comparisons and a `let`.
+#[test]
+fn integer_arithmetic_and_comparisons_run_to_the_stated_values() {
+    let t = vec![true, true, false, true, true];
+    numeric_task(
+        "    let a: i16 = 100;
+    let b: i16 = -7;
+    led.set(a * b < 0);
+    led.set(a + b == 93);
+    led.set(a - b >= 108);
+    led.set(a > b);
+    led.set(a != b);",
+        &t,
+        &t,
+    );
+}
+
+/// The four rounding words, ties away from zero and toward negative on `.floor`.
+#[test]
+fn rounding_words_run_to_the_stated_values() {
+    let t = vec![true; 5];
+    numeric_task(
+        "    let h: fixed<i16, 8> = 0.5;
+    let nh = 0 - h;
+    led.set(h.to(i16, .round) == 1);
+    led.set(nh.to(i16, .round) == -1);
+    led.set(nh.to(i16, .floor) == -1);
+    led.set(nh.to(i16, .ceil) == 0);
+    led.set(nh.to(i16, .trunc) == 0);",
+        &t,
+        &t,
+    );
+}
+
+/// A `fixed` product at the sum of its scales, then back to one scale, and the range words.
+#[test]
+fn fixed_products_and_range_words_run_to_the_stated_values() {
+    let t = vec![true; 5];
+    numeric_task(
+        "    let x: fixed<i16, 8> = 1.5;
+    let y: fixed<i16, 8> = 2.25;
+    let p = x * y;
+    led.set(p.to(fixed<i16, 8>, .round, .sat) == 3.375);
+    let big: i16 = 300;
+    let ng: i16 = -300;
+    led.set(big.to(i8, .sat) == 127);
+    led.set(ng.to(i8, .sat) == -128);
+    led.set(big.to(i8, .wrap) == 44);
+    led.set(ng.to(i8, .wrap) == -44);",
+        &t,
+        &t,
+    );
+}
+
+/// An `if` with an `else` and a nested `if`, and a `state` that persists between releases.
+#[test]
+fn branches_and_a_persistent_state_run_to_the_stated_values() {
+    numeric_task(
+        "    state n: i16 = 0;
+    let a: i16 = 100;
+    let b: i16 = -7;
+    if a > b {
+        let d = a - b;
+        if d == 107 { led.set(true); } else { led.set(false); }
+    } else {
+        led.set(false);
+    }
+    n = (n + 1).to(i16, .wrap);
+    led.set(n == 1);",
+        &[true, true],
+        &[true, false],
+    );
+}

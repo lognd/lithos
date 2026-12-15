@@ -388,12 +388,12 @@ fn r5_manifest_value_errors_are_the_users() {
     assert!(r.stdout.contains("`quartzite`"), "names the product: {r:?}");
 }
 
-/// R5 and E15: a construct this toolchain does not build (`if`) is a plain refusal naming the
+/// R5 and E15: a construct this toolchain does not build (`while`) is a plain refusal naming the
 /// form, its place and what is read instead, never called a tool defect (N14-L429); exit 3.
 #[test]
 fn r5_e15_an_unbuilt_construct_is_a_plain_refusal() {
     let ws = scratch("e15");
-    edit(&ws, SRC, "led.set(on); }", "if on { led.set(on); } }");
+    edit(&ws, SRC, "led.set(on); }", "while on { led.set(on); } }");
     for verb in ["check", "build"] {
         let r = qz(&ws, &[verb]);
         assert_eq!(r.exit, 3, "{verb}: {r:?}");

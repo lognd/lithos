@@ -145,8 +145,14 @@ pub(crate) fn is_punct(t: &Tt<'_>, src: &str, p: &str) -> bool {
 pub(crate) fn split_commas<'a, 'n>(ts: &'a [Tt<'n>], src: &str) -> Vec<&'a [Tt<'n>]> {
     let mut out = Vec::new();
     let mut start = 0;
+    // inside the `<..>` of `fixed<iN, f>` a comma separates no part
+    let mut angle = false;
     for (i, t) in ts.iter().enumerate() {
-        if is_punct(t, src, ",") {
+        if is_punct(t, src, "<") && i > 0 && word(&ts[i - 1], src) == Some("fixed") {
+            angle = true;
+        } else if is_punct(t, src, ">") {
+            angle = false;
+        } else if is_punct(t, src, ",") && !angle {
             out.push(&ts[start..i]);
             start = i + 1;
         }
@@ -188,6 +194,8 @@ pub(crate) enum V {
     Neg(Box<Val>),
     /// `<l> <op> <r>`: the operator, its bytes and its operands.
     Binary(String, Span, Box<Val>, Box<Val>),
+    /// A `fixed<iN, f>` type written as a call argument, as its text.
+    Ty(String),
     /// `<v>.<name>` after a call or another value that is no path, with its `(..)` when written.
     Method(Box<Val>, String, Option<Vec<Arg>>),
 }
@@ -305,7 +313,17 @@ fn prefix(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
 pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
     let mut out = Vec::new();
     for part in split_commas(ts, src) {
-        if part.len() > 2
+        if part.len() > 3 && word(&part[0], src) == Some("fixed") && is_punct(&part[1], src, "<") {
+            let span = join(part[0].span(), part[part.len() - 1].span());
+            out.push(Arg {
+                name: None,
+                name_span: None,
+                val: Val {
+                    v: V::Ty(span.text(src).to_owned()),
+                    span,
+                },
+            });
+        } else if part.len() > 2
             && let Some(name) = word(&part[0], src)
             && is_punct(&part[1], src, ":")
         {

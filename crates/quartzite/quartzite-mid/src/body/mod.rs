@@ -20,12 +20,12 @@
 //! the task item (LV7); the entry's lines carry `generated(entry)`.
 
 use quartzite_front::{
-    Access, Expr, FactDb, PeripheralFact, PinFact, RegisterFact, SeqStep, SeqValue, SequenceFact,
-    Stmt, Task,
+    Access, BinOp, CmpOp, Expr, FactDb, Num, PeripheralFact, PinFact, RangeMode, RegisterFact,
+    Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
 };
 use quartzite_lir::{
-    Block, DataKind, IcmpPred, Init, Instr, LirData, LirFn, LirSpace, LirTy, LirUnit, MemClass, Op,
-    Param, Place, ShiftBitOp, SpanPos, SpanRow, Terminator, Value,
+    ArithOp, Block, DataKind, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace, LirTy,
+    LirUnit, MemClass, Op, Param, Place, ShiftBitOp, SpanPos, SpanRow, Target, Terminator, Value,
 };
 use quartzite_lir::{BlockLine, Symbol};
 use regolith_diag::Span;
@@ -258,47 +258,138 @@ pub fn body_symbol(unit: &Symbol) -> Symbol {
     Symbol::new(format!("{unit}.body"))
 }
 
-/// One function under construction: its block `b0`, the next value and the span of each line.
+/// A block under construction: its lines, the span of each and its terminator.
+struct BlockB {
+    instrs: Vec<Instr>,
+    spans: Vec<SpanPos>,
+    term: Option<(Terminator, SpanPos)>,
+}
+
+/// What the lowering of a body reads of its task: the symbol and type of each `state`, and the
+/// `Output` bindings.
+struct Env<'a> {
+    states: &'a [Symbol],
+    tys: Vec<Ty>,
+    outputs: &'a [OutputOps],
+}
+
+/// One function under construction: its blocks, the next value, the span of each line and the value
+/// of each `let`. A `let` is an SSA value; only a `state` lives in memory, so a join block takes no
+/// block arguments.
 struct FnBuilder<'a> {
     space: &'a Symbol,
     addr_ty: LirTy,
-    instrs: Vec<Instr>,
-    spans: Vec<SpanPos>,
+    blocks: Vec<BlockB>,
+    cur: usize,
+    locals: Vec<Option<Value>>,
     next: u32,
 }
 
+/// The `LIR` type of a body value: `i8` for a `bool`, `i32` for a number.
+const fn lir_ty(t: Ty) -> LirTy {
+    match t {
+        Ty::Bool => LirTy::I8,
+        Ty::Num(_) => LirTy::I32,
+    }
+}
+
+/// Bytes of a state of type `t`.
+const fn state_bytes(t: Ty) -> u64 {
+    match t {
+        Ty::Bool => 1,
+        Ty::Num(_) => 4,
+    }
+}
+
 impl FnBuilder<'_> {
+    fn block(&mut self) -> &mut BlockB {
+        &mut self.blocks[self.cur]
+    }
+
+    fn new_block(&mut self) -> usize {
+        self.blocks.push(BlockB {
+            instrs: Vec::new(),
+            spans: Vec::new(),
+            term: None,
+        });
+        self.blocks.len() - 1
+    }
+
+    /// Ends the current block with `term`, then continues in `next` when given.
+    fn end(&mut self, term: Terminator, at: &SpanPos) {
+        self.block().term = Some((term, at.clone()));
+    }
+
     fn def(&mut self, ty: LirTy, op: Op, at: &SpanPos) -> Value {
         let v = Value(self.next);
         self.next += 1;
-        self.instrs.push(Instr {
+        let b = self.block();
+        b.instrs.push(Instr {
             result: Some(Param { value: v, ty }),
             op,
         });
-        self.spans.push(at.clone());
+        b.spans.push(at.clone());
         v
     }
 
     fn effect(&mut self, op: Op, at: &SpanPos) {
-        self.instrs.push(Instr { result: None, op });
-        self.spans.push(at.clone());
+        let b = self.block();
+        b.instrs.push(Instr { result: None, op });
+        b.spans.push(at.clone());
     }
 
     fn iconst(&mut self, ty: LirTy, n: u64, at: &SpanPos) -> Value {
         self.def(ty, Op::Iconst(i128::from(n)), at)
     }
 
-    /// `e` as an `i8` holding 0 or 1.
-    fn expr(&mut self, e: &Expr, states: &[Symbol], at: &SpanPos) -> Result<Value, MidFailure> {
+    fn word(&mut self, n: i64, at: &SpanPos) -> Value {
+        self.def(LirTy::I32, Op::Iconst(i128::from(n)), at)
+    }
+
+    fn arith(&mut self, op: ArithOp, a: Value, b: Value, at: &SpanPos) -> Value {
+        self.def(
+            LirTy::I32,
+            Op::Arith {
+                op,
+                mode: IntMode::Wrap,
+                a,
+                b,
+                site: None,
+            },
+            at,
+        )
+    }
+
+    fn bits(&mut self, op: ShiftBitOp, a: Value, n: i64, at: &SpanPos) -> Value {
+        let b = self.word(n, at);
+        self.def(LirTy::I32, Op::Bits { op, a, b }, at)
+    }
+
+    fn icmp(&mut self, pred: IcmpPred, a: Value, b: Value, at: &SpanPos) -> Value {
+        self.def(LirTy::I1, Op::Icmp { pred, a, b }, at)
+    }
+
+    fn select(&mut self, c: Value, a: Value, b: Value, at: &SpanPos) -> Value {
+        self.def(LirTy::I32, Op::Select { cond: c, a, b }, at)
+    }
+
+    /// `e` as an `i8` holding 0 or 1, or as an `i32` for a number.
+    fn expr(&mut self, e: &Expr, env: &Env<'_>, at: &SpanPos) -> Result<Value, MidFailure> {
         Ok(match e {
             Expr::Bool(b) => self.iconst(LirTy::I8, u64::from(*b), at),
+            Expr::Const(m) => self.word(*m, at),
             Expr::State(i) => {
-                let sym = state_at(states, *i)?;
+                let sym = state_at(env.states, *i)?;
+                let ty = lir_ty(state_ty(env, *i)?);
                 let a = self.def(self.addr_ty, Op::Addr { sym, offset: 0 }, at);
-                self.def(LirTy::I8, self.load(a), at)
+                self.def(ty, self.load(a), at)
             }
+            Expr::Local(i) => usize::try_from(*i)
+                .ok()
+                .and_then(|i| self.locals.get(i).copied().flatten())
+                .ok_or_else(|| internal(format!("local {i} read before its `let`")))?,
             Expr::Not(inner) => {
-                let v = self.expr(inner, states, at)?;
+                let v = self.expr(inner, env, at)?;
                 let one = self.iconst(LirTy::I8, 1, at);
                 self.def(
                     LirTy::I8,
@@ -310,19 +401,164 @@ impl FnBuilder<'_> {
                     at,
                 )
             }
+            Expr::Bin(op, a, b) => {
+                let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                let op = match op {
+                    BinOp::Add => ArithOp::Add,
+                    BinOp::Sub => ArithOp::Sub,
+                    BinOp::Mul => ArithOp::Mul,
+                };
+                self.arith(op, a, b, at)
+            }
+            Expr::Neg(inner) => {
+                let v = self.expr(inner, env, at)?;
+                let zero = self.word(0, at);
+                self.arith(ArithOp::Sub, zero, v, at)
+            }
+            Expr::Cmp(op, a, b) => {
+                let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                let (pred, a, b) = match op {
+                    CmpOp::Eq => (IcmpPred::Eq, a, b),
+                    CmpOp::Ne => (IcmpPred::Ne, a, b),
+                    CmpOp::Lt => (IcmpPred::Slt, a, b),
+                    CmpOp::Le => (IcmpPred::Sle, a, b),
+                    CmpOp::Gt => (IcmpPred::Slt, b, a),
+                    CmpOp::Ge => (IcmpPred::Sle, b, a),
+                };
+                let c = self.icmp(pred, a, b, at);
+                let (one, zero) = (self.iconst(LirTy::I8, 1, at), self.iconst(LirTy::I8, 0, at));
+                self.def(
+                    LirTy::I8,
+                    Op::Select {
+                        cond: c,
+                        a: one,
+                        b: zero,
+                    },
+                    at,
+                )
+            }
+            Expr::Conv {
+                value,
+                from,
+                to,
+                round,
+                range,
+            } => {
+                let v = self.expr(value, env, at)?;
+                self.convert(v, *from, *to, *round, *range, at)?
+            }
         })
     }
 
-    /// `<state> = e;`: one `plain` store of `i8`.
+    /// `v` of type `from` at the scale and interval of `to`: scale, then the range word.
+    fn convert(
+        &mut self,
+        v: Value,
+        from: Num,
+        to: Num,
+        round: Option<Round>,
+        range: Option<RangeMode>,
+        at: &SpanPos,
+    ) -> Result<Value, MidFailure> {
+        let mut v = v;
+        if to.frac < from.frac {
+            let d = i64::from(from.frac - to.frac);
+            let p = 1_i64 << d;
+            let round = round.unwrap_or(Round::Floor);
+            if round != Round::Floor && from.hi + p > i64::from(i32::MAX) {
+                return Err(unsupported(
+                    "a rounding conversion of a value near the i32 limit",
+                ));
+            }
+            v = match round {
+                Round::Floor => v,
+                Round::Ceil => {
+                    let k = self.word(p - 1, at);
+                    self.arith(ArithOp::Add, v, k, at)
+                }
+                Round::Trunc => {
+                    let sign = self.bits(ShiftBitOp::Ashr, v, 31, at);
+                    let k = self.word(p - 1, at);
+                    let bias = self.def(
+                        LirTy::I32,
+                        Op::Bits {
+                            op: ShiftBitOp::And,
+                            a: sign,
+                            b: k,
+                        },
+                        at,
+                    );
+                    self.arith(ArithOp::Add, v, bias, at)
+                }
+                Round::Nearest => {
+                    // ties away from zero: add half, less one when negative
+                    let sign = self.bits(ShiftBitOp::Ashr, v, 31, at);
+                    let k = self.word(p / 2, at);
+                    let up = self.arith(ArithOp::Add, v, k, at);
+                    self.arith(ArithOp::Add, up, sign, at)
+                }
+            };
+            v = self.bits(ShiftBitOp::Ashr, v, d, at);
+        } else if to.frac > from.frac {
+            v = self.bits(ShiftBitOp::Shl, v, i64::from(to.frac - from.frac), at);
+        }
+        let Some(range) = range else {
+            return Ok(v);
+        };
+        match range {
+            RangeMode::Sat => {
+                let (lo, hi) = (self.word(to.lo, at), self.word(to.hi, at));
+                let below = self.icmp(IcmpPred::Slt, v, lo, at);
+                v = self.select(below, lo, v, at);
+                let above = self.icmp(IcmpPred::Slt, hi, v, at);
+                v = self.select(above, hi, v, at);
+            }
+            RangeMode::Wrap => {
+                let width = [8_u32, 16, 32]
+                    .into_iter()
+                    .find(|w| {
+                        if to.lo < 0 {
+                            to.lo == -(1_i64 << (w - 1)) && to.hi == (1_i64 << (w - 1)) - 1
+                        } else {
+                            to.lo == 0 && to.hi == (1_i64 << w) - 1
+                        }
+                    })
+                    .ok_or_else(|| {
+                        unsupported("a wrap into an interval that is no machine width")
+                    })?;
+                if width < 32 {
+                    if to.lo < 0 {
+                        let s = i64::from(32 - width);
+                        v = self.bits(ShiftBitOp::Shl, v, s, at);
+                        v = self.bits(ShiftBitOp::Ashr, v, s, at);
+                    } else {
+                        let m = self.word(to.hi, at);
+                        v = self.def(
+                            LirTy::I32,
+                            Op::Bits {
+                                op: ShiftBitOp::And,
+                                a: v,
+                                b: m,
+                            },
+                            at,
+                        );
+                    }
+                }
+            }
+        }
+        Ok(v)
+    }
+
+    /// `<state> = e;`: one `plain` store of the state's width.
     fn assign(
         &mut self,
         state: u32,
         e: &Expr,
-        states: &[Symbol],
+        env: &Env<'_>,
         at: &SpanPos,
     ) -> Result<(), MidFailure> {
-        let v = self.expr(e, states, at)?;
-        let sym = state_at(states, state)?;
+        let v = self.expr(e, env, at)?;
+        let sym = state_at(env.states, state)?;
         let a = self.def(self.addr_ty, Op::Addr { sym, offset: 0 }, at);
         let space = self.space.clone();
         self.effect(
@@ -342,7 +578,7 @@ impl FnBuilder<'_> {
         &mut self,
         o: &OutputOps,
         e: &Expr,
-        states: &[Symbol],
+        env: &Env<'_>,
         at: &SpanPos,
     ) -> Result<(), MidFailure> {
         if o.on.bits != o.off.bits {
@@ -354,17 +590,9 @@ impl FnBuilder<'_> {
         let vty = int_ty(o.on.bits)
             .ok_or_else(|| unsupported(format!("a {}-bit pin write", o.on.bits)))?;
         let addr_ty = self.addr_ty;
-        let v = self.expr(e, states, at)?;
+        let v = self.expr(e, env, at)?;
         let zero = self.iconst(LirTy::I8, 0, at);
-        let c = self.def(
-            LirTy::I1,
-            Op::Icmp {
-                pred: IcmpPred::Ne,
-                a: v,
-                b: zero,
-            },
-            at,
-        );
+        let c = self.icmp(IcmpPred::Ne, v, zero, at);
         let on = self.iconst(vty, o.on.value, at);
         let off = self.iconst(vty, o.off.value, at);
         let val = self.def(
@@ -404,6 +632,81 @@ impl FnBuilder<'_> {
         Ok(())
     }
 
+    /// The statements in order; an `if` opens a then block, an else block and a join block.
+    fn stmts(&mut self, body: &[Stmt], env: &Env<'_>, task: &Task) -> Result<(), MidFailure> {
+        for stmt in body {
+            match stmt {
+                Stmt::Assign { state, value, span } => {
+                    self.assign(*state, value, env, &source(span))?;
+                }
+                Stmt::PinSet { param, value, span } => {
+                    let o = usize::try_from(*param)
+                        .ok()
+                        .and_then(|i| env.outputs.get(i))
+                        .ok_or_else(|| {
+                            internal(format!("task `{}`: parameter {param} unbound", task.name))
+                        })?;
+                    self.pin_set(o, value, env, &source(span))?;
+                }
+                Stmt::Let { local, value, span } => {
+                    let v = self.expr(value, env, &source(span))?;
+                    let slot = usize::try_from(*local)
+                        .ok()
+                        .and_then(|i| self.locals.get_mut(i))
+                        .ok_or_else(|| {
+                            internal(format!("local {local} out of the task's locals"))
+                        })?;
+                    *slot = Some(v);
+                }
+                Stmt::If {
+                    cond,
+                    then,
+                    els,
+                    span,
+                } => {
+                    let at = source(span);
+                    let v = self.expr(cond, env, &at)?;
+                    let zero = self.iconst(LirTy::I8, 0, &at);
+                    let c = self.icmp(IcmpPred::Ne, v, zero, &at);
+                    let (then_b, join) = (self.new_block(), self.new_block());
+                    let else_b = if els.is_empty() {
+                        join
+                    } else {
+                        self.new_block()
+                    };
+                    let target = |b: usize| Target {
+                        block: u32::try_from(b).unwrap_or(u32::MAX),
+                        args: Vec::new(),
+                    };
+                    self.end(
+                        Terminator::Br {
+                            cond: c,
+                            then: target(then_b),
+                            otherwise: target(else_b),
+                        },
+                        &at,
+                    );
+                    for (arm, b) in [(then.as_slice(), then_b), (els.as_slice(), else_b)] {
+                        if b == join {
+                            continue;
+                        }
+                        self.cur = b;
+                        self.stmts(arm, env, task)?;
+                        self.end(Terminator::Jump(target(join)), &at);
+                    }
+                    self.cur = join;
+                }
+                Stmt::BoardPath { path, .. } => {
+                    return Err(internal(format!(
+                        "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",
+                        task.name
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn load(&self, addr: Value) -> Op {
         Op::Load {
             space: self.space.clone(),
@@ -411,6 +714,14 @@ impl FnBuilder<'_> {
             addr,
         }
     }
+}
+
+fn state_ty(env: &Env<'_>, i: u32) -> Result<Ty, MidFailure> {
+    usize::try_from(i)
+        .ok()
+        .and_then(|i| env.tys.get(i))
+        .copied()
+        .ok_or_else(|| internal(format!("state index {i} out of the task's states")))
 }
 
 fn state_at(states: &[Symbol], i: u32) -> Result<Symbol, MidFailure> {
@@ -473,7 +784,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         .states
         .iter()
         .zip(&states)
-        .map(|(s, sym)| state_item(s.init, sym, space))
+        .map(|(s, sym)| state_item(s, sym, space))
         .collect();
 
     let entry = entry_symbol(unit);
@@ -484,50 +795,38 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
     let generated = SpanPos::Generated(Symbol::new("entry"));
     let entry_fn = void_fn(
         &entry,
-        vec![Instr {
-            result: None,
-            op: Op::Call {
-                callee: body.clone(),
-                args: Vec::new(),
-            },
+        vec![BlockB {
+            instrs: vec![Instr {
+                result: None,
+                op: Op::Call {
+                    callee: body.clone(),
+                    args: Vec::new(),
+                },
+            }],
+            spans: vec![generated.clone()],
+            term: Some((Terminator::Ret(None), generated)),
         }],
+        &mut spans,
     );
-    push_spans(&mut spans, &entry, &[generated.clone(), generated]);
 
     // @<unit>.body: the statements in order.
+    let env = Env {
+        states: &states,
+        tys: task.states.iter().map(|s| s.ty).collect(),
+        outputs,
+    };
     let mut b = FnBuilder {
         space,
         addr_ty,
-        instrs: Vec::new(),
-        spans: Vec::new(),
+        blocks: Vec::new(),
+        cur: 0,
+        locals: vec![None; task.locals.len()],
         next: 0,
     };
-    for stmt in &task.body {
-        match stmt {
-            Stmt::Assign { state, value, span } => {
-                b.assign(*state, value, &states, &source(span))?;
-            }
-            Stmt::PinSet { param, value, span } => {
-                let o = usize::try_from(*param)
-                    .ok()
-                    .and_then(|i| outputs.get(i))
-                    .ok_or_else(|| {
-                        internal(format!("task `{}`: parameter {param} unbound", task.name))
-                    })?;
-                b.pin_set(o, value, &states, &source(span))?;
-            }
-            Stmt::BoardPath { path, .. } => {
-                return Err(internal(format!(
-                    "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",
-                    task.name
-                )));
-            }
-        }
-    }
-    let mut body_spans = b.spans;
-    body_spans.push(source(&task.span));
-    push_spans(&mut spans, &body, &body_spans);
-    let body_fn = void_fn(&body, b.instrs);
+    b.new_block();
+    b.stmts(&task.body, &env, task)?;
+    b.end(Terminator::Ret(None), &source(&task.span));
+    let body_fn = void_fn(&body, b.blocks, &mut spans);
 
     Ok(LirUnit {
         name: unit.clone(),
@@ -546,25 +845,58 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
     })
 }
 
-/// The item of a `bool` state: one byte, `bss` when it starts `false`.
-fn state_item(init: bool, sym: &Symbol, space: &Symbol) -> LirData {
+/// The item of a state: a byte for a `bool`, a word for a number; `bss` when it starts at 0.
+fn state_item(s: &State, sym: &Symbol, space: &Symbol) -> LirData {
+    let n = state_bytes(s.ty);
+    let bytes = s.init.to_le_bytes();
     LirData {
         sym: sym.clone(),
         space: space.clone(),
-        kind: if init { DataKind::Data } else { DataKind::Bss },
+        kind: if s.init == 0 {
+            DataKind::Bss
+        } else {
+            DataKind::Data
+        },
         place: Place::Default,
         vectors: false,
-        align: 1,
-        init: if init {
-            vec![Init::Bytes(vec![1])]
+        align: n,
+        init: if s.init == 0 {
+            vec![Init::Zero(n)]
         } else {
-            vec![Init::Zero(1)]
+            vec![Init::Bytes(
+                bytes[..usize::try_from(n).unwrap_or(1)].to_vec(),
+            )]
         },
     }
 }
 
-/// A function `() -> void` of one block `b0` ending `ret`.
-fn void_fn(sym: &Symbol, instrs: Vec<Instr>) -> LirFn {
+/// A function `() -> void` of `blocks`, entry first, with one `span` row per line (the terminator
+/// last) pushed to `rows`.
+fn void_fn(sym: &Symbol, blocks: Vec<BlockB>, rows: &mut Vec<SpanRow>) -> LirFn {
+    let mut out = Vec::new();
+    for (id, b) in blocks.into_iter().enumerate() {
+        let id = u32::try_from(id).unwrap_or(u32::MAX);
+        let (term, at) = b.term.unwrap_or((
+            Terminator::Ret(None),
+            SpanPos::Generated(Symbol::new("end")),
+        ));
+        for (i, pos) in b.spans.into_iter().chain([at]).enumerate() {
+            rows.push(SpanRow {
+                func: sym.clone(),
+                at: BlockLine {
+                    block: id,
+                    line: u32::try_from(i).unwrap_or(u32::MAX),
+                },
+                pos,
+            });
+        }
+        out.push(Block {
+            id,
+            params: Vec::new(),
+            instrs: b.instrs,
+            term,
+        });
+    }
     LirFn {
         sym: sym.clone(),
         params: Vec::new(),
@@ -572,25 +904,6 @@ fn void_fn(sym: &Symbol, instrs: Vec<Instr>) -> LirFn {
         noreturn: false,
         place: None,
         slots: Vec::new(),
-        blocks: vec![Block {
-            id: 0,
-            params: Vec::new(),
-            instrs,
-            term: Terminator::Ret(None),
-        }],
-    }
-}
-
-/// One `span` row per line of block 0 of `func`, the terminator last.
-fn push_spans(rows: &mut Vec<SpanRow>, func: &Symbol, lines: &[SpanPos]) {
-    for (i, pos) in lines.iter().enumerate() {
-        rows.push(SpanRow {
-            func: func.clone(),
-            at: BlockLine {
-                block: 0,
-                line: u32::try_from(i).unwrap_or(u32::MAX),
-            },
-            pos: pos.clone(),
-        });
+        blocks: out,
     }
 }

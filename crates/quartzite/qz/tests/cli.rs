@@ -576,7 +576,7 @@ fn an_unsupported_form_exits_3_naming_the_form_and_its_line() {
         id: "E15",
         file: SRC,
         old: "led.set(on); }",
-        new: Some("if on { led.set(on); } }"),
+        new: Some("while on { led.set(on); } }"),
         code: "",
         at: None,
         variant: None,
@@ -593,7 +593,7 @@ fn an_unsupported_form_exits_3_naming_the_form_and_its_line() {
         let first = r.stderr.lines().next().unwrap_or("");
         let place = format!("qz: not built: {SRC}:{line}:");
         assert!(first.starts_with(&place), "{verb}: `{place}` first: {r:?}");
-        assert!(first.contains("if"), "{verb}: the form is named: {r:?}");
+        assert!(first.contains("while"), "{verb}: the form is named: {r:?}");
         assert!(
             r.stderr.contains("the workspace may be valid as written"),
             "{verb}: the note: {r:?}"

@@ -20,11 +20,12 @@ pub use board::{Board, SenseChain, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
-    Access, AdcTake, ArchFacts, CacheFact, Ceilings, Checked, ClockPlan, DeadSegment, DeadTimeFact,
-    DivideFact, Expr, FieldFact, FieldRef, File, Fpu, FrontDefect, FrontFailure, GeneratorFact,
-    IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue, Masking, Panic, Param, ParamTy,
-    PeripheralFact, PinFact, PinRole, Policy, PolicyEntry, PolicyValue, Pwm3, PwmCap, PwmChannel,
-    PwmPin, PwmTake, Refusal, RegionFact, RegisterFact, ResetCauseFact, Root, RouteFact, Run,
-    Runtime, SampleFact, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task,
-    TaskLevel, Tick, TimeCap, Timing, UnusedMode, VectorFact, WatchdogStart,
+    Access, AdcTake, ArchFacts, BinOp, CacheFact, Ceilings, Checked, ClockPlan, CmpOp, DeadSegment,
+    DeadTimeFact, DivideFact, Expr, FieldFact, FieldRef, File, Fpu, FrontDefect, FrontFailure,
+    GeneratorFact, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue, Local, Masking,
+    Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry, PolicyValue,
+    Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode, Refusal, RegionFact, RegisterFact,
+    ResetCauseFact, Root, Round, RouteFact, Run, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget,
+    SeqValue, SequenceFact, State, Stmt, Task, TaskLevel, Tick, TimeCap, Timing, Ty, UnusedMode,
+    VectorFact, WatchdogStart,
 };

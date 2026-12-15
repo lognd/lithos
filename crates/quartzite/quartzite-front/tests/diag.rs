@@ -296,6 +296,30 @@ fn cases() -> Vec<Case> {
             program(&blinky_with("every 500ms", "every 500Hz")),
         ),
         case(
+            "a widening store without a mode",
+            "R25001",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state n: i8 = 0; n = n + n;",
+            )),
+        ),
+        case(
+            "a coarser scale without a rounding word",
+            "R25009",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; a = b;",
+            )),
+        ),
+        case(
+            "two scales in one operation",
+            "Q25505",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; state c: fixed<i32, 15> = 0; c = a + b;",
+            )),
+        ),
+        case(
             "no startup identity decision",
             "Q07216",
             program(&blinky_with(policy_identity, "waivers: 0")),
@@ -678,10 +702,10 @@ fn an_unsupported_form_carries_its_position() {
             }
         };
 
-    // E15: `if` in the task body.
-    let src = blinky_with("led.set(on);", "if on { led.set(on); }");
-    let at = first_at(&src, "if");
-    want("E15 `if` in blinky", check(&src), "if", BLINKY, at);
+    // E15: `while` in the task body.
+    let src = blinky_with("led.set(on);", "while on { led.set(on); }");
+    let at = first_at(&src, "while");
+    want("E15 `while` in blinky", check(&src), "while", BLINKY, at);
 
     // A second `use` line: refused at that line.
     let line = "use cuprite:sensor_board@b.board_netlist as board;";

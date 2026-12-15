@@ -849,18 +849,103 @@ pub struct Param {
     pub span: Span,
 }
 
-/// A `state` of type `bool`.
+/// The mantissa interval and scale of a numeric value: the value is `m * 2^-frac` for an integer `m`
+/// in `lo..=hi` (quartzite 7, 8). An integer type has `frac` 0; `fixed<iN, f>` has `frac` `f`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Num {
+    /// The least mantissa.
+    pub lo: i64,
+    /// The greatest mantissa.
+    pub hi: i64,
+    /// The scale exponent: the value is the mantissa times `2^-frac`.
+    pub frac: u8,
+}
+
+/// The type of a value in a task body, slice subset: `bool`, an integer or a `fixed` number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ty {
+    /// `bool`.
+    Bool,
+    /// An integer or `fixed<iN, f>`.
+    Num(Num),
+}
+
+/// A `state`: `bool`, an integer or a `fixed<iN, f>` number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct State {
     /// The name.
     pub name: Symbol,
-    /// The initial value.
-    pub init: bool,
+    /// The type.
+    pub ty: Ty,
+    /// The initial value: 0 or 1 for `bool`, else the mantissa.
+    pub init: i64,
     /// The declaration.
     pub span: Span,
 }
 
-/// An expression of type `bool`, slice subset.
+/// A `let` of a task body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Local {
+    /// The name.
+    pub name: Symbol,
+    /// The type: the declared one, else the value's.
+    pub ty: Ty,
+    /// The declaration.
+    pub span: Span,
+}
+
+/// An arithmetic operator; `+ - *` are exact (quartzite 3.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BinOp {
+    /// `+`.
+    Add,
+    /// `-`.
+    Sub,
+    /// `*`.
+    Mul,
+}
+
+/// A comparison operator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CmpOp {
+    /// `==`.
+    Eq,
+    /// `!=`.
+    Ne,
+    /// `<`.
+    Lt,
+    /// `<=`.
+    Le,
+    /// `>`.
+    Gt,
+    /// `>=`.
+    Ge,
+}
+
+/// The rounding word of a conversion to a coarser scale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Round {
+    /// `.floor`.
+    Floor,
+    /// `.ceil`.
+    Ceil,
+    /// `.trunc`.
+    Trunc,
+    /// `.round`: nearest, ties away from zero.
+    Nearest,
+}
+
+/// The range word of a conversion whose result may leave the target interval.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RangeMode {
+    /// `.wrap`.
+    Wrap,
+    /// `.sat`.
+    Sat,
+}
+
+/// An expression of a task body, slice subset. Every numeric node is typed by the reader, so the
+/// forms below are already checked: operands of `+ - ==` share a scale and a store is contained.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Expr {
     /// `true` or `false`.
@@ -869,6 +954,29 @@ pub enum Expr {
     State(u32),
     /// `not e`.
     Not(Box<Expr>),
+    /// A number: its mantissa at the scale of its type.
+    Const(i64),
+    /// A `let`, by index in [`Task::locals`].
+    Local(u32),
+    /// `a + b`, `a - b`, `a * b`.
+    Bin(BinOp, Box<Expr>, Box<Expr>),
+    /// `a < b` and the other comparisons; an operand pair of one scale.
+    Cmp(CmpOp, Box<Expr>, Box<Expr>),
+    /// `-e`.
+    Neg(Box<Expr>),
+    /// `e.to(T, ..)`: `e` of type `from` into the interval and scale of `to`.
+    Conv {
+        /// The value.
+        value: Box<Expr>,
+        /// The type of `value`.
+        from: Num,
+        /// The target.
+        to: Num,
+        /// The rounding word; `None` when the scale does not coarsen.
+        round: Option<Round>,
+        /// The range word; `None` when the result lies in `to`.
+        range: Option<RangeMode>,
+    },
 }
 
 /// A statement of a task body, slice subset.
@@ -892,6 +1000,26 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `let <name> [: T] = <expr>;`.
+    Let {
+        /// The index in [`Task::locals`].
+        local: u32,
+        /// The value.
+        value: Expr,
+        /// The statement.
+        span: Span,
+    },
+    /// `if <cond> { .. } [else { .. }]`; an `else if` is an `If` alone in the else arm.
+    If {
+        /// The `bool` condition.
+        cond: Expr,
+        /// The statements when true.
+        then: Vec<Stmt>,
+        /// The statements when false.
+        els: Vec<Stmt>,
+        /// The statement.
+        span: Span,
+    },
     /// `<alias>.<resource>..<method>(..);`: the task names a board resource directly instead of a
     /// parameter. Stage 3 refuses it as `Q34018 context_resource_not_parameter` (20.1 rule 11;
     /// N14-L416); no later stage sees it.
@@ -912,6 +1040,8 @@ pub struct Task {
     pub params: Vec<Param>,
     /// The `state` declarations.
     pub states: Vec<State>,
+    /// Every `let` of the body, in source order; a nested `let` is visible to its block only.
+    pub locals: Vec<Local>,
     /// The statements after them.
     pub body: Vec<Stmt>,
     /// The item.

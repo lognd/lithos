@@ -1,28 +1,19 @@
 //! `task`, `run` and `supervise root` (quartzite 20.1, 21.4), slice subset: parameters of type
-//! `Output`, `state` of type `bool`, assignment and `set` statements, `not` and the `bool`
-//! literals.
+//! `Output`; the body is read by `body`.
 
 use regolith_diag::Symbol;
 use regolith_num::Exact;
 use regolith_syntax::{Delim, Span};
 
+use super::body;
 use super::policy::word_of;
-use super::runtime::boolean;
-use super::{
-    Kind, R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word,
-};
-use crate::types::{Expr, FrontDefect, Param, ParamTy, Policy, Root, Run, State, Stmt, Task};
+use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unsupported_at, value, word};
+use crate::types::{Param, ParamTy, Policy, Root, Run, Task};
 
 /// The task form of this toolchain, for a message.
 const TASK: &str = "`task <name>(<param>: Output, ..) { state ..; <statement>; .. }`";
 /// The parameter form, for a message.
 const PARAM: &str = "a parameter `<name>: Output`";
-/// The state form, for a message.
-const STATE: &str = "`state <name>: bool = <true or false>;`";
-/// The statement forms, for a message.
-const STMT: &str = "a statement `<state> = <expr>;` or `<param>.set(<expr>);`";
-/// The expression forms, for a message.
-const EXPR: &str = "a `bool` expression: `true`, `false`, a `state` or `not <expr>`";
 /// The run form, for a message.
 const RUN: &str = "`run <task>(board.<net>, ..) every <d> [deadline <d>] budget <d>;`";
 /// The supervise form, for a message.
@@ -91,173 +82,44 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
             span: rd.span(s),
         });
     }
-    let mut states: Vec<State> = Vec::new();
-    let mut body = Vec::new();
+    let mut cx = body::Cx::new(&params);
     let mut user = false;
-    for e in block.entries() {
+    let mut body = Vec::new();
+    let mut entries = block.entries().peekable();
+    // every `state` first
+    while let Some(e) = entries.peek().copied() {
+        let ets = entry_trees(e, rd.src);
+        if ets.first().and_then(|t| word(t, rd.src)) != Some("state") {
+            break;
+        }
+        entries.next();
         if rd.unterminated(e) {
             user = true;
             continue;
         }
-        let ets = entry_trees(e, rd.src);
-        let r = if ets.first().and_then(|t| word(t, rd.src)) == Some("state") {
-            if !body.is_empty() {
-                return Err(Unsup::new(
-                    "state",
-                    e.span,
-                    "a `state` after a statement; write every `state` first in the body",
-                )
-                .into());
-            }
-            state(rd, &ets, e.span).map(|s| states.push(s))
-        } else {
-            stmt(rd, &ets, e.span, &params, &states).map(|s| body.push(s))
-        };
-        match r {
+        match body::state(&mut cx, rd, &ets, e.span) {
             Ok(()) => {}
             Err(Stop::User) => user = true,
             Err(d) => return Err(d),
         }
     }
+    match body::stmts(&mut cx, rd, block, entries) {
+        Ok(b) => body = b,
+        Err(Stop::User) => user = true,
+        Err(d) => return Err(d),
+    }
     if user {
         return Err(Stop::User);
     }
+    let (states, locals) = (cx.states, cx.locals);
     Ok(Task {
         name: Symbol::new(name),
         params,
         states,
+        locals,
         body,
         span: rd.span(span),
     })
-}
-
-/// `state <name>: bool = <bool>;`.
-fn state(rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<State> {
-    let [_, n, colon, ty, eq, rest @ ..] = ets else {
-        return Err(unsupported_at(ets.get(2..).unwrap_or_default(), rd.src, STATE).into());
-    };
-    let (Some(n), true, Some(ty), true) = (
-        word(n, rd.src),
-        is_punct(colon, rd.src, ":"),
-        word(ty, rd.src),
-        is_punct(eq, rd.src, "="),
-    ) else {
-        return Err(unsupported_at(&ets[2..], rd.src, STATE).into());
-    };
-    if ty != "bool" {
-        return Err(Unsup::new(
-            ty,
-            ets[3].span(),
-            format!("a `state` of type `{ty}`; this toolchain reads `bool` only"),
-        )
-        .into());
-    }
-    let v = value(rest, rd.src)?;
-    Ok(State {
-        name: Symbol::new(n),
-        init: boolean(rd, &v)?,
-        span: rd.span(span),
-    })
-}
-
-/// `<state> = <expr>;` or `<param>.set(<expr>);`.
-fn stmt(
-    rd: &mut Rd<'_>,
-    ets: &[Tt<'_>],
-    span: Span,
-    params: &[Param],
-    states: &[State],
-) -> R<Stmt> {
-    // `<alias>.<resource>..<method>(..)`: the task names a board resource instead of a parameter.
-    // Kept as `Stmt::BoardPath`; stage 3 raises `Q34018 context_resource_not_parameter` (20.1
-    // rule 11; N14-L416).
-    if let [head, dot, .., last_dot, _, Tt::Group(Delim::Paren, _, _)] = ets
-        && rd
-            .alias
-            .as_deref()
-            .is_some_and(|a| word(head, rd.src) == Some(a))
-        && is_punct(dot, rd.src, ".")
-        && is_punct(last_dot, rd.src, ".")
-        && ets.len() >= 6
-    {
-        let (a, b) = (ets[2].span().start as usize, last_dot.span().start as usize);
-        let r = rd.src.get(a..b).unwrap_or_default();
-        return Ok(Stmt::BoardPath {
-            path: Symbol::new(r),
-            span: rd.span(span),
-        });
-    }
-    match ets {
-        [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
-            let name = word(n, rd.src).unwrap_or_default();
-            let v = value(rest, rd.src)?;
-            let target = states.iter().position(|s| s.name.as_str() == name);
-            let value = expr(rd, &v, states);
-            let Some(i) = target else {
-                return Err(rd.unresolved(name, n.span()));
-            };
-            Ok(Stmt::Assign {
-                state: index(i)?,
-                value: value?,
-                span: rd.span(span),
-            })
-        }
-        [p, dot, m, Tt::Group(Delim::Paren, args, _)]
-            if is_punct(dot, rd.src, ".")
-                && word(p, rd.src).is_some()
-                && word(m, rd.src).is_some() =>
-        {
-            let (pname, method) = (
-                word(p, rd.src).unwrap_or_default(),
-                word(m, rd.src).unwrap_or_default(),
-            );
-            let Some(i) = params.iter().position(|q| q.name.as_str() == pname) else {
-                return Err(rd.unresolved(pname, p.span()));
-            };
-            if method != "set" {
-                return Err(Unsup::new(
-                    method,
-                    m.span(),
-                    format!("the method `.{method}(..)`; on an `Output` this toolchain reads `.set(<expr>)`"),
-                )
-                .into());
-            }
-            let v = value(args, rd.src)?;
-            Ok(Stmt::PinSet {
-                param: index(i)?,
-                value: expr(rd, &v, states)?,
-                span: rd.span(span),
-            })
-        }
-        _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
-    }
-}
-
-fn index(i: usize) -> R<u32> {
-    u32::try_from(i).map_err(|_| Stop::Defect(FrontDefect::Internal("index over u32".to_owned())))
-}
-
-/// An expression of type `bool`.
-fn expr(rd: &mut Rd<'_>, v: &Val, states: &[State]) -> R<Expr> {
-    match &v.v {
-        V::Word(w) if w == "true" => Ok(Expr::Bool(true)),
-        V::Word(w) if w == "false" => Ok(Expr::Bool(false)),
-        V::Word(w) => match states.iter().position(|s| s.name.as_str() == w) {
-            Some(i) => Ok(Expr::State(index(i)?)),
-            None => Err(rd.unresolved(w, v.span)),
-        },
-        V::Not(inner) => Ok(Expr::Not(Box::new(expr(rd, inner, states)?))),
-        _ => Err(rd.unsupported_val_as(v, EXPR).into()),
-    }
-}
-
-/// The tree a refused statement is named by: its first tree, or for `<word> = ..` and
-/// `<word>.<word>(..)` the first tree after the part that was read.
-fn stmt_rest<'a, 'n>(ets: &'a [Tt<'n>], src: &str) -> &'a [Tt<'n>] {
-    match ets {
-        [n, eq, ..] if word(n, src).is_some() && is_punct(eq, src, "=") => &ets[2..],
-        _ => ets,
-    }
 }
 
 /// The `<word> <quantity>` clauses after the head of a `run` or `supervise` line.

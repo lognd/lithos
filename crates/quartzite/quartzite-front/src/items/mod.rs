@@ -12,6 +12,7 @@
 //! base, or is `R20201 name_unresolved`.
 
 mod adc;
+mod body;
 mod policy;
 mod pwm;
 mod runtime;
@@ -29,7 +30,7 @@ use crate::facts::FactDb;
 use crate::types::{FrontDefect, FrontFailure, Items, Let, LetValue, Policy, Refusal};
 
 pub(crate) use tree::{
-    Tt, Unsup, V, Val, describe, entry_trees, is_punct, unsupported_at, value, word,
+    Arg, Tt, Unsup, V, Val, describe, entry_trees, is_punct, unsupported_at, value, word,
 };
 
 /// Why a reader stopped: a tool defect ends the program, a user finding ends the item.
@@ -350,7 +351,8 @@ impl<'a> Rd<'a> {
             | V::Index(..)
             | V::Spread(_)
             | V::Int(_)
-            | V::Str(_) => Ok(()),
+            | V::Str(_)
+            | V::Ty(_) => Ok(()),
         }
     }
 

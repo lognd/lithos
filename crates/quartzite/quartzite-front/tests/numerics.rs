@@ -1,0 +1,230 @@
+//! Task bodies with numbers (slice 3 W4): integer and `fixed` states, `let`, `if`/`else`, the
+//! exact operators, comparisons, `.to(T, ..)` and the findings of lithos 7 and 8, through
+//! `check_program` against the G474 fixture set.
+
+use std::path::{Path, PathBuf};
+
+use quartzite_front::{
+    BinOp, Board, CmpOp, Expr, FactDb, File, FrontFailure, Items, Num, RangeMode, Stmt, Ty,
+    bind_board, check_program, compile_facts,
+};
+use regolith_carry::{KindRegistry, PROFILE_V1, parse};
+use regolith_diag::Symbol;
+
+const SOURCE_TOML: &str = "conformance/quartzite/_toolchain/e2e/blinky/source.toml";
+const CARRY: &str = "conformance/quartzite/_fixtures/sensor_board_b/board_netlist.lart";
+const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
+const BLINK_TASK: &str =
+    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }";
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+fn read(rel: &str) -> Vec<u8> {
+    std::fs::read(repo_root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+}
+
+fn world() -> (FactDb, Board) {
+    let toml = String::from_utf8(read(SOURCE_TOML)).expect("utf-8");
+    let paths: Vec<String> = toml
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix('"')?.split('"').next())
+        .filter(|p| {
+            Path::new(p)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("qzp") || e.eq_ignore_ascii_case("qzf"))
+        })
+        .map(str::to_owned)
+        .collect();
+    let bytes: Vec<(&str, Vec<u8>)> = paths.iter().map(|p| (p.as_str(), read(p))).collect();
+    let files: Vec<File<'_>> = bytes
+        .iter()
+        .map(|(p, b)| File { path: p, bytes: b })
+        .collect();
+    let facts = compile_facts(&files).unwrap_or_else(|e| panic!("facts: {e:?}"));
+    let carry = parse(&read(CARRY), KindRegistry::builtin(), &[PROFILE_V1]).expect("carry");
+    let board = bind_board(&Symbol::new("board"), &carry, &facts).expect("board");
+    (facts, board)
+}
+
+/// Blinky with its task replaced by `task`, a task named `blink` taking `led: Output`.
+fn with_task(task: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    assert!(src.contains(BLINK_TASK));
+    let src = src.replace(BLINK_TASK, task);
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+fn codes(got: Result<Items, FrontFailure>) -> Vec<String> {
+    match got {
+        Err(FrontFailure::User(ds)) => ds.iter().map(|d| d.code().to_string()).collect(),
+        other => panic!("want findings, got {other:?}"),
+    }
+}
+
+fn ok(task: &str) -> Items {
+    with_task(task).unwrap_or_else(|e| panic!("{task}: {e:?}"))
+}
+
+fn num(lo: i64, hi: i64, frac: u8) -> Ty {
+    Ty::Num(Num { lo, hi, frac })
+}
+
+#[test]
+fn integer_and_fixed_states_carry_their_interval_and_scale() {
+    let items = ok(
+        "task blink(led: Output) { state n: u8 = 7; state g: fixed<i16, 11> = -1.5; \
+                    state on: bool = true; led.set(on); }",
+    );
+    let st = &items.tasks[0].states;
+    assert_eq!((st[0].ty, st[0].init), (num(0, 255, 0), 7));
+    assert_eq!((st[1].ty, st[1].init), (num(-32768, 32767, 11), -3072));
+    assert_eq!((st[2].ty, st[2].init), (Ty::Bool, 1));
+}
+
+#[test]
+fn let_if_else_and_exact_operators_are_read_typed() {
+    let items = ok(
+        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+                    let m = n + 1; \
+                    if m > 3 { on = true; } else if m == 0 { on = false; } else { on = not on; } \
+                    led.set(on); }",
+    );
+    let t = &items.tasks[0];
+    assert_eq!(t.locals.len(), 1);
+    assert_eq!(t.locals[0].ty, num(1, 256, 0));
+    let Stmt::Let { local, value, .. } = &t.body[0] else {
+        panic!("let first: {:?}", t.body)
+    };
+    assert_eq!(*local, 0);
+    assert_eq!(
+        value,
+        &Expr::Bin(
+            BinOp::Add,
+            Box::new(Expr::State(0)),
+            Box::new(Expr::Const(1))
+        )
+    );
+    let Stmt::If {
+        cond, then, els, ..
+    } = &t.body[1]
+    else {
+        panic!("if second")
+    };
+    assert_eq!(
+        cond,
+        &Expr::Cmp(
+            CmpOp::Gt,
+            Box::new(Expr::Local(0)),
+            Box::new(Expr::Const(3))
+        )
+    );
+    assert_eq!(then.len(), 1);
+    assert!(matches!(els.as_slice(), [Stmt::If { .. }]));
+}
+
+#[test]
+fn multiply_adds_scales_and_a_widening_store_is_a_narrowing_without_mode() {
+    // 4 * 3 fixed multiply: scales add, so the product is not a store into scale 11.
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state on: bool = false; \
+         a = a * a; led.set(on); }",
+    ));
+    assert_eq!(c, ["R25009"]);
+    // the sum of two u8 is one bit wider than a u8
+    let c = codes(with_task(
+        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+         n = n + n; led.set(on); }",
+    ));
+    assert_eq!(c, ["R25001"]);
+}
+
+#[test]
+fn a_written_mode_makes_the_narrowing_a_conversion() {
+    let items = ok(
+        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+                    n = (n + n).to(u8, .wrap); led.set(on); }",
+    );
+    let Stmt::Assign { value, .. } = &items.tasks[0].body[0] else {
+        panic!("assign")
+    };
+    let Expr::Conv {
+        from,
+        to,
+        range,
+        round,
+        ..
+    } = value
+    else {
+        panic!("conversion, got {value:?}")
+    };
+    assert_eq!((from.lo, from.hi, to.hi), (0, 510, 255));
+    assert_eq!((*range, *round), (Some(RangeMode::Wrap), None));
+}
+
+#[test]
+fn mixed_scales_in_one_operation_are_q25505() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
+         state s: fixed<i32, 15> = 0; state on: bool = false; s = (a + b).to(fixed<i32, 15>); \
+         led.set(on); }",
+    ));
+    assert_eq!(c, ["Q25505"]);
+    // each operand written at the common scale is accepted
+    ok(
+        "task blink(led: Output) { state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; \
+        state s: fixed<i32, 15> = 0; state on: bool = false; \
+        s = a.to(fixed<i32, 15>) + b.to(fixed<i32, 15>); led.set(on); }",
+    );
+}
+
+#[test]
+fn a_coarser_scale_needs_a_rounding_word_and_a_literal_must_be_exact() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
+         state on: bool = false; s = a.to(fixed<i16, 11>); led.set(on); }",
+    ));
+    assert_eq!(c, ["R25009"]);
+    ok(
+        "task blink(led: Output) { state a: fixed<i32, 15> = 0; state s: fixed<i16, 11> = 0; \
+        state on: bool = false; s = a.to(fixed<i16, 11>, .round, .sat); led.set(on); }",
+    );
+    let c = codes(with_task(
+        "task blink(led: Output) { state s: fixed<i16, 4> = 0.1; state on: bool = false; \
+         led.set(on); }",
+    ));
+    assert_eq!(c, ["R25009"]);
+}
+
+#[test]
+fn a_bool_where_a_number_is_expected_is_a_kind_mismatch() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+         n = on + 1; led.set(on); }",
+    ));
+    assert_eq!(c, ["R25301"]);
+}
+
+#[test]
+fn a_number_where_the_condition_is_expected_is_a_kind_mismatch() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state n: u8 = 0; state on: bool = false; \
+         if n { on = true; } led.set(on); }",
+    ));
+    assert_eq!(c, ["R25301"]);
+}
+
+#[test]
+fn a_let_is_visible_to_its_block_only() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state on: bool = false; \
+         if on { let k = 1; } on = k > 0; led.set(on); }",
+    ));
+    assert_eq!(c, ["R20201"]);
+}
