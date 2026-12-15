@@ -2,7 +2,8 @@
 id = "01M9VVKJ66C04KTJBVD6698J3F"
 title = "W2: tim1 and channel takes, gate-net roles, PWM facts, dead-time solve, S4 and panic writes"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
