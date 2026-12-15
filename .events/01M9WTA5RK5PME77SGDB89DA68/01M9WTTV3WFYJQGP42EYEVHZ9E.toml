@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at 09c52b042559 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49537293966/job/152518607497; spec gates (failure) https://github.com/lognd/lithos/actions/runs/49537293966/job/152516851097): fix-forward for the red grammar gate of 09c52b04; this change is that fix"
+at = "2026-12-15T12:24:14Z"
+actor = "logandapp"
+rev = 1
