@@ -354,13 +354,13 @@ fn parse_sig(text: &str) -> Option<Sig> {
             tol_auto,
         });
     }
-    let rest = text[close + 1..].trim();
-    let (ret, ret_tol_auto) = match rest.strip_prefix("->") {
+    let tail = text[close + 1..].trim();
+    let (ret, ret_tol_auto) = match tail.strip_prefix("->") {
         Some(r) => {
             let (r, tol) = split_tol(r);
             (Some(parse_ty(r)?), tol)
         }
-        None if rest.is_empty() => (None, false),
+        None if tail.is_empty() => (None, false),
         None => return None,
     };
     Some(Sig {
