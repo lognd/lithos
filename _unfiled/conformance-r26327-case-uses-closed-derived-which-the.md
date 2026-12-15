@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-15T12:19:52Z"
-updated = "2026-12-15T12:19:53Z"
+updated = "2026-12-15T12:21:46Z"
 scope = ["conformance/quartzite/**", "crates/quartzite/qz/tests/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "the R26327 refuse case parses under the grammar gate and the case still refuses with R26327"
-bound = false
+bound = true
 +++
