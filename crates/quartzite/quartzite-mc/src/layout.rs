@@ -201,6 +201,7 @@ fn r3(name: &'static str, at: &'static [(u8, u8)]) -> FieldDef {
 /// Field places in the 32-bit value of a two-word row (first word high).
 const W_RN: &[(u8, u8)] = &[(16, 4)];
 const W_RD: &[(u8, u8)] = &[(8, 4)];
+const W_RDLO: &[(u8, u8)] = &[(12, 4)];
 const W_RM: &[(u8, u8)] = &[(0, 4)];
 
 /// A register field of a two-word row; r13 to r15 are unpredictable there, so the range stops at r12.
@@ -278,6 +279,40 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
             "udiv",
             Pat::Two(0xfff0_f0f0, 0xfbb0_f0f0),
             vec![reg4("rd", W_RD), reg4("rn", W_RN), reg4("rm", W_RM)],
+        ),
+        // ADC (register) T1: 0100000101 Rm Rdn (flag-carrying add, with `adds_r`).
+        (
+            "adcs",
+            Pat::One(0xffc0, 0x4140),
+            vec![r3("rdn", R3_0), r3("rm", R3_3)],
+        ),
+        // SBC (register) T1: 0100000110 Rm Rdn (flag-carrying subtract, with `subs_r`).
+        (
+            "sbcs",
+            Pat::One(0xffc0, 0x4180),
+            vec![r3("rdn", R3_0), r3("rm", R3_3)],
+        ),
+        // SMULL T1: 111110111000 Rn, RdLo RdHi 0000 Rm (two words).
+        (
+            "smull",
+            Pat::Two(0xfff0_00f0, 0xfb80_0000),
+            vec![
+                reg4("rdlo", W_RDLO),
+                reg4("rdhi", W_RD),
+                reg4("rn", W_RN),
+                reg4("rm", W_RM),
+            ],
+        ),
+        // SMLAL T1: 111110111100 Rn, RdLo RdHi 0000 Rm (two words).
+        (
+            "smlal",
+            Pat::Two(0xfff0_00f0, 0xfbc0_0000),
+            vec![
+                reg4("rdlo", W_RDLO),
+                reg4("rdhi", W_RD),
+                reg4("rn", W_RN),
+                reg4("rm", W_RM),
+            ],
         ),
         // A6.7.27 CMP (immediate) T1: 00101 Rn imm8.
         (

@@ -321,6 +321,27 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
             };
             m.r[op(&i, "rd")? as usize] = r;
         }
+        "adcs" | "sbcs" => {
+            // `AddWithCarry(x, y, c)` and `AddWithCarry(x, NOT(y), c)` with the carry flag in.
+            let d = op(&i, "rdn")? as usize;
+            let y = m.r[op(&i, "rm")? as usize];
+            let y = if i.row.as_str() == "adcs" { y } else { !y };
+            m.r[d] = m.add_flags(m.r[d], y, m.c);
+        }
+        "smull" | "smlal" => {
+            // Signed 32 x 32 to 64; `smlal` adds the 64-bit value of RdHi:RdLo. No flags.
+            let (lo, hi) = (op(&i, "rdlo")? as usize, op(&i, "rdhi")? as usize);
+            let x = i64::from(m.r[op(&i, "rn")? as usize] as i32);
+            let y = i64::from(m.r[op(&i, "rm")? as usize] as i32);
+            let acc = if i.row.as_str() == "smlal" {
+                (u64::from(m.r[hi]) << 32 | u64::from(m.r[lo])) as i64
+            } else {
+                0
+            };
+            let r = x.wrapping_mul(y).wrapping_add(acc) as u64;
+            m.r[lo] = r as u32;
+            m.r[hi] = (r >> 32) as u32;
+        }
         "cmp_i8" => {
             let x = m.r[op(&i, "rn")? as usize];
             m.sub_flags(x, op(&i, "imm8")?);
