@@ -263,10 +263,8 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
 
 /// Remove a directory; one that is not there is already clear.
 fn clear_dir(dir: &Path) {
-    match std::fs::remove_dir_all(dir) {
-        Ok(()) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(e) => panic!("{}: {e}", dir.display()),
+    if dir.exists() {
+        std::fs::remove_dir_all(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
     }
 }
 

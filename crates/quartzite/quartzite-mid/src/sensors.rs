@@ -173,12 +173,17 @@ fn counts_field<'f>(
     let r = facts
         .register(&per.block, reg)
         .ok_or_else(|| internal(format!("no register `{reg}` of `{}`", per.block)))?;
-    let (shift, width) = match (field, r.fields.as_slice()) {
+    let (shift, width) = counts_in(r, field)
+        .ok_or_else(|| unsupported(format!("result register `{reg}` has no one counts field")))?;
+    Ok((per, r, shift, width))
+}
+
+/// The `(shift, width)` of the counts in a register: the named field, the sole field, or all of it.
+fn counts_in(r: &RegisterFact, field: Option<&Symbol>) -> Option<(u8, u8)> {
+    match (field, r.fields.as_slice()) {
         (Some(f), fs) => fs.iter().find(|x| &x.name == f).map(|x| (x.lo, x.bits)),
         (None, [only]) => Some((only.lo, only.bits)),
         (None, []) => Some((0, r.bits)),
         (None, _) => None,
     }
-    .ok_or_else(|| unsupported(format!("result register `{reg}` has no one counts field")))?;
-    Ok((per, r, shift, width))
 }
