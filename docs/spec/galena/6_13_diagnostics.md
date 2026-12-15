@@ -10,6 +10,7 @@ Columns:
 - **Layer**: the emitting stage and check; for a code owned by another product the emitting role (CANON K3 emitter rule: the prover or reader role galena fills, or the kernel ledger join).
 - **Section**: the galena section whose rule the code enforces.
 - **Card**: the conformance case id. The case lives at `conformance/galena/<code>_<slug>/` when galena emits the code and at `conformance/<directory of the code's letter>/<code>_<slug>/` (lithos 11.11, directory rule 2) when the kernel, the runner or an adapter emits it with a galena subject, with the suffix `__galena` only when another product already cases the code (decision GA-32). Cards A1-A21, A23-A34, A36-A98 and A114 are written out (A22 is not assigned) (A35 is withdrawn, decision N14-L46) in [cards/CARDS.md](cards/CARDS.md) (bug class, evidence, naive source, expected `<code> <slug>` with layer and span, corrected source, test stanza); cards A99-A113 and A115 use the three-line form (rule sentence from the Template and Section columns, one refusing line, one fixing line) with the same `expect.toml` fields.
+- **Words**: a code whose template or section carries a closed word list (the causes of `G70301 safe_off_unproved`, below; the notes of `G90101 target_cannot_honor`; the two alternatives of `G30102 reset_domain_crossing`, the second at `n = 0` and at `n >= 2`) has one full conformance case per word: one may be the unqualified case, each other is `<code>_<slug>__<word>` (lithos 11.11, directory rule 3), and a case of a word that has a witness field checks it (decision GA-63).
 
 ## Stage 1: tier gate
 
@@ -191,6 +192,22 @@ An `R` or `T` code here keeps its case in the code's letter directory (lithos 11
 | `R26341 ledger_not_released` | release build whose `ledger@release` record is absent, refused or stale | error, not waivable | kernel release check | 6.9 | lithos |
 | `M00120 engine_missing` | the lock lacks a line of pinned engine `<id>` | error, not waivable | engine lock | 6.4, 6.9 | lithos |
 | `M00122 engine_absent` | engine `<id>` is not installed at its pinned version and hash | error, not waivable | engine lock | 6.4, 6.9 | lithos |
+
+## `G70301 safe_off_unproved` causes
+
+`<cause>` is one word of this closed table (decision GA-62; CANON K30 rule 8: the reason word of an off-proof that is not `proved`). The diagnostic is printed once per module and cause and carries the word as the witness field `cause`. Each row restates a rule of 6.9, 6.10 or 6.11 and adds none.
+
+| Cause | When | Primary span | Fix-it |
+|---|---|---|---|
+| `off_level_literal` | `std.half_bridge#(off_level: <literal>)` differs from the `off:` level of the gate net its outputs bind (6.10, 6.11.1.3) | the `off_level:` argument | write the net's level; it is a binding, not a choice |
+| `idle_level_literal` | `std.heartbeat_watchdog#(idle_level: <literal>)` differs from the pull of the beat net (6.11.1.4) | the `idle_level:` argument | write the net's pulled level |
+| `off_check_refuted` | the off-proof `outputs == off_level while (kill or not enable or in reset)` is `refuted(<witness>)` (6.10) | the `std.half_bridge` instance | remove the logic between the bridge output and the pin that the witness names |
+| `off_check_unproved` | the off-proof is `unproved: <reason>` for a reason other than `bound_k` (6.10); witness field `reason` | the `std.half_bridge` instance | by reason, as the `unproved` outcome prints it |
+| `enable_field_missing` | a bridge whose PWM is RTL, in a module whose regmap has no `enable: Enable` field (6.8, 6.11.1.4) | the `enable:` argument of the module's first `std.half_bridge` | add `enable: Enable rw = .disabled commit at <carrier event> reset_on <wd>.trip;` and bind `enable: regs.enable == .enabled` |
+| `enable_not_reset_on_trip` | the `enable` field does not name its watchdog's `trip` in `reset_on` (6.8, 6.11.1.4) | the `enable` field | add `reset_on <wd>.trip` |
+| `kill_not_trip` | a `std.half_bridge` of the module takes `kill:` from anything other than its watchdog's `trip` (6.9, `panic_path`; 6.11.3 step 6) | the `kill:` argument | bind `kill: <wd>.trip` |
+| `heartbeat_ports` | the module declares two or more ports with `role: .heartbeat` (6.10) | the second such port | keep one heartbeat port per bridge module |
+| `beat_source` | the module's `std.heartbeat_watchdog` takes `beat:` from a signal other than its heartbeat port (6.10) | the `beat:` argument | bind `beat:` to the port marked `{ role: .heartbeat }` |
 
 ## Codes galena does not emit
 

@@ -10,8 +10,8 @@ witness = {}
 [[refuse]]
 code = "G40302"
 slug = "comb_path_unassigned"
-at = "src/main.gln:1:77"
-message_contains = ["x"]
+at = "src/main.gln:1:20"
+message_contains = ["led"]
 witness = {}
 [accept]
 allow = []

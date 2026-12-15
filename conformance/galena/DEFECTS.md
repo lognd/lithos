@@ -166,6 +166,15 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 
 - `G90103_raw_constraint`: `src/main.gln` written on both sides (a one-module design); the refuse side keeps `src/pins.lpf`. No longer unrunnable for want of a source.
 - `G30111_shared_second_writer`: `accept/src/` written (`fabric.gln` copied from the refuse side; `main.gln` counts the second FIFO into `dropped_q2`). Still a fragment (`a`, `b`, `c`, `d` are undeclared UART links) and needs the fabric fixture.
-- New qualified cases (lithos 11.11 directory rule 3), second causes of codes whose template or section names several: `G30201_sync_stages_unsafe__stages_zero`, `G40101_match_overlap__enum_arm_twice`, `G40102_match_not_exhaustive__int_range`, `G40302_comb_path_unassigned__if_without_else`, and four causes of `G70301 safe_off_unproved` (`__off_level_literal`, `__enable_not_reset_on_trip`, `__two_heartbeat_ports`, `__idle_level_literal`; A12's cuprite fixtures, accept side identical to A12's).
+- New qualified cases (lithos 11.11 directory rule 3), second causes of codes whose template or section names several: `G30201_sync_stages_unsafe__stages_zero`, `G40101_match_overlap__enum_arm_twice`, `G40102_match_not_exhaustive__int_range`, `G40302_comb_path_unassigned__if_without_else`, and four causes of `G70301 safe_off_unproved` (`__off_level_literal`, `__enable_not_reset_on_trip`, `__heartbeat_ports`, `__idle_level_literal`; A12's cuprite fixtures, accept side identical to A12's).
 - The `G50101 comb_depth_exceeded` note above is stale: CODES.md now carries tier v0.5 (N14-M209 applied).
 - Audit findings and proposed decision rows: `docs/spec_review/F8NM0X9/galena_audit.md`.
+
+## After ticket ZDBBA96 (decisions GA-59 to GA-65)
+
+- New full cases: `G40301_comb_cycle__out_port_self` (GA-59), `G70301_safe_off_unproved__kill_not_trip` and `__beat_source` (GA-62), `G90101_target_cannot_honor__block_param`, `G30102_reset_domain_crossing__no_reset_entry` (GA-63), `G20502_elab_arg_missing__stages` (GA-64, the first runnable case of the code).
+- New stub cases (sketched sources in the card, no workspace): `G70301_safe_off_unproved__off_check_refuted` (needs the off-proof checker), `G30102_reset_domain_crossing__other_domain`, `G90101_target_cannot_honor__clock_source`, `__pll_ref_set`, `__t_co_skew` (each needs a cuprite board fixture variant, named in its card).
+- `G70301_safe_off_unproved__two_heartbeat_ports` is renamed `__heartbeat_ports` (the cause word, GA-62). The five older `G70301` stanzas now carry `witness = { cause = "<word>" }` and the word in `message_contains`; the unqualified case is `enable_field_missing`.
+- Uncased word: `off_check_unproved` of `G70301 safe_off_unproved` has no source-only case (its reasons are a checker's `timeout` or a missing engine) until a checker exists.
+- `G40302_comb_path_unassigned` (A108): the second site moved to the port in the header (`1:20`, message `led`), GA-60.
+- Weak check, kept (U4): A52's `message_contains` holds `aux_rst` and `sys_rst`, which the template does not print.

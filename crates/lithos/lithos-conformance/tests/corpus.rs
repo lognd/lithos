@@ -127,3 +127,96 @@ fn the_d16_d23_stub_cases_are_present_and_parse() {
         }
     }
 }
+
+/// The cases of the galena rulings D30..D36 (GA-59..GA-65, ~ZDBBA96): the full ones carry a
+/// workspace, the stubs a card with sketched sources only.
+const D30_FULL: [&str; 6] = [
+    "galena/G40301_comb_cycle__out_port_self",
+    "galena/G70301_safe_off_unproved__kill_not_trip",
+    "galena/G70301_safe_off_unproved__beat_source",
+    "galena/G90101_target_cannot_honor__block_param",
+    "galena/G30102_reset_domain_crossing__no_reset_entry",
+    "galena/G20502_elab_arg_missing__stages",
+];
+
+const D30_STUB: [&str; 5] = [
+    "galena/G70301_safe_off_unproved__off_check_refuted",
+    "galena/G30102_reset_domain_crossing__other_domain",
+    "galena/G90101_target_cannot_honor__clock_source",
+    "galena/G90101_target_cannot_honor__pll_ref_set",
+    "galena/G90101_target_cannot_honor__t_co_skew",
+];
+
+/// The six `G70301 safe_off_unproved` cases with a cause word (D33), by directory.
+const G70301_CAUSES: [(&str, &str); 6] = [
+    ("G70301_safe_off_unproved", "enable_field_missing"),
+    ("G70301_safe_off_unproved__off_level_literal", "off_level_literal"),
+    ("G70301_safe_off_unproved__idle_level_literal", "idle_level_literal"),
+    (
+        "G70301_safe_off_unproved__enable_not_reset_on_trip",
+        "enable_not_reset_on_trip",
+    ),
+    ("G70301_safe_off_unproved__heartbeat_ports", "heartbeat_ports"),
+    ("G70301_safe_off_unproved__kill_not_trip", "kill_not_trip"),
+];
+
+#[test]
+fn the_d30_d36_cases_are_present_and_lint() {
+    let cases = find_cases(&root()).expect("the conformance tree is readable");
+    for (names, stub) in [(&D30_FULL[..], false), (&D30_STUB[..], true)] {
+        for name in names {
+            let dir = root().join(name);
+            assert!(
+                cases.iter().any(|c| c.ends_with(name)),
+                "{name} is not a case"
+            );
+            assert!(
+                matches!(lint_case(&dir), Outcome::Pass),
+                "{name} does not lint"
+            );
+            let expect = std::fs::read_to_string(dir.join("expect.toml")).expect("expect.toml");
+            assert_eq!(
+                expect.contains("status = \"stub\""),
+                stub,
+                "{name}: stub or full"
+            );
+            for side in ["refuse", "accept"] {
+                let main = dir.join(side).join("src/main.gln");
+                assert_eq!(main.exists(), !stub, "{name}: {side} source");
+                if let Ok(src) = std::fs::read_to_string(&main) {
+                    assert!(src.is_ascii(), "{name}: {side} source is not ASCII");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_g70301_cases_carry_their_cause_word() {
+    for (dir, cause) in G70301_CAUSES {
+        let expect = std::fs::read_to_string(root().join("galena").join(dir).join("expect.toml"))
+            .expect("expect.toml");
+        assert!(
+            expect.contains(&format!("witness = {{ cause = \"{cause}\" }}")),
+            "{dir}: witness field cause = {cause}"
+        );
+        assert!(
+            expect.contains(&format!("\"{cause}\"")),
+            "{dir}: message_contains holds {cause}"
+        );
+    }
+    assert!(
+        !root()
+            .join("galena/G70301_safe_off_unproved__two_heartbeat_ports")
+            .exists(),
+        "the case was renamed __heartbeat_ports (GA-62)"
+    );
+}
+
+#[test]
+fn the_a108_second_site_is_the_port_in_the_header() {
+    let expect = std::fs::read_to_string(root().join("galena/G40302_comb_path_unassigned/expect.toml"))
+        .expect("expect.toml");
+    assert!(expect.contains("src/main.gln:1:20"), "GA-60: the port span");
+    assert!(!expect.contains("src/main.gln:1:77"), "GA-60: not the assignment");
+}

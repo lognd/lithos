@@ -1,0 +1,11 @@
+schema = 1
+code = "G30102"
+slug = "reset_domain_crossing"
+emitter = "galena"
+stage = 3
+[[refuse]]
+at = "src/main.gln:3:15"
+message_contains = ["sys", "0"]
+witness = {}
+[accept]
+allow = []

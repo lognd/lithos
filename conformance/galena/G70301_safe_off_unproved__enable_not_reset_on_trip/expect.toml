@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 7
 [[refuse]]
 at = "src/main.gln:5:26"
-message_contains = ["enable", "reset_on"]
-witness = {}
+message_contains = ["enable_not_reset_on_trip", "enable", "reset_on"]
+witness = { cause = "enable_not_reset_on_trip" }
 [accept]
 allow = []

@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 7
 [[refuse]]
 at = "src/main.gln:7:54"
-message_contains = ["idle_level"]
-witness = {}
+message_contains = ["idle_level_literal", "idle_level"]
+witness = { cause = "idle_level_literal" }
 [accept]
 allow = []

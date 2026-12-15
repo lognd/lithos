@@ -1,0 +1,9 @@
+schema = 1
+code = "G90101"
+slug = "target_cannot_honor"
+status = "stub"
+emitter = "galena"
+stage = 9
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = ["t_co_skew"]

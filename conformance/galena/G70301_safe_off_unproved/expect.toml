@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 7
 [[refuse]]
 at = "src/main.gln:6:113"
-message_contains = ["enable", "reset_on", "wd.trip"]
-witness = {}
+message_contains = ["enable_field_missing", "enable", "reset_on", "wd.trip"]
+witness = { cause = "enable_field_missing" }
 [accept]
 allow = []

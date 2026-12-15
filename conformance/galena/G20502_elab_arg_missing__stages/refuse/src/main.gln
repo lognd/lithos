@@ -1,0 +1,3 @@
+module sync0(a: bool at async(btn), q: out bool) on sys {
+    q = ff_sync#(dst: sys)(a, init: false, reset: dst);
+}

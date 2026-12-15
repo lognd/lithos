@@ -5,7 +5,7 @@ emitter = "galena"
 stage = 7
 [[refuse]]
 at = "src/main.gln:3:70"
-message_contains = ["heartbeat"]
-witness = {}
+message_contains = ["heartbeat_ports", "heartbeat"]
+witness = { cause = "heartbeat_ports" }
 [accept]
 allow = []

@@ -11,7 +11,7 @@ Rule: CANON K30 (rules 1-8) plus the v23 rules below. Codes are cited `<code> <s
 - R23-5 Slug uniqueness is per code letter. The registry build refuses a duplicate number anywhere and a duplicate slug within one letter; the same slug under two letters (`C10001 construct_outside_tier` / `F10001 construct_outside_tier`, `G70101 refines_counterexample` / `Q44301 refines_counterexample`) is legal, because a waiver written in a product file resolves its slug in that product's letter first, then in `R`, then in `T` (CANON K30 rule 10).
 - R23-6 Splits. A code whose template refused two causes with two fix-its over different facts is split; the first cause keeps the number, the second takes the next free seq (further codes of an ERC row `C5<n>02`..`C5<n>04`, K30 rule 7): `C50101`/`C50102`, `C50301`/`C50302`, `C50401`/`C50402`, `C51001`..`C51004`, `C51101`/`C51102`, `C53717`/`C53727`, `C53801`/`C53814`, `C53805`/`C53815`. Refutation codes of an `Obligation@1` row (`C53701`, `C53702`, `C53807`, `C53809`, `C53904`, `H52401`, `F50607`) are one error mode each ("the row is refuted"); the failing inequality or premise mismatch is the witness, not a second cause. Absence codes carry the closed `<what>` reason word (K30 rule 8).
 - R23-7 Retired words in slugs. A slug containing a retired spelling (`discharge`, `fid`, `artifact`, `const_assert`, `checkin`) is renamed with the number unchanged (the ratified rename sweep, extended): `R26303 proof_without_export`, `R26309 proof_proposition_mismatch`, `T50405 fidelity_requirement_unmet`, `Q00807 carry_missing`, `Q00809 carry_claim_unverified_in_require`, `Q26201 require_refuted`, `Q26202 require_unproved`, `Q34301 wdt_window_below_alive_gap` (plus the v22 `Q49001 sys_mmu_maintenance_unproved`, `M00105 rebind_not_satisfies`).
-- R23-8 Vacant numbers (`C53105`, `C53902`, `G60403`) and retired numbers appear bare only inside a vacant/retired clause of CANON K30, this file, CODES.md or an owner code table; the handoff lint exempts those lines and refuses every other bare number.
+- R23-8 Vacant numbers (`C53105`, `C53902`, `G20101`, `G22104`, `G30301`, `G60403`) and retired numbers appear bare only inside a vacant/retired clause of CANON K30, this file, CODES.md or an owner code table; the handoff lint exempts those lines and refuses every other bare number.
 
 ## Moves and prefix drops, v3..v22 (history; verbatim rows of the earlier record)
 
@@ -550,6 +550,9 @@ Judge and completion codes that predate this file and need no row: `R26320`-`R26
 - Vacant: `C53105`: phantom; never assigned (RENUMBER Z12).
 - Vacant: `C53902`: alias of fit_unpinned; vacant (K30 rule 6).
 - Vacant: `G60403`: adc_window_empty was a second code for C53701; vacant.
+- Vacant: `G20101`: unknown_name before edition 0.1; the rule is R20201 name_unresolved; vacant.
+- Vacant: `G22104`: never assigned; vacant.
+- Vacant: `G30301`: never assigned; vacant.
 - Added in nov14 (galena stage, tier v0, never assigned before): `G20501 port_unbound`, `G20502 elab_arg_missing`, `G20503 binding_positional`, `G20504 binding_duplicate` (new family 205, inst binding); `G30203 sync_source_unregistered`, `G30204 sync_hold_short`, `G30205 gray_not_single_step`, `G30206 sync_reconvergence` (family 302, synchronizers; next free `G30207`); `G40301 comb_cycle`, `G40302 comb_path_unassigned` (new family 403, combinational structure).
 - Next free number per family touched in v23: `C50103`, `C50303`, `C50403`, `C51005`, `C51103`, `C53728`, `C53816`, `G10002`, `G30203`, `H10002`, `Q07115`, `Q10351`, `Q18216`, `Q26416`, `Q26707`, `Q33109`, `Q33311`, `Q34134`, `Q34247`, `Q34818`, `Q37224`, `Q43019`, `Q44103`, `Q45911`, `Q48519`, `Q51107`, `Q68202`, `R25316`, `R26345`.
 

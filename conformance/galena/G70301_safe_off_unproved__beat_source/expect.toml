@@ -1,0 +1,11 @@
+schema = 1
+code = "G70301"
+slug = "safe_off_unproved"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:7:72"
+message_contains = ["beat_source", "beat", "hb"]
+witness = { cause = "beat_source" }
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "G40301"
+slug = "comb_cycle"
+emitter = "galena"
+stage = 4
+[[refuse]]
+at = "src/main.gln:1:34"
+message_contains = ["led", "state"]
+witness = {}
+[accept]
+allow = []
