@@ -1,0 +1,9 @@
+kind = "create"
+title = "quartzite: call a built fn with reading, angle and result-field arguments (ESC-4e)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**", "changelog.d/**"]
+at = "2026-12-15T23:44:23Z"
+actor = "logandapp"
+rev = 1
