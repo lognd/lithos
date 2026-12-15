@@ -1,0 +1,41 @@
+kind = "evidence"
+captured_at = "2026-12-15T09:08:22Z"
+digest = "4ed2c05994c0173d80849a6d56f76a1b6e826c3851a2d36016e21c53ea849dfd"
+exit_code = 101
+head = "b10488f96503c54eb954338511d9082cf9b240b0"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling proc-macro2 v1.0.107
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "~/Projects/Personal/lithos/target\\debug\\build\\serde_core-69e3db000f4c7168\\rustczPbxGR\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:~/Projects/Personal/lithos/target\\debug\\build\\serde_core-69e3db000f4c7168\\build_script_build-69e3db000f4c7168.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '~/Projects/Personal/lithos/target\\debug\\build\\serde_core-69e3db000f4c7168\\build_script_build-69e3db000f4c7168.build_script_build.9df744516d4e36bb-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+note: `link.exe` returned an unexpected error
+
+note: in the Visual Studio installer, ensure the "C++ build tools" workload is selected
+
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "~/Projects/Personal/lithos/target\\debug\\build\\proc-macro2-7eec8eb26a8ac324\\rustcwq1GGo\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:~/Projects/Personal/lithos/target\\debug\\build\\proc-macro2-7eec8eb26a8ac324\\build_script_build-7eec8eb26a8ac324.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '~/Projects/Personal/lithos/target\\debug\\build\\proc-macro2-7eec8eb26a8ac324\\build_script_build-7eec8eb26a8ac324.build_script_build.f065159b2f287b9d-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+error: could not compile `serde_core` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `proc-macro2` (build script) due to 1 previous error
+error: command `'~\.rustup\toolchains\1.98.0-aarch64-pc-windows-msvc\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --package qz --test pwm_cases --test examples` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "-p qz --test pwm_cases --test examples"
+size = 3383
+status = "measured"
+at = "2026-12-15T09:08:22Z"
+actor = "logandapp"
+rev = 1
