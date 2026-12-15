@@ -2,7 +2,8 @@
 id = "01M9XKPG0RS6XTYSY5D8Y6ZQVX"
 title = "ESC step 2c: lower typed fn bodies (two-word accumulate, smull/smlal)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
