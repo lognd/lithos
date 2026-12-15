@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T14:06:43Z"
-updated = "2026-12-15T14:24:27Z"
+updated = "2026-12-15T14:24:32Z"
 scope = ["crates/cuprite/**", "examples/bldc_esc/pkgs/**", "examples/blinky/pkgs/lib.st/**", "conformance/quartzite/_fixtures/g4/**", "conformance/cuprite/_fixtures/pkgs/**", "crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/**", "docs/spec_review/**", "changelog.d/**", "conformance/quartzite/_fixtures/**", "examples/blinky/pkgs/lib.ti/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "Netlist and sealed fixtures follow the fixture facet rows (qz examples, regolith-carry seal_fixtures)"
-bound = false
+bound = true
 +++
