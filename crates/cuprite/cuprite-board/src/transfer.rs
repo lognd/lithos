@@ -26,43 +26,43 @@ pub(crate) struct Band {
     pub(crate) hi: Exact,
 }
 
-fn int(n: i64) -> Exact {
+fn ex_int(n: i64) -> Exact {
     Exact::from_int(n)
 }
 
-fn add(a: &Exact, b: &Exact) -> Option<Exact> {
+fn ex_plus(a: &Exact, b: &Exact) -> Option<Exact> {
     a.checked_add(b).ok()
 }
 
-fn sub(a: &Exact, b: &Exact) -> Option<Exact> {
+fn ex_minus(a: &Exact, b: &Exact) -> Option<Exact> {
     a.checked_sub(b).ok()
 }
 
-fn mul(a: &Exact, b: &Exact) -> Option<Exact> {
+fn ex_times(a: &Exact, b: &Exact) -> Option<Exact> {
     a.checked_mul(b).ok()
 }
 
-fn div(a: &Exact, b: &Exact) -> Option<Exact> {
+fn ex_quot(a: &Exact, b: &Exact) -> Option<Exact> {
     a.checked_div(b).ok()
 }
 
-fn neg(a: &Exact) -> Option<Exact> {
-    sub(&Exact::zero(), a)
+fn ex_neg(a: &Exact) -> Option<Exact> {
+    ex_minus(&Exact::zero(), a)
 }
 
-fn half(a: &Exact) -> Option<Exact> {
-    div(a, &int(2))
+fn ex_half(a: &Exact) -> Option<Exact> {
+    ex_quot(a, &ex_int(2))
 }
 
 /// The larger magnitude of the ends of a band.
 fn worst(b: &Band) -> Option<Exact> {
-    let (lo, hi) = (abs(&b.lo)?, abs(&b.hi)?);
+    let (lo, hi) = (ex_abs(&b.lo)?, ex_abs(&b.hi)?);
     Some(if lo > hi { lo } else { hi })
 }
 
-fn abs(a: &Exact) -> Option<Exact> {
+fn ex_abs(a: &Exact) -> Option<Exact> {
     if a.signum() < 0 {
-        neg(a)
+        ex_neg(a)
     } else {
         Some(a.clone())
     }
@@ -82,14 +82,14 @@ fn quantity(text: &str, base: &str) -> Option<Exact> {
         return None;
     }
     let n = Exact::from_decimal(&number.replace('_', "")).ok()?;
-    mul(&n, unit.scale())
+    ex_times(&n, unit.scale())
 }
 
 /// A pure number or a percent: `0.5%` is 1/200.
 fn ratio(text: &str) -> Option<Exact> {
     let text = text.trim();
     match text.strip_suffix('%') {
-        Some(p) => div(&Exact::from_decimal(p.trim()).ok()?, &int(100)),
+        Some(p) => ex_quot(&Exact::from_decimal(p.trim()).ok()?, &ex_int(100)),
         None => Exact::from_decimal(text).ok(),
     }
 }
@@ -99,20 +99,20 @@ pub(crate) fn band(text: &str, base: &str) -> Option<Band> {
     let text = text.trim();
     if let Some((lo, hi)) = text.split_once("..=") {
         let (lo, hi) = (quantity(lo, base)?, quantity(hi, base)?);
-        let nom = half(&add(&lo, &hi)?)?;
+        let nom = ex_half(&ex_plus(&lo, &hi)?)?;
         return Some(Band { lo, nom, hi });
     }
     if let Some((x, t)) = text.split_once("+/-") {
         let nom = quantity(x, base)?;
         let spread = if t.trim().ends_with('%') {
-            mul(&nom, &ratio(t)?)?
+            ex_times(&nom, &ratio(t)?)?
         } else {
             quantity(t, base)?
         };
-        let spread = abs(&spread)?;
+        let spread = ex_abs(&spread)?;
         return Some(Band {
-            lo: sub(&nom, &spread)?,
-            hi: add(&nom, &spread)?,
+            lo: ex_minus(&nom, &spread)?,
+            hi: ex_plus(&nom, &spread)?,
             nom,
         });
     }
@@ -269,7 +269,7 @@ fn interval(lo: &Exact, hi: &Exact, unit: &str) -> Value {
 
 fn entry_value(e: &Entry, noise_counts: &Exact, unit: &str) -> Option<Value> {
     let per = counts_unit(unit);
-    let noise = mul(noise_counts, &e.scale.hi)?;
+    let noise = ex_times(noise_counts, &e.scale.hi)?;
     Some(map([
         ("gain_err", leaf(&e.gain_err.to_canonical())),
         ("lsb", interval(&e.scale.lo, &e.scale.hi, &per)),
@@ -288,18 +288,18 @@ fn entry_value(e: &Entry, noise_counts: &Exact, unit: &str) -> Option<Value> {
 fn lsb_volts(adc: &Adc) -> Option<Band> {
     let n = Exact::from_int(1_i64 << adc.bits);
     Some(Band {
-        lo: div(&adc.vref.lo, &n)?,
-        nom: div(&adc.vref.nom, &n)?,
-        hi: div(&adc.vref.hi, &n)?,
+        lo: ex_quot(&adc.vref.lo, &n)?,
+        nom: ex_quot(&adc.vref.nom, &n)?,
+        hi: ex_quot(&adc.vref.hi, &n)?,
     })
 }
 
 fn rel_half(b: &Band) -> Option<Exact> {
-    let sum = add(&b.lo, &b.hi)?;
+    let sum = ex_plus(&b.lo, &b.hi)?;
     if sum.is_zero() {
         None
     } else {
-        div(&sub(&b.hi, &b.lo)?, &sum)
+        ex_quot(&ex_minus(&b.hi, &b.lo)?, &sum)
     }
 }
 
@@ -309,33 +309,33 @@ fn current_entry(r: &Band, g: i64, csa: &Csa, adc: &Adc) -> Option<Entry> {
     let n = Exact::from_int(1_i64 << adc.bits);
     let lsb = lsb_volts(adc)?;
     let gain = Band {
-        lo: mul(&int(g), &sub(&int(1), &csa.gain_tol)?)?,
-        nom: int(g),
-        hi: mul(&int(g), &add(&int(1), &csa.gain_tol)?)?,
+        lo: ex_times(&ex_int(g), &ex_minus(&ex_int(1), &csa.gain_tol)?)?,
+        nom: ex_int(g),
+        hi: ex_times(&ex_int(g), &ex_plus(&ex_int(1), &csa.gain_tol)?)?,
     };
     // amps per count: (volts per count) / (gain * r), the worst ends over every source.
-    let denom_lo = mul(&gain.lo, &r.lo)?;
-    let denom_hi = mul(&gain.hi, &r.hi)?;
+    let denom_lo = ex_times(&gain.lo, &r.lo)?;
+    let denom_hi = ex_times(&gain.hi, &r.hi)?;
     let scale = Band {
-        lo: div(&lsb.lo, &denom_hi)?,
-        nom: div(&lsb.nom, &mul(&gain.nom, &r.nom)?)?,
-        hi: div(&lsb.hi, &denom_lo)?,
+        lo: ex_quot(&lsb.lo, &denom_hi)?,
+        nom: ex_quot(&lsb.nom, &ex_times(&gain.nom, &r.nom)?)?,
+        hi: ex_quot(&lsb.hi, &denom_lo)?,
     };
     // The bias sits at `bias * N` counts: zero = -bias * N * scale, the same source as the scale.
-    let k = mul(&csa.bias, &n)?;
+    let k = ex_times(&csa.bias, &n)?;
     let zero = Band {
-        lo: neg(&mul(&k, &scale.hi)?)?,
-        nom: neg(&mul(&k, &scale.nom)?)?,
-        hi: neg(&mul(&k, &scale.lo)?)?,
+        lo: ex_neg(&ex_times(&k, &scale.hi)?)?,
+        nom: ex_neg(&ex_times(&k, &scale.nom)?)?,
+        hi: ex_neg(&ex_times(&k, &scale.lo)?)?,
     };
     // offset: the input offset over the smallest gain and shunt.
-    let offset = div(&worst(&csa.v_off)?, &denom_lo)?;
+    let offset = ex_quot(&worst(&csa.v_off)?, &denom_lo)?;
     // range: the output swing between the margins, over the nominal gain and shunt.
-    let nom = mul(&int(g), &r.nom)?;
+    let nom = ex_times(&ex_int(g), &r.nom)?;
     let vref = &adc.vref.nom;
-    let lo = div(&sub(&csa.v_lin.0, &mul(&csa.bias, vref)?)?, &nom)?;
-    let hi = div(
-        &sub(&sub(vref, &csa.v_lin.1)?, &mul(&csa.bias, vref)?)?,
+    let lo = ex_quot(&ex_minus(&csa.v_lin.0, &ex_times(&csa.bias, vref)?)?, &nom)?;
+    let hi = ex_quot(
+        &ex_minus(&ex_minus(vref, &csa.v_lin.1)?, &ex_times(&csa.bias, vref)?)?,
         &nom,
     )?;
     Some(Entry {
@@ -344,7 +344,7 @@ fn current_entry(r: &Band, g: i64, csa: &Csa, adc: &Adc) -> Option<Entry> {
         zero,
         offset,
         range: Band {
-            nom: half(&add(&lo, &hi)?)?,
+            nom: ex_half(&ex_plus(&lo, &hi)?)?,
             lo,
             hi,
         },
@@ -354,14 +354,14 @@ fn current_entry(r: &Band, g: i64, csa: &Csa, adc: &Adc) -> Option<Entry> {
 /// The map entry of a divider chain: `volts = counts * lsb * (top + bottom) / bottom`.
 fn divider_entry(top: &Band, bottom: &Band, adc: &Adc) -> Option<Entry> {
     let lsb = lsb_volts(adc)?;
-    let ratio_of = |t: &Exact, b: &Exact| div(&add(t, b)?, b);
+    let ratio_of = |t: &Exact, b: &Exact| ex_quot(&ex_plus(t, b)?, b);
     let scale = Band {
-        lo: mul(&lsb.lo, &ratio_of(&top.lo, &bottom.hi)?)?,
-        nom: mul(&lsb.nom, &ratio_of(&top.nom, &bottom.nom)?)?,
-        hi: mul(&lsb.hi, &ratio_of(&top.hi, &bottom.lo)?)?,
+        lo: ex_times(&lsb.lo, &ratio_of(&top.lo, &bottom.hi)?)?,
+        nom: ex_times(&lsb.nom, &ratio_of(&top.nom, &bottom.nom)?)?,
+        hi: ex_times(&lsb.hi, &ratio_of(&top.hi, &bottom.lo)?)?,
     };
     let n = Exact::from_int(1_i64 << adc.bits);
-    let top_end = mul(&scale.nom, &n)?;
+    let top_end = ex_times(&scale.nom, &n)?;
     Some(Entry {
         gain_err: rel_half(&scale)?,
         scale,
@@ -373,7 +373,7 @@ fn divider_entry(top: &Band, bottom: &Band, adc: &Adc) -> Option<Entry> {
         offset: Exact::zero(),
         range: Band {
             lo: Exact::zero(),
-            nom: half(&top_end)?,
+            nom: ex_half(&top_end)?,
             hi: top_end,
         },
     })
@@ -383,16 +383,19 @@ fn divider_entry(top: &Band, bottom: &Band, adc: &Adc) -> Option<Entry> {
 /// keeps between its margins (rounded inward), else every code but the two end ones.
 fn rails(csa: Option<&Csa>, adc: &Adc) -> Option<(Exact, Exact)> {
     let n = Exact::from_int(1_i64 << adc.bits);
-    let last = sub(&n, &int(1))?;
+    let last = ex_minus(&n, &ex_int(1))?;
     let Some(csa) = csa else {
-        return Some((int(1), sub(&last, &int(1))?));
+        return Some((ex_int(1), ex_minus(&last, &ex_int(1))?));
     };
-    let lo = ceil(&mul(&div(&csa.v_lin.0, &adc.vref.lo)?, &n)?)?;
-    let hi = floor(&mul(&sub(&int(1), &div(&csa.v_lin.1, &adc.vref.lo)?)?, &n)?)?;
+    let lo = ex_ceil(&ex_times(&ex_quot(&csa.v_lin.0, &adc.vref.lo)?, &n)?)?;
+    let hi = ex_floor(&ex_times(
+        &ex_minus(&ex_int(1), &ex_quot(&csa.v_lin.1, &adc.vref.lo)?)?,
+        &n,
+    )?)?;
     Some((lo, hi))
 }
 
-fn floor(x: &Exact) -> Option<Exact> {
+fn ex_floor(x: &Exact) -> Option<Exact> {
     // x = num / den: the integer part by comparing against whole numbers, rationals only.
     let mut k = 0_i64;
     let step = |k: i64| Exact::from_int(k);
@@ -411,9 +414,13 @@ fn floor(x: &Exact) -> Option<Exact> {
     Some(step(k))
 }
 
-fn ceil(x: &Exact) -> Option<Exact> {
-    let f = floor(x)?;
-    if f == *x { Some(f) } else { add(&f, &int(1)) }
+fn ex_ceil(x: &Exact) -> Option<Exact> {
+    let f = ex_floor(x)?;
+    if f == *x {
+        Some(f)
+    } else {
+        ex_plus(&f, &ex_int(1))
+    }
 }
 
 /// The last dotted segment of a stage head (`mcu.adc1.ch` is `ch`).
@@ -511,30 +518,38 @@ mod tests {
     #[test]
     fn a_quantity_reads_its_prefix() {
         assert_eq!(quantity("1mohm", "ohm"), Some(ex(1, 1000)));
-        assert_eq!(quantity("100kohm", "ohm"), Some(int(100_000)));
+        assert_eq!(quantity("100kohm", "ohm"), Some(ex_int(100_000)));
         assert_eq!(quantity("-4mV", "V"), Some(ex(-4, 1000)));
         assert_eq!(quantity("1mohm", "V"), None);
     }
 
     #[test]
-    fn a_band_reads_percent_absolute_and_range_forms() {
+    fn a_percent_band_is_nominal_plus_and_minus_its_share() {
         let b = band("3.3V +/- 1%", "V").expect("band");
         assert_eq!(
             (b.lo, b.nom, b.hi),
             (ex(3267, 1000), ex(33, 10), ex(3333, 1000))
         );
+    }
+
+    #[test]
+    fn a_range_band_has_its_midpoint_as_nominal() {
         let c = band("-4mV..=4mV", "V").expect("band");
-        assert_eq!((c.lo, c.nom, c.hi), (ex(-4, 1000), int(0), ex(4, 1000)));
+        assert_eq!((c.lo, c.nom, c.hi), (ex(-4, 1000), ex_int(0), ex(4, 1000)));
+    }
+
+    #[test]
+    fn an_absolute_band_reads_and_a_word_is_no_band() {
         assert!(band("3.3V +/- 0.1V", "V").is_some());
         assert!(band("fast", "V").is_none());
     }
 
     #[test]
     fn floor_and_ceil_round_rationals() {
-        assert_eq!(floor(&ex(7, 2)), Some(int(3)));
-        assert_eq!(ceil(&ex(7, 2)), Some(int(4)));
-        assert_eq!(floor(&ex(-7, 2)), Some(int(-4)));
-        assert_eq!(ceil(&int(5)), Some(int(5)));
+        assert_eq!(ex_floor(&ex(7, 2)), Some(ex_int(3)));
+        assert_eq!(ex_ceil(&ex(7, 2)), Some(ex_int(4)));
+        assert_eq!(ex_floor(&ex(-7, 2)), Some(ex_int(-4)));
+        assert_eq!(ex_ceil(&ex_int(5)), Some(ex_int(5)));
     }
 
     #[test]
