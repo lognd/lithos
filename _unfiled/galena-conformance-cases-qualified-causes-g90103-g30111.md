@@ -7,13 +7,13 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T15:45:30Z"
-updated = "2026-12-15T15:45:36Z"
+updated = "2026-12-15T15:55:59Z"
 labels = ["creates:design/galena_requirements.grmb"]
 scope = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**"]
 
 [[acceptance]]
 text = "conformance_lint, check_grammar, gates.py pass for the galena tree"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "docs/spec_review/galena_audit_2026-12-15.md holds findings and proposed decision rows"
