@@ -28,5 +28,5 @@ bound = true
 
 [[acceptance]]
 text = "given a fn still unbuilt, then it stays a refusal naming its form"
-bound = false
+bound = true
 +++
