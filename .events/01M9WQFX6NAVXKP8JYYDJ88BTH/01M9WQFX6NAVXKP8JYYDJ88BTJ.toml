@@ -1,0 +1,11 @@
+kind = "create"
+title = "quartzite front: read and carry unmodelled, require, progress, variant, supervise window (W8)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/qz/**", "crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/bldc_esc/**", "docs/spec_review/**", "changelog.d/**"]
+acceptance = ["unmodelled (task body and top level), require, progress, variant and the supervise window clause are read, checked and carried by the front", "qz build of examples/bldc_esc stops at the next unbuilt construct, asserted in examples.rs"]
+at = "2026-12-15T11:30:34Z"
+actor = "logandapp"
+rev = 1
