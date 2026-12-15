@@ -7,9 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T03:20:48Z"
-updated = "2026-12-15T03:32:21Z"
-labels = ["no-story"]
-scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**"]
+updated = "2026-12-15T03:33:39Z"
+labels = ["no-story", "creates:tools/tests/test_design_gate.py"]
+scope = ["grimble.toml", "design/**", ".github/workflows/nightly.yml", "changelog.d/**", "tools/tests/test_design_gate.py"]
 
 [[acceptance]]
 text = "grimble check reports no finding under tools/ or COMMS/"

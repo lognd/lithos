@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["no-story"]
+new = ["no-story", "creates:tools/tests/test_design_gate.py"]
+at = "2026-12-15T03:33:39Z"
+actor = "logandapp"
+rev = 1
