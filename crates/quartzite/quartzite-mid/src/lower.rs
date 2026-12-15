@@ -557,7 +557,9 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         let bound = |i: usize| {
             causes.contains(&i)
                 || sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
-                || latest_binds.iter().any(|s| usize::try_from(s.param) == Ok(i))
+                || latest_binds
+                    .iter()
+                    .any(|s| usize::try_from(s.param) == Ok(i))
                 || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
         };
         if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
