@@ -2,7 +2,8 @@
 id = "01M9VNDPJYSWHJ5JK6SQB80T61"
 title = "cup check forms the netlist of the blinky sensor board (unpicked generic parts, strap boot mode)"
 type = "story"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "high"
 points = 8
 reporter = "logandapp"
