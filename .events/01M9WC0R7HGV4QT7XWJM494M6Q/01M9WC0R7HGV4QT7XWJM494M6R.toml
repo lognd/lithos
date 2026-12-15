@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite-front: struct values, arrays, fn const layout shared items, std prelude signatures (esc type layer c)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T08:10:03Z"
+actor = "logandapp"
+rev = 1

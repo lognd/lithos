@@ -1,0 +1,10 @@
++++
+id = "01M9WC0R7HGV4QT7XWJM494M6Q"
+title = "quartzite-front: struct values, arrays, fn const layout shared items, std prelude signatures (esc type layer c)"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-15T08:10:03Z"
+updated = "2026-12-15T08:10:03Z"
++++
