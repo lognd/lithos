@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T22:07:31Z"
-updated = "2026-12-15T22:28:32Z"
+updated = "2026-12-15T22:28:33Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
