@@ -2,11 +2,11 @@
 id = "01M9VGSFXV28A52YF9Y4QNX54S"
 title = "bldc_esc: write the missing lib.example facets and compile esc_a with cup check"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-15T00:14:13Z"
-updated = "2026-12-15T00:14:13Z"
+updated = "2026-12-15T00:14:18Z"
 
 [[acceptance]]
 text = "given examples/bldc_esc, when cup check runs, then board_netlist is formed for esc_a or the first unbuilt construct is named"
