@@ -4,7 +4,9 @@ title = "quartzite-front: state declarations with .zero and PidState<V<fixed<i16
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T08:09:59Z"
-updated = "2026-12-15T08:09:59Z"
+updated = "2026-12-15T08:10:08Z"
 +++
