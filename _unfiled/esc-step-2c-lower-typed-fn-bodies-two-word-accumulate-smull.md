@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T19:43:30Z"
-updated = "2026-12-15T20:17:52Z"
+updated = "2026-12-15T20:17:53Z"
 scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**", "tools/quartzite_body_vectors.py"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "given a typed fn, when the mid lowers it, then a verified LIR unit holds one function per built fn and the interpreter returns the hand-computed vectors"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a two-word accumulate, when the Thumb backend lowers it with the smull and smlal rows, then the emulator returns the same values as the interpreter"
