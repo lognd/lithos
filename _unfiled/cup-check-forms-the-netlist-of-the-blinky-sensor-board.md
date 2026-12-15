@@ -7,12 +7,12 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:39:30Z"
+updated = "2026-12-15T01:48:09Z"
 scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md"]
 
 [[acceptance]]
 text = "cup check in examples/blinky writes BoardNetlist@1 and every non-fixture-hash leaf of the authored sensor_board_b fixture matches"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "qz build reads the published netlist; the hand-written derived/cuprite file and its README caveat are gone"
