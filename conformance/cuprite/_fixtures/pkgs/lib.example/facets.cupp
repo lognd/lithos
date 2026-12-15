@@ -1,8 +1,7 @@
 // fixture: conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp (`.cupp` form, 7.3b)
-// Partial: only the two `lib.example` facets whose rows lithos 14.5.5 fixes (N14-L190) are written:
-// the motor `bldc_24v` (`motor.pole_pairs: 7`, `motor.encoder.per_rev: 4096`, both `.vendor`, exact)
-// and the 50 ppm board oscillator term `a7` reads. Values the spec does not fix are illustrative
-// (14.5.5); the rest of `lib.example` is not written (conformance/lithos/DEFECTS.md D-SLICE-8).
+// Every `lib.example` part `esc_a` places is here. Where lithos 14.5.5 fixes a row (N14-L190: the motor
+// `motor.pole_pairs: 7`, `motor.encoder.per_rev: 4096`, both `.vendor`, exact, and the 50 ppm oscillator term
+// `a7` reads) the row is that one; every other value is illustrative (14.5.5), not datasheet data.
 facet bldc_24v {
     mpn: "FX-BLDC-24V", maker: "fixture", class: motor, package: "FX-MOTOR", origin: .vendor, author: "t43",
     document: { name: "docs/fx_bldc_24v.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-12" },
@@ -67,4 +66,79 @@ facet shunt_1m_2512 {
     pin_roles: { force: [p1, p2], kelvin: [s1, s2] },
     r: 1mohm +/- 1%,
     ratings: { p: 0W..=3W },
+} source datasheet(page: 1, table: "fixture")
+// The rest of the parts `esc_a` places. FIXTURE VALUES throughout: none is a vendor datasheet's.
+facet vin_hdr {
+    mpn: "FX-VIN_HDR", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    family: fx.hdr2,
+    genders: [receptacle, plug],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 40A, voltage: 60V, order: normal, direction: bidir }, 2: { current: 40A, voltage: 60V, order: first, direction: bidir } },
+    mate_table: { vin_hdr: [1 <-> 1, 2 <-> 2] },
+} source datasheet(page: 1, table: "fixture")
+facet enc_hdr {
+    mpn: "FX-ENC_HDR", maker: "fixture", class: connector, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    family: fx.hdr4,
+    genders: [receptacle, plug],
+    keying: [a],
+    pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { enc_hdr: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4] },
+} source datasheet(page: 1, table: "fixture")
+facet cap_470u_35v {
+    mpn: "FX-CAP_470U_35V", maker: "fixture", class: capacitor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    c: 470uF +/- 20%,
+    ratings: { v: { abs_max: 0V..=35V } },
+} source datasheet(page: 1, table: "fixture")
+facet gate_driver_hb_60v {
+    mpn: "FX-GATE_DRIVER_HB_60V", maker: "fixture", class: gate_driver, package: "FX-SOIC-8", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: {
+        vcc:   { pads: [1], kind: power_in },
+        gnd:   { pads: [2], kind: ground },
+        in_h:  { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+        in_l:  { pads: [4], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+        out_h: { pads: [5], kind: signal, drive: push_pull },
+        out_l: { pads: [6], kind: signal, drive: push_pull },
+    },
+} source datasheet(page: 1, table: "fixture")
+facet reverse_block_40v {
+    mpn: "FX-REVERSE_BLOCK_40V", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { in: { pads: [1], kind: passive }, out: { pads: [2], kind: passive }, gnd: { pads: [3], kind: ground } },
+    ratings: { v: { abs_max: -40V..=40V } },
+} source datasheet(page: 1, table: "fixture")
+facet res_2r2_50w {
+    mpn: "FX-RES_2R2_50W", maker: "fixture", class: resistor, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 2.2ohm +/- 5%,
+    ratings: { p: 0W..=50W },
+} source datasheet(page: 1, table: "fixture")
+facet r_100k_0603_0p1pct {
+    mpn: "FX-R_100K_0603", maker: "fixture", class: resistor, package: "0603", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 100kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")
+facet r_10k_0603_0p1pct {
+    mpn: "FX-R_10K_0603", maker: "fixture", class: resistor, package: "0603", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")
+facet r_10k_0402_1pct {
+    mpn: "FX-R_10K_0402", maker: "fixture", class: resistor, package: "0402", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-14" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
 } source datasheet(page: 1, table: "fixture")

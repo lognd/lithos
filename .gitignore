@@ -4,3 +4,4 @@ target/
 .wt/
 archive/
 examples/*/derived/quartzite/
+.lithos/
