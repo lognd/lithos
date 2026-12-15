@@ -341,6 +341,14 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a bare reading compared as a bool",
+            "R25406",
+            program(&blinky_with(
+                "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
+                "task blink(led: Output, s: Sensor<auto>) { let v = s.read() orelse return; if v > 3V { led.set(true); } }",
+            )),
+        ),
+        case(
             "a bare unit as a type",
             "R20102",
             program(&format!("{}\nconst f: Hz = 20kHz;\n", blinky())),
