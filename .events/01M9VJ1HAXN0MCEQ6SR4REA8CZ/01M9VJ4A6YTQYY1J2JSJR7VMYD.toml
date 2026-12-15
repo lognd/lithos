@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/quartzite/qz/tests/examples.rs"]
+at = "2026-12-15T00:37:36Z"
+actor = "logandapp"
+rev = 1
