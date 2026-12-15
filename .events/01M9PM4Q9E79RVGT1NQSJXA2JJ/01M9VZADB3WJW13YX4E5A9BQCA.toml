@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**"]
+new = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**", "conformance/quartzite/_toolchain/mc/thumb/**", ".gitignore"]
+at = "2026-12-15T04:28:08Z"
+actor = "logandapp"
+rev = 1

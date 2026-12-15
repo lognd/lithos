@@ -7,8 +7,9 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-14T17:39:30Z"
-scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**"]
+updated = "2026-12-15T04:28:08Z"
+labels = ["no-story"]
+scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**", "conformance/quartzite/_toolchain/mc/thumb/**", ".gitignore"]
 +++
 
 grimble check (0.533.4) code findings in tools/ and the slice prep fixture classified as code defects by ~QG50J2N. LOG001: route output through tools/_log.py. COH002 rows here perform I/O (open, write, isfile, isdir, listdir, read) in a decision branch; the 15 COH002 whose only effects are pure calls (join, relpath, iter, sum..) are tool false positives and are not listed. Do not waive to lower the count.
