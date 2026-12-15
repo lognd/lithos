@@ -1,0 +1,24 @@
+kind = "evidence"
+captured_at = "2026-12-15T20:17:40Z"
+digest = "2caa0b2c7215dc0e749ff388e5632bb8c1a20030bed4eeaac80ab760e498f9a0"
+exit_code = 0
+head = "86b9cd74cea5a7276f1d2d89b5944bef4ca5bba8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ea5b23f3-a3f0-41b1-bdfb-d8f36b1fba24 with nextest profile: default
+    Starting 1 test across 11 binaries (154 tests skipped)
+        PASS [   0.023s] quartzite-front::fn_numerics the_exported_program_of_svm_is_the_point_vectors
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.024s] 1 test run: 1 passed, 154 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E test(=the_exported_program_of_svm_is_the_point_vectors)"
+size = 571
+status = "measured"
+test_count = 1
+tests_digest = "bdaeea858d416785e53bb616683b51c7aca0c1425914a9beb82db90a343e4de9"
+at = "2026-12-15T20:17:40Z"
+actor = "logandapp"
+rev = 1
