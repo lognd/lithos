@@ -98,6 +98,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/facts/build.rs::revision_id"
+symref = "crates/quartzite/quartzite-front/src/facts/build.rs::revision_id"
+sig = "1fc0d95ea6ffeb2e68c0cc50208db69d9feefdfbfea8603ab0759341108ffbcc"
+body = "701cea23e756e0c53356297084bb1ab934ad5fc7a326ff3545db3f10752eea56"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "55e9b0879c115c9a22227dd077e2018dafe819e9a2613d0c58b8578c12a4d5ca"
+contract = "bd2583a7d84602fb89f4df2c6101bef8bcf13d6797a3268d059e2f9d63b8df49"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T17:19:53.3456399Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.dead_time"
 symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.dead_time"
 sig = "517204c8cdaa31c86304d9781f3796c7af86f2142e93968db126290101b87c1a"
