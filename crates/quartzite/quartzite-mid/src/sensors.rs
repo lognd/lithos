@@ -180,8 +180,9 @@ fn counts_field<'f>(
 
 /// The `(shift, width)` of the counts in a register: the named field, the sole field, or all of it.
 fn counts_in(r: &RegisterFact, field: Option<&Symbol>) -> Option<(u8, u8)> {
-    match (field, r.fields.as_slice()) {
-        (Some(f), fs) => fs.iter().find(|x| &x.name == f).map(|x| (x.lo, x.bits)),
+    let named = field.map(|f| r.fields.iter().find(|x| &x.name == f));
+    match (named, r.fields.as_slice()) {
+        (Some(x), _) => x.map(|x| (x.lo, x.bits)),
         (None, [only]) => Some((only.lo, only.bits)),
         (None, []) => Some((0, r.bits)),
         (None, _) => None,
