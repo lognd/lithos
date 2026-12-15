@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-15T04:28:09Z"
+updated = "2026-12-15T04:34:03Z"
 labels = ["no-story"]
 scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**", "conformance/quartzite/_toolchain/mc/thumb/**", ".gitignore"]
 +++
