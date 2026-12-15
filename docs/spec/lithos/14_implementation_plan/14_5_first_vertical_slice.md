@@ -15,7 +15,7 @@ Slice 1 (toolchain 0.1) is MCU-timer PWM: cuprite plus quartzite, no galena, hem
 ```
 examples/bldc_esc/
   lithos.toml
-  lithos.lock                        committed: [packages] for the four [dependencies] entries; [engines] feldspar-stats (out_6), one line per gated platform, the x86_64-linux line marked release; written by lithos update
+  lithos.lock                        committed: [packages] for the five [dependencies] entries; [engines] feldspar-stats (out_6), one line per gated platform, the x86_64-linux line marked release; written by lithos update
   board/esc_a.cup                    cuprite 7.19 board esc_a rev r1 with the five slice edits (14.5.3)
   board/esc_a.kicad_pcb              the layout of slice edit 4 (14.5.3), slice 2 only
   firmware/prelude.qz                consts, the `DqRef` layout, `refs` and the helper functions the program names, with bodies (quartzite G.1 prelude; 14.5.4)
@@ -24,7 +24,7 @@ examples/bldc_esc/
   firmware/tests/current_step.qz     the sim-level test of output 5
   derived/hematite/arm/rotor.dynamics.lart   Dynamics@1 for hematite:arm.rotor.dynamics, fit 0, hand-written and sealed (IP-6)
   fixtures/bench/s1.lart s2.lart s3.lart   sealed `bench_result` carries (TestResult@2, level bench), serials s1..s3 (output 6)
-  pkgs/                              fixture packages lib.st, lib.ti, lib.example, lib.generic (14.5.5), each with a `[package]` manifest, facet files equal to conformance/cuprite/_fixtures/pkgs/
+  pkgs/                              fixture packages lib.st, lib.ti, lib.example, lib.generic and lib.arm (14.5.5), each with a `[package]` manifest, facet files equal to conformance/cuprite/_fixtures/pkgs/, firmware fact files equal to conformance/quartzite/_fixtures/g4/
 ```
 
 The members carry no manifest of their own (10.2 Package manifest; decision N14-L435).
@@ -44,6 +44,7 @@ build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "
 "lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
 "lib.example" = { version = "0.1", path = "pkgs/lib.example" }
 "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
+"lib.arm"     = { version = "0.1", path = "pkgs/lib.arm" }
 [quartzite]
 version = "0"
 [cuprite]
@@ -185,6 +186,7 @@ The `lib.example` facets are fixture data written by T43 (values illustrative, e
 - `lib.example.bldc_24v` carries `motor.pole_pairs: 7` and `motor.encoder.per_rev: 4096` (both `.vendor`, exact), the values `pole_pairs` and `per_rev 4096` of the firmware; the fixture oscillator is a 50 ppm part (term `a7`).
 - `cfg_d` and the `lib.example` motor facet are chosen so the closed current loop has a bandwidth of at least 1 kHz at every corner (the corners include the `svm` gain `v_bus / v_bus_nom` over `v_bus` 18 V..=30 V, 0.75..=1.25); the slice review checks that the `current_step` response is inside +/- 0.5 A within 1 ms of the step.
 - `lib.example.fet_40v_2m5.dissipation` carries `valid: { i_phase: 0A..=30A, v_bus: 18V..=30V, f_pwm: 10kHz..=25kHz, t_pad: -40degC..=100degC, modulation: [svm] }`, the box the `phase_limit` export is checked against.
+- The firmware facts are two packages (decision N14-Q283; N14-Q263): `lib.arm` (products `quartzite`) holds the architecture files `cortex_m4.qzp`, `nvic.qzp` and `scb.qzp`; `lib.st` (products `cuprite`, `quartzite`) holds, beside `facets.cupp`, `stm32g474.qzf` and the block file of every peripheral row it names. All are the files of `conformance/quartzite/_fixtures/g4/`, fixture values.
 - Every `lib.example`, `lib.st` and `lib.ti` row the slice reads has origin `.vendor` and a min or max limit, except the typ-only rows cuprite 7.19 names (`t_settle_1pct` behind `csa_settle`, `pd_skew`), which grade `estimated`; the composed rotor (`derived/hematite/arm/rotor.dynamics.lart`, sealed) is leaf class `authored`, so a row that reads plant `drive` prints cause `authored` beside `premise`.
 - Method grades of the proofs the slice reads (lithos 2.4.3; quartzite s39 table): `settle_window` and `dead_time` are inline `at wc` inequalities over the register and RTA carries, and `panic_path` is the exhaustive reachability of every architecture exception no context survives to the generated prologue over the compiled image: method grade `proved`; `i_bound` closes on a sim test result: `estimated`. The limit `duty_max_allowed` is a carry field, so its typ-only leaf counts (2.4.3, `scope`; decision N14-L42).
 
@@ -242,7 +244,7 @@ examples/tour/
   dwg/BRK-100.pdf                written by the same build command (the form of hematite fixtures/build_dwg_fixtures.py): one page whose text prints the five A:<hash> tokens
   cooling/chiller_loop.flu       fluorite 8.1 with the four deletions below
   cad/lug.step                   the STEP body of the lug; its sha256 is in the Body@1 request
-  pkgs/shop.example.materials  pkgs/shop.example.process  pkgs/lib.st  pkgs/lib.lattice  pkgs/lib.example
+  pkgs/shop.example.materials  pkgs/shop.example.process  pkgs/lib.st  pkgs/lib.lattice  pkgs/lib.example  pkgs/lib.arm
 ```
 
 ```toml
@@ -268,6 +270,7 @@ build  = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = 
 "lib.st"                 = { version = "0.1", path = "pkgs/lib.st" }
 "lib.lattice"            = { version = "0.1", path = "pkgs/lib.lattice" }
 "lib.example"            = { version = "0.1", path = "pkgs/lib.example" }
+"lib.arm"                = { version = "0.1", path = "pkgs/lib.arm" }
 
 [galena]
 design = "top"
@@ -519,6 +522,7 @@ Package rows (written by T43; every row with `source`; constrained so each tour 
 | Package | Rows the tour reads | Origin |
 |---|---|---|
 | `lib.st` | `stm32g474ceu6`: pins, power states `run(sysclk)`, `stop1`; ADC, `vrefint` band, `tim6`, `tim7`, `iwdg`, `sram1`, option bytes (as cuprite 7.19) | `.vendor`, guaranteed min and max |
+| `lib.arm` | the `cortex_m4` architecture package: `cortex_m4.qzp`, `nvic.qzp`, `scb.qzp` (N14-Q283) | fixture values of `conformance/quartzite/_fixtures/g4/` |
 | `lib.lattice` | `lfe5u_25f_6bg256c`: balls `c4`, `d4`, `p3`, configuration pins, `vcc`, `vccaux`, `vccio`, power state `active`, PLL VCO range, pad timing | `.vendor`, guaranteed min and max |
 | `lib.example` | `eload_45w` (power states `sink` 0W..=45W, `off` 0W..=3W, pad `theta`), `tps63001`, `ldo_1v1`, `ldo_2v5`, `bno055`, `osc_50m` (`freq` 50MHz +/- 50ppm), `spi_nor_16m`, `buzzer_active_3v`, `xt30`, `jst_ph`, `tc2030`, `passives` (`r_2k2_0402` 1%, `r_10k_0402` 5%, `r_10k_0402_01pct` 0.1%, `r_1m_0402` 1%, every resistor `~ norm(3sigma)`; capacitors `-20%..+10% ~ uniform`; `l_2u2_0806`; `mounting_hole_m3`) | `.vendor`, guaranteed min and max, except the `bno055` typ-only timing rows, which grade `estimated` |
 | `shop.example.materials` | `al_6061_t6_plate` | `.assumed` (the bracket's one counted waiver) |

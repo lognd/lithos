@@ -427,10 +427,11 @@ board esc_a rev r1 {
     part mh2: lib.generic.mounting_hole_m3;
     part mh3: lib.generic.mounting_hole_m3;
     part mh4: lib.generic.mounting_hole_m3;
+    part r_boot: lib.example.r_10k_0402_1pct;            // holds BOOT0 (PB8) low through `net boot0`
     // power stage nets (member sets, v0). The chopper's FETs are netted by their own pins.
     rail vin_raw from vin.vin { q_rev.in }
     rail vbus from q_rev.out { c_bus.p1, drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d, r_vt.p1, r_brake.p1, q_br[0].d, drv_b.vcc }
-    ref gnd: ground { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, q_br[1].s, drv_b.gnd, mcu.vss, j_enc.4, r_id[0].p2, r_id[1].p2 }
+    ref gnd: ground { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, q_br[1].s, drv_b.gnd, mcu.vss, j_enc.4, r_id[0].p2, r_id[1].p2, r_boot.p2 }
     net ph_a: analog { q[0].s, q[1].d, drv.sha, motor_a.a }
     net ph_b: analog { q[2].s, q[3].d, drv.shb, motor_a.b }
     net ph_c: analog { q[4].s, q[5].d, drv.shc, motor_a.c }
@@ -467,6 +468,8 @@ board esc_a rev r1 {
     net enc_b: push_pull { j_enc.2, mcu.pb5 as tim3.ch2 }
     net id0: strap { mcu.pc13, r_id[0].p1 }
     net id1: strap { mcu.pc14, r_id[1].p1 }
+    net boot0: strap { mcu.pb8, r_boot.p1 }                // so `firmware_absent` is the facet reset row only (7.3): the system
+    boot mcu { mode: strap(boot0) -> .flash, debug: swd, reset: mcu.nrst }   // bootloader row would drive PA9 and PA10, `pwm_bh` and `pwm_ch`
     identity: strap(mcu.pc13, mcu.pc14, levels: [low, low]);   // exported in board_netlist; quartzite `startup.identity: check` (7.3 Board identity)
     testpoint tp_vbus: Probe { net: vbus, class: .pad, side: .top }
     testpoint tp_vin: Probe { net: vin_raw, class: .pad, side: .top }
@@ -474,9 +477,7 @@ board esc_a rev r1 {
     testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
     testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
     // not in this excerpt (added in place in the fixture): drv enable, nFAULT and SPI nets, drv charge pump, regulator and
-    // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`), SWD and a `boot mcu` line
-    // `strap(boot0) -> .flash` whose strap holds BOOT0 (PB8) low, so `firmware_absent` is the facet reset row only (7.3; this part's
-    // system-bootloader row would drive PA9 and PA10, `pwm_bh` and `pwm_ch`)
+    // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`) and SWD
 
     port vin: Power.dc.in on j_vin {
         v_oc: 18Vdc..=30Vdc source "product spec 4.1", i: 0A..=35A source "product spec 4.1",

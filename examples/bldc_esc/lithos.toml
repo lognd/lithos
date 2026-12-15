@@ -16,6 +16,7 @@ build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "
 "lib.ti"      = { version = "0.1", path = "pkgs/lib.ti" }
 "lib.example" = { version = "0.1", path = "pkgs/lib.example" }
 "lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
+"lib.arm"     = { version = "0.1", path = "pkgs/lib.arm" }
 
 [sim]
 backends = ["host"]
