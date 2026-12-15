@@ -2,7 +2,8 @@
 id = "01M9VRS9TAQRVTE0VZ5816M1P3"
 title = "W1: multi-file program, pins.unused, const/layout/shared read, value syntax"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
