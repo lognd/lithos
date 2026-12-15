@@ -7,11 +7,11 @@
 
 use quartzite_front::{
     ArchFacts, Band, Board, BodyBound, BodyField, BodySite, CacheFact, Checked, ClockPlan,
-    ConstItem, ConstVal, DeclTy, DivideFact, FactDb, File, FnItem, FnSummary, FrontFailure,
-    ImageFact, Items, PeripheralFact, PinFact, Progress, Ratio, Refusal, RegionFact, RegisterFact,
-    Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term,
-    TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board,
-    check_program, compile_facts,
+    ConstItem, ConstVal, DeclTy, DivideFact, FactDb, File, FnIr, FnItem, FnNode, FnOp, FnRound,
+    FnSummary, FrontFailure, ImageFact, IrParam, Items, PeripheralFact, PinFact, Progress, Ratio,
+    Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime,
+    SeqRef, SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet, UnusedMode, Variant,
+    VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -218,4 +218,44 @@ fn the_identity_facts_signatures_are_the_frozen_ones() {
     let _: for<'a> fn(&'a Board) -> Option<&'a quartzite_front::Identity> = Board::identity;
     let _: for<'a> fn(&'a FactDb) -> Option<&'a Symbol> = FactDb::gpio_reset_mode;
     assert!(std::any::type_name_of_val(&FactDb::input_settle).ends_with("input_settle"));
+}
+
+#[test]
+fn the_fn_program_is_the_frozen_one() {
+    // IC-QZ bump N14-L450 (additive): a typed `fn` summary carries its exact program.
+    let _: fn(FnSummary) -> FnIr = |s| s.ir;
+    let _: fn(FnIr) -> (Vec<FnNode>, Vec<IrParam>, Vec<u32>) = |i| (i.nodes, i.params, i.results);
+    let _: fn(FnNode) -> (FnOp, i128, i128) = |n| (n.op, n.lo, n.hi);
+    let _: fn(IrParam) -> (String, bool, i128, i128) = |p| (p.name, p.angle, p.lo, p.hi);
+    let ops = [
+        FnOp::Const(1),
+        FnOp::Param(0),
+        FnOp::Add(0, 1),
+        FnOp::Sub(0, 1),
+        FnOp::Neg(0),
+        FnOp::Mul(0, 1),
+        FnOp::RoundDiv {
+            x: 0,
+            by: 3,
+            mode: FnRound::Round,
+        },
+        FnOp::Sat {
+            x: 0,
+            lo: -1,
+            hi: 1,
+        },
+        FnOp::Max(0, 1),
+        FnOp::Min(0, 1),
+        FnOp::Sin(0),
+        FnOp::Cos(0),
+    ];
+    assert_eq!(ops.len(), 12);
+    let rounds = [
+        FnRound::Floor,
+        FnRound::Ceil,
+        FnRound::Trunc,
+        FnRound::Round,
+        FnRound::RoundEven,
+    ];
+    assert_eq!(rounds.len(), 5);
 }

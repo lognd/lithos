@@ -20,7 +20,9 @@ use std::cmp::Ordering;
 use regolith_units::{Base, Dim};
 
 use super::rat::{Rat, isqrt};
-use crate::types::{BodyBound, BodyField, BodySite, FnSummary, Ratio};
+use crate::types::{
+    BodyBound, BodyField, BodySite, FnIr, FnNode, FnOp, FnRound, FnSummary, IrParam, Ratio,
+};
 
 // ---------------------------------------------------------------- results
 
@@ -61,6 +63,8 @@ pub struct RawSummary {
     pub wide: Vec<RawSite>,
     /// The live `.sat` sites.
     pub sats: Vec<RawSite>,
+    /// The exact program.
+    pub ir: FnIr,
 }
 
 impl RawSummary {
@@ -77,6 +81,7 @@ impl RawSummary {
             fields: self.fields.clone(),
             wide: self.wide.iter().map(site).collect(),
             sats: self.sats.iter().map(site).collect(),
+            ir: self.ir.clone(),
         }
     }
 }
@@ -118,7 +123,11 @@ struct Num {
     konst: bool,
     /// An untyped literal.
     lit: bool,
+    /// The node of its mantissa; `NO_NODE` for an exact constant, which is made where it is used.
+    v: u32,
 }
+
+const NO_NODE: u32 = u32::MAX;
 
 #[derive(Clone, Debug)]
 struct Irr {
@@ -130,7 +139,7 @@ struct Irr {
 enum Val {
     N(Num),
     Irr(Irr),
-    Angle(i128, i128),
+    Angle(i128, i128, u32),
     Agg(Vec<(String, Val)>),
     Arr(Vec<Val>),
 }
@@ -166,6 +175,7 @@ impl Num {
             f: Rat::ZERO,
             konst: true,
             lit,
+            v: NO_NODE,
         }
     }
 
@@ -661,6 +671,17 @@ impl Rm {
         WORDS.iter().find(|(k, _)| *k == w).map(|(_, m)| *m)
     }
 
+    /// The rounding as the exported word.
+    fn word(self) -> FnRound {
+        match self {
+            Rm::Floor => FnRound::Floor,
+            Rm::Ceil => FnRound::Ceil,
+            Rm::Trunc => FnRound::Trunc,
+            Rm::Round => FnRound::Round,
+            Rm::RoundEven => FnRound::RoundEven,
+        }
+    }
+
     /// The error one rounding adds, in least significant bits.
     fn err(self) -> Rat {
         match self {
@@ -712,6 +733,10 @@ struct Ty<'a> {
     nb: Option<((usize, usize), String)>,
     wide: Vec<RawSite>,
     sats: Vec<RawSite>,
+    /// The program, node by node.
+    ir: Vec<FnNode>,
+    /// The node of each stored result.
+    res: Vec<u32>,
 }
 
 /// Typing of one item's text: the constants it can see and the findings.
@@ -721,6 +746,21 @@ pub(crate) struct Ctx {
 }
 
 impl Ty<'_> {
+    /// Push a node with the interval its result lies in.
+    fn node(&mut self, op: FnOp, lo: i128, hi: i128) -> u32 {
+        self.ir.push(FnNode { op, lo, hi });
+        u32::try_from(self.ir.len() - 1).unwrap_or(NO_NODE - 1)
+    }
+
+    /// The node of a mantissa: its own, or a `Const` for an exact constant.
+    fn nid(&mut self, n: &Num) -> u32 {
+        if n.konst || n.v == NO_NODE {
+            self.node(FnOp::Const(n.lo), n.lo, n.lo)
+        } else {
+            n.v
+        }
+    }
+
     fn dg(&mut self, code: &'static str, s: &S, note: String) -> Fail {
         self.diags.push(Dg {
             code,
@@ -858,6 +898,10 @@ impl Ty<'_> {
                     v => {
                         let mut n = self.num(v, x)?;
                         (n.lo, n.hi) = (-n.hi, -n.lo);
+                        if !n.konst {
+                            let a = self.nid(&n);
+                            n.v = self.node(FnOp::Neg(a), n.lo, n.hi);
+                        }
                         Ok(Val::N(n))
                     }
                 }
@@ -1030,8 +1074,17 @@ impl Ty<'_> {
             f: a.f.add(b.f).ok_or(Fail::Skip)?,
             konst: false,
             lit: false,
+            v: NO_NODE,
         };
-        self.checked(r, s)
+        let mut r = self.checked(r, s)?;
+        let (x, y) = (self.nid(&a), self.nid(&b));
+        let op = if sub {
+            FnOp::Sub(x, y)
+        } else {
+            FnOp::Add(x, y)
+        };
+        r.v = self.node(op, r.lo, r.hi);
+        Ok(r)
     }
 
     /// The constant `c` read at scale `s0`: exact there, else `R25009`.
@@ -1100,8 +1153,14 @@ impl Ty<'_> {
             f,
             konst: x.konst && y.konst,
             lit: x.lit && y.lit,
+            v: NO_NODE,
         };
-        self.checked(r, s)
+        let mut r = self.checked(r, s)?;
+        if !r.konst {
+            let (a, b) = (self.nid(x), self.nid(y));
+            r.v = self.node(FnOp::Mul(a, b), r.lo, r.hi);
+        }
+        Ok(r)
     }
 
     fn div(&mut self, x: Num, y: Num, s: &S, ls: &S, rs: &S) -> R<Val> {
@@ -1152,8 +1211,15 @@ impl Ty<'_> {
             f: sc(x.f)?,
             konst: false,
             lit: false,
+            v: x.v,
         };
-        self.checked(r, s).map(Val::N)
+        let mut r = self.checked(r, s)?;
+        if m != 1 {
+            let a = self.nid(&x);
+            let k = self.node(FnOp::Const(m), m, m);
+            r.v = self.node(FnOp::Mul(a, k), r.lo, r.hi);
+        }
+        Ok(Val::N(r))
     }
 
     fn call(&mut self, name: &str, args: &[(Option<String>, S)], s: &S) -> R<Val> {
@@ -1183,7 +1249,7 @@ impl Ty<'_> {
                 let [(None, a)] = args else {
                     return Err(Fail::Skip);
                 };
-                let Val::Angle(lo, hi) = self.eval(a)? else {
+                let Val::Angle(lo, hi, an) = self.eval(a)? else {
                     let t = self.text(a);
                     return Err(self.dg(
                         "R25301",
@@ -1199,6 +1265,12 @@ impl Ty<'_> {
                     }
                     _ => (-32768, 32768),
                 };
+                let op = if name == "cos" {
+                    FnOp::Cos(an)
+                } else {
+                    FnOp::Sin(an)
+                };
+                let v = self.node(op, l, h);
                 Ok(Val::N(Num {
                     lo: l,
                     hi: h,
@@ -1209,6 +1281,7 @@ impl Ty<'_> {
                     f: Rat::pow2(-14).ok_or(Fail::Skip)?,
                     konst: false,
                     lit: false,
+                    v,
                 }))
             }
             "max" | "min" => self.minmax(name == "max", args, s),
@@ -1266,14 +1339,26 @@ impl Ty<'_> {
                 None => n,
                 Some(p) => {
                     let pick = |a: i128, b: i128| if is_max { a.max(b) } else { a.min(b) };
+                    let (lo, hi) = (pick(p.lo, n.lo), pick(p.hi, n.hi));
+                    let (x, y) = (self.nid(&p), self.nid(&n));
+                    let v = self.node(
+                        if is_max {
+                            FnOp::Max(x, y)
+                        } else {
+                            FnOp::Min(x, y)
+                        },
+                        lo,
+                        hi,
+                    );
                     Num {
-                        lo: pick(p.lo, n.lo),
-                        hi: pick(p.hi, n.hi),
+                        lo,
+                        hi,
                         u0: p.u0.max(n.u0),
                         up: pmap(&p.up, &n.up, |a, b| Some(a.max(b))).ok_or(Fail::Skip)?,
                         f: p.f.max(n.f),
                         konst: false,
                         lit: false,
+                        v,
                         ..p
                     }
                 }
@@ -1297,6 +1382,7 @@ impl Ty<'_> {
             }
         }
         let v = self.eval(x)?;
+        let mut node = NO_NODE;
         let (lo, hi, f, base) = match v {
             Val::Irr(i) => {
                 if tl.dim != Dim::dimensionless() {
@@ -1375,6 +1461,13 @@ impl Ty<'_> {
                 if !in_i64(l, h) {
                     return Err(self.over(x));
                 }
+                if !n.konst {
+                    node = self.nid(&n);
+                    if a != 1 {
+                        let k = self.node(FnOp::Const(a), a, a);
+                        node = self.node(FnOp::Mul(node, k), l, h);
+                    }
+                }
                 if b == 1 {
                     (l, h, n.f, n)
                 } else {
@@ -1392,7 +1485,19 @@ impl Ty<'_> {
                     let f =
                         n.f.add(rm.err().mul(tl.s).ok_or(Fail::Skip)?)
                             .ok_or(Fail::Skip)?;
-                    (rm.div(l, b), rm.div(h, b), f, n)
+                    let (rl, rh) = (rm.div(l, b), rm.div(h, b));
+                    if !n.konst {
+                        node = self.node(
+                            FnOp::RoundDiv {
+                                x: node,
+                                by: b,
+                                mode: rm.word(),
+                            },
+                            rl,
+                            rh,
+                        );
+                    }
+                    (rl, rh, f, n)
                 }
             }
         };
@@ -1419,6 +1524,17 @@ impl Ty<'_> {
             });
             lo = lo.clamp(tl.lo, tl.hi);
             hi = hi.clamp(tl.lo, tl.hi);
+            if !base.konst {
+                node = self.node(
+                    FnOp::Sat {
+                        x: node,
+                        lo: tl.lo,
+                        hi: tl.hi,
+                    },
+                    lo,
+                    hi,
+                );
+            }
         }
         Ok(Val::N(Num {
             lo,
@@ -1427,6 +1543,7 @@ impl Ty<'_> {
             dim: tl.dim,
             f,
             lit: false,
+            v: node,
             ..base
         }))
     }
@@ -1582,6 +1699,8 @@ impl Ctx {
             nb: None,
             wide: Vec::new(),
             sats: Vec::new(),
+            ir: Vec::new(),
+            res: Vec::new(),
         };
         let value = ty.eval(&x);
         let diags = std::mem::take(&mut ty.diags);
@@ -1659,8 +1778,16 @@ impl Ctx {
         let mut inputs = opts.inputs.clone().unwrap_or_default().into_iter();
         let point = opts.inputs.is_some();
         let mut env = Vec::new();
+        let mut ir = Vec::new();
+        let mut irp = Vec::new();
         for (n, t, idx) in &params {
-            env.push((n.clone(), Self::param(t, *idx, np, point, &mut inputs)?));
+            let mut pc = ParamCx {
+                point,
+                inputs: &mut inputs,
+                ir: &mut ir,
+                params: &mut irp,
+            };
+            env.push((n.clone(), Self::param(t, *idx, np, n, &mut pc)?));
         }
         let body_off = brace + 1;
         let body = &item[body_off..end];
@@ -1683,6 +1810,8 @@ impl Ctx {
             nb: None,
             wide: Vec::new(),
             sats: Vec::new(),
+            ir,
+            res: Vec::new(),
         };
         let mut ret: Option<(Val, S)> = None;
         let mut res: R<()> = Ok(());
@@ -1729,20 +1858,19 @@ impl Ctx {
             fields,
             wide: ty.wide,
             sats: ty.sats,
+            ir: FnIr {
+                nodes: ty.ir,
+                params: irp,
+                results: ty.res,
+            },
         })
     }
 
-    fn param(
-        t: &Tp,
-        idx: usize,
-        np: usize,
-        point: bool,
-        inputs: &mut std::vec::IntoIter<i128>,
-    ) -> Option<Val> {
+    fn param(t: &Tp, idx: usize, np: usize, name: &str, pc: &mut ParamCx<'_>) -> Option<Val> {
         Some(match t {
             Tp::Leaf(l) => {
-                let (lo, hi) = if point {
-                    let v = inputs.next()?;
+                let (lo, hi) = if pc.point {
+                    let v = pc.inputs.next()?;
                     if v < l.lo || v > l.hi {
                         return None;
                     }
@@ -1754,6 +1882,7 @@ impl Ctx {
                 if idx != usize::MAX {
                     up[idx] = Rat::ONE;
                 }
+                let v = pc.push(name, false, l.lo, l.hi);
                 Val::N(Num {
                     lo,
                     hi,
@@ -1764,27 +1893,61 @@ impl Ctx {
                     f: Rat::ZERO,
                     konst: false,
                     lit: false,
+                    v,
                 })
             }
             Tp::Angle => {
-                if point {
-                    let v = inputs.next()?;
-                    Val::Angle(v, v)
+                let v = pc.push(name, true, 0, 65535);
+                if pc.point {
+                    let x = pc.inputs.next()?;
+                    Val::Angle(x, x, v)
                 } else {
-                    Val::Angle(0, 65535)
+                    Val::Angle(0, 65535, v)
                 }
             }
             Tp::Arr(n, e) => Val::Arr(
                 (0..*n)
-                    .map(|_| Self::param(e, idx, np, point, inputs))
+                    .map(|i| Self::param(e, idx, np, &format!("{name}[{i}]"), pc))
                     .collect::<Option<_>>()?,
             ),
             Tp::Agg(fs, e) => Val::Agg(
                 fs.iter()
-                    .map(|f| Some(((*f).to_owned(), Self::param(e, idx, np, point, inputs)?)))
+                    .map(|f| {
+                        Some((
+                            (*f).to_owned(),
+                            Self::param(e, idx, np, &format!("{name}.{f}"), pc)?,
+                        ))
+                    })
                     .collect::<Option<_>>()?,
             ),
         })
+    }
+}
+
+/// What reading a parameter list needs: the point inputs, and the program it starts.
+struct ParamCx<'a> {
+    point: bool,
+    inputs: &'a mut std::vec::IntoIter<i128>,
+    ir: &'a mut Vec<FnNode>,
+    params: &'a mut Vec<IrParam>,
+}
+
+impl ParamCx<'_> {
+    /// A scalar parameter: its entry and its node.
+    fn push(&mut self, name: &str, angle: bool, lo: i128, hi: i128) -> u32 {
+        let k = u32::try_from(self.params.len()).unwrap_or(0);
+        self.params.push(IrParam {
+            name: name.to_owned(),
+            angle,
+            lo,
+            hi,
+        });
+        self.ir.push(FnNode {
+            op: FnOp::Param(k),
+            lo,
+            hi,
+        });
+        u32::try_from(self.ir.len() - 1).unwrap_or(0)
     }
 }
 
@@ -1860,6 +2023,8 @@ impl Ty<'_> {
                         format!("`{tx}` carries `+/- auto` into a result with no `+/- auto`"),
                     ));
                 }
+                let node = self.nid(&n);
+                self.res.push(node);
                 let bound = auto.then(|| BodyBound {
                     c0: ratio(n.u0.add(n.f).unwrap_or(Rat::ZERO)),
                     coefs: names

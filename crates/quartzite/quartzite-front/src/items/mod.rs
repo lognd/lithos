@@ -44,6 +44,7 @@ mod count;
 mod decl;
 mod duty;
 pub mod fnbody;
+pub mod fneval;
 pub use decl::std_fn;
 pub use duty::duties;
 pub use pwm::compare as duty_compare;

@@ -1221,6 +1221,103 @@ pub struct FnSummary {
     pub wide: Vec<BodySite>,
     /// The live `.sat` sites.
     pub sats: Vec<BodySite>,
+    /// The exact program of the body, for the mid to lower (IC-QZ bump ~8Y6ZQVX, additive).
+    pub ir: FnIr,
+}
+
+/// The rounding of a `RoundDiv` node (the words `.floor .ceil .trunc .round .round_even`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FnRound {
+    /// Toward minus infinity.
+    Floor,
+    /// Toward plus infinity.
+    Ceil,
+    /// Toward zero.
+    Trunc,
+    /// To nearest, ties away from zero.
+    Round,
+    /// To nearest, ties to even.
+    RoundEven,
+}
+
+/// One operation of a typed body, on mantissas (exact integers; the scale is the typer's business).
+/// Operands are indices of earlier nodes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FnOp {
+    /// A constant mantissa.
+    Const(i128),
+    /// The scalar parameter of that index in [`FnIr::params`].
+    Param(u32),
+    /// `a + b`.
+    Add(u32, u32),
+    /// `a - b`.
+    Sub(u32, u32),
+    /// `-a`.
+    Neg(u32),
+    /// `a * b`, exact.
+    Mul(u32, u32),
+    /// `x / by` under the rounding, `by > 0`.
+    RoundDiv {
+        /// The dividend.
+        x: u32,
+        /// The positive divisor.
+        by: i128,
+        /// The rounding.
+        mode: FnRound,
+    },
+    /// `x` clamped into `lo..=hi`.
+    Sat {
+        /// The value.
+        x: u32,
+        /// Least.
+        lo: i128,
+        /// Greatest.
+        hi: i128,
+    },
+    /// The larger of two.
+    Max(u32, u32),
+    /// The smaller of two.
+    Min(u32, u32),
+    /// `sin` of a `rot2<u16>` parameter node, Q15.
+    Sin(u32),
+    /// `cos` of a `rot2<u16>` parameter node, Q15.
+    Cos(u32),
+}
+
+/// A node: its operation and the mantissa interval its result is proved to lie in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FnNode {
+    /// The operation.
+    pub op: FnOp,
+    /// Interval low end.
+    pub lo: i128,
+    /// Interval high end.
+    pub hi: i128,
+}
+
+/// A scalar parameter of a typed body (an array or aggregate parameter is one per element).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IrParam {
+    /// The element as written: `ia`, `v[0]`, `v.alpha`.
+    pub name: String,
+    /// A `rot2<u16>` angle (its mantissa is the count, 0..=65535).
+    pub angle: bool,
+    /// Interval low end.
+    pub lo: i128,
+    /// Interval high end.
+    pub hi: i128,
+}
+
+/// The program of a typed body: nodes in dependence order, the parameters in the order of the
+/// signature, and the node of each stored result field, in [`FnSummary::fields`] order.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct FnIr {
+    /// The nodes.
+    pub nodes: Vec<FnNode>,
+    /// The scalar parameters.
+    pub params: Vec<IrParam>,
+    /// One node per stored result field.
+    pub results: Vec<u32>,
 }
 
 /// A `let` of a task body.

@@ -4,6 +4,7 @@
 //! (`clarke_park`, `inv_park`, `svm`) on the prelude of `examples/bldc_esc`.
 
 use quartzite_front::items::fnbody::{FnRun, Opts, analyze};
+use quartzite_front::items::fneval::eval_ir;
 
 const PRELUDE: &str = include_str!("../../../../examples/bldc_esc/firmware/prelude.qz");
 
@@ -444,4 +445,58 @@ fn a_product_of_one_word_values_beyond_i64_is_r25101() {
     let r = one(&body, "a: fixed<i32, 0>", "fixed<i32, 0>");
     // 9 * 2^62 > 2^63
     assert_eq!(codes(&r), ["R25101"]);
+}
+
+// ---------------------------------------------------------------- the exported program (~8Y6ZQVX)
+
+/// The program of a prelude fn, evaluated exactly at `inputs`, must be the point-mode result.
+fn ir_at(name: &str, inputs: &[i128]) -> Vec<i128> {
+    let s = run(PRELUDE, name, None)
+        .summary
+        .unwrap_or_else(|| panic!("{name} is not typed"));
+    assert_eq!(s.ir.params.len(), inputs.len(), "{name}: scalar parameters");
+    assert_eq!(
+        s.ir.results.len(),
+        s.fields.len(),
+        "{name}: one node per field"
+    );
+    eval_ir(&s.ir, inputs, &kernel)
+}
+
+#[test]
+fn the_exported_program_of_clarke_park_is_the_point_vectors() {
+    for inp in [
+        [2048, -1024, 0],
+        [2048, 2048, 0],
+        [1000, -500, 8192],
+        [32767, 32767, 10923],
+    ] {
+        assert_eq!(
+            ir_at("clarke_park", &inp),
+            run_point(PRELUDE, "clarke_park", &inp),
+            "{inp:?}"
+        );
+    }
+}
+
+#[test]
+fn the_exported_program_of_inv_park_is_the_point_vectors() {
+    for inp in [[2048, 0, 16384], [-2048, 1024, 49152], [24576, 24576, 8192]] {
+        assert_eq!(
+            ir_at("inv_park", &inp),
+            run_point(PRELUDE, "inv_park", &inp),
+            "{inp:?}"
+        );
+    }
+}
+
+#[test]
+fn the_exported_program_of_svm_is_the_point_vectors() {
+    for inp in [[0, 0], [24576, 0], [2048, 2048], [-32768, 32767]] {
+        assert_eq!(
+            ir_at("svm", &inp),
+            run_point(PRELUDE, "svm", &inp),
+            "{inp:?}"
+        );
+    }
 }
