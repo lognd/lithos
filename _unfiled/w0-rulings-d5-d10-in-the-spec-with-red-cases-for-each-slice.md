@@ -5,9 +5,10 @@ type = "task"
 category = "todo"
 priority = "medium"
 points = 8
+parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T02:35:32Z"
-updated = "2026-12-15T02:35:32Z"
+updated = "2026-12-15T02:42:13Z"
 scope = ["docs/spec/**", "conformance/cuprite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
