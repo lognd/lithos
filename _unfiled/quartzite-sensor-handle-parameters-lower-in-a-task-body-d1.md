@@ -2,7 +2,8 @@
 id = "01M9X48W0BJ005SY1PJ7723AJF"
 title = "quartzite: Sensor handle parameters lower in a task body (D1)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
