@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-15T23:09:13Z"
-updated = "2026-12-15T23:09:13Z"
-labels = ["creates:crates/quartzite/quartzite-mid/**", "creates:docs/spec/DECISIONS.md"]
-scope = ["crates/quartzite/quartzite-mid/**", "docs/spec/DECISIONS.md"]
+updated = "2026-12-15T23:09:50Z"
+labels = ["creates:docs/spec/DECISIONS.md"]
+scope = ["docs/spec/DECISIONS.md", "crates/quartzite/quartzite-mid/src/body/latest.rs", "crates/quartzite/quartzite-mid/src/body/mod.rs", "crates/quartzite/quartzite-mid/src/lower.rs", "crates/quartzite/quartzite-mid/tests/body.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
 +++
