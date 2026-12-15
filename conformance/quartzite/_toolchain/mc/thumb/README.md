@@ -4,7 +4,7 @@ Status: current
 Up: [toolchain corpus](../../README.md). Read by `crates/quartzite/quartzite-mc/tests/thumb.rs` (test plan
 rows 10 to 12; quartzite 29.5.4 MC1, MC2; 29.5.7 Thumb rows). Ticket ~ST200V7.
 
-- 80 vectors over the 36 rows of 29.5.7: two to five per row with operands (field extremes included),
+- 86 vectors over the 39 rows of 29.5.7 (the last six, muls, sdiv and udiv, assembled for thumbv7em only: the divides are no ARMv6-M rows, D9): two to five per row with operands (field extremes included),
   one for each of the four rows without operands (`wfi`, `cpsid_i`, `cpsie_i`, `nop`). The operand convention is quartzite 29.5.7 "Operand values"
   (decision N14-Q237): encoding field values, unscaled; branch fields in halfwords from the address plus 4.
 - Source of the words: the LLVM 22.1.8 integrated assembler of rustc 1.98.0, test-only, for `thumbv7em` and

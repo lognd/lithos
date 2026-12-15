@@ -28,6 +28,13 @@ enum Shape {
         value: u16,
         fields: Vec<FieldLayout>,
     },
+    /// Two words read as one 32-bit value, first word high: fixed bits plus fields (the field
+    /// positions are bit positions of that value).
+    Two {
+        mask: u32,
+        value: u32,
+        fields: Vec<FieldLayout>,
+    },
     /// `bl` T1 (A6.7.18): `11110 S imm10`, `11 J1 1 J2 imm11`, `I1 = NOT(J1 XOR S)`,
     /// `I2 = NOT(J2 XOR S)`; the one field is `S:I1:I2:imm10:imm11`, signed.
     Bl,
@@ -60,22 +67,50 @@ fn word(v: u32) -> u16 {
     u16::try_from(v).expect("a 16-bit word")
 }
 
+/// `value` with each field's bits placed.
+fn pack(value: u32, fields: &[FieldLayout], vals: &[i64]) -> u32 {
+    let mut w = value;
+    for (f, &v) in fields.iter().zip(vals) {
+        let raw = raw_of(v, f.width());
+        let mut rem = f.width();
+        for &(shift, width) in f.parts {
+            let width = u32::from(width);
+            rem -= width;
+            w |= bits(raw >> rem, width) << shift;
+        }
+    }
+    w
+}
+
+/// The field values of `w`, in field order.
+fn unpack(w: u32, fields: &[FieldLayout]) -> Vec<i64> {
+    fields
+        .iter()
+        .map(|f| {
+            let mut raw = 0u32;
+            for &(shift, width) in f.parts {
+                let width = u32::from(width);
+                raw = raw << width | bits(w >> shift, width);
+            }
+            if f.signed {
+                sign_extend(raw, f.width())
+            } else {
+                i64::from(raw)
+            }
+        })
+        .collect()
+}
+
 impl Layout {
     /// The words of the row for operand values in field order (each inside its range).
     pub(crate) fn encode(&self, vals: &[i64]) -> Vec<u16> {
         match &self.0 {
             Shape::One { value, fields, .. } => {
-                let mut w = u32::from(*value);
-                for (f, &v) in fields.iter().zip(vals) {
-                    let raw = raw_of(v, f.width());
-                    let mut rem = f.width();
-                    for &(shift, width) in f.parts {
-                        let width = u32::from(width);
-                        rem -= width;
-                        w |= bits(raw >> rem, width) << shift;
-                    }
-                }
-                vec![word(w)]
+                vec![word(pack(u32::from(*value), fields, vals))]
+            }
+            Shape::Two { value, fields, .. } => {
+                let w = pack(*value, fields, vals);
+                vec![word(w >> 16), word(w & 0xffff)]
             }
             Shape::Bl => {
                 let u = raw_of(vals[0], 24);
@@ -103,23 +138,21 @@ impl Layout {
                 if w & u32::from(*mask) != u32::from(*value) {
                     return None;
                 }
-                Some(
-                    fields
-                        .iter()
-                        .map(|f| {
-                            let mut raw = 0u32;
-                            for &(shift, width) in f.parts {
-                                let width = u32::from(width);
-                                raw = raw << width | bits(w >> shift, width);
-                            }
-                            if f.signed {
-                                sign_extend(raw, f.width())
-                            } else {
-                                i64::from(raw)
-                            }
-                        })
-                        .collect(),
-                )
+                Some(unpack(w, fields))
+            }
+            Shape::Two {
+                mask,
+                value,
+                fields,
+            } => {
+                let [w0, w1, ..] = words else {
+                    return None;
+                };
+                let w = u32::from(*w0) << 16 | u32::from(*w1);
+                if w & *mask != *value {
+                    return None;
+                }
+                Some(unpack(w, fields))
             }
             Shape::Bl => {
                 let [w0, w1, ..] = words else {
@@ -142,8 +175,18 @@ impl Layout {
 /// One field of a row in the source table: name, range, placement, signed.
 type FieldDef = (&'static str, i64, i64, &'static [(u8, u8)], bool);
 
-/// One row of the source table: name, `(mask, value)` of a one-word row or `None` for `bl`, fields.
-type RowDef = (&'static str, Option<(u16, u16)>, Vec<FieldDef>);
+/// How a source row is laid out.
+enum Pat {
+    /// One word: `(mask, value)`.
+    One(u16, u16),
+    /// Two words as one value, first word high: `(mask, value)`.
+    Two(u32, u32),
+    /// `bl`, which scatters its field over two words.
+    Bl,
+}
+
+/// One row of the source table: name, layout, fields.
+type RowDef = (&'static str, Pat, Vec<FieldDef>);
 
 const R3_0: &[(u8, u8)] = &[(0, 3)];
 const R3_3: &[(u8, u8)] = &[(3, 3)];
@@ -153,6 +196,16 @@ const I5_6: &[(u8, u8)] = &[(6, 5)];
 
 fn r3(name: &'static str, at: &'static [(u8, u8)]) -> FieldDef {
     (name, 0, 7, at, false)
+}
+
+/// Field places in the 32-bit value of a two-word row (first word high).
+const W_RN: &[(u8, u8)] = &[(16, 4)];
+const W_RD: &[(u8, u8)] = &[(8, 4)];
+const W_RM: &[(u8, u8)] = &[(0, 4)];
+
+/// A register field of a two-word row; r13 to r15 are unpredictable there, so the range stops at r12.
+fn reg4(name: &'static str, at: &'static [(u8, u8)]) -> FieldDef {
+    (name, 0, 12, at, false)
 }
 
 fn imm8() -> FieldDef {
@@ -166,12 +219,12 @@ fn imm5() -> FieldDef {
 /// The rows of 29.5.7, in the order printed there.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
-    // (row, (mask, value) of a one-word row or `None` for `bl`, fields).
+    // (row, layout, fields).
     let defs: Vec<RowDef> = vec![
         // A6.7.76 MOV (register) T1: 01000110 D Rm Rd; rd = D:Rd.
         (
             "mov_r",
-            Some((0xff00, 0x4600)),
+            Pat::One(0xff00, 0x4600),
             vec![
                 ("rd", 0, 15, &[(7, 1), (0, 3)], false),
                 ("rm", 0, 15, &[(3, 4)], false),
@@ -180,145 +233,163 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
         // A6.7.75 MOV (immediate) T1: 00100 Rd imm8.
         (
             "movs_i8",
-            Some((0xf800, 0x2000)),
+            Pat::One(0xf800, 0x2000),
             vec![r3("rd", R3_8), imm8()],
         ),
         // A6.7.3 ADD (immediate) T2: 00110 Rdn imm8.
         (
             "adds_i8",
-            Some((0xf800, 0x3000)),
+            Pat::One(0xf800, 0x3000),
             vec![r3("rdn", R3_8), imm8()],
         ),
         // A6.7.132 SUB (immediate) T2: 00111 Rdn imm8.
         (
             "subs_i8",
-            Some((0xf800, 0x3800)),
+            Pat::One(0xf800, 0x3800),
             vec![r3("rdn", R3_8), imm8()],
         ),
         // A6.7.4 ADD (register) T1: 0001100 Rm Rn Rd.
         (
             "adds_r",
-            Some((0xfe00, 0x1800)),
+            Pat::One(0xfe00, 0x1800),
             vec![r3("rd", R3_0), r3("rn", R3_3), r3("rm", &[(6, 3)])],
         ),
         // A6.7.133 SUB (register) T1: 0001101 Rm Rn Rd.
         (
             "subs_r",
-            Some((0xfe00, 0x1a00)),
+            Pat::One(0xfe00, 0x1a00),
             vec![r3("rd", R3_0), r3("rn", R3_3), r3("rm", &[(6, 3)])],
+        ),
+        // MUL T1: 0100001101 Rn Rdm, `muls <Rdm>, <Rn>, <Rdm>`; the row names them `rm` and `rdn`.
+        (
+            "muls",
+            Pat::One(0xffc0, 0x4340),
+            vec![r3("rdn", R3_0), r3("rm", R3_3)],
+        ),
+        // SDIV T1: 111110111001 Rn, 1111 Rd 1111 Rm (two words).
+        (
+            "sdiv",
+            Pat::Two(0xfff0_f0f0, 0xfb90_f0f0),
+            vec![reg4("rd", W_RD), reg4("rn", W_RN), reg4("rm", W_RM)],
+        ),
+        // UDIV T1: 111110111011 Rn, 1111 Rd 1111 Rm (two words).
+        (
+            "udiv",
+            Pat::Two(0xfff0_f0f0, 0xfbb0_f0f0),
+            vec![reg4("rd", W_RD), reg4("rn", W_RN), reg4("rm", W_RM)],
         ),
         // A6.7.27 CMP (immediate) T1: 00101 Rn imm8.
         (
             "cmp_i8",
-            Some((0xf800, 0x2800)),
+            Pat::One(0xf800, 0x2800),
             vec![r3("rn", R3_8), imm8()],
         ),
         // A6.7.28 CMP (register) T1: 0100001010 Rm Rn.
         (
             "cmp_r",
-            Some((0xffc0, 0x4280)),
+            Pat::One(0xffc0, 0x4280),
             vec![r3("rn", R3_0), r3("rm", R3_3)],
         ),
         // A6.7.9 AND (register) T1: 0100000000 Rm Rdn.
         (
             "ands",
-            Some((0xffc0, 0x4000)),
+            Pat::One(0xffc0, 0x4000),
             vec![r3("rdn", R3_0), r3("rm", R3_3)],
         ),
         // A6.7.91 ORR (register) T1: 0100001100 Rm Rdn.
         (
             "orrs",
-            Some((0xffc0, 0x4300)),
+            Pat::One(0xffc0, 0x4300),
             vec![r3("rdn", R3_0), r3("rm", R3_3)],
         ),
         // A6.7.35 EOR (register) T1: 0100000001 Rm Rdn.
         (
             "eors",
-            Some((0xffc0, 0x4040)),
+            Pat::One(0xffc0, 0x4040),
             vec![r3("rdn", R3_0), r3("rm", R3_3)],
         ),
         // A6.7.85 MVN (register) T1: 0100001111 Rm Rd.
         (
             "mvns",
-            Some((0xffc0, 0x43c0)),
+            Pat::One(0xffc0, 0x43c0),
             vec![r3("rd", R3_0), r3("rm", R3_3)],
         ),
         // A6.7.67 LSL (immediate) T1: 00000 imm5 Rm Rd.
         (
             "lsls_i5",
-            Some((0xf800, 0x0000)),
+            Pat::One(0xf800, 0x0000),
             vec![r3("rd", R3_0), r3("rm", R3_3), imm5()],
         ),
         // A6.7.69 LSR (immediate) T1: 00001 imm5 Rm Rd.
         (
             "lsrs_i5",
-            Some((0xf800, 0x0800)),
+            Pat::One(0xf800, 0x0800),
             vec![r3("rd", R3_0), r3("rm", R3_3), imm5()],
         ),
         // A6.7.10 ASR (immediate) T1: 00010 imm5 Rm Rd.
         (
             "asrs_i5",
-            Some((0xf800, 0x1000)),
+            Pat::One(0xf800, 0x1000),
             vec![r3("rd", R3_0), r3("rm", R3_3), imm5()],
         ),
         // A6.7.43 LDR (literal) T1: 01001 Rt imm8.
         (
             "ldr_pc",
-            Some((0xf800, 0x4800)),
+            Pat::One(0xf800, 0x4800),
             vec![r3("rt", R3_8), imm8()],
         ),
         // A6.7.42 LDR (immediate) T1: 01101 imm5 Rn Rt.
         (
             "ldr_i5",
-            Some((0xf800, 0x6800)),
+            Pat::One(0xf800, 0x6800),
             vec![r3("rt", R3_0), r3("rn", R3_3), imm5()],
         ),
         // A6.7.119 STR (immediate) T1: 01100 imm5 Rn Rt.
         (
             "str_i5",
-            Some((0xf800, 0x6000)),
+            Pat::One(0xf800, 0x6000),
             vec![r3("rt", R3_0), r3("rn", R3_3), imm5()],
         ),
         // A6.7.45 LDRB (immediate) T1: 01111 imm5 Rn Rt.
         (
             "ldrb_i5",
-            Some((0xf800, 0x7800)),
+            Pat::One(0xf800, 0x7800),
             vec![r3("rt", R3_0), r3("rn", R3_3), imm5()],
         ),
         // A6.7.121 STRB (immediate) T1: 01110 imm5 Rn Rt.
         (
             "strb_i5",
-            Some((0xf800, 0x7000)),
+            Pat::One(0xf800, 0x7000),
             vec![r3("rt", R3_0), r3("rn", R3_3), imm5()],
         ),
         // A6.7.42 LDR (immediate) T2: 10011 Rt imm8.
         (
             "ldr_sp",
-            Some((0xf800, 0x9800)),
+            Pat::One(0xf800, 0x9800),
             vec![r3("rt", R3_8), imm8()],
         ),
         // A6.7.119 STR (immediate) T2: 10010 Rt imm8.
         (
             "str_sp",
-            Some((0xf800, 0x9000)),
+            Pat::One(0xf800, 0x9000),
             vec![r3("rt", R3_8), imm8()],
         ),
         // A6.7.5 ADD (SP plus immediate) T2: 101100000 imm7.
         (
             "add_sp_i7",
-            Some((0xff80, 0xb000)),
+            Pat::One(0xff80, 0xb000),
             vec![("imm7", 0, 127, &[(0, 7)], false)],
         ),
         // A6.7.134 SUB (SP minus immediate) T1: 101100001 imm7.
         (
             "sub_sp_i7",
-            Some((0xff80, 0xb080)),
+            Pat::One(0xff80, 0xb080),
             vec![("imm7", 0, 127, &[(0, 7)], false)],
         ),
         // A6.7.98 PUSH T1: 1011010 M register_list.
         (
             "push",
-            Some((0xfe00, 0xb400)),
+            Pat::One(0xfe00, 0xb400),
             vec![
                 ("regs", 0, 255, I8_0, false),
                 ("lr", 0, 1, &[(8, 1)], false),
@@ -327,7 +398,7 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
         // A6.7.97 POP T1: 1011110 P register_list.
         (
             "pop",
-            Some((0xfe00, 0xbc00)),
+            Pat::One(0xfe00, 0xbc00),
             vec![
                 ("regs", 0, 255, I8_0, false),
                 ("pc", 0, 1, &[(8, 1)], false),
@@ -336,13 +407,13 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
         // A6.7.12 B T2: 11100 imm11.
         (
             "b",
-            Some((0xf800, 0xe000)),
+            Pat::One(0xf800, 0xe000),
             vec![("imm11", -1024, 1023, &[(0, 11)], true)],
         ),
         // A6.7.12 B T1: 1101 cond imm8; cond 14 and 15 are not this row.
         (
             "b_cond",
-            Some((0xf000, 0xd000)),
+            Pat::One(0xf000, 0xd000),
             vec![
                 ("cond", 0, 13, &[(8, 4)], false),
                 ("imm8", -128, 127, I8_0, true),
@@ -351,30 +422,30 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
         // A6.7.18 BL T1 (two words; see `Shape::Bl`).
         (
             "bl",
-            None,
+            Pat::Bl,
             vec![("imm24", -(1 << 23), (1 << 23) - 1, &[], true)],
         ),
         // A6.7.20 BX T1: 010001110 Rm 000.
         (
             "bx",
-            Some((0xff87, 0x4700)),
+            Pat::One(0xff87, 0x4700),
             vec![("rm", 0, 15, &[(3, 4)], false)],
         ),
         // A6.7.19 BLX (register) T1: 010001111 Rm 000.
         (
             "blx_r",
-            Some((0xff87, 0x4780)),
+            Pat::One(0xff87, 0x4780),
             vec![("rm", 0, 15, &[(3, 4)], false)],
         ),
         // A6.7.152 WFI T1.
-        ("wfi", Some((0xffff, 0xbf30)), vec![]),
+        ("wfi", Pat::One(0xffff, 0xbf30), vec![]),
         // A6.7.29 CPS T1: 10110110011 im 0 0 0 1 0; I only.
-        ("cpsid_i", Some((0xffff, 0xb672)), vec![]),
-        ("cpsie_i", Some((0xffff, 0xb662)), vec![]),
+        ("cpsid_i", Pat::One(0xffff, 0xb672), vec![]),
+        ("cpsie_i", Pat::One(0xffff, 0xb662), vec![]),
         // A5.2.6 Table A5-8, opcode 1110: permanently undefined; imm8 the low byte.
-        ("udf", Some((0xff00, 0xde00)), vec![imm8()]),
+        ("udf", Pat::One(0xff00, 0xde00), vec![imm8()]),
         // A6.7.87 NOP T1.
-        ("nop", Some((0xffff, 0xbf00)), vec![]),
+        ("nop", Pat::One(0xffff, 0xbf00), vec![]),
     ];
     let mut rows = Vec::with_capacity(defs.len());
     let mut layouts = Vec::with_capacity(defs.len());
@@ -389,19 +460,27 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
                     hi,
                 })
                 .collect(),
-            words: if pattern.is_some() { 1 } else { 2 },
+            words: if matches!(pattern, Pat::One(..)) { 1 } else { 2 },
             cycles: None,
         });
+        let field_layouts = || -> Vec<FieldLayout> {
+            fields
+                .iter()
+                .map(|&(_, _, _, parts, signed)| FieldLayout { parts, signed })
+                .collect()
+        };
         layouts.push(Layout(match pattern {
-            Some((mask, value)) => Shape::One {
+            Pat::One(mask, value) => Shape::One {
                 mask,
                 value,
-                fields: fields
-                    .iter()
-                    .map(|&(_, _, _, parts, signed)| FieldLayout { parts, signed })
-                    .collect(),
+                fields: field_layouts(),
             },
-            None => Shape::Bl,
+            Pat::Two(mask, value) => Shape::Two {
+                mask,
+                value,
+                fields: field_layouts(),
+            },
+            Pat::Bl => Shape::Bl,
         }));
     }
     (rows, layouts)

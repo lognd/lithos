@@ -78,3 +78,9 @@ b662	cpsie_i		ARMv7-M ARM DDI0403C_errata_v3 A6.7.29 CPS T1; words from LLVM 22.
 bf00	nop		ARMv7-M ARM DDI0403C_errata_v3 A6.7.87 NOP T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: nop.n
 de00	udf	imm8=0	ARMv7-M ARM DDI0403C_errata_v3 A5.2.6 Table A5-8 opcode 1110 permanently UNDEFINED (no UDF section in DDI0403C; imm8 field per assembler only); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: udf.n #0
 deff	udf	imm8=255	ARMv7-M ARM DDI0403C_errata_v3 A5.2.6 Table A5-8 opcode 1110 permanently UNDEFINED (no UDF section in DDI0403C; imm8 field per assembler only); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em and thumbv6m: udf.n #255
+4348	muls	rdn=0,rm=1	ARMv7-M ARM DDI0403C_errata_v3 MUL T1 (MULS <Rdm>, <Rn>, <Rdm>); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: muls r0, r1, r0
+4377	muls	rdn=7,rm=6	ARMv7-M ARM DDI0403C_errata_v3 MUL T1 (MULS <Rdm>, <Rn>, <Rdm>); words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: muls r7, r6, r7
+fb91 f0f2	sdiv	rd=0,rm=2,rn=1	ARMv7-M ARM DDI0403C_errata_v3 SDIV T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: sdiv r0, r1, r2
+fb9b fcfa	sdiv	rd=12,rm=10,rn=11	ARMv7-M ARM DDI0403C_errata_v3 SDIV T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: sdiv r12, r11, r10
+fbb1 f0f2	udiv	rd=0,rm=2,rn=1	ARMv7-M ARM DDI0403C_errata_v3 UDIV T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: udiv r0, r1, r2
+fbbb fcfa	udiv	rd=12,rm=10,rn=11	ARMv7-M ARM DDI0403C_errata_v3 UDIV T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: udiv r12, r11, r10

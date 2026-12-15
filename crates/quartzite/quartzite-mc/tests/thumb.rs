@@ -26,7 +26,7 @@ use quartzite_mc::{
 };
 
 /// The rows of 29.5.7 with their operand fields in the order printed there, and their word count
-/// (`bl` is the one two-word row).
+/// (`bl`, `sdiv` and `udiv` are the two-word rows).
 const SLICE1_ROWS: &[(&str, &[&str], u8)] = &[
     ("mov_r", &["rd", "rm"], 1),
     ("movs_i8", &["rd", "imm8"], 1),
@@ -34,6 +34,9 @@ const SLICE1_ROWS: &[(&str, &[&str], u8)] = &[
     ("subs_i8", &["rdn", "imm8"], 1),
     ("adds_r", &["rd", "rn", "rm"], 1),
     ("subs_r", &["rd", "rn", "rm"], 1),
+    ("muls", &["rdn", "rm"], 1),
+    ("sdiv", &["rd", "rn", "rm"], 2),
+    ("udiv", &["rd", "rn", "rm"], 2),
     ("cmp_i8", &["rn", "imm8"], 1),
     ("cmp_r", &["rn", "rm"], 1),
     ("ands", &["rdn", "rm"], 1),
