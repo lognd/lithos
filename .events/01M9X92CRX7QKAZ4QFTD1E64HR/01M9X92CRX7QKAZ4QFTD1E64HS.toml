@@ -1,0 +1,8 @@
+kind = "create"
+title = "cuprite: C53118 axis_malformed (axis lines, facet states, generic.switch) with full corpus cases"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-15T16:37:45Z"
+actor = "logandapp"
+rev = 1
