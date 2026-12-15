@@ -9,7 +9,7 @@ use crate::types::MidFailure;
 
 // frob:accept DUP004 because="takes filters the let list for one take variant; count.rs does the same for another variant, and a generic helper would need a variant projection; drop when frob ~ZQQAAW6 ships"
 /// Every converter take, in source order.
-fn takes(items: &Items) -> impl Iterator<Item = &AdcTake> {
+pub(crate) fn takes(items: &Items) -> impl Iterator<Item = &AdcTake> {
     items.lets.iter().filter_map(|l| match &l.value {
         LetValue::AdcTake(t) => Some(t),
         _ => None,
@@ -194,19 +194,32 @@ macro_rules! seconds {
 /// The register a channel read takes its counts from (decision N14-Q290): entry `i` of the
 /// `triggered` list for the `i`-th channel of a triggered take, the `continuous` field for a
 /// free-running take. `None` where the block states no `results` record or the list is shorter.
-pub(crate) fn result_of(items: &Items, facts: &FactDb, sense: &SenseTake) -> Option<String> {
+pub(crate) fn result_place(
+    items: &Items,
+    facts: &FactDb,
+    sense: &SenseTake,
+) -> Option<(Symbol, Option<Symbol>)> {
     let take = takes(items).find(|t| t.converter == sense.converter)?;
     let block = &facts.peripheral(&take.converter)?.block;
     let results = facts.results(block)?;
     match &take.mode {
-        AdcMode::Continuous => Some(format!("{}.{}", results.continuous.0, results.continuous.1)),
+        AdcMode::Continuous => Some((
+            results.continuous.0.clone(),
+            Some(results.continuous.1.clone()),
+        )),
         AdcMode::Triggered { .. } => {
             let rank = senses(items, &sense.converter)
                 .iter()
                 .position(|s| s.channel == sense.channel)?;
-            results.triggered.get(rank).map(ToString::to_string)
+            results.triggered.get(rank).map(|r| (r.clone(), None))
         }
     }
+}
+
+/// [`result_place`] as `JDR1` or `DR.RDATA`, for the report.
+pub(crate) fn result_of(items: &Items, facts: &FactDb, sense: &SenseTake) -> Option<String> {
+    let (reg, field) = result_place(items, facts, sense)?;
+    Some(field.map_or_else(|| reg.to_string(), |f| format!("{reg}.{f}")))
 }
 
 /// One line per converter take: how it starts, the sample time and its field code, and the time

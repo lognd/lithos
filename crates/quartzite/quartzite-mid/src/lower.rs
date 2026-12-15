@@ -18,6 +18,7 @@ use crate::graph::Graph;
 use crate::rt::{
     self, BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtSeq, RtStep, RunIn, TickIn,
 };
+use crate::sensors::sensor_binds;
 use crate::types::{ContextKind, Lowered, MidDefect, MidFailure};
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
@@ -389,11 +390,13 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .iter()
             .find(|t| t.name == run.task)
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
-        if let Some(p) = task.params.iter().find(|p| {
-            !matches!(
+        let sensors = sensor_binds(&c.items, task, run, board, facts)?;
+        let bound = |i: usize| sensors.iter().any(|s| usize::try_from(s.param) == Ok(i));
+        if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
+            !(matches!(
                 p.ty,
                 ParamTy::Output | ParamTy::Pwm | ParamTy::Saturating(_)
-            )
+            ) || bound(*i))
         }) {
             let typed = task
                 .body
@@ -426,6 +429,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             task,
             outputs: &outputs,
             pwms: &pwms,
+            sensors: &sensors,
             space: (&frames.space, frames.space_bits),
         })?);
     }

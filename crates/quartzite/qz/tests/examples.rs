@@ -260,3 +260,79 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("Q07121"), "{out}");
 }
+
+/// A copy of the ESC with only `regen`: no prelude, no `current`, the identity check off (the boot
+/// does not read one yet). `regen` reads `vbus` and branches on `.hi` and `.lo` (D12, ~7723AJF).
+fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
+    let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&ws);
+    copy_dir(&examples().join("bldc_esc"), &ws);
+    let _ = std::fs::remove_dir_all(ws.join(".lithos"));
+    std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
+    let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
+    let at = |s: &str| shipped.find(s).unwrap_or_else(|| panic!("`{s}` in esc.qz"));
+    let policy = "policy { ..std.policy, startup.identity: unchecked assumed(because: \"the boot reads no identity yet\", expires: \"2027-12-31\"), pins.unused: pull_down, waivers: 1 }\n";
+    let head = &shipped[shipped.find('\n').expect("a first line") + 1..at("task current(")];
+    let head = &head[head.find('\n').expect("a policy line") + 1..];
+    let first = &shipped[..=shipped.find('\n').expect("a first line")];
+    let program = format!(
+        "{first}{policy}{head}{}{}supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% {{ leaf regen; }}\n",
+        &shipped[at("task regen(")..at("adc1.eos -> run")],
+        &shipped[at("run regen(")..at("supervise root")],
+    );
+    std::fs::write(ws.join("firmware/esc.qz"), program).expect("write");
+    let manifest = std::fs::read_to_string(ws.join("lithos.toml")).expect("the manifest");
+    let manifest = manifest.replace("waivers = 0", "waivers = 1");
+    std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+    let part = ws.join("pkgs/lib.st/facets.cupp");
+    let text = std::fs::read_to_string(&part).expect("the facets");
+    std::fs::write(&part, facets(text)).expect("write");
+    let board = std::fs::read_to_string(ws.join("board/esc_a.cup")).expect("the board");
+    let run = ws.join(".lithos/run/board/cuprite");
+    std::fs::create_dir_all(&run).expect("mkdir");
+    std::fs::write(
+        run.join("esc_a@r1.board_netlist.lart"),
+        netlist_of(&ws, &board),
+    )
+    .expect("write");
+    ws
+}
+
+fn qz_build(ws: &Path) -> (Option<i32>, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(ws)
+        .output()
+        .expect("qz runs");
+    let all = [out.stdout, out.stderr].concat();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&all).into_owned(),
+    )
+}
+
+#[test]
+fn a_regen_task_reading_the_bus_sensor_builds() {
+    let ws = regen_only("regen", |t| t);
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("sense v_bus: adc2.ch(3)"), "{out}");
+    assert!(out.contains("commit regen: brake.duty"), "{out}");
+}
+
+/// A part with no converter reference gives the chains no transfer map; the reading is refused as
+/// not built, naming the field of the carry (D12, N14-Q290).
+#[test]
+fn a_chain_with_no_map_is_not_built_by_name() {
+    let ws = regen_only("regen_nomap", |t| {
+        let lines: Vec<&str> = t
+            .lines()
+            .filter(|l| !l.trim_start().starts_with("vref:"))
+            .collect();
+        assert_eq!(lines.len() + 1, t.lines().count(), "one vref line");
+        lines.join("\n")
+    });
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains("sense_chain.v_bus.map"), "{out}");
+}

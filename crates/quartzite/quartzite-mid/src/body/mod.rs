@@ -26,7 +26,7 @@ use quartzite_front::{
 use quartzite_lir::{
     ArithOp, Block, DataKind, DivOp, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace,
     LirTy, LirUnit, MemClass, Op, Param, Place, ShiftBitOp, SpanPos, SpanRow, Target, Terminator,
-    Value,
+    UnaryOp, Value,
 };
 use quartzite_lir::{BlockLine, Symbol};
 use regolith_diag::Span;
@@ -34,6 +34,10 @@ use regolith_diag::Span;
 use crate::types::{MidDefect, MidFailure};
 
 pub mod model;
+mod sense;
+
+pub use sense::{Affine, SensorBind};
+use sense::{Counts, face_cmp, threshold};
 
 use model::{QUARTER_TURN, SIN_COEFF};
 
@@ -89,6 +93,8 @@ pub struct BodyInput<'a> {
     pub outputs: &'a [OutputOps],
     /// The `Pwm` and `Saturating<..>` parameters, bound.
     pub pwms: &'a [PwmBind],
+    /// The `Sensor<..>` parameters bound to a sense chain (IC-QZ bump ~7723AJF).
+    pub sensors: &'a [SensorBind],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
 }
@@ -296,6 +302,7 @@ struct Env<'a> {
     tys: Vec<Ty>,
     outputs: &'a [OutputOps],
     pwms: &'a [PwmBind],
+    sensors: &'a [SensorBind],
     /// For each parameter, its index among the `Output` parameters.
     out_ix: Vec<Option<usize>>,
 }
@@ -309,6 +316,9 @@ struct FnBuilder<'a> {
     blocks: Vec<BlockB>,
     cur: usize,
     locals: Vec<Option<Value>>,
+    /// The readings bound by `let <name> = <sensor>.read() ..`: the name, the index in `Env::sensors`
+    /// and the counts.
+    reads: Vec<(Symbol, usize, Value)>,
     next: u32,
 }
 
@@ -930,33 +940,7 @@ impl FnBuilder<'_> {
                     let v = self.expr(cond, env, &at)?;
                     let zero = self.iconst(LirTy::I8, 0, &at);
                     let c = self.icmp(IcmpPred::Ne, v, zero, &at);
-                    let (then_b, join) = (self.new_block(), self.new_block());
-                    let else_b = if els.is_empty() {
-                        join
-                    } else {
-                        self.new_block()
-                    };
-                    let target = |b: usize| Target {
-                        block: u32::try_from(b).unwrap_or(u32::MAX),
-                        args: Vec::new(),
-                    };
-                    self.end(
-                        Terminator::Br {
-                            cond: c,
-                            then: target(then_b),
-                            otherwise: target(else_b),
-                        },
-                        &at,
-                    );
-                    for (arm, b) in [(then.as_slice(), then_b), (els.as_slice(), else_b)] {
-                        if b == join {
-                            continue;
-                        }
-                        self.cur = b;
-                        self.stmts(arm, env, task)?;
-                        self.end(Terminator::Jump(target(join)), &at);
-                    }
-                    self.cur = join;
+                    self.arms(c, (then.as_slice(), els.as_slice()), &at, env, task)?;
                 }
                 Stmt::Duty {
                     param, value, span, ..
@@ -966,20 +950,19 @@ impl FnBuilder<'_> {
                     })?;
                     self.duty(bind, value, &source(span), task)?;
                 }
-                Stmt::Branch { .. } => {
-                    return Err(unsupported(format!(
-                        "task `{}`: a branch on a comparison of a reading's `.hi` or `.lo` is \
-                         not lowered",
-                        task.name
-                    )));
+                Stmt::Branch {
+                    cond,
+                    then,
+                    els,
+                    span,
+                } => {
+                    let at = source(span);
+                    let c = self.face_condition(cond, env, task, &at)?;
+                    self.arms(c, (then.as_slice(), els.as_slice()), &at, env, task)?;
                 }
-                Stmt::Bind { name, .. } => {
-                    return Err(unsupported(format!(
-                        "task `{}`: the value `{name}` of a sensor, a shared object or a call \
-                         is not lowered",
-                        task.name
-                    )));
-                }
+                Stmt::Bind {
+                    name, value, span, ..
+                } => self.bind(name, value, env, task, &source(span))?,
                 Stmt::BoardPath { path, .. } => {
                     return Err(internal(format!(
                         "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",
@@ -989,6 +972,155 @@ impl FnBuilder<'_> {
             }
         }
         Ok(())
+    }
+
+    /// `br c` into a then block and an else block, both ending in a join block that follows.
+    fn arms(
+        &mut self,
+        c: Value,
+        (then, els): (&[Stmt], &[Stmt]),
+        at: &SpanPos,
+        env: &Env<'_>,
+        task: &Task,
+    ) -> Result<(), MidFailure> {
+        let (then_b, join) = (self.new_block(), self.new_block());
+        let else_b = if els.is_empty() {
+            join
+        } else {
+            self.new_block()
+        };
+        let target = |b: usize| Target {
+            block: u32::try_from(b).unwrap_or(u32::MAX),
+            args: Vec::new(),
+        };
+        self.end(
+            Terminator::Br {
+                cond: c,
+                then: target(then_b),
+                otherwise: target(else_b),
+            },
+            at,
+        );
+        for (arm, b) in [(then, then_b), (els, else_b)] {
+            if b == join {
+                continue;
+            }
+            self.cur = b;
+            self.stmts(arm, env, task)?;
+            self.end(Terminator::Jump(target(join)), at);
+        }
+        self.cur = join;
+        Ok(())
+    }
+
+    /// `let <name> = <sensor>.read() orelse return;`: one load of the block's result register, with
+    /// no wait and no timeout in a context a conversion releases (N14-Q290), so `orelse` is removed.
+    fn bind(
+        &mut self,
+        name: &Symbol,
+        value: &quartzite_front::Rich,
+        env: &Env<'_>,
+        task: &Task,
+        at: &SpanPos,
+    ) -> Result<(), MidFailure> {
+        use quartzite_front::Rich;
+        let read = match value {
+            Rich::OrReturn(inner) => &**inner,
+            other => other,
+        };
+        let Rich::Read { param } = read else {
+            return Err(unsupported(format!(
+                "task `{}`: the value `{name}` of a shared object or a call is not lowered",
+                task.name
+            )));
+        };
+        let ix = env
+            .sensors
+            .iter()
+            .position(|s| s.param == *param)
+            .ok_or_else(|| {
+                unsupported(format!(
+                    "task `{}`: `{name}` reads parameter {param}, which is no sensor bound to a \
+                     sense chain",
+                    task.name
+                ))
+            })?;
+        let counts = self.counts(&env.sensors[ix], at)?;
+        self.reads.push((name.clone(), ix, counts));
+        Ok(())
+    }
+
+    /// The counts of `s`: the field of its result register, as an `i32`.
+    fn counts(&mut self, s: &SensorBind, at: &SpanPos) -> Result<Value, MidFailure> {
+        let ty = int_ty(s.reg_bits)
+            .ok_or_else(|| unsupported(format!("a {}-bit result register", s.reg_bits)))?;
+        let addr_ty = self.addr_ty;
+        let addr = self.iconst(addr_ty, s.addr, at);
+        let class = MemClass::Mmio1;
+        let space = self.space.clone();
+        let mut v = self.def(ty, Op::Load { space, class, addr }, at);
+        if ty != LirTy::I32 {
+            let op = Op::Unary {
+                op: UnaryOp::Zext,
+                a: v,
+                site: None,
+            };
+            v = self.def(LirTy::I32, op, at);
+        }
+        if s.shift > 0 {
+            v = self.bits(ShiftBitOp::Lshr, v, i64::from(s.shift), at);
+        }
+        if s.width < 32 && u16::from(s.shift) + u16::from(s.width) < u16::from(s.reg_bits) {
+            let mask = self.word((1_i64 << s.width) - 1, at);
+            v = self.bitv(ShiftBitOp::And, v, mask, at);
+        }
+        Ok(v)
+    }
+
+    /// A branch on `<v>.hi <op> <quantity>` or `<v>.lo <op> <quantity>`: a comparison of the counts
+    /// of `v` with the count at which the face crosses the quantity (N14-Q290).
+    fn face_condition(
+        &mut self,
+        cond: &quartzite_front::Rich,
+        env: &Env<'_>,
+        task: &Task,
+        at: &SpanPos,
+    ) -> Result<Value, MidFailure> {
+        let refuse = |why: String| unsupported(format!("task `{}`: {why}", task.name));
+        let cmp = face_cmp(cond).map_err(&refuse)?;
+        let (_, ix, counts) = self
+            .reads
+            .iter()
+            .find(|(n, _, _)| n == cmp.name)
+            .cloned()
+            .ok_or_else(|| refuse(format!("`{}` is no reading of a sensor", cmp.name)))?;
+        let bind = env
+            .sensors
+            .get(ix)
+            .ok_or_else(|| internal("a reading of an unbound sensor"))?;
+        let want = threshold(bind, &cmp).map_err(&refuse)?;
+        let (pred, n) = match want {
+            Counts::AtLeast(n) => (IcmpPred::Ule, n),
+            Counts::Below(n) => (IcmpPred::Ult, n),
+            Counts::Always | Counts::Never => {
+                let zero = self.word(0, at);
+                let pred = if want == Counts::Always {
+                    IcmpPred::Eq
+                } else {
+                    IcmpPred::Ne
+                };
+                return Ok(self.icmp(pred, zero, zero, at));
+            }
+        };
+        let k = self.word(
+            i64::try_from(n).map_err(|_| internal("a count above i64"))?,
+            at,
+        );
+        Ok(match pred {
+            // `n <= c` is `c >= n`.
+            IcmpPred::Ule => self.icmp(IcmpPred::Ule, k, counts, at),
+            _ => self.icmp(IcmpPred::Ult, counts, k, at),
+        })
     }
 
     fn load(&self, addr: Value) -> Op {
@@ -1052,6 +1184,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         task,
         outputs,
         pwms,
+        sensors,
         space: (space, space_bits),
     } = *input;
     let out_ix = output_index(task);
@@ -1115,6 +1248,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         tys: task.states.iter().map(|s| s.ty).collect(),
         outputs,
         pwms,
+        sensors,
         out_ix,
     };
     let mut b = FnBuilder {
@@ -1123,6 +1257,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         blocks: Vec::new(),
         cur: 0,
         locals: vec![None; task.locals.len()],
+        reads: Vec::new(),
         next: 0,
     };
     b.new_block();

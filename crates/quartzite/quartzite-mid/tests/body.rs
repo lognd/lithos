@@ -147,6 +147,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         task: &task,
         outputs,
         pwms: &[],
+        sensors: &[],
         space: (&space, 32),
     })
 }
@@ -351,6 +352,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             task: &t,
             outputs: &[],
             pwms: std::slice::from_ref(&bind),
+            sensors: &[],
             space: (&space, 32),
         })
         .expect("a literal duty lowers");
@@ -363,4 +365,283 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             [(0x4001_2c40, 32, want)]
         );
     }
+}
+
+/// `task regen(vbus: Sensor<auto>, brake: Pwm)` of the ESC: read the bus, brake above 31.2 V
+/// (`.hi`), release below 30.5 V (`.lo`). The chain is `q = 0.01 * counts` with an offset bound of
+/// 0.1 and no other term, so `hi(c) = c/100 + 0.1` and `lo(c) = c/100 - 0.1`: `hi > 31.2` first
+/// holds at 3111 counts and `lo < 30.5` stops holding at 3060 (D12, N14-Q290, N14-C155).
+mod sensor {
+    use super::*;
+    use quartzite_front::{PwmTake, Rich, RichTy};
+    use quartzite_mid::body::{Affine, SensorBind};
+    use regolith_num::Exact;
+
+    fn dec(s: &str) -> Exact {
+        Exact::from_decimal(s).expect("a decimal")
+    }
+
+    pub fn field(of: &str, name: &str) -> Rich {
+        Rich::Field {
+            of: Box::new(Rich::Bound(sym(of))),
+            name: sym(name),
+        }
+    }
+
+    pub fn cmp(op: &str, l: Rich, r: Rich) -> Rich {
+        Rich::Cmp {
+            op: sym(op),
+            l: Box::new(l),
+            r: Box::new(r),
+        }
+    }
+
+    pub fn volts(v: &str) -> Rich {
+        Rich::Quantity {
+            value: dec(v),
+            unit: sym("V"),
+        }
+    }
+
+    fn duty(ratio: Exact, col: u32) -> Stmt {
+        Stmt::Duty {
+            param: 1,
+            value: Rich::Ratio(ratio),
+            timer: sym("tim1"),
+            event: sym("update"),
+            at: span(col, col + 5),
+            span: span(col, col + 10),
+        }
+    }
+
+    pub fn regen(cond_hi: Rich, cond_lo: Rich) -> Task {
+        let params = vec![
+            Param {
+                name: sym("vbus"),
+                ty: ParamTy::Sensor(sym("auto")),
+                span: span(12, 23),
+            },
+            Param {
+                name: sym("brake"),
+                ty: ParamTy::Pwm,
+                span: span(25, 35),
+            },
+        ];
+        let release = Stmt::Branch {
+            cond: cond_lo,
+            then: vec![duty(Exact::zero(), 80)],
+            els: Vec::new(),
+            span: span(70, 90),
+        };
+        Task {
+            name: sym("regen"),
+            params,
+            aggregates: Vec::new(),
+            states: Vec::new(),
+            locals: Vec::new(),
+            body: vec![
+                Stmt::Bind {
+                    name: sym("v"),
+                    ty: RichTy::Value,
+                    value: Rich::OrReturn(Box::new(Rich::Read { param: 0 })),
+                    span: span(40, 60),
+                },
+                Stmt::Branch {
+                    cond: cond_hi,
+                    then: vec![duty(Exact::one(), 50)],
+                    els: vec![release],
+                    span: span(61, 100),
+                },
+            ],
+            span: span(1, 120),
+        }
+    }
+
+    pub fn bind(unit: &str, shift: u8, width: u8) -> SensorBind {
+        SensorBind {
+            param: 0,
+            chain: sym("v_bus"),
+            unit: sym(unit),
+            space: sym("data"),
+            addr: 0x5000_0140,
+            reg_bits: 32,
+            shift,
+            width,
+            counts: 12,
+            value: Affine {
+                a: Exact::zero(),
+                b: dec("0.01"),
+            },
+            bound: Affine {
+                a: dec("0.1"),
+                b: Exact::zero(),
+            },
+        }
+    }
+
+    pub fn pwm() -> PwmBind {
+        PwmBind {
+            param: 1,
+            take: PwmTake {
+                timer: sym("tim1"),
+                center: true,
+                repeat: 1,
+                brk: true,
+                psc: 0,
+                arr: 4250,
+                rcr: 1,
+                hz: Exact::from_int(20_000),
+            },
+            writes: vec![PinWrite {
+                addr: 0x4001_2c40,
+                value: 0,
+                bits: 32,
+            }],
+            space: sym("data"),
+        }
+    }
+
+    /// The duty stores of one release whose result register reads `reg`.
+    pub fn run(task: &Task, sensors: &[SensorBind], reg: u64) -> Result<Vec<u64>, MidFailure> {
+        let unit = sym("ctx.regen");
+        let space = sym("data");
+        let u = task_unit(&BodyInput {
+            unit: &unit,
+            task,
+            outputs: &[],
+            pwms: &[pwm()],
+            sensors,
+            space: (&space, 32),
+        })?;
+        let units = [u];
+        let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+        let mut symbols = BTreeMap::new();
+        symbols.insert(entry_symbol(&unit), 0x0800_0101);
+        symbols.insert(body_symbol(&unit), 0x0800_0201);
+        let map = AddressMap {
+            symbols,
+            stack: Extent {
+                lo: 0x2000_7000,
+                hi: 0x2000_8000,
+                load: None,
+            },
+            extents: BTreeMap::new(),
+        };
+        let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+        let entry = entry_symbol(&unit);
+        let r = InterpRun {
+            build: &build,
+            entry: &entry,
+            args: &[],
+            map: &map,
+            ram: RamMode::Initialised,
+            step_limit: 1000,
+        };
+        let mut world = ScriptWorld::new(vec![reg], Vec::new());
+        let t = interpret_in(&r, &mut mem, &mut world).expect("the entry run runs");
+        assert_eq!(t.end, TraceEnd::Ret(None), "trace: {t:?}");
+        Ok(t.events
+            .iter()
+            .filter_map(|e| match e {
+                TraceEvent::Access {
+                    class: AccessClass::Mmio1,
+                    store: true,
+                    value,
+                    ..
+                } => Some(*value),
+                _ => None,
+            })
+            .collect())
+    }
+}
+
+#[test]
+fn a_bound_comparison_of_hi_and_lo_lowers_to_counts_against_a_rounded_threshold() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    let task = regen(
+        cmp(">", field("v", "hi"), volts("31.2")),
+        cmp("<", field("v", "lo"), volts("30.5")),
+    );
+    let b = [bind("V", 0, 12)];
+    // between the two thresholds nothing is written; at each threshold the duty is.
+    for (counts, want) in [
+        (3110, vec![]),
+        (3060, vec![]),
+        (3111, vec![4251]),
+        (4095, vec![4251]),
+        (3059, vec![0]),
+        (0, vec![0]),
+    ] {
+        assert_eq!(run(&task, &b, counts).expect("lowers"), want, "{counts}");
+    }
+}
+
+#[test]
+fn the_counts_are_the_field_of_the_result_register() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    let task = regen(
+        cmp(">", field("v", "hi"), volts("31.2")),
+        cmp("<", field("v", "lo"), volts("30.5")),
+    );
+    // a left-aligned 12-bit field at bit 4 of a 32-bit register; the other bits are noise.
+    let b = [bind("V", 4, 12)];
+    let reg = |c: u64| (c << 4) | 0xf | (0xabcd << 16);
+    assert_eq!(run(&task, &b, reg(3111)).expect("lowers"), [4251]);
+    assert_eq!(run(&task, &b, reg(3059)).expect("lowers"), [0]);
+    assert_eq!(
+        run(&task, &b, reg(3100)).expect("lowers"),
+        Vec::<u64>::new()
+    );
+}
+
+#[test]
+fn a_quantity_on_the_left_swaps_the_comparison() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    let task = regen(
+        cmp("<", volts("31.2"), field("v", "hi")),
+        cmp(">", volts("30.5"), field("v", "lo")),
+    );
+    let b = [bind("V", 0, 12)];
+    assert_eq!(run(&task, &b, 3111).expect("lowers"), [4251]);
+    assert_eq!(run(&task, &b, 3059).expect("lowers"), [0]);
+}
+
+#[test]
+fn a_threshold_beyond_the_counts_is_a_constant_condition() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    // 4095 counts read 41.05 V at most: `hi > 99 V` never holds; `lo < 99 V` always does.
+    let task = regen(
+        cmp(">", field("v", "hi"), volts("99")),
+        cmp("<", field("v", "lo"), volts("99")),
+    );
+    let b = [bind("V", 0, 12)];
+    assert_eq!(run(&task, &b, 2000).expect("lowers"), [0]);
+}
+
+#[test]
+fn an_equality_on_a_bound_is_refused_by_name() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    let task = regen(
+        cmp("==", field("v", "hi"), volts("31.2")),
+        cmp("<", field("v", "lo"), volts("30.5")),
+    );
+    let b = [bind("V", 0, 12)];
+    let Err(MidFailure::Defect(MidDefect::Unsupported(what))) = run(&task, &b, 0) else {
+        panic!("an equality on a bound must be refused");
+    };
+    assert!(what.contains("`==`"), "{what}");
+}
+
+#[test]
+fn a_comparison_in_another_unit_is_refused_by_name() {
+    use sensor::{bind, cmp, field, regen, run, volts};
+    let task = regen(
+        cmp(">", field("v", "hi"), volts("31.2")),
+        cmp("<", field("v", "lo"), volts("30.5")),
+    );
+    let b = [bind("A", 0, 12)];
+    let Err(MidFailure::Defect(MidDefect::Unsupported(what))) = run(&task, &b, 0) else {
+        panic!("a unit mismatch must be refused");
+    };
+    assert!(what.contains('A') && what.contains('V'), "{what}");
 }

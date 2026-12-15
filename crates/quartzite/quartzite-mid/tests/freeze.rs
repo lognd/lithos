@@ -21,6 +21,9 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _: fn(&Checked, &Graph, &Board, &FactDb) -> Result<Lowered, MidFailure> = lower;
     // IC-QZ bump ~4JFPNC2: `ContextKind::Event`, a converter event handler (22.2); additive.
     let _ = ContextKind::Event;
+    // IC-QZ bump ~7723AJF (D12, N14-Q290): the `Sensor<..>` binding of a task body, additive.
+    let _: Option<quartzite_mid::body::SensorBind> = None;
+    let _: Option<quartzite_mid::body::Affine> = None;
 }
 
 #[test]
