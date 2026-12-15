@@ -2,7 +2,8 @@
 id = "01M9WFSNQ3G61YYXDVB1R78AA0"
 title = "spec: handle parameters in task bodies and the committed duty write (D11..D15)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
