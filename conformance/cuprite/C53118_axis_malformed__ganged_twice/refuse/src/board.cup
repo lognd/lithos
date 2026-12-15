@@ -1,0 +1,16 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part j1: generic.switch { package: "SW" } source "case fixture"
+  part j2: generic.switch { package: "SW" } source "case fixture"
+  unused { j1.p1, j1.p2, j2.p1, j2.p2 }: nc;
+  axis cells: [s13, s16] {
+    j1.pos: [closed, open],
+    j2.pos: [closed, open]
+  }
+  axis other: [x, y] {
+    j1.pos: [open, closed]
+  }
+}

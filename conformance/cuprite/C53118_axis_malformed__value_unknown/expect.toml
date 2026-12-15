@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53118_axis_malformed__value_unknown/
+schema = 1
+code = "C53118"
+slug = "axis_malformed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["cells", "value_unknown", "j2.pos.ajar"]
+witness = { axis = "cells", what = "value_unknown" }
+[accept]
+allow = []

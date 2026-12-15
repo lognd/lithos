@@ -97,7 +97,7 @@ pub(crate) fn generic(part: &Part) -> Result<Resolved, Failure> {
     }
     let pins: &[&str] = match class.as_str() {
         "capacitor" if fields.get("polar").is_some_and(|f| f.value == "true") => &["a", "k"],
-        "resistor" | "capacitor" | "inductor" => &["p1", "p2"],
+        "resistor" | "capacitor" | "inductor" | "switch" => &["p1", "p2"],
         "gpio_out" => &["o"],
         _ => return refused(format!("`{identity}`")),
     };
@@ -119,6 +119,15 @@ pub(crate) fn generic(part: &Part) -> Result<Resolved, Failure> {
         name: class.clone(),
         class: class.clone(),
         pins: pins.iter().map(|p| (*p).to_owned()).collect(),
+        // The class ships `states: { pos: [open, closed], set_by: .user }` (cuprite 7.3).
+        states: if class == "switch" {
+            BTreeMap::from([(
+                "pos".to_owned(),
+                vec!["open".to_owned(), "closed".to_owned()],
+            )])
+        } else {
+            BTreeMap::new()
+        },
         ..Facet::default()
     };
     Ok(Resolved {

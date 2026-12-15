@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53118_axis_malformed__not_a_state/
+schema = 1
+code = "C53118"
+slug = "axis_malformed"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:5"
+message_contains = ["cells", "not_a_state", "j2.lvl"]
+witness = { axis = "cells", what = "not_a_state" }
+[accept]
+allow = []

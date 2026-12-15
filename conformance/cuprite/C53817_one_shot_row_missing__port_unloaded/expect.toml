@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53817_one_shot_row_missing__port_unloaded/
+schema = 1
+code = "C53817"
+slug = "one_shot_row_missing"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:10:3"
+message_contains = ["pyro2", "OneShot.out"]
+witness = { port = "pyro2" }
+[accept]
+allow = []

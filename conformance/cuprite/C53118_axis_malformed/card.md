@@ -1,4 +1,8 @@
-C53118 axis_malformed
-`axis <axis>`: `<what>` (`gang_length <entry>`: `<n>` values for `<m>` points
+# case: conformance/cuprite/C53118_axis_malformed/
+Status: current
 
-Status: current. Stub: code registered by ticket ~PK3D574 (r3 wave C registry merge, decision N14-C108); the full case is corpus work.
+Rule: State axes (7.4, decision N14-C108): a gang entry is a state of its part (or `<net>.level`), in one axis only, with one value per point, each a value of the facet state; `gang_length` is the malformation this case writes.
+
+Refused, `C53118 axis_malformed`: `j1.pos: [closed, open, open]` (src/board.cup)
+
+Fix: the accept source (src/board.cup)

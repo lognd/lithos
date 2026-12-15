@@ -1,0 +1,13 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part q_fire: generic.switch { package: "SW" } source "case fixture"
+  part q_arm: generic.switch { package: "SW" } source "case fixture"
+  unused { q_fire.p1, q_fire.p2, q_arm.p1, q_arm.p2 }: nc;
+  port pyro1: OneShot.out { r_bridge: 0.9ohm..=1.6ohm, i_no_fire: 200mA, i_all_fire: 800mA, t_fire: 0ms..=10ms, transient: none(because: "case fixture") }
+  port pyro2: OneShot.out { r_bridge: 0.9ohm..=1.6ohm, i_no_fire: 200mA, i_all_fire: 800mA, t_fire: 0ms..=10ms, transient: none(because: "case fixture") }
+  inst pyro_a = std.one_shot(load: pyro1, fire: q_fire, arm: q_arm, sense: none(because: "case fixture")) source "case fixture";
+  require one_shot pyro_a: interlocked(pyro_a) source "case fixture" proved_by quartzite:fc.pyro;
+}

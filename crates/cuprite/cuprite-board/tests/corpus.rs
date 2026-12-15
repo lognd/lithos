@@ -18,7 +18,9 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 6] = ["C51301", "C52201", "C53108", "C53110", "C53117", "C53120"];
+const CHECKED: [&str; 8] = [
+    "C51301", "C52201", "C53108", "C53110", "C53117", "C53118", "C53120", "C53817",
+];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")
@@ -248,6 +250,6 @@ fn run() -> (Vec<String>, Vec<String>) {
 #[test]
 fn every_case_of_a_checked_code_passes_both_runs() {
     let (seen, bad) = run();
-    assert!(seen.len() >= 6, "{seen:?}");
+    assert!(seen.len() >= 9, "{seen:?}");
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
