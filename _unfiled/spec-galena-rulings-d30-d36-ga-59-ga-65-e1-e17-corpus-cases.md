@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T17:26:01Z"
-updated = "2026-12-15T17:42:07Z"
+updated = "2026-12-15T17:42:09Z"
 
 [[acceptance]]
 text = "Given the galena rulings D30..D36, when the conformance tree is linted, then the eleven new cases (six full, five stub) are present and lint."
@@ -19,5 +19,5 @@ bound = true
 
 [[acceptance]]
 text = "Given card A108, when its stanza is read, then the second site is the port in the header (1:20) per GA-60."
-bound = false
+bound = true
 +++

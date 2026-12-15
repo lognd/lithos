@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T17:42:09Z"
+digest = "5109936aa3aed3e3de300b69acef4a5570e437d60cec18186289502eebd85ef7"
+exit_code = 0
+head = "11da1d0080bb6370a12512830ca62282b7c42448"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 802c047b-96e6-4957-a393-0921971d16dc with nextest profile: default
+    Starting 1 test across 6 binaries (50 tests skipped)
+        PASS [   0.067s] lithos-conformance::corpus the_a108_second_site_is_the_port_in_the_header
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.068s] 1 test run: 1 passed, 50 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance -E 'test(=the_a108_second_site_is_the_port_in_the_header)'"
+size = 564
+status = "measured"
+test_count = 1
+tests_digest = "e336950a3a26034d2914e9f99108519896841890cff8ab82a18c721db796140f"
+at = "2026-12-15T17:42:09Z"
+actor = "logandapp"
+rev = 1
