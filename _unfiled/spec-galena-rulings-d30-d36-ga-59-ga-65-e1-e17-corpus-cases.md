@@ -7,7 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T17:26:01Z"
-updated = "2026-12-15T17:42:09Z"
+updated = "2026-12-15T17:51:17Z"
+scope = ["docs/spec/**", "conformance/galena/**", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/*ZDBBA96*"]
 
 [[acceptance]]
 text = "Given the galena rulings D30..D36, when the conformance tree is linted, then the eleven new cases (six full, five stub) are present and lint."
