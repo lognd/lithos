@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:26:12Z"
+updated = "2026-12-15T15:26:14Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "a carry lacking a transfer field is refused as not built, naming sense_chain.<chain>.<field>"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the regen task of the ESC builds in a cut-down copy"
