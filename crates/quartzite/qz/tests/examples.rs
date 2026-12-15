@@ -152,22 +152,15 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert!(!all.contains("Q07009"), "{all}");
     assert_eq!(out.status.code(), Some(3), "{all}");
     assert!(all.contains("not built"), "{all}");
-    // The front reads both files, takes the timer, its channels, both converters, the three
-    // channel reads and the encoder count of tim3, reads the parameters of `current` (`Sensor<auto>`,
-    // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), both `state .. = .zero` of
-    // `PidState<V<fixed<i16, 11>>>`, and the three lets of ~Q8NC22A (`enc.read().wind(..)`,
-    // `r.get() orelse return`, the call of `clarke_park`), and the two `std.control.pid` calls of
-    // ~1RD27YV (`&st_d`, `pwm.sat`, `rf.id - i.d`), the committed duty write of ~PBN2A1S
-    // (`pwm.duty(..) commit at tim1.update;`, `brake.duty(100%) commit at ..`), and stops at the
-    // `unmodelled regen_eps { .. }` of `regen` (read and carried, ~DJ88BTH, with `window 50%` of
-    // `supervise`), and stops at `v.hi`, the bound of a measurement, which no expression form of
-    // this toolchain reads. The line is 1-based: one more than its 0-based position.
+    // The front reads both files and every task body of the program, the `.hi` and `.lo` comparisons
+    // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. It stops at the first
+    // item it reads and does not build: the `plant` line of esc.qz.
     let line = 1 + read("firmware/esc.qz")
         .lines()
-        .position(|l| l.trim_start().starts_with("if v.hi >"))
-        .expect("the `if v.hi` line");
+        .position(|l| l.trim_start().starts_with("plant "))
+        .expect("the `plant` line");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("the value `v.hi`"), "{all}");
+    assert!(all.contains("the item `plant`"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the
