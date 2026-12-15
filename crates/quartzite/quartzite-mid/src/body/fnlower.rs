@@ -301,7 +301,7 @@ impl Lower<'_> {
                 }
                 FnRound::RoundEven => {
                     // x + 2^(k-1) - 1 + bit k of x: a tie goes to the even neighbour
-                    let bit = self.shift(ty, ShiftBitOp::Ashr, v.0, i128::from(k));
+                    let bit = self.shift(ty, ShiftBitOp::Ashr, v.0, k);
                     let one = self.b.def(ty, Op::Iconst(1), &at);
                     let odd = self.b.def(
                         ty,
