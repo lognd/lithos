@@ -1199,15 +1199,15 @@ fn bus(c: &mut Cursor<'_>, at: Pos) -> Result<Bus, Failure> {
         let interface = c.word()?.to_owned();
         let mut pins = Vec::new();
         if c.eat("(") {
-            if !c.eat("..") {
+            if c.eat("..") {
+                c.expect(")")?;
+            } else {
                 c.list(")", |c| {
                     let signal = c.word()?.to_owned();
                     c.expect(":")?;
                     pins.push((signal, c.word()?.to_owned()));
                     Ok(())
                 })?;
-            } else {
-                c.expect(")")?;
             }
         }
         members.push(BusMember {
