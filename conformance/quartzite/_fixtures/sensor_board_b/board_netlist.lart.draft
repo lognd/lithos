@@ -15,7 +15,7 @@ self_hash: sha256:00000000000000000000000000000000000000000000000000000000000000
 computed_from: []
 ---values
 boot: { u2: { debug: swd, mode: flash, reset: u2.nrst } }
-h_phys: sha256:c00c0f351bc0294e534faeed915c4ab6db72dc99bd357f953ce26eacc58f0c21
+h_phys: sha256:484cf337a87d2f7afae93cd86ffa73cf35535026bb909fa569e2de0b66637c79
 identity: none
 nets: { led: { members: [{ active: high, as: gpio.out, pin: u2.pa5 }, { pin: r_led.p1 }, { pin: r_ledpd.p1 }], safe: { off: low }, type: push_pull } }
 parts: { u2: { class: mcu, facet_hash: sha256:2da20031335c727e16f35458ae2048b164a4f5d958b3688e58cffaf8334a2657, identity: lib.st.stm32g474ceu6 } }

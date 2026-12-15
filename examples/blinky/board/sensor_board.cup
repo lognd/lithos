@@ -5,8 +5,9 @@ use lib.jst.ph as jst_ph;
 use lib.tag_connect.tc2030;
 
 board sensor_board rev b {
-    ambient { temp: -20degC..=60degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.ambient.temp
+    boundary { temp_amb: -20degC..=60degC source "product spec 4.2" }   // an authored band, not a carry (CANON K61); read as board.boundary.temp_amb
     derating: std.policy.derating;                 // must be written; none is legal
+    layout: none source "the example carries no layout file";
 
     part u1: bbreg;
     part u2: mcu;
@@ -38,11 +39,11 @@ board sensor_board rev b {
                                                    surge: { level: 6Vdc, duration: 1ms, z_src: 100mohm } source "cell lead hot-plug, pack ICD r1",
                                                    esd: none(because: "internal cell lead; the enclosure carries the ESD posture"), pins { vin: 1, gnd: 2 } }
 
-    ground gnd { j1.gnd, u1.gnd, u2.vss, u2.ep, u3.gnd, c_in.p2, c_out.p2, c_d2.p2, c_d3.p2, c_cap.p2, r_addr.p2, j2.gnd, u1.pgnd, u1.ep, u1.ps, u3.ps0, u3.ps1, j3.3, d1.k, r_bb.p2, c_bat.p2, r_ledpd.p2 }
+    ref gnd: ground { j1.gnd, u1.gnd, u2.vss, u2.ep, u3.gnd, c_in.p2, c_out.p2, c_d2.p2, c_d3.p2, c_cap.p2, r_addr.p2, j2.gnd, u1.pgnd, u1.ep, u1.ps, u3.ps0, u3.ps1, j3.3, d1.k, r_bb.p2, c_bat.p2, r_ledpd.p2 }
     ref chassis: chassis;
     bond gnd -> chassis at mh1;
     rail vbat from j1.vin { u1.in, u1.vina, u1.en, c_in.p1, r_bt.p1 }
-    rail v3v3 from u1.out { u2.vdd, u2.vdda, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
+    rail v3v3 from u1.out { u2.vdd, u2.vdda, u2.vref_p, u3.vdd, u3.vddio, r_sda.p1, r_scl.p1, r_rst.p1, c_out.p1, c_d2.p1, c_d3.p1, r_rx.p1, u1.fb, u2.vbat, j2.vref, r_bl.p1 }
         leak_allowed: 0uA..=50uA source "u1 facet: output clamp current tolerated with the regulator off";   // the E5 injection branch reads it (batt_div below)
 
     net sda1: open_drain { u2.pb9 as i2c1.sda, u3.sda, r_sda.p2 }
@@ -67,9 +68,9 @@ board sensor_board rev b {
     // assumed layout bound, not a measured population: a uniform draw over 15..40 pF, source named for the yield claim below
     parasitic sda1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }   // trace only: a facet gives a pin capacitance as a maximum (about 10pF each, from the u2 and u3 facets), never a guaranteed minimum, so the bus total is 15pF..=60pF; in v0 the `source` is an authored assumption (`pcb_intent` and its `length_group` rows are v0.5, 7.14, and no layout is checked against them), so `i2c_rise` rests on it
     parasitic scl1 { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }   // E10 checks the rise time of every net of the bus, scl1 included (7.5)
-    no_connect { u3.res_1, u3.res_2, u3.int, u3.xin32, u3.xout32 }   // INT unused (the driver polls); no 32 kHz crystal fitted
+    unused { u3.res_1, u3.res_2, u3.int, u3.xin32, u3.xout32 }: nc;   // INT unused (the driver polls); no 32 kHz crystal fitted
     unused u2: analog;
-    boot { mode: option_bytes(nSWBOOT0: 0, nBOOT0: 1) -> .flash, debug: .swd on { u2.pa13, u2.pa14 }, reset: u2.nrst }   // PB8 carries i2c1.scl and is also the BOOT0 pad, so boot source is the option byte, never the BOOT0 pad; option bits and pad sharing are rows of the stm32g474ceu6 facet, sourced from ST RM0440 and the device pinout
+    boot u2 { mode: register(nSWBOOT0, nBOOT0, reset: 0b01) -> .flash, debug: swd, reset: u2.nrst }   // PB8 carries i2c1.scl and is also the BOOT0 pad, so boot source is the option byte, never the BOOT0 pad; option bits and pad sharing are rows of the stm32g474ceu6 facet, sourced from ST RM0440 and the device pinout
 
     power_mode run { u2: run(sysclk: 170MHz), u3: normal }   // the board names no crystal or oscillator: sysclk derives from the u2 facet's internal-oscillator row; a clock-source facet section is v0.5 (decision Q726)
     power_mode sleep { u2: stop1, u3: suspend }
@@ -99,7 +100,7 @@ board sensor_board rev b {
     carry pin_map: PinMap role value = board.pins(mcu: u2);
     carry test_access: TestAccess role value = board.test_access();
     carry power_modes: PowerModes role value = board.power_modes();
-    temp_assumed u1: 85degC ref .pad source "u1 pad limit, authored";   // CU-B4: row cuprite:sensor_board.temp_assumed.u1, bounds.heat over run and sleep, bounds.ambient -20degC..=60degC, proved_by fluorite
+    require part_temp u1: <= 85degC ref .pad source "u1 pad limit, authored";   // CU-B4: row cuprite:sensor_board.part_temp.u1, bounds.heat over run and sleep, bounds.ambient -20degC..=60degC, proved_by fluorite
 
     mech {                                                // CU-M1: exported as cuprite:sensor_board@b.board_mech; hematite's sensor_mount reads it as pcb
         outline: rect(40mm, 30mm) in frame.board source "layout rev b (authored)",
