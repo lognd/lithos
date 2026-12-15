@@ -248,7 +248,7 @@ vmodel c_t21_qz_cli {
   verified_by "crates/quartzite/qz/tests/workspace.rs::every_path_is_workspace_relative_with_forward_slashes";
   verified_by "crates/quartzite/qz/tests/workspace.rs::no_workspace_above_is_refused_as_h9_decides";
   verified_by "crates/quartzite/qz/tests/workspace.rs::the_blinky_selection_is_the_input_of_e2e_blinky";
-  verified_by "crates/quartzite/qz/tests/workspace.rs::the_example_packages_and_carry_equal_the_conformance_fixtures";
+  verified_by "crates/quartzite/qz/tests/workspace.rs::the_example_packages_equal_the_conformance_fixtures";
   verified_by "crates/quartzite/qz/tests/workspace.rs::the_root_is_the_nearest_ancestor_with_a_workspace_table";
   satisfies sd_io;
   satisfies sd_magnetite;
@@ -732,7 +732,6 @@ vmodel r_lock_merge {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/lithos/10_tools/10_1_lithos_cli.md#lock-and-lifecycle";
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml";
   satisfies need_cli_contract;
 }
@@ -1059,7 +1058,6 @@ vmodel sd_magnetite {
   kind artifact;
   level system_design;
   ref "docs/spec/lithos/14_implementation_plan/14_4_interface_contracts.md#ic-magnetite-magnetite-t18";
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00104_argument_unresolved/expect.toml";
   verified_by "crates/lithos/magnetite/tests/manifest.rs::unknown_key_is_m00104";
   satisfies spec_lock_lifecycle;

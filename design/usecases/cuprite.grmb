@@ -113,7 +113,9 @@ scenario export_and_compare realizes board_engineer.exchange_with_kicad {
 
 impl board_engineer.runs_cup_check for * {
   in node cuprite.cuprite;
-  sorry because = "T20: cup binary not written";
+  cli = "crates/cuprite/cup/src/check.rs::run";
+  sorry because = "T20: cup check forms and publishes the netlist; it runs no ERC row, sense chain, dead-time or plant stage";
+  verified_by "crates/cuprite/cup/tests/cli.rs::check_publishes_the_netlist_and_names_what_it_did_not_check";
 }
 
 impl board_engineer.runs_cup_export for * {
@@ -138,12 +140,15 @@ impl system.checks_erc_rows for * {
 
 impl system.elaborates_netlist for * {
   in node cuprite.cuprite;
-  sorry because = "T20: cuprite-board not written";
+  handler = "crates/cuprite/cuprite-board/src/netlist.rs::compile_board";
+  verified_by "crates/cuprite/cuprite-board/tests/netlist.rs::the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture";
 }
 
 impl system.publishes_board_carries for * {
   in node cuprite.cuprite;
-  sorry because = "T20: cuprite-obligations not written";
+  handler = "crates/cuprite/cup/src/check.rs::check";
+  sorry because = "T20: only BoardNetlist@1 is published; SenseChain, DutyMaxAllowed, DriverConfig, Plant, the obligation rows and board_mech are not";
+  verified_by "crates/cuprite/cup/tests/cli.rs::check_publishes_the_netlist_and_names_what_it_did_not_check";
 }
 
 impl system.reports_net_diff for * {

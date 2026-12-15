@@ -10,6 +10,14 @@ part of lithos;
 /// file and environment grants their fixtures need, each scoped to that crate's tests/.
 /// lithos-conformance is tooling, not a kernel or product crate: it builds scratch case workspaces
 /// and runs `lithos` as a process (14.2.2), so it writes outside lithos-io by design.
+extend node cuprite.cuprite {
+  may fs.read at "crates/cuprite/cup/src/check.rs" because="cup check reads the workspace: manifest, fact packages, .cup sources and its earlier run-cache netlists (check.rs is the only module that touches files)";
+  may fs.read at "crates/cuprite/cup/tests/**" because="the command line tests read the published netlist and copy examples/bldc_esc (tests/cli.rs)";
+  may fs.write at "crates/cuprite/cup/src/check.rs" because="cup check removes the stale netlists of the selected boards and publishes new ones under .lithos/run/ through lithos_io::Writer (R-c; N14-Q280)";
+  may fs.write at "crates/cuprite/cup/tests/**" because="the command line tests build, edit and remove scratch workspaces in a temp dir (tests/cli.rs)";
+  may process.spawn at "crates/cuprite/cup/tests/**" because="the command line tests run the built cup binary (CARGO_BIN_EXE_cup)";
+}
+
 extend node lithos.conformance {
   may env.read at "crates/lithos/lithos-conformance/src/runner.rs" because="the runner passes the case environment to the lithos process it spawns (runner.rs:176)";
   may fs.read at "crates/lithos/lithos-conformance/src/**" because="the runner reads case directories, expect.toml stanzas and run output (main.rs:35, runner.rs:148-356)";

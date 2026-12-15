@@ -562,7 +562,6 @@ scenario join_the_slice_ledger realizes designer.join_ledger {
   verified_by "conformance/cuprite/C53110_board_declaration_missing/expect.toml" for designer.runs_check.board_refused;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00106_store_ref_missing/expect.toml" for designer.runs_check.store_ref_missing;
-  // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00108_lock_conflict_markers/expect.toml" for designer.runs_check.lock_conflict_markers;
   // planned: stub case, no inputs yet (T30)
   verified_by "conformance/lithos/M00109_lock_busy/expect.toml" for designer.runs_derive.lock_busy;
@@ -878,7 +877,7 @@ impl designer.runs_test_accept for * sorry because = "T19b: lithos-cli test --ac
 
 impl designer.runs_unlock for * sorry because = "T19b: lithos-cli unlock not written";
 
-impl designer.runs_update for * sorry because = "T18, T19b: lithos-cli update and magnetite not written";
+impl designer.runs_update for * sorry because = "T18, T19b: lithos-cli update and magnetite package resolution not written (magnetite reads manifests only)";
 
 impl designer.runs_view for * sorry because = "T19b: lithos-cli view not written";
 
@@ -908,7 +907,7 @@ impl system.reports_open_obligations for * sorry because = "T15: regolith-obliga
 
 impl system.rewrites_sources for * sorry because = "T17, T19b: fmt writes through lithos-io, not written";
 
-impl system.runs_cuprite_publish for * sorry because = "T20: cup check not written";
+impl system.runs_cuprite_publish for * sorry because = "T19b: lithos-cli does not run cup; cup check publishes the netlist only";
 
 impl system.runs_quartzite_provers for * sorry because = "T22: qz check prover roles not written";
 
