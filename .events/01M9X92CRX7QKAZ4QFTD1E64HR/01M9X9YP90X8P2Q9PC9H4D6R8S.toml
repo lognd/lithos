@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "leased with --here by mistake; redo in a worktree"
+at = "2026-12-15T16:53:13Z"
+actor = "logandapp"
+rev = 1
