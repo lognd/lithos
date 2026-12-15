@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["docs/spec/DECISIONS.md", "crates/quartzite/quartzite-mid/src/body/latest.rs", "crates/quartzite/quartzite-mid/src/body/mod.rs", "crates/quartzite/quartzite-mid/src/lower.rs", "crates/quartzite/quartzite-mid/tests/body.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
+new = ["crates/quartzite/quartzite-mid/src/body/latest.rs", "crates/quartzite/quartzite-mid/src/body/mod.rs", "crates/quartzite/quartzite-mid/src/lower.rs", "crates/quartzite/quartzite-mid/tests/body.rs", "crates/quartzite/quartzite-mid/tests/freeze.rs"]
+at = "2026-12-15T23:10:01Z"
+actor = "logandapp"
+rev = 1
