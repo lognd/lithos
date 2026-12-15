@@ -798,17 +798,7 @@ impl Gen<'_> {
             let (join, _) = f.block(&[]);
             f.br(at, go, join);
             f.switch(go);
-            let ra = f.def(
-                LirTy::I32,
-                Op::Addr {
-                    sym: Symbol::new(rel),
-                    offset: 0,
-                },
-            );
-            let v = load(&mut f, &space, ra);
-            let one = f.konst(LirTy::I32, 1);
-            let v2 = add(&mut f, v, one);
-            store(&mut f, &space, ra, v2);
+            bump_word(&mut f, &space, rel);
             let p = self.pend(d)?;
             self.emit(&mut f, &p)?;
             f.jump(join, Vec::new());
@@ -867,17 +857,7 @@ impl Gen<'_> {
             let d = self.dispatcher(&r.context)?;
             let rel = format!("{name}.released.{}", short(&r.context));
             data.push(self.word(rel.clone()));
-            let ra = f.def(
-                LirTy::I32,
-                Op::Addr {
-                    sym: Symbol::new(rel),
-                    offset: 0,
-                },
-            );
-            let v = load(&mut f, &space, ra);
-            let one = f.konst(LirTy::I32, 1);
-            let v2 = add(&mut f, v, one);
-            store(&mut f, &space, ra, v2);
+            bump_word(&mut f, &space, rel);
             let p = self.pend(d)?;
             self.emit(&mut f, &p)?;
         }
@@ -1072,6 +1052,21 @@ impl Gen<'_> {
             idle: self.input.idle,
         })
     }
+}
+
+/// `word += 1` for the data word `sym` (a release count).
+fn bump_word(f: &mut Func, space: &Symbol, sym: String) {
+    let a = f.def(
+        LirTy::I32,
+        Op::Addr {
+            sym: Symbol::new(sym),
+            offset: 0,
+        },
+    );
+    let v = load(f, space, a);
+    let one = f.konst(LirTy::I32, 1);
+    let v2 = add(f, v, one);
+    store(f, space, a, v2);
 }
 
 fn load(f: &mut Func, space: &Symbol, addr: Value) -> Value {
