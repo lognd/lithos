@@ -1,0 +1,27 @@
+access mmio1 store mem 0x48000414 32 0x00000800
+access mmio1 store mem 0x48000414 32 0x00000000
+access mmio1 store mem 0x48000414 32 0x00000800
+access mmio1 store mem 0x48000414 32 0x00000ddb
+access mmio1 store mem 0x48000414 32 0x000002c3
+access mmio1 store mem 0x48000414 32 0xfffffd3d
+access mmio1 store mem 0x48000414 32 0x00007fff
+access mmio1 store mem 0x48000414 32 0xfffffffd
+access mmio1 store mem 0x48000414 32 0x00000000
+access mmio1 store mem 0x48000414 32 0x00000800
+access mmio1 store mem 0x48000414 32 0x00000400
+access mmio1 store mem 0x48000414 32 0x00000800
+access mmio1 store mem 0x48000414 32 0x00000000
+access mmio1 store mem 0x48000414 32 0x00007fff
+access mmio1 store mem 0x48000414 32 0x00001000
+access mmio1 store mem 0x48000414 32 0x00001000
+access mmio1 store mem 0x48000414 32 0x00001000
+access mmio1 store mem 0x48000414 32 0x00001c00
+access mmio1 store mem 0x48000414 32 0x00000400
+access mmio1 store mem 0x48000414 32 0x00000400
+access mmio1 store mem 0x48000414 32 0x00001194
+access mmio1 store mem 0x48000414 32 0x000010bb
+access mmio1 store mem 0x48000414 32 0x00000e6c
+access mmio1 store mem 0x48000414 32 0xfffff6c3
+access mmio1 store mem 0x48000414 32 0x0000293d
+access mmio1 store mem 0x48000414 32 0x0000044a
+end script_end

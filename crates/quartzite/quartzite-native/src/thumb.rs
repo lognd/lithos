@@ -3,8 +3,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use quartzite_lir::{
-    ArithOp, BlockLine, DataKind, DivOp, IcmpPred, Init, IntMode, LirData, LirFn, LirTy, LirUnit,
-    Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value, operands,
+    ArithOp, BlockLine, DataKind, DivOp, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirTy,
+    LirUnit, Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value, operands,
     terminator_operands,
 };
 use quartzite_mc::{McInstr, McTable, encode};
@@ -63,7 +63,7 @@ impl Item {
     fn size(&self) -> u64 {
         match self {
             Item::Bl { .. } => 4,
-            Item::I(i) if matches!(i.row.as_str(), "sdiv" | "udiv") => 4,
+            Item::I(i) if matches!(i.row.as_str(), "sdiv" | "udiv" | "smull" | "smlal") => 4,
             _ => 2,
         }
     }
@@ -77,6 +77,11 @@ pub(crate) struct Instrs(BTreeMap<String, (u32, u32)>);
 impl Instrs {
     pub(crate) fn new(rows: impl IntoIterator<Item = (String, u32, u32)>) -> Instrs {
         Instrs(rows.into_iter().map(|(r, lo, hi)| (r, (lo, hi))).collect())
+    }
+
+    /// Whether the core has `row`.
+    fn has(&self, row: &str) -> bool {
+        self.0.contains_key(row)
     }
 
     /// `Ok` when the core has `row`, else `Q07009 hardware_absent` naming it.
@@ -124,7 +129,7 @@ fn width(ty: LirTy) -> Res<u32> {
         LirTy::I8 => Ok(8),
         LirTy::I16 => Ok(16),
         LirTy::I32 => Ok(32),
-        LirTy::I64 => unsupported("i64 value (slice 1 lowers 32-bit integers)"),
+        LirTy::I64 => Ok(64),
         LirTy::F32 | LirTy::F64 => unsupported("float value (LI7: no backend lowers floats yet)"),
     }
 }
@@ -151,7 +156,7 @@ fn assign_values(f: &LirFn) -> Res<Values> {
     let mut own = |v: Value, ty: LirTy| -> Res<()> {
         width(ty)?;
         vals.insert(v, (next, ty));
-        next += 4;
+        next += if ty == LirTy::I64 { 8 } else { 4 };
         Ok(())
     };
     // The block that makes each value, and the last position that reads it in that block.
@@ -195,7 +200,7 @@ fn assign_values(f: &LirFn) -> Res<Values> {
         for i in &b.instrs {
             let Some(r) = i.result else { continue };
             width(r.ty)?;
-            if pinned.contains(&r.value) {
+            if pinned.contains(&r.value) || r.ty == LirTy::I64 {
                 own(r.value, r.ty)?;
             }
             if let Op::Iconst(n) = i.op {
@@ -221,7 +226,7 @@ fn assign_values(f: &LirFn) -> Res<Values> {
                 live
             });
             let Some(r) = i.result else { continue };
-            if pinned.contains(&r.value) {
+            if pinned.contains(&r.value) || r.ty == LirTy::I64 {
                 continue;
             }
             let slot = free.pop_first().unwrap_or_else(|| {
@@ -261,11 +266,40 @@ struct FnGen<'a> {
     first_ref: Option<u64>,
     /// Start and end of each `LIR@1` line.
     marks: BTreeMap<BlockLine, (Pos, Pos)>,
+    /// The `i32` source of each `i64` value made by `sext` (an operand of a `smull`).
+    srcs: BTreeMap<Value, Value>,
+    /// How many times each value is read.
+    uses: BTreeMap<Value, usize>,
 }
 
 impl<'a> FnGen<'a> {
     fn new(f: &'a LirFn, instrs: &'a Instrs) -> Res<FnGen<'a>> {
         let (vals, consts, mut next) = assign_values(f)?;
+        let mut srcs = BTreeMap::new();
+        let mut uses: BTreeMap<Value, usize> = BTreeMap::new();
+        for b in &f.blocks {
+            for i in &b.instrs {
+                for o in operands(&i.op) {
+                    *uses.entry(o).or_insert(0) += 1;
+                }
+                if let (
+                    Op::Unary {
+                        op: UnaryOp::Sext,
+                        a,
+                        ..
+                    },
+                    Some(r),
+                ) = (&i.op, i.result)
+                {
+                    if r.ty == LirTy::I64 && vals.get(a).is_some_and(|x| x.1 == LirTy::I32) {
+                        srcs.insert(r.value, *a);
+                    }
+                }
+            }
+            for o in terminator_operands(&b.term) {
+                *uses.entry(o).or_insert(0) += 1;
+            }
+        }
         let mut slot_offs = BTreeMap::new();
         for s in &f.slots {
             if s.align > 8 || !s.align.is_power_of_two() {
@@ -294,6 +328,8 @@ impl<'a> FnGen<'a> {
             code_off: 0,
             first_ref: None,
             marks: BTreeMap::new(),
+            srcs,
+            uses,
         })
     }
 
@@ -390,13 +426,19 @@ impl<'a> FnGen<'a> {
 
     // frob:accept DUP004 because="ld and st emit the load and the store of one frame slot; the mnemonics differ; drop when frob ~ZQQAAW6 ships"
     fn ld(&mut self, r: i64, v: Value) -> Res<()> {
-        let (off, _) = self.val(v)?;
+        let (off, ty) = self.val(v)?;
+        if ty == LirTy::I64 {
+            return unsupported("an i64 value read by an operation that is not a two-word one");
+        }
         self.emit("ldr_sp", &[("rt", r), ("imm8", Self::sp_word(off))]);
         Ok(())
     }
 
     fn st(&mut self, r: i64, v: Value) -> Res<()> {
-        let (off, _) = self.val(v)?;
+        let (off, ty) = self.val(v)?;
+        if ty == LirTy::I64 {
+            return unsupported("an i64 value written by an operation that is not a two-word one");
+        }
         self.emit("str_sp", &[("rt", r), ("imm8", Self::sp_word(off))]);
         Ok(())
     }
@@ -637,6 +679,10 @@ impl<'a> FnGen<'a> {
 
     #[allow(clippy::too_many_lines)]
     fn op(&mut self, unit: &LirUnit, op: &Op, result: Option<Value>) -> Res<()> {
+        let is64 = |v: &Value| self.vals.get(v).is_some_and(|x| x.1 == LirTy::I64);
+        if result.as_ref().is_some_and(is64) || operands(op).iter().any(is64) {
+            return self.op64(op, result);
+        }
         let out = || result.ok_or(BackendDefect::Internal("operation without result".into()));
         match op {
             Op::Iconst(_) => {
@@ -816,6 +862,209 @@ impl<'a> FnGen<'a> {
         }
     }
 
+    /// Word `k` (0 low, 1 high) of the frame value `v`, into `r`.
+    fn ldw(&mut self, r: i64, v: Value, k: u64) -> Res<()> {
+        let (off, _) = self.val(v)?;
+        self.emit("ldr_sp", &[("rt", r), ("imm8", Self::sp_word(off + 4 * k))]);
+        Ok(())
+    }
+
+    fn stw(&mut self, r: i64, v: Value, k: u64) -> Res<()> {
+        let (off, _) = self.val(v)?;
+        self.emit("str_sp", &[("rt", r), ("imm8", Self::sp_word(off + 4 * k))]);
+        Ok(())
+    }
+
+    /// The two-word forms (N14-Q297): `sext`, `zext` and `trunc` to and from `i64`, `add` and `sub`
+    /// (flag pair), `mul` of two sign-extended words (`smull`), `and`, `or`, `xor` and `ashr` by an
+    /// `iconst`. Anything else on an `i64` is refused by name.
+    fn op64(&mut self, op: &Op, result: Option<Value>) -> Res<()> {
+        let Some(v) = result else {
+            return unsupported(
+                "an i64 value stored, passed or compared (a two-word value is narrowed first)",
+            );
+        };
+        match op {
+            Op::Iconst(_) => {
+                let bits = self.consts[&v];
+                let lo = u32::try_from(bits & 0xFFFF_FFFF).expect("masked");
+                let hi = u32::try_from(bits >> 32).expect("32 bits");
+                self.konst(0, lo);
+                self.konst(1, hi);
+                self.stw(0, v, 0)?;
+                self.stw(1, v, 1)
+            }
+            Op::Unary {
+                op: UnaryOp::Sext | UnaryOp::Zext,
+                a,
+                ..
+            } if self.ty(v)? == LirTy::I64 => {
+                let wa = self.w(*a)?;
+                self.ldw(0, *a, 0)?;
+                if matches!(
+                    op,
+                    Op::Unary {
+                        op: UnaryOp::Sext,
+                        ..
+                    }
+                ) {
+                    self.sext(0, wa);
+                    self.emit("asrs_i5", &[("rd", 1), ("rm", 0), ("imm5", 31)]);
+                } else {
+                    self.emit("movs_i8", &[("rd", 1), ("imm8", 0)]);
+                }
+                self.stw(0, v, 0)?;
+                self.stw(1, v, 1)
+            }
+            Op::Unary {
+                op: UnaryOp::Trunc,
+                a,
+                ..
+            } if self.ty(*a)? == LirTy::I64 => {
+                let wv = self.w(v)?;
+                self.ldw(0, *a, 0)?;
+                self.norm(0, wv);
+                self.st(0, v)
+            }
+            Op::Arith {
+                op: ArithOp::Mul,
+                mode: IntMode::Wrap,
+                a,
+                b,
+                ..
+            } => {
+                let (Some(&sa), Some(&sb)) = (self.srcs.get(a), self.srcs.get(b)) else {
+                    return unsupported(
+                        "i64 mul of an operand that is not a sign-extended 32-bit value",
+                    );
+                };
+                self.instrs.need("smull")?;
+                self.ldw(2, sa, 0)?;
+                self.ldw(3, sb, 0)?;
+                self.emit("smull", &[("rdlo", 0), ("rdhi", 1), ("rn", 2), ("rm", 3)]);
+                self.stw(0, v, 0)?;
+                self.stw(1, v, 1)
+            }
+            Op::Arith {
+                op: aop @ (ArithOp::Add | ArithOp::Sub),
+                mode: IntMode::Wrap,
+                a,
+                b,
+                ..
+            } => {
+                self.ldw(0, *a, 0)?;
+                self.ldw(1, *a, 1)?;
+                self.ldw(2, *b, 0)?;
+                self.ldw(3, *b, 1)?;
+                if *aop == ArithOp::Add {
+                    self.rrr("adds_r", 0, 0, 2);
+                    self.rr("adcs", 1, 3);
+                } else {
+                    self.rrr("subs_r", 0, 0, 2);
+                    self.rr("sbcs", 1, 3);
+                }
+                self.stw(0, v, 0)?;
+                self.stw(1, v, 1)
+            }
+            Op::Bits {
+                op: bop @ (ShiftBitOp::And | ShiftBitOp::Or | ShiftBitOp::Xor),
+                a,
+                b,
+            } => {
+                let row = match bop {
+                    ShiftBitOp::And => "ands",
+                    ShiftBitOp::Or => "orrs",
+                    _ => "eors",
+                };
+                for k in 0..2 {
+                    self.ldw(0, *a, k)?;
+                    self.ldw(1, *b, k)?;
+                    self.rr(row, 0, 1);
+                    self.stw(0, v, k)?;
+                }
+                Ok(())
+            }
+            Op::Bits {
+                op: ShiftBitOp::Ashr,
+                a,
+                b,
+            } => {
+                let Some(&c) = self.consts.get(b) else {
+                    return unsupported("i64 shift by a count that is no iconst");
+                };
+                self.ldw(0, *a, 0)?;
+                self.ldw(1, *a, 1)?;
+                let imm = |n: u64| i64::try_from(n).expect("count < 32");
+                match c {
+                    0 => {}
+                    1..=31 => {
+                        self.emit("lsrs_i5", &[("rd", 0), ("rm", 0), ("imm5", imm(c))]);
+                        self.emit("lsls_i5", &[("rd", 2), ("rm", 1), ("imm5", imm(32 - c))]);
+                        self.rr("orrs", 0, 2);
+                        self.emit("asrs_i5", &[("rd", 1), ("rm", 1), ("imm5", imm(c))]);
+                    }
+                    32 => {
+                        self.mov(0, 1);
+                        self.emit("asrs_i5", &[("rd", 1), ("rm", 1), ("imm5", 31)]);
+                    }
+                    33..=63 => {
+                        self.emit("asrs_i5", &[("rd", 0), ("rm", 1), ("imm5", imm(c - 32))]);
+                        self.emit("asrs_i5", &[("rd", 1), ("rm", 1), ("imm5", 31)]);
+                    }
+                    _ => return unsupported("i64 shift by 64 or more"),
+                }
+                self.stw(0, v, 0)?;
+                self.stw(1, v, 1)
+            }
+            _ => unsupported(
+                "an i64 operation outside the two-word forms (add, sub, mul of sext words, and, or, xor, ashr, sext, zext, trunc)",
+            ),
+        }
+    }
+
+    /// A `mul` of two sign-extended words directly followed by the `add` that reads it alone: one
+    /// `smlal` (accumulate into the other addend) when the core has the row.
+    fn fuse_smlal(&self, ins: &[Instr], i: usize) -> Option<(Value, Value, Value, Value)> {
+        if !self.instrs.has("smlal") {
+            return None;
+        }
+        let (
+            Op::Arith {
+                op: ArithOp::Mul,
+                mode: IntMode::Wrap,
+                a,
+                b,
+                ..
+            },
+            Some(m),
+        ) = (&ins.get(i)?.op, ins.get(i)?.result)
+        else {
+            return None;
+        };
+        let (
+            Op::Arith {
+                op: ArithOp::Add,
+                mode: IntMode::Wrap,
+                a: x,
+                b: y,
+                ..
+            },
+            Some(s),
+        ) = (&ins.get(i + 1)?.op, ins.get(i + 1)?.result)
+        else {
+            return None;
+        };
+        let acc = match (*x == m.value, *y == m.value) {
+            (true, false) => *y,
+            (false, true) => *x,
+            _ => return None,
+        };
+        (m.ty == LirTy::I64 && self.uses.get(&m.value) == Some(&1)).then_some(())?;
+        let (sa, sb) = (*self.srcs.get(a)?, *self.srcs.get(b)?);
+        let _ = s;
+        Some((acc, sa, sb, s.value))
+    }
+
     fn epilogue(&mut self) {
         self.adjust_sp("add_sp_i7");
         self.emit("pop", &[("regs", PUSH_REGS), ("pc", 1)]);
@@ -884,6 +1133,9 @@ impl<'a> FnGen<'a> {
         if self.f.params.len() > 4 {
             return unsupported("function with more than four parameters");
         }
+        if self.f.params.iter().any(|p| p.ty == LirTy::I64) {
+            return unsupported("an i64 parameter");
+        }
         for (k, b) in self.f.blocks.iter().enumerate() {
             if usize::try_from(b.id).ok() != Some(k) {
                 return internal(format!("@{}: blocks not numbered in order", self.f.sym));
@@ -899,14 +1151,39 @@ impl<'a> FnGen<'a> {
                     self.st(r, p.value)?;
                 }
             }
-            for (i, instr) in b.instrs.iter().enumerate() {
+            let mut i = 0;
+            while i < b.instrs.len() {
                 self.island_if_due();
                 let start = self.pos();
+                let line = u32::try_from(i).map_err(|_| BackendDefect::Internal("line".into()))?;
+                if let Some((acc, sa, sb, out)) = self.fuse_smlal(&b.instrs, i) {
+                    // the `mul` line has no code of its own; the `add` line is the `smlal`
+                    self.ldw(0, acc, 0)?;
+                    self.ldw(1, acc, 1)?;
+                    self.ldw(2, sa, 0)?;
+                    self.ldw(3, sb, 0)?;
+                    self.emit("smlal", &[("rdlo", 0), ("rdhi", 1), ("rn", 2), ("rm", 3)]);
+                    self.stw(0, out, 0)?;
+                    self.stw(1, out, 1)?;
+                    let end = self.pos();
+                    self.marks
+                        .insert(BlockLine { block: b.id, line }, (start, start));
+                    self.marks.insert(
+                        BlockLine {
+                            block: b.id,
+                            line: line + 1,
+                        },
+                        (start, end),
+                    );
+                    i += 2;
+                    continue;
+                }
+                let instr = &b.instrs[i];
                 self.op(unit, &instr.op, instr.result.map(|p| p.value))?;
                 let end = self.pos();
-                let line = u32::try_from(i).map_err(|_| BackendDefect::Internal("line".into()))?;
                 self.marks
                     .insert(BlockLine { block: b.id, line }, (start, end));
+                i += 1;
             }
             self.island_if_due();
             let start = self.pos();

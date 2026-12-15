@@ -1,6 +1,6 @@
 //! A typed `fn` body to `LIR@1` (lithos 14.5, N14-Q297, N14-L450): the exact program the front
 //! exports (`FnSummary::ir`) becomes one function `@<unit>.<name>` taking the scalar parameters as
-//! `i32` and one result address per result (the result is stored there as an `i32`).
+//! `i32` and one result block address (result `k` is stored there at `4 k` as an `i32`).
 //!
 //! A node is `i32` when its proved interval fits `i32`, else `i64`. Only the forms the two-word
 //! rule allows are built: an `i64` node is a product of two `i32` nodes, a sum or difference of
@@ -12,8 +12,8 @@
 
 use quartzite_front::{FnIr, FnOp, FnRound};
 use quartzite_lir::{
-    ArithOp, IcmpPred, IntMode, LirFn, LirSpace, LirTy, LirUnit, MemClass, Op,
-    Param, ShiftBitOp, SpanPos, SpanRow, Symbol, Terminator, UnaryOp, Value,
+    ArithOp, IcmpPred, IntMode, LirFn, LirSpace, LirTy, LirUnit, MemClass, Op, Param, ShiftBitOp,
+    SpanPos, SpanRow, Symbol, Terminator, UnaryOp, Value,
 };
 
 use super::model::QUARTER_TURN;
@@ -24,6 +24,8 @@ use crate::types::MidFailure;
 pub struct FnInput<'a> {
     /// The unit, e.g. `fn.clarke_park`.
     pub unit: &'a Symbol,
+    /// The context of the unit (the build's context, e.g. `main`).
+    pub context: &'a Symbol,
     /// The function symbol, e.g. `fn.clarke_park.run`.
     pub sym: &'a Symbol,
     /// The program.
@@ -314,9 +316,15 @@ impl Lower<'_> {
         }
         let b = self.b.word(i64::try_from(by).unwrap_or(i64::MAX), &at);
         let r = match mode {
-            FnRound::Floor => self.b.divide(quartzite_front::DivMode::Floor, v.0, b, 0, &at),
-            FnRound::Ceil => self.b.divide(quartzite_front::DivMode::Ceil, v.0, b, 0, &at),
-            FnRound::Round => self.b.divide(quartzite_front::DivMode::Nearest, v.0, b, 0, &at),
+            FnRound::Floor => self
+                .b
+                .divide(quartzite_front::DivMode::Floor, v.0, b, 0, &at),
+            FnRound::Ceil => self
+                .b
+                .divide(quartzite_front::DivMode::Ceil, v.0, b, 0, &at),
+            FnRound::Round => self
+                .b
+                .divide(quartzite_front::DivMode::Nearest, v.0, b, 0, &at),
             FnRound::Trunc => self.b.trunc_div(v.0, b, &at).0,
             FnRound::RoundEven => return Err(unsupported("fn: `.round_even` is not lowered")),
         };
@@ -357,12 +365,14 @@ pub fn fn_unit(input: &FnInput<'_>) -> Result<LirUnit, MidFailure> {
         });
         params.push(v);
     }
-    let mut outs = Vec::new();
-    for _ in &ir.results {
-        let v = Value(b.next);
-        b.next += 1;
-        sig.push(Param { value: v, ty: addr_ty });
-        outs.push(v);
+    // one result block: the result of index k is stored at `out + 4 k` (the AAPCS has four registers)
+    let out = Value(b.next);
+    b.next += 1;
+    if !ir.results.is_empty() {
+        sig.push(Param {
+            value: out,
+            ty: addr_ty,
+        });
     }
     let mut lo = Lower {
         b,
@@ -371,17 +381,33 @@ pub fn fn_unit(input: &FnInput<'_>) -> Result<LirUnit, MidFailure> {
         memo: vec![None; ir.nodes.len()],
         at: input.at.clone(),
     };
-    for (r, out) in ir.results.iter().zip(outs) {
+    for (k, r) in ir.results.iter().enumerate() {
         let (v, ty) = lo.node(*r)?;
         if ty != LirTy::I32 {
             return Err(unsupported("fn: a result of two words"));
         }
         let at = lo.at.clone();
+        let addr = if k == 0 {
+            out
+        } else {
+            let off = lo.b.def(addr_ty, Op::Iconst(4 * k as i128), &at);
+            lo.b.def(
+                addr_ty,
+                Op::Arith {
+                    op: ArithOp::Add,
+                    mode: IntMode::Wrap,
+                    a: out,
+                    b: off,
+                    site: None,
+                },
+                &at,
+            )
+        };
         lo.b.effect(
             Op::Store {
                 space: space.clone(),
                 class: MemClass::Plain,
-                addr: out,
+                addr,
                 value: v,
             },
             &at,
@@ -394,7 +420,7 @@ pub fn fn_unit(input: &FnInput<'_>) -> Result<LirUnit, MidFailure> {
     let func = fn_of(input.sym, sig, blocks, &mut spans);
     Ok(LirUnit {
         name: input.unit.clone(),
-        context: input.unit.clone(),
+        context: input.context.clone(),
         spaces: vec![LirSpace {
             name: space.clone(),
             bits,

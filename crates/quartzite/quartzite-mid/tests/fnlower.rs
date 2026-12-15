@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use quartzite_front::items::fnbody::{Opts, analyze};
 use quartzite_lir::{
-    AccessClass, AddressMap, Extent, InterpRun, LirMemory, RamMode, ScriptWorld, SpanPos,
-    Symbol, TraceEnd, TraceEvent, interpret_in, parse_unit, verify_all,
+    AccessClass, AddressMap, Extent, InterpRun, LirMemory, RamMode, ScriptWorld, SpanPos, Symbol,
+    TraceEnd, TraceEvent, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::MidFailure;
 use quartzite_mid::body::{FnInput, fn_unit};
@@ -28,9 +28,14 @@ fn lower_fn(name: &str) -> Result<(quartzite_lir::LirUnit, usize, usize), MidFai
         .find(|r| r.name == name)
         .unwrap_or_else(|| panic!("no fn {name}"));
     let s = run.summary.unwrap_or_else(|| panic!("{name}: not built"));
-    let (unit, f, space) = (sym(&format!("fn.{name}")), sym(&format!("fn.{name}.run")), sym("mem"));
+    let (unit, f, space) = (
+        sym(&format!("fn.{name}")),
+        sym(&format!("fn.{name}.run")),
+        sym("mem"),
+    );
     let u = fn_unit(&FnInput {
         unit: &unit,
+        context: &sym("main"),
         sym: &f,
         ir: &s.ir,
         space: (&space, 32),
@@ -62,17 +67,12 @@ fn call(name: &str, args: &[i64]) -> Vec<i32> {
         t.push_str(&format!("    {x}: i32 = iconst {a}\n"));
         names.push(x);
     }
-    let mut ptrs = Vec::new();
+    let all: Vec<_> = names.iter().chain([&base]).cloned().collect();
+    t.push_str(&format!("    call @fn.{name}.run({})\n", all.join(", ")));
     for k in 0..nr {
-        let (c, p) = (v(), v());
+        let (c, p, l) = (v(), v(), v());
         t.push_str(&format!("    {c}: i32 = iconst {}\n", 4 * k));
         t.push_str(&format!("    {p}: i32 = add.wrap {base}, {c}\n"));
-        ptrs.push(p);
-    }
-    let all: Vec<_> = names.iter().chain(&ptrs).cloned().collect();
-    t.push_str(&format!("    call @fn.{name}.run({})\n", all.join(", ")));
-    for p in &ptrs {
-        let l = v();
         t.push_str(&format!("    {l}: i32 = load mem plain {p}\n"));
         t.push_str(&format!("    store mem mmio1 {sink}, {l}\n"));
     }
@@ -144,4 +144,45 @@ fn svm_returns_the_d16_vectors() {
     assert_eq!(call("svm", &[24576, 0]), [7168, 1024, 1024]);
     assert_eq!(call("svm", &[2048, 2048]), [4500, 4283, 3692]);
     assert_eq!(call("svm", &[-32768, 32767]), [-2365, 10557, 1098]);
+}
+
+/// The units of the e2e case `body_prelude` are this lowering, byte for byte; `LITHOS_BLESS=1`
+/// rewrites them.
+#[test]
+fn the_e2e_fn_units_are_the_lowering() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../conformance/quartzite/_toolchain/e2e/body_prelude/units");
+    for name in ["clarke_park", "inv_park", "svm"] {
+        let opts = Opts {
+            inputs: None,
+            kernel: None,
+        };
+        let run = analyze(PRELUDE, &opts)
+            .into_iter()
+            .find(|r| r.name == name)
+            .expect("fn");
+        let s = run.summary.expect("built");
+        let (unit, space) = (sym(name), sym("mem"));
+        let u = fn_unit(&FnInput {
+            unit: &unit,
+            context: &sym("main"),
+            sym: &unit,
+            ir: &s.ir,
+            space: (&space, 32),
+            at: SpanPos::Generated(sym("fn")),
+        })
+        .expect("lowers");
+        let text = quartzite_lir::print_unit(&u);
+        let path = dir.join(format!("{name}.lir"));
+        if std::env::var_os("LITHOS_BLESS").is_some() {
+            std::fs::create_dir_all(&dir).expect("dir");
+            std::fs::write(&path, &text).expect("write");
+        }
+        assert_eq!(
+            std::fs::read(&path).unwrap_or_default(),
+            text,
+            "{name}: run with LITHOS_BLESS=1 to rewrite {}",
+            path.display()
+        );
+    }
 }

@@ -265,10 +265,11 @@ struct Ins {
 }
 
 /// Rows of the Thumb table of slice 1 that neither branch nor touch the stack pointer.
-const PLAIN_ROWS: [&str; 27] = [
+const PLAIN_ROWS: [&str; 31] = [
     "movs_i8", "adds_i8", "subs_i8", "adds_r", "subs_r", "cmp_i8", "cmp_r", "ands", "orrs", "eors",
     "mvns", "lsls_i5", "lsrs_i5", "asrs_i5", "ldr_i5", "str_i5", "ldrb_i5", "strb_i5", "ldr_sp",
-    "str_sp", "wfi", "cpsid_i", "cpsie_i", "nop", "muls", "sdiv", "udiv",
+    "str_sp", "wfi", "cpsid_i", "cpsie_i", "nop", "muls", "sdiv", "udiv", "adcs", "sbcs", "smull",
+    "smlal",
 ];
 
 /// Target of a branch field: the address plus 4 plus twice the field (29.5.7).

@@ -100,7 +100,14 @@ fn table() -> &'static McTable {
 
 /// The `instructions` record of the Cortex-M4 fixture (`_fixtures/g4/cortex_m4.qzp`).
 fn cortex_m4_rows() -> Vec<InstructionRow> {
-    [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]
+    // smull and smlal: placeholder cycles, not verified (this test checks code and trace, not timing)
+    [
+        ("muls", 1, 1),
+        ("sdiv", 2, 12),
+        ("udiv", 2, 12),
+        ("smull", 1, 1),
+        ("smlal", 1, 1),
+    ]
         .into_iter()
         .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
             row: Symbol::new(row),
