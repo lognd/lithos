@@ -407,9 +407,13 @@ fn modulo_is_floor_modulo() {
 
 #[test]
 fn modulo_takes_the_divisor_signs_bound() {
-    // a divisor 1..=256 gives 0..=255; a negative divisor gives -4..=0
+    // a divisor 1..=256 gives 0..=255
     let (ty, _) = quotient("a % (d + 1)");
     assert_eq!(ty, num(0, 255, 0));
+}
+
+#[test]
+fn modulo_by_a_negative_divisor_is_not_positive() {
     let (ty, _) = quotient("a % -5");
     assert_eq!(ty, num(-4, 0, 0));
 }

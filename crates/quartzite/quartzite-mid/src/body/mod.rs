@@ -368,11 +368,13 @@ impl FnBuilder<'_> {
         )
     }
 
+    // frob:accept DUP002 because="the one-line builders def an Op with a fixed type; the match is in shape only, each names its own op and type, and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn bits(&mut self, op: ShiftBitOp, a: Value, n: i64, at: &SpanPos) -> Value {
         let b = self.word(n, at);
         self.def(LirTy::I32, Op::Bits { op, a, b }, at)
     }
 
+    // frob:accept DUP004 because="a one-line builder of one Op beside bitv; the match is in shape only, the ops differ, and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn icmp(&mut self, pred: IcmpPred, a: Value, b: Value, at: &SpanPos) -> Value {
         self.def(LirTy::I1, Op::Icmp { pred, a, b }, at)
     }
@@ -417,6 +419,7 @@ impl FnBuilder<'_> {
         self.bits(ShiftBitOp::Ashr, x, 31, at)
     }
 
+    // frob:accept DUP002 because="the compare-select-shift steps of sign_split, isqrt and sin_q15 share a shape only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     /// The `differ` mask of a non-zero remainder `r` and the divisor `b`, `fill` (a word whose sign
     /// is the mask) where `r` is zero: `-1` where the signs differ, else `0` for a `0` fill.
     fn sign_split(&mut self, r: Value, b: Value, fill: i64, at: &SpanPos) -> Value {

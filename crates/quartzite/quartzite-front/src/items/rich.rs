@@ -100,19 +100,24 @@ fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> 
             .into());
     };
     arity(rd, path, &f.params, args, v)?;
+    Ok((
+        Rich::Call {
+            callee: Symbol::new(path),
+            args: plain_values(cx, rd, args)?,
+        },
+        RichTy::Value,
+    ))
+}
+
+/// The arguments of a call, each a plain value.
+fn plain_values(cx: &Cx<'_>, rd: &mut Rd<'_>, args: &[Arg]) -> R<Vec<Rich>> {
     let mut out = Vec::new();
     for a in args {
         let (r, ty) = value(cx, rd, &a.val)?;
         plain(rd, ty, a.val.span)?;
         out.push(r);
     }
-    Ok((
-        Rich::Call {
-            callee: Symbol::new(path),
-            args: out,
-        },
-        RichTy::Value,
-    ))
+    Ok(out)
 }
 
 /// `?T` and a fallible reading are not plain values (Q25802).
