@@ -2,7 +2,8 @@
 id = "01M9XKQ6K0MGAAA7GN98BBB3TS"
 title = "quartzite: lower shared items (storage, Latest binding check), step ESC-3"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
