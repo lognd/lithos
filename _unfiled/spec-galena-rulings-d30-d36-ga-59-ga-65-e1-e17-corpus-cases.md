@@ -11,7 +11,7 @@ updated = "2026-12-15T17:42:05Z"
 
 [[acceptance]]
 text = "Given the galena rulings D30..D36, when the conformance tree is linted, then the eleven new cases (six full, five stub) are present and lint."
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the G70301 safe_off_unproved cases, when their stanzas are read, then each carries its cause word as witness field cause and the renamed heartbeat_ports case replaces two_heartbeat_ports."
