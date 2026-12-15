@@ -221,6 +221,13 @@ fn the_identity_facts_signatures_are_the_frozen_ones() {
 }
 
 #[test]
+fn the_shared_item_is_the_frozen_one() {
+    // IC-QZ bump ~8BBB3TS (additive): a `shared` carries its evaluated initial value.
+    let _: fn(quartzite_front::SharedItem) -> (Symbol, DeclTy, Option<ConstVal>, Span) =
+        |s| (s.name, s.ty, s.value, s.span);
+}
+
+#[test]
 fn the_fn_program_is_the_frozen_one() {
     // IC-QZ bump N14-L450 (additive): a typed `fn` summary carries its exact program.
     let _: fn(FnSummary) -> FnIr = |s| s.ir;

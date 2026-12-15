@@ -9,7 +9,7 @@ use super::body;
 use super::policy::word_of;
 use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AdcMode, Let, LetValue, Param, ParamTy, Policy, Root, Run, RunArg, Task, UnmodelledSet,
+    AdcMode, DeclTy, Let, LetValue, Param, ParamTy, Policy, Root, Run, RunArg, Task, UnmodelledSet,
 };
 
 /// The task form of this toolchain, for a message.
@@ -486,6 +486,7 @@ pub(super) fn resolve_run(
     if missing {
         return Err(Stop::User);
     }
+    latest_views(rd, t, &r.args, shared)?;
     let before = rd.diags.len();
     let args: Vec<RunArg> = r.args.iter().map(|(a, _)| a.clone()).collect();
     super::duty::check_commits(rd, t, &args, lets);
@@ -622,4 +623,40 @@ pub(super) fn resolve_root(
         leaves,
         span: rd.span(r.span),
     })
+}
+
+/// A `Latest<T>` parameter binds a `shared` object of type `T` (or `?T`, which the declared type
+/// forms here do not spell): a `shared` of a layout other than `T` is `R25301 kind_mismatch`
+/// (N14-Q291). A type the reader holds as a scalar is not compared by name.
+fn latest_views(
+    rd: &mut Rd<'_>,
+    t: &Task,
+    args: &[(RunArg, Span)],
+    shared: &[crate::types::SharedItem],
+) -> R<()> {
+    let before = rd.diags.len();
+    for ((a, at), p) in args.iter().zip(&t.params) {
+        let (RunArg::Handle(h), ParamTy::Latest(want)) = (a, &p.ty) else {
+            continue;
+        };
+        let Some(s) = shared.iter().find(|s| &s.name == h) else {
+            continue;
+        };
+        if let DeclTy::Named { name, .. } = &s.ty
+            && name != want
+        {
+            rd.user_note(
+                "R25301",
+                *at,
+                format!(
+                    "`{}` is a `{}`, and `{}` of `{}` is a `Latest<{}>`",
+                    h, name, p.name, t.name, want
+                ),
+            );
+        }
+    }
+    if rd.diags.len() > before {
+        return Err(Stop::User);
+    }
+    Ok(())
 }

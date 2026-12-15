@@ -291,6 +291,14 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     {
         return Err(MidFailure::Defect(MidDefect::UnsupportedAt(r.clone())));
     }
+    // A `shared` the front evaluated is laid out here (quartzite 21.1 Atomic width): one aligned item
+    // and one access when it is no wider than `atomic_width`, else the refusal of N14-Q248.
+    let objects = crate::shared::objects(items, facts.arch().atomic_width)
+        .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
+    let ledger_line = std::iter::once(ledger_line)
+        .chain(objects.iter().map(crate::shared::Object::report))
+        .collect::<Vec<_>>()
+        .join("\n");
     let mut carried: Vec<&str> = items.unbuilt.iter().map(|r| r.form.as_str()).collect();
     if items.fns.iter().any(|f| f.typed.is_some()) {
         carried.push("fn");

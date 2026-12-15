@@ -1,0 +1,1 @@
+quartzite: a `shared` item with an evaluated value is built into the `rt.shared` unit (one aligned item, bss or data), one wider than `atomic_width` is refused, and a `Latest` handle bound to a shared of another type is `R25301 kind_mismatch` (N14-L451)
