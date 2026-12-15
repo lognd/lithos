@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T22:28:32Z"
+digest = "8ecc051e922ff3d737bc4fb0214d883dca4b6df98e55b1176ff6da90d955b666"
+exit_code = 0
+head = "19e40c61a0d9823c77dfb68d8c9a71778b35a43c"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 800fd43c-2523-4a68-abb3-787ad7b42851 with nextest profile: default
+    Starting 1 test across 15 binaries (128 tests skipped)
+        PASS [   0.072s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.073s] 1 test run: 1 passed, 128 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E test(qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry)"
+size = 569
+status = "measured"
+test_count = 1
+tests_digest = "b3814b726e13d7d7a4273a485998f96b11b1b77c6ed955785744bb7b82e4a004"
+at = "2026-12-15T22:28:32Z"
+actor = "logandapp"
+rev = 1
