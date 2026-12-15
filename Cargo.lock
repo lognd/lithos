@@ -275,6 +275,7 @@ dependencies = [
  "quartzite-lir",
  "regolith-carry",
  "regolith-diag",
+ "regolith-num",
  "serde_json",
 ]
 

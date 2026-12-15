@@ -64,6 +64,20 @@ pub struct OutputOps {
     pub off: PinWrite,
 }
 
+/// What a `Pwm` or `Saturating<..>` parameter is bound to (5.1a, D15): the timer take and the
+/// holding-register write of each channel, in channel order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PwmBind {
+    /// The parameter's index in the task.
+    pub param: u32,
+    /// The take of the timer the handle's channels belong to.
+    pub take: quartzite_front::PwmTake,
+    /// The address and width of the `CCRn` the `duty<n>` sequence writes, per channel.
+    pub writes: Vec<PinWrite>,
+    /// The address space of the timer.
+    pub space: Symbol,
+}
+
 /// The input of one program context's unit.
 #[derive(Debug, Clone, Copy)]
 pub struct BodyInput<'a> {
@@ -71,8 +85,10 @@ pub struct BodyInput<'a> {
     pub unit: &'a Symbol,
     /// The task.
     pub task: &'a Task,
-    /// One entry per parameter of the task, in parameter order: the `run` line's argument bound.
+    /// One entry per `Output` parameter of the task, in parameter order: the `run` line's argument.
     pub outputs: &'a [OutputOps],
+    /// The `Pwm` and `Saturating<..>` parameters, bound.
+    pub pwms: &'a [PwmBind],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
 }
@@ -279,6 +295,9 @@ struct Env<'a> {
     states: &'a [Symbol],
     tys: Vec<Ty>,
     outputs: &'a [OutputOps],
+    pwms: &'a [PwmBind],
+    /// For each parameter, its index among the `Output` parameters.
+    out_ix: Vec<Option<usize>>,
 }
 
 /// One function under construction: its blocks, the next value, the span of each line and the value
@@ -833,6 +852,47 @@ impl FnBuilder<'_> {
         Ok(())
     }
 
+    /// `<param>.duty(<ratio>) commit at <timer>.update;`: one whole-register `mmio1` store of the
+    /// compare value to the holding register of the channel (D15, N14-Q293). A literal is converted
+    /// here by rule 9; a computed duty is the body model of the calls, not yet lowered.
+    fn duty(
+        &mut self,
+        bind: &PwmBind,
+        value: &quartzite_front::Rich,
+        at: &SpanPos,
+        task: &Task,
+    ) -> Result<(), MidFailure> {
+        let quartzite_front::Rich::Ratio(r) = value else {
+            return Err(unsupported(format!(
+                "task `{}`: a duty computed from sensors and calls is not lowered",
+                task.name
+            )));
+        };
+        let [w] = bind.writes.as_slice() else {
+            return Err(unsupported(format!(
+                "task `{}`: a duty write to a `std.pwm3` group",
+                task.name
+            )));
+        };
+        let cmp = quartzite_front::items::duty_compare(r, &bind.take)
+            .map_err(|_| internal("a duty ratio outside the compare range"))?;
+        let vty = int_ty(w.bits).ok_or_else(|| unsupported(format!("a {}-bit CCR", w.bits)))?;
+        let addr_ty = self.addr_ty;
+        let addr = self.iconst(addr_ty, w.addr, at);
+        let val = self.iconst(vty, u64::from(cmp), at);
+        let space = self.space.clone();
+        self.effect(
+            Op::Store {
+                space,
+                class: MemClass::Mmio1,
+                addr,
+                value: val,
+            },
+            at,
+        );
+        Ok(())
+    }
+
     /// The statements in order; an `if` opens a then block, an else block and a join block.
     fn stmts(&mut self, body: &[Stmt], env: &Env<'_>, task: &Task) -> Result<(), MidFailure> {
         for stmt in body {
@@ -843,6 +903,7 @@ impl FnBuilder<'_> {
                 Stmt::PinSet { param, value, span } => {
                     let o = usize::try_from(*param)
                         .ok()
+                        .and_then(|i| env.out_ix.get(i).copied().flatten())
                         .and_then(|i| env.outputs.get(i))
                         .ok_or_else(|| {
                             internal(format!("task `{}`: parameter {param} unbound", task.name))
@@ -897,6 +958,14 @@ impl FnBuilder<'_> {
                     }
                     self.cur = join;
                 }
+                Stmt::Duty {
+                    param, value, span, ..
+                } => {
+                    let bind = env.pwms.iter().find(|b| b.param == *param).ok_or_else(|| {
+                        internal(format!("task `{}`: parameter {param} unbound", task.name))
+                    })?;
+                    self.duty(bind, value, &source(span), task)?;
+                }
                 Stmt::Bind { name, .. } => {
                     return Err(unsupported(format!(
                         "task `{}`: the value `{name}` of a sensor, a shared object or a call \
@@ -948,6 +1017,20 @@ fn source(s: &Span) -> SpanPos {
     }
 }
 
+/// For each parameter of `task`, its index among the `Output` parameters.
+fn output_index(task: &Task) -> Vec<Option<usize>> {
+    let mut next = 0;
+    task.params
+        .iter()
+        .map(|p| {
+            (p.ty == quartzite_front::ParamTy::Output).then(|| {
+                next += 1;
+                next - 1
+            })
+        })
+        .collect()
+}
+
 /// The unit `ctx.<name>` of one program context (29.5.5): the `state` items, `@<unit>.entry` and
 /// `@<unit>.body`, and a `span` row for every instruction.
 ///
@@ -961,13 +1044,15 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         unit,
         task,
         outputs,
+        pwms,
         space: (space, space_bits),
     } = *input;
-    if outputs.len() != task.params.len() {
+    let out_ix = output_index(task);
+    if outputs.len() != out_ix.iter().flatten().count() {
         return Err(internal(format!(
-            "task `{}`: {} parameters and {} bound outputs",
+            "task `{}`: {} output parameters and {} bound outputs",
             task.name,
-            task.params.len(),
+            out_ix.iter().flatten().count(),
             outputs.len()
         )));
     }
@@ -1022,6 +1107,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         states: &states,
         tys: task.states.iter().map(|s| s.ty).collect(),
         outputs,
+        pwms,
+        out_ix,
     };
     let mut b = FnBuilder {
         space,

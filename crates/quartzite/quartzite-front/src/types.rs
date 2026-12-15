@@ -1283,6 +1283,22 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `<param>.duty(<value>) commit at <timer>.update;` on a `Pwm` or `Saturating<..>` parameter
+    /// (5.1a rule 11; D15, N14-Q293; IC-QZ bump ~PBN2A1S). The write lands at the named event.
+    Duty {
+        /// The index in [`Task::params`].
+        param: u32,
+        /// The duty: a ratio, or a value built from the handles.
+        value: Rich,
+        /// The timer handle of the event, a top-level `let` (`tim1` of `tim1.update`).
+        timer: Symbol,
+        /// The event of that timer (`update`).
+        event: Symbol,
+        /// The event as written, for `Q03301 route_none` at the run line.
+        at: Span,
+        /// The statement.
+        span: Span,
+    },
 }
 
 /// What a [`Rich`] value is, as far as this toolchain types it (IC-QZ bump ~Q8NC22A).
@@ -1350,6 +1366,8 @@ pub enum Rich {
     },
     /// An integer literal argument.
     Int(i64),
+    /// A ratio literal, `100%` (IC-QZ bump ~PBN2A1S).
+    Ratio(Exact),
     /// A name bound by an earlier [`Stmt::Bind`].
     Bound(Symbol),
     /// `[a, b]`.

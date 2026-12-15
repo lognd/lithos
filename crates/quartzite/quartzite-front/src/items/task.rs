@@ -417,6 +417,12 @@ pub(super) fn resolve_run(
     if missing {
         return Err(Stop::User);
     }
+    let before = rd.diags.len();
+    let args: Vec<RunArg> = r.args.iter().map(|(a, _)| a.clone()).collect();
+    super::duty::check_commits(rd, t, &args, lets);
+    if rd.diags.len() > before {
+        return Err(Stop::User);
+    }
     let deadline_s = match r.deadline_s {
         Some(d) => d,
         None if word_of(policy, "task.deadline") == Some("period") => r.every_s.clone(),

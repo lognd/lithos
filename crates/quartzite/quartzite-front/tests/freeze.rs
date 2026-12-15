@@ -7,8 +7,8 @@
 
 use quartzite_front::{
     ArchFacts, Board, CacheFact, Checked, ClockPlan, DivideFact, FactDb, File, FrontFailure,
-    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Runtime, SeqRef,
-    SequenceFact, Stmt, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
+    ImageFact, PeripheralFact, PinFact, RegionFact, RegisterFact, ResetCauseFact, Rich, Runtime,
+    SeqRef, SequenceFact, Stmt, UnusedMode, VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -77,4 +77,15 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
     // board resource, kept for stage 3.
     let _: fn(Runtime) -> Option<Vec<Symbol>> = |r| r.cache;
     let _: fn(Symbol, Span) -> Stmt = |path, span| Stmt::BoardPath { path, span };
+    // IC-QZ bump ~PBN2A1S (N14-Q293): the committed duty write and the ratio literal of a body value.
+    let _: fn(u32, Rich, Symbol, Symbol, Span, Span) -> Stmt =
+        |param, value, timer, event, at, span| Stmt::Duty {
+            param,
+            value,
+            timer,
+            event,
+            at,
+            span,
+        };
+    let _: fn(Exact) -> Rich = Rich::Ratio;
 }

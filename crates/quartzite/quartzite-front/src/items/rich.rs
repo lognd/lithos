@@ -202,6 +202,13 @@ fn list(cx: &Cx<'_>, rd: &mut Rd<'_>, items: &[Val]) -> R<(Rich, RichTy)> {
     Ok((Rich::List(out), RichTy::Value))
 }
 
+/// A plain value (not `?T`, not a fallible reading) of the handles.
+pub(super) fn plain_value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<Rich> {
+    let (r, ty) = value(cx, rd, v)?;
+    plain(rd, ty, v.span)?;
+    Ok(r)
+}
+
 fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
     match &v.v {
         V::Word(w) => {

@@ -11,9 +11,8 @@ fn root() -> PathBuf {
 }
 
 /// The D11..D15 stub cases of the handle parameters and the committed duty write.
-const D11_D15: [&str; 4] = [
+const D11_D15: [&str; 3] = [
     "lithos/R25301_kind_mismatch__latest_other_layout",
-    "quartzite/Q03301_route_none__duty_commit_other_timer",
     "quartzite/Q31105_routed_channel_read_without_stream__every_task",
     "quartzite/Q33602_commit_after_event__current_deadline_60us",
 ];

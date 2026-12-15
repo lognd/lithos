@@ -220,6 +220,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     // The report line of each PWM take follows the `runtime:` line (5.1a rule 1).
     let ledger_line = std::iter::once(ledger_line)
         .chain(crate::pwm::report(items, facts))
+        .chain(crate::pwm::commit_report(items))
         .chain(crate::adc::report(items))
         .chain(crate::count::report(items))
         .collect::<Vec<_>>()

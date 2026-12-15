@@ -749,7 +749,8 @@ fn the_pwm_timer_its_grid_and_its_pins_are_facts() {
         "channel1",
         "channel4_pair",
         "outputs_on",
-        "group_commit",
+        "duty1",
+        "duty4",
         "break_off",
     ] {
         assert!(db.sequence(&s("TIM_ADV"), &s(name)).is_some(), "{name}");

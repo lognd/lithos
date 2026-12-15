@@ -18,7 +18,8 @@ use quartzite_lir::{
     Symbol, TraceEnd, TraceEvent, interpret_in, parse_unit, print_unit, verify_all,
 };
 use quartzite_mid::body::{
-    BodyInput, OutputOps, body_symbol, entry_symbol, output_ops_from, state_symbol, task_unit,
+    BodyInput, OutputOps, PinWrite, PwmBind, body_symbol, entry_symbol, output_ops_from,
+    state_symbol, task_unit,
 };
 use quartzite_mid::{MidDefect, MidFailure};
 use regolith_diag::Span;
@@ -145,6 +146,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         unit: &unit,
         task: &task,
         outputs,
+        pwms: &[],
         space: (&space, 32),
     })
 }
@@ -290,5 +292,75 @@ fn a_pin_outside_the_state_space_is_unsupported() {
     match blink_unit(&[o]) {
         Err(MidFailure::Defect(MidDefect::Unsupported(m))) => assert!(m.contains("led"), "{m}"),
         other => panic!("{other:?}"),
+    }
+}
+
+/// `task chop(brake: Pwm) { brake.duty(100%) commit at tim1.update; }` on a centre-aligned take of
+/// reload 4250 whose channel 4 compare register is at `0x4001_2c40`: one whole-register store of
+/// 4251 (100% is one past the reload, rule 6), and `0%` stores 0 (D15, N14-Q293).
+#[test]
+fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
+    use quartzite_front::{PwmTake, Rich};
+    use regolith_num::Exact;
+    let take = PwmTake {
+        timer: sym("tim1"),
+        center: true,
+        repeat: 1,
+        brk: true,
+        psc: 0,
+        arr: 4250,
+        rcr: 1,
+        hz: Exact::from_int(20_000),
+    };
+    let task = |duty: Exact| Task {
+        name: sym("chop"),
+        params: vec![Param {
+            name: sym("brake"),
+            ty: ParamTy::Pwm,
+            span: span(12, 23),
+        }],
+        aggregates: Vec::new(),
+        states: Vec::new(),
+        locals: Vec::new(),
+        body: vec![Stmt::Duty {
+            param: 0,
+            value: Rich::Ratio(duty),
+            timer: sym("tim1"),
+            event: sym("update"),
+            at: span(40, 50),
+            span: span(51, 63),
+        }],
+        span: span(1, 78),
+    };
+    let space = sym("data");
+    let bind = PwmBind {
+        param: 0,
+        take,
+        writes: vec![PinWrite {
+            addr: 0x4001_2c40,
+            value: 0,
+            bits: 32,
+        }],
+        space: space.clone(),
+    };
+    for (duty, want) in [(Exact::one(), 4251), (Exact::zero(), 0)] {
+        let unit = sym("ctx.blink");
+        let t = task(duty);
+        let u = task_unit(&BodyInput {
+            unit: &unit,
+            task: &t,
+            outputs: &[],
+            pwms: std::slice::from_ref(&bind),
+            space: (&space, 32),
+        })
+        .expect("a literal duty lowers");
+        let units = [u];
+        let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+        let map = map();
+        let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+        assert_eq!(
+            entry_stores(&build, &map, &mut mem),
+            [(0x4001_2c40, 32, want)]
+        );
     }
 }

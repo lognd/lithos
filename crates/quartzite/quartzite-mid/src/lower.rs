@@ -13,7 +13,7 @@ use quartzite_front::{
 use quartzite_lir::Symbol;
 use regolith_diag::Diagnostic;
 
-use crate::body::{BodyInput, output_ops, task_unit};
+use crate::body::{BodyInput, PinWrite, PwmBind, output_ops, task_unit};
 use crate::graph::Graph;
 use crate::rt::{
     self, BudgetIn, ClockIn, Ratio, RootIn, RtFacts, RtInput, RtSeq, RtStep, RunIn, TickIn,
@@ -271,6 +271,91 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
     })
 }
 
+/// The `Pwm` and `Saturating<..>` parameters of `task`, bound to the channels the `run` line passes:
+/// the holding-register write of each channel is the register of its `duty<n>` sequence (D15).
+fn pwm_binds(
+    items: &quartzite_front::Items,
+    task: &quartzite_front::Task,
+    run: &quartzite_front::Run,
+    facts: &FactDb,
+) -> Result<Vec<PwmBind>, MidFailure> {
+    use quartzite_front::{LetValue, ParamTy};
+    let mut out = Vec::new();
+    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
+        if !matches!(p.ty, ParamTy::Pwm | ParamTy::Saturating(_)) {
+            continue;
+        }
+        let RunArg::Handle(h) = a else {
+            return Err(internal(format!(
+                "pwm parameter `{}` not bound to a handle",
+                p.name
+            )));
+        };
+        let value =
+            |n: &regolith_diag::Symbol| items.lets.iter().find(|l| &l.name == n).map(|l| &l.value);
+        let names: Vec<_> = match value(h) {
+            Some(LetValue::PwmChannel(_)) => vec![h.clone()],
+            Some(LetValue::Pwm3(g)) => g.channels.to_vec(),
+            _ => return Err(internal(format!("`{h}` is no PWM handle after stage 3"))),
+        };
+        let mut take = None;
+        let mut writes = Vec::new();
+        for n in &names {
+            let Some(LetValue::PwmChannel(c)) = value(n) else {
+                return Err(internal(format!("`{n}` is no PWM channel after stage 3")));
+            };
+            take = items.lets.iter().find_map(|l| match &l.value {
+                LetValue::PwmTimer(t) if t.timer == c.timer => Some(t.clone()),
+                _ => None,
+            });
+            let per = facts
+                .peripheral(&c.timer)
+                .ok_or_else(|| internal("a taken timer without a peripheral row"))?;
+            let seq = facts
+                .sequence(
+                    &per.block,
+                    &regolith_diag::Symbol::new(format!("duty{}", c.channel)),
+                )
+                .ok_or_else(|| {
+                    unsupported(format!(
+                        "block `{}` without a `duty{}` sequence",
+                        per.block, c.channel
+                    ))
+                })?;
+            let [quartzite_front::SeqStep::Write { target, .. }] = seq.steps.as_slice() else {
+                return Err(unsupported(format!(
+                    "sequence `duty{}` is not one register write",
+                    c.channel
+                )));
+            };
+            let reg = facts
+                .register(&per.block, &target.reg)
+                .ok_or_else(|| internal(format!("register `{}` not found", target.reg)))?;
+            writes.push(PinWrite {
+                addr: per.base + reg.offset,
+                value: 0,
+                bits: reg.bits,
+            });
+        }
+        let space = items
+            .lets
+            .iter()
+            .find_map(|l| match &l.value {
+                LetValue::PwmChannel(c) => facts.peripheral(&c.timer).map(|p| p.space.clone()),
+                _ => None,
+            })
+            .ok_or_else(|| internal("no timer space"))?;
+        let take = take.ok_or_else(|| internal("a channel without its timer take"))?;
+        out.push(PwmBind {
+            param: u32::try_from(i).unwrap_or(u32::MAX),
+            take,
+            writes,
+            space,
+        });
+    }
+    Ok(out)
+}
+
 /// Lower a checked program and its generated runtime to `LIR@1`.
 ///
 /// # Errors
@@ -304,7 +389,12 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .iter()
             .find(|t| t.name == run.task)
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
-        if let Some(p) = task.params.iter().find(|p| p.ty != ParamTy::Output) {
+        if let Some(p) = task.params.iter().find(|p| {
+            !matches!(
+                p.ty,
+                ParamTy::Output | ParamTy::Pwm | ParamTy::Saturating(_)
+            )
+        }) {
             let typed = task
                 .body
                 .iter()
@@ -313,8 +403,8 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 "its readings and calls are typed, but a reading carries the scale and error \
                  bound of its sense chain (open hole H4), so no body is lowered"
             } else {
-                "the graph and the periods read it, but the sensor, shared-object and PWM \
-                 bodies of 12.1, 12.5 and 5.1a are not lowered"
+                "the graph and the periods read it, but the sensor and shared-object bodies of \
+                 12.1 and 12.5 are not lowered"
             };
             return Err(unsupported(format!(
                 "the body of task `{}`, whose parameter `{}` is a handle (`{}`): {why}",
@@ -323,6 +413,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 p.ty.spelling()
             )));
         }
+        let pwms = pwm_binds(&c.items, task, run, facts)?;
         let mut outputs = Vec::new();
         for net in run.args.iter().filter_map(RunArg::net) {
             let pin = board
@@ -334,6 +425,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             unit: &ctx.name,
             task,
             outputs: &outputs,
+            pwms: &pwms,
             space: (&frames.space, frames.space_bits),
         })?);
     }

@@ -323,6 +323,9 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
             span: rd.span(span),
         });
     }
+    if super::duty::is_duty(ets, rd.src) {
+        return super::duty::duty_stmt(cx, rd, ets, span);
+    }
     match ets {
         [k, rest @ ..] if word(k, rd.src) == Some("let") => let_stmt(cx, rd, rest, span),
         [k, ..] if word(k, rd.src) == Some("if") => if_stmt(cx, rd, ets, span),

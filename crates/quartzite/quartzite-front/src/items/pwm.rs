@@ -584,7 +584,7 @@ fn solve_dead(
 }
 
 /// A duty or clamp literal, `0%..=100%`.
-fn ratio(rd: &mut Rd<'_>, v: &Val) -> R<Exact> {
+pub(super) fn ratio(rd: &mut Rd<'_>, v: &Val) -> R<Exact> {
     let r = rd.qty(v, Kind::Ratio)?;
     if r.signum() < 0 || r > Exact::one() {
         return Err(rd.unsupported_val_as(v, "a duty from 0% to 100%").into());
@@ -593,7 +593,10 @@ fn ratio(rd: &mut Rd<'_>, v: &Val) -> R<Exact> {
 }
 
 /// The compare value of `duty`: the nearest count; `100%` is one past the reload.
-fn compare(duty: &Exact, take: &PwmTake) -> Result<u32, NumError> {
+///
+/// # Errors
+/// A `NumError` when the product leaves the exact range.
+pub fn compare(duty: &Exact, take: &PwmTake) -> Result<u32, NumError> {
     if *duty == Exact::one() {
         return Ok(take.arr + 1);
     }

@@ -32,5 +32,8 @@ sequence channel3_pair(t, cmp) { steps { t.CCR3 = cmp; t.CCMR2.OC3PE = true; t.C
 sequence channel4(t, cmp) { steps { t.CCR4 = cmp; t.CCMR2.OC4PE = true; t.CCMR2.OC4M = 6; t.CCER.CC4E = true; } }
 sequence channel4_pair(t, cmp) { steps { t.CCR4 = cmp; t.CCMR2.OC4PE = true; t.CCMR2.OC4M = 6; t.CCER.CC4E = true; t.CCER.CC4NE = true; } }
 sequence outputs_on(t) { steps { t.BDTR.MOE = true; } }
-sequence group_commit(t, c1, c2, c3) { steps { t.CCR1 = c1; t.CCR2 = c2; t.CCR3 = c3; } }
+sequence duty1(t, cmp) { steps { t.CCR1 = cmp; } }   // D15 (N14-Q293): one whole-register store of the compare; the holding register (OCxPE, set by channel1) makes it land at the next update
+sequence duty2(t, cmp) { steps { t.CCR2 = cmp; } }
+sequence duty3(t, cmp) { steps { t.CCR3 = cmp; } }
+sequence duty4(t, cmp) { steps { t.CCR4 = cmp; } }
 sequence break_off(t) { steps { t.EGR.BG = true; } }
