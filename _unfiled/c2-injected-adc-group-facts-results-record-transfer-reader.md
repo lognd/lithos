@@ -12,7 +12,7 @@ scope = ["conformance/quartzite/_fixtures/g4/adc_v2.qzp", "conformance/quartzite
 
 [[acceptance]]
 text = "the ADC block states its results registers and injected end-of-sequence generator"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a sense chain carries its transfer fields exact and names an absent one"
