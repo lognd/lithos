@@ -156,8 +156,13 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. The mid builds the
     // event run (22.2) and carries the `plant` as not lowered; it stops at the first item an image
     // needs and no lowering holds yet: the first `shared` of prelude.qz (the consts are evaluated, ~GMDEY6P).
-    assert!(all.contains("firmware/prelude.qz:6:"), "{all}");
-    assert!(all.contains("the item `shared`"), "{all}");
+    // Step 2a (N14-L448): the front types the fn bodies and the two `fixed<i32, 31>` constants; the
+    // mid cannot carry a `fixed` const yet (step 2b), so the build stops at the first of them.
+    assert!(all.contains("firmware/prelude.qz:7:"), "{all}");
+    assert!(
+        all.contains("`fixed` is not built by this toolchain"),
+        "{all}"
+    );
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

@@ -1150,6 +1150,69 @@ pub struct FnItem {
     pub span: Span,
     /// The braces of the body, when written.
     pub body: Option<Span>,
+    /// The typed body (D16 to D21, N14-L448): `None` for a body outside the numeric subset.
+    pub typed: Option<FnSummary>,
+}
+
+/// An exact ratio `num / den`, `den > 0`, lowest terms (a body bound or scale).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Ratio {
+    /// The numerator.
+    pub num: i128,
+    /// The denominator.
+    pub den: i128,
+}
+
+/// A site of a typed body: a two-word value or a live `.sat` (D18, D19).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BodySite {
+    /// Where the expression is.
+    pub at: Span,
+    /// The expression, as written.
+    pub text: String,
+    /// The mantissa interval, low end.
+    pub lo: i128,
+    /// The mantissa interval, high end.
+    pub hi: i128,
+    /// The signed bit width the interval needs.
+    pub bits: u32,
+}
+
+/// The bound of a `+/- auto` result (D20): `c0 + sum c_p * e_p`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BodyBound {
+    /// The constant term, `u0 + F`.
+    pub c0: Ratio,
+    /// One coefficient per `+/- auto` parameter, in parameter order.
+    pub coefs: Vec<(Symbol, Ratio)>,
+}
+
+/// One stored result of a typed body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BodyField {
+    /// The field (`d`, `q`, `a`..), empty for a plain result.
+    pub name: String,
+    /// The stored mantissa interval, low end.
+    pub lo: i128,
+    /// The stored mantissa interval, high end.
+    pub hi: i128,
+    /// The scale of the stored mantissa, in the coherent unit.
+    pub scale: Ratio,
+    /// The computation error `F` in the coherent unit (D20).
+    pub ferr: Ratio,
+    /// The bound of a `+/- auto` result.
+    pub bound: Option<BodyBound>,
+}
+
+/// What the front knows of a typed `fn` body (decisions N14-Q295 to N14-Q301, N14-L448).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FnSummary {
+    /// The results, in order.
+    pub fields: Vec<BodyField>,
+    /// The two-word values (`d 33 bit`).
+    pub wide: Vec<BodySite>,
+    /// The live `.sat` sites.
+    pub sats: Vec<BodySite>,
 }
 
 /// A `let` of a task body.

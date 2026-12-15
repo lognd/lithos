@@ -11,6 +11,19 @@
 //! place the `;` belongs. A name of the board resolves against the board binding and the fact
 //! base, or is `R20201 name_unresolved`.
 
+/// The byte range of a body finding as a span.
+fn bspan((a, b): (usize, usize)) -> Span {
+    Span::new(
+        u32::try_from(a).unwrap_or(u32::MAX),
+        u32::try_from(b).unwrap_or(u32::MAX),
+    )
+}
+
+/// The first byte of `s` as a `usize`.
+fn at_of(s: Span) -> usize {
+    usize::try_from(s.start).unwrap_or(0)
+}
+
 mod adc;
 mod body;
 mod claims;
@@ -18,11 +31,13 @@ mod constval;
 mod count;
 mod decl;
 mod duty;
+pub mod fnbody;
 pub use decl::std_fn;
 pub use duty::duties;
 pub use pwm::compare as duty_compare;
 mod policy;
 mod pwm;
+mod rat;
 mod rich;
 mod runtime;
 mod sense;
@@ -143,6 +158,8 @@ pub(crate) struct Rd<'a> {
     pub(crate) ceilings: Option<crate::types::Ceilings>,
     /// The names of task bodies that a later file may declare, checked at the end.
     pub(super) pending: Vec<rich::Pending>,
+    /// The typed `const` items of the numeric subset, which a `fn` body names.
+    pub(crate) bconsts: fnbody::Ctx,
 }
 
 impl<'a> Rd<'a> {
@@ -158,6 +175,7 @@ impl<'a> Rd<'a> {
             diags: Vec::new(),
             ceilings: None,
             pending: Vec::new(),
+            bconsts: fnbody::Ctx::default(),
         }
     }
 
@@ -574,6 +592,9 @@ impl<'a> Reading<'a> {
             "const" => {
                 let (ty, value) = read_binding(rd, ts, false, &self.layouts)?;
                 let evaluated = value.is_some();
+                let src = rd.src;
+                rd.bconsts
+                    .const_item(span.text(src), at_of(span), &fnbody::Opts::default());
                 if let Some(name) = name {
                     self.consts.push(crate::types::ConstItem {
                         name,
@@ -602,8 +623,35 @@ impl<'a> Reading<'a> {
                 self.layouts.push(item);
             }
             "fn" => {
-                let f = decl::read_fn(rd, ts, span)?;
+                let mut f = decl::read_fn(rd, ts, span)?;
+                let src = rd.src;
+                let run = rd
+                    .bconsts
+                    .fn_item(span.text(src), at_of(span), &fnbody::Opts::default());
+                for d in &run.diags {
+                    if d.args.is_empty() {
+                        rd.user_note(d.code, bspan(d.at), d.note.clone());
+                    } else {
+                        let args: Vec<(&str, String)> =
+                            d.args.iter().map(|(k, v)| (*k, v.clone())).collect();
+                        rd.user(d.code, bspan(d.at), &args);
+                    }
+                }
+                if let Some(s) = &run.summary {
+                    f.typed = Some(s.finish(&|r| rd.span(bspan(r))));
+                }
                 self.fns.push(f);
+                if !run.diags.is_empty() {
+                    return Err(Stop::User);
+                }
+                if let Some((at, what)) = run.not_built {
+                    self.unbuilt.push(Refusal {
+                        form: "fn".to_owned(),
+                        span: rd.span(bspan(at)),
+                        what: format!("not built: {what}"),
+                    });
+                    return Ok(());
+                }
             }
             _ => read_plant(rd, ts)?,
         }

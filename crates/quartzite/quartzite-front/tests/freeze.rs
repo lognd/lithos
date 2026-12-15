@@ -6,11 +6,12 @@
 #![allow(clippy::type_complexity)]
 
 use quartzite_front::{
-    ArchFacts, Band, Board, CacheFact, Checked, ClockPlan, ConstItem, ConstVal, DeclTy, DivideFact,
-    FactDb, File, FrontFailure, ImageFact, Items, PeripheralFact, PinFact, Progress, Refusal,
-    RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef,
-    SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact,
-    bind_board, check_program, compile_facts,
+    ArchFacts, Band, Board, BodyBound, BodyField, BodySite, CacheFact, Checked, ClockPlan,
+    ConstItem, ConstVal, DeclTy, DivideFact, FactDb, File, FnItem, FnSummary, FrontFailure,
+    ImageFact, Items, PeripheralFact, PinFact, Progress, Ratio, Refusal, RegionFact, RegisterFact,
+    Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term,
+    TermKind, TermSource, UnmodelledSet, UnusedMode, Variant, VectorFact, bind_board,
+    check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -133,6 +134,19 @@ fn the_const_items_are_the_frozen_ones() {
     let _: fn(Vec<ConstVal>) -> ConstVal = ConstVal::List;
     let _: fn(bool) -> ConstVal = ConstVal::Bool;
     assert_eq!(ConstVal::Bool(true), ConstVal::Bool(true));
+}
+
+#[test]
+fn the_fn_body_numbers_are_the_frozen_ones() {
+    // IC-QZ bump N14-L448 (additive): a `fn` item carries its typed body summary.
+    let _: fn(FnItem) -> Option<FnSummary> = |f| f.typed;
+    let _: fn(FnSummary) -> (Vec<BodyField>, Vec<BodySite>, Vec<BodySite>) =
+        |s| (s.fields, s.wide, s.sats);
+    let _: fn(BodyField) -> (String, i128, i128, Ratio, Ratio, Option<BodyBound>) =
+        |f| (f.name, f.lo, f.hi, f.scale, f.ferr, f.bound);
+    let _: fn(BodyBound) -> (Ratio, Vec<(Symbol, Ratio)>) = |b| (b.c0, b.coefs);
+    let _: fn(BodySite) -> (Span, String, i128, i128, u32) = |s| (s.at, s.text, s.lo, s.hi, s.bits);
+    let _: fn(Ratio) -> (i128, i128) = |r| (r.num, r.den);
 }
 
 #[test]

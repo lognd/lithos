@@ -394,6 +394,30 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a constant index outside the array (D21)",
+            "Q45302",
+            program(&blinky_with(
+                "runtime {",
+                "fn second(v: [2]V<fixed<i16, 11>>) -> V<fixed<i16, 11>> { return v[2]; }\nruntime {",
+            )),
+        ),
+        case(
+            "a sum beyond 64 bits (D18)",
+            "R25101",
+            program(&blinky_with(
+                "runtime {",
+                "fn big(a: fixed<i32, 0>) -> fixed<i32, 0> { return ((a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a) + (a * a)).to(fixed<i32, 0>, .round); }\nruntime {",
+            )),
+        ),
+        case(
+            "an auto bound into a plain result (D19)",
+            "R25401",
+            program(&blinky_with(
+                "runtime {",
+                "fn keep(x: A<fixed<i16, 11>> +/- auto) -> A<fixed<i16, 11>> { return x; }\nruntime {",
+            )),
+        ),
+        case(
             "no startup identity decision",
             "Q07216",
             program(&blinky_with(policy_identity, "waivers: 0")),

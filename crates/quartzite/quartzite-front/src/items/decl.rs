@@ -56,6 +56,7 @@ pub fn std_fn(path: &str) -> Option<FnItem> {
             end_col: 0,
         },
         body: None,
+        typed: None,
     })
 }
 
@@ -408,5 +409,6 @@ pub(super) fn read_fn(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<FnItem> {
         ret_tol_auto: f.ret_tol_auto,
         span: rd.span(span),
         body: body.map(|b| rd.span(ts[b].span())),
+        typed: None,
     })
 }

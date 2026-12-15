@@ -1,0 +1,1 @@
+quartzite front: exact rational-scale body numbers and typed `fn` bodies (D16-D23): bare `/` by an exact constant, `.to` with rounding, `+/- auto` bounds, constant index (`Q45302 index_may_be_out_of_range`); IC-QZ additive bump N14-L448.
