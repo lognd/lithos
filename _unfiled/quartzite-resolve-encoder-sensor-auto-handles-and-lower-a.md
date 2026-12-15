@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T22:07:31Z"
-updated = "2026-12-15T22:28:27Z"
+updated = "2026-12-15T22:28:28Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "given a count whose angle is not exact or a cover too large, when the mid lowers it, then it is refused by name"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given the bldc_esc example, when qz builds it, then the stop moves past enc and is still an honest named refusal"

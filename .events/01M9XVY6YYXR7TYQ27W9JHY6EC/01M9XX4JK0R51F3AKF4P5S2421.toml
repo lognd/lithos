@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T22:28:28Z"
+digest = "4ceabeaa1197c18c44a21ffbdc3bb2313a4b924fc2bcedb712037ac99de93aa2"
+exit_code = 0
+head = "19e40c61a0d9823c77dfb68d8c9a71778b35a43c"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID bdc756d3-4d0f-4bc3-9895-672fcded5be3 with nextest profile: default
+    Starting 1 test across 9 binaries (92 tests skipped)
+        PASS [   0.017s] quartzite-mid::body count::an_angle_that_is_not_exact_or_a_cover_too_large_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.017s] 1 test run: 1 passed, 92 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(an_angle_that_is_not_exact_or_a_cover_too_large_is_refused_by_name)"
+size = 584
+status = "measured"
+test_count = 1
+tests_digest = "652b38ea328d0eaa8d8ce6789505f618aaafa6720f9cc86688c2212821694db6"
+at = "2026-12-15T22:28:28Z"
+actor = "logandapp"
+rev = 1
