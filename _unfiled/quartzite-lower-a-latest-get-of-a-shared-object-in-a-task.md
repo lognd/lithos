@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T22:33:21Z"
-updated = "2026-12-15T22:49:06Z"
+updated = "2026-12-15T22:49:07Z"
 labels = ["creates:changelog.d/01M9XXDFY4JTJS8VFMKSRF239D.added.md"]
 scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**", "changelog.d/01M9XXDFY4JTJS8VFMKSRF239D.added.md"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "a shared object wider than a plain load or a Latest bound to no shared object is refused by name"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "bldc_esc qz build stop moves past r and is still an honest named refusal"
