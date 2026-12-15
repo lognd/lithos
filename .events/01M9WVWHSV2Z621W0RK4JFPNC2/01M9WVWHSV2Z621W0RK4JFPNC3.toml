@@ -1,0 +1,10 @@
+kind = "create"
+title = "esc build: unbuilt items refuse in the mid; event runs in the graph"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec_review/**", "COMMS/**", "docs/notes/**"]
+at = "2026-12-15T12:47:22Z"
+actor = "logandapp"
+rev = 1
