@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["a comparison of .hi or .lo with a constant lowers to counts against the exact crossing count", "the counts are the result register's field, loaded once at the reading", "a carry lacking a transfer field is refused as not built, naming sense_chain.<chain>.<field>", "the regen task of the ESC builds in a cut-down copy"]
+moved = []
+at = "2026-12-15T15:20:50Z"
+actor = "logandapp"
+rev = 1

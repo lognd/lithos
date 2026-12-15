@@ -7,5 +7,22 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T15:13:55Z"
-updated = "2026-12-15T15:13:56Z"
+updated = "2026-12-15T15:20:50Z"
+scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/examples.rs"]
+
+[[acceptance]]
+text = "a comparison of .hi or .lo with a constant lowers to counts against the exact crossing count"
+bound = false
+
+[[acceptance]]
+text = "the counts are the result register's field, loaded once at the reading"
+bound = false
+
+[[acceptance]]
+text = "a carry lacking a transfer field is refused as not built, naming sense_chain.<chain>.<field>"
+bound = false
+
+[[acceptance]]
+text = "the regen task of the ESC builds in a cut-down copy"
+bound = false
 +++
