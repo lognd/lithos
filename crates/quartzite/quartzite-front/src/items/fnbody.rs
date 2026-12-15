@@ -450,27 +450,22 @@ impl P<'_> {
     }
 
     fn expr(&mut self) -> Option<S> {
-        let mut l = self.term()?;
-        while let Some(T::P(c @ ('+' | '-'))) = self.peek() {
-            let c = *c;
-            self.pos += 1;
-            let r = self.term()?;
-            let (a, b) = (l.a, r.b);
-            l = S {
-                e: E::Bin(c, Box::new(l), Box::new(r)),
-                a,
-                b,
-            };
-        }
-        Some(l)
+        self.binary(&['+', '-'], Self::term)
     }
 
     fn term(&mut self) -> Option<S> {
-        let mut l = self.unary()?;
-        while let Some(T::P(c @ ('*' | '/'))) = self.peek() {
-            let c = *c;
+        self.binary(&['*', '/'], Self::unary)
+    }
+
+    /// A left-associative chain of `next` operands joined by one of `ops`.
+    fn binary(&mut self, ops: &[char], next: fn(&mut Self) -> Option<S>) -> Option<S> {
+        let mut l = next(self)?;
+        while let Some(&T::P(c)) = self.peek() {
+            if !ops.contains(&c) {
+                break;
+            }
             self.pos += 1;
-            let r = self.unary()?;
+            let r = next(self)?;
             let (a, b) = (l.a, r.b);
             l = S {
                 e: E::Bin(c, Box::new(l), Box::new(r)),
@@ -656,14 +651,14 @@ enum Rm {
 
 impl Rm {
     fn of(w: &str) -> Option<Rm> {
-        Some(match w {
-            "floor" => Rm::Floor,
-            "ceil" => Rm::Ceil,
-            "trunc" => Rm::Trunc,
-            "round" => Rm::Round,
-            "round_even" => Rm::RoundEven,
-            _ => return None,
-        })
+        const WORDS: [(&str, Rm); 5] = [
+            ("floor", Rm::Floor),
+            ("ceil", Rm::Ceil),
+            ("trunc", Rm::Trunc),
+            ("round", Rm::Round),
+            ("round_even", Rm::RoundEven),
+        ];
+        WORDS.iter().find(|(k, _)| *k == w).map(|(_, m)| *m)
     }
 
     /// The error one rounding adds, in least significant bits.

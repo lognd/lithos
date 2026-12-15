@@ -147,6 +147,7 @@ fn the_fn_body_numbers_are_the_frozen_ones() {
     let _: fn(BodyBound) -> (Ratio, Vec<(Symbol, Ratio)>) = |b| (b.c0, b.coefs);
     let _: fn(BodySite) -> (Span, String, i128, i128, u32) = |s| (s.at, s.text, s.lo, s.hi, s.bits);
     let _: fn(Ratio) -> (i128, i128) = |r| (r.num, r.den);
+    assert_eq!(Ratio { num: 1, den: 2 }, Ratio { num: 1, den: 2 });
 }
 
 #[test]

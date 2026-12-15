@@ -150,6 +150,10 @@ mod tests {
     fn lowest_terms_and_sign() {
         let r = Rat::new(6, -4).unwrap();
         assert_eq!((r.n, r.d), (-3, 2));
+    }
+
+    #[test]
+    fn a_sum_is_in_lowest_terms() {
         let s = Rat::new(1, 3)
             .unwrap()
             .add(Rat::new(1, 6).unwrap())

@@ -350,6 +350,10 @@ fn an_auto_parameter_into_an_auto_result_carries_its_coefficient() {
     );
     // x + x is out of range for the store: the form is checked, the range first
     assert_eq!(codes(&r), ["R25001"]);
+}
+
+#[test]
+fn two_auto_parameters_sum_to_unit_coefficients() {
     let r = one(
         &format!("return (x + y).to({A11}, .sat);"),
         &format!("x: {A11} +/- auto, y: {A11} +/- auto"),
@@ -401,6 +405,10 @@ fn max_and_min_take_the_largest_ends_and_need_one_scale() {
     );
     let f = &r.summary.expect("max").fields[0];
     assert_eq!((f.lo, f.hi), (-65536, 65534));
+}
+
+#[test]
+fn max_of_two_scales_is_q25505() {
     let bad = one(
         "return max(a, b);",
         &format!("a: {A11}, b: A<fixed<i16, 12>>"),
