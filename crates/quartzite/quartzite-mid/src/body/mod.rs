@@ -109,7 +109,7 @@ pub struct BodyInput<'a> {
     /// The `Sensor<..>` parameters bound to an encoder count (IC-QZ bump N14-L453).
     pub counts: &'a [CountBind],
     /// The `Latest<..>` parameters bound to a `shared` object (IC-QZ bump N14-L454).
-    pub latests: &'a [LatestBind],
+    pub latest_binds: &'a [LatestBind],
     /// The `const` items, for a `.wind(<const>)` (IC-QZ bump N14-L453).
     pub consts: &'a [ConstItem],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
@@ -322,7 +322,7 @@ struct Env<'a> {
     sensors: &'a [SensorBind],
     fns: &'a [FnBind],
     counts: &'a [CountBind],
-    latests: &'a [LatestBind],
+    latest_binds: &'a [LatestBind],
     consts: &'a [ConstItem],
     unit: &'a Symbol,
     /// For each parameter, its index among the `Output` parameters.
@@ -1312,7 +1312,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         sensors: input.sensors,
         fns: input.fns,
         counts: input.counts,
-        latests: input.latests,
+        latest_binds: input.latest_binds,
         consts: input.consts,
         unit,
         out_ix,

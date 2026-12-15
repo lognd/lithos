@@ -29,7 +29,7 @@ pub(super) fn find<'a>(
     task: &str,
     name: &Symbol,
 ) -> Result<&'a LatestBind, MidFailure> {
-    let hit = env.latests.iter().find(|l| l.param == param);
+    let hit = env.latest_binds.iter().find(|l| l.param == param);
     hit.ok_or_else(|| {
         let why = format!("parameter {param} is bound to no `shared` object");
         unsupported(format!("task `{task}`: `{name}`: {why}"))

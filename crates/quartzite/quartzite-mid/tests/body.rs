@@ -150,7 +150,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         sensors: &[],
         fns: &[],
         counts: &[],
-        latests: &[],
+        latest_binds: &[],
         consts: &[],
         space: (&space, 32),
     })
@@ -359,7 +359,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             sensors: &[],
             fns: &[],
             counts: &[],
-            latests: &[],
+            latest_binds: &[],
             consts: &[],
             space: (&space, 32),
         })
@@ -521,7 +521,7 @@ mod sensor {
             sensors,
             fns: &[],
             counts: &[],
-            latests: &[],
+            latest_binds: &[],
             consts: &[],
             space: (&space, 32),
         })?;
@@ -723,7 +723,7 @@ mod count {
             sensors: &[],
             fns: &[],
             counts: std::slice::from_ref(c),
-            latests: &[],
+            latest_binds: &[],
             consts: &consts(k),
             space: (&space, 32),
         })
@@ -809,7 +809,7 @@ mod latest {
             sensors: &[],
             fns: &[],
             counts: &[],
-            latests: b,
+            latest_binds: b,
             consts: &[],
             space: (&space, 32),
         })

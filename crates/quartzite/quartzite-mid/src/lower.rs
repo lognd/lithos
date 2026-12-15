@@ -552,12 +552,12 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         let counts = count_binds(&c.items, task, run, facts)?;
         let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
             .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
-        let latests = crate::shared::latest_binds(&c.items, &objects, task, run)?;
+        let latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
         let causes = cause_binds(&c.items, task, run)?;
         let bound = |i: usize| {
             causes.contains(&i)
                 || sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
-                || latests.iter().any(|s| usize::try_from(s.param) == Ok(i))
+                || latest_binds.iter().any(|s| usize::try_from(s.param) == Ok(i))
                 || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
         };
         if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
@@ -606,7 +606,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             sensors: &sensors,
             fns: &fn_binds,
             counts: &counts,
-            latests: &latests,
+            latest_binds: &latest_binds,
             consts: &c.items.consts,
             space: (&frames.space, frames.space_bits),
         })?);
