@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Landed scope: the conformance/ errors (slice prep LOG001, COH001; thumb generators LOG001) and the tracked prep.py bytecode. The tools/ rows of the body no longer report because grimble.toml excludes tools/**; they were not changed here."
+at = "2026-12-15T04:36:00Z"
+actor = "logandapp"
+rev = 1
