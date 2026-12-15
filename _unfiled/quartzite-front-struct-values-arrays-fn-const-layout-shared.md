@@ -8,6 +8,6 @@ points = 5
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T08:10:03Z"
-updated = "2026-12-15T09:22:52Z"
-scope = ["design/**", "crates/quartzite/**", "crates/cuprite/**"]
+updated = "2026-12-15T09:22:53Z"
+scope = ["design/**", "crates/quartzite/**", "crates/cuprite/**", "conformance/**"]
 +++
