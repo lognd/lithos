@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T14:57:54Z"
+digest = "edd2dcef3f849664fcbd12e2fe9373f4b545d33701b68cd2d31358562dad94cc"
+exit_code = 0
+head = "b548185e3d08f6088babbb717922f24c9ac29dff"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3b317807-b233-465e-8dcb-4bba5b80ab85 with nextest profile: default
+    Starting 1 test across 149 binaries (893 tests skipped)
+        PASS [   0.071s] quartzite-front::board a_sense_chain_carries_its_transfer_fields_exact
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.072s] 1 test run: 1 passed, 893 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-E test(=a_sense_chain_carries_its_transfer_fields_exact)"
+size = 565
+status = "measured"
+test_count = 1
+tests_digest = "b4dda246b6eb0a1ea21e1f8694153b290fcabb419e58b8843da9ed69185d4036"
+at = "2026-12-15T14:57:54Z"
+actor = "logandapp"
+rev = 1
