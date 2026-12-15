@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T21:07:04Z"
-updated = "2026-12-15T21:26:07Z"
+updated = "2026-12-15T21:26:17Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "Every full C53119 case passes both runs through compile_board"
-bound = false
+bound = true
 +++
