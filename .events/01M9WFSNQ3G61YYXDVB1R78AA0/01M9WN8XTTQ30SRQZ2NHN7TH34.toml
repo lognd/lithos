@@ -1,0 +1,20 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T10:51:47Z"
+digest = "254fafb0c00d2b0670945312dd20df26dde57afa508f5988534bc18a159ec540"
+exit_code = 101
+head = "c9cdeedabdfd8e21d2a1fa94d23494374835f92a"
+inline = '''
+error: no test target named `corpus` in `lithos-conformance` package
+help: available test in `regolith-syntax` package:
+    corpus
+error: command `'~\.rustup\toolchains\1.98.0-x86_64-pc-windows-gnu\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --package lithos-conformance --test corpus` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "-p lithos-conformance --test corpus"
+size = 349
+status = "measured"
+at = "2026-12-15T10:51:47Z"
+actor = "logandapp"
+rev = 1
