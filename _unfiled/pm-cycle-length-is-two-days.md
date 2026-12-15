@@ -2,7 +2,8 @@
 id = "01M9VRPHKH3M5QE9MNTT731B06"
 title = "PM cycle length is two days"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
