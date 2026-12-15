@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T19:43:53Z"
-updated = "2026-12-15T21:05:22Z"
+updated = "2026-12-15T21:05:23Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**"]
 
 [[acceptance]]
@@ -28,5 +28,5 @@ bound = true
 
 [[acceptance]]
 text = "given the bldc_esc example, when qz builds it, then the build advances past shared and stops honestly at the next unbuilt item"
-bound = false
+bound = true
 +++
