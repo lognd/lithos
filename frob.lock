@@ -435,6 +435,17 @@ acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-15T20:31:29.0161386Z"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-native/src/thumb.rs::FnGen.ldw"
+symref = "crates/quartzite/quartzite-native/src/thumb.rs::FnGen.ldw"
+sig = "f92bd8a27ee58d28a816faf43bac349051b1e58d233e16fd320a47d7e131f2e4"
+body = "1de329d1988dfcaaa3c150af021dcde5a4c56fabfff52ce1b1811833e886cf0d"
+doc = "1f459c8631c90b0f04a1720ffc49242b0990fc8727d660c071bba4955d3628dc"
+attr = "246a1e936d660cb3a8ec21f05d3108c66018484937a2921ed48d86b55579e5e0"
+contract = "5e453805ca995d0a27a9914792619c17ca32ff4c79df741836f2c6a350ef6d18"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T20:43:16.6566942Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-native/src/thumb.rs::FnGen.norm"
 symref = "crates/quartzite/quartzite-native/src/thumb.rs::FnGen.norm"
 sig = "7dcc4238d1ac0d81d112ba3feb31eb604d6ea6d11e65b77b817ba9572c02b40c"
