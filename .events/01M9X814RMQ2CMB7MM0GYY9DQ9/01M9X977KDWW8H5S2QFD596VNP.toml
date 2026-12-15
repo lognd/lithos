@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["The thirteen D16..D23 stub cases are present, lint and carry parseable sources"]
+moved = []
+at = "2026-12-15T16:40:24Z"
+actor = "logandapp"
+rev = 1
