@@ -7,13 +7,13 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-13T02:36:35Z"
-updated = "2026-12-15T04:35:53Z"
+updated = "2026-12-15T04:35:59Z"
 labels = ["no-story"]
 scope = ["tools/**", "conformance/lithos/_fixtures/slice_prep/**", "conformance/quartzite/_toolchain/mc/thumb/**", ".gitignore"]
 
 [[acceptance]]
 text = "Given the ticket branch, when grimble check runs, then it reports no error finding under conformance/"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given slice steps, when prep.plan runs, then it yields each step's actions followed by its commit and refuses an unknown or empty step list"
