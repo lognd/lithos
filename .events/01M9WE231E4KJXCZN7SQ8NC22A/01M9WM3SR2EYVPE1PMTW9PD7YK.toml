@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Landed as part of ~G3Q2W2P; its full workspace test run passed there"]
+moved = []
+at = "2026-12-15T10:31:31Z"
+actor = "logandapp"
+rev = 1
