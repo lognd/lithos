@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T12:47:22Z"
-updated = "2026-12-15T13:04:04Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec_review/**", "COMMS/**", "docs/notes/**"]
+updated = "2026-12-15T13:08:29Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec_review/**", "COMMS/**", "docs/notes/**", "examples/*/pkgs/lib.st/adc_v2.qzp"]
 
 [[acceptance]]
 text = "The mid refuses an unbuilt const, shared or fn at its line; plant and layout are carried and reported"
