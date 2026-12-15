@@ -38,14 +38,13 @@ pub(crate) enum Check {
 /// Whether `v` is a value of this module rather than an expression of the interval typer.
 pub(super) fn is_rich(cx: &Cx<'_>, v: &Val) -> bool {
     match &v.v {
-        V::OrReturn(_) | V::Ref(_) => true,
+        V::OrReturn(_) | V::Ref(_) | V::List(_) => true,
         V::Method(_, name, _) => name == "wind",
         V::Binary(_, _, l, r) => is_rich(cx, l) || is_rich(cx, r),
         V::Path(segs) => match segs.as_slice() {
             [p, f] => cx.bind(p).is_some() || (f == "sat" && cx.param(p).is_some()),
             _ => false,
         },
-        V::List(_) => true,
         V::Word(w) => cx.bind(w).is_some(),
         V::Call(segs, _) => match segs.as_slice() {
             [p, m] if cx.param(p).is_some() => m == "read" || m == "get",
@@ -127,18 +126,80 @@ fn plain(rd: &mut Rd<'_>, ty: RichTy, at: Span) -> R<()> {
     }
 }
 
+/// `<l> <op> <r>` over plain values.
+fn arithmetic(cx: &Cx<'_>, rd: &mut Rd<'_>, op: &str, lhs: &Val, rhs: &Val) -> R<(Rich, RichTy)> {
+    let (left, lt) = value(cx, rd, lhs)?;
+    plain(rd, lt, lhs.span)?;
+    let (right, rt) = value(cx, rd, rhs)?;
+    plain(rd, rt, rhs.span)?;
+    Ok((
+        Rich::Bin {
+            op: Symbol::new(op),
+            l: Box::new(left),
+            r: Box::new(right),
+        },
+        RichTy::Value,
+    ))
+}
+
+/// `<param>.sat` of a `Saturating` parameter, or `<bound>.<field>`.
+fn path(cx: &Cx<'_>, rd: &mut Rd<'_>, segs: &[String], v: &Val) -> R<(Rich, RichTy)> {
+    match segs {
+        [name, field] if field == "sat" => match cx.param(name) {
+            Some((index, decl)) if matches!(decl.ty, ParamTy::Saturating(_)) => {
+                Ok((Rich::Sat { param: index }, RichTy::Value))
+            }
+            _ => Err(rd
+                .unsupported_val_as(v, "`.sat` of a `Saturating` parameter")
+                .into()),
+        },
+        [name, field] if cx.bind(name).is_some() => Ok((
+            Rich::Field {
+                of: Box::new(Rich::Bound(Symbol::new(name))),
+                name: Symbol::new(field),
+            },
+            RichTy::Value,
+        )),
+        _ => Err(rd.unsupported_val_as(v, RICH).into()),
+    }
+}
+
+/// `&<state>` of an aggregate `state`.
+fn reference(cx: &Cx<'_>, rd: &mut Rd<'_>, inner: &Val, v: &Val) -> R<(Rich, RichTy)> {
+    match &inner.v {
+        V::Word(w) if cx.aggregates.iter().any(|a| a.name.as_str() == w) => {
+            Ok((Rich::Ref(Symbol::new(w)), RichTy::Value))
+        }
+        V::Word(w) => Err(rd.unresolved(w, inner.span)),
+        _ => Err(rd
+            .unsupported_val_as(v, "`&<state>` of an aggregate `state`")
+            .into()),
+    }
+}
+
+/// `[a, b, ..]` of plain values.
+fn list(cx: &Cx<'_>, rd: &mut Rd<'_>, items: &[Val]) -> R<(Rich, RichTy)> {
+    let mut out = Vec::new();
+    for item in items {
+        let (rich, ty) = value(cx, rd, item)?;
+        plain(rd, ty, item.span)?;
+        out.push(rich);
+    }
+    Ok((Rich::List(out), RichTy::Value))
+}
+
 fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
     match &v.v {
-        V::Word(w) => match cx.bind(w) {
-            Some(ty) => Ok((Rich::Bound(Symbol::new(w)), ty)),
-            None => {
+        V::Word(w) => {
+            let ty = cx.bind(w).unwrap_or_else(|| {
                 rd.pending.push(Pending {
                     at: rd.span(v.span),
                     check: Check::Name(Symbol::new(w)),
                 });
-                Ok((Rich::Bound(Symbol::new(w)), RichTy::Value))
-            }
-        },
+                RichTy::Value
+            });
+            Ok((Rich::Bound(Symbol::new(w)), ty))
+        }
         V::Call(segs, args) => match segs.as_slice() {
             [p, m] if cx.param(p).is_some() && (m == "read" || m == "get") => {
                 handle(cx, rd, p, m, args.is_empty(), v)
@@ -209,63 +270,16 @@ fn value(cx: &Cx<'_>, rd: &mut Rd<'_>, v: &Val) -> R<(Rich, RichTy)> {
                 RichTy::Value,
             ))
         }
-        V::Binary(op, _, l, r) if matches!(op.as_str(), "+" | "-" | "*" | "/") => {
-            let (a, at) = value(cx, rd, l)?;
-            plain(rd, at, l.span)?;
-            let (b, bt) = value(cx, rd, r)?;
-            plain(rd, bt, r.span)?;
-            Ok((
-                Rich::Bin {
-                    op: Symbol::new(op),
-                    l: Box::new(a),
-                    r: Box::new(b),
-                },
-                RichTy::Value,
-            ))
+        V::Binary(op, _, lhs, rhs) if matches!(op.as_str(), "+" | "-" | "*" | "/") => {
+            arithmetic(cx, rd, op, lhs, rhs)
         }
-        V::Path(segs) => match segs.as_slice() {
-            [p, f]
-                if f == "sat"
-                    && cx
-                        .param(p)
-                        .is_some_and(|(_, q)| matches!(q.ty, ParamTy::Saturating(_))) =>
-            {
-                let Some((i, _)) = cx.param(p) else {
-                    return Err(rd.unresolved(p, v.span));
-                };
-                Ok((Rich::Sat { param: i }, RichTy::Value))
-            }
-            [p, f] if cx.bind(p).is_some() => Ok((
-                Rich::Field {
-                    of: Box::new(Rich::Bound(Symbol::new(p))),
-                    name: Symbol::new(f),
-                },
-                RichTy::Value,
-            )),
-            _ => Err(rd.unsupported_val_as(v, RICH).into()),
-        },
-        V::Ref(inner) => match &inner.v {
-            V::Word(w) if cx.aggregates.iter().any(|a| a.name.as_str() == w) => {
-                Ok((Rich::Ref(Symbol::new(w)), RichTy::Value))
-            }
-            V::Word(w) => Err(rd.unresolved(w, inner.span)),
-            _ => Err(rd
-                .unsupported_val_as(v, "`&<state>` of an aggregate `state`")
-                .into()),
-        },
+        V::Path(segs) => path(cx, rd, segs, v),
+        V::Ref(inner) => reference(cx, rd, inner, v),
         V::Int(n) => match i64::try_from(*n) {
             Ok(n) => Ok((Rich::Int(n), RichTy::Value)),
             Err(_) => Err(rd.unsupported_val_as(v, RICH).into()),
         },
-        V::List(items) => {
-            let mut out = Vec::new();
-            for i in items {
-                let (r, ty) = value(cx, rd, i)?;
-                plain(rd, ty, i.span)?;
-                out.push(r);
-            }
-            Ok((Rich::List(out), RichTy::Value))
-        }
+        V::List(items) => list(cx, rd, items),
         _ => Err(rd.unsupported_val_as(v, RICH).into()),
     }
 }
