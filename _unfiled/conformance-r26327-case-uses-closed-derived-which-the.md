@@ -2,7 +2,8 @@
 id = "01M9WTA5RK5PME77SGDB89DA68"
 title = "conformance: R26327 case uses closed(derived), which the grammar accepts"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
