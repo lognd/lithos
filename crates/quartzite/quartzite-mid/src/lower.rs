@@ -22,7 +22,7 @@ use crate::rt::{
     self, BudgetIn, ClockIn, IdentityIn, Ratio, RevisionIn, RootIn, RtFacts, RtInput, RtSeq,
     RtStep, RunIn, StrapIn, TickIn,
 };
-use crate::sensors::sensor_binds;
+use crate::sensors::{count_binds, sensor_binds};
 use crate::types::{ContextKind, Lowered, MidDefect, MidFailure};
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
@@ -525,7 +525,11 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .find(|t| t.name == run.task)
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
         let sensors = sensor_binds(&c.items, task, run, board, facts)?;
-        let bound = |i: usize| sensors.iter().any(|s| usize::try_from(s.param) == Ok(i));
+        let counts = count_binds(&c.items, task, run, facts)?;
+        let bound = |i: usize| {
+            sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
+                || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
+        };
         if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
             !(matches!(
                 p.ty,
@@ -536,12 +540,22 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 .body
                 .iter()
                 .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
-            let why = if typed {
-                "its readings and calls are typed, but a reading carries the scale and error \
-                 bound of its sense chain (open hole H4), so no body is lowered"
-            } else {
-                "the graph and the periods read it, but the sensor and shared-object bodies of \
-                 12.1 and 12.5 are not lowered"
+            let why = match (&p.ty, typed) {
+                (ParamTy::Latest(_), _) => {
+                    "a `Latest` view reads a shared object under the lock or ceiling of 21.1, which \
+                     no body lowering holds yet"
+                }
+                (ParamTy::ResetCause, _) => {
+                    "the cause the startup consumed (16.2) is not held for a body yet"
+                }
+                (_, true) => {
+                    "its readings and calls are typed, but a reading carries the scale and error \
+                     bound of its sense chain (open hole H4), so no body is lowered"
+                }
+                (_, false) => {
+                    "the graph and the periods read it, but the sensor and shared-object bodies of \
+                     12.1 and 12.5 are not lowered"
+                }
             };
             return Err(unsupported(format!(
                 "the body of task `{}`, whose parameter `{}` is a handle (`{}`): {why}",
@@ -565,6 +579,8 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             pwms: &pwms,
             sensors: &sensors,
             fns: &fn_binds,
+            counts: &counts,
+            consts: &c.items.consts,
             space: (&frames.space, frames.space_bits),
         })?);
     }

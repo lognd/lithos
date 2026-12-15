@@ -149,6 +149,8 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         pwms: &[],
         sensors: &[],
         fns: &[],
+        counts: &[],
+        consts: &[],
         space: (&space, 32),
     })
 }
@@ -355,6 +357,8 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             pwms: std::slice::from_ref(&bind),
             sensors: &[],
             fns: &[],
+            counts: &[],
+            consts: &[],
             space: (&space, 32),
         })
         .expect("a literal duty lowers");
@@ -514,6 +518,8 @@ mod sensor {
             pwms: &[pwm()],
             sensors,
             fns: &[],
+            counts: &[],
+            consts: &[],
             space: (&space, 32),
         })?;
         let units = [u];
@@ -647,4 +653,105 @@ fn a_comparison_in_another_unit_is_refused_by_name() {
         panic!("a unit mismatch must be refused");
     };
     assert!(what.contains('A') && what.contains('V'), "{what}");
+}
+
+/// `let theta = enc.read().wind(pole_pairs);` of the ESC `current`: the encoder count of a 16-bit
+/// timer of 4096 counts per revolution, wound 7 times, is `(cnt * 16 * 7) mod 2^16`: one load of
+/// `CNT`, one multiply by 112 and one mask to 16 bits (B14.4, 12.1).
+mod count {
+    use super::*;
+    use quartzite_front::{ConstItem, ConstVal, Rich, RichTy};
+    use quartzite_mid::body::CountBind;
+
+    fn task(by: &str) -> Task {
+        Task {
+            name: sym("current"),
+            params: vec![Param {
+                name: sym("enc"),
+                ty: ParamTy::Sensor(sym("auto")),
+                span: span(12, 30),
+            }],
+            aggregates: Vec::new(),
+            states: Vec::new(),
+            locals: Vec::new(),
+            body: vec![Stmt::Bind {
+                name: sym("theta"),
+                ty: RichTy::Value,
+                value: Rich::Wind {
+                    of: Box::new(Rich::Read { param: 0 }),
+                    by: sym(by),
+                },
+                span: span(40, 60),
+            }],
+            span: span(1, 78),
+        }
+    }
+
+    fn consts(k: i64) -> Vec<ConstItem> {
+        vec![ConstItem {
+            name: sym("pole_pairs"),
+            ty: None,
+            value: Some(ConstVal::Int(k)),
+            span: span(1, 20),
+        }]
+    }
+
+    fn bind(per_rev: u32, width: u8) -> CountBind {
+        CountBind {
+            param: 0,
+            timer: sym("tim3"),
+            space: sym("data"),
+            addr: 0x4000_0424,
+            reg_bits: 32,
+            width,
+            per_rev,
+        }
+    }
+
+    fn lower(by: &str, k: i64, c: &CountBind) -> Result<LirUnit, MidFailure> {
+        let unit = sym("ctx.current");
+        let space = sym("data");
+        let t = task(by);
+        task_unit(&BodyInput {
+            unit: &unit,
+            task: &t,
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: std::slice::from_ref(c),
+            consts: &consts(k),
+            space: (&space, 32),
+        })
+    }
+
+    #[test]
+    fn a_wound_encoder_angle_is_one_load_one_exact_multiply_and_a_mask() {
+        let u = lower("pole_pairs", 7, &bind(4096, 16)).expect("an exact angle lowers");
+        if let Err(r) = verify_all(std::slice::from_ref(&u), &[]) {
+            panic!("refused: {r:?}");
+        }
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        for want in ["iconst 112", "iconst 65535", "iconst 1073742884"] {
+            assert!(text.contains(want), "{want}: {text}");
+        }
+    }
+
+    #[test]
+    fn an_angle_that_is_not_exact_or_a_cover_too_large_is_refused_by_name() {
+        for (per_rev, k, words) in [(1000, 7, "do not divide 2^16"), (2, 7, "above 2^15")] {
+            let Err(MidFailure::Defect(MidDefect::Unsupported(w))) =
+                lower("pole_pairs", k, &bind(per_rev, 16))
+            else {
+                panic!("{per_rev} counts must be refused");
+            };
+            assert!(w.contains("`theta`") && w.contains(words), "{w}");
+        }
+        let Err(MidFailure::Defect(MidDefect::Unsupported(w))) =
+            lower("missing", 7, &bind(4096, 16))
+        else {
+            panic!("an unknown const must be refused");
+        };
+        assert!(w.contains("`missing`"), "{w}");
+    }
 }

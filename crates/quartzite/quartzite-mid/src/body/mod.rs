@@ -20,8 +20,8 @@
 //! the task item (LV7); the entry's lines carry `generated(entry)`.
 
 use quartzite_front::{
-    Access, BinOp, CmpOp, DivMode, Expr, FactDb, Kernel, Num, PeripheralFact, PinFact, RangeMode,
-    RegisterFact, Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
+    Access, BinOp, CmpOp, ConstItem, DivMode, Expr, FactDb, Kernel, Num, PeripheralFact, PinFact,
+    RangeMode, RegisterFact, Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
 };
 use quartzite_lir::{
     ArithOp, Block, DataKind, DivOp, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace,
@@ -34,11 +34,13 @@ use regolith_diag::Span;
 use crate::types::{MidDefect, MidFailure};
 
 mod call;
+mod count;
 mod fnlower;
 pub mod model;
 mod sense;
 
 pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
+pub use count::CountBind;
 pub use fnlower::{FnInput, fn_unit};
 
 pub use sense::{Affine, SensorBind};
@@ -102,6 +104,10 @@ pub struct BodyInput<'a> {
     pub sensors: &'a [SensorBind],
     /// The built program `fn`s a body may call (IC-QZ bump N14-L452).
     pub fns: &'a [FnBind],
+    /// The `Sensor<..>` parameters bound to an encoder count (IC-QZ bump N14-L453).
+    pub counts: &'a [CountBind],
+    /// The `const` items, for a `.wind(<const>)` (IC-QZ bump N14-L453).
+    pub consts: &'a [ConstItem],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
 }
@@ -311,6 +317,8 @@ struct Env<'a> {
     pwms: &'a [PwmBind],
     sensors: &'a [SensorBind],
     fns: &'a [FnBind],
+    counts: &'a [CountBind],
+    consts: &'a [ConstItem],
     unit: &'a Symbol,
     /// For each parameter, its index among the `Output` parameters.
     out_ix: Vec<Option<usize>>,
@@ -328,6 +336,8 @@ struct FnBuilder<'a> {
     /// The readings bound by `let <name> = <sensor>.read() ..`: the name, the index in `Env::sensors`
     /// and the counts.
     reads: Vec<(Symbol, usize, Value)>,
+    /// The wound angles bound by `let <name> = <count>.read().wind(<k>)`: the name and the `u16`.
+    angles: Vec<(Symbol, Value)>,
     /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
     blocks_data: Vec<LirData>,
     next: u32,
@@ -1042,6 +1052,9 @@ impl FnBuilder<'_> {
         if let Rich::Call { callee, args } = read {
             return self.call(callee, args, env, task.name.as_str(), at);
         }
+        if matches!(read, Rich::Wind { .. }) {
+            return self.wound_angle(name, read, env, task.name.as_str(), at);
+        }
         let Rich::Read { param } = read else {
             return Err(unsupported(format!(
                 "task `{}`: the value `{name}` of a shared object or a call is not lowered",
@@ -1200,6 +1213,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         pwms,
         sensors,
         fns,
+        counts,
+        consts,
         space: (space, space_bits),
     } = *input;
     let out_ix = output_index(task);
@@ -1265,6 +1280,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         pwms,
         sensors,
         fns,
+        counts,
+        consts,
         unit,
         out_ix,
     };
@@ -1275,6 +1292,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         cur: 0,
         locals: vec![None; task.locals.len()],
         reads: Vec::new(),
+        angles: Vec::new(),
         blocks_data: Vec::new(),
         next: 0,
     };

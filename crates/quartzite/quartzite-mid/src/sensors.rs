@@ -9,7 +9,7 @@ use quartzite_lir::Symbol;
 use regolith_num::Exact;
 
 use crate::adc::{result_place, takes};
-use crate::body::{Affine, SensorBind};
+use crate::body::{Affine, CountBind, SensorBind};
 use crate::rt::{internal, unsupported};
 use crate::types::MidFailure;
 
@@ -92,6 +92,63 @@ pub(crate) fn sensor_binds(
             continue;
         };
         out.push(one(items, (i, &p.name), sense, run, board, facts)?);
+    }
+    Ok(out)
+}
+
+/// One [`CountBind`] per `Sensor<..>` parameter of `task` that reads an encoder count, in
+/// parameter order: the timer's `CNT` register, whose field must start at bit 0.
+///
+/// # Errors
+/// `MidDefect::Unsupported` naming the fact the facts lack (no `CNT` register, a field not at bit 0).
+pub(crate) fn count_binds(
+    items: &Items,
+    task: &Task,
+    run: &Run,
+    facts: &FactDb,
+) -> Result<Vec<CountBind>, MidFailure> {
+    let mut out = Vec::new();
+    for (i, (p, a)) in task.params.iter().zip(&run.args).enumerate() {
+        let (ParamTy::Sensor(_), RunArg::Handle(h)) = (&p.ty, a) else {
+            continue;
+        };
+        let Some(take) = items.lets.iter().find_map(|l| match &l.value {
+            LetValue::Count(c) if l.name == *h => Some(c),
+            _ => None,
+        }) else {
+            continue;
+        };
+        let per = facts
+            .peripheral(&take.timer)
+            .ok_or_else(|| internal(format!("no peripheral `{}`", take.timer)))?;
+        let cnt = Symbol::new("CNT");
+        let r = facts.register(&per.block, &cnt).ok_or_else(|| {
+            unsupported(format!(
+                "the facts of `{}` state no `CNT` register, which the encoder count of `{}` reads",
+                per.block, take.timer
+            ))
+        })?;
+        let (shift, width) = counts_in(r, Some(&cnt)).ok_or_else(|| {
+            unsupported(format!(
+                "the `CNT` register of `{}` has no `CNT` field",
+                per.block
+            ))
+        })?;
+        if shift != 0 {
+            return Err(unsupported(format!(
+                "the `CNT` field of `{}` starts at bit {shift}, not 0",
+                per.block
+            )));
+        }
+        out.push(CountBind {
+            param: u32::try_from(i).map_err(|_| internal("a parameter index above u32"))?,
+            timer: take.timer.clone(),
+            space: per.space.clone(),
+            addr: per.base + r.offset,
+            reg_bits: r.bits,
+            width,
+            per_rev: take.per_rev,
+        });
     }
     Ok(out)
 }

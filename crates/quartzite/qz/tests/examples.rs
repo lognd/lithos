@@ -161,8 +161,8 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let built = String::from_utf8_lossy(&built);
     assert_eq!(built_code, Some(3), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
-    // `qz build` stops at the first task body: `current` takes a `Sensor<auto>` handle whose reading
-    // scale (hole H4) is not built. The typed fns are built (N14-L452) and are no longer carried.
+    // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
+    // `enc` is bound (N14-L453); `current` still takes a `Latest<DqRef>` view of a shared object.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -172,7 +172,10 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         "{all}"
     );
     assert!(built.contains("the body of task `current`"), "{built}");
-    assert!(built.contains("`enc` is a handle"), "{built}");
+    assert!(
+        built.contains("`r` is a handle (`Latest<DqRef>`)"),
+        "{built}"
+    );
     assert!(!built.contains("`shared` is not built"), "{built}");
     // The front reads both files and every task body of the program, the `.hi` and `.lo` comparisons
     // of `regen` (~QNF1KGZ), the `adc1.eos -> run` line, and the claim items. The mid builds the
