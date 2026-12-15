@@ -525,3 +525,19 @@ fn a_strap_boot_mode_names_a_strap_net() {
         );
     }
 }
+
+#[test]
+fn a_bus_expands_to_one_net_per_proto_signal() {
+    let src = include_str!(
+        "../../../../conformance/cuprite/C53113_bus_role_unpaired/accept/src/board.cup"
+    );
+    let head = "use lib.fx.fx_i2c_ctl;\nuse lib.fx.fx_i2c_tgt;\n";
+    let v = values(&print(
+        &compile(&format!("{head}{src}")).expect("compiles").carry,
+    ));
+    assert_eq!(
+        field(&v, &["nets"]),
+        "{ i2c_main.scl: { members: [{ pin: m.scl }, { pin: s.scl }], type: open_drain }, \
+         i2c_main.sda: { members: [{ pin: m.sda }, { pin: s.sda }], type: open_drain } }"
+    );
+}
