@@ -2,12 +2,13 @@
 id = "01M9VY57PDRC51V7K1F05R5CA8"
 title = "Lint debt: same-shape declaration clones and test-only quartzite to cuprite edges"
 type = "chore"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T04:07:50Z"
-updated = "2026-12-15T04:07:50Z"
+updated = "2026-12-15T04:21:25Z"
 labels = ["debt"]
 scope = ["crates/**"]
 +++

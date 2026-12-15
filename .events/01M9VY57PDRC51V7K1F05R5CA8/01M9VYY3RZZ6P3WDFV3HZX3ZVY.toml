@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "baseline not used: land ignores a table adopted on a ticket branch"
+at = "2026-12-15T04:21:25Z"
+actor = "logandapp"
+rev = 1
