@@ -36,12 +36,14 @@ use crate::types::{MidDefect, MidFailure};
 mod call;
 mod count;
 mod fnlower;
+mod latest;
 pub mod model;
 mod sense;
 
 pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
 pub use count::CountBind;
 pub use fnlower::{FnInput, fn_unit};
+pub use latest::LatestBind;
 
 pub use sense::{Affine, SensorBind};
 use sense::{Counts, face_cmp, threshold};
@@ -106,6 +108,8 @@ pub struct BodyInput<'a> {
     pub fns: &'a [FnBind],
     /// The `Sensor<..>` parameters bound to an encoder count (IC-QZ bump N14-L453).
     pub counts: &'a [CountBind],
+    /// The `Latest<..>` parameters bound to a `shared` object (IC-QZ bump N14-L454).
+    pub latests: &'a [LatestBind],
     /// The `const` items, for a `.wind(<const>)` (IC-QZ bump N14-L453).
     pub consts: &'a [ConstItem],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
@@ -318,6 +322,7 @@ struct Env<'a> {
     sensors: &'a [SensorBind],
     fns: &'a [FnBind],
     counts: &'a [CountBind],
+    latests: &'a [LatestBind],
     consts: &'a [ConstItem],
     unit: &'a Symbol,
     /// For each parameter, its index among the `Output` parameters.
@@ -338,6 +343,8 @@ struct FnBuilder<'a> {
     reads: Vec<(Symbol, usize, Value)>,
     /// The wound angles bound by `let <name> = <count>.read().wind(<k>)`: the name and the `u16`.
     angles: Vec<(Symbol, Value)>,
+    /// The values of `let <name> = <latest>.get() ..`.
+    latest: Vec<(Symbol, Value)>,
     /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
     blocks_data: Vec<LirData>,
     next: u32,
@@ -370,6 +377,7 @@ impl<'a> FnBuilder<'a> {
             locals: vec![None; locals],
             reads: Vec::new(),
             angles: Vec::new(),
+            latest: Vec::new(),
             blocks_data: Vec::new(),
             next: 0,
         }
@@ -1069,6 +1077,9 @@ impl FnBuilder<'_> {
         if let Rich::Call { callee, args } = read {
             return self.call(callee, args, env, task.name.as_str(), at);
         }
+        if matches!(read, Rich::Get { .. }) {
+            return self.latest_get(name, read, env, task.name.as_str(), at);
+        }
         if matches!(read, Rich::Wind { .. }) {
             return self.wound_angle(name, read, env, task.name.as_str(), at);
         }
@@ -1300,6 +1311,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         sensors: input.sensors,
         fns: input.fns,
         counts: input.counts,
+        latests: input.latests,
         consts: input.consts,
         unit,
         out_ix,

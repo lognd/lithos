@@ -519,8 +519,12 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
         let sensors = sensor_binds(&c.items, task, run, board, facts)?;
         let counts = count_binds(&c.items, task, run, facts)?;
+        let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
+            .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
+        let latests = crate::shared::latest_binds(&c.items, &objects, task, run)?;
         let bound = |i: usize| {
             sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
+                || latests.iter().any(|s| usize::try_from(s.param) == Ok(i))
                 || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
         };
         if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
@@ -535,8 +539,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
             let why = match (&p.ty, typed) {
                 (ParamTy::Latest(_), _) => {
-                    "a `Latest` view reads a shared object under the lock or ceiling of 21.1, which \
-                     no body lowering holds yet"
+                    "it is bound to no `shared` object, so its `get` has nothing to read (12.5)"
                 }
                 (ParamTy::ResetCause, _) => {
                     "the cause the startup consumed (16.2) is not held for a body yet"
@@ -573,6 +576,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             sensors: &sensors,
             fns: &fn_binds,
             counts: &counts,
+            latests: &latests,
             consts: &c.items.consts,
             space: (&frames.space, frames.space_bits),
         })?);

@@ -150,6 +150,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         sensors: &[],
         fns: &[],
         counts: &[],
+        latests: &[],
         consts: &[],
         space: (&space, 32),
     })
@@ -358,6 +359,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             sensors: &[],
             fns: &[],
             counts: &[],
+            latests: &[],
             consts: &[],
             space: (&space, 32),
         })
@@ -519,6 +521,7 @@ mod sensor {
             sensors,
             fns: &[],
             counts: &[],
+            latests: &[],
             consts: &[],
             space: (&space, 32),
         })?;
@@ -720,6 +723,7 @@ mod count {
             sensors: &[],
             fns: &[],
             counts: std::slice::from_ref(c),
+            latests: &[],
             consts: &consts(k),
             space: (&space, 32),
         })
@@ -753,5 +757,83 @@ mod count {
             panic!("an unknown const must be refused");
         };
         assert!(w.contains("`missing`"), "{w}");
+    }
+}
+
+/// `let rf = r.get() orelse return;` of the ESC `current`: a `Latest<DqRef>` view of a 4-byte
+/// `shared` object is one address of `@rt.shared.refs` and one volatile-class load of it, with
+/// no lock and no masked region (21.1, N14-L454).
+mod latest {
+    use super::*;
+    use quartzite_front::{Rich, RichTy};
+    use quartzite_mid::body::LatestBind;
+
+    fn task(param: u32) -> Task {
+        Task {
+            name: sym("current"),
+            params: vec![Param {
+                name: sym("r"),
+                ty: ParamTy::Latest(sym("DqRef")),
+                span: span(12, 30),
+            }],
+            aggregates: Vec::new(),
+            states: Vec::new(),
+            locals: Vec::new(),
+            body: vec![Stmt::Bind {
+                name: sym("rf"),
+                ty: RichTy::Value,
+                value: Rich::OrReturn(Box::new(Rich::Get { param })),
+                span: span(40, 60),
+            }],
+            span: span(1, 78),
+        }
+    }
+
+    fn bind(bytes: u64) -> LatestBind {
+        LatestBind {
+            param: 0,
+            object: sym("refs"),
+            sym: sym("@rt.shared.refs"),
+            bytes,
+        }
+    }
+
+    fn lower(param: u32, b: &[LatestBind]) -> Result<LirUnit, MidFailure> {
+        let unit = sym("ctx.current");
+        let space = sym("data");
+        task_unit(&BodyInput {
+            unit: &unit,
+            task: &task(param),
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: &[],
+            latests: b,
+            consts: &[],
+            space: (&space, 32),
+        })
+    }
+
+    #[test]
+    fn a_latest_get_is_one_address_and_one_volatile_load_of_the_shared_object() {
+        let u = lower(0, &[bind(4)]).expect("a bound view lowers");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert!(text.contains("@rt.shared.refs"), "{text}");
+        assert_eq!(text.matches("load").count(), 1, "{text}");
+        assert!(text.contains("volatile"), "{text}");
+    }
+
+    #[test]
+    fn a_view_bound_to_no_object_or_an_odd_width_is_refused_by_name() {
+        for (b, words) in [
+            (vec![], "bound to no `shared` object"),
+            (vec![bind(3)], "not 1, 2 or 4"),
+        ] {
+            let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower(0, &b) else {
+                panic!("{words} must be refused");
+            };
+            assert!(w.contains("`rf`") && w.contains(words), "{w}");
+        }
     }
 }

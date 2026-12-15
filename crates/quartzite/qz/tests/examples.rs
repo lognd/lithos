@@ -162,7 +162,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert_eq!(built_code, Some(3), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
-    // `enc` is bound (N14-L453); `current` still takes a `Latest<DqRef>` view of a shared object.
+    // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); `current` still takes `&ResetCause`.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -173,7 +173,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     );
     assert!(built.contains("the body of task `current`"), "{built}");
     assert!(
-        built.contains("`r` is a handle (`Latest<DqRef>`)"),
+        built.contains("`cause` is a handle (`&ResetCause`)"),
         "{built}"
     );
     assert!(!built.contains("`shared` is not built"), "{built}");

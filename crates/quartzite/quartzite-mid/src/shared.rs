@@ -244,3 +244,32 @@ fn mantissa(n: &Num, v: &ConstVal) -> Result<i128, String> {
         )
     })
 }
+
+/// One [`LatestBind`] per `Latest<..>` parameter of `task` whose `run` argument names a `shared`
+/// object, in parameter order (decision N14-L454). A parameter bound to anything else is left
+/// out, and the lowering refuses its body by name.
+pub(crate) fn latest_binds(
+    items: &Items,
+    objects: &[Object],
+    task: &quartzite_front::Task,
+    run: &quartzite_front::Run,
+) -> Result<Vec<crate::body::LatestBind>, crate::types::MidFailure> {
+    let mut out = Vec::new();
+    for (i, _, h) in crate::sensors::handle_params(task, run, |t| {
+        matches!(t, quartzite_front::ParamTy::Latest(_))
+    })? {
+        let Some(o) = objects.iter().find(|o| &o.name == h) else {
+            continue;
+        };
+        if !items.shared.iter().any(|s| &s.name == h) {
+            continue;
+        }
+        out.push(crate::body::LatestBind {
+            param: u32::try_from(i).unwrap_or(u32::MAX),
+            object: o.name.clone(),
+            sym: Symbol::new(format!("@rt.shared.{}", o.name)),
+            bytes: u64::try_from(o.bytes.len()).unwrap_or(u64::MAX),
+        });
+    }
+    Ok(out)
+}

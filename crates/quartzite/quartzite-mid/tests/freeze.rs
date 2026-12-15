@@ -31,6 +31,8 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _: fn(&quartzite_lir::Symbol) -> quartzite_lir::Symbol = quartzite_mid::body::fn_symbol;
     // IC-QZ bump ~9JHY6EC (N14-L453): `BodyInput.counts` and `.consts`; additive.
     let _: Option<quartzite_mid::body::CountBind> = None;
+    // IC-QZ bump ~SRF239D (N14-L454): `BodyInput.latests`; additive.
+    let _: Option<quartzite_mid::body::LatestBind> = None;
 }
 
 #[test]
