@@ -278,9 +278,16 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(
             // 16.2: no body form reads the cause, so the runtime latches nothing for it.
             items
-                .lets
+                .runs
                 .iter()
-                .any(|l| l.value == LetValue::ResetCause)
+                .flat_map(|r| r.args.iter())
+                .any(|a| match a {
+                    quartzite_front::RunArg::Handle(h) => items
+                        .lets
+                        .iter()
+                        .any(|l| &l.name == h && l.value == LetValue::ResetCause),
+                    quartzite_front::RunArg::Net(_) => false,
+                })
                 .then(|| "reset cause: not latched (bound, never read)".to_owned()),
         )
         .collect::<Vec<_>>()
