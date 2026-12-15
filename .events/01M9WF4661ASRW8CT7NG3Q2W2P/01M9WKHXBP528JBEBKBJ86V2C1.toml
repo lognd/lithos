@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the esc W6 numerics (handle values, division, sqrt/sin/cos, pid and the FOC helpers in task bodies) landed on the stack, when the whole workspace test suite runs, then every test passes"]
+moved = []
+at = "2026-12-15T10:21:45Z"
+actor = "logandapp"
+rev = 1
