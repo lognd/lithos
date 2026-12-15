@@ -2,12 +2,12 @@
 id = "01M9XVY6YYXR7TYQ27W9JHY6EC"
 title = "quartzite: resolve encoder Sensor<auto> handles and lower a wound angle read (ESC-4b)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T22:07:31Z"
-updated = "2026-12-15T22:07:31Z"
+updated = "2026-12-15T22:07:37Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
