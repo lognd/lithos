@@ -1,0 +1,11 @@
+kind = "create"
+title = "galena: conformance cases (qualified causes, G90103/G30111 completion), audit decision rows, design model"
+type = "docs"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["conformance/galena/**", "docs/spec_review/**", "design/usecases/galena.grmb", "design/galena_requirements.grmb", "changelog.d/**"]
+acceptance = ["conformance_lint, check_grammar, gates.py pass for the galena tree", "docs/spec_review/galena_audit_2026-12-15.md holds findings and proposed decision rows"]
+at = "2026-12-15T15:45:30Z"
+actor = "logandapp"
+rev = 1
