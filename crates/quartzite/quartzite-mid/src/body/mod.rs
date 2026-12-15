@@ -33,8 +33,11 @@ use regolith_diag::Span;
 
 use crate::types::{MidDefect, MidFailure};
 
+mod fnlower;
 pub mod model;
 mod sense;
+
+pub use fnlower::{FnInput, fn_unit};
 
 pub use sense::{Affine, SensorBind};
 use sense::{Counts, face_cmp, threshold};

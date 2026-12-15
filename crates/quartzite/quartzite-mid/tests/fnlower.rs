@@ -1,0 +1,147 @@
+//! A typed `fn` body lowered to `LIR@1` (N14-Q297, N14-L450): the interpreter returns the hand
+//! vectors of the D16 review (`clarke_park`, `inv_park`, `svm` of `examples/bldc_esc`), computed
+//! independently of this code in exact rational arithmetic (see the test names for the inputs).
+
+use std::collections::BTreeMap;
+
+use quartzite_front::items::fnbody::{Opts, analyze};
+use quartzite_lir::{
+    AccessClass, AddressMap, Extent, InterpRun, LirMemory, RamMode, ScriptWorld, SpanPos,
+    Symbol, TraceEnd, TraceEvent, interpret_in, parse_unit, verify_all,
+};
+use quartzite_mid::MidFailure;
+use quartzite_mid::body::{FnInput, fn_unit};
+
+const PRELUDE: &str = include_str!("../../../../examples/bldc_esc/firmware/prelude.qz");
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn lower_fn(name: &str) -> Result<(quartzite_lir::LirUnit, usize, usize), MidFailure> {
+    let opts = Opts {
+        inputs: None,
+        kernel: None,
+    };
+    let run = analyze(PRELUDE, &opts)
+        .into_iter()
+        .find(|r| r.name == name)
+        .unwrap_or_else(|| panic!("no fn {name}"));
+    let s = run.summary.unwrap_or_else(|| panic!("{name}: not built"));
+    let (unit, f, space) = (sym(&format!("fn.{name}")), sym(&format!("fn.{name}.run")), sym("mem"));
+    let u = fn_unit(&FnInput {
+        unit: &unit,
+        sym: &f,
+        ir: &s.ir,
+        space: (&space, 32),
+        at: SpanPos::Generated(sym("fn")),
+    })?;
+    Ok((u, s.ir.params.len(), s.ir.results.len()))
+}
+
+/// Run `@fn.<name>.run(args)` in the interpreter through a driver and return the results.
+fn call(name: &str, args: &[i64]) -> Vec<i32> {
+    let (u, np, nr) = lower_fn(name).unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    assert_eq!(np, args.len(), "{name}: parameter count");
+    let mut t = String::from("lir 1\nunit drv context main\nspace mem bits 32 stack\n");
+    t.push_str("fn @main() -> void {\n");
+    t.push_str(&format!("slot s0 {} align 4\n", 4 * nr));
+    t.push_str("b0():\n");
+    let mut n = 0;
+    let mut v = || {
+        n += 1;
+        format!("v{}", n - 1)
+    };
+    let sink = v();
+    t.push_str(&format!("    {sink}: i32 = iconst 1207960596\n"));
+    let base = v();
+    t.push_str(&format!("    {base}: i32 = slot_addr s0\n"));
+    let mut names = Vec::new();
+    for a in args {
+        let x = v();
+        t.push_str(&format!("    {x}: i32 = iconst {a}\n"));
+        names.push(x);
+    }
+    let mut ptrs = Vec::new();
+    for k in 0..nr {
+        let (c, p) = (v(), v());
+        t.push_str(&format!("    {c}: i32 = iconst {}\n", 4 * k));
+        t.push_str(&format!("    {p}: i32 = add.wrap {base}, {c}\n"));
+        ptrs.push(p);
+    }
+    let all: Vec<_> = names.iter().chain(&ptrs).cloned().collect();
+    t.push_str(&format!("    call @fn.{name}.run({})\n", all.join(", ")));
+    for p in &ptrs {
+        let l = v();
+        t.push_str(&format!("    {l}: i32 = load mem plain {p}\n"));
+        t.push_str(&format!("    store mem mmio1 {sink}, {l}\n"));
+    }
+    t.push_str("    ret\n}\n");
+    let lines = t.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..lines {
+        t.push_str(&format!("span @main b0.{i} generated(drv)\n"));
+    }
+    let d = parse_unit(t.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{t}"));
+    let units = [u, d];
+    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let mut symbols = BTreeMap::new();
+    symbols.insert(sym("main"), 0x0800_0101);
+    symbols.insert(sym(&format!("fn.{name}.run")), 0x0800_0201);
+    let map = AddressMap {
+        symbols,
+        stack: Extent {
+            lo: 0x2000_7000,
+            hi: 0x2000_8000,
+            load: None,
+        },
+        extents: BTreeMap::new(),
+    };
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let entry = sym("main");
+    let run = InterpRun {
+        build: &build,
+        entry: &entry,
+        args: &[],
+        map: &map,
+        ram: RamMode::Initialised,
+        step_limit: 100_000,
+    };
+    let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+    let tr = interpret_in(&run, &mut mem, &mut world).expect("runs");
+    assert!(matches!(tr.end, TraceEnd::Ret(None)), "{:?}", tr.end);
+    tr.events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                class: AccessClass::Mmio1,
+                store: true,
+                value,
+                ..
+            } => Some(*value as u32 as i32),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn clarke_park_returns_the_d16_vectors() {
+    assert_eq!(call("clarke_park", &[2048, -1024, 0]), [2048, 0]);
+    assert_eq!(call("clarke_park", &[2048, 2048, 0]), [2048, 3547]);
+    assert_eq!(call("clarke_park", &[1000, -500, 8192]), [707, -707]);
+    assert_eq!(call("clarke_park", &[32767, 32767, 10923]), [32767, -3]);
+}
+
+#[test]
+fn inv_park_returns_the_d16_vectors() {
+    assert_eq!(call("inv_park", &[2048, 0, 16384]), [0, 2048]);
+    assert_eq!(call("inv_park", &[-2048, 1024, 49152]), [1024, 2048]);
+    assert_eq!(call("inv_park", &[24576, 24576, 8192]), [0, 32767]);
+}
+
+#[test]
+fn svm_returns_the_d16_vectors() {
+    assert_eq!(call("svm", &[0, 0]), [4096, 4096, 4096]);
+    assert_eq!(call("svm", &[24576, 0]), [7168, 1024, 1024]);
+    assert_eq!(call("svm", &[2048, 2048]), [4500, 4283, 3692]);
+    assert_eq!(call("svm", &[-32768, 32767]), [-2365, 10557, 1098]);
+}
