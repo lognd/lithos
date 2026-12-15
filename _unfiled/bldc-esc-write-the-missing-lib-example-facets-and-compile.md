@@ -6,7 +6,7 @@ category = "in-progress"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-15T00:14:13Z"
-updated = "2026-12-15T00:17:08Z"
+updated = "2026-12-15T00:17:17Z"
 scope = [".gitignore", "conformance/cuprite/_fixtures/pkgs/lib.example/facets.cupp", "conformance/lithos/DEFECTS.md", "crates/cuprite/cup/tests/cli.rs", "examples/bldc_esc/README.md", "examples/bldc_esc/pkgs/lib.example/facets.cupp"]
 
 [[acceptance]]
