@@ -8,7 +8,7 @@ use regolith_syntax::Span;
 
 use super::body::ty_of_text;
 use super::{R, Rd, Tt, Unsup, V, Val, scale_of, unit_of, unsupported_at, word};
-use crate::types::{DeclTy, FnItem, FnParam, LayoutField, Ty};
+use crate::types::{DeclTy, FnItem, FnParam, LayoutField, LayoutItem, Ty};
 
 /// The std types and their arity (lithos 4.12, 14.5.4).
 const STD_TYPES: [(&str, usize); 6] = [
@@ -205,8 +205,38 @@ fn decimal(num: &str) -> Option<(i128, u32)> {
 /// the unit's kind, exact at the representation's scale and inside its interval, a number where a
 /// quantity is expected (`R25201`), an integer inside an `int<..>` range. Other values are not
 /// checked here.
-pub(super) fn check_value(rd: &mut Rd<'_>, ty: &DeclTy, v: &Val) -> R<()> {
+pub(super) fn check_value(rd: &mut Rd<'_>, ty: &DeclTy, v: &Val, layouts: &[LayoutItem]) -> R<()> {
     match (ty, &v.v) {
+        // `[a, b, ..]` of `[N]T`: each element against `T`
+        (DeclTy::Array { elem, .. }, V::List(items)) => items
+            .iter()
+            .try_for_each(|i| check_value(rd, elem, i, layouts)),
+        // `L(<field>: <value>, ..)` of a `layout L`: the fields are the layout's, each checked
+        (DeclTy::Named { name, args }, V::Call(callee, call_args))
+            if args.is_empty() && callee.len() == 1 && callee[0] == name.as_str() =>
+        {
+            let Some(l) = layouts.iter().find(|l| l.name == *name) else {
+                return Ok(()); // a std constructor
+            };
+            let mut stop = None;
+            for a in call_args {
+                let field = a
+                    .name
+                    .as_deref()
+                    .and_then(|n| l.fields.iter().find(|f| f.name.as_str() == n));
+                let r = match (field, &a.name_span) {
+                    (Some(f), _) => check_value(rd, &f.ty, &a.val, layouts),
+                    (None, at) => Err(rd.unresolved(
+                        a.name.as_deref().unwrap_or("field"),
+                        at.unwrap_or(a.val.span),
+                    )),
+                };
+                if let Err(e) = r {
+                    stop = Some(e);
+                }
+            }
+            stop.map_or(Ok(()), Err)
+        }
         (DeclTy::Quantity { unit, .. }, V::Int(_)) => Err(rd.user_note(
             "R25201",
             v.span,

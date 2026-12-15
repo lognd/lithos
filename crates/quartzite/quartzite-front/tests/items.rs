@@ -454,6 +454,17 @@ fn a_const_value_is_checked_against_its_quantity_or_range_type() {
     ] {
         assert_eq!(codes_of(blinky_with(&format!("{item}\n")), item), [code]);
     }
+    // a struct value is checked field by field against its layout
+    let layout = "layout DqRef { id: A<fixed<i16, 11>>, iq: A<fixed<i16, 11>> }\n";
+    for (item, code) in [
+        ("shared r: DqRef = DqRef(id: 0A, iq: 0V);", "R25301"),
+        ("shared r: DqRef = DqRef(id: 0A, iq: 100A);", "R25001"),
+        ("shared r: DqRef = DqRef(id: 0A, ix: 0A);", "R20201"),
+        ("shared r: [2]A<fixed<i16, 11>> = [0A, 1V];", "R25301"),
+    ] {
+        let src = format!("{layout}{item}\n");
+        assert_eq!(codes_of(blinky_with(&src), item), [code], "{item}");
+    }
     // a value that fits is read and deferred, not found
     for item in [
         "const v: V<fixed<i16, 10>> = 24V;",

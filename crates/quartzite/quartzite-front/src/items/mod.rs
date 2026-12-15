@@ -540,7 +540,7 @@ impl<'a> Reading<'a> {
         let name = ts.get(1).and_then(|t| word(t, rd.src)).map(Symbol::new);
         match head {
             "const" => {
-                let ty = read_binding(rd, ts, false)?;
+                let ty = read_binding(rd, ts, false, &self.layouts)?;
                 if let Some(name) = name {
                     self.consts.push(crate::types::ConstItem {
                         name,
@@ -550,7 +550,7 @@ impl<'a> Reading<'a> {
                 }
             }
             "shared" => {
-                let ty = read_binding(rd, ts, true)?;
+                let ty = read_binding(rd, ts, true, &self.layouts)?;
                 if let (Some(name), Some(ty)) = (name, ty) {
                     self.shared.push(crate::types::SharedItem {
                         name,
@@ -802,7 +802,12 @@ fn after_eq<'t, 'n>(ts: &'t [Tt<'n>], src: &str) -> Option<(usize, &'t [Tt<'n>])
 
 /// `const <name> [: <type>] = <value>;` and, `typed`, `shared <name>: <type> = <value>;`: the
 /// declared type, its value checked against it.
-fn read_binding(rd: &mut Rd<'_>, ts: &[Tt<'_>], typed: bool) -> R<Option<crate::types::DeclTy>> {
+fn read_binding(
+    rd: &mut Rd<'_>,
+    ts: &[Tt<'_>],
+    typed: bool,
+    layouts: &[crate::types::LayoutItem],
+) -> R<Option<crate::types::DeclTy>> {
     const SHAPE: &str = "`const <name>: <type> = <value>;` or `shared <name>: <type> = <value>;`";
     let named = ts.get(1).and_then(|t| word(t, rd.src)).is_some();
     let colon = ts.get(2).is_some_and(|t| is_punct(t, rd.src, ":"));
@@ -814,7 +819,7 @@ fn read_binding(rd: &mut Rd<'_>, ts: &[Tt<'_>], typed: bool) -> R<Option<crate::
                 return Ok(None);
             }
             let ty = decl::read_ty(rd, &ts[3..at])?;
-            decl::check_value(rd, &ty, &v)?;
+            decl::check_value(rd, &ty, &v, layouts)?;
             Ok(Some(ty))
         }
         _ => Err(unsupported_at(ts.get(1..).unwrap_or_default(), rd.src, SHAPE).into()),
