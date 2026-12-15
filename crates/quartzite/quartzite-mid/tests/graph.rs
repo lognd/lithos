@@ -664,12 +664,12 @@ fn a_plant_and_a_layout_are_carried_and_reported_not_lowered() {
     );
 }
 
-// ~step 2b (N14-L449): a `fn` the front typed is carried by the mid and reported as not lowered
-// (it puts no code in an image until a body calls it); a `fn` the front read and cannot build
+// ~step 2b (N14-L449), step 4a (N14-L452): a `fn` the front typed is built into the image as the
+// unit `fn.<name>` and the report names it (it is no longer carried, not lowered); a `fn` the front read and cannot build
 // (outside the numeric subset, or typed with a form the mid has no lowering for) is refused at its
 // own line with the front's words; the two `fixed<i32, 31>` constants are built.
 #[test]
-fn a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line() {
+fn a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line() {
     let base = String::from_utf8(read(BLINKY)).expect("UTF-8");
     let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }";
     let consts = "const inv_sqrt3: fixed<i32, 31> = (1 / sqrt(3)).to(fixed<i32, 31>, .round);";
@@ -679,9 +679,11 @@ fn a_typed_fn_is_carried_and_an_unbuilt_fn_is_refused_at_its_line() {
         .unwrap_or_else(|e| panic!("refused: {e:?}"));
     let line = g.ledger_line();
     assert!(
-        line.lines().any(|l| l == "carried, not lowered: fn"),
+        line.lines()
+            .any(|l| l == "fn twice: built as unit fn.twice, scalar parameters 1, results 1"),
         "{line}"
     );
+    assert!(!line.contains("carried, not lowered"), "{line}");
     assert!(!line.contains("const"), "{line}");
     for (item, words) in [
         (
@@ -836,4 +838,94 @@ fn a_nonzero_shared_object_is_a_data_item_of_its_mantissas_little_endian() {
 fn a_program_with_no_shared_object_has_no_rt_shared_unit() {
     let out = lowered_with("");
     assert!(out.units.iter().all(|u| u.name.as_str() != "rt.shared"));
+}
+
+const TWICE: &str = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }";
+
+/// Stages 0 to 6 over blinky whose task `blink` also runs `stmt` first, with `item` after it.
+fn lowered_calling(stmt: &str, item: &str) -> Result<quartzite_mid::Lowered, MidFailure> {
+    let src = blinky_with(
+        "state on: bool = false;",
+        &format!("state on: bool = false; {stmt}"),
+    );
+    let (checked, board, facts) = front(Some(&format!("{src}\n{item}\n")));
+    let checked = checked.expect("checks");
+    let g = context_graph(&checked, &board, &facts).unwrap_or_else(|e| panic!("refused: {e:?}"));
+    quartzite_mid::lower(&checked, &g, &board, &facts)
+}
+
+#[test]
+fn a_typed_fn_is_one_unit_of_the_image() {
+    use quartzite_lir::verify_all;
+    let out = lowered_with(TWICE);
+    let u = out
+        .units
+        .iter()
+        .find(|u| u.name.as_str() == "fn.twice")
+        .expect("the unit fn.twice");
+    assert_eq!(u.context.as_str(), "fn.twice");
+    let names: Vec<&str> = u.fns.iter().map(|f| f.sym.as_str()).collect();
+    assert_eq!(names, ["fn.twice.run"]);
+    if let Err(r) = verify_all(std::slice::from_ref(u), &[]) {
+        panic!("refused: {r:#?}");
+    }
+}
+
+#[test]
+fn a_body_call_of_a_built_fn_passes_the_scalars_and_one_result_block() {
+    use quartzite_lir::{DataKind, Init, print_unit, verify_all};
+    // 1.5 A is 3072 at 11 fraction bits
+    let out = lowered_calling("let r = twice(1.5A);", TWICE).unwrap_or_else(|e| panic!("{e:?}"));
+    let u = out
+        .units
+        .iter()
+        .find(|u| u.name.as_str() == "ctx.blink")
+        .expect("ctx.blink");
+    let block = u
+        .data
+        .iter()
+        .find(|d| d.sym.as_str() == "ctx.blink.call.0")
+        .unwrap_or_else(|| {
+            panic!(
+                "{:?}",
+                u.data.iter().map(|d| d.sym.as_str()).collect::<Vec<_>>()
+            )
+        });
+    assert_eq!((block.kind, block.align), (DataKind::Bss, 4));
+    assert_eq!(block.init, [Init::Zero(4)]);
+    let text = String::from_utf8(print_unit(u)).expect("text");
+    assert!(text.contains("iconst 3072"), "{text}");
+    assert!(text.contains("addr @ctx.blink.call.0"), "{text}");
+    assert!(text.contains("call @fn.twice.run("), "{text}");
+    let callee = out
+        .units
+        .iter()
+        .find(|u| u.name.as_str() == "fn.twice")
+        .expect("fn.twice");
+    if let Err(r) = verify_all(&[u.clone(), callee.clone()], &[]) {
+        panic!("refused: {r:#?}");
+    }
+}
+
+#[test]
+fn a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call() {
+    for (stmt, words) in [
+        ("let r = twice(1.0001A);", "would round it"),
+        ("let r = twice(2V);", "unit `V`"),
+        ("let r = twice(20A);", "outside"),
+        ("let r = twice(blink_arg);", "not a literal"),
+    ] {
+        let src = if stmt.contains("blink_arg") {
+            "let q = twice(1A); let r = twice(q);"
+        } else {
+            stmt
+        };
+        match lowered_calling(src, TWICE) {
+            Err(MidFailure::Defect(MidDefect::Unsupported(m))) => {
+                assert!(m.contains("the call of `twice`"), "{m}");
+                assert!(m.contains(words), "{m}");
+            }
+            other => panic!("{stmt}: not a refusal: {:?}", other.map(|o| o.units.len())),
+        }
+    }
 }

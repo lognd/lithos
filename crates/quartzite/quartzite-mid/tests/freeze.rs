@@ -24,6 +24,11 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     // IC-QZ bump ~7723AJF (D12, N14-Q290): the `Sensor<..>` binding of a task body, additive.
     let _: Option<quartzite_mid::body::SensorBind> = None;
     let _: Option<quartzite_mid::body::Affine> = None;
+    // IC-QZ bump ~QEHEVT6 (N14-L452): `BodyInput.fns`, the built fns a body may call; additive.
+    let _: Option<quartzite_mid::body::FnBind> = None;
+    let _: Option<quartzite_mid::body::ParamBind> = None;
+    let _: fn(&quartzite_lir::Symbol) -> quartzite_lir::Symbol = quartzite_mid::body::fn_unit_name;
+    let _: fn(&quartzite_lir::Symbol) -> quartzite_lir::Symbol = quartzite_mid::body::fn_symbol;
 }
 
 #[test]

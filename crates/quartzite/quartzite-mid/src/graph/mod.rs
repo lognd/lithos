@@ -281,9 +281,8 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     // Items the front read and carried unbuilt: a `plant` (a model reference) and a `layout` (a
     // type) put nothing in an image and are reported as carried; the rest (`const`, `shared`, `fn`,
     // a policy row) are what an image needs, so the first, in source order, is the refusal
-    // (~4JFPNC2). A `fn` the front typed (its body in the numeric subset, nothing the mid has no
-    // lowering for) is not among them: it puts no code in an image until a body calls it, so it is
-    // carried too, and a call is lowered or refused at the call (N14-L449).
+    // (~4JFPNC2). A `fn` the front typed (its body in the numeric subset) is not among them: it is
+    // one unit `fn.<name>` of the image (N14-L452) and the report names it.
     if let Some(r) = items
         .unbuilt
         .iter()
@@ -299,10 +298,21 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(objects.iter().map(crate::shared::Object::report))
         .collect::<Vec<_>>()
         .join("\n");
+    let ledger_line = std::iter::once(ledger_line)
+        .chain(items.fns.iter().filter_map(|f| {
+            f.typed.as_ref().map(|t| {
+                format!(
+                    "fn {}: built as unit fn.{}, scalar parameters {}, results {}",
+                    f.name,
+                    f.name,
+                    t.ir.params.len(),
+                    t.ir.results.len()
+                )
+            })
+        }))
+        .collect::<Vec<_>>()
+        .join("\n");
     let mut carried: Vec<&str> = items.unbuilt.iter().map(|r| r.form.as_str()).collect();
-    if items.fns.iter().any(|f| f.typed.is_some()) {
-        carried.push("fn");
-    }
     carried.sort_unstable();
     carried.dedup();
     let ledger_line = if carried.is_empty() {

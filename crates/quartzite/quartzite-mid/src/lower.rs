@@ -10,10 +10,13 @@ use quartzite_front::{
     Board, CacheFact, Checked, ClockPlan, FactDb, Identity, ParamTy, PeripheralFact, PolicyValue,
     RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
 };
-use quartzite_lir::{LirSpace, LirUnit, Symbol};
+use quartzite_lir::{LirSpace, LirUnit, SpanPos, Symbol};
 use regolith_diag::Diagnostic;
 
-use crate::body::{BodyInput, PinWrite, PwmBind, output_ops, task_unit};
+use crate::body::{
+    BodyInput, FnBind, FnInput, PinWrite, PwmBind, fn_symbol, fn_unit, fn_unit_name, output_ops,
+    task_unit,
+};
 use crate::graph::Graph;
 use crate::rt::{
     self, BudgetIn, ClockIn, IdentityIn, Ratio, RevisionIn, RootIn, RtFacts, RtInput, RtSeq,
@@ -448,6 +451,46 @@ fn shared_unit(c: &Checked, facts: &FactDb) -> Result<Option<LirUnit>, MidFailur
     }))
 }
 
+/// One unit `fn.<name>` per typed `fn` (N14-L450): the exact program of the body, lowered. The
+/// result block pointer is an address of the `frames:` space; a program with a typed `fn` and no
+/// `frames:` has no space to put a result in and is refused.
+fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
+    let typed: Vec<_> = c.items.fns.iter().filter(|f| f.typed.is_some()).collect();
+    if typed.is_empty() {
+        return Ok(Vec::new());
+    }
+    let frames = c
+        .items
+        .runtime
+        .as_ref()
+        .and_then(|r| r.frames.as_ref())
+        .ok_or_else(|| unsupported("a typed `fn` needs `runtime { frames: }` for its results"))?;
+    let frames = facts
+        .region(frames)
+        .ok_or_else(|| internal(format!("no region `{frames}`")))?;
+    typed
+        .into_iter()
+        .filter_map(|f| f.typed.as_ref().map(|t| (f, t)))
+        .map(|(f, t)| {
+            let (unit, sym) = (fn_unit_name(&f.name), fn_symbol(&f.name));
+            fn_unit(&FnInput {
+                unit: &unit,
+                context: &unit,
+                sym: &sym,
+                ir: &t.ir,
+                space: (&frames.space, frames.space_bits),
+                at: SpanPos::Generated(Symbol::new("fn")),
+            })
+            .map_err(|e| match e {
+                MidFailure::Defect(MidDefect::Unsupported(w)) => {
+                    unsupported(format!("`fn {}` is typed but not lowered: {w}", f.name))
+                }
+                other => other,
+            })
+        })
+        .collect()
+}
+
 /// Lower a checked program and its generated runtime to `LIR@1`.
 ///
 /// # Errors
@@ -461,6 +504,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
     let input = resolve(c, g, board, facts)?;
     let out = rt::generate(&input, &View(facts))?;
 
+    let fn_binds: Vec<FnBind> = c.items.fns.iter().filter_map(FnBind::of).collect();
     let mut ctx_units = Vec::new();
     let tasks = g.contexts().iter().filter(|x| x.kind == ContextKind::Task);
     for (ctx, run) in tasks.zip(&c.items.runs) {
@@ -521,6 +565,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             outputs: &outputs,
             pwms: &pwms,
             sensors: &sensors,
+            fns: &fn_binds,
             space: (&frames.space, frames.space_bits),
         })?);
     }
@@ -528,6 +573,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
     let shared = shared_unit(c, facts)?;
     let mut units = vec![out.boot];
     units.extend(shared);
+    units.extend(fn_units(c, facts)?);
     units.extend(out.levels);
     units.extend(ctx_units);
     units.push(out.panic);

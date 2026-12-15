@@ -148,6 +148,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         outputs,
         pwms: &[],
         sensors: &[],
+        fns: &[],
         space: (&space, 32),
     })
 }
@@ -353,6 +354,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             outputs: &[],
             pwms: std::slice::from_ref(&bind),
             sensors: &[],
+            fns: &[],
             space: (&space, 32),
         })
         .expect("a literal duty lowers");
@@ -511,6 +513,7 @@ mod sensor {
             outputs: &[],
             pwms: &[pwm()],
             sensors,
+            fns: &[],
             space: (&space, 32),
         })?;
         let units = [u];

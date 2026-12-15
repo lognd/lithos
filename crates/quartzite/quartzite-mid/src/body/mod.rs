@@ -33,10 +33,12 @@ use regolith_diag::Span;
 
 use crate::types::{MidDefect, MidFailure};
 
+mod call;
 mod fnlower;
 pub mod model;
 mod sense;
 
+pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
 pub use fnlower::{FnInput, fn_unit};
 
 pub use sense::{Affine, SensorBind};
@@ -98,6 +100,8 @@ pub struct BodyInput<'a> {
     pub pwms: &'a [PwmBind],
     /// The `Sensor<..>` parameters bound to a sense chain (IC-QZ bump ~7723AJF).
     pub sensors: &'a [SensorBind],
+    /// The built program `fn`s a body may call (IC-QZ bump N14-L452).
+    pub fns: &'a [FnBind],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
 }
@@ -306,6 +310,8 @@ struct Env<'a> {
     outputs: &'a [OutputOps],
     pwms: &'a [PwmBind],
     sensors: &'a [SensorBind],
+    fns: &'a [FnBind],
+    unit: &'a Symbol,
     /// For each parameter, its index among the `Output` parameters.
     out_ix: Vec<Option<usize>>,
 }
@@ -322,6 +328,8 @@ struct FnBuilder<'a> {
     /// The readings bound by `let <name> = <sensor>.read() ..`: the name, the index in `Env::sensors`
     /// and the counts.
     reads: Vec<(Symbol, usize, Value)>,
+    /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
+    blocks_data: Vec<LirData>,
     next: u32,
 }
 
@@ -1031,6 +1039,9 @@ impl FnBuilder<'_> {
             Rich::OrReturn(inner) => &**inner,
             other => other,
         };
+        if let Rich::Call { callee, args } = read {
+            return self.call(callee, args, env, task.name.as_str(), at);
+        }
         let Rich::Read { param } = read else {
             return Err(unsupported(format!(
                 "task `{}`: the value `{name}` of a shared object or a call is not lowered",
@@ -1188,6 +1199,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         outputs,
         pwms,
         sensors,
+        fns,
         space: (space, space_bits),
     } = *input;
     let out_ix = output_index(task);
@@ -1252,6 +1264,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         outputs,
         pwms,
         sensors,
+        fns,
+        unit,
         out_ix,
     };
     let mut b = FnBuilder {
@@ -1261,12 +1275,15 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         cur: 0,
         locals: vec![None; task.locals.len()],
         reads: Vec::new(),
+        blocks_data: Vec::new(),
         next: 0,
     };
     b.new_block();
     b.stmts(&task.body, &env, task)?;
     b.end(Terminator::Ret(None), &source(&task.span));
     let body_fn = void_fn(&body, b.blocks, &mut spans);
+    let mut data: Vec<LirData> = data;
+    data.extend(b.blocks_data);
 
     Ok(LirUnit {
         name: unit.clone(),
