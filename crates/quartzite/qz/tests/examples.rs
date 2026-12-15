@@ -152,14 +152,15 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert_eq!(out.status.code(), Some(3), "{all}");
     assert!(all.contains("not built"), "{all}");
     // The front reads both files, takes the timer, its channels, both converters, the three
-    // channel reads and the encoder count of tim3, and stops at the first task, whose parameters
-    // are not built (slice 3 wave W7 built the count).
-    let line = 1 + read("firmware/esc.qz")
+    // channel reads and the encoder count of tim3, reads the parameters of `current` (`Sensor<auto>`,
+    // `Latest<DqRef>`, `Saturating<Pwm3>`, `&ResetCause`), and stops at its first `state`, whose
+    // type `PidState<..>` is not built.
+    let line = 2 + read("firmware/esc.qz")
         .lines()
         .position(|l| l.starts_with("task current("))
         .expect("a task");
     assert!(all.contains(&format!("firmware/esc.qz:{line}:")), "{all}");
-    assert!(all.contains("a parameter `<name>: Output`"), "{all}");
+    assert!(all.contains("`PidState`"), "{all}");
 }
 
 /// What the `bldc_esc` README says: `qz check` reads the manifest and stops, exit 1, at the

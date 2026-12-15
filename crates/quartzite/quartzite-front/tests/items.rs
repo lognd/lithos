@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use quartzite_front::{
     Board, Expr, FactDb, File, FrontDefect, FrontFailure, IdleMode, Init, Items, LetValue, Panic,
-    ParamTy, PolicyValue, Stmt, Timing, Ty, bind_board, check_program, compile_facts,
+    ParamTy, PolicyValue, RunArg, Stmt, Timing, Ty, bind_board, check_program, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -241,8 +241,8 @@ fn blinky_reads_to_its_typed_items() {
     assert_eq!(t.name, sym("blink"));
     assert_eq!(t.params.len(), 1);
     assert_eq!(
-        (t.params[0].name.as_str(), t.params[0].ty),
-        ("led", ParamTy::Output)
+        (t.params[0].name.as_str(), &t.params[0].ty),
+        ("led", &ParamTy::Output)
     );
     assert_eq!(t.states.len(), 1);
     assert_eq!(
@@ -265,7 +265,7 @@ fn blinky_reads_to_its_typed_items() {
     assert_eq!(items.runs.len(), 1);
     let r = &items.runs[0];
     assert_eq!(r.task, sym("blink"));
-    assert_eq!(r.args, [sym("led")]);
+    assert_eq!(r.args, [RunArg::Net(sym("led"))]);
     assert_eq!(r.every_s, exact(1, 2));
     assert_eq!(r.deadline_s, exact(1, 2));
     assert_eq!(r.budget_s, exact(20, 1_000_000));
@@ -414,4 +414,13 @@ fn an_unconnected_mcu_pin_needs_the_unused_pin_policy() {
     run(&with("analog")).expect("analog is the reset mode");
     let r = refused(run(&with("pull_down")), "pull_down");
     assert_eq!(r.form, "pins.unused", "{r}");
+}
+
+#[test]
+fn a_generic_parameter_type_outside_the_forms_is_unsupported_naming_it() {
+    let r = refused(
+        blinky_with("task probe(s: Window<auto>) { }\n"),
+        "an unknown generic parameter type",
+    );
+    assert!(format!("{r:?}").contains("Window"), "{r:?}");
 }

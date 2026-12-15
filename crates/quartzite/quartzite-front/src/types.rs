@@ -878,10 +878,37 @@ pub struct Let {
 }
 
 /// A parameter type, slice subset.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParamTy {
     /// `Output`.
     Output,
+    /// `Sensor<Q>`: a linear sensor handle (12.1); the payload is `Q` as written, `auto` for the
+    /// inferred spelling (15.5).
+    Sensor(Symbol),
+    /// `Latest<T>`: the read-only view of a `shared` object of type `?T` (12.5); the payload is `T`.
+    Latest(Symbol),
+    /// `Saturating<P>`: the clamped port face of a `std.pwm3(..)` or a channel (5.1a); the payload
+    /// is `Pwm3` or `Pwm`.
+    Saturating(Symbol),
+    /// `Pwm`: a single PWM channel handle (5.1a).
+    Pwm,
+    /// `&ResetCause`: a reference to the cause the startup consumed (16.2).
+    ResetCause,
+}
+
+impl ParamTy {
+    /// The type as written in a task head.
+    #[must_use]
+    pub fn spelling(&self) -> String {
+        match self {
+            ParamTy::Output => "Output".to_owned(),
+            ParamTy::Sensor(q) => format!("Sensor<{q}>"),
+            ParamTy::Latest(t) => format!("Latest<{t}>"),
+            ParamTy::Saturating(p) => format!("Saturating<{p}>"),
+            ParamTy::Pwm => "Pwm".to_owned(),
+            ParamTy::ResetCause => "&ResetCause".to_owned(),
+        }
+    }
 }
 
 /// A task parameter.
@@ -1094,13 +1121,33 @@ pub struct Task {
     pub span: Span,
 }
 
+/// An argument of a `run` line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RunArg {
+    /// `board.<net>`: a board net, without the board alias.
+    Net(Symbol),
+    /// A top-level `let` by name (`ia`, or `&cause` for a reference), a handle taken at startup.
+    Handle(Symbol),
+}
+
+impl RunArg {
+    /// The net name, when the argument is a board net.
+    #[must_use]
+    pub fn net(&self) -> Option<&Symbol> {
+        match self {
+            RunArg::Net(n) => Some(n),
+            RunArg::Handle(_) => None,
+        }
+    }
+}
+
 /// `run <task>(<args>) every <d> [deadline <d>] budget <d>;`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
     /// The task.
     pub task: Symbol,
-    /// The arguments as net names, without the board alias.
-    pub args: Vec<Symbol>,
+    /// The arguments, in parameter order.
+    pub args: Vec<RunArg>,
     /// `every` in seconds.
     pub every_s: Exact,
     /// `deadline` in seconds: written, or the period under `task.deadline: period`.

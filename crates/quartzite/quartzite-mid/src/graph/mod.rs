@@ -11,7 +11,7 @@
 
 use quartzite_front::{
     AdcMode, Board, Checked, FactDb, FieldRef, Init, Items, LetValue, Panic, PolicyValue, Refusal,
-    Runtime, Stmt, TaskLevel,
+    RunArg, Runtime, Stmt, TaskLevel,
 };
 use regolith_diag::{Code, Diagnostic, FixIt, Span, Symbol};
 
@@ -302,7 +302,7 @@ fn one_owner(items: &Items, board: &Board) -> Result<(), MidFailure> {
     let mut taken: Vec<(&Symbol, String)> = Vec::new();
     let mut ds = Vec::new();
     for r in &items.runs {
-        for net in &r.args {
+        for net in r.args.iter().filter_map(RunArg::net) {
             let pin = board.pin(net).map_or(net, |p| &p.pin);
             let site = format!("{}:{}:{}", r.span.file, r.span.line, r.span.col);
             match taken.iter().find(|t| t.0 == pin) {
@@ -340,7 +340,7 @@ fn resources_not_parameters(items: &Items, alias: &str) -> Result<(), MidFailure
                         .runs
                         .iter()
                         .filter(|r| r.task == t.name)
-                        .find_map(|r| r.args.iter().position(|a| a == path))
+                        .find_map(|r| r.args.iter().position(|a| a.net() == Some(path)))
                         .and_then(|k| t.params.get(k));
                     let fix = match param {
                         Some(p) => format!(
@@ -853,7 +853,7 @@ fn ledger(
         }
     }
     for (r, name) in items.runs.iter().zip(names) {
-        for a in &r.args {
+        for a in r.args.iter().filter_map(RunArg::net) {
             let pin = board
                 .pin(a)
                 .ok_or_else(|| internal(format!("board.{a} has no MCU pin")))?;

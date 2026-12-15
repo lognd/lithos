@@ -7,8 +7,8 @@
 //! contexts most urgent first, the program contexts in `run` order, `rt.panic`.
 
 use quartzite_front::{
-    Board, CacheFact, Checked, ClockPlan, FactDb, PeripheralFact, PolicyValue, RegisterFact,
-    SeqStep, VectorFact,
+    Board, CacheFact, Checked, ClockPlan, FactDb, ParamTy, PeripheralFact, PolicyValue,
+    RegisterFact, RunArg, SeqStep, VectorFact,
 };
 use quartzite_lir::Symbol;
 use regolith_diag::Diagnostic;
@@ -204,7 +204,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
 
     let mut pins = Vec::new();
     for run in &items.runs {
-        for net in &run.args {
+        for net in run.args.iter().filter_map(RunArg::net) {
             if pins
                 .iter()
                 .any(|p: &quartzite_front::PinFact| &p.net == net)
@@ -304,8 +304,18 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .iter()
             .find(|t| t.name == run.task)
             .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
+        if let Some(p) = task.params.iter().find(|p| p.ty != ParamTy::Output) {
+            return Err(unsupported(format!(
+                "the body of task `{}`, whose parameter `{}` is a handle (`{}`): the graph and \
+                 the periods read it, but the sensor, shared-object and PWM bodies of 12.1, 12.5 \
+                 and 5.1a are not lowered",
+                task.name,
+                p.name,
+                p.ty.spelling()
+            )));
+        }
         let mut outputs = Vec::new();
-        for net in &run.args {
+        for net in run.args.iter().filter_map(RunArg::net) {
             let pin = board
                 .pin(net)
                 .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;

@@ -499,6 +499,28 @@ fn a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic() {
 // ---------------------------------------------------------------------------------------------
 // Row 49.
 
+/// A task that takes a handle parameter reads and graphs (the run line names the `let`), then the
+/// body lowering refuses it by name: the sensor, shared and PWM bodies are not lowered yet.
+#[test]
+fn a_task_with_a_reset_cause_parameter_reads_then_stops_at_body_lowering() {
+    let c = case("blinky");
+    let text = source_text(&c)
+        .replace(
+            "task blink(led: Output)",
+            "task blink(led: Output, why: &ResetCause)",
+        )
+        .replace("run blink(board.led)", "run blink(board.led, &cause)");
+    match build_with(&c, Some(&text), &native_thumb()) {
+        Err(ProgramFailure::Mid(quartzite_mid::MidDefect::Unsupported(what))) => {
+            assert!(
+                what.contains("`why`") && what.contains("&ResetCause"),
+                "{what}"
+            );
+        }
+        other => panic!("want a body-lowering refusal naming `why`, got {other:?}"),
+    }
+}
+
 /// Row 49: Blinky builds from source to an image that passes stage 9; on the interpreter and the
 /// emulator the reset run and every entry run of `case.toml` (two rounds of 500 tick entries and
 /// one dispatch entry) give equal traces (LI5, LI9); two builds are byte equal. Unit order, ledger

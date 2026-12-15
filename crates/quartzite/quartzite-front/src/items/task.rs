@@ -1,5 +1,5 @@
-//! `task`, `run` and `supervise root` (quartzite 20.1, 21.4), slice subset: parameters of type
-//! `Output`; the body is read by `body`.
+//! `task`, `run` and `supervise root` (quartzite 20.1, 21.4), slice subset: parameters of the types
+//! of [`param_ty`]; the body is read by `body`.
 
 use regolith_diag::Symbol;
 use regolith_num::Exact;
@@ -8,14 +8,16 @@ use regolith_syntax::{Delim, Span};
 use super::body;
 use super::policy::word_of;
 use super::{Kind, R, Rd, Stop, Tt, Unsup, entry_trees, is_punct, unsupported_at, value, word};
-use crate::types::{Param, ParamTy, Policy, Root, Run, Task};
+use crate::types::{Let, Param, ParamTy, Policy, Root, Run, RunArg, Task};
 
 /// The task form of this toolchain, for a message.
-const TASK: &str = "`task <name>(<param>: Output, ..) { state ..; <statement>; .. }`";
+const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
 /// The parameter form, for a message.
-const PARAM: &str = "a parameter `<name>: Output`";
+const PARAM: &str = "a parameter `<name>: <type>`, a type being `Output`, `Pwm`, `&ResetCause`, \
+     `Sensor<Q>`, `Latest<T>` or `Saturating<Pwm3>`";
 /// The run form, for a message.
-const RUN: &str = "`run <task>(board.<net>, ..) every <d> [deadline <d>] budget <d>;`";
+const RUN: &str =
+    "`run <task>(board.<net> | <let> | &<let>, ..) every <d> [deadline <d>] budget <d>;`";
 /// The supervise form, for a message.
 const ROOT: &str =
     "`supervise root: Watchdog(board.<w>) every <d> [startup <d>] { leaf <task>; .. }`";
@@ -24,7 +26,7 @@ const ROOT: &str =
 pub(super) struct RawRun {
     task: Symbol,
     task_span: Span,
-    args: Vec<Symbol>,
+    args: Vec<(RunArg, Span)>,
     every_s: Exact,
     deadline_s: Option<Exact>,
     budget_s: Exact,
@@ -57,28 +59,18 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
     };
     let mut params = Vec::new();
     for part in super::tree::split_commas(ps, rd.src) {
-        let [n, colon, ty] = part else {
+        let [n, colon, ty @ ..] = part else {
             return Err(unsupported_at(part.get(1..).unwrap_or_default(), rd.src, PARAM).into());
         };
-        let (Some(n), true, Some(ty)) = (
-            word(n, rd.src),
-            is_punct(colon, rd.src, ":"),
-            word(ty, rd.src),
-        ) else {
+        let (Some(n), true, false) = (word(n, rd.src), is_punct(colon, rd.src, ":"), ty.is_empty())
+        else {
             return Err(unsupported_at(part, rd.src, PARAM).into());
         };
-        if ty != "Output" {
-            return Err(Unsup::new(
-                ty,
-                part[2].span(),
-                format!("the parameter type `{ty}`; this toolchain reads `Output` only"),
-            )
-            .into());
-        }
-        let s = Span::new(part[0].span().start, part[2].span().end);
+        let ty = param_ty(rd, ty)?;
+        let s = Span::new(part[0].span().start, part[part.len() - 1].span().end);
         params.push(Param {
             name: Symbol::new(n),
-            ty: ParamTy::Output,
+            ty,
             span: rd.span(s),
         });
     }
@@ -120,6 +112,52 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
         body,
         span: rd.span(span),
     })
+}
+
+/// A parameter type: `Output`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>` or
+/// `Saturating<Pwm3 | Pwm>` (12.1, 12.5, 5.1a, 16.2).
+fn param_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
+    let at = ts[0].span();
+    match ts {
+        [t] if word(t, rd.src) == Some("Output") => Ok(ParamTy::Output),
+        [t] if word(t, rd.src) == Some("Pwm") => Ok(ParamTy::Pwm),
+        [amp, t] if is_punct(amp, rd.src, "&") && word(t, rd.src) == Some("ResetCause") => {
+            Ok(ParamTy::ResetCause)
+        }
+        [g, lt, a, gt]
+            if is_punct(lt, rd.src, "<")
+                && is_punct(gt, rd.src, ">")
+                && word(a, rd.src).is_some() =>
+        {
+            let arg = Symbol::new(word(a, rd.src).unwrap_or_default());
+            match word(g, rd.src) {
+                Some("Sensor") => Ok(ParamTy::Sensor(arg)),
+                Some("Latest") => Ok(ParamTy::Latest(arg)),
+                Some("Saturating") if matches!(arg.as_str(), "Pwm3" | "Pwm") => {
+                    Ok(ParamTy::Saturating(arg))
+                }
+                Some(w) => Err(Unsup::new(
+                    w,
+                    g.span(),
+                    format!("the parameter type `{}`; {PARAM} is read", at_text(rd, ts)),
+                )
+                .into()),
+                None => Err(unsupported_at(ts, rd.src, PARAM).into()),
+            }
+        }
+        _ => Err(Unsup::new(
+            word(&ts[0], rd.src).unwrap_or("type").to_owned(),
+            at,
+            format!("the parameter type `{}`; {PARAM} is read", at_text(rd, ts)),
+        )
+        .into()),
+    }
+}
+
+/// The source text of a run of trees.
+fn at_text(rd: &Rd<'_>, ts: &[Tt<'_>]) -> String {
+    let (a, z) = (ts[0].span(), ts[ts.len() - 1].span());
+    Span::new(a.start, z.end).text(rd.src).to_owned()
 }
 
 /// The `<word> <quantity>` clauses after the head of a `run` or `supervise` line.
@@ -184,17 +222,31 @@ pub(super) fn read_run(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRun> 
     };
     let mut nets = Vec::new();
     let mut user = false;
-    for a in super::tree::args(args, rd.src)? {
+    for part in super::tree::split_commas(args, rd.src) {
+        // a handle: a `let` by name, or a reference to one, `&name`
+        let handle = match part {
+            [t] => word(t, rd.src),
+            [amp, t] if is_punct(amp, rd.src, "&") => word(t, rd.src),
+            _ => None,
+        };
+        if let Some(h) = handle {
+            let s = Span::new(part[0].span().start, part[part.len() - 1].span().end);
+            nets.push((RunArg::Handle(Symbol::new(h)), s));
+            continue;
+        }
+        let Some(a) = super::tree::args(part, rd.src)?.pop() else {
+            continue;
+        };
         if a.name.is_some() {
             return Err(Unsup::new(
                 a.name.clone().unwrap_or_default(),
                 a.val.span,
-                "a named `run` argument; this toolchain reads positional `board.<net>` arguments",
+                "a named `run` argument; this toolchain reads positional arguments",
             )
             .into());
         }
         match rd.board_name(&a.val) {
-            Ok(n) if rd.board.pin(&n).is_some() => nets.push(n),
+            Ok(n) if rd.board.pin(&n).is_some() => nets.push((RunArg::Net(n), a.val.span)),
             Ok(n) if rd.board.refused(&n).is_some() => {
                 let found = rd.board.refused(&n).unwrap_or_default().to_vec();
                 rd.diags.extend(found);
@@ -328,7 +380,13 @@ pub(super) fn read_root(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<RawRoot
 
 /// Resolve a run's task and argument count; its deadline is written, or the period under
 /// `task.deadline: period`, or `Q37209 decision_task_deadline_missing`.
-pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &Policy) -> R<Run> {
+pub(super) fn resolve_run(
+    rd: &mut Rd<'_>,
+    r: RawRun,
+    tasks: &[Task],
+    lets: &[Let],
+    policy: &Policy,
+) -> R<Run> {
     let Some(t) = tasks.iter().find(|t| t.name == r.task) else {
         return Err(rd.unresolved(r.task.as_str(), r.task_span));
     };
@@ -346,6 +404,18 @@ pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &P
         )
         .into());
     }
+    let mut missing = false;
+    for (a, s) in &r.args {
+        if let RunArg::Handle(h) = a
+            && !lets.iter().any(|l| &l.name == h)
+        {
+            rd.unresolved(h.as_str(), *s);
+            missing = true;
+        }
+    }
+    if missing {
+        return Err(Stop::User);
+    }
     let deadline_s = match r.deadline_s {
         Some(d) => d,
         None if word_of(policy, "task.deadline") == Some("period") => r.every_s.clone(),
@@ -353,7 +423,7 @@ pub(super) fn resolve_run(rd: &mut Rd<'_>, r: RawRun, tasks: &[Task], policy: &P
     };
     Ok(Run {
         task: r.task,
-        args: r.args,
+        args: r.args.into_iter().map(|(a, _)| a).collect(),
         every_s: r.every_s,
         deadline_s,
         budget_s: r.budget_s,

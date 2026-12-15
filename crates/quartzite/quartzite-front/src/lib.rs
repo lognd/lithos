@@ -25,7 +25,7 @@ pub use types::{
     FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init, Items, KernelClock, Let,
     LetValue, Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
     PolicyEntry, PolicyValue, Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode, Refusal,
-    RegionFact, RegisterFact, ResetCauseFact, Root, Round, RouteFact, Run, Runtime, SampleFact,
-    SenseTake, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel,
-    Tick, TimeCap, Timing, Ty, UnusedMode, VectorFact, WatchdogStart,
+    RegionFact, RegisterFact, ResetCauseFact, Root, Round, RouteFact, Run, RunArg, Runtime,
+    SampleFact, SenseTake, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task,
+    TaskLevel, Tick, TimeCap, Timing, Ty, UnusedMode, VectorFact, WatchdogStart,
 };

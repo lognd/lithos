@@ -4,8 +4,8 @@
 mod common;
 
 use quartzite_front::{
-    Board, FactDb, File, FrontFailure, Items, LetValue, PwmChannel, PwmTake, bind_board,
-    check_program, compile_facts,
+    Board, FactDb, File, FrontFailure, Items, LetValue, ParamTy, PwmChannel, PwmTake, RunArg,
+    bind_board, check_program, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -127,4 +127,88 @@ fn an_edge_aligned_rate_takes_the_prescaler_the_reload_needs() {
     let t = timer(&items);
     assert_eq!((t.psc, t.arr, t.rcr), (3, 42_499, 0));
     assert_eq!(t.hz, Exact::from_int(1_000));
+}
+
+// Task parameters of 12.1, 12.5 and 5.1a: `Sensor<auto>`, `Latest<T>`, `Saturating<T>`, `Pwm` and
+// `&ResetCause`, and `run` arguments that name a top-level `let` (a handle) in place of a board net.
+const HANDLES: &str = "\
+let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, repeat: 1, break: .outputs_disabled);
+let ch = t.ch(1).pwm(out: board.g_h, out_n: board.g_l, dead_time: 95ns..=105ns);
+let adc = board.adc1.take(continuous, sample_time: 0.5us);
+let cur = adc.ch(1).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);
+";
+
+#[test]
+fn a_task_reads_every_parameter_type_of_the_esc_forms() {
+    let extra = format!(
+        "{HANDLES}\
+         task probe(s: Sensor<auto>, r: Latest<DqRef>, p: Saturating<Pwm3>, q: Saturating<Pwm>, \
+         b: Pwm, c: &ResetCause) {{ }}\n"
+    );
+    let items = program(&extra).unwrap_or_else(|e| panic!("{e:?}"));
+    let t = items
+        .tasks
+        .iter()
+        .find(|t| t.name == sym("probe"))
+        .expect("probe");
+    let got: Vec<(&str, &ParamTy)> = t.params.iter().map(|p| (p.name.as_str(), &p.ty)).collect();
+    assert_eq!(
+        got,
+        [
+            ("s", &ParamTy::Sensor(sym("auto"))),
+            ("r", &ParamTy::Latest(sym("DqRef"))),
+            ("p", &ParamTy::Saturating(sym("Pwm3"))),
+            ("q", &ParamTy::Saturating(sym("Pwm"))),
+            ("b", &ParamTy::Pwm),
+            ("c", &ParamTy::ResetCause),
+        ]
+    );
+}
+
+#[test]
+fn a_run_names_let_handles_and_board_nets_in_parameter_order() {
+    let extra = format!(
+        "{HANDLES}\
+         task probe(s: Sensor<auto>, b: Pwm, c: &ResetCause) {{ }}\n\
+         run probe(cur, ch, &cause) every 1ms budget 20us;\n"
+    );
+    let items = program(&extra).unwrap_or_else(|e| panic!("{e:?}"));
+    let r = items
+        .runs
+        .iter()
+        .find(|r| r.task == sym("probe"))
+        .expect("run probe");
+    assert_eq!(
+        r.args,
+        [
+            RunArg::Handle(sym("cur")),
+            RunArg::Handle(sym("ch")),
+            RunArg::Handle(sym("cause")),
+        ]
+    );
+    // the blinky run still names its net
+    let b = items
+        .runs
+        .iter()
+        .find(|r| r.task == sym("blink"))
+        .expect("blink");
+    assert_eq!(b.args, [RunArg::Net(sym("led"))]);
+}
+
+#[test]
+fn a_run_handle_that_no_let_declares_is_unresolved() {
+    let extra = format!(
+        "{HANDLES}task probe(s: Sensor<auto>) {{ }}\nrun probe(nope) every 1ms budget 20us;\n"
+    );
+    match program(&extra) {
+        Err(FrontFailure::User(ds)) => {
+            let text = format!("{ds:?}");
+            assert!(text.contains("nope"), "{text}");
+        }
+        other => panic!("want a finding for `nope`, got {other:?}"),
+    }
+}
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
 }
