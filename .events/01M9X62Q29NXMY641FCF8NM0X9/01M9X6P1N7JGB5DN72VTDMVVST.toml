@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T15:56:03Z"
+digest = "31fd6d3f91b87d014284be6827574fa106a708ed5769636bcc64d74b4f8c9557"
+head = "f1fa9f4cd1a5b0844631210f3ecbbc435db53c50"
+provider = "file"
+ref = "docs/spec_review/F8NM0X9/galena_audit.md"
+size = 8148
+status = "measured"
+at = "2026-12-15T15:56:03Z"
+actor = "logandapp"
+rev = 1
