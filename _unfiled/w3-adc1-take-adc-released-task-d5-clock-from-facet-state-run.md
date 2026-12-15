@@ -8,7 +8,7 @@ points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T05:27:22Z"
-updated = "2026-12-15T09:08:37Z"
+updated = "2026-12-15T09:12:03Z"
 scope = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**"]
 
 [[links]]
