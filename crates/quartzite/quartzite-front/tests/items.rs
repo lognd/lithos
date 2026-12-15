@@ -431,8 +431,7 @@ fn a_const_is_evaluated_and_not_deferred() {
     );
     assert!(matches!(field("limits"), ConstVal::Range { .. }));
     // a value of a form the evaluator does not read stays deferred, unevaluated
-    let items =
-        blinky_with("const y = (1 + 2) * 3 - 4 / 5 >= 6;\n").unwrap_or_else(|e| panic!("{e:?}"));
+    let items = blinky_with("const half = 1 / 2;\n").unwrap_or_else(|e| panic!("{e:?}"));
     assert!(items.unbuilt.iter().any(|r| r.form == "const"));
     assert!(items.consts.iter().all(|c| c.value.is_none()));
 }
