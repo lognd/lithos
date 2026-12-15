@@ -2,7 +2,8 @@
 id = "01M9WVWHSV2Z621W0RK4JFPNC2"
 title = "esc build: unbuilt items refuse in the mid; event runs in the graph"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
