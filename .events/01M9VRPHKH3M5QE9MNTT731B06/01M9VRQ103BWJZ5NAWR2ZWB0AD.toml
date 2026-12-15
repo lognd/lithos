@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T02:32:41Z"
+digest = "1f7ada741ca390019061ed6f360c25030da43b6e43040d5949d2c8ece39823d4"
+exit_code = 0
+head = "27d4eb296ec7e5471abc09bc9aef522e74f67626"
+inline = """
+HEAD:frob.toml:cycle_days = 2
+"""
+passed = true
+provider = "command"
+ref = "git grep -e '^cycle_days = 2$' HEAD -- frob.toml"
+size = 30
+status = "measured"
+at = "2026-12-15T02:32:41Z"
+actor = "logandapp"
+rev = 1
