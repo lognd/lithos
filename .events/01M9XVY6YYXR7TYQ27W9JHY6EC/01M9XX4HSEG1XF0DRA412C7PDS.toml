@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T22:28:27Z"
+digest = "2713e8325956fca942ed3b707c47ef18aeaf38480ffddd50f35b9824768b4568"
+exit_code = 0
+head = "19e40c61a0d9823c77dfb68d8c9a71778b35a43c"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e5293774-d77e-4c5b-b55d-b72a98efe256 with nextest profile: default
+    Starting 1 test across 9 binaries (92 tests skipped)
+        PASS [   0.017s] quartzite-mid::body count::a_wound_encoder_angle_is_one_load_one_exact_multiply_and_a_mask
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.018s] 1 test run: 1 passed, 92 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(a_wound_encoder_angle_is_one_load_one_exact_multiply_and_a_mask)"
+size = 581
+status = "measured"
+test_count = 1
+tests_digest = "8c7bd1897f98cc7a9fd9d672c5543bc5d00ac52de1caab159b8afce1b0fcdda3"
+at = "2026-12-15T22:28:27Z"
+actor = "logandapp"
+rev = 1

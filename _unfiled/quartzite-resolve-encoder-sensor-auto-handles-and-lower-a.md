@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T22:07:31Z"
-updated = "2026-12-15T22:26:40Z"
+updated = "2026-12-15T22:28:27Z"
 scope = ["changelog.d/**", "crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
 text = "given a task whose Sensor<auto> parameter is an encoder count, when the mid lowers it, then the parameter is bound to the timer's counter register and enc.read().wind(k) lowers to one load, one exact multiply and a 16-bit mask"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "given a count whose angle is not exact or a cover too large, when the mid lowers it, then it is refused by name"
