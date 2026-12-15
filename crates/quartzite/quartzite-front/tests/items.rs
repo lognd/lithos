@@ -624,17 +624,21 @@ fn a_to_const_is_evaluated_to_its_mantissa_at_31_bits() {
 }
 
 #[test]
-fn a_to_const_that_does_not_round_or_fit_is_a_finding_not_a_silent_deferral() {
+fn a_to_const_without_a_rounding_word_is_r25009_not_a_silent_deferral() {
     // an inexact value with no rounding word is R25009 (the same finding as in a fn body)
     let got = blinky_with("const c: fixed<i16, 4> = sqrt(2).to(fixed<i16, 4>);\n");
     assert_eq!(codes_of(got, "no rounding word"), ["R25009"]);
+}
+
+#[test]
+fn a_to_const_beyond_its_type_is_r25001_not_a_silent_deferral() {
     // 4000 at 4 fraction bits is 64000, beyond the 32767 of an i16
     let got = blinky_with("const c: fixed<i16, 4> = (4000).to(fixed<i16, 4>, .round);\n");
     assert_eq!(codes_of(got, "out of range"), ["R25001"]);
 }
 
 #[test]
-fn a_typed_fn_is_built_and_an_untyped_or_not_built_fn_stays_a_refusal() {
+fn a_typed_fn_is_built() {
     let typed = "fn twice(a: A<fixed<i16, 11>>) -> A<fixed<i32, 11>> { return a + a; }\n";
     let items = blinky_with(typed).unwrap_or_else(|e| panic!("{e:?}"));
     assert!(
@@ -648,7 +652,10 @@ fn a_typed_fn_is_built_and_an_untyped_or_not_built_fn_stays_a_refusal() {
         .find(|f| f.name.as_str() == "twice")
         .expect("twice");
     assert!(f.typed.is_some());
-    // a runtime index is typed but not built: the refusal stays, at the fn, with its words
+}
+
+#[test]
+fn a_typed_fn_with_a_runtime_index_stays_a_refusal_with_its_words() {
     let idx = "fn pick(v: [2]V<fixed<i16, 11>>, i: u8) -> V<fixed<i16, 11>> { return v[i]; }\n";
     let items = blinky_with(idx).unwrap_or_else(|e| panic!("{e:?}"));
     let r = items
@@ -657,7 +664,10 @@ fn a_typed_fn_is_built_and_an_untyped_or_not_built_fn_stays_a_refusal() {
         .find(|r| r.form == "fn")
         .expect("refused");
     assert!(r.what.contains("constant index"), "{r}");
-    // a body outside the numeric subset stays deferred as before
+}
+
+#[test]
+fn a_fn_body_outside_the_numeric_subset_stays_deferred() {
     let other = "fn spin(a: u8) -> u8 { while a > 0 { } return a; }\n";
     let items = blinky_with(other).unwrap_or_else(|e| panic!("{e:?}"));
     assert!(items.unbuilt.iter().any(|r| r.form == "fn"));
