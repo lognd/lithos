@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the D11..D15 patch, when the spec gates run, then they pass as on the base"]
+moved = []
+at = "2026-12-15T09:25:00Z"
+actor = "logandapp"
+rev = 1

@@ -7,6 +7,10 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-15T09:16:05Z"
-updated = "2026-12-15T09:16:13Z"
+updated = "2026-12-15T09:25:00Z"
 scope = ["docs/spec", "conformance"]
+
+[[acceptance]]
+text = "Given the D11..D15 patch, when the spec gates run, then they pass as on the base"
+bound = false
 +++
