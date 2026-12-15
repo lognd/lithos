@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-15T12:32:30Z"
+digest = "73ccd074268e5fb156988ec741e786d35ea5d229e4b99330f0213fdbb5bbb356"
+exit_code = 0
+head = "ae9bd6ae96f4e22c964d7d1d0b2dedffc7b76411"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e7f268a7-8a79-4439-a45d-ac426795f359 with nextest profile: default
+    Starting 2 tests across 10 binaries (100 tests skipped)
+        PASS [   0.050s] quartzite-front::pwm an_event_run_takes_its_period_from_the_trigger_route
+        PASS [   0.063s] quartzite-front::pwm an_event_run_needs_a_triggered_converter_and_a_known_event
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.063s] 2 tests run: 2 passed, 100 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(=an_event_run_takes_its_period_from_the_trigger_route) | test(=an_event_run_needs_a_triggered_converter_and_a_known_event)'"
+size = 674
+status = "measured"
+test_count = 2
+tests_digest = "87d7ab9464f8a0c456e8e6a72f20cfe34f925a2306f22b1daaec9a796c6d8008"
+at = "2026-12-15T12:32:30Z"
+actor = "logandapp"
+rev = 1
