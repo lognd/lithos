@@ -7,8 +7,8 @@ priority = "high"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T01:35:10Z"
-updated = "2026-12-15T01:48:11Z"
-scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md"]
+updated = "2026-12-15T01:58:19Z"
+scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**", "crates/quartzite/quartzite-front/**", "README.md", "crates/lithos/magnetite/tests/**", "crates/quartzite/qz/Cargo.toml", "docs/build.md", "docs/using_qz.md", "Cargo.lock"]
 
 [[acceptance]]
 text = "cup check in examples/blinky writes BoardNetlist@1 and every non-fixture-hash leaf of the authored sensor_board_b fixture matches"
