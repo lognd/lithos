@@ -956,6 +956,33 @@ pub struct State {
     pub span: Span,
 }
 
+/// A declared type that is no scalar: a name with type arguments, `PidState<V<fixed<i16, 11>>>`,
+/// or a scalar leaf inside one (IC bump: added with the aggregate `state`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DeclTy {
+    /// `bool`, an integer or `fixed<iN, f>`.
+    Scalar(Ty),
+    /// `<name>` or `<name><<args>>`.
+    Named {
+        /// The head.
+        name: Symbol,
+        /// The arguments, in order.
+        args: Vec<DeclTy>,
+    },
+}
+
+/// A `state` of an aggregate type, initialised `.zero` (its lifecycle `init`), as
+/// `state st: PidState<V<fixed<i16, 11>>> = .zero;` (IC bump: added with the aggregate `state`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AggState {
+    /// The name.
+    pub name: Symbol,
+    /// The type.
+    pub ty: DeclTy,
+    /// The declaration.
+    pub span: Span,
+}
+
 /// A `let` of a task body.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Local {
@@ -1113,6 +1140,8 @@ pub struct Task {
     pub params: Vec<Param>,
     /// The `state` declarations.
     pub states: Vec<State>,
+    /// The `state`s of an aggregate type, initialised `.zero`, in source order.
+    pub aggregates: Vec<AggState>,
     /// Every `let` of the body, in source order; a nested `let` is visible to its block only.
     pub locals: Vec<Local>,
     /// The statements after them.

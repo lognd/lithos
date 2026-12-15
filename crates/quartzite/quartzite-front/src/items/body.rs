@@ -13,7 +13,9 @@ use regolith_diag::Symbol;
 use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
-use crate::types::{BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty};
+use crate::types::{
+    AggState, BinOp, CmpOp, DeclTy, Expr, Local, Num, Param, RangeMode, Round, State, Stmt, Ty,
+};
 
 /// The statement forms, for a message.
 const STMT: &str = "a statement `<state> = <expr>;`, `<param>.set(<expr>);`, \
@@ -80,6 +82,7 @@ enum Opd {
 pub(super) struct Cx<'a> {
     pub(super) params: &'a [Param],
     pub(super) states: Vec<State>,
+    pub(super) aggregates: Vec<AggState>,
     pub(super) locals: Vec<Local>,
     visible: Vec<u32>,
 }
@@ -89,6 +92,7 @@ impl<'a> Cx<'a> {
         Cx {
             params,
             states: Vec::new(),
+            aggregates: Vec::new(),
             locals: Vec::new(),
             visible: Vec::new(),
         }
@@ -144,6 +148,48 @@ fn ty_of_text(text: &str) -> Option<Ty> {
     Some(Ty::Num(Num { lo, hi, frac }))
 }
 
+/// A declared type from its text: a scalar, or `<name>` or `<name><<args>>` over declared types.
+fn decl_ty_of_text(text: &str) -> Option<DeclTy> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    if let Some(ty) = ty_of_text(&t) {
+        return Some(DeclTy::Scalar(ty));
+    }
+    let (name, rest) = match t.split_once('<') {
+        Some((n, r)) => (n, Some(r.strip_suffix('>')?)),
+        None => (t.as_str(), None),
+    };
+    let mut chars = name.chars();
+    if !chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        || !chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+    {
+        return None;
+    }
+    let mut args = Vec::new();
+    if let Some(rest) = rest {
+        // split at the commas outside any `<..>`
+        let (mut depth, mut from) = (0_i32, 0);
+        for (i, c) in rest.char_indices() {
+            match c {
+                '<' => depth += 1,
+                '>' => depth -= 1,
+                ',' if depth == 0 => {
+                    args.push(decl_ty_of_text(&rest[from..i])?);
+                    from = i + 1;
+                }
+                _ => {}
+            }
+        }
+        if depth != 0 {
+            return None;
+        }
+        args.push(decl_ty_of_text(&rest[from..])?);
+    }
+    Some(DeclTy::Named {
+        name: Symbol::new(name),
+        args,
+    })
+}
+
 /// The type written in `ts`, or a refusal naming it.
 fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
@@ -166,6 +212,36 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     })
 }
 
+/// Whether every name of `t` is one this toolchain declares: `PidState<..>` (std.control, 4.12)
+/// over a quantity `V<..>`; the other std and user types are not built.
+fn declared(t: &DeclTy) -> bool {
+    match t {
+        DeclTy::Scalar(_) => true,
+        DeclTy::Named { name, args } => {
+            let known = matches!((name.as_str(), args.len()), ("PidState" | "V", 1));
+            known && args.iter().all(declared)
+        }
+    }
+}
+
+/// The declared type written in `ts`: a scalar or a named type with arguments.
+fn decl_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<DeclTy> {
+    let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
+        return Err(Unsup::item("type", "a type is missing").into());
+    };
+    let text = Span::new(first.span().start, last.span().end).text(rd.src);
+    decl_ty_of_text(text).filter(declared).ok_or_else(|| {
+        Unsup::new(
+            word(first, rd.src).unwrap_or(text),
+            first.span(),
+            format!(
+                "the type `{text}`; this toolchain reads {TYPES} or a named type `<name><<..>>`"
+            ),
+        )
+        .into()
+    })
+}
+
 /// `state <name>: <type> = <literal>;`.
 pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<()> {
     let [_, n, colon, rest @ ..] = ets else {
@@ -175,8 +251,22 @@ pub(super) fn state(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span
     let (Some(name), true, Some(eq)) = (word(n, rd.src), is_punct(colon, rd.src, ":"), eq) else {
         return Err(unsupported_at(&ets[2..], rd.src, STATE).into());
     };
+    let init = &rest[eq + 1..];
+    // `= .zero`: the lifecycle `init` of an aggregate type (4.12 `PidState`)
+    if let [dot, z] = init
+        && is_punct(dot, rd.src, ".")
+        && word(z, rd.src) == Some("zero")
+    {
+        let ty = decl_ty(rd, &rest[..eq])?;
+        cx.aggregates.push(AggState {
+            name: Symbol::new(name),
+            ty,
+            span: rd.span(span),
+        });
+        return Ok(());
+    }
     let ty = read_ty(rd, &rest[..eq])?;
-    let v = value(&rest[eq + 1..], rd.src)?;
+    let v = value(init, rd.src)?;
     let opd = cx.operand(rd, &v)?;
     let e = store(rd, opd, ty, v.span)?;
     let init = match e {

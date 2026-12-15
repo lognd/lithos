@@ -48,6 +48,7 @@ fn blink() -> Task {
             ty: ParamTy::Output,
             span: span(12, 23),
         }],
+        aggregates: Vec::new(),
         states: vec![State {
             name: sym("on"),
             ty: Ty::Bool,

@@ -103,11 +103,12 @@ pub(super) fn read_task(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Task> {
     if user {
         return Err(Stop::User);
     }
-    let (states, locals) = (cx.states, cx.locals);
+    let (states, aggregates, locals) = (cx.states, cx.aggregates, cx.locals);
     Ok(Task {
         name: Symbol::new(name),
         params,
         states,
+        aggregates,
         locals,
         body,
         span: rd.span(span),

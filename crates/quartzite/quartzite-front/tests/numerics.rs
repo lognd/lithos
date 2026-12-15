@@ -228,3 +228,38 @@ fn a_let_is_visible_to_its_block_only() {
     ));
     assert_eq!(c, ["R20201"]);
 }
+
+#[test]
+fn a_state_of_an_aggregate_type_is_zero_initialised_and_read_by_its_type() {
+    use quartzite_front::DeclTy;
+    let items = ok("task blink(led: Output) { state on: bool = false; \
+         state st: PidState<V<fixed<i16, 11>>> = .zero; led.set(on); }");
+    let t = &items.tasks[0];
+    assert_eq!(t.states.len(), 1, "the scalar state is unchanged");
+    assert_eq!(t.aggregates.len(), 1);
+    let fixed = DeclTy::Scalar(num(-32768, 32767, 11));
+    let v = DeclTy::Named {
+        name: Symbol::new("V"),
+        args: vec![fixed],
+    };
+    assert_eq!(t.aggregates[0].name, Symbol::new("st"));
+    assert_eq!(
+        t.aggregates[0].ty,
+        DeclTy::Named {
+            name: Symbol::new("PidState"),
+            args: vec![v]
+        }
+    );
+}
+
+#[test]
+fn an_aggregate_type_outside_the_declared_names_is_not_built() {
+    let got = with_task(
+        "task blink(led: Output) { state on: bool = false; state s: Mystery<u8> = .zero; \
+         led.set(on); }",
+    );
+    let Err(FrontFailure::Defect(d)) = got else {
+        panic!("want a refusal: {got:?}")
+    };
+    assert!(format!("{d:?}").contains("Mystery"), "{d:?}");
+}
