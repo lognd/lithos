@@ -1,0 +1,9 @@
+kind = "field"
+field = "acceptance"
+old = ["Given the ticket branch, when grimble check runs, then it reports no error finding under conformance/", "Given slice steps, when prep.plan runs, then it yields each step's actions followed by its commit and refuses an unknown or empty step list"]
+new = ["Given slice steps, when prep.plan runs, then it yields each step's actions followed by its commit and refuses an unknown or empty step list"]
+reason = "no command can bind it"
+moved = [0, 1]
+at = "2026-12-15T04:36:07Z"
+actor = "logandapp"
+rev = 1
