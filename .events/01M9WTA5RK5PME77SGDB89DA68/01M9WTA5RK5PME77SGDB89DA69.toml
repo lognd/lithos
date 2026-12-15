@@ -1,0 +1,11 @@
+kind = "create"
+title = "conformance: R26327 case uses closed(derived), which the grammar accepts"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["conformance/quartzite/**", "crates/quartzite/qz/tests/**", "changelog.d/**"]
+acceptance = ["the R26327 refuse case parses under the grammar gate and the case still refuses with R26327"]
+at = "2026-12-15T12:19:52Z"
+actor = "logandapp"
+rev = 1
