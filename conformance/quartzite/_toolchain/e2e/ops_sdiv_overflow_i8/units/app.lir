@@ -1,0 +1,20 @@
+lir 1
+unit app context main
+space mem bits 32
+fn @main() -> void noreturn {
+b0():
+    v0: i32 = iconst 1207960596
+    v1: i8 = iconst -128
+    v2: i8 = iconst -1
+    v3: i8 = sdiv.trap v1, v2 site #3
+    jump b1()
+b1():
+    jump b1()
+}
+bound @main b1 unbounded
+span @main b0.0 ops_sdiv_overflow_i8.qz:1:5
+span @main b0.1 ops_sdiv_overflow_i8.qz:2:5
+span @main b0.2 ops_sdiv_overflow_i8.qz:3:5
+span @main b0.3 ops_sdiv_overflow_i8.qz:4:5
+span @main b0.4 ops_sdiv_overflow_i8.qz:5:5
+span @main b1.0 ops_sdiv_overflow_i8.qz:6:5

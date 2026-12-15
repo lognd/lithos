@@ -105,6 +105,7 @@ impl FactDb {
                 vector_base: None,
                 level_bits: 0,
                 idle: Vec::new(),
+                instructions: Vec::new(),
             },
             part: Symbol::default(),
             parts: Vec::new(),

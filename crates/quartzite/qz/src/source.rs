@@ -17,7 +17,7 @@ use quartzite_link::{Linked, Region, RegionTable};
 use quartzite_lir::{ForeignSym, LirUnit};
 use quartzite_mc::McTable;
 use quartzite_mid::{BootPlan, MidDefect, MidFailure, context_graph, lower};
-use quartzite_obj::Backend;
+use quartzite_obj::{Backend, InstructionRow};
 use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
 use regolith_carry::{KindRegistry, PROFILE_V1};
 use regolith_diag::{Code, Diagnostic, Severity, Span, Symbol};
@@ -769,6 +769,18 @@ pub(crate) fn build_reporting(
     let mut units = Vec::with_capacity(lowered.units.len() + 1);
     units.push(startup_unit(&spec));
     units.extend(lowered.units);
+    let rows: Vec<InstructionRow> = facts
+        .arch()
+        .instructions
+        .iter()
+        .map(|i| InstructionRow {
+            row: i.row.clone(),
+            cycles_lo: i.cycles_lo,
+            cycles_hi: i.cycles_hi,
+        })
+        .collect();
+    let configured = backend.with_instructions(&rows);
+    let backend = configured.as_deref().unwrap_or(backend);
     let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
         .map_err(ProgramFailure::Build)?;
     let reports = expired_waivers(&checked, today);

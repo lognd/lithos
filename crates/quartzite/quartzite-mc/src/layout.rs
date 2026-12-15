@@ -460,7 +460,11 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
                     hi,
                 })
                 .collect(),
-            words: if matches!(pattern, Pat::One(..)) { 1 } else { 2 },
+            words: if matches!(pattern, Pat::One(..)) {
+                1
+            } else {
+                2
+            },
             cycles: None,
         });
         let field_layouts = || -> Vec<FieldLayout> {

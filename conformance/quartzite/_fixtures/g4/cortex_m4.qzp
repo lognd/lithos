@@ -17,6 +17,7 @@ vector_table: relocatable;          // verified B3.2.5: VTOR, TBLOFF [31:7]
 vector_base: scb.VTOR;              // source: quartzite 16.1b; written in S2 when `runtime { vectors: }` is entered
 level { bits: 8, top: 0 }           // verified B3.2.12 SHPR3 and B3.4.9 NVIC_IPRn (8-bit fields), B1.5.4 (lower value, higher priority)
 idle { wfi: wait, loop: spin }      // source: quartzite 29.5.5 (not a vendor fact)
+instructions { muls: { cycles: 1 }, sdiv: { cycles: 2..=12 }, udiv: { cycles: 2..=12 } }   // source: Arm Cortex-M4 TRM instruction timing (MUL 1, SDIV and UDIV 2 to 12); not verified against the TRM text here
 exception_frame { basic: 32, extended: 104 }   // verified B1.5.6 PushStack (framesize 0x20, 0x68 with CONTROL.FPCA) and B1.5.7
 vectors {
     reset: { word: 1 },

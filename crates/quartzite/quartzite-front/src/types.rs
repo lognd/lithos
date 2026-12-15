@@ -136,6 +136,19 @@ pub struct ArchFacts {
     pub level_bits: u8,
     /// `idle { .. }`: each admitted `idle:` word with the startup idle it gives.
     pub idle: Vec<(Symbol, IdleMode)>,
+    /// `instructions { .. }`: the optional instruction rows the core has, each with its cycle band.
+    pub instructions: Vec<InstructionFact>,
+}
+
+/// One row of `instructions { .. }` (16.1b): an optional instruction and what it costs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstructionFact {
+    /// The row name (`muls`, `sdiv`, `udiv`), a row of the target's instruction table.
+    pub row: Symbol,
+    /// Least cycles.
+    pub cycles_lo: u32,
+    /// Greatest cycles; a worst-case bound takes this end.
+    pub cycles_hi: u32,
 }
 
 // frob:accept DUP002 because="RegionFact is a fact table row; the match spans its closing fields and the next type; drop when frob ~ZQQAAW6 ships"

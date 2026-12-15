@@ -19,7 +19,7 @@ use quartzite_lir::{
     interpret_in, parse_unit, print_trace, verify_all,
 };
 use quartzite_mc::{McTable, thumb};
-use quartzite_native::{Backend, native_thumb};
+use quartzite_native::{Backend, InstructionRow, native_thumb_with};
 use quartzite_obj::{Obj, ObjRule, validate_obj};
 
 // ---------------------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ fn lower_and_link(
     us: &[LirUnit],
     regions: &RegionTable,
 ) -> Linked {
-    let be = native_thumb();
+    let be = native_thumb_with(&cortex_m4_rows());
     let objs: Vec<Obj> = us
         .iter()
         .map(|u| {
@@ -345,6 +345,18 @@ fn region_table(r: &corpus::RegionsToml) -> RegionTable {
         stack_size: hex(&r.stack_size),
         stack_top: None,
     }
+}
+
+/// The `instructions` record of the Cortex-M4 fixture (`_fixtures/g4/cortex_m4.qzp`).
+fn cortex_m4_rows() -> Vec<InstructionRow> {
+    [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]
+        .into_iter()
+        .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
+            row: Symbol::new(row),
+            cycles_lo,
+            cycles_hi,
+        })
+        .collect()
 }
 
 fn table() -> &'static McTable {

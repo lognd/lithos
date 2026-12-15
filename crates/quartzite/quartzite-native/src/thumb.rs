@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 
 use quartzite_lir::{
-    ArithOp, BlockLine, DataKind, IcmpPred, Init, IntMode, LirData, LirFn, LirTy, LirUnit, Op,
-    Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value,
+    ArithOp, BlockLine, DataKind, DivOp, IcmpPred, Init, IntMode, LirData, LirFn, LirTy, LirUnit,
+    Op, Place, SectionKind, ShiftBitOp, Symbol, Terminator, UnaryOp, Value,
 };
 use quartzite_mc::{McInstr, McTable, encode};
 use quartzite_obj::{
@@ -50,6 +50,8 @@ enum Item {
     B { block: u32 },
     /// `b_cond` to the start of a block.
     Bcond { cond: i64, block: u32 },
+    /// `b_cond` to the start of a row of this function (past a guard's trap row).
+    BcondRow { cond: i64, row: usize },
     /// `bl` to a function, with its `calls` row.
     Bl { callee: Symbol },
 }
@@ -58,7 +60,28 @@ impl Item {
     fn size(&self) -> u64 {
         match self {
             Item::Bl { .. } => 4,
+            Item::I(i) if matches!(i.row.as_str(), "sdiv" | "udiv") => 4,
             _ => 2,
+        }
+    }
+}
+
+/// The optional instruction rows the core has (16.1b `instructions`); the backend emits a row only
+/// when it is here (D9).
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Instrs(BTreeMap<String, (u32, u32)>);
+
+impl Instrs {
+    pub(crate) fn new(rows: impl IntoIterator<Item = (String, u32, u32)>) -> Instrs {
+        Instrs(rows.into_iter().map(|(r, lo, hi)| (r, (lo, hi))).collect())
+    }
+
+    /// `Ok` when the core has `row`, else `Q07009 hardware_absent` naming it.
+    fn need(&self, row: &'static str) -> Res<()> {
+        if self.0.contains_key(row) {
+            Ok(())
+        } else {
+            Err(BackendDefect::HardwareAbsent(row))
         }
     }
 }
@@ -97,6 +120,7 @@ fn mask(w: u32) -> u64 {
 /// The code of one function under construction.
 struct FnGen<'a> {
     f: &'a LirFn,
+    instrs: &'a Instrs,
     /// Value to (frame offset, type).
     vals: BTreeMap<Value, (u64, LirTy)>,
     /// `iconst` values, masked to their type.
@@ -112,7 +136,7 @@ struct FnGen<'a> {
 }
 
 impl<'a> FnGen<'a> {
-    fn new(f: &'a LirFn) -> Res<FnGen<'a>> {
+    fn new(f: &'a LirFn, instrs: &'a Instrs) -> Res<FnGen<'a>> {
         let mut vals = BTreeMap::new();
         let mut consts = BTreeMap::new();
         let mut next = 0u64;
@@ -161,6 +185,7 @@ impl<'a> FnGen<'a> {
         }
         Ok(FnGen {
             f,
+            instrs,
             vals,
             consts,
             slot_offs,
@@ -358,6 +383,69 @@ impl<'a> FnGen<'a> {
         self.st(0, out)
     }
 
+    /// Open the next two rows of this block: a guard's trap row and the code after it.
+    /// The current row ends in a `b_cond` over the trap row (`cond` holds when the case is fine).
+    fn guard(&mut self, cond: i64, site: u32) {
+        let block = self.rows.last().map_or(0, |r| r.block);
+        let row = self.rows.len() + 1;
+        self.push(Item::BcondRow { cond, row });
+        self.close_row(BlockEnd::Branch);
+        self.open_row(block);
+        self.konst(0, site);
+        self.emit("udf", &[("imm8", 0)]);
+        self.close_row(BlockEnd::Trap);
+        self.open_row(block);
+    }
+
+    /// `udiv urem sdiv srem` with the interpreter's traps (LI2): the core's divide gives 0 for a zero
+    /// divisor and wraps the most negative value over -1, so both are tested here (D9). The
+    /// remainder is `a - (a / b) * b`; `srem` of the most negative value by -1 is 0 without a test.
+    fn div(&mut self, op: DivOp, a: Value, b: Value, site: u32, out: Value) -> Res<()> {
+        let signed = matches!(op, DivOp::Sdiv | DivOp::Srem);
+        let rem = matches!(op, DivOp::Urem | DivOp::Srem);
+        self.instrs.need(if signed { "sdiv" } else { "udiv" })?;
+        if rem {
+            self.instrs.need("muls")?;
+        }
+        let w = self.w(a)?;
+        self.ld(0, a)?;
+        self.ld(1, b)?;
+        if signed {
+            self.sext(0, w);
+            self.sext(1, w);
+        }
+        // Zero divisor.
+        self.emit("cmp_i8", &[("rn", 1), ("imm8", 0)]);
+        self.guard(COND_NE, site);
+        // Most negative over -1 (a trap for `sdiv` only).
+        if op == DivOp::Sdiv {
+            self.mov(2, 1);
+            self.emit("adds_i8", &[("rdn", 2), ("imm8", 1)]);
+            let block = self.rows.last().map_or(0, |r| r.block);
+            let past = self.rows.len() + 2;
+            self.push(Item::BcondRow {
+                cond: COND_NE,
+                row: past,
+            });
+            self.close_row(BlockEnd::Branch);
+            self.open_row(block);
+            let smin = u32::try_from(-(1i64 << (w - 1)) & 0xffff_ffff).expect("32 bits");
+            self.konst(3, smin);
+            self.emit("cmp_r", &[("rn", 0), ("rm", 3)]);
+            self.guard(COND_NE, site);
+        }
+        let row = if signed { "sdiv" } else { "udiv" };
+        if rem {
+            self.rrr(row, 2, 0, 1);
+            self.rr("muls", 2, 1);
+            self.rrr("subs_r", 0, 0, 2);
+        } else {
+            self.rrr(row, 0, 0, 1);
+        }
+        self.norm(0, self.w(out)?);
+        self.st(0, out)
+    }
+
     fn shift(&mut self, op: ShiftBitOp, a: Value, b: Value, out: Value) -> Res<()> {
         let Some(&c) = self.consts.get(&b) else {
             return unsupported("shift by a count that is no iconst (no register shift row)");
@@ -460,16 +548,26 @@ impl<'a> FnGen<'a> {
                 let row = match op {
                     ArithOp::Add => "adds_r",
                     ArithOp::Sub => "subs_r",
-                    ArithOp::Mul => return unsupported("mul (no multiply row in slice 1)"),
+                    ArithOp::Mul => {
+                        self.instrs.need("muls")?;
+                        "muls"
+                    }
                 };
                 let w = self.w(v)?;
                 self.ld(0, *a)?;
                 self.ld(1, *b)?;
-                self.rrr(row, 0, 0, 1);
+                if row == "muls" {
+                    self.rr(row, 0, 1);
+                } else {
+                    self.rrr(row, 0, 0, 1);
+                }
                 self.norm(0, w);
                 self.st(0, v)
             }
-            Op::Div { .. } => unsupported("division (no divide row or helper in slice 1)"),
+            Op::Div { op, a, b, site } => {
+                let v = out()?;
+                self.div(*op, *a, *b, *site, v)
+            }
             Op::Bits { op, a, b } => {
                 let v = out()?;
                 let row = match op {
@@ -767,6 +865,18 @@ fn layout(g: &FnGen<'_>, unit: &LirUnit, table: &McTable) -> Res<FnOut> {
                     )?;
                     ins("b_cond", &[("cond", *cond), (n.as_str(), v)])
                 }
+                Item::BcondRow { cond, row } => {
+                    let tgt = i64::try_from(row_off[*row])
+                        .map_err(|_| BackendDefect::Internal("offset".into()))?;
+                    let (n, v) = field(
+                        "imm8",
+                        (tgt - (pi + 4)) / 2,
+                        -128,
+                        127,
+                        "conditional branch out of b_cond range",
+                    )?;
+                    ins("b_cond", &[("cond", *cond), (n.as_str(), v)])
+                }
                 Item::Bl { callee } => {
                     relocs.push((p, Symbol::new("bl"), callee.clone(), 0));
                     calls.push(CallRow {
@@ -984,7 +1094,7 @@ pub(crate) fn kind_word(k: DataKind) -> &'static str {
 
 /// Lower one unit (OB1 to OB7). A pure function of the unit and the table (OB6).
 #[allow(clippy::too_many_lines)] // one pass over data, one over functions, then ordering
-pub(crate) fn lower_unit(unit: &LirUnit, table: &McTable) -> Res<Obj> {
+pub(crate) fn lower_unit(unit: &LirUnit, table: &McTable, instrs: &Instrs) -> Res<Obj> {
     struct Sec {
         section: ObjSection,
         symbol: ObjSymbol,
@@ -1032,7 +1142,7 @@ pub(crate) fn lower_unit(unit: &LirUnit, table: &McTable) -> Res<Obj> {
     let mut windows = Vec::new();
     let mut lines = Vec::new();
     for f in &unit.fns {
-        let mut g = FnGen::new(f)?;
+        let mut g = FnGen::new(f, instrs)?;
         g.generate(unit)?;
         let out = layout(&g, unit, table)?;
         let name = Symbol::new(format!("code.{}", f.sym));

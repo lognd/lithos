@@ -10,8 +10,23 @@ use crate::obj::Obj;
 pub enum BackendDefect {
     /// An operation or shape this backend does not lower yet.
     Unsupported(&'static str),
+    /// The unit needs an instruction row the architecture file does not state (`Q07009
+    /// hardware_absent`, 16.1b `instructions`); the row's name.
+    HardwareAbsent(&'static str),
     /// An internal error.
     Internal(String),
+}
+
+/// One row of the architecture file's `instructions` record (16.1b): an optional instruction the
+/// core has and its cycle band. A worst-case bound takes `cycles_hi`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstructionRow {
+    /// The row name of the target's table (`muls`, `sdiv`, `udiv`).
+    pub row: Symbol,
+    /// Least cycles.
+    pub cycles_lo: u32,
+    /// Greatest cycles.
+    pub cycles_hi: u32,
 }
 
 /// A backend: `native(<arch>)` or `cc(<pin>)`.
@@ -29,4 +44,11 @@ pub trait Backend {
         unit: &LirUnit,
         table: &McTable,
     ) -> Result<Obj, BackendDefect>;
+
+    /// This backend for a core whose architecture file states `rows`, or `None` when instruction
+    /// choice does not depend on them. Without it a backend emits only the rows every core has.
+    fn with_instructions(&self, rows: &[InstructionRow]) -> Option<Box<dyn Backend>> {
+        let _ = rows;
+        None
+    }
 }

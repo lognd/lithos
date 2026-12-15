@@ -330,6 +330,27 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
             let y = m.r[op(&i, "rm")? as usize];
             m.sub_flags(x, y);
         }
+        "muls" => {
+            let d = op(&i, "rdn")? as usize;
+            let r = m.r[d].wrapping_mul(m.r[op(&i, "rm")? as usize]);
+            m.r[d] = r;
+            m.nz(r);
+        }
+        "sdiv" | "udiv" => {
+            // The core's own semantics with no divide-by-zero trap enabled: a zero divisor gives 0,
+            // the most negative value over -1 gives itself. The backend guards both (D9).
+            let x = m.r[op(&i, "rn")? as usize];
+            let y = m.r[op(&i, "rm")? as usize];
+            #[allow(clippy::cast_possible_wrap, clippy::cast_sign_loss)]
+            let r = if y == 0 {
+                0
+            } else if i.row.as_str() == "udiv" {
+                x / y
+            } else {
+                (x as i32).wrapping_div(y as i32) as u32
+            };
+            m.r[op(&i, "rd")? as usize] = r;
+        }
         "ands" | "orrs" | "eors" => {
             let d = op(&i, "rdn")? as usize;
             let y = m.r[op(&i, "rm")? as usize];

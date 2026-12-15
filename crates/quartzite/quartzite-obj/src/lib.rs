@@ -16,7 +16,7 @@ pub use annotation::{
     AnnBlock, AnnBound, AnnCall, AnnContract, AnnFn, AnnLine, AnnRowKind, AnnWindow, Annotation,
     annotation_from_json, annotation_to_json,
 };
-pub use backend::{Backend, BackendDefect};
+pub use backend::{Backend, BackendDefect, InstructionRow};
 pub use obj::{
     Binding, BlockEnd, BlockRow, CallRow, ContractSite, FrameRow, LineRow, Obj, ObjReloc, ObjRule,
     ObjSection, ObjSymbol, ObjWindow, Provenance, RowKind, SectionContents, SymKind, obj_from_json,

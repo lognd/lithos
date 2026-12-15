@@ -19,7 +19,7 @@ use quartzite_lir::{
     parse_unit, verify_all,
 };
 use quartzite_mc::{Decoded, McInstr, McTable, decode, thumb};
-use quartzite_native::{Backend, native_thumb};
+use quartzite_native::{Backend, InstructionRow, native_thumb_with};
 use quartzite_obj::{
     Binding, BlockEnd, BlockRow, Obj, ObjReloc, ObjRule, ObjSection, ObjSymbol, Provenance,
     RowKind, SectionContents, SectionKind, SymKind, obj_to_json, validate_obj,
@@ -98,11 +98,23 @@ fn table() -> &'static McTable {
     thumb()
 }
 
-/// Lower every unit of a build with `native_thumb`, in unit order.
+/// The `instructions` record of the Cortex-M4 fixture (`_fixtures/g4/cortex_m4.qzp`).
+fn cortex_m4_rows() -> Vec<InstructionRow> {
+    [("muls", 1, 1), ("sdiv", 2, 12), ("udiv", 2, 12)]
+        .into_iter()
+        .map(|(row, cycles_lo, cycles_hi)| InstructionRow {
+            row: Symbol::new(row),
+            cycles_lo,
+            cycles_hi,
+        })
+        .collect()
+}
+
+/// Lower every unit of a build with `native_thumb_with`, in unit order.
 fn lower_all(b: &Build) -> Vec<Obj> {
     let vb: VerifiedBuild<'_> = verify_all(&b.units, &b.foreign)
         .unwrap_or_else(|r| panic!("e2e/{}: verify_all refused: {r:?}", b.name));
-    let be = native_thumb();
+    let be = native_thumb_with(&cortex_m4_rows());
     b.units
         .iter()
         .map(|u| {
@@ -647,7 +659,7 @@ fn obj_is_a_pure_function_of_unit_backend_and_build() {
         let a = lower_all(&b);
         let a_json = json_all(&a);
         assert_eq!(
-            native_thumb().id().as_str(),
+            native_thumb_with(&cortex_m4_rows()).id().as_str(),
             "native(thumbv7em)",
             "the backend id of slice 1 (29.5.2 `arch`)"
         );
@@ -665,7 +677,7 @@ fn obj_is_a_pure_function_of_unit_backend_and_build() {
         // Reverse unit order: no state carried from one lower call to the next.
         let vb = verify_all(&b.units, &b.foreign)
             .unwrap_or_else(|r| panic!("e2e/{}: verify_all refused: {r:?}", b.name));
-        let be = native_thumb();
+        let be = native_thumb_with(&cortex_m4_rows());
         let mut rev: Vec<Obj> = b
             .units
             .iter()

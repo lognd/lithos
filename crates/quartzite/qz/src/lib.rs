@@ -210,6 +210,22 @@ fn load_failed(mut o: RunOutcome, f: LoadFailure) -> RunOutcome {
     o
 }
 
+/// `Q07009 hardware_absent` for an instruction row the architecture file does not state (D9, 16.1b).
+fn hardware_absent_row(row: &str) -> Diagnostic {
+    Diagnostic::new("Q07009".parse().expect("a registered code"))
+        .arg("name", row)
+        .arg("layer", "architecture")
+        .arg("owner", "the architecture file")
+        .arg("thing", format!("the `{row}` instruction"))
+        .arg("file or carry", "the architecture file")
+        .arg("where, if known", "its `instructions` record")
+        .arg(
+            "spelling that works here",
+            format!("state `{row}: {{ cycles: .. }}` in the `instructions` record of the architecture file, if the core has it"),
+        )
+        .witness("name", row)
+}
+
 /// A `ProgramFailure` into the outcome. `User` and a link refusal are the user's diagnostics;
 /// every other variant is a tool defect (exit class 3); a refusal with a place keeps it.
 fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
@@ -237,6 +253,10 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
         | ProgramFailure::Mid(MidDefect::Internal(s)) => Some(Defect::Internal(s)),
         ProgramFailure::Build(BuildFailure::Backend(BackendDefect::Unsupported(s))) => {
             Some(unsupported(format!("backend: {s}")))
+        }
+        ProgramFailure::Build(BuildFailure::Backend(BackendDefect::HardwareAbsent(row))) => {
+            o.diagnostics = vec![hardware_absent_row(row)];
+            None
         }
         ProgramFailure::Build(b) => Some(Defect::Internal(format!("build failed: {b:?}"))),
     };

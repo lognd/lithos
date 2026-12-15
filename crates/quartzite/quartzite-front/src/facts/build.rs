@@ -11,9 +11,9 @@ use super::{FactDb, RefusedSequence};
 use crate::types::{
     Access, ArchFacts, CacheFact, ClockPlan, DeadSegment, DeadTimeFact, DivideFact, FieldFact,
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
-    KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact, ResetCauseFact,
-    RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, TaskLevel,
-    TimeCap, Timing, VectorFact, WatchdogStart,
+    InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
+    ResetCauseFact, RouteFact, Runtime, SampleFact, SeqRef, SeqStep, SeqTarget, SeqValue,
+    SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -207,6 +207,39 @@ fn keyed<'v>(it: &'v Item, ctx: &str) -> R<(String, &'v V)> {
     }
 }
 
+/// `<row>: { cycles: n }` or `{ cycles: lo..=hi }`.
+fn instruction(row: &str, v: &V, ctx: &str) -> R<InstructionFact> {
+    let mut cycles = None;
+    for it in items(v, ctx)? {
+        let (k, v) = keyed(it, ctx)?;
+        if k != "cycles" {
+            return unsupported(format!("{ctx}: `{row}` item `{k}`"));
+        }
+        cycles = Some(match v {
+            V::Range(a, b, incl) => {
+                let (lo, hi) = (int(a, ctx)?, int(b, ctx)?);
+                (lo, if *incl { hi } else { hi.saturating_sub(1) })
+            }
+            one => {
+                let n = int(one, ctx)?;
+                (n, n)
+            }
+        });
+    }
+    let Some((lo, hi)) = cycles else {
+        return unsupported(format!("{ctx}: `{row}` states no cycles"));
+    };
+    if lo == 0 || hi < lo {
+        return unsupported(format!("{ctx}: `{row}` cycles {lo}..={hi}"));
+    }
+    let n = |x: u64| u32::try_from(x).or_else(|_| unsupported(format!("{ctx}: cycles `{x}`")));
+    Ok(InstructionFact {
+        row: Symbol::new(row),
+        cycles_lo: n(lo)?,
+        cycles_hi: n(hi)?,
+    })
+}
+
 fn lo_hi(v: &V, ctx: &str) -> R<(u64, u64)> {
     match v {
         V::Range(a, b, incl) => {
@@ -336,6 +369,7 @@ impl B {
             vector_base: None,
             level_bits: 0,
             idle: Vec::new(),
+            instructions: Vec::new(),
         };
         let mut seen: Vec<&str> = Vec::new();
         for At { form, at } in &p.forms {
@@ -389,6 +423,12 @@ impl B {
                                     w => return unsupported(format!("{ctx}: `{w}`")),
                                 };
                                 a.idle.push((Symbol::new(k), mode));
+                            }
+                        }
+                        "instructions" => {
+                            for it in items(val, &ctx)? {
+                                let (row, v) = keyed(it, &ctx)?;
+                                a.instructions.push(instruction(&row, v, &ctx)?);
                             }
                         }
                         // Stated, read by no stage of the slice: accepted as written.
