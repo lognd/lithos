@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-15T13:14:49Z"
+digest = "bc2a6fdebc03ebc9a624a1b882c234173e0dbe0415927b23064ca82235a3ddd6"
+exit_code = 0
+head = "3416af11566844cc08edf48506b463cd69b74d25"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8e9b1de8-8176-4bfb-80df-9d0cd8cbb6bc with nextest profile: default
+    Starting 1 test across 15 binaries (126 tests skipped)
+        PASS [   0.224s] qz::pwm_cases an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.224s] 1 test run: 1 passed, 126 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(=an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release)'"
+size = 577
+status = "measured"
+test_count = 1
+tests_digest = "260363b5d46c643557aaff09bd96e76180b1ef5eec0671fa0b96a02b49ecd1cf"
+at = "2026-12-15T13:14:49Z"
+actor = "logandapp"
+rev = 1
