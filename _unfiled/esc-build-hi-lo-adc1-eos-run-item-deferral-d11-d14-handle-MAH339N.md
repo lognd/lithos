@@ -7,6 +7,6 @@ priority = "medium"
 points = 13
 reporter = "logandapp"
 created = "2026-12-15T12:15:05Z"
-updated = "2026-12-15T12:15:07Z"
+updated = "2026-12-15T12:22:50Z"
 idempotency_key = "esc3"
 +++
