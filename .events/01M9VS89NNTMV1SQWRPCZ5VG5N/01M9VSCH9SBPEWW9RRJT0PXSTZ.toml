@@ -1,0 +1,8 @@
+kind = "field"
+field = "points"
+old = 13
+new = 8
+reason = "PM003 PM005 PM006"
+at = "2026-12-15T02:44:26Z"
+actor = "logandapp"
+rev = 1

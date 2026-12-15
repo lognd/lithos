@@ -1,0 +1,9 @@
+kind = "field"
+field = "acceptance"
+old = ["qz build of examples/bldc_esc produces a verified image"]
+new = ["Given the shipped examples/bldc_esc workspace, when qz build runs on it, then it produces a verified image"]
+reason = "PM003 PM005 PM006"
+moved = [0]
+at = "2026-12-15T02:44:26Z"
+actor = "logandapp"
+rev = 1
