@@ -170,6 +170,17 @@ acked_at = "2026-12-15T10:11:45.8791417Z"
 reason = "read the declaration: the match is in shape only, and the function gained the division and modulo arms in the W6 numerics; there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/items/claims.rs::read_set"
+symref = "crates/quartzite/quartzite-front/src/items/claims.rs::read_set"
+sig = "aa2e2430bdb16eb51949d4bafb5113e8626e8bcb104aaa304ec70aa7fed1e322"
+body = "e2079c7e5a9adba8884a0a8401585da26ca74bdee24e787282a06c663f6f3031"
+doc = "6a8e078c4f0b29d195a468274cf924d74e9a83d9f875ce3e759d09a02502f548"
+attr = "63e29b82ecf1e630f812f468477666f2c5f1775774d17c82a13858f9d5bcc120"
+contract = "47f1611409896f77d51ccf2ac8c95d1160b6045241cdc5efc1718770c9eecf1e"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-15T11:57:15.8688823Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/mod.rs::read_layout"
 symref = "crates/quartzite/quartzite-front/src/items/mod.rs::read_layout"
 sig = "dc46cde55bce0fb577a4b74c7e207d8ff377662a3f2919bbc559149d550d6847"
