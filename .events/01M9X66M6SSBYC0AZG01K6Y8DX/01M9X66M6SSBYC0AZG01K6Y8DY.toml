@@ -1,0 +1,10 @@
+kind = "create"
+title = "Cuprite: corpus harness runs the implemented case codes through compile_board; read source rows; refdes_conflict"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "changelog.d/**"]
+at = "2026-12-15T15:47:38Z"
+actor = "logandapp"
+rev = 1
