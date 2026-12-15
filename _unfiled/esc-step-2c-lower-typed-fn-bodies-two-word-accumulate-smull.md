@@ -7,5 +7,26 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-15T19:43:30Z"
-updated = "2026-12-15T19:43:34Z"
+updated = "2026-12-15T19:43:40Z"
+scope = ["crates/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/notes/**", "examples/bldc_esc/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "design/caps/**"]
+
+[[acceptance]]
+text = "given a typed fn of the prelude, when the front types it, then it exports a typed op list whose exact evaluation equals the point-mode vectors"
+bound = false
+
+[[acceptance]]
+text = "given a typed fn, when the mid lowers it, then a verified LIR unit holds one function per built fn and the interpreter returns the hand-computed vectors"
+bound = false
+
+[[acceptance]]
+text = "given a two-word accumulate, when the Thumb backend lowers it with the smull and smlal rows, then the emulator returns the same values as the interpreter"
+bound = false
+
+[[acceptance]]
+text = "given a unit that needs smull on an architecture without the row, then the backend reports hardware_absent naming the row"
+bound = false
+
+[[acceptance]]
+text = "given a fn still unbuilt, then it stays a refusal naming its form"
+bound = false
 +++
