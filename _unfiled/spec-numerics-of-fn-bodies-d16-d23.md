@@ -13,5 +13,5 @@ scope = ["docs/spec", "crates/lithos/lithos-conformance", "changelog.d", "confor
 
 [[acceptance]]
 text = "The thirteen D16..D23 stub cases are present, lint and carry parseable sources"
-bound = false
+bound = true
 +++
