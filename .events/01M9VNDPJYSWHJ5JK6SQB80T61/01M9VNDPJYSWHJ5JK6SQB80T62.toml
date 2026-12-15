@@ -1,0 +1,11 @@
+kind = "create"
+title = "cup check forms the netlist of the blinky sensor board (unpicked generic parts, strap boot mode)"
+type = "story"
+category = "todo"
+priority = "high"
+points = 8
+scope = ["crates/cuprite/**", "examples/blinky/**", "docs/spec/**", "crates/quartzite/qz/tests/**"]
+acceptance = ["cup check in examples/blinky writes BoardNetlist@1 and every non-fixture-hash leaf of the authored sensor_board_b fixture matches", "qz build reads the published netlist; the hand-written derived/cuprite file and its README caveat are gone", "generic resistor, capacitor, inductor and gpio_out parts follow the decision row; a respelled value keeps h_phys"]
+at = "2026-12-15T01:35:10Z"
+actor = "logandapp"
+rev = 1
