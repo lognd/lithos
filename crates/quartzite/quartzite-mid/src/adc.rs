@@ -1,10 +1,10 @@
 //! The triggered converter takes of a program (quartzite 5.1a rule 8): what startup writes for each
 //! taken converter, and the report line of each.
 
-use quartzite_front::{AdcTake, FactDb, FieldRef, Items, LetValue};
+use quartzite_front::{AdcMode, AdcTake, FactDb, FieldRef, Items, LetValue, SenseTake};
 use quartzite_lir::Symbol;
 
-use crate::rt::{AdcIn, internal};
+use crate::rt::{AdcArm, AdcIn, internal, unsupported};
 use crate::types::MidFailure;
 
 /// Every converter take, in source order.
@@ -13,6 +13,27 @@ fn takes(items: &Items) -> impl Iterator<Item = &AdcTake> {
         LetValue::AdcTake(t) => Some(t),
         _ => None,
     })
+}
+
+/// The channel reads of `converter`, in source order.
+fn senses<'i>(items: &'i Items, converter: &Symbol) -> Vec<&'i SenseTake> {
+    items
+        .lets
+        .iter()
+        .filter_map(|l| match &l.value {
+            LetValue::Sense(s) if s.converter == *converter => Some(s),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The field `name` of the register `reg` of the converter `converter`.
+fn field(converter: &Symbol, reg: &Symbol, name: &str) -> FieldRef {
+    FieldRef {
+        peripheral: converter.clone(),
+        reg: reg.clone(),
+        field: Some(Symbol::new(name)),
+    }
 }
 
 /// The register of `block` that holds `field`.
@@ -25,7 +46,7 @@ fn home(facts: &FactDb, block: &Symbol, field: &Symbol) -> Option<Symbol> {
 /// The route's selector fields split by where they live: those in a register of the converter's
 /// block (`EXTSEL`, `EXTEN`) are the arguments of its `start_triggered` sequence, in the order the
 /// route states them; the rest are in the trigger timer's block (`MMS`) and are written before the
-/// converter starts.
+/// converter starts. A continuous take has no route.
 pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, MidFailure> {
     takes(items)
         .map(|t| {
@@ -35,44 +56,103 @@ pub(crate) fn converters(items: &Items, facts: &FactDb) -> Result<Vec<AdcIn>, Mi
                     .map(|p| p.block.clone())
                     .ok_or_else(|| internal(format!("a taken peripheral `{p}` without a row")))
             };
-            let (conv, timer) = (block_of(&t.converter)?, block_of(&t.trigger.0)?);
+            let conv = block_of(&t.converter)?;
             let sample = facts
                 .sample(&conv)
                 .ok_or_else(|| internal("a converter take without a `sample` record"))?;
-            let (mut start, mut at_timer) = (Vec::new(), Vec::new());
-            for (name, code) in &t.select {
-                if home(facts, &conv, name).is_some() {
-                    start.push(*code);
-                } else if let Some(reg) = home(facts, &timer, name) {
-                    at_timer.push((
-                        FieldRef {
-                            peripheral: t.trigger.0.clone(),
-                            reg,
-                            field: Some(name.clone()),
-                        },
-                        *code,
-                    ));
-                } else {
-                    return Err(internal(format!(
-                        "route selector `{name}` is in neither `{conv}` nor `{timer}`"
-                    )));
+            let arm = match &t.mode {
+                AdcMode::Continuous => AdcArm::Continuous,
+                AdcMode::Triggered {
+                    trigger, select, ..
+                } => {
+                    let timer = block_of(&trigger.0)?;
+                    let (mut start, mut at_timer) = (Vec::new(), Vec::new());
+                    for (name, code) in select {
+                        if home(facts, &conv, name).is_some() {
+                            start.push(*code);
+                        } else if let Some(reg) = home(facts, &timer, name) {
+                            at_timer.push((
+                                FieldRef {
+                                    peripheral: trigger.0.clone(),
+                                    reg,
+                                    field: Some(name.clone()),
+                                },
+                                *code,
+                            ));
+                        } else {
+                            return Err(internal(format!(
+                                "route selector `{name}` is in neither `{conv}` nor `{timer}`"
+                            )));
+                        }
+                    }
+                    AdcArm::Triggered { start, at_timer }
                 }
-            }
+            };
+            let channels = senses(items, &t.converter);
+            let (sample, sequence) = if channels.is_empty() {
+                let at = FieldRef {
+                    peripheral: t.converter.clone(),
+                    reg: sample.field.0.clone(),
+                    field: Some(sample.field.1.clone()),
+                };
+                (vec![(at, t.sample_code)], Vec::new())
+            } else {
+                regular_sequence(&t.converter, &conv, facts, &sample.field.0, t, &channels)?
+            };
             Ok(AdcIn {
                 converter: t.converter.clone(),
-                sample: (
-                    FieldRef {
-                        peripheral: t.converter.clone(),
-                        reg: sample.field.0.clone(),
-                        field: Some(sample.field.1.clone()),
-                    },
-                    t.sample_code,
-                ),
-                start,
-                at_timer,
+                sample,
+                sequence,
+                arm,
             })
         })
         .collect()
+}
+
+/// The sample-time fields and the regular sequence of a converter.
+type Channels = (Vec<(FieldRef, u32)>, Vec<(FieldRef, u64)>);
+
+/// The sample-time field of each channel and the regular sequence of a converter that reads
+/// `channels`: place `i` holds the `i`-th channel read and the length field holds the count less
+/// one. The sample time is the take's, written for every channel the converter reads.
+fn regular_sequence(
+    converter: &Symbol,
+    block: &Symbol,
+    facts: &FactDb,
+    sample_reg: &Symbol,
+    take: &AdcTake,
+    channels: &[&SenseTake],
+) -> Result<Channels, MidFailure> {
+    let Some(seq) = home(facts, block, &Symbol::new("SQ1")) else {
+        return Err(unsupported(format!(
+            "converter `{converter}` has no regular sequence registers in its facts"
+        )));
+    };
+    let mut sample = Vec::new();
+    let mut sequence = Vec::new();
+    for (place, c) in channels.iter().enumerate() {
+        if c.channel > 9 {
+            return Err(unsupported(format!(
+                "`{converter}.ch({})`: the sample time of channels above 9 is in SMPR2",
+                c.channel
+            )));
+        }
+        sample.push((
+            field(converter, sample_reg, &format!("SMP{}", c.channel)),
+            take.sample_code,
+        ));
+        if place >= 4 {
+            return Err(unsupported(format!(
+                "`{converter}` reads more than four channels; only SQR1 is programmed"
+            )));
+        }
+        sequence.push((
+            field(converter, &seq, &format!("SQ{}", place + 1)),
+            u64::from(c.channel),
+        ));
+    }
+    sequence.push((field(converter, &seq, "L"), channels.len() as u64 - 1));
+    Ok((sample, sequence))
 }
 
 macro_rules! seconds {
@@ -82,21 +162,64 @@ macro_rules! seconds {
     };
 }
 
-/// One line per converter take: the route, the offset, the sample time and its field code, and
-/// the time one conversion takes (rule 8).
+/// One line per converter take: how it starts, the sample time and its field code, and the time
+/// one channel of a take reads is at most `(k + 1) * t_conv - t_sample` old for a sequence of k
+/// channels (rule 8).
 pub(crate) fn report(items: &Items) -> Vec<String> {
-    takes(items)
+    let mut lines: Vec<String> = takes(items)
         .map(|t| {
-            format!(
-                "adc {}: trigger {}.{}, offset {} s, sample time {} s (code {}), conversion {} s",
-                t.converter,
-                t.trigger.0,
-                t.trigger.1,
-                seconds!(t.offset_s),
+            let times = format!(
+                "sample time {} s (code {}), conversion {} s",
                 seconds!(t.sample_s),
                 t.sample_code,
                 seconds!(t.t_conv_s),
-            )
+            );
+            match &t.mode {
+                AdcMode::Triggered {
+                    trigger, offset_s, ..
+                } => format!(
+                    "adc {}: trigger {}.{}, offset {} s, {times}",
+                    t.converter,
+                    trigger.0,
+                    trigger.1,
+                    seconds!(offset_s),
+                ),
+                AdcMode::Continuous => {
+                    let k = senses(items, &t.converter).len().max(1);
+                    let mut span = t.t_conv_s.clone();
+                    let mut ok = true;
+                    for _ in 0..k {
+                        match span.checked_add(&t.t_conv_s) {
+                            Ok(x) => span = x,
+                            Err(_) => ok = false,
+                        }
+                    }
+                    let age = span.checked_sub(&t.sample_s);
+                    let age = match age {
+                        Ok(a) if ok => seconds!(a),
+                        _ => "unknown".to_owned(),
+                    };
+                    let noun = if k == 1 { "channel" } else { "channels" };
+                    format!(
+                        "adc {}: continuous, {times}, a read is at most {age} s old ({k} {noun})",
+                        t.converter
+                    )
+                }
+            }
         })
-        .collect()
+        .collect();
+    for l in &items.lets {
+        if let LetValue::Sense(c) = &l.value {
+            lines.push(format!(
+                "sense {}: {}.ch({}) on {}, bandwidth {} Hz, alias margin {} dB",
+                c.chain,
+                c.converter,
+                c.channel,
+                c.pin,
+                seconds!(c.bandwidth_hz),
+                seconds!(c.alias_margin_db),
+            ));
+        }
+    }
+    lines
 }

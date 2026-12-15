@@ -1,0 +1,2 @@
+let adc2 = board.adc2.take(continuous, sample_time: 0.5us);
+let v = adc2.ch(3).sense(from: board.i_a, bandwidth: 5kHz, alias_margin: 20dB);

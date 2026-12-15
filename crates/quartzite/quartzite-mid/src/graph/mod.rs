@@ -10,8 +10,8 @@
 //! [`MidDefect::Unsupported`] naming it.
 
 use quartzite_front::{
-    Board, Checked, FactDb, FieldRef, Init, Items, LetValue, Panic, PolicyValue, Refusal, Runtime,
-    Stmt, TaskLevel,
+    AdcMode, Board, Checked, FactDb, FieldRef, Init, Items, LetValue, Panic, PolicyValue, Refusal,
+    Runtime, Stmt, TaskLevel,
 };
 use regolith_diag::{Code, Diagnostic, FixIt, Span, Symbol};
 
@@ -833,7 +833,10 @@ fn ledger(
             }
             rows.push(row(r, l.name.as_str(), Some(extent(facts, r)?)));
         }
-        if let LetValue::AdcTake(t) = &l.value {
+        // A continuous take takes no vector: it raises no event (D10).
+        if let LetValue::AdcTake(t) = &l.value
+            && matches!(t.mode, AdcMode::Triggered { .. })
+        {
             let p = facts
                 .peripheral(&t.converter)
                 .ok_or_else(|| internal(format!("peripheral {} has no fact row", t.converter)))?;

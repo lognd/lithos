@@ -22,7 +22,7 @@ check: 0 error, 0 report; exit 0
 
 ```
 check: 0 error, 0 report; exit 3
-qz: not built: firmware/esc.qz:19:12: `take` is not built by this toolchain: `board.adc2.take(..)`: a peripheral take is not built (quartzite 5.1a)
+qz: not built: firmware/esc.qz:23:11: `board` is not built by this toolchain: the value `board.tim3.count(per_rev: 4096)`; this toolchain reads `board.reset_cause`, a PWM take, a converter take or a channel read here
   = note: a limit of this toolchain build; the workspace may be valid as written
 ```
 

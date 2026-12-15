@@ -26,8 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    AdcIn, BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut, RtSeq,
-    RtStep, RunIn, TickIn,
+    AdcArm, AdcIn, BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut,
+    RtSeq, RtStep, RunIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -1246,8 +1246,21 @@ fn a_pwm_take_starts_its_timer_before_its_pins_and_the_panic_path_breaks_first()
 
 const ADC1: u64 = 0x5000_0000;
 
-/// Blinky with one triggered converter take on tim1.update, and the sequences such a take calls.
+/// Blinky with one converter take, and the sequences such a take calls.
 fn adc_build() -> RtOut {
+    adc_build_with(AdcArm::Triggered {
+        start: vec![9, 1],
+        at_timer: vec![(fref("tim1", "CR2", Some("MMS")), 2)],
+    })
+}
+
+/// The same blinky with the converter armed as `arm` says.
+fn adc_build_with(arm: AdcArm) -> RtOut {
+    adc_build_in(arm, |_| {})
+}
+
+/// The same, with `edit` applied to the converter's input.
+fn adc_build_in(arm: AdcArm, edit: impl FnOnce(&mut AdcIn)) -> RtOut {
     use Access::Rw;
     let mut f = g474();
     f.p("adc1", "ADC_V2", ADC1, |_| {});
@@ -1262,7 +1275,11 @@ fn adc_build() -> RtOut {
         "ADC_V2",
         "CFGR",
         0x0C,
-        &[("EXTSEL", 5, 5, Rw), ("EXTEN", 10, 2, Rw)],
+        &[
+            ("EXTSEL", 5, 5, Rw),
+            ("EXTEN", 10, 2, Rw),
+            ("CONT", 13, 1, Rw),
+        ],
     );
     f.reg("ADC_V2", "SMPR1", 0x14, &[("SMP1", 3, 3, Rw)]);
     f.reg("TIM_ADV", "CR2", 0x04, &[("MMS", 4, 3, Rw)]);
@@ -1283,13 +1300,30 @@ fn adc_build() -> RtOut {
             w(0, "CFGR", Some("EXTEN"), par(2)),
         ],
     );
+    f.seq(
+        "ADC_V2",
+        "start_continuous",
+        &["a"],
+        vec![
+            w(0, "CFGR", Some("EXTEN"), int(0)),
+            w(0, "CFGR", Some("CONT"), yes()),
+        ],
+    );
+    f.reg(
+        "ADC_V2",
+        "SQR1",
+        0x30,
+        &[("L", 0, 4, Rw), ("SQ1", 6, 5, Rw), ("SQ2", 12, 5, Rw)],
+    );
     let mut input = blinky();
-    input.adc = vec![AdcIn {
+    let mut adc = AdcIn {
         converter: sym("adc1"),
-        sample: (fref("adc1", "SMPR1", Some("SMP1")), 3),
-        start: vec![9, 1],
-        at_timer: vec![(fref("tim1", "CR2", Some("MMS")), 2)],
-    }];
+        sample: vec![(fref("adc1", "SMPR1", Some("SMP1")), 3)],
+        sequence: Vec::new(),
+        arm,
+    };
+    edit(&mut adc);
+    input.adc = vec![adc];
     quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
 }
 
@@ -1332,4 +1366,75 @@ fn a_converter_take_is_brought_up_then_given_its_sample_time_and_route_then_arme
     assert_eq!(route.len(), 2, "{route:?}");
     assert_eq!((route[0] >> 5) & 0x1f, 9);
     assert_eq!((route[1] >> 10) & 0x3, 1);
+}
+
+/// A free-running converter has no route: no timer output is written and no selector, and the
+/// sequence that starts it sets the continuous mode (5.1a rule 8).
+#[test]
+fn a_continuous_converter_take_is_started_free_running_and_writes_no_route() {
+    let out = adc_build_with(AdcArm::Continuous);
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    assert!(
+        s.iter().all(|x| x.0 != TIM1 + 0x04),
+        "no timer trigger output: {s:?}"
+    );
+    let cfgr: Vec<u64> = s
+        .iter()
+        .filter(|x| x.0 == ADC1 + 0x0C)
+        .map(|x| x.1)
+        .collect();
+    assert_eq!(cfgr.len(), 2, "EXTEN, then CONT: {cfgr:?}");
+    assert_eq!((cfgr[0] >> 10) & 0x3, 0, "no hardware trigger");
+    assert_eq!((cfgr[1] >> 13) & 1, 1, "continuous");
+    let smpr = s.iter().position(|x| x.0 == ADC1 + 0x14).expect("sample");
+    let first_cfgr = s.iter().position(|x| x.0 == ADC1 + 0x0C).expect("start");
+    assert!(smpr < first_cfgr, "the sample time before the start");
+}
+
+/// The channels a take reads are the converter's regular sequence: its length less one, then the
+/// channel of each place, all before the converter starts; each channel has its own sample-time
+/// field (5.1a rule 8).
+#[test]
+fn a_converter_take_programs_its_channel_sequence_before_it_starts() {
+    let out = adc_build_in(AdcArm::Continuous, |a| {
+        a.sample = vec![(fref("adc1", "SMPR1", Some("SMP1")), 3)];
+        a.sequence = vec![
+            (fref("adc1", "SQR1", Some("SQ1")), 1),
+            (fref("adc1", "SQR1", Some("SQ2")), 2),
+            (fref("adc1", "SQR1", Some("L")), 1),
+        ];
+    });
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    let s = stores(&t);
+    let sqr: Vec<usize> = s
+        .iter()
+        .enumerate()
+        .filter(|(_, x)| x.0 == ADC1 + 0x30)
+        .map(|(i, _)| i)
+        .collect();
+    assert_eq!(sqr.len(), 3, "SQ1, SQ2 and L: {s:?}");
+    let start = s.iter().position(|x| x.0 == ADC1 + 0x0C).expect("start");
+    assert!(sqr.iter().all(|i| *i < start), "before the start: {s:?}");
 }

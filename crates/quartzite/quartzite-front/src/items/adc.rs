@@ -5,9 +5,9 @@ use regolith_diag::Symbol;
 use regolith_num::Exact;
 
 use super::pwm::{kernel_clock, named, timer_handle, twice, unsup};
-use super::tree::{V, Val};
+use super::tree::{Arg, V, Val};
 use super::{Kind, R, Rd, Stop};
-use crate::types::{AdcTake, Let, LetValue, PeripheralFact};
+use crate::types::{AdcMode, AdcTake, Let, LetValue, PeripheralFact};
 
 /// The `let` value of `board.<adc>.take(..)`; `None` when `v` is no converter take.
 pub(super) fn read(
@@ -37,29 +37,50 @@ pub(super) fn read(
         let alias = rd.alias.clone().unwrap_or_default();
         return Err(twice(rd, v.span, format!("`{alias}.{name}`"), &first.span));
     }
-    let [trigger, offset, sample] = named(args, &["trigger", "offset", "sample_time"], v.span)?[..]
-    else {
-        return Err(unsup(v.span, "take", "a take reads three named arguments"));
+    // `continuous` is the one positional argument: a free-running converter has no trigger.
+    let (continuous, args): (Vec<&Arg>, Vec<&Arg>) = args
+        .iter()
+        .partition(|a| a.name.is_none() && matches!(&a.val.v, V::Word(w) if w == "continuous"));
+    let args: Vec<Arg> = args.into_iter().cloned().collect();
+    let (mode, sample) = if continuous.is_empty() {
+        let [trigger, offset, sample] =
+            named(&args, &["trigger", "offset", "sample_time"], v.span)?[..]
+        else {
+            return Err(unsup(v.span, "take", "a take reads three named arguments"));
+        };
+        let (Some(trigger), Some(offset), Some(sample)) = (trigger, offset, sample) else {
+            return Err(unsup(
+                v.span,
+                "take",
+                "an ADC take states `trigger:`, `offset:` and `sample_time:`, or `continuous` and `sample_time:`",
+            ));
+        };
+        let (timer, event, select) = route(rd, &p, &trigger.val, lets, failed)?;
+        let offset_s = rd.qty(&offset.val, Kind::Time)?;
+        let mode = AdcMode::Triggered {
+            trigger: (timer, event),
+            offset_s,
+            select,
+        };
+        (mode, sample)
+    } else {
+        let [Some(sample)] = named(&args, &["sample_time"], v.span)?[..] else {
+            return Err(unsup(
+                v.span,
+                "take",
+                "a continuous ADC take states `sample_time:` and nothing else",
+            ));
+        };
+        (AdcMode::Continuous, sample)
     };
-    let (Some(trigger), Some(offset), Some(sample)) = (trigger, offset, sample) else {
-        return Err(unsup(
-            v.span,
-            "take",
-            "an ADC take states `trigger:`, `offset:` and `sample_time:`",
-        ));
-    };
-    let (timer, event, select) = route(rd, &p, &trigger.val, lets, failed)?;
-    let offset_s = rd.qty(&offset.val, Kind::Time)?;
     let sample_s = rd.qty(&sample.val, Kind::Time)?;
     let (code, t_conv_s) = sample_time(rd, &p, &sample.val, &sample_s)?;
     Ok(Some(LetValue::AdcTake(AdcTake {
         converter: name,
-        trigger: (timer, event),
-        offset_s,
+        mode,
         sample_code: code,
         sample_s,
         t_conv_s,
-        select,
     })))
 }
 

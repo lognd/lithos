@@ -730,27 +730,58 @@ pub enum LetValue {
     PwmChannel(PwmChannel),
     /// `std.pwm3(..)` (quartzite 5.1a rule 7).
     Pwm3(Pwm3),
-    /// `board.<adc>.take(..)`, a triggered converter take (quartzite 5.1a rule 8).
+    /// `board.<adc>.take(..)`, a converter take (quartzite 5.1a rule 8).
     AdcTake(AdcTake),
+    /// `<adc>.ch(n).sense(from: board.<chain>, ..)`, a channel read (quartzite 12.1).
+    Sense(SenseTake),
 }
 
-/// A solved ADC take: the trigger route and the sample time as a field code.
+/// A sensor on a converter channel, bound to a sense chain of the board.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SenseTake {
+    /// The chain the channel reads, `v_bus`.
+    pub chain: Symbol,
+    /// The converter instance.
+    pub converter: Symbol,
+    /// The channel number.
+    pub channel: u8,
+    /// The MCU pin the chain ends on.
+    pub pin: Symbol,
+    /// `bandwidth:` in hertz.
+    pub bandwidth_hz: Exact,
+    /// `alias_margin:` as written, in decibels.
+    pub alias_margin_db: Exact,
+}
+
+/// A solved ADC take: how conversions start and the sample time as a field code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdcTake {
     /// The converter instance.
     pub converter: Symbol,
-    /// The timer and event that start a conversion.
-    pub trigger: (Symbol, Symbol),
-    /// `offset:` after the event, in seconds.
-    pub offset_s: Exact,
+    /// What starts a conversion.
+    pub mode: AdcMode,
     /// The value of the sample-time field.
     pub sample_code: u32,
     /// The sample time in seconds.
     pub sample_s: Exact,
     /// Sample plus convert, in seconds.
     pub t_conv_s: Exact,
-    /// The selector fields of the route and the code each takes.
-    pub select: Vec<(Symbol, u64)>,
+}
+
+/// What starts the conversions of a taken converter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdcMode {
+    /// `trigger:` a timer event, `offset:` after it.
+    Triggered {
+        /// The timer and event that start a conversion.
+        trigger: (Symbol, Symbol),
+        /// `offset:` after the event, in seconds.
+        offset_s: Exact,
+        /// The selector fields of the route and the code each takes.
+        select: Vec<(Symbol, u64)>,
+    },
+    /// `continuous`: free-running, a read returns the latest conversion.
+    Continuous,
 }
 
 /// A solved PWM timer take.

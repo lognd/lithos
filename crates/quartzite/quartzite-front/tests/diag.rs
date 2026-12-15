@@ -136,6 +136,19 @@ fn pwm_cases() -> Vec<Case> {
             after("let a = board.adc1.take(trigger: t.update, offset: 0ns, sample_time: 0.3us);"),
         ),
         case(
+            "a continuous ADC sample time the facet does not list",
+            "Q43018",
+            after("let a = board.adc1.take(continuous, sample_time: 0.3us);"),
+        ),
+        case(
+            "a sense chain that ends at another channel",
+            "Q03501",
+            after(
+                "let a = board.adc1.take(continuous, sample_time: 0.5us);\n\
+                 let s = a.ch(2).sense(from: board.i_a, bandwidth: 2kHz, alias_margin: 20dB);",
+            ),
+        ),
+        case(
             "a rate no divider makes",
             "Q43016",
             pwm_program("let t = board.tim1.take(at: 20000.1Hz..=20000.2Hz, count: .center);\n"),

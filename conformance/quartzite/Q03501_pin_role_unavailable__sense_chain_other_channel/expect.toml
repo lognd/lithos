@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q03501_pin_role_unavailable__sense_chain_other_channel/
+schema = 1
+code = "Q03501"
+slug = "pin_role_unavailable"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:32"
+message_contains = ["v_bus", "ch(3)"]
+witness = {}
+[accept]
+allow = []

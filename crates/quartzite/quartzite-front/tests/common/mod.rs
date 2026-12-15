@@ -32,12 +32,16 @@ fn nets_with_pwm(text: &str) -> String {
     format!("{{ {BEFORE}, {led}, {AFTER} }}")
 }
 
+/// The sense chain `i_a`, as `cup check` writes it: it ends at `adc1.ch(1)`.
+const SENSE: &str = "{ i_a: { adc: { block: adc1, channel: 1, net: so_a, pin: mcu.pa0 }, in_modes: [drive], plant: drive_a, quantity: Current, stages: { adc: { function: adc1.ch, parts: [mcu], pins: [mcu.pa0] } }, unchecked: [h1] } }";
+
 /// `carry` with the PWM nets and roles, sealed again.
 pub fn with_pwm(mut carry: Carry, text: &str) -> Carry {
     let nets = nets_with_pwm(text);
     let mut values = carry.values().expect("values").clone();
     values.insert("nets", Value::parse(&nets).expect("the nets"));
     values.insert("roles", Value::parse(ROLES).expect("the roles"));
+    values.insert("sense_chain", Value::parse(SENSE).expect("the chains"));
     carry.set_section(SectionName::Values, Some(values));
     carry.seal();
     carry

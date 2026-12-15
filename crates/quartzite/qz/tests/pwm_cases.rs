@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 11] = [
+const CASES: [&str; 15] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -18,6 +18,10 @@ const CASES: [&str; 11] = [
     "Q43017_dead_time_unrepresentable",
     "R20201_name_unresolved__gate_net_in_no_role",
     "Q43018_sample_time_not_in_facet",
+    "Q43018_sample_time_not_in_facet__continuous_take",
+    "Q03501_pin_role_unavailable__sense_chain_other_converter",
+    "Q03501_pin_role_unavailable__sense_chain_other_channel",
+    "Q43001_resource_taken_twice__sense_channel_twice",
     "Q03301_route_none__adc_trigger_no_route",
     "Q03306_vector_unknown__adc_trigger_event_unknown",
 ];
@@ -184,9 +188,7 @@ fn the_adc1_take_builds_and_is_reported() {
     std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
     let takes: Vec<&str> = shipped
         .lines()
-        .filter(|l| {
-            l.starts_with("let tim1") || l.contains("= tim1.ch(") || l.starts_with("let adc1")
-        })
+        .filter(|l| l.starts_with("let tim1") || l.starts_with("let adc") || l.contains(".sense("))
         .collect();
     assert_eq!(takes.len(), 6, "{takes:?}");
     std::fs::write(
@@ -212,6 +214,20 @@ fn the_adc1_take_builds_and_is_reported() {
             && all.contains("conversion 37/49000000 s"),
         "{all}"
     );
+    // The free-running converter states the age bound of a read of its one channel: (1 + 1) * 37 / 49 MHz
+    // less the sample time (rule 8); the three channel reads are reported with their chains.
+    assert!(
+        all.contains("adc adc2: continuous, sample time 0.0000005 s (code 3)")
+            && all.contains("a read is at most 99/98000000 s old (1 channel)"),
+        "{all}"
+    );
+    for line in [
+        "sense i_a: adc1.ch(1) on mcu.pa0, bandwidth 2000 Hz, alias margin 20 dB",
+        "sense i_b: adc1.ch(2)",
+        "sense v_bus: adc2.ch(3)",
+    ] {
+        assert!(all.contains(line), "{line}: {all}");
+    }
     // The board carry's H rows not run are listed beside the toolchain's own (D8).
     for row in [
         "sense_chain.i_a.h1",
