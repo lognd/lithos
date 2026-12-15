@@ -2,13 +2,13 @@
 id = "01M9W2PWK6ECGSYSQZYEZ5QADW"
 title = "W3: adc1 take, ADC-released task, D5 clock from facet state run, D8 SenseChain structure"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 parent = "01M9VS89NNTMV1SQWRPCZ5VG5N"
 reporter = "logandapp"
 created = "2026-12-15T05:27:22Z"
-updated = "2026-12-15T05:27:22Z"
+updated = "2026-12-15T09:07:31Z"
 scope = ["crates/quartzite/**", "crates/cuprite/**", "conformance/**", "examples/bldc_esc/**", "docs/spec/**"]
 
 [[links]]
