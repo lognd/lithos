@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-15T13:14:47Z"
+digest = "1a81b6e2d6e6aaa0a881939508ead9832442b347ed8332449834fb5edef0749e"
+exit_code = 0
+head = "3416af11566844cc08edf48506b463cd69b74d25"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 36abce93-9661-4d0f-9789-1c011b73e902 with nextest profile: default
+    Starting 2 tests across 8 binaries (57 tests skipped)
+        PASS [   0.045s] quartzite-mid::graph a_plant_and_a_layout_are_carried_and_reported_not_lowered
+        PASS [   0.064s] quartzite-mid::graph an_unbuilt_item_is_refused_by_the_mid_at_its_line
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.065s] 2 tests run: 2 passed, 57 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E 'test(=an_unbuilt_item_is_refused_by_the_mid_at_its_line) | test(=a_plant_and_a_layout_are_carried_and_reported_not_lowered)'"
+size = 667
+status = "measured"
+test_count = 2
+tests_digest = "e3fb4b5f84796fa5c87d311f71c06ac8d18ec123e1d4ffc3197033963ac5b2f0"
+at = "2026-12-15T13:14:47Z"
+actor = "logandapp"
+rev = 1
