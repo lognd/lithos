@@ -504,10 +504,10 @@ fn a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic() {
 // ---------------------------------------------------------------------------------------------
 // Row 49.
 
-/// A task that takes a handle parameter reads and graphs (the run line names the `let`), then the
-/// body lowering refuses it by name: the sensor, shared and PWM bodies are not lowered yet.
+/// A task that takes a `&ResetCause` parameter bound to the reset-cause `let` builds (N14-L455):
+/// no body form reads a cause, so the report says it is not latched.
 #[test]
-fn a_task_with_a_reset_cause_parameter_reads_then_stops_at_body_lowering() {
+fn a_task_with_a_reset_cause_parameter_builds_and_reports_the_cause_not_latched() {
     let c = case("blinky");
     let text = source_text(&c)
         .replace(
@@ -516,13 +516,13 @@ fn a_task_with_a_reset_cause_parameter_reads_then_stops_at_body_lowering() {
         )
         .replace("run blink(board.led)", "run blink(board.led, &cause)");
     match build_with(&c, Some(&text), &native_thumb()) {
-        Err(ProgramFailure::Mid(quartzite_mid::MidDefect::Unsupported(what))) => {
-            assert!(
-                what.contains("`why`") && what.contains("&ResetCause"),
-                "{what}"
-            );
-        }
-        other => panic!("want a body-lowering refusal naming `why`, got {other:?}"),
+        Ok(b) => assert!(
+            b.ledger_line
+                .contains("reset cause: not latched (bound, never read)"),
+            "{}",
+            b.ledger_line
+        ),
+        other => panic!("want a build, got {:?}", other.map(|b| b.ledger_line)),
     }
 }
 
