@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at c79f71ff0dd8 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49670690099/job/152995870340; docs (spelling) (failure) https://github.com/lognd/lithos/actions/runs/49670690099/job/152993687668; ci required (failure) https://github.com/lognd/lithos/actions/runs/49670073692/job/152992992361; docs (spelling) (failure) https://github.com/lognd/lithos/actions/runs/49670073692/job/152991511858): this ticket carries the fix-forward rename latests -> latest_binds for the typos failure that makes the base red (coordinator request)"
+at = "2026-12-15T23:29:12Z"
+actor = "logandapp"
+rev = 1
