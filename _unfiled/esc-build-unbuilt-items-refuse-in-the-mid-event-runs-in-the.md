@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-15T12:47:22Z"
-updated = "2026-12-15T13:04:03Z"
+updated = "2026-12-15T13:04:04Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec_review/**", "COMMS/**", "docs/notes/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "qz build of the ESC takes plus an event run succeeds"
-bound = false
+bound = true
 +++
