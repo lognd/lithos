@@ -21,12 +21,12 @@ pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
     Access, AdcMode, AdcTake, AggState, ArchFacts, BinOp, CacheFact, Ceilings, Checked, ClockPlan,
-    CmpOp, ConstItem, CountTake, DeadSegment, DeadTimeFact, DeclTy, DivideFact, Expr, FieldFact,
-    FieldRef, File, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
-    Items, KernelClock, LayoutField, LayoutItem, Let, LetValue, Local, Masking, Num, Panic, Param,
-    ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry, PolicyValue, Pwm3, PwmCap,
-    PwmChannel, PwmPin, PwmTake, RangeMode, Refusal, RegionFact, RegisterFact, ResetCauseFact,
-    Rich, RichTy, Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact, SenseTake, SeqRef,
-    SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, State, Stmt, Task, TaskLevel, Tick,
-    TimeCap, Timing, Ty, UnusedMode, VectorFact, WatchdogStart,
+    CmpOp, ConstItem, CountTake, DeadSegment, DeadTimeFact, DeclTy, DivMode, DivideFact, Expr,
+    FieldFact, FieldRef, File, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact,
+    Init, Items, KernelClock, LayoutField, LayoutItem, Let, LetValue, Local, Masking, Num, Panic,
+    Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy, PolicyEntry, PolicyValue, Pwm3,
+    PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode, Refusal, RegionFact, RegisterFact,
+    ResetCauseFact, Rich, RichTy, Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact,
+    SenseTake, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, State, Stmt, Task,
+    TaskLevel, Tick, TimeCap, Timing, Ty, UnusedMode, VectorFact, WatchdogStart,
 };

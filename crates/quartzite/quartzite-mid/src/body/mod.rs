@@ -20,17 +20,21 @@
 //! the task item (LV7); the entry's lines carry `generated(entry)`.
 
 use quartzite_front::{
-    Access, BinOp, CmpOp, Expr, FactDb, Num, PeripheralFact, PinFact, RangeMode, RegisterFact,
-    Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
+    Access, BinOp, CmpOp, DivMode, Expr, FactDb, Num, PeripheralFact, PinFact, RangeMode,
+    RegisterFact, Round, SeqStep, SeqValue, SequenceFact, State, Stmt, Task, Ty,
 };
 use quartzite_lir::{
-    ArithOp, Block, DataKind, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace, LirTy,
-    LirUnit, MemClass, Op, Param, Place, ShiftBitOp, SpanPos, SpanRow, Target, Terminator, Value,
+    ArithOp, Block, DataKind, DivOp, IcmpPred, Init, Instr, IntMode, LirData, LirFn, LirSpace,
+    LirTy, LirUnit, MemClass, Op, Param, Place, ShiftBitOp, SpanPos, SpanRow, Target, Terminator,
+    Value,
 };
 use quartzite_lir::{BlockLine, Symbol};
 use regolith_diag::Span;
 
 use crate::types::{MidDefect, MidFailure};
+
+/// The panic site of the division rows; the reader has excluded a zero divisor, so none fires.
+const DIV_SITE: u32 = 1;
 
 /// One write of a pin operation: one `mmio1` store of `bits` width of `value` at `addr`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -373,6 +377,104 @@ impl FnBuilder<'_> {
         self.def(LirTy::I32, Op::Select { cond: c, a, b }, at)
     }
 
+    fn bitv(&mut self, op: ShiftBitOp, a: Value, b: Value, at: &SpanPos) -> Value {
+        self.def(LirTy::I32, Op::Bits { op, a, b }, at)
+    }
+
+    /// Truncating `sdiv` and `srem` of `a` by `b`; the reader has shown `b` is not zero, so the
+    /// trap never fires (the thumb row still guards it, lithos D9).
+    fn trunc_div(&mut self, a: Value, b: Value, at: &SpanPos) -> (Value, Value) {
+        let q = self.def(
+            LirTy::I32,
+            Op::Div {
+                op: DivOp::Sdiv,
+                a,
+                b,
+                site: DIV_SITE,
+            },
+            at,
+        );
+        let r = self.def(
+            LirTy::I32,
+            Op::Div {
+                op: DivOp::Srem,
+                a,
+                b,
+                site: DIV_SITE,
+            },
+            at,
+        );
+        (q, r)
+    }
+
+    /// `-1` where the signs of a non-zero remainder `r` and the divisor `b` differ, else `0`.
+    fn sign_split(&mut self, r: Value, b: Value, at: &SpanPos) -> Value {
+        let zero = self.word(0, at);
+        let x = self.bitv(ShiftBitOp::Xor, r, b, at);
+        let nz = self.icmp(IcmpPred::Ne, r, zero, at);
+        let x = self.select(nz, x, zero, at);
+        self.bits(ShiftBitOp::Ashr, x, 31, at)
+    }
+
+    /// `(a << shift) / b` rounded by `mode`: `sdiv` and `srem` corrected from the truncation.
+    fn divide(&mut self, mode: DivMode, a: Value, b: Value, shift: u8, at: &SpanPos) -> Value {
+        let a = if shift == 0 {
+            a
+        } else {
+            self.bits(ShiftBitOp::Shl, a, i64::from(shift), at)
+        };
+        let (q, r) = self.trunc_div(a, b, at);
+        match mode {
+            // truncation is one too high when the exact quotient is negative and inexact
+            DivMode::Floor => {
+                let adj = self.sign_split(r, b, at);
+                self.arith(ArithOp::Add, q, adj, at)
+            }
+            // ... and one too low when it is positive and inexact
+            DivMode::Ceil => {
+                let zero = self.word(0, at);
+                let minus = self.word(-1, at);
+                let x = self.bitv(ShiftBitOp::Xor, r, b, at);
+                let nz = self.icmp(IcmpPred::Ne, r, zero, at);
+                let x = self.select(nz, x, minus, at);
+                let adj = self.bits(ShiftBitOp::Ashr, x, 31, at);
+                let one = self.word(1, at);
+                let q = self.arith(ArithOp::Add, q, one, at);
+                self.arith(ArithOp::Add, q, adj, at)
+            }
+            // away from zero when `|b| <= 2 |r|` (unsigned; `|b|` may be 2^31)
+            DivMode::Nearest => {
+                let zero = self.word(0, at);
+                let ar = self.abs(r, at);
+                let ab = self.abs(b, at);
+                let twice = self.bits(ShiftBitOp::Shl, ar, 1, at);
+                let away = self.icmp(IcmpPred::Ule, ab, twice, at);
+                let signs = self.bitv(ShiftBitOp::Xor, a, b, at);
+                let signs = self.bits(ShiftBitOp::Ashr, signs, 31, at);
+                let dir = self.bits(ShiftBitOp::Shl, signs, 1, at);
+                let one = self.word(1, at);
+                let dir = self.arith(ArithOp::Add, dir, one, at);
+                let adj = self.select(away, dir, zero, at);
+                self.arith(ArithOp::Add, q, adj, at)
+            }
+        }
+    }
+
+    /// `a % b`, the floor modulo: `srem` plus `b` when the signs differ.
+    fn floor_mod(&mut self, a: Value, b: Value, at: &SpanPos) -> Value {
+        let (_, r) = self.trunc_div(a, b, at);
+        let split = self.sign_split(r, b, at);
+        let fix = self.bitv(ShiftBitOp::And, split, b, at);
+        self.arith(ArithOp::Add, r, fix, at)
+    }
+
+    fn abs(&mut self, v: Value, at: &SpanPos) -> Value {
+        let zero = self.word(0, at);
+        let neg = self.arith(ArithOp::Sub, zero, v, at);
+        let below = self.icmp(IcmpPred::Slt, v, zero, at);
+        self.select(below, neg, v, at)
+    }
+
     /// `e` as an `i8` holding 0 or 1, or as an `i32` for a number.
     fn expr(&mut self, e: &Expr, env: &Env<'_>, at: &SpanPos) -> Result<Value, MidFailure> {
         Ok(match e {
@@ -409,6 +511,19 @@ impl FnBuilder<'_> {
                     BinOp::Mul => ArithOp::Mul,
                 };
                 self.arith(op, a, b, at)
+            }
+            Expr::Div {
+                mode,
+                num,
+                den,
+                shift,
+            } => {
+                let (a, b) = (self.expr(num, env, at)?, self.expr(den, env, at)?);
+                self.divide(*mode, a, b, *shift, at)
+            }
+            Expr::Rem(a, b) => {
+                let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                self.floor_mod(a, b, at)
             }
             Expr::Neg(inner) => {
                 let v = self.expr(inner, env, at)?;

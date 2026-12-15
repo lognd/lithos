@@ -1106,6 +1106,17 @@ pub enum BinOp {
     Mul,
 }
 
+/// The rounding of a division `a /_ b`, `a /^ b`, `a /~ b` (lithos 3.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DivMode {
+    /// `/_`: toward negative infinity.
+    Floor,
+    /// `/^`: toward positive infinity.
+    Ceil,
+    /// `/~`: nearest, ties away from zero.
+    Nearest,
+}
+
 /// A comparison operator.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CmpOp {
@@ -1163,6 +1174,20 @@ pub enum Expr {
     Bin(BinOp, Box<Expr>, Box<Expr>),
     /// `a < b` and the other comparisons; an operand pair of one scale.
     Cmp(CmpOp, Box<Expr>, Box<Expr>),
+    /// `a /_ b`, `a /^ b`, `a /~ b`: `(num << shift) / den` rounded by `mode`, at the scale of `num`;
+    /// `shift` is the scale of `den`. The reader has shown `den` is never zero.
+    Div {
+        /// The rounding.
+        mode: DivMode,
+        /// The dividend.
+        num: Box<Expr>,
+        /// The divisor.
+        den: Box<Expr>,
+        /// The left shift of the dividend.
+        shift: u8,
+    },
+    /// `a % b`: floor modulo, the sign of `b`. The reader has shown `b` is never zero.
+    Rem(Box<Expr>, Box<Expr>),
     /// `-e`.
     Neg(Box<Expr>),
     /// `e.to(T, ..)`: `e` of type `from` into the interval and scale of `to`.

@@ -1140,3 +1140,59 @@ fn a_long_body_runs_past_one_literal_pool_reach() {
     }
     numeric_task(&body, &want, &want);
 }
+
+/// `/_ /^ /~` and `%` over integers: floor, ceiling and nearest (ties away from zero) of negative
+/// and positive dividends, by a literal and by a runtime divisor, and the floor modulo of either
+/// sign. The values are the hand-stated ones; the interpreter and the emulator agree on them.
+#[test]
+fn integer_division_and_modulo_run_to_the_stated_values() {
+    let t = vec![true; 24];
+    numeric_task(
+        "    state k: u8 = 4;
+    let n: i16 = -7;
+    let p: i16 = 7;
+    let m = k + 1;
+    led.set(n /_ 2 == -4);
+    led.set(n /^ 2 == -3);
+    led.set(n /~ 2 == -4);
+    led.set(p /_ 2 == 3);
+    led.set(p /^ 2 == 4);
+    led.set(p /~ 2 == 4);
+    led.set(n /~ 3 == -2);
+    let q: i16 = -8;
+    led.set(q /~ 3 == -3);
+    led.set(n /_ m == -2);
+    led.set(n /^ m == -1);
+    led.set(n /~ m == -1);
+    led.set(p /_ m == 1);
+    led.set(p /^ m == 2);
+    led.set(p /~ m == 1);
+    led.set(n % 3 == 2);
+    led.set(p % 3 == 1);
+    led.set(n % m == 3);
+    led.set(p % m == 2);
+    led.set(p % -3 == -2);
+    led.set(n % -3 == -1);
+    led.set(n /_ -2 == 3);
+    led.set(n /^ -2 == 4);
+    led.set(p /_ -2 == -4);
+    led.set(p /~ -2 == -4);",
+        &t,
+        &t,
+    );
+}
+
+/// A fixed dividend over a fixed literal keeps its scale: `(x << 1) / 3` at 2^-8.
+#[test]
+fn fixed_division_runs_to_the_stated_values() {
+    let t = vec![true; 3];
+    numeric_task(
+        "    let x: fixed<i16, 8> = 1.0;
+    let d = 1.5;
+    led.set(x /_ d == 0.6640625);
+    led.set(x /^ d == 0.66796875);
+    led.set(x /~ d == 0.66796875);",
+        &t,
+        &t,
+    );
+}

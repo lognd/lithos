@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    BinOp, Board, CmpOp, Expr, FactDb, File, FrontFailure, Items, Num, RangeMode, Stmt, Ty,
-    bind_board, check_program, compile_facts,
+    BinOp, Board, CmpOp, DivMode, Expr, FactDb, File, FrontFailure, Items, Num, RangeMode, Stmt,
+    Ty, bind_board, check_program, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
 use regolith_diag::Symbol;
@@ -269,4 +269,137 @@ fn an_aggregate_type_outside_the_declared_names_is_not_built() {
         panic!("want a refusal: {got:?}")
     };
     assert!(format!("{d:?}").contains("Mystery"), "{d:?}");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Division and modulo (lithos 3.1; decision D9): `/_ /^ /~` are the division family, `%` floor
+// modulo. The result bound is the exact interval of the quotient; a divisor that may be zero is
+// `Q45301 divisor_may_be_zero`, and a bare `/` at runtime is `Q25304 int_runtime_slash`.
+
+/// The one local `q` of a task that reads `q` from `let q = <expr>;` with `a: i16` in scope.
+fn quotient(expr: &str) -> (Ty, Expr) {
+    let items = ok(&format!(
+        "task blink(led: Output) {{ state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
+         let q = {expr}; led.set(on); }}"
+    ));
+    let t = &items.tasks[0];
+    let Stmt::Let { value, .. } = &t.body[0] else {
+        panic!("let first")
+    };
+    (t.locals[0].ty, value.clone())
+}
+
+fn div(mode: DivMode, a: Expr, b: Expr, shift: u8) -> Expr {
+    Expr::Div {
+        mode,
+        num: Box::new(a),
+        den: Box::new(b),
+        shift,
+    }
+}
+
+#[test]
+fn floor_ceil_and_nearest_division_by_a_literal_have_exact_result_bounds() {
+    // a in -32768..=32767 over 3: floor -10923..=10922, ceil -10922..=10923, nearest
+    // (ties away from zero) -10923..=10922
+    let (ty, e) = quotient("a /_ 3");
+    assert_eq!(ty, num(-10923, 10922, 0));
+    assert_eq!(e, div(DivMode::Floor, Expr::State(0), Expr::Const(3), 0));
+    let (ty, e) = quotient("a /^ 3");
+    assert_eq!(ty, num(-10922, 10923, 0));
+    assert_eq!(e, div(DivMode::Ceil, Expr::State(0), Expr::Const(3), 0));
+    let (ty, _) = quotient("a /~ 3");
+    assert_eq!(ty, num(-10923, 10922, 0));
+}
+
+#[test]
+fn a_negative_divisor_flips_the_bound() {
+    let (ty, _) = quotient("a /_ -2");
+    assert_eq!(ty, num(-16384, 16384, 0));
+}
+
+#[test]
+fn a_divisor_interval_without_zero_is_enough() {
+    // d + 1 is 1..=256
+    let (ty, _) = quotient("a /_ (d + 1)");
+    assert_eq!(ty, num(-32768, 32767, 0));
+    let (ty, _) = quotient("200 /_ (d + 1)");
+    assert_eq!(ty, num(0, 200, 0));
+}
+
+#[test]
+fn a_divisor_that_may_be_zero_is_q45301() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: i16 = 0; state d: u8 = 1; state on: bool = false; \
+         let q = a /_ d; led.set(on); }",
+    ));
+    assert_eq!(c, ["Q45301"]);
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+         let q = a % 0; led.set(on); }",
+    ));
+    assert_eq!(c, ["Q45301"]);
+}
+
+#[test]
+fn a_bare_slash_on_numbers_is_q25304() {
+    let c = codes(with_task(
+        "task blink(led: Output) { state a: i16 = 0; state on: bool = false; \
+         let q = a / 2; led.set(on); }",
+    ));
+    assert_eq!(c, ["Q25304"]);
+}
+
+#[test]
+fn a_fixed_dividend_keeps_its_scale_and_shifts_by_the_divisors() {
+    // x at scale 2^-8 over 1.5 (scale 2^-1, mantissa 3): (x << 1) /_ 3 at scale 2^-8
+    let items = ok("task blink(led: Output) { state x: fixed<i16, 8> = 0.5; \
+         state on: bool = false; let d = 1.5; let q = x /_ d; led.set(on); }");
+    let t = &items.tasks[0];
+    assert_eq!(t.locals[1].ty, num(-21846, 21844, 8));
+    let Stmt::Let { value, .. } = &t.body[1] else {
+        panic!("second let")
+    };
+    assert_eq!(
+        value,
+        &div(DivMode::Floor, Expr::State(0), Expr::Local(0), 1)
+    );
+}
+
+#[test]
+fn a_dividend_that_does_not_fit_32_bits_after_the_shift_is_not_built() {
+    let got = with_task(
+        "task blink(led: Output) { state x: fixed<i32, 15> = 0; state on: bool = false; \
+         let d = 1.5; let q = x /_ d; led.set(on); }",
+    );
+    let Err(FrontFailure::Defect(d)) = got else {
+        panic!("want a refusal: {got:?}")
+    };
+    assert!(format!("{d:?}").contains("32 bits"), "{d:?}");
+}
+
+#[test]
+fn modulo_is_floor_modulo_with_the_divisor_signs_bound() {
+    // a % 5: 0..=4 for every sign of a
+    let (ty, e) = quotient("a % 5");
+    assert_eq!(ty, num(0, 4, 0));
+    assert_eq!(
+        e,
+        Expr::Rem(Box::new(Expr::State(0)), Box::new(Expr::Const(5)))
+    );
+    // a divisor 1..=256 gives 0..=255; a negative divisor gives -4..=0
+    let (ty, _) = quotient("a % (d + 1)");
+    assert_eq!(ty, num(0, 255, 0));
+    let (ty, _) = quotient("a % -5");
+    assert_eq!(ty, num(-4, 0, 0));
+    // a dividend already below the divisor is unchanged
+    let (ty, _) = quotient("d % 300");
+    assert_eq!(ty, num(0, 255, 0));
+}
+
+#[test]
+fn literals_divide_at_read_time() {
+    let (ty, e) = quotient("(7 /_ 2) + (-7 /_ 2)");
+    assert_eq!(e, Expr::Const(-1));
+    assert_eq!(ty, num(-1, -1, 0));
 }

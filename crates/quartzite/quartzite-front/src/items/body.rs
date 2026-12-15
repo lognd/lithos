@@ -14,7 +14,8 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, Expr, Local, Num, Param, RangeMode, RichTy, Round, State, Stmt, Ty,
+    AggState, BinOp, CmpOp, DivMode, Expr, Local, Num, Param, RangeMode, RichTy, Round, State,
+    Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -688,6 +689,9 @@ impl Cx<'_> {
     ) -> R<Opd> {
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
         let (left, right) = (left?, right?);
+        if let Some(kind) = DivKind::of(op) {
+            return self.quotient(rd, kind, at, (lhs.span, rhs.span, whole), (left, right));
+        }
         let bin = match op {
             "+" => Some(BinOp::Add),
             "-" => Some(BinOp::Sub),
@@ -766,6 +770,70 @@ impl Cx<'_> {
         };
         let ty = checked_num(rd, res, whole)?;
         Ok(Opd::Typed(Expr::Bin(kind, Box::new(ea), Box::new(eb)), ty))
+    }
+
+    /// `a /_ b`, `a /^ b`, `a /~ b`, `a % b`, and the bare `/` that is `Q25304`.
+    fn quotient(
+        &self,
+        rd: &mut Rd<'_>,
+        kind: DivKind,
+        at: Span,
+        (ls, rs, whole): (Span, Span, Span),
+        (left, right): (Opd, Opd),
+    ) -> R<Opd> {
+        let DivKind::Op(op) = kind else {
+            return Err(rd.user_note(
+                "Q25304",
+                at,
+                format!(
+                    "a bare `/` in `{}`; write `/_` (floor), `/^` (ceil) or `/~` (nearest)",
+                    whole.text(rd.src)
+                ),
+            ));
+        };
+        if let (Opd::Lit(a), Opd::Lit(b)) = (&left, &right) {
+            return lit_quotient(rd, *a, *b, op, at);
+        }
+        let (ea, na, eb, nb) = pair(rd, left, right, true, (ls, rs))?;
+        if nb.lo <= 0 && nb.hi >= 0 {
+            return Err(rd.user_note(
+                "Q45301",
+                rs,
+                format!(
+                    "the divisor `{}` is {}..={} and may be zero; make its interval exclude 0",
+                    rs.text(rd.src),
+                    nb.lo,
+                    nb.hi
+                ),
+            ));
+        }
+        match op {
+            DivOp::Modulo => {
+                if na.frac != nb.frac {
+                    return Err(mixed(rd, whole, na, nb));
+                }
+                let ty = checked_num(rd, rem_range(na, nb), whole)?;
+                Ok(Opd::Typed(Expr::Rem(Box::new(ea), Box::new(eb)), ty))
+            }
+            DivOp::Round(mode) => {
+                let shifted = Num {
+                    lo: na.lo << nb.frac,
+                    hi: na.hi << nb.frac,
+                    frac: na.frac,
+                };
+                checked_num(rd, shifted, ls)?;
+                let ty = checked_num(rd, div_range(na, nb, mode), whole)?;
+                Ok(Opd::Typed(
+                    Expr::Div {
+                        mode,
+                        num: Box::new(ea),
+                        den: Box::new(eb),
+                        shift: nb.frac,
+                    },
+                    ty,
+                ))
+            }
+        }
     }
 
     /// `<value>.to(<type>, <word>, ..)`.
@@ -1038,4 +1106,113 @@ fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
         .into());
     }
     Ok(Ty::Num(n))
+}
+
+/// The division family of a `Binary` operator word.
+#[derive(Clone, Copy)]
+enum DivKind {
+    /// `/` on numbers, `Q25304 int_runtime_slash`.
+    Bare,
+    Op(DivOp),
+}
+
+#[derive(Clone, Copy)]
+enum DivOp {
+    Round(DivMode),
+    Modulo,
+}
+
+impl DivKind {
+    fn of(op: &str) -> Option<DivKind> {
+        Some(match op {
+            "/" => DivKind::Bare,
+            "/_" => DivKind::Op(DivOp::Round(DivMode::Floor)),
+            "/^" => DivKind::Op(DivOp::Round(DivMode::Ceil)),
+            "/~" => DivKind::Op(DivOp::Round(DivMode::Nearest)),
+            "%" => DivKind::Op(DivOp::Modulo),
+            _ => return None,
+        })
+    }
+}
+
+/// `n / d` rounded by `mode`, `d != 0`.
+fn divide(n: i128, d: i128, mode: DivMode) -> i128 {
+    let (q, r) = (n.div_euclid(d), n.rem_euclid(d));
+    // div_euclid has a non-negative remainder: `n = q d + r`, `0 <= r < |d|`
+    let floor = if d < 0 && r != 0 { q - 1 } else { q };
+    let exact = r == 0;
+    match mode {
+        DivMode::Floor => floor,
+        DivMode::Ceil => floor + i128::from(!exact),
+        DivMode::Nearest => {
+            // the distance of `n / d` above its floor is `fr / |d|`, `fr = n - floor * d` seen
+            // positive; ties (twice it equal to `|d|`) go away from zero
+            let fr = (n - floor * d).abs();
+            let up = match (2 * fr).cmp(&d.abs()) {
+                std::cmp::Ordering::Less => false,
+                std::cmp::Ordering::Greater => true,
+                std::cmp::Ordering::Equal => (n < 0) == (d < 0),
+            };
+            floor + i128::from(up)
+        }
+    }
+}
+
+/// The exact interval of `(a << b.frac) / b` rounded by `mode`, at the scale of `a`; `b` excludes 0.
+/// Each of the three forms is monotone in either operand while the divisor keeps one sign.
+fn div_range(a: Num, b: Num, mode: DivMode) -> Num {
+    let n = [i128::from(a.lo) << b.frac, i128::from(a.hi) << b.frac];
+    let d = [i128::from(b.lo), i128::from(b.hi)];
+    let mut q = n
+        .iter()
+        .flat_map(|n| d.iter().map(|d| divide(*n, *d, mode)));
+    let first = q.next().unwrap_or(0);
+    let (lo, hi) = q.fold((first, first), |(lo, hi), x| (lo.min(x), hi.max(x)));
+    Num {
+        lo: i64::try_from(lo).unwrap_or(i64::MIN),
+        hi: i64::try_from(hi).unwrap_or(i64::MAX),
+        frac: a.frac,
+    }
+}
+
+/// The interval of the floor modulo `a % b`, `b` of one sign and not zero.
+fn rem_range(a: Num, b: Num) -> Num {
+    if b.lo > 0 {
+        // a dividend inside `0..b.lo` is its own remainder
+        if a.lo >= 0 && a.hi < b.lo {
+            return a;
+        }
+        Num {
+            lo: 0,
+            hi: b.hi - 1,
+            frac: a.frac,
+        }
+    } else {
+        Num {
+            lo: b.lo + 1,
+            hi: 0,
+            frac: a.frac,
+        }
+    }
+}
+
+/// A quotient of two literals, both whole numbers.
+fn lit_quotient(rd: &mut Rd<'_>, a: Lit, b: Lit, op: DivOp, at: Span) -> R<Opd> {
+    let whole = |l: Lit| (l.dec == 0).then_some(l.mant);
+    let (Some(x), Some(y)) = (whole(a), whole(b)) else {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            "a quotient of literals that are not whole",
+        )
+        .into());
+    };
+    if y == 0 {
+        return Err(rd.user_note("Q45301", at, "a divisor of zero".to_owned()));
+    }
+    let m = match op {
+        DivOp::Round(mode) => divide(x, y, mode),
+        DivOp::Modulo => x.rem_euclid(y) + if y < 0 && x.rem_euclid(y) != 0 { y } else { 0 },
+    };
+    Ok(Opd::Lit(Lit { mant: m, dec: 0 }))
 }
