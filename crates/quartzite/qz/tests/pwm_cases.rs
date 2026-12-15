@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 15] = [
+const CASES: [&str; 17] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -24,6 +24,8 @@ const CASES: [&str; 15] = [
     "Q43001_resource_taken_twice__sense_channel_twice",
     "Q03301_route_none__adc_trigger_no_route",
     "Q03306_vector_unknown__adc_trigger_event_unknown",
+    "Q07009_hardware_absent__timer_without_encoder",
+    "Q07009_hardware_absent__counter_too_narrow",
 ];
 
 fn read(p: &Path) -> String {
@@ -172,6 +174,43 @@ fn the_shipped_takes_build_and_are_reported() {
     assert!(
         all.contains("pwm tim1: 20000 Hz center, prescaler 0, reload 4250, dead time")
             && all.contains("(17 ticks), compare resolution 1/4250, 0% and 100% held"),
+        "{all}"
+    );
+    clean(&ws);
+}
+
+/// The encoder count of the shipped firmware builds: the timer is put in encoder mode with the
+/// reload `per_rev - 1`, the two pins take their alternate function, and the report says so
+/// (12.1).
+#[test]
+fn the_tim3_count_builds_and_is_reported() {
+    let ws = workspace("count");
+    let shipped = read(&ws.join("firmware/esc.qz"));
+    let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
+    std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+    let count = shipped
+        .lines()
+        .find(|l| l.starts_with("let enc"))
+        .expect("the count");
+    std::fs::write(
+        ws.join("firmware/esc.qz"),
+        format!("{}{count}\n", preamble(&shipped))
+            .replace(
+                "startup.identity: check,",
+                "startup.identity: unchecked assumed(because: \"test\", expires: \"2099-01-01\"),",
+            )
+            .replace("waivers: 0 }", "waivers: 1 }"),
+    )
+    .expect("write");
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .output()
+        .expect("qz runs");
+    let all = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
+    assert!(out.status.success(), "{all}");
+    assert!(
+        all.contains("count tim3: encoder on enc_a and enc_b, 4096 counts per revolution, reload 4095, angle exact"),
         "{all}"
     );
     clean(&ws);

@@ -10,6 +10,7 @@
 
 mod adc;
 pub mod body;
+mod count;
 pub mod graph;
 mod lower;
 mod pwm;

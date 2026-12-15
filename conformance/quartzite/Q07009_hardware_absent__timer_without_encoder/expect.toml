@@ -1,10 +1,11 @@
-# case: conformance/quartzite/Q07009_hardware_absent__timer_without_encoder/
 schema = 1
 code = "Q07009"
 slug = "hardware_absent"
-status = "stub"
 emitter = "quartzite"
 stage = 0
-tier = "v0"
-section = "quartzite/06_diagnostics/s32_error_codes/01_stage_0.md"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["TIM_GP32", "start_count"]
+witness = {}
+[accept]
+allow = []

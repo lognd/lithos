@@ -21,9 +21,9 @@ pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use types::{
     Access, AdcMode, AdcTake, ArchFacts, BinOp, CacheFact, Ceilings, Checked, ClockPlan, CmpOp,
-    DeadSegment, DeadTimeFact, DivideFact, Expr, FieldFact, FieldRef, File, Fpu, FrontDefect,
-    FrontFailure, GeneratorFact, IdleMode, ImageFact, Init, Items, KernelClock, Let, LetValue,
-    Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
+    CountTake, DeadSegment, DeadTimeFact, DivideFact, Expr, FieldFact, FieldRef, File, Fpu,
+    FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init, Items, KernelClock, Let,
+    LetValue, Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
     PolicyEntry, PolicyValue, Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode, Refusal,
     RegionFact, RegisterFact, ResetCauseFact, Root, Round, RouteFact, Run, Runtime, SampleFact,
     SenseTake, SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, State, Stmt, Task, TaskLevel,

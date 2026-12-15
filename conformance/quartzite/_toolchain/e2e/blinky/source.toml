@@ -11,6 +11,7 @@ facts = [
     "conformance/quartzite/_fixtures/g4/stm32g474.qzf",
     "conformance/quartzite/_fixtures/g4/tim_adv.qzp",
     "conformance/quartzite/_fixtures/g4/tim_gp32.qzp",
+    "conformance/quartzite/_fixtures/g4/tim_gp16.qzp",
     "conformance/quartzite/_fixtures/g4/tim_basic.qzp",
     "conformance/quartzite/_fixtures/g4/iwdg_v1.qzp",
     "conformance/quartzite/_fixtures/g4/i2c_v2.qzp",

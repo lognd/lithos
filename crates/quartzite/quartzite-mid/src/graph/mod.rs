@@ -221,6 +221,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     let ledger_line = std::iter::once(ledger_line)
         .chain(crate::pwm::report(items, facts))
         .chain(crate::adc::report(items))
+        .chain(crate::count::report(items))
         .collect::<Vec<_>>()
         .join("\n");
 
@@ -821,6 +822,10 @@ fn ledger(
             LetValue::PwmTimer(t) => vec![&t.timer],
             // A converter take holds the converter and, below, the vectors of its events.
             LetValue::AdcTake(t) => vec![&t.converter],
+            // A counted timer holds the ports of its two input pins.
+            LetValue::Count(c) => std::iter::once(&c.timer)
+                .chain(c.pins.iter().map(|p| &p.port))
+                .collect(),
             LetValue::PwmChannel(c) => std::iter::once(&c.out)
                 .chain(&c.out_n)
                 .map(|p| &p.port)

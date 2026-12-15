@@ -173,6 +173,17 @@ pub enum AdcArm {
     Continuous,
 }
 
+/// An encoder count: the timer, its reload and the pins of its two inputs (quartzite 12.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CountIn {
+    /// The timer.
+    pub timer: Symbol,
+    /// The reload register value.
+    pub reload: u32,
+    /// The pins of channels 1 and 2.
+    pub pins: Vec<PwmPin>,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -266,6 +277,8 @@ pub struct RtInput {
     pub pwm: Vec<PwmIn>,
     /// The converter takes, in source order.
     pub adc: Vec<AdcIn>,
+    /// The encoder counts, in source order.
+    pub count: Vec<CountIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

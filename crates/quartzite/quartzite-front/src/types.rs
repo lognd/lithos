@@ -734,6 +734,21 @@ pub enum LetValue {
     AdcTake(AdcTake),
     /// `<adc>.ch(n).sense(from: board.<chain>, ..)`, a channel read (quartzite 12.1).
     Sense(SenseTake),
+    /// `board.<timer>.count(per_rev: n)`, an encoder count (quartzite 12.1).
+    Count(CountTake),
+}
+
+/// A solved encoder count: the timer, the reload and the two input pins.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CountTake {
+    /// The timer instance.
+    pub timer: Symbol,
+    /// `per_rev:`, the counts per revolution.
+    pub per_rev: u32,
+    /// The reload register value, `per_rev - 1`.
+    pub reload: u32,
+    /// The pins of channels 1 and 2.
+    pub pins: [PwmPin; 2],
 }
 
 /// A sensor on a converter channel, bound to a sense chain of the board.

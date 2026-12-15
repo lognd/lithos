@@ -1,0 +1,11 @@
+block: TIM_GP16;
+// fixture: conformance/quartzite/_fixtures/g4/tim_gp16.qzp, ticket ~YESHT47, form of quartzite 16.1b (N14-Q244, N14-Q289).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 general-purpose timer registers (TIM3, TIM4: 16-bit counter), from
+// memory and not checked against the document: every row is `not verified`. Only the registers and fields the
+// encoder sequence writes are stated.
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: RM0440 30.4.1 TIMx_CR1
+register SMCR @ 0x08: Smcr { SMS: u3 rw, _: u29 };   // not verified: RM0440 30.4.3 TIMx_SMCR, SMS 2:0 (011 is encoder mode 3: both inputs count, 4 edges per period; SMS 3 at bit 16 is not stated)
+register CCMR1 @ 0x18: Ccmr1 { CC1S: u2 rw, _: u6, CC2S: u2 rw, _: u22 };   // not verified: RM0440 30.4.7 TIMx_CCMR1, input capture view: CC1S 1:0, CC2S 9:8 (01 maps the channel to its own input, TI1 and TI2)
+register CNT @ 0x24: Cnt { CNT: u16 rw, _: u16 };   // not verified: RM0440 30.4.12 TIMx_CNT
+register ARR @ 0x2C: Arr { ARR: u16 rw, _: u16 };   // not verified: RM0440 30.4.14 TIMx_ARR
+sequence start_count(t, arr) { steps { t.CCMR1.CC1S = 1; t.CCMR1.CC2S = 1; t.ARR = arr; t.SMCR.SMS = 3; t.CNT = 0; t.CR1.CEN = true; } }   // RM0440 30.3.20 "encoder interface mode": map TI1 and TI2, polarity rising, SMS 011, enable; the reload is `per_rev - 1`

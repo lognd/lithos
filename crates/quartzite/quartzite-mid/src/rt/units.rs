@@ -286,7 +286,7 @@ impl Gen<'_> {
         // frame stays inside the reach of one `sub sp` (508 bytes).
         // The converter takes follow them: a converter armed for a timer event waits for it.
         let mut s4 = Vec::new();
-        if !i.pwm.is_empty() || !i.adc.is_empty() {
+        if !i.pwm.is_empty() || !i.adc.is_empty() || !i.count.is_empty() {
             s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
             s4.extend(self.take_phases()?);
         }
@@ -358,17 +358,33 @@ impl Gen<'_> {
             .iter()
             .flat_map(|c| std::iter::once(&c.out).chain(&c.out_n))
         {
-            let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
-            ops.extend(self.seq(
-                name,
-                &[
-                    Arg::Periph(p.port.clone()),
-                    Arg::Int(u64::from(p.bit)),
-                    Arg::Int(u64::from(p.af)),
-                ],
-            )?);
+            ops.extend(self.pin_af(p)?);
         }
         Ok(ops)
+    }
+
+    /// An encoder count: the timer is set to encoder mode and started before its input pins leave
+    /// their reset mode, so no edge is lost to a pin the timer does not read.
+    fn count_start(&self, t: &super::CountIn) -> Result<Vec<Mmio>, MidFailure> {
+        let timer = Arg::Periph(t.timer.clone());
+        let mut ops = self.seq("start_count", &[timer, Arg::Int(u64::from(t.reload))])?;
+        for p in &t.pins {
+            ops.extend(self.pin_af(p)?);
+        }
+        Ok(ops)
+    }
+
+    /// `mode_af` of a pin: the low or high alternate function register by its bit.
+    fn pin_af(&self, p: &quartzite_front::PwmPin) -> Result<Vec<Mmio>, MidFailure> {
+        let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
+        self.seq(
+            name,
+            &[
+                Arg::Periph(p.port.clone()),
+                Arg::Int(u64::from(p.bit)),
+                Arg::Int(u64::from(p.af)),
+            ],
+        )
     }
 
     /// The functions of the PWM takes, a few accesses each, then one per converter take: bring-up
@@ -381,6 +397,12 @@ impl Gen<'_> {
         let mut out = Vec::new();
         for (n, chunk) in pwm.chunks(PWM_STEPS).enumerate() {
             out.push((Symbol::new(format!("rt.boot.s4.pwm{n}")), chunk.to_vec()));
+        }
+        for (n, t) in self.input.count.iter().enumerate() {
+            out.push((
+                Symbol::new(format!("rt.boot.s4.count{n}")),
+                self.count_start(t)?,
+            ));
         }
         for (n, t) in self.input.adc.iter().enumerate() {
             // Three functions a converter, so each frame stays inside one `sub sp`.

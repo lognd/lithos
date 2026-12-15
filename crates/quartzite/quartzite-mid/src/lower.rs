@@ -263,6 +263,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         pins,
         pwm: crate::pwm::timers(items, facts)?,
         adc: crate::adc::converters(items, facts)?,
+        count: crate::count::counters(items),
         tick,
         budget,
         runs,

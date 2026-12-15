@@ -1,0 +1,11 @@
+schema = 1
+code = "Q07009"
+slug = "hardware_absent"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:37"
+message_contains = ["tim3", "counter holding 65536"]
+witness = {}
+[accept]
+allow = []

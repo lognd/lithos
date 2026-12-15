@@ -13,6 +13,7 @@
 
 mod adc;
 mod body;
+mod count;
 mod policy;
 mod pwm;
 mod runtime;
@@ -764,7 +765,8 @@ fn read_plant(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
 }
 
 /// What a `let` of this toolchain binds, for a message.
-const LET: &str = "`board.reset_cause`, a PWM take, a converter take or a channel read";
+const LET: &str =
+    "`board.reset_cause`, a PWM take, a converter take, a channel read or an encoder count";
 
 /// `let <name> = board.reset_cause;` or a PWM take (quartzite 5.1a).
 fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[String]) -> R<Let> {
@@ -791,6 +793,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
         });
     }
     if let Some(value) = sense::read(rd, &v, lets, failed)? {
+        return Ok(Let {
+            name,
+            value,
+            span: rd.span(span),
+        });
+    }
+    if let Some(value) = count::read(rd, &v, lets)? {
         return Ok(Let {
             name,
             value,

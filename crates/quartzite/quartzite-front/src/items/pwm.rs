@@ -60,7 +60,14 @@ pub(super) fn internal(e: &NumError) -> Stop {
     Stop::Defect(FrontDefect::Internal(format!("pwm solve: {e:?}")))
 }
 
-fn absent(rd: &mut Rd<'_>, s: Span, name: &str, layer: &str, thing: &str, fix: &str) -> Stop {
+pub(super) fn absent(
+    rd: &mut Rd<'_>,
+    s: Span,
+    name: &str,
+    layer: &str,
+    thing: &str,
+    fix: &str,
+) -> Stop {
     let part = rd.facts.part().to_string();
     rd.user(
         "Q07009",
@@ -81,7 +88,7 @@ fn absent(rd: &mut Rd<'_>, s: Span, name: &str, layer: &str, thing: &str, fix: &
 }
 
 /// `Q07009` for a sequence startup or the panic path calls and the block does not state (16.1b).
-fn need(rd: &mut Rd<'_>, s: Span, peripheral: &Symbol, sequence: &str) -> R<()> {
+pub(super) fn need(rd: &mut Rd<'_>, s: Span, peripheral: &Symbol, sequence: &str) -> R<()> {
     let Some(block) = rd.facts.peripheral(peripheral).map(|p| p.block.clone()) else {
         return Err(Stop::Defect(FrontDefect::Internal(format!(
             "no peripheral row `{peripheral}`"

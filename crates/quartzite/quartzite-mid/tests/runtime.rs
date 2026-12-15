@@ -26,8 +26,8 @@ use quartzite_lir::{
     Terminator, TraceEnd, TraceEvent, VerifiedBuild, interpret_in, parse_unit, verify_all,
 };
 use quartzite_mid::rt::{
-    AdcArm, AdcIn, BudgetIn, ClockIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts, RtInput, RtOut,
-    RtSeq, RtStep, RunIn, TickIn,
+    AdcArm, AdcIn, BudgetIn, ClockIn, CountIn, PwmChannelIn, PwmIn, Ratio, RootIn, RtFacts,
+    RtInput, RtOut, RtSeq, RtStep, RunIn, TickIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -664,6 +664,7 @@ pub fn blinky() -> RtInput {
         }],
         pwm: Vec::new(),
         adc: Vec::new(),
+        count: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -1240,6 +1241,75 @@ fn a_pwm_take_starts_its_timer_before_its_pins_and_the_panic_path_breaks_first()
         Some(&(TIM1 + 0x14, 1 << 7)),
         "break generation is the first store"
     );
+}
+
+// ---- encoder counts (12.1) ----
+
+const TIM3: u64 = 0x4000_0400;
+
+/// Blinky with one encoder count on tim3 and the sequences such a count calls.
+fn count_build() -> RtOut {
+    use Access::Rw;
+    let mut f = g474();
+    f.p("tim3", "TIM_GP16", TIM3, |_| {});
+    f.whole("TIM_GP16", "CR1", 0x00, Rw);
+    f.whole("TIM_GP16", "ARR", 0x2C, Rw);
+    f.seq(
+        "TIM_GP16",
+        "start_count",
+        &["t", "arr"],
+        vec![w(0, "ARR", None, par(1)), w(0, "CR1", None, int(1))],
+    );
+    // AFRL of port B, standing in for the whole `mode_af`.
+    f.p("gpiob", "GPIO_V2", 0x4800_0400, |_| {});
+    f.seq(
+        "GPIO_V2",
+        "mode_af",
+        &["p", "bit", "af"],
+        vec![w(0, "BSRR", None, par(2))],
+    );
+    let mut input = blinky();
+    let pin = |bit, af| PwmPin {
+        net: sym("n"),
+        port: sym("gpiob"),
+        bit,
+        af,
+    };
+    input.count = vec![CountIn {
+        timer: sym("tim3"),
+        reload: 4095,
+        pins: vec![pin(4, 2), pin(5, 2)],
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+#[test]
+fn an_encoder_count_sets_the_reload_and_starts_before_its_pins_change_function() {
+    let out = count_build();
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    let reload = s
+        .iter()
+        .position(|x| *x == (TIM3 + 0x2C, 4095))
+        .expect("the reload is per_rev - 1");
+    let start = s
+        .iter()
+        .position(|x| x.0 == TIM3)
+        .expect("the counter is started");
+    let pins: Vec<usize> = (0..s.len()).filter(|&i| s[i].0 == 0x4800_0418).collect();
+    assert_eq!(pins.len(), 2, "one write per pin: {s:?}");
+    assert!(reload < start && start < pins[0], "{s:?}");
 }
 
 // ---- converter takes (5.1a rule 8) ----

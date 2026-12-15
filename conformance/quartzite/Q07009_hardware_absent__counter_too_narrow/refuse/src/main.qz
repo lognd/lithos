@@ -1,0 +1,1 @@
+let enc = board.tim3.count(per_rev: 65537);
