@@ -86,8 +86,8 @@ fn qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry() {
 
 /// The board of a source up to its first `test` block: its lines without comments, blank lines
 /// and the `layout:` line.
-fn board_lines(path: PathBuf) -> Vec<String> {
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+fn board_lines(path: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     text.lines()
         .take_while(|l| !l.starts_with("test "))
         .map(|l| l.split("//").next().unwrap_or_default().trim_end())
@@ -103,7 +103,7 @@ fn the_blinky_board_is_the_spec_listing() {
     let spec =
         corpus::repo_root().join("conformance/cuprite/_examples/valid/7_19_sensor_board.cup");
     assert_eq!(
-        board_lines(examples().join("blinky/board/sensor_board.cup")),
-        board_lines(spec)
+        board_lines(&examples().join("blinky/board/sensor_board.cup")),
+        board_lines(&spec)
     );
 }
