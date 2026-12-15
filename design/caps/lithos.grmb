@@ -11,6 +11,7 @@ part of lithos;
 /// lithos-conformance is tooling, not a kernel or product crate: it builds scratch case workspaces
 /// and runs `lithos` as a process (14.2.2), so it writes outside lithos-io by design.
 extend node cuprite.cuprite {
+  may fs.read at "crates/cuprite/cuprite-board/tests/**" because="the chain tests read the ESC board source and its fact packages under conformance/ (tests/chain.rs)";
   may fs.read at "crates/cuprite/cup/src/check.rs" because="cup check reads the workspace: manifest, fact packages, .cup sources and its earlier run-cache netlists (check.rs is the only module that touches files)";
   may fs.read at "crates/cuprite/cup/tests/**" because="the command line tests read the published netlist and copy examples/bldc_esc (tests/cli.rs)";
   may fs.write at "crates/cuprite/cup/src/check.rs" because="cup check removes the stale netlists of the selected boards and publishes new ones under .lithos/run/ through lithos_io::Writer (R-c; N14-Q280)";
