@@ -72,6 +72,28 @@ pub(super) fn absent(
     absent_in(rd, s, (name, layer, &part), thing, fix)
 }
 
+/// A take of `name` where the part facet has no peripheral row of that name: `Q07009` when `name` is
+/// `<family><digits>` (a `usart2` the part does not declare), else `None` (some other take form).
+pub(super) fn undeclared(
+    rd: &mut Rd<'_>,
+    s: Span,
+    name: &str,
+    family: &str,
+) -> R<Option<LetValue>> {
+    let digits = name.strip_prefix(family).unwrap_or("");
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Ok(None);
+    }
+    Err(absent(
+        rd,
+        s,
+        name,
+        "part facet",
+        &format!("peripheral row `{name}`"),
+        "take a peripheral the part facet declares",
+    ))
+}
+
 /// `Q07009` with the owner named: `(name, layer, owner)`.
 fn absent_in(
     rd: &mut Rd<'_>,

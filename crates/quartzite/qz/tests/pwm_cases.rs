@@ -660,3 +660,39 @@ fn the_serial_take_cases_refuse_and_accept() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     clean(&ws);
 }
+
+/// The `Q07207` case: the refuse side is refused at its place with its words. The accept side
+/// passes the stage-0 check (no `Q07207`) and is refused as not built, with the missing
+/// speed-to-timing rule named: the spec does not define it (19.1, 16.1b), so none is invented.
+#[test]
+fn the_i2c_speed_case_refuses_and_accepts() {
+    let ws = workspace("i2c_speed_case");
+    let name = "quartzite/Q07207_decision_i2c_speed_missing";
+    let case = repo_root().join("conformance").join(name);
+    let expect = read(&case.join("expect.toml"));
+    let preamble = preamble(&read(&ws.join("firmware/esc.qz")));
+    let side = |s: &str| format!("{preamble}{}", read(&case.join(s).join("src/main.qz")));
+    let at = strings(&expect, "at").remove(0);
+    let col = at.rsplit(':').next().expect("a column").to_owned();
+    let place = format!(
+        "--> firmware/esc.qz:{}:{col}\n",
+        1 + preamble.lines().count()
+    );
+
+    let (status, out) = check(&ws, &side("refuse"));
+    let mut wanted = vec!["Q07207".to_owned(), place];
+    wanted.extend(strings(&expect, "message_contains"));
+    assert!(
+        status != Some(0) && wanted.iter().all(|w| out.contains(w.as_str())),
+        "refuse: want {wanted:?}, got {status:?}\n{out}"
+    );
+
+    let (status, out) = check(&ws, &side("accept"));
+    assert!(
+        status != Some(0)
+            && !out.contains("Q07207")
+            && out.contains("speed-to-timing rule is not defined by the spec"),
+        "accept: {status:?}\n{out}"
+    );
+    clean(&ws);
+}

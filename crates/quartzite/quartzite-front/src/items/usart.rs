@@ -6,7 +6,7 @@
 use regolith_diag::Symbol;
 use regolith_syntax::Span;
 
-use super::pwm::{absent, floor, kernel_clock, named, need, twice, unsup};
+use super::pwm::{absent, floor, kernel_clock, named, need, twice, undeclared, unsup};
 use super::tree::{Arg, V, Val};
 use super::{R, Rd, Stop};
 use crate::types::{Let, LetValue, PeripheralFact, PwmPin, UartParity, UsartTake};
@@ -23,7 +23,7 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     };
     let name = Symbol::new(rest[0].clone());
     let Some(part) = rd.facts.peripheral(&name).cloned() else {
-        return Ok(None);
+        return undeclared(rd, v.span, name.as_str(), "usart");
     };
     if !name.as_str().starts_with("usart") {
         return Ok(None);
@@ -42,7 +42,7 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
 }
 
 /// The path under the board of a `board.<name>.take(..)` call, or `None` for any other value.
-fn take_path<'v>(rd: &mut Rd<'_>, v: &'v Val) -> R<Option<&'v [String]>> {
+pub(super) fn take_path<'v>(rd: &mut Rd<'_>, v: &'v Val) -> R<Option<&'v [String]>> {
     match &v.v {
         V::Call(segs, _) if segs.len() == 3 && segs[2] == "take" => {
             rd.board_path(segs, v.span).map(Some)

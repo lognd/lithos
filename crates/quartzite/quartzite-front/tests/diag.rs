@@ -159,6 +159,11 @@ fn serial_cases() -> Vec<Case> {
             "Q07211",
             lets("baud: 115_200, frame: .8n1"),
         ),
+        case(
+            "an i2c take without a speed",
+            "Q07207",
+            serial_program("let bus = board.i2c1.take();"),
+        ),
     ]
 }
 

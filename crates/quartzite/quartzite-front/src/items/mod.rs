@@ -48,6 +48,7 @@ pub mod fneval;
 pub use decl::std_fn;
 pub use duty::duties;
 pub use pwm::compare as duty_compare;
+mod i2c;
 mod policy;
 mod pwm;
 mod rat;
@@ -1082,6 +1083,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
         });
     }
     if let Some(value) = usart::read(rd, &v, lets)? {
+        return Ok(Let {
+            name,
+            value,
+            span: rd.span(span),
+        });
+    }
+    if let Some(value) = i2c::read(rd, &v)? {
         return Ok(Let {
             name,
             value,

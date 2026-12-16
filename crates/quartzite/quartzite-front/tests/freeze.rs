@@ -341,3 +341,21 @@ fn the_serial_port_takes_are_the_frozen_ones() {
     assert!(std::any::type_name::<UsartTake>().ends_with("UsartTake"));
     assert_ne!(UartParity::Even, UartParity::Odd);
 }
+
+#[test]
+fn the_i2c_take_adds_no_let_value() {
+    use quartzite_front::LetValue;
+    // Ticket ~TC5ZHYY adds no IC-QZ type: an I2C take is checked (`Q07207`) and refused as not built, so
+    // it has no `LetValue`. This match lists every variant: adding one (an `I2c`) must touch this test.
+    let name = |v: &LetValue| match v {
+        LetValue::ResetCause => "reset_cause",
+        LetValue::PwmTimer(_) => "pwm_timer",
+        LetValue::PwmChannel(_) => "pwm_channel",
+        LetValue::Pwm3(_) => "pwm3",
+        LetValue::AdcTake(_) => "adc_take",
+        LetValue::Sense(_) => "sense",
+        LetValue::Count(_) => "count",
+        LetValue::Usart(_) => "usart",
+    };
+    assert_eq!(name(&LetValue::ResetCause), "reset_cause");
+}
