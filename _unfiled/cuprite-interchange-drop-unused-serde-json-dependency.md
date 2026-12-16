@@ -7,11 +7,11 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-16T01:14:30Z"
-updated = "2026-12-16T01:14:33Z"
+updated = "2026-12-16T01:26:01Z"
 labels = ["creates:changelog.d/*"]
 scope = ["crates/cuprite/cuprite-interchange/Cargo.toml", "Cargo.lock", "changelog.d/*"]
 
 [[acceptance]]
 text = "cargo-shear reports no unused dependency in cuprite-interchange"
-bound = false
+bound = true
 +++
