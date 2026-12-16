@@ -4,7 +4,12 @@
 //!
 //! The error of a call is the difference of two literal quantities, so that one body can hold a whole
 //! sequence of calls over one `PidState` (each call reads the integrator the one before stored).
-#![allow(clippy::many_single_char_names, clippy::cast_possible_truncation)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::format_push_string,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap
+)]
 
 use std::collections::BTreeMap;
 
@@ -287,7 +292,7 @@ fn clamp(x: R, lo: R, hi: R) -> R {
 /// integrator mantissa and the previous error mantissa.
 fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128, i128) {
     let scale = r(2048, 1);
-    let (kp, kits, kbts) = (r(4, 5), r(1200, 20000), r(1, 40000));
+    let (gain_p, step_i, step_b) = (r(4, 5), r(1200, 20000), r(1, 40000));
     let (lo, hi) = (r(-12, 1), r(12, 1));
     let mut i_m: i128 = 0;
     let mut out = Vec::new();
@@ -296,12 +301,12 @@ fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128
         e_m = i128::from(*plus - *minus);
         let e = r(e_m, 2048);
         let iv = r(i_m, 2048);
-        let u_raw = kp.mul(e).add(iv);
+        let u_raw = gain_p.mul(e).add(iv);
         let u = clamp(u_raw, lo, hi);
         out.push(u.mul(scale).round_even());
-        let mut di = kits.mul(e);
+        let mut di = step_i.mul(e);
         if matches!(aw, Aw::BackCalc) {
-            di = di.add(kbts.mul(u.sub(u_raw)));
+            di = di.add(step_b.mul(u.sub(u_raw)));
         }
         if (face.0 && di.sign() > 0) || (face.1 && di.sign() < 0) {
             di = r(0, 1);
@@ -322,11 +327,10 @@ fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128
 fn execute(mut unit: LirUnit, dump: &[(String, u64)], face: (bool, bool)) -> Vec<i32> {
     for (name, on) in [("pos", face.0), ("neg", face.1)] {
         let s = sym(&format!("ctx.pidt.sat.sat.{name}"));
-        if let Some(d) = unit.data.iter_mut().find(|d| d.sym == s) {
-            if on {
-                d.kind = DataKind::Data;
-                d.init = vec![Init::Bytes(vec![1])];
-            }
+        let item = unit.data.iter_mut().find(|d| d.sym == s);
+        if let (Some(d), true) = (item, on) {
+            d.kind = DataKind::Data;
+            d.init = vec![Init::Bytes(vec![1])];
         }
     }
     let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");

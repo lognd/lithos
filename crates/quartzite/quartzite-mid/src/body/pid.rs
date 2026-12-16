@@ -352,7 +352,7 @@ impl FnBuilder<'_> {
                 task.name
             ))
         };
-        let [e_arg, cfg_arg, st_arg, sat_arg] = args else {
+        let [e_arg, cfg_arg, state_arg, face_arg] = args else {
             return Err(refuse(if args.len() == 5 {
                 "the reference argument `r:` is not lowered (the weights are `b = c = 1`)"
                     .to_owned()
@@ -377,7 +377,7 @@ impl FnBuilder<'_> {
             .and_then(|c| plan(&c, period))
             .map_err(&refuse)?;
         prove(&plan).map_err(&refuse)?;
-        let Rich::Ref(st) = st_arg else {
+        let Rich::Ref(st) = state_arg else {
             return Err(refuse("the state argument is not `&<state>`".to_owned()));
         };
         let agg = task
@@ -385,7 +385,7 @@ impl FnBuilder<'_> {
             .iter()
             .find(|a| &a.name == st)
             .ok_or_else(|| refuse(format!("`{st}` is no aggregate `state` of the task")))?;
-        let Rich::Sat { param } = sat_arg else {
+        let Rich::Sat { param } = face_arg else {
             return Err(refuse(
                 "the face argument is not `<saturating>.sat`".to_owned(),
             ));
@@ -501,31 +501,31 @@ impl FnBuilder<'_> {
     /// The straight-line code of one call over the proved `plan`.
     fn pid_body(
         &mut self,
-        p: &Plan,
+        plan: &Plan,
         e: Value,
         (state, result, pos, neg): (&Symbol, &Symbol, &Symbol, &Symbol),
         at: &SpanPos,
     ) {
-        let w = |s: &mut Self, n: i128| s.word(i64::try_from(n).unwrap_or(0), at);
+        let word = |this: &mut Self, n: i128| this.word(i64::try_from(n).unwrap_or(0), at);
         let iv = self.load_at(state, 0, LirTy::I32, at);
-        let np = w(self, p.np);
-        let dp = w(self, p.dp);
-        let t = self.arith(ArithOp::Mul, e, np, at);
-        let s = self.arith(ArithOp::Mul, iv, dp, at);
-        let sum = self.arith(ArithOp::Add, t, s, at);
-        let u5 = self.clamp_word(sum, p.lo_m * p.dp, p.hi_m * p.dp, at);
-        let out = if p.dp == 1 {
+        let np = word(self, plan.np);
+        let dp = word(self, plan.dp);
+        let prop = self.arith(ArithOp::Mul, e, np, at);
+        let integ = self.arith(ArithOp::Mul, iv, dp, at);
+        let sum = self.arith(ArithOp::Add, prop, integ, at);
+        let u5 = self.clamp_word(sum, plan.lo_m * plan.dp, plan.hi_m * plan.dp, at);
+        let out = if plan.dp == 1 {
             u5
         } else {
             self.round_even_div(u5, dp, at)
         };
         self.store_at(result, 0, out, at);
 
-        let ka = w(self, p.a);
+        let ka = word(self, plan.a);
         let mut dinum = self.arith(ArithOp::Mul, e, ka, at);
-        if !p.clamp_kind {
+        if !plan.clamp_kind {
             let diff = self.arith(ArithOp::Sub, u5, sum, at);
-            let kc = w(self, p.c);
+            let kc = word(self, plan.c);
             let back = self.arith(ArithOp::Mul, diff, kc, at);
             dinum = self.arith(ArithOp::Add, dinum, back, at);
         }
@@ -543,21 +543,21 @@ impl FnBuilder<'_> {
         let lt1 = self.select(lt, one, zero, at);
         let h1 = self.select(up, gt1, zero, at);
         let h2 = self.select(dn, lt1, zero, at);
-        let h = self.bitv(ShiftBitOp::Or, h1, h2, at);
-        let hold = self.icmp(IcmpPred::Ne, h, zero, at);
+        let mask = self.bitv(ShiftBitOp::Or, h1, h2, at);
+        let hold = self.icmp(IcmpPred::Ne, mask, zero, at);
         let dinum = self.select(hold, zero, dinum, at);
 
-        let step = if p.d_den == 1 {
+        let step = if plan.d_den == 1 {
             dinum
         } else {
-            let d = w(self, p.d_den);
-            self.round_even_div(dinum, d, at)
+            let den = word(self, plan.d_den);
+            self.round_even_div(dinum, den, at)
         };
         let next = self.arith(ArithOp::Add, iv, step, at);
-        let (lo, hi) = if p.clamp_kind {
-            (p.lo_m, p.hi_m)
+        let (lo, hi) = if plan.clamp_kind {
+            (plan.lo_m, plan.hi_m)
         } else {
-            (i128::from(p.u.lo), i128::from(p.u.hi))
+            (i128::from(plan.u.lo), i128::from(plan.u.hi))
         };
         let next = self.clamp_word(next, lo, hi, at);
         self.store_at(state, 0, next, at);
