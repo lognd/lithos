@@ -2,7 +2,7 @@
 id = "01M9ZVNF907X7QD9707JEW4SVE"
 title = "quartzite: the raise to the ceiling for a lock body that a more urgent context can split (21.1, N14-L468)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
