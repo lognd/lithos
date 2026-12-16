@@ -1,0 +1,4 @@
+[package]
+name     = "lib.avionics"
+version  = "0.1"
+products = ["cuprite"]

@@ -1,0 +1,255 @@
+// apogee_fc: part facets of the flight computer. FIXTURE VALUES throughout: the mpn strings are invented, the pin
+// sets, pad numbers, ratings and currents are illustrative and are NOT VERIFIED AGAINST THE DATASHEET TEXT. The facets
+// only carry the facts the example's rows read. Each part is "like" a real part family in its comment, nothing more.
+// like a MEMS barometer with an I2C and SPI port (BMP390 class); not verified against the datasheet text
+facet baro_i2c {
+    mpn: "FX-BARO_I2C", class: sensor, package: "FX-LGA-10",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_baro_i2c.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        vddio: { pads: [2], kind: power_in },
+        gnd: { pads: [3], kind: ground },
+        sda: { pads: [4], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, reset: high_z, supply: vddio },
+        scl: { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vddio },
+        sdo: { pads: [6], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        csb: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        int: { pads: [8], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 1.8V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.7V..=3.6V },
+        sda: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        scl: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdo: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        int: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+    },
+    i2c_target: { addr: "0x76 + sdo", strap: [sdo] },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    power_states: { normal: { vdd: 0.7mA..=1.0mA, vddio: 0mA..=0.1mA }, sleep: { vdd: 0uA..=2uA, vddio: 0uA..=1uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// like a barometer with a SPI port (MS5611 class); not verified against the datasheet text
+facet baro_spi {
+    mpn: "FX-BARO_SPI", class: sensor, package: "FX-LGA-8",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_baro_spi.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        vddio: { pads: [2], kind: power_in },
+        gnd: { pads: [3], kind: ground },
+        sck: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        sdi: { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        sdo: { pads: [6], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        csb: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 1.8V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.7V..=3.6V },
+        sck: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdi: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdo: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+    },
+    power_states: { normal: { vdd: 1mA..=1.4mA, vddio: 0mA..=0.1mA }, sleep: { vdd: 0uA..=1uA, vddio: 0uA..=1uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// like a +/-200 g digital accelerometer with a SPI port (ADXL375 class); not verified against the datasheet text
+facet accel_hg {
+    mpn: "FX-ACCEL_HG", class: sensor, package: "FX-LGA-14",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_accel_hg.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        vddio: { pads: [2], kind: power_in },
+        gnd: { pads: [3], kind: ground },
+        sck: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        sdi: { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        sdo: { pads: [6], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        csb: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        int1: { pads: [8], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        int2: { pads: [9], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        nc1: { pads: [10], kind: nc },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 1.8V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.7V..=3.6V },
+        sck: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdi: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdo: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        int1: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        int2: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+    },
+    power_states: { normal: { vdd: 0.1mA..=0.15mA, vddio: 0mA..=0.1mA }, standby: { vdd: 0uA..=0.1uA, vddio: 0uA..=1uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// like a 128 Mbit SPI NOR flash (W25Q128 class); not verified against the datasheet text
+facet nor_flash {
+    mpn: "FX-NOR_FLASH", class: ic, package: "FX-SOIC-8",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_nor_flash.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        vddio: { pads: [2], kind: power_in },
+        gnd: { pads: [3], kind: ground },
+        clk: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        di: { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        do: { pads: [6], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        csb: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        wp: { pads: [8], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+        hold: { pads: [9], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vddio },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 1.8V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.7V..=3.6V },
+        clk: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        di: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        do: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        wp: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        hold: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+    },
+    power_states: { active: { vdd: 4mA..=25mA, vddio: 0mA..=0.1mA }, standby: { vdd: 1uA..=25uA, vddio: 0uA..=1uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// like a GNSS module with a UART and a 1 PPS pin; not verified against the datasheet text
+facet gps_module {
+    mpn: "FX-GPS_MODULE", class: ic, package: "FX-MODULE-6",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_gps_module.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        tx: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vdd },
+        rx: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vdd },
+        aux: { pads: [5], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vdd },
+    },
+    ratings: {
+        vdd: { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },
+        tx: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, rx: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, aux: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    power_states: { on: { vdd: 20mA..=45mA }, off: { vdd: 0uA..=10uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// like a 433 MHz serial telemetry radio; not verified against the datasheet text
+facet radio_module {
+    mpn: "FX-RADIO_MODULE", class: ic, package: "FX-MODULE-6",
+    maker: "fixture", origin: .vendor, author: "apogee_fc", reviewed: { by: "example", on: "2026-12-16" },
+    document: { name: "docs/fx_radio_module.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        tx: { pads: [3], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vdd },
+        rx: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vdd },
+        aux: { pads: [5], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vdd },
+    },
+    ratings: {
+        vdd: { abs_max: -0.3V..=4.0V, operating: 3.0V..=3.6V },
+        tx: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, rx: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, aux: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    power_states: { on: { vdd: 30mA..=120mA }, off: { vdd: 0uA..=10uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// a small logic-level N-channel FET; not verified against the datasheet text
+facet fet_n_30v {
+    mpn: "FX-FET-N-30V", class: fet, package: "FX-SOT-23", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_fet_n_30v.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: {
+        g: { pads: [1], kind: signal, input: true },
+        s: { pads: [2], kind: passive },
+        d: { pads: [3], kind: passive },
+    },
+    pin_roles: { gate: g, drain: d, source: s },
+    ratings: {
+        vds: { pins: [d, s], abs_max: 0V..=30V },
+        vgs: { pins: [g, s], abs_max: -12V..=12V },
+        d:   { i_max: 0A..=5A },
+    },
+    switching: {
+        rds_on: { vgs: 2.5V, at_25degc: 30mohm..=60mohm, at_100degc: 40mohm..=90mohm },
+        qg: 0nC..=3nC, v_th: 0.5V..=1.2V, t_sc_withstand: 0us..=0us, i_dss: 0A..=1uA,
+    },
+    thermal: { t_j_max: 150degC, theta_jp: 0.4[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// a two-position terminal block: the e-match leads
+facet term_2p {
+    mpn: "FX-TERM-2P", class: connector, package: "FX-TERM-P3.5", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_term_2p.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    family: fx.term2, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: {
+        1: { pads: [1], current: 0A..=8A, voltage: 0V..=100V, order: normal, direction: bidir },
+        2: { pads: [2], current: 0A..=8A, voltage: 0V..=100V, order: normal, direction: bidir },
+    },
+    contact_r: 0mohm..=20mohm,
+    mate_table: { term_2p: [1 <-> 1, 2 <-> 2] },
+} source datasheet(page: 1, table: "fixture")
+// a piezo buzzer, driven as a two-terminal load
+facet piezo_buzzer {
+    mpn: "FX-PIEZO-3K", class: ic, package: "FX-PIEZO-12", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_piezo.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: { p: { pads: [1], kind: passive }, n: { pads: [2], kind: passive } },
+    ratings: { v: { abs_max: 0V..=12V } },
+} source datasheet(page: 1, table: "fixture")
+// the remove-before-flight arming switch: a two-terminal switch the user sets
+facet arm_switch {
+    mpn: "FX-ARM-SW", class: switch, package: "FX-TOGGLE", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_arm_switch.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: { a: { pads: [1], kind: passive }, b: { pads: [2], kind: passive } },
+    states: { pos: [open, closed], set_by: .user },
+    paths: [ { a: a, b: b, r: 0ohm..=0.05ohm, when: { pos: closed } } ],
+    ratings: { i: { abs_max: 0A..=5A } },
+    switching: { rds_on: { at_25degc: 0mohm..=50mohm, at_100degc: 0mohm..=60mohm }, i_dss: 0A..=0A },   // the solver reads a switch from a fet-style row
+} source datasheet(page: 1, table: "fixture")
+// a three-position servo header: 1 signal, 2 power, 3 ground
+facet servo_hdr {
+    mpn: "FX-SERVO-HDR", class: connector, package: "FX-HDR-1X03", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_servo_hdr.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    family: fx.hdr3, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: {
+        1: { pads: [1], current: 0A..=1A, voltage: 0V..=12V, order: normal, direction: bidir },
+        2: { pads: [2], current: 0A..=3A, voltage: 0V..=12V, order: normal, direction: bidir },
+        3: { pads: [3], current: 0A..=3A, voltage: 0V..=12V, order: normal, direction: bidir },
+    },
+    contact_r: 0mohm..=20mohm,
+    mate_table: { servo_hdr: [1 <-> 1, 2 <-> 2, 3 <-> 3] },
+} source datasheet(page: 1, table: "fixture")
+// a single non-inverting gate buffer whose input holds itself low when nothing drives it (the pyro gate nets, see finding F3)
+facet gate_buf {
+    mpn: "FX-GATE-BUF", class: ic, package: "FX-SC70-5", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx_gate_buf.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        a:   { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm, reset: high_z, supply: vdd },
+        y:   { pads: [4], kind: signal, drive: push_pull, voh_min: 2.8V, vol_max: 0.2V, ioh: 8mA, iol: 8mA, reset: low, supply: vdd },
+    },
+    ratings: {
+        vdd: { abs_max: -0.3V..=4.0V, operating: 1.8V..=3.6V },
+        a: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        y: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    power_states: { on: { vdd: 0uA..=10uA } },
+    thermal: { t_j_max: 85degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+// Fixed-value resistors: the sense-chain transfer map reads `r` from a facet row, not from a parametric
+// instance. Values are the design's; the facets are fixtures, not verified against a datasheet text.
+facet r_10k_0402_1pct {
+    mpn: "FX-R_10K_0402_1", maker: "fixture", class: resistor, package: "0402", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source datasheet(page: 1, table: "fixture")
+facet r_1m_0402_1pct {
+    mpn: "FX-R_1M_0402_1", maker: "fixture", class: resistor, package: "0402", origin: .vendor, author: "apogee_fc",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "example", on: "2026-12-16" },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 1Mohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source datasheet(page: 1, table: "fixture")

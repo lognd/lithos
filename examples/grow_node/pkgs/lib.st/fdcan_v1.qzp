@@ -1,0 +1,3 @@
+block: FDCAN_V1;
+// grow_node: a placeholder block (FDCAN). One register only: no behaviour of this peripheral is modelled; not verified against the reference manual.
+register CR @ 0x00: Cr { EN: bool rw, _: u31 };

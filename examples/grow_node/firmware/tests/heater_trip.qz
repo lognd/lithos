@@ -1,0 +1,9 @@
+world dry_bench { }
+
+test heater_trip for grow runs [sim] {
+    world dry_bench;
+    duration 50ms;
+    seed 1;
+    drive board.t_heater: 0.25V;                  // below the 0.5 V trip voltage: the interlock must hold the heater off
+    expect off: (heat.duty == 0%) after 20ms;
+}
