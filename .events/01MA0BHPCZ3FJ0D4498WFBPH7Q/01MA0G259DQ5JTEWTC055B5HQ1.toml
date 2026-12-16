@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T22:37:40Z"
+digest = "c97d4bafe7ce495e7dd7715e99bd8fcf8c6da74abb7a51c50dd09fbfdafe4ae1"
+exit_code = 0
+head = "240f97f48a05feaf98c9789ad2cef3f818e65dd4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cdeab790-afde-4199-8cc1-c45ccdf5a30a with nextest profile: default
+    Starting 3 tests across 11 binaries (159 tests skipped)
+        PASS [   0.018s] quartzite-mid::freeze the_serial_port_startup_input_is_the_frozen_one
+        PASS [   0.031s] quartzite-mid::runtime a_serial_port_sets_its_divisor_and_frame_then_enables_before_its_pins_change_function
+        PASS [   0.035s] quartzite-mid::units runtime::a_serial_port_sets_its_divisor_and_frame_then_enables_before_its_pins_change_function
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.036s] 3 tests run: 3 passed, 159 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E 'test(serial_port)'"
+size = 840
+status = "measured"
+test_count = 3
+tests_digest = "e4eb9269412ef8aed393652ff5ab30731629521cb10a0c628d76bf283118465c"
+at = "2026-12-16T22:37:40Z"
+actor = "logandapp"
+rev = 1
