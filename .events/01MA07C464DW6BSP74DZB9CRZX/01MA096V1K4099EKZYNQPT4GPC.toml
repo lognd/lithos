@@ -1,0 +1,21 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-16T20:37:54Z"
+digest = "45479eec802cc471029f98d2dd4785eeb88bbedc198ca6bcf98688e3801a683f"
+exit_code = 2
+head = "1bb83b349624c3cbf24b1525e9c6c700d4e8f7fb"
+inline = """
+error: the argument '--profile <PROFILE>' cannot be used multiple times
+
+Usage: cargo nextest run [OPTIONS] [FILTERS]... [-- <FILTERS_AND_ARGS>...]
+
+For more information, try '--help'.
+"""
+passed = false
+provider = "nextest"
+ref = "--workspace --profile ci --locked"
+size = 185
+status = "measured"
+at = "2026-12-16T20:37:54Z"
+actor = "logandapp"
+rev = 1
