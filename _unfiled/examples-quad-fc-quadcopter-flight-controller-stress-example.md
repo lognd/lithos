@@ -2,12 +2,12 @@
 id = "01M9ZZ25ESPNWV4WK920VXYQ2A"
 title = "examples/quad_fc: quadcopter flight controller stress example"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T17:40:35Z"
-updated = "2026-12-16T17:40:40Z"
+updated = "2026-12-16T17:40:43Z"
 labels = ["creates:examples/quad_fc/**"]
 scope = ["examples/quad_fc/**", "changelog.d/*"]
 
