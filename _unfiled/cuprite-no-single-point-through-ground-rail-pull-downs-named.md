@@ -2,7 +2,8 @@
 id = "01MA067E6KXENFNXWMX7N6NS6N"
 title = "cuprite: no single_point through ground/rail pull-downs, named one_shot_solve notes, pin-in-two-lists message (R10a)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
