@@ -1774,12 +1774,12 @@ reason = "the finding is file level; the one test that forms a netlist with cupr
 identity = "crates/quartzite/qz/tests/examples.rs::cup_check"
 symref = "crates/quartzite/qz/tests/examples.rs::cup_check"
 sig = "1e97d5f0495fc24ed1071aefdb2c51436019c95a3c3c0afaa62c09d17d9a765f"
-body = "84adc202f779bbe05e6481d6c175cea0e457946fffdb1e2991a35a092f5015da"
+body = "8d678daa9dd51c01c9c06aa48e8c59db06af5c7b9e9e31494fd9ff7944fb6999"
 doc = "3a66a7ad4ee9528025152dedc52108d96d43bf4de09c7e0ab4cfd3af43c2a5ae"
 attr = "f1977b4de996355bd813b2d380b2cf0815d0c6844f3d88cbd4222fe58eb87d89"
 contract = "1d770e13f68c4a149ef7e0e9d2f9535c778f078824ea9aa2532e8e91826e2f41"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-16T19:07:26.3337194Z"
+acked_at = "2026-12-16T19:21:39.988843Z"
 
 [[symbol]]
 identity = "crates/quartzite/qz/tests/examples.rs::netlist_of"
