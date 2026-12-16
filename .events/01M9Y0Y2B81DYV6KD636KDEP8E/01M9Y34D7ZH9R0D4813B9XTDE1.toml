@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T00:13:14Z"
+digest = "efcaaaa455196f3676d996dae9de5502fd99cc1d4d643b3195eca4702dfb20a4"
+exit_code = 0
+head = "a76bbfd5d2ccf9051da5181e5e07cc5801828553"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fa6a457e-decc-4eba-89eb-7151fd8796b8 with nextest profile: default
+    Starting 1 test across 9 binaries (98 tests skipped)
+        PASS [   0.019s] quartzite-mid::fnlower round_even_of_two_words_is_a_power_of_two_or_a_refusal
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.020s] 1 test run: 1 passed, 98 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(=round_even_of_two_words_is_a_power_of_two_or_a_refusal)"
+size = 568
+status = "measured"
+test_count = 1
+tests_digest = "33157d547bff689ec63510132a9aa8c12a08d10354f04fff53f87e7ac0b3bce4"
+at = "2026-12-16T00:13:14Z"
+actor = "logandapp"
+rev = 1

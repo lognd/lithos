@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-15T23:34:49Z"
-updated = "2026-12-16T00:13:13Z"
+updated = "2026-12-16T00:13:14Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "a round_even by a two-word value or divisor still refuses by name"
-bound = false
+bound = true
 +++
