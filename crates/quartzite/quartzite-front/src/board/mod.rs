@@ -709,7 +709,12 @@ impl Board {
 
     /// The MCU pin a net is wired to, whatever the net's function.
     pub(crate) fn mcu_pin(&self, net: &Symbol) -> Option<&Symbol> {
-        self.mcu_pins.iter().find(|(n, _)| n == net).map(|(_, p)| p)
+        for (n, pin) in &self.mcu_pins {
+            if n == net {
+                return Some(pin);
+            }
+        }
+        None
     }
 
     /// The timer pins of the MCU.
