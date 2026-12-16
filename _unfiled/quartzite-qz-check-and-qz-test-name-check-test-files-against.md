@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:05:50Z"
-updated = "2026-12-16T20:17:30Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/apogee_fc/**", "examples/grow_node/**", "examples/quad_fc/**", "examples/bldc_esc/**"]
+updated = "2026-12-16T20:36:58Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "examples/apogee_fc/**", "examples/grow_node/**", "examples/quad_fc/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
 text = "A test file under firmware/tests/ naming an unknown task, shared param, port, bench net or expect name is refused by qz check with a registered code and the name and line"
