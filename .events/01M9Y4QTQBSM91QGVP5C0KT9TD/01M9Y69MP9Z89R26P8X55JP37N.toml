@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Given the D30 galena stubs, when converted, then the three feasible are full cases that lint and the two others stay stubs", "Given the G70301 cases, when read, then off_check_refuted carries its cause word as the witness field"]
+moved = []
+at = "2026-12-16T01:08:31Z"
+actor = "logandapp"
+rev = 1
