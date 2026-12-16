@@ -145,15 +145,26 @@ fn path_row(c: &mut Cursor<'_>) -> Result<PathRow, Failure> {
     Ok(row)
 }
 
+/// `[ item, item, .. ]`, `item` reading each.
+fn bracketed<'a, T>(
+    c: &mut Cursor<'a>,
+    item: fn(&mut Cursor<'a>) -> Result<T, Failure>,
+) -> Result<Vec<T>, Failure> {
+    c.expect("[")?;
+    let mut all = Vec::new();
+    while c.peek() != "]" {
+        all.push(item(c)?);
+        if !c.eat(",") {
+            break;
+        }
+    }
+    c.expect("]")?;
+    Ok(all)
+}
+
 /// `paths: [ row, row, .. ]`.
 fn path_rows(c: &mut Cursor<'_>) -> Result<Vec<PathRow>, Failure> {
-    let mut rows = Vec::new();
-    c.expect("[")?;
-    c.list("]", |c| {
-        rows.push(path_row(c)?);
-        Ok(())
-    })?;
-    Ok(rows)
+    bracketed(c, path_row)
 }
 
 /// `logic: { y: { fn: xor, of: [a, b] }, .. }`.
