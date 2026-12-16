@@ -7,13 +7,13 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:38:18Z"
-updated = "2026-12-16T17:39:09Z"
+updated = "2026-12-16T17:58:05Z"
 labels = ["creates:examples/grow_node/**"]
 scope = ["examples/grow_node/**"]
 
 [[acceptance]]
 text = "examples/grow_node has board/, firmware/, pkgs/, lithos.toml, README in the template layout"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "cup check and qz check/build outputs on a temp copy are recorded in the README, with exit codes"
