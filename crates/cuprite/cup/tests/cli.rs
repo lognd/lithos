@@ -158,3 +158,50 @@ fn the_bldc_esc_example_board_forms_its_netlist() {
     assert!(carry.contains("brake_sink: g_brl"), "{carry}");
     assert!(carry.contains("pwm_hi[0]: pwm_ah"), "{carry}");
 }
+
+const BLINK: &str = include_str!(
+    "../../../../conformance/cuprite/C53603_layout_netlist_mismatch/accept/src/board.cup"
+);
+const BLINK_PCB: &str =
+    include_str!("../../../../conformance/cuprite/_fixtures/kicad/10.0/blink.kicad_pcb");
+const BLINK_SWAPPED: &str = include_str!(
+    "../../../../conformance/cuprite/_fixtures/kicad/10.0/blink_led_reversed.kicad_pcb"
+);
+
+#[test]
+fn check_compares_the_layout_file_the_board_names() {
+    let root = workspace("layout_ok", BLINK);
+    write(&root, "board/layout/blink.kicad_pcb", BLINK_PCB);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stdout));
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("layout compared with `board/layout/blink.kicad_pcb`"),
+        "{err}"
+    );
+    assert!(err.contains("not compared:"), "{err}");
+
+    let root = workspace("layout_bad", BLINK);
+    write(&root, "board/layout/blink.kicad_pcb", BLINK_SWAPPED);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out.stdout));
+    let so = text(&out.stdout);
+    assert!(
+        so.contains("C53603 layout_netlist_mismatch") && so.contains("led_a"),
+        "{so}"
+    );
+    assert!(
+        !root
+            .join(".lithos/run/board/cuprite/blink@a.board_netlist.lart")
+            .exists()
+    );
+
+    let root = workspace("layout_absent", BLINK);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stdout));
+    assert!(
+        text(&out.stderr).contains("layout not compared"),
+        "{}",
+        text(&out.stderr)
+    );
+}

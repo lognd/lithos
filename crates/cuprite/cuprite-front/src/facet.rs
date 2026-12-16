@@ -17,6 +17,10 @@ pub struct Facet {
     pub footprint: Option<String>,
     /// The keys of `pins:` (or `positions:`).
     pub pins: Vec<String>,
+    /// `pads:` of each pin row that lists them, by pin.
+    pub pads: BTreeMap<String, Vec<String>>,
+    /// `mech_pads:`: pads that are not compared with a layout (cuprite 7.20).
+    pub mech_pads: Vec<String>,
     /// `genders:` of a connector family.
     pub genders: Vec<String>,
     /// `af:`, the functions of a pin.
@@ -67,6 +71,33 @@ fn record<'a>(
     })
 }
 
+/// The keys of a `pins:` or `positions:` record; the `pads: [..]` of a row goes into `pads`.
+fn pin_rows(
+    c: &mut Cursor<'_>,
+    pads: &mut BTreeMap<String, Vec<String>>,
+) -> Result<Vec<String>, Failure> {
+    let mut out = Vec::new();
+    record(c, |c, pin| {
+        out.push(pin.to_owned());
+        if c.peek() == "{" {
+            let mut list = Vec::new();
+            record(c, |c, key| {
+                if key == "pads" && c.peek() == "[" {
+                    list = c.word_list()?;
+                }
+                c.skip_until(&[",", "}"]);
+                Ok(())
+            })?;
+            if !list.is_empty() {
+                pads.insert(pin.to_owned(), list);
+            }
+        }
+        c.skip_until(&[",", "}"]);
+        Ok(())
+    })?;
+    Ok(out)
+}
+
 fn keys(c: &mut Cursor<'_>) -> Result<Vec<String>, Failure> {
     let mut out = Vec::new();
     record(c, |c, k| {
@@ -99,7 +130,8 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "class" => c.word()?.clone_into(&mut f.class),
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
-                "pins" | "positions" => f.pins = keys(c)?,
+                "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads)?,
+                "mech_pads" => f.mech_pads = c.word_list()?,
                 "genders" => f.genders = c.word_list()?,
                 "pin_roles" => record(c, |c, role| {
                     if c.peek() == "[" {

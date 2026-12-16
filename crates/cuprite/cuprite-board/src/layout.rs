@@ -1,0 +1,275 @@
+//! The layout view of a compiled board (cuprite 7.20, decision N14-C1): what a KiCad
+//! `.kicad_pcb` file is compared with. The components are the placed parts, the connector of
+//! each port and the testpoints, in canonical netlist order (byte order of the instance path),
+//! each with the reference the export derives now (no locked map is read), its footprint ids,
+//! its pads and the pads of each net.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use cuprite_front::{Board, Facet, Failure, Pos};
+
+use crate::netlist::{Pins, Resolved};
+
+/// One exported component.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Component {
+    /// The instance path (`d1`, `q[0]`, a testpoint name).
+    pub path: String,
+    /// The reference the export derives: `<prefix><n>`, or the one a `refdes` entry fixes.
+    pub reference: String,
+    /// The footprint ids the facet names, one per `any_of` member; empty when none is named
+    /// (listed, not a difference) or the table that lists it is not shipped.
+    pub footprints: Vec<String>,
+    /// Every pad the facet lists, sorted; empty when the facet lists none.
+    pub pads: Vec<String>,
+    /// The facet's `mech_pads`: pads that are not compared.
+    pub mech_pads: Vec<String>,
+}
+
+/// One net with the (instance path, pad) pairs on it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NetPads {
+    /// The cuprite net, rail or reference name.
+    pub name: String,
+    /// The pads on it.
+    pub pads: BTreeSet<(String, String)>,
+}
+
+/// What the layout comparison reads of a board.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Layout {
+    /// The board name (the link UUID of a part is derived from it).
+    pub board: String,
+    /// The `layout: kicad_pcb("..")` path as written.
+    pub file: String,
+    /// Where a layout diagnostic points: the start of the board source.
+    pub at: Pos,
+    /// The components in canonical order.
+    pub components: Vec<Component>,
+    /// The nets, rails and references.
+    pub nets: Vec<NetPads>,
+}
+
+/// The reference prefix of a facet class (cuprite 7.20 Paths).
+fn prefix(class: &str) -> &'static str {
+    match class {
+        "resistor" => "R",
+        "capacitor" => "C",
+        "inductor" | "ferrite" => "L",
+        "fuse" => "F",
+        "diode" | "led" | "tvs" => "D",
+        "fet" | "bjt" => "Q",
+        "crystal" => "Y",
+        "switch" => "SW",
+        "connector" => "J",
+        "testpoint" => "TP",
+        "mounting_hole" => "H",
+        "net_tie" => "NT",
+        _ => "U",
+    }
+}
+
+/// The pads a pin sits on: its `pads` row, else for a generic part `p<n>` is pad `<n>`.
+fn pads_of(r: &Resolved, pin: &str, at: &Pos) -> Result<Vec<String>, Failure> {
+    if let Some(p) = r.facet.pads.get(pin) {
+        return Ok(p.clone());
+    }
+    match (&r.generic, pin.strip_prefix('p')) {
+        (Some(_), Some(n)) if !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => {
+            Ok(vec![n.to_owned()])
+        }
+        _ => {
+            let what = format!(
+                "the pads of pin `{pin}` of `{}` (no `pads` row)",
+                r.identity
+            );
+            Err(Failure::not_built(what, at))
+        }
+    }
+}
+
+/// Every pad the facet lists, sorted.
+fn all_pads(r: &Resolved, at: &Pos) -> Result<Vec<String>, Failure> {
+    let mut out = BTreeSet::new();
+    if r.facet.pads.is_empty() && r.generic.is_none() {
+        return Ok(Vec::new());
+    }
+    for pin in &r.facet.pins {
+        out.extend(pads_of(r, pin, at)?);
+    }
+    Ok(out.into_iter().collect())
+}
+
+/// The footprint ids of a part: a facet's `footprint`, every member's for an `any_of` slot.
+fn footprints(path: &str, board: &Board, pins: &Pins, members: &[Resolved]) -> Vec<String> {
+    let base = path.split('[').next().unwrap_or(path);
+    let slot = board
+        .parts
+        .iter()
+        .any(|p| p.name == base && !p.alternates.is_empty());
+    let ids = |f: &Facet| f.footprint.clone();
+    if slot && !members.is_empty() {
+        return members.iter().filter_map(|m| ids(&m.facet)).collect();
+    }
+    pins.parts
+        .get(path)
+        .filter(|r| r.generic.is_none())
+        .and_then(|r| ids(&r.facet))
+        .into_iter()
+        .collect()
+}
+
+/// The references: a declared one is fixed; the rest take the next number of their prefix that
+/// no declared or earlier reference holds, in canonical order.
+fn references(board: &Board, classes: &BTreeMap<String, &str>) -> BTreeMap<String, String> {
+    let declared: BTreeMap<&str, &str> = board
+        .refdes
+        .iter()
+        .flat_map(|r| r.parts.iter())
+        .map(|(p, r, _)| (p.as_str(), r.as_str()))
+        .collect();
+    let mut taken: BTreeSet<String> = declared.values().map(|r| (*r).to_owned()).collect();
+    let mut counters: BTreeMap<&str, u32> = BTreeMap::new();
+    let mut out = BTreeMap::new();
+    for (path, class) in classes {
+        if let Some(r) = declared.get(path.as_str()) {
+            out.insert(path.clone(), (*r).to_owned());
+            continue;
+        }
+        let pre = prefix(class);
+        let n = counters.entry(pre).or_insert(0);
+        let reference = loop {
+            *n += 1;
+            let r = format!("{pre}{n}");
+            if taken.insert(r.clone()) {
+                break r;
+            }
+        };
+        out.insert(path.clone(), reference);
+    }
+    out
+}
+
+/// The net each pin is on, as sets of (instance path, pad) by name.
+fn nets(board: &Board, pins: &Pins, at: &Pos) -> Result<Vec<NetPads>, Failure> {
+    let mut by_name: BTreeMap<String, BTreeSet<(String, String)>> = BTreeMap::new();
+    let mut add = |name: &str, members: &[&cuprite_front::Member]| -> Result<(), Failure> {
+        let set = by_name.entry(name.to_owned()).or_default();
+        for m in members {
+            let (part, pin) = pins.physical(m)?;
+            if part.is_empty() {
+                continue;
+            }
+            let r = pins
+                .parts
+                .get(&part)
+                .ok_or_else(|| Failure::not_built(&part, at))?;
+            for pad in pads_of(r, &pin, at)? {
+                set.insert((part.clone(), pad));
+            }
+        }
+        Ok(())
+    };
+    for n in &board.nets {
+        add(&n.name, &n.members.iter().collect::<Vec<_>>())?;
+    }
+    for r in &board.rails {
+        let all: Vec<&cuprite_front::Member> = std::iter::once(&r.from).chain(&r.members).collect();
+        add(&r.name, &all)?;
+    }
+    for r in &board.refs {
+        add(&r.name, &r.members.iter().collect::<Vec<_>>())?;
+    }
+    for (tp, net) in &board.testpoint_nets {
+        by_name
+            .entry(net.clone())
+            .or_default()
+            .insert((tp.clone(), "1".to_owned()));
+    }
+    Ok(by_name
+        .into_iter()
+        .map(|(name, pads)| NetPads { name, pads })
+        .collect())
+}
+
+/// The layout view of `board`, when it names a `kicad_pcb` file.
+///
+/// # Errors
+/// [`Failure::NotBuilt`] for a board whose components or references this view does not carry.
+pub(crate) fn model(
+    board: &Board,
+    pins: &Pins,
+    source: &str,
+    slots: &BTreeMap<String, Vec<Resolved>>,
+) -> Option<Result<Layout, Failure>> {
+    let file = board.layout.clone()?;
+    let at = Pos {
+        path: source.to_owned(),
+        line: 1,
+        col: 1,
+    };
+    Some(build(board, pins, file, at, slots))
+}
+
+fn build(
+    board: &Board,
+    pins: &Pins,
+    file: String,
+    at: Pos,
+    slots: &BTreeMap<String, Vec<Resolved>>,
+) -> Result<Layout, Failure> {
+    if !board.insts.is_empty() || !board.module_insts.is_empty() {
+        return Err(Failure::not_built(
+            "the layout comparison of a board with `inst` lines",
+            &at,
+        ));
+    }
+    if board.refdes.as_ref().is_some_and(|r| r.by_class) {
+        return Err(Failure::not_built(
+            "`refdes` `by_class` in the layout comparison",
+            &at,
+        ));
+    }
+    let mut classes: BTreeMap<String, &str> = BTreeMap::new();
+    for (path, r) in &pins.parts {
+        if r.facet.class != "cable" {
+            classes.insert(path.clone(), r.facet.class.as_str());
+        }
+    }
+    for tp in &board.testpoints {
+        classes.insert(tp.clone(), "testpoint");
+    }
+    let refs = references(board, &classes);
+    let mut components = Vec::new();
+    for path in classes.keys() {
+        let reference = refs[path].clone();
+        let component = match pins.parts.get(path) {
+            Some(r) => {
+                let base = path.split('[').next().unwrap_or(path);
+                let members = slots.get(base).map_or(&[][..], Vec::as_slice);
+                Component {
+                    path: path.clone(),
+                    reference,
+                    footprints: footprints(path, board, pins, members),
+                    pads: all_pads(r, &at)?,
+                    mech_pads: r.facet.mech_pads.clone(),
+                }
+            }
+            None => Component {
+                path: path.clone(),
+                reference,
+                footprints: Vec::new(),
+                pads: vec!["1".to_owned()],
+                mech_pads: Vec::new(),
+            },
+        };
+        components.push(component);
+    }
+    Ok(Layout {
+        board: board.name.clone(),
+        file,
+        nets: nets(board, pins, &at)?,
+        at,
+        components,
+    })
+}
