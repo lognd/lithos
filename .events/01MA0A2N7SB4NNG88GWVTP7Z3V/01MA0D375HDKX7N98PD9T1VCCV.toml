@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-16T21:44:55Z"
+digest = "60a607d0a765c8bb4512ce8a172ffdd91ab0b17ba8d8291de4f552bfc1965dc2"
+exit_code = 0
+head = "9ccfaf9c13f3cbf7a382b2cd0a56a26d014c061e"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.32s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d4ba2c47-58b7-4b40-bc81-64f94ceb087f with nextest profile: default
+    Starting 1 test across 2 binaries (7 tests skipped)
+        PASS [   1.061s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.061s] 1 test run: 1 passed, 7 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -E 'test(unchecked_requires_are_counted) | test(check_publishes_the_netlist)'"
+size = 612
+status = "measured"
+test_count = 1
+tests_digest = "dd68d972c7dcae490b09f82e2e7cd4324fcfa7d4fe0202d4295579b0956a624f"
+at = "2026-12-16T21:44:55Z"
+actor = "logandapp"
+rev = 1
