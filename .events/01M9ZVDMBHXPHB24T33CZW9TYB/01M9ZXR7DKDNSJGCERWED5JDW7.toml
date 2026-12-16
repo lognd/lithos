@@ -1,0 +1,146 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T17:17:10Z"
+digest = "b737d27b9e039a0081a9fc359e2ba581e41bcffecdcde0ea98baabc5ed99e75f"
+exit_code = 0
+head = "7c5554eb9e1f92ba240ead6359a117a55e72d274"
+inline = '''
+
+running 6 tests
+test transfer::tests::a_record_text_splits_outside_brackets ... ok
+test transfer::tests::floor_and_ceil_round_rationals ... ok
+test transfer::tests::a_percent_band_is_nominal_plus_and_minus_its_share ... ok
+test transfer::tests::a_range_band_has_its_midpoint_as_nominal ... ok
+test transfer::tests::an_absolute_band_reads_and_a_word_is_no_band ... ok
+test transfer::tests::a_quantity_reads_its_prefix ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 11 tests
+test an_adc_channel_the_board_does_not_wire_is_name_unresolved ... ok
+test a_chain_whose_facet_row_is_absent_publishes_no_transfer_field ... ok
+test the_bands_enclose_the_nominal_and_the_error_terms_are_positive ... ok
+test a_chain_is_published_with_its_structure_and_the_rows_not_run ... ok
+test the_adc_stage_names_the_mcu_pin_and_its_net ... ok
+test a_stage_names_its_parts_and_the_pins_of_its_channel ... ok
+test a_chain_is_no_longer_a_row_that_is_not_checked ... ok
+test a_divider_chain_is_one_fixed_map_with_no_zero ... ok
+test a_current_chain_publishes_its_gain_keyed_map ... ok
+test the_transfer_fields_change_no_physical_hash ... ok
+test a_chain_changes_no_physical_hash ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+
+running 2 tests
+test a_wrong_expectation_fails_the_refuse_side ... ok
+test every_case_of_a_checked_code_passes_both_runs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.23s
+
+
+running 23 tests
+test a_name_is_declared_once_indexed_or_not ... ok
+test a_bus_expands_to_one_net_per_proto_signal ... ok
+test a_chopper_derives_its_gate_net_roles ... ok
+test a_port_member_is_the_connector_position_it_binds ... ok
+test a_strap_identity_and_mode_arguments_are_carried ... ok
+test a_construct_the_compiler_does_not_read_is_named_never_dropped ... ok
+test an_indexed_part_places_each_element ... ok
+test gate_and_pwm_roles_follow_the_driver_through_a_series_resistor ... ok
+test rails_and_references_are_carried ... ok
+test an_index_that_names_no_element_is_unresolved ... ok
+test rows_that_do_not_enter_the_netlist_are_reported_as_skipped ... ok
+test an_unpicked_generic_part_is_a_row_of_its_spec ... ok
+test a_generic_part_has_its_class_pins_only ... ok
+test the_fields_quartzite_reads_match_the_authored_fixture ... ok
+test the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture ... ok
+test a_strap_boot_mode_names_a_strap_net ... ok
+test connectivity_moves_h_phys_and_a_power_mode_does_not ... ok
+test a_connector_variant_takes_a_count_the_family_has ... ok
+test a_wrong_port_instance_or_identity_is_refused ... ok
+test two_runs_are_byte_identical_and_a_comment_moves_neither_hash ... ok
+test wrong_boards_are_refused_with_their_codes ... ok
+test a_bond_joins_two_declared_references ... ok
+test h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+
+
+running 4 tests
+test a_driver_behind_a_series_resistor_still_closes_both ... ok
+test floating_gates_at_rest_close_both_channels_with_no_pull ... ok
+test a_user_arm_switch_with_no_channel_facts_leaves_the_solve_unread ... ok
+test a_pull_down_holds_the_channels_open_at_rest ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test uuid::tests::sha1_matches_the_rfc_vectors ... ok
+test uuid::tests::a_link_uuid_is_the_v5_of_the_board_and_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 13 tests
+test an_unreadable_mounting_hole_pos_is_named_not_guessed ... ok
+test a_hole_name_that_is_a_part_of_another_class_is_no_part ... ok
+test a_version_outside_the_table_is_never_read_on_a_guess ... ok
+test a_wrong_expectation_fails_the_refuse_side ... ok
+test a_file_that_is_not_a_kicad_pcb_is_named_not_guessed ... ok
+test lines_and_circles_are_read_and_an_arc_is_named_not_guessed ... ok
+test every_wrong_mounting_hole_is_one_diagnostic_and_a_second_hole_is_compared ... ok
+test without_an_origin_the_positions_are_not_compared_and_the_report_says_so ... ok
+test no_edge_cuts_is_a_mismatch_and_a_board_with_no_readable_outline_is_not_compared ... ok
+test the_outline_tolerance_is_five_hundredths_of_a_millimetre ... ok
+test the_three_covered_file_versions_each_compare_clean_and_refuse_a_swap ... ok
+test a_mounting_hole_is_read_through_the_origin_with_y_against_kicad_y ... ok
+test every_layout_case_refuses_its_seeded_file_and_accepts_the_clean_one ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.33s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.51s
+     Running unittests src\lib.rs (C:/lt_shared\debug\deps\cuprite_board-58625df5070b5647.exe)
+     Running tests\chain.rs (C:/lt_shared\debug\deps\chain-44fa8c9b69b67f26.exe)
+     Running tests\corpus.rs (C:/lt_shared\debug\deps\corpus-e375e9834b6451aa.exe)
+     Running tests\netlist.rs (C:/lt_shared\debug\deps\netlist-9b972b8f36720d5a.exe)
+     Running tests\one_shot.rs (C:/lt_shared\debug\deps\one_shot-2728d8a3a11337b9.exe)
+     Running unittests src\lib.rs (C:/lt_shared\debug\deps\cuprite_front-ad196f837bea9da5.exe)
+     Running unittests src\lib.rs (C:/lt_shared\debug\deps\cuprite_interchange-da4396e4bfc227f8.exe)
+     Running tests\corpus.rs (C:/lt_shared\debug\deps\corpus-f962786b9b8131db.exe)
+   Doc-tests cuprite_board
+   Doc-tests cuprite_front
+   Doc-tests cuprite_interchange
+'''
+passed = true
+provider = "command"
+ref = "cargo test -p cuprite-interchange -p cuprite-board -p cuprite-front"
+size = 6223
+status = "measured"
+at = "2026-12-16T17:17:10Z"
+actor = "logandapp"
+rev = 1
