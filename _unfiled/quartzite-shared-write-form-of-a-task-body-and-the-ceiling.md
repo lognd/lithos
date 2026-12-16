@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T13:53:29Z"
-updated = "2026-12-16T14:24:18Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**"]
+updated = "2026-12-16T14:30:37Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**", "conformance/lithos/*shared_*/**"]
 
 [[acceptance]]
 text = "A shared T task parameter bound by run to a shared object of the same scalar type; n.write(expr) lowers to one volatile store of the object width (21.1 elision, one core)"
