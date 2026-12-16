@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T23:32:13Z"
+digest = "9338fe556db11ad5f54c43edd6a1a97c8c736f14a7ea2874a441efd45bc96584"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 612e4287-5c5f-488f-88d5-95af7877a627 with nextest profile: default
+    Starting 2 tests across 14 binaries (194 tests skipped)
+        PASS [   0.047s] quartzite-front::i2c an_i2c_take_without_speed_is_q07207
+        PASS [   1.866s] quartzite-front::diag every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.867s] 2 tests run: 2 passed, 194 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(an_i2c_take_without_speed_is_q07207) | test(every_user_diagnostic)'"
+size = 676
+status = "measured"
+test_count = 2
+tests_digest = "fb0cb41e146b5212f2695dce94844a56500c99ad1b6b0abff6dd734c6a814f74"
+at = "2026-12-16T23:32:13Z"
+actor = "logandapp"
+rev = 1
