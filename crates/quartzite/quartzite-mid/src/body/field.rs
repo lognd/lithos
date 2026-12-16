@@ -52,7 +52,8 @@ pub(super) fn result_fields(item: &FnItem, s: &FnSummary) -> Vec<FieldBind> {
         .iter()
         .enumerate()
         .filter_map(|(k, f)| {
-            let dyadic = f.scale.num == 1 && f.scale.den > 0 && (f.scale.den & (f.scale.den - 1)) == 0;
+            let dyadic =
+                f.scale.num == 1 && f.scale.den > 0 && (f.scale.den & (f.scale.den - 1)) == 0;
             dyadic.then(|| FieldBind {
                 name: Symbol::new(f.name.as_str()),
                 offset: u32::try_from(4 * k).unwrap_or(u32::MAX),
@@ -67,7 +68,12 @@ pub(super) fn result_fields(item: &FnItem, s: &FnSummary) -> Vec<FieldBind> {
 }
 
 /// A number type as a field at `offset` of `bytes`.
-pub(crate) fn number_field(name: &Symbol, ty: &DeclTy, offset: u32, bytes: u8) -> Option<FieldBind> {
+pub(crate) fn number_field(
+    name: &Symbol,
+    ty: &DeclTy,
+    offset: u32,
+    bytes: u8,
+) -> Option<FieldBind> {
     let n: &Num = match ty {
         DeclTy::Scalar(Ty::Num(n))
         | DeclTy::Quantity {
@@ -111,7 +117,8 @@ impl FnBuilder<'_> {
                 return Err(format!("the field `{name}` lies outside the held word"));
             }
             (self.cut(w, &fb, at), fb)
-        } else if let Some((_, sym, ix)) = self.results.iter().find(|(n, _, _)| n == holder).cloned()
+        } else if let Some((_, sym, ix)) =
+            self.results.iter().find(|(n, _, _)| n == holder).cloned()
         {
             let fb = env
                 .fns
@@ -162,7 +169,7 @@ impl FnBuilder<'_> {
     /// The mantissa `m` of `fb` at the scale of `p`: exact, or saturated at the range of `p`.
     fn rescale(
         &mut self,
-        m: Value,
+        word: Value,
         fb: &FieldBind,
         p: &ParamBind,
         at: &SpanPos,
@@ -175,19 +182,23 @@ impl FnBuilder<'_> {
             ));
         }
         let (mut lo, mut hi) = (fb.lo, fb.hi);
-        let mut m = m;
+        let mut m = word;
         if p.frac > fb.frac {
-            let k = u32::from(p.frac - fb.frac);
-            let scale = |x: i128| x.checked_shl(k).filter(|y| y >> k == x);
-            let (l, h) = (scale(lo), scale(hi));
-            let (Some(l), Some(h)) = (l, h) else {
-                return Err("its mantissa at the parameter's scale needs more than one word".into());
+            let up = u32::from(p.frac - fb.frac);
+            let scale = |x: i128| x.checked_shl(up).filter(|y| y >> up == x);
+            let (least, most) = (scale(lo), scale(hi));
+            let (Some(least), Some(most)) = (least, most) else {
+                return Err(
+                    "its mantissa at the parameter's scale needs more than one word".into(),
+                );
             };
-            if l < i128::from(i32::MIN) || h > i128::from(i32::MAX) {
-                return Err("its mantissa at the parameter's scale needs more than one word".into());
+            if least < i128::from(i32::MIN) || most > i128::from(i32::MAX) {
+                return Err(
+                    "its mantissa at the parameter's scale needs more than one word".into(),
+                );
             }
-            (lo, hi) = (l, h);
-            m = self.bits(ShiftBitOp::Shl, m, i64::from(k), at);
+            (lo, hi) = (least, most);
+            m = self.bits(ShiftBitOp::Shl, m, i64::from(up), at);
         } else if p.frac < fb.frac {
             let k = u32::from(fb.frac - p.frac);
             if k > 30 {

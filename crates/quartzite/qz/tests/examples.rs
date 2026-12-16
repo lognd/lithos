@@ -180,9 +180,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         "{all}"
     );
     assert!(
-        built.contains(
-            "`task `current`: a duty computed from sensors and calls is not lowered`"
-        ),
+        built.contains("`task `current`: a duty computed from sensors and calls is not lowered`"),
         "{built}"
     );
     assert!(!built.contains("is a handle"), "{built}");

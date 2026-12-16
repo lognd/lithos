@@ -249,7 +249,9 @@ impl FnBuilder<'_> {
         }
         if let Rich::Field { of, name } = a {
             let Rich::Bound(holder) = &**of else {
-                return Err("a field of a value that is no held reference or call result".to_owned());
+                return Err(
+                    "a field of a value that is no held reference or call result".to_owned(),
+                );
             };
             return self.field_argument(holder, name, p, env, at);
         }

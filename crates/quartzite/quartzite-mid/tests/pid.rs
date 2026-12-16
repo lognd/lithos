@@ -713,7 +713,8 @@ mod fields {
             value,
             span: span(),
         };
-        t.body.push(bind("rf", Rich::OrReturn(Box::new(Rich::Get { param: 1 }))));
+        t.body
+            .push(bind("rf", Rich::OrReturn(Box::new(Rich::Get { param: 1 }))));
         t.body.push(bind(
             "i",
             Rich::Call {
@@ -738,7 +739,11 @@ mod fields {
         t
     }
 
-    fn lower_fields(t: &Task, latest: &[LatestBind], fns: &[FnBind]) -> Result<LirUnit, MidFailure> {
+    fn lower_fields(
+        t: &Task,
+        latest: &[LatestBind],
+        fns: &[FnBind],
+    ) -> Result<LirUnit, MidFailure> {
         let (unit, space, own) = (sym("ctx.pidt"), sym("data"), [Cfg::esc().item()]);
         let p = esc_period();
         task_unit(&BodyInput {
@@ -758,7 +763,7 @@ mod fields {
 
     /// The shared object holds `id` and `iq`; the stub of `park` stores `d` and `q`.
     fn extra(id: i16, iq: i16, d: i32, q: i32) -> Extra {
-        let word = (u32::from(iq as u16) << 16) | u32::from(id as u16);
+        let word = (u32::from(iq.cast_unsigned()) << 16) | u32::from(id.cast_unsigned());
         let shared = LirData {
             sym: sym("@rt.shared.refs"),
             space: sym("data"),
@@ -773,7 +778,10 @@ mod fields {
              v1: i32 = iconst {d}\n    store data plain v0, v1\n    v2: i32 = iconst 4\n    \
              v3: i32 = add.wrap v0, v2\n    v4: i32 = iconst {q}\n    store data plain v3, v4\n    ret\n}}\n"
         );
-        let spans: String = (0..7).map(|i| format!("span @fn.park.run b0.{i} generated(stub)\n")).collect();
+        let spans: String = ["0", "1", "2", "3", "4", "5", "6"]
+            .iter()
+            .map(|i| ["span @fn.park.run b0.", i, " generated(stub)\n"].concat())
+            .collect();
         Extra {
             data: vec![shared],
             stubs: Some(stub + &spans),
@@ -862,13 +870,29 @@ mod fields {
             ("ctx.pidt.state.st".to_owned(), 4),
         ];
         // 13 fraction bits: m / 4 to the nearest, ties to even
-        for (m, want) in [(7i16, 2), (6, 2), (5, 1), (-6, -2), (-7, -2), (2, 0), (-2, 0), (32767, 8192)] {
+        for (m, want) in [
+            (7i16, 2),
+            (6, 2),
+            (5, 1),
+            (-6, -2),
+            (-7, -2),
+            (2, 0),
+            (-2, 0),
+            (32767, 8192),
+        ] {
             let u = lowered(13).unwrap_or_else(|e| panic!("{e:?}"));
             let got = execute_with(u, &dump, (false, false), &extra(m, 0, 0, 0));
             assert_eq!(i64::from(got[1]), want, "m {m} at 13 bits");
         }
         // 9 fraction bits: 4 m, saturated at the 16-bit range of Q
-        for (m, want) in [(7i16, 28), (-7, -28), (8191, 32764), (8192, 32767), (-8192, -32768), (-9000, -32768)] {
+        for (m, want) in [
+            (7i16, 28),
+            (-7, -28),
+            (8191, 32764),
+            (8192, 32767),
+            (-8192, -32768),
+            (-9000, -32768),
+        ] {
             let u = lowered(9).unwrap_or_else(|e| panic!("{e:?}"));
             let got = execute_with(u, &dump, (false, false), &extra(m, 0, 0, 0));
             assert_eq!(i64::from(got[1]), want, "m {m} at 9 bits");
@@ -887,7 +911,10 @@ mod fields {
         let w = refused(&call(field("i", "zz")), &[dq_ref()], &[park()]);
         assert!(w.contains("no field `zz`") && w.contains("`i`"), "{w}");
         let w = refused(&call(field("nobody", "d")), &[dq_ref()], &[park()]);
-        assert!(w.contains("`nobody`") && w.contains("held reference or call result"), "{w}");
+        assert!(
+            w.contains("`nobody`") && w.contains("held reference or call result"),
+            "{w}"
+        );
         // a view bound to no layout (no fields) and a call of a fn with no readable result
         let mut bare = dq_ref();
         bare.fields.clear();
@@ -904,7 +931,10 @@ mod fields {
         let mut l = dq_ref();
         l.fields[0].unit = Some(sym("V"));
         let w = refused(&task_of(vec![field("rf", "id")]), &[l], &[park()]);
-        assert!(w.contains("`id`") && w.contains("unit `V`") && w.contains("unit `A`"), "{w}");
+        assert!(
+            w.contains("`id`") && w.contains("unit `V`") && w.contains("unit `A`"),
+            "{w}"
+        );
         let mut l = dq_ref();
         l.fields[0].unit = None;
         let w = refused(&task_of(vec![field("rf", "id")]), &[l], &[park()]);
