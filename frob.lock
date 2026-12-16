@@ -1218,13 +1218,13 @@ acked_at = "2026-12-16T03:35:50.7534525Z"
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.pid_body"
 symref = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.pid_body"
-sig = "cd5d4806e510f336df3567f1519734ff4c9b19492cabf0c48847d057a302b981"
-body = "72f0753b8a872bbe91b4fdcf5f17bf01b8b3dad4c80903da78e501011b625f72"
+sig = "bbfd7be699b9c7f3642f563d21f8ffa1fd9a8f06a1cd4e1f4d3bba060190c0e8"
+body = "02a3e2e1764b5b2500541864eee4c94b3c322b15d2144a52700ecc11db666d4c"
 doc = "9a4511e2354fcbf2aa72dad0eb1c9cc2ece817433cf57342584b023a2acfcb03"
-attr = "b4eafd5c4fce6ae949d788406ab6e643b2c95d5ffd3f26cb27926dc127e78388"
-contract = "1302e1ef96fa02af7fcf13db910c333002a7d0e60311e6eb9cb11bdfb67629e8"
+attr = "e454da32598650355b27783bf2cffebc57fc53e9c22c7fbab2e50fb403a0aac6"
+contract = "3522d621481bf7916497767ff779b22d4b8fcfce530557f335f5b7ae19bdcce4"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-16T02:19:42.6318089Z"
+acked_at = "2026-12-16T04:03:03.1576207Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
