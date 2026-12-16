@@ -4,8 +4,9 @@ title = "quartzite: shared write form of a task body and the ceiling report (21.
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-16T13:53:29Z"
-updated = "2026-12-16T13:53:29Z"
+updated = "2026-12-16T13:53:31Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**"]
 +++
