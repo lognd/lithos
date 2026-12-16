@@ -7,12 +7,12 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T21:18:47Z"
-updated = "2026-12-16T21:54:21Z"
+updated = "2026-12-16T21:55:47Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "A usart take with baud, frame, tx_queue and pins lowers to gate, BRR, frame bits and pin AF writes that an emulator test observes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "An unreachable baud is refused as Q06101 clock_baud_unreachable naming the achievable bauds"

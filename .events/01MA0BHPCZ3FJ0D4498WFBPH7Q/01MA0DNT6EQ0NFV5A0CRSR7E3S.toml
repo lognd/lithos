@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T21:55:47Z"
+digest = "3a26863ba77af6d20e7fed761095b2b33817c88b825b5a94f9e572814aeb911a"
+exit_code = 0
+head = "012cf63d642d1e66cac39c836b94b091834f921e"
+inline = '''
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.67s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID bc46cc40-f2b1-456f-8df4-d16deacbe5ce with nextest profile: default
+    Starting 2 tests across 1 binary (16 binaries skipped)
+        PASS [   0.230s] qz::serial a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image
+        PASS [   0.545s] qz::serial a_serial_port_is_enabled_framed_and_given_its_pins_by_startup
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.546s] 2 tests run: 2 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(serial)'"
+size = 1602
+status = "measured"
+test_count = 2
+tests_digest = "8e85e95b197cc45e9bc011ed20ac33a5fea9c25ba8803323412e618b709cf506"
+at = "2026-12-16T21:55:47Z"
+actor = "logandapp"
+rev = 1
