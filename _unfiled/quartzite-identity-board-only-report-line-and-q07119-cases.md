@@ -2,7 +2,8 @@
 id = "01M9Z0VCAZ1FRMTYY2AHPY83VP"
 title = "quartzite: identity board-only report line and Q07119 cases"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
