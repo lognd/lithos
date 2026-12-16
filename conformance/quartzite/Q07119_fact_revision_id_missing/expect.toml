@@ -2,9 +2,11 @@
 schema = 1
 code = "Q07119"
 slug = "fact_revision_id_missing"
-status = "stub"
 emitter = "quartzite"
 stage = 0
-tier = "v0"
-section = "16.2"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["revision id register", "lib.st.stm32g474ceu6"]
+witness = {}
+[accept]
+allow = []

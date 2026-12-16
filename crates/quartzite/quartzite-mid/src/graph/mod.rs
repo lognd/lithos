@@ -275,6 +275,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(crate::pwm::commit_report(items))
         .chain(crate::adc::report(items, facts))
         .chain(crate::count::report(items))
+        .chain(identity_report(items, facts))
         .chain(
             // 16.2: no body form reads the cause, so the runtime latches nothing for it.
             items
@@ -486,6 +487,18 @@ fn resources_not_parameters(items: &Items, alias: &str) -> Result<(), MidFailure
     } else {
         Err(MidFailure::User(ds))
     }
+}
+
+/// The report line of the startup identity (quartzite 16.2, decision N14-L465): under `check` a
+/// part whose `revision_id` is `unreadable(..)` checks the board identity only, and the report
+/// says so. A readable revision id is checked and prints nothing.
+fn identity_report(items: &Items, facts: &FactDb) -> Option<String> {
+    (policy_word(items, "startup.identity") == Some("check")
+        && matches!(
+            facts.revision_id(),
+            Some(quartzite_front::RevisionId::Unreadable(_))
+        ))
+    .then(|| "identity: board only (revision id unreadable)".to_owned())
 }
 
 /// The word the policy holds for `key`; `None` when the entry is unset.

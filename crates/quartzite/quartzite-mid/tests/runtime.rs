@@ -1706,7 +1706,17 @@ fn identity_units(out: &RtOut) -> Vec<LirUnit> {
 
 /// A run of `entry` on the identity build against a part of revision `rev` and strap level `idr`.
 fn identity_run(entry: &str, rev: u64, idr: u64) -> (TraceEnd, Vec<(u64, u64)>) {
-    let out = early_of(&with_identity());
+    identity_run_of(&with_identity(), entry, rev, idr)
+}
+
+/// `identity_run` over `input`.
+fn identity_run_of(
+    input: &RtInput,
+    entry: &str,
+    rev: u64,
+    idr: u64,
+) -> (TraceEnd, Vec<(u64, u64)>) {
+    let out = early_of(input);
     let units = identity_units(&out);
     let map = address_map(&units);
     let build = verify_all(&units, &[]).expect("the build verifies");
@@ -1759,6 +1769,18 @@ fn a_wrong_strap_parks_after_the_pins_went_back_to_analog() {
         0x3c00_0000,
         "pins analog before the park: {s:?}"
     );
+}
+
+/// `revision_id: unreadable(..)` (N14-L465): no revision is read, so any revision value passes and
+/// the strap alone decides.
+#[test]
+fn a_board_only_identity_reads_the_strap_and_no_revision() {
+    let mut input = with_identity();
+    input.identity.as_mut().expect("an identity").revision = None;
+    let (end, _) = identity_run_of(&input, "rt.boot.early", 0x3000, 0);
+    assert!(matches!(end, TraceEnd::Ret(Some(_))), "{end:?}");
+    let (end, _) = identity_run_of(&input, "reset", 0x1000, 1 << 13);
+    assert_eq!(end, TraceEnd::StepLimit, "a wrong strap parks");
 }
 
 #[test]

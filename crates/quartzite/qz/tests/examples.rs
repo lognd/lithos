@@ -388,3 +388,50 @@ fn a_chain_with_no_map_is_not_built_by_name() {
     assert_eq!(code, Some(3), "{out}");
     assert!(out.contains("sense_chain.v_bus.map"), "{out}");
 }
+
+/// Rewrites the first line of the part facet of `ws` that starts with `key`.
+fn edit_part_line(ws: &Path, key: &str, new: &str) {
+    let part = ws.join("pkgs/lib.st/stm32g474.qzf");
+    let text = std::fs::read_to_string(&part).expect("the part facet");
+    let lines: Vec<String> = text
+        .lines()
+        .map(|l| {
+            if l.starts_with(key) {
+                new.to_owned()
+            } else {
+                l.to_owned()
+            }
+        })
+        .collect();
+    assert_ne!(lines.join("\n"), text.trim_end(), "`{key}` is in the facet");
+    std::fs::write(&part, lines.join("\n") + "\n").expect("write");
+}
+
+/// A readable revision id is read and checked, so the report has no `board only` line.
+#[test]
+fn a_readable_revision_id_prints_no_board_only_line() {
+    let ws = regen_only("id_readable", |t| t);
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(!out.contains("identity:"), "{out}");
+}
+
+/// `revision_id: unreadable(..)` under `startup.identity: check` reads the board identity only and
+/// the report says so (quartzite 16.2, decision N14-L465).
+#[test]
+fn an_unreadable_revision_id_reports_board_only() {
+    let ws = regen_only("id_unreadable", |t| t);
+    edit_part_line(
+        &ws,
+        "revision_id",
+        r#"revision_id: unreadable(source: "fixture: the part has no readable revision register");"#,
+    );
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(
+        out.lines()
+            .any(|l| l == "identity: board only (revision id unreadable)"),
+        "{out}"
+    );
+    clear_dir(&ws);
+}

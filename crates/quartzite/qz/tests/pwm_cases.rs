@@ -182,6 +182,77 @@ fn run_cases(ws: &Path, names: &[String]) -> Vec<String> {
     failures
 }
 
+/// The fact cases (decision N14-L465): the side's `profile/stm32g474.qzf` replaces the part facet
+/// of the ESC workspace, and its `src/main.qz` (the `use` and `policy` lines) is followed by the
+/// shipped `runtime` block and `let cause` line.
+const FACT_CASES: [&str; 2] = [
+    "quartzite/Q07119_fact_revision_id_missing",
+    "quartzite/Q07119_fact_revision_id_missing__input_settle",
+];
+
+const PART_FACET: &str = "pkgs/lib.st/stm32g474.qzf";
+
+/// The lines of `text`, line ends normalised.
+fn lines_of(text: &str) -> Vec<&str> {
+    text.lines().collect()
+}
+
+/// The side `side` of a fact case checked in `ws`: its profile (when it has one) replaces the part
+/// facet for the run, the shipped facet comes back after. `None` is the shipped facet.
+fn check_fact_side(ws: &Path, case: &Path, side: &str) -> (Option<i32>, String) {
+    let shipped = read(&ws.join(PART_FACET));
+    let profile = case.join(side).join("profile/stm32g474.qzf");
+    if profile.exists() {
+        std::fs::write(ws.join(PART_FACET), read(&profile)).expect("write");
+    }
+    let main = read(&case.join(side).join("src/main.qz"));
+    let full = read(&ws.join("firmware/esc.qz"));
+    let rest = &full[full.find("runtime {").expect("the runtime block")..];
+    let rest = &rest[..rest.find("let cause").expect("the cause let")];
+    let program = format!("{main}{rest}let cause = board.reset_cause;\n");
+    let got = check(ws, &program);
+    std::fs::write(ws.join(PART_FACET), shipped).expect("restore");
+    std::fs::write(ws.join("firmware/esc.qz"), full).expect("restore");
+    got
+}
+
+#[test]
+fn the_fact_cases_refuse_and_accept() {
+    let ws = workspace("fact_cases");
+    let mut failures = Vec::new();
+    for name in FACT_CASES {
+        let case = repo_root().join("conformance").join(name);
+        let expect = read(&case.join("expect.toml"));
+        let code = strings(&expect, "code").remove(0);
+        let at = strings(&expect, "at").remove(0);
+        let mut parts = at.rsplitn(3, ':');
+        let col = parts.next().expect("a column");
+        let line = parts.next().expect("a line");
+        // A refuse profile is the shipped facet with exactly one line removed.
+        let shipped = read(&ws.join(PART_FACET));
+        let profile = read(&case.join("refuse/profile/stm32g474.qzf"));
+        let (a, b) = (lines_of(&shipped), lines_of(&profile));
+        let removed: Vec<_> = a.iter().filter(|l| !b.contains(l)).collect();
+        if a.len() != b.len() + 1 || removed.len() != 1 {
+            failures.push(format!("{name}: profile is not the facet less one line"));
+        }
+        let (status, out) = check_fact_side(&ws, &case, "refuse");
+        let mut wanted = vec![code, format!("--> firmware/esc.qz:{line}:{col}\n")];
+        wanted.extend(strings(&expect, "message_contains"));
+        if status == Some(0) || wanted.iter().any(|w| !out.contains(w.as_str())) {
+            failures.push(format!(
+                "{name} refuse: want {wanted:?}, got {status:?}\n{out}"
+            ));
+        }
+        let (status, out) = check_fact_side(&ws, &case, "accept");
+        if status != Some(0) {
+            failures.push(format!("{name} accept: got {status:?}\n{out}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
+
 /// The takes of the shipped firmware's first six `let` lines on tim1 build into an image: the
 /// timer and its ports are held, and the report states what was solved (5.1a rule 1).
 #[test]

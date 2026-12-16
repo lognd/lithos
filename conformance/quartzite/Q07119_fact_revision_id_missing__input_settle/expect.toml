@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07119_fact_revision_id_missing__input_settle/
+schema = 1
+code = "Q07119"
+slug = "fact_revision_id_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:2:1"
+message_contains = ["input_settle", "lib.st.stm32g474ceu6"]
+witness = {}
+[accept]
+allow = []
