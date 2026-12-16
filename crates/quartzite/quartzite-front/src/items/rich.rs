@@ -12,7 +12,7 @@ use regolith_syntax::Span;
 use super::body::Cx;
 use super::{Arg, Kind, R, Rd, Unsup, V, Val, scale_of, unit_of};
 use crate::types::{
-    ConstItem, DeclTy, FnItem, FnParam, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty,
+    ConstItem, DeclTy, FnItem, FnParam, Num, ParamTy, Rich, RichTy, SharedItem, Stmt, Ty,
 };
 
 /// The forms, for a message.
@@ -234,10 +234,37 @@ fn word_bits(lo: i128, hi: i128) -> u32 {
         .unwrap_or(128)
 }
 
+/// The unit and number type `Q` of the `PidCfg<Q, U>` const `cfg`; `None` for any other
+/// configuration, which is the lowering's to refuse.
+fn cfg_q(consts: &[ConstItem], cfg: &Symbol) -> Option<(Symbol, Num)> {
+    let item = consts.iter().find(|c| &c.name == cfg)?;
+    let Some(DeclTy::Named { name, args }) = &item.ty else {
+        return None;
+    };
+    match (name.as_str(), args.as_slice()) {
+        (
+            "PidCfg",
+            [
+                DeclTy::Quantity {
+                    unit,
+                    repr: Ty::Num(q),
+                },
+                _,
+            ],
+        ) => Some((unit.clone(), *q)),
+        _ => None,
+    }
+}
+
+/// The signed word one bit wider than `Q`: twice its range, widened to hold every difference.
+fn error_word(q: Num) -> (i128, i128) {
+    let (lo, hi) = (i128::from(q.lo), i128::from(q.hi));
+    ((2 * lo).min(lo - hi), (2 * hi + 1).max(hi - lo))
+}
+
 /// `R25001 narrowing_without_mode` when the error argument of a `pid` call does not fit the error
 /// word: `Q`'s word one bit wider, which holds any difference of two `Q` values (lithos 4.12,
-/// N14-L446, N14-L464). A configuration that is no `PidCfg<Q, U>` over number quantities is the
-/// lowering's to refuse.
+/// N14-L446, N14-L464).
 fn pid_error(
     rd: &mut Rd<'_>,
     at: regolith_diag::Span,
@@ -245,30 +272,11 @@ fn pid_error(
     e: &Rich,
     consts: &[ConstItem],
 ) {
-    let Some(ConstItem {
-        ty: Some(DeclTy::Named { name, args }),
-        ..
-    }) = consts.iter().find(|c| &c.name == cfg)
-    else {
+    let Some((unit, q)) = cfg_q(consts, cfg) else {
         return;
     };
-    let (
-        true,
-        [
-            DeclTy::Quantity {
-                unit,
-                repr: Ty::Num(q),
-            },
-            _,
-        ],
-    ) = (name.as_str() == "PidCfg", args.as_slice())
-    else {
-        return;
-    };
-    let (qlo, qhi) = (i128::from(q.lo), i128::from(q.hi));
-    // one bit wider than `Q`: the signed word of twice its range, which holds every difference
-    let (wlo, whi) = ((2 * qlo).min(qlo - qhi), (2 * qhi + 1).max(qhi - qlo));
-    let Some((lo, hi)) = error_interval(e, (qlo, qhi)) else {
+    let (wlo, whi) = error_word(q);
+    let Some((lo, hi)) = error_interval(e, (i128::from(q.lo), i128::from(q.hi))) else {
         return;
     };
     if lo >= wlo && hi <= whi {
