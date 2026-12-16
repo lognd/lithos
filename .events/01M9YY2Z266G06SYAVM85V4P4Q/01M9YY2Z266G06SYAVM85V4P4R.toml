@@ -1,0 +1,9 @@
+kind = "create"
+title = "decisions: N14-L463 code span carries the registered slug"
+type = "chore"
+category = "todo"
+priority = "medium"
+scope = ["docs/spec/DECISIONS.md", "changelog.d"]
+at = "2026-12-16T08:04:19Z"
+actor = "logandapp"
+rev = 1
