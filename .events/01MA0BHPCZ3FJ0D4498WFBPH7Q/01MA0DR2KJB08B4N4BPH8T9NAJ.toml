@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T21:56:57Z"
+digest = "075e39ab1a66a26a864596ae52d79c8f55f34d1630d831e0154930d9d678712b"
+exit_code = 0
+head = "012cf63d642d1e66cac39c836b94b091834f921e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e496fd79-9138-4b8b-9cc5-14b79ed6d669 with nextest profile: default
+    Starting 1 test across 17 binaries (147 tests skipped)
+        PASS [   2.991s] qz::pwm_cases the_serial_take_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.991s] 1 test run: 1 passed, 147 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(serial_take_cases)'"
+size = 547
+status = "measured"
+test_count = 1
+tests_digest = "98b8f4639fc44b74263bf3d10e0c1d89cc6699674b914af500a948015f96a888"
+at = "2026-12-16T21:56:57Z"
+actor = "logandapp"
+rev = 1
