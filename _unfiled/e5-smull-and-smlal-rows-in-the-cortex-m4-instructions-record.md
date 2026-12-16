@@ -2,12 +2,12 @@
 id = "01M9YGXPEMCSVXNVZR1CMA8V6B"
 title = "E5: smull and smlal rows in the cortex_m4 instructions record"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-16T04:14:14Z"
-updated = "2026-12-16T04:14:17Z"
+updated = "2026-12-16T04:14:18Z"
 scope = ["examples/**", "conformance/quartzite/**", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**"]
 
 [[acceptance]]
