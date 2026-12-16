@@ -4,9 +4,10 @@ title = "E4: list and aggregate call arguments, pid results as values"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-16T03:51:27Z"
-updated = "2026-12-16T03:51:27Z"
+updated = "2026-12-16T03:51:29Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
