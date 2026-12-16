@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/387B6Y0; scope: crates/cuprite/cuprite-interchange/**, crates/cuprite/cuprite-board/src/layout.rs, crates/cuprite/cuprite-front/src/board.rs, crates/cuprite/cup/src/check.rs, crates/cuprite/cup/tests/cli.rs, conformance/cuprite/C53604_mech_layout_mismatch/**, docs/notes/CUPRITE_AGENT_NOTES_2026-12-15.md, docs/notes/DECISION_ROWS_cuprite_round6.md, changelog.d/**; ttl 7200s"
+at = "2026-12-16T02:56:12Z"
+actor = "logandapp"
+rev = 1
