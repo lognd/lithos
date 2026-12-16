@@ -25,16 +25,15 @@ pub enum Raise {
     Refused(String),
 }
 
-// frob:accept DUP002 because="LockRegion is the record of one masked region; its fields match the other IC-QZ records in shape only; drop when frob ~ZQQAAW6 ships"
 /// A masked region of a task body, as the build report states it (21.1, 27.4; N14-L468).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LockRegion {
+    /// The `BASEPRI` value of the raise.
+    pub value: u32,
     /// The task context, `ctx.<task>`.
     pub unit: Symbol,
     /// The shared object's name in the source.
     pub object: Symbol,
-    /// The `BASEPRI` value of the raise.
-    pub value: u32,
     /// The cycle estimate of the region.
     pub estimate: Estimate,
     /// The `budget` of the statement, in seconds.

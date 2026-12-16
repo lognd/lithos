@@ -201,6 +201,11 @@ fn write_side(ws: &Path, case: &str, side: &str) {
         ),
     )
     .expect("write");
+    count_one_waiver(ws);
+}
+
+/// The manifest counts the one waiver `write_side` gave the preamble.
+fn count_one_waiver(ws: &Path) {
     let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
     std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
 }
