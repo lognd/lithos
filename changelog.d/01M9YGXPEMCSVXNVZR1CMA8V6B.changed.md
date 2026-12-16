@@ -1,0 +1,1 @@
+The Cortex-M4 `instructions` record (the bldc_esc example package and the g4 fixture) gains `smull` and `smlal` rows (one cycle each, Cortex-M4 TRM instruction timing, not verified against the TRM text), so `qz build` of `bldc_esc` no longer stops at `Q07009 hardware_absent` and builds the whole program to an image.

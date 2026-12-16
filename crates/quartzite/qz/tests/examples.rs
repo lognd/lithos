@@ -159,7 +159,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let built_code = built.status.code();
     let built = [built.stdout, built.stderr].concat();
     let built = String::from_utf8_lossy(&built);
-    assert_eq!(built_code, Some(1), "{built}");
+    // Ticket ~CMA8V6B (no spec change: the instruction rows are fixture text): the architecture file has the `smull` and `smlal` rows, so the
+    // whole program is built to an image: exit 0.
+    assert_eq!(built_code, Some(0), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
     // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);
@@ -169,7 +171,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // the duty write: a `Duty3` to the `Saturating<Pwm3>` group is lowered (N14-L461, ticket ~A48ERTN);
     // the list `[vd, vq]` of `inv_park` and the aggregate parameter of `svm` are passed element by
     // element and field by field (N14-L462, ticket ~8HZAMAE), so every task body is lowered and the
-    // build stops in the backend: the architecture file has no `smull` row (Q07009 hardware_absent).
+    // build stopped in the backend at the missing `smull` row (Q07009 hardware_absent); ~CMA8V6B adds the rows.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -182,9 +184,14 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         all.contains("reset cause: not latched (bound, never read)"),
         "{all}"
     );
+    assert!(!built.contains("Q07009"), "{built}");
     assert!(
-        built.contains("Q07009 hardware_absent: `smull: architecture"),
+        built.contains("build: 0 error, 0 report; exit 0"),
         "{built}"
+    );
+    assert!(
+        ws.join("derived/quartzite/firmware/@default.elf").is_file(),
+        "no image"
     );
     assert!(!built.contains("is a handle"), "{built}");
     assert!(!built.contains("`shared` is not built"), "{built}");
