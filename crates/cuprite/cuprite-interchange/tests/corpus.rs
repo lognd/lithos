@@ -312,3 +312,137 @@ fn a_wrong_expectation_fails_the_refuse_side() {
         assert!(e.contains(lacks), "{e}");
     }
 }
+
+fn hole_dir() -> PathBuf {
+    corpus().join("C53604_mech_layout_mismatch__mounting_hole/accept")
+}
+
+fn hole_board() -> String {
+    read(&hole_dir().join("src/board.cup"))
+}
+
+/// The mounting-hole layout with the footprint of `mh1` at KiCad `(x y)`.
+fn hole_at(at: &str) -> String {
+    let pcb = read(&hole_dir().join("layout/blink.kicad_pcb"));
+    assert!(
+        pcb.contains("(at 105 95)"),
+        "the accept layout places mh1 at 105 95"
+    );
+    pcb.replace("(at 105 95)", &format!("(at {at})"))
+}
+
+fn diagnostics(f: Failure) -> Vec<String> {
+    let Failure::User(ds) = f else {
+        panic!("not a user diagnostic: {f:?}");
+    };
+    ds.iter()
+        .map(|d| {
+            let j = render_json(d, Registry::builtin()).expect("registered");
+            format!(
+                "{} {}",
+                j["code"].as_str().unwrap_or(""),
+                j["message"].as_str().unwrap_or("")
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_mounting_hole_is_read_through_the_origin_with_y_against_kicad_y() {
+    let pk = packages();
+    for (at, ok) in [
+        ("105 95", true),
+        ("105.04 95", true),
+        ("104.96 95.04", true),
+        ("105.06 95", false),
+        ("105 94.94", false),
+        ("105 105", false),
+    ] {
+        let got = run(&hole_board(), &hole_at(at), &pk);
+        assert_eq!(got.is_ok(), ok, "{at}: {got:?}");
+    }
+    let m = diagnostics(run(&hole_board(), &hole_at("105 105"), &pk).unwrap_err());
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(
+        m[0].starts_with("C53604 ") && m[0].contains("[5mm, -5mm]"),
+        "{m:?}"
+    );
+}
+
+#[test]
+fn every_wrong_mounting_hole_is_one_diagnostic_and_a_second_hole_is_compared() {
+    let pk = packages();
+    let two = hole_board()
+        .replace(
+            "part mh1: lib.generic.mounting_hole_m3;",
+            "part mh1: lib.generic.mounting_hole_m3;\n    part mh2: lib.generic.mounting_hole_m3;",
+        )
+        .replace(
+            "d: 3.2mm, plated: true } }",
+            "d: 3.2mm, plated: true }, mh2: { pos: [15mm, 5mm] source \"case fixture\", d: 3.2mm, plated: true } }",
+        );
+    let second = |x: &str| {
+        let pcb = hole_at("105 95");
+        let at = pcb
+            .find("\t(footprint \"fixture:MountingHole")
+            .expect("hole footprint");
+        let end = at + pcb[at..].find("\n\t)\n").expect("end") + 4;
+        let one = &pcb[at..end];
+        let two = one
+            .replace("(at 105 95)", &format!("(at {x} 95)"))
+            .replace("\"H1\"", "\"H2\"")
+            .replace("\"mh1\"", "\"mh2\"");
+        format!("{}{}{}", &pcb[..end], two, &pcb[end..])
+    };
+    assert!(run(&two, &second("115"), &pk).is_ok());
+    let m = diagnostics(run(&two, &second("116"), &pk).unwrap_err());
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(
+        m[0].contains("mech.mounting_holes.mh2") && m[0].contains("[16mm, 5mm]"),
+        "{m:?}"
+    );
+    let both = two.replace("[5mm, 5mm]", "[6mm, 5mm]");
+    let m = diagnostics(run(&both, &second("116"), &pk).unwrap_err());
+    assert_eq!(m.len(), 2, "{m:?}");
+}
+
+#[test]
+fn without_an_origin_the_positions_are_not_compared_and_the_report_says_so() {
+    let pk = packages();
+    let no_origin = hole_board().replace(", origin: [100mm, 100mm]", "");
+    assert!(!no_origin.contains("origin"));
+    let out = run(&no_origin, &hole_at("1 1"), &pk).expect("not compared");
+    assert!(
+        out.not_compared.iter().any(|n| n.contains("origin")),
+        "{:?}",
+        out.not_compared
+    );
+    let with = run(&hole_board(), &hole_at("105 95"), &pk).expect("clean");
+    assert!(
+        !with
+            .not_compared
+            .iter()
+            .any(|n| n.contains("mounting holes")),
+        "{:?}",
+        with.not_compared
+    );
+}
+
+#[test]
+fn a_hole_name_that_is_a_part_of_another_class_is_no_part() {
+    let pk = packages();
+    let bad = hole_board().replace("mh1: { pos", "r1: { pos");
+    let m = diagnostics(run(&bad, &hole_at("105 95"), &pk).unwrap_err());
+    assert!(
+        m[0].contains("mech.mounting_holes.r1") && m[0].contains("no_part"),
+        "{m:?}"
+    );
+}
+
+#[test]
+fn an_unreadable_mounting_hole_pos_is_named_not_guessed() {
+    let pk = packages();
+    let bad = hole_board().replace("pos: [5mm, 5mm]", "pos: [5mm, 5mm, 0mm]");
+    let e = run(&bad, &hole_at("105 95"), &pk).unwrap_err();
+    assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
+}

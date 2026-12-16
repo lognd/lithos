@@ -32,6 +32,8 @@ struct Footprint {
     uuid: Option<String>,
     lithos_path: Option<String>,
     attrs: Vec<String>,
+    /// The footprint origin `(at x y ..)`, nm.
+    at: Option<(i64, i64)>,
     /// (pad, net name); an unconnected pad has an empty net.
     pads: Vec<(String, String)>,
 }
@@ -88,12 +90,14 @@ fn footprints(root: &Node) -> Vec<Footprint> {
                     (pad, net)
                 })
                 .collect();
+            let at = point(fp, "at");
             Footprint {
                 id,
                 reference: property(fp, "Reference").unwrap_or("").to_owned(),
                 uuid,
                 lithos_path: property(fp, "lithos.path").map(str::to_owned),
                 attrs,
+                at,
                 pads,
             }
         })
@@ -204,13 +208,8 @@ pub fn compare(layout: &Layout, text: &str) -> Result<Outcome, Failure> {
         connectivity(layout, &owner, &mut issues);
     }
     let outline = outline_issue(layout, &root)?;
-    out.not_compared = vec![
-        "positions and sides of mounting holes, thermal pads and connectors (C53604 mech_layout_mismatch)".to_owned(),
-        "variants and build axes".to_owned(),
-        "net names".to_owned(),
-        "the footprint of a generic part or a testpoint (the tables are not shipped)".to_owned(),
-        "the lock file reference map".to_owned(),
-    ];
+    let holes = hole_issues(layout, &owner)?;
+    out.not_compared = not_compared(layout);
     let mut ds = Vec::new();
     if !issues.is_empty() {
         let f = Failure::user(
@@ -224,6 +223,11 @@ pub fn compare(layout: &Layout, text: &str) -> Result<Outcome, Failure> {
     }
     if let Some(Failure::User(d)) = outline {
         ds.extend(d);
+    }
+    for f in holes {
+        if let Failure::User(d) = f {
+            ds.extend(d);
+        }
     }
     if ds.is_empty() {
         return Ok(out);
@@ -419,6 +423,71 @@ fn mm_text(v: i64) -> String {
     format!("{}mm", s.trim_end_matches('0').trim_end_matches('.'))
 }
 
+/// A point of nanometres as `[x, y]` in millimetres.
+fn pair_text(p: (i64, i64)) -> String {
+    format!("[{}, {}]", mm_text(p.0), mm_text(p.1))
+}
+
+/// One `C53604` per authored `mounting_holes` entry that disagrees with the footprint origin of
+/// its `mounting_hole` part by more than 0.05 mm (`no_part`: the name is no such part). The
+/// layout position is stated in `frame.board`: x with KiCad x, y against KiCad y, about `origin`.
+fn hole_issues(
+    layout: &Layout,
+    owner: &BTreeMap<String, &Footprint>,
+) -> Result<Vec<Failure>, Failure> {
+    let mut ds = Vec::new();
+    let mut push = |f: Failure| ds.push(f);
+    for h in &layout.holes {
+        let part = layout
+            .components
+            .iter()
+            .any(|c| c.path == h.name && c.class == "mounting_hole");
+        let Some(pos) = h.pos else {
+            return Err(Failure::not_built(
+                format!("`mech.mounting_holes.{}.pos` that is not `[x, y]`", h.name),
+                &layout.at,
+            ));
+        };
+        let name = format!("mounting_holes.{}", h.name);
+        if !part {
+            push(Failure::user(
+                "C53604",
+                &layout.at,
+                &[
+                    ("field", "mounting_holes"),
+                    ("name", &h.name),
+                    ("authored", &pair_text(pos)),
+                    ("layout", "no `mounting_hole` part of that name (no_part)"),
+                ],
+            ));
+            continue;
+        }
+        let (Some(origin), Some(fp)) = (layout.origin, owner.get(&h.name)) else {
+            continue;
+        };
+        let Some(at) = fp.at else {
+            return Err(Failure::not_built(
+                format!("the footprint origin of `{}` (`{name}`)", h.name),
+                &layout.at,
+            ));
+        };
+        let got = (at.0 - origin.0, origin.1 - at.1);
+        if (got.0 - pos.0).abs() > TOLERANCE_NM || (got.1 - pos.1).abs() > TOLERANCE_NM {
+            push(Failure::user(
+                "C53604",
+                &layout.at,
+                &[
+                    ("field", "mounting_holes"),
+                    ("name", &h.name),
+                    ("authored", &pair_text(pos)),
+                    ("layout", &pair_text(got)),
+                ],
+            ));
+        }
+    }
+    Ok(ds)
+}
+
 /// `C53604` for an authored `rect(w, h)` outline whose extents differ from the `Edge.Cuts`
 /// bounding box by more than 0.05 mm. Its place in `frame.board` is not stated, so only the
 /// extents are compared.
@@ -452,4 +521,27 @@ fn outline_issue(layout: &Layout, root: &Node) -> Result<Option<Failure>, Failur
             ("layout", &placed),
         ],
     )))
+}
+
+/// What the comparison does not read, each named.
+fn not_compared(layout: &Layout) -> Vec<String> {
+    let mut out = Vec::new();
+    if layout.origin.is_none() && !layout.holes.is_empty() {
+        out.push(
+            "positions of mounting holes (the `layout:` line states no readable `origin`)"
+                .to_owned(),
+        );
+    }
+    out.extend(
+        [
+            "positions of thermal pads and connectors, and the mount face (C53604 mech_layout_mismatch)",
+            "a polygon outline",
+            "variants and build axes",
+            "net names",
+            "the footprint of a generic part or a testpoint (the tables are not shipped)",
+            "the lock file reference map",
+        ]
+        .map(str::to_owned),
+    );
+    out
 }
