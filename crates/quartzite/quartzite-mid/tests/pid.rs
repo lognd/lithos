@@ -679,6 +679,7 @@ mod fields {
             name: sym("park"),
             sym: fn_symbol(&sym("park")),
             params: Ok(Vec::new()),
+            shapes: Ok(Vec::new()),
             results: 2,
             fields: vec![bind_field("d", 0, 4, 11), bind_field("q", 4, 4, 11)],
         }
@@ -943,5 +944,206 @@ mod fields {
         l.fields[0].unit = None;
         let w = refused(&task_of(vec![field("rf", "id")]), &[l], &[park()]);
         assert!(w.contains("a plain number"), "{w}");
+    }
+}
+
+// ---- ticket E4 (N14-L462): a list and a nested call result as call arguments ----
+
+mod args {
+    use super::*;
+    use quartzite_mid::body::{FieldBind, FnBind, ParamBind, ParamShape, fn_symbol};
+
+    fn pb(unit: &str, frac: u8) -> ParamBind {
+        ParamBind {
+            unit: Some(sym(unit)),
+            frac,
+            lo: -32768,
+            hi: 32767,
+            angle: false,
+        }
+    }
+
+    /// A stub of two scalars (a list or an aggregate) and a result block: it stores both, in order.
+    fn stub_bind(name: &str, shape: ParamShape, frac: u8) -> FnBind {
+        let alpha = FieldBind {
+            name: sym("alpha"),
+            offset: 0,
+            bytes: 4,
+            unit: Some(sym("V")),
+            frac,
+            lo: -32768,
+            hi: 32767,
+        };
+        let beta = FieldBind {
+            name: sym("beta"),
+            offset: 4,
+            ..alpha.clone()
+        };
+        FnBind {
+            name: sym(name),
+            sym: fn_symbol(&sym(name)),
+            params: Err("not flat".to_owned()),
+            shapes: Ok(vec![shape]),
+            results: 2,
+            fields: vec![alpha, beta],
+        }
+    }
+
+    /// `mix([x0, x1])` returns `(alpha, beta) = (x0, x1)`; `norm` takes them back as an aggregate.
+    fn binds(frac: u8) -> [FnBind; 2] {
+        let list = ParamShape::List(vec![pb("V", frac), pb("V", frac)]);
+        let agg = ParamShape::Aggregate(vec![
+            (sym("alpha"), pb("V", frac)),
+            (sym("beta"), pb("V", frac)),
+        ]);
+        [stub_bind("mix", list, frac), stub_bind("norm", agg, frac)]
+    }
+
+    fn stubs() -> Extra {
+        let one = |n: &str| {
+            format!(
+                "fn @fn.{n}.run(v0: i32, v1: i32, v2: i32) -> void {{\nb0():\n    store data plain v2, v0\n    \
+                 v3: i32 = iconst 4\n    v4: i32 = add.wrap v2, v3\n    store data plain v4, v1\n    ret\n}}\n"
+            )
+        };
+        let spans: String = ["mix", "norm"]
+            .iter()
+            .flat_map(|n| (0..5).map(move |i| format!("span @fn.{n}.run b0.{i} generated(stub)\n")))
+            .collect();
+        Extra {
+            data: Vec::new(),
+            stubs: Some(format!(
+                "lir 1\nunit stubs context ctx.pidt\nspace data bits 32\n{}{}{spans}",
+                one("mix"),
+                one("norm")
+            )),
+        }
+    }
+
+    /// Two pid results `r0 r1`, then `let o = norm(<inner>)`.
+    fn task_calling(steps: &[(i64, i64)], inner: Rich) -> Task {
+        let mut t = task(steps, false, true);
+        t.body.push(Stmt::Bind {
+            name: sym("o"),
+            ty: RichTy::Value,
+            value: Rich::Call {
+                callee: sym("norm"),
+                args: vec![inner],
+            },
+            span: span(),
+        });
+        t
+    }
+
+    fn mix_of(items: Vec<Rich>) -> Rich {
+        Rich::Call {
+            callee: sym("mix"),
+            args: vec![Rich::List(items)],
+        }
+    }
+
+    fn bound(n: &str) -> Rich {
+        Rich::Bound(sym(n))
+    }
+
+    fn lower_args(t: &Task, fns: &[FnBind]) -> Result<LirUnit, MidFailure> {
+        let (unit, space, own) = (sym("ctx.pidt"), sym("data"), [Cfg::esc().item()]);
+        let p = esc_period();
+        task_unit(&BodyInput {
+            unit: &unit,
+            task: t,
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns,
+            counts: &[],
+            latest_binds: &[],
+            consts: &own,
+            space: (&space, 32),
+            period_s: Some(&p),
+        })
+    }
+
+    /// The two words the last call stored, after the run.
+    fn run(steps: &[(i64, i64)], frac: u8) -> Vec<i128> {
+        let t = task_calling(steps, mix_of(vec![bound("r0"), bound("r1")]));
+        let u = lower_args(&t, &binds(frac)).unwrap_or_else(|e| panic!("{e:?}"));
+        let mut blocks: Vec<(u32, String)> = u
+            .data
+            .iter()
+            .filter_map(|d| {
+                let n = d.sym.as_str().strip_prefix("ctx.pidt.call.")?;
+                Some((n.parse().ok()?, d.sym.as_str().to_owned()))
+            })
+            .collect();
+        blocks.sort();
+        let (_, last) = blocks.last().cloned().expect("a call block");
+        let dump = [(last.clone(), 0), (last, 4)];
+        execute_with(u, &dump, (false, false), &stubs())
+            .into_iter()
+            .map(i128::from)
+            .collect()
+    }
+
+    #[test]
+    fn pid_results_pass_through_a_list_and_a_nested_aggregate_field_by_field() {
+        for steps in [
+            [(1000, 0), (-700, 0)],
+            [(2047, -300), (-5, 3000)],
+            [(0, 0), (1, 0)],
+            [(30000, -30000), (-30000, 30000)],
+        ] {
+            let (res, _, _) = oracle(&steps, (false, false), &Aw::BackCalc);
+            assert_eq!(run(&steps, 11), res, "steps {steps:?}");
+        }
+    }
+
+    /// A list element at a coarser scale takes `round_even(m / 4)` of the pid result.
+    #[test]
+    fn a_list_element_at_another_scale_is_converted_exactly() {
+        let steps = [(1001, 0), (-1003, 0)];
+        let (res, _, _) = oracle(&steps, (false, false), &Aw::BackCalc);
+        let got = run(&steps, 9);
+        for (g, m) in got.iter().zip(&res) {
+            assert_eq!(*g, r(*m, 4).round_even(), "from {m}");
+        }
+    }
+
+    fn refused_args(inner: Rich, fns: &[FnBind]) -> String {
+        refusal(lower_args(&task_calling(&[(1, 0), (2, 0)], inner), fns))
+    }
+
+    #[test]
+    fn a_list_or_aggregate_that_does_not_fit_is_refused_by_name() {
+        let w = refused_args(mix_of(vec![bound("r0")]), &binds(11));
+        assert!(w.contains("`mix`") && w.contains("1 element"), "{w}");
+        let w = refused_args(mix_of(vec![bound("r0"), bound("nobody")]), &binds(11));
+        assert!(
+            w.contains("element 1") && w.contains("not a literal"),
+            "{w}"
+        );
+        // a scalar where the parameter is a list, and a list where it is an aggregate
+        let scalar = Rich::Call {
+            callee: sym("mix"),
+            args: vec![bound("r0")],
+        };
+        let w = refused_args(scalar, &binds(11));
+        assert!(w.contains("`mix`") && w.contains("pass a list"), "{w}");
+        let w = refused_args(Rich::List(vec![bound("r0"), bound("r1")]), &binds(11));
+        assert!(w.contains("`norm`") && w.contains("call result"), "{w}");
+        // a pid result is no aggregate to read fields of
+        let w = refused_args(bound("r0"), &binds(11));
+        assert!(
+            w.contains("`r0`") && w.contains("no held reference or call result"),
+            "{w}"
+        );
+        // a unit mismatch of an element
+        let mut other = binds(11);
+        other[0].shapes = Ok(vec![ParamShape::List(vec![pb("A", 11), pb("V", 11)])]);
+        let w = refused_args(mix_of(vec![bound("r0"), bound("r1")]), &other);
+        assert!(
+            w.contains("`r0`") && w.contains("unit `V`") && w.contains("unit `A`"),
+            "{w}"
+        );
     }
 }

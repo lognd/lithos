@@ -6,15 +6,17 @@
 //! An argument is one of: a literal whose mantissa at the parameter's scale is a whole number inside
 //! the parameter's proved interval; a held angle (`.wind`) for an angle parameter, passed as the
 //! `u16` it is; a reading of a sensor, converted exactly to the parameter's scale (N14-L457); or a
-//! field of a held reference or of a call result (N14-L460). Any other argument (a list) is
-//! refused at the call.
+//! field of a held reference or of a call result (N14-L460), or a bound `pid` result (N14-L462). A
+//! parameter that is a list takes a list `[a, b]` element by element; one that is an aggregate takes
+//! a call result (nested or bound) field by field, each field converted to the scale of its
+//! parameter (N14-L462). Any other argument is refused at the call, by name.
 //!
 //! The conversion of a reading is `round_even((a + b c) 2^f)` of the counts `c`, saturated at the
 //! interval the body is proved over, in `i32` words: with `N_a` and `N_b` the whole numbers of
 //! `a 2^f D` and `b 2^f D` for the least common denominator `D`, it is
 //! `round_even((N_a + N_b c) / D)`. A conversion whose numerator does not fit one word is refused.
 
-use quartzite_front::{DeclTy, FnItem, Num, Rich, Ty};
+use quartzite_front::{DeclTy, FnItem, FnSummary, IrParam, Num, Rich, Ty};
 use quartzite_lir::{
     ArithOp, DataKind, IcmpPred, Init, LirData, LirTy, Op, Place, SpanPos, Symbol, Value,
 };
@@ -39,6 +41,19 @@ pub struct ParamBind {
     pub angle: bool,
 }
 
+/// How a declared parameter of a built `fn` is passed: one `i32` per scalar, per list element or
+/// per field of an aggregate, in the order the front flattened it (`v[0]`, `v.alpha`; IC-QZ bump
+/// N14-L462, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ParamShape {
+    /// One number.
+    Scalar(ParamBind),
+    /// `[N]T`: one scale per element.
+    List(Vec<ParamBind>),
+    /// `Dq<T>` or `AlphaBeta<T>`: the field names and their scales.
+    Aggregate(Vec<(Symbol, ParamBind)>),
+}
+
 /// A built `fn` as a task body calls it (IC-QZ bump N14-L452, additive).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FnBind {
@@ -48,6 +63,9 @@ pub struct FnBind {
     pub sym: Symbol,
     /// The scalar parameters, or why a call cannot pass them (an aggregate or an angle).
     pub params: Result<Vec<ParamBind>, String>,
+    /// The declared parameters by shape, or why a call cannot pass them (IC-QZ bump N14-L462,
+    /// additive).
+    pub shapes: Result<Vec<ParamShape>, String>,
     /// The number of stored results (the result block is `4 n` bytes).
     pub results: usize,
     /// The result fields a caller may read, one word each (IC-QZ bump N14-L460, additive).
@@ -86,9 +104,56 @@ impl FnBind {
             name: item.name.clone(),
             sym: fn_symbol(&item.name),
             params,
+            shapes: shapes_of(item, s),
             results: s.ir.results.len(),
             fields: result_fields(item, s),
         })
+    }
+}
+
+/// The declared parameters of `item` by shape, from the names the front flattened them to.
+fn shapes_of(item: &FnItem, s: &FnSummary) -> Result<Vec<ParamShape>, String> {
+    let ir = &s.ir.params;
+    let mut at = 0;
+    let mut out = Vec::new();
+    for p in &item.params {
+        let (list, agg) = (format!("{}[", p.name), format!("{}.", p.name));
+        let n = ir[at..]
+            .iter()
+            .take_while(|i| {
+                i.name == p.name.as_str() || i.name.starts_with(&list) || i.name.starts_with(&agg)
+            })
+            .count();
+        let group = &ir[at..at + n];
+        at += n;
+        let elem = match &p.ty {
+            DeclTy::Array { elem, .. } => &**elem,
+            DeclTy::Named { args, .. } if args.len() == 1 => &args[0],
+            other => other,
+        };
+        let bind = |i: &IrParam| param_bind(elem, i.angle, i.lo, i.hi);
+        out.push(match (&p.ty, group) {
+            (_, [i]) if i.name == p.name.as_str() => ParamShape::Scalar(bind(i)?),
+            (DeclTy::Array { len, .. }, g) if g.len() == *len as usize => {
+                ParamShape::List(g.iter().map(bind).collect::<Result<_, _>>()?)
+            }
+            (DeclTy::Named { .. }, g) if !g.is_empty() => ParamShape::Aggregate(
+                g.iter()
+                    .map(|i| Ok((Symbol::new(&i.name[p.name.as_str().len() + 1..]), bind(i)?)))
+                    .collect::<Result<_, String>>()?,
+            ),
+            _ => {
+                return Err(format!(
+                    "the parameter `{}` has a shape that is not lowered",
+                    p.name
+                ));
+            }
+        });
+    }
+    if at == ir.len() {
+        Ok(out)
+    } else {
+        Err("the parameters do not flatten to the names of the declaration".to_owned())
     }
 }
 
@@ -182,20 +247,36 @@ impl FnBuilder<'_> {
                         .to_owned(),
                 )
             })?;
-        let params = f.params.as_ref().map_err(|why| refuse(why.clone()))?;
+        let shapes = f.shapes.as_ref().map_err(|why| refuse(why.clone()))?;
         let mut vals: Vec<Value> = Vec::new();
-        if args.len() != params.len() {
+        if args.len() != shapes.len() {
             return Err(refuse(format!(
                 "{} arguments for {} parameters",
                 args.len(),
-                params.len()
+                shapes.len()
             )));
         }
-        for (k, (a, p)) in args.iter().zip(params).enumerate() {
-            let v = self
-                .argument(a, p, env, at)
-                .map_err(|why| refuse(format!("argument {}: {why}", k + 1)))?;
-            vals.push(v);
+        for (k, (a, shape)) in args.iter().zip(shapes).enumerate() {
+            let why = |why: String| refuse(format!("argument {}: {why}", k + 1));
+            let a = match a {
+                Rich::OrReturn(inner) => &**inner,
+                other => other,
+            };
+            match shape {
+                ParamShape::Scalar(p) => vals.push(self.argument(a, p, env, at).map_err(why)?),
+                ParamShape::List(ps) => {
+                    vals.extend(self.list_argument(a, ps, env, at).map_err(why)?);
+                }
+                ParamShape::Aggregate(fs) => {
+                    let holder = self.holder(a, env, task, at, &refuse)?;
+                    for (name, p) in fs {
+                        vals.push(
+                            self.field_argument(&holder, name, p, env, at)
+                                .map_err(why)?,
+                        );
+                    }
+                }
+            }
         }
         if f.results > 0 {
             let sym = Symbol::new(format!("{}.call.{}", env.unit, self.blocks_data.len()));
@@ -224,6 +305,61 @@ impl FnBuilder<'_> {
 }
 
 impl FnBuilder<'_> {
+    /// The `i32` of each element of the list `a`, at the scale of its element.
+    fn list_argument(
+        &mut self,
+        a: &Rich,
+        ps: &[ParamBind],
+        env: &Env<'_>,
+        at: &SpanPos,
+    ) -> Result<Vec<Value>, String> {
+        let Rich::List(items) = a else {
+            return Err("the parameter is an array: pass a list `[..]`".to_owned());
+        };
+        if items.len() != ps.len() {
+            return Err(format!(
+                "a list of {} element{} for an array of {}",
+                items.len(),
+                if items.len() == 1 { "" } else { "s" },
+                ps.len()
+            ));
+        }
+        items
+            .iter()
+            .zip(ps)
+            .enumerate()
+            .map(|(k, (item, p))| {
+                self.argument(item, p, env, at)
+                    .map_err(|why| format!("element {k}: {why}"))
+            })
+            .collect()
+    }
+
+    /// The holder of an aggregate argument: a bound call result, or a nested call lowered now into
+    /// a result block of its own.
+    fn holder(
+        &mut self,
+        a: &Rich,
+        env: &Env<'_>,
+        task: &str,
+        at: &SpanPos,
+        refuse: &dyn Fn(String) -> MidFailure,
+    ) -> Result<Symbol, MidFailure> {
+        match a {
+            Rich::Bound(h) => Ok(h.clone()),
+            Rich::Call { callee, args } => {
+                let h = Symbol::new(format!("arg.{}", self.results.len()));
+                self.call(&h, callee, args, env, task, at)?;
+                Ok(h)
+            }
+            _ => Err(refuse(
+                "an aggregate parameter takes a call result, nested or bound".to_owned(),
+            )),
+        }
+    }
+}
+
+impl FnBuilder<'_> {
     /// The `i32` of one argument at the scale of `p`.
     pub(super) fn argument(
         &mut self,
@@ -246,6 +382,13 @@ impl FnBuilder<'_> {
                 .find(|(m, _)| m == n)
                 .map(|(_, v)| *v)
                 .ok_or_else(|| format!("`{n}` is no held angle"));
+        }
+        if let Rich::Bound(n) = a
+            && let Some((_, word, fb)) = self.scalars.iter().find(|(m, _, _)| m == n).cloned()
+        {
+            return self
+                .rescale(word, &fb, p, at)
+                .map_err(|why| format!("`{n}`: {why}"));
         }
         if let Rich::Field { of, name } = a {
             let Rich::Bound(holder) = &**of else {

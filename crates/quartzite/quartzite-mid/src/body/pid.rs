@@ -28,7 +28,7 @@ use quartzite_lir::{
 use regolith_num::Exact;
 
 use super::call::{ParamBind, gcd, parts, round_even_i128};
-use super::{Env, FnBuilder, state_symbol, unsupported};
+use super::{Env, FieldBind, FnBuilder, state_symbol, unsupported};
 use crate::types::MidFailure;
 
 /// The callee this module lowers.
@@ -45,6 +45,7 @@ enum Aw {
 /// The configuration, as the reader evaluated it.
 struct Cfg {
     q_unit: Symbol,
+    u_unit: Symbol,
     q: Num,
     u: Num,
     kp: Exact,
@@ -67,6 +68,7 @@ struct Plan {
     q: Num,
     q_unit: Symbol,
     u: Num,
+    u_unit: Symbol,
 }
 
 fn field<'v>(args: &'v [(Option<Symbol>, ConstVal)], name: &str) -> Result<&'v ConstVal, String> {
@@ -105,7 +107,7 @@ fn cfg_of(item: &ConstItem) -> Result<Cfg, String> {
     let (true, [q, u]) = (head.as_str() == "PidCfg", args.as_slice()) else {
         return Err(format!("`{name}` is no `PidCfg<Q, U>`"));
     };
-    let (Some((q_unit, qn)), Some((_, un))) = (num_of(q), num_of(u)) else {
+    let (Some((q_unit, qn)), Some((u_unit, un))) = (num_of(q), num_of(u)) else {
         return Err(format!(
             "the `PidCfg` `{name}` is not over number quantities `Q` and `U`"
         ));
@@ -164,6 +166,7 @@ fn cfg_of(item: &ConstItem) -> Result<Cfg, String> {
     };
     Ok(Cfg {
         q_unit,
+        u_unit,
         q: qn,
         u: un,
         kp: exact_of(field(args, "kp")?, "kp")?,
@@ -258,6 +261,7 @@ fn plan(cfg: &Cfg, period: &Exact) -> Result<Plan, String> {
         q: cfg.q,
         q_unit: cfg.q_unit.clone(),
         u: cfg.u,
+        u_unit: cfg.u_unit.clone(),
     })
 }
 
@@ -410,7 +414,9 @@ impl FnBuilder<'_> {
         let e = self
             .pid_error(e_arg, &plan, env, at)
             .map_err(|why| refuse(format!("the error argument: {why}")))?;
-        self.pid_body(&plan, e, (&state_sym, &result_sym, &pos_sym, &neg_sym), at);
+        let out = self.pid_body(&plan, e, (&state_sym, &result_sym, &pos_sym, &neg_sym), at);
+        let scale = FieldBind::word(name, plan.u_unit.clone(), plan.u.frac, plan.lo_m, plan.hi_m);
+        self.scalars.push((name.clone(), out, scale));
         Ok(())
     }
 
@@ -507,7 +513,7 @@ impl FnBuilder<'_> {
         e: Value,
         (state, result, pos, neg): (&Symbol, &Symbol, &Symbol, &Symbol),
         at: &SpanPos,
-    ) {
+    ) -> Value {
         let word = |this: &mut Self, n: i128| this.word(i64::try_from(n).unwrap_or(0), at);
         let iv = self.load_at(state, 0, LirTy::I32, at);
         let np = word(self, plan.np);
@@ -564,5 +570,6 @@ impl FnBuilder<'_> {
         let next = self.clamp_word(next, lo, hi, at);
         self.store_at(state, 0, next, at);
         self.store_at(state, 4, e, at);
+        out
     }
 }

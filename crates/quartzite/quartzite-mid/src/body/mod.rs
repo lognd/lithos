@@ -43,7 +43,7 @@ pub mod model;
 mod pid;
 mod sense;
 
-pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
+pub use call::{FnBind, ParamBind, ParamShape, fn_symbol, fn_unit_name};
 pub use count::CountBind;
 pub use field::FieldBind;
 pub(crate) use field::number_field;
@@ -361,6 +361,8 @@ struct FnBuilder<'a> {
     /// The call results of `let <name> = <fn>(..)`: the name, the result block and the index of
     /// the callee in `Env::fns`.
     results: Vec<(Symbol, Symbol, usize)>,
+    /// The bound number values (a `pid` result): the name, the word and its scale (N14-L462).
+    scalars: Vec<(Symbol, Value, FieldBind)>,
     /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
     blocks_data: Vec<LirData>,
     next: u32,
@@ -395,6 +397,7 @@ impl<'a> FnBuilder<'a> {
             angles: Vec::new(),
             latest: Vec::new(),
             results: Vec::new(),
+            scalars: Vec::new(),
             blocks_data: Vec::new(),
             next: 0,
         }

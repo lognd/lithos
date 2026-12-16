@@ -35,6 +35,21 @@ pub struct FieldBind {
     pub hi: i128,
 }
 
+impl FieldBind {
+    /// A whole word at offset 0 holding a mantissa in `lo..=hi` at the scale `frac`.
+    pub(super) fn word(name: &Symbol, unit: Symbol, frac: u8, lo: i128, hi: i128) -> FieldBind {
+        FieldBind {
+            name: name.clone(),
+            offset: 0,
+            bytes: 4,
+            unit: Some(unit),
+            frac,
+            lo,
+            hi,
+        }
+    }
+}
+
 /// The unit a type names: a quantity's, or the first quantity among a layout's type arguments.
 fn unit_of(t: &DeclTy) -> Option<Symbol> {
     match t {
@@ -167,7 +182,7 @@ impl FnBuilder<'_> {
     }
 
     /// The mantissa `m` of `fb` at the scale of `p`: exact, or saturated at the range of `p`.
-    fn rescale(
+    pub(super) fn rescale(
         &mut self,
         word: Value,
         fb: &FieldBind,

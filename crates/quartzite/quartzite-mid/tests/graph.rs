@@ -950,6 +950,70 @@ fn a_typed_fn_binds_its_scalar_parameters_at_their_scale() {
     assert_eq!(params[0].frac, 11);
 }
 
+const MIX: &str = "fn mix(v: [2]V<fixed<i16, 11>>) -> AlphaBeta<V<fixed<i16, 11>>> { return AlphaBeta(alpha: v[0], beta: v[1]); }\n\
+fn norm(v: AlphaBeta<V<fixed<i16, 11>>>) -> V<fixed<i32, 11>> { return v.alpha + v.beta; }";
+
+/// Ticket E4 (N14-L462): a declared parameter is a scalar, a list or an aggregate, by the names
+/// the front flattened it to (`v[0]`, `v.alpha`).
+#[test]
+fn a_typed_fn_binds_a_list_and_an_aggregate_parameter_by_shape() {
+    use quartzite_mid::body::{FnBind, ParamShape};
+    let src = format!(
+        "{}\n{MIX}\n",
+        String::from_utf8(read(BLINKY)).expect("UTF-8")
+    );
+    let (checked, _, _) = front(Some(&src));
+    let checked = checked.expect("checks");
+    let binds: Vec<FnBind> = checked.items.fns.iter().filter_map(FnBind::of).collect();
+    let by = |n: &str| binds.iter().find(|b| b.name.as_str() == n).expect("a bind");
+    let ParamShape::List(list) = &by("mix").shapes.as_ref().expect("shapes")[0] else {
+        panic!("not a list")
+    };
+    assert_eq!(list.len(), 2);
+    assert!(list.iter().all(|p| p.frac == 11 && p.unit.is_some()));
+    let ParamShape::Aggregate(fields) = &by("norm").shapes.as_ref().expect("shapes")[0] else {
+        panic!("not an aggregate")
+    };
+    let names: Vec<&str> = fields.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["alpha", "beta"]);
+    assert!(
+        by("norm").params.is_err(),
+        "the flat scalar view stays refused"
+    );
+}
+
+#[test]
+fn a_list_and_a_nested_call_result_are_passed_element_and_field_by_field() {
+    use quartzite_lir::{print_unit, verify_all};
+    let out =
+        lowered_calling("let r = norm(mix([1V, 2V]));", MIX).unwrap_or_else(|e| panic!("{e:?}"));
+    let u = out
+        .units
+        .iter()
+        .find(|u| u.name.as_str() == "ctx.blink")
+        .expect("ctx.blink");
+    let text = String::from_utf8(print_unit(u)).expect("text");
+    // 1 V and 2 V at 11 fraction bits, then the two fields of the nested result
+    assert!(
+        text.contains("iconst 2048") && text.contains("iconst 4096"),
+        "{text}"
+    );
+    assert!(
+        text.contains("call @fn.mix.run(") && text.contains("call @fn.norm.run("),
+        "{text}"
+    );
+    let mut all: Vec<_> = out
+        .units
+        .iter()
+        .filter(|x| x.name.as_str().starts_with("fn."))
+        .cloned()
+        .collect();
+    all.push(u.clone());
+    if let Err(r) = verify_all(&all, &[]) {
+        panic!("refused: {r:#?}");
+    }
+}
+
 // ---- ticket ~ANNFMDM: the startup reset cause held for a body (spec 16.2) ----
 
 /// Blinky whose task `blink` also takes `param`, bound by `arg` on its run line.

@@ -159,15 +159,17 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     let built_code = built.status.code();
     let built = [built.stdout, built.stderr].concat();
     let built = String::from_utf8_lossy(&built);
-    assert_eq!(built_code, Some(3), "{built}");
+    assert_eq!(built_code, Some(1), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
     // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);
     // the call of `clarke_park` takes two readings and the held angle (N14-L457);
     // the call of `std.control.pid` is lowered inline (N14-L459) with its error `rf.id - i.d`,
     // a field of a held reference and of a call result (N14-L460, ticket ~55ZFQ0T); `qz build` stops at
-    // the duty write: a `Duty3` to the `Saturating<Pwm3>` group is lowered (N14-L461, ticket ~A48ERTN),
-    // and the build stops at the aggregate parameter of `svm` (ticket E4).
+    // the duty write: a `Duty3` to the `Saturating<Pwm3>` group is lowered (N14-L461, ticket ~A48ERTN);
+    // the list `[vd, vq]` of `inv_park` and the aggregate parameter of `svm` are passed element by
+    // element and field by field (N14-L462, ticket ~8HZAMAE), so every task body is lowered and the
+    // build stops in the backend: the architecture file has no `smull` row (Q07009 hardware_absent).
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -181,9 +183,7 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         "{all}"
     );
     assert!(
-        built.contains(
-            "`task `current`: the call of `svm`: a parameter that is an array or an aggregate`"
-        ),
+        built.contains("Q07009 hardware_absent: `smull: architecture"),
         "{built}"
     );
     assert!(!built.contains("is a handle"), "{built}");

@@ -90,6 +90,7 @@ fn flat() -> FnBind {
         name: sym("flat"),
         sym: fn_symbol(&sym("flat")),
         params: Ok(Vec::new()),
+        shapes: Ok(Vec::new()),
         results: 3,
         fields: vec![field("a", 0, 13), field("b", 4, 13), field("c", 8, 13)],
     }
