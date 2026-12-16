@@ -413,6 +413,28 @@ acked_at = "2026-12-15T10:20:25.1531287Z"
 reason = "read each declaration: the match is in shape only (one-line op builders and compare-select steps), and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.clamp_word"
+symref = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.clamp_word"
+sig = "888368fd87fdce51e4c5438d97cc38005e6ed536e6ebe7506302cf3f89d9cc3b"
+body = "d2df01898b323ff0e345a4699500eeaf498b2466c9d459ab928d4c63cb7867e8"
+doc = "ef6bef7b67ae905a30ac3adca0e45e68e681f1f6e19ed05d5fb1d4500e080ec7"
+attr = "e454da32598650355b27783bf2cffebc57fc53e9c22c7fbab2e50fb403a0aac6"
+contract = "460f0fb554400de1e31251b359f1fa6bc32bd10fbed2a225b703c4739cb5fa10"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-16T02:19:42.6318089Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.pid_body"
+symref = "crates/quartzite/quartzite-mid/src/body/pid.rs::FnBuilder.pid_body"
+sig = "cd5d4806e510f336df3567f1519734ff4c9b19492cabf0c48847d057a302b981"
+body = "72f0753b8a872bbe91b4fdcf5f17bf01b8b3dad4c80903da78e501011b625f72"
+doc = "9a4511e2354fcbf2aa72dad0eb1c9cc2ece817433cf57342584b023a2acfcb03"
+attr = "b4eafd5c4fce6ae949d788406ab6e643b2c95d5ffd3f26cb27926dc127e78388"
+contract = "1302e1ef96fa02af7fcf13db910c333002a7d0e60311e6eb9cb11bdfb67629e8"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-16T02:19:42.6318089Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 symref = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 sig = "acb088d18743cbec2943344a58bd2c85b224ccb56a0daf9fe0642c79c93778df"
