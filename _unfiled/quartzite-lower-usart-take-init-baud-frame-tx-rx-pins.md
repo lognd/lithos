@@ -2,7 +2,8 @@
 id = "01MA0BHPCZ3FJ0D4498WFBPH7Q"
 title = "quartzite: lower usart take init (baud, frame, tx/rx pins)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
