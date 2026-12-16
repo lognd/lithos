@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:conformance/cuprite/reports/**"]
+at = "2026-12-16T18:31:23Z"
+actor = "logandapp"
+rev = 1
