@@ -1,0 +1,10 @@
+kind = "create"
+title = "quartzite: register examples quad_fc, apogee_fc and grow_node in the examples test like bldc_esc"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/quartzite/qz/tests/**", "examples/**", "changelog.d/**"]
+at = "2026-12-16T18:45:09Z"
+actor = "logandapp"
+rev = 1
