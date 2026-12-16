@@ -58,7 +58,7 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 - `require .. proved_by quartzite:apogee`: the board names the firmware unit that has to discharge it.
 - `require arm_before_fire`, `progress batt_low` and `unmodelled baro_eps` in the program: claims, a
   bound and an error band, each with its retirement step. The toolchain reads them; it does not check them.
-- `firmware/tests/pad_wait.qz`: the first test, a pad with no fire command; it is not built.
+- `firmware/tests/pad_wait.qz`: the first test, a pad with no fire command; its names are checked against the design by `qz check`, and it is not built.
 - Part facets carry `reviewed:` rows labelled as fixtures; replace them with datasheet-checked values.
 
 ## Not checked or not lowered

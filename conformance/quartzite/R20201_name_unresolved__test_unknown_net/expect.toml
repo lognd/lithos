@@ -1,0 +1,13 @@
+# case: conformance/quartzite/R20201_name_unresolved__test_unknown_net/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "quartzite"
+stage = 2
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:11"
+message_contains = ["no_such_net"]
+witness = {}
+[accept]
+allow = []

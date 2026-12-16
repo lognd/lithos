@@ -1,0 +1,13 @@
+# case: conformance/quartzite/Q18212_expect_not_probe__state_of_a_task/
+schema = 1
+code = "Q18212"
+slug = "expect_not_probe"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:15"
+message_contains = ["blink.on"]
+witness = {}
+[accept]
+allow = []

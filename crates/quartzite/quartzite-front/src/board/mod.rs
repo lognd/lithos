@@ -49,6 +49,8 @@ pub struct Board {
     timer_pins: Vec<TimerPin>,
     /// Every net of the carry.
     nets: Vec<Symbol>,
+    /// Every `port` and every rail of the carry: the other names a test `drive`s or reads.
+    other_names: Vec<Symbol>,
     /// The gate and PWM input nets of each channel of each bridge (cuprite 7.12, N14-C153).
     roles: Vec<ChannelRole>,
     /// The sense chains of the board and the H rows each leaves unrun (cuprite 7.5, D8).
@@ -543,6 +545,14 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
             }
         }
     }
+    let mut other_names = Vec::new();
+    for key in ["ports", "rails"] {
+        if let Some(m) = v.get(key) {
+            for name in map(m, key)?.keys() {
+                other_names.push(Symbol::new(name.as_str()));
+            }
+        }
+    }
     let unused = match v.get("unused") {
         None => None,
         Some(u) => match map(u, "unused")?
@@ -582,6 +592,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         sysclk,
         timer_pins,
         nets: all_nets,
+        other_names,
         roles,
         chains,
         fact_base,
@@ -682,6 +693,29 @@ impl Board {
     /// Whether the carry has a net of this name.
     pub(crate) fn is_net(&self, net: &Symbol) -> bool {
         self.nets.contains(net)
+    }
+
+    /// Whether the board has a name a test may `drive` or read as `board.<name>`: a net, a
+    /// `port`, a rail or a sense chain of the carry (quartzite 28.4, N14-L469).
+    // frob:tests crates/quartzite/quartzite-front/tests/freeze.rs::the_test_name_check_signatures_are_the_frozen_ones
+    pub fn has_name(&self, name: &Symbol) -> bool {
+        self.nets.contains(name)
+            || self.other_names.contains(name)
+            || self.chains.iter().any(|c| c.name == *name)
+    }
+
+    /// Every name [`Board::has_name`] accepts, sorted and without repeats.
+    pub fn names(&self) -> Vec<Symbol> {
+        let mut v: Vec<Symbol> = self
+            .nets
+            .iter()
+            .chain(&self.other_names)
+            .cloned()
+            .chain(self.chains.iter().map(|c| c.name.clone()))
+            .collect();
+        v.sort();
+        v.dedup();
+        v
     }
 
     /// The sense chains of the board.

@@ -21,8 +21,10 @@ much more than is built.
 | `--format text` or `--format json` | how diagnostics are printed; `text` is the default |
 
 Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
-`--help`. The other verbs and flags of the specification (`flash`, `test`, `--release` and the
-rest) are refused by name.
+`--help`. The other verbs and flags of the specification (`flash`, `--release` and the rest) are
+refused by name. `qz test` is not built: it checks the names the test files use (the same check as
+`qz check`, which refuses an unknown task, parameter, board net, world or `expect` name with
+`R20201 name_unresolved` or `Q18212 expect_not_probe`) and then exits 3.
 
 ## The example workspace
 

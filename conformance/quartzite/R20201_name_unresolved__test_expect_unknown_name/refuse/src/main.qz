@@ -1,0 +1,3 @@
+test t runs [sim] {
+    expect e: nonsense == 1;
+}

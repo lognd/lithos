@@ -1,0 +1,3 @@
+test t runs [sim] {
+    drive board.no_such_net: 3.3V;
+}

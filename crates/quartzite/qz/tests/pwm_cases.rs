@@ -43,6 +43,11 @@ fn clean(dir: &Path) {
     }
 }
 
+/// Drop the member test files of a scratch ESC whose prelude is gone.
+fn clean_tests(ws: &Path) {
+    clean(&ws.join("firmware/tests"));
+}
+
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).expect("mkdir");
     for e in std::fs::read_dir(from).expect("a directory") {
@@ -64,6 +69,8 @@ fn workspace(tag: &str) -> PathBuf {
     clean(&ws.join(".lithos"));
     // The prelude holds functions, which are not built.
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
+    // The test file names `refs`, which the prelude declares: it goes with it.
+    clean_tests(&ws);
     let run = ws.join(".lithos/run/board/cuprite");
     std::fs::create_dir_all(&run).expect("mkdir");
     // The netlist of `board/esc_a.cup`, which `examples.rs` holds equal to what it compiles to.

@@ -20,7 +20,7 @@ pub use select::{Selected, select_program};
 pub use source::{
     Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
 };
-use source::{build_reporting, check_all_reporting};
+use source::{build_reporting, check_all_reporting, check_reporting};
 pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
 use lithos_io::{IoError, Writer};
@@ -272,6 +272,35 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
     o
 }
 
+/// The refusals of stages 0 to 3 for `qz test`, which includes the name checks of the test files
+/// (quartzite 28.4); `None` when the command line or the workspace cannot be read (the verb is then
+/// refused as not built, as before) or when nothing is refused.
+fn test_name_findings(argv: &[String], cwd: &Path) -> Option<Vec<ProgramFailure>> {
+    // The verb is read as `check` to find `--workspace`; `test` takes the same flags.
+    let mut swapped = argv.to_vec();
+    let at = swapped.iter().position(|a| a == "test")?;
+    "check".clone_into(&mut swapped[at]);
+    let parsed = parse_args(&swapped).ok()?;
+    let start = parsed
+        .workspace
+        .as_deref()
+        .map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
+    let root = find_root(&start).ok()?;
+    let loaded = load_workspace(&root).ok()?;
+    let sel = select_program(&loaded, None).ok()?;
+    let policy = &loaded.manifest.policy;
+    let ceilings = quartzite_front::Ceilings {
+        waivers: policy.waivers,
+        dep_waivers: policy.dep_waivers,
+        retire_waivers: policy.retire_waivers,
+        min_serials: policy.min_serials,
+        retire_age_report_days: policy.retire_age_report_days,
+    };
+    check_reporting(&sel.input(), &today_utc(), Some(&ceilings))
+        .err()
+        .map(|e| vec![e])
+}
+
 /// Parses the command line and runs its verb, inside the panic guard of [`run`].
 fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
     #[cfg(debug_assertions)]
@@ -286,6 +315,13 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
             match e {
                 ArgFailure::User(ds) => o.diagnostics = ds,
                 ArgFailure::Unsupported(form) => {
+                    // `qz test` is not built, but the names its test files use are checked first.
+                    if form == "test"
+                        && let Some(failures) = test_name_findings(argv, cwd)
+                    {
+                        let o = failures.into_iter().fold(o, program_failed);
+                        return Printed::Outcome(o, format_word(argv));
+                    }
                     o.defect = Some(Defect::Unsupported {
                         form,
                         at: None,

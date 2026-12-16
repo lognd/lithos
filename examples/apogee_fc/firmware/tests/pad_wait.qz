@@ -1,6 +1,8 @@
+probe fires: board.pyro_fire_a.rose();      // the fire FET gate of pyro channel a: no rising edge on the pad
+
 test pad_wait for apogee runs [sim] {
     duration 1s;
     seed 1;
     drive board.batt: 3.7Vdc;
-    expect no_fire: (pyro_a_fire == 0) after 0s;
+    expect no_fire: count(fires) in 0..=0;
 }

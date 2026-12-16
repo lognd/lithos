@@ -1,0 +1,13 @@
+# case: conformance/quartzite/R20201_name_unresolved__test_expect_unknown_name/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "quartzite"
+stage = 2
+verb = "test"
+[[refuse]]
+at = "src/main.qz:2:15"
+message_contains = ["nonsense"]
+witness = {}
+[accept]
+allow = []

@@ -71,7 +71,7 @@ not a release input: 30 checks not run
   clause on a `run` line. `mode` is an `i32` code and `guard` writes it; nothing reads it, and no
   actuator is switched off by it.
 - Motor 4 is never driven; the DShot protocol and I3C have no spelling in the spec.
-- The `test` file (`firmware/tests/battery_failsafe.qz`) is read and not checked: `qz test` says
+- The `test` file (`firmware/tests/battery_failsafe.qz`) has its names checked by `qz check`; `qz test` says
   `not built`. It is the intended test, not a passing one.
 - Not checked: 30 build checks (`stack_bound`, `rta`, `alive_bounds`, `blackbox`, ...), `require`,
   `progress` and `variant`, `erc` and `mech` on the board, the whole estimator numerics.
