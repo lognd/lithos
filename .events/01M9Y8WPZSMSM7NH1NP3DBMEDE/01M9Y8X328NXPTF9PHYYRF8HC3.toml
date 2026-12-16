@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["C53816 single_point: a driver pin that reaches the closing nets of both fire and arm is refused; two drivers are accepted (refuse and accept case)", "C53816 no_fire and under_fire: the inline solve over the case points refuses a load current outside 0..=i_no_fire with fire or arm open, and below i_all_fire with both closed (refuse and accept cases)", "the corpus test fails on a deliberately wrong expectation for C53816"]
+moved = []
+at = "2026-12-16T01:54:06Z"
+actor = "logandapp"
+rev = 1
