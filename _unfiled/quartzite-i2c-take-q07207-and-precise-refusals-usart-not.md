@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T23:07:11Z"
-updated = "2026-12-16T23:22:26Z"
+updated = "2026-12-16T23:22:27Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "a usart take of a peripheral the part facet does not declare is refused with a precise message, not the generic not-built text"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "any new frozen types are additive and the freeze test lists them"
