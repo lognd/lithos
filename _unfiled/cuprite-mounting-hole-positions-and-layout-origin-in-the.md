@@ -7,10 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T16:36:57Z"
-updated = "2026-12-16T17:01:02Z"
+updated = "2026-12-16T17:02:15Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "C53604 mounting_holes pos compared with the footprint origin through origin:, full cases"
-bound = false
+bound = true
 +++
