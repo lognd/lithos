@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T18:45:09Z"
-updated = "2026-12-16T19:28:36Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
+updated = "2026-12-16T19:36:55Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "docs/using_qz.md"]
 
 [[acceptance]]
 text = "qz check runs the same lowering refusals as qz build (computed duty on a single Pwm, 16-bit shared store, sense chain with no transfer map) and reports every refusal in one pass; qz build accepts exactly what it accepted before"
