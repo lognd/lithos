@@ -1,5 +1,5 @@
 ### R25301 kind_mismatch
-Status: stub
+Status: current
 
 Rule: a `+` of two numbers of different dimension in a `fn` body (quartzite 7.1, D17, N14-Q296). Ruling D17.
 
@@ -16,5 +16,3 @@ fn mix(i: A<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> A<fixed<i32, 11>> { (i * (
 ```
 
 The refusal is at the sum. Accept: `v / v_ref` is a ratio and `A * ratio` is `A`. The product is `-2^30..=2^30` (one word) at scale `2^-22 / 24`; to `2^-11` the ratio is `1/49152`, so the store is one `/~ 49152`, in `-21845..=21845`.
-
-Stub (`status = "stub"` in expect.toml): no workspace yet, so the case is `uncased` and never a pass. The task of its wave writes the pair and the value vectors; the decider's `at` is the line and column of the token named in the sketch.

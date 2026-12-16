@@ -2,9 +2,11 @@
 schema = 1
 code = "R25009"
 slug = "fixed_precision_lost"
-status = "stub"
 emitter = "kernel(type_spine)"
 stage = 2
-tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+[[refuse]]
+at = "src/main.qz:1:76"
 message_contains = ["2^-26", "2^-11", ".round"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,1 @@
+quartzite: twelve D16..D23 fn body cases are full cases run by qz check on the bldc_esc workspace; their messages name the dimensions, the literal unit, the scales and the `.nominal` fix; the pid error width case stays a stub.

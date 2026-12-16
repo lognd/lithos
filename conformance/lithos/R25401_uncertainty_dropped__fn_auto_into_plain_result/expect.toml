@@ -2,9 +2,11 @@
 schema = 1
 code = "R25401"
 slug = "uncertainty_dropped"
-status = "stub"
 emitter = "kernel(type_spine)"
 stage = 2
-tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+[[refuse]]
+at = "src/main.qz:1:71"
 message_contains = ["+/- auto", ".nominal"]
+witness = {}
+[accept]
+allow = []

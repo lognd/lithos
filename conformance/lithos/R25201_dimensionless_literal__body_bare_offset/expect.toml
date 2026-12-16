@@ -2,9 +2,11 @@
 schema = 1
 code = "R25201"
 slug = "dimensionless_literal"
-status = "stub"
 emitter = "kernel(type_spine)"
 stage = 2
-tier = "v0"
-section = "lithos/04_regolith/4_11_diagnostic_registry.md"
+[[refuse]]
+at = "src/main.qz:1:53"
 message_contains = ["1V"]
+witness = {}
+[accept]
+allow = []

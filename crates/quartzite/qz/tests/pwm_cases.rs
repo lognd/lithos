@@ -1,7 +1,7 @@
-//! The PWM take cases of the quartzite corpus (quartzite 5.1a), run on the board of
-//! `examples/bldc_esc`: each case fragment follows that firmware's preamble in a scratch copy of
-//! the workspace, and `qz check` refuses the `refuse` side at the stated place and accepts the
-//! other.
+//! The PWM take cases and the `fn` body cases of the quartzite corpus (quartzite 5.1a, 3.1, 7.1,
+//! 8.1), run on the board of `examples/bldc_esc`: each case fragment follows that firmware's
+//! preamble in a scratch copy of the workspace, and `qz check` refuses the `refuse` side at the
+//! stated place and accepts the other.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -108,14 +108,54 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
         .collect()
 }
 
+/// The `fn` body cases of the numerics rulings D16..D22 (quartzite 3.1, 7.1, 8.1; N14-Q295 to
+/// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
+const FN_CASES: [&str; 12] = [
+    "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
+    "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
+    "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",
+    "lithos/R25201_dimensionless_literal__body_bare_offset",
+    "lithos/R25001_narrowing_without_mode__accumulate_no_range_word",
+    "lithos/R25009_fixed_precision_lost__return_of_product",
+    "lithos/R25001_narrowing_without_mode__constructor_field",
+    "lithos/R25401_uncertainty_dropped__fn_auto_into_plain_result",
+    "lithos/R25401_uncertainty_dropped__ferr_alone_is_not_a_bound",
+    "quartzite/Q45302_index_may_be_out_of_range",
+    "quartzite/Q25505_fixed_scales_mixed__max_operands",
+    "lithos/R25001_narrowing_without_mode__sin_into_i16",
+];
+
 #[test]
 fn the_pwm_take_cases_refuse_and_accept() {
     let ws = workspace("cases");
+    let failures = run_cases(&ws, &CASES.map(|n| format!("quartzite/{n}")));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
+
+#[test]
+fn the_fn_body_cases_refuse_and_accept() {
+    let ws = workspace("fn_cases");
+    // The fragments are `fn` items: the shipped prelude stays beside them.
+    std::fs::copy(
+        repo_root().join("examples/bldc_esc/firmware/prelude.qz"),
+        ws.join("firmware/prelude.qz"),
+    )
+    .expect("the prelude");
+    let failures = run_cases(&ws, &FN_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
+
+/// Runs the cases `<product>/<name>` of `conformance/` in the scratch workspace `ws`: the
+/// refuse side is refused at its stated place with its words, the accept side is accepted.
+/// Returns what went wrong.
+fn run_cases(ws: &Path, names: &[String]) -> Vec<String> {
     let preamble = preamble(&read(&ws.join("firmware/esc.qz")));
     let offset = preamble.lines().count();
     let mut failures = Vec::new();
-    for name in CASES {
-        let case = repo_root().join("conformance/quartzite").join(name);
+    for name in names {
+        let case = repo_root().join("conformance").join(name);
         let expect = read(&case.join("expect.toml"));
         let code = strings(&expect, "code").remove(0);
         let at = strings(&expect, "at").remove(0);
@@ -124,7 +164,7 @@ fn the_pwm_take_cases_refuse_and_accept() {
         let line: usize = parts.next().and_then(|l| l.parse().ok()).expect("a line");
         let side = |s: &str| format!("{preamble}{}", read(&case.join(s).join("src/main.qz")));
 
-        let (status, out) = check(&ws, &side("refuse"));
+        let (status, out) = check(ws, &side("refuse"));
         let place = format!("--> firmware/esc.qz:{}:{col}\n", line + offset);
         let mut wanted = vec![code.clone(), place];
         wanted.extend(strings(&expect, "message_contains"));
@@ -133,13 +173,12 @@ fn the_pwm_take_cases_refuse_and_accept() {
                 "{name} refuse: want {wanted:?}, got {status:?}\n{out}"
             ));
         }
-        let (status, out) = check(&ws, &side("accept"));
+        let (status, out) = check(ws, &side("accept"));
         if status != Some(0) {
             failures.push(format!("{name} accept: got {status:?}\n{out}"));
         }
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-    clean(&ws);
+    failures
 }
 
 /// The takes of the shipped firmware's first six `let` lines on tim1 build into an image: the

@@ -1,0 +1,1 @@
+fn mix(i: A<fixed<i16, 11>>, v: V<fixed<i16, 11>>) -> fixed<i32, 11> { i + v }

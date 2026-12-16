@@ -222,6 +222,53 @@ fn volt() -> Option<Dim> {
         .div(&Dim::base(Base::A))
 }
 
+/// The kind a dimension names in a diagnostic: `A`, `V`, `1`, else its base exponents.
+fn dim_text(d: Dim) -> String {
+    if d.is_dimensionless() {
+        return "1".to_owned();
+    }
+    if Some(d) == volt() {
+        return "V".to_owned();
+    }
+    if d == Dim::base(Base::A) {
+        return "A".to_owned();
+    }
+    let parts: Vec<String> = [
+        (Base::M, "m"),
+        (Base::Kg, "kg"),
+        (Base::S, "s"),
+        (Base::A, "A"),
+    ]
+    .iter()
+    .filter_map(|(b, n)| {
+        let (e, q) = d.exponent(*b);
+        (e != 0).then(|| {
+            if q == 1 {
+                format!("{n}^{e}")
+            } else {
+                format!("{n}^{e}/{q}")
+            }
+        })
+    })
+    .collect();
+    parts.join("*")
+}
+
+/// A scale in a diagnostic: `2^-k` for a power of two, else `n/d`.
+fn scale_text(r: Rat) -> String {
+    for (num, den) in [(r.n, r.d), (r.d, r.n)] {
+        if num == 1 && den > 0 && den & (den - 1) == 0 {
+            let k = den.trailing_zeros();
+            return if num == r.n {
+                format!("2^-{k}")
+            } else {
+                format!("2^{k}")
+            };
+        }
+    }
+    format!("{}/{}", r.n, r.d)
+}
+
 fn strip<'a>(t: &'a str, head: &str) -> Option<&'a str> {
     let r = t.strip_prefix(head)?.trim_start().strip_prefix('<')?;
     Some(r.trim_end().strip_suffix('>')?.trim())
@@ -1019,17 +1066,26 @@ impl Ty<'_> {
         if a.dim != b.dim {
             let lit_vs_q = |l: &Num, q: &Num| l.lit && q.dim != Dim::dimensionless();
             let t = self.text(s);
+            let (la, lb) = (dim_text(a.dim), dim_text(b.dim));
             return Err(if lit_vs_q(&a, &b) || lit_vs_q(&b, &a) {
+                let (lit, unit) = if a.lit { (&a, &lb) } else { (&b, &la) };
+                let v = lit
+                    .value()
+                    .filter(|r| r.d == 1)
+                    .map_or_else(|| "<number>".to_owned(), |r| r.n.to_string());
                 self.dg(
                     "R25201",
                     s,
-                    format!("a bare literal in `{t}` has no unit where a quantity is expected"),
+                    format!(
+                        "a bare literal in `{t}` has no unit where a quantity is expected; \
+                         write `{v}{unit}`"
+                    ),
                 )
             } else {
                 self.dg(
                     "R25301",
                     s,
-                    format!("the operands of `{t}` have different dimensions"),
+                    format!("the operands of `{t}` have different dimensions: `{la}` and `{lb}`"),
                 )
             });
         }
@@ -1322,10 +1378,11 @@ impl Ty<'_> {
             };
             if n.dim != first.dim {
                 let t = self.text(s);
+                let (lf, ln) = (dim_text(first.dim), dim_text(n.dim));
                 return Err(self.dg(
                     "R25301",
                     s,
-                    format!("the operands of `{t}` have different dimensions"),
+                    format!("the operands of `{t}` have different dimensions: `{lf}` and `{ln}`"),
                 ));
             }
             if n.s != first.s {
@@ -1995,8 +2052,10 @@ impl Ty<'_> {
                             "R25009",
                             at,
                             format!(
-                                "`{tx}` is finer than the result type and no rounding word is \
-                                 written; end it with `.to(T, <rounding>)`"
+                                "`{tx}` is at scale {} and the result type at {}: no rounding word \
+                                 is written; end it with `.to(T, .round)` or another rounding word",
+                                scale_text(n.s),
+                                scale_text(l.s)
                             ),
                         )
                     } else {
@@ -2021,7 +2080,10 @@ impl Ty<'_> {
                     return Err(self.dg(
                         "R25401",
                         at,
-                        format!("`{tx}` carries `+/- auto` into a result with no `+/- auto`"),
+                        format!(
+                            "`{tx}` carries `+/- auto` into a result with no `+/- auto`; declare \
+                             the result `+/- auto`, or write `.nominal`"
+                        ),
                     ));
                 }
                 let node = self.nid(&n);

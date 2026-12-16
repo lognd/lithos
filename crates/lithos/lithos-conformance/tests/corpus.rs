@@ -50,9 +50,9 @@ fn the_d11_d15_stub_cases_are_present() {
     }
 }
 
-/// The D16..D23 stub cases of the numerics of `fn` bodies (~GYY9DQ9): each is a stub stanza
-/// whose card carries the refusing and the accepted source.
-const D16_D23: [&str; 13] = [
+/// The cases of the numerics of `fn` bodies (D16..D23, ~GYY9DQ9) that carry a workspace: each is
+/// run by `crates/quartzite/qz/tests/pwm_cases.rs` on the board of `examples/bldc_esc`.
+const D16_D23_FULL: [&str; 12] = [
     "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
     "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
     "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",
@@ -65,31 +65,46 @@ const D16_D23: [&str; 13] = [
     "quartzite/Q45302_index_may_be_out_of_range",
     "quartzite/Q25505_fixed_scales_mixed__max_operands",
     "lithos/R25001_narrowing_without_mode__sin_into_i16",
-    "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
 ];
 
-/// The `quartzite` fences of a card, the sources of a stub case.
-fn card_sources(card: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut cur: Option<String> = None;
-    for line in card.lines() {
-        match (&mut cur, line.trim_end()) {
-            (None, "```quartzite") => cur = Some(String::new()),
-            (Some(_), "```") => out.extend(cur.take()),
-            (Some(buf), l) => {
-                buf.push_str(l);
-                buf.push('\n');
-            }
-            _ => {}
+/// The D16..D23 case that stays a stub: `std.control.pid` does not yet check the width of its
+/// error argument (lithos 4.12, D23), so `qz check` accepts the refusing line.
+const D16_D23_STUB: [&str; 1] = ["lithos/R25001_narrowing_without_mode__pid_error_too_wide"];
+
+#[test]
+fn the_d16_d23_full_cases_carry_both_sources() {
+    let cases = find_cases(&root()).expect("the conformance tree is readable");
+    for name in D16_D23_FULL {
+        let dir = root().join(name);
+        assert!(
+            cases.iter().any(|c| c.ends_with(name)),
+            "{name} is not a case"
+        );
+        assert!(
+            matches!(lint_case(&dir), Outcome::Pass),
+            "{name} does not lint"
+        );
+        let expect = std::fs::read_to_string(dir.join("expect.toml")).expect("expect.toml");
+        assert!(
+            !expect.contains("status = \"stub\""),
+            "{name} is still a stub"
+        );
+        for side in ["refuse", "accept"] {
+            let src = std::fs::read_to_string(dir.join(side).join("src/main.qz"))
+                .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"));
+            assert!(src.is_ascii(), "{name}: {side} source is not ASCII");
+            assert!(
+                src.trim_start().starts_with("fn ") || src.trim_start().starts_with("const "),
+                "{name}: the {side} source is not an item"
+            );
         }
     }
-    out
 }
 
 #[test]
-fn the_d16_d23_stub_cases_are_present_and_parse() {
+fn the_d16_d23_stub_case_is_present_and_parses() {
     let cases = find_cases(&root()).expect("the conformance tree is readable");
-    for name in D16_D23 {
+    for name in D16_D23_STUB {
         let dir = root().join(name);
         assert!(
             cases.iter().any(|c| c.ends_with(name)),
@@ -105,26 +120,14 @@ fn the_d16_d23_stub_cases_are_present_and_parse() {
             "{name} is not a stub: an implementation wave turns it into a workspace"
         );
         let card = std::fs::read_to_string(dir.join("card.md")).expect("card.md");
-        let sources = card_sources(&card);
-        // every case but the pid one (it runs on the esc board) shows its refusing and accepted source
-        let want = if name.ends_with("pid_error_too_wide") {
-            0
-        } else {
-            2
-        };
-        assert_eq!(sources.len(), want, "{name}: sources in the card");
-        for src in &sources {
-            assert!(
-                src.trim_start().starts_with("fn ") || src.trim_start().starts_with("const "),
-                "{name}: a source is not an item: {src}"
-            );
-            assert!(src.is_ascii(), "{name}: a source is not ASCII");
-            assert_eq!(
-                src.matches(['(', '<', '[', '{']).count(),
-                src.matches([')', '>', ']', '}']).count() - src.matches("->").count(),
-                "{name}: brackets of a source do not balance: {src}"
-            );
-        }
+        assert!(
+            card.contains("std.control.pid(2 * (rf.id - i.d)"),
+            "{name}: the card names the refusing line"
+        );
+        assert!(
+            !dir.join("refuse").exists(),
+            "{name}: a stub has no workspace"
+        );
     }
 }
 

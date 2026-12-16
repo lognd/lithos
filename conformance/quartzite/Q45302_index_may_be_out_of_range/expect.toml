@@ -2,7 +2,6 @@
 schema = 1
 code = "Q45302"
 slug = "index_may_be_out_of_range"
-status = "stub"
 emitter = "quartzite"
 stage = 4
 [[refuse]]
