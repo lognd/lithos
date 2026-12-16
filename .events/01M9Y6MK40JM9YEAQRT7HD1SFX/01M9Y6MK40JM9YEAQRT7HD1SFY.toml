@@ -1,0 +1,12 @@
+kind = "create"
+title = "cuprite-interchange: drop unused serde_json dependency"
+type = "chore"
+category = "todo"
+priority = "medium"
+points = 1
+labels = ["creates:changelog.d/*"]
+scope = ["crates/cuprite/cuprite-interchange/Cargo.toml", "Cargo.lock", "changelog.d/*"]
+acceptance = ["cargo-shear reports no unused dependency in cuprite-interchange"]
+at = "2026-12-16T01:14:30Z"
+actor = "logandapp"
+rev = 1
