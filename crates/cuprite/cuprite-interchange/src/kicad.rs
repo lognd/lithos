@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use cuprite_board::{Component, Layout};
+use cuprite_board::{Component, Layout, Outline};
 use cuprite_front::{Failure, Pos};
 
 use crate::sexpr::{Node, parse};
@@ -203,21 +203,32 @@ pub fn compare(layout: &Layout, text: &str) -> Result<Outcome, Failure> {
     if !duplicate {
         connectivity(layout, &owner, &mut issues);
     }
+    let outline = outline_issue(layout, &root)?;
     out.not_compared = vec![
-        "positions and the Edge.Cuts outline (C53604 mech_layout_mismatch)".to_owned(),
+        "positions and sides of mounting holes, thermal pads and connectors (C53604 mech_layout_mismatch)".to_owned(),
         "variants and build axes".to_owned(),
         "net names".to_owned(),
         "the footprint of a generic part or a testpoint (the tables are not shipped)".to_owned(),
         "the lock file reference map".to_owned(),
     ];
-    if issues.is_empty() {
+    let mut ds = Vec::new();
+    if !issues.is_empty() {
+        let f = Failure::user(
+            "C53603",
+            at,
+            &[("file", &layout.file), ("what", &issues.join("; "))],
+        );
+        if let Failure::User(d) = f {
+            ds.extend(d);
+        }
+    }
+    if let Some(Failure::User(d)) = outline {
+        ds.extend(d);
+    }
+    if ds.is_empty() {
         return Ok(out);
     }
-    Err(Failure::user(
-        "C53603",
-        at,
-        &[("file", &layout.file), ("what", &issues.join("; "))],
-    ))
+    Err(Failure::User(ds))
 }
 
 /// The differences of one matched footprint from its component.
@@ -332,4 +343,113 @@ fn connectivity(layout: &Layout, owner: &BTreeMap<String, &Footprint>, issues: &
             ));
         }
     }
+}
+
+/// Tolerance of the outline comparison: 0.05 mm, in nanometres.
+const TOLERANCE_NM: i64 = 50_000;
+
+/// Nanometres of a millimetre coordinate.
+fn nm(mm: &str) -> Option<i64> {
+    let v: f64 = mm.parse().ok()?;
+    #[allow(clippy::cast_possible_truncation)]
+    Some((v * 1e6).round() as i64)
+}
+
+/// The `(x, y)` of the child `name` of a graphic, in nanometres.
+fn point(g: &Node, name: &str) -> Option<(i64, i64)> {
+    let items = g.children(name).next()?.items();
+    Some((nm(items.get(1)?.atom()?)?, nm(items.get(2)?.atom()?)?))
+}
+
+/// The bounding box (min x, min y, max x, max y) of the `Edge.Cuts` graphics of the board.
+fn edge_cuts(root: &Node, at: &Pos) -> Result<Option<(i64, i64, i64, i64)>, Failure> {
+    let mut pts: Vec<(i64, i64)> = Vec::new();
+    for g in root.items() {
+        let Some(head) = g.head().filter(|h| h.starts_with("gr_")) else {
+            continue;
+        };
+        if g.field("layer") != Some("Edge.Cuts") {
+            continue;
+        }
+        let bad = || Failure::not_built(format!("an unreadable `{head}` graphic on Edge.Cuts"), at);
+        match head {
+            "gr_rect" | "gr_line" => {
+                pts.push(point(g, "start").ok_or_else(bad)?);
+                pts.push(point(g, "end").ok_or_else(bad)?);
+            }
+            "gr_circle" => {
+                let c = point(g, "center").ok_or_else(bad)?;
+                let e = point(g, "end").ok_or_else(bad)?;
+                #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+                let r = (((e.0 - c.0) as f64).hypot((e.1 - c.1) as f64)).round() as i64;
+                pts.push((c.0 - r, c.1 - r));
+                pts.push((c.0 + r, c.1 + r));
+            }
+            "gr_poly" => {
+                let xy: Vec<(i64, i64)> = g
+                    .children("pts")
+                    .flat_map(|p| p.children("xy"))
+                    .map(|n| {
+                        let i = n.items();
+                        Some((nm(i.get(1)?.atom()?)?, nm(i.get(2)?.atom()?)?))
+                    })
+                    .collect::<Option<_>>()
+                    .ok_or_else(bad)?;
+                pts.extend(xy);
+            }
+            _ => {
+                return Err(Failure::not_built(
+                    format!("a `{head}` graphic on Edge.Cuts (its extent is not computed)"),
+                    at,
+                ));
+            }
+        }
+    }
+    let Some(&(x0, y0)) = pts.first() else {
+        return Ok(None);
+    };
+    Ok(Some(pts.iter().fold((x0, y0, x0, y0), |b, p| {
+        (b.0.min(p.0), b.1.min(p.1), b.2.max(p.0), b.3.max(p.1))
+    })))
+}
+
+/// A length of nanometres as `<n>mm`, trailing zeros trimmed.
+fn mm_text(v: i64) -> String {
+    let s = format!("{}.{:06}", v / 1_000_000, (v % 1_000_000).abs());
+    format!("{}mm", s.trim_end_matches('0').trim_end_matches('.'))
+}
+
+/// `C53604` for an authored `rect(w, h)` outline whose extents differ from the `Edge.Cuts`
+/// bounding box by more than 0.05 mm. Its place in `frame.board` is not stated, so only the
+/// extents are compared.
+fn outline_issue(layout: &Layout, root: &Node) -> Result<Option<Failure>, Failure> {
+    let Some(Outline::Rect {
+        width_nm,
+        height_nm,
+    }) = &layout.outline
+    else {
+        return Ok(None);
+    };
+    let got = edge_cuts(root, &layout.at)?.map(|b| (b.2 - b.0, b.3 - b.1));
+    let agrees = got.is_some_and(|(w, h)| {
+        (w - width_nm).abs() <= TOLERANCE_NM && (h - height_nm).abs() <= TOLERANCE_NM
+    });
+    if agrees {
+        return Ok(None);
+    }
+    let authored = format!("{} x {}", mm_text(*width_nm), mm_text(*height_nm));
+    let placed = got.map_or_else(
+        || "no Edge.Cuts graphics".to_owned(),
+        |(w, h)| format!("{} x {}", mm_text(w), mm_text(h)),
+    );
+    Ok(Some(Failure::user(
+        "C53604",
+        &layout.at,
+        &[
+            ("field", "outline"),
+            ("name", "bbox"),
+            ("authored", &authored),
+            ("layout", &placed),
+        ],
+    )))
 }

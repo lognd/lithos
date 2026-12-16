@@ -23,6 +23,9 @@ pub struct Board {
     pub testpoint_nets: Vec<(String, String)>,
     /// `layout: kicad_pcb("<path>", ..)`: the layout file as written; `None` for `layout: none`.
     pub layout: Option<String>,
+    /// The `mech { .. }` row as written (comments and layout collapsed); the layout comparison
+    /// reads its `outline`.
+    pub mech: Option<String>,
     /// `module <name>(<params>) { .. }` declarations; the bodies are not read.
     pub modules: Vec<Module>,
     /// `inst <name> = <module>(..)` lines.
@@ -1359,6 +1362,10 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             } else if w == "require" {
                 let r = require(c, at)?;
                 b.rows.push(r);
+            } else if w == "mech" {
+                let from = c.mark();
+                skip_row(c)?;
+                b.mech = Some(c.slice(from));
             } else {
                 skip_row(c)?;
             }
