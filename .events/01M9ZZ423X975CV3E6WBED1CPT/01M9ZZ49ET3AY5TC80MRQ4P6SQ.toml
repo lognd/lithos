@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["C53604 compares thermal_pads pose with the copper pad centroid; accept and refuse cases; test_design_gate passes"]
+moved = []
+at = "2026-12-16T17:41:45Z"
+actor = "logandapp"
+rev = 1
