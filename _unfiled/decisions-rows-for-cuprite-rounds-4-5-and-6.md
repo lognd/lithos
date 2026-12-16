@@ -2,7 +2,8 @@
 id = "01M9YK23QJCCSAPHQBXQNX45JZ"
 title = "DECISIONS rows for cuprite rounds 4, 5 and 6"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
