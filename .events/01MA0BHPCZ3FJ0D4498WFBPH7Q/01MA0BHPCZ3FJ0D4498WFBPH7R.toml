@@ -1,0 +1,8 @@
+kind = "create"
+title = "quartzite: lower usart take init (baud, frame, tx/rx pins)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-16T21:18:47Z"
+actor = "logandapp"
+rev = 1
