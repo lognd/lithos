@@ -7,7 +7,9 @@
 use regolith_diag::Symbol;
 
 use super::pwm::{undeclared, unsup};
-use super::tree::{V, Val};
+use regolith_syntax::Span;
+
+use super::tree::{Arg, V, Val};
 use super::usart::take_path;
 use super::{R, Rd};
 use crate::types::LetValue;
@@ -27,11 +29,16 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val) -> R<Option<LetValue>> {
     if !name.as_str().starts_with("i2c") {
         return Ok(None);
     }
+    form(rd, &name, v.span, args).map(Some)
+}
+
+/// The refusal of an I2C master take: `Q07207` without `speed:`, else the form not built.
+fn form(rd: &mut Rd<'_>, name: &Symbol, span: Span, args: &[Arg]) -> R<LetValue> {
     // Each argument but `speed:` is a form the spec does not give an I2C master take.
     if let Some(a) = args.iter().find(|a| a.name.as_deref() != Some("speed")) {
         let arg = a.name.as_deref().unwrap_or("a positional argument");
         return Err(unsup(
-            a.name_span.unwrap_or(v.span),
+            a.name_span.unwrap_or(span),
             arg,
             format!(
                 "`{name}.take(..)`: `{arg}` is not an I2C take argument; an I2C master states `speed:` only (19.1)"
@@ -42,12 +49,12 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val) -> R<Option<LetValue>> {
     if args.is_empty() {
         return Err(rd.user_note(
             "Q07207",
-            v.span,
+            span,
             format!("{name}: speed unspecified; write speed: 100kHz, 400kHz, .. (stage 0)"),
         ));
     }
     Err(unsup(
-        v.span,
+        span,
         "take",
         format!(
             "`{name}.take(speed: ..)`: the speed-to-timing rule is not defined by the spec (19.1, 16.1b), \
