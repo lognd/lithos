@@ -139,13 +139,20 @@ struct Scope<'a> {
 impl<'a> Scope<'a> {
     fn of(checked: &Checked, board: &'a Board, facts: &'a FactDb) -> Scope<'a> {
         let i = &checked.items;
-        let mut program: BTreeSet<String> = BTreeSet::new();
-        program.extend(i.lets.iter().map(|x| x.name.to_string()));
-        program.extend(i.tasks.iter().map(|x| x.name.to_string()));
-        program.extend(i.consts.iter().map(|x| x.name.to_string()));
-        program.extend(i.layouts.iter().map(|x| x.name.to_string()));
-        program.extend(i.shared.iter().map(|x| x.name.to_string()));
-        program.extend(i.fns.iter().map(|x| x.name.to_string()));
+        let program: BTreeSet<String> = [
+            i.lets
+                .iter()
+                .map(|x| x.name.to_string())
+                .collect::<Vec<_>>(),
+            i.tasks.iter().map(|x| x.name.to_string()).collect(),
+            i.consts.iter().map(|x| x.name.to_string()).collect(),
+            i.layouts.iter().map(|x| x.name.to_string()).collect(),
+            i.shared.iter().map(|x| x.name.to_string()).collect(),
+            i.fns.iter().map(|x| x.name.to_string()).collect(),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
         let tasks = i
             .tasks
             .iter()

@@ -320,6 +320,16 @@ fn unsupported_outcome(o: RunOutcome, form: String, argv: &[String], cwd: &Path)
     }
 }
 
+/// The outcome of a command line that does not parse into a built verb.
+fn refused(e: ArgFailure, argv: &[String], cwd: &Path) -> Printed {
+    let o = outcome(verb_word(argv), None);
+    let o = match e {
+        ArgFailure::User(diagnostics) => RunOutcome { diagnostics, ..o },
+        ArgFailure::Unsupported(form) => unsupported_outcome(o, form, argv, cwd),
+    };
+    Printed::Outcome(o, format_word(argv))
+}
+
 /// Parses the command line and runs its verb, inside the panic guard of [`run`].
 fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
     #[cfg(debug_assertions)]
@@ -329,14 +339,7 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
     }
     let parsed = match parse_args(argv) {
         Ok(a) => a,
-        Err(e) => {
-            let mut o = outcome(verb_word(argv), None);
-            match e {
-                ArgFailure::User(ds) => o.diagnostics = ds,
-                ArgFailure::Unsupported(form) => o = unsupported_outcome(o, form, argv, cwd),
-            }
-            return Printed::Outcome(o, format_word(argv));
-        }
+        Err(e) => return refused(e, argv, cwd),
     };
     let (verb, variant) = match parsed.verb {
         Verb::Version => {
