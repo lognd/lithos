@@ -2,12 +2,12 @@
 id = "01MA0HR60X48QTX75PHTC5ZHYY"
 title = "quartzite: i2c take Q07207 and precise refusals; usart-not-declared message"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T23:07:11Z"
-updated = "2026-12-16T23:07:11Z"
+updated = "2026-12-16T23:07:13Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
