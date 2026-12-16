@@ -1,0 +1,9 @@
+kind = "create"
+title = "docs: state what bldc_esc builds and what is still unchecked"
+type = "docs"
+category = "todo"
+priority = "medium"
+scope = ["README.md", "examples/bldc_esc/README.md", "changelog.d/*"]
+at = "2026-12-16T04:35:34Z"
+actor = "logandapp"
+rev = 1
