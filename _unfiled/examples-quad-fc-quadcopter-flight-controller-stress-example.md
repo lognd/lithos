@@ -2,7 +2,8 @@
 id = "01M9ZZ25ESPNWV4WK920VXYQ2A"
 title = "examples/quad_fc: quadcopter flight controller stress example"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
