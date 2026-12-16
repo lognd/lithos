@@ -18,9 +18,9 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 11] = [
+const CHECKED: [&str; 12] = [
     "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119",
-    "C53120", "C53817",
+    "C53120", "C53816", "C53817",
 ];
 
 fn corpus() -> PathBuf {
@@ -251,6 +251,25 @@ fn run() -> (Vec<String>, Vec<String>) {
 #[test]
 fn every_case_of_a_checked_code_passes_both_runs() {
     let (seen, bad) = run();
-    assert!(seen.len() >= 18, "{seen:?}");
+    assert!(seen.len() >= 21, "{seen:?}");
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The check is not vacuous: a wrong `at` or a message the diagnostic does not carry fails the
+/// refuse side of a C53816 case.
+#[test]
+fn a_wrong_expectation_fails_the_refuse_side() {
+    let pk = packages();
+    let dir = corpus().join("C53816_one_shot_unsafe");
+    let (rel, text) = board(&dir.join("refuse")).expect("refuse source");
+    let right = read(&dir.join("expect.toml"));
+    let verdict = |toml_text: &str| {
+        let case: toml::Table = toml_text.parse().expect("parses");
+        refuse_side(&case, &text, &rel, &pk)
+    };
+    assert!(matches!(verdict(&right), Side::Pass));
+    let moved = right.replace("src/board.cup:16:3", "src/board.cup:16:4");
+    assert!(matches!(verdict(&moved), Side::Fail(_)));
+    let other = right.replace("\"d_fire.o\"", "\"d_arm.o\"");
+    assert!(matches!(verdict(&other), Side::Fail(_)));
 }

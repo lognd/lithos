@@ -1,9 +1,12 @@
-//! `std.one_shot` instances (cuprite 7.3 CU-B7, decision N14-C139): the structure checks that
-//! need no solve. The firing rules (`C53816 one_shot_unsafe`) are not checked here.
+//! `std.one_shot` instances (cuprite 7.3 CU-B7, decision N14-C139): the structure checks
+//! (`C53817`) and the firing rules (`C53816 one_shot_unsafe`: `single_point` from the conduction
+//! tracer, `no_fire` and `under_fire` from the inline solve in `one_shot_solve`).
 
 use cuprite_front::{Board, Failure, Inst};
 
+use crate::conduct::{Groups, drivers, element};
 use crate::netlist::Pins;
+use crate::one_shot_solve::solve;
 
 /// The parameters of `std.one_shot`; every one must be written.
 const PARAMETERS: [&str; 4] = ["load", "fire", "arm", "sense"];
@@ -48,9 +51,56 @@ fn check_params(inst: &Inst, board: &Board, pins: &Pins) -> Result<(), Failure> 
     Ok(())
 }
 
+/// The pins that can close `part`'s switched row, traced to driver pins.
+fn closing_drivers(
+    part: &str,
+    pins: &Pins,
+    groups: &Groups,
+) -> Option<std::collections::BTreeSet<String>> {
+    let facet = &pins.parts.get(part)?.facet;
+    let el = element(part, facet)?;
+    let mut out = std::collections::BTreeSet::new();
+    for pin in &el.closers {
+        if let Some(i) = groups.index(part, pin) {
+            out.extend(drivers(groups, pins, i, (part, pin)));
+        }
+    }
+    Some(out)
+}
+
+/// `C53816`: `single_point` first (rule 1), then the solve (rules 2 and 3). The notes name what
+/// the solve could not read; they enter `skipped`.
+fn check_firing(
+    inst: &Inst,
+    board: &Board,
+    pins: &Pins,
+    groups: &Groups,
+) -> Result<Vec<String>, Failure> {
+    let word = |name: &str| argument(inst, name).first().cloned().unwrap_or_default();
+    let (fire, arm, load) = (word("fire"), word("arm"), word("load"));
+    let (Some(f), Some(a)) = (
+        closing_drivers(&fire, pins, groups),
+        closing_drivers(&arm, pins, groups),
+    ) else {
+        return Ok(vec!["one_shot_elements".to_owned()]);
+    };
+    if let Some(pin) = f.intersection(&a).next() {
+        let what = format!("single_point: driver {pin} can close both fire and arm");
+        return Err(Failure::user(
+            "C53816",
+            &inst.at,
+            &[("inst", &inst.name), ("what", &what)],
+        ));
+    }
+    let Some(port) = board.ports.iter().find(|p| p.name == load) else {
+        return Ok(Vec::new());
+    };
+    solve(inst, port, board, [&fire, &arm], pins, groups)
+}
+
 /// `C53817 one_shot_row_missing`: an instance with no `require one_shot <inst>` row, and a port
 /// of proto `OneShot.out` that is the `load` of no instance.
-pub(crate) fn check_one_shots(board: &Board, pins: &Pins) -> Result<(), Failure> {
+pub(crate) fn check_one_shots(board: &Board, pins: &Pins) -> Result<Vec<String>, Failure> {
     let shots: Vec<&Inst> = board
         .insts
         .iter()
@@ -70,5 +120,10 @@ pub(crate) fn check_one_shots(board: &Board, pins: &Pins) -> Result<(), Failure>
             return Err(Failure::user("C53817", &p.at, &[("port", &p.name)]));
         }
     }
-    Ok(())
+    let groups = Groups::new(board);
+    let mut notes = Vec::new();
+    for inst in &shots {
+        notes.extend(check_firing(inst, board, pins, &groups)?);
+    }
+    Ok(notes)
 }

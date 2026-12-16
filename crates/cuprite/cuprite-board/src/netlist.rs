@@ -931,7 +931,8 @@ pub fn compile_board(
     check_refdes(&board, &pins)?;
     crate::axis::check_axes(&board, &pins)?;
     crate::case_space::check_case_space(&board, &pins)?;
-    crate::one_shot::check_one_shots(&board, &pins)?;
+    let notes = crate::one_shot::check_one_shots(&board, &pins)?;
+    board.skipped.extend(notes);
     crate::bus::expand_buses(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     let mut slots = BTreeMap::new();

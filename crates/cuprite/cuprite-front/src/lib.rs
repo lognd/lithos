@@ -17,4 +17,4 @@ pub use board::{
     Strap, Unused, read_board,
 };
 pub use cursor::{Failure, Pos, Source};
-pub use facet::{Facet, Interface, read_facets};
+pub use facet::{Facet, Interface, LogicRow, PathRow, PinAttr, read_facets};

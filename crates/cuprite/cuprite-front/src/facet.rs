@@ -41,8 +41,54 @@ pub struct Facet {
     /// The value text of the rows a sense chain reads (`r`, `adc`, `csa`), layout and comments
     /// removed, by key (cuprite 7.5, decision N14-C155).
     pub rows: BTreeMap<String, String>,
+    /// `kind`, `drive` and `reset` of each pin row that states them, by pin.
+    pub pin_attrs: BTreeMap<String, PinAttr>,
+    /// The `paths` rows (cuprite 7.3 Conduction paths, 7.3b); a `join` row is kept as one row
+    /// with `join` set.
+    pub paths: Vec<PathRow>,
+    /// The `logic` rows by output pin.
+    pub logic: BTreeMap<String, LogicRow>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
+}
+
+/// The pin row keys the conduction tracer reads.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PinAttr {
+    /// `kind:` (`signal`, `passive`, ..).
+    pub kind: String,
+    /// `drive:` (`push_pull`, `open_drain`, ..).
+    pub drive: String,
+    /// `reset:` (`low`, `high`, `high_z`, ..).
+    pub reset: String,
+}
+
+/// One `paths` row: `{ a, b, gate, model, when, .. }` or `{ join: [..] }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PathRow {
+    /// `a:`.
+    pub a: String,
+    /// `b:`.
+    pub b: String,
+    /// `gate:`: the pin a FET channel is read from.
+    pub gate: Option<String>,
+    /// `model:`: a PWL element instead of an ohmic one.
+    pub model: Option<String>,
+    /// `when:` entries, `(pin or state, value)`.
+    pub when: Vec<(String, String)>,
+    /// `join: [..]`, the pins joined inside the package.
+    pub join: Vec<String>,
+}
+
+/// One `logic` row: `y: { fn: xor, of: [a, b], sel: s }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LogicRow {
+    /// `fn:`.
+    pub func: String,
+    /// `of:`.
+    pub of: Vec<String>,
+    /// `sel:` of a `mux`.
+    pub sel: Option<String>,
 }
 
 /// One `interfaces` group: `i2c1: { proto: I2c.controller, sda: pb9, scl: pb8 }`.
@@ -56,7 +102,7 @@ pub struct Interface {
 
 /// The facet rows whose value text a sense chain reads: a resistor's `r`, the MCU's `adc` and the
 /// gate driver's `csa`.
-const CHAIN_ROWS: [&str; 3] = ["r", "adc", "csa"];
+const CHAIN_ROWS: [&str; 4] = ["r", "adc", "csa", "switching"];
 
 /// A record `{ k: v, .. }`, `value` reading each value.
 fn record<'a>(
@@ -71,25 +117,86 @@ fn record<'a>(
     })
 }
 
+/// `when: { k: v, .. }` of a path row.
+fn when_rows(c: &mut Cursor<'_>) -> Result<Vec<(String, String)>, Failure> {
+    let mut out = Vec::new();
+    record(c, |c, k| {
+        out.push((k.to_owned(), c.next().to_owned()));
+        Ok(())
+    })?;
+    Ok(out)
+}
+
+/// `paths: [ { a: x, b: y, gate: g, when: { .. } }, { join: [..] }, .. ]`.
+fn path_rows(c: &mut Cursor<'_>) -> Result<Vec<PathRow>, Failure> {
+    let mut out = Vec::new();
+    c.expect("[")?;
+    c.list("]", |c| {
+        let mut row = PathRow::default();
+        record(c, |c, key| {
+            match key {
+                "a" => c.word()?.clone_into(&mut row.a),
+                "b" => c.word()?.clone_into(&mut row.b),
+                "gate" => row.gate = Some(c.word()?.to_owned()),
+                "model" => row.model = Some(c.word()?.to_owned()),
+                "join" => row.join = c.word_list()?,
+                "when" => row.when = when_rows(c)?,
+                _ => c.skip_until(&[",", "}"]),
+            }
+            Ok(())
+        })?;
+        out.push(row);
+        Ok(())
+    })?;
+    Ok(out)
+}
+
+/// `logic: { y: { fn: xor, of: [a, b] }, .. }`.
+fn logic_rows(c: &mut Cursor<'_>, out: &mut BTreeMap<String, LogicRow>) -> Result<(), Failure> {
+    record(c, |c, pin| {
+        let mut row = LogicRow::default();
+        record(c, |c, key| {
+            match key {
+                "fn" => c.word()?.clone_into(&mut row.func),
+                "of" => row.of = c.word_list()?,
+                "sel" => row.sel = Some(c.word()?.to_owned()),
+                _ => c.skip_until(&[",", "}"]),
+            }
+            Ok(())
+        })?;
+        out.insert(pin.to_owned(), row);
+        Ok(())
+    })
+}
+
 /// The keys of a `pins:` or `positions:` record; the `pads: [..]` of a row goes into `pads`.
 fn pin_rows(
     c: &mut Cursor<'_>,
     pads: &mut BTreeMap<String, Vec<String>>,
+    attrs: &mut BTreeMap<String, PinAttr>,
 ) -> Result<Vec<String>, Failure> {
     let mut out = Vec::new();
     record(c, |c, pin| {
         out.push(pin.to_owned());
         if c.peek() == "{" {
             let mut list = Vec::new();
+            let mut attr = PinAttr::default();
             record(c, |c, key| {
-                if key == "pads" && c.peek() == "[" {
-                    list = c.word_list()?;
+                match key {
+                    "pads" if c.peek() == "[" => list = c.word_list()?,
+                    "kind" => c.peek().clone_into(&mut attr.kind),
+                    "drive" => c.peek().clone_into(&mut attr.drive),
+                    "reset" => c.peek().clone_into(&mut attr.reset),
+                    _ => {}
                 }
                 c.skip_until(&[",", "}"]);
                 Ok(())
             })?;
             if !list.is_empty() {
                 pads.insert(pin.to_owned(), list);
+            }
+            if attr != PinAttr::default() {
+                attrs.insert(pin.to_owned(), attr);
             }
         }
         c.skip_until(&[",", "}"]);
@@ -130,7 +237,9 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "class" => c.word()?.clone_into(&mut f.class),
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
-                "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads)?,
+                "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs)?,
+                "paths" => f.paths = path_rows(c)?,
+                "logic" => logic_rows(c, &mut f.logic)?,
                 "mech_pads" => f.mech_pads = c.word_list()?,
                 "genders" => f.genders = c.word_list()?,
                 "pin_roles" => record(c, |c, role| {
