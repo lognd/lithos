@@ -2,7 +2,8 @@
 id = "01M9Y8S0491A7N5HGTNA1J3Q5W"
 title = "F2: std.control.pid lowering (widened exact law)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
