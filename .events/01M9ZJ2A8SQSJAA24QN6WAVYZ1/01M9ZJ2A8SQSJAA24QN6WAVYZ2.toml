@@ -1,0 +1,9 @@
+kind = "create"
+title = "quartzite: shared write form of a task body and the ceiling report (21.1)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**"]
+at = "2026-12-16T13:53:29Z"
+actor = "logandapp"
+rev = 1
