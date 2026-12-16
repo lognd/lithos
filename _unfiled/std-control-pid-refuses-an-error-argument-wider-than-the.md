@@ -2,7 +2,8 @@
 id = "01M9YXVWCAXJJ6R7W0AW9A3KN0"
 title = "std.control.pid refuses an error argument wider than the difference of two Q"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
