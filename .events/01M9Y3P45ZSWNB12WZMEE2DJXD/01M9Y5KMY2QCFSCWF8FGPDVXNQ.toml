@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-16T00:56:28Z"
+digest = "d119fc557e2f33bec485db1cdc5b40001245fef443240975be36456ce2b6a0c7"
+exit_code = 0
+head = "ac8447eb231092574dde27a326b8359f58f62aaf"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 95ea808e-ae03-463a-9ada-28d7708228c9 with nextest profile: default
+    Starting 1 test across 4 binaries (11 tests skipped)
+        PASS [   0.384s] cuprite-interchange::corpus a_version_outside_the_table_is_never_read_on_a_guess
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.384s] 1 test run: 1 passed, 11 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-interchange -p cup -- a_version_outside_the_table_is_never_read_on_a_guess"
+size = 571
+status = "measured"
+test_count = 1
+tests_digest = "87ded10c4ddf3165e885f1bc7139a1471d25d21569b54b736c5765d0ddc6a86b"
+at = "2026-12-16T00:56:28Z"
+actor = "logandapp"
+rev = 1
