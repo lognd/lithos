@@ -1,0 +1,4 @@
+block: SPI_V2;
+// apogee_fc: a placeholder block in the form of i2c_v2.qzp, written for this example. FIXTURE VALUES: one register,
+// not verified against the datasheet text; the tree ships no SPI block file (finding F-spi_profile).
+register CR1 @ 0x00: Cr1 { CPHA: bool rw, CPOL: bool rw, MSTR: bool rw, _: u29 };

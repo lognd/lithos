@@ -1,0 +1,6 @@
+test pad_wait for apogee runs [sim] {
+    duration 1s;
+    seed 1;
+    drive board.batt: 3.7Vdc;
+    expect no_fire: (pyro_a_fire == 0) after 0s;
+}
