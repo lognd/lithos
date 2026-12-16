@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/1AY3FV7; scope: examples/grow_node/**; ttl 7200s"
+at = "2026-12-16T17:39:09Z"
+actor = "logandapp"
+rev = 1

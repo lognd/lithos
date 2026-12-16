@@ -2,12 +2,12 @@
 id = "01M9ZYXZBFSGKZP435W1AY3FV7"
 title = "examples/grow_node: networked greenhouse controller stress example"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:38:18Z"
-updated = "2026-12-16T17:38:20Z"
+updated = "2026-12-16T17:39:09Z"
 labels = ["creates:examples/grow_node/**"]
 scope = ["examples/grow_node/**"]
 
