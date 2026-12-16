@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T21:18:47Z"
-updated = "2026-12-16T21:57:18Z"
+updated = "2026-12-16T21:57:20Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -28,5 +28,5 @@ bound = true
 
 [[acceptance]]
 text = "IC-QZ additions are additive and the freeze test lists them"
-bound = false
+bound = true
 +++
