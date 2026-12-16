@@ -1,0 +1,10 @@
+kind = "create"
+title = "quartzite task language R5a: const and plain comparison operands, return;"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["a named quantity const and a plain integer layout field compare in a task branch", "return; ends a task release and builds", "unbuilt operand forms are refused by name"]
+at = "2026-12-16T23:37:16Z"
+actor = "logandapp"
+rev = 1
