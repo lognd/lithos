@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T21:24:05Z"
+digest = "dc669aa9cac97c0866d20341a996bdeaca7004370187e7609c3b91712ddf158b"
+exit_code = 0
+head = "c4a785708d939c1cab2494000fed1549e7b82c3e"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.15s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a7bf23f1-c7ba-46bd-ad8b-4be51c95e3c4 with nextest profile: default
+    Starting 3 tests across 5 binaries (64 tests skipped)
+        PASS [   0.314s] cuprite-board::netlist a_require_row_naming_something_undeclared_is_refused_at_the_name
+        PASS [   0.345s] cuprite-board::netlist a_require_row_naming_declared_things_is_not_refused
+        PASS [   9.614s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   9.614s] 3 tests run: 3 passed, 64 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(a_require_row_naming) | test(every_case_of_a_checked_code)'"
+size = 827
+status = "measured"
+test_count = 3
+tests_digest = "6db4f09e217b96b148c806c84a7b726c0f2f021adc466dbd5c0b1c5d77ee0b8e"
+at = "2026-12-16T21:24:05Z"
+actor = "logandapp"
+rev = 1

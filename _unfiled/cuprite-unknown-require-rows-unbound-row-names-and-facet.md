@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:53:06Z"
-updated = "2026-12-16T21:23:59Z"
+updated = "2026-12-16T21:24:05Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/*VTP7Z3V*", "changelog.d/01MA0A2N7SB4NNG88GWVTP7Z3V.*", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "A require row whose subject (part_temp part, drive_limit port, duty_max chain, dead_time bridge) or whose claim, on or when names a root that is no part, rail, net, port, inst, reference, sense chain, testpoint, axis or mode of the board is refused R20201 name_unresolved at the name; the accepted examples and corpus boards keep their cup check exit code"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "cup check prints, next to its not checked line, a fixed line counting the require rows and obligations it did not check, and the exit code is unchanged"
