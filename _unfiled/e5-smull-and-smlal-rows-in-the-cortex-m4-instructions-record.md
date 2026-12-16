@@ -2,7 +2,8 @@
 id = "01M9YGXPEMCSVXNVZR1CMA8V6B"
 title = "E5: smull and smlal rows in the cortex_m4 instructions record"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
