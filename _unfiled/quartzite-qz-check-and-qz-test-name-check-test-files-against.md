@@ -7,20 +7,20 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:05:50Z"
-updated = "2026-12-16T20:36:58Z"
+updated = "2026-12-16T20:37:07Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "examples/apogee_fc/**", "examples/grow_node/**", "examples/quad_fc/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
 text = "A test file under firmware/tests/ naming an unknown task, shared param, port, bench net or expect name is refused by qz check with a registered code and the name and line"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "qz test runs the same name checks before its not built exit 3"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "conformance accept and refuse cases cover the name checks"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "all CI gates pass on the final head"

@@ -1,0 +1,90 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-16T20:37:07Z"
+digest = "269e6d5ddeb09b1609182c63d6e6ffa9d2f87fc83525d2acfd11cb905141dc7d"
+exit_code = 0
+head = "1bb83b349624c3cbf24b1525e9c6c700d4e8f7fb"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.68s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0c9c1d90-77a1-48f4-bebb-0fbefdc25377 with nextest profile: default
+    Starting 46 tests across 6 binaries (22 binaries skipped)
+        PASS [   0.026s] quartzite-front::freeze the_fn_ops_are_the_frozen_set
+        PASS [   0.034s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.039s] quartzite-front::freeze the_check_program_signature_is_the_frozen_one
+        PASS [   0.051s] quartzite-front::freeze the_claim_items_are_the_frozen_ones
+        PASS [   0.062s] quartzite-front::freeze the_fn_program_is_the_frozen_one
+        PASS [   0.069s] quartzite-front::freeze the_fn_body_numbers_are_the_frozen_ones
+        PASS [   0.072s] quartzite-front::freeze the_const_items_are_the_frozen_ones
+        PASS [   0.085s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.085s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.063s] quartzite-front::freeze the_fn_roundings_are_the_frozen_set
+        PASS [   0.064s] quartzite-front::freeze the_identity_facts_signatures_are_the_frozen_ones
+        PASS [   0.068s] quartzite-front::freeze the_shared_item_is_the_frozen_one
+        PASS [   0.056s] quartzite-front::freeze the_test_name_check_signatures_are_the_frozen_ones
+        PASS [   0.282s] quartzite-front::diag an_unsupported_form_carries_its_position
+        PASS [   0.282s] quartzite-front::diag check_over_a_facet_without_the_identity_facts_is_q07119
+        PASS [   0.248s] quartzite-front::testnames a_board_port_net_or_peripheral_resolves_in_a_drive
+        PASS [   0.234s] quartzite-front::testnames the_shipped_test_of_blinky_resolves
+        PASS [   0.302s] quartzite-front::testnames a_probe_event_on_an_unknown_board_net_is_refused
+        PASS [   0.298s] quartzite-front::testnames a_task_parameter_is_checked_and_a_misspelling_prints_the_nearest
+        PASS [   0.286s] quartzite-front::testnames an_expect_on_program_state_is_q18212_and_on_nothing_is_r20201
+        PASS [   0.308s] quartzite-front::testnames a_world_the_files_do_not_declare_is_refused
+        PASS [   0.317s] quartzite-front::testnames an_unknown_name_in_a_test_is_refused_with_its_place
+        PASS [   0.338s] quartzite-front::testnames test_locals_and_fault_edges_are_readable_in_an_expect
+        PASS [   0.128s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+        PASS [   0.618s] quartzite-front::testnames the_conformance_cases_of_the_name_checks_refuse_and_accept
+        PASS [   0.107s] qz::examples the_blinky_board_is_the_spec_listing
+        PASS [   1.332s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+        PASS [   1.662s] qz::examples check_refuses_a_chain_with_no_map_by_name_as_build_does
+        PASS [   0.106s] qz::examples the_esc_packages_equal_the_conformance_fixtures
+        PASS [   1.871s] qz::examples a_chain_with_no_map_is_not_built_by_name
+        PASS [   1.970s] qz::examples an_unreadable_revision_id_reports_board_only
+        PASS [   2.069s] qz::examples a_readable_revision_id_prints_no_board_only_line
+        PASS [   0.095s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+        PASS [   0.093s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   2.159s] qz::examples a_regen_task_reading_the_bus_sensor_builds
+        PASS [   2.111s] qz::examples check_reports_every_lowering_refusal_in_one_pass
+        PASS [   2.269s] qz::examples check_refuses_a_computed_duty_on_a_single_pwm_as_build_does
+        PASS [   2.573s] qz::examples check_refuses_a_16_bit_shared_store_as_build_does
+        PASS [   2.989s] quartzite-front::diag every_user_diagnostic_of_the_front_renders_with_a_span_and_a_filled_template
+        PASS [   2.576s] qz::examples the_apogee_fc_example_checks_and_builds_as_its_readme_states
+        PASS [   0.878s] qz::test_names a_resolving_test_checks_and_qz_test_still_exits_3_not_built
+        PASS [   2.630s] qz::examples the_core_clock_is_read_from_the_run_state_rows
+        PASS [   1.889s] qz::examples the_grow_node_example_checks_and_builds_as_its_readme_states
+        PASS [   1.878s] qz::examples the_quad_fc_example_checks_and_builds_as_its_readme_states
+        PASS [   2.380s] qz::examples the_esc_firmware_is_bound_to_the_netlist_of_its_board
+        PASS [   2.616s] qz::test_names an_unresolved_name_is_refused_by_check_and_by_test_with_its_place
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.063s] 46 tests run: 46 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -p quartzite-front -E 'binary(test_names) | binary(testnames) | binary(freeze) | binary(diag) | binary(examples)'"
+size = 6330
+status = "measured"
+test_count = 46
+tests_digest = "42bffbd100f0d936d7dbdf1832f445753739eb0d6971408a5556cfd9a5305019"
+at = "2026-12-16T20:37:07Z"
+actor = "logandapp"
+rev = 1
