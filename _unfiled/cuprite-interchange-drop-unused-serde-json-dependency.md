@@ -2,12 +2,12 @@
 id = "01M9Y6MK40JM9YEAQRT7HD1SFX"
 title = "cuprite-interchange: drop unused serde_json dependency"
 type = "chore"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-16T01:14:30Z"
-updated = "2026-12-16T01:14:30Z"
+updated = "2026-12-16T01:14:33Z"
 labels = ["creates:changelog.d/*"]
 scope = ["crates/cuprite/cuprite-interchange/Cargo.toml", "Cargo.lock", "changelog.d/*"]
 
