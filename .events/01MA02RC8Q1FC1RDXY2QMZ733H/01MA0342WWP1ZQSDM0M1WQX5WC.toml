@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-16T18:51:30Z"
+digest = "5f088db950cdf5787b4366fb53fdef329a6f5f7f585a92520f6ce02d3dd75d7e"
+exit_code = 0
+head = "b5b8fe7df51326013fca8e00740f3feedca8e1e0"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9eadae33-8816-47a3-bf62-e58c70a0e451 with nextest profile: default
+    Starting 3 tests across 1 binary (10 tests skipped)
+        PASS [   0.803s] qz::examples the_quad_fc_example_checks_and_builds_as_its_readme_states
+        PASS [   0.881s] qz::examples the_grow_node_example_checks_and_builds_as_its_readme_states
+        PASS [   1.169s] qz::examples the_apogee_fc_example_checks_and_builds_as_its_readme_states
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.170s] 3 tests run: 3 passed, 10 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test examples checks_and_builds"
+size = 760
+status = "measured"
+test_count = 3
+tests_digest = "cc0f7ba7dceb353ea844f90978764826f26ed36ae3bedd6e004ae91f948ea8d9"
+at = "2026-12-16T18:51:30Z"
+actor = "logandapp"
+rev = 1
