@@ -27,8 +27,8 @@ impl Generic {
     pub(crate) fn field(&self, key: &str) -> Option<&str> {
         self.fields
             .iter()
-    }
             .find_map(|(k, v)| (k == key).then_some(v.as_str()))
+    }
 
     /// The `spec` map of the `parts` row.
     pub(crate) fn spec(&self) -> Value {
