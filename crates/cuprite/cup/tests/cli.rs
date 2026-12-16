@@ -211,9 +211,14 @@ fn check_compares_the_layout_file_the_board_names() {
 fn esc_with_divider(name: &str, bottom: &str) -> Output {
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../examples/bldc_esc");
     let root = std::env::temp_dir().join(format!("cup-{}-{name}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+    if root.exists() {
+        fs::remove_dir_all(&root).expect("clear the copy");
+    }
     copy_tree(&example, &root);
-    let _ = fs::remove_dir_all(root.join(".lithos"));
+    let stale = root.join(".lithos");
+    if stale.exists() {
+        fs::remove_dir_all(stale).expect("clear the cache");
+    }
     let path = root.join("board/esc_a.cup");
     let board = fs::read_to_string(&path).expect("board").replace(
         "part r_vb: lib.example.r_10k_0603_0p1pct;",
