@@ -1,0 +1,1 @@
+quartzite lowers a usart take at start-up: the clock gate, the baud divisor, the frame bits, the transmitter and receiver enables and the pin alternate functions, with Q06101, Q07206 and Q07211 raised from the take; the transmit queue, interrupts and DMA stay unbuilt.

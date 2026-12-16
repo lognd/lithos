@@ -92,6 +92,76 @@ fn pwm_program(lets: &str) -> (Got, Inputs) {
     (got, vec![(BLINKY.to_owned(), src.clone())])
 }
 
+/// The g4 facts with the serial fixtures laid over them: a `usart1` with its gate and kernel clock,
+/// the `usart1` alternate functions of `pa9` and `pa10`, and the `uart` kernel clock (not verified).
+fn serial_facts() -> Inputs {
+    let serial = |n: &str| read(&format!("conformance/quartzite/_fixtures/serial/{n}"));
+    let mut files = fact_files();
+    for (path, bytes) in &mut files {
+        if path.ends_with("usart_v2.qzp") {
+            *bytes = serial("usart_v2.qzp");
+        } else if path.ends_with("rcc_g4.qzp") {
+            *bytes = serial("rcc_g4.qzp");
+        } else if path.ends_with("stm32g474.qzf") {
+            let text = String::from_utf8(std::mem::take(bytes)).expect("ASCII");
+            *bytes = text
+                .replace(
+                    "pa9: { port: gpioa, bit: 9, af: { tim1.ch2: 6 } }",
+                    "pa9: { port: gpioa, bit: 9, af: { tim1.ch2: 6, usart1.tx: 7 } }",
+                )
+                .replace(
+                    "pa10: { port: gpioa, bit: 10, af: { tim1.ch3: 6 } }",
+                    "pa10: { port: gpioa, bit: 10, af: { tim1.ch3: 6, usart1.rx: 7 } }",
+                )
+                .replace("timer: 170MHz,", "timer: 170MHz, uart: 170MHz,")
+                .replace(
+                    "peripheral usart1: USART_V2 @ 0x4001_3800 { }",
+                    "peripheral usart1: USART_V2 @ 0x4001_3800 { gate: rcc.APB2ENR.USART1EN; kernel: uart; }",
+                )
+                .into_bytes();
+        }
+    }
+    files
+}
+
+/// Blinky with one usart take line appended, over the serial facts.
+fn serial_program(take: &str) -> (Got, Inputs) {
+    let files = serial_facts();
+    let (db, board) = world(&files);
+    let src = format!("{}\n{take}\n", blinky()).into_bytes();
+    let input = [File {
+        path: BLINKY,
+        bytes: &src,
+    }];
+    let got = user(check_program(&Symbol::new("blinky"), &input, &board, &db));
+    (got, vec![(BLINKY.to_owned(), src.clone())])
+}
+
+fn serial_cases() -> Vec<Case> {
+    let lets = |args: &str| {
+        serial_program(&format!(
+            "let console = board.usart1.take({args}, tx: board.pa9, rx: board.pa10);"
+        ))
+    };
+    vec![
+        case(
+            "a baud the kernel clock cannot reach",
+            "Q06101",
+            lets("baud: 10_900_000, frame: .8n1, tx_queue: 64"),
+        ),
+        case(
+            "a usart take without a frame",
+            "Q07206",
+            lets("baud: 115_200, tx_queue: 64"),
+        ),
+        case(
+            "a usart take without a tx_queue",
+            "Q07211",
+            lets("baud: 115_200, frame: .8n1"),
+        ),
+    ]
+}
+
 fn pwm_cases() -> Vec<Case> {
     const T: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n";
     let after = |rest: &str| pwm_program(&format!("{T}{rest}\n"));
@@ -625,6 +695,7 @@ fn cases() -> Vec<Case> {
         }
     };
     v.extend(pwm_cases());
+    v.extend(serial_cases());
 
     v.push(unlocated("a carry for another part", "Q07009", &|c| {
         let text = String::from_utf8(read(CARRY)).expect("ASCII");

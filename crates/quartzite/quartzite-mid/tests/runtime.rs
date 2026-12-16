@@ -27,7 +27,7 @@ use quartzite_lir::{
 };
 use quartzite_mid::rt::{
     AdcArm, AdcIn, BudgetIn, ClockIn, CountIn, IdentityIn, PwmChannelIn, PwmIn, Ratio, RevisionIn,
-    RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, StrapIn, TickIn,
+    RootIn, RtFacts, RtInput, RtOut, RtSeq, RtStep, RunIn, StrapIn, TickIn, UsartIn,
 };
 use quartzite_mid::{BootPlan, Context, ContextKind, Release, Taken};
 
@@ -645,6 +645,7 @@ fn taken(resource: &str, demander: &str) -> Taken {
 }
 
 /// Blinky after stage 3, as 29.5.5 and G.0c give it.
+#[allow(clippy::too_many_lines)] // one field after another
 pub fn blinky() -> RtInput {
     let mut tick = ctx("rt.tick", ContextKind::Tick, Some(1), Some("tim6"));
     tick.releases = vec![Release {
@@ -723,6 +724,7 @@ pub fn blinky() -> RtInput {
         pwm: Vec::new(),
         adc: Vec::new(),
         count: Vec::new(),
+        usart: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -1368,6 +1370,145 @@ fn an_encoder_count_sets_the_reload_and_starts_before_its_pins_change_function()
     let pins: Vec<usize> = (0..s.len()).filter(|&i| s[i].0 == 0x4800_0418).collect();
     assert_eq!(pins.len(), 2, "one write per pin: {s:?}");
     assert!(reload < start && start < pins[0], "{s:?}");
+}
+
+// ---- serial port takes (19.1) ----
+
+const USART1: u64 = 0x4001_3800;
+
+/// Blinky with one serial port on usart1 (`.8e2`, divisor 1700) and the sequence it calls.
+fn usart_build(parity: quartzite_front::UartParity, data_bits: u8, stop_bits: u8) -> RtOut {
+    use Access::Rw;
+    let mut f = g474();
+    f.p("usart1", "USART_V2", USART1, |_| {});
+    f.reg(
+        "USART_V2",
+        "CR1",
+        0x00,
+        &[
+            ("UE", 0, 1, Rw),
+            ("RE", 2, 1, Rw),
+            ("TE", 3, 1, Rw),
+            ("PS", 9, 1, Rw),
+            ("PCE", 10, 1, Rw),
+            ("M0", 12, 1, Rw),
+            ("M1", 28, 1, Rw),
+        ],
+    );
+    f.reg("USART_V2", "CR2", 0x04, &[("STOP", 12, 2, Rw)]);
+    f.whole("USART_V2", "BRR", 0x0C, Rw);
+    f.seq(
+        "USART_V2",
+        "start_uart",
+        &["u", "brr", "m1", "m0", "pce", "ps", "stop"],
+        vec![
+            w(0, "BRR", None, par(1)),
+            w(0, "CR2", Some("STOP"), par(6)),
+            w(0, "CR1", Some("M1"), par(2)),
+            w(0, "CR1", Some("M0"), par(3)),
+            w(0, "CR1", Some("PCE"), par(4)),
+            w(0, "CR1", Some("PS"), par(5)),
+            w(0, "CR1", Some("TE"), yes()),
+            w(0, "CR1", Some("RE"), yes()),
+            w(0, "CR1", Some("UE"), yes()),
+        ],
+    );
+    f.p("gpioa", "GPIO_V2", 0x4800_0000, |_| {});
+    f.seq(
+        "GPIO_V2",
+        "mode_af",
+        &["p", "bit", "af"],
+        vec![w(0, "BSRR", None, par(2))],
+    );
+    let mut input = blinky();
+    let pin = |bit| PwmPin {
+        net: sym("n"),
+        port: sym("gpioa"),
+        bit,
+        af: 7,
+    };
+    input.usart = vec![UsartIn {
+        peripheral: sym("usart1"),
+        brr: 1700,
+        data_bits,
+        parity,
+        stop_bits,
+        pins: vec![pin(2), pin(3)],
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+/// The stores startup makes, in order, to the registers of usart1.
+fn usart_stores(out: &RtOut) -> Vec<(u64, u64)> {
+    let units = build_units(out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    stores(&t)
+}
+
+#[test]
+fn a_serial_port_sets_its_divisor_and_frame_then_enables_before_its_pins_change_function() {
+    use quartzite_front::UartParity::Even;
+    let s = usart_stores(&usart_build(Even, 8, 2));
+    let brr = s
+        .iter()
+        .position(|x| *x == (USART1 + 0x0C, 1700))
+        .expect("brr");
+    let cr1 = |s: &[(u64, u64)]| -> Vec<u64> {
+        s.iter().filter(|x| x.0 == USART1).map(|x| x.1).collect()
+    };
+    let last = (0..s.len())
+        .rfind(|&i| s[i].0 == USART1)
+        .expect("cr1 is written");
+    // Each read-modify-write reads all ones, so a store shows the one field it wrote going low.
+    // 8 data bits and a parity bit are a 9-bit word: M1 low (0xefffffff), M0 stays high, PCE high,
+    // PS low (0xfffffdff); TE, RE, UE then only set bits that are already high.
+    assert_eq!(
+        cr1(&s),
+        [
+            0xefff_ffff,
+            0xffff_ffff,
+            0xffff_ffff,
+            0xffff_fdff,
+            0xffff_ffff,
+            0xffff_ffff,
+            0xffff_ffff
+        ]
+    );
+    let stop = s
+        .iter()
+        .position(|x| *x == (USART1 + 0x04, 0xffff_efff))
+        .expect("two stop bits");
+    let pins: Vec<usize> = (0..s.len()).filter(|&i| s[i] == (0x4800_0018, 7)).collect();
+    assert_eq!(pins.len(), 2, "one write per pin: {s:x?}");
+    assert!(brr < last && stop < last && last < pins[0], "{s:x?}");
+}
+
+#[test]
+fn a_seven_bit_word_is_m1_and_an_odd_parity_frame_sets_ps() {
+    use quartzite_front::UartParity::{None as No, Odd};
+    let cr1 = |s: Vec<(u64, u64)>| -> Vec<u64> {
+        s.iter().filter(|x| x.0 == USART1).map(|x| x.1).collect()
+    };
+    // 7 data bits and an odd parity bit are an 8-bit word: neither M bit; PCE and PS high.
+    let odd = cr1(usart_stores(&usart_build(Odd, 7, 1)));
+    assert_eq!(odd[..2], [0xefff_ffff, 0xffff_efff]);
+    assert!(odd[2..].iter().all(|v| *v == 0xffff_ffff), "{odd:x?}");
+    // 7 data bits without parity are a 7-bit word: M1 high, M0 low, PCE and PS low.
+    let none = cr1(usart_stores(&usart_build(No, 7, 1)));
+    assert_eq!(
+        none[..4],
+        [0xffff_ffff, 0xffff_efff, 0xffff_fbff, 0xffff_fdff]
+    );
 }
 
 // ---- converter takes (5.1a rule 8) ----

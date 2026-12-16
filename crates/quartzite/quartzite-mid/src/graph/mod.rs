@@ -275,6 +275,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(crate::pwm::commit_report(items))
         .chain(crate::adc::report(items, facts))
         .chain(crate::count::report(items))
+        .chain(crate::usart::report(items))
         .chain(identity_report(items, facts))
         .chain(
             // 16.2: no body form reads the cause, so the runtime latches nothing for it.
@@ -958,6 +959,10 @@ fn ledger(
             // A counted timer holds the ports of its two input pins.
             LetValue::Count(c) => std::iter::once(&c.timer)
                 .chain(c.pins.iter().map(|p| &p.port))
+                .collect(),
+            // A serial port holds its peripheral and the ports of its pins.
+            LetValue::Usart(u) => std::iter::once(&u.peripheral)
+                .chain([&u.tx, &u.rx].into_iter().flatten().map(|p| &p.port))
                 .collect(),
             LetValue::PwmChannel(c) => std::iter::once(&c.out)
                 .chain(&c.out_n)

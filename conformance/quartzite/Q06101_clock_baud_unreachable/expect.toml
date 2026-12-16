@@ -2,9 +2,11 @@
 schema = 1
 code = "Q06101"
 slug = "clock_baud_unreachable"
-status = "stub"
 emitter = "quartzite"
 stage = 0
-tier = "v0"
-section = "12.x, 16"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:1:39"
+message_contains = ["unreachable", "10625000", "limit 2%"]
+witness = {}
+[accept]
+allow = []

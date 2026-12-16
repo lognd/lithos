@@ -2,9 +2,11 @@
 schema = 1
 code = "Q07206"
 slug = "decision_uart_frame_missing"
-status = "stub"
 emitter = "quartzite"
 stage = 0
-tier = "v0"
-section = "19.1"
-message_contains = []
+[[refuse]]
+at = "src/main.qz:1:15"
+message_contains = ["usart1", "frame"]
+witness = {}
+[accept]
+allow = []

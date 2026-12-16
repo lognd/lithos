@@ -215,6 +215,24 @@ pub struct CountIn {
     pub pins: Vec<PwmPin>,
 }
 
+/// A serial port take: the init the port needs and the pins of its lines (quartzite 19.1). No
+/// queue, interrupt or transfer is lowered (R2a; the transmit path is R4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UsartIn {
+    /// The USART instance.
+    pub peripheral: Symbol,
+    /// The baud rate register value.
+    pub brr: u32,
+    /// Data bits of the frame, parity not counted.
+    pub data_bits: u8,
+    /// The parity of the frame.
+    pub parity: quartzite_front::UartParity,
+    /// Stop bits, 1 or 2.
+    pub stop_bits: u8,
+    /// The pins of `tx:` and `rx:`, those the take names.
+    pub pins: Vec<PwmPin>,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -310,6 +328,8 @@ pub struct RtInput {
     pub adc: Vec<AdcIn>,
     /// The encoder counts, in source order.
     pub count: Vec<CountIn>,
+    /// The serial port takes, in source order.
+    pub usart: Vec<UsartIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

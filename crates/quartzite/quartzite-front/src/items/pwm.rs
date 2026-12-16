@@ -195,7 +195,7 @@ fn interval(rd: &mut Rd<'_>, v: &Val, kind: Kind) -> R<(Exact, Exact)> {
 }
 
 /// The largest integer in `0..=max` not above `x` (0 for a negative `x`).
-fn floor(x: &Exact, max: i64) -> i64 {
+pub(super) fn floor(x: &Exact, max: i64) -> i64 {
     let (mut lo, mut hi) = (0, max);
     while lo < hi {
         let mid = lo + (hi - lo + 1) / 2;

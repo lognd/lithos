@@ -764,6 +764,44 @@ pub enum LetValue {
     Sense(SenseTake),
     /// `board.<timer>.count(per_rev: n)`, an encoder count (quartzite 12.1).
     Count(CountTake),
+    /// `board.<usart>.take(..)`, a serial port take (quartzite 19.1; init only, R2a).
+    Usart(UsartTake),
+}
+
+/// The parity of a UART frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UartParity {
+    /// `n`: no parity bit.
+    None,
+    /// `e`: even parity.
+    Even,
+    /// `o`: odd parity.
+    Odd,
+}
+
+/// A solved serial port take: the registers an init writes (quartzite 19.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UsartTake {
+    /// The USART instance.
+    pub peripheral: Symbol,
+    /// `baud:`, as asked.
+    pub baud: u32,
+    /// The baud the divisor gives, rounded down to a whole bit per second.
+    pub actual_baud: u32,
+    /// The baud rate register value, the kernel clock over the baud (16x oversampling).
+    pub brr: u32,
+    /// Data bits of the frame, parity not counted: 7, 8 or 9.
+    pub data_bits: u8,
+    /// The parity of the frame.
+    pub parity: UartParity,
+    /// Stop bits of the frame: 1 or 2.
+    pub stop_bits: u8,
+    /// `tx_queue:`, the transmit queue length the spec names; the take allocates none (R4).
+    pub tx_queue: u32,
+    /// The pin of `tx:`.
+    pub tx: Option<PwmPin>,
+    /// The pin of `rx:`.
+    pub rx: Option<PwmPin>,
 }
 
 /// A solved encoder count: the timer, the reload and the two input pins.

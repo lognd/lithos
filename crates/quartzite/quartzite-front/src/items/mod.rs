@@ -56,6 +56,7 @@ mod runtime;
 mod sense;
 mod task;
 mod tree;
+mod usart;
 
 use regolith_diag::{Code, Diagnostic, Symbol};
 use regolith_num::Exact;
@@ -1040,8 +1041,7 @@ fn read_plant(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<()> {
 }
 
 /// What a `let` of this toolchain binds, for a message.
-const LET: &str =
-    "`board.reset_cause`, a PWM take, a converter take, a channel read or an encoder count";
+const LET: &str = "`board.reset_cause`, a PWM take, a converter take, a channel read, an encoder count or a serial port take";
 
 /// `let <name> = board.reset_cause;` or a PWM take (quartzite 5.1a).
 fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[String]) -> R<Let> {
@@ -1075,6 +1075,13 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
         });
     }
     if let Some(value) = count::read(rd, &v, lets)? {
+        return Ok(Let {
+            name,
+            value,
+            span: rd.span(span),
+        });
+    }
+    if let Some(value) = usart::read(rd, &v, lets)? {
         return Ok(Let {
             name,
             value,

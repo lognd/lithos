@@ -18,6 +18,7 @@ pub mod rt;
 mod sensors;
 mod shared;
 mod types;
+mod usart;
 
 pub use graph::{Graph, context_graph};
 pub use lower::{lower, lower_all};

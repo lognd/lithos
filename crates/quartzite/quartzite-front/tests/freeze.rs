@@ -317,3 +317,25 @@ fn the_test_name_check_signatures_are_the_frozen_ones() {
     let _: fn(&Board) -> Vec<Symbol> = Board::names;
     assert!(std::any::type_name_of_val(&check_test_names).ends_with("check_test_names"));
 }
+
+#[test]
+fn the_serial_port_takes_are_the_frozen_ones() {
+    use quartzite_front::{LetValue, UartParity, UsartTake};
+    // IC-QZ bump ~WFBPH7Q (additive): `LetValue::Usart` and its types, a serial port take (19.1).
+    let _: fn(UsartTake) -> LetValue = LetValue::Usart;
+    let _ = [UartParity::None, UartParity::Even, UartParity::Odd];
+    let _ = |u: UsartTake| {
+        let UsartTake {
+            peripheral: _,
+            baud: _,
+            actual_baud: _,
+            brr: _,
+            data_bits: _,
+            parity: _,
+            stop_bits: _,
+            tx_queue: _,
+            tx: _,
+            rx: _,
+        } = u;
+    };
+}

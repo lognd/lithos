@@ -622,3 +622,41 @@ fn an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release() {
     assert!(out.status.success(), "{all}");
     clean(&ws);
 }
+
+/// The serial take cases (quartzite 19.1, ticket ~WFBPH7Q). The part facet of the ESC workspace
+/// gets the serial fixtures laid over it: `usart1` with its gate and kernel clock, the `usart1`
+/// alternate functions of `pa9` and `pa10`, and the `uart` clock of the solved run state. The
+/// chip rows are not verified against a datasheet.
+const SERIAL_CASES: [&str; 3] = [
+    "quartzite/Q06101_clock_baud_unreachable",
+    "quartzite/Q07206_decision_uart_frame_missing",
+    "quartzite/Q07211_decision_tx_queue_missing",
+];
+
+#[test]
+fn the_serial_take_cases_refuse_and_accept() {
+    let ws = workspace("serial_cases");
+    let serial = repo_root().join("conformance/quartzite/_fixtures/serial");
+    for f in ["usart_v2.qzp", "rcc_g4.qzp"] {
+        std::fs::copy(serial.join(f), ws.join("pkgs/lib.st").join(f)).expect("the fixture");
+    }
+    let facet = ws.join(PART_FACET);
+    let text = read(&facet)
+        .replace(
+            "pa9: { port: gpioa, bit: 9, af: { tim1.ch2: 6 } }",
+            "pa9: { port: gpioa, bit: 9, af: { tim1.ch2: 6, usart1.tx: 7 } }",
+        )
+        .replace(
+            "pa10: { port: gpioa, bit: 10, af: { tim1.ch3: 6 } }",
+            "pa10: { port: gpioa, bit: 10, af: { tim1.ch3: 6, usart1.rx: 7 } }",
+        )
+        .replace("timer: 170MHz,", "timer: 170MHz, uart: 170MHz,")
+        .replace(
+            "peripheral usart1: USART_V2 @ 0x4001_3800 { }",
+            "peripheral usart1: USART_V2 @ 0x4001_3800 { gate: rcc.APB2ENR.USART1EN; kernel: uart; }",
+        );
+    std::fs::write(facet, text).expect("write");
+    let failures = run_cases(&ws, &SERIAL_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}

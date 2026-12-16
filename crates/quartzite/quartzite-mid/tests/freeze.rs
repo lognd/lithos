@@ -93,3 +93,19 @@ fn the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5() {
         ]
     );
 }
+
+#[test]
+fn the_serial_port_startup_input_is_the_frozen_one() {
+    // IC-QZ bump ~WFBPH7Q (additive): `RtInput.usart`, one `UsartIn` per serial port take (19.1).
+    let _ = |u: quartzite_mid::rt::UsartIn| {
+        let quartzite_mid::rt::UsartIn {
+            peripheral: _,
+            brr: _,
+            data_bits: _,
+            parity: _,
+            stop_bits: _,
+            pins: _,
+        } = u;
+    };
+    let _ = |i: quartzite_mid::rt::RtInput| i.usart;
+}

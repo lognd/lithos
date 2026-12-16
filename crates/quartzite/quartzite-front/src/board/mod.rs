@@ -47,6 +47,8 @@ pub struct Board {
     sysclk: Vec<Exact>,
     /// The MCU pins on nets of the board that are bound to a timer channel.
     timer_pins: Vec<TimerPin>,
+    /// The MCU pin each net is wired to, as `(net, pin)`, whatever the net's function.
+    mcu_pins: Vec<(Symbol, Symbol)>,
     /// Every net of the carry.
     nets: Vec<Symbol>,
     /// Every `port` and every rail of the carry: the other names a test `drive`s or reads.
@@ -322,6 +324,23 @@ fn timer_pin(net: &str, n: &Value, mcu: &str, facts: &FactDb) -> Option<TimerPin
     })
 }
 
+/// The MCU pin a net is wired to: the `pin` of its member that names the MCU.
+fn mcu_pin(net: &str, n: &Value, mcu: &str) -> Option<(Symbol, Symbol)> {
+    let Some(Value::List(members)) = n.as_map()?.get("members") else {
+        return None;
+    };
+    let prefix = format!("{mcu}.");
+    members.iter().find_map(|m| {
+        let pin = m
+            .as_map()?
+            .get("pin")?
+            .as_leaf()?
+            .text()
+            .strip_prefix(&prefix)?;
+        Some((Symbol::new(net), Symbol::new(pin)))
+    })
+}
+
 /// A net name or a list of net names.
 fn names(v: &Value) -> Vec<Symbol> {
     match v {
@@ -529,10 +548,12 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
     }
     let (mut pins, mut unbuilt, mut refused) = (Vec::new(), Vec::new(), Vec::new());
     let (mut timer_pins, mut all_nets) = (Vec::new(), Vec::new());
+    let mut mcu_pins = Vec::new();
     if let Some(nets) = v.get("nets") {
         for (net, n) in map(nets, "nets")? {
             all_nets.push(Symbol::new(net.as_str()));
             timer_pins.extend(timer_pin(net, n, mcu, facts));
+            mcu_pins.extend(mcu_pin(net, n, mcu));
             match bind_net(net, n, mcu, subject, facts) {
                 Ok(p) => pins.extend(p),
                 // A net the program does not name adds nothing to the image; naming it is
@@ -591,6 +612,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         identity: identity_src,
         sysclk,
         timer_pins,
+        mcu_pins,
         nets: all_nets,
         other_names,
         roles,
@@ -683,6 +705,11 @@ impl Board {
             [one] => Ok(Some(one.clone())),
             _ => Err(unsupported("a board with two or more run core clocks")),
         }
+    }
+
+    /// The MCU pin a net is wired to, whatever the net's function.
+    pub(crate) fn mcu_pin(&self, net: &Symbol) -> Option<&Symbol> {
+        self.mcu_pins.iter().find(|(n, _)| n == net).map(|(_, p)| p)
     }
 
     /// The timer pins of the MCU.

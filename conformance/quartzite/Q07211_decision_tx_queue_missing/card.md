@@ -3,4 +3,31 @@ Status: current
 
 Rule: USART take without tx_queue: (quartzite 19.1). Layer: quartzite stage 0 (fact DB).
 
-Stub (`status = "stub"` in expect.toml): needs a USART, which the esc_a fixture board (cuprite 7.19 excerpt) does not have; the CARDS.md board variants (esc_a, esc_f, chiller_a, esc_a with tim2) add none (D3). Spec problems: [DEFECTS_gap1.md](../DEFECTS_gap1.md).
+Refusing source (`refuse/src/main.qz`):
+```quartzite
+let console = board.usart1.take(baud: 115_200, frame: .8n1, tx: board.pa9, rx: board.pa10);
+```
+The take names no `tx_queue:`. Expected: `Q07211 decision_tx_queue_missing` at `src/main.qz:1:15`.
+
+Fix (`accept/`): write `tx_queue: 64`.
+
+The board is the `esc_a` fixture of the Q43015 case, with the serial fixtures of
+`conformance/quartzite/_fixtures/serial/` laid over its part facet (a `usart1` row with its gate and kernel
+clock, the alternate functions of `pa9` and `pa10`): the netlist carries no USART net, so the pins are named as
+MCU pins. Those chip rows are not verified against a datasheet. The run is `qz/tests/pwm_cases.rs`
+(`the_serial_take_cases_refuse_and_accept`).
+
+Test:
+```toml
+schema = 1
+code = "Q07211"
+slug = "decision_tx_queue_missing"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:15"
+message_contains = ["usart1", "tx_queue"]
+witness = {}
+[accept]
+allow = []
+```

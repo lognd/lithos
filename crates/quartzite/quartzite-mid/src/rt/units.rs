@@ -457,7 +457,7 @@ impl Gen<'_> {
         // frame stays inside the reach of one `sub sp` (508 bytes).
         // The converter takes follow them: a converter armed for a timer event waits for it.
         let mut s4 = Vec::new();
-        if !i.pwm.is_empty() || !i.adc.is_empty() || !i.count.is_empty() {
+        if !i.pwm.is_empty() || !i.adc.is_empty() || !i.count.is_empty() || !i.usart.is_empty() {
             s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
             s4.extend(self.take_phases()?);
         }
@@ -545,6 +545,35 @@ impl Gen<'_> {
         Ok(ops)
     }
 
+    /// A serial port: the frame, the divisor and the enables with the port off, then each pin to
+    /// its alternate function, so no line moves before the port drives it.
+    fn usart_start(&self, t: &super::UsartIn) -> Result<Vec<Mmio>, MidFailure> {
+        use quartzite_front::UartParity;
+        // The word the port counts holds the parity bit: 7 bits are M1, 8 none, 9 are M0.
+        let word = t.data_bits + u8::from(t.parity != UartParity::None);
+        let (m1, m0) = match word {
+            7 => (1, 0),
+            8 => (0, 0),
+            9 => (0, 1),
+            w => return Err(unsupported(format!("a serial word of {w} bits"))),
+        };
+        let args = [
+            Arg::Periph(t.peripheral.clone()),
+            Arg::Int(u64::from(t.brr)),
+            Arg::Int(m1),
+            Arg::Int(m0),
+            Arg::Int(u64::from(t.parity != UartParity::None)),
+            Arg::Int(u64::from(t.parity == UartParity::Odd)),
+            // STOP: 00 one stop bit, 10 two.
+            Arg::Int(if t.stop_bits == 2 { 2 } else { 0 }),
+        ];
+        let mut ops = self.seq("start_uart", &args)?;
+        for p in &t.pins {
+            ops.extend(self.pin_af(p)?);
+        }
+        Ok(ops)
+    }
+
     /// `mode_af` of a pin: the low or high alternate function register by its bit.
     fn pin_af(&self, p: &quartzite_front::PwmPin) -> Result<Vec<Mmio>, MidFailure> {
         let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
@@ -573,6 +602,12 @@ impl Gen<'_> {
             out.push((
                 Symbol::new(format!("rt.boot.s4.count{n}")),
                 self.count_start(t)?,
+            ));
+        }
+        for (n, t) in self.input.usart.iter().enumerate() {
+            out.push((
+                Symbol::new(format!("rt.boot.s4.usart{n}")),
+                self.usart_start(t)?,
             ));
         }
         for (n, t) in self.input.adc.iter().enumerate() {
