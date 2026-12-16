@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["examples/quad_fc passes cup check in a temp copy (exit 0 stated honestly)", "qz check and qz build outputs recorded in README, with every unsupported feature listed as not checked or not lowered", "README states only what was run; chip data labelled not verified against the datasheet text"]
+moved = []
+at = "2026-12-16T17:40:40Z"
+actor = "logandapp"
+rev = 1

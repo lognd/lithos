@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:examples/quad_fc/**"]
+at = "2026-12-16T17:40:40Z"
+actor = "logandapp"
+rev = 1
