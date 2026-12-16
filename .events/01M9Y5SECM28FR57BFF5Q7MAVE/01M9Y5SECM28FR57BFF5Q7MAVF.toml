@@ -1,0 +1,11 @@
+kind = "create"
+title = "F1: PidState layout for a task aggregate"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "docs/spec/**", "changelog.d/**", "examples/bldc_esc/**", "conformance/quartzite/**"]
+acceptance = ["a PidState aggregate of a task gets a zero bss object per state", "an aggregate type with no layout is refused by name"]
+at = "2026-12-16T00:59:41Z"
+actor = "logandapp"
+rev = 1
