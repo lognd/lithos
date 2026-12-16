@@ -7,12 +7,12 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T00:22:55Z"
-updated = "2026-12-16T00:23:08Z"
+updated = "2026-12-16T00:49:09Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "A .kicad_pcb reader at the three covered file versions yields footprints with reference, path uuid, lithos.path, attributes, pads and nets"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "C53603 base case refuses a pad net swap naming the net and both pad sets and accepts the matching layout"
