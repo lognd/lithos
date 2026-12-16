@@ -1,0 +1,10 @@
+kind = "create"
+title = "galena: five stub cases, convert the feasible"
+type = "task"
+category = "todo"
+priority = "medium"
+labels = ["creates:docs/spec/**", "creates:crates/lithos/lithos-conformance/tests/corpus.rs", "creates:changelog.d/**"]
+scope = ["conformance/galena/**", "docs/spec/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/**"]
+at = "2026-12-16T00:41:19Z"
+actor = "logandapp"
+rev = 1
