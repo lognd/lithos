@@ -8,10 +8,12 @@ mod axis;
 mod bus;
 mod case_space;
 mod chain;
+mod conduct;
 mod generic;
 mod layout;
 mod netlist;
 mod one_shot;
+mod one_shot_solve;
 mod transfer;
 
 pub use layout::{Component, Layout, NetPads};

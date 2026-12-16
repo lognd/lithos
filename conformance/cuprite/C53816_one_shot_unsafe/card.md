@@ -1,4 +1,8 @@
-C53816 one_shot_unsafe
-one-shot `<inst>`: `<what>` (`single_point`: driver `<pin>` can close both `fire` and `arm`
+# case: conformance/cuprite/C53816_one_shot_unsafe/
+Status: current
 
-Status: current. Stub: code registered by ticket ~PK3D574 (r3 wave C registry merge, decision N14-C139); the full case is corpus work.
+Rule: CU-B7 (7.3, decision N14-C139): Two elements: nothing closes both `fire` and `arm`; the nets that close them trace (7.3 Conduction paths, rule 1) to different driver pins.
+
+Refused, `C53816 one_shot_unsafe`: a single driver pin, `d_fire.o`, on the gate net of both `q_fire` and `q_arm` (src/board.cup)
+
+Fix: two drivers, one per gate net (src/board.cup)

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53816_one_shot_unsafe__under_fire/
+schema = 1
+code = "C53816"
+slug = "one_shot_unsafe"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:18:3"
+message_contains = ["pyro_a", "under_fire", "i_all_fire"]
+witness = { inst = "pyro_a", what = "under_fire" }
+[accept]
+allow = []

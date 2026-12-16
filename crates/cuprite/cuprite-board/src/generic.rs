@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use cuprite_front::{Facet, Failure, GenericField, Part, Pos};
+use cuprite_front::{Facet, Failure, GenericField, Part, PinAttr, Pos};
 use regolith_carry::Value;
 use regolith_num::Exact;
 use regolith_units::UnitTable;
@@ -120,6 +120,19 @@ pub(crate) fn generic(part: &Part) -> Result<Resolved, Failure> {
         class: class.clone(),
         pins: pins.iter().map(|p| (*p).to_owned()).collect(),
         // The class ships `states: { pos: [open, closed], set_by: .user }` (cuprite 7.3).
+        // The fixture output drives push-pull and rests low (cuprite 7.3, `firmware_absent`).
+        pin_attrs: if class == "gpio_out" {
+            BTreeMap::from([(
+                "o".to_owned(),
+                PinAttr {
+                    kind: "signal".to_owned(),
+                    drive: "push_pull".to_owned(),
+                    reset: "low".to_owned(),
+                },
+            )])
+        } else {
+            BTreeMap::new()
+        },
         states: if class == "switch" {
             BTreeMap::from([(
                 "pos".to_owned(),
