@@ -83,6 +83,7 @@ pub(super) fn read_task(
         });
     }
     let mut cx = body::Cx::new(&params);
+    let touched = rd.shared_touches.len();
     let mut user = false;
     let mut body = Vec::new();
     let mut entries = block.entries().peekable();
@@ -107,6 +108,9 @@ pub(super) fn read_task(
         Ok(b) => body = b,
         Err(Stop::User) => user = true,
         Err(d) => return Err(d),
+    }
+    for t in rd.shared_touches.iter_mut().skip(touched) {
+        t.1 = name.to_owned();
     }
     if user {
         return Err(Stop::User);
@@ -531,6 +535,32 @@ pub(super) fn resolve_run(
         event,
         span: rd.span(r.span),
     })
+}
+
+/// The run line of a task whose body touched a `shared` parameter outside `lock` names the object:
+/// each `Q34101` of that task gets a note with the object the argument binds (21.1, N14-L467).
+pub(super) fn name_touched_objects(rd: &mut Rd<'_>, r: &RawRun) {
+    let touches: Vec<(usize, u32)> = rd
+        .shared_touches
+        .iter()
+        .filter(|t| t.1 == r.task.as_str())
+        .map(|t| (t.0, t.2))
+        .collect();
+    for (at, p) in touches {
+        let arg = usize::try_from(p).ok().and_then(|p| r.args.get(p));
+        let Some((RunArg::Handle(h), _)) = arg else {
+            continue;
+        };
+        if at >= rd.diags.len() || rd.diags[at].code().to_string() != "Q34101" {
+            continue;
+        }
+        let d = rd.diags.remove(at);
+        let note = format!(
+            "the parameter is bound to the `shared` object `{h}` by `run {}`",
+            r.task
+        );
+        rd.diags.insert(at, d.note(note));
+    }
 }
 
 /// The `Latest` and `shared` parameters of `t` bind objects of their type (12.5, 21.1): each

@@ -553,7 +553,11 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         let counts = count_binds(&c.items, task, run, facts)?;
         let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
             .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
-        let latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
+        let mut latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
+        for l in &mut latest_binds {
+            l.preempted =
+                crate::graph::more_urgent_namer(&c.items, g.contexts(), &l.object, &ctx.name);
+        }
         let causes = cause_binds(&c.items, task, run)?;
         let bound = |i: usize| {
             causes.contains(&i)

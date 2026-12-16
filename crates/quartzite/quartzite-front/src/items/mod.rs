@@ -173,6 +173,9 @@ pub(crate) struct Rd<'a> {
     pub(super) pending: Vec<rich::Pending>,
     /// The typed `const` items of the numeric subset, which a `fn` body names.
     pub(crate) bconsts: fnbody::Ctx,
+    /// The `Q34101` findings of the touches of a `shared` parameter: the finding, the task (filled by
+    /// the task reader) and the parameter. The object is named by the run line, read later.
+    pub(super) shared_touches: Vec<(usize, String, u32)>,
 }
 
 impl<'a> Rd<'a> {
@@ -189,6 +192,7 @@ impl<'a> Rd<'a> {
             ceilings: None,
             pending: Vec::new(),
             bconsts: fnbody::Ctx::default(),
+            shared_touches: Vec::new(),
         }
     }
 
@@ -906,6 +910,7 @@ impl<'a> Reading<'a> {
         for ((path, src), r) in self.runs {
             rd.enter(path, src);
             if failed(r.task()) || self.policy_failed {
+                task::name_touched_objects(rd, &r);
                 continue; // its task's finding is the one reported
             }
             match task::resolve_run(rd, r, &self.tasks, &self.lets, &self.shared, &policy) {

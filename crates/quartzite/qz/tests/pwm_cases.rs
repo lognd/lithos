@@ -150,7 +150,9 @@ fn the_fn_body_cases_refuse_and_accept() {
 
 /// The shared-object write cases (quartzite 21.1, N14-L466): a `shared T` parameter is touched only
 /// by `write`, and it binds an object declared `T`.
-const SHARED_CASES: [&str; 4] = [
+const SHARED_CASES: [&str; 6] = [
+    "quartzite/Q34101_shared_access_outside_lock",
+    "quartzite/Q34101_shared_access_outside_lock__lock_closed",
     "quartzite/Q34101_shared_access_outside_lock__bare_assign",
     "quartzite/Q34101_shared_access_outside_lock__bare_value",
     "lithos/R25301_kind_mismatch__shared_param_other_type",
@@ -166,13 +168,22 @@ fn the_shared_write_cases_refuse_and_accept() {
 }
 
 /// An accepted shared write builds: the report names the writer and the ceiling, which is the level
-/// of the dispatch context that runs the task (21.1).
+/// of the dispatch context that runs the task (21.1). The `lock` form (N14-L467) reports the same.
 #[test]
 fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
-    let ws = workspace("shared_build");
+    for (ws, case) in [
+        ("shared_build", "Q34101_shared_access_outside_lock__bare_assign"),
+        ("shared_lock_build", "Q34101_shared_access_outside_lock"),
+    ] {
+        build_shared_case(ws, case);
+    }
+}
+
+fn build_shared_case(name: &str, case: &str) {
+    let ws = workspace(name);
     let shipped = read(&ws.join("firmware/esc.qz"));
     let case = repo_root()
-        .join("conformance/quartzite/Q34101_shared_access_outside_lock__bare_assign/accept");
+        .join(format!("conformance/quartzite/{case}/accept"));
     std::fs::write(
         ws.join("firmware/esc.qz"),
         format!(

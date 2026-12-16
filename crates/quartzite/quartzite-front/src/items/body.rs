@@ -96,6 +96,8 @@ pub(super) struct Cx<'a> {
     pub(super) sets: Vec<crate::types::UnmodelledSet>,
     /// How many blocks deep the reader is; a set belongs to the body, not to an `if` arm.
     depth: u32,
+    /// The `shared` parameters whose `lock` body is being read (21.1, N14-L467).
+    locked: Vec<u32>,
 }
 
 impl<'a> Cx<'a> {
@@ -110,6 +112,7 @@ impl<'a> Cx<'a> {
             readings: Vec::new(),
             sets: Vec::new(),
             depth: 0,
+            locked: Vec::new(),
         }
     }
 
@@ -137,17 +140,21 @@ impl<'a> Cx<'a> {
         }
     }
 
-    /// `Q34101 shared_access_outside_lock` at `at`: the `shared` parameter `name` is touched
-    /// other than by `.write(..)` (21.1; N14-L466). The object is named by the `run` line.
-    fn outside_lock(rd: &mut Rd<'_>, name: &str, at: Span) -> Stop {
-        rd.user_note(
+    /// `Q34101 shared_access_outside_lock` at `at`: the `shared` parameter `name` (number `param`)
+    /// is touched other than by `.write(..)` or inside its `lock` (21.1; N14-L466, N14-L467). The
+    /// object is named by the `run` line, so the run line adds its name to the finding later.
+    fn outside_lock(rd: &mut Rd<'_>, (name, param): (&str, u32), at: Span) -> Stop {
+        let stop = rd.user_note(
             "Q34101",
             at,
             format!(
                 "the `shared` parameter `{name}` is touched outside `lock`; write \
-                 `{name}.write(<value>)`, the one access this toolchain lowers"
+                 `lock {name} {{ .. }}` or `{name}.write(<value>)`"
             ),
-        )
+        );
+        let found = rd.diags.len().saturating_sub(1);
+        rd.shared_touches.push((found, String::new(), param));
+        stop
     }
 
     /// Whether `name` is a `state` or a `let` number.
@@ -391,6 +398,7 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
         return shared_stmt(cx, rd, ets, (param, ty), span);
     }
     match ets {
+        [k, rest @ ..] if word(k, rd.src) == Some("lock") => lock_stmt(cx, rd, rest, span),
         [k, rest @ ..] if word(k, rd.src) == Some("let") => let_stmt(cx, rd, rest, span),
         [k, ..] if word(k, rd.src) == Some("if") => if_stmt(cx, rd, ets, span),
         [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
@@ -439,8 +447,9 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
     }
 }
 
-/// A statement that begins with a `shared T` parameter: `<p>.write(<expr>);` is the one form
-/// lowered (21.1, N14-L466); `.read()` is not lowered (it needs a `shared` value in an
+/// A statement that begins with a `shared T` parameter: `<p>.write(<expr>);` is lowered anywhere
+/// (21.1, N14-L466); inside `lock <p> { .. }` also `<p> = <expr>;`, `<p> +|= <expr>;` and
+/// `<p> -|= <expr>;` (N14-L467). `.read()` is not lowered (it needs a `shared` value in an
 /// expression), and any other touch is `Q34101 shared_access_outside_lock` at the name.
 fn shared_stmt(
     cx: &Cx<'_>,
@@ -450,11 +459,17 @@ fn shared_stmt(
     span: Span,
 ) -> R<Stmt> {
     let name = word(&ets[0], rd.src).unwrap_or_default();
+    let outside = |rd: &mut Rd<'_>| Cx::outside_lock(rd, (name, param), ets[0].span());
+    if cx.locked.contains(&param)
+        && let Some(op) = ets.get(1).and_then(|t| compound_op(t, rd.src))
+    {
+        return locked_store(cx, rd, (param, ty), (&ets[1..], op), (name, span));
+    }
     let [_, dot, m, Tt::Group(Delim::Paren, args, _)] = ets else {
-        return Err(Cx::outside_lock(rd, name, ets[0].span()));
+        return Err(outside(rd));
     };
     if !is_punct(dot, rd.src, ".") {
-        return Err(Cx::outside_lock(rd, name, ets[0].span()));
+        return Err(outside(rd));
     }
     match word(m, rd.src) {
         Some("write") => {
@@ -469,11 +484,120 @@ fn shared_stmt(
         Some("read") => Err(Unsup::new(
             "read",
             m.span(),
-            format!("`{name}.read()`; a `shared` value is not an expression of this toolchain, which reads `{name}.write(<expr>)`"),
+            format!(
+                "`{name}.read()`; a `shared` value is read as `{name}` inside `lock {name} {{ .. }}`"
+            ),
         )
         .into()),
-        _ => Err(Cx::outside_lock(rd, name, ets[0].span())),
+        _ => Err(outside(rd)),
     }
+}
+
+/// The assignment operator a tree is: `=`, `+|=` or `-|=` (a saturating sum or difference).
+fn compound_op(t: &Tt<'_>, src: &str) -> Option<&'static str> {
+    ["=", "+|=", "-|="]
+        .into_iter()
+        .find(|op| is_punct(t, src, op))
+}
+
+/// `<p> = <expr>;`, `<p> +|= <expr>;` and `<p> -|= <expr>;` inside `lock <p>`: one store of the
+/// whole object. The saturating forms store the sum or difference clamped to the type of the
+/// object; a plain `=` stores a value inside the type, as `.write` does (21.1, N14-L467).
+fn locked_store(
+    cx: &Cx<'_>,
+    rd: &mut Rd<'_>,
+    (param, ty): (u32, Ty),
+    (rest, op): (&[Tt<'_>], &str),
+    (name, span): (&str, Span),
+) -> R<Stmt> {
+    let rhs = value(&rest[1..], rd.src)?;
+    let (opd, at) = match (op, ty) {
+        ("=", _) => (cx.operand(rd, &rhs)?, rhs.span),
+        (_, Ty::Bool) => {
+            return Err(rd.user_note(
+                "R25301",
+                rest[0].span(),
+                format!("`{op}` on `{name}`, a `bool`, which has no sum"),
+            ));
+        }
+        (_, Ty::Num(to)) => {
+            let at = Span::new(span.start, rhs.span.end);
+            let name_end = span.start + u32::try_from(name.len()).unwrap_or(0);
+            let lhs = Val {
+                v: V::Word(name.to_owned()),
+                span: Span::new(span.start, name_end),
+            };
+            let sum = Val {
+                v: V::Binary(
+                    op[..1].to_owned(),
+                    rest[0].span(),
+                    Box::new(lhs),
+                    Box::new(rhs),
+                ),
+                span: at,
+            };
+            let Opd::Typed(e, Ty::Num(from)) = cx.operand(rd, &sum)? else {
+                return Err(unsupported_at(rest, rd.src, STMT).into());
+            };
+            let cv = Conv {
+                to,
+                round: None,
+                range: Some(RangeMode::Sat),
+            };
+            let text = at.text(rd.src).to_owned();
+            (conv_num(rd, e, from, at, &text, cv)?, at)
+        }
+    };
+    Ok(Stmt::SharedWrite {
+        param,
+        value: store(rd, opd, ty, at)?,
+        span: rd.span(span),
+    })
+}
+
+/// `lock <p> [budget <d>] { .. }` after the `lock`, with `<p>` a `shared T` parameter (21.1,
+/// N14-L467). The body is one scope in which `<p>` is readable and writable. The `budget` is the
+/// CPU bound of a masked region (21.3); a lock that is elided has no region, so it is not carried.
+fn lock_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Stmt> {
+    const FORM: &str = "`lock <shared parameter> [budget <duration>] { .. }`";
+    let (head, body) = match ts {
+        [h, Tt::Block(b)] => (h, b),
+        [h, k, d, Tt::Block(b)]
+            if word(k, rd.src) == Some("budget") && !matches!(d, Tt::Block(_) | Tt::Group(..)) =>
+        {
+            (h, b)
+        }
+        _ => return Err(unsupported_at(ts, rd.src, FORM).into()),
+    };
+    let Some(name) = word(head, rd.src) else {
+        return Err(unsupported_at(
+            ts,
+            rd.src,
+            "a `lock` of one `shared` parameter; `lock (a, b)` is one raise to two ceilings, which is not built",
+        )
+        .into());
+    };
+    let Some((param, _)) = cx.shared_param(name) else {
+        return Err(Unsup::new(
+            name,
+            head.span(),
+            format!("`lock {name}`; this toolchain locks a `shared T` task parameter ({FORM})"),
+        )
+        .into());
+    };
+    if cx.locked.contains(&param) {
+        return Err(
+            unsupported_at(ts, rd.src, "a `lock` inside the `lock` of the same object").into(),
+        );
+    }
+    cx.locked.push(param);
+    let body = block(cx, rd, body);
+    cx.locked.pop();
+    Ok(Stmt::Lock {
+        param,
+        body: body?,
+        span: rd.span(span),
+    })
 }
 
 /// The tree a refused statement is named by: its first tree, or for `<word> = ..` the first tree
@@ -753,7 +877,13 @@ impl Cx<'_> {
             V::Word(w) if w == "false" => Ok(Opd::Typed(Expr::Bool(false), Ty::Bool)),
             V::Word(w) => match self.lookup(w) {
                 Some((e, t)) => Ok(Opd::Typed(e, t)),
-                None if self.shared_param(w).is_some() => Err(Self::outside_lock(rd, w, v.span)),
+                None if let Some((i, ty)) = self.shared_param(w) => {
+                    if self.locked.contains(&i) {
+                        Ok(Opd::Typed(Expr::Shared { param: i, ty }, ty))
+                    } else {
+                        Err(Self::outside_lock(rd, (w, i), v.span))
+                    }
+                }
                 None if self.bind(w).is_some() => Err(Unsup::new(
                     w.as_str(),
                     v.span,

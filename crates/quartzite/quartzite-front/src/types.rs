@@ -1449,6 +1449,14 @@ pub enum Expr {
     Rem(Box<Expr>, Box<Expr>),
     /// `-e`.
     Neg(Box<Expr>),
+    /// The value of the `shared T` parameter `param`, read inside its `lock` (21.1; IC-QZ bump
+    /// N14-L467, additive): one load of the whole object, of type `ty`.
+    Shared {
+        /// The index in [`Task::params`].
+        param: u32,
+        /// `T`, the type of the object.
+        ty: Ty,
+    },
     /// `e.to(T, ..)`: `e` of type `from` into the interval and scale of `to`.
     Conv {
         /// The value.
@@ -1562,6 +1570,17 @@ pub enum Stmt {
         param: u32,
         /// The value, inside the interval of `T`.
         value: Expr,
+        /// The statement.
+        span: Span,
+    },
+    /// `lock <param> [budget <d>] { .. }` on a `shared T` parameter (21.1; IC-QZ bump N14-L467,
+    /// additive): inside the body the object is read as an [`Expr::Shared`] and written by
+    /// [`Stmt::SharedWrite`]; a `+|=` is the store of a saturating sum.
+    Lock {
+        /// The index in [`Task::params`].
+        param: u32,
+        /// The body.
+        body: Vec<Stmt>,
         /// The statement.
         span: Span,
     },

@@ -670,6 +670,7 @@ mod fields {
             sym: sym("@rt.shared.refs"),
             bytes: 4,
             fields: vec![bind_field("id", 0, 2, 11), bind_field("iq", 2, 2, 11)],
+            preempted: false,
         }
     }
 

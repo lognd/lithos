@@ -4,7 +4,7 @@
 //! it: no lock, no masked region, and the access is neither invented, removed nor fused. The
 //! object always holds its initial value, so `orelse return` is never taken and is removed.
 
-use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp};
+use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp, Value};
 
 use super::{Env, FieldBind, FnBuilder, int_ty, unsupported};
 use crate::types::MidFailure;
@@ -23,6 +23,9 @@ pub struct LatestBind {
     /// The number fields of the object's `layout`, with their offsets (IC-QZ bump N14-L460,
     /// additive); empty for an object that is no `layout`.
     pub fields: Vec<FieldBind>,
+    /// A context more urgent than the task that holds this binding names the object too (IC-QZ
+    /// bump N14-L467, additive): between two accesses of a `lock` body it may run.
+    pub preempted: bool,
 }
 
 /// The binding of the `Latest` parameter `param`, or the refusal that names the let.
@@ -109,5 +112,97 @@ impl FnBuilder<'_> {
             at,
         );
         Ok(())
+    }
+}
+
+/// The accesses of the `shared` parameter `param` that a body makes: each `Expr::Shared` read
+/// and each `SharedWrite` store (21.1, N14-L467).
+fn accesses(body: &[crate::body::Stmt]) -> usize {
+    use crate::body::Stmt;
+    body.iter()
+        .map(|s| match s {
+            Stmt::SharedWrite { value, .. } => 1 + reads(value),
+            Stmt::Assign { value, .. } | Stmt::Let { value, .. } => reads(value),
+            Stmt::PinSet { value, .. } => reads(value),
+            Stmt::If {
+                cond, then, els, ..
+            } => reads(cond) + accesses(then) + accesses(els),
+            Stmt::Lock { body, .. } => accesses(body),
+            _ => 0,
+        })
+        .sum()
+}
+
+/// The `Expr::Shared` reads in an expression.
+fn reads(e: &crate::body::Expr) -> usize {
+    use crate::body::Expr;
+    match e {
+        Expr::Shared { .. } => 1,
+        Expr::Not(a) | Expr::Neg(a) | Expr::Kernel(_, a) => reads(a),
+        Expr::Conv { value, .. } => reads(value),
+        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Rem(a, b) => reads(a) + reads(b),
+        Expr::Div { num, den, .. } => reads(num) + reads(den),
+        Expr::Bool(_) | Expr::State(_) | Expr::Const(_) | Expr::Local(_) => 0,
+    }
+}
+
+impl FnBuilder<'_> {
+    /// `lock <shared> { .. }` (21.1, N14-L467): the object's lock is elided when the body makes no
+    /// more than one access (one load or one store is single-copy atomic, no region needed), or
+    /// when no context more urgent than this one names the object, so nothing runs between the
+    /// accesses of the one core (the ceiling of the object is the level of this context, so the
+    /// raise masks nothing: 21.1 Masked region). Else the raise to the ceiling is needed, which is
+    /// not built.
+    pub(super) fn lock_check(
+        l: &LatestBind,
+        body: &[crate::body::Stmt],
+        task: &str,
+    ) -> Result<(), MidFailure> {
+        if l.preempted && accesses(body) > 1 {
+            return Err(unsupported(format!(
+                "task `{task}`: `lock` of `{}` with more than one access while a more urgent \
+                 context names it: the raise to its ceiling (the `masking` of the architecture) \
+                 is not built",
+                l.object
+            )));
+        }
+        Ok(())
+    }
+
+    /// `<shared>` read inside its `lock`: one volatile-class load of the whole object, widened to
+    /// an `i32` (sign-extended for a signed type); a `bool` stays an `i8`.
+    pub(super) fn shared_read(
+        &mut self,
+        l: &LatestBind,
+        ty: crate::body::Ty,
+        at: &SpanPos,
+    ) -> Result<Value, MidFailure> {
+        let lir = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
+            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
+            unsupported(format!("the read of `{}`: {why}", l.object))
+        })?;
+        let addr_ty = self.addr_ty;
+        let sym = l.sym.clone();
+        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
+        let space = self.space.clone();
+        let class = MemClass::Volatile;
+        let v = self.def(lir, Op::Load { space, class, addr }, at);
+        let op = match ty {
+            crate::body::Ty::Num(n) if n.lo < 0 => UnaryOp::Sext,
+            crate::body::Ty::Num(_) => UnaryOp::Zext,
+            crate::body::Ty::Bool => return Ok(v),
+        };
+        if lir == LirTy::I32 {
+            return Ok(v);
+        }
+        Ok(self.def(
+            LirTy::I32,
+            Op::Unary {
+                op,
+                a: v,
+                site: None,
+            },
+            at,
+        ))
     }
 }

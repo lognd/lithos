@@ -1077,6 +1077,7 @@ fn writes(body: &[quartzite_front::Stmt], param: usize) -> bool {
     use quartzite_front::Stmt;
     body.iter().any(|s| match s {
         Stmt::SharedWrite { param: p, .. } => usize::try_from(*p) == Ok(param),
+        Stmt::Lock { body, .. } => writes(body, param),
         Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
             writes(then, param) || writes(els, param)
         }
@@ -1128,4 +1129,42 @@ fn writers(
 fn task_name(ctx: &Symbol) -> Symbol {
     let t = ctx.as_str().strip_prefix("ctx.").unwrap_or(ctx.as_str());
     Symbol::new(t)
+}
+
+/// The level of the dispatch context that runs the task context `name`: 0 is the most urgent;
+/// `None` for a task no dispatch context runs (21.1).
+pub(crate) fn task_level(contexts: &[Context], name: &Symbol) -> Option<u32> {
+    contexts
+        .iter()
+        .find(|c| &c.name == name)
+        .and_then(|c| c.dispatched_by.as_ref())
+        .and_then(|d| contexts.iter().find(|c| &c.name == d))
+        .and_then(|c| c.level)
+}
+
+/// Whether a context more urgent than the task context `this` runs a task that names the
+/// `shared` object `object` in its `run` line (21.1, N14-L467): it may run between two accesses
+/// of `this`. A task no dispatch context runs cannot preempt; any dispatched task preempts it.
+pub(crate) fn more_urgent_namer(
+    items: &Items,
+    contexts: &[Context],
+    object: &Symbol,
+    this: &Symbol,
+) -> bool {
+    let mine = task_level(contexts, this);
+    let tasks = contexts.iter().filter(|c| c.kind == ContextKind::Task);
+    items.runs.iter().zip(tasks).any(|(r, c)| {
+        let names = r
+            .args
+            .iter()
+            .any(|a| matches!(a, quartzite_front::RunArg::Handle(h) if h == object));
+        let theirs = task_level(contexts, &c.name);
+        names
+            && &c.name != this
+            && match (theirs, mine) {
+                (Some(t), Some(m)) => t < m,
+                (Some(_), None) => true,
+                (None, _) => false,
+            }
+    })
 }

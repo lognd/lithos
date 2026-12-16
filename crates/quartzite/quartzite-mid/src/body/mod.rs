@@ -767,6 +767,10 @@ impl FnBuilder<'_> {
                     at,
                 )
             }
+            Expr::Shared { param, ty } => {
+                let l = latest::find(env, *param, env.unit.as_str(), &Symbol::new("read"))?;
+                self.shared_read(l, *ty, at)?
+            }
             Expr::Conv {
                 value,
                 from,
@@ -1045,6 +1049,11 @@ impl FnBuilder<'_> {
                 Stmt::SharedWrite { param, value, span } => {
                     let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("write"))?;
                     self.shared_write(l, value, env, &source(span))?;
+                }
+                Stmt::Lock { param, body, .. } => {
+                    let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("lock"))?;
+                    Self::lock_check(l, body, task.name.as_str())?;
+                    self.stmts(body, env, task)?;
                 }
                 Stmt::Branch {
                     cond,

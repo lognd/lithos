@@ -313,6 +313,7 @@ pub(crate) fn latest_binds(
             sym: Symbol::new(format!("@rt.shared.{}", o.name)),
             bytes: u64::try_from(o.bytes.len()).unwrap_or(u64::MAX),
             fields,
+            preempted: false,
         });
     }
     Ok(out)

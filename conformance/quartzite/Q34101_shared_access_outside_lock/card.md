@@ -13,7 +13,7 @@ run tally(ntasks) every 10ms deadline 10ms budget 5us;
 ```
 Fix (`accept/`): touch it inside its lock: `lock n budget 5us { n +|= 1; }`.
 
-Source authored for this case from the defining section and its cards (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run. Open questions: [DEFECTS_gap2.md](../DEFECTS_gap2.md).
+Run by `crates/quartzite/qz/tests/pwm_cases.rs` on the board of `examples/bldc_esc` (the fragment follows the firmware preamble; ticket ~KG76GYR, N14-L467). Accept: `lock n budget 5us { n +|= 1; }` is one load, a saturating add and one store, elided under the one-core `atomic_width` rule. Refuse: the same statement outside the lock names the parameter `n` and the object `ntasks` it is bound to by the run line.
 
 Test:
 ```toml

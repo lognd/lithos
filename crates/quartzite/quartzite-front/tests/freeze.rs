@@ -103,6 +103,9 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
     let _: fn(Symbol) -> ParamTy = ParamTy::Shared;
     let _: fn(u32, Expr, Span) -> Stmt =
         |param, value, span| Stmt::SharedWrite { param, value, span };
+    // IC-QZ bump N14-L467 (additive): the `lock` statement and a `shared` object read inside it.
+    let _: fn(u32, Vec<Stmt>, Span) -> Stmt = |param, body, span| Stmt::Lock { param, body, span };
+    let _: fn(u32, quartzite_front::Ty) -> Expr = |param, ty| Expr::Shared { param, ty };
     // IC-QZ bump ~QNF1KGZ: a branch on a comparison of handle values, a quantity and a comparison.
     let _: fn(Rich, Vec<Stmt>, Vec<Stmt>, Span) -> Stmt = |cond, then, els, span| Stmt::Branch {
         cond,

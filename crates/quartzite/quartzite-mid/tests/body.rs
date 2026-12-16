@@ -802,6 +802,7 @@ mod latest {
             sym: sym("@rt.shared.refs"),
             bytes,
             fields: Vec::new(),
+            preempted: false,
         }
     }
 
@@ -848,6 +849,7 @@ mod latest {
 
 mod shared_write {
     use super::*;
+    use quartzite_front::BinOp;
     use quartzite_mid::body::LatestBind;
 
     fn task() -> Task {
@@ -877,6 +879,7 @@ mod shared_write {
             sym: sym("@rt.shared.ntasks"),
             bytes,
             fields: Vec::new(),
+            preempted: false,
         };
         let binds = if bound { vec![b] } else { Vec::new() };
         let (unit, space) = (sym("ctx.tally"), sym("data"));
@@ -929,6 +932,75 @@ mod shared_write {
             panic!("an odd width must be refused");
         };
         assert!(w.contains("`ntasks`") && w.contains("not 1, 2 or 4"), "{w}");
+    }
+
+    /// `lock n { n = n + 1 }` on a `u8` object: two accesses, a load then a store.
+    fn locked() -> Task {
+        let mut t = task();
+        let u8t = quartzite_front::Num {
+            lo: 0,
+            hi: 255,
+            frac: 0,
+        };
+        let read = Expr::Shared {
+            param: 0,
+            ty: Ty::Num(u8t),
+        };
+        t.body = vec![Stmt::Lock {
+            param: 0,
+            body: vec![Stmt::SharedWrite {
+                param: 0,
+                value: Expr::Bin(BinOp::Add, Box::new(read), Box::new(Expr::Const(1))),
+                span: span(40, 60),
+            }],
+            span: span(30, 70),
+        }];
+        t
+    }
+
+    fn lower_locked(preempted: bool) -> Result<LirUnit, MidFailure> {
+        let b = LatestBind {
+            param: 0,
+            object: sym("ntasks"),
+            sym: sym("@rt.shared.ntasks"),
+            bytes: 1,
+            fields: Vec::new(),
+            preempted,
+        };
+        let (unit, space) = (sym("ctx.tally"), sym("data"));
+        task_unit(&BodyInput {
+            unit: &unit,
+            task: &locked(),
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: &[],
+            latest_binds: &[b],
+            consts: &[],
+            space: (&space, 32),
+            period_s: None,
+        })
+    }
+
+    #[test]
+    fn an_unpreempted_lock_is_elided_to_one_load_and_one_store() {
+        let u = lower_locked(false).expect("an elided lock lowers");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert_eq!(text.matches("load").count(), 1, "{text}");
+        assert_eq!(text.matches("store").count(), 1, "{text}");
+        assert!(!text.contains("mask"), "{text}");
+    }
+
+    #[test]
+    fn a_lock_a_more_urgent_context_can_split_is_refused_by_name() {
+        let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower_locked(true) else {
+            panic!("a preempted two-access lock must be refused");
+        };
+        assert!(
+            w.contains("`ntasks`") && w.contains("raise to its ceiling"),
+            "{w}"
+        );
     }
 }
 

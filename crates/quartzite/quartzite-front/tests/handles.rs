@@ -399,3 +399,54 @@ fn a_shared_param_binds_only_an_object_of_its_own_type_and_a_write_is_typed() {
     assert_eq!(codes(shared_program("u16", "n.write(5);")), ["R25301"]);
     assert_eq!(codes(shared_program("u8", "n.write(300);")), ["R25001"]);
 }
+
+fn lock_stmts(items: &Items) -> Vec<&Stmt> {
+    items.tasks[0]
+        .body
+        .iter()
+        .filter(|s| matches!(s, Stmt::Lock { param: 1, .. }))
+        .collect()
+}
+
+#[test]
+fn a_lock_opens_the_shared_param_to_a_store_and_a_saturating_sum() {
+    for body in [
+        "lock n { n = 5; }",
+        "lock n budget 5us { n +|= 1; }",
+        "lock n { n -|= 1; }",
+    ] {
+        let items = shared_program("u8", body).unwrap_or_else(|e| panic!("`{body}`: {e:?}"));
+        assert_eq!(lock_stmts(&items).len(), 1, "`{body}`");
+    }
+}
+
+#[test]
+fn a_touch_outside_or_after_the_lock_is_q34101_and_the_note_names_the_object() {
+    for body in ["n +|= 1;", "lock n { n = 5; } n = 6;"] {
+        let got = shared_program("u8", body);
+        assert_eq!(codes(got.clone()), ["Q34101"], "`{body}`");
+        let Err(FrontFailure::User(ds)) = got else {
+            panic!("findings")
+        };
+        let text = format!("{:?}", ds[0]);
+        assert!(text.contains("`cnt`") && text.contains("`n`"), "{text}");
+    }
+}
+
+#[test]
+fn a_lock_that_is_not_one_shared_param_with_a_typed_body_is_refused() {
+    for body in [
+        "lock led { n = 1; }",
+        "lock (n, n) { n = 1; }",
+        "lock n { lock n { n = 1; } }",
+    ] {
+        assert!(
+            refused(shared_program("u8", body)).contains("lock"),
+            "`{body}`"
+        );
+    }
+    assert_eq!(
+        codes(shared_program("u8", "lock n { n = 300; }")),
+        ["R25001"]
+    );
+}
