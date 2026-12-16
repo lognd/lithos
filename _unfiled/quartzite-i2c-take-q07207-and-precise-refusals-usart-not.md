@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T23:07:11Z"
-updated = "2026-12-16T23:22:28Z"
+updated = "2026-12-16T23:22:29Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -28,5 +28,5 @@ bound = true
 
 [[acceptance]]
 text = "conformance accept and refuse cases for Q07207 pass"
-bound = false
+bound = true
 +++
