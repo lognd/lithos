@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-16T22:46:06Z"
+digest = "ac0d83e42a347d8d19b418be130333da3550a9a1239f536e2eba788817c8cb63"
+exit_code = 0
+head = "0e1d58296f562c0ef86127a64cc35247a31b7046"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 12b774c6-4a49-4a45-af45-0de8ea28c4cc with nextest profile: default
+    Starting 3 tests across 1 binary (10 binaries skipped)
+        PASS [   0.018s] quartzite-mid::freeze the_serial_port_startup_input_is_the_frozen_one
+        PASS [   0.022s] quartzite-mid::freeze the_stage_3_to_6_signatures_are_the_frozen_ones
+        PASS [   0.026s] quartzite-mid::freeze the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.026s] 3 tests run: 3 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E 'binary(freeze)'"
+size = 768
+status = "measured"
+test_count = 3
+tests_digest = "e1b47d7004e8905af6d2d6213917cf5c1418b451a793fdc8e3b36d40d53fca2c"
+at = "2026-12-16T22:46:06Z"
+actor = "logandapp"
+rev = 1
