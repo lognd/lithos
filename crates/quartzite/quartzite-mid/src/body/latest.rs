@@ -12,19 +12,6 @@ use super::cost::{Cost, Estimate};
 use super::{Env, FieldBind, FnBuilder, int_ty, source, unsupported};
 use crate::types::MidFailure;
 
-/// How the lock body of an object that a more urgent context names is protected (IC-QZ bump
-/// N14-L468, additive).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Raise {
-    /// No more urgent context names the object: the lock is elided.
-    Unneeded,
-    /// `masking: threshold`: raise `BASEPRI` to this value, which masks the most urgent context
-    /// that names the object and every less urgent one.
-    Basepri(u32),
-    /// The raise cannot be built; the reason names what is missing.
-    Refused(String),
-}
-
 /// A masked region of a task body, as the build report states it (21.1, 27.4; N14-L468).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LockRegion {
@@ -73,6 +60,19 @@ impl LockRegion {
             self.object, self.unit, self.value
         )
     }
+}
+
+/// How the lock body of an object that a more urgent context names is protected (IC-QZ bump
+/// N14-L468, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Raise {
+    /// No more urgent context names the object: the lock is elided.
+    Unneeded,
+    /// `masking: threshold`: raise `BASEPRI` to this value, which masks the most urgent context
+    /// that names the object and every less urgent one.
+    Basepri(u32),
+    /// The raise cannot be built; the reason names what is missing.
+    Refused(String),
 }
 
 /// What a `Latest<T>` parameter is bound to (IC-QZ bump N14-L454, additive).
