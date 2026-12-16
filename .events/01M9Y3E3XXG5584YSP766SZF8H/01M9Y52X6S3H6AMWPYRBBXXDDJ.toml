@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T00:47:20Z"
+digest = "516630c305856a74c8828a2001c407e187a737755ee85baf9511e8726b409626"
+exit_code = 0
+head = "033d171a6e51523ae1335a62f66ded69d00ef5f2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0ce8a001-e331-4ed3-b3e3-3d0bf26ccfae with nextest profile: default
+    Starting 1 test across 9 binaries (102 tests skipped)
+        PASS [   0.669s] quartzite-mid body::call::tests::the_plan_of_a_reading_is_the_exact_rounded_and_saturated_mantissa
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.670s] 1 test run: 1 passed, 102 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(the_plan_of_a_reading_is_the_exact_rounded_and_saturated_mantissa)"
+size = 591
+status = "measured"
+test_count = 1
+tests_digest = "787bda95c630fb46a10d30080cd925a96050f74402c34e65ca4712b7f10b042e"
+at = "2026-12-16T00:47:20Z"
+actor = "logandapp"
+rev = 1
