@@ -1,0 +1,6 @@
+use cuprite:kit.lattice.ice40up_brk@1.board_netlist as board;
+fabric {
+    clocks: { sys: { from: kit.hfosc(div: 4), buffer: .global } },       // the iCE40UP kit declares hfosc(div: 1 | 2 | 4 | 8)
+    reset: { sys_rst: { from: power_on, sync: sys, stretch: 16cycles } },
+    target: lattice.ice40up@0,
+}
