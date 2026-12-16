@@ -219,7 +219,10 @@ fn resolve(
 /// The parts of a board and the pins already placed in a member list.
 pub(crate) struct Pins {
     pub(crate) parts: BTreeMap<String, Resolved>,
-    placed: BTreeSet<(String, String)>,
+    placed: BTreeMap<(String, String), (String, Pos)>,
+    /// The member list being placed (`net swdio`, `rail v3v3`, `ref gnd`, `nc`), for the message
+    /// of a pin that is in two.
+    list: String,
     /// Port name: the connector it binds and the position of each role.
     ports: BTreeMap<String, (String, BTreeMap<String, String>)>,
 }
@@ -248,10 +251,7 @@ impl Pins {
         if part.is_empty() {
             // A role of a connector-less port.
             let pin = format!("{}.{}", m.part, m.pin);
-            if !self.placed.insert((m.part.clone(), m.pin.clone())) {
-                let what = format!("pin {pin} in two member lists");
-                return Err(Failure::not_built(what, &m.at));
-            }
+            self.claim((m.part.clone(), m.pin.clone()), &pin, &m.at)?;
             return Ok(pin);
         }
         let pin = format!("{part}.{name}");
@@ -260,10 +260,10 @@ impl Pins {
             return Err(unresolved(&pin, &m.at));
         }
         if let Some(f) = &m.function {
-            // `gpio.out` and `gpio.in` are every signal pin's; a peripheral signal is an
+            // the built-in rows (7.3 `af`) are every signal pin's; a peripheral signal is an
             // `af` row.
             let row = facet.af.get(&name).is_some_and(|r| r.contains(f));
-            if !row && f != "gpio.out" && f != "gpio.in" {
+            if !row && !BUILT_IN_ROWS.contains(&f.as_str()) {
                 let args = [("pin", pin.as_str()), ("function", f), ("part", &part)];
                 return Err(Failure::user("C52201", &m.at, &args));
             }
@@ -272,11 +272,27 @@ impl Pins {
                 return Err(Failure::user("C52201", &m.at, &args));
             }
         }
-        if !self.placed.insert((part, name)) {
-            let what = format!("pin {pin} in two member lists");
-            return Err(Failure::not_built(what, &m.at));
-        }
+        self.claim((part, name), &pin, &m.at)?;
         Ok(pin)
+    }
+
+    /// Records `key` as placed in the current list; a second list is refused, naming both.
+    fn claim(&mut self, key: (String, String), pin: &str, at: &Pos) -> Result<(), Failure> {
+        let here = (self.list.clone(), at.clone());
+        match self.placed.entry(key) {
+            std::collections::btree_map::Entry::Vacant(e) => {
+                e.insert(here);
+                Ok(())
+            }
+            std::collections::btree_map::Entry::Occupied(e) => {
+                let (list, was) = e.get();
+                let what = format!(
+                    "pin {pin} in two member lists: {list} ({}:{}:{}) and {} ({}:{}:{})",
+                    was.path, was.line, was.col, here.0, at.path, at.line, at.col
+                );
+                Err(Failure::not_built(what, at))
+            }
+        }
     }
 
     fn members(&mut self, list: &[Member]) -> Result<Value, Failure> {
@@ -314,6 +330,7 @@ fn unique(
 fn wiring(board: &Board, pins: &mut Pins) -> Result<[Value; 3], Failure> {
     let mut nets = BTreeMap::new();
     for n in &board.nets {
+        pins.list = format!("net {}", n.name);
         let mut v = BTreeMap::new();
         v.insert("type".to_owned(), leaf(&n.ty));
         v.insert("members".to_owned(), pins.members(&n.members)?);
@@ -324,12 +341,14 @@ fn wiring(board: &Board, pins: &mut Pins) -> Result<[Value; 3], Failure> {
     }
     let mut rails = BTreeMap::new();
     for r in &board.rails {
+        pins.list = format!("rail {}", r.name);
         let from = leaf(&pins.place(&r.from)?);
         let v = map([("from", from), ("members", pins.members(&r.members)?)]);
         unique(&mut rails, &r.name, v, &r.at)?;
     }
     let mut refs = BTreeMap::new();
     for r in &board.refs {
+        pins.list = format!("ref {}", r.name);
         let v = map([
             ("kind", leaf(&r.kind)),
             ("members", pins.members(&r.members)?),
@@ -350,6 +369,7 @@ fn tied_off(board: &Board, pins: &mut Pins) -> Result<(Value, Vec<String>), Fail
                 unique(&mut unused, part, leaf(mode), at)?;
             }
             Unused::Nc(list) => {
+                "nc".clone_into(&mut pins.list);
                 for m in list {
                     nc.push(pins.place(m)?);
                 }
@@ -888,7 +908,8 @@ pub fn compile_board(
     }
     let mut pins = Pins {
         parts: BTreeMap::new(),
-        placed: BTreeSet::new(),
+        placed: BTreeMap::new(),
+        list: String::new(),
         ports: BTreeMap::new(),
     };
     let mut declared = BTreeSet::new();
@@ -962,3 +983,14 @@ pub fn compile_board(
         layout,
     })
 }
+
+/// The `af` rows every pin has (cuprite 7.3, decision N14-C81).
+const BUILT_IN_ROWS: [&str; 7] = [
+    "gpio.in",
+    "gpio.in_pu",
+    "gpio.in_pd",
+    "gpio.out",
+    "gpio.od",
+    "gpio.any",
+    "analog",
+];

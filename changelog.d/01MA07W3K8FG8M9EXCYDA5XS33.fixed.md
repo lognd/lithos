@@ -1,0 +1,1 @@
+cup reads the edge and arbitrated_by clauses of a net or rail and the source trailer of a net, rail or port (named as not checked), and accepts the built-in gpio.in_pu, gpio.in_pd, gpio.any, gpio.od and analog rows on any signal pin.

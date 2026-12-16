@@ -70,9 +70,13 @@ fn values_of<'a>(flat: &'a str, key: &str) -> Vec<&'a str> {
     out
 }
 
-/// The hull of every `rds_on` temperature row of a channel, in ohm.
+/// The hull of every `rds_on` temperature row of a channel, in ohm; a channel with no `switching`
+/// row reads the `r` band of its switched `paths` row (7.3b `paths[i].r`, the ohmic band).
 fn rds_on(el: &Element) -> Option<(Exact, Exact)> {
-    let flat: String = el.facet.rows.get("switching")?.split_whitespace().collect();
+    let Some(switching) = el.facet.rows.get("switching") else {
+        return band(el.r.as_deref()?, "ohm");
+    };
+    let flat: String = switching.split_whitespace().collect();
     let bands: Vec<(Exact, Exact)> = values_of(&flat, "at_")
         .into_iter()
         .filter_map(|v| band(v, "ohm"))
@@ -214,8 +218,27 @@ pub(crate) fn solve(
             .find(|f| f.key == "v_oc")
             .and_then(|f| band(&f.value, "V"))
     });
-    let (Some(v), [Some(r0), Some(r1)]) = (supply, [rds_on(&els[0]), rds_on(&els[1])]) else {
-        return unread("supply v_oc or rds_on");
+    let [r0, r1] = [rds_on(&els[0]), rds_on(&els[1])];
+    let named = |what: String| unread(&format!("{} ({what})", inst.name));
+    let Some(v) = supply else {
+        let feed = groups
+            .group(rail)
+            .members
+            .first()
+            .map_or_else(|| "no pin".to_owned(), |(p, pin, _)| format!("{p}.{pin}"));
+        return named(format!(
+            "no supply v_oc: the rail is fed by {feed}, which is no port with a v_oc band"
+        ));
+    };
+    let (Some(r0), Some(r1)) = (r0, r1) else {
+        let missing = if rds_on(&els[0]).is_none() {
+            &els[0].part
+        } else {
+            &els[1].part
+        };
+        return named(format!(
+            "no rds_on: part {missing} states no `switching` rds_on row and no `r` band on its switched `paths` row"
+        ));
     };
     let r_lo = rb.0.checked_add(&r0.0).and_then(|x| x.checked_add(&r1.0));
     let r_hi = rb.1.checked_add(&r0.1).and_then(|x| x.checked_add(&r1.1));

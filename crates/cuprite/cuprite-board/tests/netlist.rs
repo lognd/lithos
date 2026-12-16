@@ -541,3 +541,55 @@ fn a_bus_expands_to_one_net_per_proto_signal() {
          i2c_main.sda: { members: [{ pin: m.sda }, { pin: s.sda }], type: open_drain } }"
     );
 }
+
+#[test]
+fn a_pin_in_two_member_lists_names_both_lists_and_both_lines() {
+    let text = BOARD.replace("{ u2.vdd, u2.vdda }", "{ u2.vdd, u2.vdda, d1.k }");
+    let Err(Failure::NotBuilt { what, path, .. }) = compile(&text) else {
+        panic!("a pin on a ground and a rail must be refused");
+    };
+    assert_eq!(path, "board/sensor_board.cup");
+    assert!(what.contains("pin d1.k"), "{what}");
+    assert!(
+        what.contains("ref gnd") && what.contains("rail v3v3"),
+        "{what}"
+    );
+    assert!(what.contains("board/sensor_board.cup:19:"), "{what}");
+    assert!(what.contains("board/sensor_board.cup:20:"), "{what}");
+    assert!(!what.contains("limit of this build"), "{what}");
+}
+
+#[test]
+fn edge_arbitrated_by_and_source_clauses_compile_and_are_named() {
+    let text = BOARD
+        .replace(
+            "net led: push_pull {",
+            "net led: push_pull edge 10ns..=50ns arbitrated_by u9 {",
+        )
+        .replace(
+            "net led_a: analog { r_led.p2, d1.a }",
+            "net led_a: analog { r_led.p2, d1.a } source \"fixture\"",
+        )
+        .replace(
+            "rail v3v3 from u9.o { u2.vdd, u2.vdda };",
+            "rail v3v3 from u9.o arbitrated_by u9 { u2.vdd, u2.vdda } source \"fixture\";",
+        );
+    let out = compile(&text).expect("the forms of 7.3a compile");
+    for what in ["arbitrated_by", "edge", "source"] {
+        assert!(
+            out.skipped.iter().any(|s| s == what),
+            "{what}: {:?}",
+            out.skipped
+        );
+    }
+}
+
+#[test]
+fn the_built_in_gpio_rows_are_every_signal_pins() {
+    for f in ["gpio.in_pu", "gpio.in_pd", "gpio.any", "gpio.in"] {
+        let text = BOARD.replace("u2.pa5 as gpio.out", &format!("u2.pa5 as {f}"));
+        compile(&text).unwrap_or_else(|e| panic!("{f}: {e:?}"));
+    }
+    let text = BOARD.replace("u2.pa5 as gpio.out", "u2.pa5 as gpio.nope");
+    assert!(matches!(compile(&text), Err(Failure::User { .. })));
+}

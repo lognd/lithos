@@ -1,0 +1,1 @@
+cup no longer reports a false one_shot single_point through a pull-down to a ground or rail reference, names the instance and the missing fact when the one-shot solve is skipped, reads a user arming switch's resistance from its paths r band, and names both lists and both positions when a pin is in two member lists.

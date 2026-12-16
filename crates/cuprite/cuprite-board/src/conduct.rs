@@ -173,7 +173,13 @@ pub(crate) fn drivers(
             {
                 out.insert(format!("{part}.{pin}"));
             }
-            todo.extend(neighbours(g, pins, part, pin));
+            // an ohmic path ends at a rail or ground reference: what else sits on the reference is
+            // not driven through the pull-down (cuprite 7.3, Conduction paths, rule 1)
+            todo.extend(
+                neighbours(g, pins, part, pin)
+                    .into_iter()
+                    .filter(|&n| g.group(n).kind == Kind::Net),
+            );
         }
     }
     out
@@ -271,6 +277,8 @@ pub(crate) struct Element {
     pub(crate) closers: Vec<String>,
     /// A `p` channel closes on a low gate.
     pub(crate) p_channel: bool,
+    /// The `r:` band of the switched `paths` row, as written.
+    pub(crate) r: Option<String>,
     pub(crate) facet: Rc<Facet>,
 }
 
@@ -316,6 +324,7 @@ pub(crate) fn element(part: &str, f: &Rc<Facet>) -> Option<Element> {
         b: row.b,
         closers,
         p_channel: switching.contains("channel:.p"),
+        r: row.r,
         facet: Rc::clone(f),
     })
 }

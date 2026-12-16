@@ -78,6 +78,8 @@ pub struct PathRow {
     pub when: Vec<(String, String)>,
     /// `join: [..]`, the pins joined inside the package.
     pub join: Vec<String>,
+    /// `r:` the closed resistance band as written (`0ohm..=50mohm`), when the row states one.
+    pub r: Option<String>,
 }
 
 /// One `logic` row: `y: { fn: xor, of: [a, b], sel: s }`.
@@ -138,6 +140,11 @@ fn path_row(c: &mut Cursor<'_>) -> Result<PathRow, Failure> {
             "model" => row.model = Some(c.word()?.to_owned()),
             "join" => row.join = c.word_list()?,
             "when" => row.when = when_rows(c)?,
+            "r" => {
+                let from = c.mark();
+                c.skip_until(&[",", "}"]);
+                row.r = Some(c.slice(from));
+            }
             _ => c.skip_until(&[",", "}"]),
         }
         Ok(())
