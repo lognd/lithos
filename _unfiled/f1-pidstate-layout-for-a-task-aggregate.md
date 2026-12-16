@@ -7,14 +7,14 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-16T00:59:41Z"
-updated = "2026-12-16T00:59:50Z"
+updated = "2026-12-16T01:19:31Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "examples/bldc_esc/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_12_std_control.md"]
 
 [[acceptance]]
 text = "a PidState aggregate of a task gets a zero bss object per state"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "an aggregate type with no layout is refused by name"
-bound = false
+bound = true
 +++
