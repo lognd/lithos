@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T00:18:32Z"
-updated = "2026-12-16T00:47:20Z"
+updated = "2026-12-16T00:47:23Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "a reading whose conversion needs more than one word, or a unit that differs from the parameter, is refused by name"
-bound = false
+bound = true
 +++
