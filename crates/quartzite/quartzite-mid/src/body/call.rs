@@ -433,11 +433,15 @@ mod tests {
     }
 
     /// The mantissa of the exact value at `c`, saturated: the oracle of a plan.
-    fn oracle(b: &SensorBind, p: &ParamBind, c: i64) -> i128 {
-        let n = b.value.b.checked_mul(&Exact::from_int(c)).expect("mul");
-        let v = b.value.a.checked_add(&n).expect("add");
-        let v = v.checked_mul(&Exact::from_int(1 << p.frac)).expect("scale");
-        let (num, den) = parts(&v).expect("a rational");
+    fn oracle(sensor: &SensorBind, p: &ParamBind, counts: i64) -> i128 {
+        let step = (sensor.value.b)
+            .checked_mul(&Exact::from_int(counts))
+            .expect("mul");
+        let exact = sensor.value.a.checked_add(&step).expect("add");
+        let scaled = exact
+            .checked_mul(&Exact::from_int(1 << p.frac))
+            .expect("scale");
+        let (num, den) = parts(&scaled).expect("a rational");
         round_even_i128(num, den).clamp(p.lo, p.hi)
     }
 
