@@ -127,28 +127,33 @@ fn when_rows(c: &mut Cursor<'_>) -> Result<Vec<(String, String)>, Failure> {
     Ok(out)
 }
 
-/// `paths: [ { a: x, b: y, gate: g, when: { .. } }, { join: [..] }, .. ]`.
-fn path_rows(c: &mut Cursor<'_>) -> Result<Vec<PathRow>, Failure> {
-    let mut out = Vec::new();
-    c.expect("[")?;
-    c.list("]", |c| {
-        let mut row = PathRow::default();
-        record(c, |c, key| {
-            match key {
-                "a" => c.word()?.clone_into(&mut row.a),
-                "b" => c.word()?.clone_into(&mut row.b),
-                "gate" => row.gate = Some(c.word()?.to_owned()),
-                "model" => row.model = Some(c.word()?.to_owned()),
-                "join" => row.join = c.word_list()?,
-                "when" => row.when = when_rows(c)?,
-                _ => c.skip_until(&[",", "}"]),
-            }
-            Ok(())
-        })?;
-        out.push(row);
+/// One `{ a: x, b: y, gate: g, when: { .. } }` or `{ join: [..] }` row.
+fn path_row(c: &mut Cursor<'_>) -> Result<PathRow, Failure> {
+    let mut row = PathRow::default();
+    record(c, |c, key| {
+        match key {
+            "a" => c.word()?.clone_into(&mut row.a),
+            "b" => c.word()?.clone_into(&mut row.b),
+            "gate" => row.gate = Some(c.word()?.to_owned()),
+            "model" => row.model = Some(c.word()?.to_owned()),
+            "join" => row.join = c.word_list()?,
+            "when" => row.when = when_rows(c)?,
+            _ => c.skip_until(&[",", "}"]),
+        }
         Ok(())
     })?;
-    Ok(out)
+    Ok(row)
+}
+
+/// `paths: [ row, row, .. ]`.
+fn path_rows(c: &mut Cursor<'_>) -> Result<Vec<PathRow>, Failure> {
+    let mut rows = Vec::new();
+    c.expect("[")?;
+    c.list("]", |c| {
+        rows.push(path_row(c)?);
+        Ok(())
+    })?;
+    Ok(rows)
 }
 
 /// `logic: { y: { fn: xor, of: [a, b] }, .. }`.
