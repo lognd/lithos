@@ -1,0 +1,10 @@
+kind = "create"
+title = "cuprite: mounting hole positions and layout origin in the layout comparison"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
+acceptance = ["C53604 mounting_holes pos compared with the footprint origin through origin:, full cases"]
+at = "2026-12-16T16:36:57Z"
+actor = "logandapp"
+rev = 1

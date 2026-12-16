@@ -1,0 +1,15 @@
++++
+id = "01M9ZVDMBHXPHB24T33CZW9TYB"
+title = "cuprite: mounting hole positions and layout origin in the layout comparison"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-16T16:36:57Z"
+updated = "2026-12-16T16:36:57Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
+
+[[acceptance]]
+text = "C53604 mounting_holes pos compared with the footprint origin through origin:, full cases"
+bound = false
++++
