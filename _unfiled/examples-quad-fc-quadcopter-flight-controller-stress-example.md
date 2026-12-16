@@ -7,19 +7,19 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T17:40:35Z"
-updated = "2026-12-16T17:52:21Z"
+updated = "2026-12-16T17:52:24Z"
 labels = ["creates:examples/quad_fc/**"]
 scope = ["examples/quad_fc/**", "changelog.d/*"]
 
 [[acceptance]]
 text = "examples/quad_fc passes cup check in a temp copy (exit 0 stated honestly)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "qz check and qz build outputs recorded in README, with every unsupported feature listed as not checked or not lowered"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "README states only what was run; chip data labelled not verified against the datasheet text"
-bound = false
+bound = true
 +++
