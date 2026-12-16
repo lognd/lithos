@@ -53,12 +53,12 @@ pub enum Outline {
 }
 
 /// One `mounting_holes` entry of the authored `mech { }`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Hole {
-    /// The name (a `mounting_hole` part).
-    pub name: String,
     /// `pos: [x, y]` in `frame.board`, nanometres; `None` when it is not two lengths.
     pub pos: Option<(i64, i64)>,
+    /// The name (a `mounting_hole` part).
+    pub name: String,
 }
 
 /// What the layout comparison reads of a board.
