@@ -1,0 +1,24 @@
+kind = "evidence"
+captured_at = "2026-12-16T00:13:05Z"
+digest = "9d8db61c202f3bbb66158d4c14371c03702c513543fa153ba1b323b29e9fab68"
+exit_code = 0
+head = "a76bbfd5d2ccf9051da5181e5e07cc5801828553"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fa45c977-b19a-4732-a387-6c41b0bdb588 with nextest profile: default
+    Starting 1 test across 9 binaries (98 tests skipped)
+        PASS [   0.271s] quartzite-mid::fnlower round_even_by_any_divisor_is_the_exact_quotient
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.272s] 1 test run: 1 passed, 98 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(=round_even_by_any_divisor_is_the_exact_quotient)"
+size = 561
+status = "measured"
+test_count = 1
+tests_digest = "112f0d1f09e6b9715c0e7b728e5619b8d0d95ee7a08fdcb11ef7c0a0f3fc47bb"
+at = "2026-12-16T00:13:05Z"
+actor = "logandapp"
+rev = 1
