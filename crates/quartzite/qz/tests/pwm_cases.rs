@@ -197,20 +197,29 @@ fn lines_of(text: &str) -> Vec<&str> {
     text.lines().collect()
 }
 
-/// The side `side` of a fact case checked in `ws`: its profile (when it has one) replaces the part
-/// facet for the run, the shipped facet comes back after. `None` is the shipped facet.
-fn check_fact_side(ws: &Path, case: &Path, side: &str) -> (Option<i32>, String) {
-    let shipped = read(&ws.join(PART_FACET));
+/// The side's profile (when it has one) replaces the part facet in `ws` for the run.
+fn install_profile(ws: &Path, case: &Path, side: &str) {
     let profile = case.join(side).join("profile/stm32g474.qzf");
     if profile.exists() {
         std::fs::write(ws.join(PART_FACET), read(&profile)).expect("write");
     }
+}
+
+/// The side's `use` and `policy` lines followed by the shipped `runtime` block and cause `let`.
+fn fact_program(ws: &Path, case: &Path, side: &str) -> String {
     let main = read(&case.join(side).join("src/main.qz"));
     let full = read(&ws.join("firmware/esc.qz"));
     let rest = &full[full.find("runtime {").expect("the runtime block")..];
     let rest = &rest[..rest.find("let cause").expect("the cause let")];
-    let program = format!("{main}{rest}let cause = board.reset_cause;\n");
-    let got = check(ws, &program);
+    format!("{main}{rest}let cause = board.reset_cause;\n")
+}
+
+/// The side `side` of a fact case checked in `ws`; the shipped facet comes back after.
+fn check_fact_side(ws: &Path, case: &Path, side: &str) -> (Option<i32>, String) {
+    let shipped = read(&ws.join(PART_FACET));
+    let full = read(&ws.join("firmware/esc.qz"));
+    install_profile(ws, case, side);
+    let got = check(ws, &fact_program(ws, case, side));
     std::fs::write(ws.join(PART_FACET), shipped).expect("restore");
     std::fs::write(ws.join("firmware/esc.qz"), full).expect("restore");
     got
