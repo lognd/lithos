@@ -1,0 +1,621 @@
+//! Ticket ~A1J3Q5W (F2): `std.control.pid` lowered inline in a task body (lithos 4.12, decision
+//! N14-L459). The interpreter runs the task and its results are compared with a law evaluated in
+//! exact rational arithmetic, written here independently of the lowering, on boundary vectors.
+//!
+//! The error of a call is the difference of two literal quantities, so that one body can hold a whole
+//! sequence of calls over one `PidState` (each call reads the integrator the one before stored).
+#![allow(
+    clippy::many_single_char_names,
+    clippy::format_push_string,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap
+)]
+
+use std::collections::BTreeMap;
+
+use quartzite_front::{
+    AggState, ConstItem, ConstVal, DeclTy, Num, Param, ParamTy, Rich, RichTy, Stmt, Task, Ty,
+};
+use quartzite_lir::{
+    AccessClass, AddressMap, DataKind, Extent, Init, InterpRun, LirMemory, LirUnit, RamMode,
+    ScriptWorld, Symbol, TraceEnd, TraceEvent, interpret_in, parse_unit, verify_all,
+};
+use quartzite_mid::body::{BodyInput, body_symbol, entry_symbol, task_unit};
+use quartzite_mid::{MidDefect, MidFailure};
+use regolith_diag::Span;
+use regolith_num::Exact;
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn span() -> Span {
+    Span {
+        file: "esc.qz".to_owned(),
+        line: 30,
+        col: 1,
+        end_line: 30,
+        end_col: 40,
+    }
+}
+
+fn q(unit: &str) -> DeclTy {
+    DeclTy::Quantity {
+        unit: sym(unit),
+        repr: Ty::Num(Num {
+            lo: -32768,
+            hi: 32767,
+            frac: 11,
+        }),
+    }
+}
+
+fn ratio(n: i64, d: i64) -> Exact {
+    Exact::ratio(n, d).expect("a ratio")
+}
+
+fn quantity(n: i64, d: i64, unit: &str) -> ConstVal {
+    ConstVal::Quantity {
+        value: ratio(n, d),
+        unit: sym(unit),
+    }
+}
+
+fn named(name: &str, v: ConstVal) -> (Option<Symbol>, ConstVal) {
+    (Some(sym(name)), v)
+}
+
+/// How the anti-windup of the configuration is written.
+#[derive(Clone)]
+enum Aw {
+    BackCalc,
+    Clamp,
+}
+
+/// The `PidCfg` of the ESC's `cfg_d`, with the part a test varies.
+#[derive(Clone)]
+struct Cfg {
+    ki: ConstVal,
+    kd: ConstVal,
+    filter: &'static str,
+    aw: Aw,
+    evaluated: bool,
+}
+
+impl Cfg {
+    fn esc() -> Cfg {
+        Cfg {
+            ki: quantity(1200, 1, "V/(A*s)"),
+            kd: quantity(0, 1, "V*s/A"),
+            filter: "identity",
+            aw: Aw::BackCalc,
+            evaluated: true,
+        }
+    }
+
+    fn item(&self) -> ConstItem {
+        let aw = match self.aw {
+            Aw::BackCalc => ConstVal::Call {
+                name: sym("back_calc"),
+                args: vec![(None, quantity(1, 2, "Hz"))],
+            },
+            Aw::Clamp => ConstVal::Variant(sym("clamp")),
+        };
+        let value = ConstVal::Call {
+            name: sym("PidCfg"),
+            args: vec![
+                named("kp", quantity(4, 5, "V/A")),
+                named("ki", self.ki.clone()),
+                named("kd", self.kd.clone()),
+                named("d_filter", ConstVal::Variant(sym(self.filter))),
+                named("aw", aw),
+                named(
+                    "limits",
+                    ConstVal::Range {
+                        lo: Box::new(quantity(-12, 1, "V")),
+                        hi: Box::new(quantity(12, 1, "V")),
+                        inclusive: true,
+                    },
+                ),
+            ],
+        };
+        ConstItem {
+            name: sym("cfg_d"),
+            ty: Some(DeclTy::Named {
+                name: sym("PidCfg"),
+                args: vec![q("A"), q("V")],
+            }),
+            value: self.evaluated.then_some(value),
+            span: span(),
+        }
+    }
+}
+
+/// `let r<k> = std.control.pid(<plus> - <minus>, cfg_d, &st, sat [, r: ..]);` for each step.
+fn task(steps: &[(i64, i64)], extra_arg: bool, saturating: bool) -> Task {
+    let lit = |m: i64| Rich::Quantity {
+        value: ratio(m, 2048),
+        unit: sym("A"),
+    };
+    let body = steps
+        .iter()
+        .enumerate()
+        .map(|(k, (plus, minus))| {
+            let mut args = vec![
+                Rich::Bin {
+                    op: sym("-"),
+                    l: Box::new(lit(*plus)),
+                    r: Box::new(lit(*minus)),
+                },
+                Rich::Bound(sym("cfg_d")),
+                Rich::Ref(sym("st")),
+                Rich::Sat { param: 0 },
+            ];
+            if extra_arg {
+                args.push(lit(0));
+            }
+            Stmt::Bind {
+                name: sym(&format!("r{k}")),
+                ty: RichTy::Value,
+                value: Rich::Call {
+                    callee: sym("std.control.pid"),
+                    args,
+                },
+                span: span(),
+            }
+        })
+        .collect();
+    Task {
+        name: sym("pidt"),
+        params: vec![Param {
+            name: sym("sat"),
+            ty: if saturating {
+                ParamTy::Saturating(sym("Pwm3"))
+            } else {
+                ParamTy::Pwm
+            },
+            span: span(),
+        }],
+        aggregates: vec![AggState {
+            name: sym("st"),
+            ty: DeclTy::Named {
+                name: sym("PidState"),
+                args: vec![q("V")],
+            },
+            span: span(),
+        }],
+        states: Vec::new(),
+        locals: Vec::new(),
+        body,
+        span: span(),
+    }
+}
+
+fn lower(
+    task: &Task,
+    cfg: &Cfg,
+    period: Option<&Exact>,
+    consts: &[ConstItem],
+) -> Result<LirUnit, MidFailure> {
+    let unit = sym("ctx.pidt");
+    let space = sym("data");
+    let own = [cfg.item()];
+    task_unit(&BodyInput {
+        unit: &unit,
+        task,
+        outputs: &[],
+        pwms: &[],
+        sensors: &[],
+        fns: &[],
+        counts: &[],
+        latest_binds: &[],
+        consts: if consts.is_empty() { &own } else { consts },
+        space: (&space, 32),
+        period_s: period,
+    })
+}
+
+fn refusal(r: Result<LirUnit, MidFailure>) -> String {
+    match r {
+        Err(MidFailure::Defect(MidDefect::Unsupported(w))) => w,
+        other => panic!(
+            "expected an Unsupported refusal, got {:?}",
+            other.map(|_| ())
+        ),
+    }
+}
+
+fn esc_period() -> Exact {
+    ratio(1, 20000)
+}
+
+// ---- the oracle: exact rationals, no relation to the lowering ----
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct R {
+    n: i128,
+    d: i128,
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a.abs() } else { gcd(b, a % b) }
+}
+
+fn r(n: i128, d: i128) -> R {
+    let g = gcd(n, d).max(1);
+    let s = if d < 0 { -1 } else { 1 };
+    R {
+        n: s * n / g,
+        d: s * d / g,
+    }
+}
+
+impl R {
+    fn add(self, o: R) -> R {
+        r(self.n * o.d + o.n * self.d, self.d * o.d)
+    }
+    fn sub(self, o: R) -> R {
+        r(self.n * o.d - o.n * self.d, self.d * o.d)
+    }
+    fn mul(self, o: R) -> R {
+        r(self.n * o.n, self.d * o.d)
+    }
+    fn lt(self, o: R) -> bool {
+        self.n * o.d < o.n * self.d
+    }
+    fn sign(self) -> i32 {
+        self.n.signum() as i32
+    }
+    /// To the nearest integer, a tie to the even one.
+    fn round_even(self) -> i128 {
+        let (q, rem) = (self.n.div_euclid(self.d), self.n.rem_euclid(self.d));
+        match (2 * rem).cmp(&self.d) {
+            std::cmp::Ordering::Less => q,
+            std::cmp::Ordering::Greater => q + 1,
+            std::cmp::Ordering::Equal => q + (q & 1),
+        }
+    }
+}
+
+fn clamp(x: R, lo: R, hi: R) -> R {
+    if x.lt(lo) {
+        lo
+    } else if hi.lt(x) {
+        hi
+    } else {
+        x
+    }
+}
+
+/// The law of 4.12 for the ESC constants over values in amperes and volts (mantissa / 2048):
+/// kp = 4/5, ki*ts = 1200 / 20000, kb*ts = 1/40000, limits +-12 V. Returns the result mantissas, the
+/// integrator mantissa and the previous error mantissa.
+fn oracle(steps: &[(i64, i64)], face: (bool, bool), aw: &Aw) -> (Vec<i128>, i128, i128) {
+    let scale = r(2048, 1);
+    let (gain_p, step_i, step_b) = (r(4, 5), r(1200, 20000), r(1, 40000));
+    let (lo, hi) = (r(-12, 1), r(12, 1));
+    let mut i_m: i128 = 0;
+    let mut out = Vec::new();
+    let mut e_m: i128 = 0;
+    for (plus, minus) in steps {
+        e_m = i128::from(*plus - *minus);
+        let e = r(e_m, 2048);
+        let iv = r(i_m, 2048);
+        let u_raw = gain_p.mul(e).add(iv);
+        let u = clamp(u_raw, lo, hi);
+        out.push(u.mul(scale).round_even());
+        let mut di = step_i.mul(e);
+        if matches!(aw, Aw::BackCalc) {
+            di = di.add(step_b.mul(u.sub(u_raw)));
+        }
+        if (face.0 && di.sign() > 0) || (face.1 && di.sign() < 0) {
+            di = r(0, 1);
+        }
+        let next = iv.add(di);
+        let next = match aw {
+            Aw::BackCalc => next,
+            Aw::Clamp => clamp(next, lo, hi),
+        };
+        i_m = next.mul(scale).round_even().clamp(-32768, 32767);
+    }
+    (out, i_m, e_m)
+}
+
+// ---- the interpreter ----
+
+/// Runs the entry of `unit` once and returns the words of `dump` (symbol, offset) read afterwards.
+fn execute(mut unit: LirUnit, dump: &[(String, u64)], face: (bool, bool)) -> Vec<i32> {
+    for (name, on) in [("pos", face.0), ("neg", face.1)] {
+        let s = sym(&format!("ctx.pidt.sat.sat.{name}"));
+        let item = unit.data.iter_mut().find(|d| d.sym == s);
+        if let (Some(d), true) = (item, on) {
+            d.kind = DataKind::Data;
+            d.init = vec![Init::Bytes(vec![1])];
+        }
+    }
+    let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
+    t.push_str("fn @main() -> void {\nb0():\n");
+    t.push_str("    v0: i32 = iconst 1207960596\n    call @ctx.pidt.entry()\n");
+    for (k, (s, off)) in dump.iter().enumerate() {
+        let (a, l) = (1 + 2 * k, 2 + 2 * k);
+        if *off == 0 {
+            t.push_str(&format!("    v{a}: i32 = addr @{s}\n"));
+        } else {
+            t.push_str(&format!("    v{a}: i32 = addr @{s} + {off}\n"));
+        }
+        t.push_str(&format!("    v{l}: i32 = load data plain v{a}\n"));
+        t.push_str(&format!("    store data mmio1 v0, v{l}\n"));
+    }
+    t.push_str("    ret\n}\n");
+    let lines = t.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..lines {
+        t.push_str(&format!("span @main b0.{i} generated(drv)\n"));
+    }
+    let d = parse_unit(t.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{t}"));
+    let mut symbols = BTreeMap::new();
+    symbols.insert(sym("main"), 0x0800_0101);
+    symbols.insert(entry_symbol(&sym("ctx.pidt")), 0x0800_0201);
+    symbols.insert(body_symbol(&sym("ctx.pidt")), 0x0800_0301);
+    for (k, item) in unit.data.iter().enumerate() {
+        symbols.insert(item.sym.clone(), 0x2000_0000 + 16 * k as u64);
+    }
+    let units = [unit, d];
+    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let map = AddressMap {
+        symbols,
+        stack: Extent {
+            lo: 0x2000_7000,
+            hi: 0x2000_8000,
+            load: None,
+        },
+        extents: BTreeMap::new(),
+    };
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let entry = sym("main");
+    let run = InterpRun {
+        build: &build,
+        entry: &entry,
+        args: &[],
+        map: &map,
+        ram: RamMode::Initialised,
+        step_limit: 200_000,
+    };
+    let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+    let tr = interpret_in(&run, &mut mem, &mut world).expect("runs");
+    assert!(matches!(tr.end, TraceEnd::Ret(None)), "{:?}", tr.end);
+    tr.events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                class: AccessClass::Mmio1,
+                store: true,
+                value,
+                ..
+            } => Some(*value as u32 as i32),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Lower, run and compare with the oracle.
+fn check(steps: &[(i64, i64)], face: (bool, bool), cfg: &Cfg) {
+    let t = task(steps, false, true);
+    let u = lower(&t, cfg, Some(&esc_period()), &[]).unwrap_or_else(|e| panic!("{e:?}"));
+    let mut dump: Vec<(String, u64)> = (0..steps.len())
+        .map(|k| (format!("ctx.pidt.pid.r{k}"), 0))
+        .collect();
+    dump.push(("ctx.pidt.state.st".to_owned(), 0));
+    dump.push(("ctx.pidt.state.st".to_owned(), 4));
+    let got = execute(u, &dump, face);
+    let (res, i_m, e_m) = oracle(steps, face, &cfg.aw);
+    let want: Vec<i128> = res.into_iter().chain([i_m, e_m]).collect();
+    let got: Vec<i128> = got.into_iter().map(i128::from).collect();
+    assert_eq!(got, want, "steps {steps:?} face {face:?}");
+}
+
+/// e = plus - minus; the pair `(m, 0)` is the error `m`, and `(32767, -32768)` is 65535.
+fn errors(es: &[i64]) -> Vec<(i64, i64)> {
+    es.iter()
+        .map(|e| {
+            if *e > 32767 {
+                (32767, 32767 - *e)
+            } else if *e < -32768 {
+                (-32768, -32768 - *e)
+            } else {
+                (*e, 0)
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn the_first_call_from_zero_state_is_the_proportional_term() {
+    // u = round_even(4/5 e): e = 1000 gives 800, e = 3 gives round_even(2.4) = 2, e = 1 gives 1.
+    check(&errors(&[1000]), (false, false), &Cfg::esc());
+    check(&errors(&[3]), (false, false), &Cfg::esc());
+    check(&errors(&[1]), (false, false), &Cfg::esc());
+    check(&errors(&[0]), (false, false), &Cfg::esc());
+}
+
+#[test]
+fn the_integrator_accumulates_over_consecutive_calls_with_ties_to_even() {
+    // ki ts e = 0.06 e: 25 gives 1.5 (to 2), -25 gives -1.5 (to -2), 75 gives 4.5 (to 4).
+    let steps = errors(&[25, -25, 75, 125, -75, 1, -1, 2, 0, 0, 100, 100, 100]);
+    check(&steps, (false, false), &Cfg::esc());
+    for e in [25, -25, 75, -75, 125, 175, 7, -7] {
+        check(&errors(&[e]), (false, false), &Cfg::esc());
+    }
+}
+
+#[test]
+fn the_extreme_errors_saturate_the_output_and_the_integrator() {
+    // e = +-65535 (the widest difference of two i16 values): u sits at the limit, the integrator
+    // runs to the end of the U range under back_calc, and the back-calculation term is exact.
+    let big = errors(&[
+        65535, 65535, 65535, 65535, -65535, -65535, -65535, 65535, -65535,
+    ]);
+    check(&big, (false, false), &Cfg::esc());
+}
+
+#[test]
+fn the_mixed_and_limit_adjacent_errors_equal_the_oracle() {
+    let mixed = errors(&[40000, -40000, 30000, 29000, -29000, 32767, -32768, 12345, 1]);
+    check(&mixed, (false, false), &Cfg::esc());
+    // an error just either side of the output limit: 4/5 e = 12 V = 24576 mantissas at e = 30720
+    check(
+        &errors(&[30719, 30720, 30721, -30719, -30720, -30721]),
+        (false, false),
+        &Cfg::esc(),
+    );
+}
+
+#[test]
+fn the_clamp_kind_bounds_the_integrator_to_the_limits() {
+    let cfg = Cfg {
+        aw: Aw::Clamp,
+        ..Cfg::esc()
+    };
+    check(
+        &errors(&[65535, 65535, 65535, 65535, -65535, -65535, 20000, 1, -1]),
+        (false, false),
+        &cfg,
+    );
+    check(&errors(&[25, -25, 75, 1000]), (false, false), &cfg);
+}
+
+#[test]
+fn a_saturated_face_holds_the_integrator_in_that_direction_only() {
+    let es = errors(&[1000, -1000, 25, -25, 0, 65535, -65535, 3]);
+    for face in [(true, false), (false, true), (true, true)] {
+        check(&es, face, &Cfg::esc());
+        check(
+            &es,
+            face,
+            &Cfg {
+                aw: Aw::Clamp,
+                ..Cfg::esc()
+            },
+        );
+    }
+}
+
+#[test]
+fn the_face_is_two_zero_bytes_of_bss_per_saturating_parameter() {
+    let u = lower(
+        &task(&errors(&[1]), false, true),
+        &Cfg::esc(),
+        Some(&esc_period()),
+        &[],
+    )
+    .expect("lowers");
+    for n in ["pos", "neg"] {
+        let d = u
+            .data
+            .iter()
+            .find(|d| d.sym == sym(&format!("ctx.pidt.sat.sat.{n}")))
+            .unwrap_or_else(|| panic!("no face item {n}"));
+        assert_eq!(d.kind, DataKind::Bss);
+        assert_eq!(d.init, vec![Init::Zero(1)]);
+    }
+    // the result of a call is a word of its own
+    let r0 = u
+        .data
+        .iter()
+        .find(|d| d.sym == sym("ctx.pidt.pid.r0"))
+        .expect("result item");
+    assert_eq!(r0.init, vec![Init::Zero(4)]);
+}
+
+#[test]
+fn a_call_without_a_run_period_is_refused_by_name() {
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, true),
+        &Cfg::esc(),
+        None,
+        &[],
+    ));
+    assert!(w.contains("std.control.pid") && w.contains("period"), "{w}");
+}
+
+#[test]
+fn a_nonzero_kd_is_refused_by_name() {
+    let cfg = Cfg {
+        kd: quantity(1, 1000, "V*s/A"),
+        ..Cfg::esc()
+    };
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, true),
+        &cfg,
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("kd"), "{w}");
+}
+
+#[test]
+fn a_filter_other_than_identity_is_refused_by_name() {
+    let cfg = Cfg {
+        filter: "lowpass",
+        ..Cfg::esc()
+    };
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, true),
+        &cfg,
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("d_filter") && w.contains("lowpass"), "{w}");
+}
+
+#[test]
+fn an_r_argument_is_refused_by_name() {
+    let w = refusal(lower(
+        &task(&errors(&[1]), true, true),
+        &Cfg::esc(),
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("r:"), "{w}");
+}
+
+#[test]
+fn an_unevaluated_configuration_is_refused_by_name() {
+    let cfg = Cfg {
+        evaluated: false,
+        ..Cfg::esc()
+    };
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, true),
+        &cfg,
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("cfg_d"), "{w}");
+}
+
+#[test]
+fn a_face_that_is_no_saturating_parameter_is_refused_by_name() {
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, false),
+        &Cfg::esc(),
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("Saturating"), "{w}");
+}
+
+#[test]
+fn an_intermediate_that_needs_two_words_is_refused_by_name() {
+    // ki = 1.2e6 V/(A*s): ki ts = 60 per 1/2048 of error, and 60 * 200000 * 65535 is far above 2^31.
+    let cfg = Cfg {
+        ki: quantity(1_200_000, 1, "V/(A*s)"),
+        ..Cfg::esc()
+    };
+    let w = refusal(lower(
+        &task(&errors(&[1]), false, true),
+        &cfg,
+        Some(&esc_period()),
+        &[],
+    ));
+    assert!(w.contains("32-bit") && w.contains("std.control.pid"), "{w}");
+}

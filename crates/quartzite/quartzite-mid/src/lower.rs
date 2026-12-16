@@ -611,6 +611,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             latest_binds: &latest_binds,
             consts: &c.items.consts,
             space: (&frames.space, frames.space_bits),
+            period_s: Some(&run.every_s),
         })?);
     }
 

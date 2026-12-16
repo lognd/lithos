@@ -38,6 +38,7 @@ mod count;
 mod fnlower;
 mod latest;
 pub mod model;
+mod pid;
 mod sense;
 
 pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
@@ -114,6 +115,9 @@ pub struct BodyInput<'a> {
     pub consts: &'a [ConstItem],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
+    /// The period of the run line that releases the task, in seconds (IC-QZ bump N14-L459); `None`
+    /// for a task with no period. A `std.control.pid` call is refused without one (lithos 4.12).
+    pub period_s: Option<&'a regolith_num::Exact>,
 }
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
@@ -325,6 +329,8 @@ struct Env<'a> {
     latest_binds: &'a [LatestBind],
     consts: &'a [ConstItem],
     unit: &'a Symbol,
+    /// The period of the run line (N14-L459).
+    period_s: Option<&'a regolith_num::Exact>,
     /// For each parameter, its index among the `Output` parameters.
     out_ix: Vec<Option<usize>>,
 }
@@ -543,6 +549,7 @@ impl FnBuilder<'_> {
     /// `a / b` to the nearest whole number, a tie to the even one (`.round_even`): the truncating
     /// quotient, moved one toward the true quotient when the remainder is above half of `b` or at
     /// half with an odd quotient.
+    // frob:accept DUP002 because="the compare-select steps of the exact-division, root, sine and abs helpers share a shape with the pid lowering only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn round_even_div(&mut self, a: Value, b: Value, at: &SpanPos) -> Value {
         let (q, r) = self.trunc_div(a, b, at);
         let zero = self.word(0, at);
@@ -585,6 +592,7 @@ impl FnBuilder<'_> {
 
     /// `floor(sqrt(v << shift))` of an unsigned 32-bit value: the digit-by-digit square root, its
     /// 16 steps unrolled, so the cycle bound is the straight-line count (no loop to bound).
+    // frob:accept DUP002 because="the compare-select steps of the exact-division, root, sine and abs helpers share a shape with the pid lowering only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn isqrt(&mut self, v: Value, shift: u8, at: &SpanPos) -> Value {
         let mut x = if shift == 0 {
             v
@@ -609,6 +617,7 @@ impl FnBuilder<'_> {
     /// quarter wave `x` in 0..=16384, and an odd Horner polynomial (coefficients in Q16, one rounded
     /// shift per step) gives `sin(pi/2 * x / 16384)`. The error against the exact sine is at most
     /// 2 LSB (2^-14); `sin_error_bound` in the tests measures it over all 65536 angles.
+    // frob:accept DUP002 because="the compare-select steps of the exact-division, root, sine and abs helpers share a shape with the pid lowering only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn sin_q15(&mut self, theta: Value, at: &SpanPos) -> Value {
         let mask = self.word(0x3FFF, at);
         let zero = self.word(0, at);
@@ -645,6 +654,7 @@ impl FnBuilder<'_> {
         self.bits(ShiftBitOp::Ashr, v, i64::from(n), at)
     }
 
+    // frob:accept DUP002 because="the compare-select steps of the exact-division, root, sine and abs helpers share a shape with the pid lowering only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     fn abs(&mut self, v: Value, at: &SpanPos) -> Value {
         let zero = self.word(0, at);
         let neg = self.arith(ArithOp::Sub, zero, v, at);
@@ -1105,6 +1115,9 @@ impl FnBuilder<'_> {
             other => other,
         };
         if let Rich::Call { callee, args } = read {
+            if callee.as_str() == pid::CALLEE {
+                return self.pid_call(name, args, env, task, at);
+            }
             return self.call(callee, args, env, task.name.as_str(), at);
         }
         if let Rich::Get { param } = read {
@@ -1348,6 +1361,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         latest_binds: input.latest_binds,
         consts: input.consts,
         unit,
+        period_s: input.period_s,
         out_ix,
     };
     let mut b = FnBuilder::new(space, addr_ty, task.locals.len());

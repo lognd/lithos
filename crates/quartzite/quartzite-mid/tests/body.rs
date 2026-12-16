@@ -153,6 +153,7 @@ fn blink_unit(outputs: &[OutputOps]) -> Result<LirUnit, MidFailure> {
         latest_binds: &[],
         consts: &[],
         space: (&space, 32),
+        period_s: None,
     })
 }
 
@@ -362,6 +363,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             latest_binds: &[],
             consts: &[],
             space: (&space, 32),
+            period_s: None,
         })
         .expect("a literal duty lowers");
         let units = [u];
@@ -524,6 +526,7 @@ mod sensor {
             latest_binds: &[],
             consts: &[],
             space: (&space, 32),
+            period_s: None,
         })?;
         let units = [u];
         let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
@@ -726,6 +729,7 @@ mod count {
             latest_binds: &[],
             consts: &consts(k),
             space: (&space, 32),
+            period_s: None,
         })
     }
 
@@ -812,6 +816,7 @@ mod latest {
             latest_binds: b,
             consts: &[],
             space: (&space, 32),
+            period_s: None,
         })
     }
 
@@ -876,6 +881,7 @@ fn lower_task(task: &Task) -> Result<LirUnit, MidFailure> {
         latest_binds: &[],
         consts: &[],
         space: (&space, 32),
+        period_s: None,
     })
 }
 
