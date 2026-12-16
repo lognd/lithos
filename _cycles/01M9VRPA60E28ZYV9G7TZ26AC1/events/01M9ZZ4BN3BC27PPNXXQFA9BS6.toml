@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01M9ZZ423X975CV3E6WBED1CPT"
+text = "cuprite follow-up requested by Logan"
+at = "2026-12-16T17:41:47Z"
+actor = "logandapp"
+rev = 1
