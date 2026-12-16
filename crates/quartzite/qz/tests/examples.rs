@@ -435,3 +435,125 @@ fn an_unreadable_revision_id_reports_board_only() {
     );
     clear_dir(&ws);
 }
+
+// frob:accept SYS013 because="the test forms the netlist with cuprite-board as `cup check` does and hands it to qz as a file; qz carries no library edge to cuprite outside tests; drop when the carry flow is declared"
+/// What `cup check` does for the one board of a stress example: every `.cupp` file of every
+/// vendored package and the board file compile, and the netlist is written where `qz` reads it.
+fn cup_check(ws: &Path) {
+    fn cupp(dir: &Path, out: &mut Vec<PathBuf>) {
+        for p in entries(dir) {
+            if p.is_dir() {
+                cupp(&p, out);
+            } else if p.extension().is_some_and(|x| x == "cupp") {
+                out.push(p);
+            }
+        }
+    }
+    let mut texts: Vec<(String, String, String)> = Vec::new();
+    for pkg in entries(&ws.join("pkgs")) {
+        let name = pkg
+            .file_name()
+            .expect("a name")
+            .to_string_lossy()
+            .into_owned();
+        let mut files = Vec::new();
+        cupp(&pkg, &mut files);
+        files.sort();
+        for f in files {
+            let rel = f.strip_prefix(ws).expect("under ws");
+            let path = rel.to_string_lossy().replace('\\', "/");
+            let text = std::fs::read_to_string(&f).unwrap_or_else(|e| panic!("{path}: {e}"));
+            texts.push((name.clone(), path, text));
+        }
+    }
+    let packages: Vec<(&str, Source<'_>)> = texts
+        .iter()
+        .map(|(n, path, text)| (n.as_str(), Source { path, text }))
+        .collect();
+    let boards: Vec<PathBuf> = entries(&ws.join("board"))
+        .into_iter()
+        .filter(|p| p.extension().is_some_and(|x| x == "cup"))
+        .collect();
+    assert_eq!(boards.len(), 1, "one board file");
+    let text = std::fs::read_to_string(&boards[0]).expect("the board");
+    let source = Source {
+        path: "board/example.cup",
+        text: &text,
+    };
+    let c = compile_board(source, &packages).unwrap_or_else(|e| panic!("cup check refused: {e:?}"));
+    let run = ws.join(".lithos/run/board/cuprite");
+    std::fs::create_dir_all(&run).expect("mkdir");
+    let file = format!("{}@{}.board_netlist.lart", c.board, c.rev);
+    std::fs::write(run.join(file), regolith_carry::print(&c.carry)).expect("write");
+}
+
+/// A scratch copy of the stress example `name` with `cup check` done: the commands of its README
+/// run there, never inside `examples/`.
+fn stress_copy(name: &str) -> PathBuf {
+    let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
+    clear_dir(&ws);
+    copy_dir(&examples().join(name), &ws);
+    clear_dir(&ws.join(".lithos"));
+    cup_check(&ws);
+    ws
+}
+
+fn qz_check(ws: &Path) -> (Option<i32>, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("check")
+        .current_dir(ws)
+        .output()
+        .expect("qz runs");
+    let all = [out.stdout, out.stderr].concat();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&all).into_owned(),
+    )
+}
+
+/// What the README of a stress example states and no more: `qz check` ends exit 0 on its report
+/// lines, `qz build` ends exit 0, writes the image and says it is not a release input.
+fn stress_example(name: &str, check_lines: &[&str]) {
+    let ws = stress_copy(name);
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("check: 0 error, 0 report; exit 0"), "{out}");
+    for line in check_lines {
+        assert!(out.contains(line), "`{line}` in {out}");
+    }
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("build: 0 error, 0 report; exit 0"), "{out}");
+    assert!(out.contains("not a release input:"), "{out}");
+    let elf = ws.join("derived/quartzite/firmware/@default.elf");
+    let len = std::fs::metadata(&elf).expect("no image").len();
+    assert!(len > 0, "an empty image");
+    clear_dir(&ws);
+}
+
+/// `examples/quad_fc` (README): `cup check` and `qz check` exit 0, `qz build` exit 0 with the
+/// image. The firmware is the built subset; nothing here claims the flight controller works.
+#[test]
+fn the_quad_fc_example_checks_and_builds_as_its_readme_states() {
+    stress_example(
+        "quad_fc",
+        &[
+            "pwm tim1: 400 Hz center, prescaler 3, reload 53125",
+            "shared mode: 4 bytes, .bss, one access, writers: guard, ceiling: level 3",
+            "carried, not lowered: layout",
+        ],
+    );
+}
+
+/// `examples/apogee_fc` (README): the same three exit codes and the image.
+#[test]
+fn the_apogee_fc_example_checks_and_builds_as_its_readme_states() {
+    stress_example("apogee_fc", &["carried, not lowered: layout"]);
+}
+
+/// `examples/grow_node` (README): `qz check` ends `carried, not lowered: layout`, `qz build` exit 0
+/// with the image.
+#[test]
+fn the_grow_node_example_checks_and_builds_as_its_readme_states() {
+    stress_example("grow_node", &["carried, not lowered: layout"]);
+}
