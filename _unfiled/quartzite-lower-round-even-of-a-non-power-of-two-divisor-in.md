@@ -2,7 +2,8 @@
 id = "01M9Y0Y2B81DYV6KD636KDEP8E"
 title = "quartzite: lower round_even of a non-power-of-two divisor in fn bodies"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
