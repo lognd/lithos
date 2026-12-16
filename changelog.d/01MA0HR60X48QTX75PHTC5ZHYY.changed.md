@@ -1,0 +1,1 @@
+An I2C take without speed: is now Q07207, an I2C take with speed: is refused naming the unspecified speed-to-timing rule, and a usart or i2c take of a peripheral the part facet does not declare is Q07009 instead of the generic not-built text.
