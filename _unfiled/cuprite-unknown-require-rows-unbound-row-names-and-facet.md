@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:53:06Z"
-updated = "2026-12-16T20:53:11Z"
-scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/*VTP7Z3V*", "changelog.d/01MA0A2N7SB4NNG88GWVTP7Z3V.*", "docs/spec/DECISIONS.md"]
+updated = "2026-12-16T20:53:42Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/*VTP7Z3V*", "changelog.d/01MA0A2N7SB4NNG88GWVTP7Z3V.*"]
 
 [[acceptance]]
 text = "A two-word require head whose first word is not a registered row kind is refused R10201 syntax_unexpected naming the word; a facet class outside the 7.3b class list is refused R10201 syntax_unexpected naming the class"
