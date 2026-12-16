@@ -2,7 +2,8 @@
 id = "01M9YCEPZ24ZNY824HA387B6Y0"
 title = "cuprite: C53604 mech_layout_mismatch outline comparison"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
