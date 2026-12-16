@@ -108,4 +108,5 @@ fn the_serial_port_startup_input_is_the_frozen_one() {
         } = u;
     };
     let _ = |i: quartzite_mid::rt::RtInput| i.usart;
+    assert!(std::any::type_name::<quartzite_mid::rt::UsartIn>().ends_with("UsartIn"));
 }

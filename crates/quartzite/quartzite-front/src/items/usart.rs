@@ -18,13 +18,9 @@ const BRR_MIN: u128 = 16;
 
 /// The `let` value of `board.<usart>.take(..)`; `None` when `v` is no serial take.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
-    let V::Call(segs, args) = &v.v else {
+    let Some(rest) = take_path(rd, v)? else {
         return Ok(None);
     };
-    if segs.len() != 3 || segs[2] != "take" {
-        return Ok(None);
-    }
-    let rest = rd.board_path(segs, v.span)?;
     let name = Symbol::new(rest[0].clone());
     let Some(part) = rd.facts.peripheral(&name).cloned() else {
         return Ok(None);
@@ -39,7 +35,20 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
         let alias = rd.alias.clone().unwrap_or_default();
         return Err(twice(rd, v.span, format!("`{alias}.{name}`"), &first.span));
     }
+    let V::Call(_, args) = &v.v else {
+        return Ok(None);
+    };
     take(rd, &part, v.span, args).map(|t| Some(LetValue::Usart(t)))
+}
+
+/// The path under the board of a `board.<name>.take(..)` call, or `None` for any other value.
+fn take_path<'v>(rd: &mut Rd<'_>, v: &'v Val) -> R<Option<&'v [String]>> {
+    match &v.v {
+        V::Call(segs, _) if segs.len() == 3 && segs[2] == "take" => {
+            rd.board_path(segs, v.span).map(Some)
+        }
+        _ => Ok(None),
+    }
 }
 
 /// The word of a `frame:` argument, `.8n1`: data bits, parity letter, stop bits.
@@ -61,19 +70,25 @@ fn frame(rd: &Rd<'_>, arg: &Arg) -> R<(u8, UartParity, u8)> {
         b'o' => UartParity::Odd,
         _ => return Err(refuse()),
     };
-    let (data, stop) = (d - b'0', s - b'0');
+    let (data, stop) = (d.wrapping_sub(b'0'), s.wrapping_sub(b'0'));
+    in_hardware(arg.val.span, text, data, parity, stop)?;
+    Ok((data, parity, stop))
+}
+
+/// The frames the block builds: 7 to 9 data bits, 1 or 2 stop bits, a word of at most 9 bits.
+fn in_hardware(at: Span, text: &str, data: u8, parity: UartParity, stop: u8) -> R<()> {
     // The word the hardware counts holds the parity bit: 9 data bits and a parity bit make ten.
     let word = data + u8::from(parity != UartParity::None);
-    if !(7..=9).contains(&data) || !(1..=2).contains(&stop) || word > 9 {
-        return Err(unsup(
-            arg.val.span,
-            "frame",
-            format!(
-                "frame `.{text}`: this toolchain builds 7 to 9 data bits (a word of at most 9 bits with the parity bit) and 1 or 2 stop bits"
-            ),
-        ));
+    if (7..=9).contains(&data) && (1..=2).contains(&stop) && word <= 9 {
+        return Ok(());
     }
-    Ok((data, parity, stop))
+    Err(unsup(
+        at,
+        "frame",
+        format!(
+            "frame `.{text}`: this toolchain builds 7 to 9 data bits (a word of at most 9 bits with the parity bit) and 1 or 2 stop bits"
+        ),
+    ))
 }
 
 /// A pin argument `tx: board.pa9`, with the alternate function the part states for `usart.<dir>`.

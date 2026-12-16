@@ -7,16 +7,20 @@ use quartzite_front::{Items, LetValue, UartParity, UsartTake};
 use crate::rt::UsartIn;
 
 /// Every serial port take, in source order.
-fn takes(items: &Items) -> impl Iterator<Item = &UsartTake> {
-    items.lets.iter().filter_map(|l| match &l.value {
-        LetValue::Usart(u) => Some(u),
-        _ => None,
-    })
+fn takes(items: &Items) -> Vec<&UsartTake> {
+    let mut out = Vec::new();
+    for l in &items.lets {
+        if let LetValue::Usart(u) = &l.value {
+            out.push(u);
+        }
+    }
+    out
 }
 
 /// The startup input of each serial port take.
 pub(crate) fn ports(items: &Items) -> Vec<UsartIn> {
     takes(items)
+        .into_iter()
         .map(|u| UsartIn {
             peripheral: u.peripheral.clone(),
             brr: u.brr,
@@ -31,6 +35,7 @@ pub(crate) fn ports(items: &Items) -> Vec<UsartIn> {
 /// One line per port: the peripheral, its frame, the divisor and the baud it gives.
 pub(crate) fn report(items: &Items) -> Vec<String> {
     takes(items)
+        .into_iter()
         .map(|u| {
             let parity = match u.parity {
                 UartParity::None => 'n',

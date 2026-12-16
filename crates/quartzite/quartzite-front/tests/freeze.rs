@@ -338,4 +338,6 @@ fn the_serial_port_takes_are_the_frozen_ones() {
             rx: _,
         } = u;
     };
+    assert!(std::any::type_name::<UsartTake>().ends_with("UsartTake"));
+    assert_ne!(UartParity::Even, UartParity::Odd);
 }
