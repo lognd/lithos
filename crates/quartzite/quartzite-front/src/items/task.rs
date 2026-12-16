@@ -502,8 +502,7 @@ pub(super) fn resolve_run(
     if missing {
         return Err(Stop::User);
     }
-    latest_views(rd, t, &r.args, shared)?;
-    shared_params(rd, t, &r.args, shared)?;
+    object_params(rd, t, &r.args, shared)?;
     let before = rd.diags.len();
     let args: Vec<RunArg> = r.args.iter().map(|(a, _)| a.clone()).collect();
     super::duty::check_commits(rd, t, &args, lets);
@@ -532,6 +531,17 @@ pub(super) fn resolve_run(
         event,
         span: rd.span(r.span),
     })
+}
+
+/// The `Latest` and `shared` parameters of `t` bind objects of their type (12.5, 21.1).
+fn object_params(
+    rd: &mut Rd<'_>,
+    t: &Task,
+    args: &[(RunArg, Span)],
+    shared: &[crate::types::SharedItem],
+) -> R<()> {
+    latest_views(rd, t, args, shared)?;
+    shared_params(rd, t, args, shared)
 }
 
 /// The period of an event run (quartzite 22.2): the converter `handle` must be a triggered take whose
