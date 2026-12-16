@@ -3,7 +3,7 @@ schema = 1
 code = "R20201"
 slug = "name_unresolved"
 emitter = "cuprite"
-stage = 5
+stage = 2
 [[refuse]]
 at = "src/board.cup:8:30"
 message_contains = ["limit"]
