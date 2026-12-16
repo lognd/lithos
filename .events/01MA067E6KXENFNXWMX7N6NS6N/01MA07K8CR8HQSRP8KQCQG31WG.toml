@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1, 2, 3, 4]
+captured_at = "2026-12-16T20:09:40Z"
+digest = "4ba9994a7787df1d315b1249e8c4c31f894be3e4b45bcab034bfd4a56a144f1b"
+exit_code = 101
+head = "9a3a9f2d991e2cddb9bd97abd12bc0752aa5f8e3"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+error[E0609]: no field `r` on type `PathRow`
+   --> crates\cuprite\cuprite-board\src\conduct.rs:327:16
+    |
+327 |         r: row.r,
+    |                ^ unknown field
+    |
+help: a field with a similar name exists
+    |
+327 -         r: row.r,
+327 +         r: row.a,
+    |
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `cuprite-board` (lib test) due to 1 previous error
+error: command `'~\.rustup\toolchains\1.98.0-x86_64-pc-windows-gnu\bin\cargo.exe' '--color=never' test --no-run --message-format json-render-diagnostics --package cuprite-board --package cuprite-front --package cup` exited with code 101
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -p cuprite-front -p cup"
+size = 811
+status = "measured"
+at = "2026-12-16T20:09:40Z"
+actor = "logandapp"
+rev = 1
