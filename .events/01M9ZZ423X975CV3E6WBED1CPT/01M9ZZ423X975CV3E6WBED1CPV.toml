@@ -1,0 +1,9 @@
+kind = "create"
+title = "cuprite: thermal pad positions in the layout comparison (C53604, N14-C160), caps grant for the layout corpus test"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+at = "2026-12-16T17:41:37Z"
+actor = "logandapp"
+rev = 1
