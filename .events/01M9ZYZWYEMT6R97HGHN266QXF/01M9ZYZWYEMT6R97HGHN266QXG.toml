@@ -1,0 +1,11 @@
+kind = "create"
+title = "examples/apogee_fc: rocket flight computer stress-test example"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 8
+scope = ["examples/apogee_fc/**"]
+acceptance = ["cup check and qz check/build outputs recorded in README", "unsupported constructs recorded as gaps in README and in the untracked stress notes"]
+at = "2026-12-16T17:39:20Z"
+actor = "logandapp"
+rev = 1
