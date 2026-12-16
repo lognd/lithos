@@ -530,11 +530,12 @@ impl FnBuilder<'_> {
             }
             // away from zero when `|b| <= 2 |r|` (unsigned; `|b|` may be 2^31)
             DivMode::Nearest => {
+                let zero = self.word(0, at);
                 let ar = self.abs(r, at);
                 let ab = self.abs(b, at);
                 let twice = self.bits(ShiftBitOp::Shl, ar, 1, at);
                 let away = self.icmp(IcmpPred::Ule, ab, twice, at);
-                self.step_away(q, (a, b), away, at)
+                self.step_away(q, (a, b), (away, zero), at)
             }
         }
     }
@@ -555,15 +556,20 @@ impl FnBuilder<'_> {
         let tie_odd = self.select(tie, odd, zero, at);
         let take = self.select(above, one, tie_odd, at);
         let away = self.icmp(IcmpPred::Ne, take, zero, at);
-        self.step_away(q, (a, b), away, at)
+        self.step_away(q, (a, b), (away, zero), at)
     }
 
     /// `q`, moved one away from zero (toward the true quotient of `a / b`) when `away` holds.
-    fn step_away(&mut self, q: Value, ab: (Value, Value), away: Value, at: &SpanPos) -> Value {
-        let zero = self.word(0, at);
-        let one = self.word(1, at);
+    fn step_away(
+        &mut self,
+        q: Value,
+        ab: (Value, Value),
+        (away, zero): (Value, Value),
+        at: &SpanPos,
+    ) -> Value {
         let signs = self.differ(ab.0, ab.1, at);
         let dir = self.bits(ShiftBitOp::Shl, signs, 1, at);
+        let one = self.word(1, at);
         let dir = self.arith(ArithOp::Add, dir, one, at);
         let adj = self.select(away, dir, zero, at);
         self.arith(ArithOp::Add, q, adj, at)
