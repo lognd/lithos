@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/cuprite/**", "conformance/cuprite/**", "design/caps/**", "docs/spec/cuprite/**"]
+new = ["design/caps/**", "crates/cuprite/cuprite-board/src/layout.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-interchange/**", "conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad*/**", "docs/spec/cuprite/7_20_interchange.md", "docs/spec/cuprite/cards/CARDS.md", "docs/spec/DECISIONS.md"]
+at = "2026-12-16T18:42:26Z"
+actor = "logandapp"
+rev = 1
