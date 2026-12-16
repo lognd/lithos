@@ -1122,6 +1122,10 @@ mod args {
             w.contains("element 1") && w.contains("not a literal"),
             "{w}"
         );
+    }
+
+    #[test]
+    fn a_scalar_for_a_list_and_a_list_for_an_aggregate_are_refused_by_name() {
         // a scalar where the parameter is a list, and a list where it is an aggregate
         let scalar = Rich::Call {
             callee: sym("mix"),
@@ -1131,7 +1135,10 @@ mod args {
         assert!(w.contains("`mix`") && w.contains("pass a list"), "{w}");
         let w = refused_args(Rich::List(vec![bound("r0"), bound("r1")]), &binds(11));
         assert!(w.contains("`norm`") && w.contains("call result"), "{w}");
-        // a pid result is no aggregate to read fields of
+    }
+
+    #[test]
+    fn a_pid_result_is_no_aggregate_and_a_unit_mismatch_is_refused() {
         let w = refused_args(bound("r0"), &binds(11));
         assert!(
             w.contains("`r0`") && w.contains("no held reference or call result"),
