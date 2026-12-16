@@ -162,7 +162,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     assert_eq!(built_code, Some(3), "{built}");
     // Ticket ~8BBB3TS: the `shared refs` of prelude.qz is built (4 bytes, one access, no writer), so
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
-    // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);\n    // `qz build` stops at the call of `clarke_park`, whose angle and reading arguments are not lowered.
+    // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);
+    // the call of `clarke_park` takes two readings and the held angle (N14-L457);
+    // `qz build` stops at the call of `std.control.pid`.
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -176,7 +178,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         "{all}"
     );
     assert!(
-        built.contains("`task `current`: the call of `clarke_park`: an angle parameter`"),
+        built.contains(
+            "`task `current`: the call of `std.control.pid`: it is no built `fn` of the program"
+        ),
         "{built}"
     );
     assert!(!built.contains("is a handle"), "{built}");
