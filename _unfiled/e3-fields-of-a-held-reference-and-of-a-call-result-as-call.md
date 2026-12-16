@@ -2,7 +2,8 @@
 id = "01M9YB7NWBH2DX8C3DC55ZFQ0T"
 title = "E3: fields of a held reference and of a call result as call arguments"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
