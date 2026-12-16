@@ -2,7 +2,8 @@
 id = "01M9ZYXZBFSGKZP435W1AY3FV7"
 title = "examples/grow_node: networked greenhouse controller stress example"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
