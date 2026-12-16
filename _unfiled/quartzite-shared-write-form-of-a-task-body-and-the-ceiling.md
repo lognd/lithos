@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T13:53:29Z"
-updated = "2026-12-16T14:22:25Z"
+updated = "2026-12-16T14:24:18Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "The report line of a shared object names its writers and its ceiling; lock, read(), two-writer masked regions stay refused by name"
-bound = false
+bound = true
 +++
