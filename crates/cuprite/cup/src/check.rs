@@ -352,7 +352,8 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                 }
             })?;
         let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
-        push_unchecked(out, c);
+        push_not_checked(out, c);
+        push_unchecked_claims(out, c);
         push_notes(out, c);
         let committed = rel
             .split_once("cuprite/")
@@ -377,9 +378,8 @@ fn push_notes(out: &mut Run, c: &Compiled) {
     }
 }
 
-/// The `not checked` line and the fixed `unchecked claims` line of one compiled board (stderr):
-/// what the compiler did not run, with a count that a reader cannot take for a pass.
-fn push_unchecked(out: &mut Run, c: &Compiled) {
+/// The `not checked` line of one compiled board (stderr): what the compiler did not run.
+fn push_not_checked(out: &mut Run, c: &Compiled) {
     let mut unchecked = vec!["erc"];
     unchecked.extend(c.skipped.iter().map(String::as_str));
     unchecked.sort_unstable();
@@ -390,6 +390,11 @@ fn push_unchecked(out: &mut Run, c: &Compiled) {
         c.carry.subject(),
         unchecked.join(", ")
     );
+}
+
+/// The fixed `unchecked claims` line of one compiled board (stderr): a count a reader cannot
+/// take for a pass.
+fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
     let requires = c.skipped.iter().filter(|w| *w == "require").count();
     let _ = writeln!(
         out.stderr,

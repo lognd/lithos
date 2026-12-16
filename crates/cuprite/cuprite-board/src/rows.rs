@@ -21,23 +21,22 @@ const BUILTIN: [&str; 8] = [
     "env",
 ];
 
+/// Insert the `name` of every item of each listed field of the board.
+macro_rules! insert_names {
+    ($out:ident, $board:ident; $($field:ident),*) => {
+        $(for item in &$board.$field {
+            $out.insert(item.name.as_str());
+        })*
+    };
+}
+
 /// Everything a claim may name at its root.
 fn declared(board: &Board) -> BTreeSet<&str> {
     let mut out: BTreeSet<&str> = BUILTIN.into_iter().collect();
-    out.extend(board.parts.iter().map(|p| p.name.as_str()));
-    out.extend(board.ports.iter().map(|p| p.name.as_str()));
-    out.extend(board.insts.iter().map(|i| i.name.as_str()));
-    out.extend(board.module_insts.iter().map(|i| i.name.as_str()));
-    out.extend(board.nets.iter().map(|n| n.name.as_str()));
-    out.extend(board.rails.iter().map(|r| r.name.as_str()));
-    out.extend(board.refs.iter().map(|r| r.name.as_str()));
-    out.extend(board.modes.iter().map(|m| m.name.as_str()));
-    out.extend(board.axes.iter().map(|a| a.name.as_str()));
-    out.extend(board.buses.iter().map(|b| b.name.as_str()));
+    insert_names!(out, board; parts, ports, insts, module_insts, nets, rails, refs, modes, axes, buses, chains);
     out.extend(board.testpoints.iter().map(String::as_str));
-    for c in &board.chains {
-        out.insert(c.name.as_str());
-        out.extend(c.stages.iter().map(|s| s.name.as_str()));
+    for chain in &board.chains {
+        insert_names!(out, chain; stages);
     }
     out
 }
