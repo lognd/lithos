@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:41:37Z"
-updated = "2026-12-16T17:41:45Z"
-scope = ["crates/cuprite/**", "conformance/cuprite/**", "design/caps/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md", "changelog.d/**"]
+updated = "2026-12-16T17:43:55Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "design/caps/**", "docs/spec/cuprite/**"]
 
 [[acceptance]]
 text = "C53604 compares thermal_pads pose with the copper pad centroid; accept and refuse cases; test_design_gate passes"
