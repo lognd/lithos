@@ -4,9 +4,10 @@ title = "cuprite: mounting hole positions and layout origin in the layout compar
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-16T16:36:57Z"
-updated = "2026-12-16T16:36:57Z"
+updated = "2026-12-16T16:37:28Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
