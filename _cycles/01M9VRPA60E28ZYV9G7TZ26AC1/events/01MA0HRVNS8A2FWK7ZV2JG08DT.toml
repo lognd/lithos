@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA0HR60X48QTX75PHTC5ZHYY"
+text = "coordinator-assigned ticket 2 of R2a"
+at = "2026-12-16T23:07:13Z"
+actor = "logandapp"
+rev = 1
