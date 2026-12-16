@@ -2,7 +2,8 @@
 id = "01MA0HR60X48QTX75PHTC5ZHYY"
 title = "quartzite: i2c take Q07207 and precise refusals; usart-not-declared message"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
