@@ -58,6 +58,7 @@ fn outcome(verb: &'static str) -> RunOutcome {
         selector: None,
         diagnostics: Vec::new(),
         defect: None,
+        more_defects: Vec::new(),
         io: None,
         written: Vec::new(),
         ledger_line: None,

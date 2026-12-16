@@ -14,9 +14,9 @@ use quartzite_front::{
     bind_board, check_program_under, compile_facts,
 };
 use quartzite_link::{Linked, Region, RegionTable};
-use quartzite_lir::{ForeignSym, LirUnit};
+use quartzite_lir::{ForeignSym, LirUnit, verify_all};
 use quartzite_mc::McTable;
-use quartzite_mid::{BootPlan, MidDefect, MidFailure, context_graph, lower};
+use quartzite_mid::{BootPlan, MidDefect, MidFailure, context_graph, lower, lower_all};
 use quartzite_obj::{Backend, InstructionRow};
 use quartzite_rt::{Idle, InitStep, StartupSpec, startup_unit};
 use regolith_carry::{KindRegistry, PROFILE_V1};
@@ -710,6 +710,76 @@ pub(crate) fn check_reporting(
     Ok((graphed, expired_waivers(&checked, today)))
 }
 
+/// `qz check`: [`check_reporting`] and then every refusal `qz build` makes, found in one pass and
+/// reported together (R1 of the stress synthesis). Lowering runs for each task, the shared unit and
+/// each typed `fn` without stopping at the first refusal; when lowering passes, the rest of the
+/// build runs (the init covers, the region table, the startup unit, then each unit through the
+/// backend) and nothing is linked into a written file. What a build accepts is unchanged: the same
+/// functions run, and the first refusal here is the one `build_reporting` returns.
+///
+/// # Errors
+/// Every refusal found, never empty; the first is the one a build would stop at.
+pub(crate) fn check_all_reporting(
+    input: &ProgramInput<'_>,
+    backend: &dyn Backend,
+    table: &McTable,
+    today: &str,
+    ceilings: Option<&Ceilings>,
+) -> Result<(Graphed, Vec<Diagnostic>), Vec<ProgramFailure>> {
+    let one = |e: ProgramFailure| vec![e];
+    let (facts, board, checked, graph, tests) = front_half(input, ceilings).map_err(one)?;
+    let lowered = lower_all(&checked, &graph, &board, &facts).map_err(|all| {
+        all.into_iter()
+            .map(ProgramFailure::from)
+            .collect::<Vec<_>>()
+    })?;
+    init_covers(&checked, &lowered.units).map_err(one)?;
+    let regions = region_table(&checked, &facts).map_err(one)?;
+    let spec = startup_spec(&lowered.boot, &regions).map_err(one)?;
+    let mut units = Vec::with_capacity(lowered.units.len() + 1);
+    units.push(startup_unit(&spec));
+    units.extend(lowered.units);
+    let rows = instruction_rows(&facts);
+    let configured = backend.with_instructions(&rows);
+    let backend = configured.as_deref().unwrap_or(backend);
+    if let Err(e) = build_units(&units, &lowered.foreign, backend, &regions, table) {
+        let mut all = Vec::new();
+        if matches!(e, BuildFailure::Backend(_))
+            && let Ok(vb) = verify_all(&units, &lowered.foreign)
+        {
+            for u in &units {
+                if let Err(b) = backend.lower(&vb, u, table) {
+                    all.push(ProgramFailure::Build(BuildFailure::Backend(b)));
+                }
+            }
+        }
+        if all.is_empty() {
+            all.push(ProgramFailure::Build(e));
+        }
+        return Err(all);
+    }
+    let graphed = Graphed {
+        ledger_line: graph.ledger_line(),
+        taken: taken_of(&graph),
+        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
+    };
+    Ok((graphed, expired_waivers(&checked, today)))
+}
+
+/// The instruction rows of the architecture file, as the backend reads them.
+fn instruction_rows(facts: &FactDb) -> Vec<InstructionRow> {
+    facts
+        .arch()
+        .instructions
+        .iter()
+        .map(|i| InstructionRow {
+            row: i.row.clone(),
+            cycles_lo: i.cycles_lo,
+            cycles_hi: i.cycles_hi,
+        })
+        .collect()
+}
+
 /// A lapsed waiver still waives; it is a fixed `report` outside `--release` (N14-L359).
 fn expired_waivers(checked: &Checked, today: &str) -> Vec<Diagnostic> {
     let policy = &checked.items.policy;
@@ -783,16 +853,7 @@ pub(crate) fn build_reporting(
     let mut units = Vec::with_capacity(lowered.units.len() + 1);
     units.push(startup_unit(&spec));
     units.extend(lowered.units);
-    let rows: Vec<InstructionRow> = facts
-        .arch()
-        .instructions
-        .iter()
-        .map(|i| InstructionRow {
-            row: i.row.clone(),
-            cycles_lo: i.cycles_lo,
-            cycles_hi: i.cycles_hi,
-        })
-        .collect();
+    let rows = instruction_rows(&facts);
     let configured = backend.with_instructions(&rows);
     let backend = configured.as_deref().unwrap_or(backend);
     let linked = build_units(&units, &lowered.foreign, backend, &regions, table)

@@ -490,15 +490,16 @@ fn shared_unit(c: &Checked, facts: &FactDb) -> Result<Option<LirUnit>, MidFailur
 /// One unit `fn.<name>` per typed `fn` (N14-L450): the exact program of the body, lowered. The
 /// result block pointer is an address of the `frames:` space; a program with a typed `fn` and no
 /// `frames:` has no space to put a result in and is refused.
-fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
+fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, Vec<MidFailure>> {
     let typed: Vec<_> = c.items.fns.iter().filter(|f| f.typed.is_some()).collect();
     if typed.is_empty() {
         return Ok(Vec::new());
     }
     let frames = frames_region(c, facts, || {
         unsupported("a typed `fn` needs `runtime { frames: }` for its results")
-    })?;
-    typed
+    })
+    .map_err(|e| vec![e])?;
+    let lowered: Vec<Result<LirUnit, MidFailure>> = typed
         .into_iter()
         .filter_map(|f| f.typed.as_ref().map(|t| (f, t)))
         .map(|(f, t)| {
@@ -518,7 +519,20 @@ fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
                 other => other,
             })
         })
-        .collect()
+        .collect();
+    let mut units = Vec::new();
+    let mut refused = Vec::new();
+    for r in lowered {
+        match r {
+            Ok(u) => units.push(u),
+            Err(e) => refused.push(e),
+        }
+    }
+    if refused.is_empty() {
+        Ok(units)
+    } else {
+        Err(refused)
+    }
 }
 
 /// Lower a checked program and its generated runtime to `LIR@1`.
@@ -532,105 +546,146 @@ fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
 // frob:tests crates/quartzite/quartzite-mid/tests/units.rs::every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float
 #[allow(clippy::too_many_lines)] // one stage after another, per task
 pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lowered, MidFailure> {
-    let input = resolve(c, g, board, facts)?;
-    let out = rt::generate(&input, &View(facts))?;
+    lower_all(c, g, board, facts).map_err(|mut all| all.swap_remove(0))
+}
+
+/// [`lower`] with every refusal of one pass, not the first only (a refusal of one task does not
+/// hide the next task's, the shared object's or a typed `fn`'s). The first element is what
+/// [`lower`] returns; the list is never empty on `Err`. `qz check` prints all of them (R1).
+///
+/// # Errors
+/// Every [`MidFailure`] a task, the shared unit or a typed `fn` raises, in the order of `lower`.
+#[allow(clippy::too_many_lines)] // one stage after another, per task
+pub fn lower_all(
+    c: &Checked,
+    g: &Graph,
+    board: &Board,
+    facts: &FactDb,
+) -> Result<Lowered, Vec<MidFailure>> {
+    let mut refused: Vec<MidFailure> = Vec::new();
+    let input = resolve(c, g, board, facts).map_err(|e| vec![e])?;
+    let out = rt::generate(&input, &View(facts)).map_err(|e| vec![e])?;
 
     let fn_binds: Vec<FnBind> = c.items.fns.iter().filter_map(FnBind::of).collect();
     let mut ctx_units = Vec::new();
     let mut region_lines = Vec::new();
     let tasks = g.contexts().iter().filter(|x| x.kind == ContextKind::Task);
     for (ctx, run) in tasks.zip(&c.items.runs) {
-        // `frames:` is needed only where a task keeps state (a program with no context, the
-        // baseline image of 20.0, writes none; stage 3 reports it missing where a run needs it).
-        let frames = frames_region(c, facts, || {
-            internal("`runtime { frames: }` missing after stage 3")
-        })?;
-        let task = c
-            .items
-            .tasks
-            .iter()
-            .find(|t| t.name == run.task)
-            .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
-        let sensors = sensor_binds(&c.items, task, run, board, facts)?;
-        let counts = count_binds(&c.items, task, run, facts)?;
-        let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
-            .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
-        let mut latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
-        for l in &mut latest_binds {
-            let ceiling =
-                crate::graph::urgent_ceiling(&c.items, g.contexts(), &l.object, &ctx.name);
-            l.preempted = ceiling.is_some();
-            l.raise = ceiling.map_or(Raise::Unneeded, |k| raise_for(facts, k));
-            l.cost = cost_model(board, facts);
-        }
-        let causes = cause_binds(&c.items, task, run)?;
-        let bound = |i: usize| {
-            causes.contains(&i)
-                || sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
-                || latest_binds
-                    .iter()
-                    .any(|s| usize::try_from(s.param) == Ok(i))
-                || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
-        };
-        if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
-            !(matches!(
-                p.ty,
-                ParamTy::Output | ParamTy::Pwm | ParamTy::Saturating(_)
-            ) || bound(*i))
-        }) {
-            let typed = task
-                .body
+        let one = || -> Result<(LirUnit, Vec<String>), MidFailure> {
+            // `frames:` is needed only where a task keeps state (a program with no context, the
+            // baseline image of 20.0, writes none; stage 3 reports it missing where a run needs it).
+            let frames = frames_region(c, facts, || {
+                internal("`runtime { frames: }` missing after stage 3")
+            })?;
+            let task = c
+                .items
+                .tasks
                 .iter()
-                .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
-            let why = match (&p.ty, typed) {
-                (ParamTy::Latest(_) | ParamTy::Shared(_), _) => {
-                    "it is bound to no `shared` object, so its `get` or `write` has nothing to reach (12.5, 21.1)"
-                }
-                (_, true) => {
-                    "its readings and calls are typed, but a reading carries the scale and error \
-                     bound of its sense chain (open hole H4), so no body is lowered"
-                }
-                (_, false) => {
-                    "the graph and the periods read it, but the sensor and shared-object bodies of \
-                     12.1 and 12.5 are not lowered"
-                }
+                .find(|t| t.name == run.task)
+                .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
+            let sensors = sensor_binds(&c.items, task, run, board, facts)?;
+            let counts = count_binds(&c.items, task, run, facts)?;
+            let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
+                .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
+            let mut latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
+            for l in &mut latest_binds {
+                let ceiling =
+                    crate::graph::urgent_ceiling(&c.items, g.contexts(), &l.object, &ctx.name);
+                l.preempted = ceiling.is_some();
+                l.raise = ceiling.map_or(Raise::Unneeded, |k| raise_for(facts, k));
+                l.cost = cost_model(board, facts);
+            }
+            let causes = cause_binds(&c.items, task, run)?;
+            let bound = |i: usize| {
+                causes.contains(&i)
+                    || sensors.iter().any(|s| usize::try_from(s.param) == Ok(i))
+                    || latest_binds
+                        .iter()
+                        .any(|s| usize::try_from(s.param) == Ok(i))
+                    || counts.iter().any(|s| usize::try_from(s.param) == Ok(i))
             };
-            return Err(unsupported(format!(
-                "the body of task `{}`, whose parameter `{}` is a handle (`{}`): {why}",
-                task.name,
-                p.name,
-                p.ty.spelling()
-            )));
+            if let Some((_, p)) = task.params.iter().enumerate().find(|(i, p)| {
+                !(matches!(
+                    p.ty,
+                    ParamTy::Output | ParamTy::Pwm | ParamTy::Saturating(_)
+                ) || bound(*i))
+            }) {
+                let typed = task
+                    .body
+                    .iter()
+                    .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
+                let why = match (&p.ty, typed) {
+                    (ParamTy::Latest(_) | ParamTy::Shared(_), _) => {
+                        "it is bound to no `shared` object, so its `get` or `write` has nothing to reach (12.5, 21.1)"
+                    }
+                    (_, true) => {
+                        "its readings and calls are typed, but a reading carries the scale and error \
+                     bound of its sense chain (open hole H4), so no body is lowered"
+                    }
+                    (_, false) => {
+                        "the graph and the periods read it, but the sensor and shared-object bodies of \
+                     12.1 and 12.5 are not lowered"
+                    }
+                };
+                return Err(unsupported(format!(
+                    "the body of task `{}`, whose parameter `{}` is a handle (`{}`): {why}",
+                    task.name,
+                    p.name,
+                    p.ty.spelling()
+                )));
+            }
+            let pwms = pwm_binds(&c.items, task, run, facts)?;
+            let mut outputs = Vec::new();
+            for net in run.args.iter().filter_map(RunArg::net) {
+                let pin = board
+                    .pin(net)
+                    .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;
+                outputs.push(output_ops(pin, facts)?);
+            }
+            let (unit, regions) = task_unit_regions(&BodyInput {
+                unit: &ctx.name,
+                task,
+                outputs: &outputs,
+                pwms: &pwms,
+                sensors: &sensors,
+                fns: &fn_binds,
+                counts: &counts,
+                latest_binds: &latest_binds,
+                consts: &c.items.consts,
+                space: (&frames.space, frames.space_bits),
+                period_s: Some(&run.every_s),
+            })?;
+            Ok((unit, regions.iter().map(LockRegion::report).collect()))
+        };
+        match one() {
+            Ok((unit, lines)) => {
+                ctx_units.push(unit);
+                region_lines.extend(lines);
+            }
+            Err(e) => refused.push(e),
         }
-        let pwms = pwm_binds(&c.items, task, run, facts)?;
-        let mut outputs = Vec::new();
-        for net in run.args.iter().filter_map(RunArg::net) {
-            let pin = board
-                .pin(net)
-                .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;
-            outputs.push(output_ops(pin, facts)?);
-        }
-        let (unit, regions) = task_unit_regions(&BodyInput {
-            unit: &ctx.name,
-            task,
-            outputs: &outputs,
-            pwms: &pwms,
-            sensors: &sensors,
-            fns: &fn_binds,
-            counts: &counts,
-            latest_binds: &latest_binds,
-            consts: &c.items.consts,
-            space: (&frames.space, frames.space_bits),
-            period_s: Some(&run.every_s),
-        })?;
-        ctx_units.push(unit);
-        region_lines.extend(regions.iter().map(LockRegion::report));
     }
 
-    let shared = shared_unit(c, facts)?;
+    let shared = match shared_unit(c, facts) {
+        Ok(u) => u,
+        Err(e) => {
+            refused.push(e);
+            None
+        }
+    };
+    let fns = match fn_units(c, facts) {
+        Ok(u) => u,
+        Err(e) => {
+            refused.extend(e);
+            Vec::new()
+        }
+    };
+    if !refused.is_empty() {
+        return Err(refused);
+    }
     let mut units = vec![out.boot];
     units.extend(shared);
-    units.extend(fn_units(c, facts)?);
+    units.extend(fns);
     units.extend(out.levels);
     units.extend(ctx_units);
     units.push(out.panic);

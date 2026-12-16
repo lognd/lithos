@@ -20,7 +20,7 @@ pub use select::{Selected, select_program};
 pub use source::{
     Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
 };
-use source::{build_reporting, check_reporting};
+use source::{build_reporting, check_all_reporting};
 pub use workspace::{LoadFailure, Loaded, find_root, load_workspace};
 
 use lithos_io::{IoError, Writer};
@@ -184,6 +184,7 @@ fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
         selector,
         diagnostics: Vec::new(),
         defect: None,
+        more_defects: Vec::new(),
         io: None,
         written: Vec::new(),
         ledger_line: None,
@@ -236,9 +237,9 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
         at: None,
         what: None,
     };
-    o.defect = match f {
+    let defect = match f {
         ProgramFailure::User(ds) | ProgramFailure::Build(BuildFailure::Link(ds)) => {
-            o.diagnostics = ds;
+            o.diagnostics.extend(ds);
             None
         }
         ProgramFailure::Front(FrontDefect::Unsupported(s))
@@ -255,11 +256,19 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
             Some(unsupported(format!("backend: {s}")))
         }
         ProgramFailure::Build(BuildFailure::Backend(BackendDefect::HardwareAbsent(row))) => {
-            o.diagnostics = vec![hardware_absent_row(row)];
+            o.diagnostics.push(hardware_absent_row(row));
             None
         }
         ProgramFailure::Build(b) => Some(Defect::Internal(format!("build failed: {b:?}"))),
     };
+    // One pass may find several refusals (`qz check`): the first is the defect, the rest follow it.
+    if let Some(d) = defect {
+        if o.defect.is_none() {
+            o.defect = Some(d);
+        } else {
+            o.more_defects.push(d);
+        }
+    }
     o
 }
 
@@ -376,14 +385,15 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
         retire_age_report_days: policy.retire_age_report_days,
     };
     if o.verb == "check" {
-        return match check_reporting(&input, &today, Some(&ceilings)) {
+        return match check_all_reporting(&input, &native_thumb(), thumb(), &today, Some(&ceilings))
+        {
             Ok((g, diagnostics)) => RunOutcome {
                 diagnostics,
                 ledger_line: Some(g.ledger_line),
                 unchecked: g.unchecked,
                 ..o
             },
-            Err(e) => program_failed(o, e),
+            Err(all) => all.into_iter().fold(o, program_failed),
         };
     }
     let (built, reports) =
