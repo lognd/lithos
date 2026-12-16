@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T00:18:32Z"
-updated = "2026-12-16T00:44:21Z"
+updated = "2026-12-16T00:47:06Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**"]
 
 [[acceptance]]
 text = "a held angle is accepted as an angle parameter of a built fn call"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a reading argument is converted exactly to the parameter scale, rounded half to even and saturated at the parameter range"
