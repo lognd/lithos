@@ -2,7 +2,8 @@
 id = "01M9Y6MK40JM9YEAQRT7HD1SFX"
 title = "cuprite-interchange: drop unused serde_json dependency"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
