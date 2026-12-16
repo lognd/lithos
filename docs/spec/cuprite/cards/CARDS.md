@@ -5273,6 +5273,40 @@ allow = []
 
 refuse/src/board.cup and accept/src/board.cup: the `C53603 layout_netlist_mismatch` accept board plus `    mech { outline: rect(20mm, 10mm) in frame.board source "case fixture", mount_face: .top, thickness: 1.6mm +/- 0.16mm source "case fixture" }`. refuse/layout/blink.kicad_pcb: `conformance/cuprite/_fixtures/kicad/10.0/blink_edge_25mm.kicad_pcb` (Edge.Cuts 25 mm x 10 mm); accept/layout/blink.kicad_pcb: `blink.kicad_pcb` (Edge.Cuts 20 mm x 10 mm).
 
+```toml
+# case: conformance/cuprite/C53604_mech_layout_mismatch__mounting_hole/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.mounting_holes.mh1", "[5mm, 5mm]", "[5.2mm, 5mm]"]
+witness = { field = "mounting_holes", name = "mh1" }
+[accept]
+allow = []
+```
+
+Both boards are the `C53603` accept board plus `    part mh1: lib.generic.mounting_hole_m3;` and, in `mech { }`, `mounting_holes: { mh1: { pos: [5mm, 5mm] +/- 0.1mm source "case fixture", d: 3.2mm, plated: true } }`; the layout line carries `origin: [100mm, 100mm]`. The accept layout places the footprint of `mh1` at KiCad (105, 95); the refuse layout at (105.2, 95).
+
+```toml
+# case: conformance/cuprite/C53604_mech_layout_mismatch__no_part/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.mounting_holes.mh9", "no_part"]
+witness = { field = "mounting_holes", name = "mh9" }
+[accept]
+allow = []
+```
+
+The refuse board names `mh9` in `mounting_holes` and declares only the part `mh1`.
+
 ### C53605 layout_format_unsupported (cuprite)
 
 Rule: KiCad file versions (7.20): a `.kicad_pcb` whose `(version N)` is not a row of the version table is refused, never read on a guess; not waivable.

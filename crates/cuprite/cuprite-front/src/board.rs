@@ -23,6 +23,8 @@ pub struct Board {
     pub testpoint_nets: Vec<(String, String)>,
     /// `layout: kicad_pcb("<path>", ..)`: the layout file as written; `None` for `layout: none`.
     pub layout: Option<String>,
+    /// The arguments of the `kicad_pcb(..)` call after the path, as written (`origin: [x, y]`).
+    pub layout_args: Option<String>,
     /// The `mech { .. }` row as written (comments and layout collapsed); the layout comparison
     /// reads its `outline`.
     pub mech: Option<String>,
@@ -1311,14 +1313,7 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "layout" => {
             seen.push("layout");
-            c.expect(":")?;
-            if c.eat("kicad_pcb") {
-                c.expect("(")?;
-                b.layout = Some(c.next().trim_matches('"').to_owned());
-                c.skip_until(&[")"]);
-                c.expect(")")?;
-            }
-            c.skip_until(&[";"]);
+            layout_line(c, b)?;
         }
         "part" => b.parts.push(part(c, at)?),
         "net" => {
@@ -1463,4 +1458,19 @@ pub fn read_board(src: Source<'_>) -> Result<Board, Failure> {
     } else {
         Err(Failure::not_built("a file with no board", &c.pos()))
     }
+}
+
+/// The rest of a `layout:` line after its word: `kicad_pcb("<path>", ..);` or `none ..;`.
+fn layout_line(c: &mut Cursor<'_>, b: &mut Board) -> Result<(), Failure> {
+    c.expect(":")?;
+    if c.eat("kicad_pcb") {
+        c.expect("(")?;
+        b.layout = Some(c.next().trim_matches('"').to_owned());
+        let from = c.mark();
+        c.skip_until(&[")"]);
+        b.layout_args = Some(c.slice(from));
+        c.expect(")")?;
+    }
+    c.skip_until(&[";"]);
+    Ok(())
 }

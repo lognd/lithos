@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53604_mech_layout_mismatch__mounting_hole/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.mounting_holes.mh1", "[5mm, 5mm]", "[5.2mm, 5mm]"]
+witness = { field = "mounting_holes", name = "mh1" }
+[accept]
+allow = []

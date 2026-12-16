@@ -13,6 +13,8 @@ use crate::netlist::{Pins, Resolved};
 /// One exported component.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Component {
+    /// The facet class (`mounting_hole`, `connector`, ..; `testpoint` for a testpoint).
+    pub class: String,
     /// The instance path (`d1`, `q[0]`, a testpoint name).
     pub path: String,
     /// The reference the export derives: `<prefix><n>`, or the one a `refdes` entry fixes.
@@ -50,6 +52,15 @@ pub enum Outline {
     Other(String),
 }
 
+/// One `mounting_holes` entry of the authored `mech { }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Hole {
+    /// `pos: [x, y]` in `frame.board`, nanometres; `None` when it is not two lengths.
+    pub pos: Option<(i64, i64)>,
+    /// The name (a `mounting_hole` part).
+    pub name: String,
+}
+
 /// What the layout comparison reads of a board.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Layout {
@@ -65,6 +76,11 @@ pub struct Layout {
     pub nets: Vec<NetPads>,
     /// The authored outline; `None` when the board has no `mech { outline: .. }`.
     pub outline: Option<Outline>,
+    /// `origin: [x, y]` of the `layout:` line: the KiCad position of the `frame.board` origin, nm;
+    /// `None` when the line states none or it is not two lengths.
+    pub origin: Option<(i64, i64)>,
+    /// The `mounting_holes` of the authored `mech { }`, in source order.
+    pub holes: Vec<Hole>,
 }
 
 /// The reference prefix of a facet class (cuprite 7.20 Paths).
@@ -265,6 +281,7 @@ fn build(
                 let base = path.split('[').next().unwrap_or(path);
                 let members = slots.get(base).map_or(&[][..], Vec::as_slice);
                 Component {
+                    class: r.facet.class.clone(),
                     path: path.clone(),
                     reference,
                     footprints: footprints(path, board, pins, members),
@@ -273,6 +290,7 @@ fn build(
                 }
             }
             None => Component {
+                class: "testpoint".to_owned(),
                 path: path.clone(),
                 reference,
                 footprints: Vec::new(),
@@ -287,6 +305,8 @@ fn build(
         file,
         nets: nets(board, pins, &at)?,
         outline: board.mech.as_deref().and_then(outline),
+        origin: board.layout_args.as_deref().and_then(origin),
+        holes: board.mech.as_deref().map(holes).unwrap_or_default(),
         at,
         components,
     })
@@ -337,4 +357,81 @@ fn outline(mech: &str) -> Option<Outline> {
         },
         _ => other(),
     }
+}
+
+/// `[x, y]` as two lengths in nanometres.
+fn pair_nm(text: &str) -> Option<(i64, i64)> {
+    let inner = text.trim().strip_prefix('[')?.strip_suffix(']')?;
+    let mut it = inner.split(',');
+    let (x, y) = (it.next()?, it.next()?);
+    if it.next().is_some() {
+        return None;
+    }
+    Some((length_nm(x)?, length_nm(y)?))
+}
+
+/// `origin: [x, y]` of the arguments of a `kicad_pcb(..)` call.
+fn origin(args: &str) -> Option<(i64, i64)> {
+    let rest = args
+        .split_once("origin")?
+        .1
+        .trim_start()
+        .strip_prefix(':')?;
+    let end = rest.find(']')? + 1;
+    pair_nm(&rest[..end])
+}
+
+/// The text of the brace group that starts at `text[0]` (`{`), without the braces; strings are
+/// skipped so a brace inside one does not count. Returns the group and what follows it.
+fn group(text: &str) -> Option<(&str, &str)> {
+    let mut depth = 0usize;
+    let mut quoted = false;
+    for (i, ch) in text.char_indices() {
+        match ch {
+            '"' => quoted = !quoted,
+            '{' if !quoted => depth += 1,
+            '}' if !quoted => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((&text[1..i], &text[i + 1..]));
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The `mounting_holes: { <name>: { pos: [x, y] .. }, .. }` entries of a `mech { .. }` row.
+fn holes(mech: &str) -> Vec<Hole> {
+    let Some(rest) = mech
+        .split_once("mounting_holes")
+        .map(|(_, r)| r.trim_start())
+        .and_then(|r| r.strip_prefix(':'))
+        .map(str::trim_start)
+        .filter(|r| r.starts_with('{'))
+    else {
+        return Vec::new();
+    };
+    let Some((mut body, _)) = group(rest) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    while let Some((name, tail)) = body.split_once(':') {
+        let tail = tail.trim_start();
+        let Some((entry, after)) = group(tail).filter(|_| tail.starts_with('{')) else {
+            break;
+        };
+        let pos = entry
+            .split_once("pos:")
+            .map(|(_, r)| r.trim_start())
+            .and_then(|r| r.find(']').map(|e| &r[..=e]))
+            .and_then(pair_nm);
+        out.push(Hole {
+            name: name.trim().trim_start_matches(',').trim().to_owned(),
+            pos,
+        });
+        body = after;
+    }
+    out
 }
