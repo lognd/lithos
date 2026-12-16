@@ -1,0 +1,10 @@
+kind = "create"
+title = "F2: std.control.pid lowering (widened exact law)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_12_std_control.md"]
+acceptance = ["a std.control.pid call lowers inline to the exact law of lithos 4.12, equal to the exact-rational oracle on boundary vectors", "a value that does not fit one 32-bit word is refused by name before any code is emitted", "nonzero kd, a non-identity filter, an r: argument and a call outside a run period are refused by name", "the run period reaches lowering through BodyInput (IC-QZ bump)"]
+at = "2026-12-16T01:51:52Z"
+actor = "logandapp"
+rev = 1
