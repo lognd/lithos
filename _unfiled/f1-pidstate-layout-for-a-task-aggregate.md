@@ -2,7 +2,8 @@
 id = "01M9Y5SECM28FR57BFF5Q7MAVE"
 title = "F1: PidState layout for a task aggregate"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
