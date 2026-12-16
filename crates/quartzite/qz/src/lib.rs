@@ -337,9 +337,9 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
     if std::env::var_os("QZ_TEST_INJECT").is_some_and(|v| v == "panic") {
         panic!("injected by the test hook QZ_TEST_INJECT=panic");
     }
-    let parsed = match parse_args(argv) {
+    let parsed = match parse_args(argv).map_err(|e| refused(e, argv, cwd)) {
         Ok(a) => a,
-        Err(e) => return refused(e, argv, cwd),
+        Err(printed) => return printed,
     };
     let (verb, variant) = match parsed.verb {
         Verb::Version => {
