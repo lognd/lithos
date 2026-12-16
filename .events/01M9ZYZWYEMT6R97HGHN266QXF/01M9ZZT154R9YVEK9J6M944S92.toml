@@ -1,0 +1,11 @@
+kind = "evidence"
+captured_at = "2026-12-16T17:53:37Z"
+digest = "15c146d5b27883f078a19f2ed3dbc1a638a9f603b7870d6ae09188be21468403"
+head = "a3fa71aa847d9267d0002fbf57baca1d03e0b3cc"
+provider = "file"
+ref = "changelog.d/01M9ZYZWYEMT6R97HGHN266QXF.added.md"
+size = 384
+status = "measured"
+at = "2026-12-16T17:53:37Z"
+actor = "logandapp"
+rev = 1
