@@ -1,0 +1,29 @@
+arch = "thumbv7em"
+unit_order = ["startup", "app"]
+
+[[region]]
+name = "flash"
+space = "mem"
+lo = "0x08000000"
+hi = "0x08080000"
+caps = ["rx"]
+
+[[region]]
+name = "sram"
+space = "mem"
+lo = "0x20000000"
+hi = "0x20020000"
+caps = ["rw"]
+
+[place]
+vectors = "flash"
+code = "flash"
+rodata = "flash"
+data = "sram"
+data_load = "flash"
+bss = "sram"
+noinit = "sram"
+
+[stack]
+region = "sram"
+size = "0x400"

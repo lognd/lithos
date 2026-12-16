@@ -94,3 +94,7 @@ fb8a cb09	smull	rdhi=11,rdlo=12,rm=9,rn=10	ARMv7-M ARM DDI0403C_errata_v3 SMULL 
 fbc2 0103	smlal	rdhi=1,rdlo=0,rm=3,rn=2	ARMv7-M ARM DDI0403C_errata_v3 SMLAL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: smlal r0, r1, r2, r3
 fbc5 7604	smlal	rdhi=6,rdlo=7,rm=4,rn=5	ARMv7-M ARM DDI0403C_errata_v3 SMLAL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: smlal r7, r6, r5, r4
 fbca cb09	smlal	rdhi=11,rdlo=12,rm=9,rn=10	ARMv7-M ARM DDI0403C_errata_v3 SMLAL T1; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: smlal r12, r11, r10, r9
+f3ef 8011	mrs	rd=0,sysm=17	ARMv7-M ARM DDI0403C_errata_v3 MRS T1 (SYSm 17 is BASEPRI); section not cited, not verified against the manual text; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: mrs r0, basepri
+f3ef 8c10	mrs	rd=12,sysm=16	ARMv7-M ARM DDI0403C_errata_v3 MRS T1 (SYSm 16 is PRIMASK); section not cited, not verified against the manual text; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: mrs r12, primask
+f380 8811	msr	rn=0,sysm=17	ARMv7-M ARM DDI0403C_errata_v3 MSR (register) T1 (SYSm 17 is BASEPRI); section not cited, not verified against the manual text; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: msr basepri, r0
+f383 8812	msr	rn=3,sysm=18	ARMv7-M ARM DDI0403C_errata_v3 MSR (register) T1 (SYSm 18 is BASEPRI_MAX); section not cited, not verified against the manual text; words from LLVM 22.1.8 asm (rustc 1.98.0) on thumbv7em: msr basepri_max, r3

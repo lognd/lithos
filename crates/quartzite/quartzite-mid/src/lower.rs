@@ -7,15 +7,15 @@
 //! contexts most urgent first, the program contexts in `run` order, `rt.panic`.
 
 use quartzite_front::{
-    Board, CacheFact, Checked, ClockPlan, FactDb, Identity, ParamTy, PeripheralFact, PolicyValue,
-    RegionFact, RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
+    Board, CacheFact, Checked, ClockPlan, FactDb, Identity, Masking, ParamTy, PeripheralFact,
+    PolicyValue, RegionFact, RegisterFact, RevisionId, RunArg, SeqStep, VectorFact,
 };
 use quartzite_lir::{LirSpace, LirUnit, SpanPos, Symbol};
 use regolith_diag::Diagnostic;
 
 use crate::body::{
-    BodyInput, FnBind, FnInput, PinWrite, PwmBind, fn_symbol, fn_unit, fn_unit_name, output_ops,
-    task_unit,
+    BodyInput, Cost, FnBind, FnInput, LockRegion, PinWrite, PwmBind, Raise, fn_symbol, fn_unit,
+    fn_unit_name, output_ops, task_unit_regions,
 };
 use crate::graph::Graph;
 use crate::rt::{
@@ -530,12 +530,14 @@ fn fn_units(c: &Checked, facts: &FactDb) -> Result<Vec<LirUnit>, MidFailure> {
 /// graph or the front end broke an invariant.
 // frob:tests crates/quartzite/quartzite-mid/tests/freeze.rs::the_stage_3_to_6_signatures_are_the_frozen_ones
 // frob:tests crates/quartzite/quartzite-mid/tests/units.rs::every_unit_of_blinky_passes_verify_all_and_holds_no_mask_or_float
+#[allow(clippy::too_many_lines)] // one stage after another, per task
 pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lowered, MidFailure> {
     let input = resolve(c, g, board, facts)?;
     let out = rt::generate(&input, &View(facts))?;
 
     let fn_binds: Vec<FnBind> = c.items.fns.iter().filter_map(FnBind::of).collect();
     let mut ctx_units = Vec::new();
+    let mut region_lines = Vec::new();
     let tasks = g.contexts().iter().filter(|x| x.kind == ContextKind::Task);
     for (ctx, run) in tasks.zip(&c.items.runs) {
         // `frames:` is needed only where a task keeps state (a program with no context, the
@@ -555,8 +557,11 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
         let mut latest_binds = crate::shared::latest_binds(&c.items, &objects, task, run)?;
         for l in &mut latest_binds {
-            l.preempted =
-                crate::graph::more_urgent_namer(&c.items, g.contexts(), &l.object, &ctx.name);
+            let ceiling =
+                crate::graph::urgent_ceiling(&c.items, g.contexts(), &l.object, &ctx.name);
+            l.preempted = ceiling.is_some();
+            l.raise = ceiling.map_or(Raise::Unneeded, |k| raise_for(facts, k));
+            l.cost = cost_model(board, facts);
         }
         let causes = cause_binds(&c.items, task, run)?;
         let bound = |i: usize| {
@@ -605,7 +610,7 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 .ok_or_else(|| internal(format!("net `{net}` not bound by the board")))?;
             outputs.push(output_ops(pin, facts)?);
         }
-        ctx_units.push(task_unit(&BodyInput {
+        let (unit, regions) = task_unit_regions(&BodyInput {
             unit: &ctx.name,
             task,
             outputs: &outputs,
@@ -617,7 +622,9 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
             consts: &c.items.consts,
             space: (&frames.space, frames.space_bits),
             period_s: Some(&run.every_s),
-        })?);
+        })?;
+        ctx_units.push(unit);
+        region_lines.extend(regions.iter().map(LockRegion::report));
     }
 
     let shared = shared_unit(c, facts)?;
@@ -631,7 +638,50 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
         units,
         foreign: Vec::new(),
         boot: out.plan,
+        regions: region_lines,
     })
+}
+
+/// The raise of a `lock` body whose most urgent preempting context runs at the derived level
+/// `level` (21.1, N14-L468). `masking: threshold` is `BASEPRI`, which masks the priorities
+/// numerically at or above its value; a value of 0 disables masking, so a ceiling at the field
+/// value 0 cannot be raised to. `source_set` and `global` are not built.
+fn raise_for(facts: &FactDb, level: u32) -> Raise {
+    match facts.arch().masking {
+        Masking::Threshold => match facts.level_value(level) {
+            Some(v) if v != 0 => u32::try_from(v).map_or_else(
+                |_| Raise::Refused(format!("the level value {v} is too wide")),
+                Raise::Basepri,
+            ),
+            Some(_) => Raise::Refused(format!(
+                "the ceiling is level {level}, whose priority value is 0, and a threshold of 0 \
+                 masks nothing (the `masking: threshold` of the architecture)"
+            )),
+            None => Raise::Refused(format!(
+                "the ceiling is level {level}, which the part has no priority value for"
+            )),
+        },
+        Masking::SourceSet => {
+            Raise::Refused("the `masking: source_set` of the architecture is not built".to_owned())
+        }
+        Masking::Global => {
+            Raise::Refused("the `masking: global` of the architecture is not built".to_owned())
+        }
+    }
+}
+
+/// The cycle rows of the architecture and the core clock of the board (27.4, N14-L468).
+fn cost_model(board: &Board, facts: &FactDb) -> Cost {
+    let arch = facts.arch();
+    Cost {
+        arch: arch.isa.as_str().to_owned(),
+        rows: arch
+            .instructions
+            .iter()
+            .map(|i| (i.row.clone(), i.cycles_lo, i.cycles_hi))
+            .collect(),
+        sysclk_hz: board.sysclk_hz().ok().flatten(),
+    }
 }
 
 #[cfg(test)]

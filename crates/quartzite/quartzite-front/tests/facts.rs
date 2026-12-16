@@ -155,7 +155,14 @@ fn the_g4_fact_files_answer_the_blinky_queries() {
             ("sdiv", 2, 12),
             ("udiv", 2, 12),
             ("smull", 1, 1),
-            ("smlal", 1, 1)
+            ("smlal", 1, 1),
+            // the cycle rows of the lock region estimate (N14-L468), not verified against the TRM text
+            ("ldr", 2, 2),
+            ("str", 2, 2),
+            ("alu", 1, 1),
+            ("b", 2, 4),
+            ("mrs", 2, 2),
+            ("msr", 2, 2)
         ]
     );
 

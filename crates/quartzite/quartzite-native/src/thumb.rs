@@ -21,6 +21,10 @@ const PUSH_REGS: i64 = 0xf0;
 /// Bytes pushed by the prologue.
 const PUSH_BYTES: u64 = 20;
 const SP: i64 = 13;
+/// The `SYSm` of `BASEPRI` and of `BASEPRI_MAX` in `mrs` and `msr` (ARMv7-M; the numbers are not
+/// verified against the manual text here, the vectors of `mc/thumb` were assembled by LLVM).
+const SYSM_BASEPRI: i64 = 17;
+const SYSM_BASEPRI_MAX: i64 = 18;
 /// `b_cond` condition `ne`.
 const COND_NE: i64 = 1;
 
@@ -63,7 +67,14 @@ impl Item {
     fn size(&self) -> u64 {
         match self {
             Item::Bl { .. } => 4,
-            Item::I(i) if matches!(i.row.as_str(), "sdiv" | "udiv" | "smull" | "smlal") => 4,
+            Item::I(i)
+                if matches!(
+                    i.row.as_str(),
+                    "sdiv" | "udiv" | "smull" | "smlal" | "mrs" | "msr"
+                ) =>
+            {
+                4
+            }
             _ => 2,
         }
     }
@@ -851,8 +862,20 @@ impl<'a> FnGen<'a> {
                 Ok(())
             }
             Op::CallSet { .. } => unsupported("call_set (no checked indirect call shape yet)"),
-            Op::MaskRaise(_) => unsupported("mask_raise (no instruction shape in slice 1)"),
-            Op::MaskRestore(_) => unsupported("mask_restore (no instruction shape in slice 1)"),
+            Op::MaskRaise(level) => {
+                // `masking: threshold` (21.1; N14-L468): read BASEPRI, then write BASEPRI_MAX, which
+                // writes only where it masks more. The value read is the result, for the restore.
+                let v = out()?;
+                self.emit("mrs", &[("rd", 0), ("sysm", SYSM_BASEPRI)]);
+                self.konst(1, *level);
+                self.emit("msr", &[("sysm", SYSM_BASEPRI_MAX), ("rn", 1)]);
+                self.st(0, v)
+            }
+            Op::MaskRestore(v) => {
+                self.ld(0, *v)?;
+                self.emit("msr", &[("sysm", SYSM_BASEPRI), ("rn", 0)]);
+                Ok(())
+            }
             Op::SpSet(_) => unsupported("sp_set (no instruction shape in slice 1)"),
             Op::Barrier => unsupported("barrier (no instruction shape in slice 1)"),
             Op::Wait => {

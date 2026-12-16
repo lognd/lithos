@@ -127,6 +127,9 @@ pub struct Lowered {
     pub foreign: Vec<ForeignSym>,
     /// The boot plan.
     pub boot: BootPlan,
+    /// One report line per masked region of a `lock` body (IC-QZ bump N14-L468, additive), in
+    /// the order of the tasks.
+    pub regions: Vec<String>,
 }
 
 /// The checks slice 2 does not run, in the order of 29.5.5 (decisions N14-Q252, N14-Q262). `Graph::unchecked`

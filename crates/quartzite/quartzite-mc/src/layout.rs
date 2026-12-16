@@ -314,6 +314,20 @@ pub(crate) fn thumb_rows() -> (Vec<McRow>, Vec<Layout>) {
                 reg4("rm", W_RM),
             ],
         ),
+        // MRS T1: 11110011111011111000 Rd SYSm (two words); `sysm` 16 is PRIMASK, 17 BASEPRI. Not
+        // verified against the manual text (the vector says so).
+        (
+            "mrs",
+            Pat::Two(0xffff_f000, 0xf3ef_8000),
+            vec![reg4("rd", W_RD), ("sysm", 0, 255, &[(0, 8)], false)],
+        ),
+        // MSR (register) T1: 111100111000 Rn, 10001000 SYSm (two words); `sysm` 17 is BASEPRI and
+        // 18 BASEPRI_MAX. Not verified against the manual text (the vector says so).
+        (
+            "msr",
+            Pat::Two(0xfff0_ff00, 0xf380_8800),
+            vec![("sysm", 0, 255, &[(0, 8)], false), reg4("rn", W_RN)],
+        ),
         // A6.7.27 CMP (immediate) T1: 00101 Rn imm8.
         (
             "cmp_i8",

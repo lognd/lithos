@@ -44,6 +44,19 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _ =
         |l: quartzite_mid::body::LatestBind, f: quartzite_mid::body::FnBind| (l.fields, f.fields);
     let _: Option<quartzite_mid::body::FieldBind> = None;
+    // IC-QZ bump N14-L468: `Stmt::Lock.budget_s` is read by the lowering; `LatestBind.raise` and
+    // `.cost` (the raise to the ceiling and the cycle rows), `task_unit_regions` and
+    // `Lowered.regions`; additive.
+    let _ = |l: quartzite_mid::body::LatestBind| (l.raise, l.cost);
+    let _: Option<quartzite_mid::body::LockRegion> = None;
+    let _: Option<quartzite_mid::body::Estimate> = None;
+    let _: fn(
+        &quartzite_mid::body::BodyInput<'_>,
+    ) -> Result<
+        (quartzite_lir::LirUnit, Vec<quartzite_mid::body::LockRegion>),
+        quartzite_mid::MidFailure,
+    > = quartzite_mid::body::task_unit_regions;
+    let _ = |l: quartzite_mid::Lowered| l.regions;
     // IC-QZ bump ~A1J3Q5W (N14-L459): `BodyInput.period_s`, the run period of the task; additive.
     let _ = |b: &quartzite_mid::body::BodyInput<'_>| b.period_s.is_some();
 }

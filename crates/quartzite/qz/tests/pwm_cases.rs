@@ -150,8 +150,9 @@ fn the_fn_body_cases_refuse_and_accept() {
 
 /// The shared-object write cases (quartzite 21.1, N14-L466): a `shared T` parameter is touched only
 /// by `write`, and it binds an object declared `T`.
-const SHARED_CASES: [&str; 6] = [
+const SHARED_CASES: [&str; 7] = [
     "quartzite/Q34101_shared_access_outside_lock",
+    "quartzite/Q34101_shared_access_outside_lock__masked_region",
     "quartzite/Q34101_shared_access_outside_lock__lock_closed",
     "quartzite/Q34101_shared_access_outside_lock__bare_assign",
     "quartzite/Q34101_shared_access_outside_lock__bare_value",
@@ -182,10 +183,12 @@ fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
     }
 }
 
-fn build_shared_case(name: &str, case: &str) {
-    let ws = workspace(name);
+/// `qz build` of the `side` (`accept` or `refuse`) of the case `case` in the workspace `ws`: the
+/// exit code and the output. The first line of the case follows the preamble, which gets one
+/// counted waiver for the unchecked startup identity (a build is not a check).
+fn build_side(ws: &Path, case: &str, side: &str) -> (Option<i32>, String) {
     let shipped = read(&ws.join("firmware/esc.qz"));
-    let case = repo_root().join(format!("conformance/quartzite/{case}/accept"));
+    let case = repo_root().join(format!("conformance/quartzite/{case}/{side}"));
     std::fs::write(
         ws.join("firmware/esc.qz"),
         format!(
@@ -202,11 +205,55 @@ fn build_shared_case(name: &str, case: &str) {
     std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("build")
-        .current_dir(&ws)
+        .current_dir(ws)
         .output()
         .expect("qz runs");
     let all = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
-    assert!(out.status.success(), "{all}");
+    (out.status.code(), all)
+}
+
+/// A lock body that a more urgent context can split is one masked region (21.1, N14-L468): the
+/// build prints its raise and its estimate; a `budget` the estimate exceeds is
+/// `Q64501 budget_estimate_exceeded`, at the `lock`.
+#[test]
+fn a_lock_region_is_priced_and_a_budget_it_exceeds_is_refused() {
+    let ws = workspace("lock_region");
+    for case in [
+        "Q64501_budget_estimate_exceeded",
+        "Q34101_shared_access_outside_lock__masked_region",
+    ] {
+        let (status, all) = build_side(&ws, case, "accept");
+        assert_eq!(status, Some(0), "{case}: {all}");
+        assert!(
+            all.contains("lock ntasks in ctx.tally: masked at BASEPRI ")
+                && all.contains("budget 0.000005 s, estimate ")
+                && all.contains(
+                    " cycles at 170000000 Hz (lir x thumbv7em cycle rows, estimated; not a bound)"
+                ),
+            "{case}: {all}"
+        );
+        // `urgent` is the most urgent context: nothing preempts it, its lock is elided
+        assert!(!all.contains("lock ntasks in ctx.urgent"), "{case}: {all}");
+    }
+    let (status, all) = build_side(&ws, "Q64501_budget_estimate_exceeded", "refuse");
+    let offset = preamble(&read(&ws.join("firmware/esc.qz"))).lines().count();
+    let place = format!("--> firmware/esc.qz:{}:5\n", 3 + offset);
+    assert_ne!(status, Some(0), "{all}");
+    for w in [
+        "Q64501",
+        "lock ntasks in ctx.tally",
+        "exceeds budget",
+        place.as_str(),
+    ] {
+        assert!(all.contains(w), "want {w}: {all}");
+    }
+    clean(&ws);
+}
+
+fn build_shared_case(name: &str, case: &str) {
+    let ws = workspace(name);
+    let (status, all) = build_side(&ws, case, "accept");
+    assert_eq!(status, Some(0), "{all}");
     assert!(
         all.contains("shared ntasks: 1 bytes, .bss, one access, writers: tally, ceiling: level 2"),
         "{all}"

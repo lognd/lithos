@@ -5,9 +5,75 @@
 //! object always holds its initial value, so `orelse return` is never taken and is removed.
 
 use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp, Value};
+use regolith_diag::{Diagnostic, Span};
+use regolith_num::Exact;
 
-use super::{Env, FieldBind, FnBuilder, int_ty, unsupported};
+use super::cost::{Cost, Estimate};
+use super::{Env, FieldBind, FnBuilder, int_ty, source, unsupported};
 use crate::types::MidFailure;
+
+/// How the lock body of an object that a more urgent context names is protected (IC-QZ bump
+/// N14-L468, additive).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Raise {
+    /// No more urgent context names the object: the lock is elided.
+    Unneeded,
+    /// `masking: threshold`: raise `BASEPRI` to this value, which masks the most urgent context
+    /// that names the object and every less urgent one.
+    Basepri(u32),
+    /// The raise cannot be built; the reason names what is missing.
+    Refused(String),
+}
+
+/// A masked region of a task body, as the build report states it (21.1, 27.4; N14-L468).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LockRegion {
+    /// The task context, `ctx.<task>`.
+    pub unit: Symbol,
+    /// The shared object's name in the source.
+    pub object: Symbol,
+    /// The `BASEPRI` value of the raise.
+    pub value: u32,
+    /// The cycle estimate of the region.
+    pub estimate: Estimate,
+    /// The `budget` of the statement, in seconds.
+    pub budget_s: Option<Exact>,
+    /// The cost model the estimate was made with.
+    pub cost: Cost,
+}
+
+impl LockRegion {
+    /// The report line: the region, its raise, its estimate and its budget.
+    #[must_use]
+    pub fn report(&self) -> String {
+        let hz = self
+            .cost
+            .sysclk_hz
+            .as_ref()
+            .and_then(|h| h.to_shortest_decimal().ok());
+        let est = match &self.estimate {
+            Estimate::Cycles(lo, hi) => {
+                let clock = hz.map_or_else(String::new, |h| format!(" at {h} Hz"));
+                format!(
+                    "estimate {lo}..={hi} cycles{clock} (lir x {} cycle rows, estimated; not a bound)",
+                    self.cost.arch
+                )
+            }
+            Estimate::None(class) => {
+                format!("estimate: none ({class} has no cost in {})", self.cost.arch)
+            }
+        };
+        let budget = self
+            .budget_s
+            .as_ref()
+            .and_then(|b| b.to_shortest_decimal().ok())
+            .map_or_else(|| "none".to_owned(), |b| format!("{b} s"));
+        format!(
+            "lock {} in {}: masked at BASEPRI {}, budget {budget}, {est}",
+            self.object, self.unit, self.value
+        )
+    }
+}
 
 /// What a `Latest<T>` parameter is bound to (IC-QZ bump N14-L454, additive).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +92,11 @@ pub struct LatestBind {
     /// A context more urgent than the task that holds this binding names the object too (IC-QZ
     /// bump N14-L467, additive): between two accesses of a `lock` body it may run.
     pub preempted: bool,
+    /// How the body of a `lock` is protected when `preempted` (IC-QZ bump N14-L468, additive).
+    pub raise: Raise,
+    /// The cycle rows and the core clock that price the masked region (IC-QZ bump N14-L468,
+    /// additive).
+    pub cost: Cost,
 }
 
 /// The binding of the `Latest` parameter `param`, or the refusal that names the let.
@@ -169,22 +240,98 @@ impl FnBuilder<'_> {
     /// more than one access (one load or one store is single-copy atomic, no region needed), or
     /// when no context more urgent than this one names the object, so nothing runs between the
     /// accesses of the one core (the ceiling of the object is the level of this context, so the
-    /// raise masks nothing: 21.1 Masked region). Else the raise to the ceiling is needed, which is
-    /// not built.
-    pub(super) fn lock_check(
+    /// raise masks nothing: 21.1 Masked region). Else (N14-L468) the region is one masked
+    /// primitive: `mask_raise` to the level of the most urgent context that names the object
+    /// (`BASEPRI`, `masking: threshold`), the body, `mask_restore` of the value the raise read.
+    /// The region is priced by the cycle rows of the architecture; with a `budget` that the
+    /// greatest estimate exceeds, the build is refused with `Q64501 budget_estimate_exceeded`.
+    pub(super) fn lock(
+        &mut self,
         l: &LatestBind,
-        body: &[crate::body::Stmt],
-        task: &str,
+        (body, budget_s, span): (&[crate::body::Stmt], Option<&Exact>, &Span),
+        env: &Env<'_>,
+        task: &quartzite_front::Task,
     ) -> Result<(), MidFailure> {
-        if l.preempted && accesses(body) > 1 {
-            return Err(unsupported(format!(
-                "task `{task}`: `lock` of `{}` with more than one access while a more urgent \
-                 context names it: the raise to its ceiling (the `masking` of the architecture) \
-                 is not built",
-                l.object
-            )));
+        if !(l.preempted && accesses(body) > 1) {
+            return self.stmts(body, env, task);
         }
+        let value = match &l.raise {
+            Raise::Basepri(v) => *v,
+            Raise::Refused(why) => {
+                return Err(unsupported(format!(
+                    "task `{}`: `lock` of `{}` with more than one access while a more urgent \
+                     context names it: {why}",
+                    task.name, l.object
+                )));
+            }
+            Raise::Unneeded => {
+                return Err(super::internal(format!(
+                    "task `{}`: `lock` of `{}` is preempted and has no raise",
+                    task.name, l.object
+                )));
+            }
+        };
+        let at = source(span);
+        let prev = self.def(LirTy::I32, Op::MaskRaise(value), &at);
+        let (first, first_at, n0) = (
+            self.cur,
+            self.blocks[self.cur].instrs.len(),
+            self.blocks.len(),
+        );
+        self.stmts(body, env, task)?;
+        let estimate = self.region_estimate(&l.cost, (first, first_at), n0);
+        self.effect(Op::MaskRestore(prev), &at);
+        if let (Estimate::Cycles(lo, hi), Some(b), Some(hz)) =
+            (&estimate, budget_s, &l.cost.sysclk_hz)
+        {
+            let over = b
+                .checked_mul(hz)
+                .is_ok_and(|room| Exact::from_int(i64::try_from(*hi).unwrap_or(i64::MAX)) > room);
+            if over {
+                let region = format!("lock {} in {}", l.object, env.unit);
+                let bs = b.to_shortest_decimal().unwrap_or_default();
+                return Err(MidFailure::User(vec![
+                    Diagnostic::new(super::code("Q64501"))
+                        .arg("region", region)
+                        .arg("lo", lo.to_string())
+                        .arg("hi", hi.to_string())
+                        .arg("b", format!("{bs} s"))
+                        .span(span.clone()),
+                ]));
+            }
+        }
+        self.regions.push(LockRegion {
+            unit: env.unit.clone(),
+            object: l.object.clone(),
+            value,
+            estimate,
+            budget_s: budget_s.cloned(),
+            cost: l.cost.clone(),
+        });
         Ok(())
+    }
+
+    /// The estimate of the lines emitted since the raise: `first` is the block and the line the
+    /// raise ended at, `n0` the number of blocks then. The block the region ends in is the
+    /// current one.
+    fn region_estimate(
+        &self,
+        cost: &Cost,
+        (first, first_at): (usize, usize),
+        n0: usize,
+    ) -> Estimate {
+        let blocks = &self.blocks;
+        let term = |i: usize| blocks[i].term.as_ref().map(|(t, _)| t);
+        let head = (&blocks[first].instrs[first_at..], term(first));
+        let mut later: Vec<(&[quartzite_lir::Instr], Option<&quartzite_lir::Terminator>)> = (n0
+            ..blocks.len())
+            .filter(|i| *i != self.cur)
+            .map(|i| (blocks[i].instrs.as_slice(), term(i)))
+            .collect();
+        if self.cur != first {
+            later.push((blocks[self.cur].instrs.as_slice(), None));
+        }
+        cost.region(head, &later)
     }
 
     /// `<shared>` read inside its `lock`: one volatile-class load of the whole object, widened to

@@ -12,7 +12,9 @@
 use regolith_diag::Symbol;
 use regolith_syntax::{Delim, Node, Span};
 
-use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
+use super::{
+    Kind, R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word,
+};
 use crate::types::{
     AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, ParamTy, RangeMode, Rich,
     RichTy, Round, State, Stmt, Ty,
@@ -560,12 +562,12 @@ fn locked_store(
 /// CPU bound of a masked region (21.3); a lock that is elided has no region, so it is not carried.
 fn lock_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<Stmt> {
     const FORM: &str = "`lock <shared parameter> [budget <duration>] { .. }`";
-    let (head, body) = match ts {
-        [h, Tt::Block(b)] => (h, b),
+    let (head, body, budget) = match ts {
+        [h, Tt::Block(b)] => (h, b, None),
         [h, k, d, Tt::Block(b)]
             if word(k, rd.src) == Some("budget") && !matches!(d, Tt::Block(_) | Tt::Group(..)) =>
         {
-            (h, b)
+            (h, b, Some(d))
         }
         _ => return Err(unsupported_at(ts, rd.src, FORM).into()),
     };
@@ -590,12 +592,20 @@ fn lock_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<S
             unsupported_at(ts, rd.src, "a `lock` inside the `lock` of the same object").into(),
         );
     }
+    let budget_s = match budget {
+        Some(d) => {
+            let v = value(std::slice::from_ref(d), rd.src)?;
+            Some(rd.qty(&v, Kind::Time)?)
+        }
+        None => None,
+    };
     cx.locked.push(param);
     let body = block(cx, rd, body);
     cx.locked.pop();
     Ok(Stmt::Lock {
         param,
         body: body?,
+        budget_s,
         span: rd.span(span),
     })
 }
