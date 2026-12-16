@@ -50,26 +50,45 @@ impl FnBuilder<'_> {
         l: &LatestBind,
         at: &SpanPos,
     ) -> Result<(), MidFailure> {
-        let ty = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
-            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
-            unsupported(format!("the view `{name}`: {why}"))
-        })?;
-        let addr_ty = self.addr_ty;
-        let sym = l.sym.clone();
-        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
-        let space = self.space.clone();
-        let class = MemClass::Volatile;
-        let mut v = self.def(ty, Op::Load { space, class, addr }, at);
-        if ty != LirTy::I32 {
-            let op = Op::Unary {
-                op: UnaryOp::Zext,
-                a: v,
-                site: None,
-            };
-            v = self.def(LirTy::I32, op, at);
-        }
+        let what = format!("the view `{name}`");
+        let v = self.load_object(l, &what, Some(UnaryOp::Zext), at)?;
         self.latest.push((name.clone(), v, l.param));
         Ok(())
+    }
+
+    /// The address of the object of `l`.
+    fn object_addr(&mut self, l: &LatestBind, at: &SpanPos) -> Value {
+        let addr_ty = self.addr_ty;
+        let sym = l.sym.clone();
+        self.def(addr_ty, Op::Addr { sym, offset: 0 }, at)
+    }
+
+    /// One volatile-class load of the whole object of `l`, widened to an `i32` by `ext` (none:
+    /// left as loaded). `what` names the access in a refusal.
+    fn load_object(
+        &mut self,
+        l: &LatestBind,
+        what: &str,
+        ext: Option<UnaryOp>,
+        at: &SpanPos,
+    ) -> Result<Value, MidFailure> {
+        let ty = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
+            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
+            unsupported(format!("{what}: {why}"))
+        })?;
+        let addr = self.object_addr(l, at);
+        let space = self.space.clone();
+        let class = MemClass::Volatile;
+        let v = self.def(ty, Op::Load { space, class, addr }, at);
+        let Some(op) = ext.filter(|_| ty != LirTy::I32) else {
+            return Ok(v);
+        };
+        let widen = Op::Unary {
+            op,
+            a: v,
+            site: None,
+        };
+        Ok(self.def(LirTy::I32, widen, at))
     }
 }
 
@@ -97,9 +116,7 @@ impl FnBuilder<'_> {
             };
             v = self.def(ty, op, at);
         }
-        let addr_ty = self.addr_ty;
-        let sym = l.sym.clone();
-        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
+        let addr = self.object_addr(l, at);
         let space = self.space.clone();
         let class = MemClass::Volatile;
         self.effect(
@@ -180,32 +197,12 @@ impl FnBuilder<'_> {
         at: &SpanPos,
     ) -> Result<Value, MidFailure> {
         let l = find(env, param, env.unit.as_str(), &Symbol::new("read"))?;
-        let lir = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
-            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
-            unsupported(format!("the read of `{}`: {why}", l.object))
-        })?;
-        let addr_ty = self.addr_ty;
-        let sym = l.sym.clone();
-        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
-        let space = self.space.clone();
-        let class = MemClass::Volatile;
-        let v = self.def(lir, Op::Load { space, class, addr }, at);
-        let op = match ty {
-            crate::body::Ty::Num(n) if n.lo < 0 => UnaryOp::Sext,
-            crate::body::Ty::Num(_) => UnaryOp::Zext,
-            crate::body::Ty::Bool => return Ok(v),
+        let ext = match ty {
+            crate::body::Ty::Num(n) if n.lo < 0 => Some(UnaryOp::Sext),
+            crate::body::Ty::Num(_) => Some(UnaryOp::Zext),
+            crate::body::Ty::Bool => None,
         };
-        if lir == LirTy::I32 {
-            return Ok(v);
-        }
-        Ok(self.def(
-            LirTy::I32,
-            Op::Unary {
-                op,
-                a: v,
-                site: None,
-            },
-            at,
-        ))
+        let what = format!("the read of `{}`", l.object);
+        self.load_object(l, &what, ext, at)
     }
 }
