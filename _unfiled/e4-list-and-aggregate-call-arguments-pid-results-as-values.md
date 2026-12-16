@@ -2,7 +2,7 @@
 id = "01M9YFKZ1JKH30Z9RJ28HZAMAE"
 title = "E4: list and aggregate call arguments, pid results as values"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
