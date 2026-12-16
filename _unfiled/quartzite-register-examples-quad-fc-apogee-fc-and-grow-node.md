@@ -2,7 +2,8 @@
 id = "01MA02RC8Q1FC1RDXY2QMZ733H"
 title = "quartzite: register examples quad_fc, apogee_fc and grow_node in the examples test like bldc_esc"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
