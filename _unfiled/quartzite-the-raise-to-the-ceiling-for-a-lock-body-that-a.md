@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T16:41:14Z"
-updated = "2026-12-16T16:41:14Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "docs/spec/**", "changelog.d/**", "examples/**"]
+updated = "2026-12-16T16:41:23Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "changelog.d/**", "examples/**", "docs/spec/quartzite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "A lock body of several accesses that a more urgent context names is built with a masked region: mask_raise to the ceiling (BASEPRI on masking: threshold), mask_restore on exit; the other masking words stay refused by name"
