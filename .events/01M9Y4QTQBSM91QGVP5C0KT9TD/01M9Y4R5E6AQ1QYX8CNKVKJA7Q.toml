@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["conformance/galena/**", "docs/spec/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/**"]
+new = ["conformance/galena/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/**"]
+at = "2026-12-16T00:41:30Z"
+actor = "logandapp"
+rev = 1

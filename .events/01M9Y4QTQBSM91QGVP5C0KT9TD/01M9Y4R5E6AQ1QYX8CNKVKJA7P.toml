@@ -1,0 +1,7 @@
+kind = "field"
+field = "labels"
+old = ["creates:docs/spec/**", "creates:crates/lithos/lithos-conformance/tests/corpus.rs", "creates:changelog.d/**"]
+new = ["creates:crates/lithos/lithos-conformance/tests/corpus.rs", "creates:changelog.d/**"]
+at = "2026-12-16T00:41:30Z"
+actor = "logandapp"
+rev = 1
