@@ -260,10 +260,10 @@ impl Pins {
             return Err(unresolved(&pin, &m.at));
         }
         if let Some(f) = &m.function {
-            // `gpio.out` and `gpio.in` are every signal pin's; a peripheral signal is an
+            // the built-in rows (7.3 `af`) are every signal pin's; a peripheral signal is an
             // `af` row.
             let row = facet.af.get(&name).is_some_and(|r| r.contains(f));
-            if !row && f != "gpio.out" && f != "gpio.in" {
+            if !row && !BUILT_IN_ROWS.contains(&f.as_str()) {
                 let args = [("pin", pin.as_str()), ("function", f), ("part", &part)];
                 return Err(Failure::user("C52201", &m.at, &args));
             }
@@ -983,3 +983,14 @@ pub fn compile_board(
         layout,
     })
 }
+
+/// The `af` rows every pin has (cuprite 7.3, decision N14-C81).
+const BUILT_IN_ROWS: [&str; 7] = [
+    "gpio.in",
+    "gpio.in_pu",
+    "gpio.in_pd",
+    "gpio.out",
+    "gpio.od",
+    "gpio.any",
+    "analog",
+];

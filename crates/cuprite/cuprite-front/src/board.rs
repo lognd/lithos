@@ -474,6 +474,35 @@ fn members(c: &mut Cursor<'_>) -> Result<Vec<Member>, Failure> {
     Ok(out)
 }
 
+/// The locator after `source`: a string, or a call such as `datasheet(page: 1)`.
+fn source_locator(c: &mut Cursor<'_>) -> Result<(), Failure> {
+    c.next();
+    if c.peek() == "(" {
+        c.skip_group()?;
+    }
+    Ok(())
+}
+
+/// The clauses between a net or rail head and its body (7.3a): `edge <band>` (documentation)
+/// and `arbitrated_by <ref>` (E3, 7.11). Each is recorded as not checked.
+fn head_clauses(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure> {
+    loop {
+        match c.peek() {
+            "edge" => {
+                c.next();
+                c.skip_until(&["{", "arbitrated_by"]);
+                skipped.push("edge".to_owned());
+            }
+            "arbitrated_by" => {
+                c.next();
+                c.path()?;
+                skipped.push("arbitrated_by".to_owned());
+            }
+            _ => return Ok(()),
+        }
+    }
+}
+
 /// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
 /// and `assumed(..)`. Each is recorded as not checked; a bare `source` is refused.
 fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure> {
@@ -493,7 +522,11 @@ fn trailers(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure
                 c.skip_group()?;
                 skipped.push("assumed".to_owned());
             }
-            "source" => return Err(Failure::not_built("the `source` clause", &c.pos())),
+            "source" => {
+                c.next();
+                source_locator(c)?;
+                skipped.push("source".to_owned());
+            }
             _ => return Ok(()),
         }
     }
@@ -512,10 +545,7 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let ty = one_of(c, &["push_pull", "open_drain", "analog", "strap"])?.to_owned();
-    if matches!(c.peek(), "edge" | "arbitrated_by") {
-        let what = format!("`{}` on a net", c.peek());
-        return Err(Failure::not_built(what, &c.pos()));
-    }
+    head_clauses(c, skipped)?;
     let members = members(c)?;
     let mut safe = None;
     if c.eat("safe") {
@@ -543,6 +573,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
         return Err(Failure::not_built("a rail with several feeds", &c.pos()));
     }
     let from = member(c)?;
+    head_clauses(c, skipped)?;
     let members = members(c)?;
     trailers(c, skipped)?;
     Ok(Rail {
@@ -1003,6 +1034,7 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
         }
         Ok(())
     })?;
+    trailers(c, skipped)?;
     Ok(p)
 }
 

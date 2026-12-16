@@ -63,6 +63,10 @@ rail o_a from ch_a.vout.vin { ld_a.vdd }
 rail o_b from ch_b.vout.vin { ld_b.vdd }
 ```
 
+### Clauses cup reads without checking
+
+`cup check` reads the net and rail head clauses `edge <band>` and `arbitrated_by <ref>` and the `source <locator>` trailer of a net, rail or port ([7.3a](7_3a_grammar.md)) and the built-in `af` rows `gpio.in`, `gpio.in_pu`, `gpio.in_pd`, `gpio.out`, `gpio.od`, `gpio.any`, `analog` of every signal pin. The three clauses do not enter the netlist: each is named in the `not checked` line (`edge`, `arbitrated_by`, `source`), never dropped (decision N14-C163). `arbitrated_by` is read by E3 ([7.11](7_11_power_budget_by_mode.md)); a rail with several feeds, a ranged pin key and a `groups` row of a facet are not built (`cup: not built`).
+
 ### Conduction paths
 
 What conducts between two pins of a part, and when, is facet data: the `paths` and `logic` sections ([7.3b](7_3b_facet_files.md#states-paths-and-logic)). The class lists earlier rules carried (the series path, the rail sources, E4's source list, the diode-OR, the level-shifting FET, the planned multi-throw switch and output-enable tables) are one table and five rules (decision N14-C109).
