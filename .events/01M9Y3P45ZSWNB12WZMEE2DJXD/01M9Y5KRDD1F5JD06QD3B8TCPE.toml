@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T00:56:31Z"
+digest = "322158e5196ea07d73300a5e98d77a55501d1abec5383b0bf5cac313f477326c"
+exit_code = 0
+head = "ac8447eb231092574dde27a326b8359f58f62aaf"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ddfbd2e7-70e2-43e1-9d8e-881b1d9bc5ef with nextest profile: default
+    Starting 1 test across 4 binaries (11 tests skipped)
+        PASS [   1.307s] cup::cli check_compares_the_layout_file_the_board_names
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.307s] 1 test run: 1 passed, 11 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-interchange -p cup -- check_compares_the_layout_file_the_board_names"
+size = 546
+status = "measured"
+test_count = 1
+tests_digest = "6019f78dc0c2cc4200ea9850005f2557d547f36d126b35bbcde1060e54199ad2"
+at = "2026-12-16T00:56:31Z"
+actor = "logandapp"
+rev = 1
