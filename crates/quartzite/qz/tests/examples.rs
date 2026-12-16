@@ -461,7 +461,7 @@ fn cup_check(ws: &Path) {
         files.sort();
         for f in files {
             let rel = f.strip_prefix(ws).expect("under ws");
-            let path = rel.to_string_lossy().replace('\\', "/");
+            let path = rel.display().to_string();
             let text = std::fs::read_to_string(&f).unwrap_or_else(|e| panic!("{path}: {e}"));
             texts.push((name.clone(), path, text));
         }
