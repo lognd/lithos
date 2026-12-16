@@ -1,0 +1,4 @@
+[package]
+name     = "lib.arm"
+version  = "0.1"
+products = ["quartzite"]

@@ -1,0 +1,17 @@
+// Part profile of the fixture `lib.fc.imu_spi` six-axis sensor. FIXTURE VALUES, not verified against the datasheet text.
+unit dps = deg/s;
+unit gee = 9.80665 m/s^2;
+part imu_spi {
+    bus spi { sck: .idle_lo, sample: .rising, max: 10MHz, cs: .active_low, wires: 4, io_voltage: 1.71V..=3.6V }
+    identity WHO_AM_I == 0x6A;
+    reset via(register: PWR_MGMT.RESET) settle 10ms;
+    config volatile; readback true;
+    register WHO_AM_I @ 0x00: u8 ro = 0x6A;
+    layout Vec3: le { x: i16, y: i16, z: i16 }
+    register GYRO_DATA @ 0x22: Vec3 ro burst;
+    register ACCEL_DATA @ 0x28: Vec3 ro burst;
+    register PWR_MGMT @ 0x3E: PwrMgmt rw;
+    mode via(PWR_MGMT) legal [.gyro_accel_low_noise];
+    channel gyro: GYRO_DATA as vec<3, i16> noise 0.05dps rate <= 8kHz ready(pin.int) bandwidth 250Hz;
+    channel accel: ACCEL_DATA as vec<3, i16> noise 1mg rate <= 4kHz ready(pin.int) bandwidth 250Hz;
+}
