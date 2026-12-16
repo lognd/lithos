@@ -8,7 +8,7 @@ use regolith_syntax::Span;
 
 use super::pwm::{absent, floor, kernel_clock, named, need, twice, unsup};
 use super::tree::{Arg, V, Val};
-use super::{R, Rd};
+use super::{R, Rd, Stop};
 use crate::types::{Let, LetValue, PeripheralFact, PwmPin, UartParity, UsartTake};
 
 /// The baud error the profile allows, in percent (quartzite 11.1, B11.1: 2% by default).
@@ -51,12 +51,15 @@ fn take_path<'v>(rd: &mut Rd<'_>, v: &'v Val) -> R<Option<&'v [String]>> {
     }
 }
 
+/// The refusal of a `frame:` value that is no `.<data><parity><stop>` word.
+fn form_error(rd: &Rd<'_>, arg: &Arg) -> Stop {
+    rd.unsupported_val_as(&arg.val, "a frame like `.8n1`, `.7e1` or `.8e2`")
+        .into()
+}
+
 /// The word of a `frame:` argument, `.8n1`: data bits, parity letter, stop bits.
 fn frame(rd: &Rd<'_>, arg: &Arg) -> R<(u8, UartParity, u8)> {
-    let refuse = || {
-        rd.unsupported_val_as(&arg.val, "a frame like `.8n1`, `.7e1` or `.8e2`")
-            .into()
-    };
+    let refuse = || form_error(rd, arg);
     let V::Dot(text) = &arg.val.v else {
         return Err(refuse());
     };
