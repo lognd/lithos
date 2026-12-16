@@ -4,9 +4,10 @@ title = "std.control.pid refuses an error argument wider than the difference of 
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-16T08:00:26Z"
-updated = "2026-12-16T08:00:26Z"
+updated = "2026-12-16T08:00:29Z"
 scope = ["crates/quartzite/quartzite-front/src/items/rich.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/qz/tests/pwm_cases.rs", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/lithos/R25001_narrowing_without_mode__pid_error_too_wide/**", "docs/spec/DECISIONS.md", "docs/notes/d16_d23_cases_2026-12-16.md", "changelog.d/**"]
 
 [[acceptance]]
