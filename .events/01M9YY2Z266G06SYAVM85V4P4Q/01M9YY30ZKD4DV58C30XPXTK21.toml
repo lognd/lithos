@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["codes_lint and the spec gate set pass on DECISIONS.md"]
+moved = []
+at = "2026-12-16T08:04:20Z"
+actor = "logandapp"
+rev = 1
