@@ -18,6 +18,7 @@ workspace = true
 [dependencies]
 cuprite-board = { path = "../cuprite-board" }
 cuprite-front = { path = "../cuprite-front" }
+cuprite-interchange = { path = "../cuprite-interchange" }
 lithos-io = { path = "../../lithos/lithos-io" }
 magnetite = { path = "../../lithos/magnetite" }
 regolith-carry = { path = "../../regolith/regolith-carry" }

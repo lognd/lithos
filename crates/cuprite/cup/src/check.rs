@@ -225,6 +225,55 @@ fn forget(root: &Path, members: &[String], board: Option<&str>) -> Result<(), St
     Ok(())
 }
 
+/// The layout comparison of one board (cuprite 7.20): the `.kicad_pcb` file its `layout:` line
+/// names, read relative to the member directory. A refusal stops the run; what is not compared
+/// is named in `notes`, never dropped.
+fn compare_layout(
+    root: &Path,
+    member: &str,
+    source: &str,
+    c: &Compiled,
+    notes: &mut String,
+) -> Result<(), Stop> {
+    let subject = c.carry.subject();
+    let layout = match &c.layout {
+        None => return Ok(()),
+        Some(Ok(l)) => l,
+        Some(Err(Failure::NotBuilt { what, .. })) => {
+            let _ = writeln!(notes, "{subject}: layout not compared: {what}");
+            return Ok(());
+        }
+        Some(Err(f)) => return Err(f.clone().into()),
+    };
+    let rel = if member.is_empty() {
+        layout.file.clone()
+    } else {
+        format!("{member}/{}", layout.file)
+    };
+    let bytes = match std::fs::read(root.join(&rel)) {
+        Ok(b) => b,
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            let _ = writeln!(
+                notes,
+                "{subject}: layout not compared: `{rel}` (named in {source}) does not exist"
+            );
+            return Ok(());
+        }
+        Err(e) => return Err(io(&rel, e)),
+    };
+    let text = utf8(&rel, bytes)?;
+    let outcome = cuprite_interchange::compare(layout, &text)?;
+    for l in &outcome.listed {
+        let _ = writeln!(notes, "{subject}: layout lists: {l}");
+    }
+    let _ = writeln!(
+        notes,
+        "{subject}: layout compared with `{rel}`; not compared: {}",
+        outcome.not_compared.join(", ")
+    );
+    Ok(())
+}
+
 fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     let (wanted, workspace) = arguments(argv)?;
     let start = workspace.map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
@@ -262,6 +311,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
 
     // Every selected board compiles before any netlist is written.
     let mut built: BTreeMap<String, Compiled> = BTreeMap::new();
+    let mut notes = String::new();
     for member in &members {
         let mut files = Vec::new();
         walk(&root, member, "cup", &mut files)?;
@@ -275,6 +325,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                 continue;
             }
             let c = compile_board(source, &packages)?;
+            compare_layout(&root, member, &f, &c, &mut notes)?;
             let rel = format!("{}/{}@{}{SUFFIX}", run_dir(member), c.board, c.rev);
             if built.insert(rel, c).is_some() {
                 return Err(Stop::NotBuilt(format!(
@@ -289,6 +340,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
         return Err(argument(format!("no board is named `{w}`")));
     }
 
+    out.stderr.push_str(&notes);
     let writer = lithos_io::Writer::new(&root);
     for (rel, c) in &built {
         writer

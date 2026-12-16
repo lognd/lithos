@@ -9,8 +9,10 @@ mod bus;
 mod case_space;
 mod chain;
 mod generic;
+mod layout;
 mod netlist;
 mod one_shot;
 mod transfer;
 
+pub use layout::{Component, Layout, NetPads};
 pub use netlist::{Compiled, compile_board};

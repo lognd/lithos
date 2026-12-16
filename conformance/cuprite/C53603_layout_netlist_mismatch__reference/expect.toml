@@ -2,7 +2,6 @@
 schema = 1
 code = "C53603"
 slug = "layout_netlist_mismatch"
-status = "stub"
 emitter = "cuprite"
 stage = 5
 [[refuse]]

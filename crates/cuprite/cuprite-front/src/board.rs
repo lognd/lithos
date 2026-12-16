@@ -19,6 +19,10 @@ pub struct Board {
     pub refdes: Option<Refdes>,
     /// The names of the `testpoint` rows, which are not entered into the netlist.
     pub testpoints: Vec<String>,
+    /// The `net:` of each testpoint that names one: testpoint name and net name.
+    pub testpoint_nets: Vec<(String, String)>,
+    /// `layout: kicad_pcb("<path>", ..)`: the layout file as written; `None` for `layout: none`.
+    pub layout: Option<String>,
     /// `module <name>(<params>) { .. }` declarations; the bodies are not read.
     pub modules: Vec<Module>,
     /// `inst <name> = <module>(..)` lines.
@@ -369,6 +373,8 @@ pub struct Inst {
 pub struct Refdes {
     /// `parts` entries: instance path, reference (unquoted) and where.
     pub parts: Vec<(String, String, Pos)>,
+    /// A `by_class` entry is written (read and not kept).
+    pub by_class: bool,
     /// Where.
     pub at: Pos,
 }
@@ -1115,6 +1121,7 @@ fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
     c.list("}", |c| {
         match c.word()? {
             "by_class" => {
+                r.by_class = true;
                 c.expect(":")?;
                 c.skip_group()?;
             }
@@ -1275,8 +1282,20 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         }
         "testpoint" => {
             b.skipped.push("testpoint".to_owned());
-            b.testpoints.push(c.word()?.to_owned());
+            let name = c.word()?.to_owned();
+            let from = c.mark();
             skip_row(c)?;
+            let text = c.slice(from);
+            let mut words = text.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'));
+            while let Some(w) = words.next() {
+                if w == "net" {
+                    let net = words.find(|n| !n.is_empty());
+                    b.testpoint_nets
+                        .extend(net.map(|n| (name.clone(), n.to_owned())));
+                    break;
+                }
+            }
+            b.testpoints.push(name);
         }
         "boundary" => {
             seen.push("boundary");
@@ -1290,6 +1309,12 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
         "layout" => {
             seen.push("layout");
             c.expect(":")?;
+            if c.eat("kicad_pcb") {
+                c.expect("(")?;
+                b.layout = Some(c.next().trim_matches('"').to_owned());
+                c.skip_until(&[")"]);
+                c.expect(")")?;
+            }
             c.skip_until(&[";"]);
         }
         "part" => b.parts.push(part(c, at)?),
