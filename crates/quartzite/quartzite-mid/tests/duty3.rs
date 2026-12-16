@@ -101,19 +101,19 @@ fn stub(m: [i32; 3]) -> String {
         "lir 1\nunit stubs context ctx.pidt\nspace data bits 32\nfn @fn.flat.run(v0: i32) -> void {\nb0():\n",
     );
     for (k, x) in m.iter().enumerate() {
-        let _ = write!(
+        write!(
             t,
             "    v{a}: i32 = iconst {off}\n    v{b}: i32 = add.wrap v0, v{a}\n    v{c}: i32 = iconst {x}\n    store data plain v{b}, v{c}\n",
             a = 3 * k + 1,
             b = 3 * k + 2,
             c = 3 * k + 3,
             off = 4 * k,
-        );
+        ).expect("a string takes a write");
     }
     t.push_str("    ret\n}\n");
     let n = t.lines().filter(|l| l.starts_with("    ")).count();
     for i in 0..n {
-        let _ = writeln!(t, "span @fn.flat.run b0.{i} generated(stub)");
+        writeln!(t, "span @fn.flat.run b0.{i} generated(stub)").expect("a string takes a write");
     }
     t
 }
@@ -202,19 +202,19 @@ fn run(unit: LirUnit, mantissas: [i32; 3]) -> Run {
     text.push_str("    call @ctx.pidt.entry()\n");
     if has_face {
         for (k, half) in ["pos", "neg"].iter().enumerate() {
-            let _ = write!(
+            write!(
                 text,
                 "    v{a}: i32 = addr @ctx.pidt.sat.pwm.{half}\n    v{b}: i8 = load data plain v{a}\n    v{c}: i32 = zext v{b}\n    store data mmio1 v0, v{c}\n",
                 a = 1 + 3 * k,
                 b = 2 + 3 * k,
                 c = 3 + 3 * k,
-            );
+            ).expect("a string takes a write");
         }
     }
     text.push_str("    ret\n}\n");
     let count = text.lines().filter(|l| l.starts_with("    ")).count();
     for i in 0..count {
-        let _ = writeln!(text, "span @main b0.{i} generated(drv)");
+        writeln!(text, "span @main b0.{i} generated(drv)").expect("a string takes a write");
     }
     let driver = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{text}"));
     let text = stub(mantissas);
@@ -394,7 +394,7 @@ fn a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name() {
 }
 
 #[test]
-fn a_value_that_is_no_call_result_or_a_group_of_other_than_three_is_refused() {
+fn a_value_that_is_no_call_result_is_refused() {
     let b = bind(4250, 32, ratio(22, 25), 3);
     let mut t = task(false, true);
     t.body[1] = Stmt::Duty {
@@ -407,6 +407,10 @@ fn a_value_that_is_no_call_result_or_a_group_of_other_than_three_is_refused() {
     };
     let w = refusal(lower(&t, &b, &flat()));
     assert!(w.contains("`nobody`") && w.contains("call result"), "{w}");
+}
+
+#[test]
+fn a_group_of_other_than_three_channels_is_refused() {
     let one = bind(4250, 32, ratio(22, 25), 1);
     let w = refusal(lower(&task(false, true), &one, &flat()));
     assert!(w.contains("1 channel") && w.contains("three"), "{w}");
