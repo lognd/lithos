@@ -26,6 +26,8 @@ type PidState<U> lifecycle { init = .zero; on_nonfinite to init; } = {
 type SatFace = { saturated_pos: bool, saturated_neg: bool };   // the face of a Saturating<T> output
 ```
 
+**Storage.** A `PidState<U>` is two 32-bit words in `.bss`: `i` at +0 and `e_d_prev` at +4, each a sign-extended mantissa; `d_state` of the identity filter takes no storage ([N14-L458](../../DECISIONS.md#n14-l458)).
+
 `Saturating<T>` is an output port type whose face is a `SatFace`, one pair of bools per axis, produced by whatever clamps downstream (an allocator, a PWM limit, a current limit). Every integrating state downstream-connected to a `Saturating` output consumes the face through an anti-windup kind, or the program is refused by the language (quartzite `Q26502 saturation_unobserved`). Anti-windup kinds in v0 are `clamp` and `back_calc(kb)`; `conditional` is reserved, and writing it is quartzite `Q26503 aw_kind_reserved` (CANON K28).
 
 ## `pid(e, cfg, st, sat [, r: <reference>]) -> U`

@@ -837,3 +837,83 @@ mod latest {
         }
     }
 }
+
+// Ticket ~5Q7MAVE (F1): the layout of a `PidState` aggregate (lithos 4.12): two words, `i` then
+// `e_d_prev`, zero at boot.
+
+fn with_aggregate(ty: quartzite_front::DeclTy) -> Task {
+    let mut t = blink();
+    t.aggregates.push(quartzite_front::AggState {
+        name: sym("st_d"),
+        ty,
+        span: span(1, 2),
+    });
+    t
+}
+
+fn volts() -> quartzite_front::DeclTy {
+    quartzite_front::DeclTy::Quantity {
+        unit: sym("V"),
+        repr: Ty::Num(quartzite_front::Num {
+            lo: -32768,
+            hi: 32767,
+            frac: 11,
+        }),
+    }
+}
+
+fn lower_task(task: &Task) -> Result<LirUnit, MidFailure> {
+    let unit = sym("ctx.blink");
+    let space = sym("data");
+    task_unit(&BodyInput {
+        unit: &unit,
+        task,
+        outputs: &[led_ops(true)],
+        pwms: &[],
+        sensors: &[],
+        fns: &[],
+        counts: &[],
+        latest_binds: &[],
+        consts: &[],
+        space: (&space, 32),
+    })
+}
+
+#[test]
+fn a_pid_state_is_two_zero_words_of_bss() {
+    let task = with_aggregate(quartzite_front::DeclTy::Named {
+        name: sym("PidState"),
+        args: vec![volts()],
+    });
+    let u = lower_task(&task).expect("the aggregate state lowers");
+    let d = u
+        .data
+        .iter()
+        .find(|d| d.sym == sym("ctx.blink.state.st_d"))
+        .expect("the aggregate has an item");
+    assert_eq!(d.kind, quartzite_lir::DataKind::Bss);
+    assert_eq!(d.align, 4);
+    assert_eq!(d.init, vec![quartzite_lir::Init::Zero(8)]);
+    // verifies as a whole unit
+    assert!(String::from_utf8_lossy(&print_unit(&u)).contains("ctx.blink.state.st_d"));
+}
+
+#[test]
+fn an_aggregate_without_a_layout_is_refused_by_name() {
+    let task = with_aggregate(quartzite_front::DeclTy::Named {
+        name: sym("Lag"),
+        args: vec![volts()],
+    });
+    let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower_task(&task) else {
+        panic!("expected a refusal");
+    };
+    assert!(w.contains("st_d") && w.contains("Lag"), "{w}");
+    let wide = with_aggregate(quartzite_front::DeclTy::Named {
+        name: sym("PidState"),
+        args: vec![quartzite_front::DeclTy::Scalar(Ty::Bool)],
+    });
+    let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower_task(&wide) else {
+        panic!("expected a refusal");
+    };
+    assert!(w.contains("st_d") && w.contains("PidState"), "{w}");
+}

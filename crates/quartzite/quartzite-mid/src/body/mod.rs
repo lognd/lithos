@@ -1304,12 +1304,15 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         .iter()
         .map(|s| state_symbol(unit, &s.name))
         .collect();
-    let data = task
+    let mut data: Vec<LirData> = task
         .states
         .iter()
         .zip(&states)
         .map(|(s, sym)| state_item(s, sym, space))
         .collect();
+    for a in &task.aggregates {
+        data.push(aggregate_item(a, &state_symbol(unit, &a.name), space)?);
+    }
 
     let entry = entry_symbol(unit);
     let body = body_symbol(unit);
@@ -1352,7 +1355,6 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
     b.stmts(&task.body, &env, task)?;
     b.end(Terminator::Ret(None), &source(&task.span));
     let body_fn = void_fn(&body, b.blocks, &mut spans);
-    let mut data: Vec<LirData> = data;
     data.extend(b.blocks_data);
 
     Ok(LirUnit {
@@ -1395,6 +1397,39 @@ fn state_item(s: &State, sym: &Symbol, space: &Symbol) -> LirData {
             )]
         },
     }
+}
+
+/// The item of an aggregate `state` (ticket ~5Q7MAVE, lithos 4.12): a `PidState<U>` is two words,
+/// `i` (the integrator, a mantissa of `U`) then `e_d_prev` (the error mantissa), `bss` because the
+/// lifecycle `init` is `.zero`. Any other aggregate has no layout in this toolchain.
+fn aggregate_item(
+    a: &quartzite_front::AggState,
+    sym: &Symbol,
+    space: &Symbol,
+) -> Result<LirData, MidFailure> {
+    use quartzite_front::DeclTy;
+    let ok = matches!(
+        &a.ty,
+        DeclTy::Named { name, args }
+            if name.as_str() == "PidState"
+                && matches!(args.as_slice(), [DeclTy::Quantity { repr: Ty::Num(_), .. }])
+    );
+    if !ok {
+        return Err(unsupported(format!(
+            "the aggregate `state {}: {:?}`: only `PidState<U>` over a number quantity has a layout \
+             (lithos 4.12)",
+            a.name, a.ty
+        )));
+    }
+    Ok(LirData {
+        sym: sym.clone(),
+        space: space.clone(),
+        kind: DataKind::Bss,
+        place: Place::Default,
+        vectors: false,
+        align: 4,
+        init: vec![Init::Zero(8)],
+    })
 }
 
 /// A function `() -> void` of `blocks`, entry first, with one `span` row per line (the terminator
