@@ -1,0 +1,11 @@
+kind = "create"
+title = "quartzite: qz check and qz test name-check test files against the design (R9 first half, T3)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "docs/using_qz.md"]
+acceptance = ["A test file under firmware/tests/ naming an unknown task, shared param, port, bench net or expect name is refused by qz check with a registered code and the name and line", "qz test runs the same name checks before its not built exit 3", "conformance accept and refuse cases cover the name checks", "all CI gates pass on the final head"]
+at = "2026-12-16T20:05:50Z"
+actor = "logandapp"
+rev = 1

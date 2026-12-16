@@ -1,0 +1,28 @@
++++
+id = "01MA07C464DW6BSP74DZB9CRZX"
+title = "quartzite: qz check and qz test name-check test files against the design (R9 first half, T3)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-16T20:05:50Z"
+updated = "2026-12-16T20:05:50Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "docs/using_qz.md"]
+
+[[acceptance]]
+text = "A test file under firmware/tests/ naming an unknown task, shared param, port, bench net or expect name is refused by qz check with a registered code and the name and line"
+bound = false
+
+[[acceptance]]
+text = "qz test runs the same name checks before its not built exit 3"
+bound = false
+
+[[acceptance]]
+text = "conformance accept and refuse cases cover the name checks"
+bound = false
+
+[[acceptance]]
+text = "all CI gates pass on the final head"
+bound = false
++++
