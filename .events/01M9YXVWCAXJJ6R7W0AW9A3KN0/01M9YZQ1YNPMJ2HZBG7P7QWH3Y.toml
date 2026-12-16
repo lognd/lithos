@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at b6d90e42c521 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49748715936/job/153255819808; spec gates (failure) https://github.com/lognd/lithos/actions/runs/49748715936/job/153254575405): base CI red only on spec gates codes lint slug_mismatch at DECISIONS.md:2442 (R25009 row N14-L463), which this ticket's final head fixes; every other job green"
+at = "2026-12-16T08:28:35Z"
+actor = "logandapp"
+rev = 1
