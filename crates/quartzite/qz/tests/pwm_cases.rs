@@ -214,15 +214,16 @@ fn fact_program(ws: &Path, case: &Path, side: &str) -> String {
     format!("{main}{rest}let cause = board.reset_cause;\n")
 }
 
-/// The side `side` of a fact case checked in `ws`; the shipped facet comes back after.
+/// The side `side` of a fact case checked in `ws` (its profile in place of the part facet).
 fn check_fact_side(ws: &Path, case: &Path, side: &str) -> (Option<i32>, String) {
-    let shipped = read(&ws.join(PART_FACET));
-    let full = read(&ws.join("firmware/esc.qz"));
     install_profile(ws, case, side);
-    let got = check(ws, &fact_program(ws, case, side));
-    std::fs::write(ws.join(PART_FACET), shipped).expect("restore");
-    std::fs::write(ws.join("firmware/esc.qz"), full).expect("restore");
-    got
+    check(ws, &fact_program(ws, case, side))
+}
+
+/// The shipped facet and firmware come back after a side was checked.
+fn restore_shipped(ws: &Path, facet: &str, firmware: &str) {
+    std::fs::write(ws.join(PART_FACET), facet).expect("restore");
+    std::fs::write(ws.join("firmware/esc.qz"), firmware).expect("restore");
 }
 
 #[test]
@@ -245,7 +246,9 @@ fn the_fact_cases_refuse_and_accept() {
         if a.len() != b.len() + 1 || removed.len() != 1 {
             failures.push(format!("{name}: profile is not the facet less one line"));
         }
+        let firmware = read(&ws.join("firmware/esc.qz"));
         let (status, out) = check_fact_side(&ws, &case, "refuse");
+        restore_shipped(&ws, &shipped, &firmware);
         let mut wanted = vec![code, format!("--> firmware/esc.qz:{line}:{col}\n")];
         wanted.extend(strings(&expect, "message_contains"));
         if status == Some(0) || wanted.iter().any(|w| !out.contains(w.as_str())) {
@@ -254,6 +257,7 @@ fn the_fact_cases_refuse_and_accept() {
             ));
         }
         let (status, out) = check_fact_side(&ws, &case, "accept");
+        restore_shipped(&ws, &shipped, &firmware);
         if status != Some(0) {
             failures.push(format!("{name} accept: got {status:?}\n{out}"));
         }
