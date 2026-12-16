@@ -1097,6 +1097,10 @@ mod shared_write {
         };
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].code().to_string(), "Q64501", "{d:?}");
+    }
+
+    #[test]
+    fn a_budget_the_estimate_fits_is_stated_in_the_report() {
         let ok = Exact::ratio(5, 1_000_000).expect("a ratio");
         let (_, regions) = lock_with(Raise::Basepri(32), Some(ok), m4()).expect("5us is enough");
         assert!(regions[0].report().contains("budget 0.000005 s"));

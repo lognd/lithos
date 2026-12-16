@@ -427,6 +427,10 @@ fn a_lock_budget_is_carried_in_seconds() {
         panic!("lock")
     };
     assert_eq!(*budget_s, Some(Exact::ratio(5, 1_000_000).expect("ratio")));
+}
+
+#[test]
+fn a_lock_without_a_budget_carries_none() {
     let items = shared_program("u8", "lock n { n = 5; }").expect("builds");
     let Stmt::Lock { budget_s, .. } = lock_stmts(&items)[0] else {
         panic!("lock")

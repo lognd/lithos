@@ -183,10 +183,10 @@ fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
     }
 }
 
-/// `qz build` of the `side` (`accept` or `refuse`) of the case `case` in the workspace `ws`: the
-/// exit code and the output. The first line of the case follows the preamble, which gets one
-/// counted waiver for the unchecked startup identity (a build is not a check).
-fn build_side(ws: &Path, case: &str, side: &str) -> (Option<i32>, String) {
+/// Writes the `side` (`accept` or `refuse`) of the case `case` into the workspace `ws`, after the
+/// preamble, which gets one counted waiver for the unchecked startup identity (a build is not a
+/// check).
+fn write_side(ws: &Path, case: &str, side: &str) {
     let shipped = read(&ws.join("firmware/esc.qz"));
     let case = repo_root().join(format!("conformance/quartzite/{case}/{side}"));
     std::fs::write(
@@ -203,6 +203,11 @@ fn build_side(ws: &Path, case: &str, side: &str) -> (Option<i32>, String) {
     .expect("write");
     let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
     std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+}
+
+/// `qz build` of the `side` of the case `case` in the workspace `ws`: the exit code and the output.
+fn build_side(ws: &Path, case: &str, side: &str) -> (Option<i32>, String) {
+    write_side(ws, case, side);
     let out = Command::new(env!("CARGO_BIN_EXE_qz"))
         .arg("build")
         .current_dir(ws)
