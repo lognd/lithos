@@ -14,6 +14,7 @@ use regolith_carry::{
 use regolith_hash::sha256;
 
 use crate::generic::{Generic, generic};
+use crate::layout::{Layout, model};
 
 const PRODUCER: &str = "cuprite";
 const NUMERIC_ENV: &str = "exact-rational/dyadic256";
@@ -29,6 +30,9 @@ pub struct Compiled {
     pub carry: Carry,
     /// Rows of the source that do not enter the netlist and were not checked.
     pub skipped: Vec<String>,
+    /// What a `layout: kicad_pcb(..)` line is compared with (cuprite 7.20); `None` without such
+    /// a line. The `Err` is the construct the view does not build.
+    pub layout: Option<Result<Layout, Failure>>,
 }
 
 /// `text` as a quoted string.
@@ -125,11 +129,11 @@ fn check_refdes(board: &Board, pins: &Pins) -> Result<(), Failure> {
 }
 
 /// A slot of alternates: the members share the `package` string and the pin set (cuprite 7.12).
-fn any_of(
+fn members(
     part: &Part,
     board: &Board,
     packages: &BTreeMap<&str, Vec<Facet>>,
-) -> Result<Resolved, Failure> {
+) -> Result<Vec<Resolved>, Failure> {
     let mut members = Vec::new();
     for alt in &part.alternates {
         let sub = Part {
@@ -139,6 +143,15 @@ fn any_of(
         };
         members.push(resolve(&sub, board, packages)?);
     }
+    Ok(members)
+}
+
+fn any_of(
+    part: &Part,
+    board: &Board,
+    packages: &BTreeMap<&str, Vec<Facet>>,
+) -> Result<Resolved, Failure> {
+    let members = members(part, board, packages)?;
     let first = &members[0];
     for m in &members[1..] {
         let what = if m.facet.package != first.facet.package {
@@ -921,6 +934,11 @@ pub fn compile_board(
     crate::one_shot::check_one_shots(&board, &pins)?;
     crate::bus::expand_buses(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
+    let mut slots = BTreeMap::new();
+    for part in board.parts.iter().filter(|p| !p.alternates.is_empty()) {
+        slots.insert(part.name.clone(), members(part, &board, &facets)?);
+    }
+    let layout = model(&board, &pins, source.path, &slots);
 
     let mut request = Section::new();
     request.insert("source", hash_value(source.text.as_bytes()));
@@ -935,5 +953,6 @@ pub fn compile_board(
         board: board.name,
         rev: board.rev,
         skipped: board.skipped,
+        layout,
     })
 }

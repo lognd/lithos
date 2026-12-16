@@ -10,3 +10,11 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+cuprite-board = { path = "../cuprite-board" }
+cuprite-front = { path = "../cuprite-front" }
+
+[dev-dependencies]
+regolith-diag = { path = "../../regolith/regolith-diag" }
+toml = { workspace = true }

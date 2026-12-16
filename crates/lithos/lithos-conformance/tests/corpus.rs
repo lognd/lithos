@@ -130,25 +130,25 @@ fn the_d16_d23_stub_cases_are_present_and_parse() {
 
 /// The cases of the galena rulings D30..D36 (GA-59..GA-65, ~ZDBBA96): the full ones carry a
 /// workspace, the stubs a card with sketched sources only.
-const D30_FULL: [&str; 6] = [
+const D30_FULL: [&str; 9] = [
     "galena/G40301_comb_cycle__out_port_self",
     "galena/G70301_safe_off_unproved__kill_not_trip",
     "galena/G70301_safe_off_unproved__beat_source",
     "galena/G90101_target_cannot_honor__block_param",
     "galena/G30102_reset_domain_crossing__no_reset_entry",
     "galena/G20502_elab_arg_missing__stages",
-];
-
-const D30_STUB: [&str; 5] = [
     "galena/G70301_safe_off_unproved__off_check_refuted",
-    "galena/G30102_reset_domain_crossing__other_domain",
     "galena/G90101_target_cannot_honor__clock_source",
     "galena/G90101_target_cannot_honor__pll_ref_set",
+];
+
+const D30_STUB: [&str; 2] = [
+    "galena/G30102_reset_domain_crossing__other_domain",
     "galena/G90101_target_cannot_honor__t_co_skew",
 ];
 
-/// The six `G70301 safe_off_unproved` cases with a cause word (D33), by directory.
-const G70301_CAUSES: [(&str, &str); 6] = [
+/// The seven `G70301 safe_off_unproved` cases with a cause word (D33), by directory.
+const G70301_CAUSES: [(&str, &str); 7] = [
     ("G70301_safe_off_unproved", "enable_field_missing"),
     (
         "G70301_safe_off_unproved__off_level_literal",
@@ -167,6 +167,10 @@ const G70301_CAUSES: [(&str, &str); 6] = [
         "heartbeat_ports",
     ),
     ("G70301_safe_off_unproved__kill_not_trip", "kill_not_trip"),
+    (
+        "G70301_safe_off_unproved__off_check_refuted",
+        "off_check_refuted",
+    ),
 ];
 
 #[test]

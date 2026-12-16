@@ -1,9 +1,11 @@
 schema = 1
 code = "G70301"
 slug = "safe_off_unproved"
-status = "stub"
 emitter = "galena"
 stage = 7
-tier = "v0"
-section = "galena/6_13_diagnostics.md"
+[[refuse]]
+at = "src/main.gln:8:5"
 message_contains = ["off_check_refuted"]
+witness = { cause = "off_check_refuted" }
+[accept]
+allow = []

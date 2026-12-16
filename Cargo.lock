@@ -52,6 +52,7 @@ version = "0.1.0"
 dependencies = [
  "cuprite-board",
  "cuprite-front",
+ "cuprite-interchange",
  "lithos-io",
  "magnetite",
  "regolith-carry",
@@ -83,6 +84,12 @@ dependencies = [
 [[package]]
 name = "cuprite-interchange"
 version = "0.1.0"
+dependencies = [
+ "cuprite-board",
+ "cuprite-front",
+ "regolith-diag",
+ "toml",
+]
 
 [[package]]
 name = "cuprite-obligations"

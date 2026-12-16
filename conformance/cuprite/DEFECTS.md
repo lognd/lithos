@@ -48,7 +48,9 @@ D3, D4, D5 and the `drv8323rh` half of D6 are written as fixture-value facets (D
 - D7. Packages `lib.generic.led_green_0603` and `lib.generic.hdr_2p`
   (C53603, C53604, C53605): 7.3b gives facet text but abbreviates the
   document hash and gives no package manifest.
-- D8. KiCad files: `blink.kicad_pcb` and `blink_led_reversed.kicad_pcb`
+- D8. Resolved by ticket EE2DJXD for C53603 and C53605 (`_fixtures/kicad/{8.0,9.0,10.0,unsupported}/`,
+  written by a generator, not exported from KiCad: they are minimal, valid s-expressions of
+  each file version). Open: C53604. KiCad files: `blink.kicad_pcb` and `blink_led_reversed.kicad_pcb`
   (C53603), `blink_edge_25mm.kicad_pcb` (C53604) and
   `unsupported/blink_v20261031.kicad_pcb` (C53605).
 - D9. Partly resolved by N14-C31: there is no `esc_a_support`; the 7.19 listing is completed in
@@ -70,9 +72,10 @@ D3, D4, D5 and the `drv8323rh` half of D6 are written as fixture-value facets (D
 
 ## Stubs
 
-- D12. C53603 `__reference`, `__duplicate` and `__not_fitted` are
-  `status = "stub"`: `expect.toml` and `card.md` only.
-  Still stubs after ticket AE2096H, with C53113, C53114 (v0.5 `bus`, no spelling) and C53504
+- D12. C53603 `__reference`, `__duplicate` and `__not_fitted` were stubs; they are full since
+  ticket EE2DJXD (`refuse/` and `accept/` hold `src/board.cup` and `layout/blink.kicad_pcb`,
+  built from `_fixtures/kicad/`).
+  Still stubs after ticket AE2096H: C53113, C53114 (v0.5 `bus`, no spelling) and C53504
   (bench ledger store): see [AE2096H ROWS](../../docs/spec_review/AE2096H/ROWS.md) U6, U7, U9, U10.
   C53111 and C53112 are full since AE2096H (tier 0.5 by `lithos.toml`).
 

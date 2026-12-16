@@ -5205,14 +5205,13 @@ allow = []
 
 refuse/src/board.cup and accept/src/board.cup: the 7.19 `blink rev a` board with the line `    layout: kicad_pcb("layout/blink.kicad_pcb", origin: [100mm, 100mm]);` after `derating: none;`. refuse/layout/blink.kicad_pcb: the parity corpus file `conformance/cuprite/_fixtures/kicad/10.0/blink_led_reversed.kicad_pcb` (pads 1 and 2 of `D1` carry `led_a` and `gnd` the wrong way round). accept/layout/blink.kicad_pcb: `conformance/cuprite/_fixtures/kicad/10.0/blink.kicad_pcb`, imported from `cup export kicad blink` and placed. The corpus holds the same pair for 8.0 and 9.0.
 
-Qualified cases of `C53603 layout_netlist_mismatch`, one per footprint note of 7.20 (`reference`, `duplicate`, `not_fitted`; decision N14-C27; the group note `no_layout_owner` has no qualified case in v0). Each is the accept workspace above with one seeded layout file of the 10.0 corpus as refuse/layout/blink.kicad_pcb: `blink_d1_renumbered.kicad_pcb` (the `Reference` of `D1` set to `D7`), `blink_d1_duplicated.kicad_pcb` (`D1` duplicated, the copy keeping its UUID) and `blink_d1_dnp.kicad_pcb` (`(attr smd dnp)` on `D1`). They are stubs until the corpus holds the three files.
+Qualified cases of `C53603 layout_netlist_mismatch`, one per footprint note of 7.20 (`reference`, `duplicate`, `not_fitted`; decision N14-C27; the group note `no_layout_owner` has no qualified case in v0). Each is the accept workspace above with one seeded layout file of the 10.0 corpus as refuse/layout/blink.kicad_pcb: `blink_d1_renumbered.kicad_pcb` (the `Reference` of `D1` set to `D7`), `blink_d1_duplicated.kicad_pcb` (`D1` duplicated, the copy keeping its UUID) and `blink_d1_dnp.kicad_pcb` (`(attr smd dnp)` on `D1`). Each case holds the board and the two layout files; the refuse side raises exactly one `C53603` (every difference joined in its `what`), and a `duplicate` stops the connectivity comparison.
 
 ```toml
 # case: conformance/cuprite/C53603_layout_netlist_mismatch__reference/
 schema = 1
 code = "C53603"
 slug = "layout_netlist_mismatch"
-status = "stub"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -5228,7 +5227,6 @@ allow = []
 schema = 1
 code = "C53603"
 slug = "layout_netlist_mismatch"
-status = "stub"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
@@ -5244,7 +5242,6 @@ allow = []
 schema = 1
 code = "C53603"
 slug = "layout_netlist_mismatch"
-status = "stub"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
