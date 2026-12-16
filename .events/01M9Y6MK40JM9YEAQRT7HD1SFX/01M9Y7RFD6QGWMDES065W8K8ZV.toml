@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at ac8447eb2310 (ci required (failure) https://github.com/lognd/lithos/actions/runs/49690043917/job/153062560787; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/49690043917/job/153061126259): base red only on cargo-shear unused serde_json in cuprite-interchange; this ticket removes it"
+at = "2026-12-16T01:29:58Z"
+actor = "logandapp"
+rev = 1
