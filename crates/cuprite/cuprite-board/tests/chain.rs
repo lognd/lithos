@@ -245,3 +245,172 @@ fn the_transfer_fields_change_no_physical_hash() {
     };
     assert_eq!(h(&a), h(&b));
 }
+
+// ---- inline resistor parts (R7): the map from stated bands, and the note when there is none ----
+
+const TOP: &str = "part r_vt: lib.example.r_100k_0603_0p1pct;";
+const BOTTOM: &str = "part r_vb: lib.example.r_10k_0603_0p1pct;";
+
+/// The `bldc_esc` board with its bus divider written as inline `generic.resistor` parts.
+fn inline_divider(top: &str, bottom: &str) -> impl Fn(&str) -> String {
+    let (top, bottom) = (top.to_owned(), bottom.to_owned());
+    move |t: &str| {
+        let t = t.replace(TOP, &format!("part r_vt: generic.resistor {{ {top} }}"));
+        t.replace(
+            BOTTOM,
+            &format!("part r_vb: generic.resistor {{ {bottom} }}"),
+        )
+    }
+}
+
+fn note_of(out: &Compiled, chain: &str) -> Option<String> {
+    let key = format!("sense_chain.{chain}:");
+    out.notes.iter().find(|n| n.starts_with(&key)).cloned()
+}
+
+#[test]
+fn an_inline_divider_has_the_map_of_the_same_values_in_a_facet() {
+    let facet = chains(&compile(str::to_owned).expect("compiles"));
+    let edit = inline_divider(
+        "r: 100kohm +/- 0.1% ~ norm(3sigma), size: 0603",
+        "r: 10kohm +/- 0.1%, size: 0603",
+    );
+    let out = compile(edit).expect("compiles");
+    let inline = chains(&out);
+    assert_eq!(
+        transfer_of(&inline, "v_bus", "fixed").print(),
+        transfer_of(&facet, "v_bus", "fixed").print()
+    );
+    assert_eq!(at(&inline, &["v_bus", "rails"]).print(), "1..=4094");
+    // The divider ends are the interval of the stated tolerances: 110 k * (1 +/- 0.1%) worst case.
+    assert_eq!(
+        at(&inline, &["v_bus", "map", "fixed", "scale", "nom"]).print(),
+        "0.0088623046875[V/count]"
+    );
+    let note = note_of(&out, "v_bus").expect("a sketch note");
+    assert!(
+        note.contains("r_vt, r_vb") && note.contains("(sketch)"),
+        "{note}"
+    );
+}
+
+#[test]
+fn an_absolute_tolerance_and_a_range_read_as_bands() {
+    let edit = inline_divider("r: 99kohm..=101kohm", "r: 10kohm +/- 100ohm");
+    let all = chains(&compile(edit).expect("compiles"));
+    let scale = at(&all, &["v_bus", "map", "fixed", "scale"]);
+    // lo: 3.2835 V / 4096 * 109.1 k / 10.1 k; hi: 3.3165 V / 4096 * 110.9 k / 9.9 k, worst ends.
+    assert_eq!(at(scale, &["lo"]).print(), "7164597/827392000[V/count]");
+    assert_eq!(at(scale, &["hi"]).print(), "0.0090701904296875[V/count]");
+}
+
+#[test]
+fn an_inline_resistor_with_no_tolerance_leaves_no_map_and_says_so() {
+    let edit = inline_divider("r: 100kohm, size: 0603", "r: 10kohm +/- 1%, size: 0603");
+    let out = compile(edit).expect("compiles");
+    let all = chains(&out);
+    assert!(
+        !at(&all, &["v_bus"])
+            .as_map()
+            .expect("chain")
+            .contains_key("map")
+    );
+    let note = note_of(&out, "v_bus").expect("a note");
+    for part in [
+        "no transfer map",
+        "stage `div`, top",
+        "`r_vt`",
+        "no tolerance",
+        "+/- <tolerance>",
+    ] {
+        assert!(note.contains(part), "{part}: {note}");
+    }
+}
+
+#[test]
+fn a_facet_part_without_an_r_row_is_named_with_its_identity() {
+    let out = compile_with(str::to_owned, |t| {
+        t.replace("r: 10kohm +/- 0.1%,", "r_x: 10kohm +/- 0.1%,")
+    })
+    .expect("compiles");
+    let note = note_of(&out, "v_bus").expect("a note");
+    assert!(
+        note.contains("`r_vb`") && note.contains("no `r` row"),
+        "{note}"
+    );
+}
+
+#[test]
+fn a_chain_with_a_map_and_facet_parts_has_no_note() {
+    let out = compile(str::to_owned).expect("compiles");
+    assert!(out.notes.is_empty(), "{:?}", out.notes);
+}
+
+#[test]
+fn a_chain_of_another_quantity_says_why_it_has_no_map() {
+    let edit = |t: &str| {
+        t.replace(
+            "sense_chain v_bus: Voltage",
+            "sense_chain v_bus: Temperature",
+        )
+    };
+    let out = compile(edit).expect("compiles");
+    let note = note_of(&out, "v_bus").expect("a note");
+    assert!(
+        note.contains("`Temperature`") && note.contains("v0.5"),
+        "{note}"
+    );
+}
+
+#[test]
+fn a_voltage_chain_with_no_divider_says_what_to_add() {
+    let edit = |t: &str| t.replace("stage div = divider(top: r_vt, bottom: r_vb); ", "");
+    let out = compile(edit).expect("compiles");
+    let note = note_of(&out, "v_bus").expect("a note");
+    assert!(
+        note.contains("no `divider(top: <part>, bottom: <part>)` stage"),
+        "{note}"
+    );
+}
+
+#[test]
+fn a_chain_whose_adc_facet_lacks_a_row_names_the_row() {
+    let out = compile_with(str::to_owned, |t| {
+        t.replace("noise_counts: 2", "noise_x: 2")
+    })
+    .expect("compiles");
+    let note = note_of(&out, "v_bus").expect("a note");
+    assert!(note.contains("`adc` row has no `noise_counts`"), "{note}");
+}
+
+/// The conformance report case: the notes of `cup check`, one per line.
+#[test]
+fn the_report_case_of_inline_divider_resistors() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../conformance/cuprite/reports/sense_chain_inline_resistors");
+    let pkgs =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite/_fixtures/pkgs");
+    let texts: Vec<(&str, String)> = ["lib.st", "lib.fx"]
+        .into_iter()
+        .map(|n| {
+            let f = pkgs.join(n).join("facets.cupp");
+            (n, std::fs::read_to_string(f).expect("facets"))
+        })
+        .collect();
+    let facets: Vec<(&str, Source<'_>)> = texts
+        .iter()
+        .map(|(n, t)| (*n, Source { path: n, text: t }))
+        .collect();
+    let board = std::fs::read_to_string(dir.join("src/board.cup")).expect("board");
+    let out = compile_board(
+        Source {
+            path: "src/board.cup",
+            text: &board,
+        },
+        &facets,
+    )
+    .unwrap_or_else(|f| panic!("{f:?}"));
+    let got = out.notes.join("\n") + "\n";
+    let want = std::fs::read_to_string(dir.join("expect_report.txt")).expect("expect_report");
+    assert_eq!(got, want);
+}

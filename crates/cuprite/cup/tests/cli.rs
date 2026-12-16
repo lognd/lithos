@@ -205,3 +205,48 @@ fn check_compares_the_layout_file_the_board_names() {
         text(&out.stderr)
     );
 }
+
+/// The `bldc_esc` board with its bus divider as inline resistor parts: `cup check` says whether
+/// the chain has a map, and why not.
+fn esc_with_divider(name: &str, bottom: &str) -> Output {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../examples/bldc_esc");
+    let root = std::env::temp_dir().join(format!("cup-{}-{name}", std::process::id()));
+    if root.exists() {
+        fs::remove_dir_all(&root).expect("clear the copy");
+    }
+    copy_tree(&example, &root);
+    let stale = root.join(".lithos");
+    if stale.exists() {
+        fs::remove_dir_all(stale).expect("clear the cache");
+    }
+    let path = root.join("board/esc_a.cup");
+    let board = fs::read_to_string(&path).expect("board").replace(
+        "part r_vb: lib.example.r_10k_0603_0p1pct;",
+        &format!("part r_vb: generic.resistor {{ {bottom} }}"),
+    );
+    let board = board.replace(
+        "part r_vt: lib.example.r_100k_0603_0p1pct;",
+        "part r_vt: generic.resistor { r: 100kohm +/- 0.1% ~ norm(3sigma) }",
+    );
+    fs::write(path, board).expect("write");
+    cup(&root, &["check"])
+}
+
+#[test]
+fn check_notes_the_sketch_parts_a_chain_map_is_read_over() {
+    let out = esc_with_divider("inline_ok", "r: 10kohm +/- 0.1%");
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("note: sense_chain.v_bus: map read over the stated bands of unpicked generic parts r_vt, r_vb (sketch)"),
+        "{err}"
+    );
+}
+
+#[test]
+fn check_says_why_a_chain_has_no_map() {
+    let out = esc_with_divider("inline_notol", "r: 10kohm");
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let err = text(&out.stderr);
+    assert!(err.contains("note: sense_chain.v_bus: no transfer map: stage `div`, bottom: generic part `r_vb` states `r: 10kohm` with no tolerance"), "{err}");
+}

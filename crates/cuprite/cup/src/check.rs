@@ -362,6 +362,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             c.carry.subject(),
             unchecked.join(", ")
         );
+        push_notes(out, c);
         let committed = rel
             .split_once("cuprite/")
             .map(|(_, f)| format!("derived/cuprite/{f}"));
@@ -373,4 +374,14 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
         }
     }
     Ok(())
+}
+
+/// One `<subject>: note: <text>` line per chain note of the compiled board (stderr).
+fn push_notes(out: &mut Run, c: &Compiled) {
+    for note in &c.notes {
+        out.stderr.push_str(c.carry.subject());
+        out.stderr.push_str(": note: ");
+        out.stderr.push_str(note);
+        out.stderr.push('\n');
+    }
 }

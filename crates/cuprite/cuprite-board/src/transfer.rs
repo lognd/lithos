@@ -16,6 +16,7 @@ use regolith_carry::Value;
 use regolith_num::Exact;
 use regolith_units::UnitTable;
 
+use crate::generic::Generic;
 use crate::netlist::{Pins, leaf, map};
 
 /// A band of an exact quantity.
@@ -160,17 +161,28 @@ struct Adc {
     noise_counts: Exact,
 }
 
-fn adc_row(facet: &Facet) -> Option<Adc> {
-    let rows = fields(facet.rows.get("adc")?);
-    Some(Adc {
-        bits: row(&rows, "bits")?
-            .trim()
-            .parse()
-            .ok()
-            .filter(|b| *b <= 24)?,
-        vref: band(row(&rows, "vref")?, "V")?,
-        noise_counts: ratio(row(&rows, "noise_counts")?)?,
+fn adc_row(facet: &Facet) -> Result<Adc, String> {
+    let rows = fields(facet.rows.get("adc").ok_or("it has no `adc` row")?);
+    let bits: u32 = need(&rows, "adc", "bits")?
+        .trim()
+        .parse()
+        .ok()
+        .filter(|b| *b <= 24)
+        .ok_or("its `adc.bits` is not a count of at most 24")?;
+    let vref = need(&rows, "adc", "vref")?;
+    let noise = need(&rows, "adc", "noise_counts")?;
+    Ok(Adc {
+        bits,
+        vref: band(vref, "V")
+            .ok_or_else(|| format!("its `adc.vref` `{vref}` is not a voltage band"))?,
+        noise_counts: ratio(noise)
+            .ok_or_else(|| format!("its `adc.noise_counts` `{noise}` is not a number"))?,
     })
+}
+
+/// The key `key` of the facet record `row_name`, or the reason it is missing.
+fn need<'a>(rows: &'a [(String, String)], row_name: &str, key: &str) -> Result<&'a str, String> {
+    row(rows, key).ok_or_else(|| format!("its `{row_name}` row has no `{key}`"))
 }
 
 /// The gate driver's `csa` row: its gains, input offset, linear margins and bias.
@@ -194,35 +206,78 @@ fn list(text: &str) -> Vec<&str> {
         .collect()
 }
 
-fn csa_row(facet: &Facet) -> Option<Csa> {
-    let rows = fields(facet.rows.get("csa")?);
-    let gains = list(row(&rows, "gains")?)
+fn csa_row(facet: &Facet) -> Result<Csa, String> {
+    let rows = fields(facet.rows.get("csa").ok_or("it has no `csa` row")?);
+    let unread = |key: &str| format!("its `csa.{key}` is not in the form the transfer reads");
+    let gains = list(need(&rows, "csa", "gains")?)
         .iter()
         .map(|g| g.parse().ok())
-        .collect::<Option<Vec<i64>>>()?;
-    let lin = list(row(&rows, "v_lin")?);
-    let bias = match *list(row(&rows, "bias")?).first()? {
-        "vref_half" => Exact::ratio(1, 2).ok()?,
-        _ => return None,
+        .collect::<Option<Vec<i64>>>()
+        .ok_or_else(|| unread("gains"))?;
+    let lin = list(need(&rows, "csa", "v_lin")?);
+    let bias = match list(need(&rows, "csa", "bias")?).first() {
+        Some(&"vref_half") => Exact::ratio(1, 2).map_err(|_| unread("bias"))?,
+        _ => return Err(unread("bias")),
     };
-    Some(Csa {
+    let v_lin = match lin[..] {
+        [lo, hi] => (
+            quantity(lo, "V").ok_or_else(|| unread("v_lin"))?,
+            quantity(hi, "V").ok_or_else(|| unread("v_lin"))?,
+        ),
+        _ => return Err(unread("v_lin")),
+    };
+    Ok(Csa {
         gains,
-        gain_tol: ratio(row(&rows, "gain_tol")?)?,
-        v_off: band(row(&rows, "v_off")?, "V")?,
-        v_lin: match lin[..] {
-            [lo, hi] => (quantity(lo, "V")?, quantity(hi, "V")?),
-            _ => return None,
-        },
+        gain_tol: ratio(need(&rows, "csa", "gain_tol")?).ok_or_else(|| unread("gain_tol"))?,
+        v_off: band(need(&rows, "csa", "v_off")?, "V").ok_or_else(|| unread("v_off"))?,
+        v_lin,
         bias,
     })
 }
-
-/// `r` of a resistor part, in ohm.
-fn resistance(pins: &Pins, part: &str) -> Option<Band> {
-    let facet = &pins.parts.get(part)?.facet;
-    band(facet.rows.get("r")?, "ohm")
+/// `r` of a resistor part, in ohm: the `r` row of its facet, or, for an unpicked
+/// `generic.resistor`, the band the part states (cuprite 7.12: a sketch part is read over its
+/// stated band). The `Err` is the reason there is none, for the note a chain with no map gets.
+fn resistance(pins: &Pins, part: &str) -> Result<Band, String> {
+    let resolved = pins
+        .parts
+        .get(part)
+        .ok_or_else(|| format!("`{part}` is not a part of the board"))?;
+    let band = match (&resolved.generic, resolved.facet.rows.get("r")) {
+        (_, Some(text)) => band(text, "ohm")
+            .ok_or_else(|| format!("`{part}`: its `r` row `{text}` is not a band"))?,
+        (Some(g), None) => generic_resistance(part, g)?,
+        (None, None) => {
+            let id = &resolved.identity;
+            return Err(format!(
+                "`{part}` is `{id}`, whose facet has no `r` row; add `r: <value> +/- <tolerance>` to the facet"
+            ));
+        }
+    };
+    if band.lo.signum() <= 0 {
+        return Err(format!(
+            "`{part}`: its resistance band reaches zero or below"
+        ));
+    }
+    Ok(band)
 }
 
+/// The band of `r` an unpicked `generic.resistor` states: `r: 100kohm +/- 0.1%` or
+/// `r: 99kohm..=101kohm`; a distribution after `~` is no part of the interval. A value with no
+/// tolerance has no band: nothing is left nominal (cuprite 7.12).
+fn generic_resistance(part: &str, g: &Generic) -> Result<Band, String> {
+    let Some(text) = g.field("r") else {
+        return Err(format!(
+            "generic part `{part}` states no `r`; write `r: <value> +/- <tolerance>`"
+        ));
+    };
+    let spec = text.split('~').next().unwrap_or(text).trim();
+    if !(spec.contains("+/-") || spec.contains("..=")) {
+        return Err(format!(
+            "generic part `{part}` states `r: {text}` with no tolerance; write `r: {spec} +/- <tolerance>`"
+        ));
+    }
+    band(spec, "ohm").ok_or_else(|| format!("generic part `{part}`: `r: {text}` is not a band"))
+}
 /// The fixed gain written `gain: <n>`, or the reset of `gain: register(<reg>, reset: <n>)`.
 fn reset_gain(stage: &Stage) -> Option<i64> {
     let args = stage.args.as_deref()?;
@@ -440,62 +495,116 @@ fn divider_arg(stage: &Stage, key: &str) -> Option<String> {
 
 /// The transfer fields of one chain: absent (an empty map) wherever a facet row is missing.
 pub(crate) fn transfer(chain: &Chain, pins: &Pins) -> BTreeMap<String, Value> {
-    let mut out = BTreeMap::new();
-    let Some(adc_stage) = chain.stages.iter().find(|s| last_name(&s.head) == "ch") else {
-        return out;
-    };
+    build(chain, pins).unwrap_or_default()
+}
+
+/// Why a chain has no `map`, in one line naming the stage or part and what to add; `None` when
+/// the chain has one.
+pub(crate) fn why_empty(chain: &Chain, pins: &Pins) -> Option<String> {
+    build(chain, pins).err()
+}
+
+/// The unpicked `generic.resistor` parts a chain's divider or shunt reads (a map built from
+/// them is read over their stated bands: the chain is `sketch` there, cuprite 7.12).
+pub(crate) fn sketch_parts(chain: &Chain, pins: &Pins) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for s in &chain.stages {
+        names.push(s.head.clone());
+        names.extend(divider_arg(s, "top"));
+        names.extend(divider_arg(s, "bottom"));
+    }
+    let mut out: Vec<String> = Vec::new();
+    for n in names {
+        let generic = pins.parts.get(&n).is_some_and(|p| p.generic.is_some());
+        if generic && !out.contains(&n) {
+            out.push(n);
+        }
+    }
+    out
+}
+
+/// The fields of the chain's transfer, or the reason there are none.
+fn build(chain: &Chain, pins: &Pins) -> Result<BTreeMap<String, Value>, String> {
+    let adc_stage = chain
+        .stages
+        .iter()
+        .find(|s| last_name(&s.head) == "ch")
+        .ok_or("it has no `<mcu>.<adc>.ch(<n>)` stage")?;
     let mcu = adc_stage.head.split('.').next().unwrap_or_default();
-    let Some(adc) = pins.parts.get(mcu).and_then(|p| adc_row(&p.facet)) else {
-        return out;
-    };
+    let adc = pins
+        .parts
+        .get(mcu)
+        .ok_or_else(|| format!("stage `{}`: `{mcu}` is not a part", adc_stage.name))
+        .and_then(|p| {
+            adc_row(&p.facet)
+                .map_err(|e| format!("stage `{}`: facet of `{mcu}`: {e}", adc_stage.name))
+        })?;
     let unit = match chain.quantity.as_str() {
         "Current" => "A",
         "Voltage" => "V",
-        _ => return out,
+        other => {
+            return Err(format!(
+                "a `{other}` chain has no map in v0: the thermistor (`ntc`) and op-amp (`amp`) stage forms are v0.5 (cuprite 7.5, 7.21)"
+            ));
+        }
     };
     let mut entries: Vec<(String, Entry)> = Vec::new();
     let amp = chain.stages.iter().find(|s| last_name(&s.head) == "csa");
-    let csa = amp
-        .and_then(|s| pins.parts.get(s.head.split('.').next()?))
-        .and_then(|p| csa_row(&p.facet));
-    let shunt = chain
-        .stages
-        .iter()
-        .find_map(|s| resistance(pins, &s.head).filter(|_| unit == "A"));
     let divider = chain.stages.iter().find(|s| s.head == "divider");
+    let mut csa = None;
     let mut gain_reset = None;
-    match (&csa, &shunt, divider) {
-        (Some(csa), Some(r), _) => {
-            gain_reset = amp.and_then(reset_gain);
-            for g in &csa.gains {
-                if let Some(e) = current_entry(r, *g, csa, &adc) {
-                    entries.push((g.to_string(), e));
-                }
-            }
+    if unit == "A" {
+        let amp = amp.ok_or("a Current chain needs a `<part>.csa(ch: .., gain: ..)` stage")?;
+        let part = amp.head.split('.').next().unwrap_or_default();
+        let parsed = pins
+            .parts
+            .get(part)
+            .ok_or_else(|| format!("stage `{}`: `{part}` is not a part", amp.name))
+            .and_then(|p| {
+                csa_row(&p.facet)
+                    .map_err(|e| format!("stage `{}`: facet of `{part}`: {e}", amp.name))
+            })?;
+        let shunt = shunt_of(chain, pins)?;
+        gain_reset = reset_gain(amp);
+        for g in &parsed.gains {
+            let e = current_entry(&shunt, *g, &parsed, &adc)
+                .ok_or("the interval arithmetic of the shunt and gain overflows")?;
+            entries.push((g.to_string(), e));
         }
-        (None, None, Some(d)) if unit == "V" => {
-            let top = divider_arg(d, "top").and_then(|p| resistance(pins, &p));
-            let bottom = divider_arg(d, "bottom").and_then(|p| resistance(pins, &p));
-            if let Some(e) = top
-                .zip(bottom)
-                .and_then(|(t, b)| divider_entry(&t, &b, &adc))
-            {
-                entries.push(("fixed".to_owned(), e));
-            }
+        csa = Some(parsed);
+    } else {
+        if let Some(a) = amp {
+            return Err(format!(
+                "stage `{}`: a Voltage chain with an amplifier stage has no map in v0",
+                a.name
+            ));
         }
-        _ => {}
-    }
-    if entries.is_empty() {
-        return out;
+        let d = divider.ok_or(
+            "it has no `divider(top: <part>, bottom: <part>)` stage; a chain straight into the converter has no map in v0",
+        )?;
+        let end = |key: &str| {
+            let part = divider_arg(d, key).ok_or_else(|| {
+                format!(
+                    "stage `{}`: `divider` has no `{key}: <part>` argument",
+                    d.name
+                )
+            })?;
+            resistance(pins, &part).map_err(|e| format!("stage `{}`, {key}: {e}", d.name))
+        };
+        let (top, bottom) = (end("top")?, end("bottom")?);
+        let e = divider_entry(&top, &bottom, &adc)
+            .ok_or("the interval arithmetic of the divider overflows")?;
+        entries.push(("fixed".to_owned(), e));
     }
     let table: BTreeMap<String, Value> = entries
         .iter()
         .filter_map(|(k, e)| Some((k.clone(), entry_value(e, &adc.noise_counts, unit)?)))
         .collect();
+    let mut out = BTreeMap::new();
     out.insert("map".to_owned(), Value::Map(table));
     out.insert("bits".to_owned(), leaf(&adc.bits.to_string()));
     out.insert("unit".to_owned(), leaf(unit));
-    if let Some((lo, hi)) = rails(csa.as_ref().filter(|_| unit == "A"), &adc) {
+    if let Some((lo, hi)) = rails(csa.as_ref(), &adc) {
         out.insert(
             "rails".to_owned(),
             leaf(&format!("{}..={}", lo.to_canonical(), hi.to_canonical())),
@@ -504,7 +613,30 @@ pub(crate) fn transfer(chain: &Chain, pins: &Pins) -> BTreeMap<String, Value> {
     if let Some(g) = gain_reset {
         out.insert("gain_reset".to_owned(), leaf(&g.to_string()));
     }
-    out
+    Ok(out)
+}
+
+/// The shunt of a Current chain: the first stage that is a resistor part with a band; else the
+/// reason the first resistor-like stage has none.
+fn shunt_of(chain: &Chain, pins: &Pins) -> Result<Band, String> {
+    let mut first_err = None;
+    for s in &chain.stages {
+        let Some(p) = pins.parts.get(&s.head) else {
+            continue;
+        };
+        if p.facet.class != "resistor" {
+            continue;
+        }
+        match resistance(pins, &s.head) {
+            Ok(b) => return Ok(b),
+            Err(e) => {
+                first_err.get_or_insert(format!("stage `{}`, shunt: {e}", s.name));
+            }
+        }
+    }
+    Err(first_err.unwrap_or_else(|| {
+        "it has no shunt stage: a resistor part ahead of the `csa` stage".to_owned()
+    }))
 }
 
 #[cfg(test)]
