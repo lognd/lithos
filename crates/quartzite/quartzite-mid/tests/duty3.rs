@@ -6,6 +6,7 @@
 #![allow(clippy::cast_possible_truncation)]
 
 use std::collections::BTreeMap;
+use std::fmt::Write;
 
 use quartzite_front::{Param, ParamTy, PwmTake, Rich, RichTy, Stmt, Task, items::duty_compare};
 use quartzite_lir::{
@@ -100,18 +101,19 @@ fn stub(m: [i32; 3]) -> String {
         "lir 1\nunit stubs context ctx.pidt\nspace data bits 32\nfn @fn.flat.run(v0: i32) -> void {\nb0():\n",
     );
     for (k, x) in m.iter().enumerate() {
-        t.push_str(&format!(
+        let _ = write!(
+            t,
             "    v{a}: i32 = iconst {off}\n    v{b}: i32 = add.wrap v0, v{a}\n    v{c}: i32 = iconst {x}\n    store data plain v{b}, v{c}\n",
             a = 3 * k + 1,
             b = 3 * k + 2,
             c = 3 * k + 3,
             off = 4 * k,
-        ));
+        );
     }
     t.push_str("    ret\n}\n");
     let n = t.lines().filter(|l| l.starts_with("    ")).count();
     for i in 0..n {
-        t.push_str(&format!("span @fn.flat.run b0.{i} generated(stub)\n"));
+        let _ = writeln!(t, "span @fn.flat.run b0.{i} generated(stub)");
     }
     t
 }
@@ -190,32 +192,33 @@ struct Run {
 }
 
 /// Runs the entry, then a driver that stores the two face bytes (when the unit has them).
-fn run(unit: LirUnit, m: [i32; 3]) -> Run {
+fn run(unit: LirUnit, mantissas: [i32; 3]) -> Run {
     let has_face = unit
         .data
         .iter()
         .any(|d| d.sym.as_str() == "ctx.pidt.sat.pwm.pos");
-    let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
-    t.push_str("fn @main() -> void {\nb0():\n    v0: i32 = iconst 1879048192\n");
-    t.push_str("    call @ctx.pidt.entry()\n");
+    let mut text = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
+    text.push_str("fn @main() -> void {\nb0():\n    v0: i32 = iconst 1879048192\n");
+    text.push_str("    call @ctx.pidt.entry()\n");
     if has_face {
-        for (k, n) in ["pos", "neg"].iter().enumerate() {
-            t.push_str(&format!(
-                "    v{a}: i32 = addr @ctx.pidt.sat.pwm.{n}\n    v{b}: i8 = load data plain v{a}\n    v{c}: i32 = zext v{b}\n    store data mmio1 v0, v{c}\n",
+        for (k, half) in ["pos", "neg"].iter().enumerate() {
+            let _ = write!(
+                text,
+                "    v{a}: i32 = addr @ctx.pidt.sat.pwm.{half}\n    v{b}: i8 = load data plain v{a}\n    v{c}: i32 = zext v{b}\n    store data mmio1 v0, v{c}\n",
                 a = 1 + 3 * k,
                 b = 2 + 3 * k,
                 c = 3 + 3 * k,
-            ));
+            );
         }
     }
-    t.push_str("    ret\n}\n");
-    let n = t.lines().filter(|l| l.starts_with("    ")).count();
-    for i in 0..n {
-        t.push_str(&format!("span @main b0.{i} generated(drv)\n"));
+    text.push_str("    ret\n}\n");
+    let count = text.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..count {
+        let _ = writeln!(text, "span @main b0.{i} generated(drv)");
     }
-    let d = parse_unit(t.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{t}"));
-    let text = stub(m);
-    let s = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("stub: {e:?}\n{text}"));
+    let driver = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{text}"));
+    let text = stub(mantissas);
+    let stubs = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("stub: {e:?}\n{text}"));
     let mut symbols = BTreeMap::new();
     symbols.insert(sym("main"), 0x0800_0101);
     symbols.insert(entry_symbol(&sym("ctx.pidt")), 0x0800_0201);
@@ -224,8 +227,8 @@ fn run(unit: LirUnit, m: [i32; 3]) -> Run {
     for (k, item) in unit.data.iter().enumerate() {
         symbols.insert(item.sym.clone(), 0x2000_0000 + 16 * k as u64);
     }
-    let units = [unit, d, s];
-    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let units = [unit, driver, stubs];
+    let build = verify_all(&units, &[]).unwrap_or_else(|why| panic!("refused: {why:?}"));
     let map = AddressMap {
         symbols,
         stack: Extent {
@@ -237,7 +240,7 @@ fn run(unit: LirUnit, m: [i32; 3]) -> Run {
     };
     let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
     let entry = sym("main");
-    let r = InterpRun {
+    let plan = InterpRun {
         build: &build,
         entry: &entry,
         args: &[],
@@ -246,12 +249,12 @@ fn run(unit: LirUnit, m: [i32; 3]) -> Run {
         step_limit: 100_000,
     };
     let mut world = ScriptWorld::new(Vec::new(), Vec::new());
-    let tr = interpret_in(&r, &mut mem, &mut world).expect("runs");
+    let tr = interpret_in(&plan, &mut mem, &mut world).expect("runs");
     assert!(matches!(tr.end, TraceEnd::Ret(None)), "{:?}", tr.end);
     let stores: Vec<(u64, u64)> = tr
         .events
         .iter()
-        .filter_map(|e| match e {
+        .filter_map(|event| match event {
             TraceEvent::Access {
                 class: AccessClass::Mmio1,
                 store: true,

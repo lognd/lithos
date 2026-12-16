@@ -60,27 +60,8 @@ impl FnBuilder<'_> {
             .max
             .as_ref()
             .ok_or_else(|| refuse("the group states no `max:`".to_owned()))?;
-        let holder = match value {
-            Rich::Bound(h) => h.clone(),
-            Rich::Call { callee, args } => {
-                let h = Symbol::new(format!("duty.{}", self.results.len()));
-                self.call(&h, callee, args, env, task.name.as_str(), at)?;
-                h
-            }
-            _ => {
-                return Err(refuse(
-                    "the duty is not the result of a call of a built `fn`".to_owned(),
-                ));
-            }
-        };
-        let (_, block, ix) = self
-            .results
-            .iter()
-            .find(|(h, _, _)| *h == holder)
-            .cloned()
-            .ok_or_else(|| refuse(format!("`{holder}` is no call result of a built `fn`")))?;
-        let fields = env.fns.get(ix).map(|f| f.fields.as_slice()).unwrap_or(&[]);
-        let fbs = duty3_fields(fields).map_err(&refuse)?;
+        let (block, fields) = self.duty_holder(value, env, at, task)?;
+        let fbs = duty3_fields(&fields).map_err(&refuse)?;
         let plan = plan(bind, max, fbs[0].frac).map_err(&refuse)?;
         let width = bind.writes[0].bits;
         let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
@@ -142,25 +123,63 @@ impl FnBuilder<'_> {
             .and_then(|i| task.params.get(i))
             .filter(|p| matches!(p.ty, ParamTy::Saturating(_)));
         if let Some(p) = face {
-            let hit = self.icmp(IcmpPred::Ne, any, zero, at);
-            let on = self.iconst(LirTy::I8, 1, at);
-            let off = self.iconst(LirTy::I8, 0, at);
-            let flag = self.def(
-                LirTy::I8,
-                Op::Select {
-                    cond: hit,
-                    a: on,
-                    b: off,
-                },
-                at,
-            );
-            for half in ["pos", "neg"] {
-                let sym = Symbol::new(format!("{}.sat.{}.{half}", env.unit, p.name));
-                self.bss_item(&sym, 1);
-                self.store_at(&sym, 0, flag, at);
-            }
+            self.write_face(&format!("{}.sat.{}", env.unit, p.name), any, zero, at);
         }
         Ok(())
+    }
+
+    /// The fields and result block of the `Duty3` the write holds, or why it holds none.
+    fn duty_holder(
+        &mut self,
+        value: &Rich,
+        env: &Env<'_>,
+        at: &SpanPos,
+        task: &Task,
+    ) -> Result<(Symbol, Vec<FieldBind>), MidFailure> {
+        let refuse =
+            |why: String| unsupported(format!("task `{}`: a computed duty: {why}", task.name));
+        let holder = match value {
+            Rich::Bound(h) => h.clone(),
+            Rich::Call { callee, args } => {
+                let h = Symbol::new(format!("duty.{}", self.results.len()));
+                self.call(&h, callee, args, env, task.name.as_str(), at)?;
+                h
+            }
+            _ => {
+                return Err(refuse(
+                    "the duty is not the result of a call of a built `fn`".to_owned(),
+                ));
+            }
+        };
+        let (_, block, ix) = self
+            .results
+            .iter()
+            .find(|(h, _, _)| *h == holder)
+            .cloned()
+            .ok_or_else(|| refuse(format!("`{holder}` is no call result of a built `fn`")))?;
+        let fields = env.fns.get(ix).map_or_else(Vec::new, |f| f.fields.clone());
+        Ok((block, fields))
+    }
+
+    /// Both face bytes under `stem` take 1 when `any` is not zero, else 0.
+    fn write_face(&mut self, stem: &str, any: Value, zero: Value, at: &SpanPos) {
+        let hit = self.icmp(IcmpPred::Ne, any, zero, at);
+        let on = self.iconst(LirTy::I8, 1, at);
+        let off = self.iconst(LirTy::I8, 0, at);
+        let flag = self.def(
+            LirTy::I8,
+            Op::Select {
+                cond: hit,
+                a: on,
+                b: off,
+            },
+            at,
+        );
+        for half in ["pos", "neg"] {
+            let sym = Symbol::new(format!("{stem}.{half}"));
+            self.bss_item(&sym, 1);
+            self.store_at(&sym, 0, flag, at);
+        }
     }
 
     /// The compare value of the clamped mantissa `m`.
