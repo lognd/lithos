@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-16T19:48:39Z"
+digest = "38a16d199e76acdba5960471e664bfb2e0c14c973545df4010bda4a86fe1b58d"
+exit_code = 0
+head = "727f48345e0ef68bd8247f5a24b0b9cdd7d2cb2f"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 16ede7c3-a189-4c34-8b86-cfe1eabddb54 with nextest profile: default
+    Starting 4 tests across 1 binary (13 tests skipped)
+        PASS [   0.275s] qz::examples check_refuses_a_chain_with_no_map_by_name_as_build_does
+        PASS [   0.485s] qz::examples check_refuses_a_computed_duty_on_a_single_pwm_as_build_does
+        PASS [   0.486s] qz::examples check_reports_every_lowering_refusal_in_one_pass
+        PASS [   0.597s] qz::examples check_refuses_a_16_bit_shared_store_as_build_does
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.597s] 4 tests run: 4 passed, 13 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test examples check_"
+size = 832
+status = "measured"
+test_count = 4
+tests_digest = "10c8aba4bfd3b7db37e5a7ae429a9f5c47698cb1b30fdd33c728ac6acf6bf4f6"
+at = "2026-12-16T19:48:39Z"
+actor = "logandapp"
+rev = 1
