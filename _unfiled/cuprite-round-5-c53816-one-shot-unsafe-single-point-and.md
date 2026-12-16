@@ -4,8 +4,9 @@ title = "cuprite round 5: C53816 one_shot_unsafe single_point and inline solve"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-16T01:53:54Z"
-updated = "2026-12-16T01:53:54Z"
+updated = "2026-12-16T01:53:55Z"
 scope = ["crates/cuprite/**", "conformance/**", "changelog.d/**"]
 +++
