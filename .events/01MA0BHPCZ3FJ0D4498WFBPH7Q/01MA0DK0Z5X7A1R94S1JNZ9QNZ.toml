@@ -1,0 +1,66 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T21:54:21Z"
+digest = "0bc2fb1acf93529a8c852688fd8f9d55a114734b59567769024116c3837f24c2"
+exit_code = 100
+failed_tests = ["a_serial_port_is_enabled_framed_and_given_its_pins_by_startup", "a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image"]
+head = "012cf63d642d1e66cac39c836b94b091834f921e"
+inline = '''
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.24s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0bd80661-1a02-4225-af1f-25c705bfaed7 with nextest profile: default
+    Starting 2 tests across 1 binary (16 binaries skipped)
+        FAIL [   0.376s] qz::serial a_serial_port_is_enabled_framed_and_given_its_pins_by_startup
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_serial_port_is_enabled_framed_and_given_its_pins_by_startup' (28276) panicked at crates\quartzite\qz\tests\serial.rs:148:44:
+    Front(UnsupportedAt(Refusal { form: "take", span: Span { file: "conformance/quartzite/_toolchain/src/baseline/baseline.qz", line: 20, col: 15, end_line: 20, end_col: 105 }, what: "`board.usart1.take(..)`: a peripheral take is not built (quartzite 5.1a)" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_serial_port_is_enabled_framed_and_given_its_pins_by_startup ... FAILED
+
+    failures:
+
+    failures:
+        a_serial_port_is_enabled_framed_and_given_its_pins_by_startup
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.33s
+
+
+  Cancelling due to test failure: 1 test still running
+        FAIL [   0.380s] qz::serial a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image' (30036) panicked at crates\quartzite\qz\tests\serial.rs:199:9:
+    Front(UnsupportedAt(Refusal { form: "take", span: Span { file: "conformance/quartzite/_toolchain/src/baseline/baseline.qz", line: 20, col: 15, end_line: 20, end_col: 91 }, what: "`board.usart1.take(..)`: a peripheral take is not built (quartzite 5.1a)" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image ... FAILED
+
+    failures:
+
+    failures:
+        a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.34s
+
+
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.382s] 2 tests run: 0 passed, 2 failed, 0 skipped
+        FAIL [   0.376s] qz::serial a_serial_port_is_enabled_framed_and_given_its_pins_by_startup
+        FAIL [   0.380s] qz::serial a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p qz -E 'binary(serial)'"
+size = 2696
+status = "measured"
+test_count = 2
+tests_digest = "47964c3dfe23a82502d44a96a6c5b021e6e15189dd1cb699d352d9b09a4647b6"
+at = "2026-12-16T21:54:21Z"
+actor = "logandapp"
+rev = 1
