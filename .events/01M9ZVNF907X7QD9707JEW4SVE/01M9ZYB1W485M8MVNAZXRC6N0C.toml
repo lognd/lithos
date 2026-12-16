@@ -1,0 +1,34 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-16T17:26:59Z"
+digest = "be822cf931ae91c7bedabb9e2c273297b6b84b047465c5008c0ff9c570ee1d96"
+exit_code = 0
+head = "b1d823c8931e0bf248aef1985047843bc1b9d2be"
+inline = '''
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.56s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 16f007e3-ae13-41dd-9210-274808f3d819 with nextest profile: default
+    Starting 1 test across 157 binaries (1092 tests skipped)
+        PASS [   1.039s] qz::pwm_cases a_lock_region_is_priced_and_a_budget_it_exceeds_is_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.046s] 1 test run: 1 passed, 1092 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "a_lock_region_is_priced"
+size = 1262
+status = "measured"
+test_count = 1
+tests_digest = "7d5fdc0e61c0457eaf434c75905f13156d03d772164b0661b256d37354e07052"
+at = "2026-12-16T17:26:59Z"
+actor = "logandapp"
+rev = 1
