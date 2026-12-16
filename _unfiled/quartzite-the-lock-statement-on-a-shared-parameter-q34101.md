@@ -7,18 +7,18 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T14:53:36Z"
-updated = "2026-12-16T14:53:38Z"
+updated = "2026-12-16T15:19:44Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "A lock n [budget d] { .. } statement on a shared T parameter: inside it n is read as a value and written with n = e; and n +|= e; (saturating); lowered with the lock elided (one core, object within atomic_width, no more urgent context names the object)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Outside a lock the bare access stays Q34101 shared_access_outside_lock and the message names both the parameter and the shared object of the run line; the old Q34101 conformance case runs"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Undecidable forms stay refused by name: a lock body that needs a raise (a more urgent context names the object), n.read(), lock (a, b), wider than atomic_width, more than one core"
-bound = false
+bound = true
 +++
