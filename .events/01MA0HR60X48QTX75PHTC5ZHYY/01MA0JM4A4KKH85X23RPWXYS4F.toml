@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T23:22:26Z"
+digest = "1426c9946286727f2757f21aeb9b1602a8dc12a99e0ffb7a0a27b6014e6611e5"
+exit_code = 0
+head = "71616737dc2b54be547d412830d8b191bafd3670"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d3e2be58-6138-4e9b-9790-fd770e2853b5 with nextest profile: default
+    Starting 2 tests across 14 binaries (194 tests skipped)
+        PASS [   0.042s] quartzite-front::i2c an_i2c_take_with_speed_is_refused_naming_the_missing_timing_rule
+        PASS [   0.045s] quartzite-front::i2c every_other_i2c_argument_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.045s] 2 tests run: 2 passed, 194 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(an_i2c_take_with_speed_is_refused_naming_the_missing_timing_rule) | test(every_other_i2c_argument_is_refused_by_name)'"
+size = 671
+status = "measured"
+test_count = 2
+tests_digest = "fdeb9e15e4aeeb332d8f8ac3f8263b9af57adbc90b2e57e6af09c0ec6f24536b"
+at = "2026-12-16T23:22:26Z"
+actor = "logandapp"
+rev = 1
