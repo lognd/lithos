@@ -1,0 +1,31 @@
+use lib.generic.led_green_0603 as led_green;
+use lib.generic.hdr_2p;
+use lib.fx.fx_ep;
+
+board blink rev a {
+    boundary { temp_amb: 0degC..=40degC source "desk use" }       // required: the temperature band every rating is read over
+    derating: none;                                       // required: none, or a policy package
+    layout: kicad_pcb("layout/blink.kicad_pcb", origin: [100mm, 100mm]);
+    power_mode run;                                     // required: at least one mode; u1 has the power state run
+
+    port j1: Power.dc.in on hdr_2p.plug(2) {              // a connector that brings power in is a port
+        v_oc: 3.2Vdc..=3.4Vdc source "supply label",
+        i: 0mA..=100mA source "authored allowance",
+        z_src: 0.1ohm..=1ohm source "supply and lead, authored",
+        transient: none(because: "bench supply on a lead shorter than 1 m"),
+        pins { vin: 1, gnd: 2 },
+    }
+    part r1: generic.resistor { r: 330ohm +/- 5%, size: 0603 }   // a spec, not yet a bought part: grade sketch
+    part d1: led_green;
+    part u1: fx_ep;
+
+    rail v5 from j1.vin { r1.p1, u1.vdd }                         // a rail: a power net with one source
+    net led_a: analog { r1.p2, d1.a }                     // only passive pins: the net type is analog
+    ref gnd: ground { j1.gnd, d1.k, u1.gnd, u1.ep }                           // no implicit ground
+
+    testpoint tp_v5: Probe { net: v5, class: .pad, side: .top }     // E15: every rail and ground has a probe
+    testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
+
+    require led_current: d1.i <= 15mA;
+    mech { outline: rect(20mm, 10mm) in frame.board source "case fixture", mount_face: .top, thermal_pads: { u1: { area: 5[mm^2], side: .mount_face, k_z: 10[W/(m*K)]..=15[W/(m*K)] source "case fixture", pose: [9.6mm, 2mm] } }, thickness: 1.6mm +/- 0.16mm source "case fixture" }
+}
