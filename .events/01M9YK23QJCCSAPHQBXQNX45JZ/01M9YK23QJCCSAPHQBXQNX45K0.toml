@@ -1,0 +1,10 @@
+kind = "create"
+title = "DECISIONS rows for cuprite rounds 4, 5 and 6"
+type = "docs"
+category = "todo"
+priority = "medium"
+scope = ["docs/spec/DECISIONS.md", "changelog.d/**"]
+acceptance = ["N14-C rows for rounds 4, 5 and 6 are in docs/spec/DECISIONS.md and match the code"]
+at = "2026-12-16T04:51:36Z"
+actor = "logandapp"
+rev = 1
