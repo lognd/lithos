@@ -2,7 +2,8 @@
 id = "01M9Y3E3XXG5584YSP766SZF8H"
 title = "quartzite: a reading and a held angle as arguments of a built fn call"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
