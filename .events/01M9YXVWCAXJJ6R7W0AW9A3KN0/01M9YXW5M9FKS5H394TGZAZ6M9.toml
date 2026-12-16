@@ -1,0 +1,7 @@
+kind = "transition"
+from = "todo"
+to = "in-progress"
+reason = "lease: logandapp in lithos/.wt/W9A3KN0; scope: crates/quartzite/quartzite-front/src/items/rich.rs, crates/quartzite/quartzite-front/tests/**, crates/quartzite/qz/tests/pwm_cases.rs, crates/lithos/lithos-conformance/tests/corpus.rs, conformance/lithos/R25001_narrowing_without_mode__pid_error_too_wide/**, docs/spec/DECISIONS.md, docs/notes/d16_d23_cases_2026-12-16.md, changelog.d/**; ttl 7200s"
+at = "2026-12-16T08:00:31Z"
+actor = "logandapp"
+rev = 1
