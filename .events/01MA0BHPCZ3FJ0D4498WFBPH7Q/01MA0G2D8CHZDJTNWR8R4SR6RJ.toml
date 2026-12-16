@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-16T22:37:48Z"
+digest = "d8b9631875facc68d2b7ea238430bc74432d94a8d57a48befea4b9106cd82a5c"
+exit_code = 0
+head = "240f97f48a05feaf98c9789ad2cef3f818e65dd4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3b693f16-db00-4986-84a4-becaecffb038 with nextest profile: default
+    Starting 14 tests across 1 binary (12 binaries skipped)
+        PASS [   0.018s] quartzite-front::freeze the_identity_facts_signatures_are_the_frozen_ones
+        PASS [   0.022s] quartzite-front::freeze the_fn_body_numbers_are_the_frozen_ones
+        PASS [   0.026s] quartzite-front::freeze the_serial_port_takes_are_the_frozen_ones
+        PASS [   0.031s] quartzite-front::freeze the_claim_items_are_the_frozen_ones
+        PASS [   0.036s] quartzite-front::freeze the_check_program_signature_is_the_frozen_one
+        PASS [   0.041s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.045s] quartzite-front::freeze the_fn_program_is_the_frozen_one
+        PASS [   0.049s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.053s] quartzite-front::freeze the_const_items_are_the_frozen_ones
+        PASS [   0.057s] quartzite-front::freeze the_fn_roundings_are_the_frozen_set
+        PASS [   0.062s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.066s] quartzite-front::freeze the_fn_ops_are_the_frozen_set
+        PASS [   0.052s] quartzite-front::freeze the_shared_item_is_the_frozen_one
+        PASS [   0.052s] quartzite-front::freeze the_test_name_check_signatures_are_the_frozen_ones
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.074s] 14 tests run: 14 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'binary(freeze)'"
+size = 1732
+status = "measured"
+test_count = 14
+tests_digest = "d1f4a9a59886921562e144fd666bc8d480ef4128311be384248b399265af1bde"
+at = "2026-12-16T22:37:48Z"
+actor = "logandapp"
+rev = 1
