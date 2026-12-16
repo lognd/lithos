@@ -52,7 +52,7 @@ fn the_d11_d15_stub_cases_are_present() {
 
 /// The cases of the numerics of `fn` bodies (D16..D23, ~GYY9DQ9) that carry a workspace: each is
 /// run by `crates/quartzite/qz/tests/pwm_cases.rs` on the board of `examples/bldc_esc`.
-const D16_D23_FULL: [&str; 12] = [
+const D16_D23_FULL: [&str; 13] = [
     "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
     "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
     "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",
@@ -65,11 +65,8 @@ const D16_D23_FULL: [&str; 12] = [
     "quartzite/Q45302_index_may_be_out_of_range",
     "quartzite/Q25505_fixed_scales_mixed__max_operands",
     "lithos/R25001_narrowing_without_mode__sin_into_i16",
+    "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
 ];
-
-/// The D16..D23 case that stays a stub: `std.control.pid` does not yet check the width of its
-/// error argument (lithos 4.12, D23), so `qz check` accepts the refusing line.
-const D16_D23_STUB: [&str; 1] = ["lithos/R25001_narrowing_without_mode__pid_error_too_wide"];
 
 #[test]
 fn the_d16_d23_full_cases_carry_both_sources() {
@@ -94,40 +91,12 @@ fn the_d16_d23_full_cases_carry_both_sources() {
                 .unwrap_or_else(|e| panic!("{name}: {side} source: {e}"));
             assert!(src.is_ascii(), "{name}: {side} source is not ASCII");
             assert!(
-                src.trim_start().starts_with("fn ") || src.trim_start().starts_with("const "),
+                ["fn ", "const ", "let "]
+                    .iter()
+                    .any(|h| src.trim_start().starts_with(h)),
                 "{name}: the {side} source is not an item"
             );
         }
-    }
-}
-
-#[test]
-fn the_d16_d23_stub_case_is_present_and_parses() {
-    let cases = find_cases(&root()).expect("the conformance tree is readable");
-    for name in D16_D23_STUB {
-        let dir = root().join(name);
-        assert!(
-            cases.iter().any(|c| c.ends_with(name)),
-            "{name} is not a case"
-        );
-        assert!(
-            matches!(lint_case(&dir), Outcome::Pass),
-            "{name} does not lint"
-        );
-        let expect = std::fs::read_to_string(dir.join("expect.toml")).expect("expect.toml");
-        assert!(
-            expect.contains("status = \"stub\""),
-            "{name} is not a stub: an implementation wave turns it into a workspace"
-        );
-        let card = std::fs::read_to_string(dir.join("card.md")).expect("card.md");
-        assert!(
-            card.contains("std.control.pid(2 * (rf.id - i.d)"),
-            "{name}: the card names the refusing line"
-        );
-        assert!(
-            !dir.join("refuse").exists(),
-            "{name}: a stub has no workspace"
-        );
     }
 }
 

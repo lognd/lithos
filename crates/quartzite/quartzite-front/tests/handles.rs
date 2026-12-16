@@ -297,3 +297,60 @@ fn a_reading_used_as_a_bool_is_r25406_and_a_bad_end_or_unit_is_refused() {
         ["R25313"]
     );
 }
+
+const PID_CFG: &str = "const cfg: PidCfg<A<fixed<i16, 11>>, V<fixed<i16, 11>>> = \
+    PidCfg(kp: 0.8[V/A], ki: 1200[V/(A*s)], kd: 0[V*s/A], d_filter: .identity, \
+    aw: back_calc(0.5Hz), limits: -12V..=12V);";
+
+/// `pid_program` with the configuration `cfg` of the ESC declared after the task.
+fn pid_with_cfg(e: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let task = format!(
+        "task blink(led: Output, s: Sensor<auto>, p: Saturating<Pwm3>) {{ \
+         state st: PidState<V<fixed<i16, 11>>> = .zero; \
+         let a = s.read() orelse return; let b = s.read() orelse return; \
+         let v = std.control.pid({e}, cfg, &st, p.sat); led.set(true); }} {PID_CFG}"
+    );
+    let src = src.replace(BLINK_TASK, &task).replace(
+        "run blink(board.led) ",
+        "run blink(board.led, board.led, board.led) ",
+    );
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn a_pid_error_that_is_a_difference_of_two_q_values_is_taken() {
+    // lithos 4.12, N14-L446: `Q` is 16 bits, the error word 17: one value, a difference or a sum
+    // of two fit, a double difference or a third operand does not.
+    for e in ["a", "a - b", "a + b", "a - a"] {
+        let got = pid_with_cfg(e);
+        assert!(got.is_ok(), "{e}: {:?}", got.err());
+    }
+}
+
+#[test]
+fn a_pid_error_wider_than_the_error_word_is_r25001_naming_the_interval_and_the_word() {
+    for (e, interval) in [
+        ("2 * (a - b)", "-131070..=131070"),
+        ("a - b - a", "-98302..=98303"),
+        ("(a - b) * 3", "-196605..=196605"),
+    ] {
+        match pid_with_cfg(e) {
+            Err(FrontFailure::User(ds)) => {
+                assert_eq!(ds.len(), 1, "{e}: {ds:?}");
+                assert_eq!(ds[0].code().to_string(), "R25001", "{e}");
+                let text = format!("{:?}", ds[0]);
+                assert!(
+                    text.contains(interval) && text.contains("17 bits"),
+                    "{e}: want {interval} and the word in {text}"
+                );
+            }
+            other => panic!("{e}: want R25001, got {:?}", other.map(|_| ())),
+        }
+    }
+}

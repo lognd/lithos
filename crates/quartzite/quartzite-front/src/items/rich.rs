@@ -35,6 +35,8 @@ pub(crate) enum Check {
     Name(Symbol),
     /// A program `fn` called with this many arguments.
     Call(Symbol, usize),
+    /// The error argument of a `std.control.pid` call against the `Q` of its configuration.
+    PidError(Symbol, Rich),
 }
 
 /// Whether `v` is a value of this module rather than an expression of the interval typer.
@@ -183,13 +185,92 @@ fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> 
             .into());
     };
     arity(rd, path, &f.params, args, v)?;
+    let args_out = plain_values(cx, rd, args)?;
+    if let ([e, cfg, ..], [e_val, ..]) = (args_out.as_slice(), args) {
+        if f.name.as_str() == "pid"
+            && let Rich::Bound(cfg) = cfg
+        {
+            rd.pending.push(Pending {
+                at: rd.span(e_val.val.span),
+                check: Check::PidError(cfg.clone(), e.clone()),
+            });
+        }
+    }
     Ok((
         Rich::Call {
             callee: Symbol::new(path),
-            args: plain_values(cx, rd, args)?,
+            args: args_out,
         },
         RichTy::Value,
     ))
+}
+
+/// The interval of mantissas of the error argument of `pid`, each operand held in `q`: a reading,
+/// a name or a field is converted to the scale of `Q` and saturated at its range (the lowering
+/// does it), a count is itself; `None` for a form this check does not follow.
+fn error_interval(e: &Rich, q: (i128, i128)) -> Option<(i128, i128)> {
+    match e {
+        Rich::Int(n) => Some((i128::from(*n), i128::from(*n))),
+        Rich::OrReturn(inner) => error_interval(inner, q),
+        Rich::Read { .. } | Rich::Bound(_) | Rich::Field { .. } | Rich::Quantity { .. } => Some(q),
+        Rich::Bin { op, l, r } => {
+            let (a, b) = (error_interval(l, q)?, error_interval(r, q)?);
+            match op.as_str() {
+                "+" => Some((a.0 + b.0, a.1 + b.1)),
+                "-" => Some((a.0 - b.1, a.1 - b.0)),
+                "*" => {
+                    let p = [a.0 * b.0, a.0 * b.1, a.1 * b.0, a.1 * b.1];
+                    Some((*p.iter().min()?, *p.iter().max()?))
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// The bits of the signed word that holds `lo..=hi`.
+fn word_bits(lo: i128, hi: i128) -> u32 {
+    (1..=127)
+        .find(|n| lo >= -(1_i128 << (n - 1)) && hi < (1_i128 << (n - 1)))
+        .unwrap_or(128)
+}
+
+/// `R25001 narrowing_without_mode` when the error argument of a `pid` call does not fit the error
+/// word: `Q`'s word one bit wider, which holds any difference of two `Q` values (lithos 4.12,
+/// N14-L446, N14-L464). A configuration that is no `PidCfg<Q, U>` over number quantities is the
+/// lowering's to refuse.
+fn pid_error(rd: &mut Rd<'_>, at: regolith_diag::Span, cfg: &Symbol, e: &Rich, consts: &[ConstItem]) {
+    let Some(ConstItem {
+        ty: Some(DeclTy::Named { name, args }),
+        ..
+    }) = consts.iter().find(|c| &c.name == cfg)
+    else {
+        return;
+    };
+    let (true, [DeclTy::Quantity { unit, repr: Ty::Num(q) }, _]) =
+        (name.as_str() == "PidCfg", args.as_slice())
+    else {
+        return;
+    };
+    let (qlo, qhi) = (i128::from(q.lo), i128::from(q.hi));
+    // one bit wider than `Q`: the signed word of twice its range, which holds every difference
+    let (wlo, whi) = ((2 * qlo).min(qlo - qhi), (2 * qhi + 1).max(qhi - qlo));
+    let Some((lo, hi)) = error_interval(e, (qlo, qhi)) else {
+        return;
+    };
+    if lo >= wlo && hi <= whi {
+        return;
+    }
+    rd.diag_at(
+        "R25001",
+        at,
+        format!(
+            "the error argument of `std.control.pid` lies in {lo}..={hi} (mantissas of `{unit}` at 2^-{}), which does not fit the error word of {} bits ({wlo}..={whi}), one bit wider than `Q`; the call does not narrow it, so pass a difference of two `Q` values or narrow it first with `.to(<type>, .sat)`",
+            q.frac,
+            word_bits(wlo, whi),
+        ),
+    );
 }
 
 /// The arguments of a call, each a plain value.
@@ -471,6 +552,10 @@ pub(super) fn resolve(
                     continue;
                 }
                 ("R20201", format!("`{n}` is not in scope"))
+            }
+            Check::PidError(cfg, e) => {
+                pid_error(rd, at, &cfg, &e, consts);
+                continue;
             }
             Check::Call(f, got) => match fns.iter().find(|d| d.name == f) {
                 None => ("R20201", format!("`{f}` is not a `fn` of the program")),

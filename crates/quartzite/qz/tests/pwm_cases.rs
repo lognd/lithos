@@ -110,7 +110,7 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
 
 /// The `fn` body cases of the numerics rulings D16..D22 (quartzite 3.1, 7.1, 8.1; N14-Q295 to
 /// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
-const FN_CASES: [&str; 12] = [
+const FN_CASES: [&str; 13] = [
     "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
     "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
     "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",
@@ -123,6 +123,7 @@ const FN_CASES: [&str; 12] = [
     "quartzite/Q45302_index_may_be_out_of_range",
     "quartzite/Q25505_fixed_scales_mixed__max_operands",
     "lithos/R25001_narrowing_without_mode__sin_into_i16",
+    "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
 ];
 
 #[test]

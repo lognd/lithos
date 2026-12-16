@@ -1,0 +1,1 @@
+lithos: a std.control.pid error argument wider than the signed word one bit wider than Q is refused by qz check with R25001 narrowing_without_mode, naming the interval and the word (N14-L464); the pid_error_too_wide case is a full case.
