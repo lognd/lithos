@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-16T19:48:31Z"
+digest = "6970cebafb65a4e46c68ea0d163421050686159f33144c1921134cad7c10541d"
+exit_code = 0
+head = "110dd912fcb02f285755168eb3286a1bb18234ee"
+inline = '''
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.69s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8a457531-0b15-484d-8122-102b119421ee with nextest profile: default
+    Starting 13 tests across 2 binaries
+        PASS [   0.031s] quartzite-mid::duty3 a_group_of_other_than_three_channels_is_refused
+        PASS [   0.034s] quartzite-mid::duty3 a_value_that_is_no_call_result_is_refused
+        PASS [   0.044s] quartzite-mid::duty3 the_face_is_two_one_byte_items_per_saturating_parameter
+        PASS [   0.049s] quartzite-mid::freeze the_stage_3_to_6_signatures_are_the_frozen_ones
+        PASS [   0.052s] quartzite-mid::duty3 a_compare_that_leaves_a_word_or_the_register_is_refused_by_name
+        PASS [   0.060s] quartzite-mid::duty3 a_computed_duty_on_a_single_channel_names_the_single_channel
+        PASS [   0.077s] quartzite-mid::duty3 a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name
+        PASS [   0.047s] quartzite-mid::freeze the_unchecked_list_of_slice_2_is_the_twenty_two_names_of_29_5_5
+        PASS [   0.081s] quartzite-mid::duty3 a_full_scale_bound_stores_the_reload_plus_one_for_a_hundred_percent
+        PASS [   0.085s] quartzite-mid::duty3 a_pwm_parameter_without_a_face_stores_no_face
+        PASS [   0.099s] quartzite-mid::duty3 a_sixteen_bit_compare_register_gets_a_narrowed_store
+        PASS [   0.116s] quartzite-mid::duty3 a_duty3_call_written_directly_equals_the_one_written_by_name
+        PASS [   0.126s] quartzite-mid::duty3 a_duty3_result_is_stored_clamped_and_converted_with_the_face_set
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.126s] 13 tests run: 13 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid --test duty3 --test freeze"
+size = 1867
+status = "measured"
+test_count = 13
+tests_digest = "54d0002ab07f23cf9955eabed3f770c13a9d27a97858e5d88463eb78b31ff92f"
+at = "2026-12-16T19:48:31Z"
+actor = "logandapp"
+rev = 1
