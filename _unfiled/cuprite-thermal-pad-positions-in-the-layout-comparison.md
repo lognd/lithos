@@ -7,10 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:41:37Z"
-updated = "2026-12-16T18:42:26Z"
+updated = "2026-12-16T18:55:59Z"
 scope = ["design/caps/**", "crates/cuprite/cuprite-board/src/layout.rs", "crates/cuprite/cuprite-board/src/lib.rs", "crates/cuprite/cuprite-interchange/**", "conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad*/**", "docs/spec/cuprite/7_20_interchange.md", "docs/spec/cuprite/cards/CARDS.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "C53604 compares thermal_pads pose with the copper pad centroid; accept and refuse cases; test_design_gate passes"
-bound = false
+bound = true
 +++
