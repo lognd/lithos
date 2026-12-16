@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["qz build reports 'identity: board only (revision id unreadable)' when startup.identity is check and the part facet states revision_id unreadable; no such line otherwise", "Q07119 fact_revision_id_missing has two full conformance cases (revision id, input_settle) run by a qz test; the stub is gone", "bldc_esc still passes cup check, qz check, qz build on a temp copy", "otp and level identity sources, the retained cause record and the probe report stay open, named in KNOWN_GAPS"]
+moved = []
+at = "2026-12-16T08:52:46Z"
+actor = "logandapp"
+rev = 1
