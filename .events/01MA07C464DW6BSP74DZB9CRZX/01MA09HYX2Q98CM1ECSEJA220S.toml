@@ -1,0 +1,64 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-16T20:43:22Z"
+digest = "d19840f576b41dd87173710f47f27a714ef3e42a5253bc82267aa7b916051a6a"
+exit_code = 0
+head = "1bb83b349624c3cbf24b1525e9c6c700d4e8f7fb"
+inline = '''
+    Checking regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+    Checking regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+    Checking regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+    Checking regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+    Checking regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+    Checking regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+    Checking regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+    Checking quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+    Checking regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+    Checking quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Checking quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+    Checking quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+    Checking quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+    Checking quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Checking quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+    Checking lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+    Checking magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+    Checking quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+    Checking cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+    Checking quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+    Checking cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Checking quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+    Checking lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+    Checking qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Checking quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+    Checking regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+    Checking lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+    Checking regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+    Checking cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+    Checking regolith-rng v0.1.0 (<worktree>\crates\regolith\regolith-rng)
+    Checking regolith-time v0.1.0 (<worktree>\crates\regolith\regolith-time)
+    Checking regolith-sym v0.1.0 (<worktree>\crates\regolith\regolith-sym)
+    Checking cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Checking regolith-query v0.1.0 (<worktree>\crates\regolith\regolith-query)
+    Checking regolith-obligation v0.1.0 (<worktree>\crates\regolith\regolith-obligation)
+    Checking lithos-cli v0.1.0 (<worktree>\crates\lithos\lithos-cli)
+    Checking regolith-records v0.1.0 (<worktree>\crates\regolith\regolith-records)
+    Checking lithos-sim v0.1.0 (<worktree>\crates\sim\lithos-sim)
+    Checking regolith-checkers v0.1.0 (<worktree>\crates\regolith\regolith-checkers)
+    Checking regolith-network v0.1.0 (<worktree>\crates\regolith\regolith-network)
+    Checking feldspar-stats v0.1.0 (<worktree>\crates\feldspar\feldspar-stats)
+    Checking regolith-lti v0.1.0 (<worktree>\crates\regolith\regolith-lti)
+    Checking regolith-proto v0.1.0 (<worktree>\crates\regolith\regolith-proto)
+    Checking regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+    Checking regolith-scenario v0.1.0 (<worktree>\crates\regolith\regolith-scenario)
+    Checking cuprite-obligations v0.1.0 (<worktree>\crates\cuprite\cuprite-obligations)
+    Checking regolith-sched v0.1.0 (<worktree>\crates\regolith\regolith-sched)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.00s
+'''
+passed = true
+provider = "command"
+ref = "cargo clippy --workspace --all-targets --locked -- -D warnings"
+size = 3744
+status = "measured"
+at = "2026-12-16T20:43:22Z"
+actor = "logandapp"
+rev = 1
