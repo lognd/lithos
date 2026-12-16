@@ -1,0 +1,9 @@
+kind = "create"
+title = "cuprite: unknown require rows, unbound row names and facet classes are errors; cup check counts unchecked claims (R11, T2, T4)"
+type = "bug"
+category = "todo"
+priority = "medium"
+points = 3
+at = "2026-12-16T20:53:06Z"
+actor = "logandapp"
+rev = 1
