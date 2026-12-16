@@ -2,12 +2,12 @@
 id = "01MA07W3K8FG8M9EXCYDA5XS33"
 title = "cuprite: net forms the spec defines and cup refused: source trailer, arbitrated_by, edge, gpio.in_pu/in_pd/any (R10b)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:14:34Z"
-updated = "2026-12-16T20:14:34Z"
+updated = "2026-12-16T20:14:36Z"
 scope = ["crates/cuprite/cuprite-front/src/board.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "crates/cuprite/cuprite-board/tests/data/**", "conformance/cuprite/C52201_af_illegal*/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
