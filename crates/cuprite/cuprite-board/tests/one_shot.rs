@@ -135,7 +135,8 @@ const PULLED_PARTS: &str = r#"part d_fire: fx_out;
 fn a_gate_pull_down_to_ground_does_not_join_the_nets_on_the_ground() {
     let nets = "net g_f: push_pull { d_fire.o, r_pf.p1, q_fire.g }\n  net g_a: push_pull { d_arm.o, r_pa.p1, q_arm.g }\n  net n_x: push_pull { d_x.o, r_x.p1 }";
     let text = board_with_ground(PULLED_PARTS, nets, "r_pf.p2, r_pa.p2, r_x.p2");
-    compile(&text).expect("a pull-down ends at its reference: no driver is shared");
+    let out = compile(&text).expect("a pull-down ends at its reference: no driver is shared");
+    assert_eq!(out.board, "t");
 }
 
 #[test]
