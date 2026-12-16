@@ -2,7 +2,7 @@
 id = "01MA07C464DW6BSP74DZB9CRZX"
 title = "quartzite: qz check and qz test name-check test files against the design (R9 first half, T3)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
