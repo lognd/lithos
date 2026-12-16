@@ -2,12 +2,12 @@
 id = "01MA067E6KXENFNXWMX7N6NS6N"
 title = "cuprite: no single_point through ground/rail pull-downs, named one_shot_solve notes, pin-in-two-lists message (R10a)"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T19:45:48Z"
-updated = "2026-12-16T19:45:48Z"
+updated = "2026-12-16T19:46:14Z"
 scope = ["crates/cuprite/cuprite-board/src/conduct.rs", "crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite-board/src/one_shot_solve.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/one_shot.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "conformance/cuprite/C53816_one_shot_unsafe*/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
