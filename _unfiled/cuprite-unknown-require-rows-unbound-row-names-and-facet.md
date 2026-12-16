@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:53:06Z"
-updated = "2026-12-16T21:24:05Z"
+updated = "2026-12-16T21:24:20Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/*VTP7Z3V*", "changelog.d/01MA0A2N7SB4NNG88GWVTP7Z3V.*", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "cup check prints, next to its not checked line, a fixed line counting the require rows and obligations it did not check, and the exit code is unchanged"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Spec text states each rule (7.3a, 7.3b, 7.18) and a DECISIONS row records them, the skipped open points, and the open owner question whether unchecked requires should fail cup check"

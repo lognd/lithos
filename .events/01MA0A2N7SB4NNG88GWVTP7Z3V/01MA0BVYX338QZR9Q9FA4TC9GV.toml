@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-16T21:24:20Z"
+digest = "fe3ca6eb64adba509bd1a145522f7dcbfd1685a17b331a5f8c7e21fa03cab982"
+exit_code = 0
+head = "c4a785708d939c1cab2494000fed1549e7b82c3e"
+inline = '''
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 319ebf86-7c24-435f-a331-bc3dc3441280 with nextest profile: default
+    Starting 2 tests across 2 binaries (7 tests skipped)
+        PASS [   0.886s] cup::cli unchecked_requires_are_counted_and_do_not_change_the_exit_code
+        PASS [   1.052s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.052s] 2 tests run: 2 passed, 7 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -E 'test(unchecked_requires_are_counted) | test(check_publishes_the_netlist)'"
+size = 867
+status = "measured"
+test_count = 2
+tests_digest = "c2fd5d4bf1406f075a27c01ccaa3f5fb9fd4cfb4eeca9c817c3a3e70cc80cae9"
+at = "2026-12-16T21:24:20Z"
+actor = "logandapp"
+rev = 1
