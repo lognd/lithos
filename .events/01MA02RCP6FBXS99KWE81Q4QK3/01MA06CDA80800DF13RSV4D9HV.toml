@@ -1,0 +1,42 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-16T19:48:21Z"
+digest = "18a6394da5026b5214e1b4c8f6861efd519535c396dd04cccbbc8868118e2697"
+exit_code = 0
+head = "110dd912fcb02f285755168eb3286a1bb18234ee"
+inline = '''
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 44184c42-0024-4f95-ba5c-5ce4c45c7b4e with nextest profile: default
+    Starting 4 tests across 1 binary (13 tests skipped)
+        PASS [   1.462s] qz::examples check_refuses_a_chain_with_no_map_by_name_as_build_does
+        PASS [   1.786s] qz::examples check_refuses_a_computed_duty_on_a_single_pwm_as_build_does
+        PASS [   1.792s] qz::examples check_reports_every_lowering_refusal_in_one_pass
+        PASS [   1.997s] qz::examples check_refuses_a_16_bit_shared_store_as_build_does
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.997s] 4 tests run: 4 passed, 13 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz --test examples check_"
+size = 1887
+status = "measured"
+test_count = 4
+tests_digest = "10c8aba4bfd3b7db37e5a7ae429a9f5c47698cb1b30fdd33c728ac6acf6bf4f6"
+at = "2026-12-16T19:48:21Z"
+actor = "logandapp"
+rev = 1
