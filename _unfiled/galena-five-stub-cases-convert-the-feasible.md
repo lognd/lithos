@@ -2,7 +2,8 @@
 id = "01M9Y4QTQBSM91QGVP5C0KT9TD"
 title = "galena: five stub cases, convert the feasible"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
