@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:38:18Z"
-updated = "2026-12-16T17:58:05Z"
+updated = "2026-12-16T17:58:07Z"
 labels = ["creates:examples/grow_node/**"]
 scope = ["examples/grow_node/**"]
 
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "cup check and qz check/build outputs on a temp copy are recorded in the README, with exit codes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "every unsupported construct is a README gap and a finding in the stress notes"

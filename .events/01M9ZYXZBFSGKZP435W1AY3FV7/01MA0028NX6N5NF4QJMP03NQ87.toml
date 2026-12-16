@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T17:58:07Z"
+digest = "678760ddc886f15419dde3a2aeca72f2874631b37dac1c0db4a0e94495ab1db3"
+head = "c6df5b817d11bf245db43b367c2146d65bae712b"
+provider = "file"
+ref = "examples/grow_node/README.md"
+size = 5525
+status = "measured"
+at = "2026-12-16T17:58:07Z"
+actor = "logandapp"
+rev = 1
