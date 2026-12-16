@@ -122,8 +122,9 @@ fn accesses(body: &[crate::body::Stmt]) -> usize {
     body.iter()
         .map(|s| match s {
             Stmt::SharedWrite { value, .. } => 1 + reads(value),
-            Stmt::Assign { value, .. } | Stmt::Let { value, .. } => reads(value),
-            Stmt::PinSet { value, .. } => reads(value),
+            Stmt::Assign { value, .. } | Stmt::Let { value, .. } | Stmt::PinSet { value, .. } => {
+                reads(value)
+            }
             Stmt::If {
                 cond, then, els, ..
             } => reads(cond) + accesses(then) + accesses(els),
@@ -173,10 +174,12 @@ impl FnBuilder<'_> {
     /// an `i32` (sign-extended for a signed type); a `bool` stays an `i8`.
     pub(super) fn shared_read(
         &mut self,
-        l: &LatestBind,
+        env: &Env<'_>,
+        param: u32,
         ty: crate::body::Ty,
         at: &SpanPos,
     ) -> Result<Value, MidFailure> {
+        let l = find(env, param, env.unit.as_str(), &Symbol::new("read"))?;
         let lir = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
             let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
             unsupported(format!("the read of `{}`: {why}", l.object))

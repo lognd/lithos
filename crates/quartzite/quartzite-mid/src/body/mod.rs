@@ -741,8 +741,7 @@ impl FnBuilder<'_> {
                 }
             }
             Expr::Neg(inner) => {
-                let v = self.expr(inner, env, at)?;
-                let zero = self.word(0, at);
+                let (v, zero) = (self.expr(inner, env, at)?, self.word(0, at));
                 self.arith(ArithOp::Sub, zero, v, at)
             }
             Expr::Cmp(op, a, b) => {
@@ -767,10 +766,7 @@ impl FnBuilder<'_> {
                     at,
                 )
             }
-            Expr::Shared { param, ty } => {
-                let l = latest::find(env, *param, env.unit.as_str(), &Symbol::new("read"))?;
-                self.shared_read(l, *ty, at)?
-            }
+            Expr::Shared { param, ty } => self.shared_read(env, *param, *ty, at)?,
             Expr::Conv {
                 value,
                 from,

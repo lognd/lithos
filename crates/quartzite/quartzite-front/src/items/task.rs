@@ -110,7 +110,7 @@ pub(super) fn read_task(
         Err(d) => return Err(d),
     }
     for t in rd.shared_touches.iter_mut().skip(touched) {
-        t.1 = name.to_owned();
+        name.clone_into(&mut t.1);
     }
     if user {
         return Err(Stop::User);

@@ -172,7 +172,10 @@ fn the_shared_write_cases_refuse_and_accept() {
 #[test]
 fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
     for (ws, case) in [
-        ("shared_build", "Q34101_shared_access_outside_lock__bare_assign"),
+        (
+            "shared_build",
+            "Q34101_shared_access_outside_lock__bare_assign",
+        ),
         ("shared_lock_build", "Q34101_shared_access_outside_lock"),
     ] {
         build_shared_case(ws, case);
@@ -182,8 +185,7 @@ fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
 fn build_shared_case(name: &str, case: &str) {
     let ws = workspace(name);
     let shipped = read(&ws.join("firmware/esc.qz"));
-    let case = repo_root()
-        .join(format!("conformance/quartzite/{case}/accept"));
+    let case = repo_root().join(format!("conformance/quartzite/{case}/accept"));
     std::fs::write(
         ws.join("firmware/esc.qz"),
         format!(
