@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T22:45:57Z"
+digest = "44a8870b6fa91b61e818f8a9859b129238d7249f4994c571c048ccb353e4d0b4"
+exit_code = 0
+head = "0e1d58296f562c0ef86127a64cc35247a31b7046"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ad7ac5ec-fc9e-48e2-9b3f-522f52a2dec1 with nextest profile: default
+    Starting 2 tests across 1 binary (16 binaries skipped)
+        PASS [   0.047s] qz::serial a_serial_take_the_chip_data_cannot_satisfy_is_refused_before_any_image
+        PASS [   0.088s] qz::serial a_serial_port_is_enabled_framed_and_given_its_pins_by_startup
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.088s] 2 tests run: 2 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(serial)'"
+size = 672
+status = "measured"
+test_count = 2
+tests_digest = "8e85e95b197cc45e9bc011ed20ac33a5fea9c25ba8803323412e618b709cf506"
+at = "2026-12-16T22:45:57Z"
+actor = "logandapp"
+rev = 1
