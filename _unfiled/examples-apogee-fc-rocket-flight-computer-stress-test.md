@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T17:39:20Z"
-updated = "2026-12-16T17:39:28Z"
+updated = "2026-12-16T17:53:36Z"
 labels = ["creates:examples/apogee_fc/**"]
 scope = ["examples/apogee_fc/**"]
 
