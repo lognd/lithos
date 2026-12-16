@@ -2,7 +2,8 @@
 id = "01M9ZYZWYEMT6R97HGHN266QXF"
 title = "examples/apogee_fc: rocket flight computer stress-test example"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
