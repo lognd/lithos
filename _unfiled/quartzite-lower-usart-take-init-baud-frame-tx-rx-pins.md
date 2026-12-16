@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T21:18:47Z"
-updated = "2026-12-16T21:57:21Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
+updated = "2026-12-16T22:12:33Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "A usart take with baud, frame, tx_queue and pins lowers to gate, BRR, frame bits and pin AF writes that an emulator test observes"
