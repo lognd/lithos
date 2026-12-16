@@ -186,15 +186,13 @@ fn std_call(cx: &Cx<'_>, rd: &mut Rd<'_>, path: &str, args: &[Arg], v: &Val) -> 
     };
     arity(rd, path, &f.params, args, v)?;
     let args_out = plain_values(cx, rd, args)?;
-    if let ([e, cfg, ..], [e_val, ..]) = (args_out.as_slice(), args) {
-        if f.name.as_str() == "pid"
-            && let Rich::Bound(cfg) = cfg
-        {
-            rd.pending.push(Pending {
-                at: rd.span(e_val.val.span),
-                check: Check::PidError(cfg.clone(), e.clone()),
-            });
-        }
+    if let ([e, Rich::Bound(cfg), ..], [e_val, ..]) = (args_out.as_slice(), args)
+        && f.name.as_str() == "pid"
+    {
+        rd.pending.push(Pending {
+            at: rd.span(e_val.val.span),
+            check: Check::PidError(cfg.clone(), e.clone()),
+        });
     }
     Ok((
         Rich::Call {
@@ -214,13 +212,13 @@ fn error_interval(e: &Rich, q: (i128, i128)) -> Option<(i128, i128)> {
         Rich::OrReturn(inner) => error_interval(inner, q),
         Rich::Read { .. } | Rich::Bound(_) | Rich::Field { .. } | Rich::Quantity { .. } => Some(q),
         Rich::Bin { op, l, r } => {
-            let (a, b) = (error_interval(l, q)?, error_interval(r, q)?);
+            let (x, y) = (error_interval(l, q)?, error_interval(r, q)?);
             match op.as_str() {
-                "+" => Some((a.0 + b.0, a.1 + b.1)),
-                "-" => Some((a.0 - b.1, a.1 - b.0)),
+                "+" => Some((x.0 + y.0, x.1 + y.1)),
+                "-" => Some((x.0 - y.1, x.1 - y.0)),
                 "*" => {
-                    let p = [a.0 * b.0, a.0 * b.1, a.1 * b.0, a.1 * b.1];
-                    Some((*p.iter().min()?, *p.iter().max()?))
+                    let ends = [x.0 * y.0, x.0 * y.1, x.1 * y.0, x.1 * y.1];
+                    Some((*ends.iter().min()?, *ends.iter().max()?))
                 }
                 _ => None,
             }
@@ -240,7 +238,13 @@ fn word_bits(lo: i128, hi: i128) -> u32 {
 /// word: `Q`'s word one bit wider, which holds any difference of two `Q` values (lithos 4.12,
 /// N14-L446, N14-L464). A configuration that is no `PidCfg<Q, U>` over number quantities is the
 /// lowering's to refuse.
-fn pid_error(rd: &mut Rd<'_>, at: regolith_diag::Span, cfg: &Symbol, e: &Rich, consts: &[ConstItem]) {
+fn pid_error(
+    rd: &mut Rd<'_>,
+    at: regolith_diag::Span,
+    cfg: &Symbol,
+    e: &Rich,
+    consts: &[ConstItem],
+) {
     let Some(ConstItem {
         ty: Some(DeclTy::Named { name, args }),
         ..
@@ -248,8 +252,16 @@ fn pid_error(rd: &mut Rd<'_>, at: regolith_diag::Span, cfg: &Symbol, e: &Rich, c
     else {
         return;
     };
-    let (true, [DeclTy::Quantity { unit, repr: Ty::Num(q) }, _]) =
-        (name.as_str() == "PidCfg", args.as_slice())
+    let (
+        true,
+        [
+            DeclTy::Quantity {
+                unit,
+                repr: Ty::Num(q),
+            },
+            _,
+        ],
+    ) = (name.as_str() == "PidCfg", args.as_slice())
     else {
         return;
     };
