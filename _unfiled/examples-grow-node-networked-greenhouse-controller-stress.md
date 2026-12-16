@@ -7,7 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T17:38:18Z"
-updated = "2026-12-16T17:38:18Z"
+updated = "2026-12-16T17:38:20Z"
+labels = ["creates:examples/grow_node/**"]
 scope = ["examples/grow_node/**"]
 
 [[acceptance]]
