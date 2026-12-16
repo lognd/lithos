@@ -37,3 +37,5 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
 Fixture: two `esc_f` variants (`@r1` split gate pins; `@r2` one bank), cuprite pin change only; to be written with the board fixtures.
 
 Stub (`status = "stub"` in expect.toml): no workspace yet, so the case is `uncased` and never a pass. The wave that implements the check writes the pair; `at` is the line and column of the token the sketch names. Nothing was run: no galena compiler exists yet.
+
+Checked (ticket ~C0KT9TD): the refusal needs a cuprite board whose gate pins sit in two IO banks, and no `esc_f` board source exists in the corpus (only the rows file and the `carries.toml` proofs record; `esc_a` is another board). The kit board packages carry no gate nets. The case stays a stub until the two `esc_f` board fixtures (`@r1` split, `@r2` one bank, with the ECP5 part, bank and `io_standard` facts) are written under cuprite; cuprite owns the bank refusal in v0.5 (`C51101 bank_rule`, cuprite 7.5 E11), so galena reaches the note only when a split board is passed on.
