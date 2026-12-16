@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "examples/bldc_esc/README.md quotes the real cup check, qz check and qz build output and lists what is not checked"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "No tracked doc outside docs/spec says bldc_esc does not build"

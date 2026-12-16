@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T07:26:11Z"
+digest = "0c8dc8508926524bfb7792a9441c455d213be985b44320a938b54c3d9cce3e78"
+head = "6a842de1c4680262fa0d525c1d5ccabf421d28ac"
+provider = "file"
+ref = "examples/bldc_esc/README.md"
+size = 3234
+status = "measured"
+at = "2026-12-16T07:26:11Z"
+actor = "logandapp"
+rev = 1
