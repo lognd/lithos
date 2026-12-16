@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA0BHPCZ3FJ0D4498WFBPH7Q"
+text = "R2a dispatched by Logan's dispatcher"
+at = "2026-12-16T21:18:54Z"
+actor = "logandapp"
+rev = 1
