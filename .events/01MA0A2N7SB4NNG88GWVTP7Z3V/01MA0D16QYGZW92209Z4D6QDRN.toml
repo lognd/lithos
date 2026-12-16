@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T21:44:43Z"
+digest = "42b4b36285dfcb15e0691493c412139f9f8d137b266ce2c6c4a7ca78ea630752"
+exit_code = 0
+head = "9ccfaf9c13f3cbf7a382b2cd0a56a26d014c061e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID da164aca-bd21-421e-b3c5-1794a7416594 with nextest profile: default
+    Starting 2 tests across 5 binaries (65 tests skipped)
+        PASS [   0.024s] cuprite-board::netlist a_facet_class_outside_the_list_is_refused
+        PASS [   0.107s] cuprite-board::netlist a_two_word_require_head_that_is_no_row_kind_is_refused_and_names_the_word
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.108s] 2 tests run: 2 passed, 65 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(a_two_word_require_head) | test(a_facet_class_outside)'"
+size = 679
+status = "measured"
+test_count = 2
+tests_digest = "57d41aa1ff9906b21d8da323b7cd30076c5df7cca66743203397f7ae4a558f7a"
+at = "2026-12-16T21:44:43Z"
+actor = "logandapp"
+rev = 1
