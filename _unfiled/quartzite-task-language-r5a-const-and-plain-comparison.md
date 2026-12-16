@@ -2,12 +2,12 @@
 id = "01MA0KF8H58W19VF651Z4T6KT6"
 title = "quartzite task language R5a: const and plain comparison operands, return;"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T23:37:16Z"
-updated = "2026-12-16T23:37:18Z"
+updated = "2026-12-16T23:37:19Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
