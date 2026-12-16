@@ -4,9 +4,10 @@ title = "quartzite task language R5a: const and plain comparison operands, retur
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-16T23:37:16Z"
-updated = "2026-12-16T23:37:16Z"
+updated = "2026-12-16T23:37:18Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
