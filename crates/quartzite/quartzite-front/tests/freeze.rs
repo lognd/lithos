@@ -315,4 +315,5 @@ fn the_test_name_check_signatures_are_the_frozen_ones() {
     let _: fn(&[File<'_>], &Checked, &Board, &FactDb) -> Vec<Diagnostic> = check_test_names;
     let _: fn(&Board, &Symbol) -> bool = Board::has_name;
     let _: fn(&Board) -> Vec<Symbol> = Board::names;
+    assert!(std::any::type_name_of_val(&check_test_names).ends_with("check_test_names"));
 }

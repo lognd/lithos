@@ -33,9 +33,13 @@ fn scratch(name: &str) -> PathBuf {
             N.fetch_add(1, Ordering::Relaxed)
         ))
         .join("ws");
-    let _ = std::fs::remove_dir_all(&dir);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).expect("clear");
+    }
     copy_dir(&corpus::repo_root().join("examples/blinky"), &dir);
-    let _ = std::fs::remove_dir_all(dir.join(".lithos"));
+    if dir.join(".lithos").exists() {
+        std::fs::remove_dir_all(dir.join(".lithos")).expect("clear");
+    }
     let to = dir.join("derived/cuprite/sensor_board@b.board_netlist.lart");
     std::fs::create_dir_all(to.parent().expect("a parent")).expect("mkdir");
     let from = corpus::repo_root()

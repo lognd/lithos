@@ -301,6 +301,25 @@ fn test_name_findings(argv: &[String], cwd: &Path) -> Option<Vec<ProgramFailure>
         .map(|e| vec![e])
 }
 
+/// The outcome of a verb that is not built. `qz test` first refuses the names its test files use
+/// (quartzite 28.4) when the design has any unresolved.
+fn unsupported_outcome(o: RunOutcome, form: String, argv: &[String], cwd: &Path) -> RunOutcome {
+    let names = (form == "test")
+        .then(|| test_name_findings(argv, cwd))
+        .flatten();
+    match names {
+        Some(failures) => failures.into_iter().fold(o, program_failed),
+        None => RunOutcome {
+            defect: Some(Defect::Unsupported {
+                form,
+                at: None,
+                what: None,
+            }),
+            ..o
+        },
+    }
+}
+
 /// Parses the command line and runs its verb, inside the panic guard of [`run`].
 fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
     #[cfg(debug_assertions)]
@@ -314,20 +333,7 @@ fn run_guarded(argv: &[String], cwd: &Path) -> Printed {
             let mut o = outcome(verb_word(argv), None);
             match e {
                 ArgFailure::User(ds) => o.diagnostics = ds,
-                ArgFailure::Unsupported(form) => {
-                    // `qz test` is not built, but the names its test files use are checked first.
-                    if form == "test"
-                        && let Some(failures) = test_name_findings(argv, cwd)
-                    {
-                        let o = failures.into_iter().fold(o, program_failed);
-                        return Printed::Outcome(o, format_word(argv));
-                    }
-                    o.defect = Some(Defect::Unsupported {
-                        form,
-                        at: None,
-                        what: None,
-                    });
-                }
+                ArgFailure::Unsupported(form) => o = unsupported_outcome(o, form, argv, cwd),
             }
             return Printed::Outcome(o, format_word(argv));
         }

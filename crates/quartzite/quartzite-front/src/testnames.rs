@@ -255,20 +255,18 @@ impl Reader<'_> {
     fn item(&mut self, n: &Node) {
         let ts = entry_trees(n, self.text);
         match ts.first().and_then(|t| word(t, self.text)) {
-            Some("probe") => self.probe(&ts),
+            Some("probe") => self.clause(&ts, Mode::Event),
             Some("test") => self.test(&ts),
             _ => {}
         }
     }
 
-    /// `probe <name>: <event>;` the paths of the event.
-    fn probe(&mut self, ts: &[Tt<'_>]) {
-        let from = if ts.get(2).is_some_and(|t| is_punct(t, self.text, ":")) {
-            3
-        } else {
-            return;
-        };
-        self.scan(&ts[from..], Mode::Event);
+    /// `probe <name>: <event>;` or `expect <name>: <expression>;`: the paths after the colon,
+    /// each resolved by `mode`.
+    fn clause(&mut self, ts: &[Tt<'_>], mode: Mode) {
+        if ts.get(2).is_some_and(|t| is_punct(t, self.text, ":")) {
+            self.scan(&ts[3..], mode);
+        }
     }
 
     fn test(&mut self, ts: &[Tt<'_>]) {
@@ -339,7 +337,7 @@ impl Reader<'_> {
                 Some("world") => self.world(&ts),
                 Some("drive") => self.drive(&ts),
                 Some("fault") => self.fault(&ts),
-                Some("expect") => self.expect(&ts),
+                Some("expect") => self.clause(&ts, Mode::Expect),
                 Some("forall") => {
                     if let Some(Tt::Block(b)) = ts.last() {
                         self.body(b);
@@ -412,16 +410,6 @@ impl Reader<'_> {
             known.extend(self.scope.board_names());
             self.unresolved(&p.text(), p.span, &known);
         }
-    }
-
-    /// `expect <name>: <expression>;`
-    fn expect(&mut self, ts: &[Tt<'_>]) {
-        let from = if ts.get(2).is_some_and(|t| is_punct(t, self.text, ":")) {
-            3
-        } else {
-            return;
-        };
-        self.scan(&ts[from..], Mode::Expect);
     }
 
     /// The paths of an expression, each resolved by `mode`.
