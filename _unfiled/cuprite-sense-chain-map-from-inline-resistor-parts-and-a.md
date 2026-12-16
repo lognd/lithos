@@ -2,7 +2,8 @@
 id = "01MA01Z3CB5B6JRZETSN0JP57D"
 title = "cuprite: sense-chain map from inline resistor parts, and a note when the map is empty (R7)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
