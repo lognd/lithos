@@ -358,19 +358,7 @@ pub fn fn_unit(input: &FnInput<'_>) -> Result<LirUnit, MidFailure> {
         b => return Err(unsupported(format!("a {b}-bit address space"))),
     };
     let ir = input.ir;
-    let mut b = FnBuilder {
-        space,
-        addr_ty,
-        blocks: Vec::new(),
-        cur: 0,
-        locals: Vec::new(),
-        reads: Vec::new(),
-        angles: Vec::new(),
-        latest: Vec::new(),
-        results: Vec::new(),
-        blocks_data: Vec::new(),
-        next: 0,
-    };
+    let mut b = FnBuilder::new(space, addr_ty, 0);
     b.new_block();
     let mut params = Vec::new();
     let mut sig = Vec::new();
