@@ -2,7 +2,8 @@
 id = "01M9YDTA8E92TQ2KK3PA48ERTN"
 title = "F3: a Duty3 written to a Saturating<Pwm3> group sets the two-bool face"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
