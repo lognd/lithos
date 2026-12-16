@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T23:07:11Z"
-updated = "2026-12-16T23:13:25Z"
+updated = "2026-12-16T23:22:23Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "an i2c take without speed: is Q07207 decision_i2c_speed_missing"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "every other i2c take form is refused with a precise message that names the form and says the speed-to-timing rule is not defined by the spec"
