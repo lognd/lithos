@@ -488,6 +488,7 @@ impl FnBuilder<'_> {
         );
     }
 
+    // frob:accept DUP002 because="straight-line builder calls of the one FnBuilder share a shape with its abs, round and sign helpers only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     /// `x` limited to `lo..=hi` (signed).
     fn clamp_word(&mut self, x: Value, lo: i128, hi: i128, at: &SpanPos) -> Value {
         let lo = self.word(i64::try_from(lo).unwrap_or(i64::MIN), at);
@@ -498,6 +499,7 @@ impl FnBuilder<'_> {
         self.select(above, hi, x, at)
     }
 
+    // frob:accept DUP002 because="straight-line builder calls of the one FnBuilder share a shape with its abs, round and sign helpers only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     /// The straight-line code of one call over the proved `plan`.
     fn pid_body(
         &mut self,

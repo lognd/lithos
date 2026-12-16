@@ -455,6 +455,10 @@ fn the_extreme_errors_saturate_the_output_and_the_integrator() {
         65535, 65535, 65535, 65535, -65535, -65535, -65535, 65535, -65535,
     ]);
     check(&big, (false, false), &Cfg::esc());
+}
+
+#[test]
+fn the_mixed_and_limit_adjacent_errors_equal_the_oracle() {
     let mixed = errors(&[40000, -40000, 30000, 29000, -29000, 32767, -32768, 12345, 1]);
     check(&mixed, (false, false), &Cfg::esc());
     // an error just either side of the output limit: 4/5 e = 12 V = 24576 mantissas at e = 30720
