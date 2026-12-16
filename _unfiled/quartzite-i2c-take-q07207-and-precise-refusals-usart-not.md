@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T23:07:11Z"
-updated = "2026-12-16T23:22:27Z"
+updated = "2026-12-16T23:22:28Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "any new frozen types are additive and the freeze test lists them"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "conformance accept and refuse cases for Q07207 pass"

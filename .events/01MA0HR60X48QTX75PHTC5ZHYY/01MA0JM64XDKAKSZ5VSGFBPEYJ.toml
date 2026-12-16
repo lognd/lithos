@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-16T23:22:28Z"
+digest = "7e42a993f24c1e7d20a0e3c8de79b5e6e9c507dd3ad2c681e8cbb52c738fb2c8"
+exit_code = 0
+head = "71616737dc2b54be547d412830d8b191bafd3670"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 90288d2b-0c3e-490e-8435-a9af0305d836 with nextest profile: default
+    Starting 2 tests across 14 binaries (194 tests skipped)
+        PASS [   0.016s] quartzite-front::freeze the_serial_port_takes_are_the_frozen_ones
+        PASS [   0.020s] quartzite-front::freeze the_i2c_take_adds_no_let_value
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.021s] 2 tests run: 2 passed, 194 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(the_i2c_take_adds_no_let_value) | test(the_serial_port_takes_are_the_frozen_ones)'"
+size = 641
+status = "measured"
+test_count = 2
+tests_digest = "02105c6df2150fc571cc9bfb18438b6da25374734c4e9a3f062cfe80ce703bbe"
+at = "2026-12-16T23:22:28Z"
+actor = "logandapp"
+rev = 1
