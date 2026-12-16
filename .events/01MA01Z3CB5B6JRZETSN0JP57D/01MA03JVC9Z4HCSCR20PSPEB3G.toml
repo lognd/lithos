@@ -1,0 +1,87 @@
+kind = "evidence"
+accepts = [1, 2]
+captured_at = "2026-12-16T18:59:11Z"
+digest = "a79e13faa67150822785ef51cecae2139c665f13e7c9046493f76c424954f1f6"
+exit_code = 0
+head = "ee067e509211420bde6131999bbfa9f8ba7a82be"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8d78c377-18b6-4af8-9b9c-53732bfd6843 with nextest profile: default
+    Starting 63 tests across 7 binaries
+        PASS [   0.043s] cuprite-board transfer::tests::a_record_text_splits_outside_brackets
+        PASS [   0.105s] cuprite-board transfer::tests::a_range_band_has_its_midpoint_as_nominal
+        PASS [   0.140s] cuprite-board transfer::tests::a_quantity_reads_its_prefix
+        PASS [   0.155s] cuprite-board transfer::tests::a_percent_band_is_nominal_plus_and_minus_its_share
+        PASS [   0.102s] cuprite-board transfer::tests::floor_and_ceil_round_rationals
+        PASS [   0.206s] cuprite-board transfer::tests::an_absolute_band_reads_and_a_word_is_no_band
+        PASS [   0.801s] cup::cli an_unknown_argument_and_an_unknown_board_are_refused
+        PASS [   0.902s] cup::cli an_unbuilt_construct_and_an_unbuilt_verb_exit_3
+        PASS [   0.865s] cuprite-board::chain a_chain_is_no_longer_a_row_that_is_not_checked
+        PASS [   0.893s] cuprite-board::chain a_chain_is_published_with_its_structure_and_the_rows_not_run
+        PASS [   1.074s] cuprite-board::chain a_chain_of_another_quantity_says_why_it_has_no_map
+        PASS [   1.323s] cup::cli check_publishes_the_netlist_and_names_what_it_did_not_check
+        PASS [   0.523s] cuprite-board::chain a_chain_whose_adc_facet_lacks_a_row_names_the_row
+        PASS [   0.598s] cuprite-board::chain a_chain_whose_facet_row_is_absent_publishes_no_transfer_field
+        PASS [   1.501s] cup::cli a_wrong_board_is_refused_and_leaves_no_netlist
+        PASS [   1.529s] cup::cli the_bldc_esc_example_board_forms_its_netlist
+        PASS [   1.777s] cuprite-board::chain a_chain_changes_no_physical_hash
+        PASS [   0.539s] cuprite-board::chain an_adc_channel_the_board_does_not_wire_is_name_unresolved
+        PASS [   2.095s] cup::cli check_says_why_a_chain_has_no_map
+        PASS [   2.095s] cup::cli check_notes_the_sketch_parts_a_chain_map_is_read_over
+        PASS [   2.095s] cup::cli check_compares_the_layout_file_the_board_names
+        PASS [   1.237s] cuprite-board::chain a_chain_with_a_map_and_facet_parts_has_no_note
+        PASS [   0.964s] cuprite-board::chain a_divider_chain_is_one_fixed_map_with_no_zero
+        PASS [   0.964s] cuprite-board::chain a_stage_names_its_parts_and_the_pins_of_its_channel
+        PASS [   1.210s] cuprite-board::chain a_current_chain_publishes_its_gain_keyed_map
+        PASS [   1.152s] cuprite-board::chain a_facet_part_without_an_r_row_is_named_with_its_identity
+        PASS [   0.975s] cuprite-board::chain a_voltage_chain_with_no_divider_says_what_to_add
+        PASS [   0.496s] cuprite-board::chain the_report_case_of_inline_divider_resistors
+        PASS [   0.376s] cuprite-board::netlist a_chopper_derives_its_gate_net_roles
+        PASS [   0.923s] cuprite-board::chain an_inline_resistor_with_no_tolerance_leaves_no_map_and_says_so
+        PASS [   0.897s] cuprite-board::chain the_adc_stage_names_the_mcu_pin_and_its_net
+        PASS [   1.491s] cuprite-board::chain an_absolute_tolerance_and_a_range_read_as_bands
+        PASS [   0.624s] cuprite-board::netlist a_bus_expands_to_one_net_per_proto_signal
+        PASS [   1.097s] cuprite-board::chain the_bands_enclose_the_nominal_and_the_error_terms_are_positive
+        PASS [   0.333s] cuprite-board::netlist a_name_is_declared_once_indexed_or_not
+        PASS [   0.586s] cuprite-board::netlist a_port_member_is_the_connector_position_it_binds
+        PASS [   0.386s] cuprite-board::netlist a_strap_identity_and_mode_arguments_are_carried
+        PASS [   0.822s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.683s] cuprite-board::netlist a_generic_part_has_its_class_pins_only
+        PASS [   1.611s] cuprite-board::chain the_transfer_fields_change_no_physical_hash
+        PASS [   1.322s] cuprite-board::netlist a_connector_variant_takes_a_count_the_family_has
+        PASS [   2.045s] cuprite-board::chain an_inline_divider_has_the_map_of_the_same_values_in_a_facet
+        PASS [   1.697s] cuprite-board::netlist a_bond_joins_two_declared_references
+        PASS [   1.757s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [   1.032s] cuprite-board::netlist a_strap_boot_mode_names_a_strap_net
+        PASS [   0.608s] cuprite-board::netlist an_indexed_part_places_each_element
+        PASS [   0.349s] cuprite-board::netlist gate_and_pwm_roles_follow_the_driver_through_a_series_resistor
+        PASS [   0.761s] cuprite-board::netlist an_index_that_names_no_element_is_unresolved
+        PASS [   0.760s] cuprite-board::netlist an_unpicked_generic_part_is_a_row_of_its_spec
+        PASS [   0.472s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.420s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.550s] cuprite-board::netlist the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture
+        PASS [   0.627s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.997s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.396s] cuprite-board::one_shot a_driver_behind_a_series_resistor_still_closes_both
+        PASS [   0.514s] cuprite-board::one_shot a_pull_down_holds_the_channels_open_at_rest
+        PASS [   1.625s] cuprite-board::netlist a_wrong_port_instance_or_identity_is_refused
+        PASS [   0.529s] cuprite-board::one_shot floating_gates_at_rest_close_both_channels_with_no_pull
+        PASS [   0.888s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+        PASS [   0.670s] cuprite-board::one_shot a_user_arm_switch_with_no_channel_facts_leaves_the_solve_unread
+        PASS [   0.949s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   2.343s] cuprite-board::netlist h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value
+        PASS [  20.966s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  23.255s] 63 tests run: 63 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p cup"
+size = 6435
+status = "measured"
+test_count = 63
+tests_digest = "98ecfb413fd62ff6550f6dd74939ba281c7e1d37d54f4237c31e1478eb07b275"
+at = "2026-12-16T18:59:11Z"
+actor = "logandapp"
+rev = 1
