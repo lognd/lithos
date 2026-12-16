@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-16T17:58:10Z"
+digest = "96b0cff512e7d56f26d7447ec5f2a00cd41f00b757c9387cb703180dbedd4b9d"
+head = "c6df5b817d11bf245db43b367c2146d65bae712b"
+provider = "file"
+ref = "examples/grow_node/firmware/not_built/README.txt"
+size = 341
+status = "measured"
+at = "2026-12-16T17:58:10Z"
+actor = "logandapp"
+rev = 1
