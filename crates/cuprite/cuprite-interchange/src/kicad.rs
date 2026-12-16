@@ -25,6 +25,15 @@ pub struct Outcome {
     pub not_compared: Vec<String>,
 }
 
+/// One copper pad: on a copper layer, in footprint coordinates (millimetres, KiCad axes).
+struct CopperPad {
+    name: String,
+    x: f64,
+    y: f64,
+    /// Square millimetres; `None` for a shape this reader gives no area (named, not guessed).
+    area: Result<f64, String>,
+}
+
 /// One footprint of the layout.
 struct Footprint {
     id: String,
@@ -34,6 +43,12 @@ struct Footprint {
     attrs: Vec<String>,
     /// The footprint origin `(at x y ..)`, nm.
     at: Option<(i64, i64)>,
+    /// The footprint angle `(at x y a)` in degrees, counter-clockwise seen from the front.
+    angle: f64,
+    /// The footprint is on the back copper side (`(layer "B.Cu")`).
+    back: bool,
+    /// The copper pads, with the area of each.
+    copper: Vec<CopperPad>,
     /// (pad, net name); an unconnected pad has an empty net.
     pads: Vec<(String, String)>,
 }
@@ -43,6 +58,53 @@ fn property<'a>(fp: &'a Node, name: &str) -> Option<&'a str> {
         .find(|p| p.items().get(1).and_then(Node::atom) == Some(name))
         .and_then(|p| p.items().get(2))
         .and_then(Node::atom)
+}
+
+/// The numbers after the head of the child `name`, as millimetres.
+fn numbers(n: &Node, name: &str) -> Vec<f64> {
+    n.children(name)
+        .next()
+        .map(|c| c.items().iter().skip(1))
+        .into_iter()
+        .flatten()
+        .filter_map(Node::atom)
+        .filter_map(|a| a.parse().ok())
+        .collect()
+}
+
+/// A copper pad of a footprint: its name, its place and the area its shape and size give.
+fn copper_pad(p: &Node) -> CopperPad {
+    let name = p
+        .items()
+        .get(1)
+        .and_then(Node::atom)
+        .unwrap_or("")
+        .to_owned();
+    let at = numbers(p, "at");
+    let size = numbers(p, "size");
+    let shape = p.items().get(3).and_then(Node::atom).unwrap_or("");
+    let area = match (shape, size.as_slice()) {
+        ("rect", [w, h, ..]) => Ok(w * h),
+        ("circle", [d, ..]) => Ok(std::f64::consts::PI * d * d / 4.0),
+        ("oval", [w, h, ..]) => {
+            let r = w.min(*h) / 2.0;
+            Ok(w * h - (4.0 - std::f64::consts::PI) * r * r)
+        }
+        ("roundrect", [w, h, ..]) => match numbers(p, "roundrect_rratio").first() {
+            Some(ratio) => {
+                let r = ratio * w.min(*h);
+                Ok(w * h - (4.0 - std::f64::consts::PI) * r * r)
+            }
+            None => Err("a `roundrect` pad with no `roundrect_rratio`".to_owned()),
+        },
+        (other, _) => Err(format!("a `{other}` pad (no area is read for it)")),
+    };
+    CopperPad {
+        name,
+        x: at.first().copied().unwrap_or(0.0),
+        y: at.get(1).copied().unwrap_or(0.0),
+        area,
+    }
 }
 
 fn footprints(root: &Node) -> Vec<Footprint> {
@@ -91,6 +153,23 @@ fn footprints(root: &Node) -> Vec<Footprint> {
                 })
                 .collect();
             let at = point(fp, "at");
+            let angle = fp
+                .children("at")
+                .next()
+                .and_then(|n| n.items().get(3))
+                .and_then(Node::atom)
+                .and_then(|a| a.parse().ok())
+                .unwrap_or(0.0);
+            let copper = fp
+                .children("pad")
+                .filter(|p| {
+                    p.children("layers")
+                        .flat_map(|l| l.items().iter().skip(1))
+                        .filter_map(Node::atom)
+                        .any(|l| l.ends_with(".Cu"))
+                })
+                .map(copper_pad)
+                .collect();
             Footprint {
                 id,
                 reference: property(fp, "Reference").unwrap_or("").to_owned(),
@@ -98,6 +177,9 @@ fn footprints(root: &Node) -> Vec<Footprint> {
                 lithos_path: property(fp, "lithos.path").map(str::to_owned),
                 attrs,
                 at,
+                angle,
+                back: fp.field("layer").is_some_and(|l| l == "B.Cu"),
+                copper,
                 pads,
             }
         })
@@ -208,8 +290,9 @@ pub fn compare(layout: &Layout, text: &str) -> Result<Outcome, Failure> {
         connectivity(layout, &owner, &mut issues);
     }
     let outline = outline_issue(layout, &root)?;
-    let holes = hole_issues(layout, &owner)?;
+    let (positions, notes) = position_issues(layout, &owner)?;
     out.not_compared = not_compared(layout);
+    out.not_compared.extend(notes);
     let mut ds = Vec::new();
     if !issues.is_empty() {
         let f = Failure::user(
@@ -221,10 +304,7 @@ pub fn compare(layout: &Layout, text: &str) -> Result<Outcome, Failure> {
             ds.extend(d);
         }
     }
-    if let Some(Failure::User(d)) = outline {
-        ds.extend(d);
-    }
-    for f in holes {
+    for f in outline.into_iter().chain(positions) {
         if let Failure::User(d) = f {
             ds.extend(d);
         }
@@ -488,6 +568,115 @@ fn hole_issues(
     Ok(ds)
 }
 
+/// The area-weighted centroid, in `frame.board` nanometres, of the copper pads of `fp` that sit
+/// on the `tab` pads, or `None` when it has none. The footprint angle turns the pad positions
+/// (KiCad: x' = x cos a + y sin a, y' = y cos a - x sin a, y down).
+fn centroid(
+    fp: &Footprint,
+    at: (i64, i64),
+    origin: (i64, i64),
+    tab: &[String],
+    layout: &Layout,
+) -> Result<Option<(i64, i64)>, Failure> {
+    let (sin, cos) = fp.angle.to_radians().sin_cos();
+    let (mut weight, mut sx, mut sy) = (0.0_f64, 0.0_f64, 0.0_f64);
+    for pad in fp.copper.iter().filter(|p| tab.contains(&p.name)) {
+        let area = pad.area.clone().map_err(|what| {
+            Failure::not_built(
+                format!("{what} in the thermal pad centroid of pad `{}`", pad.name),
+                &layout.at,
+            )
+        })?;
+        weight += area;
+        sx += area * (pad.x * cos + pad.y * sin);
+        sy += area * (pad.y * cos - pad.x * sin);
+    }
+    if weight <= 0.0 {
+        return Ok(None);
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let to_nm = |mm: f64| (mm * 1e6).round() as i64;
+    let (kx, ky) = (at.0 + to_nm(sx / weight), at.1 + to_nm(sy / weight));
+    Ok(Some((kx - origin.0, origin.1 - ky)))
+}
+
+/// The `C53604` of the mounting holes and the thermal pads, and the entries listed, not compared.
+fn position_issues(
+    layout: &Layout,
+    owner: &BTreeMap<String, &Footprint>,
+) -> Result<(Vec<Failure>, Vec<String>), Failure> {
+    let mut ds = hole_issues(layout, owner)?;
+    let (pads, notes) = thermal_issues(layout, owner)?;
+    ds.extend(pads);
+    Ok((ds, notes))
+}
+
+/// One `C53604` per authored `thermal_pads` entry whose `pose` differs from the area-weighted
+/// centroid of the copper pads of the part's tab by more than 0.05 mm (7.20 positions), and the
+/// entries that are listed, not compared, each with its reason.
+fn thermal_issues(
+    layout: &Layout,
+    owner: &BTreeMap<String, &Footprint>,
+) -> Result<(Vec<Failure>, Vec<String>), Failure> {
+    let (mut ds, mut notes) = (Vec::new(), Vec::new());
+    for t in &layout.thermal {
+        let name = &t.name;
+        let Some(pose) = t.pose else {
+            return Err(Failure::not_built(
+                format!("`mech.thermal_pads.{name}.pose` that is not `[x, y]`"),
+                &layout.at,
+            ));
+        };
+        let Some(c) = layout.components.iter().find(|c| &c.path == name) else {
+            notes.push(format!("thermal pad `{name}` (no part of that name)"));
+            continue;
+        };
+        let Some(tab) = &c.thermal_pads else {
+            notes.push(format!(
+                "thermal pad `{name}` (the part has no readable pin of kind `exposed_pad` or `thermal` pin role)"
+            ));
+            continue;
+        };
+        let Some(origin) = layout.origin else {
+            notes.push(format!(
+                "position of thermal pad `{name}` (the `layout:` line states no readable `origin`)"
+            ));
+            continue;
+        };
+        let Some(fp) = owner.get(name) else {
+            continue;
+        };
+        if fp.back {
+            notes.push(format!(
+                "thermal pad `{name}` (its footprint is on the back side; the side conversion is not read)"
+            ));
+            continue;
+        }
+        let Some(at) = fp.at else {
+            return Err(Failure::not_built(
+                format!("the footprint origin of `{name}` (`thermal_pads.{name}`)"),
+                &layout.at,
+            ));
+        };
+        let Some(got) = centroid(fp, at, origin, tab, layout)? else {
+            continue;
+        };
+        if (got.0 - pose.0).abs() > TOLERANCE_NM || (got.1 - pose.1).abs() > TOLERANCE_NM {
+            ds.push(Failure::user(
+                "C53604",
+                &layout.at,
+                &[
+                    ("field", "thermal_pads"),
+                    ("name", name),
+                    ("authored", &pair_text(pose)),
+                    ("layout", &pair_text(got)),
+                ],
+            ));
+        }
+    }
+    Ok((ds, notes))
+}
+
 /// `C53604` for an authored `rect(w, h)` outline whose extents differ from the `Edge.Cuts`
 /// bounding box by more than 0.05 mm. Its place in `frame.board` is not stated, so only the
 /// extents are compared.
@@ -534,7 +723,7 @@ fn not_compared(layout: &Layout) -> Vec<String> {
     }
     out.extend(
         [
-            "positions of thermal pads and connectors, and the mount face (C53604 mech_layout_mismatch)",
+            "positions of connectors, the side of thermal pads and connectors, and the mount face (C53604 mech_layout_mismatch)",
             "a polygon outline",
             "variants and build axes",
             "net names",

@@ -1,0 +1,1 @@
+cup check compares thermal_pads pose with the area-weighted copper centroid of the part's tab pads in the layout (C53604 mech_layout_mismatch, 0.05 mm), and the layout corpus test has its fs.read grant.
