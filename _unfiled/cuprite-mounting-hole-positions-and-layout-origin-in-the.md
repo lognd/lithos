@@ -2,7 +2,7 @@
 id = "01M9ZVDMBHXPHB24T33CZW9TYB"
 title = "cuprite: mounting hole positions and layout origin in the layout comparison"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
