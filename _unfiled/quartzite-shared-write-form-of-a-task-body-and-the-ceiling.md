@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T13:53:29Z"
-updated = "2026-12-16T13:53:45Z"
+updated = "2026-12-16T14:19:53Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "A shared T task parameter bound by run to a shared object of the same scalar type; n.write(expr) lowers to one volatile store of the object width (21.1 elision, one core)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "A touch of a shared parameter other than .write(..) is Q34101 shared_access_outside_lock at the first character, message names the parameter and the object"
