@@ -1,0 +1,7 @@
+intrinsic mask_raise 32
+access mmio1 store mem 0x48000414 32 0x00000005
+intrinsic mask_raise 16
+access mmio1 store mem 0x48000414 32 0x00000005
+intrinsic mask_restore
+intrinsic mask_restore
+end script_end

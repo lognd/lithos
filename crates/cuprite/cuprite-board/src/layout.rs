@@ -26,6 +26,10 @@ pub struct Component {
     pub pads: Vec<String>,
     /// The facet's `mech_pads`: pads that are not compared.
     pub mech_pads: Vec<String>,
+    /// The pads of the thermal tab (cuprite 7.20 positions): those of the pin of kind
+    /// `exposed_pad`, else of the `thermal` pin role; `None` when the part has neither, or when
+    /// the pads of that pin are not listed.
+    pub thermal_pads: Option<Vec<String>>,
 }
 
 /// One net with the (instance path, pad) pairs on it.
@@ -61,6 +65,15 @@ pub struct Hole {
     pub name: String,
 }
 
+/// One `thermal_pads` entry of the authored `mech { }`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ThermalPad {
+    /// The name (an instance path).
+    pub name: String,
+    /// `pose: [x, y]` in `frame.board`, nanometres; `None` when it is not two lengths.
+    pub pose: Option<(i64, i64)>,
+}
+
 /// What the layout comparison reads of a board.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Layout {
@@ -81,6 +94,8 @@ pub struct Layout {
     pub origin: Option<(i64, i64)>,
     /// The `mounting_holes` of the authored `mech { }`, in source order.
     pub holes: Vec<Hole>,
+    /// The `thermal_pads` of the authored `mech { }`, in source order.
+    pub thermal: Vec<ThermalPad>,
 }
 
 /// The reference prefix of a facet class (cuprite 7.20 Paths).
@@ -131,6 +146,19 @@ fn all_pads(r: &Resolved, at: &Pos) -> Result<Vec<String>, Failure> {
         out.extend(pads_of(r, pin, at)?);
     }
     Ok(out.into_iter().collect())
+}
+
+/// The pads of the tab of a part: its pin of kind `exposed_pad`, else the pin its `pin_roles`
+/// row `thermal` names; `None` when it has neither or the pin's pads are not known.
+fn thermal_pads_of(r: &Resolved, at: &Pos) -> Option<Vec<String>> {
+    let pin = r
+        .facet
+        .pin_attrs
+        .iter()
+        .find(|(_, a)| a.kind == "exposed_pad")
+        .map(|(p, _)| p.as_str())
+        .or_else(|| r.facet.pin_roles.get("thermal").map(String::as_str))?;
+    pads_of(r, pin, at).ok()
 }
 
 /// The footprint ids of a part: a facet's `footprint`, every member's for an `any_of` slot.
@@ -287,6 +315,7 @@ fn build(
                     footprints: footprints(path, board, pins, members),
                     pads: all_pads(r, &at)?,
                     mech_pads: r.facet.mech_pads.clone(),
+                    thermal_pads: thermal_pads_of(r, &at),
                 }
             }
             None => Component {
@@ -296,6 +325,7 @@ fn build(
                 footprints: Vec::new(),
                 pads: vec!["1".to_owned()],
                 mech_pads: Vec::new(),
+                thermal_pads: None,
             },
         };
         components.push(component);
@@ -307,6 +337,7 @@ fn build(
         outline: board.mech.as_deref().and_then(outline),
         origin: board.layout_args.as_deref().and_then(origin),
         holes: board.mech.as_deref().map(holes).unwrap_or_default(),
+        thermal: board.mech.as_deref().map(thermal).unwrap_or_default(),
         at,
         components,
     })
@@ -402,10 +433,11 @@ fn group(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-/// The `mounting_holes: { <name>: { pos: [x, y] .. }, .. }` entries of a `mech { .. }` row.
-fn holes(mech: &str) -> Vec<Hole> {
+/// The `<key>: { <name>: { <field>: [x, y] .. }, .. }` entries of a `mech { .. }` row, as
+/// (name, value) with the value `None` when it is not two lengths.
+fn entries(mech: &str, key: &str, field: &str) -> Vec<(String, Option<(i64, i64)>)> {
     let Some(rest) = mech
-        .split_once("mounting_holes")
+        .split_once(key)
         .map(|(_, r)| r.trim_start())
         .and_then(|r| r.strip_prefix(':'))
         .map(str::trim_start)
@@ -416,22 +448,36 @@ fn holes(mech: &str) -> Vec<Hole> {
     let Some((mut body, _)) = group(rest) else {
         return Vec::new();
     };
+    let field = format!("{field}:");
     let mut out = Vec::new();
     while let Some((name, tail)) = body.split_once(':') {
         let tail = tail.trim_start();
         let Some((entry, after)) = group(tail).filter(|_| tail.starts_with('{')) else {
             break;
         };
-        let pos = entry
-            .split_once("pos:")
+        let value = entry
+            .split_once(field.as_str())
             .map(|(_, r)| r.trim_start())
             .and_then(|r| r.find(']').map(|e| &r[..=e]))
             .and_then(pair_nm);
-        out.push(Hole {
-            name: name.trim().trim_start_matches(',').trim().to_owned(),
-            pos,
-        });
+        out.push((name.trim().trim_start_matches(',').trim().to_owned(), value));
         body = after;
     }
     out
+}
+
+/// The `mounting_holes: { <name>: { pos: [x, y] .. }, .. }` entries of a `mech { .. }` row.
+fn holes(mech: &str) -> Vec<Hole> {
+    entries(mech, "mounting_holes", "pos")
+        .into_iter()
+        .map(|(name, pos)| Hole { pos, name })
+        .collect()
+}
+
+/// The `thermal_pads: { <name>: { pose: [x, y] .. }, .. }` entries of a `mech { .. }` row.
+fn thermal(mech: &str) -> Vec<ThermalPad> {
+    entries(mech, "thermal_pads", "pose")
+        .into_iter()
+        .map(|(name, pose)| ThermalPad { name, pose })
+        .collect()
 }

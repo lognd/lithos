@@ -421,6 +421,24 @@ fn a_lock_opens_the_shared_param_to_a_store_and_a_saturating_sum() {
 }
 
 #[test]
+fn a_lock_budget_is_carried_in_seconds() {
+    let items = shared_program("u8", "lock n budget 5us { n = 5; }").expect("builds");
+    let Stmt::Lock { budget_s, .. } = lock_stmts(&items)[0] else {
+        panic!("lock")
+    };
+    assert_eq!(*budget_s, Some(Exact::ratio(5, 1_000_000).expect("ratio")));
+}
+
+#[test]
+fn a_lock_without_a_budget_carries_none() {
+    let items = shared_program("u8", "lock n { n = 5; }").expect("builds");
+    let Stmt::Lock { budget_s, .. } = lock_stmts(&items)[0] else {
+        panic!("lock")
+    };
+    assert_eq!(*budget_s, None);
+}
+
+#[test]
 fn a_touch_outside_or_after_the_lock_is_q34101_and_the_note_names_the_object() {
     for body in ["n +|= 1;", "lock n { n = 5; } n = 6;"] {
         let got = shared_program("u8", body);

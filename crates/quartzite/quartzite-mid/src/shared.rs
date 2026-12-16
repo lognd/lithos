@@ -314,6 +314,8 @@ pub(crate) fn latest_binds(
             bytes: u64::try_from(o.bytes.len()).unwrap_or(u64::MAX),
             fields,
             preempted: false,
+            raise: crate::body::Raise::Unneeded,
+            cost: crate::body::Cost::none(),
         });
     }
     Ok(out)

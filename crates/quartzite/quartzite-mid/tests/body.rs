@@ -803,6 +803,8 @@ mod latest {
             bytes,
             fields: Vec::new(),
             preempted: false,
+            raise: quartzite_mid::body::Raise::Unneeded,
+            cost: quartzite_mid::body::Cost::none(),
         }
     }
 
@@ -850,7 +852,8 @@ mod latest {
 mod shared_write {
     use super::*;
     use quartzite_front::BinOp;
-    use quartzite_mid::body::LatestBind;
+    use quartzite_mid::body::{Cost, Estimate, LatestBind, LockRegion, Raise, task_unit_regions};
+    use regolith_num::Exact;
 
     fn task() -> Task {
         Task {
@@ -880,6 +883,8 @@ mod shared_write {
             bytes,
             fields: Vec::new(),
             preempted: false,
+            raise: Raise::Unneeded,
+            cost: Cost::none(),
         };
         let binds = if bound { vec![b] } else { Vec::new() };
         let (unit, space) = (sym("ctx.tally"), sym("data"));
@@ -953,12 +958,46 @@ mod shared_write {
                 value: Expr::Bin(BinOp::Add, Box::new(read), Box::new(Expr::Const(1))),
                 span: span(40, 60),
             }],
+            budget_s: None,
             span: span(30, 70),
         }];
         t
     }
 
+    /// The model of the tests: the rows of the shipped `cortex_m4` and a 170 MHz core clock.
+    fn m4() -> Cost {
+        let row = |n: &str, lo: u32, hi: u32| (sym(n), lo, hi);
+        Cost {
+            arch: "thumbv7em".to_owned(),
+            rows: vec![
+                row("ldr", 2, 2),
+                row("str", 2, 2),
+                row("alu", 1, 1),
+                row("b", 2, 4),
+                row("mrs", 2, 2),
+                row("msr", 2, 2),
+                row("muls", 1, 1),
+            ],
+            sysclk_hz: Some(Exact::from_int(170_000_000)),
+        }
+    }
+
     fn lower_locked(preempted: bool) -> Result<LirUnit, MidFailure> {
+        let raise = if preempted {
+            Raise::Basepri(32)
+        } else {
+            Raise::Unneeded
+        };
+        lock_with(raise, None, m4()).map(|(u, _)| u)
+    }
+
+    /// The task of `locked()` with `raise`, a `budget` on the lock and the cost model `cost`.
+    fn lock_with(
+        raise: Raise,
+        budget: Option<Exact>,
+        cost: Cost,
+    ) -> Result<(LirUnit, Vec<LockRegion>), MidFailure> {
+        let preempted = !matches!(raise, Raise::Unneeded);
         let b = LatestBind {
             param: 0,
             object: sym("ntasks"),
@@ -966,11 +1005,17 @@ mod shared_write {
             bytes: 1,
             fields: Vec::new(),
             preempted,
+            raise,
+            cost,
         };
         let (unit, space) = (sym("ctx.tally"), sym("data"));
-        task_unit(&BodyInput {
+        let mut t = locked();
+        if let Stmt::Lock { budget_s, .. } = &mut t.body[0] {
+            *budget_s = budget;
+        }
+        task_unit_regions(&BodyInput {
             unit: &unit,
-            task: &locked(),
+            task: &t,
             outputs: &[],
             pwms: &[],
             sensors: &[],
@@ -993,13 +1038,84 @@ mod shared_write {
     }
 
     #[test]
-    fn a_lock_a_more_urgent_context_can_split_is_refused_by_name() {
-        let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower_locked(true) else {
-            panic!("a preempted two-access lock must be refused");
-        };
+    fn a_preempted_lock_raises_to_the_ceiling_and_restores() {
+        let u = lower_locked(true).expect("a preempted lock lowers");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert_eq!(text.matches("mask_raise 32").count(), 1, "{text}");
+        assert_eq!(text.matches("mask_restore").count(), 1, "{text}");
+        let at = |w: &str| text.find(w).unwrap_or_else(|| panic!("{w} in {text}"));
         assert!(
-            w.contains("`ntasks`") && w.contains("raise to its ceiling"),
-            "{w}"
+            at("mask_raise") < at("load") && at("store") < at("mask_restore"),
+            "{text}"
+        );
+        // the object's item lives in the unit `rt.shared`, so only LV13 (the unresolved symbol)
+        // may refuse a unit alone: LV15 (the mask raise and restore pair) must hold
+        let refused = quartzite_lir::verify_unit(&u);
+        assert!(
+            refused.iter().all(|r| format!("{:?}", r.rule) == "LV13"),
+            "{refused:?}\n{text}"
+        );
+    }
+
+    #[test]
+    fn a_raise_that_cannot_be_built_is_refused_by_name() {
+        let why = "the `masking: global` of the architecture is not built";
+        let got = lock_with(Raise::Refused(why.to_owned()), None, m4());
+        let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = got else {
+            panic!("a lock that cannot be raised must be refused");
+        };
+        assert!(w.contains("`ntasks`") && w.contains(why), "{w}");
+    }
+
+    #[test]
+    fn a_region_is_priced_from_the_rows_and_reported() {
+        let (_, regions) = lock_with(Raise::Basepri(32), None, m4()).expect("lowers");
+        let [r] = regions.as_slice() else {
+            panic!("one region, got {regions:?}");
+        };
+        let Estimate::Cycles(lo, hi) = r.estimate else {
+            panic!("an estimate, got {:?}", r.estimate);
+        };
+        assert!(0 < lo && lo <= hi, "{lo}..={hi}");
+        let line = r.report();
+        assert!(
+            line.contains("lock ntasks in ctx.tally")
+                && line.contains("BASEPRI 32")
+                && line.contains(&format!("estimate {lo}..={hi} cycles"))
+                && line.contains("estimated; not a bound"),
+            "{line}"
+        );
+    }
+
+    #[test]
+    fn an_estimate_over_the_budget_is_q64501() {
+        // the region is a few tens of cycles; 10 ns is under two cycles at 170 MHz
+        let tiny = Exact::ratio(10, 1_000_000_000).expect("a ratio");
+        let got = lock_with(Raise::Basepri(32), Some(tiny), m4());
+        let Err(MidFailure::User(d)) = got else {
+            panic!("an exceeded budget must be refused, got {got:?}");
+        };
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].code().to_string(), "Q64501", "{d:?}");
+    }
+
+    #[test]
+    fn a_budget_the_estimate_fits_is_stated_in_the_report() {
+        let ok = Exact::ratio(5, 1_000_000).expect("a ratio");
+        let (_, regions) = lock_with(Raise::Basepri(32), Some(ok), m4()).expect("5us is enough");
+        assert!(regions[0].report().contains("budget 0.000005 s"));
+    }
+
+    #[test]
+    fn a_class_with_no_row_has_no_estimate_and_no_refusal() {
+        let mut cost = m4();
+        cost.rows.retain(|(r, ..)| r.as_str() != "ldr");
+        let tiny = Exact::ratio(10, 1_000_000_000).expect("a ratio");
+        let (_, regions) = lock_with(Raise::Basepri(32), Some(tiny), cost).expect("no refusal");
+        let line = regions[0].report();
+        assert!(
+            line.contains("estimate: none (ldr has no cost in thumbv7em)"),
+            "{line}"
         );
     }
 }

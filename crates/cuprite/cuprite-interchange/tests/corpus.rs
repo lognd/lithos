@@ -446,3 +446,179 @@ fn an_unreadable_mounting_hole_pos_is_named_not_guessed() {
     let e = run(&bad, &hole_at("105 95"), &pk).unwrap_err();
     assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
 }
+
+fn pad_dir() -> PathBuf {
+    corpus().join("C53604_mech_layout_mismatch__thermal_pad/accept")
+}
+
+fn pad_board() -> String {
+    read(&pad_dir().join("src/board.cup"))
+}
+
+/// The thermal pad layout with `edit` applied to it: `u1` is a footprint at KiCad `(110 98)`
+/// with a 2 x 2 mm copper pad `9` at -1, a 1 x 1 mm one at +2 and a paste-only aperture.
+fn pad_layout(edit: impl Fn(String) -> String) -> String {
+    let pcb = read(&pad_dir().join("layout/blink.kicad_pcb"));
+    assert!(pcb.contains("(at 110 98)"), "the accept layout places u1");
+    edit(pcb)
+}
+
+fn pad_at(at: &str) -> String {
+    pad_layout(|p| p.replace("(at 110 98)", &format!("(at {at})")))
+}
+
+#[test]
+fn a_thermal_pad_is_the_area_weighted_copper_centroid_with_y_against_kicad_y() {
+    let pk = packages();
+    for (at, ok) in [
+        ("110 98", true),
+        ("110.04 98", true),
+        ("109.96 98.04", true),
+        ("110.06 98", false),
+        ("110 97.94", false),
+        ("110 100", false),
+    ] {
+        let got = run(&pad_board(), &pad_at(at), &pk);
+        assert_eq!(got.is_ok(), ok, "{at}: {got:?}");
+    }
+    let m = diagnostics(run(&pad_board(), &pad_at("110 100"), &pk).unwrap_err());
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert!(
+        m[0].starts_with("C53604 ")
+            && m[0].contains("mech.thermal_pads.u1")
+            && m[0].contains("[9.6mm, 2mm]")
+            && m[0].contains("[9.6mm, 0mm]"),
+        "{m:?}"
+    );
+}
+
+#[test]
+fn the_pad_areas_weigh_the_centroid_and_a_paste_only_aperture_does_not() {
+    let pk = packages();
+    // a 2 x 1 mm second pad (area 2) puts the centroid at the footprint origin
+    let wide = pad_layout(|p| p.replace("(at 2 0) (size 1 1)", "(at 2 0) (size 2 1)"));
+    let at_origin = pad_board().replace("pose: [9.6mm, 2mm]", "pose: [10mm, 2mm]");
+    assert!(run(&at_origin, &wide, &pk).is_ok());
+    assert!(run(&pad_board(), &wide, &pk).is_err());
+    // the aperture on F.Paste only, moved far away, changes nothing; as copper it would
+    let far = pad_layout(|p| p.replace("(at 5 5)", "(at 50 50)"));
+    assert!(run(&pad_board(), &far, &pk).is_ok());
+    let as_copper = pad_layout(|p| p.replace("(layers \"F.Paste\")", "(layers \"F.Cu\")"));
+    assert!(run(&pad_board(), &as_copper, &pk).is_err());
+    // a circle of 1 mm (area pi/4): centroid -0.5088 mm from the origin
+    let circle = pad_layout(|p| {
+        p.replace(
+            "smd rect (at 2 0) (size 1 1)",
+            "smd circle (at 2 0) (size 1 1)",
+        )
+    });
+    let near = pad_board().replace("pose: [9.6mm, 2mm]", "pose: [9.49mm, 2mm]");
+    let far_off = pad_board().replace("pose: [9.6mm, 2mm]", "pose: [9.4mm, 2mm]");
+    assert!(run(&near, &circle, &pk).is_ok());
+    assert!(run(&far_off, &circle, &pk).is_err());
+}
+
+#[test]
+fn a_pad_shape_that_has_no_area_here_is_named_not_guessed() {
+    let pk = packages();
+    let custom = pad_layout(|p| p.replace("smd rect (at 2 0)", "smd custom (at 2 0)"));
+    let e = run(&pad_board(), &custom, &pk).unwrap_err();
+    assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
+    let round = pad_layout(|p| {
+        p.replace(
+            "smd rect (at 2 0) (size 1 1)",
+            "smd roundrect (at 2 0) (size 1 1) (roundrect_rratio 0.25)",
+        )
+    });
+    assert!(
+        run(&pad_board(), &round, &pk).is_ok(),
+        "a rounded corner is symmetric"
+    );
+    let no_ratio = pad_layout(|p| p.replace("smd rect (at 2 0)", "smd roundrect (at 2 0)"));
+    let e = run(&pad_board(), &no_ratio, &pk).unwrap_err();
+    assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
+}
+
+#[test]
+fn without_an_origin_the_thermal_pad_is_not_compared_and_the_report_says_so() {
+    let pk = packages();
+    let no_origin = pad_board().replace(", origin: [100mm, 100mm]", "");
+    let out = run(&no_origin, &pad_at("1 1"), &pk).expect("not compared");
+    assert!(
+        out.not_compared
+            .iter()
+            .any(|n| n.contains("thermal pad `u1`") && n.contains("origin")),
+        "{:?}",
+        out.not_compared
+    );
+    let with = run(&pad_board(), &pad_at("110 98"), &pk).expect("clean");
+    assert!(
+        !with
+            .not_compared
+            .iter()
+            .any(|n| n.contains("thermal pad `u1`")),
+        "{:?}",
+        with.not_compared
+    );
+}
+
+#[test]
+fn a_part_with_no_thermal_pin_a_back_side_footprint_and_an_unknown_name_are_listed() {
+    let pk = packages();
+    let no_pin = pad_board().replace("thermal_pads: { u1:", "thermal_pads: { r1:");
+    let out = run(&no_pin, &pad_at("1 1"), &pk).expect("listed, not compared");
+    assert!(
+        out.not_compared.iter().any(|n| n.contains("`r1`")),
+        "{:?}",
+        out.not_compared
+    );
+    let unknown = pad_board().replace("thermal_pads: { u1:", "thermal_pads: { u9:");
+    let out = run(&unknown, &pad_at("1 1"), &pk).expect("listed, not compared");
+    assert!(
+        out.not_compared.iter().any(|n| n.contains("`u9`")),
+        "{:?}",
+        out.not_compared
+    );
+    let back = pad_layout(|p| {
+        p.replacen(
+            "(layer \"F.Cu\")\n\t\t(uuid \"5d0b",
+            "(layer \"B.Cu\")\n\t\t(uuid \"5d0b",
+            1,
+        )
+        .replace("(at 110 98)", "(at 1 1)")
+    });
+    assert!(back.contains("B.Cu"));
+    let out = run(&pad_board(), &back, &packages()).expect("listed, not compared");
+    assert!(
+        out.not_compared
+            .iter()
+            .any(|n| n.contains("`u1`") && n.contains("back")),
+        "{:?}",
+        out.not_compared
+    );
+}
+
+#[test]
+fn the_thermal_pin_role_names_the_tab_when_no_pin_has_the_kind() {
+    let pk: Vec<(String, String)> = packages()
+        .into_iter()
+        .map(|(n, t)| {
+            let t = t.replace(
+                "ep: { pads: [9], kind: exposed_pad, joins: gnd } },",
+                "ep: { pads: [9], kind: ground, joins: gnd } },\n    pin_roles: { thermal: ep },",
+            );
+            (n, t)
+        })
+        .collect();
+    assert!(run(&pad_board(), &pad_at("110 98"), &pk).is_ok());
+    let m = diagnostics(run(&pad_board(), &pad_at("110.2 98"), &pk).unwrap_err());
+    assert!(m[0].contains("mech.thermal_pads.u1"), "{m:?}");
+}
+
+#[test]
+fn an_unreadable_thermal_pad_pose_is_named_not_guessed() {
+    let pk = packages();
+    let bad = pad_board().replace("pose: [9.6mm, 2mm]", "pose: [9.6mm, 2mm, 0mm]");
+    let e = run(&bad, &pad_at("110 98"), &pk).unwrap_err();
+    assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
+}

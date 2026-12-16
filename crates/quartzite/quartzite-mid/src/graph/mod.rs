@@ -1142,29 +1142,34 @@ pub(crate) fn task_level(contexts: &[Context], name: &Symbol) -> Option<u32> {
         .and_then(|c| c.level)
 }
 
-/// Whether a context more urgent than the task context `this` runs a task that names the
-/// `shared` object `object` in its `run` line (21.1, N14-L467): it may run between two accesses
-/// of `this`. A task no dispatch context runs cannot preempt; any dispatched task preempts it.
-pub(crate) fn more_urgent_namer(
+/// The level of the most urgent dispatch context that runs a task naming the `shared` object
+/// `object` in its `run` line and preempts the task context `this` (21.1, N14-L467, N14-L468): it
+/// may run between two accesses of `this`, and the lock body of `this` raises to its level so
+/// that it is masked. `None` when no context more urgent than `this` names the object. A task no
+/// dispatch context runs cannot preempt; any dispatched task preempts it.
+pub(crate) fn urgent_ceiling(
     items: &Items,
     contexts: &[Context],
     object: &Symbol,
     this: &Symbol,
-) -> bool {
+) -> Option<u32> {
     let mine = task_level(contexts, this);
     let tasks = contexts.iter().filter(|c| c.kind == ContextKind::Task);
-    items.runs.iter().zip(tasks).any(|(r, c)| {
-        let names = r
-            .args
-            .iter()
-            .any(|a| matches!(a, quartzite_front::RunArg::Handle(h) if h == object));
-        let theirs = task_level(contexts, &c.name);
-        names
-            && &c.name != this
-            && match (theirs, mine) {
-                (Some(t), Some(m)) => t < m,
-                (Some(_), None) => true,
-                (None, _) => false,
-            }
-    })
+    items
+        .runs
+        .iter()
+        .zip(tasks)
+        .filter_map(|(r, c)| {
+            let names = r
+                .args
+                .iter()
+                .any(|a| matches!(a, quartzite_front::RunArg::Handle(h) if h == object));
+            let theirs = task_level(contexts, &c.name)?;
+            let urgent = match mine {
+                Some(m) => theirs < m,
+                None => true,
+            };
+            (names && &c.name != this && urgent).then_some(theirs)
+        })
+        .min()
 }

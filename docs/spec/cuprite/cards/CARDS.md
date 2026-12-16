@@ -5307,6 +5307,40 @@ allow = []
 
 The refuse board names `mh9` in `mounting_holes` and declares only the part `mh1`.
 
+```toml
+# case: conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.thermal_pads.u1", "[9.6mm, 2mm]", "[9.8mm, 2mm]"]
+witness = { field = "thermal_pads", name = "u1" }
+[accept]
+allow = []
+```
+
+Both boards are the `C53603` accept board plus `use lib.fx.fx_ep;`, `    part u1: fx_ep;`, `u1.vdd` on the rail `v5`, `u1.gnd` and `u1.ep` on `gnd`, `power_mode run;`, a supply of `3.2Vdc..=3.4Vdc`, and, in `mech { }`, `thermal_pads: { u1: { area: 5[mm^2], side: .mount_face, k_z: 10[W/(m*K)]..=15[W/(m*K)] source "case fixture", pose: [9.6mm, 2mm] } }`; the layout line carries `origin: [100mm, 100mm]`. The footprint of `u1` has pad `9` (the pin `ep`, kind `exposed_pad`) as a copper 2 x 2 mm pad at (-1, 0), a copper 1 x 1 mm pad at (2, 0) and an aperture on `F.Paste` only at (5, 5), which is not counted: the centroid is 0.4 mm left of the footprint origin. The accept layout places the footprint at KiCad (110, 98), so the centroid reads [9.6mm, 2mm]; the refuse layout at (110.2, 98).
+
+```toml
+# case: conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad_rotated/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.thermal_pads.u1", "[10mm, 1.6mm]", "[9.6mm, 2mm]"]
+witness = { field = "thermal_pads", name = "u1" }
+[accept]
+allow = []
+```
+
+The boards are those of `C53604_mech_layout_mismatch__thermal_pad` with `pose: [10mm, 1.6mm]`. The accept layout turns the footprint of `u1` by 90 degrees (`(at 110 98 90)`, the pads of that footprint keep their local places, each pad `at` carrying the angle), which moves the centroid to 0.4 mm below the footprint origin on the screen; the refuse layout leaves the footprint at angle 0.
+
 ### C53605 layout_format_unsupported (cuprite)
 
 Rule: KiCad file versions (7.20): a `.kicad_pcb` whose `(version N)` is not a row of the version table is refused, never read on a guess; not waivable.

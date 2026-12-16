@@ -798,12 +798,17 @@ pub(crate) fn build_reporting(
     let linked = build_units(&units, &lowered.foreign, backend, &regions, table)
         .map_err(ProgramFailure::Build)?;
     let reports = expired_waivers(&checked, today);
+    // The masked regions of the `lock` bodies follow the lines the takes solved (21.1, N14-L468).
+    let ledger_line = std::iter::once(graph.ledger_line())
+        .chain(lowered.regions)
+        .collect::<Vec<_>>()
+        .join("\n");
     let built = Built {
         units,
         foreign: lowered.foreign,
         regions,
         linked,
-        ledger_line: graph.ledger_line(),
+        ledger_line,
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, &board, &checked.items, tests),
     };

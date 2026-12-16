@@ -358,12 +358,12 @@ acked_at = "2026-12-15T11:57:17.378186Z"
 identity = "crates/quartzite/quartzite-mc/src/layout.rs::thumb_rows"
 symref = "crates/quartzite/quartzite-mc/src/layout.rs::thumb_rows"
 sig = "675a1a4427f10735d0853a2e92c0ae95fd2b12d99da0f6db17ac87b0427cd3f5"
-body = "05575e1544545b42e504958551e2dcd3cc33eaed9c9977bda00338699b230dab"
+body = "6d148a385e86bf494f1109ddd23eb3ba4535c0f27b547f511bf5993a6d4bdf25"
 doc = "a6a591e54d673ef35189e1c2b0e7f275a1a573cb761db31d9df6eba339e93e12"
 attr = "bdc6a34af28f3241f2b2a0fb62ade2ca850d8574fbccde4abd73d34714e3f97c"
 contract = "533319621b0a440a96aeb63b675c21936d7fcdc4cab3a23939dfbaa16b427dc6"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T20:31:27.1599795Z"
+acked_at = "2026-12-16T17:26:22.9746544Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/adc.rs::takes"
@@ -375,6 +375,17 @@ attr = "31a56a27558e79e378a2917185faba59a6b6aa7aaa35aa610450957bbaeaa5c7"
 contract = "f615ef518cebe042b27d12a063333f3da23de3f697ce51f4604d4cc849cc2cf2"
 acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-15T15:31:17.0640271Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/body/latest.rs::LockRegion"
+symref = "crates/quartzite/quartzite-mid/src/body/latest.rs::LockRegion"
+sig = "f3695c0a57da58bfa5d37fdd24b198b153c72c7c3f17b7f3c1dc44b179cfdc2a"
+body = "738cfff1199f99389f2510f89359f383c7b54827abbcc5c8763f8547e0517991"
+doc = "3c1e5fc91ca41b64aaccf4c1001c73132c69adfe3727057765aae4133c496bf5"
+attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
+contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-16T17:36:10.2367003Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/body/mod.rs"

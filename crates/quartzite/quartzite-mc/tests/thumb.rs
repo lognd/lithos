@@ -41,6 +41,8 @@ const SLICE1_ROWS: &[(&str, &[&str], u8)] = &[
     ("sbcs", &["rdn", "rm"], 1),
     ("smull", &["rdlo", "rdhi", "rn", "rm"], 2),
     ("smlal", &["rdlo", "rdhi", "rn", "rm"], 2),
+    ("mrs", &["rd", "sysm"], 2),
+    ("msr", &["sysm", "rn"], 2),
     ("cmp_i8", &["rn", "imm8"], 1),
     ("cmp_r", &["rn", "rm"], 1),
     ("ands", &["rdn", "rm"], 1),

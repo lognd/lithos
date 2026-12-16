@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C53604_mech_layout_mismatch__thermal_pad_rotated/
+schema = 1
+code = "C53604"
+slug = "mech_layout_mismatch"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:1:1"
+message_contains = ["mech.thermal_pads.u1", "[10mm, 1.6mm]", "[9.6mm, 2mm]"]
+witness = { field = "thermal_pads", name = "u1" }
+[accept]
+allow = []

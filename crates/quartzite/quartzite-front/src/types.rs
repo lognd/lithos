@@ -1575,12 +1575,15 @@ pub enum Stmt {
     },
     /// `lock <param> [budget <d>] { .. }` on a `shared T` parameter (21.1; IC-QZ bump N14-L467,
     /// additive): inside the body the object is read as an [`Expr::Shared`] and written by
-    /// [`Stmt::SharedWrite`]; a `+|=` is the store of a saturating sum.
+    /// [`Stmt::SharedWrite`]; a `+|=` is the store of a saturating sum. IC-QZ bump N14-L468
+    /// (additive): the `budget <d>` is carried as `budget_s`.
     Lock {
         /// The index in [`Task::params`].
         param: u32,
         /// The body.
         body: Vec<Stmt>,
+        /// The `budget <d>` of the masked region, in seconds; none when not written.
+        budget_s: Option<Exact>,
         /// The statement.
         span: Span,
     },
