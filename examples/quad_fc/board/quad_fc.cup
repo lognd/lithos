@@ -1,0 +1,190 @@
+use lib.fc.fc_mcu as mcu_f;
+use lib.fc.imu_spi as imu_f;
+use lib.fc.baro_i2c as baro_f;
+use lib.fc.mag_i2c as mag_f;
+use lib.fc.nor_flash_spi as flash_f;
+use lib.fc.can_xcvr as xcvr_f;
+use lib.fc.buck_5v_1a as buck_f;
+use lib.fc.ldo_3v3_150ma as ldo_f;
+use lib.fc.buzzer_5v as buzzer_f;
+use lib.fc.fet_n_30v_sot23 as fet_f;
+use lib.fc.hdr as hdr;
+use lib.generic.led_green_0603 as led_f;
+use lib.generic.mounting_hole_m3 as mh_f;
+
+// Quadcopter flight controller, rev a. One MCU, one SPI IMU (gyro and accel, data-ready interrupt), a barometer
+// and a magnetometer on I2C, a blackbox NOR flash on SPI, a GPS and a telemetry radio on UART, an RC receiver on
+// UART (serial) and on a timer capture line (PWM), a CAN node, four ESC outputs on one timer, a buzzer, two LEDs,
+// battery voltage and current sensing, and a 4-cell battery input. Every part is a fixture facet (lib.fc).
+board quad_fc rev a {
+    boundary { temp_amb: -20degC..=60degC source "product spec, authored" }
+    derating: std.policy.derating;
+    layout: none source "the example carries no layout file";
+
+    // ---- parts ----------------------------------------------------------------------------------------------
+    part mcu: mcu_f;
+    part imu: imu_f;
+    part baro: baro_f;
+    part mag: mag_f;
+    part flash: flash_f;
+    part xcvr: xcvr_f;
+    part buck: buck_f;
+    part ldo: ldo_f;
+    part bz: buzzer_f;
+    part q_bz: fet_f;
+    part d_led0: led_f;
+    part d_led1: led_f;
+    part mh1: mh_f;
+    part mh2: mh_f;
+    part mh3: mh_f;
+    part mh4: mh_f;
+    connector j_pdb: hdr.receptacle(3) { side: .top }     // 1 battery +, 2 gnd, 3 current-sense voltage from the power board
+    connector j_esc: hdr.receptacle(8) { side: .top }     // 1..4 ESC signals, 5..8 ESC grounds
+    connector j_rc: hdr.receptacle(5) { side: .top }      // 1 5V, 2 gnd, 3 receiver serial out, 4 receiver serial in, 5 PWM or PPM sum
+    connector j_gps: hdr.receptacle(4) { side: .top }     // 1 5V, 2 gnd, 3 fc tx, 4 fc rx
+    connector j_tlm: hdr.receptacle(4) { side: .top }     // 1 5V, 2 gnd, 3 fc tx, 4 fc rx
+    connector j_can: hdr.receptacle(3) { side: .top }     // 1 can_h, 2 can_l, 3 gnd
+    connector j_swd: hdr.receptacle(6) { side: .top }     // 1 vref, 2 swdio, 3 swclk, 4 nrst, 5 swo, 6 gnd
+
+    part r_vt: lib.fc.r_100k_0603_0p1pct;   // battery divider top: 16.8 V reads 1.53 V
+    part r_vb: lib.fc.r_10k_0603_0p1pct;    // battery divider bottom
+    part c_vb: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // ADC sample reservoir
+    part r_ci: generic.resistor { r: 1kohm +/- 1% ~ norm(3sigma), size: 0402 }         // current-sense anti-alias filter
+    part c_ci: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }
+    part r_sda: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_scl: generic.resistor { r: 2.2kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_bsdo: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }      // holds the barometer address strap low
+    part r_boot: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }      // holds BOOT0 low
+    part r_id0: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }       // revision strap bit 0: low
+    part r_id1: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }       // revision strap bit 1: high
+    part r_cs1: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }      // keeps the IMU chip select high before firmware runs
+    part r_cs2: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }      // keeps the flash chip select high
+    part r_term: generic.resistor { r: 120ohm +/- 1% ~ norm(3sigma), size: 0603 }      // CAN bus termination
+    part r_bzg: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }      // holds the buzzer FET off before firmware runs
+    part r_l0: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part r_l1: generic.resistor { r: 1kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part r_l0pd: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part r_l1pd: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part c_in: generic.capacitor { c: 10uF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 1206 }
+    part c_5: generic.capacitor { c: 22uF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0805 }
+    part c_3: generic.capacitor { c: 10uF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0603 }
+    part c_dm: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // decoupling, mcu
+    part c_di: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // decoupling, imu
+    part c_db: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // decoupling, baro and mag
+    part c_df: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }   // decoupling, flash and can
+
+    port batt: Power.dc.in on j_pdb {
+        v_oc: 12Vdc..=16.8Vdc source "4-cell pack, product spec", i: 0A..=1A source "flight controller draw, authored",
+        z_src: 20mohm..=200mohm source "pack and power-board lead, authored",
+        surge: { level: 25Vdc, duration: 1ms, z_src: 100mohm } source "hot plug onto a charged pack, authored",
+        esd: none(because: "internal header; the airframe carries the ESD posture"),
+        pins { vin: 1, gnd: 2 },
+    }
+    port gps: Uart.dte on j_gps { esd: none(because: "internal header"), pins { txd: 3, rxd: 4, gnd: 2 } }
+    port tlm: Uart.dte on j_tlm { esd: none(because: "internal header"), pins { txd: 3, rxd: 4, gnd: 2 } }
+    port rc: Uart.dte on j_rc { esd: none(because: "internal header"), pins { txd: 4, rxd: 3, gnd: 2 } }
+    port can: Can.node on j_can { transient: none(because: "internal bus, authored"), pins { can_h: 1, can_l: 2, gnd: 3 } }
+
+    // ---- power ----------------------------------------------------------------------------------------------
+    ref gnd: ground { batt.gnd, buck.gnd, ldo.gnd, mcu.vss, mcu.ep, imu.gnd, baro.gnd, mag.gnd, flash.gnd, xcvr.gnd, xcvr.s, j_esc.5, j_esc.6, j_esc.7, j_esc.8,
+                      gps.gnd, tlm.gnd, rc.gnd, can.gnd, j_swd.6, r_vb.p2, c_vb.p2, c_ci.p2, r_bsdo.p2, r_boot.p2, r_id0.p2, r_l0pd.p2, r_l1pd.p2,
+                      d_led0.k, d_led1.k, q_bz.s, r_bzg.p2, c_in.p2, c_5.p2, c_3.p2, c_dm.p2, c_di.p2, c_db.p2, c_df.p2 }
+    rail vbat from batt.vin { buck.in, buck.en, r_vt.p1, c_in.p1 }
+    rail v5 from buck.out { buck.fb, ldo.in, ldo.en, c_5.p1, bz.p, j_rc.1, j_gps.1, j_tlm.1 }
+    rail v3v3 from ldo.out { mcu.vdd, mcu.vdda, mcu.vref_p, mcu.vbat, imu.vdd, imu.vddio, baro.vdd, baro.csb, mag.vdd, flash.vcc, flash.nwp, flash.nhold, xcvr.vcc,
+                              r_sda.p1, r_scl.p1, r_cs1.p1, r_cs2.p1, r_id1.p1, j_swd.1, c_3.p1, c_dm.p1, c_di.p1, c_db.p1, c_df.p1 }
+
+    // ---- sensors ---------------------------------------------------------------------------------------------
+    net spi1_sck: push_pull { mcu.pa5 as spi1.sck, imu.sck }
+    net spi1_mosi: push_pull { mcu.pa7 as spi1.mosi, imu.sdi }
+    net spi1_miso: push_pull { mcu.pa6 as spi1.miso, imu.sdo }
+    net imu_cs: push_pull { mcu.pa4 as gpio.out, imu.ncs, r_cs1.p2 } safe(off: high);
+    net imu_int: push_pull { mcu.pc4 as gpio.in, imu.int1 }
+    net i2c1_sda: open_drain { mcu.pb7 as i2c1.sda, baro.sda, mag.sda, r_sda.p2 }
+    net i2c1_scl: open_drain { mcu.pa15 as i2c1.scl, baro.scl, mag.scl, r_scl.p2 }
+    net baro_addr: strap { baro.sdo, r_bsdo.p1 }
+    net mag_drdy: push_pull { mcu.pc5 as gpio.in, mag.drdy }
+    parasitic i2c1_sda { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
+    parasitic i2c1_scl { c: 15pF..=40pF ~ uniform source "layout rule: i2c1 length_group <= 100mm" }
+
+    // ---- blackbox flash ---------------------------------------------------------------------------------------
+    net spi2_sck: push_pull { mcu.pb13 as spi2.sck, flash.clk }
+    net spi2_mosi: push_pull { mcu.pb15 as spi2.mosi, flash.di }
+    net spi2_miso: push_pull { mcu.pb14 as spi2.miso, flash.do }
+    net flash_cs: push_pull { mcu.pb12 as gpio.out, flash.ncs, r_cs2.p2 } safe(off: high);
+
+    // ---- serial links ------------------------------------------------------------------------------------------
+    net gps_tx: push_pull { mcu.pa2 as usart2.tx, gps.txd }
+    net gps_rx: push_pull { mcu.pa3 as usart2.rx, gps.rxd }
+    net tlm_tx: push_pull { mcu.pa9 as usart1.tx, tlm.txd }
+    net tlm_rx: push_pull { mcu.pa10 as usart1.rx, tlm.rxd }
+    net rc_rx: push_pull { mcu.pb11 as usart3.rx, rc.rxd }
+    net rc_tx: push_pull { mcu.pb10 as usart3.tx, rc.txd }
+    net rc_pwm: push_pull { mcu.pa8 as tim3.ch1, j_rc.5 }
+    net can_txd: push_pull { mcu.pa12 as fdcan1.tx, xcvr.txd }
+    net can_rxd: push_pull { mcu.pa11 as fdcan1.rx, xcvr.rxd }
+    net can_h: analog { can.can_h, xcvr.canh, r_term.p1 }
+    net can_l: analog { can.can_l, xcvr.canl, r_term.p2 }
+
+    // ---- outputs -----------------------------------------------------------------------------------------------
+    net esc1: push_pull { mcu.pb4 as tim1.ch1, j_esc.1 }
+    net esc2: push_pull { mcu.pb5 as tim1.ch2, j_esc.2 }
+    net esc3: push_pull { mcu.pb0 as tim1.ch3, j_esc.3 }
+    net esc4: push_pull { mcu.pb1 as tim1.ch4, j_esc.4 }
+    net bz_g: push_pull { mcu.pc6 as tim8.ch1, q_bz.g, r_bzg.p1 } safe(off: low);
+    net bz_d: analog { q_bz.d, bz.n }
+    net led0: push_pull { mcu.pc13 as gpio.out, r_l0.p1, r_l0pd.p1 } safe(off: low);
+    net led1: push_pull { mcu.pc14 as gpio.out, r_l1.p1, r_l1pd.p1 } safe(off: low);
+    net led0_a: analog { r_l0.p2, d_led0.a }
+    net led1_a: analog { r_l1.p2, d_led1.a }
+
+    // ---- battery sensing ------------------------------------------------------------------------------------------
+    net vbat_div: analog { r_vt.p2, r_vb.p1, c_vb.p1, mcu.pa0 as adc1.in1 }
+    net ibat_raw: analog { j_pdb.3, r_ci.p1 }
+    net ibat: analog { r_ci.p2, c_ci.p1, mcu.pa1 as adc1.in2 }
+
+    // ---- boot, identity, debug -----------------------------------------------------------------------------------
+    net boot0: strap { mcu.boot0, r_boot.p1 }
+    net id0: strap { mcu.pc10, r_id0.p1 }
+    net id1: strap { mcu.pc11, r_id1.p2 }
+    net swdio: push_pull { mcu.pa13, j_swd.2 }
+    net swclk: push_pull { mcu.pa14, j_swd.3 }
+    net nrst: open_drain { mcu.nrst, j_swd.4 }
+    net swo: push_pull { mcu.pb3, j_swd.5 }
+    unused mcu: analog;
+    boot mcu { mode: strap(boot0) -> .flash, debug: swd, reset: mcu.nrst }
+    identity: strap(mcu.pc10, mcu.pc11, levels: [low, high]);
+
+    power_mode run { mcu: run(sysclk: 170MHz), imu: normal, baro: normal, mag: normal, flash: active, xcvr: normal }
+    power_mode sleep { mcu: stop1, imu: suspend, baro: suspend, mag: suspend, flash: standby, xcvr: standby }
+
+    sense_chain v_batt: Voltage { stage div = divider(top: r_vt, bottom: r_vb); stage adc = mcu.adc1.ch(1); in_modes [run]; }
+
+    require budget_v3v3: v3v3.i_load <= ldo.out.i_max over power_mode;
+    require budget_v5: v5.i_load <= buck.out.i_max over power_mode;
+    require i2c_rise: i2c1_sda.rise_time.wc <= 300ns over power_mode;
+    require part_temp ldo: <= 85degC ref .pad source "ldo pad limit, authored";
+
+    testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
+    testpoint tp_vbat: Probe { net: vbat, class: .pad, side: .top }
+    testpoint tp_v5: Probe { net: v5, class: .pad, side: .top }
+    testpoint tp_v3v3: Probe { net: v3v3, class: .pad, side: .top }
+    testpoint tp_sda: Probe { net: i2c1_sda, class: .pad, side: .top }
+    testpoint tp_scl: Probe { net: i2c1_scl, class: .pad, side: .top }
+    testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
+    testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
+
+    mech {
+        outline: rect(36mm, 36mm) in frame.board source "layout rev a (authored)",
+        mount_face: .bottom,
+        thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
+        alpha_z: 50[ppm/K]..=70[ppm/K] source "FR4 ds", alpha_xy: 14[ppm/K]..=17[ppm/K] source "FR4 ds",
+        bow_twist: 0mm..=0.38mm source "IPC-6012 0.75% of the 51mm diagonal",
+        mounting_holes: { mh1: { pos: [2.75mm, 2.75mm], d: 3.2mm +/- 0.1mm, plated: false } source "drill table rev a",
+                          mh2: { pos: [33.25mm, 2.75mm], d: 3.2mm +/- 0.1mm, plated: false } source "drill table rev a",
+                          mh3: { pos: [2.75mm, 33.25mm], d: 3.2mm +/- 0.1mm, plated: false } source "drill table rev a",
+                          mh4: { pos: [33.25mm, 33.25mm], d: 3.2mm +/- 0.1mm, plated: false } source "drill table rev a" },
+        height_max: { mount_face: 5mm source "connector body height plus seating", far_face: 0.1mm source "testpoint pads only" },
+        mass: 6g..=9g source "BOM roll-up rev a",
+    }
+}

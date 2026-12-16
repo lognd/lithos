@@ -1,0 +1,396 @@
+// quad_fc facets: parts of the flight-controller board. FIXTURE VALUES throughout: no number here is a vendor
+// claim, every facet is not verified against the datasheet text, and `document` names fixture files that are not
+// in the tree (`sha256: generated`), so every row grades `authored`, not `sourced` (cuprite 7.3b).
+//
+// `fc_mcu` is a fixture identity modelled on a Cortex-M4F with 16 pins on each of ports A and B and nine on C.
+// Pad numbers are fixture numbers, not a package pinout.
+facet fc_mcu {
+    mpn: "FX-FC-MCU", maker: "fixture", class: mcu, package: "FX-LQFP-64", origin: .assumed, author: "example",
+    document: { name: "docs/fx_fc_mcu.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd:   { pads: [1, 20, 40, 60], kind: power_in },
+        vdda:  { pads: [2], kind: power_in },
+        vref_p: { pads: [3], kind: power_in },
+        vbat:  { pads: [4], kind: power_in },
+        vss:   { pads: [5, 21, 41, 61], kind: ground },
+        ep:    { pads: [62], kind: exposed_pad, joins: vss },
+        nrst:  { pads: [6], kind: signal, input: true, role: reset, vih_min: 2.3V, vil_max: 1.0V, reset: pull_up, pull_up: 25kohm..=55kohm, supply: vdd },
+        boot0: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: pull_down, supply: vdd },
+        pa0: { pads: [9], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa1: { pads: [10], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa2: { pads: [11], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa3: { pads: [12], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa4: { pads: [13], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa5: { pads: [14], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa6: { pads: [15], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa7: { pads: [16], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa8: { pads: [17], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa9: { pads: [18], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa10: { pads: [19], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa11: { pads: [20], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa12: { pads: [21], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pa13: { pads: [22], kind: signal, reset: pull_up, supply: vdd },
+        pa14: { pads: [23], kind: signal, reset: pull_down, supply: vdd },
+        pa15: { pads: [24], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb0: { pads: [25], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb1: { pads: [26], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb2: { pads: [27], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb3: { pads: [28], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb4: { pads: [29], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb5: { pads: [30], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb6: { pads: [31], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb7: { pads: [32], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb8: { pads: [33], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb9: { pads: [34], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb10: { pads: [35], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb11: { pads: [36], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb12: { pads: [37], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb13: { pads: [38], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb14: { pads: [39], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pb15: { pads: [40], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc4: { pads: [41], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc5: { pads: [42], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc6: { pads: [43], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc10: { pads: [44], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc11: { pads: [45], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc12: { pads: [46], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc13: { pads: [47], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc14: { pads: [48], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+        pc15: { pads: [49], kind: signal, reset: high_z, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 8mA, iol: 8mA, vih_min: 2.3V, vil_max: 1.0V, supply: vdd },
+    },
+    rail_groups: { vdd: [vdd, vdda, vref_p, vbat] },
+    af: {
+        pa0: [adc1.in1], pa1: [adc1.in2], pa8: [tim3.ch1], pa2: [usart2.tx], pa3: [usart2.rx],
+        pa4: [spi1.nss], pa5: [spi1.sck], pa6: [spi1.miso], pa7: [spi1.mosi],
+        pa9: [usart1.tx], pa10: [usart1.rx], pa11: [fdcan1.rx], pa12: [fdcan1.tx],
+        pa13: [swd.swdio], pa14: [swd.swclk], pa15: [i2c1.scl], pb7: [i2c1.sda],
+        pb0: [tim1.ch3], pb1: [tim1.ch4], pb4: [tim1.ch1], pb5: [tim1.ch2], pb3: [swd.swo],
+        pb10: [usart3.tx], pb11: [usart3.rx],
+        pb12: [spi2.nss], pb13: [spi2.sck], pb14: [spi2.miso], pb15: [spi2.mosi],
+        pc6: [tim8.ch1],    },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    adc: {
+        bits: 12, c_sh: 0pF..=5pF, r_ain: 0ohm..=1kohm,
+        t_sample_options: [2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5],
+        ratiometric: true, vref: 3.3V +/- 0.5%, noise_counts: 2, i_inj_adjacent: -1uA..=1uA,
+    },
+    boot:  { sources: [flash, bootloader], pins: [boot0], word: optr },
+    debug: { swd: [pa13, pa14] },
+    power_states: {
+        run:   { vdd: 22mA..=55mA, vdda: 1mA..=4mA, vref_p: 0mA..=1mA, vbat: 0mA..=0mA },
+        stop1: { vdd: 0uA..=120uA, vdda: 0uA..=10uA, vref_p: 0uA..=1uA, vbat: 0uA..=1uA },
+    },
+    ratings: {
+        vdd:    { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vdda:   { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vref_p: { operating: 2.0V..=3.6V, abs_max: -0.3V..=4.0V },
+        vbat:   { operating: 1.55V..=3.6V, abs_max: -0.3V..=4.0V },
+        nrst:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        boot0:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa0: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa1: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa2: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa3: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa4: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa5: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa6: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa7: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa8: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa9: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa10: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa11: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa12: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pa15: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb0: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb1: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb2: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb3: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb4: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb5: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb6: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb7: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb8: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb9: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb10: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb11: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb12: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pb15: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc4: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc5: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc6: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc10: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc11: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc12: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc13: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc14: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        pc15: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },        i_inj_max: 0uA..=5uA,
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.05[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// ---- sensors and memory ---------------------------------------------------------------------------------
+// A 6-axis inertial sensor on SPI (gyro and accel) with one data-ready interrupt pin. Fixture values.
+facet imu_spi {
+    mpn: "FX-IMU-6AX-SPI", maker: "fixture", class: sensor, package: "FX-LGA-14", origin: .assumed, author: "example",
+    document: { name: "docs/fx_imu_6ax.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd:   { pads: [1], kind: power_in },
+        vddio: { pads: [2], kind: power_in },
+        gnd:   { pads: [3], kind: ground },
+        sck:   { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vddio },
+        sdi:   { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vddio },
+        sdo:   { pads: [6], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vddio },
+        ncs:   { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vddio },
+        int1:  { pads: [8], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: low, supply: vddio },
+        nc1:   { pads: [9], kind: nc },
+        nc2:   { pads: [10], kind: nc },
+    },
+    rail_groups: { vdd: [vdd, vddio] },
+    ratings: {
+        vdd:   { abs_max: -0.3V..=4.0V, operating: 1.71V..=3.6V },
+        vddio: { abs_max: -0.3V..=4.0V, operating: 1.71V..=3.6V },
+        sck:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, sdi: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        sdo:   { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } }, ncs: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+        int1:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vddio } },
+    },
+    power_states: {
+        normal:  { vdd: 2mA..=4mA, vddio: 0mA..=0.1mA },
+        suspend: { vdd: 0uA..=10uA, vddio: 0uA..=2uA },
+    },
+    thermal: { t_j_max: 105degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// A barometer on I2C; the address is derived from the SDO strap. Fixture values.
+facet baro_i2c {
+    mpn: "FX-BARO-I2C", maker: "fixture", class: sensor, package: "FX-LGA-8", origin: .assumed, author: "example",
+    document: { name: "docs/fx_baro.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd: { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        sda: { pads: [3], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, reset: high_z, supply: vdd },
+        scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vdd },
+        sdo: { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vdd },   // address strap
+        csb: { pads: [6], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vdd },   // high selects I2C
+    },
+    ratings: {
+        vdd: { abs_max: -0.3V..=4.0V, operating: 1.71V..=3.6V },
+        sda: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, scl: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        sdo: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, csb: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    i2c_target: { addr: "0x76 + sdo", strap: [sdo] },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    power_states: {
+        normal:  { vdd: 0.5mA..=1mA },
+        suspend: { vdd: 0uA..=2uA },
+    },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// A magnetometer on I2C with a fixed address and a data-ready pin. Fixture values.
+facet mag_i2c {
+    mpn: "FX-MAG-I2C", maker: "fixture", class: sensor, package: "FX-LGA-12", origin: .assumed, author: "example",
+    document: { name: "docs/fx_mag.pdf", rev: "1", sha256: generated },
+    pins: {
+        vdd:  { pads: [1], kind: power_in },
+        gnd:  { pads: [2], kind: ground },
+        sda:  { pads: [3], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns, reset: high_z, supply: vdd },
+        scl:  { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vdd },
+        drdy: { pads: [5], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: low, supply: vdd },
+    },
+    ratings: {
+        vdd:  { abs_max: -0.3V..=4.0V, operating: 1.71V..=3.6V },
+        sda:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } }, scl: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+        drdy: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vdd } },
+    },
+    i2c_target: { addr: "0x1E", strap: [] },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+    power_states: {
+        normal:  { vdd: 0.1mA..=0.3mA },
+        suspend: { vdd: 0uA..=2uA },
+    },
+    thermal: { t_j_max: 85degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// A serial NOR flash on SPI for the blackbox log. Fixture values.
+facet nor_flash_spi {
+    mpn: "FX-NOR-16MB", maker: "fixture", class: ic, package: "FX-SOIC-8", origin: .assumed, author: "example",
+    document: { name: "docs/fx_nor.pdf", rev: "1", sha256: generated },
+    pins: {
+        vcc:   { pads: [8], kind: power_in },
+        gnd:   { pads: [4], kind: ground },
+        clk:   { pads: [6], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vcc },
+        di:    { pads: [5], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vcc },
+        do:    { pads: [2], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 2mA, iol: 2mA, reset: high_z, supply: vcc },
+        ncs:   { pads: [1], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, reset: high_z, supply: vcc },
+        nwp:   { pads: [3], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vcc },
+        nhold: { pads: [7], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, reset: high_z, supply: vcc },
+    },
+    ratings: {
+        vcc: { abs_max: -0.3V..=4.0V, operating: 2.7V..=3.6V },
+        clk: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } }, di: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } },
+        do:  { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } }, ncs: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } },
+        nwp: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } }, nhold: { abs_max: { lo: -0.3V, hi: 0.3V, hi_from: vcc } },
+    },
+    power_states: {
+        active:  { vcc: 4mA..=15mA },
+        standby: { vcc: 0uA..=50uA },
+    },
+    thermal: { t_j_max: 85degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// A 3.3 V CAN transceiver. Fixture values.
+facet can_xcvr {
+    mpn: "FX-CAN-XCVR", maker: "fixture", class: ic, package: "FX-SOIC-8", origin: .assumed, author: "example",
+    document: { name: "docs/fx_can_xcvr.pdf", rev: "1", sha256: generated },
+    pins: {
+        txd:  { pads: [1], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, reset: high_z, supply: vcc },
+        gnd:  { pads: [2], kind: ground },
+        vcc:  { pads: [3], kind: power_in },
+        rxd:  { pads: [4], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, ioh: 4mA, iol: 4mA, reset: high_z, supply: vcc },
+        nc:   { pads: [5], kind: nc },
+        canl: { pads: [6], kind: analog },
+        canh: { pads: [7], kind: analog },
+        s:    { pads: [8], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, reset: pull_down, supply: vcc },   // low: high speed
+    },
+    ratings: {
+        vcc:  { abs_max: -0.3V..=5.5V, operating: 3.0V..=3.6V },
+        txd:  { abs_max: -0.3V..=5.5V }, rxd: { abs_max: -0.3V..=5.5V }, s: { abs_max: -0.3V..=5.5V },
+        canh: { abs_max: -27V..=40V }, canl: { abs_max: -27V..=40V },
+    },
+    power_states: {
+        normal:  { vcc: 5mA..=70mA },
+        standby: { vcc: 0uA..=15uA },
+    },
+    thermal: { t_j_max: 150degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// ---- power ---------------------------------------------------------------------------------------------------
+// A 5 V buck regulator that runs from a 4-cell pack. Fixture values.
+facet buck_5v_1a {
+    mpn: "FX-BUCK-5V-1A", maker: "fixture", class: regulator, package: "FX-SOIC-8", origin: .assumed, author: "example",
+    document: { name: "docs/fx_buck.pdf", rev: "1", sha256: generated },
+    v_ref: gnd,
+    pins: {
+        in:  { pads: [1], kind: power_in },
+        en:  { pads: [2], kind: signal, input: true, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },
+        gnd: { pads: [3], kind: ground },
+        out: { pads: [4], kind: power_out },
+        fb:  { pads: [5], kind: analog, input: true },     // fixed-output part: fb is tied to the output rail
+    },
+    ratings: {
+        in:  { abs_max: -0.3V..=36V, operating: 6V..=30V },
+        en:  { abs_max: -0.3V..=36V },
+        out: { abs_max: -0.3V..=7V },
+        fb:  { abs_max: -0.3V..=7V },
+    },
+    regulator: {
+        kind: switching,
+        v_out: 4.85V..=5.15V,
+        i_max: 0mA..=1000mA,
+        eta: 0.80..=0.92,
+        i_q: 0.05mA..=0.2mA,
+        c_out: 10uF..=100uF, esr: 1mohm..=100mohm,
+    },
+    power_states: {
+        on:  { in: 0.05mA..=0.2mA },
+        off: { in: 0uA..=5uA },
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// A 3.3 V linear regulator (the 7.3b listing, with the abbreviated hash replaced by `generated`).
+facet ldo_3v3_150ma {
+    mpn: "FX-LDO-33-150", maker: "fixture", class: regulator, package: "SOT-23-5", origin: .assumed, author: "example",
+    document: { name: "docs/fx_ldo_33_150.pdf", rev: "B", sha256: generated },
+    pins: {
+        in:  { pads: [1], kind: power_in },
+        gnd: { pads: [2], kind: ground },
+        en:  { pads: [3], kind: signal, vih_min: 1.2V, vil_max: 0.4V, reset: high_z },
+        nc:  { pads: [4], kind: nc },
+        out: { pads: [5], kind: power_out },
+    },
+    ratings: {
+        in:  { abs_max: -0.3V..=6.5V, operating: 2.7V..=5.5V },
+        en:  { abs_max: -0.3V..=6.5V },
+        out: { abs_max: -0.3V..=6.5V },
+    },
+    regulator: {
+        kind: linear,
+        v_out: 3.3V +/- 2%,
+        i_max: 0mA..=150mA,
+        dropout: 0mV..=250mV,
+        i_q: 20uA..=60uA,
+        c_out: 1uF..=22uF, esr: 5mohm..=500mohm,
+    },
+    power_states: {
+        on:  { in: 20uA..=60uA },
+        off: { in: 0uA..=1uA },
+    },
+    thermal: { t_j_max: 125degC, theta_jp: 0.02[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// ---- indicators and actuators --------------------------------------------------------------------------------
+// An active 5 V piezo buzzer, two terminals. Fixture values.
+facet buzzer_5v {
+    mpn: "FX-BUZZER-5V", maker: "fixture", class: ic, package: "FX-12mm", origin: .assumed, author: "example",
+    document: { name: "docs/fx_buzzer.pdf", rev: "1", sha256: generated },
+    pins: { p: { pads: [1], kind: passive }, n: { pads: [2], kind: passive } },
+    ratings: { v: { abs_max: 0V..=6V } },
+} source datasheet(page: 1, table: "fixture")
+
+// A small N-channel FET for the buzzer and the LED sinks. Fixture values.
+facet fet_n_30v_sot23 {
+    mpn: "FX-FET-30V-SOT23", maker: "fixture", class: fet, package: "SOT-23", origin: .assumed, author: "example",
+    document: { name: "docs/fx_fet_sot23.pdf", rev: "1", sha256: generated },
+    pins: {
+        g: { pads: [1], kind: signal, input: true },
+        s: { pads: [2], kind: passive },
+        d: { pads: [3], kind: passive },
+    },
+    pin_roles: { gate: g, drain: d, source: s },
+    ratings: {
+        vds: { pins: [d, s], abs_max: 0V..=30V },
+        vgs: { pins: [g, s], abs_max: -12V..=12V },
+        d:   { i_max: 0A..=2A },
+    },
+    thermal: { t_j_max: 150degC, theta_jp: 0.01[W/K] },
+} source datasheet(page: 1, table: "fixture")
+
+// ---- connectors ---------------------------------------------------------------------------------------------
+// One fixture header family; `hdr.receptacle(n)` takes positions 1 .. n (7.3b).
+facet hdr {
+    mpn: "FX-HDR-GH", maker: "fixture", class: connector, package: "FX-GH-P1.25", origin: .assumed, author: "example",
+    footprint: "fixture:JST_GH_P1.25mm_Vertical",
+    document: { name: "docs/fx_hdr.pdf", rev: "1", sha256: generated },
+    family: fx.hdr_gh, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: {
+        1: { pads: [1], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        2: { pads: [2], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        3: { pads: [3], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        4: { pads: [4], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        5: { pads: [5], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        6: { pads: [6], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        7: { pads: [7], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+        8: { pads: [8], current: 0A..=1A, voltage: 0V..=60V, order: normal, direction: bidir },
+    },
+    contact_r: 0mohm..=30mohm,
+    mate_table: { hdr: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4, 5 <-> 5, 6 <-> 6, 7 <-> 7, 8 <-> 8] },
+} source datasheet(page: 1, table: "fixture")
+facet r_100k_0603_0p1pct {
+    mpn: "FC-R_100K_0603", maker: "example", class: resistor, package: "0603", origin: .assumed, author: "example",
+    document: { name: "docs/fixture.pdf", rev: "1", sha256: generated },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 100kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")
+facet r_10k_0603_0p1pct {
+    mpn: "FC-R_10K_0603", maker: "example", class: resistor, package: "0603", origin: .assumed, author: "example",
+    document: { name: "docs/fixture.pdf", rev: "1", sha256: generated },
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 0.1%,
+    ratings: { p: 0W..=0.1W },
+} source datasheet(page: 1, table: "fixture")

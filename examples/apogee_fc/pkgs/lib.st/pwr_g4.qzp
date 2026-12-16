@@ -1,0 +1,7 @@
+block: PWR_G4;
+// fixture: conformance/quartzite/_fixtures/g4/pwr_g4.qzp, ticket ~MVX70PM, form of quartzite 16.1b (N14-Q244, N14-Q253).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 Rev 9 (March 2025) 6.4.22 PWR_CR5, offset 0x80, reset 0x0000_0100,
+// R1MODE bit 8 (0 range 1 boost mode, 1 range 1 normal mode); 6.1.5 Table 38, R1MODE 0 for SYSCLK up to 170 MHz.
+// Only the register and field the clock raise writes are stated. ~1GCJYXK: rechecked against RM0440 Rev 9: verified.
+register CR5 @ 0x80: Cr5 { _: u8, R1MODE: bool rw, _: u23 };
+sequence boost_on(p) { steps { p.CR5.R1MODE = false; } }

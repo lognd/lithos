@@ -1,0 +1,33 @@
+use cuprite:apogee_fc@r1.board_netlist as board;
+policy { ..std.policy, startup.identity: check, pins.unused: pull_down, waivers: 0 }
+runtime {
+    tick: periodic(board.tim6, at: 1kHz), cache: [art_i, art_d],
+    dispatch: [board.pendsv, board.spare(0)], budget_timer: board.tim7,
+    stack: board.sram1[0x6000..0x8000], frames: board.sram1.static, init: [zero(.bss), copy(.data, from: flash)],
+    vectors: board.image.app, idle: wfi, fpu: save_in_isr(false),
+    panic: reset_after(blackbox), timing: measured,
+}
+let cause = board.reset_cause;
+let tim1 = board.tim1.take(at: 50Hz +/- 0.5%, count: .edge, repeat: 1);
+let servo = tim1.ch(1).pwm(out: board.servo_pwm);
+let adc1 = board.adc1.take(trigger: tim1.update, offset: 0ns, sample_time: 500ns);
+let v_batt = adc1.ch(1).sense(from: board.v_batt, bandwidth: 20Hz, alias_margin: 20dB);
+let cont_a = adc1.ch(2).sense(from: board.cont_a, bandwidth: 50Hz, alias_margin: 20dB);
+let cont_b = adc1.ch(6).sense(from: board.cont_b, bandwidth: 50Hz, alias_margin: 20dB);
+task monitor(v: Sensor<auto>, ca: Sensor<auto>, cb: Sensor<auto>, cause: &ResetCause) {
+    let vb = v.read() orelse return;
+    let a = ca.read() orelse return;
+    let b = cb.read() orelse return;
+}
+adc1.eos -> run monitor(v_batt, cont_a, cont_b, &cause) deadline 5ms budget 100us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf monitor; leaf flight; }
+task flight(f: Latest<Fix>) {
+    state ticks: u16 = 0;                                   // flight ticks since boot; the phase logic is in gaps/flight_machine.qz.gap
+    let x = f.get() orelse return;
+    ticks = (ticks + 1).to(u16, .sat);
+}
+run flight(fix) every 1ms deadline 1ms budget 200us;
+// Claims carried with the program. The toolchain reads them; it does not check them (37 checks are not run at the last build).
+require arm_before_fire: pyro_a.fire implies pyro_a.armed observe [pyro_a_fire, pyro_a_arm] evidence interlock_sweep proves cuprite:apogee_fc.pyro_a;
+progress batt_low: on v_batt within 100ms when v_batt < 3.4V;
+unmodelled baro_eps { drift: param on alt = band(+-2m) source("part datasheet, not read") retire: bench(baro) }
