@@ -1407,14 +1407,7 @@ fn aggregate_item(
     sym: &Symbol,
     space: &Symbol,
 ) -> Result<LirData, MidFailure> {
-    use quartzite_front::DeclTy;
-    let ok = matches!(
-        &a.ty,
-        DeclTy::Named { name, args }
-            if name.as_str() == "PidState"
-                && matches!(args.as_slice(), [DeclTy::Quantity { repr: Ty::Num(_), .. }])
-    );
-    if !ok {
+    if !is_pid_state(&a.ty) {
         return Err(unsupported(format!(
             "the aggregate `state {}: {:?}`: only `PidState<U>` over a number quantity has a layout \
              (lithos 4.12)",
@@ -1430,6 +1423,17 @@ fn aggregate_item(
         align: 4,
         init: vec![Init::Zero(8)],
     })
+}
+
+/// `PidState<U>` over a number quantity.
+fn is_pid_state(ty: &quartzite_front::DeclTy) -> bool {
+    use quartzite_front::DeclTy;
+    matches!(
+        ty,
+        DeclTy::Named { name, args }
+            if name.as_str() == "PidState"
+                && matches!(args.as_slice(), [DeclTy::Quantity { repr: Ty::Num(_), .. }])
+    )
 }
 
 /// A function `() -> void` of `blocks`, entry first, with one `span` row per line (the terminator

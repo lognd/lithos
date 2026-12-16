@@ -908,6 +908,10 @@ fn an_aggregate_without_a_layout_is_refused_by_name() {
         panic!("expected a refusal");
     };
     assert!(w.contains("st_d") && w.contains("Lag"), "{w}");
+}
+
+#[test]
+fn a_pid_state_over_a_bool_is_refused_by_name() {
     let wide = with_aggregate(quartzite_front::DeclTy::Named {
         name: sym("PidState"),
         args: vec![quartzite_front::DeclTy::Scalar(Ty::Bool)],
