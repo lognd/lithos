@@ -384,22 +384,22 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
     unchecked.extend(c.skipped.iter().map(String::as_str));
     unchecked.sort_unstable();
     unchecked.dedup();
-    let _ = writeln!(
-        out.stderr,
-        "{}: not checked: {}",
+    let line = format!(
+        "{}: not checked: {}\n",
         c.carry.subject(),
         unchecked.join(", ")
     );
+    out.stderr.push_str(&line);
 }
 
 /// The fixed `unchecked claims` line of one compiled board (stderr): a count a reader cannot
 /// take for a pass.
 fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
     let requires = c.skipped.iter().filter(|w| *w == "require").count();
-    let _ = writeln!(
-        out.stderr,
-        "{}: unchecked claims: {requires} require rows, {} other rows, and the erc pass; none of them changes the exit code",
+    let line = format!(
+        "{}: unchecked claims: {requires} require rows, {} other rows, and the erc pass; none of them changes the exit code\n",
         c.carry.subject(),
         c.skipped.len() - requires
     );
+    out.stderr.push_str(&line);
 }
