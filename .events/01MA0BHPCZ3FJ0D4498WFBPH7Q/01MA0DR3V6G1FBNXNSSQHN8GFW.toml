@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-16T21:57:14Z"
+digest = "50979a167533b43e4acc426681f7c8d0f4afcf84014fc55c9b44cda7e0c2a4a0"
+exit_code = 0
+head = "012cf63d642d1e66cac39c836b94b091834f921e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID fd9d7696-3557-44ad-9941-9ad134677cdf with nextest profile: default
+    Starting 1 test across 13 binaries (189 tests skipped)
+        PASS [   0.098s] quartzite-front::usart a_missing_frame_is_q07206_and_a_missing_queue_is_q07211
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.098s] 1 test run: 1 passed, 189 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(missing_frame)'"
+size = 572
+status = "measured"
+test_count = 1
+tests_digest = "532362cfc74830c94d61bcc206df05914459ddfaff8120c6df57ad6a2c486fbc"
+at = "2026-12-16T21:57:14Z"
+actor = "logandapp"
+rev = 1

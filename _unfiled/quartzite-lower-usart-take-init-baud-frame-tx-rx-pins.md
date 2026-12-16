@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T21:18:47Z"
-updated = "2026-12-16T21:56:57Z"
+updated = "2026-12-16T21:57:14Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "Missing frame is Q07206 decision_uart_frame_missing and missing tx_queue is Q07211 decision_tx_queue_missing"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Handle method use and unsupported frames stay refused with a precise message"
