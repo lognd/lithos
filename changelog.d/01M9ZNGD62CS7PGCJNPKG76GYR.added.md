@@ -1,0 +1,1 @@
+qz build lowers lock n { .. } on a shared T parameter (n = e, n +|= e, n -|= e) as an elided volatile load and store (21.1); outside the lock the access is Q34101 shared_access_outside_lock naming the parameter and the object.
