@@ -3,15 +3,23 @@
 //! block is a `bss` item of the task's unit, one per call site: a body is not reentrant, and a
 //! result is consumed in the release that made it.
 //!
-//! An argument must be a literal whose mantissa at the parameter's scale is a whole number inside
-//! the parameter's proved interval; any other argument (a reading, an angle, a call result) needs a
-//! scale conversion this build has not got (open hole H4) and is refused at the call.
+//! An argument is one of: a literal whose mantissa at the parameter's scale is a whole number inside
+//! the parameter's proved interval; a held angle (`.wind`) for an angle parameter, passed as the
+//! `u16` it is; or a reading of a sensor, converted exactly to the parameter's scale (N14-L457).
+//! Any other argument (a call result, a list) is refused at the call.
+//!
+//! The conversion of a reading is `round_even((a + b c) 2^f)` of the counts `c`, saturated at the
+//! interval the body is proved over, in `i32` words: with `N_a` and `N_b` the whole numbers of
+//! `a 2^f D` and `b 2^f D` for the least common denominator `D`, it is
+//! `round_even((N_a + N_b c) / D)`. A conversion whose numerator does not fit one word is refused.
 
 use quartzite_front::{DeclTy, FnItem, Num, Rich, Ty};
-use quartzite_lir::{DataKind, Init, LirData, LirTy, Op, Place, SpanPos, Symbol, Value};
+use quartzite_lir::{
+    ArithOp, DataKind, IcmpPred, Init, LirData, LirTy, Op, Place, SpanPos, Symbol, Value,
+};
 use regolith_num::Exact;
 
-use super::{Env, FnBuilder, unsupported};
+use super::{Env, FnBuilder, SensorBind, unsupported};
 use crate::types::MidFailure;
 
 /// The scale of one scalar parameter of a built `fn`.
@@ -25,6 +33,8 @@ pub struct ParamBind {
     pub lo: i128,
     /// The greatest mantissa the body is proved over.
     pub hi: i128,
+    /// A `rot2<u16>` angle: the mantissa is the count `0..=65535` (N14-L457).
+    pub angle: bool,
 }
 
 /// A built `fn` as a task body calls it (IC-QZ bump N14-L452, additive).
@@ -79,7 +89,13 @@ impl FnBind {
 
 fn param_bind(ty: &DeclTy, angle: bool, lo: i128, hi: i128) -> Result<ParamBind, String> {
     if angle {
-        return Err("an angle parameter".to_owned());
+        return Ok(ParamBind {
+            unit: None,
+            frac: 0,
+            lo,
+            hi,
+            angle,
+        });
     }
     let (unit, frac) = match ty {
         DeclTy::Scalar(Ty::Num(Num { frac, .. })) => (None, *frac),
@@ -90,7 +106,13 @@ fn param_bind(ty: &DeclTy, angle: bool, lo: i128, hi: i128) -> Result<ParamBind,
         DeclTy::Range { .. } => (None, 0),
         _ => return Err("a parameter that is not a number".to_owned()),
     };
-    Ok(ParamBind { unit, frac, lo, hi })
+    Ok(ParamBind {
+        unit,
+        frac,
+        lo,
+        hi,
+        angle,
+    })
 }
 
 /// The mantissa of a literal argument at the scale of `p`.
@@ -109,8 +131,8 @@ fn arg_mantissa(a: &Rich, p: &ParamBind) -> Result<i128, String> {
         }
         _ => {
             return Err(
-                "the argument is not a literal: a reading, an angle or a call result \
-                needs its scale converted (open hole H4)"
+                "the argument is not a literal, a held angle or a reading: a call result or a \
+                list is not passed"
                     .to_owned(),
             );
         }
@@ -148,11 +170,18 @@ impl FnBuilder<'_> {
         })?;
         let params = f.params.as_ref().map_err(|why| refuse(why.clone()))?;
         let mut vals: Vec<Value> = Vec::new();
+        if args.len() != params.len() {
+            return Err(refuse(format!(
+                "{} arguments for {} parameters",
+                args.len(),
+                params.len()
+            )));
+        }
         for (k, (a, p)) in args.iter().zip(params).enumerate() {
-            let m =
-                arg_mantissa(a, p).map_err(|why| refuse(format!("argument {}: {why}", k + 1)))?;
-            let m = i64::try_from(m).map_err(|_| refuse("a mantissa above 64 bits".to_owned()))?;
-            vals.push(self.word(m, at));
+            let v = self
+                .argument(a, p, env, at)
+                .map_err(|why| refuse(format!("argument {}: {why}", k + 1)))?;
+            vals.push(v);
         }
         if f.results > 0 {
             let sym = Symbol::new(format!("{}.call.{}", env.unit, self.blocks_data.len()));
@@ -176,5 +205,290 @@ impl FnBuilder<'_> {
             at,
         );
         Ok(())
+    }
+}
+
+impl FnBuilder<'_> {
+    /// The `i32` of one argument at the scale of `p`.
+    fn argument(
+        &mut self,
+        a: &Rich,
+        p: &ParamBind,
+        env: &Env<'_>,
+        at: &SpanPos,
+    ) -> Result<Value, String> {
+        let a = match a {
+            Rich::OrReturn(inner) => &**inner,
+            other => other,
+        };
+        if p.angle {
+            let Rich::Bound(n) = a else {
+                return Err("an angle parameter takes a held angle (`.wind`)".to_owned());
+            };
+            return self
+                .angles
+                .iter()
+                .find(|(m, _)| m == n)
+                .map(|(_, v)| *v)
+                .ok_or_else(|| format!("`{n}` is no held angle"));
+        }
+        let reading = match a {
+            Rich::Read { param } => {
+                let ix = env
+                    .sensors
+                    .iter()
+                    .position(|s| s.param == *param)
+                    .ok_or_else(|| format!("parameter {param} is no sensor bound to a chain"))?;
+                Some((ix, None))
+            }
+            Rich::Bound(n) => self
+                .reads
+                .iter()
+                .find(|(m, _, _)| m == n)
+                .map(|(_, ix, c)| (*ix, Some(*c))),
+            _ => None,
+        };
+        let Some((ix, held)) = reading else {
+            let m = arg_mantissa(a, p)?;
+            let m = i64::try_from(m).map_err(|_| "a mantissa above 64 bits".to_owned())?;
+            return Ok(self.word(m, at));
+        };
+        let bind = env
+            .sensors
+            .get(ix)
+            .ok_or_else(|| "a reading of an unbound sensor".to_owned())?;
+        let plan = plan_reading(bind, p)?;
+        let counts = match held {
+            Some(c) => c,
+            None => self
+                .counts(bind, at)
+                .map_err(|_| "a converter of this width".to_owned())?,
+        };
+        Ok(self.convert_reading(counts, &plan, at))
+    }
+
+    /// `round_even((N_a + N_b c) / D)` of the counts, saturated where the plan says.
+    fn convert_reading(&mut self, counts: Value, plan: &Plan, at: &SpanPos) -> Value {
+        let nb = self.word(plan.nb, at);
+        let na = self.word(plan.na, at);
+        let slope = self.arith(ArithOp::Mul, counts, nb, at);
+        let n = self.arith(ArithOp::Add, slope, na, at);
+        let mut m = if plan.den == 1 {
+            n
+        } else {
+            let d = self.word(plan.den, at);
+            self.round_even_div(n, d, at)
+        };
+        if let Some(lo) = plan.clamp_lo {
+            let k = self.word(lo, at);
+            let below = self.icmp(IcmpPred::Slt, m, k, at);
+            m = self.select(below, k, m, at);
+        }
+        if let Some(hi) = plan.clamp_hi {
+            let k = self.word(hi, at);
+            let above = self.icmp(IcmpPred::Slt, k, m, at);
+            m = self.select(above, k, m, at);
+        }
+        m
+    }
+}
+
+/// The exact conversion of a reading to a parameter, in `i32` words.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Plan {
+    /// `N_a`: the numerator at zero counts.
+    na: i64,
+    /// `N_b`: the numerator per count.
+    nb: i64,
+    /// `D`: the common denominator, above zero.
+    den: i64,
+    /// The least mantissa, when the conversion can fall below it.
+    clamp_lo: Option<i64>,
+    /// The greatest mantissa, when the conversion can rise above it.
+    clamp_hi: Option<i64>,
+}
+
+/// `x` as `num / den` with `den` above zero; `None` for a `pi` factor or past `i128`.
+fn parts(x: &Exact) -> Option<(i128, i128)> {
+    let t = x.to_canonical();
+    if t.contains("pi") {
+        return None;
+    }
+    if let Some((n, d)) = t.split_once('/') {
+        return Some((n.parse().ok()?, d.parse().ok()?));
+    }
+    let (sign, body) = t.strip_prefix('-').map_or((1, t.as_str()), |r| (-1, r));
+    let (whole, frac) = body.split_once('.').unwrap_or((body, ""));
+    let den = 10_i128.checked_pow(u32::try_from(frac.len()).ok()?)?;
+    let num = format!("{whole}{frac}").parse::<i128>().ok()?;
+    Some((sign * num, den))
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a.abs() } else { gcd(b, a % b) }
+}
+
+/// `n / d` to the nearest whole number, a tie to the even one; `d` above zero.
+fn round_even_i128(n: i128, d: i128) -> i128 {
+    let (q, r) = (n.div_euclid(d), n.rem_euclid(d));
+    match (2 * r).cmp(&d) {
+        std::cmp::Ordering::Less => q,
+        std::cmp::Ordering::Greater => q + 1,
+        std::cmp::Ordering::Equal => q + (q & 1),
+    }
+}
+
+/// The conversion of the counts of `bind` to the mantissa of `p`, or why it is not lowered.
+fn plan_reading(bind: &SensorBind, p: &ParamBind) -> Result<Plan, String> {
+    match &p.unit {
+        Some(u) if *u == bind.unit => {}
+        other => {
+            return Err(format!(
+                "a reading of chain `{}` in `{}` where the parameter is {}",
+                bind.chain,
+                bind.unit,
+                other
+                    .as_ref()
+                    .map_or("a plain number".to_owned(), |u| format!("of unit `{u}`"))
+            ));
+        }
+    }
+    let fit = |x: i128| i32::try_from(x).map_err(|_| "past one 32-bit word".to_owned());
+    let words = |why: String| {
+        format!(
+            "the conversion of chain `{}` to a mantissa of 2^-{} needs more than one word ({why})",
+            bind.chain, p.frac
+        )
+    };
+    let scale = Exact::from_int(1i64 << p.frac);
+    let line = |x: &Exact| {
+        x.checked_mul(&scale)
+            .ok()
+            .as_ref()
+            .and_then(parts)
+            .ok_or_else(|| words("not a rational".to_owned()))
+    };
+    let ((na, da), (nb, db)) = (line(&bind.value.a)?, line(&bind.value.b)?);
+    let den = da / gcd(da, db) * db;
+    let (na, nb) = (na * (den / da), nb * (den / db));
+    let cmax = (1_i128 << bind.counts.min(64)) - 1;
+    for x in [na, nb, na + nb * cmax, nb * cmax, den] {
+        fit(x).map_err(words)?;
+    }
+    let ends = [
+        round_even_i128(na, den),
+        round_even_i128(na + nb * cmax, den),
+    ];
+    let (least, most) = (ends[0].min(ends[1]), ends[0].max(ends[1]));
+    let word = |x: i128| {
+        fit(x)
+            .map(i64::from)
+            .map_err(|_| "a parameter past one word".to_owned())
+    };
+    Ok(Plan {
+        na: word(na)?,
+        nb: word(nb)?,
+        den: word(den)?,
+        clamp_lo: if least < p.lo {
+            Some(word(p.lo)?)
+        } else {
+            None
+        },
+        clamp_hi: if most > p.hi { Some(word(p.hi)?) } else { None },
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bind(unit: &str, counts: u8, a: &str, b: &str) -> SensorBind {
+        let ex = |s: &str| Exact::from_canonical(s).expect("a canonical number");
+        SensorBind {
+            param: 0,
+            chain: Symbol::new("chain"),
+            unit: Symbol::new(unit),
+            space: Symbol::new("mem"),
+            addr: 0,
+            reg_bits: 16,
+            shift: 0,
+            width: counts,
+            counts,
+            value: super::super::Affine { a: ex(a), b: ex(b) },
+            bound: super::super::Affine {
+                a: Exact::zero(),
+                b: Exact::zero(),
+            },
+        }
+    }
+
+    fn param(unit: Option<&str>, frac: u8, lo: i128, hi: i128) -> ParamBind {
+        ParamBind {
+            unit: unit.map(Symbol::new),
+            frac,
+            lo,
+            hi,
+            angle: false,
+        }
+    }
+
+    /// The mantissa of the exact value at `c`, saturated: the oracle of a plan.
+    fn oracle(b: &SensorBind, p: &ParamBind, c: i64) -> i128 {
+        let n = b.value.b.checked_mul(&Exact::from_int(c)).expect("mul");
+        let v = b.value.a.checked_add(&n).expect("add");
+        let v = v.checked_mul(&Exact::from_int(1 << p.frac)).expect("scale");
+        let (num, den) = parts(&v).expect("a rational");
+        round_even_i128(num, den).clamp(p.lo, p.hi)
+    }
+
+    fn planned(plan: &Plan, c: i64) -> i128 {
+        let n = i128::from(plan.na) + i128::from(plan.nb) * i128::from(c);
+        let m = round_even_i128(n, i128::from(plan.den));
+        m.clamp(
+            plan.clamp_lo.map_or(i128::MIN, i128::from),
+            plan.clamp_hi.map_or(i128::MAX, i128::from),
+        )
+    }
+
+    #[test]
+    fn the_plan_of_a_reading_is_the_exact_rounded_and_saturated_mantissa() {
+        // a shunt-like line with a non-dyadic slope and a negative offset, ties included
+        let cases = [
+            ("-1.65", "0.0008056640625", 12, 11, -2048, 2047),
+            ("-7/3", "33/4099", 12, 4, -5000, 5000),
+            ("0", "1/3", 10, 4, -100, 100),
+            ("2.5", "-0.0025", 8, 3, -4, 6),
+        ];
+        for (a, b, bits, frac, lo, hi) in cases {
+            let (s, p) = (bind("A", bits, a, b), param(Some("A"), frac, lo, hi));
+            let plan = plan_reading(&s, &p).expect("one word");
+            for c in 0..(1_i64 << bits) {
+                assert_eq!(planned(&plan, c), oracle(&s, &p, c), "{a} {b} at {c}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_clamp_is_planned_only_where_the_range_is_reached() {
+        let s = bind("A", 8, "0", "0.25");
+        let wide = plan_reading(&s, &param(Some("A"), 0, -100, 100)).expect("plan");
+        assert_eq!((wide.clamp_lo, wide.clamp_hi), (None, None));
+        let tight = plan_reading(&s, &param(Some("A"), 0, 5, 40)).expect("plan");
+        assert_eq!((tight.clamp_lo, tight.clamp_hi), (Some(5), Some(40)));
+    }
+
+    #[test]
+    fn a_unit_mismatch_or_a_second_word_is_refused_by_name() {
+        let s = bind("A", 12, "0", "1/3");
+        let err = plan_reading(&s, &param(Some("V"), 0, 0, 9)).expect_err("unit");
+        assert!(
+            err.contains("in `A` where the parameter is of unit `V`"),
+            "{err}"
+        );
+        let err = plan_reading(&s, &param(None, 0, 0, 9)).expect_err("plain");
+        assert!(err.contains("a plain number"), "{err}");
+        let big = bind("A", 12, "0", "1/3");
+        let err = plan_reading(&big, &param(Some("A"), 30, 0, 9)).expect_err("two words");
+        assert!(err.contains("needs more than one word"), "{err}");
     }
 }
