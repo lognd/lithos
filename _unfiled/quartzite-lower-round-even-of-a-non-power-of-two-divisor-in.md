@@ -7,12 +7,12 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-15T23:34:49Z"
-updated = "2026-12-16T00:13:06Z"
+updated = "2026-12-16T00:13:13Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/**", "examples/bldc_esc/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "fnlower lowers round_even by a divisor that is not a power of two, bit-exact against the exact model"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a round_even by a two-word value or divisor still refuses by name"
