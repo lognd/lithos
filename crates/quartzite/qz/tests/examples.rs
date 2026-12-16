@@ -490,7 +490,12 @@ fn cup_check(ws: &Path) {
 /// A scratch copy of the stress example `name` with `cup check` done: the commands of its README
 /// run there, never inside `examples/`.
 fn stress_copy(name: &str) -> PathBuf {
-    let ws = std::env::temp_dir().join(format!("qz_{name}_{}", std::process::id()));
+    stress_copy_as(name, name)
+}
+
+/// [`stress_copy`] into a directory named for `tag`, so parallel tests of one example do not meet.
+fn stress_copy_as(name: &str, tag: &str) -> PathBuf {
+    let ws = std::env::temp_dir().join(format!("qz_{tag}_{}", std::process::id()));
     clear_dir(&ws);
     copy_dir(&examples().join(name), &ws);
     clear_dir(&ws.join(".lithos"));
@@ -556,4 +561,123 @@ fn the_apogee_fc_example_checks_and_builds_as_its_readme_states() {
 #[test]
 fn the_grow_node_example_checks_and_builds_as_its_readme_states() {
     stress_example("grow_node", &["carried, not lowered: layout"]);
+}
+
+/// Replaces `from` by `to` (once) in the file `rel` of `ws`.
+fn edit_source(ws: &Path, rel: &str, from: &str, to: &str) {
+    let path = ws.join(rel);
+    let text = std::fs::read_to_string(&path).expect("the source");
+    assert_eq!(text.matches(from).count(), 1, "`{from}` once in {rel}");
+    std::fs::write(&path, text.replace(from, to)).expect("write");
+}
+
+/// Motor 4 driven by a computed duty: a single `Pwm` takes a ratio literal only.
+fn drive_m4(ws: &Path) {
+    edit_source(
+        ws,
+        "firmware/fc.qz",
+        "task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>) {",
+        "task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm) {",
+    );
+    edit_source(
+        ws,
+        "firmware/fc.qz",
+        "    pwm.duty(mix3(ur, up)) commit at tim1.update;",
+        "    pwm.duty(mix3(ur, up)) commit at tim1.update;\n    m4.duty(to_duty(0V - ur - up)) commit at tim1.update;",
+    );
+    edit_source(
+        ws,
+        "firmware/fc.qz",
+        "run rate_loop(att, sp, pwm) every",
+        "run rate_loop(att, sp, pwm, m4) every",
+    );
+}
+
+/// The shared mode word at 16 bits: the backend stores widths 8 and 32 only.
+fn mode_u16(ws: &Path) {
+    edit_source(
+        ws,
+        "firmware/prelude.qz",
+        "shared mode: i32 = 0;",
+        "shared mode: u16 = 0;",
+    );
+    edit_source(ws, "firmware/fc.qz", "md: shared i32", "md: shared u16");
+}
+
+const DUTY_REFUSAL: &str =
+    "a value that is not a ratio literal is written to a single-channel `Pwm`";
+const STORE_REFUSAL: &str = "store of a width other than 8 or 32 bits";
+
+/// R1: a computed duty on a single `Pwm` is refused by `qz check` as by `qz build`, with the words
+/// of the single channel and not of a `Duty3`.
+#[test]
+fn check_refuses_a_computed_duty_on_a_single_pwm_as_build_does() {
+    let ws = stress_copy_as("quad_fc", "r1_duty");
+    drive_m4(&ws);
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains(DUTY_REFUSAL), "{out}");
+    assert!(!out.contains("group of 1 channel"), "{out}");
+    let (bcode, bout) = qz_build(&ws);
+    assert_eq!(bcode, Some(3), "{bout}");
+    assert!(bout.contains(DUTY_REFUSAL), "{bout}");
+}
+
+/// R1: a 16-bit shared word is refused by `qz check` as by `qz build`.
+#[test]
+fn check_refuses_a_16_bit_shared_store_as_build_does() {
+    let ws = stress_copy_as("quad_fc", "r1_u16");
+    mode_u16(&ws);
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains(STORE_REFUSAL), "{out}");
+    let (bcode, bout) = qz_build(&ws);
+    assert_eq!(bcode, Some(3), "{bout}");
+    assert!(bout.contains(STORE_REFUSAL), "{bout}");
+}
+
+/// R1: one `qz check` reports every refusal lowering finds, the computed duty of two tasks, and the build still stops at the first.
+#[test]
+fn check_reports_every_lowering_refusal_in_one_pass() {
+    let ws = stress_copy_as("quad_fc", "r1_both");
+    drive_m4(&ws);
+    edit_source(
+        &ws,
+        "firmware/fc.qz",
+        "task status(led: Output) {",
+        "task spare(m: Pwm) { m.duty(to_duty(0V)) commit at tim1.update; }\ntask status(led: Output) {",
+    );
+    edit_source(
+        &ws,
+        "firmware/fc.qz",
+        "run status(board.led0)",
+        "run spare(m4) every 5ms deadline 5ms budget 20us;\nrun status(board.led0)",
+    );
+    edit_source(
+        &ws,
+        "firmware/fc.qz",
+        "leaf status; }",
+        "leaf status; leaf spare; }",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains(DUTY_REFUSAL), "{out}");
+    assert_eq!(out.matches("not built: ").count(), 2, "{out}");
+    let (bcode, bout) = qz_build(&ws);
+    assert_eq!(bcode, Some(3), "{bout}");
+    assert_eq!(bout.matches("not built: ").count(), 1, "{bout}");
+}
+
+/// R1: a sense chain with no transfer map is refused by `qz check` by name, as by `qz build`.
+#[test]
+fn check_refuses_a_chain_with_no_map_by_name_as_build_does() {
+    let ws = regen_only("regen_nomap_check", |t| {
+        t.lines()
+            .filter(|l| !l.trim_start().starts_with("vref:"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    });
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains("sense_chain.v_bus.map"), "{out}");
 }

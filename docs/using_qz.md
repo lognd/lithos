@@ -11,7 +11,7 @@ much more than is built.
 
 | Command | What it does |
 |---|---|
-| `qz check` | reads and checks the program; writes no file |
+| `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
 | `qz --version` | prints the version |
 

@@ -20,7 +20,7 @@ mod shared;
 mod types;
 
 pub use graph::{Graph, context_graph};
-pub use lower::lower;
+pub use lower::{lower, lower_all};
 pub use types::{
     BootPlan, Context, ContextKind, Lowered, MidDefect, MidFailure, Release, Taken,
     UNCHECKED_SLICE_2,

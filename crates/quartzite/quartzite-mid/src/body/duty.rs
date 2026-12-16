@@ -50,10 +50,16 @@ impl FnBuilder<'_> {
         let refuse =
             |why: String| unsupported(format!("task `{}`: a computed duty: {why}", task.name));
         let n = bind.writes.len();
+        if n == 1 {
+            return Err(refuse(
+                "a value that is not a ratio literal is written to a single-channel `Pwm`; only a \
+                 literal ratio is lowered there (a `Duty3` goes to a group of three channels)"
+                    .to_owned(),
+            ));
+        }
         if n != 3 {
             return Err(refuse(format!(
-                "a `Duty3` is written to a group of {n} channel{}, not three",
-                if n == 1 { "" } else { "s" }
+                "a `Duty3` is written to a group of {n} channels, not three"
             )));
         }
         let max = bind

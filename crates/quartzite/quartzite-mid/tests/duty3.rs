@@ -412,9 +412,21 @@ fn a_value_that_is_no_call_result_is_refused() {
 
 #[test]
 fn a_group_of_other_than_three_channels_is_refused() {
+    let two = bind(4250, 32, ratio(22, 25), 2);
+    let w = refusal(lower(&task(false, true), &two, &flat()));
+    assert!(w.contains("`Duty3`") && w.contains("2 channels"), "{w}");
+}
+
+/// A computed duty on one channel is not a `Duty3` write; the words name the single channel (R1).
+#[test]
+fn a_computed_duty_on_a_single_channel_names_the_single_channel() {
     let one = bind(4250, 32, ratio(22, 25), 1);
     let w = refusal(lower(&task(false, true), &one, &flat()));
-    assert!(w.contains("1 channel") && w.contains("three"), "{w}");
+    assert!(
+        w.contains("single-channel") && w.contains("ratio literal"),
+        "{w}"
+    );
+    assert!(!w.contains("group of 1 channel"), "{w}");
 }
 
 #[test]

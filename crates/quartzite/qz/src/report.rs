@@ -43,6 +43,8 @@ pub struct RunOutcome {
     pub diagnostics: Vec<Diagnostic>,
     /// The tool defect that stopped the run, if any.
     pub defect: Option<Defect>,
+    /// The tool defects after the first, when one pass found several (`qz check`, R1).
+    pub more_defects: Vec<Defect>,
     /// A file the host would not read or write: `(path, host text)`, class 2 (N14-L427).
     pub io: Option<(String, String)>,
     /// The files written: workspace-relative path, bytes, `sha256:<hex>`.
@@ -168,7 +170,7 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
             }
         }
     }
-    if let Some(d) = &defect {
+    for d in defect.iter().chain(&o.more_defects) {
         exit = exit.max(ExitClass::ToolDefect);
         let (line, note) = defect_text(d);
         let _ = writeln!(stderr, "qz: {line}");
