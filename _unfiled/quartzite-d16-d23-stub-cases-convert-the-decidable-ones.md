@@ -2,7 +2,8 @@
 id = "01M9YWPJPTZY8Q881PFGGTRGHM"
 title = "quartzite D16..D23 stub cases: convert the decidable ones"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
