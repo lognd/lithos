@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T00:22:55Z"
-updated = "2026-12-16T00:49:17Z"
+updated = "2026-12-16T00:49:22Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -24,5 +24,5 @@ bound = true
 
 [[acceptance]]
 text = "A file version outside the table is C53605 layout_format_unsupported"
-bound = false
+bound = true
 +++
