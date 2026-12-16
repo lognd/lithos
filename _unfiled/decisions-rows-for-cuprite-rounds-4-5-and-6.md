@@ -4,9 +4,10 @@ title = "DECISIONS rows for cuprite rounds 4, 5 and 6"
 type = "docs"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-16T04:51:36Z"
-updated = "2026-12-16T04:51:36Z"
+updated = "2026-12-16T04:51:39Z"
 scope = ["docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
