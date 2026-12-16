@@ -6,7 +6,7 @@
 
 use quartzite_lir::{LirTy, MemClass, Op, SpanPos, Symbol, UnaryOp};
 
-use super::{Env, FnBuilder, int_ty, unsupported};
+use super::{Env, FieldBind, FnBuilder, int_ty, unsupported};
 use crate::types::MidFailure;
 
 /// What a `Latest<T>` parameter is bound to (IC-QZ bump N14-L454, additive).
@@ -20,6 +20,9 @@ pub struct LatestBind {
     pub sym: Symbol,
     /// The size of the object in bytes: 1, 2 or 4.
     pub bytes: u64,
+    /// The number fields of the object's `layout`, with their offsets (IC-QZ bump N14-L460,
+    /// additive); empty for an object that is no `layout`.
+    pub fields: Vec<FieldBind>,
 }
 
 /// The binding of the `Latest` parameter `param`, or the refusal that names the let.
@@ -62,7 +65,7 @@ impl FnBuilder<'_> {
             };
             v = self.def(LirTy::I32, op, at);
         }
-        self.latest.push((name.clone(), v));
+        self.latest.push((name.clone(), v, l.param));
         Ok(())
     }
 }

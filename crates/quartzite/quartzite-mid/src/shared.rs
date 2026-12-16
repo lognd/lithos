@@ -245,6 +245,30 @@ fn mantissa(n: &Num, v: &ConstVal) -> Result<i128, String> {
     })
 }
 
+/// The number fields of a `layout` type with their byte offsets (N14-L460): the same placement as
+/// [`layout`], each field at its alignment. A field that is no number is left out.
+fn field_binds(ty: &DeclTy, layouts: &[LayoutItem]) -> Vec<crate::body::FieldBind> {
+    let DeclTy::Named { name, args } = ty else {
+        return Vec::new();
+    };
+    let Some(l) = layouts.iter().find(|l| &l.name == name && args.is_empty()) else {
+        return Vec::new();
+    };
+    let mut off = 0u64;
+    let mut out = Vec::new();
+    for f in &l.fields {
+        let Ok((size, align)) = layout(&f.ty, layouts) else {
+            break;
+        };
+        off = off.div_ceil(align) * align;
+        let bytes = u8::try_from(size).unwrap_or(u8::MAX);
+        let at = u32::try_from(off).unwrap_or(u32::MAX);
+        out.extend(crate::body::number_field(&f.name, &f.ty, at, bytes));
+        off += size;
+    }
+    out
+}
+
 /// One [`LatestBind`] per `Latest<..>` parameter of `task` whose `run` argument names a `shared`
 /// object, in parameter order (decision N14-L454). A parameter bound to anything else is left
 /// out, and the lowering refuses its body by name.
@@ -264,11 +288,18 @@ pub(crate) fn latest_binds(
         if !items.shared.iter().any(|s| &s.name == h) {
             continue;
         }
+        let fields = items
+            .shared
+            .iter()
+            .find(|s| &s.name == h)
+            .map(|s| field_binds(&s.ty, &items.layouts))
+            .unwrap_or_default();
         out.push(crate::body::LatestBind {
             param: u32::try_from(i).unwrap_or(u32::MAX),
             object: o.name.clone(),
             sym: Symbol::new(format!("@rt.shared.{}", o.name)),
             bytes: u64::try_from(o.bytes.len()).unwrap_or(u64::MAX),
+            fields,
         });
     }
     Ok(out)

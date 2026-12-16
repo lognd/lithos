@@ -5,8 +5,9 @@
 //!
 //! An argument is one of: a literal whose mantissa at the parameter's scale is a whole number inside
 //! the parameter's proved interval; a held angle (`.wind`) for an angle parameter, passed as the
-//! `u16` it is; or a reading of a sensor, converted exactly to the parameter's scale (N14-L457).
-//! Any other argument (a call result, a list) is refused at the call.
+//! `u16` it is; a reading of a sensor, converted exactly to the parameter's scale (N14-L457); or a
+//! field of a held reference or of a call result (N14-L460). Any other argument (a list) is
+//! refused at the call.
 //!
 //! The conversion of a reading is `round_even((a + b c) 2^f)` of the counts `c`, saturated at the
 //! interval the body is proved over, in `i32` words: with `N_a` and `N_b` the whole numbers of
@@ -19,7 +20,8 @@ use quartzite_lir::{
 };
 use regolith_num::Exact;
 
-use super::{Env, FnBuilder, SensorBind, unsupported};
+use super::field::result_fields;
+use super::{Env, FieldBind, FnBuilder, SensorBind, unsupported};
 use crate::types::MidFailure;
 
 /// The scale of one scalar parameter of a built `fn`.
@@ -48,6 +50,8 @@ pub struct FnBind {
     pub params: Result<Vec<ParamBind>, String>,
     /// The number of stored results (the result block is `4 n` bytes).
     pub results: usize,
+    /// The result fields a caller may read, one word each (IC-QZ bump N14-L460, additive).
+    pub fields: Vec<FieldBind>,
 }
 
 /// The unit of a built `fn`: `fn.<name>`.
@@ -83,6 +87,7 @@ impl FnBind {
             sym: fn_symbol(&item.name),
             params,
             results: s.ir.results.len(),
+            fields: result_fields(item, s),
         })
     }
 }
@@ -131,8 +136,8 @@ fn arg_mantissa(a: &Rich, p: &ParamBind) -> Result<i128, String> {
         }
         _ => {
             return Err(
-                "the argument is not a literal, a held angle or a reading: a call result or a \
-                list is not passed"
+                "the argument is not a literal, a held angle, a reading or a field: a list is not \
+                passed"
                     .to_owned(),
             );
         }
@@ -157,6 +162,7 @@ impl FnBuilder<'_> {
     /// `let <name> = <fn>(<literals>);` as one call and one result block (see the module).
     pub(super) fn call(
         &mut self,
+        name: &Symbol,
         callee: &Symbol,
         args: &[Rich],
         env: &Env<'_>,
@@ -165,9 +171,17 @@ impl FnBuilder<'_> {
     ) -> Result<(), MidFailure> {
         let refuse =
             |why: String| unsupported(format!("task `{task}`: the call of `{callee}`: {why}"));
-        let f = env.fns.iter().find(|f| &f.name == callee).ok_or_else(|| {
-            refuse("it is no built `fn` of the program (a std function has no lowering)".to_owned())
-        })?;
+        let (ix, f) = env
+            .fns
+            .iter()
+            .enumerate()
+            .find(|(_, f)| &f.name == callee)
+            .ok_or_else(|| {
+                refuse(
+                    "it is no built `fn` of the program (a std function has no lowering)"
+                        .to_owned(),
+                )
+            })?;
         let params = f.params.as_ref().map_err(|why| refuse(why.clone()))?;
         let mut vals: Vec<Value> = Vec::new();
         if args.len() != params.len() {
@@ -194,6 +208,7 @@ impl FnBuilder<'_> {
                 align: 4,
                 init: vec![Init::Zero(4 * f.results as u64)],
             });
+            self.results.push((name.clone(), sym.clone(), ix));
             let addr_ty: LirTy = self.addr_ty;
             vals.push(self.def(addr_ty, Op::Addr { sym, offset: 0 }, at));
         }
@@ -231,6 +246,14 @@ impl FnBuilder<'_> {
                 .find(|(m, _)| m == n)
                 .map(|(_, v)| *v)
                 .ok_or_else(|| format!("`{n}` is no held angle"));
+        }
+        if let Rich::Field { of, name } = a {
+            let Rich::Bound(holder) = &**of else {
+                return Err(
+                    "a field of a value that is no held reference or call result".to_owned(),
+                );
+            };
+            return self.field_argument(holder, name, p, env, at);
         }
         let reading = match a {
             Rich::Read { param } => {

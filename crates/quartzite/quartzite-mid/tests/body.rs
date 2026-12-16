@@ -799,6 +799,7 @@ mod latest {
             object: sym("refs"),
             sym: sym("@rt.shared.refs"),
             bytes,
+            fields: Vec::new(),
         }
     }
 
