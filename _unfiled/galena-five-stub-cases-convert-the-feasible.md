@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-16T00:41:19Z"
-updated = "2026-12-16T01:08:35Z"
+updated = "2026-12-16T01:08:36Z"
 labels = ["creates:crates/lithos/lithos-conformance/tests/corpus.rs", "creates:changelog.d/**"]
 scope = ["conformance/galena/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/**"]
 
@@ -17,5 +17,5 @@ bound = true
 
 [[acceptance]]
 text = "Given the G70301 cases, when read, then off_check_refuted carries its cause word as the witness field"
-bound = false
+bound = true
 +++
