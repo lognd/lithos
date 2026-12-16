@@ -1,0 +1,1 @@
+A greenhouse controller example (examples/grow_node) stresses the toolchain with a board of I2C, SPI, UART, CAN, DAC, PWM and ADC parts and a firmware core that builds; the constructs the toolchain does not build yet are kept as marked drafts.
