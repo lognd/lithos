@@ -310,14 +310,19 @@ struct Plan {
 
 /// `x` as `num / den` with `den` above zero; `None` for a `pi` factor or past `i128`.
 fn parts(x: &Exact) -> Option<(i128, i128)> {
-    let t = x.to_canonical();
-    if t.contains("pi") {
+    let text = x.to_canonical();
+    if text.contains("pi") {
         return None;
     }
-    if let Some((n, d)) = t.split_once('/') {
-        return Some((n.parse().ok()?, d.parse().ok()?));
+    match text.split_once('/') {
+        Some((n, d)) => Some((n.parse().ok()?, d.parse().ok()?)),
+        None => decimal_parts(&text),
     }
-    let (sign, body) = t.strip_prefix('-').map_or((1, t.as_str()), |r| (-1, r));
+}
+
+/// A decimal `-12.375` as `-12375 / 1000`.
+fn decimal_parts(text: &str) -> Option<(i128, i128)> {
+    let (sign, body) = text.strip_prefix('-').map_or((1, text), |r| (-1, r));
     let (whole, frac) = body.split_once('.').unwrap_or((body, ""));
     let den = 10_i128.checked_pow(u32::try_from(frac.len()).ok()?)?;
     let num = format!("{whole}{frac}").parse::<i128>().ok()?;
@@ -482,7 +487,7 @@ mod tests {
     }
 
     #[test]
-    fn a_unit_mismatch_or_a_second_word_is_refused_by_name() {
+    fn a_unit_mismatch_is_refused_by_name() {
         let s = bind("A", 12, "0", "1/3");
         let err = plan_reading(&s, &param(Some("V"), 0, 0, 9)).expect_err("unit");
         assert!(
@@ -491,6 +496,10 @@ mod tests {
         );
         let err = plan_reading(&s, &param(None, 0, 0, 9)).expect_err("plain");
         assert!(err.contains("a plain number"), "{err}");
+    }
+
+    #[test]
+    fn a_second_word_is_refused_by_name() {
         let big = bind("A", 12, "0", "1/3");
         let err = plan_reading(&big, &param(Some("A"), 30, 0, 9)).expect_err("two words");
         assert!(err.contains("needs more than one word"), "{err}");
