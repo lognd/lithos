@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-16T23:32:19Z"
+digest = "d76228eb1a40bfa15eae30d9af1ca720d477f943d29534982fa700fc8d1d22ca"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e296215f-b08c-400b-b0c6-5007eb90ac59 with nextest profile: default
+    Starting 1 test across 17 binaries (148 tests skipped)
+        PASS [   0.258s] qz::pwm_cases the_i2c_speed_case_refuses_and_accepts
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.259s] 1 test run: 1 passed, 148 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(the_i2c_speed_case_refuses_and_accepts)'"
+size = 546
+status = "measured"
+test_count = 1
+tests_digest = "d3868571c8fa41385556c78d6a2f71994729f0a099b325d953d3abcdd341fa11"
+at = "2026-12-16T23:32:19Z"
+actor = "logandapp"
+rev = 1
