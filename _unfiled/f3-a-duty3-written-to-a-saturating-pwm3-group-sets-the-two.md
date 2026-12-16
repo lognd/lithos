@@ -2,12 +2,12 @@
 id = "01M9YDTA8E92TQ2KK3PA48ERTN"
 title = "F3: a Duty3 written to a Saturating<Pwm3> group sets the two-bool face"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T03:19:58Z"
-updated = "2026-12-16T03:19:58Z"
+updated = "2026-12-16T03:20:00Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"]
 
 [[acceptance]]
