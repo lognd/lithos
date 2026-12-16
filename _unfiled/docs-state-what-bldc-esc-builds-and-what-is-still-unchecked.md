@@ -2,7 +2,8 @@
 id = "01M9YJ4QNG5D7A8HXVPT77P10F"
 title = "docs: state what bldc_esc builds and what is still unchecked"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
