@@ -1,0 +1,11 @@
+kind = "create"
+title = "examples/grow_node: networked greenhouse controller stress example"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["examples/grow_node/**"]
+acceptance = ["examples/grow_node has board/, firmware/, pkgs/, lithos.toml, README in the template layout", "cup check and qz check/build outputs on a temp copy are recorded in the README, with exit codes", "every unsupported construct is a README gap and a finding in the stress notes"]
+at = "2026-12-16T17:38:18Z"
+actor = "logandapp"
+rev = 1
