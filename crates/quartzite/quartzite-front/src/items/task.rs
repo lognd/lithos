@@ -533,15 +533,27 @@ pub(super) fn resolve_run(
     })
 }
 
-/// The `Latest` and `shared` parameters of `t` bind objects of their type (12.5, 21.1).
+/// The `Latest` and `shared` parameters of `t` bind objects of their type (12.5, 21.1): each
+/// mismatch is `R25301 kind_mismatch` at the argument.
 fn object_params(
     rd: &mut Rd<'_>,
     t: &Task,
     args: &[(RunArg, Span)],
     shared: &[crate::types::SharedItem],
 ) -> R<()> {
-    latest_views(rd, t, args, shared)?;
-    shared_params(rd, t, args, shared)
+    let notes: Vec<(Span, String)> = args
+        .iter()
+        .zip(&t.params)
+        .filter_map(|((a, at), p)| Some((*at, object_mismatch(t, p, a, shared)?)))
+        .collect();
+    for (at, note) in &notes {
+        rd.user_note("R25301", *at, note.clone());
+    }
+    if notes.is_empty() {
+        Ok(())
+    } else {
+        Err(Stop::User)
+    }
 }
 
 /// The period of an event run (quartzite 22.2): the converter `handle` must be a triggered take whose
@@ -652,78 +664,41 @@ pub(super) fn resolve_root(
     })
 }
 
-/// A `Latest<T>` parameter binds a `shared` object of type `T` (or `?T`, which the declared type
-/// forms here do not spell): a `shared` of a layout other than `T` is `R25301 kind_mismatch`
-/// (N14-Q291). A type the reader holds as a scalar is not compared by name.
-fn latest_views(
-    rd: &mut Rd<'_>,
+/// The message when parameter `p` of `t` is bound to an object of another type than its own. A
+/// `Latest<T>` binds a `shared` of the layout `T` (or `?T`, which the declared type forms here do
+/// not spell; N14-Q291); a `shared T` binds a `shared` declared with the scalar type `T` (21.1;
+/// N14-L466), and any other argument is a mismatch too.
+fn object_mismatch(
     t: &Task,
-    args: &[(RunArg, Span)],
+    p: &crate::types::Param,
+    a: &RunArg,
     shared: &[crate::types::SharedItem],
-) -> R<()> {
-    let before = rd.diags.len();
-    for ((a, at), p) in args.iter().zip(&t.params) {
-        let (RunArg::Handle(h), ParamTy::Latest(want)) = (a, &p.ty) else {
-            continue;
-        };
-        let Some(s) = shared.iter().find(|s| &s.name == h) else {
-            continue;
-        };
-        if let DeclTy::Named { name, .. } = &s.ty
-            && name != want
-        {
-            rd.user_note(
-                "R25301",
-                *at,
-                format!(
-                    "`{}` is a `{}`, and `{}` of `{}` is a `Latest<{}>`",
-                    h, name, p.name, t.name, want
-                ),
-            );
-        }
-    }
-    if rd.diags.len() > before {
-        return Err(Stop::User);
-    }
-    Ok(())
-}
-
-/// A `shared T` parameter binds a `shared` object declared with the scalar type `T` of the
-/// parameter (21.1; N14-L466): any other argument, or an object of another type, is
-/// `R25301 kind_mismatch` at the argument.
-fn shared_params(
-    rd: &mut Rd<'_>,
-    t: &Task,
-    args: &[(RunArg, Span)],
-    shared: &[crate::types::SharedItem],
-) -> R<()> {
-    let before = rd.diags.len();
-    for ((a, at), p) in args.iter().zip(&t.params) {
-        let ParamTy::Shared(want) = &p.ty else {
-            continue;
-        };
-        let object = match a {
-            RunArg::Handle(h) => shared.iter().find(|s| &s.name == h),
-            RunArg::Net(_) => None,
-        };
-        let have = object.and_then(|s| match &s.ty {
-            DeclTy::Scalar(ty) => Some(*ty),
+) -> Option<String> {
+    let object = match a {
+        RunArg::Handle(h) => shared.iter().find(|s| &s.name == h),
+        RunArg::Net(_) => None,
+    };
+    match &p.ty {
+        ParamTy::Latest(want) => match &object?.ty {
+            DeclTy::Named { name, .. } if name != want => Some(format!(
+                "`{}` is a `{}`, and `{}` of `{}` is a `Latest<{}>`",
+                object?.name, name, p.name, t.name, want
+            )),
             _ => None,
-        });
-        if have.is_none() || have != body::ty_of_text(want.as_str()) {
-            rd.user_note(
-                "R25301",
-                *at,
+        },
+        ParamTy::Shared(want) => {
+            let have = object.and_then(|s| match &s.ty {
+                DeclTy::Scalar(ty) => Some(*ty),
+                _ => None,
+            });
+            (have.is_none() || have != body::ty_of_text(want.as_str())).then(|| {
                 format!(
                     "`{}` of `{}` is a `shared {want}`, which binds a `shared` object declared \
                      `{want}`",
                     p.name, t.name
-                ),
-            );
+                )
+            })
         }
+        _ => None,
     }
-    if rd.diags.len() > before {
-        return Err(Stop::User);
-    }
-    Ok(())
 }
