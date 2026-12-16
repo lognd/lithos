@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["qz check runs the same lowering refusals as qz build (computed duty on a single Pwm, 16-bit shared store, sense chain with no transfer map) and reports every refusal in one pass; qz build accepts exactly what it accepted before", "the Duty3 refusal for a single Pwm names the single channel, not a group of 1 channel with Duty3", "unit tests written red first, conformance cases where a case exists, decision row if a contract changes, IC-QZ additive with freeze test"]
+moved = []
+at = "2026-12-16T19:28:31Z"
+actor = "logandapp"
+rev = 1
