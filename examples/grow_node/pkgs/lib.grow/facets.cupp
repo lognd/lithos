@@ -1,0 +1,201 @@
+// grow_node: the parts of the greenhouse controller. Every facet is AUTHORED FOR THIS EXAMPLE from the part's
+// general shape, with `origin: .assumed` and no `document`: no row is a transcription of a vendor datasheet and
+// every number is NOT VERIFIED against the datasheet text. The `mpn` strings are descriptive fixtures, not orderable
+// part numbers. A team that places a real part replaces its facet by one written from the datasheet (cuprite 7.3b).
+
+// ---- power ------------------------------------------------------------------------------------------------
+facet buck_12_to_5 {
+    mpn: "FX-BUCK-12-5", maker: "fixture", class: regulator, package: "SOIC-8", origin: .assumed, author: "grow_node author",
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 5.0V +/- 3% }, gnd: { pads: [3], kind: ground } },   // a buck module: inductor and catch diode are inside
+    ratings: { in: { operating: 7V..=30V, abs_max: -0.3V..=36V } },
+    regulator: { kind: switching, v_out: 5.0V +/- 3%, i_max: 0mA..=1500mA, eta: 0.80..=0.90 },
+} source "authored for the grow_node example"
+facet ldo_3v3_600ma {
+    mpn: "FX-LDO-33-600", maker: "fixture", class: regulator, package: "SOT-223", origin: .assumed, author: "grow_node author",
+    pins: { in: { pads: [1], kind: power_in }, out: { pads: [2], kind: power_out, v: 3.3V +/- 2% }, gnd: { pads: [3], kind: ground } },
+    ratings: { in: { operating: 4.0V..=12V, abs_max: -0.3V..=16V } },
+    regulator: { kind: linear, v_out: 3.3V +/- 2%, i_max: 0mA..=600mA, dropout: 0mV..=500mV, i_q: 20uA..=100uA },
+} source "authored for the grow_node example"
+
+// ---- sensors on the I2C bus (a 3.3 V target, fast mode) -----------------------------------------------------
+facet temp_rh_i2c {
+    mpn: "FX-TEMP-RH-I2C", maker: "fixture", class: ic, package: "DFN-4", origin: .assumed, author: "grow_node author",
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
+            sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
+            scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF } },
+    i2c_target: { addr: "0x44" },
+    ratings: { vdd: { operating: 2.3V..=5.5V, abs_max: -0.3V..=6.0V } },
+    power_states: { measure: { vdd: 0.2mA..=0.6mA }, idle: { vdd: 0uA..=2uA } },
+} source "authored for the grow_node example"
+facet co2_i2c {
+    mpn: "FX-CO2-I2C", maker: "fixture", class: ic, package: "LGA-10", origin: .assumed, author: "grow_node author",
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
+            sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
+            scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF } },
+    i2c_target: { addr: "0x62" },
+    ratings: { vdd: { operating: 2.4V..=5.5V, abs_max: -0.3V..=6.0V } },
+    power_states: { measure: { vdd: 5mA..=20mA }, idle: { vdd: 0uA..=2uA } },
+} source "authored for the grow_node example"
+facet light_i2c {
+    mpn: "FX-LIGHT-I2C", maker: "fixture", class: ic, package: "QFN-6", origin: .assumed, author: "grow_node author",
+    pins: { vdd: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
+            sda: { pads: [3], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
+            scl: { pads: [4], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF },
+            addr: { pads: [5], kind: signal, input: true } },
+    i2c_target: { addr: "0x10 + addr", strap: [addr] },
+    ratings: { vdd: { operating: 2.5V..=3.6V, abs_max: -0.3V..=4.0V } },
+    power_states: { measure: { vdd: 0.1mA..=0.3mA }, idle: { vdd: 0uA..=3uA } },
+} source "authored for the grow_node example"
+facet eeprom_24c64 {
+    mpn: "FX-EEPROM-24C64", maker: "fixture", class: ic, package: "SOIC-8", origin: .assumed, author: "grow_node author",
+    pins: { vcc: { pads: [8], kind: power_in }, gnd: { pads: [4], kind: ground },
+            sda: { pads: [5], kind: signal, drive: open_drain, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF, t_f: 12ns..=250ns },
+            scl: { pads: [6], kind: signal, input: true, vih_min: 2.3V, vil_max: 1.0V, c_pin: 0pF..=10pF },
+            wp: { pads: [7], kind: signal, input: true },
+            a0: { pads: [1], kind: signal, input: true } },
+    i2c_target: { addr: "0x50 + a0", strap: [a0] },
+    ratings: { vcc: { operating: 1.7V..=5.5V, abs_max: -0.3V..=6.5V } },
+    power_states: { active: { vcc: 0.1mA..=2mA }, idle: { vcc: 0uA..=2uA } },
+} source "authored for the grow_node example"
+
+// ---- actuator drivers and loads ---------------------------------------------------------------------------
+facet stepper_drv_spi {
+    mpn: "FX-STEPPER-DRV-SPI", maker: "fixture", class: ic, package: "QFN-28", origin: .assumed, author: "grow_node author",
+    pins: { vm: { pads: [1], kind: power_in }, vio: { pads: [2], kind: power_in }, gnd: { pads: [3], kind: ground },
+            step: { pads: [4], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+            dir:  { pads: [5], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_down: 80kohm..=120kohm },
+            en_n: { pads: [6], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V, pull_up: 80kohm..=120kohm },
+            diag: { pads: [7], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V },
+            sck:  { pads: [8], kind: signal, input: true },
+            sdi:  { pads: [9], kind: signal, input: true },
+            sdo:  { pads: [10], kind: signal, drive: tri_state, voh_min: 2.4V },
+            cs_n: { pads: [11], kind: signal, input: true },
+            a1: { pads: [12], kind: analog }, a2: { pads: [13], kind: analog }, b1: { pads: [14], kind: analog }, b2: { pads: [15], kind: analog } },
+    spi: { mode: 3 },
+    ratings: { vm: { operating: 8V..=30V, abs_max: -0.3V..=36V }, vio: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+    power_states: { active: { vm: 5mA..=15mA, vio: 1mA..=4mA }, standby: { vm: 0uA..=50uA, vio: 0uA..=100uA } },
+} source "authored for the grow_node example"
+facet nfet_logic_30v {
+    mpn: "FX-NFET-LOGIC-30V", maker: "fixture", class: fet, package: "SOT-23", origin: .assumed, author: "grow_node author",
+    pins: { g: { pads: [1], kind: signal, input: true }, s: { pads: [2], kind: passive }, d: { pads: [3], kind: passive } },
+    pin_roles: { gate: g, drain: d, source: s },
+    switching: { rds_on: { vgs: 3.3V, at_25degc: 20mohm..=60mohm }, v_th: 0.8V..=1.8V, qg: 0nC..=10nC },
+    ratings: { g: { abs_max: -12V..=12V }, d: { abs_max: -0.3V..=30V } },
+} source "authored for the grow_node example"
+facet diode_flyback {
+    mpn: "FX-DIODE-FLYBACK", maker: "fixture", class: diode, package: "SOD-123", origin: .assumed, author: "grow_node author",
+    pins: { a: { pads: [1], kind: passive }, k: { pads: [2], kind: passive } },
+    ratings: { i_f: { abs_max: 0A..=1A }, v_r: { abs_max: 0V..=40V } },
+    models: { forward: pwl(a -> k, [ { i: 1mA, v: 0.3V..=0.5V }, { i: 100mA, v: 0.5V..=0.8V }, { i: 1A, v: 0.7V..=1.1V } ]) },
+} source "authored for the grow_node example"
+facet led_driver_analog {
+    mpn: "FX-LED-DRV-ANALOG", maker: "fixture", class: ic, package: "SOT-23-6", origin: .assumed, author: "grow_node author",
+    pins: { vin: { pads: [1], kind: power_in }, gnd: { pads: [2], kind: ground },
+            ctl: { pads: [3], kind: analog, input: true, abs_max: -0.3V..=3.6V },
+            out: { pads: [4], kind: power_out } },
+    ratings: { vin: { operating: 8V..=30V, abs_max: -0.3V..=36V } },
+    power_states: { on: { vin: 1mA..=2mA }, off: { vin: 0uA..=10uA } },
+} source "authored for the grow_node example"
+
+// ---- buses ------------------------------------------------------------------------------------------------
+facet rs485_xcvr {
+    mpn: "FX-RS485-XCVR", maker: "fixture", class: ic, package: "SOIC-8", origin: .assumed, author: "grow_node author",
+    pins: { vcc: { pads: [8], kind: power_in }, gnd: { pads: [5], kind: ground },
+            ro: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V },
+            re_n: { pads: [2], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V },
+            de: { pads: [3], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V },
+            di: { pads: [4], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V },
+            a: { pads: [6], kind: analog }, b: { pads: [7], kind: analog } },
+    ratings: { vcc: { operating: 3.0V..=3.6V, abs_max: -0.3V..=4.0V } },
+    power_states: { run: { vcc: 1mA..=5mA } },
+} source "authored for the grow_node example"
+facet can_xcvr {
+    mpn: "FX-CAN-XCVR", maker: "fixture", class: ic, package: "SOIC-8", origin: .assumed, author: "grow_node author",
+    pins: { vcc: { pads: [3], kind: power_in }, gnd: { pads: [2], kind: ground },
+            txd: { pads: [1], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V },
+            rxd: { pads: [4], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V },
+            stb: { pads: [8], kind: signal, input: true, vih_min: 2.0V, vil_max: 0.8V },
+            canh: { pads: [7], kind: analog }, canl: { pads: [6], kind: analog } },
+    ratings: { vcc: { operating: 4.5V..=5.5V, abs_max: -0.3V..=7.0V } },
+    power_states: { normal: { vcc: 2mA..=60mA }, standby: { vcc: 0uA..=15uA } },
+} source "authored for the grow_node example"
+
+// ---- crystal and connectors ----------------------------------------------------------------------------------
+facet xtal_32k {
+    mpn: "FX-XTAL-32K768", maker: "fixture", class: ic, package: "3215", origin: .assumed, author: "grow_node author",
+    pins: { x1: { pads: [1], kind: analog }, x2: { pads: [2], kind: analog } },
+} source "authored for the grow_node example"
+facet hdr_2p_12v {
+    mpn: "FX-HDR2-12V", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr2, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 10A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 10A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_2p_12v: [1 <-> 1, 2 <-> 2] },
+} source "authored for the grow_node example"
+facet hdr_3p {
+    mpn: "FX-HDR3", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr3, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_3p: [1 <-> 1, 2 <-> 2, 3 <-> 3] },
+} source "authored for the grow_node example"
+facet hdr_4p {
+    mpn: "FX-HDR4", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr4, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_4p: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4] },
+} source "authored for the grow_node example"
+facet hdr_4p_motor {
+    mpn: "FX-HDR4-MOTOR", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr4m, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 2A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 2A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 2A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 2A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_4p_motor: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4] },
+} source "authored for the grow_node example"
+facet hdr_5p {
+    mpn: "FX-HDR5", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr5, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 5: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_5p: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4, 5 <-> 5] },
+} source "authored for the grow_node example"
+facet hdr_7p {
+    mpn: "FX-HDR7", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.hdr7, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 2: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 3: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 4: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 5: { current: 1A, voltage: 30V, order: normal, direction: bidir }, 6: { current: 1A, voltage: 30V, order: normal, direction: bidir },
+                 7: { current: 1A, voltage: 30V, order: first, direction: bidir } },
+    mate_table: { hdr_7p: [1 <-> 1, 2 <-> 2, 3 <-> 3, 4 <-> 4, 5 <-> 5, 6 <-> 6, 7 <-> 7] },
+} source "authored for the grow_node example"
+facet cell_holder_cr2032 {
+    mpn: "FX-CELL-CR2032", maker: "fixture", class: connector, package: "FX", origin: .assumed, author: "grow_node author",
+    family: fx.cell, genders: [receptacle, plug], keying: [a], pin_one: left,
+    positions: { 1: { current: 0.1A, voltage: 5V, order: normal, direction: bidir }, 2: { current: 0.1A, voltage: 5V, order: first, direction: bidir } },
+    mate_table: { cell_holder_cr2032: [1 <-> 1, 2 <-> 2] },
+} source "authored for the grow_node example"
+facet ntc_10k {
+    mpn: "FX-NTC-10K-3950", maker: "fixture", class: thermistor, package: "PROBE", origin: .assumed, author: "grow_node author",
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    ntc: { r25: 10kohm +/- 1%, beta: 3950K +/- 1% },
+    r: 10kohm +/- 1%,                            // the 25 degC value only: gives the divider transfer a map, not a temperature curve (see README)
+} source "authored for the grow_node example"
+facet r_100k_0402_1pct {
+    mpn: "FX-R_100K_0402", maker: "fixture", class: resistor, package: "0402", origin: .assumed, author: "grow_node author",
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 100kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source "authored for the grow_node example"
+facet r_22k_0402_1pct {
+    mpn: "FX-R_22K_0402", maker: "fixture", class: resistor, package: "0402", origin: .assumed, author: "grow_node author",
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 22kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source "authored for the grow_node example"
+facet r_10k_0402_1pct {
+    mpn: "FX-R_10K_0402", maker: "fixture", class: resistor, package: "0402", origin: .assumed, author: "grow_node author",
+    pins: { p1: { pads: [1], kind: passive }, p2: { pads: [2], kind: passive } },
+    r: 10kohm +/- 1%,
+    ratings: { p: 0W..=0.063W },
+} source "authored for the grow_node example"

@@ -1,0 +1,202 @@
+use lib.st.stm32g474ret6 as stm32g474;
+use lib.grow.buck_12_to_5 as buck;
+use lib.grow.ldo_3v3_600ma as ldo;
+use lib.grow.temp_rh_i2c;
+use lib.grow.co2_i2c;
+use lib.grow.light_i2c;
+use lib.grow.eeprom_24c64;
+use lib.grow.stepper_drv_spi;
+use lib.grow.nfet_logic_30v;
+use lib.grow.diode_flyback;
+use lib.grow.led_driver_analog;
+use lib.grow.rs485_xcvr;
+use lib.grow.can_xcvr;
+use lib.grow.xtal_32k;
+use lib.grow.ntc_10k;
+use lib.grow.hdr_2p_12v;
+use lib.grow.hdr_3p;
+use lib.grow.hdr_4p;
+use lib.grow.hdr_4p_motor;
+use lib.grow.hdr_5p;
+use lib.grow.hdr_7p;
+use lib.grow.cell_holder_cr2032;
+
+board grow_node rev r1 {
+    boundary { temp_amb: 0degC..=45degC source "greenhouse product spec, authored" }
+    derating: std.policy.derating;
+    layout: none source "the example carries no layout file";
+
+    part mcu: stm32g474;
+    part u_buck: buck;
+    part u_ldo: ldo;
+    part u_th: temp_rh_i2c;
+    part u_co2: co2_i2c;
+    part u_lux: light_i2c;
+    part u_ee: eeprom_24c64;
+    part u_step: stepper_drv_spi;
+    part u_led: led_driver_analog;
+    part u_rs: rs485_xcvr;
+    part u_can: can_xcvr;
+    part x_rtc: xtal_32k;
+    part th_heater: ntc_10k;                          // the heater-plate probe, soldered to the board by a flying lead (mount hole mh2 side)
+    part q_heat: nfet_logic_30v;
+    part q_pump: nfet_logic_30v;
+    part d_pump: diode_flyback;
+    part mh1: lib.generic.mounting_hole_m3;
+    part mh2: lib.generic.mounting_hole_m3;
+
+    connector j_vin: hdr_2p_12v { side: .bottom }
+    connector j_heat: hdr_2p_12v { side: .bottom }
+    connector j_pump: hdr_2p_12v { side: .bottom }
+    connector j_led: hdr_2p_12v { side: .bottom }
+    connector j_fan: hdr_4p { side: .bottom }
+    connector j_servo: hdr_3p { side: .bottom }
+    connector j_step: hdr_4p_motor { side: .bottom }
+    connector j_soil: hdr_3p { side: .top }
+    connector j_enc: hdr_5p { side: .top }
+    connector j_disp: hdr_7p { side: .top }
+    connector j_485: hdr_3p { side: .bottom }
+    connector j_can: hdr_3p { side: .bottom }
+    connector j_swd: hdr_4p { side: .top }
+    connector j_bat: cell_holder_cr2032 { side: .top }
+
+    part r_sda: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_scl: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+    part r_boot: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }
+    part r_addr: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }       // light sensor address strap, low
+    part r_ee_a0: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }      // eeprom address strap, low
+    part r_tach: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }       // fan tach is open collector
+    part r_ntc: lib.grow.r_10k_0402_1pct;        // NTC divider, top
+    part r_st: lib.grow.r_10k_0402_1pct;                                       // soil probe divider, top: the probe swings 0..5 V
+    part r_sb: lib.grow.r_22k_0402_1pct;                                       // bottom: 5 V reads 3.44 V, over vdda, so the probe is limited to 4.5 V by its own supply (not checked)
+    part r_vt: lib.grow.r_100k_0402_1pct;        // 12 V sense divider, top
+    part r_vb: lib.grow.r_22k_0402_1pct;         // bottom: 14 V reads 2.53 V
+    part r_de: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }        // holds the rs-485 driver off before firmware runs
+    part r_gh: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }        // heater gate pull-down
+    part r_gp: generic.resistor { r: 100kohm +/- 5% ~ norm(3sigma), size: 0402 }        // pump gate pull-down
+    part r_term_485: generic.resistor { r: 120ohm +/- 1% ~ norm(3sigma), size: 0603 }
+    part r_term_can: generic.resistor { r: 120ohm +/- 1% ~ norm(3sigma), size: 0603 }
+    part r_id[2]: generic.resistor { r: 10kohm +/- 5% ~ norm(3sigma), size: 0402 }      // revision straps: r1 reads low, low
+    part c_in: generic.capacitor { c: 47uF.tol(-20%, +20%) ~ uniform, dielectric: .x7r, size: 1210 }
+    part c_5v: generic.capacitor { c: 47uF.tol(-20%, +20%) ~ uniform, dielectric: .x7r, size: 1210 }
+    part c_3v3: generic.capacitor { c: 22uF.tol(-20%, +20%) ~ uniform, dielectric: .x7r, size: 0805 }
+    part c_d[4]: generic.capacitor { c: 100nF.tol(-20%, +10%) ~ uniform, dielectric: .x7r, size: 0402 }
+    part c_x1: generic.capacitor { c: 6pF.tol(-5%, +5%) ~ uniform, dielectric: .c0g, size: 0402 }
+    part c_x2: generic.capacitor { c: 6pF.tol(-5%, +5%) ~ uniform, dielectric: .c0g, size: 0402 }
+    correlated { r_sda.r, r_scl.r }
+
+    port vin: Power.dc.in on j_vin {
+        v_oc: 10Vdc..=14Vdc source "12 V wall supply, product spec", i: 0A..=3A source "product spec",
+        z_src: 20mohm..=500mohm source "supply and lead, product spec",
+        surge: { level: 18Vdc, duration: 1ms, z_src: 100mohm } source "hot plug, authored",
+        esd: none(because: "internal header; the enclosure carries the ESD posture"),
+        pins { vin: 1, gnd: 2 },
+    }
+    port can: Can.node on j_can { transient: none(because: "bench harness, authored"), pins { can_h: 1, can_l: 2, gnd: 3 } }
+
+    ref gnd: ground { vin.gnd, u_buck.gnd, u_ldo.gnd, mcu.vss, mcu.ep, u_th.gnd, u_co2.gnd, u_lux.gnd, u_ee.gnd, u_step.gnd, u_led.gnd, u_rs.gnd, u_can.gnd,
+                      q_heat.s, q_pump.s, c_in.p2, c_5v.p2, c_3v3.p2, c_d[0].p2, c_d[1].p2, c_d[2].p2, c_d[3].p2, r_boot.p2, r_addr.p2, r_ee_a0.p2, r_vb.p2,
+                      r_de.p2, r_gh.p2, r_gp.p2, r_id[0].p2, r_id[1].p2, j_fan.1, j_servo.1, j_soil.1, r_sb.p2, th_heater.p2, j_enc.1, j_disp.1, j_485.3, j_led.2, j_swd.4,
+                      j_bat.2, c_x1.p2, c_x2.p2 }
+    rail v12 from vin.vin { u_buck.in, u_step.vm, u_led.vin, c_in.p1, r_vt.p1, j_heat.1, j_pump.1, j_fan.2, d_pump.k }
+    rail v5 from u_buck.out { u_ldo.in, u_can.vcc, j_servo.2, c_5v.p1 }
+    rail v3v3 from u_ldo.out { mcu.vdd, mcu.vdda, mcu.vref_p, u_th.vdd, u_co2.vdd, u_lux.vdd, u_ee.vcc, u_step.vio, u_rs.vcc,
+                               c_3v3.p1, c_d[0].p1, c_d[1].p1, c_d[2].p1, c_d[3].p1, r_sda.p1, r_scl.p1, r_tach.p1, r_ntc.p1,
+                               j_soil.2, j_enc.2, j_disp.2 }
+    rail vbat_cell from j_bat.1 { mcu.vbat }
+
+    net sda1: open_drain { mcu.pb9 as i2c1.sda, u_th.sda, u_co2.sda, u_lux.sda, u_ee.sda, r_sda.p2 }
+    net scl1: open_drain { mcu.pb8 as i2c1.scl, u_th.scl, u_co2.scl, u_lux.scl, u_ee.scl, r_scl.p2 }
+    net lux_addr: strap { u_lux.addr, r_addr.p1 }
+    net ee_a0: strap { u_ee.a0, r_ee_a0.p1 }
+    net ee_wp: push_pull { mcu.pc4 as gpio.out, u_ee.wp } safe(off: high);          // write protect asserted until firmware lowers it
+    net rs_tx: push_pull { mcu.pa2 as usart2.tx, u_rs.di }
+    net rs_rx: push_pull { u_rs.ro, mcu.pa3 as usart2.rx }
+    net rs_de: push_pull { mcu.pa1 as usart2.de, u_rs.de, u_rs.re_n, r_de.p1 } safe(off: low);
+    net rs_a: analog { u_rs.a, j_485.1, r_term_485.p1 }
+    net rs_b: analog { u_rs.b, j_485.2, r_term_485.p2 }
+    net can_tx: push_pull { mcu.pa12 as fdcan1.tx, u_can.txd }
+    net can_rx: push_pull { u_can.rxd, mcu.pa11 as fdcan1.rx }
+    net can_stb: push_pull { mcu.pc3 as gpio.out, u_can.stb } safe(off: low);
+    net can_h: analog { u_can.canh, can.can_h, r_term_can.p1 }
+    net can_l: analog { u_can.canl, can.can_l, r_term_can.p2 }
+    net step_pulse: push_pull { mcu.pa8 as tim1.ch1, u_step.step }
+    net step_dir: push_pull { mcu.pb0 as gpio.out, u_step.dir }
+    net step_en: push_pull { mcu.pa10 as gpio.out, u_step.en_n } safe(off: high);   // driver disabled (en_n high) before firmware runs
+    net step_diag: push_pull { u_step.diag, mcu.pc2 as gpio.in }
+    net step_sck: push_pull { mcu.pb13 as spi2.sck, u_step.sck }
+    net step_sdi: push_pull { mcu.pb15 as spi2.mosi, u_step.sdi }
+    net step_sdo: push_pull { u_step.sdo, mcu.pb14 as spi2.miso }
+    net step_cs: push_pull { mcu.pb12 as gpio.out, u_step.cs_n } safe(off: high);
+    net m_a1: analog { u_step.a1, j_step.1 }
+    net m_a2: analog { u_step.a2, j_step.2 }
+    net m_b1: analog { u_step.b1, j_step.3 }
+    net m_b2: analog { u_step.b2, j_step.4 }
+    net fan_pwm: push_pull { mcu.pa15 as tim2.ch1, j_fan.4 }
+    net fan_tach: open_drain { j_fan.3, mcu.pb3 as tim2.ch2, r_tach.p2 }
+    net servo_sig: push_pull { mcu.pc6 as tim8.ch1, j_servo.3 }
+    net led_ctl: analog { mcu.pa4 as dac1.out1, u_led.ctl }
+    net led_out: analog { u_led.out, j_led.1 }
+    net heat_gate: push_pull { mcu.pa9 as tim1.ch2, q_heat.g, r_gh.p1 } safe(off: low);
+    net pump_gate: push_pull { mcu.pb1 as gpio.out, q_pump.g, r_gp.p1 } safe(off: low);
+    net heat_sw: analog { q_heat.d, j_heat.2 }
+    net pump_sw: analog { q_pump.d, j_pump.2, d_pump.a }
+    net ntc_div: analog { r_ntc.p2, th_heater.p1, mcu.pc1 as adc1.in7 }
+    net soil_raw: analog { j_soil.3, r_st.p1 }
+    net soil_an: analog { r_st.p2, r_sb.p1, mcu.pc0 as adc1.in6 }
+    net v12_div: analog { r_vt.p2, r_vb.p1, mcu.pa0 as adc1.in1 }
+    net disp_sck: push_pull { mcu.pa5 as spi1.sck, j_disp.3 }
+    net disp_mosi: push_pull { mcu.pa7 as spi1.mosi, j_disp.4 }
+    net disp_cs: push_pull { mcu.pb6 as gpio.out, j_disp.5 } safe(off: high);
+    net disp_dc: push_pull { mcu.pb10 as gpio.out, j_disp.6 }
+    net disp_res: push_pull { mcu.pb11 as gpio.out, j_disp.7 }
+    net enc_a: push_pull { j_enc.3, mcu.pb4 as tim3.ch1 }
+    net enc_b: push_pull { j_enc.4, mcu.pb5 as tim3.ch2 }
+    net btn: push_pull { j_enc.5, mcu.pc13 as gpio.in }
+    net xt_in: analog { mcu.pc14, x_rtc.x1, c_x1.p1 }
+    net xt_out: analog { mcu.pc15, x_rtc.x2, c_x2.p1 }
+    net id0: strap { mcu.pb2, r_id[0].p1 }
+    net id1: strap { mcu.pc5, r_id[1].p1 }
+    net boot0: strap { mcu.pb7, r_boot.p1 }
+    net swdio: push_pull { mcu.pa13, j_swd.1 }
+    net swclk: push_pull { mcu.pa14, j_swd.2 }
+    net nrst: open_drain { mcu.nrst, j_swd.3 }
+    boot mcu { mode: strap(boot0) -> .flash, debug: swd, reset: mcu.nrst }
+    identity: strap(mcu.pb2, mcu.pc5, levels: [low, low]);
+    unused mcu: analog;
+
+    power_mode run { mcu: run(sysclk: 170MHz), u_th: measure, u_co2: measure, u_lux: measure, u_ee: idle, u_step: active, u_led: on, u_rs: run, u_can: normal }
+    power_mode sleep { mcu: stop1, u_th: idle, u_co2: idle, u_lux: idle, u_ee: idle, u_step: standby, u_led: off, u_rs: run, u_can: standby }
+
+    testpoint tp_v12: Probe { net: v12, class: .pad, side: .top }
+    testpoint tp_v5: Probe { net: v5, class: .pad, side: .top }
+    testpoint tp_v3v3: Probe { net: v3v3, class: .pad, side: .top }
+    testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
+    testpoint tp_sda: Probe { net: sda1, class: .pad, side: .top }
+    testpoint tp_scl: Probe { net: scl1, class: .pad, side: .top }
+
+    sense_chain v_in: Voltage { stage div = divider(top: r_vt, bottom: r_vb); stage adc = mcu.adc1.ch(1); in_modes [run]; }
+    sense_chain t_heater: Voltage { stage div = divider(top: r_ntc, bottom: th_heater); stage adc = mcu.adc1.ch(7); in_modes [run]; }
+    sense_chain soil: Voltage { stage div = divider(top: r_st, bottom: r_sb); stage adc = mcu.adc1.ch(6); in_modes [run]; }
+    require progress heater_off: on t_heater within 500ms when t_heater > 80degC proved_by quartzite:grow.heater at assumed;
+    require budget_3v3: v3v3.i_load <= u_ldo.out.i_max over power_mode;
+    require budget_5v: v5.i_load <= u_buck.out.i_max over power_mode;
+    require i2c_rise: sda1.rise_time.wc <= 300ns over power_mode;
+    require part_temp mcu: <= 85degC ref .pad at assumed source "MCU rating, authored";
+    require part_temp u_ldo: <= 100degC ref .pad at assumed source "LDO pad limit, authored";
+    require hot_plug: mcu.pins.v.wc within mcu.abs_max over mating;
+
+    mech {
+        outline: rect(100mm, 70mm) in frame.board source "layout r1 (authored)",
+        mount_face: .bottom,
+        thickness: 1.6mm +/- 0.16mm ~ norm(3sigma) source "fab class 2, IPC-6012",
+        alpha_z: 50[ppm/K]..=70[ppm/K] source "FR4 ds", alpha_xy: 14[ppm/K]..=17[ppm/K] source "FR4 ds",
+        bow_twist: 0mm..=0.9mm source "IPC-6012 0.75% of the 122mm diagonal",
+        mounting_holes: { mh1: { pos: [5mm, 5mm], d: 3.2mm +/- 0.1mm source "drill table r1", plated: false },
+                          mh2: { pos: [95mm, 65mm], d: 3.2mm +/- 0.1mm source "drill table r1", plated: false } } source "drill table r1",
+        height_max: { mount_face: 15mm source "j_fan header height plus seating", far_face: 0mm source "test pads only on far face" },
+        mass: 40g..=60g source "BOM roll-up r1 (authored)",
+    }
+
+    carry board_netlist: BoardNetlist role value = board.elaborate();
+}
