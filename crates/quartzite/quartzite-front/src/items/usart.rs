@@ -59,19 +59,18 @@ fn form_error(rd: &Rd<'_>, arg: &Arg) -> Stop {
 
 /// The word of a `frame:` argument, `.8n1`: data bits, parity letter, stop bits.
 fn frame(rd: &Rd<'_>, arg: &Arg) -> R<(u8, UartParity, u8)> {
-    let refuse = || form_error(rd, arg);
     let V::Dot(text) = &arg.val.v else {
-        return Err(refuse());
+        return Err(form_error(rd, arg));
     };
     let bytes = text.as_bytes();
     let [d, p, s] = bytes else {
-        return Err(refuse());
+        return Err(form_error(rd, arg));
     };
     let parity = match p {
         b'n' => UartParity::None,
         b'e' => UartParity::Even,
         b'o' => UartParity::Odd,
-        _ => return Err(refuse()),
+        _ => return Err(form_error(rd, arg)),
     };
     let (data, stop) = (d.wrapping_sub(b'0'), s.wrapping_sub(b'0'));
     in_hardware(arg.val.span, text, data, parity, stop)?;
