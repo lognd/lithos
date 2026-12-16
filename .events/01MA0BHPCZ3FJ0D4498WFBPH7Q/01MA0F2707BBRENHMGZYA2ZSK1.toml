@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-16T22:20:13Z"
+digest = "9d7f18fb6a0ad2a4ff244b5d494a9ba35a2cc783d220923b109a524d17f0c2e3"
+exit_code = 0
+head = "3ff67a0ae929303167d2770c068f567f09487788"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b9303dbe-4022-40a4-bcec-f66032e4b4d9 with nextest profile: default
+    Starting 1 test across 13 binaries (189 tests skipped)
+        PASS [   0.059s] quartzite-front::usart an_unreachable_baud_is_q06101_and_names_the_achievable_rates
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.060s] 1 test run: 1 passed, 189 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(unreachable_baud)'"
+size = 577
+status = "measured"
+test_count = 1
+tests_digest = "740f278c9e58b70cdd74d8070e29a95619bdede98fdbb144ea211035e69a1137"
+at = "2026-12-16T22:20:13Z"
+actor = "logandapp"
+rev = 1
