@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["a held angle is accepted as an angle parameter of a built fn call", "a reading argument is converted exactly to the parameter scale, rounded half to even and saturated at the parameter range", "a reading whose conversion needs more than one word, or a unit that differs from the parameter, is refused by name"]
+moved = []
+at = "2026-12-16T00:18:46Z"
+actor = "logandapp"
+rev = 1
