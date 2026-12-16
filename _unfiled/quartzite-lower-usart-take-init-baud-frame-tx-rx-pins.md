@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T21:18:47Z"
-updated = "2026-12-16T21:57:15Z"
+updated = "2026-12-16T21:57:18Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
@@ -24,7 +24,7 @@ bound = true
 
 [[acceptance]]
 text = "Handle method use and unsupported frames stay refused with a precise message"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "IC-QZ additions are additive and the freeze test lists them"

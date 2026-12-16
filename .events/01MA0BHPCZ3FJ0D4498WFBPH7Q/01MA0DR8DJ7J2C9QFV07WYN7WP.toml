@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-16T21:57:18Z"
+digest = "93d8b057c2ebd991e7a56adabbabf9471b70a75937d3aeb5f33649834d9cafbd"
+exit_code = 0
+head = "012cf63d642d1e66cac39c836b94b091834f921e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 472003b8-1dca-47ef-bf99-5e8970148fef with nextest profile: default
+    Starting 3 tests across 13 binaries (187 tests skipped)
+        PASS [   0.055s] quartzite-front::usart a_port_handed_to_a_task_is_refused_naming_the_port
+        PASS [   0.064s] quartzite-front::usart a_port_taken_twice_is_q43001
+        PASS [   0.140s] quartzite-front::usart frames_outside_the_hardware_are_refused_with_the_frame
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.141s] 3 tests run: 3 passed, 187 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(handed_to_a_task) | test(frames_outside_the_hardware) | test(taken_twice)'"
+size = 749
+status = "measured"
+test_count = 3
+tests_digest = "6491fd2faf5830e0960097c012a93fadf431f1daa4ac42dcbfd4f025a50635f2"
+at = "2026-12-16T21:57:18Z"
+actor = "logandapp"
+rev = 1
