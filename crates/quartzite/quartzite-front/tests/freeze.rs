@@ -11,7 +11,7 @@ use quartzite_front::{
     FnRound, FnSummary, FrontFailure, ImageFact, IrParam, Items, ParamTy, PeripheralFact, PinFact,
     Progress, Ratio, Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich,
     Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet,
-    UnusedMode, Variant, VectorFact, bind_board, check_program, compile_facts,
+    UnusedMode, Variant, VectorFact, bind_board, check_program, check_test_names, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -306,4 +306,14 @@ fn the_fn_roundings_are_the_frozen_set() {
         FnRound::RoundEven,
     ];
     assert_eq!(rounds.len(), 5);
+}
+
+#[test]
+fn the_test_name_check_signatures_are_the_frozen_ones() {
+    // Additive to IC-QZ (decision N14-L469): the name check of a member's test sources and
+    // the two readers of a board it needs.
+    let _: fn(&[File<'_>], &Checked, &Board, &FactDb) -> Vec<Diagnostic> = check_test_names;
+    let _: fn(&Board, &Symbol) -> bool = Board::has_name;
+    let _: fn(&Board) -> Vec<Symbol> = Board::names;
+    assert!(std::any::type_name_of_val(&check_test_names).ends_with("check_test_names"));
 }

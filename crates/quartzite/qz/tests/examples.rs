@@ -259,6 +259,8 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
         std::fs::remove_dir_all(ws.join(".lithos")).expect("clear the run dir");
     }
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
+    // The test file names `refs`, which the prelude declares: it goes with it.
+    clean_tests(&ws);
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let end = shipped.find("let cause").expect("the first let");
     let program = format!(
@@ -307,6 +309,11 @@ fn the_core_clock_is_read_from_the_run_state_rows() {
 }
 
 /// Remove a directory; one that is not there is already clear.
+/// Drop the member test files of a scratch ESC whose prelude is gone.
+fn clean_tests(ws: &Path) {
+    clear_dir(&ws.join("firmware/tests"));
+}
+
 fn clear_dir(dir: &Path) {
     if dir.exists() {
         std::fs::remove_dir_all(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
@@ -321,6 +328,8 @@ fn regen_only(name: &str, facets: impl Fn(String) -> String) -> PathBuf {
     copy_dir(&examples().join("bldc_esc"), &ws);
     clear_dir(&ws.join(".lithos"));
     std::fs::remove_file(ws.join("firmware/prelude.qz")).expect("the prelude");
+    // The test file names `refs`, which the prelude declares: it goes with it.
+    clean_tests(&ws);
     let shipped = std::fs::read_to_string(ws.join("firmware/esc.qz")).expect("the firmware");
     let at = |s: &str| shipped.find(s).unwrap_or_else(|| panic!("`{s}` in esc.qz"));
     let policy =

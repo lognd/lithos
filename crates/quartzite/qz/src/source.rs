@@ -526,8 +526,9 @@ fn not_utf8(src: &File<'_>, valid_up_to: usize) -> ProgramFailure {
     ])
 }
 
-/// Stage 1 of a `tests/` source: it must lex, parse and lower (`R101xx`, `R102xx`); its test-level
-/// items are not read, typed or run by this toolchain, and `test_items` is named as not checked.
+/// Stage 1 of a `tests/` source: it must lex, parse and lower (`R101xx`, `R102xx`). Its names are
+/// then resolved by `check_test_names`; its items are not typed or run by this toolchain, and
+/// `test_items` is named as not checked.
 fn parse_test_source(src: &File<'_>) -> Result<(), ProgramFailure> {
     use regolith_syntax::{KeywordTable, Level, LineIndex, Product, lower, parse};
     let text = std::str::from_utf8(src.bytes).map_err(|e| not_utf8(src, e.valid_up_to()))?;
@@ -635,6 +636,11 @@ fn front_half<'a>(
     let checked = check_program_under(input.program, &program, &board, &facts, ceilings)?;
     for t in &tests {
         parse_test_source(t)?;
+    }
+    // Every name a test uses resolves against the design (quartzite 28.4); the runner is not built.
+    let unresolved = quartzite_front::check_test_names(&tests, &checked, &board, &facts);
+    if !unresolved.is_empty() {
+        return Err(ProgramFailure::User(unresolved));
     }
     let graph = context_graph(&checked, &board, &facts)?;
     Ok((facts, board, checked, graph, !tests.is_empty()))

@@ -1,0 +1,4 @@
+probe led_rises: board.led.rose();
+test t runs [sim] {
+    expect e: count(led_rises) in 0..=9;
+}

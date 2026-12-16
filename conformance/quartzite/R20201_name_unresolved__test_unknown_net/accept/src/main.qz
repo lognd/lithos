@@ -1,0 +1,3 @@
+test t runs [sim] {
+    drive board.led: 3.3V;
+}

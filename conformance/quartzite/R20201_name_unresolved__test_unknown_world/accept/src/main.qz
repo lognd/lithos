@@ -1,0 +1,4 @@
+world bench { }
+test t runs [sim] {
+    world bench;
+}

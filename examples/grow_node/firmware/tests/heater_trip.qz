@@ -1,3 +1,4 @@
+probe heater_on: board.heat_gate.rose();   // the heater gate: no rising edge while the plate probe reads cold
 world dry_bench { }
 
 test heater_trip for grow runs [sim] {
@@ -5,5 +6,5 @@ test heater_trip for grow runs [sim] {
     duration 50ms;
     seed 1;
     drive board.t_heater: 0.25V;                  // below the 0.5 V trip voltage: the interlock must hold the heater off
-    expect off: (heat.duty == 0%) after 20ms;
+    expect off: count(heater_on) in 0..=0 after 20ms;
 }

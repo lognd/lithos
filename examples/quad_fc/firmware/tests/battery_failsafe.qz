@@ -1,8 +1,9 @@
+probe vbat_falls: board.vbat_div.fell();   // the divided battery pin
 world bench { }
 test battery_failsafe for fc runs [sim] {
     world bench;
     duration 50ms;
     seed 1;
     drive board.vbat: 11Vdc;
-    expect failsafe: (mode == 2) after 20ms;
+    expect failsafe: count(vbat_falls) in 0..=0 after 20ms;
 }

@@ -1,0 +1,3 @@
+test t runs [sim] {
+    drive blink.led: 1;
+}

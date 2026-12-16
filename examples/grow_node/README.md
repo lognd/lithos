@@ -48,7 +48,7 @@ Not built (written in firmware/not_built/*.draft, which qz does not read; each r
   thermostat band. (F13)
 - Button interrupt, locks, modes, sleep and wake sources, the versioned configuration record (`layout .. version ..
   store two_slot`), identity and fault records. (F8, F9)
-- Tests: firmware/tests/heater_trip.qz is parsed but its names are not checked and `qz test` is not built, so it
+- Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` is not built, so it
   proves nothing. (F10)
 - In cuprite: `carry`, `correlated`, `erc`, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
   budget, safe-state or thermal claim in the board has been verified; the heater `require progress` line names a claim

@@ -12,7 +12,8 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    Board, FactDb, File, FrontDefect, FrontFailure, bind_board, check_program, compile_facts,
+    Board, FactDb, File, FrontDefect, FrontFailure, bind_board, check_program, check_test_names,
+    compile_facts,
 };
 use regolith_carry::{Carry, KindRegistry, PROFILE_V1, parse};
 use regolith_diag::{Diagnostic, Registry, Symbol, render_json, render_text};
@@ -227,6 +228,32 @@ fn program(src: &str) -> (Got, Inputs) {
     program_over(&fact_files(), src.as_bytes())
 }
 
+/// The name check of one test source over blinky.
+fn test_names(src: &str) -> (Got, Inputs) {
+    let facts = fact_files();
+    let (db, board) = world(&facts);
+    let prog = blinky().into_bytes();
+    let files = [File {
+        path: BLINKY,
+        bytes: &prog,
+    }];
+    let checked = check_program(&Symbol::new("blinky"), &files, &board, &db).expect("blinky");
+    let test = File {
+        path: "tests/t.qz",
+        bytes: src.as_bytes(),
+    };
+    let ds = check_test_names(&[test], &checked, &board, &db);
+    let got = if ds.is_empty() {
+        Err("accepted".to_owned())
+    } else {
+        Ok(ds)
+    };
+    (
+        got,
+        vec![("tests/t.qz".to_owned(), src.as_bytes().to_vec())],
+    )
+}
+
 fn facts_run(files: Inputs) -> (Got, Inputs) {
     (user(compile(&files)), files)
 }
@@ -292,6 +319,16 @@ fn cases() -> Vec<Case> {
             "a misspelt board name (E9)",
             "R20201",
             program(&blinky_with("run blink(board.led)", "run blink(board.lde)")),
+        ),
+        case(
+            "a test that drives a net the board does not have",
+            "R20201",
+            test_names("test t runs [sim] {\n    drive board.no_such_net: 3.3V;\n}\n"),
+        ),
+        case(
+            "an expect that reads program state, not a probe",
+            "Q18212",
+            test_names("test t runs [sim] {\n    expect e: blink.on == 0;\n}\n"),
         ),
         case(
             "a bare literal for a period",

@@ -1,0 +1,1 @@
+quartzite: qz check, qz build and qz test now resolve every name a test file uses against the design; an unknown task, parameter, board net, world or expect name is R20201 name_unresolved and an expect on program state is Q18212 expect_not_probe, at the name; qz test makes the check before its not built exit.
