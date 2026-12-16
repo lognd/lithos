@@ -2,12 +2,12 @@
 id = "01M9ZNGD62CS7PGCJNPKG76GYR"
 title = "quartzite: the lock statement on a shared parameter, Q34101 names the object (21.1)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T14:53:36Z"
-updated = "2026-12-16T14:53:36Z"
+updated = "2026-12-16T14:53:38Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "conformance/lithos/**", "docs/spec/**", "changelog.d/**"]
 
 [[acceptance]]
