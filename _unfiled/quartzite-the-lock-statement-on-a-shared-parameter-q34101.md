@@ -2,7 +2,8 @@
 id = "01M9ZNGD62CS7PGCJNPKG76GYR"
 title = "quartzite: the lock statement on a shared parameter, Q34101 names the object (21.1)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
