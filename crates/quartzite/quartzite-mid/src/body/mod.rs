@@ -35,6 +35,7 @@ use crate::types::{MidDefect, MidFailure};
 
 mod call;
 mod count;
+mod field;
 mod fnlower;
 mod latest;
 pub mod model;
@@ -43,6 +44,8 @@ mod sense;
 
 pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
 pub use count::CountBind;
+pub use field::FieldBind;
+pub(crate) use field::number_field;
 pub use fnlower::{FnInput, fn_unit};
 pub use latest::LatestBind;
 
@@ -349,8 +352,11 @@ struct FnBuilder<'a> {
     reads: Vec<(Symbol, usize, Value)>,
     /// The wound angles bound by `let <name> = <count>.read().wind(<k>)`: the name and the `u16`.
     angles: Vec<(Symbol, Value)>,
-    /// The values of `let <name> = <latest>.get() ..`.
-    latest: Vec<(Symbol, Value)>,
+    /// The values of `let <name> = <latest>.get() ..`: the name, the word and the `Latest` parameter.
+    latest: Vec<(Symbol, Value, u32)>,
+    /// The call results of `let <name> = <fn>(..)`: the name, the result block and the index of
+    /// the callee in `Env::fns`.
+    results: Vec<(Symbol, Symbol, usize)>,
     /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
     blocks_data: Vec<LirData>,
     next: u32,
@@ -384,6 +390,7 @@ impl<'a> FnBuilder<'a> {
             reads: Vec::new(),
             angles: Vec::new(),
             latest: Vec::new(),
+            results: Vec::new(),
             blocks_data: Vec::new(),
             next: 0,
         }
@@ -1118,7 +1125,7 @@ impl FnBuilder<'_> {
             if callee.as_str() == pid::CALLEE {
                 return self.pid_call(name, args, env, task, at);
             }
-            return self.call(callee, args, env, task.name.as_str(), at);
+            return self.call(name, callee, args, env, task.name.as_str(), at);
         }
         if let Rich::Get { param } = read {
             let l = latest::find(env, *param, task.name.as_str(), name)?;

@@ -367,6 +367,7 @@ pub fn fn_unit(input: &FnInput<'_>) -> Result<LirUnit, MidFailure> {
         reads: Vec::new(),
         angles: Vec::new(),
         latest: Vec::new(),
+        results: Vec::new(),
         blocks_data: Vec::new(),
         next: 0,
     };
