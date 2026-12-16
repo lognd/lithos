@@ -2,12 +2,12 @@
 id = "01M9Y3P45ZSWNB12WZMEE2DJXD"
 title = "cuprite: kicad_pcb layout comparison (C53603 x4 cases)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T00:22:55Z"
-updated = "2026-12-16T00:23:05Z"
+updated = "2026-12-16T00:23:08Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
