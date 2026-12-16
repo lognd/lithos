@@ -7,15 +7,15 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T17:39:20Z"
-updated = "2026-12-16T17:53:37Z"
+updated = "2026-12-16T18:04:44Z"
 labels = ["creates:examples/apogee_fc/**"]
 scope = ["examples/apogee_fc/**"]
 
 [[acceptance]]
 text = "cup check and qz check/build outputs recorded in README"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "unsupported constructs recorded as gaps in README and in the untracked stress notes"
-bound = false
+bound = true
 +++
