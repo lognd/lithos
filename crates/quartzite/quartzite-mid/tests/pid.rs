@@ -935,6 +935,10 @@ mod fields {
             w.contains("`id`") && w.contains("unit `V`") && w.contains("unit `A`"),
             "{w}"
         );
+    }
+
+    #[test]
+    fn a_plain_number_field_is_refused_where_a_quantity_is_wanted() {
         let mut l = dq_ref();
         l.fields[0].unit = None;
         let w = refused(&task_of(vec![field("rf", "id")]), &[l], &[park()]);
