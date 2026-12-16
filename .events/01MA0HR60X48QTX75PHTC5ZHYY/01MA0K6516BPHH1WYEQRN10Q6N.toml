@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-16T23:32:17Z"
+digest = "4e49a11f7c0367459fc3559bc185095597ed1be33f8f4a159f92f73c785cca59"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 45dc9721-4d59-4181-9246-366991cb82f3 with nextest profile: default
+    Starting 2 tests across 14 binaries (194 tests skipped)
+        PASS [   0.044s] quartzite-front::i2c a_take_of_a_name_no_peripheral_family_owns_is_still_the_generic_refusal
+        PASS [   0.065s] quartzite-front::i2c a_take_of_an_undeclared_peripheral_is_q07009_naming_it
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.065s] 2 tests run: 2 passed, 194 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E 'test(a_take_of_an_undeclared_peripheral_is_q07009_naming_it) | test(a_take_of_a_name_no_peripheral_family_owns_is_still_the_generic_refusal)'"
+size = 689
+status = "measured"
+test_count = 2
+tests_digest = "414a978abe6e2c3c74f6913b1beb176e2d1feb497524fa830d5a0aec8178dce1"
+at = "2026-12-16T23:32:17Z"
+actor = "logandapp"
+rev = 1
