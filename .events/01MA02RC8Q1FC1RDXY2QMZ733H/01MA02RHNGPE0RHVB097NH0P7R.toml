@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["quad_fc, apogee_fc and grow_node are registered in qz/tests/examples.rs as bldc_esc is: cup check exit 0, qz check exit 0, qz build exit 0 with the ELF, as their READMEs state", "the tests assert no more than the READMEs claim (no claim of correctness)"]
+moved = []
+at = "2026-12-16T18:45:14Z"
+actor = "logandapp"
+rev = 1
