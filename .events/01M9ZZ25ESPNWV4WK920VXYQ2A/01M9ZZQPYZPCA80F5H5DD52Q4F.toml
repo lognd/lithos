@@ -1,0 +1,11 @@
+kind = "evidence"
+captured_at = "2026-12-16T17:52:21Z"
+digest = "846904d281aeaab1a935de47506436041e0c26f94f356ed093e9bfa69d32db55"
+head = "220885eb336b901bd74c0d830c980eb1316fb2ba"
+provider = "file"
+ref = "examples/quad_fc/README.md"
+size = 6026
+status = "measured"
+at = "2026-12-16T17:52:21Z"
+actor = "logandapp"
+rev = 1
