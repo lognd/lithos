@@ -2,7 +2,8 @@
 id = "01M9Y3P45ZSWNB12WZMEE2DJXD"
 title = "cuprite: kicad_pcb layout comparison (C53603 x4 cases)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
