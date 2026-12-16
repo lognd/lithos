@@ -2,12 +2,12 @@
 id = "01M9ZYZWYEMT6R97HGHN266QXF"
 title = "examples/apogee_fc: rocket flight computer stress-test example"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T17:39:20Z"
-updated = "2026-12-16T17:39:24Z"
+updated = "2026-12-16T17:39:28Z"
 labels = ["creates:examples/apogee_fc/**"]
 scope = ["examples/apogee_fc/**"]
 
