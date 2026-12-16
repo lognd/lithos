@@ -1,4 +1,4 @@
-//! The layout cases of the cuprite corpus (C53603, C53605) run through `compile_board` and
+//! The layout cases of the cuprite corpus (C53603, C53604, C53605) run through `compile_board` and
 //! `compare`: a refuse side must raise exactly the case's code at its `at` with every
 //! `message_contains` entry in the message; the accept side must compare clean.
 //! A side is `src/board.cup` and the layout file its `layout:` line names.
@@ -11,7 +11,7 @@ use cuprite_front::{Failure, Source};
 use cuprite_interchange::{Outcome, compare};
 use regolith_diag::{Registry, render_json};
 
-const CODES: [&str; 2] = ["C53603", "C53605"];
+const CODES: [&str; 3] = ["C53603", "C53604", "C53605"];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")
@@ -139,7 +139,7 @@ fn every_layout_case_refuses_its_seeded_file_and_accepts_the_clean_one() {
     let pk = packages();
     let mut bad = Vec::new();
     let all = cases();
-    assert!(all.len() >= 5, "{} layout cases", all.len());
+    assert!(all.len() >= 6, "{} layout cases", all.len());
     for (name, dir, case) in all {
         if case
             .get("status")
@@ -221,5 +221,94 @@ fn a_file_that_is_not_a_kicad_pcb_is_named_not_guessed() {
     ] {
         let e = run(&blink(), text, &pk).unwrap_err();
         assert!(matches!(e, Failure::NotBuilt { .. }), "{text}: {e:?}");
+    }
+}
+
+fn mech_board() -> String {
+    read(&corpus().join("C53604_mech_layout_mismatch/accept/src/board.cup"))
+}
+
+/// The 10.0 blink layout with its one `Edge.Cuts` line replaced by `graphics`.
+fn edge(graphics: &str) -> String {
+    let pcb = fixture("10.0", "blink.kicad_pcb");
+    let at = pcb
+        .find("\t(gr_rect")
+        .expect("the fixture's Edge.Cuts line");
+    let end = at + pcb[at..].find('\n').expect("line end");
+    format!("{}{}{}", &pcb[..at], graphics, &pcb[end..])
+}
+
+fn line(a: &str, b: &str) -> String {
+    format!("(gr_line (start {a}) (end {b}) (layer \"Edge.Cuts\"))")
+}
+
+fn mismatch(layout: &str) -> String {
+    let m = what(run(&mech_board(), layout, &packages()).unwrap_err());
+    assert!(m.starts_with("C53604 "), "{m}");
+    m
+}
+
+#[test]
+fn the_outline_tolerance_is_five_hundredths_of_a_millimetre() {
+    let pk = packages();
+    for (end, ok) in [("120.04", true), ("119.96", true), ("120.06", false)] {
+        let pcb = edge(&format!(
+            "(gr_rect (start 100 100) (end {end} 110) (layer \"Edge.Cuts\"))"
+        ));
+        let got = run(&mech_board(), &pcb, &pk);
+        assert_eq!(got.is_ok(), ok, "{end}: {got:?}");
+    }
+    let m = mismatch(&edge(
+        "(gr_rect (start 100 100) (end 120 110.5) (layer \"Edge.Cuts\"))",
+    ));
+    assert!(
+        m.contains("20mm x 10mm") && m.contains("20mm x 10.5mm"),
+        "{m}"
+    );
+}
+
+#[test]
+fn lines_and_circles_are_read_and_an_arc_is_named_not_guessed() {
+    let pk = packages();
+    let square = [
+        line("100 100", "120 100"),
+        line("120 100", "120 110"),
+        line("120 110", "100 110"),
+        line("100 110", "100 100"),
+        "(gr_rect (start 0 0) (end 500 500) (layer \"F.SilkS\"))".to_owned(),
+    ]
+    .join("\n\t");
+    assert!(run(&mech_board(), &edge(&square), &pk).is_ok());
+    let m = mismatch(&edge(
+        "(gr_circle (center 110 105) (end 120 105) (layer \"Edge.Cuts\"))",
+    ));
+    assert!(m.contains("20mm x 20mm"), "{m}");
+    let arc = edge("(gr_arc (start 100 100) (mid 110 95) (end 120 100) (layer \"Edge.Cuts\"))");
+    let e = run(&mech_board(), &arc, &pk).unwrap_err();
+    assert!(matches!(e, Failure::NotBuilt { .. }), "{e:?}");
+}
+
+#[test]
+fn no_edge_cuts_is_a_mismatch_and_a_board_with_no_readable_outline_is_not_compared() {
+    let pk = packages();
+    let none = edge("(gr_rect (start 100 100) (end 120 110) (layer \"F.SilkS\"))");
+    assert!(mismatch(&none).contains("no Edge.Cuts"));
+    assert!(run(&blink(), &none, &pk).is_ok());
+    let polygon = mech_board().replace("rect(20mm, 10mm)", "polygon(0mm, 0mm)");
+    assert!(run(&polygon, &none, &pk).is_ok());
+}
+
+#[test]
+fn a_wrong_expectation_fails_the_refuse_side() {
+    let pk = packages();
+    let dir = corpus().join("C53604_mech_layout_mismatch/refuse");
+    for (at, token, lacks) in [("1:1", "30mm", "30mm"), ("2:1", "25mm", "at ")] {
+        let case: toml::Table = format!(
+            "code = \"C53604\"\n[[refuse]]\nat = \"src/board.cup:{at}\"\nmessage_contains = [\"mech.outline\", \"{token}\"]"
+        )
+        .parse()
+        .expect("toml");
+        let e = check_refuse(&case, side(&dir, &pk)).unwrap_err();
+        assert!(e.contains(lacks), "{e}");
     }
 }

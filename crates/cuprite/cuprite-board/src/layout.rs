@@ -35,6 +35,21 @@ pub struct NetPads {
     pub pads: BTreeSet<(String, String)>,
 }
 
+/// The authored `mech { outline: .. }`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outline {
+    /// `rect(w, h)`: the extents in nanometres. Its place in `frame.board` is not stated, so
+    /// only the extents are compared.
+    Rect {
+        /// Width, nm.
+        width_nm: i64,
+        /// Height, nm.
+        height_nm: i64,
+    },
+    /// Any other outline (a polygon, a length this reader does not know): the text as written.
+    Other(String),
+}
+
 /// What the layout comparison reads of a board.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Layout {
@@ -48,6 +63,8 @@ pub struct Layout {
     pub components: Vec<Component>,
     /// The nets, rails and references.
     pub nets: Vec<NetPads>,
+    /// The authored outline; `None` when the board has no `mech { outline: .. }`.
+    pub outline: Option<Outline>,
 }
 
 /// The reference prefix of a facet class (cuprite 7.20 Paths).
@@ -269,7 +286,55 @@ fn build(
         board: board.name.clone(),
         file,
         nets: nets(board, pins, &at)?,
+        outline: board.mech.as_deref().and_then(outline),
         at,
         components,
     })
+}
+
+/// A length as nanometres: `20mm`, `2.5cm`, `0.5in`, `1m`, `300um`, `40mil`.
+fn length_nm(text: &str) -> Option<i64> {
+    let t = text.trim();
+    let split = t.find(|c: char| c.is_ascii_alphabetic())?;
+    let (num, unit) = t.split_at(split);
+    let per_unit: f64 = match unit {
+        "mm" => 1e6,
+        "cm" => 1e7,
+        "m" => 1e9,
+        "um" => 1e3,
+        "in" => 2.54e7,
+        "mil" => 2.54e4,
+        _ => return None,
+    };
+    let n: f64 = num.trim().parse().ok()?;
+    #[allow(clippy::cast_possible_truncation)]
+    Some((n * per_unit).round() as i64)
+}
+
+/// The `outline:` entry of a `mech { .. }` row as written.
+fn outline(mech: &str) -> Option<Outline> {
+    let rest = mech
+        .split_once("outline")?
+        .1
+        .trim_start()
+        .strip_prefix(':')?;
+    let rest = rest.trim_start();
+    let other = || {
+        let end = rest.find(" in ").unwrap_or(rest.len());
+        Some(Outline::Other(rest[..end].trim().to_owned()))
+    };
+    let Some(args) = rest.strip_prefix("rect(").and_then(|r| r.split_once(')')) else {
+        return other();
+    };
+    let parts: Vec<&str> = args.0.split(',').collect();
+    match parts.as_slice() {
+        [w, h] => match (length_nm(w), length_nm(h)) {
+            (Some(width_nm), Some(height_nm)) => Some(Outline::Rect {
+                width_nm,
+                height_nm,
+            }),
+            _ => other(),
+        },
+        _ => other(),
+    }
 }

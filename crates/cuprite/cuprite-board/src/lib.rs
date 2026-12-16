@@ -16,5 +16,5 @@ mod one_shot;
 mod one_shot_solve;
 mod transfer;
 
-pub use layout::{Component, Layout, NetPads};
+pub use layout::{Component, Layout, NetPads, Outline};
 pub use netlist::{Compiled, compile_board};
