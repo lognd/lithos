@@ -2,7 +2,8 @@
 id = "01MA02RCP6FBXS99KWE81Q4QK3"
 title = "quartzite: qz check runs the lowering refusals of qz build, all in one pass, and Duty3 names the right group (R1)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
