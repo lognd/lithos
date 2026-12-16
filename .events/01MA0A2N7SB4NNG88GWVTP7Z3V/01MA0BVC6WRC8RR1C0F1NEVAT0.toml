@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-16T21:23:59Z"
+digest = "de660de3a3726dc1ed5fb087a6801825a8feb066e7ce25ea86b6f248f83c500b"
+exit_code = 0
+head = "c4a785708d939c1cab2494000fed1549e7b82c3e"
+inline = '''
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9202a637-8f37-4dee-9121-8fac7d0fb07f with nextest profile: default
+    Starting 2 tests across 5 binaries (65 tests skipped)
+        PASS [   0.044s] cuprite-board::netlist a_facet_class_outside_the_list_is_refused
+        PASS [   0.176s] cuprite-board::netlist a_two_word_require_head_that_is_no_row_kind_is_refused_and_names_the_word
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.176s] 2 tests run: 2 passed, 65 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(a_two_word_require_head) | test(a_facet_class_outside)'"
+size = 831
+status = "measured"
+test_count = 2
+tests_digest = "57d41aa1ff9906b21d8da323b7cd30076c5df7cca66743203397f7ae4a558f7a"
+at = "2026-12-16T21:23:59Z"
+actor = "logandapp"
+rev = 1

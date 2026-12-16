@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T20:53:06Z"
-updated = "2026-12-16T21:09:07Z"
+updated = "2026-12-16T21:23:59Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/*VTP7Z3V*", "changelog.d/01MA0A2N7SB4NNG88GWVTP7Z3V.*", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "A two-word require head whose first word is not a registered row kind is refused R10201 syntax_unexpected naming the word; a facet class outside the 7.3b class list is refused R10201 syntax_unexpected naming the class"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "A require row whose subject (part_temp part, drive_limit port, duty_max chain, dead_time bridge) or whose claim, on or when names a root that is no part, rail, net, port, inst, reference, sense chain, testpoint, axis or mode of the board is refused R20201 name_unresolved at the name; the accepted examples and corpus boards keep their cup check exit code"
