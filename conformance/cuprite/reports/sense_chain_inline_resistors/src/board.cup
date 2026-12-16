@@ -1,0 +1,31 @@
+// Sense chains whose divider resistors are inline generic parts (cuprite 7.5, 7.12).
+// `cup check` publishes a map for v_bat (read over the stated bands of the two parts) and names
+// why v_open and v_probe have none. Facets: conformance/cuprite/_fixtures/pkgs.
+use lib.st.stm32g474ceu6 as mcu;
+use lib.fx.fx_vsrc as vsrc;
+
+board adc_divider rev a {
+    boundary { temp_amb: -20degC..=60degC source "fixture" }
+    derating: none;
+    layout: none source "fixture";
+
+    part u2: mcu;
+    part u9: vsrc;
+    part r_t: generic.resistor { r: 100kohm +/- 0.1% ~ norm(3sigma), size: 0603 }
+    part r_b: generic.resistor { r: 10kohm +/- 0.1% ~ norm(3sigma), size: 0603 }
+    part r_x: generic.resistor { r: 10kohm, size: 0603 }
+    part r_y: generic.resistor { r: 10kohm +/- 1%, size: 0603 }
+
+    ref gnd: ground { u2.vss, r_b.p2, r_y.p2 }
+    rail v3v3 from u9.o { u2.vdd, u2.vdda }
+    net vin: analog { r_t.p1, r_x.p1 }
+    net v_mid: analog { r_t.p2, r_b.p1, u2.pa0 as adc1.in1 }
+    net v_open_mid: analog { r_x.p2, r_y.p1, u2.pa1 as adc1.in2 }
+
+    unused u2: analog;
+    boot u2 { mode: fixed -> .flash, debug: swd, reset: u2.nrst }
+    power_mode run { u2: run(sysclk: 170MHz) }
+
+    sense_chain v_bat: Voltage { stage div = divider(top: r_t, bottom: r_b); stage adc = u2.adc1.ch(1); in_modes [run]; }
+    sense_chain v_open: Voltage { stage div = divider(top: r_x, bottom: r_y); stage adc = u2.adc1.ch(2); in_modes [run]; }
+}

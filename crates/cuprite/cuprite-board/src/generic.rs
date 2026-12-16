@@ -23,6 +23,14 @@ pub(crate) struct Generic {
 }
 
 impl Generic {
+    /// The value of body field `key`, as written.
+    pub(crate) fn field(&self, key: &str) -> Option<&str> {
+        self.fields
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.as_str())
+    }
+
     /// The `spec` map of the `parts` row.
     pub(crate) fn spec(&self) -> Value {
         Value::Map(

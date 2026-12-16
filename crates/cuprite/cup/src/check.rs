@@ -362,6 +362,9 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
             c.carry.subject(),
             unchecked.join(", ")
         );
+        for note in &c.notes {
+            let _ = writeln!(out.stderr, "{}: note: {note}", c.carry.subject());
+        }
         let committed = rel
             .split_once("cuprite/")
             .map(|(_, f)| format!("derived/cuprite/{f}"));

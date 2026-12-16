@@ -195,3 +195,27 @@ pub(crate) fn sense_chains(board: &Board, pins: &Pins) -> Result<BTreeMap<String
     }
     Ok(out)
 }
+
+/// One note per chain whose transfer map is empty (its cause and what to add) and per chain whose
+/// map is read over the stated bands of unpicked generic parts (`sketch`, cuprite 7.12).
+pub(crate) fn chain_notes(board: &Board, pins: &Pins) -> Vec<String> {
+    let mut out = Vec::new();
+    for chain in &board.chains {
+        if let Some(why) = crate::transfer::why_empty(chain, pins) {
+            out.push(format!(
+                "sense_chain.{}: no transfer map: {why}; a reader of this chain is not built",
+                chain.name
+            ));
+            continue;
+        }
+        let sketch = crate::transfer::sketch_parts(chain, pins);
+        if !sketch.is_empty() {
+            out.push(format!(
+                "sense_chain.{}: map read over the stated bands of unpicked generic parts {} (sketch)",
+                chain.name,
+                sketch.join(", ")
+            ));
+        }
+    }
+    out
+}

@@ -30,6 +30,9 @@ pub struct Compiled {
     pub carry: Carry,
     /// Rows of the source that do not enter the netlist and were not checked.
     pub skipped: Vec<String>,
+    /// Findings that are no refusal: a sense chain with no transfer map and why, a map read
+    /// over unpicked generic parts.
+    pub notes: Vec<String>,
     /// What a `layout: kicad_pcb(..)` line is compared with (cuprite 7.20); `None` without such
     /// a line. The `Err` is the construct the view does not build.
     pub layout: Option<Result<Layout, Failure>>,
@@ -940,6 +943,7 @@ pub fn compile_board(
         slots.insert(part.name.clone(), members(part, &board, &facets)?);
     }
     let layout = model(&board, &pins, source.path, &slots);
+    let notes = crate::chain::chain_notes(&board, &pins);
 
     let mut request = Section::new();
     request.insert("source", hash_value(source.text.as_bytes()));
@@ -954,6 +958,7 @@ pub fn compile_board(
         board: board.name,
         rev: board.rev,
         skipped: board.skipped,
+        notes,
         layout,
     })
 }
