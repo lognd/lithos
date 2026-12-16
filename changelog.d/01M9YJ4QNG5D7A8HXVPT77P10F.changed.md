@@ -1,0 +1,1 @@
+The root README and examples/bldc_esc/README.md state that bldc_esc builds with `qz build` (exit 0, ELF 18628 bytes), quote the real `cup check`, `qz check` and `qz build` output, and list what is not checked: 42 checks not run, layout and plant carried and not lowered, `smull` and `smlal` cycle rows not verified against the reference manual.

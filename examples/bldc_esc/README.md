@@ -3,8 +3,9 @@
 A three-phase BLDC motor controller: the design of the first planned vertical slice
 (`docs/spec/lithos/14_implementation_plan/14_5_first_vertical_slice.md`).
 
-**The toolchain cannot check this whole project today.** The board's netlist forms and the
-firmware binds to it; the program itself is not checked yet.
+`qz build` produces the firmware image; much of the design is carried but not checked or lowered.
+No claim of correctness or safety follows from a green build. The commands below were run on a
+copy of this directory.
 
 ```
 cup check
@@ -17,14 +18,29 @@ check: 0 error, 0 report; exit 0
 `board_netlist`, with each sense chain's stages and ADC pin and the list of rules not run on it
 (`unchecked`). No rule, requirement or plant of the board is checked.
 
-`qz check` without that file stops at `R26003 subject_unresolved`. With it, it finds the MCU
-(the `boot mcu` line of the board) and its facts, and stops with exit 3:
+`qz check` binds the program to that netlist, reports the facts it derived (PWM, ADC, sense chains,
+encoder count, the three built `fn`s) and ends:
 
 ```
-check: 0 error, 0 report; exit 3
-qz: not built: firmware/esc.qz:23:11: `board` is not built by this toolchain: the value `board.tim3.count(per_rev: 4096)`; this toolchain reads `board.reset_cause`, a PWM take, a converter take or a channel read here
-  = note: a limit of this toolchain build; the workspace may be valid as written
+carried, not lowered: layout, plant
+check: 0 error, 0 report; exit 0
 ```
+
+`qz build` ends with exit 0 and writes `derived/quartzite/firmware/@default.elf` (18628 bytes):
+
+```
+build: 0 error, 0 report; exit 0
+not a release input: 42 checks not run
+```
+
+Not checked or not lowered:
+
+- 42 checks are not run (among them `stack_bound`, `require`, `unmodelled`, `variant`, the
+  `sense_chain.*` hazards, `lock`, `package_hash`), so the build is not a release input.
+- The board layout and the plant model are carried, not lowered.
+- The cycle rows for `smull` and `smlal` are not verified against the ARM technical reference
+  manual text.
+- No hardware run is recorded.
 
 ```
 lithos.toml                        the only workspace manifest, with the policy ceilings

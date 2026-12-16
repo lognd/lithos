@@ -104,7 +104,7 @@ that is never run.
 |---|---|
 | `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
 | `docs/` | the specification and guides |
-| `examples/` | example workspaces: `blinky` builds; `bldc_esc` does not yet |
+| `examples/` | example workspaces: `blinky` and `bldc_esc` build (`bldc_esc`: see its README for what is not yet checked) |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |
