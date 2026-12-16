@@ -1,0 +1,24 @@
+kind = "evidence"
+captured_at = "2026-12-16T01:05:46Z"
+digest = "1b2a15031d47056a3c6553894381e6d504d66a62c1586ffbe10313661b133a40"
+exit_code = 0
+head = "5a027d74150b770dfda7fd1b43386ffcb0e4174b"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0feb3d8c-7929-474e-8c74-3a5901efda52 with nextest profile: default
+    Starting 1 test across 1 binary (5 tests skipped)
+        PASS [   0.068s] lithos-conformance::corpus the_d30_d36_cases_are_present_and_lint
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.068s] 1 test run: 1 passed, 5 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance --test corpus the_d30_d36_cases_are_present_and_lint"
+size = 552
+status = "measured"
+test_count = 1
+tests_digest = "24c7564c3c94e0645e581abf0142414d98e110550b17c6a1222e065ca60bb914"
+at = "2026-12-16T01:05:46Z"
+actor = "logandapp"
+rev = 1
