@@ -2,7 +2,8 @@
 id = "01MA07W3K8FG8M9EXCYDA5XS33"
 title = "cuprite: net forms the spec defines and cup refused: source trailer, arbitrated_by, edge, gpio.in_pu/in_pd/any (R10b)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
