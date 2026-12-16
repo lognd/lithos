@@ -541,3 +541,20 @@ fn a_bus_expands_to_one_net_per_proto_signal() {
          i2c_main.sda: { members: [{ pin: m.sda }, { pin: s.sda }], type: open_drain } }"
     );
 }
+
+#[test]
+fn a_pin_in_two_member_lists_names_both_lists_and_both_lines() {
+    let text = BOARD.replace("{ u2.vdd, u2.vdda }", "{ u2.vdd, u2.vdda, d1.k }");
+    let Err(Failure::NotBuilt { what, path, .. }) = compile(&text) else {
+        panic!("a pin on a ground and a rail must be refused");
+    };
+    assert_eq!(path, "board/sensor_board.cup");
+    assert!(what.contains("pin d1.k"), "{what}");
+    assert!(
+        what.contains("ref gnd") && what.contains("rail v3v3"),
+        "{what}"
+    );
+    assert!(what.contains("board/sensor_board.cup:19:"), "{what}");
+    assert!(what.contains("board/sensor_board.cup:20:"), "{what}");
+    assert!(!what.contains("limit of this build"), "{what}");
+}
