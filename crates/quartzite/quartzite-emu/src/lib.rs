@@ -15,7 +15,9 @@
 //!   interpreter-only), in the space [`SPACE`];
 //! - `wfi` is `intrinsic wait` and counts as a `wait` of LI8 (the world's [`InterpWorld::wait`]
 //!   ends the run `end idle`); `udf` ends `trap #<r0>`; an exhausted scripted load ends
-//!   `script_end`; `cpsid_i` and `cpsie_i` (no `mask_*` shape yet) are `unsupported`.
+//!   `script_end`; `mrs` and `msr` of `BASEPRI` and `BASEPRI_MAX` (N14-L468) are the `mask_raise`
+//!   and `mask_restore` of LI8, the raise writing only where it masks more; `cpsid_i` and `cpsie_i`
+//!   (the `masking: global` shape, not built) are `unsupported`.
 //!
 //! Entry runs (LI9; decisions N14-Q242, N14-Q243): an [`Emu`] keeps the image's memory from one run
 //! to the next. [`Emu::run_reset`] starts as the architecture resets; [`Emu::run_entry`] starts at a
@@ -89,6 +91,8 @@ struct Machine<'w> {
     z: bool,
     c: bool,
     v: bool,
+    /// `BASEPRI`; zero masks nothing.
+    basepri: u32,
     emu: &'w mut Emu,
     events: Vec<TraceEvent>,
     world: &'w mut dyn InterpWorld,
@@ -502,6 +506,30 @@ fn step(m: &mut Machine<'_>, table: &McTable) -> Result<(), Stop> {
             }
         }
         "udf" => return Err(Stop::End(TraceEnd::Trap(m.r[0]))),
+        "mrs" => {
+            let d = op(&i, "rd")? as usize;
+            match op(&i, "sysm")? {
+                17 => m.r[d] = m.basepri,
+                _ => return Err(InterpError::Unsupported("mrs of a register but BASEPRI").into()),
+            }
+        }
+        "msr" => {
+            let v = m.r[op(&i, "rn")? as usize];
+            match op(&i, "sysm")? {
+                17 => {
+                    m.basepri = v;
+                    m.events.push(TraceEvent::MaskRestore);
+                }
+                18 => {
+                    // BASEPRI_MAX: a write of zero, or of a value that masks no more, changes nothing.
+                    if v != 0 && (m.basepri == 0 || v < m.basepri) {
+                        m.basepri = v;
+                    }
+                    m.events.push(TraceEvent::MaskRaise { level: v });
+                }
+                _ => return Err(InterpError::Unsupported("msr of a register but BASEPRI").into()),
+            }
+        }
         "cpsid_i" | "cpsie_i" => {
             return Err(InterpError::Unsupported("cpsid/cpsie: no mask_* shape yet").into());
         }
@@ -605,6 +633,7 @@ impl Emu {
             z: false,
             c: false,
             v: false,
+            basepri: 0,
             emu: self,
             events: Vec::new(),
             world,

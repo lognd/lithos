@@ -1,0 +1,19 @@
+// fixture: conformance/cuprite/_fixtures/pkgs/lib.tag_connect/facets.cupp (`.cupp` form, 7.3b), ticket ~VTBBTGT
+// FIXTURE VALUES. The debug pad pattern `sensor_board` places as `j2` (7.19; `use lib.tag_connect.tc2030;`). Not a
+// transcription of a vendor document: `document` names the fixture file `docs/fx_tc2030.pdf`, the pad numbers and
+// every number are fixture values. Spec-fixed: `mpn: none` (a pad pattern for a plug-in cable with no fitted
+// component, exported with no MPN, 7.19, 7.20); the six positions are the names the 7.19 nets use.
+facet tc2030 {
+    mpn: none, maker: "fixture", class: connector, package: "FX-TC2030", origin: .vendor, author: "t43",
+    footprint: "fixture:TC2030_pad_pattern",
+    document: { name: "docs/fx_tc2030.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-13" },
+    family: fx.tc2030, genders: [receptacle], pin_one: left,
+    positions: {
+        vref:  { pads: [1], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        swdio: { pads: [2], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        nrst:  { pads: [3], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        swclk: { pads: [4], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        gnd:   { pads: [5], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+        swo:   { pads: [6], current: 0A..=0.5A, voltage: 0V..=5.5V, order: normal, direction: bidir },
+    },
+} source datasheet(page: 1, table: "fixture")

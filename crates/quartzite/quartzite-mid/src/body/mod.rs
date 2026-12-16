@@ -34,6 +34,7 @@ use regolith_diag::Span;
 use crate::types::{MidDefect, MidFailure};
 
 mod call;
+mod cost;
 mod count;
 mod duty;
 mod field;
@@ -44,11 +45,12 @@ mod pid;
 mod sense;
 
 pub use call::{FnBind, ParamBind, ParamShape, fn_symbol, fn_unit_name};
+pub use cost::{Cost, Estimate};
 pub use count::CountBind;
 pub use field::FieldBind;
 pub(crate) use field::number_field;
 pub use fnlower::{FnInput, fn_unit};
-pub use latest::LatestBind;
+pub use latest::{LatestBind, LockRegion, Raise};
 
 pub use sense::{Affine, SensorBind};
 use sense::{Counts, face_cmp, threshold};
@@ -129,6 +131,12 @@ pub struct BodyInput<'a> {
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
     MidFailure::Defect(MidDefect::Unsupported(what.into()))
+}
+
+fn code(s: &str) -> regolith_diag::Code {
+    // Every code named here is a row of CODES.md; a typo is a tool defect caught by the tests.
+    s.parse()
+        .unwrap_or_else(|_| unreachable!("code literal {s}"))
 }
 
 fn internal(what: impl Into<String>) -> MidFailure {
@@ -366,6 +374,8 @@ struct FnBuilder<'a> {
     /// The result blocks of the calls of built `fn`s, `bss` items of the unit.
     blocks_data: Vec<LirData>,
     next: u32,
+    /// The masked regions of the body (N14-L468), in source order.
+    regions: Vec<LockRegion>,
 }
 
 /// The `LIR` type of a body value: `i8` for a `bool`, `i32` for a number.
@@ -400,6 +410,7 @@ impl<'a> FnBuilder<'a> {
             scalars: Vec::new(),
             blocks_data: Vec::new(),
             next: 0,
+            regions: Vec::new(),
         }
     }
 }
@@ -1046,10 +1057,14 @@ impl FnBuilder<'_> {
                     let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("write"))?;
                     self.shared_write(l, value, env, &source(span))?;
                 }
-                Stmt::Lock { param, body, .. } => {
+                Stmt::Lock {
+                    param,
+                    body,
+                    budget_s,
+                    span,
+                } => {
                     let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("lock"))?;
-                    Self::lock_check(l, body, task.name.as_str())?;
-                    self.stmts(body, env, task)?;
+                    self.lock(l, (body, budget_s.as_ref(), span), env, task)?;
                 }
                 Stmt::Branch {
                     cond,
@@ -1298,6 +1313,17 @@ fn output_index(task: &Task) -> Vec<Option<usize>> {
 /// invariant of the front end (an index out of range, an output per parameter missing).
 // frob:tests crates/quartzite/quartzite-mid/tests/body.rs::every_body_instruction_has_a_source_span
 pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
+    task_unit_regions(input).map(|(u, _)| u)
+}
+
+/// [`task_unit`] and the masked regions of the body, in source order (IC-QZ bump N14-L468,
+/// additive): each `lock` that raises the ceiling states its estimate for the build report.
+///
+/// # Errors
+/// As [`task_unit`]; and [`MidFailure::User`] `Q64501 budget_estimate_exceeded` for a region whose
+/// greatest estimate exceeds its `budget`.
+// frob:tests crates/quartzite/quartzite-mid/tests/body.rs::a_preempted_lock_raises_to_the_ceiling_and_restores
+pub fn task_unit_regions(input: &BodyInput<'_>) -> Result<(LirUnit, Vec<LockRegion>), MidFailure> {
     let BodyInput {
         unit,
         task,
@@ -1386,7 +1412,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
     let body_fn = void_fn(&body, b.blocks, &mut spans);
     data.extend(b.blocks_data);
 
-    Ok(LirUnit {
+    let unit = LirUnit {
         name: unit.clone(),
         context: unit.clone(),
         spaces: vec![LirSpace {
@@ -1400,7 +1426,8 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         ranges: Vec::new(),
         windows: Vec::new(),
         spans,
-    })
+    };
+    Ok((unit, b.regions))
 }
 
 /// The item of a state: a byte for a `bool`, a word for a number; `bss` when it starts at 0.

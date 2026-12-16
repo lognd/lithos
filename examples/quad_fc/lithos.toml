@@ -1,0 +1,23 @@
+edition = "0.1"
+
+[workspace]
+members = ["board", "firmware"]
+operators = { slice = { key = "ed25519:<fixture public key>", valid = "2026-01-01..=2099-12-31" } }
+
+[toolchain]
+lithos = "0.1.0"
+build = { "x86_64-linux" = "sha256:<install manifest hash>", "aarch64-macos" = "sha256:<install manifest hash>" }
+
+[dependencies]
+"lib.fc"      = { version = "0.1", path = "pkgs/lib.fc" }
+"lib.generic" = { version = "0.1", path = "pkgs/lib.generic" }
+"lib.arm"     = { version = "0.1", path = "pkgs/lib.arm" }
+
+[sim]
+backends = ["host"]
+
+[policy]
+waivers = 0
+dep_waivers = 0
+retire_waivers = 0
+min_serials = 3

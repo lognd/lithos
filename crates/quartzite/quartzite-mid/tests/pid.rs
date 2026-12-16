@@ -671,6 +671,8 @@ mod fields {
             bytes: 4,
             fields: vec![bind_field("id", 0, 2, 11), bind_field("iq", 2, 2, 11)],
             preempted: false,
+            raise: quartzite_mid::body::Raise::Unneeded,
+            cost: quartzite_mid::body::Cost::none(),
         }
     }
 

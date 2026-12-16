@@ -1,0 +1,10 @@
+shared ntasks: u8 = 0;
+task tally(n: shared u8) {
+    lock n budget 5us { n +|= 1; }
+}
+task urgent(n: shared u8) {
+    n +|= 1;
+}
+run tally(ntasks) every 10ms deadline 10ms budget 5us;
+run urgent(ntasks) every 5ms deadline 5ms budget 5us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf tally; leaf urgent; }

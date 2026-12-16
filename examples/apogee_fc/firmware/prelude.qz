@@ -1,0 +1,12 @@
+// Data and pure functions of the flight computer. Nothing here touches hardware.
+// This toolchain reads no length, pressure or acceleration types: the unit is in the name.
+const mach_lockout_ticks: int<1..=100000> = 3000;          // 3 s at the 1 kHz flight tick after burnout: no apogee call before this
+const launch_g: int<1..=200> = 5;                          // launch detect threshold, g
+layout Fix { alt_dm: i16, vel_dm_s: i16 }   // decimetres (to 3276 m), decimetres per second; two i16 = one 32-bit atomic word
+shared fix: Fix = Fix(alt_dm: 0, vel_dm_s: 0);             // written by the fusion step, read by the flight machine
+const phase_pad: u8 = 0;
+const phase_boost: u8 = 1;
+const phase_coast: u8 = 2;
+const phase_apogee: u8 = 3;
+const phase_descent: u8 = 4;
+const phase_landed: u8 = 5;

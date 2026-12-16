@@ -1,0 +1,39 @@
+block: TIM_ADV;
+// fixture: conformance/quartzite/_fixtures/g4/tim_adv.qzp, ticket ~6698J3F, form of quartzite 16.1b (N14-Q288, N14-Q289).
+// FIXTURE VALUES (cuprite 7.3b). source: ST RM0440 advanced-control timer registers, from memory and not checked
+// against the document: every row is `not verified`. Only the registers and fields the sequences write are stated.
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: RM0440 29.6.1
+register CR2 @ 0x04: Cr2 { CCPC: bool rw, _: u3, MMS: u3 rw, _: u25 };   // not verified: RM0440 29.6.2 TIMx_CR2, MMS 6:4 (010 update is the trigger output)
+register DIER @ 0x0C: Dier { UIE: bool rw, _: u6, BIE: bool rw, _: u24 };   // not verified: RM0440 29.6.4
+register SR @ 0x10: Sr { UIF: bool w0c, _: u6, BIF: bool w0c, _: u24 };   // not verified: RM0440 29.6.5
+register EGR @ 0x14: Egr { UG: bool wo, _: u6, BG: bool wo, _: u24 };   // not verified: RM0440 29.6.6
+register CCMR1 @ 0x18: Ccmr1 { _: u3, OC1PE: bool rw, OC1M: u3 rw, _: u4, OC2PE: bool rw, OC2M: u3 rw, _: u17 };   // not verified: RM0440 29.6.8
+register CCMR2 @ 0x1C: Ccmr2 { _: u3, OC3PE: bool rw, OC3M: u3 rw, _: u4, OC4PE: bool rw, OC4M: u3 rw, _: u17 };   // not verified: RM0440 29.6.10
+register CCER @ 0x20: Ccer { CC1E: bool rw, _: u1, CC1NE: bool rw, _: u1, CC2E: bool rw, _: u1, CC2NE: bool rw, _: u1, CC3E: bool rw, _: u1, CC3NE: bool rw, _: u1, CC4E: bool rw, _: u1, CC4NE: bool rw, _: u17 };   // not verified: RM0440 29.6.11
+register PSC @ 0x28: Psc { PSC: u16 rw, _: u16 };   // not verified: RM0440 29.6.13
+register ARR @ 0x2C: Arr { ARR: u16 rw, _: u16 };   // not verified: RM0440 29.6.14
+register RCR @ 0x30: Rcr { REP: u16 rw, _: u16 };   // not verified: RM0440 29.6.15
+register CCR1 @ 0x34: Ccr1 { CCR1: u16 rw, _: u16 };   // not verified: RM0440 29.6.16
+register CCR2 @ 0x38: Ccr2 { CCR2: u16 rw, _: u16 };   // not verified: RM0440 29.6.17
+register CCR3 @ 0x3C: Ccr3 { CCR3: u16 rw, _: u16 };   // not verified: RM0440 29.6.18
+register CCR4 @ 0x40: Ccr4 { CCR4: u16 rw, _: u16 };   // not verified: RM0440 29.6.19
+register BDTR @ 0x44: Bdtr { DTG: u8 rw, _: u7, MOE: bool rw, _: u16 };   // not verified: RM0440 29.6.20
+generators { update: { flag: SR.UIF, enable: DIER.UIE, edge: rising }, break: { flag: SR.BIF, enable: DIER.BIE, edge: level } }   // not verified: RM0440 29.5
+dead_time { field: BDTR.DTG, segments: [{ codes: 0..=127, ticks: 0 by 1 }, { codes: 128..=191, ticks: 128 by 2 }, { codes: 192..=223, ticks: 256 by 8 }, { codes: 224..=255, ticks: 512 by 16 }] }   // not verified: RM0440 29.6.20, DTG[7:0]
+sequence start(t, psc, arr) { steps { t.CR1.ARPE = true; t.PSC = psc; t.ARR = arr; t.CR1.URS = true; t.EGR.UG = true; t.SR.UIF = false; t.CR1.CEN = true; } }
+sequence center(t) { steps { t.CR1.CMS = 1; } }
+sequence repeat(t, rcr) { steps { t.RCR = rcr; } }
+sequence channel1(t, cmp) { steps { t.CCR1 = cmp; t.CCMR1.OC1PE = true; t.CCMR1.OC1M = 6; t.CCER.CC1E = true; } }
+sequence channel1_pair(t, cmp) { steps { t.CCR1 = cmp; t.CCMR1.OC1PE = true; t.CCMR1.OC1M = 6; t.CCER.CC1E = true; t.CCER.CC1NE = true; } }
+sequence channel2(t, cmp) { steps { t.CCR2 = cmp; t.CCMR1.OC2PE = true; t.CCMR1.OC2M = 6; t.CCER.CC2E = true; } }
+sequence channel2_pair(t, cmp) { steps { t.CCR2 = cmp; t.CCMR1.OC2PE = true; t.CCMR1.OC2M = 6; t.CCER.CC2E = true; t.CCER.CC2NE = true; } }
+sequence channel3(t, cmp) { steps { t.CCR3 = cmp; t.CCMR2.OC3PE = true; t.CCMR2.OC3M = 6; t.CCER.CC3E = true; } }
+sequence channel3_pair(t, cmp) { steps { t.CCR3 = cmp; t.CCMR2.OC3PE = true; t.CCMR2.OC3M = 6; t.CCER.CC3E = true; t.CCER.CC3NE = true; } }
+sequence channel4(t, cmp) { steps { t.CCR4 = cmp; t.CCMR2.OC4PE = true; t.CCMR2.OC4M = 6; t.CCER.CC4E = true; } }
+sequence channel4_pair(t, cmp) { steps { t.CCR4 = cmp; t.CCMR2.OC4PE = true; t.CCMR2.OC4M = 6; t.CCER.CC4E = true; t.CCER.CC4NE = true; } }
+sequence outputs_on(t) { steps { t.BDTR.MOE = true; } }
+sequence duty1(t, cmp) { steps { t.CCR1 = cmp; } }   // D15 (N14-Q293): one whole-register store of the compare; the holding register (OCxPE, set by channel1) makes it land at the next update
+sequence duty2(t, cmp) { steps { t.CCR2 = cmp; } }
+sequence duty3(t, cmp) { steps { t.CCR3 = cmp; } }
+sequence duty4(t, cmp) { steps { t.CCR4 = cmp; } }
+sequence break_off(t) { steps { t.EGR.BG = true; } }
