@@ -210,7 +210,7 @@ impl FnBuilder<'_> {
 
 impl FnBuilder<'_> {
     /// The `i32` of one argument at the scale of `p`.
-    fn argument(
+    pub(super) fn argument(
         &mut self,
         a: &Rich,
         p: &ParamBind,
@@ -309,7 +309,7 @@ struct Plan {
 }
 
 /// `x` as `num / den` with `den` above zero; `None` for a `pi` factor or past `i128`.
-fn parts(x: &Exact) -> Option<(i128, i128)> {
+pub(super) fn parts(x: &Exact) -> Option<(i128, i128)> {
     let text = x.to_canonical();
     if text.contains("pi") {
         return None;
@@ -329,12 +329,12 @@ fn decimal_parts(text: &str) -> Option<(i128, i128)> {
     Some((sign * num, den))
 }
 
-fn gcd(a: i128, b: i128) -> i128 {
+pub(super) fn gcd(a: i128, b: i128) -> i128 {
     if b == 0 { a.abs() } else { gcd(b, a % b) }
 }
 
 /// `n / d` to the nearest whole number, a tie to the even one; `d` above zero.
-fn round_even_i128(n: i128, d: i128) -> i128 {
+pub(super) fn round_even_i128(n: i128, d: i128) -> i128 {
     let (q, r) = (n.div_euclid(d), n.rem_euclid(d));
     match (2 * r).cmp(&d) {
         std::cmp::Ordering::Less => q,

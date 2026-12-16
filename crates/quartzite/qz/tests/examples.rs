@@ -164,7 +164,8 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // `qz build` stops at the first task body: the typed fns are built (N14-L452) and the encoder
     // `enc` is bound (N14-L453); the `Latest<DqRef>` view `r` is bound (N14-L454); the `&ResetCause` `cause` is held (16.2, N14-L455: bound and never read, not latched);
     // the call of `clarke_park` takes two readings and the held angle (N14-L457);
-    // `qz build` stops at the call of `std.control.pid`.
+    // the call of `std.control.pid` is lowered inline (N14-L459); `qz build` stops at its error argument,
+    // `rf.id - i.d`, a field of a held reference and of a call result (ticket E3).
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -179,7 +180,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     );
     assert!(
         built.contains(
-            "`task `current`: the call of `std.control.pid`: it is no built `fn` of the program"
+            "`task `current`: the call of `std.control.pid` bound to `vd`: the error argument: the \
+             argument is not a literal, a held angle or a reading: a call result or a list is not \
+             passed"
         ),
         "{built}"
     );

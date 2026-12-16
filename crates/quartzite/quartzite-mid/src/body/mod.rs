@@ -38,6 +38,7 @@ mod count;
 mod fnlower;
 mod latest;
 pub mod model;
+mod pid;
 mod sense;
 
 pub use call::{FnBind, ParamBind, fn_symbol, fn_unit_name};
@@ -114,6 +115,9 @@ pub struct BodyInput<'a> {
     pub consts: &'a [ConstItem],
     /// The space of the `state` items (the `frames` region's) and its `bits`.
     pub space: (&'a Symbol, u8),
+    /// The period of the run line that releases the task, in seconds (IC-QZ bump N14-L459); `None`
+    /// for a task with no period. A `std.control.pid` call is refused without one (lithos 4.12).
+    pub period_s: Option<&'a regolith_num::Exact>,
 }
 
 fn unsupported(what: impl Into<String>) -> MidFailure {
@@ -325,6 +329,8 @@ struct Env<'a> {
     latest_binds: &'a [LatestBind],
     consts: &'a [ConstItem],
     unit: &'a Symbol,
+    /// The period of the run line (N14-L459).
+    period_s: Option<&'a regolith_num::Exact>,
     /// For each parameter, its index among the `Output` parameters.
     out_ix: Vec<Option<usize>>,
 }
@@ -1105,6 +1111,9 @@ impl FnBuilder<'_> {
             other => other,
         };
         if let Rich::Call { callee, args } = read {
+            if callee.as_str() == pid::CALLEE {
+                return self.pid_call(name, args, env, task, at);
+            }
             return self.call(callee, args, env, task.name.as_str(), at);
         }
         if let Rich::Get { param } = read {
@@ -1348,6 +1357,7 @@ pub fn task_unit(input: &BodyInput<'_>) -> Result<LirUnit, MidFailure> {
         latest_binds: input.latest_binds,
         consts: input.consts,
         unit,
+        period_s: input.period_s,
         out_ix,
     };
     let mut b = FnBuilder::new(space, addr_ty, task.locals.len());

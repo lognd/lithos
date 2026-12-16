@@ -35,6 +35,8 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _: Option<quartzite_mid::body::LatestBind> = None;
     // IC-QZ bump ~66SZF8H (N14-L457): `ParamBind.angle`; additive.
     let _ = |p: quartzite_mid::body::ParamBind| p.angle;
+    // IC-QZ bump ~A1J3Q5W (N14-L459): `BodyInput.period_s`, the run period of the task; additive.
+    let _ = |b: &quartzite_mid::body::BodyInput<'_>| b.period_s.is_some();
 }
 
 #[test]
