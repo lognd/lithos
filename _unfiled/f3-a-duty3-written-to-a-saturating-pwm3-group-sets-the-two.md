@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T03:19:58Z"
-updated = "2026-12-16T03:40:24Z"
+updated = "2026-12-16T03:42:15Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/01_core_language/s05_logic_levels_polarity_pins_and_ports.md"]
 
 [[acceptance]]
