@@ -1,0 +1,9 @@
+kind = "create"
+title = "examples/quad_fc: quadcopter flight controller stress example"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["examples/quad_fc/**", "changelog.d/*"]
+at = "2026-12-16T17:40:35Z"
+actor = "logandapp"
+rev = 1
