@@ -846,6 +846,92 @@ mod latest {
     }
 }
 
+mod shared_write {
+    use super::*;
+    use quartzite_mid::body::LatestBind;
+
+    fn task() -> Task {
+        Task {
+            name: sym("tally"),
+            params: vec![Param {
+                name: sym("n"),
+                ty: ParamTy::Shared(sym("u8")),
+                span: span(12, 30),
+            }],
+            aggregates: Vec::new(),
+            states: Vec::new(),
+            locals: Vec::new(),
+            body: vec![Stmt::SharedWrite {
+                param: 0,
+                value: Expr::Const(7),
+                span: span(40, 60),
+            }],
+            span: span(1, 78),
+        }
+    }
+
+    fn lower(bytes: u64, bound: bool) -> Result<LirUnit, MidFailure> {
+        let b = LatestBind {
+            param: 0,
+            object: sym("ntasks"),
+            sym: sym("@rt.shared.ntasks"),
+            bytes,
+            fields: Vec::new(),
+        };
+        let binds = if bound { vec![b] } else { Vec::new() };
+        let (unit, space) = (sym("ctx.tally"), sym("data"));
+        task_unit(&BodyInput {
+            unit: &unit,
+            task: &task(),
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: &[],
+            latest_binds: &binds,
+            consts: &[],
+            space: (&space, 32),
+            period_s: None,
+        })
+    }
+
+    #[test]
+    fn a_write_is_one_address_a_trunc_and_one_volatile_store() {
+        let u = lower(1, true).expect("a bound write lowers");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert!(text.contains("@rt.shared.ntasks"), "{text}");
+        assert_eq!(text.matches("store").count(), 1, "{text}");
+        assert!(
+            text.contains("volatile") && text.contains("trunc"),
+            "{text}"
+        );
+        assert!(!text.contains("load"), "{text}");
+    }
+
+    #[test]
+    fn a_word_wide_write_needs_no_trunc() {
+        let u = lower(4, true).expect("a word write lowers");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert!(
+            text.contains("volatile") && !text.contains("trunc"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_write_bound_to_no_object_or_an_odd_width_is_refused_by_name() {
+        let got = lower(1, false);
+        assert!(matches!(
+            got,
+            Err(MidFailure::Defect(MidDefect::Unsupported(_)))
+        ));
+        let Err(MidFailure::Defect(MidDefect::Unsupported(w))) = lower(3, true) else {
+            panic!("an odd width must be refused");
+        };
+        assert!(w.contains("`ntasks`") && w.contains("not 1, 2 or 4"), "{w}");
+    }
+}
+
 // Ticket ~5Q7MAVE (F1): the layout of a `PidState` aggregate (lithos 4.12): two words, `i` then
 // `e_d_prev`, zero at boot.
 

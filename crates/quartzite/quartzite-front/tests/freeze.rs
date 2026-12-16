@@ -7,11 +7,11 @@
 
 use quartzite_front::{
     ArchFacts, Band, Board, BodyBound, BodyField, BodySite, CacheFact, Checked, ClockPlan,
-    ConstItem, ConstVal, DeclTy, DivideFact, FactDb, File, FnIr, FnItem, FnNode, FnOp, FnRound,
-    FnSummary, FrontFailure, ImageFact, IrParam, Items, PeripheralFact, PinFact, Progress, Ratio,
-    Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich, Root, Run, Runtime,
-    SeqRef, SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet, UnusedMode, Variant,
-    VectorFact, bind_board, check_program, compile_facts,
+    ConstItem, ConstVal, DeclTy, DivideFact, Expr, FactDb, File, FnIr, FnItem, FnNode, FnOp,
+    FnRound, FnSummary, FrontFailure, ImageFact, IrParam, Items, ParamTy, PeripheralFact, PinFact,
+    Progress, Ratio, Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, Retire, Rich,
+    Root, Run, Runtime, SeqRef, SequenceFact, Stmt, Term, TermKind, TermSource, UnmodelledSet,
+    UnusedMode, Variant, VectorFact, bind_board, check_program, compile_facts,
 };
 use regolith_carry::Carry;
 use regolith_diag::{Diagnostic, Span, Symbol};
@@ -99,6 +99,10 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
             span,
         };
     let _: fn(Exact) -> Rich = Rich::Ratio;
+    // IC-QZ bump N14-L466 (additive): a `shared T` parameter and its `.write(..)` statement.
+    let _: fn(Symbol) -> ParamTy = ParamTy::Shared;
+    let _: fn(u32, Expr, Span) -> Stmt =
+        |param, value, span| Stmt::SharedWrite { param, value, span };
     // IC-QZ bump ~QNF1KGZ: a branch on a comparison of handle values, a quantity and a comparison.
     let _: fn(Rich, Vec<Stmt>, Vec<Stmt>, Span) -> Stmt = |cond, then, els, span| Stmt::Branch {
         cond,

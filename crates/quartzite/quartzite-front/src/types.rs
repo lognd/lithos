@@ -922,6 +922,9 @@ pub enum ParamTy {
     Pwm,
     /// `&ResetCause`: a reference to the cause the startup consumed (16.2).
     ResetCause,
+    /// `shared T`: the write access of a task to a `shared` object of the scalar type `T`
+    /// (21.1; IC-QZ bump N14-L466, additive); the payload is `T` as written, spaces dropped.
+    Shared(Symbol),
 }
 
 impl ParamTy {
@@ -935,6 +938,7 @@ impl ParamTy {
             ParamTy::Saturating(p) => format!("Saturating<{p}>"),
             ParamTy::Pwm => "Pwm".to_owned(),
             ParamTy::ResetCause => "&ResetCause".to_owned(),
+            ParamTy::Shared(t) => format!("shared {t}"),
         }
     }
 }
@@ -1548,6 +1552,16 @@ pub enum Stmt {
         event: Symbol,
         /// The event as written, for `Q03301 route_none` at the run line.
         at: Span,
+        /// The statement.
+        span: Span,
+    },
+    /// `<param>.write(<expr>);` on a `shared T` parameter (21.1; IC-QZ bump N14-L466, additive):
+    /// one store of the whole object, the value already narrowed to the type `T` of the object.
+    SharedWrite {
+        /// The index in [`Task::params`].
+        param: u32,
+        /// The value, inside the interval of `T`.
+        value: Expr,
         /// The statement.
         span: Span,
     },

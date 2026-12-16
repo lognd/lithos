@@ -1,0 +1,1 @@
+qz build reports the writers and the ceiling of a shared object, and a task body writes a shared T parameter with n.write(v) as one volatile store (21.1); other touches are Q34101 shared_access_outside_lock.

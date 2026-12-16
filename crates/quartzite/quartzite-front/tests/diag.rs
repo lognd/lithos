@@ -341,6 +341,17 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "an assignment to a shared parameter outside a lock",
+            "Q34101",
+            program(
+                &blinky_with(
+                    "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
+                    "shared cnt: u8 = 0; task blink(led: Output, n: shared u8) { n = 1; led.set(true); }",
+                )
+                .replacen("run blink(board.led) ", "run blink(board.led, cnt) ", 1),
+            ),
+        ),
+        case(
             "a bare reading compared as a bool",
             "R25406",
             program(&blinky_with(

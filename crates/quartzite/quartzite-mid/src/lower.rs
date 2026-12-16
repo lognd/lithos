@@ -574,8 +574,8 @@ pub fn lower(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<Lo
                 .iter()
                 .any(|s| matches!(s, quartzite_front::Stmt::Bind { .. }));
             let why = match (&p.ty, typed) {
-                (ParamTy::Latest(_), _) => {
-                    "it is bound to no `shared` object, so its `get` has nothing to read (12.5)"
+                (ParamTy::Latest(_) | ParamTy::Shared(_), _) => {
+                    "it is bound to no `shared` object, so its `get` or `write` has nothing to reach (12.5, 21.1)"
                 }
                 (_, true) => {
                     "its readings and calls are typed, but a reading carries the scale and error \

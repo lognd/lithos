@@ -69,3 +69,45 @@ impl FnBuilder<'_> {
         Ok(())
     }
 }
+
+impl FnBuilder<'_> {
+    /// `<shared>.write(e);`: one volatile-class store of the object's bytes (21.1, N14-L466). The
+    /// lock of the general form is elided: the object is no wider than `atomic_width`, so the
+    /// store is one single-copy-atomic access on the one core, with compiler-barrier semantics.
+    pub(super) fn shared_write(
+        &mut self,
+        l: &LatestBind,
+        value: &crate::body::Expr,
+        env: &Env<'_>,
+        at: &SpanPos,
+    ) -> Result<(), MidFailure> {
+        let ty = int_ty(u8::try_from(l.bytes * 8).unwrap_or(0)).ok_or_else(|| {
+            let why = format!("`{}` is {} bytes, not 1, 2 or 4", l.object, l.bytes);
+            unsupported(format!("the write to `{}`: {why}", l.object))
+        })?;
+        let mut v = self.expr(value, env, at)?;
+        if ty != LirTy::I32 {
+            let op = Op::Unary {
+                op: UnaryOp::Trunc,
+                a: v,
+                site: None,
+            };
+            v = self.def(ty, op, at);
+        }
+        let addr_ty = self.addr_ty;
+        let sym = l.sym.clone();
+        let addr = self.def(addr_ty, Op::Addr { sym, offset: 0 }, at);
+        let space = self.space.clone();
+        let class = MemClass::Volatile;
+        self.effect(
+            Op::Store {
+                space,
+                class,
+                addr,
+                value: v,
+            },
+            at,
+        );
+        Ok(())
+    }
+}

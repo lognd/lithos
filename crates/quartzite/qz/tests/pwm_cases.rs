@@ -148,6 +148,59 @@ fn the_fn_body_cases_refuse_and_accept() {
     clean(&ws);
 }
 
+/// The shared-object write cases (quartzite 21.1, N14-L466): a `shared T` parameter is touched only
+/// by `write`, and it binds an object declared `T`.
+const SHARED_CASES: [&str; 4] = [
+    "quartzite/Q34101_shared_access_outside_lock__bare_assign",
+    "quartzite/Q34101_shared_access_outside_lock__bare_value",
+    "lithos/R25301_kind_mismatch__shared_param_other_type",
+    "lithos/R25001_narrowing_without_mode__shared_write_literal",
+];
+
+#[test]
+fn the_shared_write_cases_refuse_and_accept() {
+    let ws = workspace("shared_cases");
+    let failures = run_cases(&ws, &SHARED_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
+
+/// An accepted shared write builds: the report names the writer and the ceiling, which is the level
+/// of the dispatch context that runs the task (21.1).
+#[test]
+fn a_shared_write_builds_and_its_writer_and_ceiling_are_reported() {
+    let ws = workspace("shared_build");
+    let shipped = read(&ws.join("firmware/esc.qz"));
+    let case = repo_root()
+        .join("conformance/quartzite/Q34101_shared_access_outside_lock__bare_assign/accept");
+    std::fs::write(
+        ws.join("firmware/esc.qz"),
+        format!(
+            "{}{}",
+            preamble(&shipped).replace(
+                "startup.identity: check,",
+                "startup.identity: unchecked assumed(because: \"test\", expires: \"2099-01-01\"),",
+            ).replace("waivers: 0 }", "waivers: 1 }"),
+            read(&case.join("src/main.qz"))
+        ),
+    )
+    .expect("write");
+    let manifest = read(&ws.join("lithos.toml")).replace("waivers = 0", "waivers = 1");
+    std::fs::write(ws.join("lithos.toml"), manifest).expect("write");
+    let out = Command::new(env!("CARGO_BIN_EXE_qz"))
+        .arg("build")
+        .current_dir(&ws)
+        .output()
+        .expect("qz runs");
+    let all = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned();
+    assert!(out.status.success(), "{all}");
+    assert!(
+        all.contains("shared ntasks: 1 bytes, .bss, one access, writers: tally, ceiling: level 2"),
+        "{all}"
+    );
+    clean(&ws);
+}
+
 /// Runs the cases `<product>/<name>` of `conformance/` in the scratch workspace `ws`: the
 /// refuse side is refused at its stated place with its words, the accept side is accepted.
 /// Returns what went wrong.

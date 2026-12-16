@@ -1042,6 +1042,10 @@ impl FnBuilder<'_> {
                     })?;
                     self.duty(bind, value, env, &source(span), task)?;
                 }
+                Stmt::SharedWrite { param, value, span } => {
+                    let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("write"))?;
+                    self.shared_write(l, value, env, &source(span))?;
+                }
                 Stmt::Branch {
                     cond,
                     then,

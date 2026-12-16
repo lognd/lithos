@@ -16,7 +16,7 @@ use crate::types::{
 const TASK: &str = "`task <name>(<param>: <type>, ..) { state ..; <statement>; .. }`";
 /// The parameter form, for a message.
 const PARAM: &str = "a parameter `<name>: <type>`, a type being `Output`, `Pwm`, `&ResetCause`, \
-     `Sensor<Q>`, `Latest<T>` or `Saturating<Pwm3>`";
+     `Sensor<Q>`, `Latest<T>`, `shared <T>` or `Saturating<Pwm3>`";
 /// The run form, for a message.
 const RUN: &str =
     "`run <task>(board.<net> | <let> | &<let>, ..) every <d> [deadline <d>] budget <d>;`";
@@ -128,8 +128,8 @@ pub(super) fn read_task(
     Ok((task, sets))
 }
 
-/// A parameter type: `Output`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>` or
-/// `Saturating<Pwm3 | Pwm>` (12.1, 12.5, 5.1a, 16.2).
+/// A parameter type: `Output`, `Pwm`, `&ResetCause`, `Sensor<Q>`, `Latest<T>`, `shared T` or
+/// `Saturating<Pwm3 | Pwm>` (12.1, 12.5, 21.1, 5.1a, 16.2).
 fn param_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
     let at = ts[0].span();
     match ts {
@@ -137,6 +137,22 @@ fn param_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<ParamTy> {
         [t] if word(t, rd.src) == Some("Pwm") => Ok(ParamTy::Pwm),
         [amp, t] if is_punct(amp, rd.src, "&") && word(t, rd.src) == Some("ResetCause") => {
             Ok(ParamTy::ResetCause)
+        }
+        [k, rest @ ..] if word(k, rd.src) == Some("shared") && !rest.is_empty() => {
+            let text = at_text(rd, rest);
+            match body::ty_of_text(&text) {
+                Some(_) => Ok(ParamTy::Shared(Symbol::new(
+                    text.chars()
+                        .filter(|c| !c.is_whitespace())
+                        .collect::<String>(),
+                ))),
+                None => Err(Unsup::new(
+                    "shared",
+                    k.span(),
+                    format!("the parameter type `shared {text}`; {PARAM} is read"),
+                )
+                .into()),
+            }
         }
         [g, lt, a, gt]
             if is_punct(lt, rd.src, "<")
@@ -487,6 +503,7 @@ pub(super) fn resolve_run(
         return Err(Stop::User);
     }
     latest_views(rd, t, &r.args, shared)?;
+    shared_params(rd, t, &r.args, shared)?;
     let before = rd.diags.len();
     let args: Vec<RunArg> = r.args.iter().map(|(a, _)| a.clone()).collect();
     super::duty::check_commits(rd, t, &args, lets);
@@ -651,6 +668,46 @@ fn latest_views(
                 format!(
                     "`{}` is a `{}`, and `{}` of `{}` is a `Latest<{}>`",
                     h, name, p.name, t.name, want
+                ),
+            );
+        }
+    }
+    if rd.diags.len() > before {
+        return Err(Stop::User);
+    }
+    Ok(())
+}
+
+/// A `shared T` parameter binds a `shared` object declared with the scalar type `T` of the
+/// parameter (21.1; N14-L466): any other argument, or an object of another type, is
+/// `R25301 kind_mismatch` at the argument.
+fn shared_params(
+    rd: &mut Rd<'_>,
+    t: &Task,
+    args: &[(RunArg, Span)],
+    shared: &[crate::types::SharedItem],
+) -> R<()> {
+    let before = rd.diags.len();
+    for ((a, at), p) in args.iter().zip(&t.params) {
+        let ParamTy::Shared(want) = &p.ty else {
+            continue;
+        };
+        let object = match a {
+            RunArg::Handle(h) => shared.iter().find(|s| &s.name == h),
+            RunArg::Net(_) => None,
+        };
+        let have = object.and_then(|s| match &s.ty {
+            DeclTy::Scalar(ty) => Some(*ty),
+            _ => None,
+        });
+        if have.is_none() || have != body::ty_of_text(want.as_str()) {
+            rd.user_note(
+                "R25301",
+                *at,
+                format!(
+                    "`{}` of `{}` is a `shared {want}`, which binds a `shared` object declared \
+                     `{want}`",
+                    p.name, t.name
                 ),
             );
         }

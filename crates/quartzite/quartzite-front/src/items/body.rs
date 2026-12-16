@@ -14,8 +14,8 @@ use regolith_syntax::{Delim, Node, Span};
 
 use super::{R, Rd, Stop, Tt, Unsup, V, Val, entry_trees, is_punct, unsupported_at, value, word};
 use crate::types::{
-    AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, RangeMode, Rich, RichTy,
-    Round, State, Stmt, Ty,
+    AggState, BinOp, CmpOp, DivMode, Expr, Kernel, Local, Num, Param, ParamTy, RangeMode, Rich,
+    RichTy, Round, State, Stmt, Ty,
 };
 
 /// The statement forms, for a message.
@@ -126,6 +126,28 @@ impl<'a> Cx<'a> {
     pub(super) fn param(&self, name: &str) -> Option<(u32, &Param)> {
         let i = self.params.iter().position(|p| p.name.as_str() == name)?;
         Some((u32::try_from(i).ok()?, &self.params[i]))
+    }
+
+    /// The type of the `shared T` parameter `name`, with its index.
+    fn shared_param(&self, name: &str) -> Option<(u32, Ty)> {
+        let (i, p) = self.param(name)?;
+        match &p.ty {
+            ParamTy::Shared(t) => Some((i, ty_of_text(t.as_str())?)),
+            _ => None,
+        }
+    }
+
+    /// `Q34101 shared_access_outside_lock` at `at`: the `shared` parameter `name` is touched
+    /// other than by `.write(..)` (21.1; N14-L466). The object is named by the `run` line.
+    fn outside_lock(rd: &mut Rd<'_>, name: &str, at: Span) -> Stop {
+        rd.user_note(
+            "Q34101",
+            at,
+            format!(
+                "the `shared` parameter `{name}` is touched outside `lock`; write \
+                 `{name}.write(<value>)`, the one access this toolchain lowers"
+            ),
+        )
     }
 
     /// Whether `name` is a `state` or a `let` number.
@@ -363,6 +385,11 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
     if super::duty::is_duty(ets, rd.src) {
         return super::duty::duty_stmt(cx, rd, ets, span);
     }
+    if let Some(first) = ets.first().and_then(|t| word(t, rd.src))
+        && let Some((param, ty)) = cx.shared_param(first)
+    {
+        return shared_stmt(cx, rd, ets, (param, ty), span);
+    }
     match ets {
         [k, rest @ ..] if word(k, rd.src) == Some("let") => let_stmt(cx, rd, rest, span),
         [k, ..] if word(k, rd.src) == Some("if") => if_stmt(cx, rd, ets, span),
@@ -409,6 +436,43 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
             })
         }
         _ => Err(unsupported_at(stmt_rest(ets, rd.src), rd.src, STMT).into()),
+    }
+}
+
+/// A statement that begins with a `shared T` parameter: `<p>.write(<expr>);` is the one form
+/// lowered (21.1, N14-L466); `.read()` is not lowered (it needs a `shared` value in an
+/// expression), and any other touch is `Q34101 shared_access_outside_lock` at the name.
+fn shared_stmt(
+    cx: &Cx<'_>,
+    rd: &mut Rd<'_>,
+    ets: &[Tt<'_>],
+    (param, ty): (u32, Ty),
+    span: Span,
+) -> R<Stmt> {
+    let name = word(&ets[0], rd.src).unwrap_or_default();
+    let [_, dot, m, Tt::Group(Delim::Paren, args, _)] = ets else {
+        return Err(Cx::outside_lock(rd, name, ets[0].span()));
+    };
+    if !is_punct(dot, rd.src, ".") {
+        return Err(Cx::outside_lock(rd, name, ets[0].span()));
+    }
+    match word(m, rd.src) {
+        Some("write") => {
+            let v = value(args, rd.src)?;
+            let opd = cx.operand(rd, &v)?;
+            Ok(Stmt::SharedWrite {
+                param,
+                value: store(rd, opd, ty, v.span)?,
+                span: rd.span(span),
+            })
+        }
+        Some("read") => Err(Unsup::new(
+            "read",
+            m.span(),
+            format!("`{name}.read()`; a `shared` value is not an expression of this toolchain, which reads `{name}.write(<expr>)`"),
+        )
+        .into()),
+        _ => Err(Cx::outside_lock(rd, name, ets[0].span())),
     }
 }
 
@@ -689,6 +753,7 @@ impl Cx<'_> {
             V::Word(w) if w == "false" => Ok(Opd::Typed(Expr::Bool(false), Ty::Bool)),
             V::Word(w) => match self.lookup(w) {
                 Some((e, t)) => Ok(Opd::Typed(e, t)),
+                None if self.shared_param(w).is_some() => Err(Self::outside_lock(rd, w, v.span)),
                 None if self.bind(w).is_some() => Err(Unsup::new(
                     w.as_str(),
                     v.span,

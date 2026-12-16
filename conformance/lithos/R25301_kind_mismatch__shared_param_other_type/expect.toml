@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25301_kind_mismatch__shared_param_other_type/
+schema = 1
+code = "R25301"
+slug = "kind_mismatch"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:5:11"
+message_contains = ["shared u8", "tally"]
+witness = {}
+[accept]
+allow = []

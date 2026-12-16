@@ -354,3 +354,48 @@ fn a_pid_error_wider_than_the_error_word_is_r25001_naming_the_interval_and_the_w
         }
     }
 }
+
+/// Blinky with a `shared cnt: <decl>` item, its task replaced by `blink(led: Output, n: shared u8)`
+/// whose body is `body`, and the run line passing `cnt` (21.1, N14-L466).
+fn shared_program(decl: &str, body: &str) -> Result<Items, FrontFailure> {
+    let src = String::from_utf8(read(BLINKY)).expect("utf-8");
+    let task = format!(
+        "shared cnt: {decl} = 0; \
+         task blink(led: Output, n: shared u8) {{ state on: bool = false; {body} led.set(on); }}"
+    );
+    let src = src
+        .replace(BLINK_TASK, &task)
+        .replace("run blink(board.led) ", "run blink(board.led, cnt) ");
+    let (facts, board) = world();
+    let files = [File {
+        path: "blinky.qz",
+        bytes: src.as_bytes(),
+    }];
+    check_program(&Symbol::new("blinky"), &files, &board, &facts).map(|c| c.items)
+}
+
+#[test]
+fn a_write_to_a_shared_param_is_a_typed_statement_and_other_touches_are_q34101() {
+    let items = shared_program("u8", "n.write(5);").unwrap_or_else(|e| panic!("{e:?}"));
+    let t = &items.tasks[0];
+    assert!(matches!(&t.params[1].ty, ParamTy::Shared(s) if s.as_str() == "u8"));
+    assert!(
+        t.body
+            .iter()
+            .any(|s| matches!(s, Stmt::SharedWrite { param: 1, .. }))
+    );
+    for body in ["n = 5;", "n +|= 1;", "on = n;"] {
+        assert_eq!(
+            codes(shared_program("u8", body)),
+            ["Q34101"],
+            "`{body}` touches the object outside a lock"
+        );
+    }
+    assert!(refused(shared_program("u8", "let v = n.read();")).contains("read"));
+}
+
+#[test]
+fn a_shared_param_binds_only_an_object_of_its_own_type_and_a_write_is_typed() {
+    assert_eq!(codes(shared_program("u16", "n.write(5);")), ["R25301"]);
+    assert_eq!(codes(shared_program("u8", "n.write(300);")), ["R25001"]);
+}

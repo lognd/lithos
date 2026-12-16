@@ -27,10 +27,20 @@ impl Object {
         self.bytes.iter().all(|b| *b == 0)
     }
 
-    /// The report line: the size, the placement and the access count.
-    pub(crate) fn report(&self) -> String {
+    /// The report line: the size, the placement, the access count, the writers and their ceiling.
+    pub(crate) fn report(&self, writers: &[Symbol], ceiling: Option<u32>) -> String {
+        let w = if writers.is_empty() {
+            "none".to_owned()
+        } else {
+            writers
+                .iter()
+                .map(Symbol::as_str)
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let c = ceiling.map_or_else(String::new, |k| format!(", ceiling: level {k}"));
         format!(
-            "shared {}: {} bytes, {}, one access, writers: none",
+            "shared {}: {} bytes, {}, one access, writers: {w}{c}",
             self.name,
             self.bytes.len(),
             if self.zero() { ".bss" } else { ".data" }
@@ -280,7 +290,10 @@ pub(crate) fn latest_binds(
 ) -> Result<Vec<crate::body::LatestBind>, crate::types::MidFailure> {
     let mut out = Vec::new();
     for (i, _, h) in crate::sensors::handle_params(task, run, |t| {
-        matches!(t, quartzite_front::ParamTy::Latest(_))
+        matches!(
+            t,
+            quartzite_front::ParamTy::Latest(_) | quartzite_front::ParamTy::Shared(_)
+        )
     })? {
         let Some(o) = objects.iter().find(|o| &o.name == h) else {
             continue;

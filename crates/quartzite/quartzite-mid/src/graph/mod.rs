@@ -311,7 +311,10 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     let objects = crate::shared::objects(items, facts.arch().atomic_width)
         .map_err(|r| MidFailure::Defect(MidDefect::UnsupportedAt(r)))?;
     let ledger_line = std::iter::once(ledger_line)
-        .chain(objects.iter().map(crate::shared::Object::report))
+        .chain(objects.iter().map(|o| {
+            let w = writers(items, &names, &contexts, &o.name);
+            o.report(&w.0, w.1)
+        }))
         .collect::<Vec<_>>()
         .join("\n");
     let ledger_line = std::iter::once(ledger_line)
@@ -1067,4 +1070,62 @@ fn ledger(
         });
     }
     Ok(rows)
+}
+
+/// Whether `body` holds a `<shared>.write(..)` of parameter `param`, in an arm too.
+fn writes(body: &[quartzite_front::Stmt], param: usize) -> bool {
+    use quartzite_front::Stmt;
+    body.iter().any(|s| match s {
+        Stmt::SharedWrite { param: p, .. } => usize::try_from(*p) == Ok(param),
+        Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
+            writes(then, param) || writes(els, param)
+        }
+        _ => false,
+    })
+}
+
+/// The task contexts that write the `shared` object `object` through a `shared T` parameter, and
+/// the ceiling: the most urgent level of the dispatch contexts that run them (21.1, N14-L466).
+fn writers(
+    items: &Items,
+    names: &[Symbol],
+    contexts: &[Context],
+    object: &Symbol,
+) -> (Vec<Symbol>, Option<u32>) {
+    let mut out = Vec::new();
+    let mut ceiling: Option<u32> = None;
+    for (r, name) in items.runs.iter().zip(names) {
+        let Some(task) = items.tasks.iter().find(|t| t.name == r.task) else {
+            continue;
+        };
+        let hit = r.args.iter().enumerate().any(|(i, a)| {
+            matches!(a, quartzite_front::RunArg::Handle(h) if h == object)
+                && task
+                    .params
+                    .get(i)
+                    .is_some_and(|p| matches!(p.ty, quartzite_front::ParamTy::Shared(_)))
+                && writes(&task.body, i)
+        });
+        if !hit {
+            continue;
+        }
+        out.push(task_name(name));
+        let level = contexts
+            .iter()
+            .find(|c| &c.name == name)
+            .and_then(|c| c.dispatched_by.as_ref())
+            .and_then(|d| contexts.iter().find(|c| &c.name == d))
+            .and_then(|c| c.level);
+        ceiling = match (ceiling, level) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+    }
+    (out, ceiling)
+}
+
+/// The task name of a `ctx.<task>` context name (`ctx.<task>.2` for a second instance).
+fn task_name(ctx: &Symbol) -> Symbol {
+    let t = ctx.as_str().strip_prefix("ctx.").unwrap_or(ctx.as_str());
+    Symbol::new(t)
 }
