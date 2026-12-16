@@ -1,0 +1,8 @@
+world bench { }
+test battery_failsafe for fc runs [sim] {
+    world bench;
+    duration 50ms;
+    seed 1;
+    drive board.vbat: 11Vdc;
+    expect failsafe: (mode == 2) after 20ms;
+}

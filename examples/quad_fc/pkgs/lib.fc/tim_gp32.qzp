@@ -1,0 +1,6 @@
+block: TIM_GP32;
+// fixture: conformance/quartzite/_fixtures/g4/tim_gp32.qzp, ticket ~MEQPQZ0, form of quartzite 16.1b (N14-Q244).
+// FIXTURE VALUES (cuprite 7.3b). A placeholder block: the G474 facet names peripheral tim2 of this block (it is in
+// the cuprite fixture), and 16.1b gives one file per block the facet names. Blinky takes nothing of it, so only one
+// register is written. source: ST RM0440 register map. ~1GCJYXK: checked against RM0440 Rev 9 (st.com).
+register CR1 @ 0x00: Cr1 { CEN: bool rw, _: u31 };   // verified 30.5.1 TIMx_CR1, offset 0x000, CEN bit 0; TIM2 is 32-bit, 30.3 Table 284
