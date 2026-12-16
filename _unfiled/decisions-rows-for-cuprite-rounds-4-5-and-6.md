@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-16T04:51:36Z"
-updated = "2026-12-16T05:02:36Z"
+updated = "2026-12-16T05:04:23Z"
 scope = ["docs/spec/DECISIONS.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "N14-C rows for rounds 4, 5 and 6 are in docs/spec/DECISIONS.md and match the code"
-bound = false
+bound = true
 +++
