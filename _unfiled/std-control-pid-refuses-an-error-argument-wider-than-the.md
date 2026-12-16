@@ -7,12 +7,12 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-16T08:00:26Z"
-updated = "2026-12-16T08:00:31Z"
+updated = "2026-12-16T08:19:42Z"
 scope = ["crates/quartzite/quartzite-front/src/items/rich.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/qz/tests/pwm_cases.rs", "crates/lithos/lithos-conformance/tests/corpus.rs", "conformance/lithos/R25001_narrowing_without_mode__pid_error_too_wide/**", "docs/spec/DECISIONS.md", "docs/notes/d16_d23_cases_2026-12-16.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "qz check refuses pid(2 * (rf.id - i.d), ..) with R25001 naming -131070..=131070"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "G.1 line and examples/bldc_esc still check and build"
