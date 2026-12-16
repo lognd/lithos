@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-16T00:22:55Z"
-updated = "2026-12-16T00:22:55Z"
-scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/**", "docs/notes/**", "changelog.d/**"]
+updated = "2026-12-16T00:23:05Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
 text = "A .kicad_pcb reader at the three covered file versions yields footprints with reference, path uuid, lithos.path, attributes, pads and nets"
