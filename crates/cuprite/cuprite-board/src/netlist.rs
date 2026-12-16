@@ -954,6 +954,7 @@ pub fn compile_board(
     }
     check_refdes(&board, &pins)?;
     crate::axis::check_axes(&board, &pins)?;
+    crate::rows::check_rows(&board)?;
     crate::case_space::check_case_space(&board, &pins)?;
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);

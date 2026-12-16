@@ -1,0 +1,9 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part j1: generic.switch { package: "SW" } source "case fixture"
+  unused { j1.p1, j1.p2 }: nc;
+  require hot_ok: j1.temp <= limit.max;
+}

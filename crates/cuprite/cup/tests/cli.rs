@@ -80,6 +80,12 @@ fn check_publishes_the_netlist_and_names_what_it_did_not_check() {
     assert!(carry.starts_with(b"lart 1\n"));
     assert!(text(&out.stdout).contains(OUT), "{}", text(&out.stdout));
     assert!(text(&out.stderr).contains("not checked: erc"));
+    assert!(
+        text(&out.stderr)
+            .contains("unchecked claims: 0 require rows, 0 other rows, and the erc pass"),
+        "{}",
+        text(&out.stderr)
+    );
     let again = cup(&root, &["check", "sensor_board"]);
     assert_eq!(again.status.code(), Some(0));
     assert_eq!(fs::read(root.join(OUT)).expect("published"), carry);
@@ -249,4 +255,23 @@ fn check_says_why_a_chain_has_no_map() {
     assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
     let err = text(&out.stderr);
     assert!(err.contains("note: sense_chain.v_bus: no transfer map: stage `div`, bottom: generic part `r_vb` states `r: 10kohm` with no tolerance"), "{err}");
+}
+
+#[test]
+fn unchecked_requires_are_counted_and_do_not_change_the_exit_code() {
+    let extra = "    require budget: v3v3.i_load <= 1mA over power_mode;\n    require budget2: v3v3.i_load <= 2mA over power_mode;\n";
+    let with = BOARD.replacen(
+        "    unused u2: analog;",
+        &format!("{extra}    unused u2: analog;"),
+        1,
+    );
+    assert_ne!(with, BOARD, "the edit applies");
+    let root = workspace("counted", &with);
+    let out = cup(&root, &["check"]);
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    assert!(
+        text(&out.stderr).contains("unchecked claims: 2 require rows"),
+        "{}",
+        text(&out.stderr)
+    );
 }

@@ -352,16 +352,7 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
                 }
             })?;
         let _ = writeln!(out.stdout, "{} -> {rel}", c.carry.subject());
-        let mut unchecked = vec!["erc"];
-        unchecked.extend(c.skipped.iter().map(String::as_str));
-        unchecked.sort_unstable();
-        unchecked.dedup();
-        let _ = writeln!(
-            out.stderr,
-            "{}: not checked: {}",
-            c.carry.subject(),
-            unchecked.join(", ")
-        );
+        push_unchecked(out, c);
         push_notes(out, c);
         let committed = rel
             .split_once("cuprite/")
@@ -384,4 +375,26 @@ fn push_notes(out: &mut Run, c: &Compiled) {
         out.stderr.push_str(note);
         out.stderr.push('\n');
     }
+}
+
+/// The `not checked` line and the fixed `unchecked claims` line of one compiled board (stderr):
+/// what the compiler did not run, with a count that a reader cannot take for a pass.
+fn push_unchecked(out: &mut Run, c: &Compiled) {
+    let mut unchecked = vec!["erc"];
+    unchecked.extend(c.skipped.iter().map(String::as_str));
+    unchecked.sort_unstable();
+    unchecked.dedup();
+    let _ = writeln!(
+        out.stderr,
+        "{}: not checked: {}",
+        c.carry.subject(),
+        unchecked.join(", ")
+    );
+    let requires = c.skipped.iter().filter(|w| *w == "require").count();
+    let _ = writeln!(
+        out.stderr,
+        "{}: unchecked claims: {requires} require rows, {} other rows, and the erc pass; none of them changes the exit code",
+        c.carry.subject(),
+        c.skipped.len() - requires
+    );
 }

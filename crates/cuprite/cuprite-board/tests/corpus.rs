@@ -18,9 +18,9 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 12] = [
+const CHECKED: [&str; 14] = [
     "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119",
-    "C53120", "C53816", "C53817",
+    "C53120", "C53816", "C53817", "R10201", "R20201",
 ];
 
 fn corpus() -> PathBuf {

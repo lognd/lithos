@@ -4,6 +4,37 @@ use std::collections::BTreeMap;
 
 use crate::cursor::{Cursor, Failure, Source};
 
+/// The class list of cuprite 7.3b: the one word `class:` takes.
+const CLASSES: [&str; 27] = [
+    "resistor",
+    "capacitor",
+    "inductor",
+    "ferrite",
+    "fuse",
+    "diode",
+    "led",
+    "tvs",
+    "fet",
+    "bjt",
+    "gate_driver",
+    "mcu",
+    "fpga",
+    "opamp",
+    "regulator",
+    "adc",
+    "sensor",
+    "thermistor",
+    "ic",
+    "crystal",
+    "switch",
+    "connector",
+    "cable",
+    "testpoint",
+    "mounting_hole",
+    "net_tie",
+    "motor",
+];
+
 /// One facet. Rows the netlist does not read are kept only in [`Facet::text`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Facet {
@@ -257,7 +288,18 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
         record(&mut c, |c, key| {
             let value_from = c.mark();
             match key {
-                "class" => c.word()?.clone_into(&mut f.class),
+                "class" => {
+                    let at = c.pos();
+                    let class = c.word()?;
+                    if !CLASSES.contains(&class) {
+                        let note = format!(
+                            "facet class `{class}` is not in the class list of 7.3b; write one of {}, or `ic` for a part of no listed class",
+                            CLASSES.join(", ")
+                        );
+                        return Err(Failure::user_note("R10201", &at, note));
+                    }
+                    class.clone_into(&mut f.class);
+                }
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs)?,

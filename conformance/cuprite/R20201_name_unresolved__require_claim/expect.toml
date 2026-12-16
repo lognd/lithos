@@ -1,0 +1,12 @@
+# case: conformance/cuprite/R20201_name_unresolved__require_claim/
+schema = 1
+code = "R20201"
+slug = "name_unresolved"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:30"
+message_contains = ["limit"]
+witness = { name = "limit" }
+[accept]
+allow = []

@@ -1,7 +1,7 @@
 //! The token cursor both readers walk, and the refusals they return.
 
 use regolith_diag::{Code, Diagnostic, Span};
-use regolith_syntax::{Level, LineIndex, Node, Product, Token, parse};
+use regolith_syntax::{Level, LineIndex, Node, Product, Token, TokenKind as Kind, parse};
 
 /// One source file: a workspace-relative path and its text.
 #[derive(Debug, Clone, Copy)]
@@ -60,6 +60,25 @@ impl Failure {
         for (k, v) in args {
             d = d.arg(*k, *v);
         }
+        Failure::User(vec![d])
+    }
+
+    /// A registered code at `at` whose message is a plain-words note.
+    ///
+    /// # Panics
+    ///
+    /// When `code` is not a code literal.
+    pub fn user_note(code: &str, at: &Pos, note: String) -> Failure {
+        let code: Code = code.parse().expect("a registered code literal");
+        let d = Diagnostic::new(code)
+            .span(Span {
+                file: at.path.clone(),
+                line: at.line,
+                col: at.col,
+                end_line: at.line,
+                end_col: at.col,
+            })
+            .note(note);
         Failure::User(vec![d])
     }
 
@@ -298,5 +317,22 @@ impl<'a> Cursor<'a> {
 
     pub(crate) fn mark(&self) -> usize {
         self.at
+    }
+
+    /// The tokens from mark `from` to here: text, whether the token is a word, and where it
+    /// starts.
+    pub(crate) fn words_from(&self, from: usize) -> Vec<(&'a str, bool, Pos)> {
+        self.toks[from..self.at]
+            .iter()
+            .map(|t| {
+                let at = self.index.line_col(t.span.start);
+                let pos = Pos {
+                    path: self.src.path.to_owned(),
+                    line: at.line,
+                    col: at.col,
+                };
+                (t.text(self.src.text), t.kind == Kind::Word, pos)
+            })
+            .collect()
     }
 }

@@ -76,6 +76,10 @@ pub struct Row {
     pub over: Vec<String>,
     /// Where the row starts.
     pub at: Pos,
+    /// The word after the row kind of `require <kind> <subject>: ..`, with its place.
+    pub subject: Option<(String, Pos)>,
+    /// The bare words of the claim that may name a board item, with their places.
+    pub names: Vec<(String, Pos)>,
 }
 
 /// `bus <name>: <Proto> { <role>: <part>.<interface>[(<signal>: <pin>, ..)], .. } [except [<signal>, ..]]`.
@@ -1181,8 +1185,35 @@ fn refdes(c: &mut Cursor<'_>, at: Pos) -> Result<Refdes, Failure> {
     Ok(r)
 }
 
+/// The row kinds a `require` may name before a subject (cuprite 7.3a Obligation rows; lithos
+/// 3.6, decision N14-L346): `std.rows@n`, which no file registers yet.
+const ROW_KINDS: [&str; 11] = [
+    "hard_fault",
+    "heartbeat",
+    "duty_max",
+    "progress",
+    "phase_limit",
+    "drive_limit",
+    "part_temp",
+    "dead_time",
+    "one_shot",
+    "loaded",
+    "stored",
+];
+
+/// Words of a claim that are no name: the connectives of the claim forms and the row
+/// quantity of `dead_time`.
+const CLAIM_WORDS: [&str; 12] = [
+    "within", "when", "on", "and", "or", "not", "in", "true", "false", "margin", "else", "if",
+];
+
+/// The clause words that end the claim of a row (cuprite 7.3a).
+const CLAUSES: [&str; 5] = ["source", "proved_by", "ref", "at", "over"];
+
 /// `require <row>`, after the word `require`: the row ends at its `;` or after its `{ }` block;
-/// every `over <axis>` is recorded.
+/// every `over <axis>` is recorded, with the subject word of a row kind and the names its
+/// claim reads. A word before the subject that is no row kind is `R10201 syntax_unexpected`
+/// (lithos grammar check 15).
 fn require(c: &mut Cursor<'_>, at: Pos) -> Result<Row, Failure> {
     let from = c.mark();
     let mut over = Vec::new();
@@ -1193,6 +1224,43 @@ fn require(c: &mut Cursor<'_>, at: Pos) -> Result<Row, Failure> {
         }
         over.push(c.path()?.join("."));
     }
+    let words = c.words_from(from);
+    // A head is the words (and dots) before a first `:`; a `:` after other tokens is the
+    // named argument of a call in a nameless claim.
+    let colon = words.iter().position(|(t, _, _)| *t == ":");
+    let head_len = colon.filter(|&k| words[..k].iter().all(|(t, w, _)| *w || *t == "."));
+    let mut subject = None;
+    if head_len.is_some_and(|k| k >= 2) {
+        let (kind, _, kind_at) = &words[0];
+        if !ROW_KINDS.contains(kind) {
+            let note = format!(
+                "`{kind}` is no row kind of `require <kind> <subject>: ..` (hard_fault, heartbeat, duty_max, progress, phase_limit, drive_limit, part_temp, dead_time, one_shot, stored); a claim with a name of its own is `require <name>: ..`"
+            );
+            return Err(Failure::user_note("R10201", kind_at, note));
+        }
+        // `progress <name>` declares its name; every other kind names a board item.
+        if *kind != "progress" {
+            let (subj, _, subj_at) = &words[1];
+            subject = Some(((*subj).to_owned(), subj_at.clone()));
+        }
+    }
+    let mut names = Vec::new();
+    let mut depth = 0_u32;
+    for (i, (t, is_word, pos)) in words.iter().enumerate().skip(head_len.map_or(0, |k| k + 1)) {
+        match *t {
+            "(" | "[" | "{" => depth += 1,
+            ")" | "]" | "}" => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        if depth == 0 && CLAUSES.contains(t) {
+            break;
+        }
+        let at = |d: usize| words.get(i + d).map_or("", |w| w.0);
+        let before = if i == 0 { "" } else { words[i - 1].0 };
+        if *is_word && before != "." && !CLAIM_WORDS.contains(t) && at(1) != "(" && at(1) != ":" {
+            names.push(((*t).to_owned(), pos.clone()));
+        }
+    }
     if c.peek() == "{" {
         c.skip_group()?;
     }
@@ -1200,6 +1268,8 @@ fn require(c: &mut Cursor<'_>, at: Pos) -> Result<Row, Failure> {
         name: c.name_before_colon(from),
         over,
         at,
+        subject,
+        names,
     })
 }
 

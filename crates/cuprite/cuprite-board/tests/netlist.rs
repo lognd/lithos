@@ -1,7 +1,7 @@
 //! `BoardNetlist@1` from `.cup` source (cuprite 7.12).
 
 use cuprite_board::{Compiled, compile_board};
-use cuprite_front::{Failure, Source};
+use cuprite_front::{Failure, Source, read_facets};
 use regolith_carry::{KindRegistry, PROFILE_V1, Value, parse, print};
 
 const BOARD: &str = include_str!("data/led_board.cup");
@@ -592,4 +592,58 @@ fn the_built_in_gpio_rows_are_every_signal_pins() {
     }
     let text = BOARD.replace("u2.pa5 as gpio.out", "u2.pa5 as gpio.nope");
     assert!(matches!(compile(&text), Err(Failure::User { .. })));
+}
+
+/// [`BOARD`] with `row` added before its `unused u2` line.
+fn with_row(row: &str) -> String {
+    BOARD.replace(
+        "    unused u2: analog;",
+        &format!("    {row}\n    unused u2: analog;"),
+    )
+}
+
+#[test]
+fn a_require_row_naming_something_undeclared_is_refused_at_the_name() {
+    for row in [
+        "require part_temp q9: <= 85degC ref .pad;",
+        "require budget: nowhere.i_load <= 1mA over power_mode;",
+        "require progress clamp: on t_gone within 300ns proved_by quartzite:x.y;",
+        "require progress clamp: on led within 300ns when t_gone > 3V proved_by quartzite:x.y;",
+    ] {
+        assert_eq!(codes(&with_row(row)), ["R20201"], "{row}");
+    }
+}
+
+#[test]
+fn a_require_row_naming_declared_things_is_not_refused() {
+    for row in [
+        "require part_temp u2: <= 85degC ref .pad;",
+        "require budget: v3v3.i_load <= 1mA over power_mode;",
+        "require progress clamp: on led within 300ns proved_by quartzite:x.y;",
+        "require budget: yield(v3v3.i_load, interval: 3sigma) <= 1mA;",
+    ] {
+        compile(&with_row(row)).unwrap_or_else(|e| panic!("{row}: {e:?}"));
+    }
+}
+
+#[test]
+fn a_two_word_require_head_that_is_no_row_kind_is_refused_and_names_the_word() {
+    let Err(Failure::User(ds)) = compile(&with_row("require thermal u2: <= 85degC;")) else {
+        panic!("expected a refusal");
+    };
+    assert_eq!(ds.len(), 1);
+    assert_eq!(ds[0].code().to_string(), "R10201");
+    assert!(format!("{:?}", ds[0]).contains("`thermal` is no row kind"));
+    // A one-word head is a named claim and stays legal.
+    compile(&with_row("require thermal: u2.temp <= 85degC;")).expect("named claim");
+}
+
+#[test]
+fn a_facet_class_outside_the_list_is_refused() {
+    let facet = "facet f {\n  mpn: \"X\", maker: \"m\", class: widget, package: \"P\"\n}\n";
+    let bad = read_facets(Source {
+        path: "x.cupp",
+        text: facet,
+    });
+    assert!(matches!(bad, Err(Failure::User(_))), "{bad:?}");
 }

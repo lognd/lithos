@@ -14,6 +14,7 @@ mod layout;
 mod netlist;
 mod one_shot;
 mod one_shot_solve;
+mod rows;
 mod transfer;
 
 pub use layout::{Component, Hole, Layout, NetPads, Outline, ThermalPad};

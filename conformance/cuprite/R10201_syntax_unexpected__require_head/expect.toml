@@ -1,0 +1,12 @@
+# case: conformance/cuprite/R10201_syntax_unexpected__require_head/
+schema = 1
+code = "R10201"
+slug = "syntax_unexpected"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:8:11"
+message_contains = ["token", "grammar"]
+witness = { found = "thermal" }
+[accept]
+allow = []
