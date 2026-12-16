@@ -2,12 +2,12 @@
 id = "01M9YB7NWBH2DX8C3DC55ZFQ0T"
 title = "E3: fields of a held reference and of a call result as call arguments"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T02:34:50Z"
-updated = "2026-12-16T02:34:50Z"
+updated = "2026-12-16T02:34:54Z"
 scope = ["crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/lithos/04_regolith/4_12_std_control.md"]
 
 [[acceptance]]
