@@ -7,13 +7,13 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-16T00:41:19Z"
-updated = "2026-12-16T01:08:31Z"
+updated = "2026-12-16T01:08:35Z"
 labels = ["creates:crates/lithos/lithos-conformance/tests/corpus.rs", "creates:changelog.d/**"]
 scope = ["conformance/galena/**", "crates/lithos/lithos-conformance/tests/corpus.rs", "changelog.d/**"]
 
 [[acceptance]]
 text = "Given the D30 galena stubs, when converted, then the three feasible are full cases that lint and the two others stay stubs"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "Given the G70301 cases, when read, then off_check_refuted carries its cause word as the witness field"
