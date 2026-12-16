@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-16T19:45:48Z"
-updated = "2026-12-16T19:46:14Z"
-scope = ["crates/cuprite/cuprite-board/src/conduct.rs", "crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite-board/src/one_shot_solve.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/one_shot.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "conformance/cuprite/C53816_one_shot_unsafe*/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/DECISIONS.md"]
+updated = "2026-12-16T19:47:15Z"
+scope = ["crates/cuprite/cuprite-board/src/conduct.rs", "crates/cuprite/cuprite-board/src/one_shot.rs", "crates/cuprite/cuprite-board/src/one_shot_solve.rs", "crates/cuprite/cuprite-board/src/netlist.rs", "crates/cuprite/cuprite-board/tests/one_shot.rs", "crates/cuprite/cuprite-board/tests/netlist.rs", "conformance/cuprite/C53816_one_shot_unsafe*/**", "docs/spec/cuprite/7_3_board_model.md", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/DECISIONS.md", "conformance/cuprite/_fixtures/pkgs/lib.pyro/**", "crates/cuprite/cuprite-front/src/facet.rs", "crates/cuprite/cuprite-board/src/lib.rs", "changelog.d/*7N6NS6N*"]
 
 [[acceptance]]
 text = "A pull-down resistor from a firing gate net to a ground or rail reference no longer joins that net to the drivers of other nets on the reference: no false C53816 single_point; a driver that really closes both channels is still refused"
