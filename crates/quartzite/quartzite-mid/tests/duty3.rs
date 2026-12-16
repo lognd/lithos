@@ -1,0 +1,436 @@
+//! Ticket ~A48ERTN (F3): a `Duty3` written by `pwm.duty(..) commit` to a `Saturating<Pwm3>` group
+//! (quartzite 5.1a rules 6 and 11, decisions N14-Q301, N14-L445 and N14-L461). The interpreter runs
+//! the task over a stub of the fn that fills the result block; the compare values and the two bytes
+//! of the face are compared with values computed here from the front's own compare conversion and a
+//! clamp bound stated as a constant.
+#![allow(clippy::cast_possible_truncation)]
+
+use std::collections::BTreeMap;
+
+use quartzite_front::{Param, ParamTy, PwmTake, Rich, RichTy, Stmt, Task, items::duty_compare};
+use quartzite_lir::{
+    AccessClass, AddressMap, Extent, InterpRun, LirMemory, LirUnit, RamMode, ScriptWorld, Symbol,
+    TraceEnd, TraceEvent, interpret_in, parse_unit, verify_all,
+};
+use quartzite_mid::body::{
+    BodyInput, FieldBind, FnBind, PinWrite, PwmBind, body_symbol, entry_symbol, fn_symbol,
+    task_unit,
+};
+use quartzite_mid::{MidDefect, MidFailure};
+use regolith_diag::Span;
+use regolith_num::Exact;
+
+const CCR: [u64; 3] = [0x4001_2c34, 0x4001_2c38, 0x4001_2c3c];
+const FACE: u64 = 0x7000_0000;
+
+fn sym(s: &str) -> Symbol {
+    Symbol::new(s)
+}
+
+fn span() -> Span {
+    Span {
+        file: "esc.qz".to_owned(),
+        line: 44,
+        col: 1,
+        end_line: 44,
+        end_col: 60,
+    }
+}
+
+fn ratio(n: i64, d: i64) -> Exact {
+    Exact::ratio(n, d).expect("a ratio")
+}
+
+fn take(arr: u32) -> PwmTake {
+    PwmTake {
+        timer: sym("tim1"),
+        center: true,
+        repeat: 1,
+        brk: true,
+        psc: 0,
+        arr,
+        rcr: 1,
+        hz: Exact::from_int(20_000),
+    }
+}
+
+fn bind(arr: u32, bits: u8, max: Exact, channels: usize) -> PwmBind {
+    PwmBind {
+        param: 0,
+        take: take(arr),
+        writes: CCR[..channels]
+            .iter()
+            .map(|&addr| PinWrite {
+                addr,
+                value: 0,
+                bits,
+            })
+            .collect(),
+        space: sym("data"),
+        max: Some(max),
+    }
+}
+
+fn field(name: &str, offset: u32, frac: u8) -> FieldBind {
+    FieldBind {
+        name: sym(name),
+        offset,
+        bytes: 4,
+        unit: None,
+        frac,
+        lo: -32768,
+        hi: 32767,
+    }
+}
+
+/// `fn flat() -> Duty3`: three result words at the scale `2^-13`.
+fn flat() -> FnBind {
+    FnBind {
+        name: sym("flat"),
+        sym: fn_symbol(&sym("flat")),
+        params: Ok(Vec::new()),
+        results: 3,
+        fields: vec![field("a", 0, 13), field("b", 4, 13), field("c", 8, 13)],
+    }
+}
+
+/// The stub of `flat`: stores the three mantissas into its result block.
+fn stub(m: [i32; 3]) -> String {
+    let mut t = String::from(
+        "lir 1\nunit stubs context ctx.pidt\nspace data bits 32\nfn @fn.flat.run(v0: i32) -> void {\nb0():\n",
+    );
+    for (k, x) in m.iter().enumerate() {
+        t.push_str(&format!(
+            "    v{a}: i32 = iconst {off}\n    v{b}: i32 = add.wrap v0, v{a}\n    v{c}: i32 = iconst {x}\n    store data plain v{b}, v{c}\n",
+            a = 3 * k + 1,
+            b = 3 * k + 2,
+            c = 3 * k + 3,
+            off = 4 * k,
+        ));
+    }
+    t.push_str("    ret\n}\n");
+    let n = t.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..n {
+        t.push_str(&format!("span @fn.flat.run b0.{i} generated(stub)\n"));
+    }
+    t
+}
+
+/// `let d = flat(); pwm.duty(<d or the call>) commit at tim1.update;`
+fn task(direct: bool, saturating: bool) -> Task {
+    let call = Rich::Call {
+        callee: sym("flat"),
+        args: Vec::new(),
+    };
+    let mut body = Vec::new();
+    if !direct {
+        body.push(Stmt::Bind {
+            name: sym("d"),
+            ty: RichTy::Value,
+            value: call.clone(),
+            span: span(),
+        });
+    }
+    body.push(Stmt::Duty {
+        param: 0,
+        value: if direct { call } else { Rich::Bound(sym("d")) },
+        timer: sym("tim1"),
+        event: sym("update"),
+        at: span(),
+        span: span(),
+    });
+    Task {
+        name: sym("pidt"),
+        params: vec![Param {
+            name: sym("pwm"),
+            ty: if saturating {
+                ParamTy::Saturating(sym("Pwm3"))
+            } else {
+                ParamTy::Pwm
+            },
+            span: span(),
+        }],
+        aggregates: Vec::new(),
+        states: Vec::new(),
+        locals: Vec::new(),
+        body,
+        span: span(),
+    }
+}
+
+fn lower(t: &Task, b: &PwmBind, f: &FnBind) -> Result<LirUnit, MidFailure> {
+    let (unit, space) = (sym("ctx.pidt"), sym("data"));
+    task_unit(&BodyInput {
+        unit: &unit,
+        task: t,
+        outputs: &[],
+        pwms: std::slice::from_ref(b),
+        sensors: &[],
+        fns: std::slice::from_ref(f),
+        counts: &[],
+        latest_binds: &[],
+        consts: &[],
+        space: (&space, 32),
+        period_s: None,
+    })
+}
+
+fn refusal(r: Result<LirUnit, MidFailure>) -> String {
+    match r {
+        Err(MidFailure::Defect(MidDefect::Unsupported(w))) => w,
+        other => panic!("expected a refusal, got {:?}", other.map(|_| ())),
+    }
+}
+
+/// What a run stored: the value of each compare register (in channel order) and the face bytes.
+#[derive(Debug, PartialEq, Eq)]
+struct Run {
+    compares: Vec<u64>,
+    face: Option<(u64, u64)>,
+}
+
+/// Runs the entry, then a driver that stores the two face bytes (when the unit has them).
+fn run(unit: LirUnit, m: [i32; 3]) -> Run {
+    let has_face = unit
+        .data
+        .iter()
+        .any(|d| d.sym.as_str() == "ctx.pidt.sat.pwm.pos");
+    let mut t = String::from("lir 1\nunit drv context ctx.pidt\nspace data bits 32\n");
+    t.push_str("fn @main() -> void {\nb0():\n    v0: i32 = iconst 1879048192\n");
+    t.push_str("    call @ctx.pidt.entry()\n");
+    if has_face {
+        for (k, n) in ["pos", "neg"].iter().enumerate() {
+            t.push_str(&format!(
+                "    v{a}: i32 = addr @ctx.pidt.sat.pwm.{n}\n    v{b}: i8 = load data plain v{a}\n    v{c}: i32 = zext v{b}\n    store data mmio1 v0, v{c}\n",
+                a = 1 + 3 * k,
+                b = 2 + 3 * k,
+                c = 3 + 3 * k,
+            ));
+        }
+    }
+    t.push_str("    ret\n}\n");
+    let n = t.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..n {
+        t.push_str(&format!("span @main b0.{i} generated(drv)\n"));
+    }
+    let d = parse_unit(t.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{t}"));
+    let text = stub(m);
+    let s = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("stub: {e:?}\n{text}"));
+    let mut symbols = BTreeMap::new();
+    symbols.insert(sym("main"), 0x0800_0101);
+    symbols.insert(entry_symbol(&sym("ctx.pidt")), 0x0800_0201);
+    symbols.insert(body_symbol(&sym("ctx.pidt")), 0x0800_0301);
+    symbols.insert(sym("fn.flat.run"), 0x0800_0501);
+    for (k, item) in unit.data.iter().enumerate() {
+        symbols.insert(item.sym.clone(), 0x2000_0000 + 16 * k as u64);
+    }
+    let units = [unit, d, s];
+    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let map = AddressMap {
+        symbols,
+        stack: Extent {
+            lo: 0x2000_7000,
+            hi: 0x2000_8000,
+            load: None,
+        },
+        extents: BTreeMap::new(),
+    };
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let entry = sym("main");
+    let r = InterpRun {
+        build: &build,
+        entry: &entry,
+        args: &[],
+        map: &map,
+        ram: RamMode::Initialised,
+        step_limit: 100_000,
+    };
+    let mut world = ScriptWorld::new(Vec::new(), Vec::new());
+    let tr = interpret_in(&r, &mut mem, &mut world).expect("runs");
+    assert!(matches!(tr.end, TraceEnd::Ret(None)), "{:?}", tr.end);
+    let stores: Vec<(u64, u64)> = tr
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Access {
+                class: AccessClass::Mmio1,
+                store: true,
+                addr,
+                value,
+                ..
+            } => Some((*addr, *value)),
+            _ => None,
+        })
+        .collect();
+    let compares = stores
+        .iter()
+        .filter(|(a, _)| CCR.contains(a))
+        .map(|(_, v)| *v)
+        .collect();
+    let face: Vec<u64> = stores
+        .iter()
+        .filter(|(a, _)| *a == FACE)
+        .map(|(_, v)| *v)
+        .collect();
+    Run {
+        compares,
+        face: match face.as_slice() {
+            [p, n] => Some((*p, *n)),
+            [] => None,
+            other => panic!("{other:?}"),
+        },
+    }
+}
+
+/// The compare of the duty `m / 2^13` clamped into `0..=hi`, by the front's own conversion.
+fn oracle(m: i32, hi: i32, arr: u32) -> u64 {
+    let clamped = i64::from(m.clamp(0, hi));
+    u64::from(duty_compare(&ratio(clamped, 8192), &take(arr)).expect("a compare"))
+}
+
+fn check(direct: bool, b: &PwmBind, hi: i32, vectors: &[[i32; 3]]) {
+    let t = task(direct, true);
+    for m in vectors {
+        let u = lower(&t, b, &flat()).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run(u, *m);
+        let want: Vec<u64> = m.iter().map(|x| oracle(*x, hi, b.take.arr)).collect();
+        let clamped = u64::from(m.iter().any(|x| *x < 0 || *x > hi));
+        assert_eq!(got.compares, want, "compares at {m:?}");
+        assert_eq!(got.face, Some((clamped, clamped)), "face at {m:?}");
+    }
+}
+
+/// Mantissas at `2^-13` around the bound `7208` of `88%` (`0.88 * 8192 = 7208.96`), zero, and the
+/// two ties of `m * 4250 / 8192`.
+const VECTORS: [[i32; 3]; 9] = [
+    [0, 0, 0],
+    [7208, 7207, 1],
+    [7209, 100, 100],
+    [8192, 4096, 4096],
+    [-1, 100, 100],
+    [100, -32768, 100],
+    [100, 100, 32767],
+    [2048, 6144, 2047],
+    [1, 2, 4095],
+];
+
+#[test]
+fn a_duty3_result_is_stored_clamped_and_converted_with_the_face_set() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    check(false, &b, 7208, &VECTORS);
+}
+
+#[test]
+fn a_duty3_call_written_directly_equals_the_one_written_by_name() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    check(true, &b, 7208, &VECTORS);
+}
+
+#[test]
+fn a_full_scale_bound_stores_the_reload_plus_one_for_a_hundred_percent() {
+    let b = bind(4250, 32, Exact::one(), 3);
+    let m = [8192, 8191, 9000];
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        m,
+    );
+    assert_eq!(got.compares, [4251, oracle(8191, 8192, 4250), 4251]);
+    assert_eq!(got.face, Some((1, 1)), "9000 is above the bound");
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [8192, 0, 5],
+    );
+    assert_eq!(got.face, Some((0, 0)), "a full duty is not a clamp");
+}
+
+#[test]
+fn a_sixteen_bit_compare_register_gets_a_narrowed_store() {
+    let b = bind(4250, 16, ratio(22, 25), 3);
+    let got = run(
+        lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}")),
+        [3000, 7000, 7300],
+    );
+    assert_eq!(
+        got.compares,
+        [
+            oracle(3000, 7208, 4250),
+            oracle(7000, 7208, 4250),
+            oracle(7300, 7208, 4250)
+        ]
+    );
+}
+
+#[test]
+fn a_pwm_parameter_without_a_face_stores_no_face() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let u = lower(&task(false, false), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(u.data.iter().all(|d| !d.sym.as_str().contains(".sat.")));
+    assert_eq!(run(u, [1, 2, 3]).face, None);
+}
+
+#[test]
+fn a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let t = task(false, true);
+    let mut f = flat();
+    f.fields.pop();
+    let w = refusal(lower(&t, &b, &f));
+    assert!(w.contains("`c`") && w.contains("Duty3"), "{w}");
+    let mut f = flat();
+    f.fields[1].frac = 12;
+    let w = refusal(lower(&t, &b, &f));
+    assert!(w.contains("one scale") && w.contains("Duty3"), "{w}");
+    let mut f = flat();
+    f.fields[0].unit = Some(sym("V"));
+    let w = refusal(lower(&t, &b, &f));
+    assert!(w.contains("plain ratio") && w.contains("`V`"), "{w}");
+    let mut f = flat();
+    f.fields[2].bytes = 2;
+    let w = refusal(lower(&t, &b, &f));
+    assert!(w.contains("one word"), "{w}");
+}
+
+#[test]
+fn a_value_that_is_no_call_result_or_a_group_of_other_than_three_is_refused() {
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let mut t = task(false, true);
+    t.body[1] = Stmt::Duty {
+        param: 0,
+        value: Rich::Bound(sym("nobody")),
+        timer: sym("tim1"),
+        event: sym("update"),
+        at: span(),
+        span: span(),
+    };
+    let w = refusal(lower(&t, &b, &flat()));
+    assert!(w.contains("`nobody`") && w.contains("call result"), "{w}");
+    let one = bind(4250, 32, ratio(22, 25), 1);
+    let w = refusal(lower(&task(false, true), &one, &flat()));
+    assert!(w.contains("1 channel") && w.contains("three"), "{w}");
+}
+
+#[test]
+fn a_compare_that_leaves_a_word_or_the_register_is_refused_by_name() {
+    let t = task(false, true);
+    let wide = bind(1 << 20, 32, ratio(22, 25), 3);
+    let w = refusal(lower(&t, &wide, &flat()));
+    assert!(w.contains("32-bit") && w.contains("compare"), "{w}");
+    let narrow = bind(80_000, 16, ratio(22, 25), 3);
+    let w = refusal(lower(&t, &narrow, &flat()));
+    assert!(w.contains("16-bit") && w.contains("compare"), "{w}");
+}
+
+#[test]
+fn the_face_is_two_one_byte_items_per_saturating_parameter() {
+    // the face is two one-byte bss items per `Saturating` parameter, zero before the first write
+    let b = bind(4250, 32, ratio(22, 25), 3);
+    let u = lower(&task(false, true), &b, &flat()).unwrap_or_else(|e| panic!("{e:?}"));
+    for n in ["pos", "neg"] {
+        let item = u
+            .data
+            .iter()
+            .find(|d| d.sym.as_str() == format!("ctx.pidt.sat.pwm.{n}"))
+            .expect("a face byte");
+        assert_eq!(item.align, 1);
+    }
+}

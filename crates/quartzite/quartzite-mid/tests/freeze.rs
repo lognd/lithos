@@ -35,6 +35,8 @@ fn the_stage_3_to_6_signatures_are_the_frozen_ones() {
     let _: Option<quartzite_mid::body::LatestBind> = None;
     // IC-QZ bump ~66SZF8H (N14-L457): `ParamBind.angle`; additive.
     let _ = |p: quartzite_mid::body::ParamBind| p.angle;
+    // IC-QZ bump ~A48ERTN (N14-L461): `PwmBind.max`, the bound of a `std.pwm3` group; additive.
+    let _ = |p: quartzite_mid::body::PwmBind| p.max;
     // IC-QZ bump ~55ZFQ0T (N14-L460): `LatestBind.fields` and `FnBind.fields`, the fields a call argument reads; additive.
     let _ =
         |l: quartzite_mid::body::LatestBind, f: quartzite_mid::body::FnBind| (l.fields, f.fields);

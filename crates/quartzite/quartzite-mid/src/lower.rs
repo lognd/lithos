@@ -377,9 +377,9 @@ fn pwm_binds(
     })? {
         let value =
             |n: &regolith_diag::Symbol| items.lets.iter().find(|l| &l.name == n).map(|l| &l.value);
-        let names: Vec<_> = match value(h) {
-            Some(LetValue::PwmChannel(_)) => vec![h.clone()],
-            Some(LetValue::Pwm3(g)) => g.channels.to_vec(),
+        let (names, max): (Vec<_>, _) = match value(h) {
+            Some(LetValue::PwmChannel(_)) => (vec![h.clone()], None),
+            Some(LetValue::Pwm3(g)) => (g.channels.to_vec(), Some(g.max.clone())),
             _ => return Err(internal(format!("`{h}` is no PWM handle after stage 3"))),
         };
         let mut take = None;
@@ -435,6 +435,7 @@ fn pwm_binds(
             take,
             writes,
             space,
+            max,
         });
     }
     Ok(out)

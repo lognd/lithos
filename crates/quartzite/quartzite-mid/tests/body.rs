@@ -348,6 +348,7 @@ fn a_committed_literal_duty_is_one_whole_register_store_of_the_compare() {
             bits: 32,
         }],
         space: space.clone(),
+        max: None,
     };
     for (duty, want) in [(Exact::one(), 4251), (Exact::zero(), 0)] {
         let unit = sym("ctx.blink");
@@ -508,6 +509,7 @@ mod sensor {
                 bits: 32,
             }],
             space: sym("data"),
+            max: None,
         }
     }
 

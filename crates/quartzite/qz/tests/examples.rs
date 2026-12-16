@@ -166,7 +166,8 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
     // the call of `clarke_park` takes two readings and the held angle (N14-L457);
     // the call of `std.control.pid` is lowered inline (N14-L459) with its error `rf.id - i.d`,
     // a field of a held reference and of a call result (N14-L460, ticket ~55ZFQ0T); `qz build` stops at
-    // the duty write, `pwm.duty(..) commit` (tickets F3 and E4).
+    // the duty write: a `Duty3` to the `Saturating<Pwm3>` group is lowered (N14-L461, ticket ~A48ERTN),
+    // and the build stops at the aggregate parameter of `svm` (ticket E4).
     assert!(
         all.contains("shared refs: 4 bytes, .bss, one access, writers: none"),
         "{all}"
@@ -180,7 +181,9 @@ fn the_esc_firmware_is_bound_to_the_netlist_of_its_board() {
         "{all}"
     );
     assert!(
-        built.contains("`task `current`: a duty computed from sensors and calls is not lowered`"),
+        built.contains(
+            "`task `current`: the call of `svm`: a parameter that is an array or an aggregate`"
+        ),
         "{built}"
     );
     assert!(!built.contains("is a handle"), "{built}");

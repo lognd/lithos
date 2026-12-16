@@ -1,0 +1,243 @@
+//! A `Duty3` written to a `Saturating<Pwm3>` group (quartzite 5.1a rules 6 and 11, decisions
+//! N14-Q301, N14-L445 and N14-L461): `pwm.duty(svm(..)) commit at tim1.update;`.
+//!
+//! The value is the result block of a call of a built `fn` with the fields `a`, `b` and `c`, three
+//! mantissas of one ratio scale `2^-f` of the period, or a name bound to one. Each channel's
+//! mantissa `m` is clamped to `0..=hi` with `hi = floor(max 2^f)` (the bound rounded toward the
+//! inside, N14-Q301), and the compare value is the nearest count of `m / 2^f` of the period with a
+//! tie up, `(m n + 2^(f-1)) >> f` for `n` counts of the take, or the reload plus one for a bound at
+//! `100%` and `m = 2^f` (rule 6). The three compare registers are stored in channel order and then,
+//! for a `Saturating` parameter, the two face bytes both take 1 when any channel was clamped and
+//! 0 when none was (the face is the state after the last write, rule 11 (b)).
+//!
+//! The compare must fit one `i32` word and the compare register; else the write is refused by name.
+
+use quartzite_front::{ParamTy, Rich, Task};
+use quartzite_lir::{IcmpPred, LirTy, MemClass, Op, ShiftBitOp, SpanPos, Symbol, UnaryOp, Value};
+use regolith_num::Exact;
+
+use super::call::parts;
+use super::{Env, FieldBind, FnBuilder, PwmBind, int_ty, unsupported};
+use crate::types::MidFailure;
+
+/// The fields of a `Duty3`, in channel order.
+const CHANNELS: [&str; 3] = ["a", "b", "c"];
+
+/// The clamp bound and the compare conversion of one group, in integers.
+struct Plan {
+    /// The scale exponent `f` of the ratio.
+    frac: u8,
+    /// `hi = floor(max 2^f)`.
+    hi: i64,
+    /// The counts of the take: the reload, plus one in an edge count.
+    counts: i64,
+    /// `2^(f-1)`, the tie.
+    half: i64,
+    /// The compare of `2^f` when the bound is `100%`: the reload plus one.
+    full: Option<i64>,
+}
+
+impl FnBuilder<'_> {
+    /// `<param>.duty(<Duty3>) commit ..` to a three-channel group (see the module).
+    pub(super) fn duty_group(
+        &mut self,
+        bind: &PwmBind,
+        value: &Rich,
+        env: &Env<'_>,
+        at: &SpanPos,
+        task: &Task,
+    ) -> Result<(), MidFailure> {
+        let refuse =
+            |why: String| unsupported(format!("task `{}`: a computed duty: {why}", task.name));
+        let n = bind.writes.len();
+        if n != 3 {
+            return Err(refuse(format!(
+                "a `Duty3` is written to a group of {n} channel{}, not three",
+                if n == 1 { "" } else { "s" }
+            )));
+        }
+        let max = bind
+            .max
+            .as_ref()
+            .ok_or_else(|| refuse("the group states no `max:`".to_owned()))?;
+        let holder = match value {
+            Rich::Bound(h) => h.clone(),
+            Rich::Call { callee, args } => {
+                let h = Symbol::new(format!("duty.{}", self.results.len()));
+                self.call(&h, callee, args, env, task.name.as_str(), at)?;
+                h
+            }
+            _ => {
+                return Err(refuse(
+                    "the duty is not the result of a call of a built `fn`".to_owned(),
+                ));
+            }
+        };
+        let (_, block, ix) = self
+            .results
+            .iter()
+            .find(|(h, _, _)| *h == holder)
+            .cloned()
+            .ok_or_else(|| refuse(format!("`{holder}` is no call result of a built `fn`")))?;
+        let fields = env.fns.get(ix).map(|f| f.fields.as_slice()).unwrap_or(&[]);
+        let fbs = duty3_fields(fields).map_err(&refuse)?;
+        let plan = plan(bind, max, fbs[0].frac).map_err(&refuse)?;
+        let width = bind.writes[0].bits;
+        let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
+        let top = plan.full.unwrap_or(0).max(compare(&plan, plan.hi));
+        if width < 32 && top >= 1_i64 << width {
+            return Err(refuse(format!(
+                "the compare value reaches {top}, past the {width}-bit compare register"
+            )));
+        }
+
+        let zero = self.word(0, at);
+        let mut any = zero;
+        let mut stores = Vec::new();
+        for fb in fbs {
+            let addr = self.def(
+                self.addr_ty,
+                Op::Addr {
+                    sym: block.clone(),
+                    offset: u64::from(fb.offset),
+                },
+                at,
+            );
+            let m = self.def(LirTy::I32, self.load(addr), at);
+            let clamped = self.clamp_word(m, 0, i128::from(plan.hi), at);
+            let moved = self.icmp(IcmpPred::Ne, clamped, m, at);
+            let one = self.word(1, at);
+            let flag = self.select(moved, one, zero, at);
+            any = self.bitv(ShiftBitOp::Or, any, flag, at);
+            stores.push(self.compare_word(&plan, clamped, at));
+        }
+        for (w, cmp) in bind.writes.iter().zip(stores) {
+            let value = if vty == LirTy::I32 {
+                cmp
+            } else {
+                self.def(
+                    vty,
+                    Op::Unary {
+                        op: UnaryOp::Trunc,
+                        a: cmp,
+                        site: None,
+                    },
+                    at,
+                )
+            };
+            let addr = self.iconst(self.addr_ty, w.addr, at);
+            let space = self.space.clone();
+            self.effect(
+                Op::Store {
+                    space,
+                    class: MemClass::Mmio1,
+                    addr,
+                    value,
+                },
+                at,
+            );
+        }
+        let face = usize::try_from(bind.param)
+            .ok()
+            .and_then(|i| task.params.get(i))
+            .filter(|p| matches!(p.ty, ParamTy::Saturating(_)));
+        if let Some(p) = face {
+            let hit = self.icmp(IcmpPred::Ne, any, zero, at);
+            let on = self.iconst(LirTy::I8, 1, at);
+            let off = self.iconst(LirTy::I8, 0, at);
+            let flag = self.def(
+                LirTy::I8,
+                Op::Select {
+                    cond: hit,
+                    a: on,
+                    b: off,
+                },
+                at,
+            );
+            for half in ["pos", "neg"] {
+                let sym = Symbol::new(format!("{}.sat.{}.{half}", env.unit, p.name));
+                self.bss_item(&sym, 1);
+                self.store_at(&sym, 0, flag, at);
+            }
+        }
+        Ok(())
+    }
+
+    /// The compare value of the clamped mantissa `m`.
+    fn compare_word(&mut self, plan: &Plan, m: Value, at: &SpanPos) -> Value {
+        let counts = self.word(plan.counts, at);
+        let prod = self.arith(super::ArithOp::Mul, m, counts, at);
+        let half = self.word(plan.half, at);
+        let sum = self.arith(super::ArithOp::Add, prod, half, at);
+        let cmp = self.bits(ShiftBitOp::Ashr, sum, i64::from(plan.frac), at);
+        let Some(full) = plan.full else {
+            return cmp;
+        };
+        let scale = self.word(1_i64 << plan.frac, at);
+        let at_full = self.icmp(IcmpPred::Eq, m, scale, at);
+        let reload = self.word(full, at);
+        self.select(at_full, reload, cmp, at)
+    }
+}
+
+/// The compare value of the mantissa `m` at the plan, as the front converts a ratio.
+const fn compare(plan: &Plan, m: i64) -> i64 {
+    (m * plan.counts + plan.half) >> plan.frac
+}
+
+/// The three fields of a `Duty3`, or why the value is none.
+fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
+    let mut out = Vec::new();
+    for n in CHANNELS {
+        let f = fields
+            .iter()
+            .find(|f| f.name.as_str() == n)
+            .ok_or_else(|| format!("the result is no `Duty3`: it has no field `{n}`"))?;
+        if let Some(u) = &f.unit {
+            return Err(format!(
+                "a `Duty3` holds a plain ratio, but field `{n}` is of unit `{u}`"
+            ));
+        }
+        if f.bytes != 4 {
+            return Err(format!(
+                "field `{n}` of the `Duty3` is not stored in one word"
+            ));
+        }
+        out.push(f);
+    }
+    let [a, b, c] = <[&FieldBind; 3]>::try_from(out).map_err(|_| "a `Duty3` of three fields")?;
+    if a.frac != b.frac || b.frac != c.frac {
+        return Err("the fields of a `Duty3` are not at one scale".to_owned());
+    }
+    Ok([a, b, c])
+}
+
+/// The integers of the clamp and the conversion; refused when one leaves a word.
+fn plan(bind: &PwmBind, max: &Exact, frac: u8) -> Result<Plan, String> {
+    if frac == 0 || frac > 30 {
+        return Err(format!(
+            "the `Duty3` ratio scale 2^-{frac} is not between 2^-1 and 2^-30"
+        ));
+    }
+    let scale = 1_i64 << frac;
+    let (num, den) = parts(max).ok_or_else(|| "the bound `max` is not a rational".to_owned())?;
+    let hi = i64::try_from((num * i128::from(scale)).div_euclid(den))
+        .map_err(|_| "the bound `max` is past one word".to_owned())?
+        .clamp(0, scale);
+    let counts = i64::from(bind.take.arr) + i64::from(!bind.take.center);
+    let plan = Plan {
+        frac,
+        hi,
+        counts,
+        half: scale / 2,
+        full: (hi == scale).then_some(i64::from(bind.take.arr) + 1),
+    };
+    let widest = i128::from(hi) * i128::from(counts) + i128::from(plan.half);
+    if widest >= 1_i128 << 31 {
+        return Err(format!(
+            "the compare value needs more than one 32-bit word (reload {})",
+            bind.take.arr
+        ));
+    }
+    Ok(plan)
+}

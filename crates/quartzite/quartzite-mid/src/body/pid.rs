@@ -415,7 +415,7 @@ impl FnBuilder<'_> {
     }
 
     /// An item of `n` zero bytes, once per symbol.
-    fn bss_item(&mut self, sym: &Symbol, n: u64) {
+    pub(super) fn bss_item(&mut self, sym: &Symbol, n: u64) {
         if self.blocks_data.iter().any(|d| &d.sym == sym) {
             return;
         }
@@ -467,7 +467,7 @@ impl FnBuilder<'_> {
         self.def(ty, self.load(a), at)
     }
 
-    fn store_at(&mut self, sym: &Symbol, offset: u64, value: Value, at: &SpanPos) {
+    pub(super) fn store_at(&mut self, sym: &Symbol, offset: u64, value: Value, at: &SpanPos) {
         let addr = self.def(
             self.addr_ty,
             Op::Addr {
@@ -490,7 +490,7 @@ impl FnBuilder<'_> {
 
     // frob:accept DUP002 because="straight-line builder calls of the one FnBuilder share a shape with its abs, round and sign helpers only; each computes something else and there is no shared behaviour to extract; drop when frob ~ZQQAAW6 ships"
     /// `x` limited to `lo..=hi` (signed).
-    fn clamp_word(&mut self, x: Value, lo: i128, hi: i128, at: &SpanPos) -> Value {
+    pub(super) fn clamp_word(&mut self, x: Value, lo: i128, hi: i128, at: &SpanPos) -> Value {
         let lo = self.word(i64::try_from(lo).unwrap_or(i64::MIN), at);
         let hi = self.word(i64::try_from(hi).unwrap_or(i64::MAX), at);
         let below = self.icmp(IcmpPred::Slt, x, lo, at);

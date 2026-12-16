@@ -35,6 +35,7 @@ use crate::types::{MidDefect, MidFailure};
 
 mod call;
 mod count;
+mod duty;
 mod field;
 mod fnlower;
 mod latest;
@@ -93,6 +94,9 @@ pub struct PwmBind {
     pub writes: Vec<PinWrite>,
     /// The address space of the timer.
     pub space: Symbol,
+    /// The `max:` of a `std.pwm3` group (rule 11 (b)): the bound the duty of each channel is clamped
+    /// to, `None` for a single channel (N14-L461).
+    pub max: Option<regolith_num::Exact>,
 }
 
 /// The input of one program context's unit.
@@ -962,20 +966,12 @@ impl FnBuilder<'_> {
         &mut self,
         bind: &PwmBind,
         value: &quartzite_front::Rich,
+        env: &Env<'_>,
         at: &SpanPos,
         task: &Task,
     ) -> Result<(), MidFailure> {
-        let quartzite_front::Rich::Ratio(r) = value else {
-            return Err(unsupported(format!(
-                "task `{}`: a duty computed from sensors and calls is not lowered",
-                task.name
-            )));
-        };
-        let [w] = bind.writes.as_slice() else {
-            return Err(unsupported(format!(
-                "task `{}`: a duty write to a `std.pwm3` group",
-                task.name
-            )));
+        let (quartzite_front::Rich::Ratio(r), [w]) = (value, bind.writes.as_slice()) else {
+            return self.duty_group(bind, value, env, at, task);
         };
         let cmp = quartzite_front::items::duty_compare(r, &bind.take)
             .map_err(|_| internal("a duty ratio outside the compare range"))?;
@@ -1041,7 +1037,7 @@ impl FnBuilder<'_> {
                     let bind = env.pwms.iter().find(|b| b.param == *param).ok_or_else(|| {
                         internal(format!("task `{}`: parameter {param} unbound", task.name))
                     })?;
-                    self.duty(bind, value, &source(span), task)?;
+                    self.duty(bind, value, env, &source(span), task)?;
                 }
                 Stmt::Branch {
                     cond,
