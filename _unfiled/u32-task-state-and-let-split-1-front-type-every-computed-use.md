@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T09:29:59Z"
-updated = "2026-12-17T09:30:10Z"
-scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T09:33:49Z"
+scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "state and let accept u32, a copy between them builds with the right bytes"
