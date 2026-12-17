@@ -420,4 +420,10 @@ fn a_u32_is_a_num_over_the_unsigned_32_bit_range() {
 fn a_cmpu_expression_holds_an_operator_and_two_operands() {
     use quartzite_front::{CmpOp, Expr};
     let _: fn(CmpOp, Box<Expr>, Box<Expr>) -> Expr = Expr::CmpU;
+    let e = Expr::CmpU(
+        CmpOp::Lt,
+        Box::new(Expr::Const(1)),
+        Box::new(Expr::Const(2)),
+    );
+    assert!(matches!(e, Expr::CmpU(CmpOp::Lt, ..)));
 }
