@@ -106,6 +106,27 @@ impl Facet {
     }
 }
 
+impl Facet {
+    /// The anode pins of the `diode` element whose cathode is `cathode`: the first pin of each
+    /// `elements` pair that ends there, else the pin `a` of a two-pin diode.
+    #[must_use]
+    pub fn anodes_of(&self, cathode: &str) -> Vec<&str> {
+        if self.class != "diode" {
+            return Vec::new();
+        }
+        if self.elements.is_empty() {
+            let has = |p: &str| self.pins.iter().any(|q| q == p);
+            return if cathode == "k" && has("k") && has("a") {
+                vec!["a"]
+            } else {
+                Vec::new()
+            };
+        }
+        let ends = self.elements.iter().filter(|(_, k)| k == cathode);
+        ends.map(|(a, _)| a.as_str()).collect()
+    }
+}
+
 /// The pairs of `[a<->b,..]` as joined token text; `None` when it is not a pair list.
 fn element_pairs(joined: &str) -> Option<Vec<(String, String)>> {
     let inner = joined.strip_prefix('[')?.strip_suffix(']')?;

@@ -231,6 +231,8 @@ pub struct Rail {
     pub also: Vec<Member>,
     /// The rail names an `arbitrated_by` party (E3/E4, 7.11).
     pub arbitrated: bool,
+    /// `from` is written as a `[..]` list, even of one entry.
+    pub listed: bool,
     /// Members.
     pub members: Vec<Member>,
     /// Where the rail line starts.
@@ -629,6 +631,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
     let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect("from")?;
+    let listed = c.peek() == "[";
     let mut feeds = feeds(c)?.into_iter();
     let from = feeds.next().expect("feeds reads at least one entry");
     let also = feeds.collect();
@@ -644,6 +647,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
         from,
         also,
         arbitrated,
+        listed,
         members,
         at,
         name_at,

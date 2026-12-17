@@ -24,14 +24,34 @@ const SOURCE_ROLES: [(&str, &str); 3] = [
 
 /// The source `m` is, when it is one of the two kinds counted here: the port role itself, or the
 /// part that holds a `power_out` pin.
-fn source_of(m: &Member, board: &Board, pins: &Pins) -> Option<String> {
+fn source_of(m: &Member, r: &Rail, board: &Board, pins: &Pins) -> Option<String> {
     if let Some(port) = board.ports.iter().find(|p| p.name == m.part) {
         let is_source = SOURCE_ROLES.contains(&(port.proto.as_str(), m.pin.as_str()));
-        return is_source.then(|| format!("{}.{}", m.part, m.pin));
+        return is_source.then(|| label(m));
     }
     let (part, name) = pins.physical(m).ok()?;
     let attr = pins.parts.get(&part)?.facet.pin_attrs.get(&name)?;
-    (attr.kind == "power_out").then_some(part)
+    if attr.kind == "power_out" {
+        return Some(part);
+    }
+    (anodes_on_rails(m, r, board, pins) > 0).then(|| label(m))
+}
+
+/// How many elements of the diode cathode `m` have their anode on a rail other than `r`
+/// (decision N14-C79: a common cathode feeds a rail once per such element); 0 for any pin that
+/// is not a diode cathode.
+fn anodes_on_rails(m: &Member, r: &Rail, board: &Board, pins: &Pins) -> usize {
+    let Some(part) = pins.parts.get(&m.part) else {
+        return 0;
+    };
+    let on_other = |anode: &&&str| {
+        let there = |p: &Member| p.part == m.part && p.pin == **anode;
+        board
+            .rails
+            .iter()
+            .any(|o| o.name != r.name && o.pins().any(there))
+    };
+    part.facet.anodes_of(&m.pin).iter().filter(on_other).count()
 }
 
 /// `<part>.<pin>` as written.
@@ -43,11 +63,11 @@ fn label(m: &Member) -> String {
 fn unnamed<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Vec<&'a Member> {
     let mut seen: BTreeSet<String> = r
         .feeds()
-        .filter_map(|m| source_of(m, board, pins))
+        .filter_map(|m| source_of(m, r, board, pins))
         .collect();
     let mut out = Vec::new();
     for m in &r.members {
-        if let Some(source) = source_of(m, board, pins)
+        if let Some(source) = source_of(m, r, board, pins)
             && seen.insert(source)
         {
             out.push(m);
@@ -76,7 +96,7 @@ fn refusal(r: &Rail, cause: &str) -> Failure {
 /// Whether the source count of `r` rests on something not read: an entry that is not a counted
 /// kind, or a list whose entries are not shown exclusive.
 fn partly_read(r: &Rail, board: &Board, pins: &Pins) -> bool {
-    !r.also.is_empty() || r.feeds().any(|m| source_of(m, board, pins).is_none())
+    !r.also.is_empty() || r.feeds().any(|m| source_of(m, r, board, pins).is_none())
 }
 
 /// The first entry of a `from [..]` list of more than one entry that is a pin of a part whose
@@ -105,6 +125,23 @@ fn not_a_diode(r: &Rail, m: &Member) -> Failure {
     refusal(r, &cause)
 }
 
+/// `C50401` for a common cathode named without a list while several of its elements have their
+/// anodes on rails (decision N14-C79); the span is the rail's name.
+fn common_cathode_unlisted(r: &Rail, board: &Board, pins: &Pins) -> Option<Failure> {
+    if r.listed || r.arbitrated {
+        return None;
+    }
+    let n = anodes_on_rails(&r.from, r, board, pins);
+    let from = label(&r.from);
+    (n >= 2).then(|| {
+        let cause = format!(
+            "rail `{}` names one source `{from}` but it feeds the rail from {n} elements whose anodes are on rails; write `from [{from}]` for the diode-OR",
+            r.name
+        );
+        refusal(r, &cause)
+    })
+}
+
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
 ///
 /// # Errors
@@ -115,6 +152,9 @@ pub(crate) fn check_rail_sources(board: &mut Board, pins: &Pins) -> Result<(), F
     for r in &board.rails {
         if let Some(m) = entry_not_diode(r, board, pins) {
             return Err(not_a_diode(r, m));
+        }
+        if let Some(f) = common_cathode_unlisted(r, board, pins) {
+            return Err(f);
         }
         let extra = unnamed(r, board, pins);
         if !extra.is_empty() {

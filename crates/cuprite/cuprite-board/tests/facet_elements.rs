@@ -80,3 +80,15 @@ fn the_fixture_single_diode_has_no_elements_and_cathode_k() {
     assert!(one.elements.is_empty());
     assert_eq!(one.cathodes(), ["k"]);
 }
+
+#[test]
+fn a_common_cathode_has_one_anode_per_element() {
+    let f = facet("diode", DUAL, "elements: [a1 <-> k, a2 <-> k]");
+    assert_eq!(f.anodes_of("k"), ["a1", "a2"]);
+    assert!(f.anodes_of("a1").is_empty());
+}
+
+#[test]
+fn a_two_pin_diode_has_the_anode_a() {
+    assert_eq!(facet("diode", TWO, "").anodes_of("k"), ["a"]);
+}

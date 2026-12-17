@@ -130,8 +130,8 @@ fn rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive() {
 }
 
 #[test]
-fn rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source() {
-    let body = "rail v5 from [d1.k] { ld.vdd }\n  rail va from j1.vin { d1.a1 }\n  rail vb from j2.vin { d1.a2 }\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }";
+fn rail_source_unread_names_a_rail_whose_diode_anode_is_on_no_rail() {
+    let body = "rail v5 from [d1.k] { ld.vdd }\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }";
     let body = format!("part d1: fx_diode_cc;\n  {body}");
     let out = compile(&board(&body)).expect("a diode-OR is not refused here");
     assert!(
@@ -182,4 +182,37 @@ fn rail_list_with_arbitrated_by_names_any_entry() {
     let part = "part u1: fx_reg50;\n  ";
     let body = format!("{part}{DIODES}rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}");
     assert!(compile(&board(&body)).is_ok());
+}
+
+#[test]
+fn common_cathode_named_without_a_list_is_refused_with_its_count() {
+    let body = format!("{DIODES}rail v5 from d1.k {{ ld.vdd }}");
+    let (code, message, at) = refusal(compile(&board(&body)));
+    assert_eq!(code, "C50401");
+    assert_eq!(at, "18:8", "{message}");
+    for want in ["v5", "d1.k", "2 elements"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn common_cathode_in_a_list_is_the_diode_or() {
+    let body = format!("{DIODES}rail v5 from [d1.k] {{ ld.vdd }}");
+    assert!(compile(&board(&body)).is_ok());
+}
+
+#[test]
+fn common_cathode_with_one_anode_on_a_rail_is_one_source() {
+    let body = "part d1: fx_diode_cc;\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }\n  rail va from j1.vin { d1.a1 }\n  rail v5 from d1.k { ld.vdd }";
+    assert!(compile(&board(body)).is_ok());
+}
+
+#[test]
+fn member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source() {
+    let body = format!("{DIODES}rail v5 from [d1.k] {{ d2.k, ld.vdd }}");
+    let (code, message, _) = refusal(compile(&board(&body)));
+    assert_eq!(code, "C50401");
+    for want in ["v5", "d1.k", "d2.k", "exactly one source"] {
+        assert!(message.contains(want), "{message}");
+    }
 }
