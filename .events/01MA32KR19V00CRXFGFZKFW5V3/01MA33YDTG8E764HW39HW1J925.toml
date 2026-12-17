@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["conformance/quartzite/_fixtures/differential/esc_noclaims/golden.txt", "crates/lithos/lithos-conformance/src/differential.rs", "crates/lithos/lithos-conformance/src/image.rs", "crates/lithos/lithos-conformance/src/lib.rs", "crates/lithos/lithos-conformance/src/runner.rs", "crates/lithos/lithos-conformance/tests/differential.rs", "crates/quartzite/qz/Cargo.toml", "crates/quartzite/qz/tests/differential.rs"]
+at = "2026-12-17T23:03:37Z"
+actor = "logandapp"
+rev = 1
