@@ -2,7 +2,8 @@
 id = "01MA0XTR06R5C30T44WWHRGMGC"
 title = "qz R11: unchecked-claims line for require/progress/variant, names read against program and board"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
