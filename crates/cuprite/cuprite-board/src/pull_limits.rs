@@ -8,15 +8,14 @@
 //! `v_oc` of the port that feeds the rail on the pull's far pin. A fact that is not declared
 //! makes the limit not computable (`Sink::Unknown`), never a pass. All arithmetic is exact.
 //!
-//! Not computed, named unchecked by the caller: the rise time of the weakest pull against the
-//! stated bus capacitance (no board or facet row states the capacitance or the mode), and a
-//! declared supply-current budget (no budget is read).
+//! The rise time (`pull_rise`) and the supply budget (`pull_budget`) of the same pulls read the
+//! helpers here (decision N14-C179).
 
-use cuprite_front::{Board, Member, Net};
+use cuprite_front::{Board, Member, Net, Rail};
 use regolith_num::Exact;
 
 use crate::netlist::Pins;
-use crate::transfer::{band, generic_resistance};
+use crate::transfer::{Band, band, generic_resistance};
 
 /// The verdict on the sink limit of one net.
 pub(crate) enum Sink {
@@ -28,12 +27,12 @@ pub(crate) enum Sink {
     Unknown(String),
 }
 
-fn label(m: &Member) -> String {
+pub(crate) fn label(m: &Member) -> String {
     format!("{}.{}", m.part, m.pin)
 }
 
 /// `x` in milliamperes (or the canonical exact text in amperes when it does not terminate).
-fn amps(x: &Exact) -> String {
+pub(crate) fn amps(x: &Exact) -> String {
     let milli = x
         .checked_mul(&Exact::from_int(1000))
         .ok()
@@ -44,16 +43,25 @@ fn amps(x: &Exact) -> String {
     }
 }
 
-/// The high end of the `v_oc` of the ports that feed the rail holding the far pin of `pull`.
-fn rail_vmax(pull: &Member, board: &Board) -> Result<Exact, String> {
+/// The rail holding the far pin of `pull` (the other pin of the resistor).
+pub(crate) fn rail_of<'a>(pull: &Member, board: &'a Board) -> Result<&'a Rail, String> {
     let far = if pull.pin == "p1" { "p2" } else { "p1" };
     let there = |p: &Member| p.part == pull.part && p.pin == far;
-    let Some(rail) = board.rails.iter().find(|r| r.pins().any(there)) else {
-        return Err(format!(
-            "the far pin `{}.{far}` of pull `{}` is on no rail",
-            pull.part, pull.part
-        ));
-    };
+    board
+        .rails
+        .iter()
+        .find(|r| r.pins().any(there))
+        .ok_or_else(|| {
+            format!(
+                "the far pin `{}.{far}` of pull `{}` is on no rail",
+                pull.part, pull.part
+            )
+        })
+}
+
+/// The high end of the `v_oc` of the ports that feed the rail holding the far pin of `pull`.
+pub(crate) fn rail_vmax(pull: &Member, board: &Board) -> Result<Exact, String> {
+    let rail = rail_of(pull, board)?;
     let mut top: Option<Exact> = None;
     for feed in rail.feeds() {
         let port = board.ports.iter().find(|p| p.name == feed.part);
@@ -78,8 +86,8 @@ fn rail_vmax(pull: &Member, board: &Board) -> Result<Exact, String> {
     top.ok_or_else(|| format!("rail `{}` has no feed", rail.name))
 }
 
-/// `(r_min, v_rail_max)` of the pull `m`.
-fn pull_values(m: &Member, board: &Board, pins: &Pins) -> Result<(Exact, Exact), String> {
+/// The written resistance band of the resistor part `m` names.
+pub(crate) fn resistance(m: &Member, pins: &Pins) -> Result<Band, String> {
     let generic = pins
         .parts
         .get(&m.part)
@@ -91,8 +99,12 @@ fn pull_values(m: &Member, board: &Board, pins: &Pins) -> Result<(Exact, Exact),
             label(m)
         ));
     };
-    let r = generic_resistance(&m.part, g)?;
-    Ok((r.lo, rail_vmax(m, board)?))
+    generic_resistance(&m.part, g)
+}
+
+/// `(r_min, v_rail_max)` of the pull `m`.
+fn pull_values(m: &Member, board: &Board, pins: &Pins) -> Result<(Exact, Exact), String> {
+    Ok((resistance(m, pins)?.lo, rail_vmax(m, board)?))
 }
 
 /// What a driver pin states: `(vol_max, iol)` in volts and amperes.

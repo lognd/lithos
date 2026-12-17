@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_path_count__rise_time_unknown/
+schema = 1
+code = "C50302"
+slug = "pull_path_count"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:7"
+message_contains = ["pull_rise_time", "not computable", "parasitic"]
+witness = { net = "sda1" }
+[accept]
+allow = []

@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50302_pull_path_count__supply_budget_unknown/
+schema = 1
+code = "C50302"
+slug = "pull_path_count"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:15:7"
+message_contains = ["pull_supply_budget", "not computable", "j1"]
+witness = { net = "n" }
+[accept]
+allow = []

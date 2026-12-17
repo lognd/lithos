@@ -1009,7 +1009,7 @@ board t rev a {
 
 ### C50302 pull_path_count (cuprite)
 
-Rule: E3 (decision N14-C176, amending N14-C168): an open-drain net has at least one pull path; zero pulls are refused. Several pulls in parallel are legal while every limit that can be computed from declared facts holds: the strongest combined pull must not exceed any open-drain driver's `iol` at its `vol_max`. A net with two pulls or more whose limit is not computable from declared facts is refused by name (note `pull_sink_limit`). The rise-time and supply-budget limits are not computed yet; the check names `pull_rise_time` and `pull_supply_budget` as not checked.
+Rule: E3 (decision N14-C176, amending N14-C168): an open-drain net has at least one pull path; zero pulls are refused. Several pulls in parallel are legal while every limit that can be computed from declared facts holds: the strongest combined pull must not exceed any open-drain driver's `iol` at its `vol_max`. A net with two pulls or more whose limit is not computable from declared facts is refused by name (note `pull_sink_limit`). The supply budget and the rise time are computed too (decision N14-C179); a net with two pulls or more whose fact is missing is refused by name (notes `pull_supply_budget`, `pull_rise_time`).
 
 ```toml
 # case: conformance/cuprite/C50302_pull_path_count/

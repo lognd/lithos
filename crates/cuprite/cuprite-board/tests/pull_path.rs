@@ -149,8 +149,9 @@ fn two_pulls(ra: &str, rb: &str) -> String {
 #[test]
 fn two_pulls_pass_when_the_sink_limit_is_provable() {
     let out = compile(&two_pulls(R47, R47)).expect("1.3 mA is under the 3 mA iol");
+    // no member states a bus rise-time limit: named; the port states a current allowance: checked
     assert!(out.skipped.iter().any(|s| s == "pull_rise_time"));
-    assert!(out.skipped.iter().any(|s| s == "pull_supply_budget"));
+    assert!(out.skipped.iter().all(|s| s != "pull_supply_budget"));
     assert!(out.skipped.iter().all(|s| s != "pull_sink_limit"));
 }
 
@@ -239,9 +240,11 @@ fn two_pulls_to_a_rail_no_port_feeds_are_refused_by_name() {
 fn one_pull_with_no_iol_passes_and_names_the_sink_limit() {
     let text = board(RES, "r1.p1", "c.i, r1.p2");
     let out = compile(&text).expect("one pull passes");
-    for want in ["pull_sink_limit", "pull_rise_time", "pull_supply_budget"] {
+    for want in ["pull_sink_limit", "pull_rise_time"] {
         assert!(out.skipped.iter().any(|s| s == want), "{want}");
     }
+    // the port states `i`: the supply budget of the one pull is computed
+    assert!(out.skipped.iter().all(|s| s != "pull_supply_budget"));
 }
 
 #[test]
@@ -264,4 +267,180 @@ fn pull_path_message_is_the_cause_alone() {
         "{message}"
     );
     assert!(!message.contains('<'), "unfilled placeholder: {message}");
+}
+
+// Rise time (decision N14-C179): the 30%-70% rise `0.8473 R C` of the weakest parallel pull
+// against the `rise_time_max` of a bus controller on the net, `C` the high end of the declared
+// `parasitic` plus the `c_pin` of every member.
+
+const BUS_PARTS: &str = "part u2: fx_i2c_od;\n  part u3: fx_i2c_odt;";
+
+/// One I2C net `sda1` with the pulls `rs`, its `parasitic` row (when `cap` is `Some`).
+fn bus(rs: &[&str], cap: Option<&str>) -> String {
+    let mut parts = String::from(BUS_PARTS);
+    let mut rail = Vec::new();
+    let mut far = Vec::new();
+    for (i, r) in rs.iter().enumerate() {
+        let n = i + 1;
+        parts.push_str("\n  ");
+        parts.push_str(&res(&format!("r{n}"), r));
+        rail.push(format!("r{n}.p1"));
+        far.push(format!("r{n}.p2"));
+    }
+    let text = board(&parts, &rail.join(", "), &far.join(", "))
+        .replace(
+            "use lib.fx.fx_od;\n",
+            "use lib.fx.fx_i2c_od;\nuse lib.fx.fx_i2c_odt;\n",
+        )
+        .replace("part d: fx_od;\n  part c: fx_in;\n", "")
+        .replace(
+            "net n: open_drain { d.o, ",
+            "net sda1: open_drain { u2.sda as i2c1.sda, u3.sda, ",
+        );
+    match cap {
+        Some(c) => {
+            let head = text.trim_end().strip_suffix('}').expect("closing brace");
+            format!("{head}  parasitic sda1 {{ c: {c} ~ uniform source \"layout rule\" }}\n}}\n")
+        }
+        None => text,
+    }
+}
+
+const C60: &str = "15pF..=40pF";
+const R10K: &str = "10kohm +/- 1% ~ norm(3sigma)";
+const R22: &str = "2.2kohm +/- 1% ~ norm(3sigma)";
+
+#[test]
+fn a_slow_pull_up_is_refused_with_the_exact_rise_time() {
+    let (code, message, at) = refusal(compile(&bus(&[R10K], Some(C60))));
+    assert_eq!(code, "C51002");
+    assert_eq!(at, "18:7");
+    // 0.8473 x 10.1 kohm x (40 + 10 + 10) pF = 513.4638 ns, over the 300 ns of mode fast
+    for want in [
+        "sda1",
+        "rise time",
+        "513.4638",
+        "300",
+        "pull-up",
+        "i2c1",
+        "fast",
+    ] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn a_fast_enough_pull_up_passes_and_checks_the_rise_time() {
+    let out = compile(&bus(&[R22], Some(C60))).expect("113 ns is inside 300 ns");
+    assert!(out.skipped.iter().all(|s| s != "pull_rise_time"));
+}
+
+#[test]
+fn the_rise_time_edge_is_exact() {
+    // 5.8 kohm +/- 1%: 5858 ohm, 0.8473 x 5858 x 60 pF = 297.80 ns
+    assert!(compile(&bus(&["5.8kohm +/- 1%"], Some(C60))).is_ok());
+    // 5.9 kohm +/- 1%: 5959 ohm, 0.8473 x 5959 x 60 pF = 302.94 ns
+    let (code, _, _) = refusal(compile(&bus(&["5.9kohm +/- 1%"], Some(C60))));
+    assert_eq!(code, "C51002");
+}
+
+#[test]
+fn parallel_pulls_are_read_at_their_weakest_combination() {
+    // two 10 kohm pulls: 10.1 kohm each, 5.05 kohm together, 256.7 ns: inside 300 ns
+    assert!(compile(&bus(&[R10K, R10K], Some(C60))).is_ok());
+    // two 15 kohm pulls: 7.575 kohm together, 385.1 ns: over
+    let (code, message, _) = refusal(compile(&bus(
+        &["15kohm +/- 1%", "15kohm +/- 1%"],
+        Some(C60),
+    )));
+    assert_eq!(code, "C51002");
+    assert!(message.contains("385.0"), "{message}");
+}
+
+#[test]
+fn a_bus_with_no_declared_capacitance_passes_one_pull_and_names_it() {
+    let out = compile(&bus(&[R22], None)).expect("one pull passes");
+    assert!(out.skipped.iter().any(|s| s == "pull_rise_time"));
+}
+
+#[test]
+fn two_pulls_with_no_declared_capacitance_are_refused_by_name() {
+    let (code, message, _) = refusal(compile(&bus(&[R22, R22], None)));
+    assert_eq!(code, "C50302");
+    for want in ["pull_rise_time", "not computable", "parasitic"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn two_pulls_with_a_member_that_states_no_pin_capacitance_are_refused_by_name() {
+    let text = bus(&[R22, R22], Some(C60))
+        .replace(
+            "part u3: fx_i2c_odt;",
+            "part u3: fx_i2c_odt;\n  part c: fx_in;",
+        )
+        .replace("u3.sda,", "u3.sda, c.i,");
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(
+        message.contains("pull_rise_time") && message.contains("c.i") && message.contains("c_pin"),
+        "{message}"
+    );
+}
+
+// Supply budget (decision N14-C179): the pulls draw at most `v_oc.hi / r.lo` each into a driver
+// that holds the net at 0 V; the sum per rail must not exceed the allowance `i` of the weakest
+// port that feeds the rail.
+
+fn budget(limit: &str, rs: &[&str]) -> String {
+    let parts: Vec<String> = rs
+        .iter()
+        .enumerate()
+        .map(|(i, r)| res(&format!("r{}", i + 1), r))
+        .collect();
+    let rail: Vec<String> = (1..=rs.len()).map(|n| format!("r{n}.p1")).collect();
+    let far: Vec<String> = (1..=rs.len()).map(|n| format!("r{n}.p2")).collect();
+    let text = sink(&board(
+        &parts.join("\n  "),
+        &rail.join(", "),
+        &format!("c.i, {}", far.join(", ")),
+    ));
+    text.replace("i: 0mA..=200mA", limit)
+}
+
+const R34: &str = "3.4kohm +/- 0%";
+
+#[test]
+fn the_supply_budget_edge_is_exact() {
+    // each pull draws 3.4 V / 3.4 kohm = 1 mA; two draw exactly 2 mA
+    assert!(compile(&budget("i: 0mA..=2mA", &[R34, R34])).is_ok());
+    let (code, message, _) = refusal(compile(&budget("i: 0mA..=1.9mA", &[R34, R34])));
+    assert_eq!(code, "C50302");
+    for want in ["pull_supply_budget", "2 mA", "1.9 mA", "v3v3"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn one_pull_over_the_supply_allowance_is_refused() {
+    let (code, message, _) = refusal(compile(&budget("i: 0mA..=0.5mA", &[R34])));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("pull_supply_budget"), "{message}");
+}
+
+#[test]
+fn a_port_with_no_allowance_passes_one_pull_and_names_it() {
+    let one = compile(&budget(", i: 0mA..=0mA", &[R34]).replace(", , i: 0mA..=0mA", ""));
+    let out = one.expect("one pull passes");
+    assert!(out.skipped.iter().any(|s| s == "pull_supply_budget"));
+}
+
+#[test]
+fn a_port_with_no_allowance_refuses_two_pulls_by_name() {
+    let two = budget("i: 0mA..=200mA", &[R34, R34]).replace(", i: 0mA..=200mA", "");
+    let (code, message, _) = refusal(compile(&two));
+    assert_eq!(code, "C50302");
+    for want in ["pull_supply_budget", "not computable", "j1"] {
+        assert!(message.contains(want), "{message}");
+    }
 }
