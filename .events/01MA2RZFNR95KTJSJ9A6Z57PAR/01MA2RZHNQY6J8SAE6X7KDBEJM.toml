@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["crates/regolith/regolith-profile/**", "crates/regolith/regolith-structured/**", "crates/regolith/regolith-num/**", "crates/regolith/regolith-uncertain/**"]
+at = "2026-12-17T19:52:01Z"
+actor = "logandapp"
+rev = 1
