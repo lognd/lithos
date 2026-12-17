@@ -283,3 +283,71 @@ fn a_wrong_expectation_fails_the_refuse_side() {
     let other = right.replace("\"d_fire.o\"", "\"d_arm.o\"");
     assert!(matches!(verdict(&other), Side::Fail(_)));
 }
+
+/// The first `<name>` placeholder left in a rendered message, if any.
+fn unfilled(message: &str) -> Option<&str> {
+    let mut rest = message;
+    while let Some(i) = rest.find('<') {
+        let tail = &rest[i + 1..];
+        let n = tail
+            .find(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'))
+            .unwrap_or(tail.len());
+        if n > 0 && tail[n..].starts_with('>') {
+            return Some(&rest[i..i + n + 2]);
+        }
+        rest = tail;
+    }
+    None
+}
+
+/// No code the cuprite corpus can make the compiler raise renders a message with an unfilled
+/// `<placeholder>`: a meaning cell that names more arguments than its emitter fills needs its
+/// own `template:` clause.
+#[test]
+fn no_rendered_message_has_an_unfilled_placeholder() {
+    let pk = packages();
+    let reg = Registry::builtin();
+    let mut bad = Vec::new();
+    let mut codes = BTreeSet::new();
+    let mut dirs: Vec<PathBuf> = fs::read_dir(corpus())
+        .expect("corpus")
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    for dir in dirs {
+        let name = dir
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .into_owned();
+        if NOT_RUN.contains(&name.as_str()) {
+            continue;
+        }
+        let Some((rel, text)) = board(&dir.join("refuse")) else {
+            continue;
+        };
+        let (out, _) = compile(&rel, &text, &pk);
+        let Err(Failure::User(ds)) = out else {
+            continue;
+        };
+        for d in &ds {
+            let j = render_json(d, reg).expect("registered");
+            let code = j["code"].as_str().unwrap_or_default().to_owned();
+            let message = j["message"].as_str().unwrap_or_default();
+            if let Some(p) = unfilled(&format!("{message} {}", j["fixit"])) {
+                bad.push(format!("{name}: {code}: {p} in {message}"));
+            }
+            codes.insert(code);
+        }
+    }
+    assert!(codes.len() >= 19, "{codes:?}");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn the_placeholder_scan_finds_a_name_and_ignores_a_comparison() {
+    assert_eq!(unfilled("rail `<rail>` is bad"), Some("<rail>"));
+    assert_eq!(unfilled("a < b and c > d"), None);
+    assert_eq!(unfilled("x <= 3"), None);
+}
