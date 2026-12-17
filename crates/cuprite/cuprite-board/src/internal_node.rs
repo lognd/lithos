@@ -51,18 +51,23 @@ fn listed<'a>(board: &'a Board, pins: &Pins) -> BTreeMap<(String, String), (&'a 
 pub(crate) fn check_internal_nodes(board: &Board, pins: &Pins) -> Result<(), Failure> {
     let held = listed(board, pins);
     for (part, resolved) in &pins.parts {
-        for (pad, attr) in &resolved.facet.pin_attrs {
-            if attr.kind != "exposed_pad" || attr.joins.is_empty() || attr.joins == "none" {
+        for (pad, joins) in &resolved.facet.pad_joins {
+            let is_pad = resolved
+                .facet
+                .pin_attrs
+                .get(pad)
+                .is_some_and(|a| a.kind == "exposed_pad");
+            if !is_pad || joins.is_empty() || joins == "none" {
                 continue;
             }
             let at_pad = held.get(&(part.clone(), pad.clone()));
-            let at_pin = held.get(&(part.clone(), attr.joins.clone()));
+            let at_pin = held.get(&(part.clone(), joins.clone()));
             if let (Some((n1, at)), Some((n2, _))) = (at_pad, at_pin)
                 && n1 != n2
             {
                 let args = [
                     ("a", pad.as_str()),
-                    ("b", attr.joins.as_str()),
+                    ("b", joins.as_str()),
                     ("part", part.as_str()),
                     ("n1", *n1),
                     ("n2", *n2),
