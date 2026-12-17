@@ -2,7 +2,8 @@
 id = "01MA2FZDYDVG0HH1JQ8CSTMY1B"
 title = "quartzite: I2C speed to TIMINGR from a chip-data table with rise/fall/filter assumptions (N14-L471, Q2)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
