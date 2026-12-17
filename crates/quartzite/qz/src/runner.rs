@@ -12,8 +12,6 @@
 //! today. The seam is the function: a test shape is added there with its semantics stated by a
 //! decision, and nothing else changes.
 
-use std::fmt::Write as _;
-
 use quartzite_front::{SkipKind, TestRow};
 use regolith_diag::{Diagnostic, Span};
 
@@ -92,6 +90,7 @@ pub struct TestRun {
 /// Executes a test and returns its verdict, or `None` when this toolchain cannot execute it.
 ///
 /// No test shape is executable yet: see the module comment.
+// frob:tests crates/quartzite/qz/tests/test_runner.rs::a_test_that_cannot_run_is_named_counted_apart_and_exits_3
 pub fn execute(_row: &TestRow) -> Option<Verdict> {
     None
 }
@@ -117,7 +116,7 @@ fn why_not(row: &TestRow) -> String {
             .to_owned()
     };
     if !row.uses.is_empty() {
-        let _ = write!(s, "; it uses `{}`", row.uses.join("`, `"));
+        s = format!("{s}; it uses `{}`", row.uses.join("`, `"));
     }
     s
 }
@@ -136,6 +135,8 @@ fn span(row: &TestRow) -> Span {
 ///
 /// # Panics
 /// Never in a build whose registry holds `T10101`.
+// frob:tests crates/quartzite/qz/tests/test_runner.rs::a_test_that_cannot_run_is_named_counted_apart_and_exits_3
+// frob:tests crates/quartzite/qz/tests/test_runner.rs::an_unwaived_skip_is_t10101_and_a_waived_skip_is_counted_apart
 pub fn judge(rows: &[TestRow]) -> TestRun {
     let mut run = TestRun::default();
     for row in rows {
