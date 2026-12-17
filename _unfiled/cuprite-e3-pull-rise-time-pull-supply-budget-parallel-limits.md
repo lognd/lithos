@@ -4,8 +4,9 @@ title = "cuprite E3: pull_rise_time, pull_supply_budget, parallel limits (C50302
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-17T22:22:43Z"
-updated = "2026-12-17T22:22:47Z"
+updated = "2026-12-17T22:22:49Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**"]
 +++
