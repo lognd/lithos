@@ -105,9 +105,11 @@ fn ground_output_contention_refuses_an_enabled_output_on_a_ground() {
 #[test]
 fn rail_output_accepts_an_input_row_and_a_pin_with_no_function() {
     for member in [", m.pb7 as gpio.in", ", m.pb7"] {
-        compile(&board(member, "")).expect("no enabled output on the rail");
+        let out = compile(&board(member, "")).expect("no enabled output on the rail");
+        assert_eq!(out.board, "t");
     }
-    compile(&board("", ", m.pb7 as gpio.in")).expect("no enabled output on the ground");
+    let out = compile(&board("", ", m.pb7 as gpio.in")).expect("no enabled output on the ground");
+    assert_eq!(out.board, "t");
 }
 
 #[test]
