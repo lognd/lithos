@@ -7,6 +7,26 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:24:10Z"
+updated = "2026-12-17T05:24:25Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
+
+[[acceptance]]
+text = "rail_list_form: a rail written from [a, b, ..] is read and its entries enter the netlist, a pin in two member lists still refused"
+bound = false
+
+[[acceptance]]
+text = "rail_extra_source: a rail member that is a port source role or a power_out pin and is not listed after from is refused as C50401 rail_source with the count, and the listed form is accepted"
+bound = false
+
+[[acceptance]]
+text = "rail_source_unread: a rail with a listed entry that is not a port source role or a power_out pin is named in skipped as rail_source, never refused"
+bound = false
+
+[[acceptance]]
+text = "contention_cause: C50301 driver_contention names its cause, a net or a rail or ground, in the message and shows no placeholder"
+bound = false
+
+[[acceptance]]
+text = "rail_list_conduct: every entry of a from list is a member of the rail in the conduction groups and the layout view"
+bound = false
 +++
