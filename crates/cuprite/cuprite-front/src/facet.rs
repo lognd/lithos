@@ -74,6 +74,9 @@ pub struct Facet {
     pub rows: BTreeMap<String, String>,
     /// `kind`, `drive` and `reset` of each pin row that states them, by pin.
     pub pin_attrs: BTreeMap<String, PinAttr>,
+    /// `joins:` of each pin row that states it: the pin whose net an `exposed_pad` must share,
+    /// or `none`.
+    pub pad_joins: BTreeMap<String, String>,
     /// The `paths` rows (cuprite 7.3 Conduction paths, 7.3b); a `join` row is kept as one row
     /// with `join` set.
     pub paths: Vec<PathRow>,
@@ -300,6 +303,7 @@ fn pin_rows(
     c: &mut Cursor<'_>,
     pads: &mut BTreeMap<String, Vec<String>>,
     attrs: &mut BTreeMap<String, PinAttr>,
+    joins: &mut BTreeMap<String, String>,
 ) -> Result<Vec<String>, Failure> {
     let mut out = Vec::new();
     record(c, |c, pin| {
@@ -313,6 +317,9 @@ fn pin_rows(
                     "kind" => c.peek().clone_into(&mut attr.kind),
                     "drive" => c.peek().clone_into(&mut attr.drive),
                     "reset" => c.peek().clone_into(&mut attr.reset),
+                    "joins" => {
+                        joins.insert(pin.to_owned(), c.peek().to_owned());
+                    }
                     "vol_max" | "iol" => {
                         let from = c.mark();
                         c.skip_until(&[",", "}"]);
@@ -385,7 +392,9 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 }
                 "package" => c.next().trim_matches('"').clone_into(&mut f.package),
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
-                "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs)?,
+                "pins" | "positions" => {
+                    f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs, &mut f.pad_joins)?;
+                }
                 "paths" => f.paths = path_rows(c)?,
                 "elements" if c.peek() == "[" => {
                     let from = c.mark();

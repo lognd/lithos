@@ -106,7 +106,7 @@ workspaces). The three-line `card.md` of each changed case was regenerated from 
 ## Ticket AE2096H
 
 - D16. New cases `C52201_af_illegal__pull_on_output` (N14-C81), `C50801_logic_level__series_fet`
-  (N14-C80), `C50101_unconnected_pin__exposed_pad_net` (N14-C89, fixture `fx_ep` added to
+  (N14-C80), `C50103_internal_node_split__exposed_pad_net` (N14-C89, N14-C98, fixture `fx_ep` added to
   `lib.fx`). The `unproved` branches of N14-C86, C88, C89 and C93 have no case: an `unproved`
   outcome has no code to expect (ROWS U1). Undetermined points:
   [docs/spec_review/AE2096H/ROWS.md](../../docs/spec_review/AE2096H/ROWS.md).
