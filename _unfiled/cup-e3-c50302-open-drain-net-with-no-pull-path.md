@@ -2,12 +2,12 @@
 id = "01MA1ENN6QQ33W2YN0VJCYT922"
 title = "cup: E3 C50302 open-drain net with no pull path"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T07:32:37Z"
-updated = "2026-12-17T07:32:37Z"
+updated = "2026-12-17T07:32:40Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
