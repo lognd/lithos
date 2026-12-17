@@ -276,8 +276,8 @@ fn a_build_that_writes_no_image_fails() {
 
 const STANZA: &str = "schema = 1\nkind = \"differential\"\ncode = \"R26345\"\nslug = \"erasure_violated\"\nstage = 2\nemitter = \"kernel(ledger_join)\"\nedit = \"b\"\n[run]\nverb = \"build\"\n";
 
-#[test]
-fn run_case_runs_lithos_check_then_qz_build_per_quartzite_member() {
+/// A passing one-member case: scratch dir, case dir, image and the `lithos` path of the install.
+fn member_case() -> (Scratch, PathBuf, Vec<u8>, PathBuf) {
     let tmp = Scratch::new().expect("tmp");
     let img = elf(b"code", b"");
     let dir = case(tmp.path(), Some(&golden_of(&img)));
@@ -287,6 +287,12 @@ fn run_case_runs_lithos_check_then_qz_build_per_quartzite_member() {
         fs::write(dir.join(side).join("m").join("m.qz"), "").expect("source");
     }
     let lithos = tmp.path().join("install").join("bin").join("lithos");
+    (tmp, dir, img, lithos)
+}
+
+#[test]
+fn run_case_runs_lithos_check_then_qz_build_per_quartzite_member() {
+    let (_tmp, dir, img, lithos) = member_case();
     let fake = Fake::new(img.clone(), img);
     assert_eq!(run_case(&dir, &lithos, &fake), Outcome::Pass);
     let calls = fake.calls.borrow().join("|");
@@ -299,15 +305,7 @@ fn run_case_runs_lithos_check_then_qz_build_per_quartzite_member() {
 /// A toolchain whose `lithos check` is the not-built stub (exit 3) cannot pass a case.
 #[test]
 fn a_stub_lithos_check_fails_the_case() {
-    let tmp = Scratch::new().expect("tmp");
-    let img = elf(b"code", b"");
-    let dir = case(tmp.path(), Some(&golden_of(&img)));
-    fs::write(dir.join("expect.toml"), STANZA).expect("stanza");
-    for side in ["a", "b"] {
-        fs::create_dir_all(dir.join(side).join("m")).expect("mkdir");
-        fs::write(dir.join(side).join("m").join("m.qz"), "").expect("source");
-    }
-    let lithos = tmp.path().join("install").join("bin").join("lithos");
+    let (_tmp, dir, _img, lithos) = member_case();
     let mut stub = Fake::new(elf(b"code", b""), elf(b"code", b""));
     stub.check_exit = 3;
     assert!(failed(&run_case(&dir, &lithos, &stub)).contains("exited Some(3)"));
@@ -329,6 +327,15 @@ fn a_stub_differential_case_is_uncased_and_edit_e_is_not_run() {
         run_case(&dir, &lithos, &fake),
         Outcome::Uncased(_)
     ));
+}
+
+#[test]
+fn edit_e_is_not_run() {
+    let tmp = Scratch::new().expect("tmp");
+    let img = elf(b"code", b"");
+    let dir = case(tmp.path(), Some(&golden_of(&img)));
+    let lithos = tmp.path().join("lithos");
+    let fake = Fake::new(img.clone(), img);
     let e = STANZA.replace("edit = \"b\"", "edit = \"e\"\nflags = [[\"--x\"]]");
     fs::write(dir.join("expect.toml"), e).expect("s");
     assert!(matches!(run_case(&dir, &lithos, &fake), Outcome::NotRun(_)));

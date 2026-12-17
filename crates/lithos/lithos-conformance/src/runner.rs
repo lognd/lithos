@@ -295,15 +295,37 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
             stanza.slug.as_deref().unwrap_or_default()
         ));
     }
-    if stanza.kind == Kind::Differential {
-        return differential_outcome(case, &stanza, lithos, invoker);
-    }
-    if stanza.kind != Kind::Diagnostic {
-        return Outcome::NotRun(format!(
-            "kind `{}` is not implemented by this runner",
-            stanza.kind.as_str()
-        ));
-    }
+    let by_kind: KindRunner = match stanza.kind {
+        Kind::Differential => differential_outcome,
+        Kind::Diagnostic => diagnostic_outcome,
+        _ => unimplemented_outcome,
+    };
+    by_kind(case, &stanza, lithos, invoker)
+}
+
+/// A runner of one kind of case.
+type KindRunner = fn(&Path, &Stanza, &Path, &dyn Invoker) -> Outcome;
+
+/// A kind this runner does not implement.
+fn unimplemented_outcome(
+    _case: &Path,
+    stanza: &Stanza,
+    _lithos: &Path,
+    _invoker: &dyn Invoker,
+) -> Outcome {
+    Outcome::NotRun(format!(
+        "kind `{}` is not implemented by this runner",
+        stanza.kind.as_str()
+    ))
+}
+
+/// The outcome of a `diagnostic` case: the refuse side and the accept side.
+fn diagnostic_outcome(
+    case: &Path,
+    stanza: &Stanza,
+    lithos: &Path,
+    invoker: &dyn Invoker,
+) -> Outcome {
     for side in ["refuse", "accept"] {
         if let Some(why) = unsupported_fixture(&case.join(side)) {
             return Outcome::NotRun(format!("{side}: {why}"));
@@ -360,7 +382,7 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
     let accept = run_side(invoker, lithos, &args, root.join("accept"), &env);
     match (refuse, accept) {
         (Ok(r), Ok(a)) => {
-            let fails = judge_diagnostic(&stanza, &r, &a);
+            let fails = judge_diagnostic(stanza, &r, &a);
             if fails.is_empty() {
                 Outcome::Pass
             } else {
