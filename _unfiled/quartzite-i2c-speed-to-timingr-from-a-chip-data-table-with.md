@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T17:14:40Z"
-updated = "2026-12-17T17:15:25Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
+updated = "2026-12-17T17:53:17Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md"]
 
 [[acceptance]]
 text = "chip-data timingr rows state (kernel clock, speed) -> TIMINGR word plus the rise, fall and filter settings they were computed for"
