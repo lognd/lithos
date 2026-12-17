@@ -297,3 +297,33 @@ fn dnc_pin_left_off_every_net_is_not_refused() {
     let board = DNC_REFUSE.replace(", u.dnc1 }", " }");
     assert!(compile(&dnc(&board)).is_ok());
 }
+
+const SPLIT_REFUSE: &str =
+    include_str!("../../../../conformance/cuprite/C50103_internal_node_split/refuse/src/board.cup");
+const SPLIT_ACCEPT: &str =
+    include_str!("../../../../conformance/cuprite/C50103_internal_node_split/accept/src/board.cup");
+
+/// The case board under the `use` lines the corpus run adds.
+fn split(board: &str) -> String {
+    format!("use lib.fx.fx_nfet_so8;\nuse lib.fx.fx_out;\n{board}")
+}
+
+#[test]
+fn join_set_on_two_lists_is_refused_at_the_later_pin() {
+    let (code, message, at) = refusal(compile(&split(SPLIT_REFUSE)));
+    assert_eq!(code, "C50103");
+    assert_eq!(at, "12:50", "{message}");
+}
+
+#[test]
+fn join_set_message_names_both_pins_and_nets() {
+    let (_, message, _) = refusal(compile(&split(SPLIT_REFUSE)));
+    for want in ["d1", "d4", "sw", "gnd", "q1"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn join_set_on_one_net_is_not_refused() {
+    assert!(compile(&split(SPLIT_ACCEPT)).is_ok());
+}

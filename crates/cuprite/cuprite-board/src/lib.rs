@@ -11,6 +11,7 @@ mod chain;
 mod conduct;
 mod contention;
 mod generic;
+mod internal_node;
 mod layout;
 mod netlist;
 mod one_shot;
