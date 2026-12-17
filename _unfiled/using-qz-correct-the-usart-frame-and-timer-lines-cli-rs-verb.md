@@ -7,18 +7,18 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T09:06:39Z"
-updated = "2026-12-17T09:08:28Z"
+updated = "2026-12-17T09:19:43Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "usart frame line states the 9-bit word limit"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "timer line names only refusals the code makes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "cli.rs comments say test is routed to the runner"
-bound = false
+bound = true
 +++
