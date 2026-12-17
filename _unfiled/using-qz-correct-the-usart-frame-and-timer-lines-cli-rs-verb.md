@@ -2,7 +2,8 @@
 id = "01MA1M1V34X5S0RGSWMKWY827K"
 title = "using_qz: correct the usart frame and timer lines; cli.rs verb comments"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
