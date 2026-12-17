@@ -1,0 +1,53 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T04:22:25Z"
+digest = "f70602cb2ced9085b3a41f97a29585179a634a5906e29caab2eb7679569d4a68"
+exit_code = 0
+head = "2164ab3e8f5f835902495eee48d1c6e73464527b"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling regolith-tir v0.1.0 (<worktree>\crates\regolith\regolith-tir)
+   Compiling quartzite-lir v0.1.0 (<worktree>\crates\quartzite\quartzite-lir)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mc v0.1.0 (<worktree>\crates\quartzite\quartzite-mc)
+   Compiling quartzite-obj v0.1.0 (<worktree>\crates\quartzite\quartzite-obj)
+   Compiling quartzite-native v0.1.0 (<worktree>\crates\quartzite\quartzite-native)
+   Compiling quartzite-emit v0.1.0 (<worktree>\crates\quartzite\quartzite-emit)
+   Compiling quartzite-link v0.1.0 (<worktree>\crates\quartzite\quartzite-link)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling quartzite-rt v0.1.0 (<worktree>\crates\quartzite\quartzite-rt)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-emu v0.1.0 (<worktree>\crates\quartzite\quartzite-emu)
+   Compiling quartzite-corpus v0.1.0 (<worktree>\crates\quartzite\quartzite-corpus)
+   Compiling lithos-protocol v0.1.0 (<worktree>\crates\lithos\lithos-protocol)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.48s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d2f04d50-c4de-4df0-bc17-084db09e373d with nextest profile: default
+    Starting 4 tests across 34 binaries (368 tests skipped)
+        PASS [   0.310s] quartzite-front::items each_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   0.440s] quartzite-front::handles hyst_within_orelse_and_const_writes_stay_refused_by_name
+        PASS [   2.997s] qz::pwm_cases the_and_and_or_cases_refuse_and_accept
+        PASS [   4.890s] qz::examples an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   4.891s] 4 tests run: 4 passed, 368 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(/stay_refused_by_name/) | test(/each_form_outside/) | test(/apogee_fc_variant/) | test(/and_and_or_cases/)'"
+size = 2785
+status = "measured"
+test_count = 4
+tests_digest = "a5762e33722cdc050e6fa7534201283c71dbea1215ae988bf286b458b7816ff4"
+at = "2026-12-17T04:22:25Z"
+actor = "logandapp"
+rev = 1

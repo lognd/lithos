@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:01:50Z"
-updated = "2026-12-17T04:21:03Z"
+updated = "2026-12-17T04:22:25Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/*/README.md", "changelog.d/**", "conformance/lithos/R25301_kind_mismatch__or_number_operand/**"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "enum, bool hyst, within..orelse, scalar const writes and u32 stay refused by name (exit 3) and are listed in the decision row"
-bound = false
+bound = true
 +++
