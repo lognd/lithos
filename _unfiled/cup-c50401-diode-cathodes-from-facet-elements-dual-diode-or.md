@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:41:13Z"
-updated = "2026-12-17T14:57:24Z"
+updated = "2026-12-17T14:57:31Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "undeclared_feed: a member diode cathode whose anode is on another rail counts as a source; an unnamed one is refused C50401"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "five_examples_identical: cup check of the five examples is unchanged"
