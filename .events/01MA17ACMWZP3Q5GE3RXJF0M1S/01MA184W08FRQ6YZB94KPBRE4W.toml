@@ -1,0 +1,46 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T05:38:35Z"
+digest = "8a9091513de7f8060e8411aebcc7e80a86c3d8ce97bd283e01d95d1defd609d2"
+exit_code = 100
+failed_tests = ["contention_cause_names_a_net_and_never_a_rail_or_a_placeholder"]
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 83166acb-f547-45ae-829c-8899443833d6 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        FAIL [   0.193s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'contention_cause_names_a_net_and_never_a_rail_or_a_placeholder' (38696) panicked at crates\cuprite\cuprite-board\tests\contention.rs:220:9:
+    push_pull: `<cause>` (open-drain pull paths are C50302 pull_path_count). Remove one driver, or state `arbitrated_by <party>` on the net.
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test contention_cause_names_a_net_and_never_a_rail_or_a_placeholder ... FAILED
+
+    failures:
+
+    failures:
+        contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.17s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.194s] 1 test run: 0 passed, 1 failed, 87 skipped
+        FAIL [   0.193s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/contention_cause/)"
+size = 1481
+status = "measured"
+test_count = 1
+tests_digest = "1d6925a79ba1431416e63b1604faa3dcd21141e1554f462dc817d07c1f481c6d"
+at = "2026-12-17T05:38:35Z"
+actor = "logandapp"
+rev = 1
