@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:37:58Z"
-updated = "2026-12-17T04:38:07Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T05:16:13Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "spi take parses and lowers to the clock gate, the Spi handle value is frozen"
