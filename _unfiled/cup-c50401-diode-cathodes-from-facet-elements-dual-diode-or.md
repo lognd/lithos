@@ -2,7 +2,8 @@
 id = "01MA276EQHN1YDFNDP7N0ND59G"
 title = "cup: C50401 diode cathodes from facet elements (dual_diode_or, undeclared_feed)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
