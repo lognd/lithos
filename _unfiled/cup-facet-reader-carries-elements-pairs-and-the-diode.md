@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:10:49Z"
-updated = "2026-12-17T14:23:48Z"
+updated = "2026-12-17T14:23:55Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "hash_unchanged: the facet text (what the hash covers) of every fixture and lib facet is byte-identical before and after"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "unread_stays_named: a non-bracket elements value (elements: n) and a malformed pair are not carried and not refused"
