@@ -1,4 +1,4 @@
-# case: conformance/quartzite/Q25514_pct_range_invalid__bound_off_step/
+# case: conformance/quartzite/Q25514_pct_range_invalid/
 schema = 1
 code = "Q25514"
 slug = "pct_range_invalid"
