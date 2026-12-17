@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T13:44:33Z"
+digest = "792b0898c570f8eeca3acda56d3e51dd7aba2145404b4268e503aa6320ecc393"
+exit_code = 0
+head = "c22594cecd97bdbe7c6f246932f617d48ab73806"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 12c06d0b-12e4-4c7f-b8f3-923acc26ccba with nextest profile: default
+    Starting 2 tests across 1 binary (8 binaries skipped)
+        PASS [   0.621s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  12.945s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  12.945s] 2 tests run: 2 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(corpus)'"
+size = 648
+status = "measured"
+test_count = 2
+tests_digest = "39ea03a4acdcfb9a49d39904b98c44bca78229de47e19fd2723e6cf4c0571187"
+at = "2026-12-17T13:44:33Z"
+actor = "logandapp"
+rev = 1
