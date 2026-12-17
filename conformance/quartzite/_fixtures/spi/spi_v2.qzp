@@ -1,0 +1,5 @@
+block: SPI_V2;
+// fixture: the spi take fixtures (ticket ~HZSHR1W, quartzite 19.1); the SPI block of the g4 part has no file in
+// `g4/`. A one-register placeholder: the take writes the clock gate only (N14-L478), so no register of this block is
+// used. FIXTURE VALUES, not verified against a datasheet: RM0440 SPI registers, from memory.
+register CR1 @ 0x00: Cr1 { _: u6, SPE: bool rw, _: u25 };   // not verified: RM0440 SPI_CR1, SPE bit 6, offset 0x00

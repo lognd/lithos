@@ -121,6 +121,6 @@ fn a_take_of_an_undeclared_peripheral_is_q07009_naming_it() {
 
 #[test]
 fn a_take_of_a_name_no_peripheral_family_owns_is_still_the_generic_refusal() {
-    let text = refused("let p = board.spi9.take(speed: 1MHz);\n");
+    let text = refused("let p = board.can9.take(speed: 1MHz);\n");
     assert!(text.contains("5.1a"), "{text}");
 }

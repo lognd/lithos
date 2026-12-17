@@ -766,6 +766,15 @@ pub enum LetValue {
     Count(CountTake),
     /// `board.<usart>.take(..)`, a serial port take (quartzite 19.1; init only, R2a).
     Usart(UsartTake),
+    /// `board.<spi>.take()`, a spi master take: the peripheral clock gate (quartzite 19.1; no bus parameter, R2).
+    Spi(SpiTake),
+}
+
+/// A spi master take: the peripheral whose clock the take enables (quartzite 19.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpiTake {
+    /// The SPI instance.
+    pub peripheral: Symbol,
 }
 
 /// The parity of a UART frame.

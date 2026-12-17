@@ -385,6 +385,18 @@ fn the_i2c_take_adds_no_let_value() {
         LetValue::Sense(_) => "sense",
         LetValue::Count(_) => "count",
         LetValue::Usart(_) => "usart",
+        LetValue::Spi(_) => "spi",
     };
     assert_eq!(name(&LetValue::ResetCause), "reset_cause");
+}
+
+#[test]
+fn the_spi_take_is_the_frozen_one() {
+    use quartzite_front::{LetValue, SpiTake};
+    // IC-QZ bump ~HZSHR1W (additive): `LetValue::Spi` and `SpiTake`, a spi master take: the clock gate (19.1).
+    let _: fn(SpiTake) -> LetValue = LetValue::Spi;
+    let _ = |s: SpiTake| {
+        let SpiTake { peripheral: _ } = s;
+    };
+    assert!(std::any::type_name::<SpiTake>().ends_with("SpiTake"));
 }

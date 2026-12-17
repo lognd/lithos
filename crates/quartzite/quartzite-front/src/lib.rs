@@ -33,7 +33,7 @@ pub use types::{
     PolicyEntry, PolicyValue, Progress, Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode,
     Ratio, Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, ResultFact, Retire,
     RevisionId, Rich, RichTy, Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact, SenseTake,
-    SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, State, Stmt, Task, TaskLevel,
-    Term, TermKind, TermSource, Tick, TimeCap, Timing, Ty, UartParity, UnmodelledSet, UnusedMode,
-    UsartTake, Variant, VectorFact, WatchdogStart,
+    SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, SpiTake, State, Stmt, Task,
+    TaskLevel, Term, TermKind, TermSource, Tick, TimeCap, Timing, Ty, UartParity, UnmodelledSet,
+    UnusedMode, UsartTake, Variant, VectorFact, WatchdogStart,
 };

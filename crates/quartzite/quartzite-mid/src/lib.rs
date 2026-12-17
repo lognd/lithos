@@ -17,6 +17,7 @@ mod pwm;
 pub mod rt;
 mod sensors;
 mod shared;
+mod spi;
 mod types;
 mod usart;
 

@@ -55,6 +55,7 @@ mod rat;
 mod rich;
 mod runtime;
 mod sense;
+mod spi;
 mod task;
 mod tree;
 mod usart;
@@ -1082,14 +1083,7 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
             span: rd.span(span),
         });
     }
-    if let Some(value) = usart::read(rd, &v, lets)? {
-        return Ok(Let {
-            name,
-            value,
-            span: rd.span(span),
-        });
-    }
-    if let Some(value) = i2c::read(rd, &v)? {
+    if let Some(value) = bus_take(rd, &v, lets)? {
         return Ok(Let {
             name,
             value,
@@ -1144,6 +1138,17 @@ fn read_let(rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span, lets: &[Let], failed: &[
         value: LetValue::ResetCause,
         span: rd.span(span),
     })
+}
+
+/// The take of a serial bus peripheral (USART, SPI, I2C), or `None` when `v` is none of them.
+fn bus_take(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
+    if let Some(value) = usart::read(rd, v, lets)? {
+        return Ok(Some(value));
+    }
+    if let Some(value) = spi::read(rd, v, lets)? {
+        return Ok(Some(value));
+    }
+    i2c::read(rd, v)
 }
 
 /// A refusal found after the items were read: every [`Unsup`] there carries its bytes.
