@@ -4,9 +4,10 @@ title = "quartzite-mid: pct<u16> lowering and run-time single-channel duty (N14-
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-17T17:35:26Z"
-updated = "2026-12-17T17:35:26Z"
+updated = "2026-12-17T19:59:41Z"
 scope = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**"]
 
 [[acceptance]]
