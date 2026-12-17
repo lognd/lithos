@@ -2,7 +2,8 @@
 id = "01MA35VPJHRQHBEAGQ2Y5DJB6R"
 title = "spec text: Q5 star-pipe ints, Q8 Q64501 error, Q10 I3C/DShot/SBUS scope"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
