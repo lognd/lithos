@@ -1,0 +1,11 @@
+kind = "create"
+title = "quartzite task language R5b: .read() on a shared T parameter"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 5
+scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["n.read() on a shared T parameter is a typed value in a task expression, in and out of lock", "a task that reads and writes a shared parameter builds", "unbuilt shared read forms are refused by name"]
+at = "2026-12-17T01:21:44Z"
+actor = "logandapp"
+rev = 1
