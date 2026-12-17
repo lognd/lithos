@@ -58,13 +58,13 @@ fn unnamed<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Vec<&'a Member> {
 
 /// The message of a rail fed by `extra` beyond its `from` entries.
 fn count_cause(r: &Rail, extra: &[&Member]) -> String {
-    let named = r.feeds().count();
-    let all: Vec<String> = r.feeds().chain(extra.iter().copied()).map(label).collect();
-    let (n, m) = ((named + extra.len()).to_string(), named.to_string());
-    let pins = all.join(", ");
+    let pins: Vec<String> = r.feeds().chain(extra.iter().copied()).map(label).collect();
     format!(
-        "rail `{}` is fed by {n} sources ({pins}) and names {m} after `from`; a rail has exactly one source unless `from [..]` lists each feed",
-        r.name
+        "rail `{}` is fed by {} sources ({}) and names {} after `from`; a rail has exactly one source unless `from [..]` lists each feed",
+        r.name,
+        pins.len(),
+        pins.join(", "),
+        pins.len() - extra.len()
     )
 }
 
