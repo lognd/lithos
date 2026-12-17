@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T23:37:16Z"
-updated = "2026-12-17T01:09:53Z"
-scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T01:16:35Z"
+scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a named quantity const and a plain integer layout field compare in a task branch"
