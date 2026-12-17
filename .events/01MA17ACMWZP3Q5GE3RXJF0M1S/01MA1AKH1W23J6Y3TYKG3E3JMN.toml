@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T06:21:32Z"
+digest = "e3f88c314f6d6ad7e18d3e4e0937c07ac514bfc6ca1e09e78f73202ebc755d1b"
+exit_code = 0
+head = "ac1626e49c314473d565c9b764f8f5e0af9c32f8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 965017aa-02b6-4d74-a190-57eaba948a22 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        PASS [   0.083s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.084s] 1 test run: 1 passed, 87 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_list_form/)"
+size = 582
+status = "measured"
+test_count = 1
+tests_digest = "9d56e8888d1ab3458f91e8e19811732f49ca200fb3e9e66bcfac8906eb352edf"
+at = "2026-12-17T06:21:32Z"
+actor = "logandapp"
+rev = 1
