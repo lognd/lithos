@@ -2,7 +2,8 @@
 id = "01MA1ZZPGDYM3THZ44QWK7ZME3"
 title = "R5: *| saturating multiply and *|= on a state"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
