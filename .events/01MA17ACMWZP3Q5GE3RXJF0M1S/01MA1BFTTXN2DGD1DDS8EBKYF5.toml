@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T06:36:22Z"
+digest = "830be3ff2139c68ad605babe9a45ac5bb11b813ae4ca7dcca0b3e9e8462a6b53"
+exit_code = 0
+head = "e113ba9a9e427f975139609d18dac9f6b84f97dd"
+inline = '''
+    Blocking waiting for file lock on build directory
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.97s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 5ccfb966-2852-43d7-ae76-3295eb471890 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        PASS [   0.146s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.146s] 1 test run: 1 passed, 87 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_list_form/)"
+size = 789
+status = "measured"
+test_count = 1
+tests_digest = "9d56e8888d1ab3458f91e8e19811732f49ca200fb3e9e66bcfac8906eb352edf"
+at = "2026-12-17T06:36:22Z"
+actor = "logandapp"
+rev = 1
