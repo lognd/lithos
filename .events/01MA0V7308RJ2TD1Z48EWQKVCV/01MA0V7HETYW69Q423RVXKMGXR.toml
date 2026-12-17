@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["qz test counts executed and not-executed tests separately and a not-executed test is never counted as passed", "qz test names each not-executed test on its own line with a registered code and exits non-zero", "a skip without assumed is refused as T10101 skip_unwaived and a waived skip is counted as waived, not passed"]
+moved = []
+at = "2026-12-17T01:52:52Z"
+actor = "logandapp"
+rev = 1
