@@ -63,16 +63,27 @@ pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Optio
         .iter()
         .filter(|c| c.evidence.is_some())
         .count();
+    Some(render([r, p, v], observed, &unresolved, evidence))
+}
+
+/// The words of the line: counts of `[require, progress, variant]` claims, observed names, the
+/// unresolved ones and the evidence names.
+fn render(
+    counts: [usize; 3],
+    observed: usize,
+    unresolved: &BTreeSet<String>,
+    evidence: usize,
+) -> String {
+    let [r, p, v] = counts;
     let mut s = format!(
         "unchecked claims: {r} require, {p} progress, {v} variant claims are read, not proved; \
-         {} observed names, {} resolve to nothing in the program or the board (no Plant@1 carry \
-         is read, so none is refused)",
-        observed,
+         {observed} observed names, {} resolve to nothing in the program or the board (no Plant@1 \
+         carry is read, so none is refused)",
         unresolved.len()
     );
     if !unresolved.is_empty() {
         s.push_str(": ");
-        s.push_str(&unresolved.into_iter().collect::<Vec<_>>().join(", "));
+        s.push_str(&unresolved.iter().cloned().collect::<Vec<_>>().join(", "));
     }
     if evidence > 0 {
         s.push_str("; ");
@@ -80,5 +91,5 @@ pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Optio
         s.push_str(" evidence names are not checked");
     }
     s.push_str("; none of them changes the exit code");
-    Some(s)
+    s
 }
