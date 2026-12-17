@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["Q25515 emitted for *| past 63 bits; corpus case and C3.10 corner tests pass"]
+moved = []
+at = "2026-12-17T23:57:41Z"
+actor = "logandapp"
+rev = 1
