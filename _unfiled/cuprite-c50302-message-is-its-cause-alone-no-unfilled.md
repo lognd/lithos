@@ -2,7 +2,7 @@
 id = "01MA2K7QRKP979J427916ENBVQ"
 title = "cuprite: C50302 message is its cause alone, no unfilled placeholders"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
