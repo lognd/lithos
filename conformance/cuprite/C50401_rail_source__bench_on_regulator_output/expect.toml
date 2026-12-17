@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50401_rail_source__bench_on_regulator_output/
+schema = 1
+code = "C50401"
+slug = "rail_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:8"
+message_contains = ["v3v3", "u1.out", "j2.vin", "exactly one source"]
+witness = { rail = "v3v3", n = "2" }
+[accept]
+allow = []

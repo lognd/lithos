@@ -76,16 +76,24 @@ fn survey<'a>(net: &'a Net, pins: &Pins) -> (Vec<&'a Member>, Vec<&'a Member>) {
     (drivers, unread)
 }
 
+/// The cause of a contention on `net`: what the two drivers are and why the net is refused.
+fn cause(net: &Net, a: &Member, b: &Member) -> String {
+    let (a, b, n) = (label(a), label(b), &net.name);
+    if net.ty == "analog" {
+        format!(
+            "members `{a}` and `{b}` of analog net `{n}` state a `drive` model and the net states no `arbitrated_by`"
+        )
+    } else {
+        format!(
+            "drivers `{a}` and `{b}` on net `{n}` can be enabled together at differing levels and the net states no `arbitrated_by`"
+        )
+    }
+}
+
 /// `C50301` for the second driver of `net`; the span is that member.
 fn contention(net: &Net, a: &Member, b: &Member) -> Failure {
-    let (a_pin, b_pin) = (label(a), label(b));
-    let args = [
-        ("a", a_pin.as_str()),
-        ("b", b_pin.as_str()),
-        ("net", net.name.as_str()),
-        ("rail", "-"),
-    ];
-    Failure::user("C50301", &b.at, &args)
+    let why = cause(net, a, b);
+    Failure::user("C50301", &b.at, &[("cause", why.as_str())])
 }
 
 /// The note of a net that states `arbitrated_by`: the party owes the proof (7.11, N14-C46).

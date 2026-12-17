@@ -150,8 +150,8 @@ fn a_construct_the_compiler_does_not_read_is_named_never_dropped() {
         ),
         (
             "    unused u2: analog;",
-            "    rail q from [led.a, led.k] { }",
-            "several feeds",
+            "    rail q from [] { }",
+            "empty `from` list",
         ),
         ("{ u2.vss,", "{ u2.vss, u2.vss,", "u2.vss"),
         // A shape the reader does not know is not called the user's error.
@@ -176,7 +176,8 @@ fn a_construct_the_compiler_does_not_read_is_named_never_dropped() {
 fn rows_that_do_not_enter_the_netlist_are_reported_as_skipped() {
     let extra = "    require budget: v3v3.i_load <= 1mA over power_mode;\n    testpoint tp: Probe { net: led, class: .pad }\n    unused u2: analog;";
     let out = compile(&BOARD.replace("    unused u2: analog;", extra)).expect("compiles");
-    assert_eq!(out.skipped, ["require", "testpoint"]);
+    // the rail's source `u9.o` is no `power_out` pin and no port role: its count is not read
+    assert_eq!(out.skipped, ["require", "testpoint", "rail_source"]);
 }
 
 /// The two LED resistors of [`BOARD`] written as one indexed part.

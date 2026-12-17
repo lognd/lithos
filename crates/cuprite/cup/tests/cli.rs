@@ -82,7 +82,7 @@ fn check_publishes_the_netlist_and_names_what_it_did_not_check() {
     assert!(text(&out.stderr).contains("not checked: erc"));
     assert!(
         text(&out.stderr)
-            .contains("unchecked claims: 0 require rows, 0 other rows, and the erc pass"),
+            .contains("unchecked claims: 0 require rows, 1 other rows, and the erc pass"),
         "{}",
         text(&out.stderr)
     );

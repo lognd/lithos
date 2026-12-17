@@ -218,19 +218,36 @@ pub struct Net {
     pub at: Pos,
 }
 
-/// `rail <name> from <part>.<pin> { .. }`.
+/// `rail <name> from <part>.<pin> { .. }` or `rail <name> from [<part>.<pin>, ..] { .. }`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Rail {
     /// Name.
     pub name: String,
-    /// The feeding pin.
+    /// The feeding pin, or the first entry of a `from [..]` list.
     pub from: Member,
+    /// The other entries of a `from [..]` list, in source order.
+    pub also: Vec<Member>,
     /// Members.
     pub members: Vec<Member>,
-    /// Where.
+    /// Where the rail line starts.
     pub at: Pos,
+    /// Where the rail's name is.
+    pub name_at: Pos,
 }
 
+impl Rail {
+    /// Every entry of `from`, in source order.
+    pub fn feeds(&self) -> impl Iterator<Item = &Member> {
+        std::iter::once(&self.from).chain(&self.also)
+    }
+
+    /// Every pin of the rail: the `from` entries, then the members.
+    pub fn pins(&self) -> impl Iterator<Item = &Member> {
+        self.feeds().chain(&self.members)
+    }
+}
+
+// frob:accept DUP002 because="Reference is a plain record; it matches Stage and the other plain records only in shape; drop with frob ~ZQQAAW6"
 /// `ref <name>: <kind> [{ .. }]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reference {
@@ -584,14 +601,31 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
     })
 }
 
+/// The entries after `from`: one member, or a non-empty `[..]` list of them (7.3 Objects).
+fn feeds(c: &mut Cursor<'_>) -> Result<Vec<Member>, Failure> {
+    if !c.eat("[") {
+        return Ok(vec![member(c)?]);
+    }
+    let at = c.pos();
+    let mut out = Vec::new();
+    c.list("]", |c| {
+        out.push(member(c)?);
+        Ok(())
+    })?;
+    if out.is_empty() {
+        return Err(Failure::not_built("an empty `from` list", &at));
+    }
+    Ok(out)
+}
+
 // frob:accept DUP002 because="rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
 fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect("from")?;
-    if c.peek() == "[" {
-        return Err(Failure::not_built("a rail with several feeds", &c.pos()));
-    }
-    let from = member(c)?;
+    let mut feeds = feeds(c)?.into_iter();
+    let from = feeds.next().expect("feeds reads at least one entry");
+    let also = feeds.collect();
     // E4 reads a rail's clause, not E3: it stays named as not checked
     if head_clauses(c, skipped)?.is_some() {
         skipped.push("arbitrated_by".to_owned());
@@ -601,8 +635,10 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
     Ok(Rail {
         name,
         from,
+        also,
         members,
         at,
+        name_at,
     })
 }
 
