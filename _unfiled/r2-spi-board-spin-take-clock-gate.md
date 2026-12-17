@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:37:58Z"
-updated = "2026-12-17T05:26:54Z"
+updated = "2026-12-17T05:26:55Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "startup S4 writes the peripheral gate for the spi take, example output unchanged"
-bound = false
+bound = true
 +++

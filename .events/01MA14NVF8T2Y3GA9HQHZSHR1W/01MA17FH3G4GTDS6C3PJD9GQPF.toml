@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T05:26:55Z"
+digest = "a3941f4ec66bd1a25d1516cd5038def4db468839db1dcc64e196f11c631cd5cb"
+exit_code = 0
+head = "9156a5374d0c30961683b4dcd25dcf0d5aa98113"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 29888284-24b2-44dd-aa47-c1db2492d45b with nextest profile: default
+    Starting 2 tests across 36 binaries (379 tests skipped)
+        PASS [   0.134s] qz::spi a_spi_take_with_a_bus_parameter_is_refused_before_any_image
+        PASS [   0.323s] qz::spi a_spi_take_sets_its_clock_gate_in_startup_and_writes_nothing_else
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.324s] 2 tests run: 2 passed, 379 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(/a_spi_take_sets_its_clock_gate|bus_parameter_is_refused/)'"
+size = 662
+status = "measured"
+test_count = 2
+tests_digest = "e253cdf0437a4ecc2c6b32808e802d25e9898a3ebb9395cd66dd06e37c1f4012"
+at = "2026-12-17T05:26:55Z"
+actor = "logandapp"
+rev = 1
