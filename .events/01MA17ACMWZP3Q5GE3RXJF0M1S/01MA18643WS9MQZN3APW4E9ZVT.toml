@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T05:39:15Z"
+digest = "6bc659676c427e842e780a0c44809fb2305444e3ad84ba3a2e38f66f2628cfd1"
+exit_code = 0
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 532f412b-dd61-4607-9d66-a802266bbeb1 with nextest profile: default
+    Starting 4 tests across 7 binaries (84 tests skipped)
+        PASS [   0.144s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.149s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.201s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+        PASS [   0.314s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.314s] 4 tests run: 4 passed, 84 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_extra_source/)"
+size = 929
+status = "measured"
+test_count = 4
+tests_digest = "51965d2901404b6e5464554451287bc9e15f4da5699c704e1870a586ccf6fb7f"
+at = "2026-12-17T05:39:15Z"
+actor = "logandapp"
+rev = 1
