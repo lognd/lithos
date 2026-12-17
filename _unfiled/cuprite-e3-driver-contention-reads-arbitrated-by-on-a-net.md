@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:12:11Z"
-updated = "2026-12-17T05:01:26Z"
+updated = "2026-12-17T05:01:34Z"
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "analog_contention: two drive-model members on an analog net are refused as C50301 driver_contention unless the net states arbitrated_by"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "arbitrated_by_noted: a net that states arbitrated_by is recorded as unproved in the compile notes, not in skipped"
