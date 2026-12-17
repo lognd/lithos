@@ -476,6 +476,23 @@ fn every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template(
             "Q34018",
             blinky_with("led.set(on);", "board.led.set(on);"),
         );
+        let split = blinky_with(
+            "task blink(led: Output) { state on: bool = false; on = not on; led.set(on); }",
+            "shared cnt: u8 = 0; \
+             task blink(led: Output, n: shared u8) { state on: bool = false; \
+             let v = n.read(); n.write(v); led.set(on); } \
+             task clr(n: shared u8) { n.write(0); }",
+        )
+        .replace(
+            "run blink(board.led) ",
+            "run clr(cnt) every 100ms budget 20us;\nrun blink(board.led, cnt) ",
+        )
+        .replace("{ leaf blink; }", "{ leaf blink; leaf clr; }");
+        add(
+            "a shared object read then written outside one lock (21.1)",
+            "Q34134",
+            split,
+        );
         add(
             "a leaf twice",
             "Q34303",

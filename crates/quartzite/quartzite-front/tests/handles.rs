@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use quartzite_front::{
-    Board, FactDb, File, FrontFailure, Items, ParamTy, Rich, RichTy, Stmt, bind_board,
+    Board, Expr, FactDb, File, FrontFailure, Items, ParamTy, Rich, RichTy, Stmt, bind_board,
     check_program, compile_facts,
 };
 use regolith_carry::{KindRegistry, PROFILE_V1, parse};
@@ -391,7 +391,45 @@ fn a_write_to_a_shared_param_is_a_typed_statement_and_other_touches_are_q34101()
             "`{body}` touches the object outside a lock"
         );
     }
-    assert!(refused(shared_program("u8", "let v = n.read();")).contains("read"));
+}
+
+fn shared_reads(body: &[Stmt]) -> usize {
+    body.iter()
+        .map(|s| match s {
+            Stmt::Let {
+                value: Expr::Shared { param: 1, .. },
+                ..
+            } => 1,
+            Stmt::Lock { body, .. } => shared_reads(body),
+            _ => 0,
+        })
+        .sum()
+}
+
+#[test]
+fn a_read_of_a_shared_param_is_a_typed_value_outside_a_lock() {
+    let items =
+        shared_program("u8", "let v = n.read(); n.write(v);").unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(shared_reads(&items.tasks[0].body), 1);
+}
+
+#[test]
+fn a_read_of_a_shared_param_is_a_typed_value_inside_a_lock() {
+    let got = shared_program("u8", "lock n { let v = n.read(); n = v; }");
+    let items = got.unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(shared_reads(&items.tasks[0].body), 1);
+}
+
+#[test]
+fn a_read_of_a_shared_param_takes_part_in_a_comparison() {
+    let got = shared_program("u8", "if n.read() < 3 { n.write(1); }");
+    assert!(got.is_ok(), "{:?}", got.map(|_| ()));
+}
+
+#[test]
+fn a_read_with_an_argument_or_as_a_statement_is_refused_by_name() {
+    assert!(refused(shared_program("u8", "let v = n.read(1);")).contains("no arguments"));
+    assert!(refused(shared_program("u8", "n.read();")).contains("let v = n.read();"));
 }
 
 #[test]

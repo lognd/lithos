@@ -978,6 +978,71 @@ mod shared_write {
         assert!(w.contains("`ntasks`") && w.contains("not 1, 2 or 4"), "{w}");
     }
 
+    /// `let v = n.read(); n.write(v);` on a `u8` object, outside any `lock` (N14-L473).
+    fn read_then_write() -> Task {
+        let mut t = task();
+        let u8t = quartzite_front::Num {
+            lo: 0,
+            hi: 255,
+            frac: 0,
+        };
+        t.locals = vec![quartzite_front::Local {
+            name: sym("v"),
+            ty: Ty::Num(u8t),
+            span: span(20, 30),
+        }];
+        t.body = vec![
+            Stmt::Let {
+                local: 0,
+                value: Expr::Shared {
+                    param: 0,
+                    ty: Ty::Num(u8t),
+                },
+                span: span(20, 38),
+            },
+            Stmt::SharedWrite {
+                param: 0,
+                value: Expr::Local(0),
+                span: span(40, 60),
+            },
+        ];
+        t
+    }
+
+    #[test]
+    fn a_read_outside_a_lock_is_one_address_and_one_volatile_load() {
+        let b = LatestBind {
+            param: 0,
+            object: sym("ntasks"),
+            sym: sym("@rt.shared.ntasks"),
+            bytes: 1,
+            fields: Vec::new(),
+            preempted: false,
+            raise: Raise::Unneeded,
+            cost: Cost::none(),
+        };
+        let (unit, space) = (sym("ctx.tally"), sym("data"));
+        let t = read_then_write();
+        let u = task_unit(&BodyInput {
+            unit: &unit,
+            task: &t,
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: &[],
+            latest_binds: &[b],
+            consts: &[],
+            space: (&space, 32),
+            period_s: None,
+        })
+        .expect("a read and a write lower");
+        let text = String::from_utf8(print_unit(&u)).expect("text");
+        assert_eq!(text.matches("load").count(), 1, "{text}");
+        assert_eq!(text.matches("store").count(), 1, "{text}");
+        assert!(text.matches("volatile").count() >= 2, "{text}");
+    }
+
     /// `lock n { n = n + 1 }` on a `u8` object: two accesses, a load then a store.
     fn locked() -> Task {
         let mut t = task();

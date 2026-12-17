@@ -157,7 +157,8 @@ fn the_fn_body_cases_refuse_and_accept() {
 
 /// The shared-object write cases (quartzite 21.1, N14-L466): a `shared T` parameter is touched only
 /// by `write`, and it binds an object declared `T`.
-const SHARED_CASES: [&str; 7] = [
+const SHARED_CASES: [&str; 8] = [
+    "quartzite/Q34134_shared_rmw_split",
     "quartzite/Q34101_shared_access_outside_lock",
     "quartzite/Q34101_shared_access_outside_lock__masked_region",
     "quartzite/Q34101_shared_access_outside_lock__lock_closed",

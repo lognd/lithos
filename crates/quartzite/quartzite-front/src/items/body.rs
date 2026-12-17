@@ -134,7 +134,7 @@ impl<'a> Cx<'a> {
     }
 
     /// The type of the `shared T` parameter `name`, with its index.
-    fn shared_param(&self, name: &str) -> Option<(u32, Ty)> {
+    pub(super) fn shared_param(&self, name: &str) -> Option<(u32, Ty)> {
         let (i, p) = self.param(name)?;
         match &p.ty {
             ParamTy::Shared(t) => Some((i, ty_of_text(t.as_str())?)),
@@ -496,7 +496,8 @@ fn shared_stmt(
             "read",
             m.span(),
             format!(
-                "`{name}.read()`; a `shared` value is read as `{name}` inside `lock {name} {{ .. }}`"
+                "`{name}.read();` as a statement reads a value and drops it; write \
+                 `let v = {name}.read();`"
             ),
         )
         .into()),
@@ -946,6 +947,23 @@ impl Cx<'_> {
             },
             V::Binary(op, at, l, r) => self.binary(rd, op, *at, l, r, v.span),
             V::Method(inner, name, Some(args)) if name == "to" => self.convert(rd, inner, args, v),
+            // `<p>.read()` on a `shared T` parameter: one load of the object, in or out of a `lock`
+            V::Call(segs, args)
+                if let [p, m] = segs.as_slice()
+                    && m == "read"
+                    && let Some((param, ty)) = self.shared_param(p) =>
+            {
+                if args.is_empty() {
+                    Ok(Opd::Typed(Expr::Shared { param, ty }, ty))
+                } else {
+                    Err(Unsup::new(
+                        "read",
+                        v.span,
+                        format!("`{p}.read(..)`; the read of a `shared` value takes no arguments"),
+                    )
+                    .into())
+                }
+            }
             V::Call(segs, args) if segs.len() == 1 && is_kernel(&segs[0]) => {
                 self.kernel(rd, &segs[0], args, v)
             }

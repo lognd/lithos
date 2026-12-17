@@ -98,3 +98,8 @@ field, or a sense face (`.hi`, `.lo`), with a literal or a named `const` quantit
 integer field with an integer literal, a `const` integer, a quantity of the same unit and scale,
 or another field, in 32 signed bits. A face against a field read at run time, a 32-bit unsigned
 field, a comparison of two constants and operands of mixed unit or scale are refused by name.
+
+A `shared T` parameter `n` is written with `n.write(e);` and read with `let v = n.read();`, in a lock or out of it:
+each is one access, and a read followed by a write of a value computed from it, with another task writing the
+object, is `Q34134 shared_rmw_split` unless both sit in one `lock n { .. }`. `n.read();` as a statement and
+`n.read(..)` with an argument are refused by name.

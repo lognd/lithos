@@ -1,0 +1,1 @@
+A task may read a `shared T` parameter with `let v = n.read();`, in a `lock` or out of one, and a read-modify-write split across two accesses while another task writes the object is `Q34134 shared_rmw_split`.

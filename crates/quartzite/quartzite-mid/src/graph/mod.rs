@@ -47,6 +47,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
     resources_not_parameters(items, board.alias().as_str())?;
     one_owner(items, board)?;
     decisions(items, facts)?;
+    rmw_split(items)?;
     let empty = empty_runtime(items);
     let rt = items.runtime.as_ref().unwrap_or(&empty);
     missing_entries(items, rt, facts)?;
@@ -1075,6 +1076,123 @@ fn ledger(
         });
     }
     Ok(rows)
+}
+
+/// `Q34134 shared_rmw_split` (21.1, N14-Q174): a task writes a `shared` object it also read in
+/// the same release, outside one `lock` of it, while another run writes the same object. Each of
+/// `x.read()` and `x.write(e)` is its own lock, so an update can be lost between them.
+fn rmw_split(items: &Items) -> Result<(), MidFailure> {
+    let mut ds = Vec::new();
+    let mut seen: Vec<Span> = Vec::new();
+    for (ri, r) in items.runs.iter().enumerate() {
+        let Some(task) = items.tasks.iter().find(|t| t.name == r.task) else {
+            continue;
+        };
+        for (i, a) in r.args.iter().enumerate() {
+            let quartzite_front::RunArg::Handle(object) = a else {
+                continue;
+            };
+            if !task
+                .params
+                .get(i)
+                .is_some_and(|p| matches!(p.ty, quartzite_front::ParamTy::Shared(_)))
+            {
+                continue;
+            }
+            let others = items.runs.iter().enumerate().any(|(rj, o)| {
+                rj != ri
+                    && o.args.iter().enumerate().any(|(j, b)| {
+                        matches!(b, quartzite_front::RunArg::Handle(h) if h == object)
+                            && items
+                                .tasks
+                                .iter()
+                                .find(|t| t.name == o.task)
+                                .is_some_and(|t| {
+                                    t.params.get(j).is_some_and(|p| {
+                                        matches!(p.ty, quartzite_front::ParamTy::Shared(_))
+                                    }) && writes(&t.body, j)
+                                })
+                    })
+            });
+            if !others {
+                continue;
+            }
+            let Ok(param) = u32::try_from(i) else {
+                continue;
+            };
+            if let Some(span) = split_write(&task.body, param, false, &mut Vec::new())
+                && !seen.contains(&span)
+            {
+                ds.push(
+                    Diagnostic::new(code("Q34134"))
+                        .span(span.clone())
+                        .note(format!(
+                            "`{object}` is read and then written outside one `lock`; write `lock {} {{ .. }}` around the update",
+                            task.params[i].name
+                        )),
+                );
+                seen.push(span);
+            }
+        }
+    }
+    if ds.is_empty() {
+        Ok(())
+    } else {
+        Err(MidFailure::User(ds))
+    }
+}
+
+/// The span of the first `<p>.write(e)` of parameter `param`, outside a `lock` of it, whose `e`
+/// reads `param` directly or through a `let` of such a value (`tainted` holds those locals).
+fn split_write(
+    body: &[quartzite_front::Stmt],
+    param: u32,
+    locked: bool,
+    tainted: &mut Vec<u32>,
+) -> Option<Span> {
+    use quartzite_front::Stmt;
+    for s in body {
+        match s {
+            Stmt::Let { local, value, .. } if reads(value, param, tainted) => tainted.push(*local),
+            Stmt::SharedWrite {
+                param: p,
+                value,
+                span,
+            } if *p == param && !locked && reads(value, param, tainted) => {
+                return Some(span.clone());
+            }
+            Stmt::Lock { param: p, body, .. } => {
+                if let Some(h) = split_write(body, param, locked || *p == param, tainted) {
+                    return Some(h);
+                }
+            }
+            Stmt::If { then, els, .. } | Stmt::Branch { then, els, .. } => {
+                if let Some(h) = split_write(then, param, locked, tainted)
+                    .or_else(|| split_write(els, param, locked, tainted))
+                {
+                    return Some(h);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Whether `e` reads `param` or a local in `tainted`.
+fn reads(e: &quartzite_front::Expr, param: u32, tainted: &[u32]) -> bool {
+    use quartzite_front::Expr;
+    match e {
+        Expr::Shared { param: p, .. } => *p == param,
+        Expr::Local(l) => tainted.contains(l),
+        Expr::Not(x) | Expr::Neg(x) | Expr::Kernel(_, x) => reads(x, param, tainted),
+        Expr::Conv { value, .. } => reads(value, param, tainted),
+        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Rem(a, b) => {
+            reads(a, param, tainted) || reads(b, param, tainted)
+        }
+        Expr::Div { num, den, .. } => reads(num, param, tainted) || reads(den, param, tainted),
+        _ => false,
+    }
 }
 
 /// Whether `body` holds a `<shared>.write(..)` of parameter `param`, in an arm too.

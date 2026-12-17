@@ -8,17 +8,18 @@ Refusing source (`refuse/src/main.qz`):
 shared ntasks: u8 = 0;
 task tally(n: shared u8) {
     let v = n.read();
-    n.write(v +| 1);
+    n.write((v + 1).to(u8, .sat));
 }
 task clear(n: shared u8) {
     n.write(0);
 }
 run tally(ntasks) every 10ms deadline 10ms budget 5us;
 run clear(ntasks) every 100ms deadline 100ms budget 5us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf tally; leaf clear; }
 ```
 Fix (`accept/`): one `lock n budget 5us { n +|= 1; }`.
 
-Source authored for this case from the defining section (a `row` card, not a transcribed CARDS.md stanza); nothing here has been run.
+Source authored for this case from the defining section (a `row` card, not a transcribed CARDS.md stanza); run by `crates/quartzite/qz/tests/pwm_cases.rs` (decision N14-L473).
 
 Test:
 ```toml
