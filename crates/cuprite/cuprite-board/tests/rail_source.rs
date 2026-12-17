@@ -248,3 +248,28 @@ fn inductor_behind_a_catch_diode_on_a_ground_stays_unchecked() {
         out.skipped
     );
 }
+
+const UNRAILED_REFUSE: &str =
+    include_str!("../../../../conformance/cuprite/C50402_power_in_unrailed/refuse/src/board.cup");
+const UNRAILED_ACCEPT: &str =
+    include_str!("../../../../conformance/cuprite/C50402_power_in_unrailed/accept/src/board.cup");
+
+/// The case board under the one `use` line the corpus run adds.
+fn unrailed(board: &str) -> String {
+    format!("use lib.fx.fx_load;\n{board}")
+}
+
+#[test]
+fn power_in_pin_on_a_net_and_no_rail_is_refused_at_the_pin() {
+    let (code, message, at) = refusal(compile(&unrailed(UNRAILED_REFUSE)));
+    assert_eq!(code, "C50402");
+    assert_eq!(at, "14:27", "{message}");
+    for want in ["vdd", "ld", "Connect it to a rail"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn power_in_pin_on_a_rail_is_not_refused() {
+    assert!(compile(&unrailed(UNRAILED_ACCEPT)).is_ok());
+}

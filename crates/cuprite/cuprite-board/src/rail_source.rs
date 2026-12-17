@@ -174,6 +174,37 @@ fn inductor_from_not_source(r: &Rail, board: &Board, pins: &Pins) -> Option<Fail
     Some(refusal(r, &cause))
 }
 
+/// The `(part, pin)` of `m` when its facet pin is `power_in` and no rail holds it.
+fn unrailed_power_in(m: &Member, board: &Board, pins: &Pins) -> Option<(String, String)> {
+    let (part, name) = pins.physical(m).ok()?;
+    let attr = pins.parts.get(&part)?.facet.pin_attrs.get(&name)?;
+    let on_rail = board
+        .rails
+        .iter()
+        .any(|r| r.pins().any(|p| p.part == m.part && p.pin == m.pin));
+    (attr.kind == "power_in" && !on_rail).then_some((part, name))
+}
+
+/// E4 `C50402 power_in_unrailed` for the first `power_in` pin, in source order, that a net holds
+/// and no rail does (cuprite 7.5 E4). A pin on no member list is `C50101` (not read here), and a
+/// pin written `nc` is on no net.
+///
+/// # Errors
+/// `C50402` at the pin.
+pub(crate) fn check_power_in_railed(board: &Board, pins: &Pins) -> Result<(), Failure> {
+    let members = board.nets.iter().flat_map(|n| &n.members);
+    for m in members {
+        if let Some((part, pin)) = unrailed_power_in(m, board, pins) {
+            return Err(Failure::user(
+                "C50402",
+                &m.at,
+                &[("pin", pin.as_str()), ("part", part.as_str())],
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
 ///
 /// # Errors

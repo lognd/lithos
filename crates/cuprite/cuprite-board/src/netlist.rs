@@ -968,6 +968,7 @@ pub fn compile_board(
     board.skipped.extend(notes);
     let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
     crate::rail_source::check_rail_sources(&mut board, &pins)?;
+    crate::rail_source::check_power_in_railed(&board, &pins)?;
     let hand_written = board.nets.len();
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins, hand_written)?;
