@@ -1,0 +1,11 @@
+kind = "create"
+title = "R5: *| saturating multiply and *|= on a state"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["a *| b yields a's type saturated; *|= on a state", "result past 32 bits refused by name; *% stays unbuilt (not in the grammar)", "conformance case, using_qz line, N14-L490"]
+at = "2026-12-17T12:35:12Z"
+actor = "logandapp"
+rev = 1
