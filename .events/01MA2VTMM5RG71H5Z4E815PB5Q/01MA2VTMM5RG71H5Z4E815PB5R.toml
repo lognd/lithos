@@ -1,0 +1,9 @@
+kind = "create"
+title = "Fix-forward CI red: Q25513 case path, quartzite contents count, index"
+type = "bug"
+category = "todo"
+priority = "critical"
+class = "expedite"
+at = "2026-12-17T20:41:46Z"
+actor = "logandapp"
+rev = 1
