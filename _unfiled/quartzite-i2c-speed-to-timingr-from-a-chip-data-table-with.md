@@ -2,12 +2,12 @@
 id = "01MA2FZDYDVG0HH1JQ8CSTMY1B"
 title = "quartzite: I2C speed to TIMINGR from a chip-data table with rise/fall/filter assumptions (N14-L471, Q2)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T17:14:40Z"
-updated = "2026-12-17T17:14:40Z"
+updated = "2026-12-17T17:15:25Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**"]
 
 [[acceptance]]
