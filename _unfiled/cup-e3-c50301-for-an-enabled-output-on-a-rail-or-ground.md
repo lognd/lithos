@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T06:46:58Z"
-updated = "2026-12-17T07:00:20Z"
+updated = "2026-12-17T07:00:27Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "ground_output_contention: a ground reference member placed as gpio.out is refused as C50301 driver_contention naming the pin and the ground"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "rail_output_accepts: a rail or ground member with no enabled output, and an input function, is accepted and a rail output the reader cannot see (fpga_if direction) stays unchecked by name"
