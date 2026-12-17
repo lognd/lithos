@@ -8,12 +8,12 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T01:21:44Z"
-updated = "2026-12-17T01:29:44Z"
+updated = "2026-12-17T01:37:48Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "n.read() on a shared T parameter is a typed value in a task expression, in and out of lock"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a task that reads and writes a shared parameter builds"

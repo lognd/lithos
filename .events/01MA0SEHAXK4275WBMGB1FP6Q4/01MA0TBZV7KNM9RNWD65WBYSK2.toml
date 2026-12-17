@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T01:37:48Z"
+digest = "14031cf31f8d470b4703fb60339109c0c792aa5752551b08c97fb54999b13968"
+exit_code = 0
+head = "60d1bbcdc28710a2717c186a63dbbe5e9dc7f445"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c151f92e-8cb4-4295-bdde-029f531328af with nextest profile: default
+    Starting 3 tests across 14 binaries (199 tests skipped)
+        PASS [   0.045s] quartzite-front::handles a_read_of_a_shared_param_is_a_typed_value_outside_a_lock
+        PASS [   0.047s] quartzite-front::handles a_read_of_a_shared_param_is_a_typed_value_inside_a_lock
+        PASS [   0.051s] quartzite-front::handles a_read_of_a_shared_param_takes_part_in_a_comparison
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.052s] 3 tests run: 3 passed, 199 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E test(/a_read_of_a_shared_param/)"
+size = 785
+status = "measured"
+test_count = 3
+tests_digest = "7d4fbfffe727c9a5f4dd5d06e0681d065b0d91d9bbcfee145c7858064a207ed1"
+at = "2026-12-17T01:37:48Z"
+actor = "logandapp"
+rev = 1
