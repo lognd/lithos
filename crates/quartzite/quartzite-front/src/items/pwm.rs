@@ -164,6 +164,20 @@ pub(super) fn twice(rd: &mut Rd<'_>, s: Span, what: String, first: &regolith_dia
     rd.user("Q43001", s, &[("r", what), ("site", site)])
 }
 
+/// `Q43001` when the peripheral `name` is already taken (the span of the first take is `first`).
+pub(super) fn once(
+    rd: &mut Rd<'_>,
+    at: Span,
+    name: &Symbol,
+    first: Option<&regolith_diag::Span>,
+) -> R<()> {
+    let Some(first) = first else {
+        return Ok(());
+    };
+    let alias = rd.alias.clone().unwrap_or_default();
+    Err(twice(rd, at, format!("`{alias}.{name}`"), first))
+}
+
 /// The named arguments of a take: each name of `names` at most once and no other argument.
 pub(super) fn named<'v>(args: &'v [Arg], names: &[&str], at: Span) -> R<Vec<Option<&'v Arg>>> {
     let mut out = vec![None; names.len()];

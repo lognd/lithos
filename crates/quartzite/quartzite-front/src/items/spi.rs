@@ -9,34 +9,28 @@
 use regolith_diag::Symbol;
 use regolith_syntax::Span;
 
-use super::pwm::{absent, twice, undeclared, unsup};
+use super::pwm::{absent, once, undeclared, unsup};
 use super::tree::{Arg, V, Val};
-use super::usart::take_path;
 use super::{R, Rd};
 use crate::types::{Let, LetValue, PeripheralFact, SpiTake};
 
 /// The `let` value of `board.<spi>.take()`; `None` when `v` is no SPI take.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
-    let Some(rest) = take_path(rd, v)? else {
+    let V::Call(segs, args) = &v.v else {
         return Ok(None);
     };
-    let name = Symbol::new(rest[0].clone());
-    if !name.as_str().starts_with("spi") {
+    if segs.len() != 3 || segs[2] != "take" || !segs[1].starts_with("spi") {
         return Ok(None);
     }
+    rd.board_path(segs, v.span)?;
+    let name = Symbol::new(segs[1].clone());
     let Some(part) = rd.facts.peripheral(&name).cloned() else {
         return undeclared(rd, v.span, name.as_str(), "spi");
     };
-    if let Some(first) = lets
+    let held = lets
         .iter()
-        .find(|l| matches!(&l.value, LetValue::Spi(s) if s.peripheral == name))
-    {
-        let alias = rd.alias.clone().unwrap_or_default();
-        return Err(twice(rd, v.span, format!("`{alias}.{name}`"), &first.span));
-    }
-    let V::Call(_, args) = &v.v else {
-        return Ok(None);
-    };
+        .find(|l| matches!(&l.value, LetValue::Spi(s) if s.peripheral == name));
+    once(rd, v.span, &name, held.map(|l| &l.span))?;
     take(rd, &part, v.span, args).map(|t| Some(LetValue::Spi(t)))
 }
 
