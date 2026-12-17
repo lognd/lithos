@@ -1,0 +1,8 @@
+kind = "field"
+field = "acceptance"
+old = ["qz test counts executed and not-executed tests separately and a not-executed test is never counted as passed", "qz test names each not-executed test on its own line with a registered code and exits non-zero", "a skip without assumed is refused as T10101 skip_unwaived and a waived skip is counted as waived, not passed", "qz test names each not-executed test on its own line with file, test and reason and exits non-zero"]
+new = ["qz test counts executed and not-executed tests separately and a not-executed test is never counted as passed", "a skip without assumed is refused as T10101 skip_unwaived and a waived skip is counted as waived, not passed", "qz test names each not-executed test on its own line with file, test and reason and exits non-zero"]
+moved = [1, 0, 2, 3]
+at = "2026-12-17T02:11:46Z"
+actor = "logandapp"
+rev = 1
