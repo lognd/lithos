@@ -9,6 +9,7 @@ mod bus;
 mod case_space;
 mod chain;
 mod conduct;
+mod contention;
 mod generic;
 mod layout;
 mod netlist;

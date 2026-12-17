@@ -691,3 +691,8 @@ facet fx_i2c_tgt {
     pins: { sda: { pads: [1], kind: signal, drive: open_drain, input: true }, scl: { pads: [2], kind: signal, input: true } },
     interfaces: { i2c: { proto: I2c.target, sda: sda, scl: scl } },
 } source datasheet(page: 1, table: "fixture")
+facet fx_tri {
+    mpn: "FX-TRI", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { o: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: high_z } },
+} source datasheet(page: 1, table: "fixture")

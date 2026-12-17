@@ -1,0 +1,14 @@
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part a: generic.gpio_out;
+  part b: generic.gpio_out;
+  part c: generic.gpio_out;
+  part d: generic.gpio_out;
+  part e: fx_in;
+  part f: fx_in;
+  net m: push_pull arbitrated_by quartzite:sensor_fw { a.o, b.o, e.i }
+  net n: push_pull arbitrated_by quartzite:sensor_fw { c.o, d.o, f.i }
+}

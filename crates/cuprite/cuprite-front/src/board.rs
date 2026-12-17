@@ -212,6 +212,8 @@ pub struct Net {
     pub members: Vec<Member>,
     /// `safe(off: low | high)`.
     pub safe: Option<String>,
+    /// `arbitrated_by <party>` (E3, 7.11), as written.
+    pub arbitrated_by: Option<String>,
     /// Where.
     pub at: Pos,
 }
@@ -488,8 +490,10 @@ fn source_locator(c: &mut Cursor<'_>) -> Result<(), Failure> {
 }
 
 /// The clauses between a net or rail head and its body (7.3a): `edge <band>` (documentation)
-/// and `arbitrated_by <ref>` (E3, 7.11). Each is recorded as not checked.
-fn head_clauses(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Failure> {
+/// and `arbitrated_by <party>` (E3, 7.11). `edge` is recorded as not checked; the party is
+/// returned for the caller to read or to record.
+fn head_clauses(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<Option<String>, Failure> {
+    let mut party = None;
     loop {
         match c.peek() {
             "edge" => {
@@ -499,12 +503,21 @@ fn head_clauses(c: &mut Cursor<'_>, skipped: &mut Vec<String>) -> Result<(), Fai
             }
             "arbitrated_by" => {
                 c.next();
-                c.path()?;
-                skipped.push("arbitrated_by".to_owned());
+                party = Some(arbiter(c)?);
             }
-            _ => return Ok(()),
+            _ => return Ok(party),
         }
     }
+}
+
+/// The party of `arbitrated_by`: a path (`u2`, `fw.main`) or a subject `<product>:<unit>`
+/// (`quartzite:sensor_fw`), as written.
+fn arbiter(c: &mut Cursor<'_>) -> Result<String, Failure> {
+    let mut text = c.path()?.join(".");
+    if c.eat(":") {
+        text = format!("{text}:{}", c.path()?.join("."));
+    }
+    Ok(text)
 }
 
 /// The clauses after a member list that state no connectivity: `leak_allowed: .. source ".."`
@@ -545,11 +558,12 @@ fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> 
     }
 }
 
+// frob:accept DUP002 because="net, rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
 fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let ty = one_of(c, &["push_pull", "open_drain", "analog", "strap"])?.to_owned();
-    head_clauses(c, skipped)?;
+    let arbitrated_by = head_clauses(c, skipped)?;
     let members = members(c)?;
     let mut safe = None;
     if c.eat("safe") {
@@ -565,6 +579,7 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
         ty,
         members,
         safe,
+        arbitrated_by,
         at,
     })
 }
@@ -577,7 +592,10 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
         return Err(Failure::not_built("a rail with several feeds", &c.pos()));
     }
     let from = member(c)?;
-    head_clauses(c, skipped)?;
+    // E4 reads a rail's clause, not E3: it stays named as not checked
+    if head_clauses(c, skipped)?.is_some() {
+        skipped.push("arbitrated_by".to_owned());
+    }
     let members = members(c)?;
     trailers(c, skipped)?;
     Ok(Rail {
