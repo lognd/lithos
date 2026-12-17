@@ -7,12 +7,13 @@
 //! the transfer path and every use of the handle are not built either.
 
 use regolith_diag::Symbol;
+use regolith_syntax::Span;
 
 use super::pwm::{absent, twice, undeclared, unsup};
-use super::tree::{V, Val};
+use super::tree::{Arg, V, Val};
 use super::usart::take_path;
 use super::{R, Rd};
-use crate::types::{Let, LetValue, SpiTake};
+use crate::types::{Let, LetValue, PeripheralFact, SpiTake};
 
 /// The `let` value of `board.<spi>.take()`; `None` when `v` is no SPI take.
 pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
@@ -20,12 +21,12 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
         return Ok(None);
     };
     let name = Symbol::new(rest[0].clone());
-    let Some(part) = rd.facts.peripheral(&name).cloned() else {
-        return undeclared(rd, v.span, name.as_str(), "spi");
-    };
     if !name.as_str().starts_with("spi") {
         return Ok(None);
     }
+    let Some(part) = rd.facts.peripheral(&name).cloned() else {
+        return undeclared(rd, v.span, name.as_str(), "spi");
+    };
     if let Some(first) = lets
         .iter()
         .find(|l| matches!(&l.value, LetValue::Spi(s) if s.peripheral == name))
@@ -36,11 +37,17 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     let V::Call(_, args) = &v.v else {
         return Ok(None);
     };
+    take(rd, &part, v.span, args).map(|t| Some(LetValue::Spi(t)))
+}
+
+/// The checks of a take of `part`: no argument, and a clock gate to enable.
+fn take(rd: &mut Rd<'_>, part: &PeripheralFact, span: Span, args: &[Arg]) -> R<SpiTake> {
+    let name = &part.name;
     // Each argument is a form the spec does not give a take: the bus parameters are on `.part(..)`.
     if let Some(a) = args.first() {
         let arg = a.name.as_deref().unwrap_or("a positional argument");
         return Err(unsup(
-            a.name_span.unwrap_or(v.span),
+            a.name_span.unwrap_or(span),
             arg,
             format!(
                 "`{name}.take(..)`: `{arg}` is not an SPI take argument; the take states none and the bus parameters are written on `.part(..)` (19.1)"
@@ -51,12 +58,14 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     if part.gate.is_none() {
         return Err(absent(
             rd,
-            v.span,
+            span,
             name.as_str(),
             "part facet",
             "a `gate:` field on the peripheral row (the clock `board.spiN.take()` enables)",
             "state the clock-enable field of the peripheral in the part facet",
         ));
     }
-    Ok(Some(LetValue::Spi(SpiTake { peripheral: name })))
+    Ok(SpiTake {
+        peripheral: name.clone(),
+    })
 }

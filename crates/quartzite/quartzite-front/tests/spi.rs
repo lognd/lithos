@@ -7,8 +7,6 @@
 
 mod common;
 
-use std::fmt::Write as _;
-
 use quartzite_front::{
     Board, FactDb, File, FrontFailure, Items, LetValue, SpiTake, bind_board, check_program,
     compile_facts,
@@ -31,19 +29,17 @@ fn read(rel: &str) -> Vec<u8> {
     std::fs::read(repo(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
-/// The g4 facet with `spi1` (gated) and `spi2` (no `gate:`) rows.
+/// The g4 facet with `spi1` (gated) and `spi3` (no `gate:`) rows.
 fn facet(gated: bool) -> String {
-    let mut text = String::from_utf8(read(&format!("{G4}/stm32g474.qzf"))).expect("ASCII");
+    let text = String::from_utf8(read(&format!("{G4}/stm32g474.qzf"))).expect("ASCII");
     let gate = if gated {
         "gate: rcc.APB2ENR.SPI1EN; "
     } else {
         ""
     };
-    let _ = write!(
-        text,
-        "\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ {gate}}}\nperipheral spi3: SPI_V2 @ 0x4000_3C00 {{ }}\n"
-    );
-    text
+    format!(
+        "{text}\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ {gate}}}\nperipheral spi3: SPI_V2 @ 0x4000_3C00 {{ }}\n"
+    )
 }
 
 fn facts_with(gated: bool) -> FactDb {
