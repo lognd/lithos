@@ -2,12 +2,12 @@
 id = "01MA2B2PQGSPM9HA2RTZGVAJ7R"
 title = "cup: C50102 dnc_connected for a dnc pin on a net or rail"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T15:49:05Z"
-updated = "2026-12-17T15:49:05Z"
+updated = "2026-12-17T15:49:06Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
