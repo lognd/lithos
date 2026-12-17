@@ -555,6 +555,8 @@ fn the_quad_fc_example_checks_and_builds_as_its_readme_states() {
             "pwm tim1: 400 Hz center, prescaler 3, reload 53125",
             "shared mode: 4 bytes, .bss, one access, writers: guard, ceiling: level 3",
             "carried, not lowered: layout",
+            "pwm.duty -> tim1.ch(1, 2, 3)",
+            "m4.duty -> tim1.ch(4)",
         ],
     );
 }
@@ -580,25 +582,14 @@ fn edit_source(ws: &Path, rel: &str, from: &str, to: &str) {
     std::fs::write(&path, text.replace(from, to)).expect("write");
 }
 
-/// Motor 4 driven by a computed duty: a single `Pwm` takes a ratio literal only.
-fn drive_m4(ws: &Path) {
+/// Motor 4 given a `Duty3` instead of the scalar duty the example writes: a single `Pwm` takes a
+/// scalar duty (N14-L480 option A, speculative), not three channels' worth.
+fn drive_m4_with_a_duty3(ws: &Path) {
     edit_source(
         ws,
         "firmware/fc.qz",
-        "task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>) {",
-        "task rate_loop(att: Latest<Att>, sp: Latest<Att>, pwm: Saturating<Pwm3>, m4: Pwm) {",
-    );
-    edit_source(
-        ws,
-        "firmware/fc.qz",
-        "    pwm.duty(mix3(ur, up)) commit at tim1.update;",
-        "    pwm.duty(mix3(ur, up)) commit at tim1.update;\n    m4.duty(to_duty(0V - ur - up)) commit at tim1.update;",
-    );
-    edit_source(
-        ws,
-        "firmware/fc.qz",
-        "run rate_loop(att, sp, pwm) every",
-        "run rate_loop(att, sp, pwm, m4) every",
+        "    m4.duty(mix4(ur, up)) commit at tim1.update;",
+        "    m4.duty(mix3(ur, up)) commit at tim1.update;",
     );
 }
 
@@ -613,16 +604,16 @@ fn mode_u16(ws: &Path) {
     edit_source(ws, "firmware/fc.qz", "md: shared i32", "md: shared u16");
 }
 
-const DUTY_REFUSAL: &str =
-    "a value that is not a ratio literal is written to a single-channel `Pwm`";
+const DUTY_REFUSAL: &str = "a scalar duty on a single channel is one plain ratio";
 const STORE_REFUSAL: &str = "store of a width other than 8 or 32 bits";
 
-/// R1: a computed duty on a single `Pwm` is refused by `qz check` as by `qz build`, with the words
-/// of the single channel and not of a `Duty3`.
+/// R1: a `Duty3` written to a single `Pwm` is refused by `qz check` as by `qz build`, with the words
+/// of a scalar duty on a single channel and not of a group. The shipped example writes the scalar
+/// duty `mix4(..)` to motor 4 and builds.
 #[test]
-fn check_refuses_a_computed_duty_on_a_single_pwm_as_build_does() {
+fn check_refuses_a_duty3_on_a_single_pwm_as_build_does() {
     let ws = stress_copy_as("quad_fc", "r1_duty");
-    drive_m4(&ws);
+    drive_m4_with_a_duty3(&ws);
     let (code, out) = qz_check(&ws);
     assert_eq!(code, Some(3), "{out}");
     assert!(out.contains(DUTY_REFUSAL), "{out}");
@@ -645,16 +636,16 @@ fn check_refuses_a_16_bit_shared_store_as_build_does() {
     assert!(bout.contains(STORE_REFUSAL), "{bout}");
 }
 
-/// R1: one `qz check` reports every refusal lowering finds, the computed duty of two tasks, and the build still stops at the first.
+/// R1: one `qz check` reports every refusal lowering finds, the `Duty3` on a single channel in two tasks, and the build still stops at the first.
 #[test]
 fn check_reports_every_lowering_refusal_in_one_pass() {
     let ws = stress_copy_as("quad_fc", "r1_both");
-    drive_m4(&ws);
+    drive_m4_with_a_duty3(&ws);
     edit_source(
         &ws,
         "firmware/fc.qz",
         "task status(led: Output) {",
-        "task spare(m: Pwm) { m.duty(to_duty(0V)) commit at tim1.update; }\ntask status(led: Output) {",
+        "task spare(m: Pwm) { m.duty(mix3(0V, 0V)) commit at tim1.update; }\ntask status(led: Output) {",
     );
     edit_source(
         &ws,

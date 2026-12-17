@@ -48,4 +48,4 @@ let v = vb.read() within 2ms orelse return;
 
 // -- ESC protocol
 // DShot, a bidirectional DShot, or PWM-over-DMA bursts have no spelling in the spec; the take above is a 400 Hz center-aligned PWM carrier.
-// std.pwm3 is the only PWM group; a fourth motor cannot join the saturating group and `m4.duty(<computed>)` is not built (see the notes file).
+// std.pwm3 is the only PWM group; a fourth motor cannot join the saturating group, so it is a single `Pwm` channel written a scalar duty (`mix4`).
