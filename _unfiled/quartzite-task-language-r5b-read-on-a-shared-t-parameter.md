@@ -8,7 +8,7 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T01:21:44Z"
-updated = "2026-12-17T01:37:48Z"
+updated = "2026-12-17T01:37:49Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
@@ -17,7 +17,7 @@ bound = true
 
 [[acceptance]]
 text = "a task that reads and writes a shared parameter builds"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "unbuilt shared read forms are refused by name"

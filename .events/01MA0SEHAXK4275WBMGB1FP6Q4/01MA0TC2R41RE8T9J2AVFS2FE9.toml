@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T01:37:49Z"
+digest = "bdd4a417c5ada76b7c0fa1d129072e818b362786d904a5def2a70acc4b39c1c7"
+exit_code = 0
+head = "60d1bbcdc28710a2717c186a63dbbe5e9dc7f445"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 69694fa7-b9c9-410e-b26c-c5ce925fe32b with nextest profile: default
+    Starting 2 tests across 28 binaries (318 tests skipped)
+        PASS [   0.025s] quartzite-mid::body shared_write::a_read_outside_a_lock_is_one_address_and_one_volatile_load
+        PASS [   1.892s] qz::pwm_cases the_shared_write_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.893s] 2 tests run: 2 passed, 318 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -p qz -E test(/read_outside_a_lock|the_shared_write_cases/)"
+size = 668
+status = "measured"
+test_count = 2
+tests_digest = "ef17ea34fa88c14d7221f08618808ca16c1df8947377fe06e89b2a666afe300a"
+at = "2026-12-17T01:37:49Z"
+actor = "logandapp"
+rev = 1
