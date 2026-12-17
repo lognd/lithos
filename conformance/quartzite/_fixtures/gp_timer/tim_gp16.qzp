@@ -1,0 +1,24 @@
+block: TIM_GP16;
+// fixture: conformance/quartzite/_fixtures/gp_timer/tim_gp16.qzp, ticket ~AHRM83T, form of quartzite 16.1b (N14-Q288, N14-Q289).
+// FIXTURE VALUES (not verified against a datasheet). A general-purpose timer block with the registers and
+// sequences of a PWM take: no break input and no repetition counter, so `repeat` and `outputs_on` state no step.
+register CR1 @ 0x00: Cr1 { CEN: bool rw, UDIS: bool rw, URS: bool rw, OPM: bool rw, DIR: bool ro, CMS: u2 rw, ARPE: bool rw, _: u24 };   // not verified: general-purpose timer CR1
+register EGR @ 0x14: Egr { UG: bool wo, _: u31 };   // not verified: general-purpose timer EGR
+register SR @ 0x10: Sr { UIF: bool w0c, _: u31 };   // not verified: general-purpose timer SR
+register CCMR1 @ 0x18: Ccmr1 { CC1S: u2 rw, _: u1, OC1PE: bool rw, OC1M: u3 rw, _: u1, CC2S: u2 rw, _: u1, OC2PE: bool rw, OC2M: u3 rw, _: u17 };   // not verified: general-purpose timer CCMR1, output view
+register CCMR2 @ 0x1C: Ccmr2 { CC3S: u2 rw, _: u1, OC3PE: bool rw, OC3M: u3 rw, _: u1, CC4S: u2 rw, _: u1, OC4PE: bool rw, OC4M: u3 rw, _: u17 };   // not verified: general-purpose timer CCMR2, output view
+register CCER @ 0x20: Ccer { CC1E: bool rw, _: u3, CC2E: bool rw, _: u3, CC3E: bool rw, _: u3, CC4E: bool rw, _: u19 };   // not verified: general-purpose timer CCER
+register PSC @ 0x28: Psc { PSC: u16 rw, _: u16 };   // not verified: general-purpose timer PSC
+register ARR @ 0x2C: Arr { ARR: u16 rw, _: u16 };   // not verified: general-purpose timer ARR, 16 bits
+register CCR1 @ 0x34: Ccr1 { CCR1: u16 rw, _: u16 };   // not verified
+register CCR2 @ 0x38: Ccr2 { CCR2: u16 rw, _: u16 };   // not verified
+register CCR3 @ 0x3C: Ccr3 { CCR3: u16 rw, _: u16 };   // not verified
+register CCR4 @ 0x40: Ccr4 { CCR4: u16 rw, _: u16 };   // not verified
+sequence start(t, psc, arr) { steps { t.CR1.ARPE = true; t.PSC = psc; t.ARR = arr; t.CR1.URS = true; t.EGR.UG = true; t.SR.UIF = false; t.CR1.CEN = true; } }
+sequence center(t) { steps { t.CR1.CMS = 1; } }
+sequence repeat(t, rcr) { steps { } }
+sequence outputs_on(t) { steps { } }
+sequence channel1(t, cmp) { steps { t.CCR1 = cmp; t.CCMR1.OC1PE = true; t.CCMR1.OC1M = 6; t.CCER.CC1E = true; } }
+sequence channel2(t, cmp) { steps { t.CCR2 = cmp; t.CCMR1.OC2PE = true; t.CCMR1.OC2M = 6; t.CCER.CC2E = true; } }
+sequence channel3(t, cmp) { steps { t.CCR3 = cmp; t.CCMR2.OC3PE = true; t.CCMR2.OC3M = 6; t.CCER.CC3E = true; } }
+sequence channel4(t, cmp) { steps { t.CCR4 = cmp; t.CCMR2.OC4PE = true; t.CCMR2.OC4M = 6; t.CCER.CC4E = true; } }
