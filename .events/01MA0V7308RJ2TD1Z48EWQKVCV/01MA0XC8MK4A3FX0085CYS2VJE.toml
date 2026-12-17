@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T02:30:23Z"
+digest = "a692c07c783cd007c9565b42de50b0b89069a12c45bc624147ce4a1bb43adf14"
+exit_code = 0
+head = "2017deb634f8a36da6fc91e224e9b36979def34a"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3938ca2d-e79c-4750-97b2-9cb267720bec with nextest profile: default
+    Starting 1 test across 18 binaries (152 tests skipped)
+        PASS [   0.152s] qz::test_runner a_test_that_cannot_run_is_named_counted_apart_and_exits_3
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.153s] 1 test run: 1 passed, 152 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(/a_test_that_cannot_run_is_named/)'"
+size = 567
+status = "measured"
+test_count = 1
+tests_digest = "a7e1b6d949aaa3c14543f862860c4ce43a931d8289ab5a01a6fcf7842b60ff03"
+at = "2026-12-17T02:30:23Z"
+actor = "logandapp"
+rev = 1
