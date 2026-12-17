@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "question"
+body = "Land blocked: criterion 1 includes the run-time pct duty and constant-duty range, queued as ~CH6XBXB by instruction. Criterion 2 (front/type slice) is bound to passing evidence. Need 'frob requeue --reason' to drop criterion 1, or an audited close, then 'frob land ~M1VJFXW'."
+at = "2026-12-17T17:37:52Z"
+actor = "logandapp"
+rev = 1
