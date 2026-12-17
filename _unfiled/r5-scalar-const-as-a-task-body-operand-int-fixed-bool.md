@@ -2,7 +2,8 @@
 id = "01MA1D1DN4A4RRH3JP7H9HF8RM"
 title = "R5 scalar const as a task-body operand (int, fixed, bool)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
