@@ -2,7 +2,8 @@
 id = "01MA1JAH8DF8JS9KNB41W044E6"
 title = "docs/using_qz.md: name qz test and the takes and forms that build"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
