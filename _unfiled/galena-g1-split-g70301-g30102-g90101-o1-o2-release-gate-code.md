@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-17T19:24:46Z"
-updated = "2026-12-17T19:24:46Z"
-scope = ["conformance/galena/**", "conformance/lithos/R25009*/**", "conformance/cuprite/C53722*/**", "conformance/cuprite/C53808*/**", "docs/spec/galena/**", "docs/spec/lithos/**", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "docs/spec/control/**", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/**", "docs/spec_review/**", "changelog.d/**"]
+updated = "2026-12-17T19:24:55Z"
+scope = ["null"]
 
 [[acceptance]]
 text = "G70301/G30102/G90101 split into one-fix-rule codes (R23-6) with cases, registry, cards, tests"
