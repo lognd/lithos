@@ -2,12 +2,12 @@
 id = "01MA2VCJ0SXYHK2JM7JKGQE6AM"
 title = "quartzite: annotated let typed like return (R25009 decimal product stored) and Q11 ranged pct<u16, 0%..=100%> with Duty and the exhaustive mixed-precision table"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-17T20:34:05Z"
-updated = "2026-12-17T20:34:05Z"
+updated = "2026-12-17T20:34:07Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**"]
 
 [[acceptance]]
