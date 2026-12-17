@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T17:35:26Z"
-updated = "2026-12-17T20:19:49Z"
+updated = "2026-12-17T20:25:31Z"
 scope = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "crates/quartzite/quartzite-front/src/items/pwm.rs", "crates/quartzite/quartzite-front/tests/diag.rs", "crates/quartzite/qz/tests/examples.rs", "crates/quartzite/qz/tests/pwm_cases.rs", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/03_functions_and_profiles/s17_registers_and_register_groups/00_17_registers_and_register_groups.md", "docs/spec/quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md"]
 
 [[acceptance]]
