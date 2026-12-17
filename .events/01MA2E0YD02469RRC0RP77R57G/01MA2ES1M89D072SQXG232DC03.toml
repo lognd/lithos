@@ -1,0 +1,50 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T16:53:12Z"
+digest = "d814ebddaed804915313cefea02534b6d01aa7adf029948abd27ceec25f88d35"
+exit_code = 0
+head = "9ad6e2894b3a2b9d527cf31fdaedf2974ff3a09e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 936fd836-0245-4ca8-a3dd-f4b5d9484df1 with nextest profile: default
+    Starting 28 tests across 2 binaries
+        PASS [   0.418s] cuprite-board::rail_source common_cathode_in_a_list_is_the_diode_or
+        PASS [   0.417s] cuprite-board::rail_source common_cathode_with_one_anode_on_a_rail_is_one_source
+        PASS [   0.417s] cuprite-board::rail_source dnc_pin_left_off_every_net_is_not_refused
+        PASS [   0.437s] cuprite-board::rail_source inductor_behind_a_catch_diode_on_a_ground_stays_unchecked
+        PASS [   0.449s] cuprite-board::rail_source join_set_on_one_net_is_not_refused
+        PASS [   0.467s] cuprite-board::rail_source common_cathode_named_without_a_list_is_refused_with_its_count
+        PASS [   0.475s] cuprite-board::rail_source dnc_pin_on_a_net_is_refused_at_the_pin_with_its_net
+        PASS [   0.474s] cuprite-board::rail_source join_set_message_names_both_pins_and_nets
+        PASS [   0.510s] cuprite-board::rail_source join_set_on_two_lists_is_refused_at_the_later_pin
+        PASS [   0.544s] cuprite-board::rail_source inductor_behind_a_net_with_a_rail_anode_diode_is_no_source
+        PASS [   0.198s] cuprite-board::rail_source power_in_pin_on_a_rail_is_not_refused
+        PASS [   0.299s] cuprite-board::rail_source member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source
+        PASS [   0.303s] cuprite-board::rail_source power_in_pin_on_a_net_and_no_rail_is_refused_at_the_pin
+        PASS [   0.244s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+        PASS [   0.254s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.271s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.219s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+        PASS [   0.275s] cuprite-board::rail_source rail_list_entry_that_is_no_diode_is_refused_with_its_note
+        PASS [   0.188s] cuprite-board::rail_source rail_list_of_diode_cathodes_is_not_refused
+        PASS [   0.367s] cuprite-board::rail_source rail_extra_source_accepts_a_single_source_and_an_arbitrated_list
+        PASS [   0.419s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+        PASS [   0.182s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.200s] cuprite-board::rail_source rail_list_with_arbitrated_by_names_any_entry
+        PASS [   0.197s] cuprite-board::rail_source rail_single_entry_port_list_is_not_a_list_of_roles
+        PASS [   0.197s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_diode_anode_is_on_no_rail
+        PASS [   0.216s] cuprite-board::rail_source rail_port_role_list_is_refused_naming_the_rule
+        PASS [   1.445s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  29.260s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  29.261s] 28 tests run: 28 passed, 0 skipped
+'''
+passed = true
+provider = "command"
+ref = "cargo nextest run -p cuprite-board --test rail_source --test corpus"
+size = 3361
+status = "measured"
+at = "2026-12-17T16:53:12Z"
+actor = "logandapp"
+rev = 1

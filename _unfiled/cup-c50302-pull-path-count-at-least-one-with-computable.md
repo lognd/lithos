@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T16:40:33Z"
-updated = "2026-12-17T16:52:42Z"
+updated = "2026-12-17T16:53:12Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "port_role_list_refused: from [j1.vin, j2.vin] is C50401 rail_source naming the rule"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "gates_green: cuprite tests, clippy, fmt, five examples"
