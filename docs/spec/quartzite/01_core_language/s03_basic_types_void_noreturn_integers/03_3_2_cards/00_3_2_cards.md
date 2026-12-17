@@ -185,3 +185,17 @@ let k = 1000 /_ (acc - 100);              // Q45301 divisor_may_be_zero divisor 
 
 Why: the declared type was the proof; the engine needed the one induction it already has the vocabulary for (Dafny and SPARK loop invariants, restricted to the linear case that needs no prover). The binding store modes (3.1, 10.2) remain the answer outside loops; the two compose.
 
+
+**C3.10 -- the saturating product and its corners (decisions N14-L489, N14-L490, N14-L499).** `a *| b` and `x *|= e;` read as `a +| b`: the exact product, then a saturating conversion into the type of the left operand, so `a *| b` and `b *| a` may differ in type and in result. Each corner has one answer, nothing wraps and nothing is implementation-defined:
+```quartzite
+let a: i8 = -128;
+let b: i8 = -1;
+let c = a *| b;        // exact product 128; saturates to i8: 127
+let d: u8 = 200;
+let e: i8 = -2;
+let f = d *| e;        // exact product -400; into u8: 0
+let g = d *| 0;        // 0: a zero factor is exact, no conversion event
+let h: u32 = 4_000_000_000;
+let k = h *| h;        // Q25515 sat_product_past_63_bits: the corners of the exact product pass 63 bits
+```
+Why: the grammar parses `*|` and 9 defines it for floats, so a meaning for integers that differs from `+|` would be a trap; the one rule is "exact, then convert". An exact product whose corners pass 63 bits is refused by name, never wrapped; the author narrows an operand (`.to` with a mode) or gives it an interval. `*%` is not in the grammar and is refused.

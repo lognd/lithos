@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (778 codes)
+- [quartzite](#quartzite) (779 codes)
 - [galena](#galena) (98 codes)
 - [cuprite](#cuprite) (135 codes)
 - [hematite](#hematite) (66 codes)
@@ -254,6 +254,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q25512 pct_literal_unitless` | a bare number where a `pct` value is expected (write it with `%`) | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25512_pct_literal_unitless/` |
 | `Q25513 duty_out_of_range` | a duty whose value or interval is not inside 0% to 100% (or the channel's `max:`): a constant duty, or a run-time decimal (percent) duty on a plain `Pwm` channel whose interval is wider; a `Saturating` handle clamps and reports instead | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25513_duty_out_of_range/` |
 | `Q25514 pct_range_invalid` | a ranged percent type whose interval is empty, is not a percent interval such as `0%..=100%`, has a bound that is not a whole count (0.01% for `u16`), or leaves the width's own interval | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25514_pct_range_invalid/` |
+| `Q25515 sat_product_past_63_bits` | `a *\| b` or `x *\|= e` on integers or fixed values whose exact product has interval corners past 63 bits; narrow an operand with `.to` and a mode or give it an interval (decisions N14-L490, N14-L499) | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25515_sat_product_past_63_bits/` |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25601_filter_unit_mismatch/` |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25602_hyst_filter_on_bool/` |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25603_sensor_threshold_in_clipped_band/` |
@@ -768,7 +769,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q52001 protected_field_plain_store` | plain write to a protected field | v0 | [06_stage_5.md](quartzite/06_diagnostics/s32_error_codes/06_stage_5.md) | `conformance/quartzite/Q52001_protected_field_plain_store/` |
 | `Q52002 write_once_second_write` | write_once field written twice | v0 | [06_stage_5.md](quartzite/06_diagnostics/s32_error_codes/06_stage_5.md) | `conformance/quartzite/Q52002_write_once_second_write/` |
 | `Q52003 lock_in_image` | debug lock or boot-image protection applied by the image's own code or held by a `fixed` record taken `from fuses` (16.1), or a release that takes a pin of `board_netlist.boot.debug` outside the debug function while `policy.debug` is `.locked` or a `bench(..)` step is required | v0 | [06_stage_5.md](quartzite/06_diagnostics/s32_error_codes/06_stage_5.md) | `conformance/quartzite/Q52003_lock_in_image/` |
-| `Q64501 budget_estimate_exceeded` | `<region>`: estimate `<lo>..=<hi>` exceeds budget `<b>` (an estimate, grade `estimated`; not a bound) (decision N14-Q215) | v0 | [07_stage_6.md](quartzite/06_diagnostics/s32_error_codes/07_stage_6.md) | `conformance/quartzite/Q64501_budget_estimate_exceeded/` |
+| `Q64501 budget_estimate_exceeded` | `<region>`: estimate `<lo>..=<hi>` exceeds budget `<b>` (estimate, not a bound: grade `estimated`); a build error for a stated `budget` only (decisions N14-Q215, N14-L501) | v0 | [07_stage_6.md](quartzite/06_diagnostics/s32_error_codes/07_stage_6.md) | `conformance/quartzite/Q64501_budget_estimate_exceeded/` |
 | `Q65101 width_budget_exceeded_lowered` | lowered intermediate wider than the width budget | v0 | [07_stage_6.md](quartzite/06_diagnostics/s32_error_codes/07_stage_6.md) | `conformance/quartzite/Q65101_width_budget_exceeded_lowered/` |
 | `Q68001 frame_budget_exceeded` | frame budget exceeded | v0 | [07_stage_6.md](quartzite/06_diagnostics/s32_error_codes/07_stage_6.md) | `conformance/quartzite/Q68001_frame_budget_exceeded/` |
 | `Q68201 panic_site_over_budget` | panic site under `budget { panic_sites: 0 }` (or above the budgeted count) | v0 | [07_stage_6.md](quartzite/06_diagnostics/s32_error_codes/07_stage_6.md) | `conformance/quartzite/Q68201_panic_site_over_budget/` |
