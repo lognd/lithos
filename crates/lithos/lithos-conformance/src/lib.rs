@@ -5,7 +5,9 @@
 //! `lithos-protocol` and `regolith-diag` only and runs `lithos` as a process (lithos 14.2.2). It
 //! is not installed with the toolchain.
 
+pub mod differential;
 pub mod exit;
+pub mod image;
 pub mod judge;
 pub mod runner;
 pub mod stanza;

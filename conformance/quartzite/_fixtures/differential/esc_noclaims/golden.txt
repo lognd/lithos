@@ -1,0 +1,9 @@
+# Golden image hash of the member `firmware` of examples/bldc_esc (CANON K80 edit (b): the
+# differential workspace `a/`). sha256 of the loadable bytes: the file bytes of the PT_LOAD
+# segments of the ELF32, in program-header order (lithos-conformance, image.rs).
+# Produced from the real build, not computed from the source:
+#   cp -r examples/bldc_esc ws && cd ws && cup check && qz check && qz build
+#   (image: derived/quartzite/firmware/@default.elf, 18628 bytes, 18512 loadable; the netlist
+#   cup check writes equals conformance/quartzite/_fixtures/bldc_esc/board_netlist.lart)
+# Re-bless only when the example firmware or the code generator changes the image on purpose.
+firmware sha256:a3dbde0fb23e1dac0a2d17debb0bd93f1fa92aac48d8b6812a61e619ac09f746

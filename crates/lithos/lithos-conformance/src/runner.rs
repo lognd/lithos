@@ -6,7 +6,7 @@
 //! directory of the install under test, then the runner's own `PATH`) and `LITHOS` (the path of
 //! that install's `lithos`). It executes nothing from the case directory itself.
 //!
-//! Implemented: diagnostic cases. Every other kind, a stub, and a case whose fixtures this
+//! Implemented: diagnostic and differential cases. Every other kind, a stub, and a case whose fixtures this
 //! runner cannot yet prepare (the short carry forms, which need `.lart` expansion; a store
 //! fixture, whose hand-over flag the spec does not name) are reported as not run, never passed.
 
@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::differential::{plan_for_case, run_differential};
 use crate::judge::{RunOutput, judge_diagnostic};
 use crate::stanza::{Build, Kind, Stanza, Status};
 use crate::stream::parse_stream;
@@ -158,7 +159,7 @@ fn list_tree(from: &Path) -> io::Result<(Vec<PathBuf>, Vec<PathBuf>)> {
 }
 
 /// Copy `from` into `to` recursively: list first, then create every directory, then copy.
-fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
+pub(crate) fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
     let (dirs, files) = list_tree(from)?;
     fs::create_dir_all(to)?;
     for d in &dirs {
@@ -273,6 +274,20 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
             stanza.code.as_deref().unwrap_or("(no code)"),
             stanza.slug.as_deref().unwrap_or_default()
         ));
+    }
+    if stanza.kind == Kind::Differential {
+        let per_member = matches!(stanza.build, Some(Build::PerMember(_)));
+        let plan = match plan_for_case(
+            case,
+            stanza.edit.as_deref(),
+            stanza.run.as_ref().map(|r| r.verb.as_str()),
+            per_member,
+            lithos,
+        ) {
+            Ok(plan) => plan,
+            Err(why) => return Outcome::NotRun(why),
+        };
+        return run_differential(case, &plan, &case_env(lithos), invoker);
     }
     if stanza.kind != Kind::Diagnostic {
         return Outcome::NotRun(format!(

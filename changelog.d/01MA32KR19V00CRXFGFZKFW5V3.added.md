@@ -1,0 +1,1 @@
+lithos-conformance runs differential cases: lithos check and the product build in a/ and b/, byte-compares the loadable bytes of each image and the golden sha256 recorded in golden.txt, and fails closed on a difference, a missing or wrong golden, a failed step or an unloadable image; qz test shows it on examples/bldc_esc (edit (b)).
