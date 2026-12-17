@@ -10,6 +10,7 @@
 mod big;
 mod exact;
 mod interval;
+mod total;
 
 use std::fmt;
 

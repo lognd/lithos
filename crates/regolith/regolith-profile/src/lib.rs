@@ -14,9 +14,8 @@ mod constants;
 mod expm;
 mod fp_env;
 mod interp;
-mod iv;
-mod mat;
 mod quantile;
+mod rnd;
 
 use std::fmt;
 
@@ -25,8 +24,8 @@ pub use constants::{Precondition, ProfileConstants, RoundingRule, constants};
 pub use expm::{expm_squarings, expm_van_loan, pade_13_coefficients};
 pub use fp_env::{FpEnv, FpRounding, MissingField, Toggle, validate_fp_env};
 pub use interp::{Bound, Method, Table, interpolate};
-pub use mat::Mat;
 pub use quantile::quantile;
+pub use regolith_structured::Mat;
 
 /// A numeric profile version: the exact bytes that enter every `request_hash` (N14-L220).
 ///
