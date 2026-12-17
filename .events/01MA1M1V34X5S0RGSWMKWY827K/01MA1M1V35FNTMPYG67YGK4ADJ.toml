@@ -1,0 +1,11 @@
+kind = "create"
+title = "using_qz: correct the usart frame and timer lines; cli.rs verb comments"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 1
+scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["usart frame line states the 9-bit word limit", "timer line names only refusals the code makes", "cli.rs comments say test is routed to the runner"]
+at = "2026-12-17T09:06:39Z"
+actor = "logandapp"
+rev = 1
