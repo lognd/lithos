@@ -2,7 +2,8 @@
 id = "01MA32MCBSNS0VRVNJSHP6CHB6"
 title = "Fix-forward CI red: Q25514 case path"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "critical"
 class = "expedite"
 points = 1
