@@ -2,12 +2,12 @@
 id = "01MA1D1DN4A4RRH3JP7H9HF8RM"
 title = "R5 scalar const as a task-body operand (int, fixed, bool)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T07:04:05Z"
-updated = "2026-12-17T07:04:05Z"
+updated = "2026-12-17T07:04:07Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
