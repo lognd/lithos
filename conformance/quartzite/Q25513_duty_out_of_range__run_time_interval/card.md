@@ -7,14 +7,13 @@ Refusing source (`refuse/src/main.qz`):
 ```quartzite
 let tim1 = board.tim1.take(at: 20kHz +/- 0.5%, count: .center, break: .outputs_disabled);
 let brake = tim1.ch(4).pwm(out: board.g_brl, out_n: board.g_brh, dead_time: 95ns..=105ns);
-fn level(x: pct<u16>) -> pct<u16> { x }
+fn level(x: u16) -> pct<u16> { x.to(pct<u16>, .round, .sat) }
 task chop(brake: Pwm) {
-    state p: pct<u16> = 50%;
-    brake.duty(level(p)) commit at tim1.update;
+    brake.duty(level(5)) commit at tim1.update;
 }
 run chop(brake) every 20us deadline 20us budget 4us;
 supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s { leaf chop; }
 ```
-Expected: `Q25513 duty_out_of_range` at `src/main.qz:6:16`, naming `0%..=655.35%`.
+Expected: `Q25513 duty_out_of_range` at `src/main.qz:5:5`, naming `0%..=655.35%`.
 
 Fix (`accept/`): give the value the ranged type `pct<u16, 0%..=100%>` (alias `Duty`), or pass a `Saturating<Pwm>` handle.

@@ -1,4 +1,4 @@
-# case: conformance/quartzite/Q25513_duty_out_of_range__constant_above_full/
+# case: conformance/quartzite/Q25513_duty_out_of_range/
 schema = 1
 code = "Q25513"
 slug = "duty_out_of_range"

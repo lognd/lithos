@@ -500,3 +500,22 @@ fn the_exported_program_of_svm_is_the_point_vectors() {
         );
     }
 }
+
+/// An annotated `let` is typed like `return` (N14-L498): the same refusal and the same acceptance.
+#[test]
+fn an_annotated_let_is_typed_and_refused_like_return() {
+    let ret = |body: &str, ty: &str| codes(&one(body, "x: pct<u16>", ty));
+    // a decimal product keeps a scale finer than the type: R25009 either way
+    assert_eq!(ret("return 0.1 * x;", "pct<u16>"), ["R25009"]);
+    assert_eq!(
+        ret("let y: pct<u16> = 0.1 * x; return y;", "pct<u16>"),
+        ["R25009"]
+    );
+    // a wider interval in a narrower one: R25001 either way
+    assert_eq!(ret("return x;", "Duty"), ["R25001"]);
+    assert_eq!(ret("let y: Duty = x; return y;", "Duty"), ["R25001"]);
+    // exact stores are accepted
+    assert!(ret("let y: pct<u16> = x; return y;", "pct<u16>").is_empty());
+    let duty = codes(&one("let y: Duty = x; return y;", "x: Duty", "Duty"));
+    assert!(duty.is_empty(), "{duty:?}");
+}
