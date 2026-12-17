@@ -558,6 +558,50 @@ fn pct_one() -> FnBind {
     f
 }
 
+/// `pct_one` with the interval `0..=hi` (a ranged `pct<u16, 0%..=hi>`).
+fn pct_ranged(hi: i128) -> FnBind {
+    let mut f = pct_one();
+    f.fields[0].hi = hi;
+    f
+}
+
+/// A refusal that is a user diagnostic: its code and note.
+fn user_refusal(r: Result<LirUnit, MidFailure>) -> (String, String) {
+    match r {
+        Err(MidFailure::User(ds)) => {
+            assert_eq!(ds.len(), 1, "one finding");
+            (ds[0].code().to_string(), format!("{:?}", ds[0]))
+        }
+        other => panic!("expected a user diagnostic, got {:?}", other.map(|_| ())),
+    }
+}
+
+/// Q11: a plain `Pwm` takes a decimal duty whose interval is inside 0% to 100% (its `max`); a
+/// wider interval is Q25513 naming the interval, and a `Saturating` handle clamps instead.
+#[test]
+fn a_plain_pwm_refuses_a_decimal_duty_interval_past_its_range() {
+    let b = bind(4250, 32, Exact::one(), 1);
+    // 0%..=100% is inside
+    assert!(lower(&single_task(false), &b, &pct_ranged(10_000)).is_ok());
+    // 0%..=655.35% (the plain `pct<u16>`) is not
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_one()));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("655.35%"), "{note}");
+    // one count past 100% is not
+    let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_ranged(10_001)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("100.01%"), "{note}");
+    // a bound under 100% makes 0%..=100% too wide
+    let mut under = bind(4250, 32, ratio(22, 25), 1);
+    under.max = Some(ratio(22, 25));
+    let (code, note) = user_refusal(lower(&single_task(false), &under, &pct_ranged(10_000)));
+    assert_eq!(code, "Q25513");
+    assert!(note.contains("88"), "{note}");
+    assert!(lower(&single_task(false), &under, &pct_ranged(8_800)).is_ok());
+    // a Saturating handle takes any interval, clamped
+    assert!(lower(&single_task(true), &b, &pct_one()).is_ok());
+}
+
 /// The compare of the duty `m / 10^4` clamped into `0..=hi`, by the front's own conversion.
 fn pct_oracle(m: i32, hi: i32, arr: u32) -> u64 {
     let clamped = i64::from(m.clamp(0, hi));
@@ -585,11 +629,9 @@ fn every_pct_count_converts_as_the_front_converts_a_ratio() {
     // all 10001 counts of 0..=100%, with a bound of 100% (the reload plus one at the top)
     let mut b = bind(4250, 32, Exact::one(), 1);
     b.max = None;
-    for m in (0..=10_000)
-        .step_by(7)
-        .chain([9_999, 10_000, 10_001, 65_535])
-    {
-        let u = lower(&single_task(false), &b, &pct_one()).unwrap_or_else(|e| panic!("{e:?}"));
+    for m in (0..=10_000).step_by(7).chain([9_999, 10_000]) {
+        let u =
+            lower(&single_task(false), &b, &pct_ranged(10_000)).unwrap_or_else(|e| panic!("{e:?}"));
         let got = run_stub(u, &stub_one(m));
         let want = if m >= 10_000 {
             4251

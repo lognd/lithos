@@ -557,14 +557,33 @@ fn outcome(task: &str) -> Out {
 /// A type of the table: its text, mantissa interval and scale `(frac, dec)`.
 struct T(&'static str, i64, i64, u32, u32);
 
-const TYPES: [T; 6] = [
+const TYPES: [T; 13] = [
     T("u8", 0, 255, 0, 0),
+    T("i8", -128, 127, 0, 0),
+    T("u16", 0, 65535, 0, 0),
     T("i16", -32768, 32767, 0, 0),
+    T("i32", -(1 << 31), (1 << 31) - 1, 0, 0),
     T("fixed<i16, 13>", -32768, 32767, 13, 0),
     T("fixed<i16, 15>", -32768, 32767, 15, 0),
     T("fixed<i32, 31>", -(1 << 31), (1 << 31) - 1, 31, 0),
     T("pct<u16>", 0, 65535, 0, 4),
+    // the ranged pct (Q11): the same scale, a narrower interval
+    T("pct<u16, 0%..=100%>", 0, 10_000, 0, 4),
+    T("Duty", 0, 10_000, 0, 4),
+    T("pct<u16, 10%..=90%>", 1_000, 9_000, 0, 4),
+    T("pct<u16, 0%..=655.35%>", 0, 65_535, 0, 4),
 ];
+
+/// A state initial of the type that is in its interval: `0`, or the low bound of a ranged pct.
+fn init_of(t: &T) -> String {
+    if t.4 == 0 {
+        "0".to_owned()
+    } else if t.1 == 0 {
+        "0%".to_owned()
+    } else {
+        format!("{}.{:02}%", t.1 / 100, t.1 % 100)
+    }
+}
 
 fn den(t: &T) -> i128 {
     (1_i128 << t.3) * 10_i128.pow(t.4)
@@ -591,15 +610,15 @@ fn pct_pairs_follow_the_section_8_table() {
             if a.4 == 0 && b.4 == 0 {
                 continue; // the pairs with no decimal scale are the existing section 8 tests
             }
-            let init = |t: &str| if t.starts_with("pct") { "0%" } else { "0" };
-            let decl = |ta: &str, tb: &str| {
-                let (ia, ib) = (init(ta), init(tb));
+            let decl = |ta: &T, tb: &T| {
+                let (ia, ib) = (init_of(ta), init_of(tb));
                 format!(
-                    "task blink(led: Output) {{ state a: {ta} = {ia}; state b: {tb} = {ib}; \
-                     state on: bool = false; {{S}} led.set(on); }}"
+                    "task blink(led: Output) {{ state a: {} = {ia}; state b: {} = {ib}; \
+                     state on: bool = false; {{S}} led.set(on); }}",
+                    ta.0, tb.0
                 )
             };
-            let task = |s: &str| decl(a.0, b.0).replace("{S}", s);
+            let task = |s: &str| decl(a, b).replace("{S}", s);
             let same = den(a) == den(b);
             for op in ["+", "-"] {
                 let want = if same {
@@ -683,7 +702,9 @@ fn pct_pairs_follow_the_section_8_table() {
             }
         }
     }
-    assert_eq!(n, 88, "the table ran {n} cases");
+    let dec = TYPES.iter().filter(|t| t.4 > 0).count();
+    let pairs = TYPES.len() * TYPES.len() - (TYPES.len() - dec) * (TYPES.len() - dec);
+    assert_eq!(n, 8 * pairs, "the table ran {n} cases");
 }
 
 fn local_ty(stmts: &str) -> Vec<Ty> {
@@ -865,15 +886,52 @@ fn pct_widths_are_refused_by_name() {
         assert_eq!(state(t), Out::Code("Q25511".to_owned()), "{t}");
     }
     for t in [
-        "pct<u7>",
-        "pct<u8>",
-        "pct<i8>",
-        "pct<i16>",
-        "pct<u32>",
-        "pct<u64>",
-        "pct<u16, 0%..=100%>",
+        "pct<u7>", "pct<u8>", "pct<i8>", "pct<i16>", "pct<u32>", "pct<u64>",
     ] {
         assert_eq!(state(t), Out::NotBuilt, "{t}");
     }
     assert_eq!(state("pct<u16>"), Out::Ok);
+}
+
+/// The scale denominator `2^frac * 10^dec` of a table type.
+fn scale_den(t: &T) -> u128 {
+    (1u128 << t.3) * 10u128.pow(u32::from(t.4))
+}
+
+/// Q11, the standing hard rule: every store between a decimal (`pct`) type and any other number
+/// type, ranged or not, is exact or refused by name. Equal scales are an interval test (`Ok` or
+/// R25001); a finer source is R25009 (it needs a rounding word, which a store has none of); a
+/// coarser source is Q25505 (the scales differ and a store does not rescale).
+#[test]
+fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
+    let mut n = 0;
+    for a in &TYPES {
+        for b in &TYPES {
+            if a.4 == 0 && b.4 == 0 {
+                continue;
+            }
+            let (da, db) = (scale_den(a), scale_den(b));
+            let want = if da == db {
+                if b.1 <= a.1 && a.2 <= b.2 {
+                    Out::Ok
+                } else {
+                    Out::Code("R25001".to_owned())
+                }
+            } else if da > db {
+                Out::Code("R25009".to_owned())
+            } else {
+                Out::Code("Q25505".to_owned())
+            };
+            let store = format!(
+                "task blink(led: Output) {{ state a: {} = {}; state on: bool = false; \
+                 let r: {} = a; led.set(on); }}",
+                a.0,
+                init_of(a),
+                b.0
+            );
+            assert_eq!(outcome(&store), want, "let r: {} = {}", b.0, a.0);
+            n += 1;
+        }
+    }
+    assert!(n >= 13 * 13 - 8 * 8, "the store table ran {n} cases");
 }

@@ -1,0 +1,1 @@
+fn small(x: pct<u16, 50%..=10%>) -> pct<u16> { x }

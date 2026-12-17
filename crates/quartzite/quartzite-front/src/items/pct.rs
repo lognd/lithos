@@ -4,9 +4,12 @@
 //! `pct<u16>` has `k = 2`: 100% = 10000, 37.5% = 3750 (one count is 0.01%).
 //!
 //! This module is the one place a `pct` type is read. A width that cannot hold 100% is
-//! `Q25511 pct_width_invalid`; a valid width other than `u16`, and the interval parameter
-//! (`pct<u16, lo..=hi>`), are refused by name as not built. The arithmetic is the section 8 rules
-//! over `Num.dec` and the fn-body rational scale; nothing here computes a result.
+//! `Q25511 pct_width_invalid`; a valid width other than `u16` is refused by name as not built.
+//! The interval parameter `pct<u16, lo..=hi>` (Q11) narrows the mantissa interval of the type to
+//! `lo..=hi` percent, each bound a whole count of the type (a multiple of 0.01% for `u16`), else
+//! `Q25514 pct_range_invalid`; `Duty` is the std alias of `pct<u16, 0%..=100%>`. The arithmetic is
+//! the section 8 rules over `Num.dec` and the fn-body rational scale; nothing here computes a
+//! result.
 
 use crate::types::Num;
 
@@ -21,6 +24,17 @@ pub(crate) enum PctRead {
     NotBuilt(String),
     /// A `pct` type that cannot be (`Q25511 pct_width_invalid`).
     Invalid(String),
+    /// A `pct<u16, lo..=hi>` whose interval cannot be (`Q25514 pct_range_invalid`).
+    BadRange(String),
+}
+
+/// Why `check_item` refuses a text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Refuse {
+    /// A registered code.
+    Code(&'static str),
+    /// Valid, and not built.
+    NotBuilt,
 }
 
 /// The decimal exponent `k` of a width: the largest `k` with `100 * 10^k <= max`, or `None` when
@@ -53,9 +67,66 @@ fn interval(signed: bool, bits: u32) -> Option<(i128, i128)> {
     })
 }
 
+/// What the std alias `Duty` stands for (Q11).
+const DUTY: &str = "pct<u16,0%..=100%>";
+
+/// One bound of a `pct` interval, a percent literal `12`, `37.5` or `0.01` with a `%`, as whole
+/// counts of `10^-k` percent; `None` when it is no such literal or is not a whole count.
+fn bound(text: &str, k: u32) -> Result<i128, String> {
+    let body = text.strip_suffix('%').ok_or_else(|| {
+        format!("the bound `{text}` is not a percent literal; write it with `%` (for example `0%`)")
+    })?;
+    let (whole, frac) = body.split_once('.').unwrap_or((body, ""));
+    if whole.is_empty()
+        || !whole.bytes().all(|b| b.is_ascii_digit())
+        || !frac.bytes().all(|b| b.is_ascii_digit())
+        || (whole.len() > 1 && whole.starts_with('0'))
+    {
+        return Err(format!(
+            "the bound `{text}` is not a percent literal such as `0%` or `37.5%`"
+        ));
+    }
+    let k = k as usize;
+    let (kept, rest) = frac.split_at(frac.len().min(k));
+    if rest.bytes().any(|b| b != b'0') {
+        return Err(format!(
+            "the bound `{text}` is not a whole count: one count is 10^-{k} percent"
+        ));
+    }
+    let digits = format!("{whole}{kept}{}", "0".repeat(k - kept.len()));
+    digits
+        .parse::<i128>()
+        .map_err(|_| format!("the bound `{text}` is too large"))
+}
+
+/// `lo%..=hi%` (spaces dropped) inside the storage interval `store`: the mantissa interval.
+fn range(text: &str, k: u32, store: (i128, i128)) -> Result<(i128, i128), String> {
+    let Some((a, b)) = text.split_once("..=") else {
+        return Err(format!(
+            "`{text}` is no interval; write `lo%..=hi%` (for example `0%..=100%`)"
+        ));
+    };
+    let (lo, hi) = (bound(a, k)?, bound(b, k)?);
+    if lo > hi {
+        return Err(format!(
+            "the interval `{text}` is empty (the low bound is over the high bound)"
+        ));
+    }
+    if lo < store.0 || hi > store.1 {
+        return Err(format!(
+            "the interval `{text}` leaves the width's own interval of {}..={} counts",
+            store.0, store.1
+        ));
+    }
+    Ok((lo, hi))
+}
+
 /// Read `text` (spaces dropped) as a `pct` type.
 pub(crate) fn read(text: &str) -> PctRead {
     let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    if t == "Duty" {
+        return read(DUTY);
+    }
     if t == "pct" {
         return PctRead::Invalid(
             "`pct` without a width; write `pct<u16>` (100% is 10000 counts)".to_owned(),
@@ -103,20 +174,23 @@ pub(crate) fn read(text: &str) -> PctRead {
             "`{width}` holds {lo}..={hi} and cannot hold 100% (100 counts at 1% a count); the least width is `{least}`"
         ));
     };
-    if let Some(extra) = extra {
-        return PctRead::NotBuilt(format!(
-            "`pct<{width}, {extra}>`: the interval parameter of `pct` is not built (quartzite Q11); write `pct<u16>`"
-        ));
-    }
     if (signed, bits) != (false, 16) {
         return PctRead::NotBuilt(format!(
-            "`pct<{width}>` is a valid width (one count is 10^-{k} percent, 100% is 100*10^{k} counts) and is not built; this toolchain builds `pct<u16>` only"
+            "`pct<{width}{}>` is a valid width (one count is 10^-{k} percent, 100% is 100*10^{k} counts) and is not built; this toolchain builds `pct<u16>` only",
+            extra.map_or_else(String::new, |e| format!(", {e}"))
         ));
     }
+    let (lo, hi) = match extra {
+        None => (lo, hi),
+        Some(e) => match range(e, k, (lo, hi)) {
+            Ok(r) => r,
+            Err(why) => return PctRead::BadRange(format!("`pct<{inner}>`: {why}")),
+        },
+    };
     // 100% = 10^(k+2) counts at the scale 10^-(k+2) of one
     PctRead::Built(Num {
-        lo: 0,
-        hi: 65535,
+        lo: i64::try_from(lo).unwrap_or(0),
+        hi: i64::try_from(hi).unwrap_or(0),
         frac: 0,
         dec: u8::try_from(k + 2).unwrap_or(u8::MAX),
     })
@@ -174,9 +248,10 @@ pub(crate) fn tokens(text: &str) -> Vec<String> {
 }
 
 /// Check every `pct` type written in `text` (an item, `//` comments dropped): the first that cannot
-/// be is `Err((true, why))` (`Q25511 pct_width_invalid`), the first valid and not built is
-/// `Err((false, why))` (refused by name). A text with only `pct<u16>` or none is `Ok`.
-pub(crate) fn check_item(text: &str) -> Result<(), (bool, String)> {
+/// be is `Err((Code("Q25511"), why))` (`pct_width_invalid`) or `Q25514` (`pct_range_invalid`), the
+/// first valid and not built is `Err((NotBuilt, why))` (refused by name). A text with only built
+/// `pct` types or none is `Ok`.
+pub(crate) fn check_item(text: &str) -> Result<(), (Refuse, String)> {
     let code: String = text
         .lines()
         .map(|l| l.split("//").next().unwrap_or(""))
@@ -184,8 +259,9 @@ pub(crate) fn check_item(text: &str) -> Result<(), (bool, String)> {
         .join("\n");
     for tok in tokens(&code) {
         match read(&tok) {
-            PctRead::Invalid(why) => return Err((true, why)),
-            PctRead::NotBuilt(why) => return Err((false, why)),
+            PctRead::Invalid(why) => return Err((Refuse::Code("Q25511"), why)),
+            PctRead::BadRange(why) => return Err((Refuse::Code("Q25514"), why)),
+            PctRead::NotBuilt(why) => return Err((Refuse::NotBuilt, why)),
             PctRead::Built(_) | PctRead::NotPct => {}
         }
     }
@@ -259,8 +335,41 @@ mod tests {
         ] {
             assert!(matches!(read(t), PctRead::Invalid(_)), "{t}");
         }
-        assert!(matches!(read("pct<u16, 0%..=100%>"), PctRead::NotBuilt(_)));
+        // the ranged type (Q11): the mantissa interval is the written percent interval
+        let ranged = |lo: i64, hi: i64| {
+            PctRead::Built(Num {
+                lo,
+                hi,
+                frac: 0,
+                dec: 4,
+            })
+        };
+        assert_eq!(read("pct<u16, 0%..=100%>"), ranged(0, 10000));
+        assert_eq!(read("Duty"), ranged(0, 10000));
+        assert_eq!(read("pct<u16, 10% ..= 37.5%>"), ranged(1000, 3750));
+        assert_eq!(read("pct<u16, 0.01%..=655.35%>"), ranged(1, 65535));
+        assert_eq!(read("pct<u16, 0%..=0%>"), ranged(0, 0));
+        assert_eq!(read("pct<u16, 0.500%..=1%>"), ranged(50, 100));
+        for t in [
+            "pct<u16, 0%..=655.36%>", // over the width
+            "pct<u16, 50%..=10%>",    // empty
+            "pct<u16, 0.005%..=1%>",  // off the 0.01% step
+            "pct<u16, 0..=1>",        // no percent sign
+            "pct<u16, 0%>",           // no interval
+            "pct<u16, 0%..100%>",     // half open
+            "pct<u16, -1%..=1%>",     // below the width
+            "pct<u16, 1e2%..=1%>",    // no exponent
+            "pct<u16, %..=1%>",
+            "pct<u16, 007%..=100%>",
+            "pct<u16, 0%..=100%, 5>",
+        ] {
+            assert!(matches!(read(t), PctRead::BadRange(_)), "{t}");
+        }
+        // a width that is no width or cannot hold 100% keeps Q25511 whatever the interval says
         assert!(matches!(read("pct<u6, 0%..=100%>"), PctRead::Invalid(_)));
+        // a valid width other than u16 stays not built, with or without an interval
+        assert!(matches!(read("pct<u8, 0%..=100%>"), PctRead::NotBuilt(_)));
+        assert_eq!(read("Duty3"), PctRead::NotPct);
         assert_eq!(read("fixed<i16, 13>"), PctRead::NotPct);
         assert_eq!(read("u16"), PctRead::NotPct);
     }
