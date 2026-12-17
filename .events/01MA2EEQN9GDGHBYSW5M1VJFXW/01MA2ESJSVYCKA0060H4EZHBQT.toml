@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "note"
+body = "Owner rules for this ticket: fail closed always; pct<uN>/<iN> valid only where 100% fits (refuse u1..u6, i1..i7, zero/non-integer width, float, bool, other bases with registered coded diagnostics); widths other than u16 not built by name; every pairing of width x sign x scale x range in + - * compare .to is a row of a table in the spec row: exact with the result interval stated, or refused by a coded diagnostic; exhaustive table-driven test, no fall-through to defaults or panics, overflow refused by name; cross-scale compares convert exactly or refuse; signed->unsigned needs provable non-negativity or a mode; constant duty outside 0..=100% refused at compile time, run-time clamped at port; off-step constants R25009; one conformance case per refusal, red first. Representation must extend to an interval parameter (pct<u16, 0%..=100%> + Duty alias is a separate ticket, ADOPTED_QUEUE Q11, do not start). Typer note: fn-body typer holds rational scales; task-level Num and FieldBind are binary frac u8 only (needs additive IC-QZ scale field)."
+at = "2026-12-17T16:54:00Z"
+actor = "logandapp"
+rev = 1
