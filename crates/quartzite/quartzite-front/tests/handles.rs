@@ -593,3 +593,12 @@ fn enum_hyst_within_orelse_and_const_writes_stay_refused_by_name() {
         assert!(why.contains(word), "`{body}`: {why}");
     }
 }
+
+#[test]
+fn and_over_a_handle_value_comparison_is_not_built() {
+    let why = refused(program(
+        "let v = l.get() orelse return; if v.vel > 100 and on { return; }",
+        "",
+    ));
+    assert!(why.contains("form: \"and\""), "{why}");
+}
