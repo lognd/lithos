@@ -1,0 +1,8 @@
+kind = "create"
+title = "cuprite E3: pull_rise_time, pull_supply_budget, parallel limits (C50302 follow-ons)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-17T22:22:43Z"
+actor = "logandapp"
+rev = 1
