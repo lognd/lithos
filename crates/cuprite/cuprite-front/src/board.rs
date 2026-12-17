@@ -247,6 +247,7 @@ impl Rail {
     }
 }
 
+// frob:accept DUP002 because="Reference is a plain record; it matches Stage and the other plain records only in shape; drop with frob ~ZQQAAW6"
 /// `ref <name>: <kind> [{ .. }]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Reference {
