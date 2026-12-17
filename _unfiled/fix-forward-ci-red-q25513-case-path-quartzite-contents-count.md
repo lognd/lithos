@@ -8,7 +8,7 @@ class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T20:41:46Z"
-updated = "2026-12-17T20:54:20Z"
+updated = "2026-12-17T21:48:13Z"
 scope = ["docs/spec/CODES.md", "docs/spec/registry/**", "conformance/quartzite/Q25513_duty_out_of_range*/**", "crates/quartzite/qz/tests/pwm_cases.rs", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
