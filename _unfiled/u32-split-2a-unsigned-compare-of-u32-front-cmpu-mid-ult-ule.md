@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T10:07:11Z"
-updated = "2026-12-17T10:07:21Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T10:10:10Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a compare of u32 values is unsigned end to end (state, let, literal), proven by running the LIR"
