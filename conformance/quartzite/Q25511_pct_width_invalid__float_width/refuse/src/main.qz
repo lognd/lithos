@@ -1,0 +1,1 @@
+fn z(x: pct<f32>) -> pct<f32> { x }

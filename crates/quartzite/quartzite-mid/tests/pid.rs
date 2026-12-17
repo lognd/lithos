@@ -46,6 +46,7 @@ fn q(unit: &str) -> DeclTy {
             lo: -32768,
             hi: 32767,
             frac: 11,
+            dec: 0,
         }),
     }
 }

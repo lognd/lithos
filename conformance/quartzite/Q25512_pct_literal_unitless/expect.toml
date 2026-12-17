@@ -1,0 +1,11 @@
+schema = 1
+code = "Q25512"
+slug = "pct_literal_unitless"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:33"
+message_contains = ["%"]
+witness = {}
+[accept]
+allow = []

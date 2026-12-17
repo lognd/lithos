@@ -1,0 +1,1 @@
+quartzite: `pct<u16>` types as a decimal-scaled number (`Num.dec`, additive IC-QZ bump) over the s08 family, with fail-closed width rules (`Q25511`, `Q25512`) and `%` literals typed by written precision; the mid-end lowering and run-time single-channel duty are queued, and the mid end refuses a decimal-scaled state or let by name.

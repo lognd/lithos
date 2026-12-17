@@ -985,6 +985,7 @@ mod shared_write {
             lo: 0,
             hi: 255,
             frac: 0,
+            dec: 0,
         };
         t.locals = vec![quartzite_front::Local {
             name: sym("v"),
@@ -1050,6 +1051,7 @@ mod shared_write {
             lo: 0,
             hi: 255,
             frac: 0,
+            dec: 0,
         };
         let read = Expr::Shared {
             param: 0,
@@ -1244,6 +1246,7 @@ fn volts() -> quartzite_front::DeclTy {
             lo: -32768,
             hi: 32767,
             frac: 11,
+            dec: 0,
         }),
     }
 }
@@ -1603,6 +1606,7 @@ fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
         lo: 0,
         hi: i64::from(u32::MAX),
         frac: 0,
+        dec: 0,
     });
     states_drive_led((u32_ty, a), (u32_ty, b), cmp)
 }
@@ -1735,7 +1739,12 @@ fn conv_is(
     want: i64,
 ) -> bool {
     use quartzite_front::{CmpOp, Num};
-    let num = |(lo, hi)| Num { lo, hi, frac: 0 };
+    let num = |(lo, hi)| Num {
+        lo,
+        hi,
+        frac: 0,
+        dec: 0,
+    };
     let conv = Expr::Conv {
         value: Box::new(Expr::State(0)),
         from: num(from),

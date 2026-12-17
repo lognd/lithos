@@ -1,0 +1,1 @@
+fn small(x: pct<u5>) -> pct<u5> { x }

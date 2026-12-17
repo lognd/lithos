@@ -447,9 +447,25 @@ fn a_u32_is_a_num_over_the_unsigned_32_bit_range() {
         lo: 0,
         hi: i64::from(u32::MAX),
         frac: 0,
+        dec: 0,
     });
     let Ty::Num(n) = u32_ty else { unreachable!() };
-    assert_eq!((n.lo, n.hi, n.frac), (0, 4_294_967_295, 0));
+    assert_eq!((n.lo, n.hi, n.frac, n.dec), (0, 4_294_967_295, 0, 0));
+}
+
+/// `Num.dec` (IC-QZ bump ~M1VJFXW, additive): the decimal scale exponent, value = m * 2^-frac * 10^-dec.
+/// `pct<u16>` is `dec` 4 (100% = 10000 counts, N14-L491); every older type has `dec` 0.
+#[test]
+fn a_num_holds_a_decimal_scale_beside_the_binary_one() {
+    use quartzite_front::Num;
+    let pct = Num {
+        lo: 0,
+        hi: 65535,
+        frac: 0,
+        dec: 4,
+    };
+    assert_eq!((pct.frac, pct.dec), (0, 4));
+    assert_ne!(pct, Num { dec: 0, ..pct });
 }
 
 /// `Expr::CmpU` (IC-QZ bump N14-L485, additive): a comparison of two words read as unsigned.

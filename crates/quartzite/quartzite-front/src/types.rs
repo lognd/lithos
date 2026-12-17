@@ -1051,16 +1051,21 @@ pub struct Param {
     pub span: Span,
 }
 
-/// The mantissa interval and scale of a numeric value: the value is `m * 2^-frac` for an integer `m`
-/// in `lo..=hi` (quartzite 7, 8). An integer type has `frac` 0; `fixed<iN, f>` has `frac` `f`.
+/// The mantissa interval and scale of a numeric value: the value is `m * 2^-frac * 10^-dec` for an
+/// integer `m` in `lo..=hi` (quartzite 7, 8). An integer type has `frac` 0 and `dec` 0;
+/// `fixed<iN, f>` has `frac` `f`; `pct<u16>` (100% = 10000, N14-L491) has `dec` 4. The scale is one
+/// exact rational, binary times decimal, and the rules of section 8 apply to it unchanged.
+/// IC-QZ bump ~M1VJFXW: `dec` added (additive).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Num {
     /// The least mantissa.
     pub lo: i64,
     /// The greatest mantissa.
     pub hi: i64,
-    /// The scale exponent: the value is the mantissa times `2^-frac`.
+    /// The binary scale exponent: the value is the mantissa times `2^-frac` (and `10^-dec`).
     pub frac: u8,
+    /// The decimal scale exponent: the value is the mantissa times `10^-dec` (and `2^-frac`).
+    pub dec: u8,
 }
 
 /// The type of a value in a task body, slice subset: `bool`, an integer or a `fixed` number.

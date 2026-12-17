@@ -15,7 +15,7 @@ This is the one index of every registered diagnostic code in the six facets (qua
 
 ## Contents
 
-- [quartzite](#quartzite) (774 codes)
+- [quartzite](#quartzite) (776 codes)
 - [galena](#galena) (84 codes)
 - [cuprite](#cuprite) (135 codes)
 - [hematite](#hematite) (66 codes)
@@ -250,6 +250,8 @@ This is the one index of every registered diagnostic code in the six facets (qua
 | `Q25508 nonfinite_into_state` | `ieee f32` from a port, bus or DMA reaches a `state` update without `.to(f32, .check)` | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25508_nonfinite_into_state/` |
 | `Q25509 nan_passes_range` | range check `not (x in lo..=hi)` on `f32 \| nan` (use `match` with a `nan` arm) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25509_nan_passes_range/` |
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25510_b2b_ulp_on_recurrent_state/` |
+| `Q25511 pct_width_invalid` | `pct<uN>` or `pct<iN>` whose width cannot hold 100 percent, or whose width is zero, non-integer, a float or bool | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25511_pct_width_invalid/` |
+| `Q25512 pct_literal_unitless` | a bare number where a `pct` value is expected (write it with `%`) | v0 | [](quartzite/06_diagnostics/s32_error_codes/03_stage_2/) | `conformance/quartzite/Q25512_pct_literal_unitless/` |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25601_filter_unit_mismatch/` |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25602_hyst_filter_on_bool/` |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | v0 | [01_q20001_tier_type_feature_not_in_tier_type_or_uni.md](quartzite/06_diagnostics/s32_error_codes/03_stage_2/01_q20001_tier_type_feature_not_in_tier_type_or_uni.md) | `conformance/quartzite/Q25603_sensor_threshold_in_clipped_band/` |

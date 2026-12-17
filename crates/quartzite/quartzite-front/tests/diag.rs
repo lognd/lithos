@@ -560,6 +560,19 @@ fn cases() -> Vec<Case> {
             )),
         ),
         case(
+            "a pct width that cannot hold 100%",
+            "Q25511",
+            program(&format!("{}\nfn small(x: pct<u5>) -> pct<u5> {{ x }}\n", blinky())),
+        ),
+        case(
+            "a bare number where a pct value is expected",
+            "Q25512",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state p: pct<u16> = 5;",
+            )),
+        ),
+        case(
             "a bare slash on numbers",
             "Q25304",
             program(&blinky_with(

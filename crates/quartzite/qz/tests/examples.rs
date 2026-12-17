@@ -1171,3 +1171,20 @@ fn a_bad_saturating_multiply_is_refused() {
         clear_dir(&ws);
     }
 }
+
+/// A `pct<u16>` state is typed by the front (N14-L491) and refused by name by the mid end until
+/// its lowering is built (N14-L492): never lowered as a plain count.
+#[test]
+fn a_pct_u16_state_is_refused_by_name_by_the_mid_end() {
+    let ws = stress_copy_as("apogee_fc", "apogee_pct_state");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state duty: pct<u16> = 37.5%;",
+    );
+    let (code, out) = qz_build(&ws);
+    assert_ne!(code, Some(0), "{out}");
+    assert!(out.contains("pct") && out.contains("not built"), "{out}");
+    clear_dir(&ws);
+}

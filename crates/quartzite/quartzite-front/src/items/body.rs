@@ -34,22 +34,41 @@ const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
 
-/// A decimal literal `mant / 10^dec`, before it is stored.
+/// A decimal literal `mant / 10^dec`, before it is stored. `pct` is a `%` literal (`69%`, `69.0%`):
+/// the value is the same exact decimal, `dec` is two more than the written places, and the written
+/// places give its natural scale when it is bound with no declared type (N14-L492).
 #[derive(Debug, Clone, Copy)]
 struct Lit {
     mant: i128,
     dec: u32,
+    pct: bool,
 }
 
 impl Lit {
+    fn whole(mant: i128) -> Lit {
+        Lit {
+            mant,
+            dec: 0,
+            pct: false,
+        }
+    }
+
     fn pow10(self) -> i128 {
         10_i128.pow(self.dec)
     }
 
+    /// The mantissa at scale `2^-frac * 10^-td` when exact.
+    fn at_scale(self, frac: u8, td: u8) -> Option<i128> {
+        let num = self
+            .mant
+            .checked_mul(1_i128 << frac)?
+            .checked_mul(10_i128.checked_pow(u32::from(td))?)?;
+        (num % self.pow10() == 0).then(|| num / self.pow10())
+    }
+
     /// The mantissa at scale `frac` when exact.
     fn at(self, frac: u8) -> Option<i128> {
-        let num = self.mant.checked_mul(1_i128 << frac)?;
-        (num % self.pow10() == 0).then(|| num / self.pow10())
+        self.at_scale(frac, 0)
     }
 
     /// The least scale at which the literal is exact.
@@ -57,9 +76,12 @@ impl Lit {
         (0..=24).find(|f| self.at(*f).is_some())
     }
 
-    /// The mantissa at scale `frac`, rounded by `mode`.
-    fn rounded(self, frac: u8, mode: Round) -> Option<i128> {
-        let num = self.mant.checked_mul(1_i128 << frac)?;
+    /// The mantissa at scale `2^-frac * 10^-td`, rounded by `mode`.
+    fn rounded_scale(self, frac: u8, td: u8, mode: Round) -> Option<i128> {
+        let num = self
+            .mant
+            .checked_mul(1_i128 << frac)?
+            .checked_mul(10_i128.checked_pow(u32::from(td))?)?;
         let p = self.pow10();
         let (q, r) = (num.div_euclid(p), num.rem_euclid(p));
         Some(match mode {
@@ -200,12 +222,16 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     if t == "bool" {
         return Some(Ty::Bool);
     }
+    if let super::pct::PctRead::Built(n) = super::pct::read(&t) {
+        return Some(Ty::Num(n));
+    }
     // an angle, 65536 to the turn: a wrapping `u16` for the integer kernels
     if t == "rot2<u16>" {
         return Some(Ty::Num(Num {
             lo: 0,
             hi: 65535,
             frac: 0,
+            dec: 0,
         }));
     }
     if let Some(r) = int(&t) {
@@ -213,13 +239,19 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
             lo: r.0,
             hi: r.1,
             frac: 0,
+            dec: 0,
         }));
     }
     let inner = t.strip_prefix("fixed<")?.strip_suffix('>')?;
     let (repr, f) = inner.split_once(',')?;
     let (lo, hi) = int(repr)?;
     let frac: u8 = f.parse().ok().filter(|f| *f <= 31)?;
-    Some(Ty::Num(Num { lo, hi, frac }))
+    Some(Ty::Num(Num {
+        lo,
+        hi,
+        frac,
+        dec: 0,
+    }))
 }
 
 /// `int<a..=b>` with two whole literals, `a <= b`, inside `i32` or inside `0..=u32::MAX` (N14-L488).
@@ -232,7 +264,12 @@ fn int_range(text: &str) -> Option<Num> {
     let whole = |s: &str| s.replace('_', "").parse::<i64>().ok();
     let (lo, hi) = (whole(lo)?, whole(hi)?);
     let inside = (lo >= I32_LO && hi <= I32_HI) || (lo >= 0 && hi <= U32.hi);
-    (lo <= hi && inside).then_some(Num { lo, hi, frac: 0 })
+    (lo <= hi && inside).then_some(Num {
+        lo,
+        hi,
+        frac: 0,
+        dec: 0,
+    })
 }
 
 /// The type written in `ts`, or a refusal naming it.
@@ -696,6 +733,37 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
         (Some(t), o) => (store(rd, o, t, v.span)?, t),
         (None, Opd::Typed(e, t)) => (e, t),
         (None, Opd::Lit(l)) => {
+            if l.pct {
+                // a `%` literal bound with no type: a singleton at its written scale, so `69%`,
+                // `69.0%` and `69.00%` are three types of one value (N14-L492)
+                let m = checked_i64(rd, Some(l.mant), v.span)?;
+                let Ok(dec) = u8::try_from(l.dec) else {
+                    return Err(Unsup::new(
+                        v.span.text(rd.src),
+                        v.span,
+                        "a `%` literal with too many places",
+                    )
+                    .into());
+                };
+                let ty = Ty::Num(Num {
+                    lo: m,
+                    hi: m,
+                    frac: 0,
+                    dec,
+                });
+                let local = index(cx.locals.len())?;
+                cx.locals.push(Local {
+                    name: Symbol::new(n),
+                    ty,
+                    span: rd.span(span),
+                });
+                cx.visible.push(local);
+                return Ok(Stmt::Let {
+                    local,
+                    value: Expr::Const(m),
+                    span: rd.span(span),
+                });
+            }
             let Some(frac) = l.exact_frac() else {
                 return Err(rd.user_note(
                     "R25009",
@@ -707,7 +775,15 @@ fn let_stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ts: &[Tt<'_>], span: Span) -> R<St
                 ));
             };
             let m = checked_i64(rd, l.at(frac), v.span)?;
-            (Expr::Const(m), Ty::Num(Num { lo: m, hi: m, frac }))
+            (
+                Expr::Const(m),
+                Ty::Num(Num {
+                    lo: m,
+                    hi: m,
+                    frac,
+                    dec: 0,
+                }),
+            )
         }
     };
     let local = index(cx.locals.len())?;
@@ -808,13 +884,16 @@ fn store(rd: &mut Rd<'_>, opd: Opd, target: Ty, at: Span) -> R<Expr> {
             format!("a `bool` `{text}` where a number is expected"),
         )),
         (Opd::Lit(l), Ty::Num(t)) => {
-            let Some(m) = l.at(t.frac) else {
+            if t.dec > 0 && !l.pct {
+                return Err(unitless_pct(rd, at, &text));
+            }
+            let Some(m) = l.at_scale(t.frac, t.dec) else {
                 return Err(rd.user_note(
                     "R25009",
                     at,
                     format!(
-                        "{text} is not exact at scale 2^-{}; write {text}.to(<type>, .round)",
-                        t.frac
+                        "{text} is not exact at scale {}; write {text}.to(<type>, .round)",
+                        scale_text(t)
                     ),
                 ));
             };
@@ -832,25 +911,30 @@ fn store(rd: &mut Rd<'_>, opd: Opd, target: Ty, at: Span) -> R<Expr> {
             Ok(Expr::Const(m))
         }
         (Opd::Typed(e, Ty::Num(a)), Ty::Num(t)) => {
-            if a.frac > t.frac {
-                return Err(rd.user_note(
-                    "R25009",
-                    at,
-                    format!(
-                        "`{text}` has scale 2^-{} and the place 2^-{}; write .to(<type>, .round)",
-                        a.frac, t.frac
-                    ),
-                ));
-            }
-            if a.frac < t.frac {
-                return Err(rd.user_note(
-                    "Q25505",
-                    at,
-                    format!(
-                        "`{text}` has scale 2^-{} and the place 2^-{}; write .to(<type>)",
-                        a.frac, t.frac
-                    ),
-                ));
+            match scale_den(a).cmp(&scale_den(t)) {
+                std::cmp::Ordering::Greater => {
+                    return Err(rd.user_note(
+                        "R25009",
+                        at,
+                        format!(
+                            "`{text}` has scale {} and the place {}; write .to(<type>, .round)",
+                            scale_text(a),
+                            scale_text(t)
+                        ),
+                    ));
+                }
+                std::cmp::Ordering::Less => {
+                    return Err(rd.user_note(
+                        "Q25505",
+                        at,
+                        format!(
+                            "`{text}` has scale {} and the place {}; write .to(<type>)",
+                            scale_text(a),
+                            scale_text(t)
+                        ),
+                    ));
+                }
+                std::cmp::Ordering::Equal => {}
             }
             if !within(a, t) {
                 return Err(rd.user_note(
@@ -879,12 +963,15 @@ fn fmt_lit(l: Lit) -> String {
 /// A literal from a number value; a quantity with a unit is not read here.
 fn lit_of(rd: &Rd<'_>, v: &Val) -> R<Option<Lit>> {
     match &v.v {
-        V::Int(n) => Ok(Some(Lit {
-            mant: i128::from(*n),
-            dec: 0,
-        })),
+        V::Int(n) => Ok(Some(Lit::whole(i128::from(*n)))),
         V::Qty(t) => {
-            let digits: String = t.chars().filter(|c| *c != '_').collect();
+            let mut digits: String = t.chars().filter(|c| *c != '_').collect();
+            // a `%` literal is the same exact decimal over 100: `37.5%` is `375 / 10^3`; the written
+            // places stay (`69%`, `69.0%` and `69.00%` are one value at three scales, N14-L492)
+            let pct = digits.ends_with('%');
+            if pct {
+                digits.pop();
+            }
             if !digits.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
                 return Err(Unsup::new(
                     t.clone(),
@@ -894,10 +981,10 @@ fn lit_of(rd: &Rd<'_>, v: &Val) -> R<Option<Lit>> {
                 .into());
             }
             let (whole, fracpart) = digits.split_once('.').unwrap_or((&digits, ""));
-            let dec = u32::try_from(fracpart.len()).unwrap_or(u32::MAX);
+            let dec = u32::try_from(fracpart.len()).unwrap_or(u32::MAX) + if pct { 2 } else { 0 };
             let mant: Option<i128> = format!("{whole}{fracpart}").parse().ok();
             match mant {
-                Some(mant) if dec <= 18 => Ok(Some(Lit { mant, dec })),
+                Some(mant) if dec <= 18 => Ok(Some(Lit { mant, dec, pct })),
                 _ => Err(Unsup::new(
                     t.clone(),
                     v.span,
@@ -915,19 +1002,23 @@ fn lit_of(rd: &Rd<'_>, v: &Val) -> R<Option<Lit>> {
 
 fn lit_ops(l: Lit, r: Lit, op: BinOp) -> Option<Lit> {
     let d = l.dec.max(r.dec);
+    let pct = l.pct || r.pct;
     let up = |x: Lit| x.mant.checked_mul(10_i128.pow(d - x.dec));
     Some(match op {
         BinOp::Add => Lit {
             mant: up(l)?.checked_add(up(r)?)?,
             dec: d,
+            pct,
         },
         BinOp::Sub => Lit {
             mant: up(l)?.checked_sub(up(r)?)?,
             dec: d,
+            pct,
         },
         BinOp::Mul => Lit {
             mant: l.mant.checked_mul(r.mant)?,
             dec: l.dec + r.dec,
+            pct,
         },
     })
 }
@@ -961,7 +1052,12 @@ impl Cx<'_> {
                 }
                 None if let Some((m, frac)) = rd.bconsts.scalar(w) => Ok(Opd::Typed(
                     Expr::Const(m),
-                    Ty::Num(Num { lo: m, hi: m, frac }),
+                    Ty::Num(Num {
+                        lo: m,
+                        hi: m,
+                        frac,
+                        dec: 0,
+                    }),
                 )),
                 None => Err(rd.unresolved(w, v.span)),
             },
@@ -984,6 +1080,7 @@ impl Cx<'_> {
                         lo: -n.hi,
                         hi: -n.lo,
                         frac: n.frac,
+                        dec: n.dec,
                     };
                     Ok(Opd::Typed(
                         Expr::Neg(Box::new(e)),
@@ -1031,6 +1128,7 @@ impl Cx<'_> {
         }
     }
 
+    #[allow(clippy::too_many_lines)] // one arm per operator; grew by the decimal-scale rules
     // frob:accept DUP002 because="the operator tables map spellings to distinct enums of different crates; they are tables, not logic; drop when frob ~ZQQAAW6 ships"
     fn binary(
         &self,
@@ -1089,23 +1187,27 @@ impl Cx<'_> {
         let mul = bin == Some(BinOp::Mul);
         let (ea, na, eb, nb) = pair_typed(rd, left, right, mul, (lhs.span, rhs.span))?;
         if let Some(cmp_op) = cmp {
-            if na.frac != nb.frac {
+            if scale_den(na) != scale_den(nb) {
                 return Err(mixed(rd, whole, na, nb));
             }
             return compare(rd, cmp_op, (ea, na), (eb, nb), whole);
         }
         let kind = bin.unwrap_or(BinOp::Add);
         let res = match kind {
-            BinOp::Add | BinOp::Sub if na.frac != nb.frac => return Err(mixed(rd, whole, na, nb)),
+            BinOp::Add | BinOp::Sub if scale_den(na) != scale_den(nb) => {
+                return Err(mixed(rd, whole, na, nb));
+            }
             BinOp::Add => Num {
                 lo: na.lo + nb.lo,
                 hi: na.hi + nb.hi,
                 frac: na.frac,
+                dec: na.dec,
             },
             BinOp::Sub => Num {
                 lo: na.lo - nb.hi,
                 hi: na.hi - nb.lo,
                 frac: na.frac,
+                dec: na.dec,
             },
             BinOp::Mul => {
                 let corners = [
@@ -1132,10 +1234,20 @@ impl Cx<'_> {
                     )
                     .into());
                 }
+                let dec = na.dec + nb.dec;
+                if dec > 18 {
+                    return Err(Unsup::new(
+                        whole.text(rd.src),
+                        whole,
+                        "a product whose decimal scale is over 10^-18",
+                    )
+                    .into());
+                }
                 Num {
                     lo: corners.iter().copied().min().unwrap_or(0),
                     hi: corners.iter().copied().max().unwrap_or(0),
                     frac,
+                    dec,
                 }
             }
         };
@@ -1217,6 +1329,9 @@ impl Cx<'_> {
             }
             Opd::Typed(e, Ty::Num(n)) => {
                 u32_operand(rd, n, arg.val.span)?;
+                if n.dec != 0 {
+                    return Err(not_built_dec(name, arg.val.span, "a kernel"));
+                }
                 (e, n)
             }
             Opd::Typed(..) => {
@@ -1253,6 +1368,7 @@ impl Cx<'_> {
                     lo: root(n.lo),
                     hi: root(n.hi),
                     frac: u8::try_from(g).unwrap_or(0),
+                    dec: 0,
                 },
                 whole.span,
             )?;
@@ -1280,6 +1396,7 @@ impl Cx<'_> {
                 lo: -32768,
                 hi: 32768,
                 frac: 15,
+                dec: 0,
             }),
         ))
     }
@@ -1325,6 +1442,13 @@ impl Cx<'_> {
             return lit_quotient(rd, *a, *b, op, at);
         }
         let (ea, na, eb, nb) = pair(rd, left, right, true, (ls, rs))?;
+        if na.dec != 0 || nb.dec != 0 {
+            return Err(not_built_dec(
+                whole.text(rd.src),
+                whole,
+                "a quotient or remainder",
+            ));
+        }
         if nb.lo <= 0 && nb.hi >= 0 {
             return Err(rd.user_note(
                 "Q45301",
@@ -1350,6 +1474,7 @@ impl Cx<'_> {
                     lo: na.lo << nb.frac,
                     hi: na.hi << nb.frac,
                     frac: na.frac,
+                    dec: 0,
                 };
                 checked_num(rd, shifted, ls)?;
                 let ty = checked_num(rd, div_range(na, nb, mode), whole)?;
@@ -1450,16 +1575,19 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
 /// A literal converted: the mantissa at the target's scale, rounded and ranged as written.
 fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
     let Conv { to, round, range } = cv;
-    let m = match (l.at(to.frac), round) {
+    if to.dec > 0 && !l.pct {
+        return Err(unitless_pct(rd, at, src_text));
+    }
+    let m = match (l.at_scale(to.frac, to.dec), round) {
         (Some(m), _) => m,
-        (None, Some(mode)) => l.rounded(to.frac, mode).unwrap_or(0),
+        (None, Some(mode)) => l.rounded_scale(to.frac, to.dec, mode).unwrap_or(0),
         (None, None) => {
             return Err(rd.user_note(
                 "R25009",
                 at,
                 format!(
-                    "{src_text} is not exact at scale 2^-{}; write .round, .floor, .ceil or .trunc",
-                    to.frac
+                    "{src_text} is not exact at scale {}; write .round, .floor, .ceil or .trunc",
+                    scale_text(to)
                 ),
             ));
         }
@@ -1486,6 +1614,9 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
     let Conv { to, round, range } = cv;
+    if from.dec != 0 || to.dec != 0 {
+        return conv_dec(rd, e, from, at, src_text, cv);
+    }
     let wide = from.hi > I32_HI || to.hi > I32_HI;
     if wide && (from.frac != 0 || to.frac != 0) {
         return Err(Unsup::new(
@@ -1536,6 +1667,7 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
                 lo: from.lo << d,
                 hi: from.hi << d,
                 frac: to.frac,
+                dec: 0,
             },
             at,
         )?;
@@ -1566,6 +1698,7 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
                 lo,
                 hi,
                 frac: to.frac,
+                dec: 0,
             }
         } else {
             to
@@ -1573,9 +1706,184 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
     ))
 }
 
+/// The denominator of the scale of `n`: the value is `m / (2^frac * 10^dec)`. Two numbers share a
+/// scale exactly when their denominators are equal (`2^f 10^d = 2^(f+d) 5^d` is unique), and the
+/// larger denominator is the finer scale.
+fn scale_den(n: Num) -> u128 {
+    (1_u128 << n.frac) * 10_u128.pow(u32::from(n.dec))
+}
+
+/// The scale of `n` for a message.
+fn scale_text(n: Num) -> String {
+    match (n.frac, n.dec) {
+        (f, 0) => format!("2^-{f}"),
+        (0, d) => format!("10^-{d}"),
+        (f, d) => format!("2^-{f} * 10^-{d}"),
+    }
+}
+
+/// `Q25512 pct_literal_unitless`: a bare number where a `pct` value is expected.
+fn unitless_pct(rd: &mut Rd<'_>, at: Span, text: &str) -> Stop {
+    rd.user_note(
+        "Q25512",
+        at,
+        format!("`{text}` is a bare number where a `pct` value is expected; write it with `%` (for example `37.5%`)"),
+    )
+}
+
+/// A decimal-scale operand in a form this toolchain does not build, refused by name.
+fn not_built_dec(form: &str, at: Span, what: &str) -> Stop {
+    Unsup::new(
+        form,
+        at,
+        format!("{what} of a `pct` (decimal-scale) value is not built; convert it with `.to(<type>, <rounding word>)` first"),
+    )
+    .into()
+}
+
+fn gcd(a: u128, b: u128) -> u128 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+/// A conversion where either scale is decimal (`pct`): the section 8 rule over the ratio of the
+/// two scales, `a/b` in lowest terms. The mantissa is multiplied by `a` (exact) and divided by `b`
+/// (`b` = 1 is exact; else a rounding word is written, `R25009`). Built from `Bin` and `Div` nodes,
+/// so the mid stage needs no new node.
+#[allow(clippy::too_many_lines)] // one conversion, one desugaring per rule of 8.1
+fn conv_dec(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
+    let Conv { to, round, range } = cv;
+    let i32_range = |n: Num| n.lo >= I32_LO && n.hi <= I32_HI;
+    if !i32_range(from) || !i32_range(to) {
+        return Err(not_built_dec(at.text(rd.src), at, "a `u32` conversion"));
+    }
+    let (sf, st) = (scale_den(from), scale_den(to));
+    // to-mantissa = from-mantissa * (st / sf)
+    let g = gcd(st, sf);
+    let (mul, div) = (st / g, sf / g);
+    let (Ok(mul), Ok(div)) = (i64::try_from(mul), i64::try_from(div)) else {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            "a conversion between scales whose ratio is over 63 bits",
+        )
+        .into());
+    };
+    if div > 1 && round.is_none() {
+        return Err(rd.user_note(
+            "R25009",
+            at,
+            format!(
+                "`{src_text}` has scale {} and the target {}; write .round, .floor or .ceil",
+                scale_text(from),
+                scale_text(to)
+            ),
+        ));
+    }
+    if div > 1 && round == Some(Round::Trunc) {
+        return Err(Unsup::new(
+            ".trunc",
+            at,
+            "`.trunc` between decimal scales is not built; write .floor, .ceil or .round",
+        )
+        .into());
+    }
+    if range == Some(RangeMode::Wrap) && !machine_width(to) {
+        return Err(Unsup::new(
+            ".wrap",
+            at,
+            "`.wrap` into a decimal-scale or non-machine width is not built; write .sat",
+        )
+        .into());
+    }
+    let up = [
+        i128::from(from.lo) * i128::from(mul),
+        i128::from(from.hi) * i128::from(mul),
+    ];
+    if up
+        .iter()
+        .any(|v| *v < i128::from(I32_LO) || *v > i128::from(I32_HI))
+    {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            format!(
+                "an intermediate of {}..={}; this toolchain computes in 32 bits",
+                up[0], up[1]
+            ),
+        )
+        .into());
+    }
+    let mode = match round.unwrap_or(Round::Floor) {
+        Round::Ceil => DivMode::Ceil,
+        Round::Nearest => DivMode::Nearest,
+        _ => DivMode::Floor,
+    };
+    let (lo, hi) = if div > 1 {
+        (
+            divide(up[0], i128::from(div), mode),
+            divide(up[1], i128::from(div), mode),
+        )
+    } else {
+        (up[0], up[1])
+    };
+    let (Ok(lo), Ok(hi)) = (i64::try_from(lo), i64::try_from(hi)) else {
+        return Err(Unsup::new(at.text(rd.src), at, "a converted interval outside 64 bits").into());
+    };
+    let contained = lo >= to.lo && hi <= to.hi;
+    if !contained && range.is_none() {
+        return Err(rd.user_note(
+            "R25001",
+            at,
+            format!(
+                "`{src_text}` is {lo}..={hi}, outside {}..={}; write .sat or .wrap",
+                to.lo, to.hi
+            ),
+        ));
+    }
+    let mut value = e;
+    if mul > 1 {
+        value = Expr::Bin(BinOp::Mul, Box::new(value), Box::new(Expr::Const(mul)));
+    }
+    if div > 1 {
+        value = Expr::Div {
+            mode,
+            num: Box::new(value),
+            den: Box::new(Expr::Const(div)),
+            shift: 0,
+        };
+    }
+    if contained {
+        return Ok(Opd::Typed(
+            value,
+            Ty::Num(Num {
+                lo,
+                hi,
+                frac: to.frac,
+                dec: to.dec,
+            }),
+        ));
+    }
+    Ok(Opd::Typed(
+        Expr::Conv {
+            value: Box::new(value),
+            from: Num {
+                lo,
+                hi,
+                frac: to.frac,
+                dec: to.dec,
+            },
+            to,
+            round: None,
+            range,
+        },
+        Ty::Num(to),
+    ))
+}
+
 /// Whether `n` is a whole 8, 16 or 32 bit type, signed or not (the intervals a wrap is built for).
 fn machine_width(n: Num) -> bool {
     n.frac == 0
+        && n.dec == 0
         && [8_u32, 16, 32].into_iter().any(|w| {
             (n.lo == -(1_i64 << (w - 1)) && n.hi == (1_i64 << (w - 1)) - 1)
                 || (n.lo == 0 && n.hi == (1_i64 << w) - 1)
@@ -1608,8 +1916,9 @@ fn mixed(rd: &mut Rd<'_>, whole: Span, a: Num, b: Num) -> Stop {
         "Q25505",
         whole,
         format!(
-            "scales 2^-{} and 2^-{} in one operation; write `.to(<type>)` on each operand to one scale",
-            a.frac, b.frac
+            "scales {} and {} in one operation; write `.to(<type>)` on each operand to one scale",
+            scale_text(a),
+            scale_text(b)
         ),
     )
 }
@@ -1629,6 +1938,7 @@ fn pair(
     Ok((ea, na, eb, nb))
 }
 
+#[allow(clippy::many_single_char_names)] // two operands `a`, `b` and their parts
 fn pair_typed(
     rd: &mut Rd<'_>,
     a: Opd,
@@ -1636,9 +1946,29 @@ fn pair_typed(
     mul: bool,
     spans: (Span, Span),
 ) -> R<(Expr, Num, Expr, Num)> {
-    let point = |rd: &mut Rd<'_>, l: Lit, frac: Option<u8>, at: Span| -> R<(Expr, Num)> {
-        let f = frac.or_else(|| l.exact_frac());
-        let Some(m) = f.and_then(|f| l.at(f)) else {
+    let point = |rd: &mut Rd<'_>, l: Lit, partner: Option<Num>, at: Span| -> R<(Expr, Num)> {
+        if partner.is_some_and(|p| p.dec > 0) && !l.pct {
+            return Err(unitless_pct(rd, at, at.text(rd.src)));
+        }
+        // a `%` literal beside a product is a singleton at its written scale
+        if partner.is_none() && l.pct {
+            let m = checked_i64(rd, Some(l.mant), at)?;
+            let dec = u8::try_from(l.dec).unwrap_or(u8::MAX);
+            return Ok((
+                Expr::Const(m),
+                Num {
+                    lo: m,
+                    hi: m,
+                    frac: 0,
+                    dec,
+                },
+            ));
+        }
+        let (f, d) = match partner {
+            Some(p) => (Some(p.frac), p.dec),
+            None => (l.exact_frac(), 0),
+        };
+        let Some(m) = f.and_then(|f| l.at_scale(f, d)) else {
             return Err(rd.user_note(
                 "R25009",
                 at,
@@ -1655,6 +1985,7 @@ fn pair_typed(
                 lo: m,
                 hi: m,
                 frac: f.unwrap_or(0),
+                dec: d,
             },
         ))
     };
@@ -1670,11 +2001,11 @@ fn pair_typed(
         (Opd::Typed(_, Ty::Bool), _) => Err(not_num(rd, spans.0)),
         (_, Opd::Typed(_, Ty::Bool)) => Err(not_num(rd, spans.1)),
         (Opd::Typed(ea, Ty::Num(na)), Opd::Lit(l)) => {
-            let (eb, nb) = point(rd, l, (!mul).then_some(na.frac), spans.1)?;
+            let (eb, nb) = point(rd, l, (!mul).then_some(na), spans.1)?;
             Ok((ea, na, eb, nb))
         }
         (Opd::Lit(l), Opd::Typed(eb, Ty::Num(nb))) => {
-            let (ea, na) = point(rd, l, (!mul).then_some(nb.frac), spans.0)?;
+            let (ea, na) = point(rd, l, (!mul).then_some(nb), spans.0)?;
             Ok((ea, na, eb, nb))
         }
         (Opd::Lit(_), Opd::Lit(_)) => Err(Unsup::new("literal", spans.0, "two literals").into()),
@@ -1686,6 +2017,7 @@ const U32: Num = Num {
     lo: 0,
     hi: 4_294_967_295,
     frac: 0,
+    dec: 0,
 };
 
 /// A value beyond 32 signed bits is no operand of a computation: the body engine compares, adds and
@@ -1784,6 +2116,7 @@ fn sqrt_literal(rd: &mut Rd<'_>, l: Lit, at: Span) -> R<Opd> {
             lo: m,
             hi: m,
             frac: SCALE,
+            dec: 0,
         }),
     ))
 }
@@ -1870,6 +2203,7 @@ fn div_range(dividend: Num, divisor: Num, mode: DivMode) -> Num {
         lo: i64::try_from(lo).unwrap_or(i64::MIN),
         hi: i64::try_from(hi).unwrap_or(i64::MAX),
         frac: dividend.frac,
+        dec: 0,
     }
 }
 
@@ -1884,12 +2218,14 @@ fn rem_range(a: Num, b: Num) -> Num {
             lo: 0,
             hi: b.hi - 1,
             frac: a.frac,
+            dec: 0,
         }
     } else {
         Num {
             lo: b.lo + 1,
             hi: 0,
             frac: a.frac,
+            dec: 0,
         }
     }
 }
@@ -1915,5 +2251,5 @@ fn lit_quotient(rd: &mut Rd<'_>, num: Lit, den: Lit, op: DivOp, at: Span) -> R<O
             if bottom < 0 && r != 0 { r + bottom } else { r }
         }
     };
-    Ok(Opd::Lit(Lit { mant: m, dec: 0 }))
+    Ok(Opd::Lit(Lit::whole(m)))
 }

@@ -268,13 +268,13 @@ reason = "read each declaration: the match is in shape only, or the function cha
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 symref = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
-sig = "55d2180c17bd7762810c44c149b83675c5a2c8f57671b354d2a696059f3de854"
-body = "895d024dff9e278d3288befd8132dc2ccd11bec93c248e495c637af83c68efcd"
+sig = "a4113768b21c08d2760f1539670f94133c75021887feaac31e2f4a78baf2b465"
+body = "c78f2990be5f8348722bbab77c637f56d559e1940127d6380b0f0db84bf324c6"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
-attr = "3157d6564a4c5f39d085cfd2aace3356bcf9965958e74c518a32cd52f7cfc52b"
-contract = "51816a5ce6912130c17cc563e2367728586c9bdf5512ff90f7ef347b187f1827"
+attr = "e09a4c46f7750d3364513ef127168333a61eb55cd49de0d574ff0c911bd7a83d"
+contract = "5190ce3bef121070849250ac7c4a5d876aec4dfd469ab255b28a770ea6f709e4"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T12:55:21.7140407Z"
+acked_at = "2026-12-17T18:51:46.2686614Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/claims.rs::read_set"

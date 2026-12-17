@@ -509,7 +509,7 @@ fn a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar() {
     f.fields[0].unit = Some(sym("V"));
     let w = refusal(lower(&single_task(true), &b, &f));
     assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
-    // a run-time pct<u16> is not built: the words name it
+    // a run-time pct<u16> is not built yet (queued): the words name it
     let mut f = one();
     f.fields[0].unit = Some(sym("pct"));
     let w = refusal(lower(&single_task(true), &b, &f));

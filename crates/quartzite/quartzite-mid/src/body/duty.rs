@@ -231,8 +231,8 @@ fn scalar_field(fields: &[FieldBind]) -> Result<&FieldBind, String> {
     if f.unit.as_ref().is_some_and(|u| u.as_str() == "pct") {
         return Err(
             "a scalar duty on a single channel: a run-time `pct<u16>` (1/100 percent per count, \
-             N14-L491) is not built, as the front has no `pct` type; write a `fixed<i16, 13>` \
-             duty or a `pct` literal"
+             N14-L491) is not built on a single channel yet (queued, N14-L492; the front \
+             types `pct<u16>`); write a `fixed<i16, 13>` duty or a `pct` literal"
                 .to_owned(),
         );
     }
