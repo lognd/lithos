@@ -1,19 +1,63 @@
-//! The spi master takes of a program (quartzite 19.1): a take enables the peripheral clock and
-//! nothing else, so startup needs no input of its own (the ledger row of the take brings the gate
-//! in S4, N14-L478) and each take has a report line only.
+//! The spi master takes of a program (quartzite 19.1, N14-L478 and its follow-up row). A take with no
+//! argument enables the peripheral clock and nothing else (the ledger row brings the gate in S4). A
+//! take with `sck:` and `max:` also has its bus clocked in S4: `start_spi`, then `spi_cfg` with the
+//! divisor the front chose. Each take has a report line: what was requested, what is achieved and
+//! what a reconfigure between two transactions costs.
 
-use quartzite_front::{Items, LetValue};
+use quartzite_front::{Items, LetValue, SpiBus};
 
-/// One line per take: the peripheral and what is not built.
+use crate::rt::SpiIn;
+
+/// The startup input of each SPI take that clocks its bus.
+pub(crate) fn ports(items: &Items) -> Vec<SpiIn> {
+    items
+        .lets
+        .iter()
+        .filter_map(|l| match &l.value {
+            LetValue::Spi(s) => s.bus.as_ref().map(|b| SpiIn {
+                peripheral: s.peripheral.clone(),
+                div: b.field,
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+/// An exact frequency for the report: the decimal when it terminates, else the ratio.
+fn hz(x: &regolith_num::Exact) -> String {
+    x.to_shortest_decimal().unwrap_or_else(|_| x.to_canonical())
+}
+
+/// The achieved clock: one value, or the band when the kernel clock is one.
+fn achieved(b: &SpiBus) -> String {
+    if b.achieved_lo == b.achieved_hi {
+        format!("{} Hz", hz(&b.achieved_hi))
+    } else {
+        format!("{} Hz to {} Hz", hz(&b.achieved_lo), hz(&b.achieved_hi))
+    }
+}
+
+/// One line per take: the peripheral and what is built.
 pub(crate) fn report(items: &Items) -> Vec<String> {
     items
         .lets
         .iter()
         .filter_map(|l| match &l.value {
-            LetValue::Spi(s) => Some(format!(
-                "spi {}: clock gate only (no bus parameter, pin or transfer path is built)",
-                s.peripheral
-            )),
+            LetValue::Spi(s) => Some(match &s.bus {
+                None => format!(
+                    "spi {}: clock gate only (no bus parameter, pin or transfer path is built)",
+                    s.peripheral
+                ),
+                Some(b) => format!(
+                    "spi {}: sck requested {} Hz (part max {} Hz), divider {} (rounded up, never faster than requested), achieved {}; reconfigure cost: spi_cfg is {} register steps per change of part clocking, none at run time on this bus (one clocking; no pin, chip select or transfer path is built)",
+                    s.peripheral,
+                    hz(&b.requested),
+                    hz(&b.max),
+                    b.div,
+                    achieved(b),
+                    b.cfg_steps
+                ),
+            }),
             _ => None,
         })
         .collect()

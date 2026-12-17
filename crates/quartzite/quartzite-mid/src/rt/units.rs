@@ -463,6 +463,7 @@ impl Gen<'_> {
             || !i.count.is_empty()
             || !i.usart.is_empty()
             || !i.i2c.is_empty()
+            || !i.spi.is_empty()
         {
             s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
             s4.extend(self.take_phases()?);
@@ -592,6 +593,16 @@ impl Gen<'_> {
         self.seq("start_i2c", &args)
     }
 
+    /// A SPI master with a bus clocking: the bus is set to master mode with the peripheral disabled
+    /// (`start_spi`), then the divisor of the one clocking is written and the bus enabled
+    /// (`spi_cfg`). No pin or chip select is configured.
+    fn spi_start(&self, t: &super::SpiIn) -> Result<Vec<Mmio>, MidFailure> {
+        let periph = Arg::Periph(t.peripheral.clone());
+        let mut ops = self.seq("start_spi", std::slice::from_ref(&periph))?;
+        ops.extend(self.seq("spi_cfg", &[periph, Arg::Int(t.div)])?);
+        Ok(ops)
+    }
+
     /// `mode_af` of a pin: the low or high alternate function register by its bit.
     fn pin_af(&self, p: &quartzite_front::PwmPin) -> Result<Vec<Mmio>, MidFailure> {
         let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
@@ -632,6 +643,12 @@ impl Gen<'_> {
             out.push((
                 Symbol::new(format!("rt.boot.s4.i2c{n}")),
                 self.i2c_start(t)?,
+            ));
+        }
+        for (n, t) in self.input.spi.iter().enumerate() {
+            out.push((
+                Symbol::new(format!("rt.boot.s4.spi{n}")),
+                self.spi_start(t)?,
             ));
         }
         for (n, t) in self.input.adc.iter().enumerate() {

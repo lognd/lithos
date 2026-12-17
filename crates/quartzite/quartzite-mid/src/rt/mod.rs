@@ -247,6 +247,16 @@ pub struct I2cIn {
     pub dnf: u8,
 }
 
+/// A SPI master take with a bus clocking: the divisor field value its `divide` entry gives
+/// (quartzite 19.1). `start_spi` and `spi_cfg` run in S4; no pin, chip select or transfer is lowered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpiIn {
+    /// The SPI instance.
+    pub peripheral: Symbol,
+    /// The value of the divisor field (the index of the divider in the block's `divide` list).
+    pub div: u64,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -346,6 +356,8 @@ pub struct RtInput {
     pub usart: Vec<UsartIn>,
     /// The I2C master takes, in source order.
     pub i2c: Vec<I2cIn>,
+    /// The SPI master takes with a bus clocking, in source order.
+    pub spi: Vec<SpiIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

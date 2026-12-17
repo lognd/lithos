@@ -64,7 +64,7 @@ fn ns(t: &Exact) -> String {
 }
 
 /// The whole hertz of an exact frequency; `None` when it is no whole number of Hz in `u32`.
-fn whole_hz(x: &Exact) -> Option<u32> {
+pub(super) fn whole_hz(x: &Exact) -> Option<u32> {
     let n = floor(x, i64::from(u32::MAX));
     (Exact::from_int(n) == *x).then(|| u32::try_from(n).ok())?
 }

@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07009_hardware_absent__spi_no_divider/
+schema = 1
+code = "Q07009"
+slug = "hardware_absent"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["spi1", "600000 Hz", "664062.5"]
+witness = {}
+[accept]
+allow = []
