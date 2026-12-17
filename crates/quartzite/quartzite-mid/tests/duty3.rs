@@ -583,23 +583,36 @@ fn a_plain_pwm_takes_a_decimal_duty_interval_inside_its_range() {
     assert!(lower(&single_task(false), &b, &pct_ranged(10_000)).is_ok());
     let under = bind(4250, 32, ratio(22, 25), 1);
     assert!(lower(&single_task(false), &under, &pct_ranged(8_800)).is_ok());
-    // a Saturating handle takes any interval, clamped
+}
+
+/// Q11: a `Saturating` handle takes any interval, clamped.
+#[test]
+fn a_saturating_handle_takes_any_decimal_duty_interval() {
+    let b = bind(4250, 32, Exact::one(), 1);
     assert!(lower(&single_task(true), &b, &pct_one()).is_ok());
 }
 
-/// Q11: a wider interval is Q25513 naming the interval.
+/// Q11: the plain `pct<u16>` (0%..=655.35%) is Q25513 and the note names the interval.
 #[test]
-fn a_plain_pwm_refuses_a_decimal_duty_interval_past_its_range() {
+fn a_plain_pwm_refuses_the_full_pct_width_interval() {
     let b = bind(4250, 32, Exact::one(), 1);
-    // 0%..=655.35% (the plain `pct<u16>`)
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_one()));
     assert_eq!(code, "Q25513");
     assert!(note.contains("655.35%"), "{note}");
-    // one count past 100%
+}
+
+/// Q11: one count past 100% is Q25513.
+#[test]
+fn a_plain_pwm_refuses_one_count_past_full() {
+    let b = bind(4250, 32, Exact::one(), 1);
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_ranged(10_001)));
     assert_eq!(code, "Q25513");
     assert!(note.contains("100.01%"), "{note}");
-    // a bound under 100% makes 0%..=100% too wide
+}
+
+/// Q11: a `max` under 100% makes 0%..=100% too wide.
+#[test]
+fn a_plain_pwm_refuses_an_interval_past_its_max() {
     let under = bind(4250, 32, ratio(22, 25), 1);
     let (code, note) = user_refusal(lower(&single_task(false), &under, &pct_ranged(10_000)));
     assert_eq!(code, "Q25513");
