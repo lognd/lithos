@@ -2,7 +2,8 @@
 id = "01MA2CES65Y1FEH1A061CSEC4X"
 title = "cup: C50103 internal_node_split for a facet join set on two lists"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
