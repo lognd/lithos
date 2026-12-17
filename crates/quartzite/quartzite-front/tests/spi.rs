@@ -215,7 +215,7 @@ fn a_bus_take_rounds_the_divisor_up_and_states_requested_and_achieved() {
 }
 
 #[test]
-fn a_clock_exactly_on_a_divider_is_kept_and_one_hertz_less_takes_the_next() {
+fn a_clock_exactly_on_a_divider_is_kept() {
     // 170 MHz / 8 = 21.25 MHz exactly.
     let on = bus_of(
         &run(
@@ -226,6 +226,10 @@ fn a_clock_exactly_on_a_divider_is_kept_and_one_hertz_less_takes_the_next() {
         .unwrap_or_else(|e| panic!("{e:?}")),
     );
     assert_eq!(on.div, 8);
+}
+
+#[test]
+fn one_hertz_under_a_divider_takes_the_next() {
     let under = bus_of(
         &run(
             "let bus = board.spi1.take(sck: 21249999Hz, max: 25MHz);\n",

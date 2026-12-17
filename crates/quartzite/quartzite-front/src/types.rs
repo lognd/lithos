@@ -831,6 +831,7 @@ pub struct SpiTake {
     pub bus: Option<SpiBus>,
 }
 
+// frob:accept DUP002 because="SpiBus is one record of solved bus numbers; its fields match other records only in shape"
 /// The clocking a SPI take solved: the divisor is the least entry of the block's `divide` table
 /// with `kernel / divisor <= sck`, so the bus is never faster than requested (N14-L478 follow-up).
 #[derive(Debug, Clone, PartialEq, Eq)]

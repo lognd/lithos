@@ -616,6 +616,7 @@ impl Gen<'_> {
         )
     }
 
+    // frob:accept DUP002 because="one phase loop per take kind, step by step; the blocks match in shape and differ in names and literals"
     /// The functions of the PWM takes, a few accesses each, then one per converter take: bring-up
     /// settles for thousands of cycles and calibration waits, so each is kept apart.
     fn take_phases(&self) -> Result<Vec<(Symbol, Vec<Mmio>)>, MidFailure> {
