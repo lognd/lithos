@@ -148,6 +148,7 @@ fn derive(
                 ty: proto.ty.to_owned(),
                 members,
                 safe: None,
+                arbitrated_by: None,
                 at: at.clone(),
             })
         })

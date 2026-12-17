@@ -1,0 +1,137 @@
+//! E3 on a net (cuprite 7.5, decisions N14-C92 and N14-C165): `C50301 driver_contention`, and
+//! the `arbitrated_by <party>` clause of a net that lifts it.
+//!
+//! Read: the nets of type `push_pull` (a driver is a member that enables a push-pull output)
+//! and `analog` (a driver is a member whose facet pin states a `drive` model). A net that
+//! states `arbitrated_by` is not refused; the party owes the proof, so the row is `unproved`
+//! (7.11) and is named in the notes. Not read: the enable of a driver (a `when`, a state, a
+//! program-driven level), open-drain nets (`C50302`), a driver on a rail or a ground, nets a
+//! `bus` derives. A net with a member whose direction is not read is named, never refused.
+
+use cuprite_front::{Board, Failure, Member, Net};
+
+use crate::netlist::Pins;
+
+/// What one member of a net does to it.
+#[derive(PartialEq, Eq)]
+enum Role {
+    /// Enables an output on the net.
+    Driver,
+    /// Reads the net or states no output.
+    Passive,
+    /// A peripheral function of a pin whose facet row states no output.
+    Unread,
+}
+
+/// The function names that make a pin an input (cuprite 7.3 `af`, built-in rows).
+const INPUT_ROWS: [&str; 4] = ["gpio.in", "gpio.in_pu", "gpio.in_pd", "analog"];
+
+/// The `drive` model and the reset state of the pin `m` places, empty when it states none.
+fn attrs<'a>(m: &Member, pins: &'a Pins) -> (&'a str, &'a str) {
+    let Ok((part, name)) = pins.physical(m) else {
+        return ("", "");
+    };
+    pins.parts
+        .get(&part)
+        .and_then(|p| p.facet.pin_attrs.get(&name))
+        .map_or(("", ""), |a| (a.drive.as_str(), a.reset.as_str()))
+}
+
+/// The role of `m` on a net of type `ty`.
+fn role(ty: &str, m: &Member, pins: &Pins) -> Role {
+    let (drive, reset) = attrs(m, pins);
+    if ty == "analog" {
+        return if drive.is_empty() {
+            Role::Passive
+        } else {
+            Role::Driver
+        };
+    }
+    match m.function.as_deref() {
+        Some("gpio.out") => Role::Driver,
+        Some(f) if INPUT_ROWS.contains(&f) => Role::Passive,
+        Some(_) if drive != "push_pull" => Role::Unread,
+        // A push-pull pin that rests high-Z is gated by an enable (a chip select, 7.3 `reset`).
+        _ if drive == "push_pull" && reset == "high_z" => Role::Unread,
+        _ if drive == "push_pull" => Role::Driver,
+        _ => Role::Passive,
+    }
+}
+
+/// `<part>.<pin>` as written.
+fn label(m: &Member) -> String {
+    format!("{}.{}", m.part, m.pin)
+}
+
+/// The first two drivers of `net`, in source order, and the members whose output is not read.
+fn survey<'a>(net: &'a Net, pins: &Pins) -> (Vec<&'a Member>, Vec<&'a Member>) {
+    let (mut drivers, mut unread) = (Vec::new(), Vec::new());
+    for m in &net.members {
+        match role(&net.ty, m, pins) {
+            Role::Driver => drivers.push(m),
+            Role::Unread => unread.push(m),
+            Role::Passive => {}
+        }
+    }
+    (drivers, unread)
+}
+
+/// `C50301` for the second driver of `net`; the span is that member.
+fn contention(net: &Net, a: &Member, b: &Member) -> Failure {
+    let (a_pin, b_pin) = (label(a), label(b));
+    let args = [
+        ("a", a_pin.as_str()),
+        ("b", b_pin.as_str()),
+        ("net", net.name.as_str()),
+        ("rail", "-"),
+    ];
+    Failure::user("C50301", &b.at, &args)
+}
+
+/// The note of a net that states `arbitrated_by`: the party owes the proof (7.11, N14-C46).
+fn unproved(net: &Net, party: &str) -> String {
+    format!(
+        "arbitrated_by {party} on net {}: unproved, no proof carry; a release refuses it as R26301 export_unproved",
+        net.name
+    )
+}
+
+/// The note of a net with members whose output is not read.
+fn unread_note(net: &Net, unread: &[&Member]) -> String {
+    let pins: Vec<String> = unread.iter().map(|m| label(m)).collect();
+    format!(
+        "driver_contention: net {}: output of {} not read",
+        net.name,
+        pins.join(", ")
+    )
+}
+
+/// E3 over the hand-written nets of `board`. Names what it did not read in `board.skipped`
+/// and returns the notes.
+///
+/// # Errors
+/// `C50301 driver_contention` for the first net, in source order, with two drivers and no
+/// `arbitrated_by`.
+pub(crate) fn check_contention(board: &mut Board, pins: &Pins) -> Result<Vec<String>, Failure> {
+    let mut notes = Vec::new();
+    let mut unread_seen = false;
+    for net in &board.nets {
+        if !matches!(net.ty.as_str(), "push_pull" | "analog") {
+            continue;
+        }
+        let (drivers, unread) = survey(net, pins);
+        if let Some(party) = &net.arbitrated_by {
+            notes.push(unproved(net, party));
+        } else if let [a, b, ..] = drivers.as_slice() {
+            return Err(contention(net, a, b));
+        }
+        if !unread.is_empty() && drivers.len() + unread.len() >= 2 {
+            unread_seen = true;
+            notes.push(unread_note(net, &unread));
+        }
+    }
+    if unread_seen {
+        board.skipped.push("driver_contention".to_owned());
+    }
+    Ok(notes)
+}

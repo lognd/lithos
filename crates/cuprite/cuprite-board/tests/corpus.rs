@@ -18,10 +18,14 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 13] = [
-    "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119",
-    "C53120", "C53816", "C53817", "R20201",
+const CHECKED: [&str; 14] = [
+    "C50301", "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118",
+    "C53119", "C53120", "C53816", "C53817", "R20201",
 ];
+
+/// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
+/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165).
+const NOT_RUN: [&str; 1] = ["C50301_driver_contention__fpga_ball_on_rail"];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")
@@ -227,6 +231,9 @@ fn run() -> (Vec<String>, Vec<String>) {
             .expect("name")
             .to_string_lossy()
             .into_owned();
+        if NOT_RUN.contains(&name.as_str()) {
+            continue;
+        }
         let (Some((rr, rt)), Some((ar, at))) =
             (board(&dir.join("refuse")), board(&dir.join("accept")))
         else {
@@ -251,7 +258,7 @@ fn run() -> (Vec<String>, Vec<String>) {
 #[test]
 fn every_case_of_a_checked_code_passes_both_runs() {
     let (seen, bad) = run();
-    assert!(seen.len() >= 21, "{seen:?}");
+    assert!(seen.len() >= 27, "{seen:?}");
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 

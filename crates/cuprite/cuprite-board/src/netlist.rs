@@ -958,6 +958,7 @@ pub fn compile_board(
     crate::case_space::check_case_space(&board, &pins)?;
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);
+    let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
     crate::bus::expand_buses(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     let mut slots = BTreeMap::new();
@@ -965,7 +966,8 @@ pub fn compile_board(
         slots.insert(part.name.clone(), members(part, &board, &facets)?);
     }
     let layout = model(&board, &pins, source.path, &slots);
-    let notes = crate::chain::chain_notes(&board, &pins);
+    let mut notes = crate::chain::chain_notes(&board, &pins);
+    notes.extend(erc_notes);
 
     let mut request = Section::new();
     request.insert("source", hash_value(source.text.as_bytes()));

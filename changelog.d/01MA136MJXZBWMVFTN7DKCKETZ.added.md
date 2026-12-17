@@ -1,0 +1,1 @@
+cup refuses two drivers on one push_pull or analog net as `C50301 driver_contention` (E3) and reads the `arbitrated_by <party>` clause of a net, `<product>:<unit>` included; a net that states it is noted as unproved (`R26301 export_unproved` at release). A rail clause, open-drain nets, driver enables and drivers on a rail or ground stay unchecked and are named.
