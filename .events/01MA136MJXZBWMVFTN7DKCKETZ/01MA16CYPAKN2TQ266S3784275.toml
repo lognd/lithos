@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T05:08:02Z"
+digest = "cb8878bf13b59f7c93bc1170511dadd1cdbf63aa73878e58a72f2355c1f6c1ce"
+exit_code = 0
+head = "9412cc6f869b68d8ed14c2ed51c460d37e55cf3d"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7abad6cd-d166-4a3b-8d98-cc3b24eb079e with nextest profile: default
+    Starting 3 tests across 6 binaries (76 tests skipped)
+        PASS [   0.172s] cuprite-board::contention contention_unread_names_a_net_with_an_unread_output_enable_and_never_refuses
+        PASS [   0.183s] cuprite-board::contention contention_unread_names_push_pull_pins_that_rest_high_z
+        PASS [   0.208s] cuprite-board::contention contention_unread_counts_a_gpio_out_function_as_a_driver
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.209s] 3 tests run: 3 passed, 76 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/contention_unread/)'"
+size = 810
+status = "measured"
+test_count = 3
+tests_digest = "a19e04d5784cff536dd25bd5f08911520efaccfffc08bf3deb9c750b7a80c3b8"
+at = "2026-12-17T05:08:02Z"
+actor = "logandapp"
+rev = 1
