@@ -1,0 +1,11 @@
+kind = "create"
+title = "R2: general-purpose timer PWM take (tim2, tim3)"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["A GP timer take builds from source, startup writes the clock gate, PSC and ARR and the channel compare, nothing else", "Take arguments a GP timer cannot do (break, repeat, center without the cap) are refused by name", "Additive IC-QZ change, if any, has a freeze test; the five examples are unchanged"]
+body = "The pwm timer take on a general-purpose timer: clock gate and the 16.1b sequences a GP block gives; refuse by name what the spec leaves open. Decision row N14-L479+ last."
+at = "2026-12-17T06:22:17Z"
+actor = "logandapp"
+rev = 1
