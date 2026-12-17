@@ -2,12 +2,12 @@
 id = "01MA29TP5PCYTWXNWV70D3DFP2"
 title = "cup: C50402 power_in_unrailed for a power_in pin on a net"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T15:27:14Z"
-updated = "2026-12-17T15:27:14Z"
+updated = "2026-12-17T15:27:20Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
