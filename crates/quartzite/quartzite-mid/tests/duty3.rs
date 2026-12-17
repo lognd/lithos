@@ -194,6 +194,11 @@ struct Run {
 
 /// Runs the entry, then a driver that stores the two face bytes (when the unit has them).
 fn run(unit: LirUnit, mantissas: [i32; 3]) -> Run {
+    run_stub(unit, &stub(mantissas))
+}
+
+/// `run` with the text of the stub of the fn given.
+fn run_stub(unit: LirUnit, stub_text: &str) -> Run {
     let has_face = unit
         .data
         .iter()
@@ -218,8 +223,8 @@ fn run(unit: LirUnit, mantissas: [i32; 3]) -> Run {
         writeln!(text, "span @main b0.{i} generated(drv)").expect("a string takes a write");
     }
     let driver = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("driver: {e:?}\n{text}"));
-    let text = stub(mantissas);
-    let stubs = parse_unit(text.as_bytes()).unwrap_or_else(|e| panic!("stub: {e:?}\n{text}"));
+    let stubs =
+        parse_unit(stub_text.as_bytes()).unwrap_or_else(|e| panic!("stub: {e:?}\n{stub_text}"));
     let mut symbols = BTreeMap::new();
     symbols.insert(sym("main"), 0x0800_0101);
     symbols.insert(entry_symbol(&sym("ctx.pidt")), 0x0800_0201);
@@ -417,16 +422,103 @@ fn a_group_of_other_than_three_channels_is_refused() {
     assert!(w.contains("`Duty3`") && w.contains("2 channels"), "{w}");
 }
 
-/// A computed duty on one channel is not a `Duty3` write; the words name the single channel (R1).
+/// `fn one() -> fixed<i16, 13>`: one result word, the unnamed field of a scalar result.
+fn one() -> FnBind {
+    FnBind {
+        name: sym("one"),
+        sym: fn_symbol(&sym("one")),
+        params: Ok(Vec::new()),
+        shapes: Ok(Vec::new()),
+        results: 1,
+        fields: vec![field("", 0, 13)],
+    }
+}
+
+/// The stub of `one`: stores the mantissa `m` into its result word.
+fn stub_one(m: i32) -> String {
+    let mut t = format!(
+        "lir 1\nunit stubs context ctx.pidt\nspace data bits 32\nfn @fn.one.run(v0: i32) -> void {{\nb0():\n    v1: i32 = iconst {m}\n    store data plain v0, v1\n    ret\n}}\n"
+    );
+    let n = t.lines().filter(|l| l.starts_with("    ")).count();
+    for i in 0..n {
+        writeln!(t, "span @fn.one.run b0.{i} generated(stub)").expect("a string takes a write");
+    }
+    t
+}
+
+/// `let d = one(); m.duty(d) commit at tim1.update;` on a single channel.
+fn single_task(saturating: bool) -> Task {
+    let mut t = task(false, saturating);
+    t.body[0] = Stmt::Bind {
+        name: sym("d"),
+        ty: RichTy::Value,
+        value: Rich::Call {
+            callee: sym("one"),
+            args: Vec::new(),
+        },
+        span: span(),
+    };
+    t
+}
+
+/// A scalar `fixed<i16, 13>` duty on one channel (N14-L480 option A, speculative): the same clamp
+/// `0..=hi`, compare conversion and face as one channel of a `Duty3`.
 #[test]
-fn a_computed_duty_on_a_single_channel_names_the_single_channel() {
-    let one = bind(4250, 32, ratio(22, 25), 1);
-    let w = refusal(lower(&task(false, true), &one, &flat()));
+fn a_scalar_duty_on_a_single_channel_is_stored_clamped_and_converted() {
+    let b = bind(4250, 32, ratio(22, 25), 1);
+    for m in [0, 1, 2047, 4096, 7208, 7209, 8192, 32767, -1, -32768] {
+        let u = lower(&single_task(true), &b, &one()).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        let clamped = u64::from(!(0..=7208).contains(&m));
+        assert_eq!(got.compares, [oracle(m, 7208, 4250)], "compare at {m}");
+        assert_eq!(got.face, Some((clamped, clamped)), "face at {m}");
+    }
+}
+
+/// A plain `Pwm` states no `max:`: the bound is `100%`, so a full duty is the reload plus one.
+#[test]
+fn a_scalar_duty_on_a_single_channel_without_max_clamps_at_a_hundred_percent() {
+    let mut b = bind(4250, 32, Exact::one(), 1);
+    b.max = None;
+    for (m, want) in [
+        (8192, 4251),
+        (9000, 4251),
+        (-5, 0),
+        (4096, oracle(4096, 8192, 4250)),
+    ] {
+        let u = lower(&single_task(false), &b, &one()).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        assert_eq!(got.compares, [want], "compare at {m}");
+        assert_eq!(got.face, None);
+    }
+}
+
+/// The refusals of a scalar duty speak of a scalar duty on a single channel, not of a `Duty3`.
+#[test]
+fn a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar() {
+    let b = bind(4250, 32, ratio(22, 25), 1);
+    // a three-field result is a Duty3, not a scalar
+    let w = refusal(lower(&task(false, true), &b, &flat()));
     assert!(
-        w.contains("single-channel") && w.contains("ratio literal"),
+        w.contains("scalar duty") && w.contains("single channel"),
         "{w}"
     );
     assert!(!w.contains("group of 1 channel"), "{w}");
+    // a quantity is not a ratio
+    let mut f = one();
+    f.fields[0].unit = Some(sym("V"));
+    let w = refusal(lower(&single_task(true), &b, &f));
+    assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
+    // a run-time pct<u16> is not built: the words name it
+    let mut f = one();
+    f.fields[0].unit = Some(sym("pct"));
+    let w = refusal(lower(&single_task(true), &b, &f));
+    assert!(w.contains("scalar duty") && w.contains("pct<u16>"), "{w}");
+    // not stored in one word
+    let mut f = one();
+    f.fields[0].bytes = 2;
+    let w = refusal(lower(&single_task(true), &b, &f));
+    assert!(w.contains("scalar duty") && w.contains("one word"), "{w}");
 }
 
 #[test]

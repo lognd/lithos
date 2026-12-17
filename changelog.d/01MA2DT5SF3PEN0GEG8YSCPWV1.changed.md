@@ -1,0 +1,1 @@
+quartzite: a single Pwm channel takes a scalar fixed<i16, 13> duty from a built fn, clamped and converted as one channel of a Duty3 (N14-L491); quad_fc drives motor 4 with it; the refusal for any other value names a scalar duty on a single channel.

@@ -10,6 +10,12 @@
 //! for a `Saturating` parameter, the two face bytes both take 1 when any channel was clamped and
 //! 0 when none was (the face is the state after the last write, rule 11 (b)).
 //!
+//! A single channel takes a scalar duty the same way (N14-L491, speculative pending the owner's
+//! ruling on N14-L480 item 4, option A): the result of a built `fn` with one plain field, a
+//! `fixed<i16, f>` ratio, is clamped to `0..=hi` (`hi` from the channel's `max:`, else `100%`),
+//! converted, and stored with the face of a `Saturating` parameter. A `pct<u16>` literal needs no
+//! such path: it is a ratio literal, converted exactly by the front.
+//!
 //! The compare must fit one `i32` word and the compare register; else the write is refused by name.
 
 use quartzite_front::{ParamTy, Rich, Task};
@@ -50,24 +56,25 @@ impl FnBuilder<'_> {
         let refuse =
             |why: String| unsupported(format!("task `{}`: a computed duty: {why}", task.name));
         let n = bind.writes.len();
-        if n == 1 {
-            return Err(refuse(
-                "a value that is not a ratio literal is written to a single-channel `Pwm`; only a \
-                 literal ratio is lowered there (a `Duty3` goes to a group of three channels)"
-                    .to_owned(),
-            ));
-        }
-        if n != 3 {
+        if n != 1 && n != 3 {
             return Err(refuse(format!(
                 "a `Duty3` is written to a group of {n} channels, not three"
             )));
         }
-        let max = bind
-            .max
-            .as_ref()
-            .ok_or_else(|| refuse("the group states no `max:`".to_owned()))?;
+        // a scalar duty on a single channel states no `max:` unless it is `Saturating`; the bound
+        // is then `100%` (N14-L491, speculative)
+        let full = Exact::one();
+        let max = match (bind.max.as_ref(), n) {
+            (Some(m), _) => m,
+            (None, 1) => &full,
+            (None, _) => return Err(refuse("the group states no `max:`".to_owned())),
+        };
         let (block, fields) = self.duty_holder(value, env, at, task)?;
-        let fbs = duty3_fields(&fields).map_err(&refuse)?;
+        let fbs: Vec<&FieldBind> = if n == 1 {
+            scalar_field(&fields).map(|f| vec![f]).map_err(&refuse)?
+        } else {
+            duty3_fields(&fields).map_err(&refuse)?.to_vec()
+        };
         let plan = plan(bind, max, fbs[0].frac).map_err(&refuse)?;
         let width = bind.writes[0].bits;
         let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
@@ -208,6 +215,36 @@ impl FnBuilder<'_> {
 /// The compare value of the mantissa `m` at the plan, as the front converts a ratio.
 const fn compare(plan: &Plan, m: i64) -> i64 {
     (m * plan.counts + plan.half) >> plan.frac
+}
+
+/// The one field of a scalar duty written to a single channel, or why the value is none: a plain
+/// `fixed<i16, f>` ratio in one word, the same shape as one field of a `Duty3` (N14-L491,
+/// speculative; the clamp, the conversion and the face are those of a `Duty3` channel).
+fn scalar_field(fields: &[FieldBind]) -> Result<&FieldBind, String> {
+    let [f] = fields else {
+        return Err(format!(
+            "a scalar duty on a single channel is one plain ratio, but the value has {} fields \
+             (a `Duty3` goes to a group of three channels)",
+            fields.len()
+        ));
+    };
+    if f.unit.as_ref().is_some_and(|u| u.as_str() == "pct") {
+        return Err(
+            "a scalar duty on a single channel: a run-time `pct<u16>` (1/100 percent per count, \
+             N14-L491) is not built, as the front has no `pct` type; write a `fixed<i16, 13>` \
+             duty or a `pct` literal"
+                .to_owned(),
+        );
+    }
+    if let Some(u) = &f.unit {
+        return Err(format!(
+            "a scalar duty on a single channel is a plain ratio, but the value is of unit `{u}`"
+        ));
+    }
+    if f.bytes != 4 {
+        return Err("a scalar duty on a single channel is not stored in one word".to_owned());
+    }
+    Ok(f)
 }
 
 /// The three fields of a `Duty3`, or why the value is none.

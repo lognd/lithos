@@ -32,12 +32,13 @@ outline and the parasitics are not run, so none of those lines is checked.
 ```
 pwm tim1: 400 Hz center, prescaler 3, reload 53125, compare resolution 1/53125, 0% and 100% held
 commit rate_loop: pwm.duty -> tim1.ch(1, 2, 3) at tim1.update every 0.0025 s, 3 stores, not in phase (`every` run), no masked section, lands at most 0.0025 s after the store
+commit rate_loop: m4.duty -> tim1.ch(4) at tim1.update every 0.0025 s, 1 store, not in phase (`every` run), no masked section, lands at most 0.0025 s after the store
 adc adc1: continuous, sample time 0.0000005 s (code 3), conversion 37/49000000 s, a read is at most 99/98000000 s old (1 channel)
 sense v_batt: adc1.ch(1) on mcu.pa0, result DR.RDATA, bandwidth 10 Hz, alias margin 20 dB
 shared att: 4 bytes, .bss, one access, writers: none
 shared sp: 4 bytes, .bss, one access, writers: none
 shared mode: 4 bytes, .bss, one access, writers: guard, ceiling: level 3
-fn to_duty: built as unit fn.to_duty, scalar parameters 1, results 1
+fn mix4: built as unit fn.mix4, scalar parameters 2, results 1
 fn mix3: built as unit fn.mix3, scalar parameters 2, results 3
 carried, not lowered: layout
 check: 0 error, 0 report; exit 0
@@ -53,9 +54,9 @@ not a release input: 30 checks not run
 ## What the firmware does (built)
 
 - `tim1` as a 400 Hz center-aligned PWM carrier on four ESC pins; three channels are a `std.pwm3`
-  group (95% cap), the fourth is taken and not driven.
+  group (95% cap), the fourth is a single channel.
 - `rate_loop` every 1 ms: two `std.control.pid` loops (roll, pitch error, anti-windup against the
-  group's saturation), mixed into a `Duty3` committed at `tim1.update`.
+  group's saturation), mixed into a `Duty3` committed at `tim1.update`, and into a scalar `fixed<i16, 13>` duty for motor 4 (`mix4`), committed to its single channel at the same event (decision N14-L491, pending owner ruling).
 - `guard` every 10 ms: reads the battery sense chain and writes `mode = 2` (failsafe) under `lock`
   when the divided pin voltage is below 3300 mV.
 - `status` every 500 ms: toggles an LED. A `supervise` tree over the three tasks on `board.iwdg`.
