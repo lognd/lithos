@@ -122,8 +122,9 @@ a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 preced
 
 A task `state` or `let` may have type `u32`; it is copied (`seen = big;`, `let m: u32 = big;`) and compared
 (`<`, `<=`, `>`, `>=`, `==`, `!=` are unsigned when an operand may exceed `i32::MAX`; the other side must
-lie in `0..=4294967295`, so `big > -1` and `big > n` for an `i32` `n` are refused). Arithmetic, `-`, `.to(..)` and
-a kernel on a `u32` are refused as `qz: not built:`, because the body adds and converts in 32 signed bits. A `u32`
+lie in `0..=4294967295`, so `big > -1` and `big > n` for an `i32` `n` are refused). `+ - *` are exact and built where the result interval lies inside `i32` or inside `u32` (`ticks * ticks` of two
+`u16` is `0..=4294836225`); a result in neither, unary `-`, `.to(..)`, division and a kernel on a `u32` are refused as
+`qz: not built:`, because the body has no 64-bit intermediate and converts in 32 signed bits. A `u32`
 stored into a narrower state without a mode is `R25001 narrowing_without_mode`. `u32` is not read as a `shared`,
 `fixed` or unit type.
 

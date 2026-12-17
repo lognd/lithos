@@ -828,13 +828,12 @@ fn an_apogee_fc_variant_with_u32_state_copies_and_builds() {
     clear_dir(&ws);
 }
 
-/// Arithmetic and conversion of a `u32`, and a compare it cannot make, are refused by name.
+/// A conversion of a `u32`, `-`, and a compare it cannot make, are refused by name.
 #[test]
 fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
     for (tag, stmt) in [
         ("cmp_neg", "    live = big > -1;"),
         ("cmp_i32", "    let n: i32 = 0;\n    live = big > n;"),
-        ("add", "    seen = big + 1;"),
         ("neg", "    seen = -big;"),
         ("conv", "    ticks = big.to(u16, .sat);"),
         ("lit", "    live = ticks > 5_000_000_000;"),
@@ -902,6 +901,59 @@ fn u32_outside_a_task_state_and_let_stays_refused() {
         );
         let (code, out) = qz_check(&ws);
         assert_ne!(code, Some(0), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}
+
+/// A sum or product whose exact interval fits `u32` is built and stored (N14-L486); one beyond
+/// `i32` and `u32` stays refused by name.
+#[test]
+fn an_apogee_fc_variant_with_an_exact_u32_product_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_mul");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state area: u32 = 0;\n    state hot: bool = false;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    area = ticks * ticks;\n    hot = ticks * ticks > 4_000_000_000;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A result outside both `i32` and `u32` is refused by name: no 64-bit intermediate.
+#[test]
+fn a_u32_result_beyond_32_bits_is_refused_by_name() {
+    for (tag, stmt) in [
+        ("sum", "    seen = big + big;"),
+        ("mul", "    seen = big * 2;"),
+        ("sub", "    seen = big - 1;"),
+        ("wide", "    seen = ticks * big;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32w_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(3), "{tag}: {out}");
+        assert!(out.contains("not built"), "{tag}: {out}");
         clear_dir(&ws);
     }
 }

@@ -1053,8 +1053,6 @@ impl Cx<'_> {
             }
             return compare(rd, cmp_op, (ea, na), (eb, nb), whole);
         }
-        u32_operand(rd, na, lhs.span)?;
-        u32_operand(rd, nb, rhs.span)?;
         let kind = bin.unwrap_or(BinOp::Add);
         let res = match kind {
             BinOp::Add | BinOp::Sub if na.frac != nb.frac => return Err(mixed(rd, whole, na, nb)),
@@ -1086,7 +1084,7 @@ impl Cx<'_> {
                 }
             }
         };
-        let ty = checked_num(rd, res, whole)?;
+        let ty = exact_num(rd, res, whole)?;
         Ok(Opd::Typed(Expr::Bin(kind, Box::new(ea), Box::new(eb)), ty))
     }
 
@@ -1589,6 +1587,16 @@ fn compare(
         .into());
     }
     Ok(Opd::Typed(Expr::CmpU(op, ea, eb), Ty::Bool))
+}
+
+/// The result of `+ - *`: exact, so it must lie inside `i32` or inside `u32` (N14-L486). The 32-bit
+/// wrapping add, subtract and multiply of the engine give those exact bits either way; an interval
+/// in neither is refused by name, since there is no wider intermediate.
+fn exact_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
+    if n.lo >= 0 && n.hi <= U32.hi {
+        return Ok(Ty::Num(n));
+    }
+    checked_num(rd, n, at)
 }
 
 fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {

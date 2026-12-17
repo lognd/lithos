@@ -1703,3 +1703,20 @@ fn an_unsigned_compare_of_u32_states_orders_past_i32_max() {
         on
     );
 }
+
+#[test]
+fn an_exact_u32_product_compares_unsigned_in_32_bits() {
+    use quartzite_front::{BinOp, CmpOp};
+    // 65535 * 65535 = 4_294_836_225 is above 4_000_000_000 only as an unsigned word
+    let product = Expr::Bin(
+        BinOp::Mul,
+        Box::new(Expr::State(0)),
+        Box::new(Expr::State(1)),
+    );
+    let cmp = Expr::CmpU(
+        CmpOp::Gt,
+        Box::new(product),
+        Box::new(Expr::Const(4_000_000_000)),
+    );
+    assert_eq!(u32_compare_drives_led(65_535, 65_535, cmp), 0x20);
+}
