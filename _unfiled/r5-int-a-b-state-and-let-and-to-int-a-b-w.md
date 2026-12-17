@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T11:44:11Z"
-updated = "2026-12-17T11:44:14Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T11:57:06Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "state/let of int<a..=b> builds; out-of-range init or store refused R25001"
