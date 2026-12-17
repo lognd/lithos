@@ -6,7 +6,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use lithos_conformance::differential::{Member, Plan, parse_golden, run_differential};
+use lithos_conformance::differential::{
+    Member, Plan, parse_golden, plan_for_case, run_differential,
+};
 use lithos_conformance::image::{image_hash, loadable_bytes, sha256_hex};
 use lithos_conformance::runner::{Invocation, Invoker, Outcome, Raw, Scratch, run_case};
 
@@ -340,4 +342,33 @@ fn edit_e_is_not_run() {
     fs::write(dir.join("expect.toml"), e).expect("s");
     assert!(matches!(run_case(&dir, &lithos, &fake), Outcome::NotRun(_)));
     assert!(fake.calls.borrow().is_empty());
+}
+
+#[test]
+fn plan_for_case_checks_then_builds_each_quartzite_member() {
+    let (_tmp, dir, _img, lithos) = member_case();
+    let plan = plan_for_case(&dir, Some("b"), Some("build"), false, &lithos).expect("plan");
+    assert_eq!(plan.checks.len(), 1);
+    assert_eq!(plan.checks[0][1], "check");
+    assert_eq!(plan.members.len(), 1);
+    assert_eq!(plan.members[0].name, "m");
+    assert_eq!(plan.members[0].build, vec!["qz", "build"]);
+    assert!(plan.members[0].image.ends_with("@default.elf"));
+}
+
+#[test]
+fn plan_for_case_names_a_variant_image() {
+    let (_tmp, dir, _img, lithos) = member_case();
+    let plan = plan_for_case(&dir, Some("b"), Some("build fast"), false, &lithos).expect("plan");
+    assert_eq!(plan.members[0].build, vec!["qz", "build", "fast"]);
+    assert!(plan.members[0].image.ends_with("@fast.elf"));
+}
+
+#[test]
+fn plan_for_case_refuses_what_it_does_not_compare() {
+    let (_tmp, dir, _img, lithos) = member_case();
+    assert!(plan_for_case(&dir, Some("e"), None, false, &lithos).is_err());
+    assert!(plan_for_case(&dir, Some("b"), None, true, &lithos).is_err());
+    fs::remove_file(dir.join("a").join("m").join("m.qz")).expect("rm");
+    assert!(plan_for_case(&dir, Some("b"), None, false, &lithos).is_err());
 }
