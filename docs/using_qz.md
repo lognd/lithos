@@ -105,10 +105,10 @@ It has no profile, so the `#![profile(..)]` line that opens the programs of
 
 Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses by name:
 
-- `board.usart<n>.take(..)` reads `baud:`, `frame:` (`.8n1`, `.8e2`, `.7o1`; 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits), `tx_queue:` and the pins; a baud over the 2% error limit is `Q06101 clock_baud_unreachable`.
+- `board.usart<n>.take(..)` reads `baud:`, `frame:` (`.8n1`, `.8e2`, `.7o1`; 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, and a word of at most 9 bits counting the parity bit, so `.9e1` is refused), `tx_queue:` and the pins; a baud over the 2% error limit is `Q06101 clock_baud_unreachable`.
 - `board.i2c<n>.take()` without `speed:` is `Q07207 decision_i2c_speed_missing`; with `speed:` it is refused as not built, because the timing register rule is an open gap.
 - `board.spi<n>.take()` with no argument enables the clock and writes nothing else (`spi <name>: clock gate only`); any argument is refused naming it.
-- `board.tim<n>.take(..)` as a PWM take, on a timer whose facet row states `pwm:`, a `gate:` and the sequences its block needs; a general-purpose timer (`tim2`, `tim3`) takes it once its row and block exist, and a timer feature the row lacks is refused by name.
+- `board.tim<n>.take(..)` as a PWM take; what it does not build is refused by name as `qz: not built:`, for example PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges and channels of two timers.
 - A peripheral the part facet has no row for is `Q07009 hardware_absent`.
 
 A task body may end a release with `return;` (no value). A branch compares a held reference's

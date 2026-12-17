@@ -737,6 +737,8 @@ fn the_using_page_names_what_is_built() {
         "i2c<n>",
         "spi<n>",
         "tim<n>",
+        "word of at most 9 bits",
+        "`.idle_levels`",
         "`and`",
         "`or`",
         "`lock",
