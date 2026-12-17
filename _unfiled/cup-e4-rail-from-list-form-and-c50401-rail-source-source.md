@@ -4,8 +4,9 @@ title = "cup: E4 rail from [..] list form and C50401 rail_source source count; s
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:24:08Z"
+updated = "2026-12-17T05:24:09Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
 +++
