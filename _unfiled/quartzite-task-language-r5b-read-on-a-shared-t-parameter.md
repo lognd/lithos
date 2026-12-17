@@ -2,7 +2,8 @@
 id = "01MA0SEHAXK4275WBMGB1FP6Q4"
 title = "quartzite task language R5b: .read() on a shared T parameter"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 class = "expedite"
 points = 5
