@@ -2,12 +2,12 @@
 id = "01MA2CES65Y1FEH1A061CSEC4X"
 title = "cup: C50103 internal_node_split for a facet join set on two lists"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T16:13:09Z"
-updated = "2026-12-17T16:13:09Z"
+updated = "2026-12-17T16:13:11Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
