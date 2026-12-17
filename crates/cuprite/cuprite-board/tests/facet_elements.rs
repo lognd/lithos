@@ -32,6 +32,10 @@ fn elements_pairs_are_carried_in_source_order() {
 fn a_diode_names_the_second_pin_of_each_element_as_a_cathode() {
     let f = facet("diode", DUAL, "elements: [a1 <-> k, a2 <-> k]");
     assert_eq!(f.cathodes(), ["k"]);
+}
+
+#[test]
+fn a_two_pin_diode_names_k_as_its_cathode() {
     let two = facet("diode", TWO, "");
     assert!(two.elements.is_empty());
     assert_eq!(two.cathodes(), ["k"]);
@@ -53,21 +57,26 @@ fn elements_that_are_not_a_pair_list_are_not_carried() {
     assert!(f.elements.is_empty());
 }
 
-#[test]
-fn the_fixture_dual_diode_reads_its_elements_and_one_cathode() {
+fn fixture_facet(name: &str) -> Facet {
     let text = include_str!("../../../../conformance/cuprite/_fixtures/pkgs/lib.fx/facets.cupp");
     let src = Source {
         path: "facets.cupp",
         text,
     };
     let all = read_facets(src).expect("fixture facets");
-    let cc = all
-        .iter()
-        .find(|f| f.name == "fx_diode_cc")
-        .expect("fx_diode_cc");
+    all.into_iter().find(|f| f.name == name).expect(name)
+}
+
+#[test]
+fn the_fixture_dual_diode_reads_its_elements_and_one_cathode() {
+    let cc = fixture_facet("fx_diode_cc");
     assert_eq!(cc.elements.len(), 2);
     assert_eq!(cc.cathodes(), ["k"]);
-    let one = all.iter().find(|f| f.name == "fx_diode").expect("fx_diode");
+}
+
+#[test]
+fn the_fixture_single_diode_has_no_elements_and_cathode_k() {
+    let one = fixture_facet("fx_diode");
     assert!(one.elements.is_empty());
     assert_eq!(one.cathodes(), ["k"]);
 }
