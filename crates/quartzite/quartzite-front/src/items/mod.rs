@@ -176,6 +176,8 @@ pub(crate) struct Rd<'a> {
     pub(super) pending: Vec<rich::Pending>,
     /// The typed `const` items of the numeric subset, which a `fn` body names.
     pub(crate) bconsts: fnbody::Ctx,
+    /// The `bool` `const` items read so far, which a task body names.
+    pub(crate) bool_consts: Vec<(String, bool)>,
     /// The `Q34101` findings of the touches of a `shared` parameter: the finding, the task (filled by
     /// the task reader) and the parameter. The object is named by the run line, read later.
     pub(super) shared_touches: Vec<(usize, String, u32)>,
@@ -195,6 +197,7 @@ impl<'a> Rd<'a> {
             ceilings: None,
             pending: Vec::new(),
             bconsts: fnbody::Ctx::default(),
+            bool_consts: Vec::new(),
             shared_touches: Vec::new(),
         }
     }
@@ -633,6 +636,9 @@ impl<'a> Reading<'a> {
                         .map(|mant| crate::types::ConstVal::Fixed { mant, frac: n.frac });
                 }
                 let evaluated = value.is_some();
+                if let (Some(name), Some(crate::types::ConstVal::Bool(b))) = (&name, &value) {
+                    rd.bool_consts.push((name.as_str().to_owned(), *b));
+                }
                 if let Some(name) = name {
                     self.consts.push(crate::types::ConstItem {
                         name,

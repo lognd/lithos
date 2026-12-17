@@ -913,6 +913,13 @@ impl Cx<'_> {
                     ),
                 )
                 .into()),
+                None if let Some(b) = rd.bool_consts.iter().rev().find(|(n, _)| n == w) => {
+                    Ok(Opd::Typed(Expr::Bool(b.1), Ty::Bool))
+                }
+                None if let Some((m, frac)) = rd.bconsts.scalar(w) => Ok(Opd::Typed(
+                    Expr::Const(m),
+                    Ty::Num(Num { lo: m, hi: m, frac }),
+                )),
                 None => Err(rd.unresolved(w, v.span)),
             },
             V::Int(_) | V::Qty(_) => match lit_of(rd, v)? {

@@ -1705,6 +1705,21 @@ fn auto_split(t: &str) -> (&str, bool) {
 }
 
 impl Ctx {
+    /// A dimensionless typed constant a task body can name: its mantissa and the fraction bits of
+    /// its power-of-two scale; `None` for a name that is no such constant.
+    pub(crate) fn scalar(&self, name: &str) -> Option<(i64, u8)> {
+        let (_, v) = self.consts.iter().rev().find(|(n, _)| n == name)?;
+        let Val::N(n) = v else { return None };
+        if !n.konst || n.dim != Dim::dimensionless() || n.s.n != 1 {
+            return None;
+        }
+        let frac = u8::try_from(n.s.d.checked_ilog2()?).ok()?;
+        if frac > 31 || n.s.d != 1_i128 << frac {
+            return None;
+        }
+        Some((i64::try_from(n.lo).ok()?, frac))
+    }
+
     /// The mantissa of a typed constant that was read, at the scale of its type.
     pub(crate) fn const_mant(&self, name: &str) -> Option<i128> {
         self.consts
