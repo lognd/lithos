@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:12:11Z"
-updated = "2026-12-17T05:01:34Z"
+updated = "2026-12-17T05:01:35Z"
 scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "arbitrated_by_noted: a net that states arbitrated_by is recorded as unproved in the compile notes, not in skipped"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "contention_unread: nets with a member whose output enable is not read are named in skipped, never refused"
