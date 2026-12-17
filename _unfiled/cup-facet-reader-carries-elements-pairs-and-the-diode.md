@@ -2,12 +2,12 @@
 id = "01MA25ESEYDVY4CKGADFF1E13R"
 title = "cup: facet reader carries elements pairs and the diode cathodes"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:10:49Z"
-updated = "2026-12-17T14:10:49Z"
+updated = "2026-12-17T14:10:53Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "docs/spec/cuprite/**"]
 
 [[acceptance]]
