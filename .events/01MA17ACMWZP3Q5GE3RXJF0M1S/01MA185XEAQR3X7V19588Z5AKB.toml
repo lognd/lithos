@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-17T05:39:02Z"
+digest = "f40c3305f6a36d8a524126182faccf1f4beda1a028cff05fe0bb7fc60f3313d4"
+exit_code = 0
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.60s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 6e806dab-6f3b-4aa7-bc62-9f9419f8ca35 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        PASS [   0.098s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.098s] 1 test run: 1 passed, 87 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_list_conduct/)"
+size = 635
+status = "measured"
+test_count = 1
+tests_digest = "cfd3d07cbf1c4791cd571f78f1f64ad9b57e02faf2b98c8974d62e8abcb8a8cb"
+at = "2026-12-17T05:39:02Z"
+actor = "logandapp"
+rev = 1

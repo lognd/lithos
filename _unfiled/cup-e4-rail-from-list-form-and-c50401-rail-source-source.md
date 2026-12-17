@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:38:36Z"
+updated = "2026-12-17T05:39:02Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
 
 [[acceptance]]
@@ -28,5 +28,5 @@ bound = false
 
 [[acceptance]]
 text = "rail_list_conduct: every entry of a from list is a member of the rail in the conduction groups and the layout view"
-bound = false
+bound = true
 +++
