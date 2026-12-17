@@ -2,7 +2,8 @@
 id = "01MA1NCJCG5Z4RAGGADCWBDQ5F"
 title = "u32 task state and let, split 1: front type; every computed use refused by name"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
