@@ -144,7 +144,7 @@ const FN_CASES: [&str; 29] = [
     "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
     "lithos/R25009_fixed_precision_lost__decimal_product_returned",
     "lithos/R25009_fixed_precision_lost__decimal_product_stored",
-    "quartzite/Q25514_pct_range_invalid__bound_off_step",
+    "quartzite/Q25514_pct_range_invalid",
     "quartzite/Q25514_pct_range_invalid__empty_interval",
     "quartzite/Q25514_pct_range_invalid__past_the_width",
     "lithos/R25001_narrowing_without_mode__pct_into_duty",
