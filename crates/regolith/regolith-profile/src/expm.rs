@@ -5,12 +5,12 @@
 
 use std::sync::OnceLock;
 
-use regolith_num::{Dyadic, Exact, Interval};
+use regolith_num::{Dyadic, Exact, Interval, ceil_bits, floor_bits};
 
 type Iv = Interval<Exact>;
 
 use crate::constants::constants;
-use crate::iv::{add, ceil_p, div, floor_p, mul, pow2, sub};
+use crate::iv::{add, div, mul, pow2, sub};
 use regolith_structured::Mat;
 
 /// The diagonal Pade `[13/13]` numerator coefficients of `exp`, normalised `b_0 = 1`:
@@ -213,7 +213,7 @@ fn pow_up(x: &Exact, mut n: u32, w: u32) -> Exact {
 }
 
 fn round_up(x: &Exact, w: u32) -> Exact {
-    ceil_p(x, w).to_exact()
+    ceil_bits(x, w).to_exact()
 }
 
 /// An outward enclosure of `exp(A)` for a square exact matrix `A`, every endpoint a dyadic
@@ -249,7 +249,7 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
     }
 
     // Interval solve Q X = P: R the inverse midpoint (rounded), Krawczyk in full.
-    let r = inverse(&q.map(Iv::mid)).map(|x| Iv::point(floor_p(x, w).to_exact()));
+    let r = inverse(&q.map(Iv::mid)).map(|x| Iv::point(floor_bits(x, w).to_exact()));
     let c = zip(&id, &matmul(&r, &q, w), |x, y| x.sub_outward(y, w));
     let beta = round_up(&norm_1(&c), w);
     assert!(
@@ -280,7 +280,7 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
         x = matmul(&x, &x, w);
     }
     x.map(|e| {
-        Interval::new(floor_p(e.lo(), w), ceil_p(e.hi(), w)).expect("lo <= hi after rounding")
+        Interval::new(floor_bits(e.lo(), w), ceil_bits(e.hi(), w)).expect("lo <= hi after rounding")
     })
 }
 

@@ -247,6 +247,53 @@ impl Interval<Exact> {
     }
 }
 
+/// The greatest dyadic with at most `p` mantissa bits that is `<= x` (`x` pi-free or not:
+/// for a pi power the bound is outward, not correctly rounded).
+///
+/// # Panics
+/// As `round_outward`.
+#[must_use]
+pub fn floor_bits(x: &Exact, p: u32) -> Dyadic {
+    fit_bits(x, p, false)
+}
+
+/// The least dyadic with at most `p` mantissa bits that is `>= x`.
+///
+/// # Panics
+/// As `round_outward`.
+#[must_use]
+pub fn ceil_bits(x: &Exact, p: u32) -> Dyadic {
+    fit_bits(x, p, true)
+}
+
+/// `round_outward` keeps at most `p + 1` bits on a grid at least as fine as the `p`-bit grid;
+/// moving the odd last bit one ulp outward lands on the `p`-bit floor (`up == false`) or
+/// ceiling.
+fn fit_bits(x: &Exact, p: u32, up: bool) -> Dyadic {
+    let r = round_outward(x, p);
+    let d = if up { r.hi } else { r.lo };
+    if d.mantissa_bits() <= u64::from(p) {
+        return d;
+    }
+    let e = d.exponent();
+    let ulp = Exact::from_int(2)
+        .checked_pow_ratio(e.abs(), 1)
+        .expect("2^e");
+    let ulp = if e >= 0 {
+        ulp
+    } else {
+        div(&Exact::one(), &ulp)
+    };
+    let v = if up {
+        add(&d.to_exact(), &ulp)
+    } else {
+        sub(&d.to_exact(), &ulp)
+    };
+    let r = round_outward(&v, p);
+    debug_assert!(r.lo == r.hi, "value fits p bits");
+    r.lo
+}
+
 /// Floor (`up == false`) or ceiling of the rational `v` to a dyadic with about `prec` bits.
 fn round_rational(v: &Exact, prec: u32, up: bool) -> Dyadic {
     if v.is_zero() {
@@ -379,5 +426,37 @@ mod outward_tests {
                 .is_some()
         );
         assert!(a.meet(&Interval::new(q(3, 4), q(1, 1)).unwrap()).is_none());
+    }
+}
+
+#[cfg(test)]
+mod bits_tests {
+    use super::{Exact, ceil_bits, floor_bits};
+
+    #[test]
+    fn floor_and_ceil_at_p_bits() {
+        let third = Exact::ratio(1, 3).unwrap();
+        for p in [1u32, 2, 5, 24, 53, 64] {
+            let lo = floor_bits(&third, p);
+            let hi = ceil_bits(&third, p);
+            assert!(lo.mantissa_bits() <= u64::from(p));
+            assert!(hi.mantissa_bits() <= u64::from(p));
+            assert!(lo.to_exact() < third && third < hi.to_exact());
+        }
+        // 1/3 at 2 bits: 0.25 (0b0.01) and 0.375 (0b0.011)
+        assert_eq!(
+            floor_bits(&third, 2).to_exact(),
+            Exact::ratio(1, 4).unwrap()
+        );
+        assert_eq!(ceil_bits(&third, 2).to_exact(), Exact::ratio(3, 8).unwrap());
+        // 7 at 2 bits: 6 and 8
+        let seven = Exact::from_int(7);
+        assert_eq!(floor_bits(&seven, 2).to_exact(), Exact::from_int(6));
+        assert_eq!(ceil_bits(&seven, 2).to_exact(), Exact::from_int(8));
+        assert_eq!(
+            floor_bits(&-seven.clone(), 2).to_exact(),
+            Exact::from_int(-8)
+        );
+        assert_eq!(ceil_bits(&-seven, 2).to_exact(), Exact::from_int(-6));
     }
 }
