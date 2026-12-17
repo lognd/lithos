@@ -2,7 +2,8 @@
 id = "01MA1SE40E4QNNCTDVKVZMYZ8F"
 title = "u32 split 2b-i: + - * whose exact interval fits i32 or u32; .to(u32/i32) queued"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
