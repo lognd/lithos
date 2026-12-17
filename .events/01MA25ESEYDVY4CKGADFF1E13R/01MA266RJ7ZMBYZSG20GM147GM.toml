@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T14:23:48Z"
+digest = "28fce3f3f324b04c568e7115877bc6d1ab9b5f3cc8df162de3aa8ec950937196"
+exit_code = 0
+head = "92b7062f0b5c90072bc3a4c33080a1c073e11a5d"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 71bc4c32-5da9-4f61-bf4f-d811a0b1661c with nextest profile: default
+    Starting 5 tests across 1 binary (9 binaries skipped)
+        PASS [   0.053s] cuprite-board::facet_elements a_diode_names_the_second_pin_of_each_element_as_a_cathode
+        PASS [   0.054s] cuprite-board::facet_elements elements_pairs_are_carried_in_source_order
+        PASS [   0.058s] cuprite-board::facet_elements only_a_diode_class_has_cathodes
+        PASS [   0.063s] cuprite-board::facet_elements elements_that_are_not_a_pair_list_are_not_carried
+        PASS [   0.120s] cuprite-board::facet_elements the_fixture_dual_diode_reads_its_elements_and_one_cathode
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.121s] 5 tests run: 5 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(facet_elements)'"
+size = 1681
+status = "measured"
+test_count = 5
+tests_digest = "f1e441c56701d44181798e075d0b942135525497b1b3d5b55915ad5ef63337dd"
+at = "2026-12-17T14:23:48Z"
+actor = "logandapp"
+rev = 1

@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:10:49Z"
-updated = "2026-12-17T14:12:39Z"
+updated = "2026-12-17T14:23:48Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "elements_read: a facet row elements: [a1 <-> k, a2 <-> k] is carried as ordered pin pairs; a diode facet names its cathode pins (the second pin of each element, or k with no elements)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "hash_unchanged: the facet text (what the hash covers) of every fixture and lib facet is byte-identical before and after"
