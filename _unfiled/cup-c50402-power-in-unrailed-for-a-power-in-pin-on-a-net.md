@@ -2,7 +2,8 @@
 id = "01MA29TP5PCYTWXNWV70D3DFP2"
 title = "cup: C50402 power_in_unrailed for a power_in pin on a net"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
