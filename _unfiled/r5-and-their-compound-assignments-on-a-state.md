@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T12:08:09Z"
-updated = "2026-12-17T12:08:18Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T12:19:51Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a +| b and a +% b yield a's type, sat or wrapped; same for - and the compound assignments on a state"
