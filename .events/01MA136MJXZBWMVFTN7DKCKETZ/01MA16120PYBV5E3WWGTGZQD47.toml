@@ -1,0 +1,36 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T05:01:26Z"
+digest = "6162c3038c1f1f408396863df44b5406d4a38520f6c90a9085df134b944e88ee"
+exit_code = 0
+head = "c61f2b76ec12232a13c6dcd4ead58ecffb5f0cee"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.32s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 4aff00dd-4f0c-4567-921a-8bb5bd9bbfc0 with nextest profile: default
+    Starting 3 tests across 6 binaries (72 tests skipped)
+        PASS [   0.192s] cuprite-board::contention arbitrated_by_contention_reads_the_clause_of_its_own_net_only
+        PASS [   0.213s] cuprite-board::contention arbitrated_by_contention_leaves_open_drain_and_single_drivers_alone
+        PASS [   0.332s] cuprite-board::contention arbitrated_by_contention_refuses_two_push_pull_drivers_and_the_clause_accepts
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.332s] 3 tests run: 3 passed, 72 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/arbitrated_by_contention/)'"
+size = 1527
+status = "measured"
+test_count = 3
+tests_digest = "c3793e2c10730573493f5778032988fd3d516ee6b432b1c2575d1b673565b879"
+at = "2026-12-17T05:01:26Z"
+actor = "logandapp"
+rev = 1
