@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T15:04:11Z"
-updated = "2026-12-17T15:20:48Z"
+updated = "2026-12-17T15:20:53Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "unread_named: any other from entry kind is not read and stays named rail_source"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "five_examples_identical: cup check of the five examples is unchanged"
