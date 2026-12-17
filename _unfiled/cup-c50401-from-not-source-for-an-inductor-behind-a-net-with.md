@@ -2,12 +2,12 @@
 id = "01MA28GFVD9VN12PQR1SWWJMBN"
 title = "cup: C50401 from_not_source for an inductor behind a net with a rail-anode diode"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T15:04:11Z"
-updated = "2026-12-17T15:04:11Z"
+updated = "2026-12-17T15:04:12Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
