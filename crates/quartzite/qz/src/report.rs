@@ -205,7 +205,8 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 stdout.push('\n');
             }
             if let Some(t) = &o.tests {
-                let _ = writeln!(stdout, "{}", t.line());
+                stdout.push_str(&t.line());
+                stdout.push('\n');
             }
             let _ = writeln!(
                 stdout,
@@ -221,12 +222,13 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 .as_ref()
                 .map(|t| format!(",\"tests\":{}", t.json()))
                 .unwrap_or_default();
-            let _ = writeln!(
-                stdout,
+            let line = format!(
                 "{{\"v\":1,\"summary\":true,\"verb\":{},\"selector\":{sel},\"counts\":{{\"error\":{errors},\"report\":{reports},\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}}{tests},\"exit\":{}}}",
                 json_str(o.verb),
                 exit.code()
             );
+            stdout.push_str(&line);
+            stdout.push('\n');
         }
     }
     if !o.written.is_empty() {
