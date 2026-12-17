@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T05:07:54Z"
+digest = "6e8259fb312b333777ab9ecd6607fddddb795302bab3e948ab1a82728ce72612"
+exit_code = 0
+head = "9412cc6f869b68d8ed14c2ed51c460d37e55cf3d"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.57s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 75aa5258-bb66-4110-a392-03e2a570af1a with nextest profile: default
+    Starting 4 tests across 6 binaries (75 tests skipped)
+        PASS [   0.221s] cuprite-board::contention arbitrated_by_contention_leaves_a_single_driver_alone
+        PASS [   0.232s] cuprite-board::contention arbitrated_by_contention_leaves_open_drain_nets_alone
+        PASS [   0.254s] cuprite-board::contention arbitrated_by_contention_reads_the_clause_of_its_own_net_only
+        PASS [   0.479s] cuprite-board::contention arbitrated_by_contention_refuses_two_push_pull_drivers_and_the_clause_accepts
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.480s] 4 tests run: 4 passed, 75 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/arbitrated_by_contention/)'"
+size = 995
+status = "measured"
+test_count = 4
+tests_digest = "4a954b59a5461ce8eb57912f9f1f3712dccd422ba0391401368b2faf3b1b1322"
+at = "2026-12-17T05:07:54Z"
+actor = "logandapp"
+rev = 1
