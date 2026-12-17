@@ -1,0 +1,177 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T23:14:37Z"
+digest = "1eb1d1e28737e4406a6729358736445be025c985a76c526914b0bfbafe272fee"
+exit_code = 0
+head = "c3e44f1b0e266e4952104d6425e9bd09050f9c9e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d53c4e5f-fddd-48e2-b813-f9e7e3bba58e with nextest profile: default
+    Starting 153 tests across 12 binaries
+        PASS [   0.031s] cuprite-board transfer::tests::a_record_text_splits_outside_brackets
+        PASS [   0.050s] cuprite-board transfer::tests::a_range_band_has_its_midpoint_as_nominal
+        PASS [   0.057s] cuprite-board transfer::tests::floor_and_ceil_round_rationals
+        PASS [   0.091s] cuprite-board transfer::tests::a_quantity_reads_its_prefix
+        PASS [   0.116s] cuprite-board transfer::tests::a_percent_band_is_nominal_plus_and_minus_its_share
+        PASS [   0.139s] cuprite-board transfer::tests::an_absolute_band_reads_and_a_word_is_no_band
+        PASS [   0.150s] cuprite-board::chain a_chain_whose_adc_facet_lacks_a_row_names_the_row
+        PASS [   0.255s] cuprite-board::chain a_chain_whose_facet_row_is_absent_publishes_no_transfer_field
+        PASS [   0.421s] cuprite-board::chain a_chain_of_another_quantity_says_why_it_has_no_map
+        PASS [   0.191s] cuprite-board::chain an_adc_channel_the_board_does_not_wire_is_name_unresolved
+        PASS [   0.449s] cuprite-board::chain a_chain_is_published_with_its_structure_and_the_rows_not_run
+        PASS [   0.450s] cuprite-board::chain a_chain_is_no_longer_a_row_that_is_not_checked
+        PASS [   0.465s] cuprite-board::chain a_chain_with_a_map_and_facet_parts_has_no_note
+        PASS [   0.455s] cuprite-board::chain a_current_chain_publishes_its_gain_keyed_map
+        PASS [   0.425s] cuprite-board::chain a_facet_part_without_an_r_row_is_named_with_its_identity
+        PASS [   0.460s] cuprite-board::chain a_divider_chain_is_one_fixed_map_with_no_zero
+        PASS [   0.441s] cuprite-board::chain a_stage_names_its_parts_and_the_pins_of_its_channel
+        PASS [   0.427s] cuprite-board::chain a_voltage_chain_with_no_divider_says_what_to_add
+        PASS [   0.470s] cuprite-board::chain an_absolute_tolerance_and_a_range_read_as_bands
+        PASS [   0.125s] cuprite-board::contention analog_contention_accepts_a_stated_arbiter
+        PASS [   0.134s] cuprite-board::contention analog_contention_counts_one_drive_model_per_net
+        PASS [   0.135s] cuprite-board::contention arbitrated_by_contention_leaves_a_single_driver_alone
+        PASS [   0.214s] cuprite-board::chain the_report_case_of_inline_divider_resistors
+        PASS [   0.186s] cuprite-board::contention analog_contention_refuses_two_drive_models_on_one_net
+        PASS [   0.187s] cuprite-board::contention arbitrated_by_contention_leaves_open_drain_nets_alone
+        PASS [   0.196s] cuprite-board::contention arbitrated_by_contention_reads_the_clause_of_its_own_net_only
+        PASS [   0.164s] cuprite-board::contention arbitrated_by_noted_keeps_a_rail_clause_in_skipped
+        PASS [   0.885s] cuprite-board::chain a_chain_changes_no_physical_hash
+        PASS [   0.188s] cuprite-board::contention arbitrated_by_noted_is_unproved_in_notes_and_not_in_skipped
+        PASS [   0.440s] cuprite-board::chain the_bands_enclose_the_nominal_and_the_error_terms_are_positive
+        PASS [   0.456s] cuprite-board::chain an_inline_resistor_with_no_tolerance_leaves_no_map_and_says_so
+        PASS [   0.459s] cuprite-board::chain the_adc_stage_names_the_mcu_pin_and_its_net
+        PASS [   0.059s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        PASS [   0.155s] cuprite-board::contention contention_unread_names_a_net_with_an_unread_output_enable_and_never_refuses
+        PASS [   0.189s] cuprite-board::contention contention_unread_counts_a_gpio_out_function_as_a_driver
+        PASS [   0.350s] cuprite-board::contention arbitrated_by_contention_refuses_two_push_pull_drivers_and_the_clause_accepts
+        PASS [   0.276s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+        PASS [   0.145s] cuprite-board::contention contention_unread_names_push_pull_pins_that_rest_high_z
+        PASS [   0.135s] cuprite-board::exposed_pad joins_none_lets_the_pad_sit_anywhere
+        PASS [   0.052s] cuprite-board::facet_elements a_common_cathode_has_one_anode_per_element
+        PASS [   0.045s] cuprite-board::facet_elements a_two_pin_diode_has_the_anode_a
+        PASS [   0.055s] cuprite-board::facet_elements a_diode_names_the_second_pin_of_each_element_as_a_cathode
+        PASS [   0.128s] cuprite-board::exposed_pad pad_listed_with_its_joins_pin_off_a_rail_is_still_one_list
+        PASS [   0.060s] cuprite-board::facet_elements a_two_pin_diode_names_k_as_its_cathode
+        PASS [   0.052s] cuprite-board::facet_elements elements_pairs_are_carried_in_source_order
+        PASS [   0.046s] cuprite-board::facet_elements elements_that_are_not_a_pair_list_are_not_carried
+        PASS [   0.068s] cuprite-board::facet_elements only_a_diode_class_has_cathodes
+        PASS [   0.146s] cuprite-board::exposed_pad pad_on_the_net_of_its_joins_pin_is_accepted
+        PASS [   0.170s] cuprite-board::exposed_pad pad_off_the_net_of_its_joins_pin_is_refused_at_the_pad
+        PASS [   0.133s] cuprite-board::facet_elements the_fixture_dual_diode_reads_its_elements_and_one_cathode
+        PASS [   0.151s] cuprite-board::facet_elements the_fixture_single_diode_has_no_elements_and_cathode_k
+        PASS [   0.852s] cuprite-board::chain an_inline_divider_has_the_map_of_the_same_values_in_a_facet
+        PASS [   0.055s] cuprite-board::netlist a_facet_class_outside_the_list_is_refused
+        PASS [   0.198s] cuprite-board::netlist a_bus_expands_to_one_net_per_proto_signal
+        PASS [   0.201s] cuprite-board::netlist a_chopper_derives_its_gate_net_roles
+        PASS [   0.865s] cuprite-board::chain the_transfer_fields_change_no_physical_hash
+        PASS [   0.177s] cuprite-board::netlist a_pin_in_two_member_lists_names_both_lists_and_both_lines
+        PASS [   0.297s] cuprite-board::netlist a_construct_the_compiler_does_not_read_is_named_never_dropped
+        PASS [   0.191s] cuprite-board::netlist a_name_is_declared_once_indexed_or_not
+        PASS [   0.231s] cuprite-board::netlist a_port_member_is_the_connector_position_it_binds
+        PASS [   0.176s] cuprite-board::netlist a_two_word_require_head_that_is_no_row_kind_is_refused_and_names_the_word
+        PASS [   0.187s] cuprite-board::netlist a_strap_identity_and_mode_arguments_are_carried
+        PASS [   0.193s] cuprite-board::netlist an_indexed_part_places_each_element
+        PASS [   0.981s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [   0.563s] cuprite-board::netlist a_require_row_naming_declared_things_is_not_refused
+        PASS [   0.558s] cuprite-board::netlist a_require_row_naming_something_undeclared_is_refused_at_the_name
+        PASS [   0.676s] cuprite-board::netlist a_generic_part_has_its_class_pins_only
+        PASS [   0.392s] cuprite-board::netlist an_index_that_names_no_element_is_unresolved
+        PASS [   0.938s] cuprite-board::netlist a_connector_variant_takes_a_count_the_family_has
+        PASS [   0.181s] cuprite-board::netlist edge_arbitrated_by_and_source_clauses_compile_and_are_named
+        PASS [   0.189s] cuprite-board::netlist gate_and_pwm_roles_follow_the_driver_through_a_series_resistor
+        PASS [   0.355s] cuprite-board::netlist an_unpicked_generic_part_is_a_row_of_its_spec
+        PASS [   0.191s] cuprite-board::netlist rails_and_references_are_carried
+        PASS [   0.193s] cuprite-board::netlist rows_that_do_not_enter_the_netlist_are_reported_as_skipped
+        PASS [   0.749s] cuprite-board::netlist a_wrong_port_instance_or_identity_is_refused
+        PASS [   0.883s] cuprite-board::netlist a_strap_boot_mode_names_a_strap_net
+        PASS [   0.197s] cuprite-board::netlist the_fields_quartzite_reads_match_the_authored_fixture
+        PASS [   0.539s] cuprite-board::netlist connectivity_moves_h_phys_and_a_power_mode_does_not
+        PASS [   0.362s] cuprite-board::netlist the_blinky_board_netlist_holds_every_fact_of_the_authored_fixture
+        PASS [   0.209s] cuprite-board::one_shot a_driver_behind_a_series_resistor_still_closes_both
+        PASS [   1.488s] cuprite-board::netlist a_bond_joins_two_declared_references
+        PASS [   0.424s] cuprite-board::netlist two_runs_are_byte_identical_and_a_comment_moves_neither_hash
+        PASS [   0.242s] cuprite-board::one_shot a_shared_driver_is_still_one_point_with_pull_downs_present
+        PASS [   0.304s] cuprite-board::one_shot a_pull_down_holds_the_channels_open_at_rest
+        PASS [   0.369s] cuprite-board::one_shot a_gate_pull_down_to_ground_does_not_join_the_nets_on_the_ground
+        PASS [   0.272s] cuprite-board::one_shot a_supply_that_is_no_port_is_named_in_the_note
+        PASS [   0.644s] cuprite-board::netlist the_built_in_gpio_rows_are_every_signal_pins
+        PASS [   0.497s] cuprite-board::netlist wrong_boards_are_refused_with_their_codes
+        PASS [   0.318s] cuprite-board::one_shot a_switch_arm_is_read_from_its_paths_row_resistance
+        PASS [   0.305s] cuprite-board::one_shot a_switch_arm_with_no_resistance_is_named_in_the_note
+        PASS [   0.232s] cuprite-board::pull_path a_bus_with_no_declared_capacitance_passes_one_pull_and_names_it
+        PASS [   0.208s] cuprite-board::pull_path a_port_with_no_allowance_passes_one_pull_and_names_it
+        PASS [   0.263s] cuprite-board::pull_path a_driverless_check_names_each_unchecked_item_once
+        PASS [   0.343s] cuprite-board::one_shot floating_gates_at_rest_close_both_channels_with_no_pull
+        PASS [   0.366s] cuprite-board::one_shot a_user_arm_switch_with_no_channel_facts_leaves_the_solve_unread
+        PASS [   0.293s] cuprite-board::pull_path a_fast_enough_pull_up_passes_and_checks_the_rise_time
+        PASS [   0.290s] cuprite-board::pull_path a_port_with_no_allowance_refuses_two_pulls_by_name
+        PASS [   0.220s] cuprite-board::pull_path one_pull_too_strong_for_the_driver_is_refused
+        PASS [   0.341s] cuprite-board::pull_path a_slow_pull_up_is_refused_with_the_exact_rise_time
+        PASS [   0.288s] cuprite-board::pull_path one_pull_over_the_supply_allowance_is_refused
+        PASS [   0.223s] cuprite-board::pull_path one_pull_with_no_iol_passes_and_names_the_sink_limit
+        PASS [   0.178s] cuprite-board::pull_path pull_path_ignores_a_push_pull_net
+        PASS [   0.226s] cuprite-board::pull_path pull_path_counts_an_external_resistor_to_a_rail
+        PASS [   0.211s] cuprite-board::pull_path pull_path_counts_an_internal_pull_row_and_a_suffix
+        PASS [   0.235s] cuprite-board::pull_path pull_path_message_is_the_cause_alone
+        PASS [   0.178s] cuprite-board::pull_path pull_path_unread_member_is_named_not_refused
+        PASS [   0.198s] cuprite-board::pull_path pull_path_refuses_a_stated_input_row_that_pulls_nothing
+        PASS [   0.197s] cuprite-board::pull_path pull_path_zero_refused_names_the_net_at_the_net
+        PASS [   0.233s] cuprite-board::pull_path two_pulls_one_of_them_internal_are_refused_by_name
+        PASS [   0.217s] cuprite-board::pull_path two_pulls_to_a_rail_no_port_feeds_are_refused_by_name
+        PASS [   0.288s] cuprite-board::pull_path two_pulls_pass_when_the_sink_limit_is_provable
+        PASS [   0.619s] cuprite-board::pull_path parallel_pulls_are_read_at_their_weakest_combination
+        PASS [   0.255s] cuprite-board::pull_path two_pulls_too_strong_for_the_driver_are_refused
+        PASS [   0.260s] cuprite-board::pull_path two_pulls_with_a_driver_that_states_no_iol_are_refused_by_name
+        PASS [   0.467s] cuprite-board::pull_path the_sink_limit_edge_is_exact
+        PASS [   0.488s] cuprite-board::pull_path the_supply_budget_edge_is_exact
+        PASS [   0.136s] cuprite-board::rail_output rail_output_accepts_a_board_with_no_output_on_a_rail
+        PASS [   0.554s] cuprite-board::pull_path the_rise_time_edge_is_exact
+        PASS [   0.221s] cuprite-board::pull_path two_pulls_with_a_resistance_that_has_no_tolerance_are_refused_by_name
+        PASS [   0.212s] cuprite-board::rail_output ground_output_contention_refuses_an_enabled_output_on_a_ground
+        PASS [   0.187s] cuprite-board::rail_output rail_output_contention_refuses_an_enabled_output_on_a_rail
+        PASS [   0.404s] cuprite-board::pull_path two_pulls_with_a_member_that_states_no_pin_capacitance_are_refused_by_name
+        PASS [   0.183s] cuprite-board::rail_source common_cathode_in_a_list_is_the_diode_or
+        PASS [   0.324s] cuprite-board::pull_path two_pulls_with_no_declared_capacitance_are_refused_by_name
+        PASS [   0.160s] cuprite-board::rail_source common_cathode_with_one_anode_on_a_rail_is_one_source
+        PASS [   0.141s] cuprite-board::rail_source dnc_pin_left_off_every_net_is_not_refused
+        PASS [   0.189s] cuprite-board::rail_source common_cathode_named_without_a_list_is_refused_with_its_count
+        PASS [   0.351s] cuprite-board::rail_output rail_output_accepts_an_input_row_and_a_pin_with_no_function
+        PASS [   0.193s] cuprite-board::rail_source dnc_pin_on_a_net_is_refused_at_the_pin_with_its_net
+        PASS [   0.174s] cuprite-board::rail_source inductor_behind_a_catch_diode_on_a_ground_stays_unchecked
+        PASS [   0.191s] cuprite-board::rail_source inductor_behind_a_net_with_a_rail_anode_diode_is_no_source
+        PASS [   0.156s] cuprite-board::rail_source join_set_on_one_net_is_not_refused
+        PASS [   0.179s] cuprite-board::rail_source join_set_message_names_both_pins_and_nets
+        PASS [   0.173s] cuprite-board::rail_source member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source
+        PASS [   0.212s] cuprite-board::rail_source join_set_on_two_lists_is_refused_at_the_later_pin
+        PASS [   0.202s] cuprite-board::rail_source power_in_pin_on_a_net_and_no_rail_is_refused_at_the_pin
+        PASS [   0.165s] cuprite-board::rail_source power_in_pin_on_a_rail_is_not_refused
+        PASS [   0.177s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+        PASS [   2.316s] cuprite-board::netlist h_phys_reads_the_nominal_of_a_generic_part_and_nothing_else_of_its_value
+        PASS [   0.194s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.256s] cuprite-board::rail_source rail_extra_source_accepts_a_single_source_and_an_arbitrated_list
+        PASS [   0.141s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+        PASS [   0.205s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.157s] cuprite-board::rail_source rail_list_of_diode_cathodes_is_not_refused
+        PASS [   0.268s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+        PASS [   0.205s] cuprite-board::rail_source rail_list_entry_that_is_no_diode_is_refused_with_its_note
+        PASS [   0.166s] cuprite-board::rail_source rail_list_with_arbitrated_by_names_any_entry
+        PASS [   0.132s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_diode_anode_is_on_no_rail
+        PASS [   0.139s] cuprite-board::rail_source rail_single_entry_port_list_is_not_a_list_of_roles
+        PASS [   0.141s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.170s] cuprite-board::rail_source rail_port_role_list_is_refused_naming_the_rule
+        PASS [  29.466s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+        PASS [  51.521s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  52.412s] 153 tests run: 153 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -p cuprite-front"
+size = 15928
+status = "measured"
+test_count = 153
+tests_digest = "7fbd5069d57625f9207bf3dbc724ca96ef83d95385fbc4c5db28feaac544a06a"
+at = "2026-12-17T23:14:37Z"
+actor = "logandapp"
+rev = 1

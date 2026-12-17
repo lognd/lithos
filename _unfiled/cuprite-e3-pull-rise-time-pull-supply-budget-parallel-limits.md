@@ -7,10 +7,10 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T22:22:43Z"
-updated = "2026-12-17T23:14:34Z"
+updated = "2026-12-17T23:14:37Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "given a cuprite board with open-drain pulls, when the pull supply budget, rise time or sink limit is over or not computable with two pulls or more, then the board is refused C50302 or C51002 and the cuprite tests pass"
-bound = false
+bound = true
 +++
