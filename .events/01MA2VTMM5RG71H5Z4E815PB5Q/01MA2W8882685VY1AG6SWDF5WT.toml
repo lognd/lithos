@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given the registry fix, when codes_lint, codes_index check and nextest -p regolith-diag -p lithos-conformance run, then all pass"]
+moved = []
+at = "2026-12-17T20:49:12Z"
+actor = "logandapp"
+rev = 1
