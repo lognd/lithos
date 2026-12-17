@@ -1,0 +1,50 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T23:35:12Z"
+digest = "e94cbd6bffe868c39048c2e847185caf95445af30b184dfefdcfdb1ec867e157"
+exit_code = 0
+head = "b3e57b4069b702b7d893463403d37d1018ac63c3"
+inline = '''
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 79a1250d-ba8c-42e4-bf46-fffec4d1f0d1 with nextest profile: default
+    Starting 25 tests across 2 binaries
+        PASS [   0.030s] lithos-conformance::differential a_golden_file_is_exact
+        PASS [   0.040s] lithos-conformance::differential a_stub_lithos_check_fails_the_case
+        PASS [   0.040s] lithos-conformance::differential a_build_that_no_longer_matches_the_golden_fails
+        PASS [   0.047s] lithos-conformance::differential a_segment_past_the_end_of_the_file_is_refused
+        PASS [   0.058s] lithos-conformance::differential a_check_or_build_that_does_not_exit_zero_fails
+        PASS [   0.060s] lithos-conformance::differential a_difference_between_a_and_b_fails_as_erasure_violated
+        PASS [   0.064s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.072s] lithos-conformance::differential a_missing_golden_fails_closed_before_anything_runs
+        PASS [   0.073s] lithos-conformance::differential a_member_with_no_golden_line_and_a_bad_golden_file_fail
+        PASS [   0.074s] lithos-conformance::differential a_truncated_header_is_refused
+        PASS [   0.074s] lithos-conformance::differential a_build_that_writes_no_image_fails
+        PASS [   0.077s] lithos-conformance::differential a_non_elf_image_is_refused
+        PASS [   0.051s] lithos-conformance::differential an_elf_without_loadable_bytes_is_refused
+        PASS [   0.048s] lithos-conformance::differential only_the_loadable_bytes_are_compared
+        PASS [   0.056s] lithos-conformance::differential edit_e_is_not_run
+        PASS [   0.048s] lithos-conformance::differential plan_for_case_checks_then_builds_each_quartzite_member
+        PASS [   0.054s] lithos-conformance::differential plan_for_case_names_a_variant_image
+        PASS [   0.076s] lithos-conformance::differential equal_images_matching_the_golden_pass
+        PASS [   0.053s] lithos-conformance::differential plan_for_case_refuses_what_it_does_not_compare
+        PASS [   0.050s] lithos-conformance::differential sha256_matches_the_standard_vectors
+        PASS [   0.064s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        PASS [   0.149s] qz::differential a_missing_golden_fails
+        PASS [   1.360s] qz::differential a_wrong_golden_fails
+        PASS [   1.353s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+        PASS [   1.367s] qz::differential an_edit_that_changes_the_image_fails_as_erasure_violated
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.445s] 25 tests run: 25 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance --test differential -p qz --test differential"
+size = 2940
+status = "measured"
+test_count = 25
+tests_digest = "eeea25f163bd17181e56e0fc789b15e9565afc4a37aa6499ca7625c276ff3c82"
+at = "2026-12-17T23:35:12Z"
+actor = "logandapp"
+rev = 1
