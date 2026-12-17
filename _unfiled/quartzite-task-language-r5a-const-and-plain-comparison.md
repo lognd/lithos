@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T23:37:16Z"
-updated = "2026-12-17T01:09:41Z"
+updated = "2026-12-17T01:09:53Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "unbuilt operand forms are refused by name"
-bound = false
+bound = true
 +++

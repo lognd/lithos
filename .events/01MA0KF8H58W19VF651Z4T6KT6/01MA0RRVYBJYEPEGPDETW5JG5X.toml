@@ -1,0 +1,50 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T01:09:53Z"
+digest = "5e554b74545fef284a8cb21e6e3e8a920d8b55a867eb2ade1dafdb8bf3359f6d"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 51d9cbf5-542b-400c-930b-4943d70c144b with nextest profile: default
+    Starting 26 tests across 11 binaries (144 tests skipped)
+        PASS [   0.021s] quartzite-mid::body a_pid_state_over_a_bool_is_refused_by_name
+        PASS [   0.023s] quartzite-mid::body latest::a_view_bound_to_no_object_or_an_odd_width_is_refused_by_name
+        PASS [   0.030s] quartzite-mid::body an_aggregate_without_a_layout_is_refused_by_name
+        PASS [   0.032s] quartzite-mid::body shared_write::a_write_bound_to_no_object_or_an_odd_width_is_refused_by_name
+        PASS [   0.036s] quartzite-mid::body a_face_against_a_non_quantity_or_a_field_is_refused_by_name
+        PASS [   0.042s] quartzite-mid::body plain::operands_that_are_not_exact_words_are_refused_by_name
+        PASS [   0.050s] quartzite-mid::body a_comparison_in_another_unit_is_refused_by_name
+        PASS [   0.054s] quartzite-mid body::call::tests::a_unit_mismatch_is_refused_by_name
+        PASS [   0.060s] quartzite-mid::body shared_write::a_raise_that_cannot_be_built_is_refused_by_name
+        PASS [   0.062s] quartzite-mid::body an_equality_on_a_bound_is_refused_by_name
+        PASS [   0.063s] quartzite-mid body::call::tests::a_second_word_is_refused_by_name
+        PASS [   0.068s] quartzite-mid::body count::an_angle_that_is_not_exact_or_a_cover_too_large_is_refused_by_name
+        PASS [   0.067s] quartzite-mid::duty3 a_compare_that_leaves_a_word_or_the_register_is_refused_by_name
+        PASS [   0.057s] quartzite-mid::pid a_call_without_a_run_period_is_refused_by_name
+        PASS [   0.067s] quartzite-mid::duty3 a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name
+        PASS [   0.057s] quartzite-mid::pid a_face_that_is_no_saturating_parameter_is_refused_by_name
+        PASS [   0.056s] quartzite-mid::pid a_filter_other_than_identity_is_refused_by_name
+        PASS [   0.052s] quartzite-mid::pid a_nonzero_kd_is_refused_by_name
+        PASS [   0.052s] quartzite-mid::pid an_intermediate_that_needs_two_words_is_refused_by_name
+        PASS [   0.052s] quartzite-mid::pid an_r_argument_is_refused_by_name
+        PASS [   0.053s] quartzite-mid::pid an_unevaluated_configuration_is_refused_by_name
+        PASS [   0.058s] quartzite-mid::pid args::a_list_or_aggregate_that_does_not_fit_is_refused_by_name
+        PASS [   0.057s] quartzite-mid::pid args::a_scalar_for_a_list_and_a_list_for_an_aggregate_are_refused_by_name
+        PASS [   0.040s] quartzite-mid::pid fields::a_field_of_another_unit_is_refused_by_name
+        PASS [   0.045s] quartzite-mid::pid fields::a_field_that_cannot_be_read_is_refused_by_name
+        PASS [   0.224s] quartzite-mid::graph a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.255s] 26 tests run: 26 passed, 144 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(/refused_by_name|not_exact_words/)"
+size = 3072
+status = "measured"
+test_count = 26
+tests_digest = "dd4c81f11f75f9f40f9da16abaaabc32cb90b1839c401a23ad96719283877358"
+at = "2026-12-17T01:09:53Z"
+actor = "logandapp"
+rev = 1
