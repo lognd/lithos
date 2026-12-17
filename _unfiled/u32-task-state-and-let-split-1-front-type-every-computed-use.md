@@ -2,12 +2,12 @@
 id = "01MA1NCJCG5Z4RAGGADCWBDQ5F"
 title = "u32 task state and let, split 1: front type; every computed use refused by name"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T09:29:59Z"
-updated = "2026-12-17T09:29:59Z"
+updated = "2026-12-17T09:30:10Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
