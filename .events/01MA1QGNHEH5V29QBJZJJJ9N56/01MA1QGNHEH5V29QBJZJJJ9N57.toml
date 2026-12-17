@@ -1,0 +1,11 @@
+kind = "create"
+title = "u32 split 2a: unsigned compare of u32 (front CmpU, mid Ult/Ule); arithmetic queued"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["a compare of u32 values is unsigned end to end (state, let, literal), proven by running the LIR", "a compare mixing a negative signed value with a u32 is refused by name", "R25001 conformance cases on u32 and a using_qz line; N14-L485 closes N14-L484"]
+at = "2026-12-17T10:07:11Z"
+actor = "logandapp"
+rev = 1

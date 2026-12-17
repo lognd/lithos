@@ -1,0 +1,24 @@
++++
+id = "01MA1QGNHEH5V29QBJZJJJ9N56"
+title = "u32 split 2a: unsigned compare of u32 (front CmpU, mid Ult/Ule); arithmetic queued"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-17T10:07:11Z"
+updated = "2026-12-17T10:07:11Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+
+[[acceptance]]
+text = "a compare of u32 values is unsigned end to end (state, let, literal), proven by running the LIR"
+bound = false
+
+[[acceptance]]
+text = "a compare mixing a negative signed value with a u32 is refused by name"
+bound = false
+
+[[acceptance]]
+text = "R25001 conformance cases on u32 and a using_qz line; N14-L485 closes N14-L484"
+bound = false
++++
