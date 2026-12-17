@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-17T05:50:20Z"
+digest = "98c0054edf14ca71dce2aa4e929c898e28398034bade9ed0d8cff797d63a4681"
+exit_code = 0
+head = "0393ac3c9802953527560b59afd2446cf0a29ab6"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 673f1525-6f2d-44bd-84a5-f21b483e896b with nextest profile: default
+    Starting 9 tests across 36 binaries (372 tests skipped)
+        PASS [   0.035s] quartzite-front::freeze the_spi_take_is_the_frozen_one
+        PASS [   0.051s] quartzite-front::spi a_spi_handed_to_a_task_is_refused_naming_the_type
+        PASS [   0.062s] quartzite-front::spi a_second_take_of_a_spi_is_q43001
+        PASS [   0.075s] quartzite-front::spi a_take_of_an_undeclared_spi_is_q07009_naming_it
+        PASS [   0.075s] qz::spi a_spi_take_with_a_bus_parameter_is_refused_before_any_image
+        PASS [   0.079s] quartzite-front::spi a_spi_without_a_gate_in_the_facts_is_q07009_naming_the_gate
+        PASS [   0.086s] quartzite-front::spi a_spi_take_is_the_clocked_handle_of_the_peripheral
+        PASS [   0.108s] quartzite-front::spi every_spi_take_argument_is_refused_by_name
+        PASS [   0.176s] qz::spi a_spi_take_sets_its_clock_gate_in_startup_and_writes_nothing_else
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.177s] 9 tests run: 9 passed, 372 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(spi)'"
+size = 1303
+status = "measured"
+test_count = 9
+tests_digest = "fad148aab278d34630ef0d7e36c0f024795395a0f741d1321a646cfe766cf2d2"
+at = "2026-12-17T05:50:20Z"
+actor = "logandapp"
+rev = 1
