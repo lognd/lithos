@@ -7,7 +7,7 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T15:49:05Z"
-updated = "2026-12-17T16:05:33Z"
+updated = "2026-12-17T16:05:54Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,5 +16,5 @@ bound = true
 
 [[acceptance]]
 text = "five_examples_identical: cup check of the five examples is unchanged"
-bound = false
+bound = true
 +++
