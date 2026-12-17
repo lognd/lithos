@@ -876,13 +876,12 @@ impl FnBuilder<'_> {
                 } else {
                     IcmpPred::Slt
                 };
+                let (lo, hi) = (self.word(to.lo, at), self.word(to.hi, at));
                 if !wide || from.lo < to.lo {
-                    let lo = self.word(to.lo, at);
                     let below = self.icmp(lt, v, lo, at);
                     v = self.select(below, lo, v, at);
                 }
                 if !wide || from.hi > to.hi {
-                    let hi = self.word(to.hi, at);
                     let above = self.icmp(lt, hi, v, at);
                     v = self.select(above, hi, v, at);
                 }
