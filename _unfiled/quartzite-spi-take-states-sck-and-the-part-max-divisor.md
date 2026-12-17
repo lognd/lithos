@@ -7,7 +7,7 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T19:14:01Z"
-updated = "2026-12-17T19:25:56Z"
+updated = "2026-12-17T19:26:00Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "start_spi per bus and spi_cfg per transaction in 16.1b via a numbered row; report prints requested, achieved and reconfigure cost; tests red first"
-bound = false
+bound = true
 +++

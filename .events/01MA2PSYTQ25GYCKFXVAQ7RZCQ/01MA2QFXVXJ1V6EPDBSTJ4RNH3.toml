@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T19:26:00Z"
+digest = "14609733fdd901d4f2a7766b0940fb1f2277bfe04e7228e2d59d3519971cb58f"
+exit_code = 0
+head = "a4332290788c588696eb62d80e4c2b304f7167d9"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 4f6f3647-f0e6-42a1-b2bd-1cf24ff36e16 with nextest profile: default
+    Starting 1 test across 1 binary (21 tests skipped)
+        PASS [   0.044s] quartzite-mid::runtime a_spi_master_is_started_then_configured_with_the_divisor_field_and_enabled_last
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.044s] 1 test run: 1 passed, 21 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid --test runtime -E test(a_spi_master_is_started_then_configured_with_the_divisor_field_and_enabled_last)"
+size = 591
+status = "measured"
+test_count = 1
+tests_digest = "3fb3cc015b31cfd580f8e0ae91c92eb95924ac971c9f91c7036dd2b0842050c0"
+at = "2026-12-17T19:26:00Z"
+actor = "logandapp"
+rev = 1
