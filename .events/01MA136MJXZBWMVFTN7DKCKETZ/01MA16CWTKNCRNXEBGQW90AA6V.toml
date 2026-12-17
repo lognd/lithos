@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T05:08:00Z"
+digest = "8f3dcb391f0ba6132059b2ed37c1560c3006b643352f0d902ab5925d62c17dd9"
+exit_code = 0
+head = "9412cc6f869b68d8ed14c2ed51c460d37e55cf3d"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID b00f4b79-508f-4e90-88ce-59c566bcfa7b with nextest profile: default
+    Starting 2 tests across 6 binaries (77 tests skipped)
+        PASS [   0.172s] cuprite-board::contention arbitrated_by_noted_is_unproved_in_notes_and_not_in_skipped
+        PASS [   0.182s] cuprite-board::contention arbitrated_by_noted_keeps_a_rail_clause_in_skipped
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.183s] 2 tests run: 2 passed, 77 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/arbitrated_by_noted/)'"
+size = 680
+status = "measured"
+test_count = 2
+tests_digest = "a8e7f637e2efc45fc4bca8505de901664b85f3c661067602fd24bf4c1eef9627"
+at = "2026-12-17T05:08:00Z"
+actor = "logandapp"
+rev = 1
