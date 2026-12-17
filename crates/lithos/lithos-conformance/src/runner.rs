@@ -254,6 +254,26 @@ pub fn lint_case(case: &Path) -> Outcome {
     }
 }
 
+/// The outcome of a `differential` case: the plan of the build, then the byte-compare.
+fn differential_outcome(
+    case: &Path,
+    stanza: &Stanza,
+    lithos: &Path,
+    invoker: &dyn Invoker,
+) -> Outcome {
+    let per_member = matches!(stanza.build, Some(Build::PerMember(_)));
+    plan_for_case(
+        case,
+        stanza.edit.as_deref(),
+        stanza.run.as_ref().map(|r| r.verb.as_str()),
+        per_member,
+        lithos,
+    )
+    .map_or_else(Outcome::NotRun, |plan| {
+        run_differential(case, &plan, &case_env(lithos), invoker)
+    })
+}
+
 /// Run one case directory against the install whose `lithos` binary is `lithos`.
 pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
     let text = match fs::read_to_string(case.join("expect.toml")) {
@@ -276,18 +296,7 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
         ));
     }
     if stanza.kind == Kind::Differential {
-        let per_member = matches!(stanza.build, Some(Build::PerMember(_)));
-        let plan = match plan_for_case(
-            case,
-            stanza.edit.as_deref(),
-            stanza.run.as_ref().map(|r| r.verb.as_str()),
-            per_member,
-            lithos,
-        ) {
-            Ok(plan) => plan,
-            Err(why) => return Outcome::NotRun(why),
-        };
-        return run_differential(case, &plan, &case_env(lithos), invoker);
+        return differential_outcome(case, &stanza, lithos, invoker);
     }
     if stanza.kind != Kind::Diagnostic {
         return Outcome::NotRun(format!(

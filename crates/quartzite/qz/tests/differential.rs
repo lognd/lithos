@@ -1,3 +1,4 @@
+// frob:accept SYS013 because="the test builds the workspace with the real qz and byte-compares the image with the conformance runner (lithos-conformance); qz carries no library edge to it outside tests; drop when the carry flow is declared"
 //! The erasure differential of CANON K80 edit (b) on the quartzite build (lithos 11.11,
 //! differential cases; `R26345 erasure_violated`).
 //!

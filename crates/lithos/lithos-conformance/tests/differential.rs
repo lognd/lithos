@@ -54,14 +54,26 @@ fn only_the_loadable_bytes_are_compared() {
 }
 
 #[test]
-fn an_image_that_is_not_loadable_is_refused_never_equal() {
+fn a_non_elf_image_is_refused() {
     assert!(loadable_bytes(b"not an elf").is_err());
+}
+
+#[test]
+fn an_elf_without_loadable_bytes_is_refused() {
     let mut none = elf(b"x", b"");
     none[52] = 2; // PT_DYNAMIC: nothing loadable
     assert!(loadable_bytes(&none).is_err());
+}
+
+#[test]
+fn a_segment_past_the_end_of_the_file_is_refused() {
     let mut past = elf(b"x", b"");
     past[68] = 200; // p_filesz past the end of the file
     assert!(loadable_bytes(&past).is_err());
+}
+
+#[test]
+fn a_truncated_header_is_refused() {
     assert!(loadable_bytes(&elf(b"x", b"")[..40]).is_err());
 }
 
@@ -282,7 +294,20 @@ fn run_case_runs_lithos_check_then_qz_build_per_quartzite_member() {
         calls.contains("lithos check") && calls.contains("qz build"),
         "{calls}"
     );
-    // a toolchain whose `lithos check` is the not-built stub (exit 3) cannot pass a case
+}
+
+/// A toolchain whose `lithos check` is the not-built stub (exit 3) cannot pass a case.
+#[test]
+fn a_stub_lithos_check_fails_the_case() {
+    let tmp = Scratch::new().expect("tmp");
+    let img = elf(b"code", b"");
+    let dir = case(tmp.path(), Some(&golden_of(&img)));
+    fs::write(dir.join("expect.toml"), STANZA).expect("stanza");
+    for side in ["a", "b"] {
+        fs::create_dir_all(dir.join(side).join("m")).expect("mkdir");
+        fs::write(dir.join(side).join("m").join("m.qz"), "").expect("source");
+    }
+    let lithos = tmp.path().join("install").join("bin").join("lithos");
     let mut stub = Fake::new(elf(b"code", b""), elf(b"code", b""));
     stub.check_exit = 3;
     assert!(failed(&run_case(&dir, &lithos, &stub)).contains("exited Some(3)"));
