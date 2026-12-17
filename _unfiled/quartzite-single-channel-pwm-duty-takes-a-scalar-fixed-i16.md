@@ -2,7 +2,8 @@
 id = "01MA2DT5SF3PEN0GEG8YSCPWV1"
 title = "quartzite: single-channel Pwm duty takes a scalar fixed<i16,13> (speculative, N14-L480 option A)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
