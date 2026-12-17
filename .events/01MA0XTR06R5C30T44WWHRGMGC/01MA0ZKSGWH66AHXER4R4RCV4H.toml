@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T03:09:26Z"
+digest = "01ee2a18e452908a09760b960502324a1f086add343fc1284db2f92ef89bd749"
+exit_code = 0
+head = "3eddae468526b666c89c53aa892ae3c533e056d2"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 379b37c7-3c02-4c0a-8891-adb0fc6aa0f0 with nextest profile: default
+    Starting 1 test across 19 binaries (155 tests skipped)
+        PASS [   0.279s] qz::claims_line claims_are_counted_and_unresolved_names_are_listed_without_changing_the_exit
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.279s] 1 test run: 1 passed, 155 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(/claims_are_counted_and_unresolved/)'"
+size = 586
+status = "measured"
+test_count = 1
+tests_digest = "93a2579d32544bef27fcf643f1852b355eeb9bb47a00434d34163d6e25a995a5"
+at = "2026-12-17T03:09:26Z"
+actor = "logandapp"
+rev = 1
