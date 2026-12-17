@@ -19,11 +19,14 @@ pub(super) fn read(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>
     let V::Call(segs, args) = &v.v else {
         return Ok(None);
     };
-    if segs.len() != 3 || segs[2] != "take" || !segs[1].starts_with("spi") {
+    let [_, bus, verb] = &segs[..] else {
+        return Ok(None);
+    };
+    if verb != "take" || !bus.starts_with("spi") {
         return Ok(None);
     }
     rd.board_path(segs, v.span)?;
-    let name = Symbol::new(segs[1].clone());
+    let name = Symbol::new(bus.clone());
     let Some(part) = rd.facts.peripheral(&name).cloned() else {
         return undeclared(rd, v.span, name.as_str(), "spi");
     };
