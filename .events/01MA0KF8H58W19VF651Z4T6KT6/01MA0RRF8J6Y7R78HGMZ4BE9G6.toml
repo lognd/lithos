@@ -1,0 +1,37 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T01:09:28Z"
+digest = "f768d779832d9a50f42cb6e9dd630675be4bdd31d89767f2b732714743ebe9fe"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.48s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 6458ab30-2961-4e3a-8ab1-24c9139059ea with nextest profile: default
+    Starting 11 tests across 11 binaries (159 tests skipped)
+        PASS [   0.046s] quartzite-mid::pid fields::a_field_that_cannot_be_read_is_refused_by_name
+        PASS [   0.052s] quartzite-mid::body plain::a_field_against_a_field_of_one_type_is_one_compare
+        PASS [   0.058s] quartzite-mid::body plain::a_field_against_a_named_int_const_is_one_compare
+        PASS [   0.058s] quartzite-mid::pid fields::a_field_of_another_unit_is_refused_by_name
+        PASS [   0.062s] quartzite-mid::body plain::a_field_against_an_integer_is_one_signed_compare
+        PASS [   0.070s] quartzite-mid::body plain::a_field_in_a_unit_against_a_quantity_is_one_compare
+        PASS [   0.078s] quartzite-mid::body a_face_against_a_non_quantity_or_a_field_is_refused_by_name
+        PASS [   0.091s] quartzite-mid::pid fields::a_field_of_a_call_result_is_loaded_from_its_result_block
+        PASS [   0.095s] quartzite-mid::pid fields::a_field_of_a_held_reference_is_cut_from_the_word_and_sign_extended
+        PASS [   0.099s] quartzite-mid::body a_named_quantity_const_is_the_threshold_of_a_face
+        PASS [   0.131s] quartzite-mid::pid fields::a_field_of_another_scale_is_converted_exactly_and_saturated
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.132s] 11 tests run: 11 passed, 159 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -E test(/a_named_quantity_const|a_field_/)"
+size = 1776
+status = "measured"
+test_count = 11
+tests_digest = "84e5b26e4c53956e839f818186a62282e7bf2652428d08d43d60f5a96e535e19"
+at = "2026-12-17T01:09:28Z"
+actor = "logandapp"
+rev = 1

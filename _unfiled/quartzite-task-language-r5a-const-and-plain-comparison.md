@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-16T23:37:16Z"
-updated = "2026-12-16T23:37:19Z"
+updated = "2026-12-17T01:09:28Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "a named quantity const and a plain integer layout field compare in a task branch"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "return; ends a task release and builds"
