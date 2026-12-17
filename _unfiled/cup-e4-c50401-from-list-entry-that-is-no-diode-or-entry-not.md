@@ -2,12 +2,12 @@
 id = "01MA1JCEQD5ZGNNGCC7F40W6E2"
 title = "cup: E4 C50401 from-list entry that is no diode (or_entry_not_diode)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T08:37:30Z"
-updated = "2026-12-17T08:37:30Z"
+updated = "2026-12-17T08:37:32Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
