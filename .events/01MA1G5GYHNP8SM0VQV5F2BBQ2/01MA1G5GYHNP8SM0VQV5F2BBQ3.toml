@@ -1,0 +1,11 @@
+kind = "create"
+title = "conformance: refusal and accept cases for the scalar const operand (N14-L480)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
+acceptance = ["a const of the wrong kind or too wide for its target is refused with R25301 / R25001 at the operand, an accept twin builds", "cases run by pwm_cases.rs on the bldc_esc board", "no toolchain code change"]
+at = "2026-12-17T07:58:46Z"
+actor = "logandapp"
+rev = 1
