@@ -2,12 +2,12 @@
 id = "01MA1JAH8DF8JS9KNB41W044E6"
 title = "docs/using_qz.md: name qz test and the takes and forms that build"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T08:36:27Z"
-updated = "2026-12-17T08:36:27Z"
+updated = "2026-12-17T08:36:30Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
