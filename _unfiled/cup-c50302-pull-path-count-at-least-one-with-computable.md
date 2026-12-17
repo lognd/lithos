@@ -2,12 +2,12 @@
 id = "01MA2E0YD02469RRC0RP77R57G"
 title = "cup: C50302 pull_path_count at least one with computable limits; C50401 port-role list refused"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T16:40:33Z"
-updated = "2026-12-17T16:40:33Z"
+updated = "2026-12-17T16:40:36Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
