@@ -2,7 +2,8 @@
 id = "01MA1AMW52E0P9ND7V5AHRM83T"
 title = "R2: general-purpose timer PWM take (tim2, tim3)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
