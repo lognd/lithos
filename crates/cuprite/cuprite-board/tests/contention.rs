@@ -202,3 +202,24 @@ fn contention_unread_names_push_pull_pins_that_rest_high_z() {
         out.skipped
     );
 }
+
+#[test]
+fn contention_cause_names_a_net_and_never_a_rail_or_a_placeholder() {
+    for (ty, body) in [
+        (
+            "push_pull",
+            format!("{TWO_DRIVERS}net n: push_pull {{ a.o, b.o, c.i }}"),
+        ),
+        (
+            "analog",
+            format!("{TWO_OPAMPS}net n: analog {{ u1.out, u2.out, u3.i }}"),
+        ),
+    ] {
+        let (code, message, _) = refusal(compile(&board(&body)));
+        assert_eq!(code, "C50301");
+        assert!(message.contains("net `n`"), "{ty}: {message}");
+        for never in ["rail", "ground", "`-`"] {
+            assert!(!message.contains(never), "{ty}: {message}");
+        }
+    }
+}

@@ -61,8 +61,7 @@ impl Groups {
             g.add(Kind::Net, members.map(|m| (m, m.pull.clone())));
         }
         for r in &board.rails {
-            let members = std::iter::once(&r.from).chain(&r.members);
-            g.add(Kind::Rail, members.map(|m| (m, m.pull.clone())));
+            g.add(Kind::Rail, r.pins().map(|m| (m, m.pull.clone())));
         }
         for r in &board.refs {
             let kind = if r.kind == "ground" {

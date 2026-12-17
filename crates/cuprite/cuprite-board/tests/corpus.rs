@@ -18,14 +18,22 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 14] = [
-    "C50301", "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118",
-    "C53119", "C53120", "C53816", "C53817", "R20201",
+const CHECKED: [&str; 15] = [
+    "C50301", "C50401", "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117",
+    "C53118", "C53119", "C53120", "C53816", "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
-/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165).
-const NOT_RUN: [&str; 1] = ["C50301_driver_contention__fpga_ball_on_rail"];
+/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165); E4 counts only
+/// the port source roles and `power_out` pins, so the four cases that count a diode cathode wait
+/// for the `paths` rows of a diode on a rail (decision N14-C166).
+const NOT_RUN: [&str; 5] = [
+    "C50301_driver_contention__fpga_ball_on_rail",
+    "C50401_rail_source__catch_diode",
+    "C50401_rail_source__dual_diode_or",
+    "C50401_rail_source__or_entry_not_diode",
+    "C50401_rail_source__undeclared_feed",
+];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")

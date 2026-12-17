@@ -235,8 +235,7 @@ fn nets(board: &Board, pins: &Pins, at: &Pos) -> Result<Vec<NetPads>, Failure> {
         add(&n.name, &n.members.iter().collect::<Vec<_>>())?;
     }
     for r in &board.rails {
-        let all: Vec<&cuprite_front::Member> = std::iter::once(&r.from).chain(&r.members).collect();
-        add(&r.name, &all)?;
+        add(&r.name, &r.pins().collect::<Vec<_>>())?;
     }
     for r in &board.refs {
         add(&r.name, &r.members.iter().collect::<Vec<_>>())?;

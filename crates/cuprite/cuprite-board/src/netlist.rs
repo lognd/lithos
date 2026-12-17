@@ -343,8 +343,16 @@ fn wiring(board: &Board, pins: &mut Pins) -> Result<[Value; 3], Failure> {
     for r in &board.rails {
         pins.list = format!("rail {}", r.name);
         let from = leaf(&pins.place(&r.from)?);
-        let v = map([("from", from), ("members", pins.members(&r.members)?)]);
-        unique(&mut rails, &r.name, v, &r.at)?;
+        let mut v = BTreeMap::from([
+            ("from".to_owned(), from),
+            ("members".to_owned(), pins.members(&r.members)?),
+        ]);
+        if !r.also.is_empty() {
+            let also: Result<Vec<Value>, Failure> =
+                r.also.iter().map(|m| Ok(leaf(&pins.place(m)?))).collect();
+            v.insert("from_also".to_owned(), Value::List(also?));
+        }
+        unique(&mut rails, &r.name, Value::Map(v), &r.at)?;
     }
     let mut refs = BTreeMap::new();
     for r in &board.refs {
@@ -959,6 +967,7 @@ pub fn compile_board(
     let notes = crate::one_shot::check_one_shots(&board, &pins)?;
     board.skipped.extend(notes);
     let erc_notes = crate::contention::check_contention(&mut board, &pins)?;
+    crate::rail_source::check_rail_sources(&mut board, &pins)?;
     crate::bus::expand_buses(&mut board, &pins)?;
     let values = values(&board, &mut pins)?;
     let mut slots = BTreeMap::new();
