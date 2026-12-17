@@ -1,0 +1,11 @@
+kind = "create"
+title = "R5: +| -| +% -% and their compound assignments on a state"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["a +| b and a +% b yield a's type, sat or wrapped; same for - and the compound assignments on a state", "a literal left operand, a non-machine-width wrap and a result past 32 bits are refused by name", "conformance case, using_qz line, N14-L489"]
+at = "2026-12-17T12:08:09Z"
+actor = "logandapp"
+rev = 1
