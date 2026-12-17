@@ -85,6 +85,8 @@ pub struct Facet {
     /// `elements: [a <-> b, ..]` (7.3b Multi-element parts): the pin pairs in the order of the
     /// class's role pins. Empty when the row is absent or is not a pair list (`elements: <n>`).
     pub elements: Vec<(String, String)>,
+    /// `i2c:` (7.3b): the bus records of a controller, by bus name.
+    pub i2c: BTreeMap<String, I2cBus>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
 }
@@ -147,6 +149,15 @@ fn element_pairs(joined: &str) -> Option<Vec<(String, String)>> {
         .collect()
 }
 
+/// One `i2c: { <bus>: { mode: fast, rise_time_max: 300ns } }` record.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct I2cBus {
+    /// `mode:` (`standard`, `fast`, ..), as written.
+    pub mode: String,
+    /// `rise_time_max:` as written (`300ns`), empty when the record states none.
+    pub rise_time_max: String,
+}
+
 /// The pin row keys the conduction tracer reads.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PinAttr {
@@ -158,6 +169,8 @@ pub struct PinAttr {
     pub reset: String,
     /// The sink facts of the row.
     pub sink: SinkAttr,
+    /// `c_pin:` as written (`0pF..=10pF`), empty when the row states none.
+    pub c_pin: String,
 }
 
 /// `vol_max:` and `iol:` of a pin row as written, empty when the row states none.
@@ -320,14 +333,14 @@ fn pin_rows(
                     "joins" => {
                         joins.insert(pin.to_owned(), c.peek().to_owned());
                     }
-                    "vol_max" | "iol" => {
+                    "vol_max" | "iol" | "c_pin" => {
                         let from = c.mark();
                         c.skip_until(&[",", "}"]);
                         let text = c.slice(from);
-                        if key == "iol" {
-                            attr.sink.iol = text;
-                        } else {
-                            attr.sink.vol_max = text;
+                        match key {
+                            "iol" => attr.sink.iol = text,
+                            "c_pin" => attr.c_pin = text,
+                            _ => attr.sink.vol_max = text,
                         }
                         return Ok(());
                     }
@@ -357,6 +370,25 @@ fn keys(c: &mut Cursor<'_>) -> Result<Vec<String>, Failure> {
         Ok(())
     })?;
     Ok(out)
+}
+
+/// The `i2c: { <bus>: { mode: .., rise_time_max: .. } }` section: the bus speed limit of 7.5 E10.
+fn i2c_section(c: &mut Cursor<'_>, f: &mut Facet) -> Result<(), Failure> {
+    record(c, |c, bus| {
+        let mut rec = I2cBus::default();
+        record(c, |c, key| {
+            let from = c.mark();
+            c.skip_until(&[",", "}"]);
+            match key {
+                "mode" => rec.mode = c.slice(from),
+                "rise_time_max" => rec.rise_time_max = c.slice(from),
+                _ => {}
+            }
+            Ok(())
+        })?;
+        f.i2c.insert(bus.to_owned(), rec);
+        Ok(())
+    })
 }
 
 /// Every facet of a `.cupp` file.
@@ -428,6 +460,7 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                     f.interfaces.insert(group.to_owned(), i);
                     Ok(())
                 })?,
+                "i2c" if c.peek() == "{" => i2c_section(c, &mut f)?,
                 "debug" => f.debug = keys(c)?,
                 "power_states" => f.power_states = keys(c)?,
                 "states" => record(c, |c, state| {

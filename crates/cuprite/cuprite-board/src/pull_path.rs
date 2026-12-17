@@ -7,21 +7,27 @@
 //! the member states no function (the pull is present in the reset state). A member stating a
 //! function replaces the reset state, so `as gpio.in` pulls nothing.
 //!
-//! Several pulls are legal (7.5 E3, decision N14-C176): the number is no limit. The sink limit
-//! of the pulls in parallel is computed from declared facts (`pull_limits`); a net with two
-//! pulls or more whose limit is not computable is refused by name, a single pull names the
-//! limit unchecked. Named unchecked in `board.skipped`, once per board: `pull_rise_time` (the
-//! weakest pull against the bus capacitance, no row states it), `pull_supply_budget` (no
-//! declared supply-current budget is read), `pull_sink_limit` (one pull, limit not computable).
+//! Several pulls are legal (7.5 E3, decisions N14-C176, N14-C179): the number is no limit. Three
+//! limits of the pulls in parallel are computed from declared facts: the sink limit of each driver
+//! (`pull_limits`), the supply budget of each rail against the `i` allowance of its weakest port
+//! (`pull_budget`), and the rise time against the `rise_time_max` of a bus controller on the net
+//! (`pull_rise`, refused `C51002`). A net with two pulls or more whose limit is not computable is
+//! refused by name (note `pull_sink_limit`, `pull_supply_budget` or `pull_rise_time`); a single
+//! pull names the limit unchecked. Named unchecked in `board.skipped`, once per board:
+//! `pull_rise_time` (no member of the net states a bus limit, or one pull and a missing fact),
+//! `pull_supply_budget` (one pull, no allowance), `pull_sink_limit` (one pull, no `iol`).
 //!
 //! Not read: the case axis (the net is read once, the case is named `any`), a series path to a
 //! pull, and a net with a member that is a port role or a connector position (the pull may be
-//! on the mated board): such a net is named `pull_path` in `board.skipped`, never refused.
+//! on the mated board): such a net is named `pull_path` in `board.skipped`, never refused, and
+//! the pulls on the mated board are not added to the limits above.
 
 use cuprite_front::{Board, Failure, Member, Net};
 
 use crate::netlist::Pins;
+use crate::pull_budget::{Budget, supply_budget};
 use crate::pull_limits::{Sink, sink_limit};
+use crate::pull_rise::{Rise, rise_time};
 
 /// What `m` is to the pull count of its net.
 #[derive(PartialEq, Eq)]
@@ -74,13 +80,13 @@ fn none_cause(net: &Net) -> String {
 }
 
 /// The cause of a net with several pulls whose combined limit cannot be computed.
-fn unknown_cause(net: &Net, pulls: &[&Member], why: &str) -> String {
+fn unknown_cause(net: &Net, pulls: &[&Member], note: &str, why: &str) -> String {
     let at: Vec<String> = pulls
         .iter()
         .map(|m| format!("{}.{}", m.part, m.pin))
         .collect();
     format!(
-        "open-drain net `{}` has {} pull paths ({}) and their combined resistance limit is not computable: {why} (note pull_sink_limit); state the missing fact or keep one pull",
+        "open-drain net `{}` has {} pull paths ({}) and their combined resistance limit is not computable: {why} (note {note}); state the missing fact or keep one pull",
         net.name,
         pulls.len(),
         at.join(", ")
@@ -153,16 +159,40 @@ pub(crate) fn check_pull_paths(
             }
             return Err(refusal(net, &none_cause(net)));
         }
-        left.rise_time = true;
-        left.supply_budget = true;
         left.pull_path |= unread;
+        let many = pulls.len() > 1;
         match sink_limit(net, &pulls, board, pins) {
             Sink::Held => {}
             Sink::Over(cause) => return Err(refusal(net, &cause)),
-            Sink::Unknown(why) if pulls.len() > 1 => {
-                return Err(refusal(net, &unknown_cause(net, &pulls, &why)));
+            Sink::Unknown(why) if many => {
+                return Err(refusal(
+                    net,
+                    &unknown_cause(net, &pulls, "pull_sink_limit", &why),
+                ));
             }
             Sink::Unknown(_) => left.sink_limit = true,
+        }
+        match supply_budget(net, &pulls, board, pins) {
+            Budget::Held => {}
+            Budget::Over(cause) => return Err(refusal(net, &cause)),
+            Budget::Unknown(why) if many => {
+                return Err(refusal(
+                    net,
+                    &unknown_cause(net, &pulls, "pull_supply_budget", &why),
+                ));
+            }
+            Budget::Unknown(_) => left.supply_budget = true,
+        }
+        match rise_time(net, &pulls, board, pins) {
+            Rise::Held => {}
+            Rise::Over(failure) => return Err(failure),
+            Rise::Unknown(why) if many => {
+                return Err(refusal(
+                    net,
+                    &unknown_cause(net, &pulls, "pull_rise_time", &why),
+                ));
+            }
+            Rise::NoLimit | Rise::Unknown(_) => left.rise_time = true,
         }
     }
     board.skipped.extend(left.names().map(str::to_owned));

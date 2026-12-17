@@ -62,8 +62,21 @@ pub struct Board {
     pub cases_max: Option<u64>,
     /// `require` rows that are not an exported row of its own reader, in source order.
     pub rows: Vec<Row>,
+    /// `parasitic <net> { c: .. }` rows (7.3): the declared capacitance of a net.
+    pub parasitics: Vec<Parasitic>,
     /// Rows that do not enter the netlist and are not checked, by leading word.
     pub skipped: Vec<String>,
+}
+
+/// `parasitic <net> { c: lo..=hi ~ dist source "..", .. }`: the `c` as a band text, the
+/// distribution and source clauses removed; `None` when the row states no `c`. Other keys
+/// (`l`) are not read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Parasitic {
+    /// The net the row names.
+    pub net: String,
+    /// The `c:` band as written (`15pF..=40pF`).
+    pub c: Option<String>,
 }
 
 /// A `require` row: its name and the axes it quantifies with `over` (cuprite 7.4).
@@ -1443,6 +1456,32 @@ fn axis(c: &mut Cursor<'_>, at: Pos) -> Result<Axis, Failure> {
     })
 }
 
+/// `parasitic <net> { c: <band> ~ <dist> source "..", .. }`: the declared bus capacitance is read
+/// (the rise-time check, 7.5 E3); every other key stays skipped, and the row is named skipped.
+fn parasitic(c: &mut Cursor<'_>, b: &mut Board) -> Result<(), Failure> {
+    b.skipped.push("parasitic".to_owned());
+    let net = c.word()?.to_owned();
+    let mut row = Parasitic { net, c: None };
+    c.expect("{")?;
+    c.list("}", |c| {
+        let key = c.word()?;
+        c.expect(":")?;
+        let from = c.mark();
+        c.skip_until(&[",", "}"]);
+        if key == "c" {
+            let text = c.slice(from);
+            let end = text
+                .find(" ~")
+                .or_else(|| text.find(" source"))
+                .unwrap_or(text.len());
+            row.c = Some(text[..end].trim().to_owned());
+        }
+        Ok(())
+    })?;
+    b.parasitics.push(row);
+    Ok(())
+}
+
 /// One board entry. `seen` holds the declarations a board must write.
 fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Result<(), Failure> {
     let at = c.pos();
@@ -1517,7 +1556,8 @@ fn entry(c: &mut Cursor<'_>, b: &mut Board, seen: &mut Vec<&'static str>) -> Res
             let ch = chain(c, at, &mut b.skipped)?;
             b.chains.push(ch);
         }
-        w @ ("require" | "carry" | "mech" | "plant" | "correlated" | "parasitic") => {
+        "parasitic" => parasitic(c, b)?,
+        w @ ("require" | "carry" | "mech" | "plant" | "correlated") => {
             b.skipped.push(w.to_owned());
             if w == "require" && c.eat("one_shot") {
                 b.one_shot_rows.push(c.word()?.to_owned());

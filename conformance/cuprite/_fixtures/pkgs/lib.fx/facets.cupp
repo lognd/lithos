@@ -701,3 +701,15 @@ facet fx_tri {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { o: { pads: [1], kind: signal, drive: push_pull, voh_min: 2.4V, vol_max: 0.4V, reset: high_z } },
 } source datasheet(page: 1, table: "fixture")
+facet fx_i2c_od {
+    mpn: "FX-I2C-OD", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-17" },
+    pins: { sda: { pads: [1], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, c_pin: 0pF..=10pF } },
+    af: { sda: ["i2c1.sda"] },
+    i2c: { i2c1: { mode: fast, rise_time_max: 300ns } },
+} source datasheet(page: 1, table: "fixture")
+facet fx_i2c_odt {
+    mpn: "FX-I2C-ODT", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-12-17" },
+    pins: { sda: { pads: [1], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, c_pin: 0pF..=10pF } },
+} source datasheet(page: 1, table: "fixture")
