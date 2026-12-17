@@ -1,0 +1,46 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T06:37:03Z"
+digest = "8f27a5eede776edbcd0b8b3709f364492736ea2804c6a2385ed206e0e8213958"
+exit_code = 100
+failed_tests = ["contention_cause_names_a_net_and_never_a_rail_or_a_placeholder"]
+head = "e113ba9a9e427f975139609d18dac9f6b84f97dd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7700bac3-8667-47f1-a1fe-67b101e41c8e with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        FAIL [   0.160s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'contention_cause_names_a_net_and_never_a_rail_or_a_placeholder' (34844) panicked at crates\cuprite\cuprite-board\tests\contention.rs:220:9:
+    push_pull: Drivers `<a>` and `<b>` on net `<net>` can be enabled together at differing levels and the net states no `arbitrated_by`, or output `<a>` is enabled on rail or ground `<rail>`; on an `analog` net, two members with a `drive` model (open-drain pull paths are C50302 pull_path_count). Remove one driver, or state `arbitrated_by <party>`.
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test contention_cause_names_a_net_and_never_a_rail_or_a_placeholder ... FAILED
+
+    failures:
+
+    failures:
+        contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.14s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.161s] 1 test run: 0 passed, 1 failed, 87 skipped
+        FAIL [   0.160s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/contention_cause/)"
+size = 1690
+status = "measured"
+test_count = 1
+tests_digest = "1d6925a79ba1431416e63b1604faa3dcd21141e1554f462dc817d07c1f481c6d"
+at = "2026-12-17T06:37:03Z"
+actor = "logandapp"
+rev = 1
