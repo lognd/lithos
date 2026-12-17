@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given a cuprite board with open-drain pulls, when the pull supply budget, rise time or sink limit is over or not computable with two pulls or more, then the board is refused C50302 or C51002 and the cuprite tests pass"]
+moved = []
+at = "2026-12-17T23:14:34Z"
+actor = "logandapp"
+rev = 1
