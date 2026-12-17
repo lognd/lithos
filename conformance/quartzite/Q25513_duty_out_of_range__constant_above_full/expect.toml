@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q25513_duty_out_of_range__constant_above_full/
+schema = 1
+code = "Q25513"
+slug = "duty_out_of_range"
+emitter = "quartzite"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:16"
+message_contains = ["0% to 100%"]
+witness = {}
+[accept]
+allow = []

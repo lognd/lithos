@@ -235,6 +235,13 @@ fn emit(
 
 /// The mantissa of a number value at the scale of its type, which must be a whole number.
 fn mantissa(n: &Num, v: &ConstVal) -> Result<i128, String> {
+    if n.dec != 0 {
+        return Err(
+            "an initial value of a decimal scale (`pct<u16>`) in a shared object is not built \
+             (N14-L492)"
+                .to_owned(),
+        );
+    }
     let scaled = match v {
         ConstVal::Int(i) => Exact::from_int(*i)
             .checked_mul(&Exact::from_int(1i64 << n.frac))

@@ -658,6 +658,7 @@ mod fields {
             bytes,
             unit: Some(sym("A")),
             frac,
+            dec: 0,
             lo: -(1 << (8 * u32::from(bytes) - 1)),
             hi: (1 << (8 * u32::from(bytes) - 1)) - 1,
         }
@@ -961,6 +962,7 @@ mod args {
         ParamBind {
             unit: Some(sym(unit)),
             frac,
+            dec: 0,
             lo: -32768,
             hi: 32767,
             angle: false,
@@ -975,6 +977,7 @@ mod args {
             bytes: 4,
             unit: Some(sym("V")),
             frac,
+            dec: 0,
             lo: -32768,
             hi: 32767,
         };

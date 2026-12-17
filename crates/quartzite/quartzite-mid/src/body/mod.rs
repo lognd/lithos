@@ -37,6 +37,7 @@ mod call;
 mod compare;
 mod cost;
 mod count;
+mod decimal;
 mod duty;
 mod field;
 mod fnlower;
@@ -820,6 +821,9 @@ impl FnBuilder<'_> {
         range: Option<RangeMode>,
         at: &SpanPos,
     ) -> Result<Value, MidFailure> {
+        if from.dec != 0 || to.dec != 0 {
+            return self.convert_decimal(v, from, to, round, range, at);
+        }
         let mut v = v;
         if to.frac < from.frac {
             let d = i64::from(from.frac - to.frac);
@@ -862,6 +866,20 @@ impl FnBuilder<'_> {
         } else if to.frac > from.frac {
             v = self.bits(ShiftBitOp::Shl, v, i64::from(to.frac - from.frac), at);
         }
+        self.range_word(v, from, to, range, at)
+    }
+
+    /// The range word of a conversion: `v` is already at the scale of `to` and lies in the
+    /// interval `from` (scaled); saturate it into `to`, wrap it, or leave it when no word is written.
+    fn range_word(
+        &mut self,
+        v: Value,
+        from: Num,
+        to: Num,
+        range: Option<RangeMode>,
+        at: &SpanPos,
+    ) -> Result<Value, MidFailure> {
+        let mut v = v;
         let Some(range) = range else {
             return Ok(v);
         };

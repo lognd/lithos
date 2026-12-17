@@ -27,12 +27,22 @@ pub struct FieldBind {
     pub bytes: u8,
     /// The unit head of a quantity (`A`), `None` for a plain number.
     pub unit: Option<Symbol>,
-    /// The scale exponent: the mantissa is the value times `2^frac`.
+    /// The binary scale exponent: the mantissa is the value times `2^frac` (and `10^dec`).
     pub frac: u8,
+    /// The decimal scale exponent: the mantissa is the value times `10^dec` (and `2^frac`);
+    /// `pct<u16>` is 4 (IC-QZ bump ~M1VJFXW, additive; N14-L492). Zero for every binary scale.
+    pub dec: u8,
     /// The least mantissa.
     pub lo: i128,
     /// The greatest mantissa.
     pub hi: i128,
+}
+
+/// The integer `2^frac * 10^dec`: the denominator of a scale `m * 2^-frac * 10^-dec`, or `None`
+/// when it leaves 62 bits.
+pub(super) fn scale_den(frac: u8, dec: u8) -> Option<i64> {
+    let bin = 1_i64.checked_shl(u32::from(frac)).filter(|x| *x > 0)?;
+    bin.checked_mul(10_i64.checked_pow(u32::from(dec))?)
 }
 
 impl FieldBind {
@@ -44,6 +54,7 @@ impl FieldBind {
             bytes: 4,
             unit: Some(unit),
             frac,
+            dec: 0,
             lo,
             hi,
         }
@@ -59,22 +70,40 @@ fn unit_of(t: &DeclTy) -> Option<Symbol> {
     }
 }
 
-/// The fields a typed `fn` stores, one word each, in result order; a field whose scale is no power
-/// of two is left out (its read is refused by name).
+/// `2^frac * 10^dec` for a scale `1 / den`, or `None` when `den` is no such number (a scale that
+/// is not a binary-decimal product is left out of the fields and its read is refused by name).
+fn split_den(den: u128) -> Option<(u8, u8)> {
+    let twos = den.trailing_zeros();
+    let rest = den >> twos;
+    let (mut fives, mut r) = (0_u32, rest);
+    while r % 5 == 0 {
+        r /= 5;
+        fives += 1;
+    }
+    // `den = 2^twos 5^fives` is `2^(twos - fives) 10^fives` only when no twos are missing
+    (r == 1 && twos >= fives)
+        .then(|| (u8::try_from(twos - fives).ok(), u8::try_from(fives).ok()))
+        .and_then(|(f, d)| Some((f?, d?)))
+}
+
+/// The fields a typed `fn` stores, one word each, in result order; a field whose scale is no
+/// `2^-f 10^-d` (binary times decimal, `pct<u16>` is `10^-4`) is left out (its read is refused by
+/// name).
 pub(super) fn result_fields(item: &FnItem, s: &FnSummary) -> Vec<FieldBind> {
     let unit = item.ret.as_ref().and_then(unit_of);
     s.fields
         .iter()
         .enumerate()
         .filter_map(|(k, f)| {
-            let dyadic =
-                f.scale.num == 1 && f.scale.den > 0 && (f.scale.den & (f.scale.den - 1)) == 0;
-            dyadic.then(|| FieldBind {
+            let den = u128::try_from(f.scale.den).ok().filter(|d| *d > 0)?;
+            let (frac, dec) = (f.scale.num == 1).then(|| split_den(den)).flatten()?;
+            Some(FieldBind {
                 name: Symbol::new(f.name.as_str()),
                 offset: u32::try_from(4 * k).unwrap_or(u32::MAX),
                 bytes: 4,
                 unit: unit.clone(),
-                frac: u8::try_from(f.scale.den.trailing_zeros()).unwrap_or(u8::MAX),
+                frac,
+                dec,
                 lo: f.lo,
                 hi: f.hi,
             })
@@ -102,6 +131,7 @@ pub(crate) fn number_field(
         bytes,
         unit: unit_of(ty),
         frac: n.frac,
+        dec: n.dec,
         lo: i128::from(n.lo),
         hi: i128::from(n.hi),
     })
@@ -206,6 +236,12 @@ impl FnBuilder<'_> {
                 "it is {} where the parameter is {}",
                 unit_text(fb.unit.as_ref()),
                 unit_text(p.unit.as_ref())
+            ));
+        }
+        if fb.dec != p.dec {
+            return Err(format!(
+                "its decimal scale is 10^-{} where the parameter's is 10^-{}: convert it with `.to`",
+                fb.dec, p.dec
             ));
         }
         let (mut lo, mut hi) = (fb.lo, fb.hi);

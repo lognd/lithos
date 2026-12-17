@@ -8,7 +8,7 @@ use std::process::Command;
 
 use quartzite_corpus::repo_root;
 
-const CASES: [&str; 21] = [
+const CASES: [&str; 22] = [
     "Q43001_resource_taken_twice",
     "Q43003_resource_complementary_pair_split",
     "Q43003_resource_complementary_pair_split__two_timer_channels",
@@ -30,6 +30,7 @@ const CASES: [&str; 21] = [
     "R26324_eps_unaccounted__variant_within_nothing",
     "R26327_widening_unretirable__closed_derived",
     "R26328_widening_zero__zero_band",
+    "Q25513_duty_out_of_range__constant_above_full",
 ];
 
 fn read(p: &Path) -> String {
@@ -117,7 +118,7 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
 
 /// The `fn` body cases of the numerics rulings D16..D22 (quartzite 3.1, 7.1, 8.1; N14-Q295 to
 /// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
-const FN_CASES: [&str; 22] = [
+const FN_CASES: [&str; 23] = [
     "quartzite/Q25511_pct_width_invalid",
     "quartzite/Q25512_pct_literal_unitless",
     "quartzite/Q25511_pct_width_invalid__zero_width",
@@ -140,6 +141,9 @@ const FN_CASES: [&str; 22] = [
     "quartzite/Q25505_fixed_scales_mixed__max_operands",
     "lithos/R25001_narrowing_without_mode__sin_into_i16",
     "lithos/R25001_narrowing_without_mode__pid_error_too_wide",
+    "lithos/R25009_fixed_precision_lost__decimal_product_returned",
+    // `__decimal_product_stored` is not listed: the fn-body typer skips an annotated `let` (St::Let
+    // with a type, items/fnbody.rs) as not built, so the refusal is not emitted yet (ticket ~CH6XBXB).
 ];
 
 #[test]

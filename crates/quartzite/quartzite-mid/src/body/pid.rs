@@ -220,6 +220,13 @@ fn limit_m(x: &Exact, fu: u8, what: &str) -> Result<i128, String> {
 }
 
 fn plan(cfg: &Cfg, period: &Exact) -> Result<Plan, String> {
+    if cfg.q.dec != 0 || cfg.u.dec != 0 {
+        return Err(
+            "a `pid` over a decimal scale (`pct<u16>`) is not built: its gains and limits are \
+             binary mantissas (N14-L492)"
+                .to_owned(),
+        );
+    }
     let (fq, fu) = (cfg.q.frac, cfg.u.frac);
     let (np, dp) = frac_of(&scaled(&cfg.kp, fu, fq)?, "kp")?;
     let kits = scaled(&mul_exact(&cfg.ki, period)?, fu, fq)?;
@@ -447,6 +454,7 @@ impl FnBuilder<'_> {
         let bind = ParamBind {
             unit: Some(p.q_unit.clone()),
             frac: p.q.frac,
+            dec: 0,
             lo: i128::from(p.q.lo),
             hi: i128::from(p.q.hi),
             angle: false,

@@ -1388,6 +1388,7 @@ mod plain {
             bytes: 2,
             unit: unit.map(sym),
             frac,
+            dec: 0,
             lo,
             hi,
         }
@@ -1612,7 +1613,16 @@ fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
 }
 
 /// The same task over two states of any type, `(type, initial value)` each.
-fn states_drive_led((ty_a, a): (Ty, i64), (ty_b, b): (Ty, i64), cmp: Expr) -> u64 {
+fn states_drive_led(a: (Ty, i64), b: (Ty, i64), cmp: Expr) -> u64 {
+    states_try_led(a, b, cmp).expect("the compare lowers")
+}
+
+/// `states_drive_led`, or the refusal of the lowering.
+fn states_try_led(
+    (ty_a, a): (Ty, i64),
+    (ty_b, b): (Ty, i64),
+    cmp: Expr,
+) -> Result<u64, MidFailure> {
     let task = Task {
         name: sym("blink"),
         params: vec![Param {
@@ -1658,8 +1668,7 @@ fn states_drive_led((ty_a, a): (Ty, i64), (ty_b, b): (Ty, i64), cmp: Expr) -> u6
         consts: &[],
         space: (&space, 32),
         period_s: None,
-    })
-    .expect("the compare lowers");
+    })?;
     let units = [lowered];
     let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
     let mut map = map();
@@ -1670,7 +1679,7 @@ fn states_drive_led((ty_a, a): (Ty, i64), (ty_b, b): (Ty, i64), cmp: Expr) -> u6
     let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
     let stores = entry_stores(&build, &map, &mut mem);
     assert_eq!(stores.len(), 1, "{stores:?}");
-    stores[0].2
+    Ok(stores[0].2)
 }
 
 #[test]
@@ -1773,4 +1782,192 @@ fn a_conversion_between_i32_and_u32_clamps_or_copies_the_word() {
     assert!(conv_is(u32t, 9, i32t, Sat, 9));
     assert!(conv_is(u32t, 4_294_967_295, i32t, Wrap, -1));
     assert!(!conv_is(u32t, 4_000_000_000, i32t, Sat, -294_967_296));
+}
+
+// Ticket ~CH6XBXB: the mixed-precision table of the mid end. Every `.to` between two of
+// `u8 i16 fixed<i16,13> fixed<i16,15> fixed<i32,31> pct<u16>` with at least one `pct` is run over
+// the interpreter and compared with the exact rational result, or refused by name; nothing is
+// ever lowered as a plain count.
+
+/// `(name, lo, hi, frac, dec)`.
+const NUMS: [(&str, i64, i64, u8, u8); 6] = [
+    ("u8", 0, 255, 0, 0),
+    ("i16", -32768, 32767, 0, 0),
+    ("fixed<i16,13>", -32768, 32767, 13, 0),
+    ("fixed<i16,15>", -32768, 32767, 15, 0),
+    ("fixed<i32,31>", -2_147_483_648, 2_147_483_647, 31, 0),
+    ("pct<u16>", 0, 65535, 0, 4),
+];
+
+/// The value of the denominator `2^frac 10^dec`.
+fn scale_den(n: (&str, i64, i64, u8, u8)) -> i128 {
+    (1_i128 << n.3) * 10_i128.pow(u32::from(n.4))
+}
+
+/// `round(num / den)` by `mode`: `f` floor, `c` ceil, `t` toward zero, `n` nearest and away.
+fn rdiv(num: i128, den: i128, mode: char) -> i128 {
+    let (q, r) = (num.div_euclid(den), num.rem_euclid(den));
+    match mode {
+        'f' => q,
+        'c' => q + i128::from(r != 0),
+        't' => q + i128::from(r != 0 && num < 0),
+        _ => {
+            let twice = 2 * r;
+            if twice > den || (twice == den && num >= 0) {
+                q + 1
+            } else {
+                q
+            }
+        }
+    }
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+#[test]
+fn a_decimal_conversion_is_the_exact_ratio_or_refused_by_name() {
+    use quartzite_front::{CmpOp, Num, RangeMode, Round};
+    let modes = [
+        (Some(Round::Floor), 'f'),
+        (Some(Round::Ceil), 'c'),
+        (Some(Round::Trunc), 't'),
+        (Some(Round::Nearest), 'n'),
+        (None, 'x'),
+    ];
+    let (mut ran, mut refused) = (0, 0);
+    for a in NUMS {
+        for b in NUMS {
+            if a.4 == 0 && b.4 == 0 {
+                continue;
+            }
+            let (sf, st) = (scale_den(a), scale_den(b));
+            let g = gcd(sf, st);
+            let (mul, div) = (st / g, sf / g);
+            for (round, tag) in modes {
+                for range in [None, Some(RangeMode::Sat)] {
+                    // the front writes a rounding word exactly when the scale coarsens, and a
+                    // range word when the result can leave the target
+                    if (round.is_none() && div > 1) || (round.is_some() && div == 1) {
+                        continue;
+                    }
+                    let num = |(_, lo, hi, frac, dec): (&str, i64, i64, u8, u8)| Num {
+                        lo,
+                        hi,
+                        frac,
+                        dec,
+                    };
+                    let (nf, nt) = (num(a), num(b));
+                    let m_lo = |x: i128| rdiv(x * mul, div, tag);
+                    let (slo, shi) = (m_lo(i128::from(nf.lo)), m_lo(i128::from(nf.hi)));
+                    let inside = slo >= i128::from(nt.lo) && shi <= i128::from(nt.hi);
+                    if range.is_none() && !inside {
+                        continue; // the front writes `.sat` or refuses `R25001`
+                    }
+                    let build = |m: i64, want: i64| {
+                        let c = Expr::Conv {
+                            value: Box::new(Expr::State(0)),
+                            from: nf,
+                            to: nt,
+                            round,
+                            range,
+                        };
+                        let eq = Expr::Cmp(CmpOp::Eq, Box::new(c), Box::new(Expr::Const(want)));
+                        states_try_led((Ty::Num(nf), m), (Ty::Num(nt), 0), eq)
+                    };
+                    let name = format!("{} -> {} {tag} {range:?}", a.0, b.0);
+                    // the product of the interval and the multiplier must stay in one i32 word
+                    let fits = i128::from(nf.lo) * mul >= i128::from(i32::MIN)
+                        && i128::from(nf.hi) * mul <= i128::from(i32::MAX);
+                    match build(0, 0) {
+                        Err(MidFailure::Defect(_)) => {
+                            assert!(!fits, "{name}: refused though it fits one word");
+                            refused += 1;
+                        }
+                        Err(other) => panic!("{name}: {other:?}"),
+                        Ok(_) => {
+                            assert!(fits, "{name}: lowered though the product leaves one word");
+                            let samples = [nf.lo, nf.hi, 0, 1, -1, 5, 3750, 10000, 12345, -777]
+                                .into_iter()
+                                .filter(|m| (nf.lo..=nf.hi).contains(m));
+                            for m in samples {
+                                let mut want = rdiv(i128::from(m) * mul, div, tag);
+                                if range.is_some() {
+                                    want = want.clamp(i128::from(nt.lo), i128::from(nt.hi));
+                                }
+                                let want = i64::try_from(want).expect("a word");
+                                assert_eq!(
+                                    build(m, want).expect("lowers"),
+                                    0x20,
+                                    "{name}: {m} -> {want}"
+                                );
+                                let off = if want == 0 { 1 } else { want - 1 };
+                                assert_eq!(
+                                    build(m, off).expect("lowers"),
+                                    0x20_0000,
+                                    "{name}: {m} is not {off}"
+                                );
+                                ran += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(ran > 250 && refused > 0, "ran {ran}, refused {refused}");
+}
+
+#[test]
+fn a_wrap_on_a_decimal_scale_and_a_decimal_state_read_are_refused_by_name() {
+    use quartzite_front::{CmpOp, Num, RangeMode};
+    let pct = Num {
+        lo: 0,
+        hi: 65535,
+        frac: 0,
+        dec: 4,
+    };
+    let plain = Num {
+        lo: 0,
+        hi: 65535,
+        frac: 0,
+        dec: 0,
+    };
+    for (from, to) in [(pct, plain), (plain, pct), (pct, pct)] {
+        let c = Expr::Conv {
+            value: Box::new(Expr::State(0)),
+            from,
+            to,
+            round: None,
+            range: Some(RangeMode::Wrap),
+        };
+        let eq = Expr::Cmp(CmpOp::Eq, Box::new(c), Box::new(Expr::Const(0)));
+        let r = states_try_led((Ty::Num(from), 0), (Ty::Num(to), 0), eq);
+        let Err(MidFailure::Defect(d)) = r else {
+            panic!("a wrap on a decimal scale lowered: {r:?}");
+        };
+        assert!(d.to_string().contains("wrap"), "{d}");
+    }
+}
+
+#[test]
+fn a_pct_state_is_lowered_as_its_mantissa_never_refused_and_never_a_plain_count() {
+    use quartzite_front::{CmpOp, Num};
+    let pct = Num {
+        lo: 0,
+        hi: 65535,
+        frac: 0,
+        dec: 4,
+    };
+    // `state a: pct<u16> = 37.5%` is the mantissa 3750; a == 3750 holds, a == 38 does not
+    let on = |want: i64| {
+        let eq = Expr::Cmp(
+            CmpOp::Eq,
+            Box::new(Expr::State(0)),
+            Box::new(Expr::Const(want)),
+        );
+        states_drive_led((Ty::Num(pct), 3750), (Ty::Num(pct), 0), eq)
+    };
+    assert_eq!((on(3750), on(38)), (0x20, 0x20_0000));
 }

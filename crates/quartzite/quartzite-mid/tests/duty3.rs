@@ -79,6 +79,7 @@ fn field(name: &str, offset: u32, frac: u8) -> FieldBind {
         bytes: 4,
         unit: None,
         frac,
+        dec: 0,
         lo: -32768,
         hi: 32767,
     }
@@ -509,11 +510,11 @@ fn a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar() {
     f.fields[0].unit = Some(sym("V"));
     let w = refusal(lower(&single_task(true), &b, &f));
     assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
-    // a run-time pct<u16> is not built yet (queued): the words name it
+    // a unit named `pct` over a binary scale is no decimal percent: refused in the same words
     let mut f = one();
     f.fields[0].unit = Some(sym("pct"));
     let w = refusal(lower(&single_task(true), &b, &f));
-    assert!(w.contains("scalar duty") && w.contains("pct<u16>"), "{w}");
+    assert!(w.contains("scalar duty") && w.contains("`pct`"), "{w}");
     // not stored in one word
     let mut f = one();
     f.fields[0].bytes = 2;
@@ -545,4 +546,82 @@ fn the_face_is_two_one_byte_items_per_saturating_parameter() {
             .expect("a face byte");
         assert_eq!(item.align, 1);
     }
+}
+
+/// `fn one() -> pct<u16>`: one result word, 1/100 percent per count (N14-L491).
+fn pct_one() -> FnBind {
+    let mut f = one();
+    f.fields[0].frac = 0;
+    f.fields[0].dec = 4;
+    f.fields[0].lo = 0;
+    f.fields[0].hi = 65535;
+    f
+}
+
+/// The compare of the duty `m / 10^4` clamped into `0..=hi`, by the front's own conversion.
+fn pct_oracle(m: i32, hi: i32, arr: u32) -> u64 {
+    let clamped = i64::from(m.clamp(0, hi));
+    u64::from(duty_compare(&ratio(clamped, 10_000), &take(arr)).expect("a compare"))
+}
+
+/// A run-time `pct<u16>` on a single channel (N14-L491, queued part of N14-L492): clamped to
+/// `0..=floor(max 10^4)`, converted `(m counts + 5000) / 10000`, and the face of a `Saturating`.
+#[test]
+fn a_run_time_pct_u16_duty_is_stored_clamped_and_converted_exactly() {
+    let b = bind(4250, 32, ratio(22, 25), 1);
+    for m in [
+        0, 1, 3750, 5000, 8799, 8800, 8801, 10_000, 12_345, 65_535, 2, 4, 6, 9, 11,
+    ] {
+        let u = lower(&single_task(true), &b, &pct_one()).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        let clamped = u64::from(m > 8800);
+        assert_eq!(got.compares, [pct_oracle(m, 8800, 4250)], "compare at {m}");
+        assert_eq!(got.face, Some((clamped, clamped)), "face at {m}");
+    }
+}
+
+#[test]
+fn every_pct_count_converts_as_the_front_converts_a_ratio() {
+    // all 10001 counts of 0..=100%, with a bound of 100% (the reload plus one at the top)
+    let mut b = bind(4250, 32, Exact::one(), 1);
+    b.max = None;
+    for m in (0..=10_000)
+        .step_by(7)
+        .chain([9_999, 10_000, 10_001, 65_535])
+    {
+        let u = lower(&single_task(false), &b, &pct_one()).unwrap_or_else(|e| panic!("{e:?}"));
+        let got = run_stub(u, &stub_one(m));
+        let want = if m >= 10_000 {
+            4251
+        } else {
+            pct_oracle(m, 10_000, 4250)
+        };
+        assert_eq!(got.compares, [want], "compare at {m}");
+    }
+}
+
+#[test]
+fn a_decimal_duty_refusals_name_what_is_not_built() {
+    let b = bind(4250, 32, ratio(22, 25), 1);
+    // a decimal scale beside a binary one on one field
+    let mut f = pct_one();
+    f.fields[0].frac = 3;
+    let w = refusal(lower(&single_task(true), &b, &f));
+    assert!(w.contains("scalar duty") && w.contains("decimal"), "{w}");
+    // a quantity over a decimal scale is no ratio
+    let mut f = pct_one();
+    f.fields[0].unit = Some(sym("V"));
+    let w = refusal(lower(&single_task(true), &b, &f));
+    assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
+    // a Duty3 holds binary ratios: one decimal channel is refused
+    let b3 = bind(4250, 32, ratio(22, 25), 3);
+    let mut f = flat();
+    f.fields[1].frac = 0;
+    f.fields[1].dec = 4;
+    let w = refusal(lower(&task(false, true), &b3, &f));
+    assert!(w.contains("Duty3") && w.contains("decimal"), "{w}");
+    // a decimal scale whose compare leaves the register is refused like a binary one
+    let narrow = bind(80_000, 16, ratio(22, 25), 1);
+    let w = refusal(lower(&single_task(true), &narrow, &pct_one()));
+    assert!(w.contains("16-bit") && w.contains("compare"), "{w}");
 }
