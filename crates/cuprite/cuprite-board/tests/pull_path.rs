@@ -254,3 +254,14 @@ fn a_driverless_check_names_each_unchecked_item_once() {
         .count();
     assert_eq!(n, 1);
 }
+
+#[test]
+fn pull_path_message_is_the_cause_alone() {
+    let text = board("", "", "c.i");
+    let (_, message, _) = refusal(compile(&text));
+    assert!(
+        message.starts_with("Open-drain net `n` has no pull path"),
+        "{message}"
+    );
+    assert!(!message.contains('<'), "unfilled placeholder: {message}");
+}
