@@ -1,0 +1,71 @@
+kind = "evidence"
+captured_at = "2026-12-17T20:12:36Z"
+digest = "e93d7e7d026f278c8e87c673d7c3120f4de8103e9296109e3405f2f9c7726774"
+exit_code = 101
+head = "33fe536b51126a1382f4f15dd169cd39d980a034"
+inline = '''
+   Compiling serde_core v1.0.230
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling winnow v1.0.5
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling cfg-if v1.0.5
+   Compiling autocfg v1.5.1
+   Compiling zmij v1.0.23
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling serde_json v1.0.157
+   Compiling unarray v0.1.4
+   Compiling memchr v2.8.4
+   Compiling chacha20 v0.10.2
+   Compiling rand_xorshift v0.5.0
+   Compiling core_detect v1.0.0
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "<worktree>\\target\\debug\\build\\zmij-172efa6e2304ba34\\rustc4fACJz\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:<worktree>\\target\\debug\\build\\zmij-172efa6e2304ba34\\build_script_build-172efa6e2304ba34.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '<worktree>\\target\\debug\\build\\zmij-172efa6e2304ba34\\build_script_build-172efa6e2304ba34.build_script_build.7fa58165250868e3-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+note: `link.exe` returned an unexpected error
+
+note: in the Visual Studio installer, ensure the "C++ build tools" workload is selected
+
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "<worktree>\\target\\debug\\build\\serde_core-e3e0f596238255e1\\rustcIar6JD\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:<worktree>\\target\\debug\\build\\serde_core-e3e0f596238255e1\\build_script_build-e3e0f596238255e1.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '<worktree>\\target\\debug\\build\\serde_core-e3e0f596238255e1\\build_script_build-e3e0f596238255e1.build_script_build.c1e54c8dd4af1cf2-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+error: could not compile `serde_core` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `zmij` (build script) due to 1 previous error
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "<worktree>\\target\\debug\\build\\getrandom-10aac8f4dc729e53\\rustc6BMxzo\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:<worktree>\\target\\debug\\build\\getrandom-10aac8f4dc729e53\\build_script_build-10aac8f4dc729e53.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '<worktree>\\target\\debug\\build\\getrandom-10aac8f4dc729e53\\build_script_build-10aac8f4dc729e53.build_script_build.25e49056b2c5c25b-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+error: linking with `link.exe` failed: exit code: 1
+  |
+  = note: "link.exe" "/NOLOGO" "<worktree>\\target\\debug\\build\\serde_json-1f225720ec1a194e\\rustcpUfeEq\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\aarch64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:<worktree>\\target\\debug\\build\\serde_json-1f225720ec1a194e\\build_script_build-1f225720ec1a194e.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: link: extra operand '<worktree>\\target\\debug\\build\\serde_json-1f225720ec1a194e\\build_script_build-1f225720ec1a194e.build_script_build.76b9f8f9f689b58b-cgu.0.rcgu.o'
+          Try 'link --help' for more information.
+          
+
+error: could not compile `getrandom` (build script) due to 1 previous error
+error: could not compile `serde_json` (build script) due to 1 previous error
+'''
+passed = false
+provider = "command"
+ref = "cargo test -p regolith-num -p regolith-structured -p regolith-profile -p regolith-uncertain"
+size = 6325
+status = "measured"
+at = "2026-12-17T20:12:36Z"
+actor = "logandapp"
+rev = 1
