@@ -7,10 +7,10 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T18:11:38Z"
-updated = "2026-12-17T18:12:53Z"
+updated = "2026-12-17T18:14:42Z"
 scope = ["crates/cuprite/cuprite-board/tests/pull_path.rs", "docs/spec/CODES.md", "docs/spec/cuprite/7_18_diagnostics.md"]
 
 [[acceptance]]
 text = "corpus C50302 cases green; C50302 rendered message has no unfilled <placeholder>"
-bound = false
+bound = true
 +++
