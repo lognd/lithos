@@ -1,0 +1,1 @@
+A general-purpose timer (tim2, tim3) now takes the PWM take once its row and block state the 16.1b capabilities, and a 32-bit counter takes a reload above 16 bits; features the timer lacks are refused by name (N14-L479).
