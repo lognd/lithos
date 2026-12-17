@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T16:48:05Z"
-updated = "2026-12-17T18:39:24Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
+updated = "2026-12-17T19:04:13Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "conformance/lithos/R25001_narrowing_without_mode__pct_*/**", "conformance/lithos/R25009_fixed_precision_lost__pct_*/**", "frob.lock"]
 
 [[acceptance]]
 text = "front/type slice of pct<u16> (N14-L492): Q25511/Q25512 coded refusals, widths not built by name, Q25505/R25009/R25001 pairings, written-precision percent literals, mid end refuses decimal-scaled state/let by name, one conformance case per refusal; duty parts moved to ~CH6XBXB"
