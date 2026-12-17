@@ -2,7 +2,8 @@
 id = "01MA2PSYTQ25GYCKFXVAQ7RZCQ"
 title = "quartzite: SPI take states sck and the part max; divisor rounds up from the block's divide table, lowers start_spi and spi_cfg (N14-L478, Q3)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
