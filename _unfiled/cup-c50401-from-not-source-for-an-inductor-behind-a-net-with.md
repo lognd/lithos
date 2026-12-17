@@ -2,7 +2,8 @@
 id = "01MA28GFVD9VN12PQR1SWWJMBN"
 title = "cup: C50401 from_not_source for an inductor behind a net with a rail-anode diode"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
