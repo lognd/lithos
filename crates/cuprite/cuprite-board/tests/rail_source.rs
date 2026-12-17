@@ -75,11 +75,30 @@ fn rail_extra_source_refuses_a_port_source_role_that_from_does_not_list() {
 }
 
 #[test]
-fn rail_extra_source_accepts_a_listed_source_and_a_single_source() {
+fn rail_extra_source_accepts_a_single_source_and_an_arbitrated_list() {
     let one = format!("{GROUNDS}rail v3v3 from j1.vin {{ ld.vdd }}");
     assert!(compile(&board(&one)).is_ok());
-    let listed = format!("{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ ld.vdd }}");
+    let listed = format!("{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ ld.vdd }}");
     assert!(compile(&board(&listed)).is_ok());
+}
+
+/// Decision N14-C177 (reverses N14-C166): a list of port roles is no diode-OR (7.3), so it is
+/// refused, naming the rule and the entry; the bare tie of two supplies is the backfeed hazard.
+#[test]
+fn rail_port_role_list_is_refused_naming_the_rule() {
+    let body = format!("{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ ld.vdd }}");
+    let (code, message, at) = refusal(compile(&board(&body)));
+    assert_eq!(code, "C50401");
+    assert_eq!(at, "14:8", "{message}");
+    for want in ["v3v3", "j1.vin", "or_entry_not_diode", "diode cathode"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn rail_single_entry_port_list_is_not_a_list_of_roles() {
+    let body = format!("{GROUNDS}rail v3v3 from [j1.vin] {{ ld.vdd }}");
+    assert!(compile(&board(&body)).is_ok());
 }
 
 #[test]
@@ -98,7 +117,9 @@ fn rail_extra_source_counts_a_power_out_pin_of_a_part() {
 #[test]
 fn rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list() {
     let part = "part u1: fx_reg50;\n  ";
-    let body = format!("{part}{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ u1.out, ld.vdd }}");
+    let body = format!(
+        "{part}{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ u1.out, ld.vdd }}"
+    );
     let (code, message, _) = refusal(compile(&board(&body)));
     assert_eq!(code, "C50401");
     assert!(message.contains('3'), "{message}");
@@ -107,7 +128,7 @@ fn rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list() {
 #[test]
 fn rail_list_conduct_places_every_entry_once() {
     let body = format!(
-        "{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ ld.vdd }}\n  net n: push_pull {{ j2.vin }}"
+        "{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ ld.vdd }}\n  net n: push_pull {{ j2.vin }}"
     );
     let Err(Failure::NotBuilt { what, .. }) = compile(&board(&body)) else {
         panic!("a pin in two member lists is not built");
@@ -120,7 +141,7 @@ fn rail_list_conduct_places_every_entry_once() {
 
 #[test]
 fn rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive() {
-    let body = format!("{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ ld.vdd }}");
+    let body = format!("{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ ld.vdd }}");
     let out = compile(&board(&body)).expect("a listed rail compiles");
     assert!(
         out.skipped.iter().any(|s| s == "rail_source"),

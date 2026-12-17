@@ -264,7 +264,7 @@ fn resistance(pins: &Pins, part: &str) -> Result<Band, String> {
 /// The band of `r` an unpicked `generic.resistor` states: `r: 100kohm +/- 0.1%` or
 /// `r: 99kohm..=101kohm`; a distribution after `~` is no part of the interval. A value with no
 /// tolerance has no band: nothing is left nominal (cuprite 7.12).
-fn generic_resistance(part: &str, g: &Generic) -> Result<Band, String> {
+pub(crate) fn generic_resistance(part: &str, g: &Generic) -> Result<Band, String> {
     let Some(text) = g.field("r") else {
         return Err(format!(
             "generic part `{part}` states no `r`; write `r: <value> +/- <tolerance>`"

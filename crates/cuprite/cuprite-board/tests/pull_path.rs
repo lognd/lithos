@@ -121,3 +121,136 @@ fn pull_path_ignores_a_push_pull_net() {
         !matches!(&out, Err(Failure::User(ds)) if ds.iter().any(|d| format!("{d:?}").contains("C50302")))
     );
 }
+
+// Several pulls in parallel (decision N14-C176): legal while the first-order combined resistance
+// stays inside the limits; the sink limit is computed, the rest is named unchecked.
+
+/// `text` with the driver `d` swapped for the fixture that states `vol_max` and `iol`.
+fn sink(text: &str) -> String {
+    text.replace("part d: fx_od;", "part d: fx_od_sink;")
+        .replace(
+            "use lib.fx.fx_od;\n",
+            "use lib.fx.fx_od;\nuse lib.fx.fx_od_sink;\n",
+        )
+}
+
+fn res(name: &str, r: &str) -> String {
+    format!("part {name}: generic.resistor {{ r: {r}, size: 0402 }}")
+}
+
+const R47: &str = "4.7kohm +/- 1% ~ norm(3sigma)";
+const R1K: &str = "1kohm +/- 1% ~ norm(3sigma)";
+
+fn two_pulls(ra: &str, rb: &str) -> String {
+    let parts = format!("{}\n  {}", res("r1", ra), res("r2", rb));
+    sink(&board(&parts, "r1.p1, r2.p1", "c.i, r1.p2, r2.p2"))
+}
+
+#[test]
+fn two_pulls_pass_when_the_sink_limit_is_provable() {
+    let out = compile(&two_pulls(R47, R47)).expect("1.3 mA is under the 3 mA iol");
+    assert!(out.skipped.iter().any(|s| s == "pull_rise_time"));
+    assert!(out.skipped.iter().any(|s| s == "pull_supply_budget"));
+    assert!(out.skipped.iter().all(|s| s != "pull_sink_limit"));
+}
+
+#[test]
+fn two_pulls_too_strong_for_the_driver_are_refused() {
+    let (code, message, at) = refusal(compile(&two_pulls(R1K, R1K)));
+    assert_eq!(code, "C50302");
+    assert_eq!(at, "19:7");
+    for want in ["net `n`", "pull_sink_limit", "d.o", "iol", "r1", "r2"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn the_sink_limit_edge_is_exact() {
+    // two 2.2k +/- 1% pulls: 2178 ohm lowest each, (3.4 - 0.4) V over 1089 ohm is 2.755 mA
+    assert!(compile(&two_pulls("2.2kohm +/- 1%", "2.2kohm +/- 1%")).is_ok());
+    // two 2k +/- 1% pulls: 1980 ohm each, 3 V over 990 ohm is 3.03 mA, over the 3 mA iol
+    let (code, _, _) = refusal(compile(&two_pulls("2kohm +/- 1%", "2kohm +/- 1%")));
+    assert_eq!(code, "C50302");
+}
+
+#[test]
+fn one_pull_too_strong_for_the_driver_is_refused() {
+    let parts = res("r1", "500ohm +/- 1%");
+    let text = sink(&board(&parts, "r1.p1", "c.i, r1.p2"));
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(message.contains("pull_sink_limit"), "{message}");
+}
+
+#[test]
+fn two_pulls_with_a_driver_that_states_no_iol_are_refused_by_name() {
+    let parts = format!("{}\n  {}", res("r1", R47), res("r2", R47));
+    let text = board(&parts, "r1.p1, r2.p1", "c.i, r1.p2, r2.p2");
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    for want in ["pull_sink_limit", "not computable", "d.o", "iol"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn two_pulls_with_a_resistance_that_has_no_tolerance_are_refused_by_name() {
+    let (code, message, _) = refusal(compile(&two_pulls(R47, "4.7kohm")));
+    assert_eq!(code, "C50302");
+    assert!(
+        message.contains("not computable") && message.contains("r2"),
+        "{message}"
+    );
+}
+
+#[test]
+fn two_pulls_one_of_them_internal_are_refused_by_name() {
+    let parts = format!("{}\n  part u: fx_mcu_pu;", res("r1", R47));
+    let text = sink(&board(
+        &parts,
+        "r1.p1, u.vdd",
+        "c.i, r1.p2, u.pa0 as gpio.in_pu",
+    ));
+    let (code, message, _) = refusal(compile(&text));
+    assert_eq!(code, "C50302");
+    assert!(
+        message.contains("not computable") && message.contains("u.pa0"),
+        "{message}"
+    );
+}
+
+#[test]
+fn two_pulls_to_a_rail_no_port_feeds_are_refused_by_name() {
+    let parts = format!(
+        "{}\n  {}\n  part u: fx_mcu_pu;",
+        res("r1", R47),
+        res("r2", R47)
+    );
+    // r2 hangs on a rail fed by the regulator-less part pin, not by a port
+    let text = sink(&board(&parts, "r1.p1", "c.i, r1.p2, r2.p2"))
+        .replace("net n:", "rail v2 from u.vdd { r2.p1 }\n  net n:");
+    let out = compile(&text);
+    let (code, message, _) = refusal(out);
+    assert_eq!(code, "C50302");
+    assert!(message.contains("not computable"), "{message}");
+}
+
+#[test]
+fn one_pull_with_no_iol_passes_and_names_the_sink_limit() {
+    let text = board(RES, "r1.p1", "c.i, r1.p2");
+    let out = compile(&text).expect("one pull passes");
+    for want in ["pull_sink_limit", "pull_rise_time", "pull_supply_budget"] {
+        assert!(out.skipped.iter().any(|s| s == want), "{want}");
+    }
+}
+
+#[test]
+fn a_driverless_check_names_each_unchecked_item_once() {
+    let out = compile(&two_pulls(R47, R47)).expect("compiles");
+    let n = out
+        .skipped
+        .iter()
+        .filter(|s| *s == "pull_rise_time")
+        .count();
+    assert_eq!(n, 1);
+}

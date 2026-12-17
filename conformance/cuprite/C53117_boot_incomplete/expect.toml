@@ -5,7 +5,7 @@ slug = "boot_incomplete"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:19:3"
+at = "src/board.cup:18:3"
 message_contains = ["boot", "field_missing", "mode"]
 witness = { what = "field_missing", field = "mode" }
 [accept]

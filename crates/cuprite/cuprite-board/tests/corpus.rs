@@ -25,15 +25,10 @@ const CHECKED: [&str; 19] = [
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
-/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165); E4 counts the
+/// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165). E4 counts the
 /// port source roles, `power_out` pins and diode cathodes whose anodes are on rails (decisions
-/// N14-C166, N14-C171, N14-C172); E3 reads only the zero case of
-/// `C50302` (decision N14-C168), and the case that refuses two pulls on one net states "exactly
-/// one pull", which the spec text ("at least one", two pulls legal) contradicts.
-const NOT_RUN: [&str; 2] = [
-    "C50302_pull_path_count",
-    "C50301_driver_contention__fpga_ball_on_rail",
-];
+/// N14-C166, N14-C171, N14-C172, N14-C177).
+const NOT_RUN: [&str; 1] = ["C50301_driver_contention__fpga_ball_on_rail"];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")

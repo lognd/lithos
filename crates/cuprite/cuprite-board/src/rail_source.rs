@@ -100,10 +100,11 @@ fn partly_read(r: &Rail, board: &Board, pins: &Pins) -> bool {
 }
 
 /// The first entry of a `from [..]` list of more than one entry that is a pin of a part whose
-/// facet class is not `diode` (7.3 Objects, 7.5 E4, note `or_entry_not_diode`). A list that
-/// names an `arbitrated_by` party, an entry that is a port role and a part with no facet are not
-/// read; a list whose entries are diodes is not read further (the cathode and the anode rail of
-/// each stay unchecked).
+/// facet class is not `diode`, or that is a port role (7.3 Objects, 7.5 E4, note
+/// `or_entry_not_diode`, decision N14-C177: two supplies tied with no diode backfeed one
+/// another). A list that names an `arbitrated_by` party and a part with no facet are not read; a
+/// list whose entries are diodes is not read further (the cathode and the anode rail of each stay
+/// unchecked).
 fn entry_not_diode<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Option<&'a Member> {
     if r.arbitrated || r.also.is_empty() {
         return None;
@@ -111,7 +112,7 @@ fn entry_not_diode<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Option<&'a Me
     r.feeds().find(|m| {
         let is_port = board.ports.iter().any(|p| p.name == m.part);
         let class = pins.parts.get(&m.part).map(|p| p.facet.class.as_str());
-        !is_port && class.is_some_and(|c| c != "diode")
+        is_port || class.is_some_and(|c| c != "diode")
     })
 }
 
