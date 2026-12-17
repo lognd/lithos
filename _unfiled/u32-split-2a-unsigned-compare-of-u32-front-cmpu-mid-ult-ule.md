@@ -2,7 +2,8 @@
 id = "01MA1QGNHEH5V29QBJZJJJ9N56"
 title = "u32 split 2a: unsigned compare of u32 (front CmpU, mid Ult/Ule); arithmetic queued"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
