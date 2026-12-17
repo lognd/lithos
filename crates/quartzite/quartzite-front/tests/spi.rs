@@ -303,7 +303,7 @@ fn a_kernel_band_is_judged_at_its_fast_end() {
 }
 
 #[test]
-fn sck_above_the_part_max_is_refused_before_rounding_q06103() {
+fn sck_above_the_part_max_is_refused_before_rounding_q03512() {
     let text = refused("let bus = board.spi1.take(sck: 12MHz, max: 10MHz);\n");
     assert!(
         text.contains("Q03512") && text.contains("spi1") && text.contains("max"),
