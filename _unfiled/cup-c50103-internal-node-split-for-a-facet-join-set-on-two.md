@@ -7,12 +7,12 @@ priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T16:13:09Z"
-updated = "2026-12-17T16:13:11Z"
+updated = "2026-12-17T16:29:42Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "internal_node_split: pins of one facet paths join set that sit on two different nets, rails or refs are refused C50103 at the later pin"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "five_examples_identical: cup check of the five examples is unchanged"
