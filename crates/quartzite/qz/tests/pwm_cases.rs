@@ -30,7 +30,7 @@ const CASES: [&str; 22] = [
     "R26324_eps_unaccounted__variant_within_nothing",
     "R26327_widening_unretirable__closed_derived",
     "R26328_widening_zero__zero_band",
-    "Q25513_duty_out_of_range__constant_above_full",
+    "Q25513_duty_out_of_range",
 ];
 
 fn read(p: &Path) -> String {
