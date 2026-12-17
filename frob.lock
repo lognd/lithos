@@ -145,12 +145,12 @@ reason = "read each declaration: the DUP002 match is in shape only and there is 
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 sig = "0edae867ef85b85994bd226de9aedfb43a489348e4a9ad0ffd2cae69a2bbbc98"
-body = "d8f2f160f71141cfc90a97720f36a9e8156c3046afd2096d7410e130ae08cfb4"
+body = "0b35985823df64a46758c5cef6f82288205f161e64240ddb68a409d547a37b97"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "84553cdfa0fb254246045ccad296348a7dc765b6621966fe8cb25ca711ec51fb"
 contract = "81370fbedb36b59a589c1e43ea630ff733e3e80f6a82e3cdc5c1d306e03ab72d"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T16:53:09.108951Z"
+acked_at = "2026-12-17T18:06:33.7443285Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.generator"
