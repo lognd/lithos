@@ -1,0 +1,111 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T20:49:16Z"
+digest = "35ad96352889f0e06bdb35366b9cd8fabbf139389981519753b44e8b6ca65ef1"
+exit_code = 0
+head = "e3bb88ff5de90230271d6e0657dd7e8a94a46328"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9aaedb4c-9e77-4325-b635-9624b311ed3d with nextest profile: default
+    Starting 89 tests across 11 binaries
+        PASS [   0.032s] lithos-conformance::corpus the_g70301_split_cases_carry_their_code
+        PASS [   0.042s] lithos-conformance::judge a_wrong_span_fails
+        PASS [   0.048s] lithos-conformance::judge a_missing_refusal_fails
+        PASS [   0.054s] lithos-conformance::judge a_missing_message_substring_fails
+        PASS [   0.066s] lithos-conformance::judge also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run
+        PASS [   0.077s] lithos-conformance::judge a_further_refuse_entry_is_matched_by_its_own_code
+        PASS [   0.079s] lithos-conformance::judge a_stream_line_that_is_not_v1_json_is_an_error
+        PASS [   0.089s] lithos-conformance::judge a_witness_mismatch_or_absence_fails
+        PASS [   0.106s] lithos-conformance::corpus the_d11_d15_stub_cases_are_present
+        PASS [   0.082s] lithos-conformance::judge another_error_in_the_refuse_run_fails
+        PASS [   0.080s] lithos-conformance::judge exit_classes_follow_the_highest_class_in_the_stream
+        PASS [   0.078s] lithos-conformance::judge level_off_is_ignored
+        PASS [   0.080s] lithos-conformance::judge the_accept_run_must_not_emit_the_code_and_only_allowed_others
+        PASS [   0.068s] lithos-conformance::judge the_emitter_and_slug_must_match
+        PASS [   0.080s] lithos-conformance::judge the_code_must_appear_exactly_once
+        PASS [   0.076s] lithos-conformance::judge the_expected_refusal_and_a_clean_accept_pass
+        PASS [   0.073s] lithos-conformance::judge the_refuse_exit_follows_the_exit_class
+        PASS [   0.089s] lithos-conformance::runner a_conforming_product_passes_and_is_invoked_as_the_spec_says
+        PASS [   0.195s] lithos-conformance::corpus the_d30_d36_cases_are_present_and_lint
+        PASS [   0.195s] lithos-conformance::corpus the_d16_d23_full_cases_carry_both_sources
+        PASS [   0.066s] lithos-conformance::runner a_scratch_directory_is_removed_when_dropped
+        PASS [   0.088s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.076s] lithos-conformance::runner a_nonconforming_product_fails_with_reasons
+        PASS [   0.088s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.074s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.075s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.032s] lithos-conformance::runner outcome_labels_are_the_printed_words
+        PASS [   0.075s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.083s] lithos-conformance::runner case_discovery_skips_underscore_directories_and_sorts
+        PASS [   0.051s] lithos-conformance::stanza a_defect_case_needs_inject_and_slice_and_differential_need_run
+        PASS [   0.060s] lithos-conformance::runner unparsable_output_fails_the_case
+        PASS [   0.054s] lithos-conformance::stanza a_differential_stub_needs_no_run_yet
+        PASS [   0.069s] lithos-conformance::stanza a_diagnostic_case_needs_its_code
+        PASS [   0.078s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.066s] lithos-conformance::stanza a_full_diagnostic_case_needs_refuse_and_accept
+        PASS [   0.061s] lithos-conformance::stanza a_malformed_code_fails
+        PASS [   0.062s] lithos-conformance::stanza a_report_case_carries_no_primary_code
+        PASS [   0.071s] lithos-conformance::stanza a_key_outside_the_schema_table_fails
+        PASS [   0.062s] lithos-conformance::stanza a_slice_case_carries_no_primary_code
+        PASS [   0.057s] lithos-conformance::stanza a_stage_that_is_not_the_first_digit_fails
+        PASS [   0.054s] lithos-conformance::stanza a_stub_needs_neither_and_may_carry_stub_keys
+        PASS [   0.056s] lithos-conformance::stanza an_unknown_top_level_verb_fails
+        PASS [   0.066s] lithos-conformance::stanza at_must_be_path_line_col_one_based
+        PASS [   0.055s] lithos-conformance::stanza emitters_are_checked_against_the_closed_list
+        PASS [   0.058s] lithos-conformance::stanza entry_one_takes_code_from_the_top_level_and_later_entries_name_theirs
+        PASS [   0.064s] lithos-conformance::stanza schema_other_than_1_is_refused
+        PASS [   0.064s] lithos-conformance::stanza stub_only_keys_fail_on_a_full_case
+        PASS [   0.062s] lithos-conformance::stanza the_q25508_stanza_of_14_1_7_parses_and_lints_clean
+        PASS [   0.067s] lithos-conformance::stanza the_runner_stanza_of_t50405_parses_and_lints_clean
+        PASS [   0.072s] regolith-diag::code a_code_parses_into_letter_stage_family_and_seq
+        PASS [   0.066s] regolith-diag::code a_code_prints_back_as_it_was_written
+        PASS [   0.071s] regolith-diag::code codes_order_by_letter_then_digits
+        PASS [   0.071s] regolith-diag::code every_letter_round_trips_through_its_char
+        PASS [   0.068s] regolith-diag::code malformed_codes_are_refused
+        PASS [   0.074s] regolith-diag::exit a_design_refusal_never_hides_an_integrity_finding
+        PASS [   0.070s] regolith-diag::exit a_run_exits_by_the_highest_class_of_its_error_codes
+        PASS [   0.067s] regolith-diag::exit a_run_with_no_error_exits_zero
+        PASS [   0.085s] regolith-diag::exit every_other_code_is_a_design_refusal
+        PASS [   0.435s] lithos-conformance::corpus every_case_stanza_parses_and_lints
+        PASS [   0.083s] regolith-diag::exit exit_numbers_are_zero_to_five
+        PASS [   0.085s] regolith-diag::exit listed_codes_take_their_class
+        PASS [   0.086s] regolith-diag::registry a_bad_slug_or_tier_fails_the_build
+        PASS [   0.088s] regolith-diag::registry a_code_whose_letter_is_not_the_section_owner_fails_the_build
+        PASS [   0.085s] regolith-diag::registry a_duplicate_code_fails_the_build
+        PASS [   0.088s] regolith-diag::registry a_duplicate_slug_within_one_letter_fails_the_build
+        PASS [   0.138s] regolith-diag::registry a_fixit_in_the_meaning_column_becomes_the_row_fixit
+        PASS [   0.091s] regolith-diag::registry emitter_spellings_round_trip
+        PASS [   0.137s] regolith-diag::registry a_non_waivable_code_is_always_error
+        PASS [   0.139s] regolith-diag::registry a_quoted_template_in_the_meaning_column_becomes_the_row_template
+        PASS [   0.133s] regolith-diag::registry a_role_code_lists_one_case_per_emitter
+        PASS [   0.129s] regolith-diag::registry a_row_carries_slug_tier_section_owner_and_case
+        PASS [   0.045s] regolith-diag::registry severity_spells_off_report_error_and_never_warn
+        PASS [   0.145s] regolith-diag::registry a_slug_shared_by_two_letters_is_ambiguous_for_explain_but_legal
+        PASS [   0.145s] regolith-diag::registry a_row_that_states_its_emitter_keeps_it
+        PASS [   0.147s] regolith-diag::registry family_default_emitters_follow_lithos_11_11
+        PASS [   0.162s] regolith-diag::registry explain_finds_a_row_by_code_or_by_slug
+        PASS [   0.157s] regolith-diag::registry messages_carry_no_internal_notes
+        PASS [   0.095s] regolith-diag::registry the_builtin_registry_loads_every_row_of_codes_md
+        PASS [   0.162s] regolith-diag::registry no_rendered_meaning_is_truncated
+        PASS [   0.106s] regolith-diag::registry the_retired_table_is_not_registered
+        PASS [   0.102s] regolith-diag::render an_unregistered_code_is_never_printed_bare
+        PASS [   0.072s] regolith-diag::render json_null_span_and_fixit_and_empty_witness
+        PASS [   0.106s] regolith-diag::render json_line_keeps_the_field_order_of_lithos_10_1
+        PASS [   0.132s] regolith-diag::render a_diagnostic_emitter_overrides_the_row_default
+        PASS [   0.093s] regolith-diag::render json_object_has_the_fields_of_lithos_10_1_plus_emitter_and_witness
+        PASS [   0.096s] regolith-diag::render no_span_prints_no_arrow_line_and_a_row_fixit_is_used_when_none_is_given
+        PASS [   0.079s] regolith-diag::render severity_is_rendered_and_a_non_waivable_code_cannot_be_lowered
+        PASS [   0.072s] regolith-diag::render text_form_is_code_slug_message_then_span_fix_and_notes
+        PASS [   0.079s] regolith-diag::render the_message_is_sentence_case_with_a_closing_period
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.699s] 89 tests run: 89 passed, 0 skipped
+'''
+passed = true
+provider = "command"
+ref = "cargo nextest run -p regolith-diag -p lithos-conformance"
+size = 8734
+status = "measured"
+at = "2026-12-17T20:49:16Z"
+actor = "logandapp"
+rev = 1
