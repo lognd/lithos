@@ -708,13 +708,13 @@ acked_at = "2026-12-16T02:21:50.941542Z"
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.duty"
 symref = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.duty"
-sig = "e3e38906f6277b2b5e92270e851b595370f424cf78d81c2ead79c28f5f3596a5"
-body = "d5a96ff096f209a1478d121283e23162369f5ec62afb2a76c0e22c13d2428afc"
+sig = "2f665519f546d707a57a5df37b445c79b2936bb7ec3b23306c8f08976978735e"
+body = "18c9aa2aa2f25735052318ada54a646dc2742d1efaac6ce8c7f195e615fff364"
 doc = "1c3f11a89d5defb07544731de6d2aedc1a7b10287b2fe681955eb234aa2c99ba"
-attr = "80e96cde5005de4d9702a3f320f5102cd5961570f318e0bff368c46d118f6986"
-contract = "8b4ca7b705f0b9a5b89687e2e060813bf62f84385a26ed221b5155239e3249e5"
+attr = "21c71d40edb83975fdddb19326a12b586253c497ecb8d04f5d9e431ce4c35cfb"
+contract = "26afa48fe587da21b260b421ea0e851dbd29eb3480aef1ae3f466245ecf61d1f"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-16T03:35:50.7534525Z"
+acked_at = "2026-12-17T22:19:11.33277Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/body/mod.rs::FnBuilder.effect"
