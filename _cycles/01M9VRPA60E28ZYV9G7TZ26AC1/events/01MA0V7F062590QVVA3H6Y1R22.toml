@@ -1,0 +1,6 @@
+kind = "cycle"
+op = "retro"
+text = "R9b builder: closing the overdue cycle (ended 2026-12-16) so work can start"
+at = "2026-12-17T01:52:49Z"
+actor = "logandapp"
+rev = 1
