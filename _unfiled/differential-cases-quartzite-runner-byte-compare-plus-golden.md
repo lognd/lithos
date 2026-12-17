@@ -4,7 +4,8 @@ title = "differential cases: quartzite runner byte-compare plus golden image has
 type = "task"
 category = "todo"
 priority = "medium"
+points = 5
 reporter = "logandapp"
 created = "2026-12-17T22:40:20Z"
-updated = "2026-12-17T22:40:20Z"
+updated = "2026-12-17T22:40:22Z"
 +++
