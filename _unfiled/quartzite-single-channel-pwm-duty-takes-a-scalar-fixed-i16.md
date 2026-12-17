@@ -4,9 +4,10 @@ title = "quartzite: single-channel Pwm duty takes a scalar fixed<i16,13> (specul
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-17T16:36:51Z"
-updated = "2026-12-17T16:36:51Z"
+updated = "2026-12-17T16:36:58Z"
 scope = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/quad_fc/**", "changelog.d/**"]
 
 [[acceptance]]
