@@ -2,12 +2,12 @@
 id = "01MA1M1V34X5S0RGSWMKWY827K"
 title = "using_qz: correct the usart frame and timer lines; cli.rs verb comments"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T09:06:39Z"
-updated = "2026-12-17T09:06:39Z"
+updated = "2026-12-17T09:06:42Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
