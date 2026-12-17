@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:01:50Z"
-updated = "2026-12-17T04:01:54Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/*/README.md", "changelog.d/**"]
+updated = "2026-12-17T04:02:49Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/*/README.md", "changelog.d/**", "conformance/lithos/R25301_kind_mismatch__or_number_operand/**"]
 
 [[acceptance]]
 text = "The bool operator 'or' reads in a task body as a new Expr::Or over two bool operands, lowers to LIR, a non-bool operand is refused R25301, a and b or c stays R10205; Expr::Or is frozen by a freeze test"
