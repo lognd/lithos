@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T03:46:01Z"
+digest = "d940f6b3b9c60da57f4adb5dad942134380e9ef50c062bb42c748b0721544251"
+exit_code = 0
+head = "3ef985b1c7ae586876b3cadabc3ea3ce7c915ad1"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID cc26976a-3df1-4c0a-836f-4e3270d3255b with nextest profile: default
+    Starting 5 tests across 34 binaries (365 tests skipped)
+        PASS [   0.050s] quartzite-front::handles and_over_a_handle_value_comparison_is_not_built
+        PASS [   0.062s] quartzite-front::handles enum_hyst_within_orelse_and_const_writes_stay_refused_by_name
+        PASS [   0.093s] quartzite-front::handles and_on_a_number_is_r25301_and_or_stays_refused_by_name
+        PASS [   0.109s] quartzite-front::items each_form_outside_the_subset_is_unsupported_naming_it
+        PASS [   1.474s] qz::examples an_apogee_fc_variant_with_and_builds_and_or_stays_refused
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.475s] 5 tests run: 5 passed, 365 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(/stay_refused_by_name/) | test(/and_on_a_number/) | test(/and_over_a_handle/) | test(/each_form_outside/) | test(/apogee_fc_variant/)'"
+size = 983
+status = "measured"
+test_count = 5
+tests_digest = "a2b605c30c105606b85fa21c08719a3445623bef6ddd7e79d915b0c5815030ce"
+at = "2026-12-17T03:46:01Z"
+actor = "logandapp"
+rev = 1
