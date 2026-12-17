@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-17T10:52:49Z"
+digest = "8c31db2cfa4135358157ee9daf368e4d3c59f0ad2b0b8a952cdc77964e365449"
+exit_code = 0
+head = "56df59ba57633facfc85f32cd62dcef88311b9ff"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e5ae6377-1d10-4127-8a6d-a87d2e210eaa with nextest profile: default
+    Starting 16 tests across 1 binary (20 binaries skipped)
+        PASS [   0.074s] qz::pwm_cases the_sample_record_cycles_are_the_facet_sample_options
+        PASS [   0.333s] qz::pwm_cases an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release
+        PASS [   0.359s] qz::pwm_cases the_adc1_take_builds_and_is_reported
+        PASS [   0.405s] qz::pwm_cases the_i2c_speed_case_refuses_and_accepts
+        PASS [   0.066s] qz::pwm_cases the_using_page_names_what_is_built
+        PASS [   0.252s] qz::pwm_cases the_tim3_count_builds_and_is_reported
+        PASS [   0.286s] qz::pwm_cases the_shipped_takes_build_and_are_reported
+        PASS [   0.644s] qz::pwm_cases a_shared_write_builds_and_its_writer_and_ceiling_are_reported
+        PASS [   0.656s] qz::pwm_cases a_lock_region_is_priced_and_a_budget_it_exceeds_is_refused
+        PASS [   0.694s] qz::pwm_cases the_fact_cases_refuse_and_accept
+        PASS [   0.748s] qz::pwm_cases the_and_and_or_cases_refuse_and_accept
+        PASS [   0.976s] qz::pwm_cases the_serial_take_cases_refuse_and_accept
+        PASS [   1.223s] qz::pwm_cases the_const_operand_cases_refuse_and_accept
+        PASS [   2.044s] qz::pwm_cases the_shared_write_cases_refuse_and_accept
+        PASS [   3.534s] qz::pwm_cases the_fn_body_cases_refuse_and_accept
+        PASS [   5.907s] qz::pwm_cases the_pwm_take_cases_refuse_and_accept
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.908s] 16 tests run: 16 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(pwm_cases)'"
+size = 1797
+status = "measured"
+test_count = 16
+tests_digest = "89e9ea65b1e8a8d35d453f6bb4f3c85a6554393ff0f3a9ce62ba004e01d12d34"
+at = "2026-12-17T10:52:49Z"
+actor = "logandapp"
+rev = 1

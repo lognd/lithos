@@ -7,18 +7,18 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T10:40:45Z"
-updated = "2026-12-17T10:52:22Z"
+updated = "2026-12-17T10:52:49Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a product or sum whose exact interval fits u32 builds and compares unsigned"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a result whose interval exceeds i32 and u32 stays refused by name"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "conformance accept/refuse case and using_qz line; N14-L486"
-bound = false
+bound = true
 +++
