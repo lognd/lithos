@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T19:14:01Z"
-updated = "2026-12-17T19:23:17Z"
+updated = "2026-12-17T19:25:48Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "the divisor is the least entry of the block divide table with kernel/d <= sck, exact arithmetic, never nearest"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "sck above the part max is refused first; no divisor with kernel/d <= sck is Q07009; each has a conformance case"

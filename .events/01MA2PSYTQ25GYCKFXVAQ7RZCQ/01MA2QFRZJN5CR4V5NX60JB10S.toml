@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T19:25:48Z"
+digest = "64f6458bec0947a2096557edb8396df780b88b5ae42d31d0a8f5346d2e82d4ee"
+exit_code = 0
+head = "a4332290788c588696eb62d80e4c2b304f7167d9"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 6f599156-f178-452d-bbb5-ee3ffc9dc541 with nextest profile: default
+    Starting 1 test across 1 binary (14 tests skipped)
+        PASS [   2.692s] quartzite-front::spi the_divisor_is_the_least_that_fits_over_every_kernel_and_request
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   2.693s] 1 test run: 1 passed, 14 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front --test spi -E test(the_divisor_is_the_least_that_fits_over_every_kernel_and_request)"
+size = 656
+status = "measured"
+test_count = 1
+tests_digest = "533ca74d58ee83add254d55652787a39411e2d80aee9d4266ad2ff0075af0e82"
+at = "2026-12-17T19:25:48Z"
+actor = "logandapp"
+rev = 1
