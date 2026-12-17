@@ -1,6 +1,26 @@
-//! A dense row-major matrix (IC-STRUCT has no matrix type yet; this one carries no units).
+//! A dense row-major matrix (the unit-free base of IC-STRUCT `Mat<T>`).
 
-use crate::ProfileError;
+use std::fmt;
+
+/// Why a matrix could not be built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MatError {
+    /// A dimension is zero.
+    ZeroDimension,
+    /// `data.len() != rows * cols`.
+    EntryCount,
+}
+
+impl fmt::Display for MatError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            MatError::ZeroDimension => "matrix dimension is zero",
+            MatError::EntryCount => "matrix entry count",
+        })
+    }
+}
+
+impl std::error::Error for MatError {}
 
 /// A dense `rows x cols` matrix, row-major, at least one entry.
 #[derive(Clone, Debug)]
@@ -14,13 +34,13 @@ impl<T> Mat<T> {
     /// A matrix from its entries in row-major order.
     ///
     /// # Errors
-    /// `ProfileError::TableShape` when a dimension is zero or `data.len() != rows * cols`.
-    pub fn new(rows: usize, cols: usize, data: Vec<T>) -> Result<Mat<T>, ProfileError> {
+    /// `MatError` when a dimension is zero or `data.len() != rows * cols`.
+    pub fn new(rows: usize, cols: usize, data: Vec<T>) -> Result<Mat<T>, MatError> {
         if rows == 0 || cols == 0 {
-            return Err(ProfileError::TableShape("matrix dimension is zero"));
+            return Err(MatError::ZeroDimension);
         }
         if rows.checked_mul(cols) != Some(data.len()) {
-            return Err(ProfileError::TableShape("matrix entry count"));
+            return Err(MatError::EntryCount);
         }
         Ok(Mat { rows, cols, data })
     }
@@ -49,7 +69,8 @@ impl<T> Mat<T> {
         &self.data
     }
 
-    pub(crate) fn from_fn(n: usize, m: usize, mut f: impl FnMut(usize, usize) -> T) -> Mat<T> {
+    /// A matrix whose entry `(r, c)` is `f(r, c)`, called in row-major order.
+    pub fn from_fn(n: usize, m: usize, mut f: impl FnMut(usize, usize) -> T) -> Mat<T> {
         let mut data = Vec::with_capacity(n * m);
         for r in 0..n {
             for c in 0..m {
@@ -63,7 +84,8 @@ impl<T> Mat<T> {
         }
     }
 
-    pub(crate) fn map<U>(&self, f: impl FnMut(&T) -> U) -> Mat<U> {
+    /// Every entry mapped by `f`, same shape.
+    pub fn map<U>(&self, f: impl FnMut(&T) -> U) -> Mat<U> {
         Mat {
             rows: self.rows,
             cols: self.cols,

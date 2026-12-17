@@ -10,11 +10,12 @@
 mod big;
 mod exact;
 mod interval;
+mod total;
 
 use std::fmt;
 
 pub use exact::Exact;
-pub use interval::{Dyadic, Interval, round_outward};
+pub use interval::{Dyadic, Interval, ceil_bits, floor_bits, round_outward};
 
 /// Errors of IC-NUM.
 #[derive(Clone, Debug, PartialEq, Eq)]

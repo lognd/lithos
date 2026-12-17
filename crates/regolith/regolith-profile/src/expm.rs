@@ -5,11 +5,13 @@
 
 use std::sync::OnceLock;
 
-use regolith_num::{Dyadic, Exact, Interval};
+use regolith_num::{Dyadic, Exact, Interval, ceil_bits, floor_bits};
+
+type Iv = Interval<Exact>;
 
 use crate::constants::constants;
-use crate::iv::{Iv, add, ceil_p, div, floor_p, mul, sub};
-use crate::mat::Mat;
+use crate::iv::{add, div, mul, pow2, sub};
+use regolith_structured::Mat;
 
 /// The diagonal Pade `[13/13]` numerator coefficients of `exp`, normalised `b_0 = 1`:
 /// `b_k = (26 - k)! 13! / (26! k! (13 - k)!)`; the denominator is `q_k = (-1)^k b_k`.
@@ -64,7 +66,7 @@ fn identity(n: usize) -> Mat<Iv> {
 fn matmul(a: &Mat<Iv>, b: &Mat<Iv>, w: u32) -> Mat<Iv> {
     Mat::from_fn(a.rows(), b.cols(), |r, c| {
         (0..a.cols()).fold(Iv::point(Exact::zero()), |acc, k| {
-            acc.add(&a.get(r, k).mul(b.get(k, c), w), w)
+            acc.add_outward(&a.get(r, k).mul_outward(b.get(k, c), w), w)
         })
     })
 }
@@ -211,7 +213,7 @@ fn pow_up(x: &Exact, mut n: u32, w: u32) -> Exact {
 }
 
 fn round_up(x: &Exact, w: u32) -> Exact {
-    ceil_p(x, w).to_exact()
+    ceil_bits(x, w).to_exact()
 }
 
 /// An outward enclosure of `exp(A)` for a square exact matrix `A`, every endpoint a dyadic
@@ -226,8 +228,8 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
     let w = prec.max(2);
     let n = a.rows();
     let s = expm_squarings(a);
-    let scale = div(&Exact::one(), &crate::iv::pow2(s));
-    let bm = a.map(|x| Iv::of(x, w).scale(&scale, w));
+    let scale = div(&Exact::one(), &pow2(s));
+    let bm = a.map(|x| Iv::of(x, w).scale_outward(&scale, w));
     let b = pade_13_coefficients();
 
     // p(B) and q(B) from the powers B^1 .. B^13.
@@ -237,18 +239,18 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
     let mut pow = id.clone();
     for (k, bk) in b.iter().enumerate().skip(1) {
         pow = matmul(&pow, &bm, w);
-        let term = pow.map(|x| x.scale(bk, w));
-        p = zip(&p, &term, |x, y| x.add(y, w));
+        let term = pow.map(|x| x.scale_outward(bk, w));
+        p = zip(&p, &term, |x, y| x.add_outward(y, w));
         q = if k % 2 == 0 {
-            zip(&q, &term, |x, y| x.add(y, w))
+            zip(&q, &term, |x, y| x.add_outward(y, w))
         } else {
-            zip(&q, &term, |x, y| x.sub(y, w))
+            zip(&q, &term, |x, y| x.sub_outward(y, w))
         };
     }
 
     // Interval solve Q X = P: R the inverse midpoint (rounded), Krawczyk in full.
-    let r = inverse(&q.map(Iv::mid)).map(|x| Iv::point(floor_p(x, w).to_exact()));
-    let c = zip(&id, &matmul(&r, &q, w), |x, y| x.sub(y, w));
+    let r = inverse(&q.map(Iv::mid)).map(|x| Iv::point(floor_bits(x, w).to_exact()));
+    let c = zip(&id, &matmul(&r, &q, w), |x, y| x.sub_outward(y, w));
     let beta = round_up(&norm_1(&c), w);
     assert!(
         beta < Exact::one(),
@@ -259,7 +261,7 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
     let radius = round_up(&div(&norm_1(&y), &one_minus), w);
     let mut x = Mat::from_fn(n, n, |_, _| Iv::sym(&radius));
     for _ in 0..constants().krawczyk_iterations {
-        let k = zip(&y, &matmul(&c, &x, w), |u, v| u.add(v, w));
+        let k = zip(&y, &matmul(&c, &x, w), |u, v| u.add_outward(v, w));
         x = zip(&k, &x, |u, v| {
             u.meet(v)
                 .expect("kernel defect: Krawczyk image misses its box")
@@ -271,13 +273,15 @@ pub fn expm_van_loan(a: &Mat<Exact>, prec: u32) -> Mat<Interval<Dyadic>> {
     let qinv = div(&norm_1(&r), &one_minus);
     let delta = round_up(&mul(&qinv, &pade_error(&b, &nb, w)), w);
     if !delta.is_zero() {
-        x = x.map(|e| e.add(&Iv::sym(&delta), w));
+        x = x.map(|e| e.add_outward(&Iv::sym(&delta), w));
     }
 
     for _ in 0..s {
         x = matmul(&x, &x, w);
     }
-    x.map(|e| Interval::new(floor_p(&e.lo, w), ceil_p(&e.hi, w)).expect("lo <= hi after rounding"))
+    x.map(|e| {
+        Interval::new(floor_bits(e.lo(), w), ceil_bits(e.hi(), w)).expect("lo <= hi after rounding")
+    })
 }
 
 #[cfg(test)]

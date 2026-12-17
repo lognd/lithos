@@ -13,5 +13,6 @@ workspace = true
 
 [dependencies]
 regolith-num = { path = "../regolith-num" }
+regolith-structured = { path = "../regolith-structured" }
 regolith-uncertain = { path = "../regolith-uncertain" }
 toml = { workspace = true }
