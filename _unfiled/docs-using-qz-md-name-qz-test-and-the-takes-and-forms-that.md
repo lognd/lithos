@@ -7,18 +7,18 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T08:36:27Z"
-updated = "2026-12-17T08:38:07Z"
+updated = "2026-12-17T08:53:33Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md", "conformance/lithos/**"]
 
 [[acceptance]]
 text = "the verbs table lists qz test"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the subset section names the usart, i2c, spi and timer pwm takes and and/or as built, with what each refuses"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "a test pins the page against these names"
-bound = false
+bound = true
 +++
