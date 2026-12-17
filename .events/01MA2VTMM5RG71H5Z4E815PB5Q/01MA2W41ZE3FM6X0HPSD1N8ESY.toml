@@ -1,0 +1,6 @@
+kind = "field"
+field = "scope"
+new = ["docs/spec/CODES.md", "docs/spec/registry/**", "conformance/quartzite/Q25513_duty_out_of_range*/**", "crates/quartzite/qz/tests/pwm_cases.rs"]
+at = "2026-12-17T20:42:03Z"
+actor = "logandapp"
+rev = 1
