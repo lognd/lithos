@@ -2,11 +2,11 @@
 id = "01MA31KF67600N7XGRDR9C6W2N"
 title = "cuprite E3: pull_rise_time, pull_supply_budget, parallel limits (C50302 follow-ons)"
 type = "task"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T22:22:43Z"
-updated = "2026-12-17T22:35:32Z"
+updated = "2026-12-17T22:44:15Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 +++
