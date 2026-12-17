@@ -125,7 +125,7 @@ A task `state` or `let` may have type `u32`; it is copied (`seen = big;`, `let m
 lie in `0..=4294967295`, so `big > -1` and `big > n` for an `i32` `n` are refused). `+ - *` are exact and built where the result interval lies inside `i32` or inside `u32` (`ticks * ticks` of two
 `u16` is `0..=4294836225`); a result in neither, unary `-`, division and a kernel on a `u32` are refused as
 `qz: not built:`, because the body has no 64-bit intermediate. `.to(u32, .sat)`, `.to(u32, .wrap)`, `.to(i32, .sat)` and `.to(i32, .wrap)`
-convert between the two 32-bit words (`.sat` clamps, `.wrap` copies the bits); any other `.to(..)` of a `u32`, and `.check` or `.trap`, stay refused by name. A `state` or `let` may also be `int<a..=b>` (two whole literals, `a <= b`, inside `i32` or `0..=4294967295`); it holds exactly that
+convert between the two 32-bit words (`.sat` clamps, `.wrap` copies the bits); any other `.to(..)` of a `u32`, and `.check` or `.trap`, stay refused by name. `a +| b`, `a -| b` (saturating) and `a +% b`, `a -% b` (wrapping) yield the type of `a`, and a `state` takes `x +|= e;`, `x -|= e;`, `x +%= e;`, `x -%= e;`; `a` must be a typed number, a wrap needs `i8 i16 i32 u8 u16 u32`, and the exact result must still fit 32 bits (`*|` and `*%` are not built). A `state` or `let` may also be `int<a..=b>` (two whole literals, `a <= b`, inside `i32` or `0..=4294967295`); it holds exactly that
 interval, so a wider store is `R25001 narrowing_without_mode` and `.to(int<a..=b>, .sat)` stores it clamped (`.wrap` only into a machine width). A `u32`
 stored into a narrower state without a mode is `R25001 narrowing_without_mode`. `u32` is not read as a `shared`,
 `fixed` or unit type.

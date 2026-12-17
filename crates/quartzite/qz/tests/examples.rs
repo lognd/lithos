@@ -1066,3 +1066,63 @@ fn a_bad_int_range_is_refused() {
         clear_dir(&ws);
     }
 }
+
+/// `+| -| +% -%` and their compound assignments on a state yield the left operand's type (N14-L489).
+#[test]
+fn an_apogee_fc_variant_with_saturating_and_wrapping_operators_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_satwrap");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 65535;\n    state low: i8 = -100;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    pos = pos +| 10;\n    pos +|= 3;\n    lap = lap +% ticks;\n    lap +%= 1;\n    low -|= 100;\n    low = low -% 100;\n    pos = ticks.to(u8, .sat) -| pos;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A literal left operand, a wrap into a non-machine width and a result past 32 bits are refused
+/// by name.
+#[test]
+fn a_bad_saturating_or_wrapping_operator_is_refused() {
+    for (tag, stmt) in [
+        ("lit", "    lap = 5 +| lap;"),
+        ("width", "    lvl +%= 1;"),
+        ("wide", "    big +|= big;"),
+        ("store", "    pos = lap +| 1;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_swb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 0;\n    state lvl: int<0..=9> = 0;\n    state big: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        let all = format!("{out}{built}");
+        if tag == "store" {
+            assert_eq!(code, Some(1), "{tag}: {all}");
+            assert!(all.contains("R25001"), "{tag}: {all}");
+        } else {
+            assert_eq!(code, Some(3), "{tag}: {all}");
+            assert!(all.contains("not built"), "{tag}: {all}");
+        }
+        clear_dir(&ws);
+    }
+}
