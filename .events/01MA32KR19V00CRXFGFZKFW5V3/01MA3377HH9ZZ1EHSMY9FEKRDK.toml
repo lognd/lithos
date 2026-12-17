@@ -1,0 +1,100 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T22:50:46Z"
+digest = "8db7c1896c4e8cedd9e6996e90df4fbc0074d528db396d6ab014b916deca8f6e"
+exit_code = 100
+failed_tests = ["an_edit_that_changes_the_image_fails_as_erasure_violated", "deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden", "a_wrong_golden_fails"]
+head = "c2fb980ee92bdd47535db214b5f8a2a1cfef561a"
+inline = '''
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 3f6e95b6-b23c-4cf8-b8e1-9f6306c2b4e8 with nextest profile: default
+    Starting 17 tests across 2 binaries
+        PASS [   0.240s] lithos-conformance::differential a_build_that_writes_no_image_fails
+        PASS [   0.270s] lithos-conformance::differential only_the_loadable_bytes_are_compared
+        PASS [   0.274s] lithos-conformance::differential a_member_with_no_golden_line_and_a_bad_golden_file_fail
+        PASS [   0.275s] lithos-conformance::differential a_check_or_build_that_does_not_exit_zero_fails
+        PASS [   0.291s] lithos-conformance::differential a_difference_between_a_and_b_fails_as_erasure_violated
+        PASS [   0.272s] lithos-conformance::differential a_golden_file_is_exact
+        PASS [   0.317s] lithos-conformance::differential a_build_that_no_longer_matches_the_golden_fails
+        PASS [   0.315s] lithos-conformance::differential equal_images_matching_the_golden_pass
+        PASS [   0.315s] lithos-conformance::differential an_image_that_is_not_loadable_is_refused_never_equal
+        PASS [   0.333s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.332s] lithos-conformance::differential a_missing_golden_fails_closed_before_anything_runs
+        PASS [   0.174s] lithos-conformance::differential sha256_matches_the_standard_vectors
+        PASS [   0.417s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        FAIL [   0.146s] qz::differential an_edit_that_changes_the_image_fails_as_erasure_violated
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'an_edit_that_changes_the_image_fails_as_erasure_violated' (28132) panicked at crates\quartzite\qz\tests\differential.rs:100:62:
+    the committed golden: Os { code: 3, kind: NotFound, message: "The system cannot find the path specified." }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test an_edit_that_changes_the_image_fails_as_erasure_violated ... FAILED
+
+    failures:
+
+    failures:
+        an_edit_that_changes_the_image_fails_as_erasure_violated
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+
+  Cancelling due to test failure: 3 tests still running
+        FAIL [   0.184s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden' (26816) panicked at crates\quartzite\qz\tests\differential.rs:100:62:
+    the committed golden: Os { code: 3, kind: NotFound, message: "The system cannot find the path specified." }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden ... FAILED
+
+    failures:
+
+    failures:
+        deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.05s
+
+
+        FAIL [   0.217s] qz::differential a_wrong_golden_fails
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'a_wrong_golden_fails' (5684) panicked at crates\quartzite\qz\tests\differential.rs:100:62:
+    the committed golden: Os { code: 3, kind: NotFound, message: "The system cannot find the path specified." }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test a_wrong_golden_fails ... FAILED
+
+    failures:
+
+    failures:
+        a_wrong_golden_fails
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.04s
+
+
+        PASS [   0.238s] qz::differential a_missing_golden_fails
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.540s] 17 tests run: 14 passed, 3 failed, 0 skipped
+        FAIL [   0.217s] qz::differential a_wrong_golden_fails
+        FAIL [   0.146s] qz::differential an_edit_that_changes_the_image_fails_as_erasure_violated
+        FAIL [   0.184s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p lithos-conformance --test differential -p qz --test differential"
+size = 4554
+status = "measured"
+test_count = 17
+tests_digest = "1b418662eccdba6ee8148cbe233968fb90e49a7a3cfa036c6392b42d58b29cd1"
+at = "2026-12-17T22:50:46Z"
+actor = "logandapp"
+rev = 1
