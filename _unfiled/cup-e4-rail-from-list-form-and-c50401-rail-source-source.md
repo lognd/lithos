@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:39:15Z"
+updated = "2026-12-17T05:39:17Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "rail_source_unread: a rail with a listed entry that is not a port source role or a power_out pin is named in skipped as rail_source, never refused"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "contention_cause: C50301 driver_contention names its cause, a net or a rail or ground, in the message and shows no placeholder"
