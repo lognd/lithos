@@ -1,0 +1,67 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T06:37:01Z"
+digest = "42af9b8a19b1a6e59f07c481544cc7e6343046021b3c1006cd3e0062174aedfb"
+exit_code = 100
+failed_tests = ["rail_extra_source_refuses_a_port_source_role_that_from_does_not_list", "rail_extra_source_counts_a_power_out_pin_of_a_part"]
+head = "e113ba9a9e427f975139609d18dac9f6b84f97dd"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 27a9928e-bdce-4a6e-b3f5-da19b4060f4c with nextest profile: default
+    Starting 4 tests across 7 binaries (84 tests skipped)
+        FAIL [   0.138s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'rail_extra_source_refuses_a_port_source_role_that_from_does_not_list' (35920) panicked at crates\cuprite\cuprite-board\tests\rail_source.rs:73:9:
+    Rail `v3v3` is fed by `2` sources and names `1` after `from`, or a `from [..]` entry is no diode cathode (note `or_entry_not_diode`); note `from_not_source` when the single `from` entry is none of the 7.3 sources; a common cathode counts once per element whose anode is on a rail (a `power_in` pin on no rail is C50402 power_in_unrailed).
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test rail_extra_source_refuses_a_port_source_role_that_from_does_not_list ... FAILED
+
+    failures:
+
+    failures:
+        rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.12s
+
+
+  Cancelling due to test failure: 3 tests still running
+        FAIL [   0.141s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'rail_extra_source_counts_a_power_out_pin_of_a_part' (26360) panicked at crates\cuprite\cuprite-board\tests\rail_source.rs:92:5:
+    Rail `v3v3` is fed by `2` sources and names `1` after `from`, or a `from [..]` entry is no diode cathode (note `or_entry_not_diode`); note `from_not_source` when the single `from` entry is none of the 7.3 sources; a common cathode counts once per element whose anode is on a rail (a `power_in` pin on no rail is C50402 power_in_unrailed).
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test rail_extra_source_counts_a_power_out_pin_of_a_part ... FAILED
+
+    failures:
+
+    failures:
+        rail_extra_source_counts_a_power_out_pin_of_a_part
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.11s
+
+
+        PASS [   0.142s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.150s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.150s] 4 tests run: 2 passed, 2 failed, 84 skipped
+        FAIL [   0.141s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+        FAIL [   0.138s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_extra_source/)"
+size = 3066
+status = "measured"
+test_count = 4
+tests_digest = "b9abcfae8634d94b5892dee70473f11d94544d9910a310105c4099b66490e623"
+at = "2026-12-17T06:37:01Z"
+actor = "logandapp"
+rev = 1
