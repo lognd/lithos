@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T07:00:20Z"
+digest = "91e2c5b2223ccd0957e3ac3d500ab2acdc33c95b326468d3760b11d47171e005"
+exit_code = 0
+head = "5126623fefe2b7a9232a4d682fa8df00b88a8448"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d657a12e-c21b-4af7-af83-189d23f4a876 with nextest profile: default
+    Starting 1 test across 8 binaries (91 tests skipped)
+        PASS [   0.163s] cuprite-board::rail_output rail_output_contention_refuses_an_enabled_output_on_a_rail
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.163s] 1 test run: 1 passed, 91 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_output_contention_refuses/)"
+size = 652
+status = "measured"
+test_count = 1
+tests_digest = "8ff1bff6f1893f66032debc6a7cea0f288a3fe7ab9a1e488f67cfb92ccb6f0c0"
+at = "2026-12-17T07:00:20Z"
+actor = "logandapp"
+rev = 1
