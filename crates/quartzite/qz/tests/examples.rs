@@ -742,3 +742,57 @@ fn an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused() {
     assert!(out.contains("hyst"), "{out}");
     clear_dir(&ws);
 }
+
+/// A variant of `examples/apogee_fc` (N14-L480): the `flight` task names an integer `const`, a
+/// `fixed` `const` and a `bool` `const` as operands. It checks and builds like the shipped example;
+/// a `const` with a unit (`5ms`) stays refused by name (exit 3 is not asked: it is a user finding).
+#[test]
+fn an_apogee_fc_variant_with_scalar_consts_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_const");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "task flight(f: Latest<Fix>) {",
+        "const lim: u16 = 100;\nconst arm_on: bool = true;\nconst half: fixed<i16, 8> = (1 / 2).to(fixed<i16, 8>, .round);\n\ntask flight(f: Latest<Fix>) {",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state live: bool = false;\n    state mark: u16 = 0;\n    state w: fixed<i16, 8> = 0.0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    live = ticks > lim and arm_on;\n    mark = lim;\n    w = half;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("build: 0 error, 0 report; exit 0"), "{out}");
+    clear_dir(&ws);
+}
+
+/// A `const` with a unit is no scalar operand: the task body refuses it, not silently reads it.
+#[test]
+fn an_apogee_fc_variant_with_a_unit_const_operand_is_refused() {
+    let ws = stress_copy_as("apogee_fc", "apogee_unit_const");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "task flight(f: Latest<Fix>) {",
+        "const lim: u16 = 100;\nconst span_t: time = 5ms;\n\ntask flight(f: Latest<Fix>) {",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    ticks = span_t;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_ne!(code, Some(0), "{out}");
+    assert!(out.contains("span_t"), "{out}");
+    clear_dir(&ws);
+}
