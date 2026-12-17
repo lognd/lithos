@@ -1,0 +1,45 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T05:26:24Z"
+digest = "f305fd6ea0ef4ae8ecee7415c7c17b3cadc42e7ba81bf749fe839197cb18098d"
+exit_code = 0
+head = "9156a5374d0c30961683b4dcd25dcf0d5aa98113"
+inline = '''
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.01s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID bc150c5d-7b10-41bc-abe8-8a1e1c90b5ab with nextest profile: default
+    Starting 19 tests across 36 binaries (362 tests skipped)
+        PASS [   0.024s] quartzite-front::freeze the_bumped_fact_records_are_the_frozen_ones
+        PASS [   0.027s] quartzite-front::freeze the_fn_program_is_the_frozen_one
+        PASS [   0.031s] quartzite-front::freeze the_fn_body_numbers_are_the_frozen_ones
+        PASS [   0.035s] quartzite-front::freeze the_claim_items_are_the_frozen_ones
+        PASS [   0.040s] quartzite-front::freeze the_board_binding_signatures_are_the_frozen_ones
+        PASS [   0.043s] quartzite-front::freeze the_const_items_are_the_frozen_ones
+        PASS [   0.048s] quartzite-front::freeze the_identity_facts_signatures_are_the_frozen_ones
+        PASS [   0.051s] quartzite-front::freeze the_fn_roundings_are_the_frozen_set
+        PASS [   0.055s] quartzite-front::freeze the_fn_ops_are_the_frozen_set
+        PASS [   0.060s] quartzite-front::freeze the_fact_compiler_signatures_are_the_frozen_ones
+        PASS [   0.065s] quartzite-front::freeze the_check_program_signature_is_the_frozen_one
+        PASS [   0.069s] quartzite-front::freeze the_serial_port_takes_are_the_frozen_ones
+        PASS [   0.051s] quartzite-front::freeze the_shared_item_is_the_frozen_one
+        PASS [   0.052s] quartzite-front::freeze the_spi_take_is_the_frozen_one
+        PASS [   0.052s] quartzite-front::freeze the_test_name_check_signatures_are_the_frozen_ones
+        PASS [   0.053s] quartzite-front::freeze the_test_plan_signature_is_the_frozen_one
+        PASS [   0.053s] qz::freeze the_seam_from_source_signatures_are_the_frozen_ones
+        PASS [   0.053s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.169s] quartzite-front::spi a_spi_take_is_the_clocked_handle_of_the_peripheral
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.210s] 19 tests run: 19 passed, 362 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(/spi_take_is_the_clocked|frozen/) | test(/the_spi_take_is_the_frozen/)'"
+size = 2321
+status = "measured"
+test_count = 19
+tests_digest = "2fdcbb58e83399665b5f54d9635e799b6c65e699662b77df2884a24b7da3be01"
+at = "2026-12-17T05:26:24Z"
+actor = "logandapp"
+rev = 1

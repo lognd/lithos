@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:37:58Z"
-updated = "2026-12-17T05:16:13Z"
+updated = "2026-12-17T05:26:24Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "spi take parses and lowers to the clock gate, the Spi handle value is frozen"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "every argument and every use of the handle is refused by name, undeclared spi is Q07009, a second take is Q43001"
