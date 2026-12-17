@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T07:32:37Z"
-updated = "2026-12-17T07:39:22Z"
+updated = "2026-12-17T07:39:26Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
@@ -20,7 +20,7 @@ bound = true
 
 [[acceptance]]
 text = "pull_path_unread_named: a connector or port-role member leaves the net unchecked by name pull_path, never refused"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "corpus_cases_pass: the C50302 peripheral_pull and program_pull cases run both sides"
