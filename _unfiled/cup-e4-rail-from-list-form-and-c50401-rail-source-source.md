@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:39:02Z"
+updated = "2026-12-17T05:39:14Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
 
 [[acceptance]]
 text = "rail_list_form: a rail written from [a, b, ..] is read and its entries enter the netlist, a pin in two member lists still refused"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "rail_extra_source: a rail member that is a port source role or a power_out pin and is not listed after from is refused as C50401 rail_source with the count, and the listed form is accepted"
