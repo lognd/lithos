@@ -2,12 +2,12 @@
 id = "01MA276EQHN1YDFNDP7N0ND59G"
 title = "cup: C50401 diode cathodes from facet elements (dual_diode_or, undeclared_feed)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:41:13Z"
-updated = "2026-12-17T14:41:13Z"
+updated = "2026-12-17T14:41:17Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
