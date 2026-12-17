@@ -769,15 +769,20 @@ impl FnBuilder<'_> {
                 let (v, zero) = (self.expr(inner, env, at)?, self.word(0, at));
                 self.arith(ArithOp::Sub, zero, v, at)
             }
-            Expr::Cmp(op, a, b) => {
+            Expr::Cmp(op, a, b) | Expr::CmpU(op, a, b) => {
                 let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                let (lt, le) = if matches!(e, Expr::CmpU(..)) {
+                    (IcmpPred::Ult, IcmpPred::Ule)
+                } else {
+                    (IcmpPred::Slt, IcmpPred::Sle)
+                };
                 let (pred, a, b) = match op {
                     CmpOp::Eq => (IcmpPred::Eq, a, b),
                     CmpOp::Ne => (IcmpPred::Ne, a, b),
-                    CmpOp::Lt => (IcmpPred::Slt, a, b),
-                    CmpOp::Le => (IcmpPred::Sle, a, b),
-                    CmpOp::Gt => (IcmpPred::Slt, b, a),
-                    CmpOp::Ge => (IcmpPred::Sle, b, a),
+                    CmpOp::Lt => (lt, a, b),
+                    CmpOp::Le => (le, a, b),
+                    CmpOp::Gt => (lt, b, a),
+                    CmpOp::Ge => (le, b, a),
                 };
                 let c = self.icmp(pred, a, b, at);
                 let (one, zero) = (self.iconst(LirTy::I8, 1, at), self.iconst(LirTy::I8, 0, at));

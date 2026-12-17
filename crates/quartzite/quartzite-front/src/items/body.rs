@@ -1046,16 +1046,15 @@ impl Cx<'_> {
             return Err(Unsup::new(op, at, "a comparison of two literals").into());
         }
         let mul = bin == Some(BinOp::Mul);
-        let (ea, na, eb, nb) = pair(rd, left, right, mul, (lhs.span, rhs.span))?;
+        let (ea, na, eb, nb) = pair_typed(rd, left, right, mul, (lhs.span, rhs.span))?;
         if let Some(cmp_op) = cmp {
             if na.frac != nb.frac {
                 return Err(mixed(rd, whole, na, nb));
             }
-            return Ok(Opd::Typed(
-                Expr::Cmp(cmp_op, Box::new(ea), Box::new(eb)),
-                Ty::Bool,
-            ));
+            return compare(rd, cmp_op, (ea, na), (eb, nb), whole);
         }
+        u32_operand(rd, na, lhs.span)?;
+        u32_operand(rd, nb, rhs.span)?;
         let kind = bin.unwrap_or(BinOp::Add);
         let res = match kind {
             BinOp::Add | BinOp::Sub if na.frac != nb.frac => return Err(mixed(rd, whole, na, nb)),
@@ -1560,6 +1559,36 @@ fn u32_operand(rd: &Rd<'_>, n: Num, at: Span) -> R<()> {
         .into());
     }
     Ok(())
+}
+
+/// `a <op> b` on two numbers of one scale: signed in 32 bits, or unsigned when an operand is a `u32`
+/// that may exceed `i32::MAX` (N14-L485). Two words of one kind are the only ones that compare: a
+/// negative value against such a `u32`, or a value beyond 32 bits, is refused by name.
+fn compare(
+    rd: &Rd<'_>,
+    op: CmpOp,
+    (ea, na): (Expr, Num),
+    (eb, nb): (Expr, Num),
+    whole: Span,
+) -> R<Opd> {
+    let unsigned = na.hi > I32_HI || nb.hi > I32_HI;
+    let (ea, eb) = (Box::new(ea), Box::new(eb));
+    if !unsigned {
+        return Ok(Opd::Typed(Expr::Cmp(op, ea, eb), Ty::Bool));
+    }
+    if na.lo < 0 || nb.lo < 0 || na.hi > U32.hi || nb.hi > U32.hi {
+        return Err(Unsup::new(
+            whole.text(rd.src),
+            whole,
+            format!(
+                "a comparison of {}..={} with {}..={}; a `u32` compares only with values in \
+                 0..=4294967295 (this toolchain compares in 32 signed or 32 unsigned bits)",
+                na.lo, na.hi, nb.lo, nb.hi
+            ),
+        )
+        .into());
+    }
+    Ok(Opd::Typed(Expr::CmpU(op, ea, eb), Ty::Bool))
 }
 
 fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {

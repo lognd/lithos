@@ -414,3 +414,10 @@ fn a_u32_is_a_num_over_the_unsigned_32_bit_range() {
     let Ty::Num(n) = u32_ty else { unreachable!() };
     assert_eq!((n.lo, n.hi, n.frac), (0, 4_294_967_295, 0));
 }
+
+/// `Expr::CmpU` (IC-QZ bump N14-L485, additive): a comparison of two words read as unsigned.
+#[test]
+fn a_cmpu_expression_holds_an_operator_and_two_operands() {
+    use quartzite_front::{CmpOp, Expr};
+    let _: fn(CmpOp, Box<Expr>, Box<Expr>) -> Expr = Expr::CmpU;
+}

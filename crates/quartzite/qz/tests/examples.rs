@@ -828,11 +828,12 @@ fn an_apogee_fc_variant_with_u32_state_copies_and_builds() {
     clear_dir(&ws);
 }
 
-/// Every computed use of a `u32` is refused by name: the body computes in 32 signed bits.
+/// Arithmetic and conversion of a `u32`, and a compare it cannot make, are refused by name.
 #[test]
 fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
     for (tag, stmt) in [
-        ("cmp", "    live = big > 5;"),
+        ("cmp_neg", "    live = big > -1;"),
+        ("cmp_i32", "    let n: i32 = 0;\n    live = big > n;"),
         ("add", "    seen = big + 1;"),
         ("neg", "    seen = -big;"),
         ("conv", "    ticks = big.to(u16, .sat);"),
@@ -854,9 +855,35 @@ fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
         let (code, out) = qz_check(&ws);
         assert_eq!(code, Some(3), "{tag}: {out}");
         assert!(out.contains("not built"), "{tag}: {out}");
-        assert!(out.contains("u32") || tag == "lit", "{tag}: {out}");
+        assert!(
+            out.contains("u32") || tag == "lit" || tag.starts_with("cmp"),
+            "{tag}: {out}"
+        );
         clear_dir(&ws);
     }
+}
+
+/// A compare of `u32` values is unsigned (N14-L485): states, a `let` and literals past `i32::MAX`.
+#[test]
+fn an_apogee_fc_variant_with_u32_compares_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_cmp");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    let m: u32 = big;\n    live = big > seen and m >= 3_000_000_000 and ticks < big and seen != 5;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
 }
 
 /// `u32` is read for a task `state` and `let` only: `shared`, `fixed` and a unit still refuse it.
