@@ -112,20 +112,18 @@ fn check_refdes(board: &Board, pins: &Pins) -> Result<(), Failure> {
                     .is_some_and(|s| s.starts_with('.'))
             });
         if !exported {
-            return Err(Failure::user("C53120", at, &[("path", path)]));
+            let what = format!("`parts` key `{path}` names no exported component");
+            return Err(Failure::user("C53120", at, &[("what", &what)]));
         }
         let digits = reference.trim_start_matches(|c: char| c.is_ascii_uppercase());
         let prefix = reference.len() - digits.len();
         if prefix == 0 || digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-            return Err(Failure::user("C53120", at, &[("ref", reference)]));
+            let what = format!("reference `{reference}` is not a prefix followed by a number");
+            return Err(Failure::user("C53120", at, &[("what", &what)]));
         }
         if let Some(first) = given.insert(reference, path) {
-            let args = [
-                ("ref", reference.as_str()),
-                ("a", first),
-                ("b", path.as_str()),
-            ];
-            return Err(Failure::user("C53120", at, &args));
+            let what = format!("reference `{reference}` is given to `{first}` and `{path}`");
+            return Err(Failure::user("C53120", at, &[("what", &what)]));
         }
     }
     Ok(())

@@ -109,7 +109,12 @@ pub(crate) fn check_one_shots(board: &Board, pins: &Pins) -> Result<Vec<String>,
     for inst in &shots {
         check_params(inst, board, pins)?;
         if !board.one_shot_rows.contains(&inst.name) {
-            return Err(Failure::user("C53817", &inst.at, &[("inst", &inst.name)]));
+            let n = &inst.name;
+            let what = format!(
+                "`std.one_shot` instance `{n}` has no `require one_shot {n}` row; add \
+                 `require one_shot {n}: interlocked({n}) source(..) proved_by ..`"
+            );
+            return Err(Failure::user("C53817", &inst.at, &[("what", &what)]));
         }
     }
     for p in board.ports.iter().filter(|p| p.proto == "OneShot.out") {
@@ -117,7 +122,12 @@ pub(crate) fn check_one_shots(board: &Board, pins: &Pins) -> Result<Vec<String>,
             .iter()
             .any(|i| argument(i, "load") == [p.name.clone()])
         {
-            return Err(Failure::user("C53817", &p.at, &[("port", &p.name)]));
+            let what = format!(
+                "port `{}` of proto `OneShot.out` is the `load` of no `std.one_shot` instance; \
+                 add the `inst` line",
+                p.name
+            );
+            return Err(Failure::user("C53817", &p.at, &[("what", &what)]));
         }
     }
     let groups = Groups::new(board);

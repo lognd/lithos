@@ -70,6 +70,22 @@ fn side(dir: &Path, pk: &[(String, String)]) -> Result<Outcome, Failure> {
     run(&board, &read(&dir.join(rel)), pk)
 }
 
+/// The first `<name>` placeholder left in a rendered message, if any.
+fn unfilled(message: &str) -> Option<&str> {
+    let mut rest = message;
+    while let Some(i) = rest.find('<') {
+        let tail = &rest[i + 1..];
+        let n = tail
+            .find(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'))
+            .unwrap_or(tail.len());
+        if n > 0 && tail[n..].starts_with('>') {
+            return Some(&rest[i..i + n + 2]);
+        }
+        rest = tail;
+    }
+    None
+}
+
 fn check_refuse(case: &toml::Table, got: Result<Outcome, Failure>) -> Result<(), String> {
     let entry = case["refuse"][0].as_table().expect("refuse entry");
     let want = case["code"].as_str().expect("code");
@@ -96,6 +112,9 @@ fn check_refuse(case: &toml::Table, got: Result<Outcome, Failure>) -> Result<(),
         return Err(format!("at {got_at}"));
     }
     let message = j["message"].as_str().unwrap_or_default();
+    if let Some(p) = unfilled(&format!("{message} {}", j["fixit"])) {
+        return Err(format!("unfilled placeholder {p}: {message}"));
+    }
     let lacks = entry["message_contains"]
         .as_array()
         .into_iter()
