@@ -79,8 +79,48 @@ pub struct Facet {
     pub paths: Vec<PathRow>,
     /// The `logic` rows by output pin.
     pub logic: BTreeMap<String, LogicRow>,
+    /// `elements: [a <-> b, ..]` (7.3b Multi-element parts): the pin pairs in the order of the
+    /// class's role pins. Empty when the row is absent or is not a pair list (`elements: <n>`).
+    pub elements: Vec<(String, String)>,
     /// The whole declaration with comments and layout removed: what the facet hash covers.
     pub text: String,
+}
+
+impl Facet {
+    /// The cathode pins of a `diode` facet: the second pin of each `elements` pair, else the
+    /// pin `k` of a two-pin diode. Empty for any other class.
+    #[must_use]
+    pub fn cathodes(&self) -> Vec<&str> {
+        if self.class != "diode" {
+            return Vec::new();
+        }
+        let mut out: Vec<&str> = Vec::new();
+        let ends = self.elements.iter().map(|(_, k)| k.as_str());
+        let lone = self.pins.iter().map(String::as_str).filter(|p| *p == "k");
+        for k in ends.chain(lone.take(usize::from(self.elements.is_empty()))) {
+            if !out.contains(&k) {
+                out.push(k);
+            }
+        }
+        out
+    }
+}
+
+/// The pairs of `[a<->b,..]` as joined token text; `None` when it is not a pair list.
+fn element_pairs(joined: &str) -> Option<Vec<(String, String)>> {
+    let inner = joined.strip_prefix('[')?.strip_suffix(']')?;
+    let word = |w: &str| {
+        let ok = !w.is_empty() && w.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        ok.then(|| w.to_owned())
+    };
+    inner
+        .split(',')
+        .filter(|item| !item.is_empty())
+        .map(|item| {
+            let (a, b) = item.split_once("<->")?;
+            Some((word(a)?, word(b)?))
+        })
+        .collect()
 }
 
 /// The pin row keys the conduction tracer reads.
@@ -304,6 +344,12 @@ pub fn read_facets(src: Source<'_>) -> Result<Vec<Facet>, Failure> {
                 "footprint" => f.footprint = Some(c.next().trim_matches('"').to_owned()),
                 "pins" | "positions" => f.pins = pin_rows(c, &mut f.pads, &mut f.pin_attrs)?,
                 "paths" => f.paths = path_rows(c)?,
+                "elements" if c.peek() == "[" => {
+                    let from = c.mark();
+                    c.skip_group()?;
+                    let joined: String = c.words_from(from).iter().map(|w| w.0).collect();
+                    f.elements = element_pairs(&joined).unwrap_or_default();
+                }
                 "logic" => logic_rows(c, &mut f.logic)?,
                 "mech_pads" => f.mech_pads = c.word_list()?,
                 "genders" => f.genders = c.word_list()?,
