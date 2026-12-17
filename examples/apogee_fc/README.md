@@ -23,8 +23,11 @@ tasks and a watchdog tree. `qz build` writes `derived/quartzite/firmware/@defaul
 
 ```
 build: 0 error, 0 report; exit 0
+unchecked claims: 1 require, 1 progress, 0 variant claims are read, not proved; 3 observed names, 2 resolve to nothing in the program or the board (no Plant@1 carry is read, so none is refused): pyro_a_arm, pyro_a_fire; 1 evidence names are not checked; none of them changes the exit code
 not a release input: 37 checks not run
 ```
+
+`qz check` prints the same `unchecked claims` line on stderr; it does not change the exit code.
 
 `qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model).
 

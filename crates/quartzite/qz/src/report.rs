@@ -54,6 +54,8 @@ pub struct RunOutcome {
     pub ledger_line: Option<String>,
     /// The checks not run (N14-L423); printed on stderr when an image is written.
     pub unchecked: Vec<&'static str>,
+    /// The `unchecked claims:` line of a program that writes a claim (decision N14-L475).
+    pub claims_line: Option<String>,
     /// The counts of a `qz test` run that read its tests (decision N14-L474).
     pub tests: Option<TestTally>,
     /// One stderr line per waived test of a `qz test` run.
@@ -230,6 +232,10 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
             stdout.push_str(&line);
             stdout.push('\n');
         }
+    }
+    if let Some(l) = &o.claims_line {
+        stderr.push_str(l);
+        stderr.push('\n');
     }
     if !o.written.is_empty() {
         let mut names: Vec<&str> = Vec::new();

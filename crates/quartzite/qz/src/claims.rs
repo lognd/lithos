@@ -1,0 +1,78 @@
+//! The `unchecked claims:` line of `qz check` and `qz build` (decision N14-L475).
+//!
+//! `require`, `progress` and `variant` are read for their form and carried, never proved (D7). The
+//! line says so with counts, and reads each name a claim observes against the names the program
+//! and the board declare. A name that resolves to nothing is listed, not refused: the observable
+//! names are the `interface` and `inputs` of the `Plant@1` carry (N14-Q285), which this toolchain
+//! does not read, so the program alone cannot decide them.
+
+use std::collections::BTreeSet;
+
+use quartzite_front::{Board, FactDb, Items};
+use regolith_diag::Symbol;
+
+/// The names the program and the board declare: lets, tasks and their parameters, consts, layouts,
+/// shared items, fns, then the board's nets, ports, rails and sense chains.
+fn declared(items: &Items, board: &Board) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = BTreeSet::new();
+    out.extend(items.lets.iter().map(|x| x.name.to_string()));
+    out.extend(items.consts.iter().map(|x| x.name.to_string()));
+    out.extend(items.layouts.iter().map(|x| x.name.to_string()));
+    out.extend(items.shared.iter().map(|x| x.name.to_string()));
+    out.extend(items.fns.iter().map(|x| x.name.to_string()));
+    for t in &items.tasks {
+        out.insert(t.name.to_string());
+        out.extend(t.params.iter().map(|p| p.name.to_string()));
+    }
+    out.extend(board.names().iter().map(ToString::to_string));
+    out
+}
+
+/// The `unchecked claims:` line for the claims of `items`, or `None` when it writes no
+/// `require`, `progress` or `variant`. Fixed words; the exit code is not touched.
+// frob:tests crates/quartzite/qz/tests/claims_line.rs::claims_are_counted_and_unresolved_names_are_listed_without_changing_the_exit
+pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Option<String> {
+    let (r, p, v) = (
+        items.requires.len(),
+        items.progress.len(),
+        items.variants.len(),
+    );
+    if r + p + v == 0 {
+        return None;
+    }
+    let known = declared(items, board);
+    let observed: Vec<&Symbol> = items
+        .requires
+        .iter()
+        .flat_map(|c| &c.observe)
+        .chain(items.progress.iter().map(|c| &c.observable))
+        .collect();
+    let unresolved: BTreeSet<String> = observed
+        .iter()
+        .map(ToString::to_string)
+        .filter(|n| !known.contains(n) && facts.peripheral(&Symbol::new(n)).is_none())
+        .collect();
+    let evidence = items
+        .requires
+        .iter()
+        .filter(|c| c.evidence.is_some())
+        .count();
+    let mut s = format!(
+        "unchecked claims: {r} require, {p} progress, {v} variant claims are read, not proved; \
+         {} observed names, {} resolve to nothing in the program or the board (no Plant@1 carry \
+         is read, so none is refused)",
+        observed.len(),
+        unresolved.len()
+    );
+    if !unresolved.is_empty() {
+        s.push_str(": ");
+        s.push_str(&unresolved.into_iter().collect::<Vec<_>>().join(", "));
+    }
+    if evidence > 0 {
+        s.push_str("; ");
+        s.push_str(&evidence.to_string());
+        s.push_str(" evidence names are not checked");
+    }
+    s.push_str("; none of them changes the exit code");
+    Some(s)
+}

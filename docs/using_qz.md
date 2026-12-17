@@ -88,6 +88,12 @@ this toolchain does not implement yet. The program may be valid.
 - The board gets no electrical rule check: `cup check` forms the netlist only, and `qz` reads
   the netlist of its last run, so run it again after editing the board.
 - The build's own list of checks not run names the rest.
+- A program that writes `require`, `progress` or `variant` claims gets one stderr line from `qz check` and
+  `qz build`, `unchecked claims: <r> require, <p> progress, <v> variant claims are read, not proved; ..`.
+  It counts the claims, the names they observe and the evidence names, and lists each observed name that
+  is neither declared by the program nor a name of the board. Those names are listed, not refused: the
+  names a claim observes are the pins of a `Plant@1` carry, which this toolchain does not read (spec
+  quartzite 35, decision N14-Q285). The exit code is the one without the line.
 
 ## The subset that builds
 

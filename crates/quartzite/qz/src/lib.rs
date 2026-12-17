@@ -8,6 +8,7 @@
 
 use std::path::Path;
 
+mod claims;
 mod cli;
 mod report;
 mod runner;
@@ -191,6 +192,7 @@ fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
         written: Vec::new(),
         ledger_line: None,
         unchecked: Vec::new(),
+        claims_line: None,
         tests: None,
         waivers: Vec::new(),
     }
@@ -482,6 +484,7 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
                 diagnostics,
                 ledger_line: Some(g.ledger_line),
                 unchecked: g.unchecked,
+                claims_line: g.claims_line,
                 ..o
             },
             Err(all) => all.into_iter().fold(o, program_failed),
@@ -496,6 +499,7 @@ fn run_verb(o: RunOutcome, start: &Path, variant: Option<&str>) -> RunOutcome {
     let mut o = RunOutcome {
         ledger_line: Some(built.ledger_line.clone()),
         unchecked: built.unchecked.clone(),
+        claims_line: built.claims_line.clone(),
         diagnostics: reports,
         ..o
     };

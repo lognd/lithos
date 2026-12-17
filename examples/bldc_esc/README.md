@@ -30,8 +30,11 @@ check: 0 error, 0 report; exit 0
 
 ```
 build: 0 error, 0 report; exit 0
+unchecked claims: 1 require, 1 progress, 1 variant claims are read, not proved; 4 observed names, 3 resolve to nothing in the program or the board (no Plant@1 carry is read, so none is refused): duty_abc, fault, i_dq; 1 evidence names are not checked; none of them changes the exit code
 not a release input: 42 checks not run
 ```
+
+`qz check` prints the same `unchecked claims` line on stderr; it does not change the exit code.
 
 Not checked or not lowered:
 

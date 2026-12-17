@@ -54,6 +54,8 @@ pub struct Built {
     pub taken: Vec<(Symbol, u64, u64)>,
     /// The checks the build did not run; not empty means the image is not a release input.
     pub unchecked: Vec<&'static str>,
+    /// The `unchecked claims:` line, when the program writes a claim (decision N14-L475).
+    pub claims_line: Option<String>,
 }
 
 /// Why a build from source failed. Only `User`, and `Build(BuildFailure::Link(..))`, are the
@@ -448,6 +450,8 @@ pub struct Graphed {
     pub taken: Vec<(Symbol, u64, u64)>,
     /// The checks not run (`Graph::unchecked`).
     pub unchecked: Vec<&'static str>,
+    /// The `unchecked claims:` line, when the program writes a claim (decision N14-L475).
+    pub claims_line: Option<String>,
 }
 
 /// The name of the check not run on the test-level items of a member's `tests/` files.
@@ -717,11 +721,12 @@ pub(crate) fn check_reporting(
     today: &str,
     ceilings: Option<&Ceilings>,
 ) -> Result<(Graphed, Vec<Diagnostic>), ProgramFailure> {
-    let (_, board, checked, graph, tests) = front_half(input, ceilings)?;
+    let (facts, board, checked, graph, tests) = front_half(input, ceilings)?;
     let graphed = Graphed {
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, &board, &checked.items, tests),
+        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
     };
     Ok((graphed, expired_waivers(&checked, today)))
 }
@@ -778,6 +783,7 @@ pub(crate) fn check_all_reporting(
         ledger_line: graph.ledger_line(),
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, &board, &checked.items, tests),
+        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
     };
     Ok((graphed, expired_waivers(&checked, today)))
 }
@@ -888,6 +894,7 @@ pub(crate) fn build_reporting(
         ledger_line,
         taken: taken_of(&graph),
         unchecked: unchecked_of(&graph, &board, &checked.items, tests),
+        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
     };
     Ok((built, reports))
 }
