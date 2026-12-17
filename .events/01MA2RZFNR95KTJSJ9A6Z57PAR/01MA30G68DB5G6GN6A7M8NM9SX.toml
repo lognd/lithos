@@ -1,0 +1,161 @@
+kind = "evidence"
+captured_at = "2026-12-17T22:03:08Z"
+digest = "8d03750a0cc7efad4e1c276c2ee39326042bfe1642504867c07ef873ab51bb0d"
+exit_code = 0
+head = "a6b979549b3c81e87db9da808265878362780733"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-structured v0.1.0 (<worktree>\crates\regolith\regolith-structured)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-uncertain v0.1.0 (<worktree>\crates\regolith\regolith-uncertain)
+   Compiling regolith-profile v0.1.0 (<worktree>\crates\regolith\regolith-profile)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.72s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 5c27f9bc-ea62-4f62-ab08-7741df6365ef with nextest profile: default
+    Starting 133 tests across 18 binaries
+        PASS [   0.047s] regolith-num big::tests::divrem_add_back_cases
+        PASS [   0.051s] regolith-num interval::bits_tests::floor_and_ceil_bracket_within_p_bits
+        PASS [   0.056s] regolith-num::canonical cn_refuses_every_other_spelling
+        PASS [   0.064s] regolith-num::canonical cn_reads_accepted_spellings
+        PASS [   0.070s] regolith-num interval::outward_tests::outward_ops_contain_the_exact_result
+        PASS [   0.082s] regolith-num interval::outward_tests::mid_is_the_midpoint
+        PASS [   0.085s] regolith-num interval::bits_tests::floor_and_ceil_known_values
+        PASS [   0.092s] regolith-num::canonical cn_prints_the_one_spelling
+        PASS [   0.097s] regolith-num big::tests::decimal_round_trip_and_ops
+        PASS [   0.099s] regolith-num interval::outward_tests::mag_and_meet
+        PASS [   0.063s] regolith-num::exact arithmetic
+        PASS [   0.074s] regolith-num::exact angular_frequency_is_pi_power_one
+        PASS [   0.078s] regolith-num::exact big_values_do_not_overflow
+        PASS [   0.074s] regolith-num::exact decimal_literals_are_exact_rationals
+        PASS [   0.066s] regolith-num::exact non_canonical_spellings_print_canonically
+        PASS [   0.070s] regolith-num::exact decimal_syntax_errors
+        PASS [   0.066s] regolith-num::exact pi_power_rules
+        PASS [   0.067s] regolith-num::exact pi_powers
+        PASS [   0.083s] regolith-num::exact order_is_total_across_pi_powers
+        PASS [   0.075s] regolith-num::exact ratio_normalises_to_lowest_terms
+        PASS [   0.090s] regolith-num::exact powers_and_roots
+        PASS [   0.053s] regolith-num::interval dyadic_values
+        PASS [   0.051s] regolith-num::interval mode_enum
+        PASS [   0.078s] regolith-num::exact shortest_decimal
+        PASS [   0.063s] regolith-num::interval interval_is_closed_and_ordered
+        PASS [   0.050s] regolith-num::interval round_outward_encloses_pi_multiples_and_inverses
+        PASS [   0.095s] regolith-num::interval compare_le_reads_every_point
+        PASS [   0.045s] regolith-num::interval round_outward_of_dyadic_is_a_point
+        PASS [   0.058s] regolith-num::interval round_outward_encloses_pi_powers
+        PASS [   0.057s] regolith-num::interval round_outward_is_deterministic
+        PASS [   0.046s] regolith-profile expm::tests::tail_bounds_the_series
+        PASS [   0.274s] regolith-num::canonical cn_round_trips_both_ways
+        PASS [   0.072s] regolith-profile constants::tests::unknown_and_missing_keys_refused
+        PASS [   0.057s] regolith-profile::constants profile_from_str_accepts_both_spellings_only_for_v1
+        PASS [   0.058s] regolith-profile::constants profile_version_bytes_and_short_form
+        PASS [   0.060s] regolith-profile::constants version_is_copy_and_comparable
+        PASS [   0.079s] regolith-profile::constants constants_are_the_spec_table
+        PASS [   0.096s] regolith-profile::constants constants_is_one_static
+        PASS [   0.058s] regolith-profile::expm mat_shape_is_checked
+        PASS [   0.065s] regolith-profile::expm non_square_panics
+        PASS [   0.070s] regolith-profile::expm pade_13_matches_higham
+        PASS [   0.055s] regolith-profile::expm squaring_count_follows_theta_13
+        PASS [   0.049s] regolith-profile::fp_env complete_record_passes
+        PASS [   0.053s] regolith-profile::fp_env empty_libm_is_missing
+        PASS [   0.041s] regolith-profile::fp_env every_missing_field_in_record_order
+        PASS [   0.042s] regolith-profile::fp_env missing_field_code_is_never_bare
+        PASS [   0.036s] regolith-profile::fp_env missing_libm_is_t50805
+        PASS [   0.044s] regolith-profile::fp_env relaxed_values_are_present_not_missing
+        PASS [   0.619s] regolith-profile::expm exp_ten_encloses_with_squaring
+        PASS [   0.661s] regolith-profile::expm exp_one_encloses_e
+        PASS [   0.555s] regolith-profile::expm zero_matrix_is_exact_identity
+        PASS [   0.703s] regolith-profile::expm exp_minus_three_diag
+        PASS [   0.056s] regolith-profile::routines bisection_decreasing_and_exact_hit
+        PASS [   0.062s] regolith-profile::routines bisection_encloses_sqrt2_at_2_pow_minus_64
+        PASS [   0.688s] regolith-profile::expm nilpotent_is_enclosed
+        PASS [   0.049s] regolith-profile::routines bisection_indeterminate_midpoint_stops
+        PASS [   0.040s] regolith-profile::routines bisection_step_count_is_the_bound
+        PASS [   0.043s] regolith-profile::routines bisection_unbracketed_is_refused
+        PASS [   0.041s] regolith-profile::routines interpolate_curvature_bound
+        PASS [   0.050s] regolith-profile::routines interpolate_knot_is_a_point
+        PASS [   0.047s] regolith-profile::routines interpolate_refusals
+        PASS [   0.053s] regolith-profile::routines interpolate_lipschitz_bound
+        PASS [   0.053s] regolith-profile::routines quantile_refusals
+        PASS [   0.045s] regolith-profile::routines quantile_truncated_uniform
+        PASS [   0.040s] regolith-profile::routines table_keeps_its_method
+        PASS [   0.048s] regolith-profile::routines quantile_uniform_is_exact
+        PASS [   0.045s] regolith-profile::routines table_shape_refusals
+        PASS [   0.039s] regolith-structured::mat from_fn_fills_row_major
+        PASS [   0.034s] regolith-structured::mat rejects_zero_dimension_and_wrong_entry_count
+        PASS [   0.051s] regolith-structured::mat get_outside_panics
+        PASS [   0.047s] regolith-structured::mat row_major_get_and_map
+        PASS [   0.084s] regolith-uncertain::band abs_kink_inside_range_is_hull_and_recorded
+        PASS [   0.087s] regolith-uncertain::band asymmetric_tol_shifts_nominal
+        PASS [   0.085s] regolith-uncertain::band atan_is_not_inline
+        PASS [   0.087s] regolith-uncertain::band coefficient_gives_k35_swing
+        PASS [   0.088s] regolith-uncertain::band compare_reevaluates_nonlinear_expression_at_witness
+        PASS [   0.078s] regolith-uncertain::band compare_witness_and_outcomes
+        PASS [   0.900s] regolith-profile::expm rotation_by_pi_is_minus_identity
+        PASS [   0.098s] regolith-uncertain::band disc_radius_is_euclidean
+        PASS [   0.087s] regolith-uncertain::band drift_is_indexed_by_life
+        PASS [   1.257s] regolith-num::exact decimal_round_trip_both_directions_10k
+        PASS [   1.056s] regolith-profile::expm endpoints_have_at_most_prec_bits
+        PASS [   0.113s] regolith-uncertain::band distribution_never_changes_wc
+        PASS [   0.077s] regolith-uncertain::band exact_band_is_a_point
+        PASS [   0.083s] regolith-uncertain::band enclosure_interval_is_fresh_and_never_cancels
+        PASS [   0.076s] regolith-uncertain::band independent_sources_add_radii
+        PASS [   0.088s] regolith-uncertain::band expr_neg_flips_witness_side
+        PASS [   0.081s] regolith-uncertain::band linear_from_partials
+        PASS [   0.086s] regolith-uncertain::band mul_affine_form
+        PASS [   0.096s] regolith-uncertain::band max_min_without_kink_are_exact_branch
+        PASS [   0.086s] regolith-uncertain::band narrowing_predicate
+        PASS [   0.082s] regolith-uncertain::band partial_operation_outside_domain_is_refused
+        PASS [   0.201s] regolith-uncertain::band elementary_point_cases
+        PASS [   0.074s] regolith-uncertain::band pi_powers_mix_soundly
+        PASS [   0.083s] regolith-uncertain::band pow_is_fold_of_mul
+        PASS [   0.080s] regolith-uncertain::band quantile_not_in_profile_v0_1
+        PASS [   0.069s] regolith-uncertain::band scale_and_neg
+        PASS [   0.089s] regolith-uncertain::band sens_ordered_by_magnitude
+        PASS [   1.387s] regolith-num::exact round_trip_of_arithmetic_results
+        PASS [   0.081s] regolith-uncertain::band source_identity_and_fresh_forms
+        PASS [   0.086s] regolith-uncertain::band shared_source_cancels_exactly
+        PASS [   0.096s] regolith-uncertain::band sqrt_min_range_form_matches_vector
+        PASS [   0.075s] regolith-uncertain::band stat_bound_only_terms_shift
+        PASS [   0.086s] regolith-uncertain::band stat_uniform
+        PASS [   0.099s] regolith-uncertain::band stat_refusals
+        PASS [   0.101s] regolith-uncertain::band stat_rss_of_norm_sources
+        PASS [   0.080s] regolith-uncertain::expr apply_evaluates_the_elementary_function
+        PASS [   0.103s] regolith-uncertain::containment shared_source_ratio_cancels
+        PASS [   0.905s] regolith-profile::golden golden_corpus_is_bit_identical
+        PASS [   0.093s] regolith-uncertain::expr max_and_min_without_a_kink_take_one_branch
+        PASS [   1.623s] regolith-num big::tests::divrem_matches_bitserial_oracle
+        PASS [   0.109s] regolith-uncertain::expr sub_of_independent_sources_adds_radii_and_of_one_source_cancels
+        PASS [   0.109s] regolith-uncertain::units a_band_carries_the_dimension_of_its_unit
+        PASS [   0.075s] regolith-uncertain::units angle_only_difference_is_angle_exponent_mismatch
+        PASS [   0.089s] regolith-uncertain::units absolute_temperature_converts_with_its_offset
+        PASS [   0.077s] regolith-uncertain::units dim_of_a_derived_band_matches_units_dim_arithmetic
+        PASS [   0.074s] regolith-uncertain::units dimension_refusals_have_codes
+        PASS [   0.082s] regolith-uncertain::units drift_takes_the_unit_of_its_rate
+        PASS [   0.076s] regolith-uncertain::units expression_evaluation_refuses_a_mixed_sum
+        PASS [   0.089s] regolith-uncertain::units equal_dimensions_of_different_scale_add
+        PASS [   0.082s] regolith-uncertain::units magnitudes_are_held_in_coherent_si
+        PASS [   0.078s] regolith-uncertain::units narrowing_across_dimensions_is_refused
+        PASS [   0.076s] regolith-uncertain::units products_and_quotients_compose_dimensions
+        PASS [   0.083s] regolith-uncertain::units powers_compose_dimensions
+        PASS [   0.079s] regolith-uncertain::units unequal_dimensions_in_a_sum_are_kind_mismatch
+        PASS [   0.063s] regolith-uncertain::vectors affine_vector_01_mul_identity
+        PASS [   0.077s] regolith-uncertain::vectors debt_vector_01_swings_are_twice_the_coefficient
+        PASS [   0.090s] regolith-uncertain::vectors compare_vector_01
+        PASS [   0.162s] regolith-uncertain::units transcendental_operands_must_be_dimensionless
+        PASS [   0.210s] regolith-uncertain::units sin_and_cos_take_an_angle
+        PASS [   0.218s] regolith-uncertain::vectors elementary_vector_01_enclosures_hold_the_true_value
+        PASS [   4.210s] regolith-num::interval round_outward_contains_x_and_is_tight
+        PASS [   4.182s] regolith-uncertain::containment wc_contains_every_vertex_and_sampled_point
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.704s] 133 tests run: 133 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p regolith-num -p regolith-structured -p regolith-profile -p regolith-uncertain"
+size = 11575
+status = "measured"
+test_count = 133
+tests_digest = "a818cc498119707d4ec006b1f0eee39bf2baa780422e9db631473aa14918fc8d"
+at = "2026-12-17T22:03:08Z"
+actor = "logandapp"
+rev = 1
