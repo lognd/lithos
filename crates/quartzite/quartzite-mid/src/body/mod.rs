@@ -867,11 +867,25 @@ impl FnBuilder<'_> {
         };
         match range {
             RangeMode::Sat => {
-                let (lo, hi) = (self.word(to.lo, at), self.word(to.hi, at));
-                let below = self.icmp(IcmpPred::Slt, v, lo, at);
-                v = self.select(below, lo, v, at);
-                let above = self.icmp(IcmpPred::Slt, hi, v, at);
-                v = self.select(above, hi, v, at);
+                // a word of 32 unsigned bits (`u32`) orders with `Ult`, and a bound it cannot cross
+                // is not tested: the signed test of `hi` as a word would read `u32::MAX` as -1
+                let unsigned = from.hi > i64::from(i32::MAX);
+                let wide = unsigned || to.hi > i64::from(i32::MAX);
+                let lt = if unsigned {
+                    IcmpPred::Ult
+                } else {
+                    IcmpPred::Slt
+                };
+                if !wide || from.lo < to.lo {
+                    let lo = self.word(to.lo, at);
+                    let below = self.icmp(lt, v, lo, at);
+                    v = self.select(below, lo, v, at);
+                }
+                if !wide || from.hi > to.hi {
+                    let hi = self.word(to.hi, at);
+                    let above = self.icmp(lt, hi, v, at);
+                    v = self.select(above, hi, v, at);
+                }
             }
             RangeMode::Wrap => {
                 let width = [8_u32, 16, 32]

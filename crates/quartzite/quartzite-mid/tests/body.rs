@@ -1599,12 +1599,16 @@ fn or_of_two_bools_lowers_to_their_disjunction() {
 /// `task cmp(led: Output) { state a: u32 = <a>; state b: u32 = <b>; led.set(a <op> b); }` with the
 /// compare `cmp` over the two states, run once; the LED write is on (`0x20`) or off (`0x20_0000`).
 fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
-    use quartzite_front::Num;
-    let u32_ty = Ty::Num(Num {
+    let u32_ty = Ty::Num(quartzite_front::Num {
         lo: 0,
         hi: i64::from(u32::MAX),
         frac: 0,
     });
+    states_drive_led((u32_ty, a), (u32_ty, b), cmp)
+}
+
+/// The same task over two states of any type, `(type, initial value)` each.
+fn states_drive_led((ty_a, a): (Ty, i64), (ty_b, b): (Ty, i64), cmp: Expr) -> u64 {
     let task = Task {
         name: sym("blink"),
         params: vec![Param {
@@ -1616,13 +1620,13 @@ fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
         states: vec![
             State {
                 name: sym("a"),
-                ty: u32_ty,
+                ty: ty_a,
                 init: a,
                 span: span(27, 50),
             },
             State {
                 name: sym("b"),
-                ty: u32_ty,
+                ty: ty_b,
                 init: b,
                 span: span(27, 50),
             },
@@ -1719,4 +1723,45 @@ fn an_exact_u32_product_compares_unsigned_in_32_bits() {
         Box::new(Expr::Const(4_000_000_000)),
     );
     assert_eq!(u32_compare_drives_led(65_535, 65_535, cmp), 0x20);
+}
+
+/// `.to(..)` between `i32` and `u32` on the interpreter: `a` is the state `a` (of type `from`),
+/// and the LED is on when the converted word equals `want` as a 32-bit word.
+fn conv_is(
+    from: (i64, i64),
+    a: i64,
+    to: (i64, i64),
+    mode: quartzite_front::RangeMode,
+    want: i64,
+) -> bool {
+    use quartzite_front::{CmpOp, Num};
+    let num = |(lo, hi)| Num { lo, hi, frac: 0 };
+    let conv = Expr::Conv {
+        value: Box::new(Expr::State(0)),
+        from: num(from),
+        to: num(to),
+        round: None,
+        range: Some(mode),
+    };
+    let eq = Expr::Cmp(CmpOp::Eq, Box::new(conv), Box::new(Expr::Const(want)));
+    let ty = Ty::Num(num(from));
+    states_drive_led((ty, a), (ty, 0), eq) == 0x20
+}
+
+#[test]
+fn a_conversion_between_i32_and_u32_clamps_or_copies_the_word() {
+    use quartzite_front::RangeMode::{Sat, Wrap};
+    let (i32t, u32t) = (
+        (i64::from(i32::MIN), i64::from(i32::MAX)),
+        (0, i64::from(u32::MAX)),
+    );
+    // i32 -> u32: sat clamps a negative to 0; wrap copies the bits
+    assert!(conv_is(i32t, -5, u32t, Sat, 0));
+    assert!(conv_is(i32t, 7, u32t, Sat, 7));
+    assert!(conv_is(i32t, -1, u32t, Wrap, 4_294_967_295));
+    // u32 -> i32: sat clamps past i32::MAX (unsigned compare); wrap copies the bits
+    assert!(conv_is(u32t, 4_000_000_000, i32t, Sat, i64::from(i32::MAX)));
+    assert!(conv_is(u32t, 9, i32t, Sat, 9));
+    assert!(conv_is(u32t, 4_294_967_295, i32t, Wrap, -1));
+    assert!(!conv_is(u32t, 4_000_000_000, i32t, Sat, -294_967_296));
 }

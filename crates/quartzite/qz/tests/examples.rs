@@ -957,3 +957,54 @@ fn a_u32_result_beyond_32_bits_is_refused_by_name() {
         clear_dir(&ws);
     }
 }
+
+/// `.to(u32|i32, .sat|.wrap)` between the two 32-bit words builds (N14-L487).
+#[test]
+fn an_apogee_fc_variant_with_u32_i32_conversions_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_conv");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state sgn: i32 = -7;\n    state back: i32 = 0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    seen = sgn.to(u32, .sat);\n    seen = sgn.to(u32, .wrap);\n    back = big.to(i32, .sat);\n    back = big.to(i32, .wrap);",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// Every other conversion of a `u32` is refused by name, and a narrowing one needs a word.
+#[test]
+fn a_u32_conversion_beyond_the_two_words_is_refused() {
+    for (tag, stmt, want) in [
+        ("u16", "    ticks = big.to(u16, .sat);", 3),
+        ("check", "    back = big.to(i32, .check);", 3),
+        ("scale", "    back = big.to(fixed<i32, -4>, .sat);", 3),
+        ("nomode", "    back = big.to(i32);", 1),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32cv_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state back: i32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(want), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}

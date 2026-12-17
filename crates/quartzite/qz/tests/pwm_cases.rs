@@ -713,11 +713,12 @@ fn the_and_and_or_cases_refuse_and_accept() {
 }
 
 /// The scalar `const` operand cases (N14-L480): a const keeps its kind and its exact value.
-const CONST_CASES: [&str; 4] = [
+const CONST_CASES: [&str; 5] = [
     "lithos/R25301_kind_mismatch__const_operand_kind",
     "lithos/R25001_narrowing_without_mode__const_wider_than_target",
     "lithos/R25001_narrowing_without_mode__u32_into_u16",
     "lithos/R25001_narrowing_without_mode__u16_product_into_u16",
+    "lithos/R25001_narrowing_without_mode__u32_to_i32",
 ];
 
 #[test]

@@ -1296,7 +1296,13 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
         V::Word(w) | V::Ty(w) => w.clone(),
         _ => first.val.span.text(rd.src).to_owned(),
     };
-    let Some(Ty::Num(to)) = ty_of_text(&text) else {
+    // `u32` is a conversion target only here (N14-L487); `ty_of_text` still refuses it elsewhere
+    let target = if text == "u32" {
+        Some(Ty::Num(U32))
+    } else {
+        ty_of_text(&text)
+    };
+    let Some(Ty::Num(to)) = target else {
         return Err(Unsup::new(
             text.clone(),
             first.val.span,
@@ -1372,8 +1378,33 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
 
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
-    u32_operand(rd, from, at)?;
     let Conv { to, round, range } = cv;
+    let wide = from.hi > I32_HI || to.hi > I32_HI;
+    if wide && (from.frac != 0 || to.frac != 0) {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            "a `u32` conversion that also changes the scale; this toolchain converts `i32` and `u32` at scale 2^0 only"
+                .to_owned(),
+        )
+        .into());
+    }
+    if wide && from.hi > I32_HI {
+        // the one wide source is a whole `u32`, and the only targets are `i32` and `u32`
+        if from.lo < 0 || !(to == U32 || (to.lo == I32_LO && to.hi == I32_HI)) {
+            return Err(Unsup::new(
+                at.text(rd.src),
+                at,
+                format!(
+                    "a `u32` value ({}..={}) converted to {}..={}; this toolchain converts it to `i32` or `u32` only",
+                    from.lo, from.hi, to.lo, to.hi
+                ),
+            )
+            .into());
+        }
+    } else {
+        u32_operand(rd, from, at)?;
+    }
     let coarser = to.frac < from.frac;
     if coarser && round.is_none() {
         return Err(rd.user_note(
@@ -1392,7 +1423,7 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
         (shift_right(from.lo, d, mode), shift_right(from.hi, d, mode))
     } else {
         let d = to.frac - from.frac;
-        checked_num(
+        exact_num(
             rd,
             Num {
                 lo: from.lo << d,
