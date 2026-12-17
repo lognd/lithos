@@ -2,7 +2,8 @@
 id = "01MA1C21Z8A0YD16BJSHPYJPQ1"
 title = "cup: E3 C50301 for an enabled output on a rail or ground"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
