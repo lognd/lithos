@@ -380,6 +380,7 @@ impl Gen<'_> {
     }
 
     /// The steps of `@rt.boot.entry` by phase: S2, S3, S4 (N14-Q250).
+    #[allow(clippy::too_many_lines)]
     fn s2_to_s4(&self) -> Result<Vec<(Symbol, Vec<Mmio>)>, MidFailure> {
         let i = self.input;
         let mut ops = Vec::new();
@@ -457,7 +458,12 @@ impl Gen<'_> {
         // frame stays inside the reach of one `sub sp` (508 bytes).
         // The converter takes follow them: a converter armed for a timer event waits for it.
         let mut s4 = Vec::new();
-        if !i.pwm.is_empty() || !i.adc.is_empty() || !i.count.is_empty() || !i.usart.is_empty() {
+        if !i.pwm.is_empty()
+            || !i.adc.is_empty()
+            || !i.count.is_empty()
+            || !i.usart.is_empty()
+            || !i.i2c.is_empty()
+        {
             s4.push((sym("rt.boot.s4"), std::mem::take(&mut ops)));
             s4.extend(self.take_phases()?);
         }
@@ -574,6 +580,18 @@ impl Gen<'_> {
         Ok(ops)
     }
 
+    /// An I2C master: the bus is disabled, the timing word and the filters are written, then it is
+    /// enabled (`start_i2c`). No pin is configured.
+    fn i2c_start(&self, t: &super::I2cIn) -> Result<Vec<Mmio>, MidFailure> {
+        let args = [
+            Arg::Periph(t.peripheral.clone()),
+            Arg::Int(u64::from(t.timingr)),
+            Arg::Int(u64::from(t.anfoff)),
+            Arg::Int(u64::from(t.dnf)),
+        ];
+        self.seq("start_i2c", &args)
+    }
+
     /// `mode_af` of a pin: the low or high alternate function register by its bit.
     fn pin_af(&self, p: &quartzite_front::PwmPin) -> Result<Vec<Mmio>, MidFailure> {
         let name = if p.bit < 8 { "mode_af" } else { "mode_af_high" };
@@ -608,6 +626,12 @@ impl Gen<'_> {
             out.push((
                 Symbol::new(format!("rt.boot.s4.usart{n}")),
                 self.usart_start(t)?,
+            ));
+        }
+        for (n, t) in self.input.i2c.iter().enumerate() {
+            out.push((
+                Symbol::new(format!("rt.boot.s4.i2c{n}")),
+                self.i2c_start(t)?,
             ));
         }
         for (n, t) in self.input.adc.iter().enumerate() {

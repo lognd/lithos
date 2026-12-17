@@ -1,6 +1,12 @@
 ### Q03517 elec_bus_rise_time
 Status: current
 
-Rule: bus rise time above the mode limit (quartzite 16.4). Layer: quartzite stage 0 (fact DB).
+Rule: the board's bus rise time is above what the I2C timing row was computed for, or above the mode limit (quartzite 16.4, 19.1; N14-L471). Layer: quartzite stage 0 (fact DB).
 
-Stub (`status = "stub"` in expect.toml): needs an I2C bus with a part on it, which the esc_a fixture board (cuprite 7.19 excerpt) does not have; the CARDS.md board variants (esc_a, esc_f, chiller_a, esc_a with tim2) add none (D3). Spec problems: [DEFECTS_gap1.md](../DEFECTS_gap1.md).
+Refusing source (`refuse/src/main.qz`):
+```quartzite
+let bus = board.i2c1.take(speed: 400kHz);
+```
+The board states `i2c_bus: { i2c1: { fall: 80ns, rise: 400ns } }`. The 400 kHz row of the part's `timingr` table was computed for a rise of 300ns, so a 400ns edge is refused. Expected: `Q03517 elec_bus_rise_time` at `src/main.qz:1:11`.
+
+Fix (`accept/`): take at `speed: 100kHz`; its row allows a rise of 1000ns. The run is `qz/tests/pwm_cases.rs` (`the_i2c_cases_refuse_and_accept`). The chip rows are fixtures, not verified against RM0440 (`_fixtures/i2c/i2c_v2.qzp`).

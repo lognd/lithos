@@ -26,7 +26,8 @@ use regolith_num::Exact;
 use crate::types::{
     ArchFacts, CacheFact, ClockPlan, DeadTimeFact, DivideFact, FieldRef, File, FrontFailure,
     GeneratorFact, ImageFact, Masking, PeripheralFact, RegionFact, RegisterFact, ResetCauseFact,
-    ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, VectorFact,
+    ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SequenceFact, TaskLevel, TimingFact,
+    VectorFact,
 };
 
 /// A block sequence the step subset cannot hold, with the reason.
@@ -61,6 +62,7 @@ pub struct FactDb {
     runtime_default: Option<Runtime>,
     clocks: Vec<ClockPlan>,
     divides: Vec<DivideFact>,
+    timings: Vec<TimingFact>,
     pins: Vec<(Symbol, Symbol, u8)>,
     /// Pin, bound function and alternate-function number.
     pin_afs: Vec<(Symbol, Symbol, u8)>,
@@ -129,6 +131,7 @@ impl FactDb {
             runtime_default: None,
             clocks: Vec::new(),
             divides: Vec::new(),
+            timings: Vec::new(),
             pins: Vec::new(),
             pin_afs: Vec::new(),
             dead_times: Vec::new(),
@@ -362,6 +365,11 @@ impl FactDb {
         self.divides
             .iter()
             .find(|d| d.block == *block && d.param == *param)
+    }
+
+    /// The rows of the `timingr` table of a block (N14-L471 follow-up), in the order written.
+    pub fn timings(&self, block: &Symbol) -> impl Iterator<Item = &TimingFact> {
+        self.timings.iter().filter(move |t| t.block == *block)
     }
 
     /// Why a sequence a block states is not answered by [`FactDb::sequence`].

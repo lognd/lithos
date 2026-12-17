@@ -9,12 +9,9 @@ let bus = board.i2c1.take();
 ```
 The take names no `speed:`. Expected: `Q07207 decision_i2c_speed_missing` at `src/main.qz:1:11`.
 
-Fix (`accept/`): write `speed: 400kHz`. The take then passes the stage-0 check and no `Q07207` is raised. The
-build still stops at it: the spec does not say how a bus speed becomes the I2C timing register (19.1 and the
-16.1b sequence table are silent), so an I2C take is refused as not built, with that gap named (an open spec
-gap, recorded in the decision row; no rule is invented). The run is `qz/tests/pwm_cases.rs`
-(`the_i2c_speed_case_refuses_and_accepts`), which accepts the fixed side by its absent `Q07207` and that
-message.
+Fix (`accept/`): write `speed: 400kHz`. The speed then selects a row of the part's `timingr` table (N14-L471); the
+refuse side is run by `qz/tests/pwm_cases.rs` (`the_i2c_cases_refuse_and_accept` covers the later refusals) and
+`quartzite-front/tests/i2c.rs` covers this one with its accept side.
 
 The board is the `esc_a` fixture of the Q43015 case; its part facet declares `i2c1`.
 

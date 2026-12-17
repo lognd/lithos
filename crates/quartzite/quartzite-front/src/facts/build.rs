@@ -13,7 +13,8 @@ use crate::types::{
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
     InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
     ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef, SeqStep,
-    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
+    WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -650,6 +651,7 @@ impl B {
                 // `search` lines feed the period search, which no stage of the slice runs.
                 Form::Search { .. } => {}
                 Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
+                Form::Entry { key, val } if key == "timingr" => self.timingr(block, val)?,
                 Form::Entry { key, val } if key == "dead_time" => self.dead_time(block, val)?,
                 Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
                 Form::Entry { key, val } if key == "sample" => self.sample(block, val)?,
@@ -844,6 +846,70 @@ impl B {
                     select,
                 });
             }
+        }
+        Ok(())
+    }
+
+    /// The `timingr` table of a block (N14-L471 follow-up): one row per (kernel, speed) pair, each
+    /// stating the word and the rise, fall and filter settings it was computed for. Every key is
+    /// required (an unstated assumption is `Unsupported`, never a default); a repeated pair or name
+    /// is `Unsupported`.
+    fn timingr(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("timingr of `{block}`");
+        for it in items(val, &ctx)? {
+            let (name, body) = keyed(it, &ctx)?;
+            let rctx = format!("{ctx} row `{name}`");
+            let (mut kernel, mut speed, mut wd) = (None, None, None);
+            let (mut rise, mut fall, mut anfoff, mut dnf) = (None, None, None, None);
+            for f in items(body, &rctx)? {
+                let (k, v) = keyed(f, &rctx)?;
+                let dup = match k.as_str() {
+                    "kernel" => kernel.replace(qty(v, "Hz", &rctx)?).is_some(),
+                    "speed" => speed.replace(qty(v, "Hz", &rctx)?).is_some(),
+                    "word" => wd.replace(small::<u32>(v, &rctx)?).is_some(),
+                    "rise" => rise.replace(qty(v, "s", &rctx)?).is_some(),
+                    "fall" => fall.replace(qty(v, "s", &rctx)?).is_some(),
+                    "anfoff" => anfoff.replace(boolean(v, &rctx)?).is_some(),
+                    "dnf" => dnf.replace(small::<u8>(v, &rctx)?).is_some(),
+                    _ => return unsupported(format!("{rctx}: `{k}`")),
+                };
+                if dup {
+                    return unsupported(format!("{rctx}: `{k}` twice"));
+                }
+            }
+            let (Some(kernel_hz), Some(speed_hz), Some(word), Some(rise), Some(fall)) =
+                (kernel, speed, wd, rise, fall)
+            else {
+                return unsupported(format!(
+                    "{rctx}: a row states `kernel`, `speed`, `word`, `rise` and `fall`"
+                ));
+            };
+            let (Some(anfoff), Some(dnf)) = (anfoff, dnf) else {
+                return unsupported(format!("{rctx}: a row states `anfoff` and `dnf`"));
+            };
+            if dnf > 15 {
+                return unsupported(format!("{rctx}: `dnf` is 0 to 15"));
+            }
+            if self.db.timings.iter().any(|t| {
+                t.block == *block
+                    && (t.name.as_str() == name
+                        || (t.kernel_hz == kernel_hz && t.speed_hz == speed_hz))
+            }) {
+                return unsupported(format!(
+                    "{rctx}: the name or the (kernel, speed) pair is repeated"
+                ));
+            }
+            self.db.timings.push(TimingFact {
+                block: block.clone(),
+                name: Symbol::new(name),
+                kernel_hz,
+                speed_hz,
+                word,
+                rise,
+                fall,
+                anfoff,
+                dnf,
+            });
         }
         Ok(())
     }

@@ -233,6 +233,20 @@ pub struct UsartIn {
     pub pins: Vec<PwmPin>,
 }
 
+/// An I2C master take: the timing word and filters its chip-data row gives (quartzite 19.1).
+/// No pin, interrupt or transfer is lowered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct I2cIn {
+    /// The I2C instance.
+    pub peripheral: Symbol,
+    /// The `TIMINGR` word.
+    pub timingr: u32,
+    /// `ANFOFF`: the analog noise filter is off.
+    pub anfoff: bool,
+    /// `DNF`: the digital noise filter length.
+    pub dnf: u8,
+}
+
 /// `tick: periodic(<timer>, at: <hz>)` with the band of the timer's kernel clock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickIn {
@@ -330,6 +344,8 @@ pub struct RtInput {
     pub count: Vec<CountIn>,
     /// The serial port takes, in source order.
     pub usart: Vec<UsartIn>,
+    /// The I2C master takes, in source order.
+    pub i2c: Vec<I2cIn>,
     /// `tick:`.
     pub tick: Option<TickIn>,
     /// `budget_timer:`.

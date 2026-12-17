@@ -18,7 +18,9 @@ mod testnames;
 mod testplan;
 mod types;
 
-pub use board::{Board, ChainBand, ChainMap, ChainTransfer, Identity, SenseChain, bind_board};
+pub use board::{
+    Board, ChainBand, ChainMap, ChainTransfer, I2cBus, Identity, SenseChain, bind_board,
+};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use testnames::check_test_names;
@@ -27,13 +29,13 @@ pub use types::{
     Access, AdcMode, AdcTake, AggState, ArchFacts, Band, BinOp, BodyBound, BodyField, BodySite,
     CacheFact, Ceilings, Checked, ClockPlan, CmpOp, ConstItem, ConstVal, CountTake, DeadSegment,
     DeadTimeFact, DeclTy, DivMode, DivideFact, Expr, FieldFact, FieldRef, File, FnIr, FnItem,
-    FnNode, FnOp, FnRound, FnSummary, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode,
-    ImageFact, Init, IrParam, Items, Kernel, KernelClock, LayoutField, LayoutItem, Let, LetValue,
-    Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
+    FnNode, FnOp, FnRound, FnSummary, Fpu, FrontDefect, FrontFailure, GeneratorFact, I2cTake,
+    IdleMode, ImageFact, Init, IrParam, Items, Kernel, KernelClock, LayoutField, LayoutItem, Let,
+    LetValue, Local, Masking, Num, Panic, Param, ParamTy, PeripheralFact, PinFact, PinRole, Policy,
     PolicyEntry, PolicyValue, Progress, Pwm3, PwmCap, PwmChannel, PwmPin, PwmTake, RangeMode,
     Ratio, Refusal, RegionFact, RegisterFact, Require, ResetCauseFact, ResultFact, Retire,
     RevisionId, Rich, RichTy, Root, Round, RouteFact, Run, RunArg, Runtime, SampleFact, SenseTake,
     SeqRef, SeqStep, SeqTarget, SeqValue, SequenceFact, SharedItem, SpiTake, State, Stmt, Task,
-    TaskLevel, Term, TermKind, TermSource, Tick, TimeCap, Timing, Ty, UartParity, UnmodelledSet,
-    UnusedMode, UsartTake, Variant, VectorFact, WatchdogStart,
+    TaskLevel, Term, TermKind, TermSource, Tick, TimeCap, Timing, TimingFact, Ty, UartParity,
+    UnmodelledSet, UnusedMode, UsartTake, Variant, VectorFact, WatchdogStart,
 };
