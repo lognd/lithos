@@ -2,12 +2,13 @@
 id = "01MA1EKJ8EX5SA6K7B1R2FGG7Y"
 title = "cup: name an fpga_if port on a rail or ground as unchecked (C50301 supply case)"
 type = "task"
-category = "todo"
+category = "done"
+outcome = "wont-fix"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T07:31:29Z"
-updated = "2026-12-17T07:31:29Z"
+updated = "2026-12-17T07:31:33Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]

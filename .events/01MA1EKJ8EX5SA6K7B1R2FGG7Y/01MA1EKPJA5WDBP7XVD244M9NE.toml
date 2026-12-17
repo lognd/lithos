@@ -1,0 +1,8 @@
+kind = "transition"
+from = "todo"
+to = "done"
+outcome = "wont-fix"
+reason = "premise false: fpga_if is a use alias, not a board port; the board model does not carry it"
+at = "2026-12-17T07:31:33Z"
+actor = "logandapp"
+rev = 1
