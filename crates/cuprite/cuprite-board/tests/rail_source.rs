@@ -184,7 +184,6 @@ fn rail_list_of_diode_cathodes_is_not_refused() {
 #[test]
 fn rail_list_with_arbitrated_by_names_any_entry() {
     let part = "part u1: fx_reg50;\n  ";
-    let body =
-        format!("{part}{DIODES}rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}");
+    let body = format!("{part}{DIODES}rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}");
     assert!(compile(&board(&body)).is_ok());
 }
