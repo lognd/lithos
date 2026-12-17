@@ -2,7 +2,8 @@
 id = "01MA1X29D8A05Q743SCF99ZQB3"
 title = "R5: int<a..=b> state and let, and .to(int<a..=b>, w)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
