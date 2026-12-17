@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T01:09:41Z"
+digest = "4d2980ca69e8794e82c4e818a0d54ac044a432660bf6c3e177b3f01e05afa0db"
+exit_code = 0
+head = "35b141ecc7cb304203a476167d09cc45525ac7cd"
+inline = '''
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.85s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 493c623f-7f53-44d1-bb08-964f78aec1e1 with nextest profile: default
+    Starting 2 tests across 25 binaries (366 tests skipped)
+        PASS [   0.019s] quartzite-mid::body return_ends_the_release_and_the_code_after_it_runs_on_the_other_path
+        PASS [   0.163s] quartzite-front::handles return_ends_a_release_and_takes_no_value
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.166s] 2 tests run: 2 passed, 366 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid -p quartzite-front -E test(/return_ends/)"
+size = 757
+status = "measured"
+test_count = 2
+tests_digest = "c43c0b7cb83967066ab1f10c296880af1d5993c63cb795ccd7e5916c35a77b4c"
+at = "2026-12-17T01:09:41Z"
+actor = "logandapp"
+rev = 1
