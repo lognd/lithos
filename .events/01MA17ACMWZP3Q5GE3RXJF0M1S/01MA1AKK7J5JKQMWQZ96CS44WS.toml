@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T06:21:35Z"
+digest = "3344c2bef398e6f84117a724ff8109e2f4e7cde9d8504aeba75cf2e2057de91e"
+exit_code = 0
+head = "ac1626e49c314473d565c9b764f8f5e0af9c32f8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9db3c41f-1958-4a34-a834-7938f128371d with nextest profile: default
+    Starting 2 tests across 7 binaries (86 tests skipped)
+        PASS [   0.081s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.086s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.087s] 2 tests run: 2 passed, 86 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_source_unread/)"
+size = 688
+status = "measured"
+test_count = 2
+tests_digest = "bec1f4e18af667098b65e8282913e42051a56373d0abccc4f43e2784b3a1d34a"
+at = "2026-12-17T06:21:35Z"
+actor = "logandapp"
+rev = 1
