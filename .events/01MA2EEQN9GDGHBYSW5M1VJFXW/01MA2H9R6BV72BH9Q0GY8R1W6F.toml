@@ -1,0 +1,15 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T17:35:42Z"
+digest = "96bca7928e57a28a9d60bcd82137cfecc54d2bf7e478ecc51bf607221ebd45eb"
+exit_code = 0
+head = "87ce8877326c7f3f429cb2dd41ec22e717575779"
+passed = true
+provider = "command"
+ref = "cargo test -p quartzite-front -p quartzite-mid -p qz -p lithos-conformance -p regolith-diag -- --test-threads=2"
+size = 55059
+status = "measured"
+uri = "dir:.git/frob/artifacts/96bca7928e57a28a9d60bcd82137cfecc54d2bf7e478ecc51bf607221ebd45eb"
+at = "2026-12-17T17:35:42Z"
+actor = "logandapp"
+rev = 1
