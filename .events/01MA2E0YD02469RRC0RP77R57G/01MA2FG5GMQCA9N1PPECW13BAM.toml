@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T17:05:51Z"
+digest = "3493664daf139239f03b46dbab7ad24a9e60c3775101f077e7b45371749a0db2"
+exit_code = 0
+head = "0a9b429e20bac0cb4744304b2587e1a082fdd5c1"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID c741fe2f-d0b3-4b57-9ecd-5d5fdddf8623 with nextest profile: default
+    Starting 18 tests across 2 binaries
+        PASS [   0.174s] cuprite-board::pull_path pull_path_ignores_a_push_pull_net
+        PASS [   0.189s] cuprite-board::pull_path pull_path_unread_member_is_named_not_refused
+        PASS [   0.234s] cuprite-board::pull_path one_pull_with_no_iol_passes_and_names_the_sink_limit
+        PASS [   0.237s] cuprite-board::pull_path one_pull_too_strong_for_the_driver_is_refused
+        PASS [   0.279s] cuprite-board::pull_path pull_path_counts_an_external_resistor_to_a_rail
+        PASS [   0.282s] cuprite-board::pull_path pull_path_zero_refused_names_the_net_at_the_net
+        PASS [   0.288s] cuprite-board::pull_path pull_path_counts_an_internal_pull_row_and_a_suffix
+        PASS [   0.290s] cuprite-board::pull_path pull_path_refuses_a_stated_input_row_that_pulls_nothing
+        PASS [   0.292s] cuprite-board::pull_path a_driverless_check_names_each_unchecked_item_once
+        PASS [   0.216s] cuprite-board::pull_path two_pulls_pass_when_the_sink_limit_is_provable
+        PASS [   0.238s] cuprite-board::pull_path two_pulls_one_of_them_internal_are_refused_by_name
+        PASS [   0.235s] cuprite-board::pull_path two_pulls_to_a_rail_no_port_feeds_are_refused_by_name
+        PASS [   0.212s] cuprite-board::pull_path two_pulls_with_a_resistance_that_has_no_tolerance_are_refused_by_name
+        PASS [   0.266s] cuprite-board::pull_path two_pulls_too_strong_for_the_driver_are_refused
+        PASS [   0.236s] cuprite-board::pull_path two_pulls_with_a_driver_that_states_no_iol_are_refused_by_name
+        PASS [   0.531s] cuprite-board::pull_path the_sink_limit_edge_is_exact
+        PASS [   1.050s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  28.330s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  28.331s] 18 tests run: 18 passed, 0 skipped
+'''
+passed = true
+provider = "command"
+ref = "cargo nextest run -p cuprite-board --test pull_path --test corpus"
+size = 2225
+status = "measured"
+at = "2026-12-17T17:05:51Z"
+actor = "logandapp"
+rev = 1
