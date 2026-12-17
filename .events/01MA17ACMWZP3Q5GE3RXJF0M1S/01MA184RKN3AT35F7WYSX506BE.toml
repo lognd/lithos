@@ -1,0 +1,47 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T05:38:25Z"
+digest = "d38fc15fdd45917b7b0855826c8b980122119a3f3e43f55497d8b50bf9649cb6"
+exit_code = 100
+failed_tests = ["rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive"]
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID dd0d9fbc-a207-47a2-822c-b6cff179df68 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        FAIL [   0.156s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive' (1504) panicked at crates\cuprite\cuprite-board\tests\rail_source.rs:127:5:
+    []
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive ... FAILED
+
+    failures:
+
+    failures:
+        rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.13s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.158s] 1 test run: 0 passed, 1 failed, 87 skipped
+        FAIL [   0.156s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_list_form/)"
+size = 1434
+status = "measured"
+test_count = 1
+tests_digest = "9d56e8888d1ab3458f91e8e19811732f49ca200fb3e9e66bcfac8906eb352edf"
+at = "2026-12-17T05:38:25Z"
+actor = "logandapp"
+rev = 1
