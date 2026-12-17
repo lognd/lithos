@@ -2,7 +2,8 @@
 id = "01MA1ENN6QQ33W2YN0VJCYT922"
 title = "cup: E3 C50302 open-drain net with no pull path"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
