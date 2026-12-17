@@ -2,7 +2,8 @@
 id = "01MA2VTMM5RG71H5Z4E815PB5Q"
 title = "Fix-forward CI red: Q25513 case path, quartzite contents count, index"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "critical"
 class = "expedite"
 points = 1
