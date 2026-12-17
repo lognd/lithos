@@ -1,0 +1,24 @@
++++
+id = "01MA1D1DN4A4RRH3JP7H9HF8RM"
+title = "R5 scalar const as a task-body operand (int, fixed, bool)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+reporter = "logandapp"
+created = "2026-12-17T07:04:05Z"
+updated = "2026-12-17T07:04:05Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+
+[[acceptance]]
+text = "a dimensionless int or fixed const, and a bool const, read as an operand of a task-body write, let, state init, call argument and arithmetic"
+bound = false
+
+[[acceptance]]
+text = "an unknown name, a quantity const and a non power-of-two scale stay refused by name"
+bound = false
+
+[[acceptance]]
+text = "no IC-QZ type added; all gates and the five examples unchanged"
+bound = false
++++
