@@ -2,7 +2,8 @@
 id = "01MA14NVF8T2Y3GA9HQHZSHR1W"
 title = "R2 spi: board.spiN.take() clock gate"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
