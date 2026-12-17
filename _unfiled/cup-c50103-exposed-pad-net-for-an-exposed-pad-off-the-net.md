@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T17:22:25Z"
-updated = "2026-12-17T17:27:20Z"
-scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
+updated = "2026-12-17T17:31:35Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "exposed_pad_net: an exposed_pad whose joins names a pin on another net, rail or ref is refused C50103 at the pad member"
