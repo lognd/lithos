@@ -576,30 +576,34 @@ fn user_refusal(r: Result<LirUnit, MidFailure>) -> (String, String) {
     }
 }
 
-/// Q11: a plain `Pwm` takes a decimal duty whose interval is inside 0% to 100% (its `max`); a
-/// wider interval is Q25513 naming the interval, and a `Saturating` handle clamps instead.
+/// Q11: a plain `Pwm` takes a decimal duty whose interval is inside 0% to 100% (its `max`).
+#[test]
+fn a_plain_pwm_takes_a_decimal_duty_interval_inside_its_range() {
+    let b = bind(4250, 32, Exact::one(), 1);
+    assert!(lower(&single_task(false), &b, &pct_ranged(10_000)).is_ok());
+    let under = bind(4250, 32, ratio(22, 25), 1);
+    assert!(lower(&single_task(false), &under, &pct_ranged(8_800)).is_ok());
+    // a Saturating handle takes any interval, clamped
+    assert!(lower(&single_task(true), &b, &pct_one()).is_ok());
+}
+
+/// Q11: a wider interval is Q25513 naming the interval.
 #[test]
 fn a_plain_pwm_refuses_a_decimal_duty_interval_past_its_range() {
     let b = bind(4250, 32, Exact::one(), 1);
-    // 0%..=100% is inside
-    assert!(lower(&single_task(false), &b, &pct_ranged(10_000)).is_ok());
-    // 0%..=655.35% (the plain `pct<u16>`) is not
+    // 0%..=655.35% (the plain `pct<u16>`)
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_one()));
     assert_eq!(code, "Q25513");
     assert!(note.contains("655.35%"), "{note}");
-    // one count past 100% is not
+    // one count past 100%
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct_ranged(10_001)));
     assert_eq!(code, "Q25513");
     assert!(note.contains("100.01%"), "{note}");
     // a bound under 100% makes 0%..=100% too wide
-    let mut under = bind(4250, 32, ratio(22, 25), 1);
-    under.max = Some(ratio(22, 25));
+    let under = bind(4250, 32, ratio(22, 25), 1);
     let (code, note) = user_refusal(lower(&single_task(false), &under, &pct_ranged(10_000)));
     assert_eq!(code, "Q25513");
     assert!(note.contains("88"), "{note}");
-    assert!(lower(&single_task(false), &under, &pct_ranged(8_800)).is_ok());
-    // a Saturating handle takes any interval, clamped
-    assert!(lower(&single_task(true), &b, &pct_one()).is_ok());
 }
 
 /// The compare of the duty `m / 10^4` clamped into `0..=hi`, by the front's own conversion.
