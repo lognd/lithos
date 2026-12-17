@@ -1,0 +1,11 @@
+kind = "create"
+title = "R5: int<a..=b> state and let, and .to(int<a..=b>, w)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["state/let of int<a..=b> builds; out-of-range init or store refused R25001", "bad forms (non-literal, empty, past 32 bits) refused by name", "conformance case, using_qz line, N14-L488"]
+at = "2026-12-17T11:44:11Z"
+actor = "logandapp"
+rev = 1

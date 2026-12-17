@@ -1,0 +1,24 @@
++++
+id = "01MA1X29D8A05Q743SCF99ZQB3"
+title = "R5: int<a..=b> state and let, and .to(int<a..=b>, w)"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+reporter = "logandapp"
+created = "2026-12-17T11:44:11Z"
+updated = "2026-12-17T11:44:11Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+
+[[acceptance]]
+text = "state/let of int<a..=b> builds; out-of-range init or store refused R25001"
+bound = false
+
+[[acceptance]]
+text = "bad forms (non-literal, empty, past 32 bits) refused by name"
+bound = false
+
+[[acceptance]]
+text = "conformance case, using_qz line, N14-L488"
+bound = false
++++
