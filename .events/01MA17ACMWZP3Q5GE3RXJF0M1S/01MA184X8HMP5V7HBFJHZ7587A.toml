@@ -1,0 +1,46 @@
+kind = "evidence"
+accepts = [5]
+captured_at = "2026-12-17T05:38:36Z"
+digest = "ab811d3aee55cbbd5d0b4e583d4a4d7762cd16ef7d2c3aea0804d889dc1ea18a"
+exit_code = 100
+failed_tests = ["rail_list_conduct_places_every_entry_once"]
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9ed3eb5c-e3ce-4cc0-82ed-339b7a4b9307 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        FAIL [   0.100s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'rail_list_conduct_places_every_entry_once' (14484) panicked at crates\cuprite\cuprite-board\tests\rail_source.rs:115:9:
+    a pin in two member lists is not built
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test rail_list_conduct_places_every_entry_once ... FAILED
+
+    failures:
+
+    failures:
+        rail_list_conduct_places_every_entry_once
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.08s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.102s] 1 test run: 0 passed, 1 failed, 87 skipped
+        FAIL [   0.100s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_list_conduct/)"
+size = 1280
+status = "measured"
+test_count = 1
+tests_digest = "cfd3d07cbf1c4791cd571f78f1f64ad9b57e02faf2b98c8974d62e8abcb8a8cb"
+at = "2026-12-17T05:38:36Z"
+actor = "logandapp"
+rev = 1
