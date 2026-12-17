@@ -1,0 +1,58 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T22:51:53Z"
+digest = "1a7b527609e0cbe53e746c49e2e103d362473409f17c24c5457cc3598dbfaa42"
+exit_code = 0
+head = "8cf80e75c7985918759b2666fb33337ac344acdc"
+inline = '''
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.67s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 454319b2-eae7-4d4b-ac9d-f28bb60272db with nextest profile: default
+    Starting 33 tests across 32 binaries (241 tests skipped)
+        PASS [   0.080s] lithos-conformance::stanza a_differential_stub_needs_no_run_yet
+        PASS [   0.102s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.114s] lithos-conformance::stanza the_runner_stanza_of_t50405_parses_and_lints_clean
+        PASS [   0.116s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.132s] lithos-conformance::judge another_error_in_the_refuse_run_fails
+        PASS [   0.150s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.150s] lithos-conformance::judge also_allow_and_accept_allow_codes_are_tolerated_in_the_refuse_run
+        PASS [   0.157s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.161s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.183s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.208s] lithos-conformance::stanza a_defect_case_needs_inject_and_slice_and_differential_need_run
+        PASS [   0.225s] lithos-conformance::judge the_accept_run_must_not_emit_the_code_and_only_allowed_others
+        PASS [   0.144s] qz::report a_clean_run_prints_one_summary_with_zero_counts
+        PASS [   0.379s] qz::pilot a_supervised_task_with_no_run_line_is_r20201
+        PASS [   0.428s] qz::pilot one_pin_passed_to_two_run_lines_is_q43001
+        PASS [   0.626s] qz::pwm_cases an_adc_event_run_builds_with_the_converter_vector_and_no_tick_release
+        PASS [   0.677s] qz::build double_run_gives_identical_lir_obj_and_image_bytes
+        PASS [   0.282s] qz::spi a_bus_take_runs_start_spi_then_spi_cfg_with_the_rounded_up_divisor
+        PASS [   0.395s] qz::test_runner a_test_that_cannot_run_is_named_counted_apart_and_exits_3
+        PASS [   0.156s] regolith-diag::exit a_run_exits_by_the_highest_class_of_its_error_codes
+        PASS [   0.071s] regolith-diag::exit a_run_with_no_error_exits_zero
+        PASS [   0.204s] regolith-diag::registry no_rendered_meaning_is_truncated
+        PASS [   0.569s] qz::test_runner a_workspace_without_tests_runs_none
+        PASS [   2.000s] qz::source integer_arithmetic_and_comparisons_run_to_the_stated_values
+        PASS [   2.054s] qz::source branches_and_a_persistent_state_run_to_the_stated_values
+        PASS [   2.045s] qz::source fixed_products_and_range_words_run_to_the_stated_values
+        PASS [   2.070s] qz::source fixed_division_runs_to_the_stated_values
+        PASS [   2.028s] qz::source integer_division_and_modulo_run_to_the_stated_values
+        PASS [   2.118s] qz::source a_long_body_runs_past_one_literal_pool_reach
+        PASS [   2.109s] qz::source rounding_words_run_to_the_stated_values
+        PASS [   2.766s] qz::examples the_core_clock_is_read_from_the_run_state_rows
+        PASS [   2.404s] qz::source sqrt_runs_to_the_stated_values
+        PASS [   2.666s] qz::source sin_and_cos_run_to_the_reference_models_values
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   3.160s] 33 tests run: 33 passed, 241 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "cargo nextest run -p lithos-conformance -p regolith-diag -p qz"
+size = 3600
+status = "measured"
+test_count = 33
+tests_digest = "9cef2388e2d5e136a728460cb5a016e6dc7b8a1df0db07d6bd21136debaddb7e"
+at = "2026-12-17T22:51:53Z"
+actor = "logandapp"
+rev = 1
