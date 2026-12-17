@@ -558,6 +558,7 @@ fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> 
     }
 }
 
+// frob:accept DUP002 because="net, rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
 fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Failure> {
     let name = c.word()?.to_owned();
     c.expect(":")?;

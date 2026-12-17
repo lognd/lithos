@@ -87,25 +87,40 @@ fn arbitrated_by_contention_reads_the_clause_of_its_own_net_only() {
 }
 
 #[test]
-fn arbitrated_by_contention_leaves_open_drain_and_single_drivers_alone() {
+fn arbitrated_by_contention_leaves_open_drain_nets_alone() {
     let od = "part a: fx_od;\n  part b: fx_od;\n  net n: open_drain { a.o, b.o }";
-    compile(&board(od)).expect("wire-OR of open-drain outputs is no E3 refusal here");
-    let one = format!("{TWO_DRIVERS}net n: push_pull {{ a.o, c.i }}");
-    compile(&board(&one)).expect("one driver");
+    // wire-OR of open-drain outputs is C50302 territory, no E3 refusal here
+    assert!(compile(&board(od)).is_ok());
 }
 
 #[test]
-fn analog_contention_counts_drive_models_and_the_clause_accepts() {
-    let two = "part u1: fx_opamp_out;\n  part u2: fx_opamp_out;\n  part u3: fx_ain;\n  ";
-    let bare = format!("{two}net aline: analog {{ u1.out, u2.out, u3.i }}");
+fn arbitrated_by_contention_leaves_a_single_driver_alone() {
+    let one = format!("{TWO_DRIVERS}net n: push_pull {{ a.o, c.i }}");
+    assert!(compile(&board(&one)).is_ok());
+}
+
+const TWO_OPAMPS: &str = "part u1: fx_opamp_out;\n  part u2: fx_opamp_out;\n  part u3: fx_ain;\n  ";
+
+#[test]
+fn analog_contention_refuses_two_drive_models_on_one_net() {
+    let bare = format!("{TWO_OPAMPS}net aline: analog {{ u1.out, u2.out, u3.i }}");
     let (code, message, at) = refusal(compile(&board(&bare)));
     assert_eq!(code, "C50301");
     assert_eq!(at, "16:31", "{message}");
-    let ok = format!("{two}net aline: analog arbitrated_by u3 {{ u1.out, u2.out, u3.i }}");
-    compile(&board(&ok)).expect("a stated arbiter accepts the net");
-    let one =
-        format!("{two}net aline: analog {{ u1.out, u3.i }}\n  net bline: analog {{ u2.out }}");
-    compile(&board(&one)).expect("one drive model per net");
+}
+
+#[test]
+fn analog_contention_accepts_a_stated_arbiter() {
+    let ok = format!("{TWO_OPAMPS}net aline: analog arbitrated_by u3 {{ u1.out, u2.out, u3.i }}");
+    assert!(compile(&board(&ok)).is_ok());
+}
+
+#[test]
+fn analog_contention_counts_one_drive_model_per_net() {
+    let one = format!(
+        "{TWO_OPAMPS}net aline: analog {{ u1.out, u3.i }}\n  net bline: analog {{ u2.out }}"
+    );
+    assert!(compile(&board(&one)).is_ok());
 }
 
 #[test]
@@ -165,7 +180,10 @@ fn contention_unread_names_a_net_with_an_unread_output_enable_and_never_refuses(
         "{:?}",
         out.notes
     );
-    // a pin whose function is gpio.out is a driver: two of them are contention
+}
+
+#[test]
+fn contention_unread_counts_a_gpio_out_function_as_a_driver() {
     let two =
         "part m: fx_mcu_af;\n  part a: fx_out;\n  net n: push_pull { m.pb7 as gpio.out, a.o }";
     let (code, _, _) = refusal(compile(&board(two)));
