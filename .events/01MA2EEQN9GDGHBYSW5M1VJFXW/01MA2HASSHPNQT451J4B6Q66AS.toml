@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "criterion 1 (run-time duty, constant-duty range) split to ~CH6XBXB; front/type slice done as criterion 2"
+at = "2026-12-17T17:38:20Z"
+actor = "logandapp"
+rev = 1

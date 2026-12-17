@@ -2,12 +2,12 @@
 id = "01MA2EEQN9GDGHBYSW5M1VJFXW"
 title = "quartzite: pct<uN> type with fail-closed width rules and run-time pct duty (N14-L491 follow-up)"
 type = "task"
-category = "in-progress"
+category = "todo"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T16:48:05Z"
-updated = "2026-12-17T17:37:52Z"
+updated = "2026-12-17T17:38:20Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "changelog.d/**", "docs/spec/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
