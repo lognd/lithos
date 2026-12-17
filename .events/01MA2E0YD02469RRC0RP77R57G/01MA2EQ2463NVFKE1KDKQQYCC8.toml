@@ -1,0 +1,23 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T16:52:37Z"
+digest = "9c94af395b3ae022f65b91d6f5032318bc54a83550372597268866ea44236805"
+exit_code = 2
+head = "9ad6e2894b3a2b9d527cf31fdaedf2974ff3a09e"
+inline = """
+error: unexpected argument '-D' found
+
+  tip: to pass '-D' as a value, use '-- -D'
+
+Usage: cargo nextest run [OPTIONS] [FILTERS]... [-- <FILTERS_AND_ARGS>...]
+
+For more information, try '--help'.
+"""
+passed = false
+provider = "command"
+ref = "cargo nextest run -p cuprite-board -p cuprite-front -p cup -p regolith-diag: 183 passed; clippy -D warnings; gates.py"
+size = 196
+status = "measured"
+at = "2026-12-17T16:52:37Z"
+actor = "logandapp"
+rev = 1
