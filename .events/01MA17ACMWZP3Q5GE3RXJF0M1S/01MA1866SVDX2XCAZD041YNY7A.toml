@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T05:39:18Z"
+digest = "59232385c3426b693ed19cec3293f53ed1a94bda4e399110468702b1fc33df63"
+exit_code = 0
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e95920ce-2b77-428d-b72e-e6d926d28209 with nextest profile: default
+    Starting 1 test across 7 binaries (87 tests skipped)
+        PASS [   0.289s] cuprite-board::contention contention_cause_names_a_net_and_never_a_rail_or_a_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.290s] 1 test run: 1 passed, 87 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/contention_cause/)"
+size = 579
+status = "measured"
+test_count = 1
+tests_digest = "1d6925a79ba1431416e63b1604faa3dcd21141e1554f462dc817d07c1f481c6d"
+at = "2026-12-17T05:39:18Z"
+actor = "logandapp"
+rev = 1
