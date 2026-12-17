@@ -1,0 +1,20 @@
++++
+id = "01MA2GDK7YJ4WP6RF8KNCZZTJC"
+title = "cup: C50103 exposed_pad_net for an exposed pad off the net its joins pin names"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+reporter = "logandapp"
+created = "2026-12-17T17:22:25Z"
+updated = "2026-12-17T17:22:25Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
+
+[[acceptance]]
+text = "exposed_pad_net: an exposed_pad whose joins names a pin on another net, rail or ref is refused C50103 at the pad member"
+bound = false
+
+[[acceptance]]
+text = "five_examples_identical: cup check of the five examples is unchanged"
+bound = false
++++

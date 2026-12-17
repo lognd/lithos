@@ -1,0 +1,11 @@
+kind = "create"
+title = "cup: C50103 exposed_pad_net for an exposed pad off the net its joins pin names"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
+acceptance = ["exposed_pad_net: an exposed_pad whose joins names a pin on another net, rail or ref is refused C50103 at the pad member", "five_examples_identical: cup check of the five examples is unchanged"]
+at = "2026-12-17T17:22:25Z"
+actor = "logandapp"
+rev = 1
