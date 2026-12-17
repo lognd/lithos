@@ -12,7 +12,10 @@ use std::path::{Path, PathBuf};
 
 use lithos_conformance::differential::{Member, Plan, run_differential};
 use lithos_conformance::runner::{Outcome, ProcessInvoker};
-use quartzite_corpus::repo_root;
+/// The repository root, from this crate's own manifest directory.
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
 
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).expect("mkdir");
