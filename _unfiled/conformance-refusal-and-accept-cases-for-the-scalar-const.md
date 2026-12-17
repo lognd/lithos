@@ -2,7 +2,8 @@
 id = "01MA1G5GYHNP8SM0VQV5F2BBQ2"
 title = "conformance: refusal and accept cases for the scalar const operand (N14-L480)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
