@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "criterion 2 asks for a registered code that does not exist (no code fits 'toolchain cannot execute the test'); criterion 4 states the true claim; drop criterion 2 and resume landing"
+at = "2026-12-17T02:11:45Z"
+actor = "logandapp"
+rev = 1
