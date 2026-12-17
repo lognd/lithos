@@ -1,5 +1,6 @@
-//! A spi master take (quartzite 19.1, ticket ~HZSHR1W) built from source and run on the emulator:
-//! startup enables the peripheral clock and writes nothing else of the peripheral. The facts are the
+//! A spi master take (quartzite 19.1, tickets ~HZSHR1W and ~AQ7RZCQ) built from source and run on the
+//! emulator: a take with no argument enables the peripheral clock and writes nothing else of the
+//! peripheral; `take(sck: .., max: ..)` also runs `start_spi` and `spi_cfg` with the divisor. The facts are the
 //! g4 fixtures with the spi fixtures of `conformance/quartzite/_fixtures/spi/` laid over them. Chip
 //! data there is not verified against a datasheet.
 
@@ -29,8 +30,9 @@ fn read(rel: &str) -> String {
 /// The g4 facet with a gated `spi1` row.
 fn facet() -> String {
     format!(
-        "{}\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ gate: rcc.APB2ENR.SPI1EN; }}\n",
+        "{}\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ gate: rcc.APB2ENR.SPI1EN; kernel: spi; }}\n",
         read(&format!("{G4}/stm32g474.qzf"))
+            .replace("timer: 170MHz,", "timer: 170MHz, spi: 170MHz,")
     )
 }
 
@@ -146,10 +148,70 @@ fn a_spi_take_sets_its_clock_gate_in_startup_and_writes_nothing_else() {
 
 #[test]
 fn a_spi_take_with_a_bus_parameter_is_refused_before_any_image() {
-    let f = build("let bus = board.spi1.take(sck: 8MHz);").expect_err("refused");
+    let f = build("let bus = board.spi1.take(bit_order: .msb_first);").expect_err("refused");
     let text = format!("{f:?}");
     assert!(
-        text.contains("UnsupportedAt") && text.contains("sck"),
+        text.contains("UnsupportedAt") && text.contains("bit_order"),
         "{text}"
     );
+}
+
+/// The stores of the reset run that reach `SPI1`, as `(offset, value)`, in order.
+fn spi_stores(b: &Built) -> Vec<(u64, u64)> {
+    stores(b)
+        .into_iter()
+        .filter(|x| (SPI1..SPI1 + 0x400).contains(&x.0))
+        .map(|(a, v)| (a - SPI1, v))
+        .collect()
+}
+
+#[test]
+fn a_bus_take_runs_start_spi_then_spi_cfg_with_the_rounded_up_divisor() {
+    let b = build("let bus = board.spi1.take(sck: 8MHz, max: 10MHz);")
+        .unwrap_or_else(|f| panic!("{f:?}"));
+    // 170 MHz / 32 = 5.3125 MHz is the least divider at or below 8 MHz: BR = 4. Five stores to CR1:
+    // `start_spi` (SPE low, MSTR high), then `spi_cfg` (SPE low, BR, SPE high). The emulated reads
+    // are scripted, so a store is checked by the field it writes, not by the whole word.
+    let s = spi_stores(&b);
+    assert!(s.iter().all(|x| x.0 == 0) && s.len() == 5, "{s:x?}");
+    assert_eq!(s[0].1 & 0x40, 0, "start_spi clears SPE first: {s:x?}");
+    assert_eq!(s[1].1 & 0x04, 0x04, "MSTR: {s:x?}");
+    assert_eq!(s[2].1 & 0x40, 0, "spi_cfg clears SPE: {s:x?}");
+    assert_eq!((s[3].1 >> 3) & 7, 4, "BR is the divider 32: {s:x?}");
+    assert_eq!(s[4].1 & 0x40, 0x40, "SPE is set last: {s:x?}");
+    assert!(
+        b.ledger_line.contains("sck requested 8000000 Hz")
+            && b.ledger_line.contains("divider 32")
+            && b.ledger_line.contains("achieved 5312500 Hz")
+            && b.ledger_line.contains("reconfigure cost"),
+        "{}",
+        b.ledger_line
+    );
+}
+
+#[test]
+fn each_refusal_of_the_bus_take_stops_the_build() {
+    for (lets, code) in [
+        (
+            "let bus = board.spi1.take(sck: 12MHz, max: 10MHz);",
+            "Q03512",
+        ),
+        (
+            "let bus = board.spi1.take(sck: 600kHz, max: 10MHz);",
+            "Q07009",
+        ),
+        ("let bus = board.spi1.take(max: 10MHz);", "Q07208"),
+        ("let bus = board.spi1.take(sck: 8MHz);", "Q07009"),
+    ] {
+        let f = build(lets).expect_err("refused");
+        let text = match &f {
+            ProgramFailure::User(ds) => ds
+                .iter()
+                .map(|d| d.code().to_string())
+                .collect::<Vec<_>>()
+                .join(" "),
+            other => format!("{other:?}"),
+        };
+        assert!(text.contains(code), "{lets}: {text}");
+    }
 }

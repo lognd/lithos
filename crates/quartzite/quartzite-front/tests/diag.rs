@@ -226,6 +226,58 @@ fn i2c_cases() -> Vec<Case> {
     ]
 }
 
+/// Blinky with one spi take line appended, over the g4 facts with the SPI block (fixtures, not
+/// verified against a datasheet) and a `spi1` row on a 170 MHz kernel clock.
+fn spi_program(take: &str) -> (Got, Inputs) {
+    let spi = |n: &str| read(&format!("conformance/quartzite/_fixtures/spi/{n}"));
+    let mut files = serial_facts();
+    for (path, bytes) in &mut files {
+        if path.ends_with("rcc_g4.qzp") {
+            *bytes = spi("rcc_g4.qzp");
+        } else if path.ends_with("stm32g474.qzf") {
+            let text = String::from_utf8(std::mem::take(bytes)).expect("ASCII");
+            *bytes = format!(
+                "{}\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ gate: rcc.APB2ENR.SPI1EN; kernel: spi; }}\n",
+                text.replace("timer: 170MHz,", "timer: 170MHz, spi: 170MHz,")
+            )
+            .into_bytes();
+        }
+    }
+    files.push((
+        "conformance/quartzite/_fixtures/g4/spi_v2.qzp".to_owned(),
+        spi("spi_v2.qzp"),
+    ));
+    files.sort();
+    let (db, board) = world(&files);
+    let src = format!("{}\n{take}\n", blinky()).into_bytes();
+    let input = [File {
+        path: BLINKY,
+        bytes: &src,
+    }];
+    let got = user(check_program(&Symbol::new("blinky"), &input, &board, &db));
+    (got, vec![(BLINKY.to_owned(), src.clone())])
+}
+
+fn spi_cases() -> Vec<Case> {
+    vec![
+        case(
+            "an spi sck above the part's max",
+            "Q03512",
+            spi_program("let bus = board.spi1.take(sck: 12MHz, max: 10MHz);"),
+        ),
+        case(
+            "an spi take without an sck",
+            "Q07208",
+            spi_program("let bus = board.spi1.take(max: 10MHz);"),
+        ),
+        case(
+            "an spi sck no divider reaches",
+            "Q07009",
+            spi_program("let bus = board.spi1.take(sck: 600kHz, max: 10MHz);"),
+        ),
+    ]
+}
+
 fn pwm_cases() -> Vec<Case> {
     const T: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n";
     let after = |rest: &str| pwm_program(&format!("{T}{rest}\n"));
@@ -774,6 +826,7 @@ fn cases() -> Vec<Case> {
     v.extend(pwm_cases());
     v.extend(serial_cases());
     v.extend(i2c_cases());
+    v.extend(spi_cases());
 
     v.push(unlocated("a carry for another part", "Q07009", &|c| {
         let text = String::from_utf8(read(CARRY)).expect("ASCII");

@@ -429,13 +429,27 @@ fn the_i2c_take_is_the_frozen_one() {
 
 #[test]
 fn the_spi_take_is_the_frozen_one() {
-    use quartzite_front::{LetValue, SpiTake};
+    use quartzite_front::{LetValue, SpiBus, SpiTake};
     // IC-QZ bump ~HZSHR1W (additive): `LetValue::Spi` and `SpiTake`, a spi master take: the clock gate (19.1).
+    // IC-QZ bump ~AQ7RZCQ (additive): `SpiTake::bus` and `SpiBus`, the bus clocking of `take(sck:, max:)`.
     let _: fn(SpiTake) -> LetValue = LetValue::Spi;
     let _ = |s: SpiTake| {
-        let SpiTake { peripheral: _ } = s;
+        let SpiTake { peripheral: _, bus } = s;
+        let _: Option<SpiBus> = bus;
+    };
+    let _ = |b: SpiBus| {
+        let SpiBus {
+            requested: _,
+            max: _,
+            div: _,
+            field: _,
+            achieved_hi: _,
+            achieved_lo: _,
+            cfg_steps: _,
+        } = b;
     };
     assert!(std::any::type_name::<SpiTake>().ends_with("SpiTake"));
+    assert!(std::any::type_name::<SpiBus>().ends_with("SpiBus"));
 }
 
 /// A `u32` task `state` is a `Ty::Num` over 0..=4294967295 (N14-L484): no new IC-QZ type, so `Num`

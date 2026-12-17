@@ -60,6 +60,11 @@ pub(super) fn internal(e: &NumError) -> Stop {
     Stop::Defect(FrontDefect::Internal(format!("pwm solve: {e:?}")))
 }
 
+/// An internal defect with a plain message.
+pub(super) fn internal_msg(what: &str) -> Stop {
+    Stop::Defect(FrontDefect::Internal(what.to_owned()))
+}
+
 pub(super) fn absent(
     rd: &mut Rd<'_>,
     s: Span,

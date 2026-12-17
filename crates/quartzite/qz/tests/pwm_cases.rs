@@ -776,6 +776,36 @@ fn the_i2c_cases_refuse_and_accept() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The SPI take cases (quartzite 12.4, 19.1, N14-L494): the ESC workspace gets a gated `spi1` row with
+/// a kernel clock and the SPI fixtures laid over its part facet. Chip rows are fixtures, not verified
+/// against RM0440.
+const SPI_CASES: [&str; 4] = [
+    "quartzite/Q03512_elec_spi_clock_above_max__spi_take",
+    "quartzite/Q07009_hardware_absent__spi_no_divider",
+    "quartzite/Q07009_hardware_absent__spi_max_unstated",
+    "quartzite/Q07208_decision_spi_sck_missing__spi_take",
+];
+
+#[test]
+fn the_spi_cases_refuse_and_accept() {
+    let ws = workspace("spi_cases");
+    let spi = here().join("conformance/quartzite/_fixtures/spi");
+    std::fs::copy(spi.join("rcc_g4.qzp"), ws.join("pkgs/lib.st/rcc_g4.qzp")).expect("the fixture");
+    std::fs::copy(spi.join("spi_v2.qzp"), ws.join("pkgs/lib.st/spi_v2.qzp")).expect("the fixture");
+    let facet = ws.join(PART_FACET);
+    let text = read(&facet).replace("timer: 170MHz,", "timer: 170MHz, spi: 170MHz,");
+    std::fs::write(
+        facet,
+        format!(
+            "{text}\nperipheral spi1: SPI_V2 @ 0x4001_3000 {{ gate: rcc.APB2ENR.SPI1EN; kernel: spi; }}\n"
+        ),
+    )
+    .expect("write");
+    let failures = run_cases(&ws, &SPI_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
+
 /// The `and` and `or` cases (N14-L476, N14-L477): two `bool` operands; a number operand is `R25301`.
 const AND_CASES: [&str; 2] = [
     "lithos/R25301_kind_mismatch__and_number_operand",

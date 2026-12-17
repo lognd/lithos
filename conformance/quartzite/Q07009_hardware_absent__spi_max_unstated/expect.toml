@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07009_hardware_absent__spi_max_unstated/
+schema = 1
+code = "Q07009"
+slug = "hardware_absent"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["max"]
+witness = {}
+[accept]
+allow = []

@@ -441,6 +441,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/types.rs::SpiBus"
+symref = "crates/quartzite/quartzite-front/src/types.rs::SpiBus"
+sig = "027157f518311d49e1412a8a60b5499f16860f76ceb5fc6e2d958e47e4608138"
+body = "fc49b425aa52fff9a93cf0b3452df9fb3d4a313891d1a32bb394f33f3ac030e1"
+doc = "ce144f1d294915bd2d4c9a4ad8ff6176d38b58ac4d0247f758d8ef8ae3c3bb9e"
+attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
+contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T19:47:09.8189322Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/types.rs::UnmodelledSet"
 symref = "crates/quartzite/quartzite-front/src/types.rs::UnmodelledSet"
 sig = "5e4e2ccd37f7a29ac7ebaaeb1e7084983afc8d8adf13632b0a87fa7ab65ca92b"
@@ -1349,12 +1360,12 @@ acked_at = "2026-12-17T18:30:11.8482188Z"
 identity = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 symref = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 sig = "acb088d18743cbec2943344a58bd2c85b224ccb56a0daf9fe0642c79c93778df"
-body = "64859a314b43eecd8d769038426ade71d373c5d6f19b93e54b24e63670b27bfc"
+body = "04c1e055613fa6621defc22f31d8a80c01e3352c1f77472e0f21151fc0f39dcd"
 doc = "9c335439ef1fdfabe725e876b6899d76c62d621692da8eb962b954ba93a51c7c"
 attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
 contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T18:06:35.6912112Z"
+acked_at = "2026-12-17T19:37:55.8471844Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.dispatch"
@@ -1366,6 +1377,17 @@ attr = "37825f083cdb75babe5cdf71bc3b3f84f123c17c6b8486891c4741918696b165"
 contract = "af5e53029e9edb8011319e51c3bafdfebe6522187afb470f726d38f6412ca89c"
 acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.take_phases"
+symref = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.take_phases"
+sig = "5529346d8c556d15527a88b874a10c081c65192d9cc5ef96f1ba56c3d3007f15"
+body = "c2773f5e6abf854ccd9ac9cef46d8ed70ec53cb9ca14868380f0e078beaf09a8"
+doc = "893b961fb8bf9dc6216407cd040b51412542fdb79e72db77c8dcc9ef2063aca0"
+attr = "b73beb14cd0377a86724c02a571ca84b65541c644f8b1cc741aa4e010e2c7892"
+contract = "4e65af1bfb8e36f7488bdd804864e22459c4edcb9af09503db06a2ea89413f7d"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T19:47:09.8189322Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.tick"

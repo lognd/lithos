@@ -726,6 +726,7 @@ pub fn blinky() -> RtInput {
         count: Vec::new(),
         usart: Vec::new(),
         i2c: Vec::new(),
+        spi: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -2008,4 +2009,79 @@ fn an_i2c_master_writes_the_row_word_between_disable_and_enable() {
     );
     // The first CR1 store clears PE (all ones read back, bit 0 low); the last sets it.
     assert_eq!(s[cr1[0]].1, 0xffff_fffe, "{s:x?}");
+}
+
+const SPI1: u64 = 0x4001_3000;
+
+/// Blinky with one SPI master on spi1 and its two sequences (fixture rows; ticket ~AQ7RZCQ).
+fn spi_build(div: u64) -> RtOut {
+    use Access::Rw;
+    use quartzite_mid::rt::SpiIn;
+    let mut f = g474();
+    f.p("spi1", "SPI_V2", SPI1, |_| {});
+    f.reg(
+        "SPI_V2",
+        "CR1",
+        0x00,
+        &[("MSTR", 2, 1, Rw), ("BR", 3, 3, Rw), ("SPE", 6, 1, Rw)],
+    );
+    f.seq(
+        "SPI_V2",
+        "start_spi",
+        &["s"],
+        vec![
+            w(0, "CR1", Some("SPE"), no()),
+            w(0, "CR1", Some("MSTR"), yes()),
+        ],
+    );
+    f.seq(
+        "SPI_V2",
+        "spi_cfg",
+        &["s", "div"],
+        vec![
+            w(0, "CR1", Some("SPE"), no()),
+            w(0, "CR1", Some("BR"), par(1)),
+            w(0, "CR1", Some("SPE"), yes()),
+        ],
+    );
+    let mut input = blinky();
+    input.spi = vec![SpiIn {
+        peripheral: sym("spi1"),
+        div,
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+#[test]
+fn a_spi_master_is_started_then_configured_with_the_divisor_field_and_enabled_last() {
+    let out = spi_build(4);
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s: Vec<u64> = stores(&t)
+        .into_iter()
+        .filter(|x| x.0 == SPI1)
+        .map(|x| x.1)
+        .collect();
+    // SPE low, MSTR high, SPE low, BR = 4, SPE high: all ones read back, so the words are exact.
+    assert_eq!(
+        s,
+        vec![
+            0xffff_ffbf,
+            0xffff_ffff,
+            0xffff_ffbf,
+            0xffff_ffe7,
+            0xffff_ffff
+        ],
+        "{s:x?}"
+    );
 }

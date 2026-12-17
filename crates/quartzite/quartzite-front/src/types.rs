@@ -820,11 +820,36 @@ pub struct I2cTake {
     pub dnf: u8,
 }
 
-/// A spi master take: the peripheral whose clock the take enables (quartzite 19.1).
+/// A spi master take: the peripheral whose clock the take enables, and with `sck:` and `max:` its
+/// bus clocking (quartzite 19.1, 16.1b).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpiTake {
     /// The SPI instance.
     pub peripheral: Symbol,
+    /// The bus clocking of `take(sck: .., max: ..)`; `None` for the take with no argument, which
+    /// enables the clock gate and nothing else.
+    pub bus: Option<SpiBus>,
+}
+
+// frob:accept DUP002 because="SpiBus is one record of solved bus numbers; its fields match other records only in shape"
+/// The clocking a SPI take solved: the divisor is the least entry of the block's `divide` table
+/// with `kernel / divisor <= sck`, so the bus is never faster than requested (N14-L478 follow-up).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpiBus {
+    /// `sck:`, the clock asked for, in Hz.
+    pub requested: Exact,
+    /// `max:`, the part's limit, in Hz; `requested` does not exceed it.
+    pub max: Exact,
+    /// The divider the take chose (`kernel / div`).
+    pub div: u64,
+    /// The value of the divisor field that selects `div`: the index in the `divide` list.
+    pub field: u64,
+    /// The achieved clock at the fast end of the kernel clock band, in Hz: never above `requested`.
+    pub achieved_hi: Exact,
+    /// The achieved clock at the slow end of the kernel clock band, in Hz.
+    pub achieved_lo: Exact,
+    /// The register steps of one `spi_cfg`, the cost of a reconfigure between two transactions.
+    pub cfg_steps: usize,
 }
 
 /// The parity of a UART frame.
