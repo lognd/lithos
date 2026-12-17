@@ -2,7 +2,8 @@
 id = "01MA2EEQN9GDGHBYSW5M1VJFXW"
 title = "quartzite: pct<uN> type with fail-closed width rules and run-time pct duty (N14-L491 follow-up)"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
