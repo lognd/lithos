@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T10:40:45Z"
-updated = "2026-12-17T10:40:54Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T10:52:22Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a product or sum whose exact interval fits u32 builds and compares unsigned"
