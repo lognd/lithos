@@ -1,0 +1,10 @@
++++
+id = "01MA32KR19V00CRXFGFZKFW5V3"
+title = "differential cases: quartzite runner byte-compare plus golden image hash, fail closed"
+type = "task"
+category = "todo"
+priority = "medium"
+reporter = "logandapp"
+created = "2026-12-17T22:40:20Z"
+updated = "2026-12-17T22:40:20Z"
++++

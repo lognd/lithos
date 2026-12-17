@@ -1,0 +1,8 @@
+kind = "create"
+title = "differential cases: quartzite runner byte-compare plus golden image hash, fail closed"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-17T22:40:20Z"
+actor = "logandapp"
+rev = 1
