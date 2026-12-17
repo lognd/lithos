@@ -725,3 +725,22 @@ fn the_const_operand_cases_refuse_and_accept() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     clean(&ws);
 }
+
+/// The page `docs/using_qz.md` names what is built (ticket ~1W044E6): the `qz test` verb, each take that
+/// lowers and the two boolean forms; a name below is a thing a decision row says is built.
+#[test]
+fn the_using_page_names_what_is_built() {
+    let page = read(&repo_root().join("docs/using_qz.md"));
+    for name in [
+        "| `qz test` |",
+        "`usart",
+        "`i2c",
+        "`spi",
+        "`tim",
+        "`and`",
+        "`or`",
+        "`lock",
+    ] {
+        assert!(page.contains(name), "docs/using_qz.md does not name {name}");
+    }
+}

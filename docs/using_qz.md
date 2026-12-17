@@ -13,6 +13,7 @@ much more than is built.
 |---|---|
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
+| `qz test` | checks the names of the test files and judges each `test` item; executes none yet (below) |
 | `qz --version` | prints the version |
 
 | Flag | Meaning |
@@ -102,11 +103,22 @@ The toolchain builds what the example needs and a little around it: tasks that t
 It has no profile, so the `#![profile(..)]` line that opens the programs of
 [First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
 
+Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses by name:
+
+- `board.usart<n>.take(..)` reads `baud:`, `frame:` (`.8n1`, `.8e2`, `.7o1`; 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits), `tx_queue:` and the pins; a baud over the 2% error limit is `Q06101 clock_baud_unreachable`.
+- `board.i2c<n>.take()` without `speed:` is `Q07207 decision_i2c_speed_missing`; with `speed:` it is refused as not built, because the timing register rule is an open gap.
+- `board.spi<n>.take()` with no argument enables the clock and writes nothing else (`spi <name>: clock gate only`); any argument is refused naming it.
+- `board.tim<n>.take(..)` as a PWM take, on a timer whose facet row states `pwm:`, a `gate:` and the sequences its block needs; a general-purpose timer (`tim2`, `tim3`) takes it once its row and block exist, and a timer feature the row lacks is refused by name.
+- A peripheral the part facet has no row for is `Q07009 hardware_absent`.
+
 A task body may end a release with `return;` (no value). A branch compares a held reference's
 field, or a sense face (`.hi`, `.lo`), with a literal or a named `const` quantity, and a plain
 integer field with an integer literal, a `const` integer, a quantity of the same unit and scale,
 or another field, in 32 signed bits. A face against a field read at run time, a 32-bit unsigned
 field, a comparison of two constants and operands of mixed unit or scale are refused by name.
+
+Two `bool` operands join with `and` or with `or`, both pure and both lowered as one bit operation;
+a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 precedence_undefined_between_groups`.
 
 A plain `const` of an integer or `fixed<iN, f>` type with no unit, or of type `bool`, is an operand
 of a write and of a comparison, arithmetic or `and` expression in a task body, read as
