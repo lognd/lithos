@@ -2,12 +2,12 @@
 id = "01MA2GDK7YJ4WP6RF8KNCZZTJC"
 title = "cup: C50103 exposed_pad_net for an exposed pad off the net its joins pin names"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T17:22:25Z"
-updated = "2026-12-17T17:22:25Z"
+updated = "2026-12-17T17:22:29Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "changelog.d/**"]
 
 [[acceptance]]
