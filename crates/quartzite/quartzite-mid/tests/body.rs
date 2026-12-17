@@ -1569,7 +1569,10 @@ fn and_of_two_bools_lowers_to_their_conjunction() {
     let not_on = || Box::new(Expr::Not(Box::new(Expr::State(0))));
     // `not on and true` is `not on`: blink again.
     let both = and_stores(Expr::And(not_on(), Box::new(Expr::Bool(true))), 2);
-    assert_eq!(both, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20_0000)]);
+    assert_eq!(
+        both,
+        [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20_0000)]
+    );
     // `not on and false` is false: the pin is driven off every release.
     let never = and_stores(Expr::And(not_on(), Box::new(Expr::Bool(false))), 2);
     assert_eq!(
