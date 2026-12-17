@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T08:37:30Z"
-updated = "2026-12-17T08:37:32Z"
+updated = "2026-12-17T13:26:45Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "or_entry_not_diode_refused: a from list of more than one entry with a part-pin entry whose facet class is not diode is C50401 rail_source naming the rail and the entry (note or_entry_not_diode)"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "diode_and_port_entries_accepted: diode-class entries and port-role entries are not refused; a rail with arbitrated_by is not read"

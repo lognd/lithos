@@ -1,0 +1,44 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T13:26:45Z"
+digest = "5d470c94253f861b2ce7a5a574115df7eba51780bac3b00ea0812701b4b4f6f6"
+exit_code = 0
+head = "6b92b1e0ed461cbba7248a1636fa4bb8b4281bae"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.99s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 87bbebbb-9cfc-41fc-9e89-497461825258 with nextest profile: default
+    Starting 11 tests across 1 binary (8 binaries skipped)
+        PASS [   0.210s] cuprite-board::rail_source rail_list_with_arbitrated_by_names_any_entry
+        PASS [   0.222s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+        PASS [   0.222s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+        PASS [   0.225s] cuprite-board::rail_source rail_list_of_diode_cathodes_is_not_refused
+        PASS [   0.231s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+        PASS [   0.233s] cuprite-board::rail_source rail_list_entry_that_is_no_diode_is_refused_with_its_note
+        PASS [   0.246s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.248s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.282s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.285s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+        PASS [   0.434s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.435s] 11 tests run: 11 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(rail_source)'"
+size = 2364
+status = "measured"
+test_count = 11
+tests_digest = "3f0e8561c67682cbadf8d9575111322050c46928254f453ed94f762179aebfdb"
+at = "2026-12-17T13:26:45Z"
+actor = "logandapp"
+rev = 1
