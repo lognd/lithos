@@ -733,10 +733,10 @@ fn the_using_page_names_what_is_built() {
     let page = read(&repo_root().join("docs/using_qz.md"));
     for name in [
         "| `qz test` |",
-        "`usart",
-        "`i2c",
-        "`spi",
-        "`tim",
+        "usart<n>",
+        "i2c<n>",
+        "spi<n>",
+        "tim<n>",
         "`and`",
         "`or`",
         "`lock",
