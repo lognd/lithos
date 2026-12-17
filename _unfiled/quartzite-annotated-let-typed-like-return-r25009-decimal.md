@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-17T20:34:05Z"
-updated = "2026-12-17T22:19:10Z"
+updated = "2026-12-17T22:28:05Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/lithos/R25001_narrowing_without_mode__pct_into_*/**"]
 
 [[acceptance]]
