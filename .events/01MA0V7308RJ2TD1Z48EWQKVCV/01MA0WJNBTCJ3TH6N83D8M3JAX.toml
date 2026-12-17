@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T02:16:24Z"
+digest = "fa97b93242abed3331e42b5df7c1f1d1fa48cb1b2640d55e8e208cd8ba50f22f"
+exit_code = 0
+head = "c32bb0ffa8815c2e629c0b0947c52fd17a0668b3"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d7b450ee-2a6f-4d7a-9e18-166d30988841 with nextest profile: default
+    Starting 1 test across 18 binaries (152 tests skipped)
+        PASS [   0.209s] qz::test_runner an_unwaived_skip_is_t10101_and_a_waived_skip_is_counted_apart
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.210s] 1 test run: 1 passed, 152 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(/an_unwaived_skip_is_t10101/)'"
+size = 571
+status = "measured"
+test_count = 1
+tests_digest = "e6c25bde7948ac7a87bed7d61619c0cc7c37d2c58dd3c4876c1227807863bded"
+at = "2026-12-17T02:16:24Z"
+actor = "logandapp"
+rev = 1
