@@ -7,18 +7,18 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T17:14:40Z"
-updated = "2026-12-17T17:53:18Z"
+updated = "2026-12-17T18:06:48Z"
 scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "chip-data timingr rows state (kernel clock, speed) -> TIMINGR word plus the rise, fall and filter settings they were computed for"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "the take checks the row's rise/fall against the board's stated bus rise/fall (Q03517); an unstated rise/fall refuses; a pair not in the table is Q07009; no solver"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "start_i2c in spec 16.1b via a numbered row; a conformance case per refusal; tests red first"
-bound = false
+bound = true
 +++
