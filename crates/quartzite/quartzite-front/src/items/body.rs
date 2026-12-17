@@ -543,7 +543,7 @@ fn shared_stmt(
 
 /// The infix operator of `+|= -|= +%= -%=`, the compound assignments of a `state` (N14-L489).
 fn compound_infix(t: &Tt<'_>, src: &str) -> Option<&'static str> {
-    ["+|", "-|", "+%", "-%"]
+    ["+|", "-|", "*|", "+%", "-%"]
         .into_iter()
         .find(|op| is_punct(t, src, &format!("{op}=")))
 }
@@ -1041,7 +1041,7 @@ impl Cx<'_> {
         rhs: &Val,
         whole: Span,
     ) -> R<Opd> {
-        if matches!(op, "+|" | "-|" | "+%" | "-%") {
+        if matches!(op, "+|" | "-|" | "*|" | "+%" | "-%") {
             return self.clamped(rd, op, at, (lhs, rhs), whole);
         }
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
@@ -1108,7 +1108,21 @@ impl Cx<'_> {
                 frac: na.frac,
             },
             BinOp::Mul => {
-                let corners = [na.lo * nb.lo, na.lo * nb.hi, na.hi * nb.lo, na.hi * nb.hi];
+                let corners = [
+                    (na.lo, nb.lo),
+                    (na.lo, nb.hi),
+                    (na.hi, nb.lo),
+                    (na.hi, nb.hi),
+                ]
+                .map(|(x, y)| x.checked_mul(y));
+                let Some(corners) = corners.into_iter().collect::<Option<Vec<i64>>>() else {
+                    return Err(Unsup::new(
+                        whole.text(rd.src),
+                        whole,
+                        "a product past 63 bits; this toolchain computes in 32 bits",
+                    )
+                    .into());
+                };
                 let frac = na.frac + nb.frac;
                 if frac > 30 {
                     return Err(Unsup::new(
@@ -1119,8 +1133,8 @@ impl Cx<'_> {
                     .into());
                 }
                 Num {
-                    lo: corners.into_iter().min().unwrap_or(0),
-                    hi: corners.into_iter().max().unwrap_or(0),
+                    lo: corners.iter().copied().min().unwrap_or(0),
+                    hi: corners.iter().copied().max().unwrap_or(0),
                     frac,
                 }
             }

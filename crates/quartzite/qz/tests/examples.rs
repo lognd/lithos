@@ -1126,3 +1126,57 @@ fn a_bad_saturating_or_wrapping_operator_is_refused() {
         clear_dir(&ws);
     }
 }
+
+/// `*|` and `*|=` saturate the exact product into the type of the left operand (N14-L490).
+#[test]
+fn an_apogee_fc_variant_with_a_saturating_multiply_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_satmul");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state gain: u8 = 200;\n    state low: i8 = -100;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    gain = gain *| 3;\n    gain *|= 2;\n    low = low *| 2 +| 1;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A `*|` product past 32 bits, a literal left operand and the ungrammared `*%` are refused by name.
+#[test]
+fn a_bad_saturating_multiply_is_refused() {
+    for (tag, stmt) in [
+        ("wide", "    big *|= big;"),
+        ("lit", "    lap = 5 *| lap;"),
+        ("narrow", "    lap = lap *| lap;"),
+        ("wrap", "    lap = lap *% 2;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_smb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state lap: u16 = 0;\n    state big: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        let all = format!("{out}{built}");
+        assert_eq!(code, Some(3), "{tag}: {all}");
+        assert!(all.contains("not built"), "{tag}: {all}");
+        clear_dir(&ws);
+    }
+}
