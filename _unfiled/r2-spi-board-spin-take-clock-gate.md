@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:37:58Z"
-updated = "2026-12-17T05:26:24Z"
+updated = "2026-12-17T05:26:54Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "every argument and every use of the handle is refused by name, undeclared spi is Q07009, a second take is Q43001"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "startup S4 writes the peripheral gate for the spi take, example output unchanged"

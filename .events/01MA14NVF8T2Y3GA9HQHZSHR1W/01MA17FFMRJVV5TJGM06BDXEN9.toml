@@ -1,0 +1,29 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T05:26:54Z"
+digest = "b11d1c691e969257af77e3ece7caa426600c9a42ccfc29421d7168ecd1a4045d"
+exit_code = 0
+head = "9156a5374d0c30961683b4dcd25dcf0d5aa98113"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 85b0429f-108b-4555-ba41-55febf3e0522 with nextest profile: default
+    Starting 5 tests across 36 binaries (376 tests skipped)
+        PASS [   0.044s] quartzite-front::spi a_spi_handed_to_a_task_is_refused_naming_the_type
+        PASS [   0.053s] quartzite-front::spi a_take_of_an_undeclared_spi_is_q07009_naming_it
+        PASS [   0.057s] quartzite-front::spi a_spi_without_a_gate_in_the_facts_is_q07009_naming_the_gate
+        PASS [   0.061s] quartzite-front::spi a_second_take_of_a_spi_is_q43001
+        PASS [   0.092s] quartzite-front::spi every_spi_take_argument_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.093s] 5 tests run: 5 passed, 376 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -p qz -E 'test(/spi_take_argument|undeclared_spi|without_a_gate|second_take_of_a_spi|handed_to_a_task_is_refused_naming_the_type/)'"
+size = 934
+status = "measured"
+test_count = 5
+tests_digest = "4f998ec1290bbe209a2956c8b8e5bffbcc44bf6407f532925d05f4b5e7246ad8"
+at = "2026-12-17T05:26:54Z"
+actor = "logandapp"
+rev = 1
