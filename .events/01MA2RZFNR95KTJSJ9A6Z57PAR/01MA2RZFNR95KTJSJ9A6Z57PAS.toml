@@ -1,0 +1,8 @@
+kind = "create"
+title = "regolith dedupe: Mat to structured, profile uses num Interval, elem enclosures (math_kernels phase 0)"
+type = "chore"
+category = "todo"
+priority = "medium"
+at = "2026-12-17T19:51:59Z"
+actor = "logandapp"
+rev = 1
