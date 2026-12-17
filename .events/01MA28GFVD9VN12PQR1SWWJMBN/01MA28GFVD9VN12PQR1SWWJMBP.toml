@@ -1,0 +1,11 @@
+kind = "create"
+title = "cup: C50401 from_not_source for an inductor behind a net with a rail-anode diode"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
+acceptance = ["catch_diode: a single from entry that is an inductor pin whose other pin is on a net holding a diode cathode with its anode on a rail is refused C50401 note from_not_source", "unread_named: any other from entry kind is not read and stays named rail_source", "five_examples_identical: cup check of the five examples is unchanged"]
+at = "2026-12-17T15:04:11Z"
+actor = "logandapp"
+rev = 1
