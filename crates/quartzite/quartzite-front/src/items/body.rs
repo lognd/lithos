@@ -403,6 +403,15 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
         [k, rest @ ..] if word(k, rd.src) == Some("lock") => lock_stmt(cx, rd, rest, span),
         [k, rest @ ..] if word(k, rd.src) == Some("let") => let_stmt(cx, rd, rest, span),
         [k, ..] if word(k, rd.src) == Some("if") => if_stmt(cx, rd, ets, span),
+        [k] if word(k, rd.src) == Some("return") => Ok(Stmt::Return {
+            span: rd.span(span),
+        }),
+        [k, rest @ ..] if word(k, rd.src) == Some("return") => Err(unsupported_at(
+            rest,
+            rd.src,
+            "`return;` with no value: a task has no return value",
+        )
+        .into()),
         [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
             let name = word(n, rd.src).unwrap_or_default();
             let v = value(rest, rd.src)?;

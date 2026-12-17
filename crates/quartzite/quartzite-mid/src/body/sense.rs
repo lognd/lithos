@@ -103,20 +103,25 @@ pub(crate) struct FaceCmp<'r> {
 }
 
 /// `<v>.hi <op> <quantity>` or `<quantity> <op> <v>.lo`, the operator turned to read the face first.
-pub(crate) fn face_cmp(cond: &Rich) -> Result<FaceCmp<'_>, String> {
+pub(crate) fn face_cmp<'r>(
+    cond: &'r Rich,
+    consts: &'r [quartzite_front::ConstItem],
+) -> Result<FaceCmp<'r>, String> {
     let Rich::Cmp { op, l, r } = cond else {
         return Err("a branch condition that is not a comparison".to_owned());
     };
-    let (op, (name, face), (k, unit)) =
-        match (face_of(l), quantity_of(r), quantity_of(l), face_of(r)) {
-            (Some(f), Some(q), _, _) => (op.to_string(), f, q),
-            (_, _, Some(q), Some(f)) => (flipped(op.as_str()), f, q),
-            _ => {
-                return Err(
-                    "a comparison that is not `<v>.hi` or `<v>.lo` against a quantity".to_owned(),
-                );
-            }
-        };
+    let (op, (name, face), (k, unit)) = match (
+        face_of(l),
+        quantity_of(r, consts),
+        quantity_of(l, consts),
+        face_of(r),
+    ) {
+        (Some(f), Some(q), _, _) => (op.to_string(), f, q),
+        (_, _, Some(q), Some(f)) => (flipped(op.as_str()), f, q),
+        _ => {
+            return Err(other_operand(l, r, consts));
+        }
+    };
     Ok(FaceCmp {
         name,
         face,
@@ -137,10 +142,35 @@ fn face_of(x: &Rich) -> Option<(&Symbol, Face)> {
     }
 }
 
-fn quantity_of(x: &Rich) -> Option<(&Exact, &Symbol)> {
+fn quantity_of<'r>(
+    x: &'r Rich,
+    consts: &'r [quartzite_front::ConstItem],
+) -> Option<(&'r Exact, &'r Symbol)> {
     match x {
         Rich::Quantity { value, unit } => Some((value, unit)),
+        Rich::Bound(n) => consts.iter().find_map(|c| match (&c.value, &c.name == n) {
+            (Some(quartzite_front::ConstVal::Quantity { value, unit }), true) => {
+                Some((value, unit))
+            }
+            _ => None,
+        }),
         _ => None,
+    }
+}
+
+/// Why the operands of a comparison of a face are not a face and a quantity known at compile time.
+fn other_operand(l: &Rich, r: &Rich, consts: &[quartzite_front::ConstItem]) -> String {
+    let other = if face_of(l).is_some() { r } else { l };
+    let named = |n: &Symbol| consts.iter().find(|c| &c.name == n);
+    match other {
+        Rich::Bound(n) => match named(n) {
+            Some(_) => format!("the `const` `{n}` is not a quantity, so a face cannot be compared with it"),
+            None => format!(
+                "`{n}` is not a `const` of the program: a face is compared with a quantity known at compile time (a literal or a named `const`), not with a value read at run time"
+            ),
+        },
+        Rich::Field { .. } => "a face compared with a field, a value read at run time; the threshold in counts must be known at compile time (a literal quantity or a named `const`)".to_owned(),
+        _ => "a comparison that is not `<v>.hi` or `<v>.lo` against a quantity".to_owned(),
     }
 }
 

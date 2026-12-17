@@ -113,6 +113,8 @@ fn the_bumped_fact_records_are_the_frozen_ones() {
             span,
         };
     let _: fn(u32, quartzite_front::Ty) -> Expr = |param, ty| Expr::Shared { param, ty };
+    // IC-QZ bump N14-L472 (additive): `return;` ends the release.
+    let _: fn(Span) -> Stmt = |span| Stmt::Return { span };
     // IC-QZ bump ~QNF1KGZ: a branch on a comparison of handle values, a quantity and a comparison.
     let _: fn(Rich, Vec<Stmt>, Vec<Stmt>, Span) -> Stmt = |cond, then, els, span| Stmt::Branch {
         cond,

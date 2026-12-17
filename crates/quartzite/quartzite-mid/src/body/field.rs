@@ -121,6 +121,19 @@ impl FnBuilder<'_> {
         env: &Env<'_>,
         at: &SpanPos,
     ) -> Result<Value, String> {
+        let (word, fb) = self.field_word(holder, name, env, at)?;
+        self.rescale(word, &fb, p, at)
+            .map_err(|why| format!("the field `{name}` of `{holder}`: {why}"))
+    }
+
+    /// The mantissa of `<holder>.<name>` as an `i32` word (cut and sign-extended) and the field.
+    pub(super) fn field_word(
+        &mut self,
+        holder: &Symbol,
+        name: &Symbol,
+        env: &Env<'_>,
+        at: &SpanPos,
+    ) -> Result<(Value, FieldBind), String> {
         let no_field = || format!("`{holder}` has no field `{name}` this lowering reads");
         let find = |fs: &[FieldBind]| fs.iter().find(|f| &f.name == name).cloned();
         let (word, fb) = if let Some((_, w, param)) =
@@ -152,8 +165,7 @@ impl FnBuilder<'_> {
         } else {
             return Err(format!("`{holder}` is no held reference or call result"));
         };
-        self.rescale(word, &fb, p, at)
-            .map_err(|why| format!("the field `{name}` of `{holder}`: {why}"))
+        Ok((word, fb))
     }
 
     /// The field `fb` of the word `w`, sign-extended when the type is signed.

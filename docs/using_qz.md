@@ -92,3 +92,9 @@ The toolchain builds what the example needs and a little around it: tasks that t
 `bool` state, periodic `run` lines with a written budget, a runtime block, one supervision root.
 It has no profile, so the `#![profile(..)]` line that opens the programs of
 [First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
+
+A task body may end a release with `return;` (no value). A branch compares a held reference's
+field, or a sense face (`.hi`, `.lo`), with a literal or a named `const` quantity, and a plain
+integer field with an integer literal, a `const` integer, a quantity of the same unit and scale,
+or another field, in 32 signed bits. A face against a field read at run time, a 32-bit unsigned
+field, a comparison of two constants and operands of mixed unit or scale are refused by name.

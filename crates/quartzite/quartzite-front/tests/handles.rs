@@ -468,3 +468,47 @@ fn a_lock_that_is_not_one_shared_param_with_a_typed_body_is_refused() {
         ["R25001"]
     );
 }
+
+#[test]
+fn return_ends_a_release_and_takes_no_value() {
+    // N14-L472: `return;` is a statement of a task, alone or in an arm.
+    let items = program(
+        "let v = l.get() orelse return; if v.vel > 100 { return; } return;",
+        "",
+    )
+    .expect("typed");
+    let body = &items.tasks[0].body;
+    assert!(matches!(body.get(2), Some(Stmt::Return { .. })), "{body:?}");
+    let Some(Stmt::Branch { then, .. }) = body.get(1) else {
+        panic!("want a branch, got {body:?}");
+    };
+    assert!(matches!(then.as_slice(), [Stmt::Return { .. }]));
+    let why = refused(program("return 3;", ""));
+    assert!(why.contains("`return;` with no value"), "{why}");
+}
+
+#[test]
+fn a_named_const_and_a_field_are_operands_of_a_comparison() {
+    // N14-L472: the operand is kept by name; the lowering resolves a `const` and a field.
+    let items = program(
+        "let v = l.get() orelse return; let h = s.read() orelse return; \
+         if h.hi < v_trip { return; } if v.vel >= limit { return; }",
+        "const v_trip = 1.2V; const limit = 100;",
+    )
+    .expect("typed");
+    let body = &items.tasks[0].body;
+    let Some(Stmt::Branch { cond, .. }) = body.get(2) else {
+        panic!("want a branch, got {body:?}");
+    };
+    let Rich::Cmp { r, .. } = cond else {
+        panic!("want a comparison, got {cond:?}");
+    };
+    assert_eq!(**r, Rich::Bound(Symbol::new("v_trip")));
+    assert_eq!(
+        codes(program(
+            "let v = l.get() orelse return; if v.vel > nowhere { return; }",
+            ""
+        )),
+        ["R20201"]
+    );
+}

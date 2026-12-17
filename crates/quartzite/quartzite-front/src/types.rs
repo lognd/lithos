@@ -1625,6 +1625,12 @@ pub enum Stmt {
         /// The statement.
         span: Span,
     },
+    /// `return;`: the release ends here (IC-QZ bump N14-L472, additive). A task has no return
+    /// value, so the statement carries none.
+    Return {
+        /// The statement.
+        span: Span,
+    },
 }
 
 /// What a [`Rich`] value is, as far as this toolchain types it (IC-QZ bump ~Q8NC22A).

@@ -515,6 +515,45 @@ mod sensor {
 
     /// The duty stores of one release whose result register reads `reg`.
     pub fn run(task: &Task, sensors: &[SensorBind], reg: u64) -> Result<Vec<u64>, MidFailure> {
+        run_with(task, sensors, reg, &[])
+    }
+
+    /// `a const` quantity `name` of `value` volts.
+    pub fn volt_const(name: &str, value: &str) -> quartzite_front::ConstItem {
+        quartzite_front::ConstItem {
+            name: sym(name),
+            ty: None,
+            value: Some(quartzite_front::ConstVal::Quantity {
+                value: dec(value),
+                unit: sym("V"),
+            }),
+            span: span(1, 20),
+        }
+    }
+
+    /// Read the bus; `if <cond> { return; }`; then write the full duty.
+    pub fn early(cond: Rich) -> Task {
+        let mut t = regen(volts("0"), volts("0"));
+        t.body = vec![
+            t.body[0].clone(),
+            Stmt::Branch {
+                cond,
+                then: vec![Stmt::Return { span: span(55, 62) }],
+                els: Vec::new(),
+                span: span(61, 100),
+            },
+            duty(Exact::one(), 110),
+        ];
+        t
+    }
+
+    /// As [`run`], with the program's `const` items.
+    pub fn run_with(
+        task: &Task,
+        sensors: &[SensorBind],
+        reg: u64,
+        consts: &[quartzite_front::ConstItem],
+    ) -> Result<Vec<u64>, MidFailure> {
         let unit = sym("ctx.regen");
         let space = sym("data");
         let u = task_unit(&BodyInput {
@@ -526,7 +565,7 @@ mod sensor {
             fns: &[],
             counts: &[],
             latest_binds: &[],
-            consts: &[],
+            consts,
             space: (&space, 32),
             period_s: None,
         })?;
@@ -1203,4 +1242,237 @@ fn a_pid_state_over_a_bool_is_refused_by_name() {
         panic!("expected a refusal");
     };
     assert!(w.contains("st_d") && w.contains("PidState"), "{w}");
+}
+
+#[test]
+fn a_named_quantity_const_is_the_threshold_of_a_face() {
+    use sensor::{bind, cmp, field, regen, run_with, volt_const, volts};
+    let task = regen(
+        cmp(">", field("v", "hi"), quantity_name("v_trip")),
+        cmp(">", volts("30.5"), field("v", "lo")),
+    );
+    let b = [bind("V", 0, 12)];
+    let consts = [volt_const("v_trip", "31.2")];
+    for (counts, want) in [(3110, vec![]), (3111, vec![4251])] {
+        assert_eq!(
+            run_with(&task, &b, counts, &consts).expect("lowers"),
+            want,
+            "{counts}"
+        );
+    }
+}
+
+fn quantity_name(n: &str) -> quartzite_front::Rich {
+    quartzite_front::Rich::Bound(sym(n))
+}
+
+#[test]
+fn a_face_against_a_non_quantity_or_a_field_is_refused_by_name() {
+    use sensor::{bind, cmp, field, regen, run_with, volt_const, volts};
+    let b = [bind("V", 0, 12)];
+    let int_const = quartzite_front::ConstItem {
+        name: sym("n"),
+        ty: None,
+        value: Some(quartzite_front::ConstVal::Int(3)),
+        span: span(1, 5),
+    };
+    for (operand, consts, words) in [
+        (quantity_name("n"), vec![int_const], "is not a quantity"),
+        (
+            quantity_name("nope"),
+            vec![volt_const("v", "1")],
+            "not a `const`",
+        ),
+        (field("s", "soil_min"), vec![], "read at run time"),
+    ] {
+        let task = regen(
+            cmp("<", field("v", "hi"), operand),
+            cmp("<", field("v", "lo"), volts("30.5")),
+        );
+        let Err(MidFailure::Defect(MidDefect::Unsupported(what))) = run_with(&task, &b, 0, &consts)
+        else {
+            panic!("{words} must be refused");
+        };
+        assert!(what.contains(words), "{what}");
+    }
+}
+
+#[test]
+fn return_ends_the_release_and_the_code_after_it_runs_on_the_other_path() {
+    use sensor::{bind, cmp, early, field, run, volts};
+    let task = early(cmp(">", field("v", "hi"), volts("31.2")));
+    let b = [bind("V", 0, 12)];
+    // above the threshold the release returns before the duty write; below it the write runs.
+    assert_eq!(run(&task, &b, 3111).expect("lowers"), Vec::<u64>::new());
+    assert_eq!(run(&task, &b, 100).expect("lowers"), [4251]);
+}
+
+/// A field of a held `Latest` reference against an integer, a quantity or another field.
+mod plain {
+    use super::*;
+    use quartzite_front::{Rich, RichTy};
+    use quartzite_mid::body::{FieldBind, LatestBind};
+
+    fn field_bind(name: &str, unit: Option<&str>, frac: u8, lo: i128, hi: i128) -> FieldBind {
+        FieldBind {
+            name: sym(name),
+            offset: 0,
+            bytes: 2,
+            unit: unit.map(sym),
+            frac,
+            lo,
+            hi,
+        }
+    }
+
+    fn task(cond: Rich) -> Task {
+        Task {
+            name: sym("phase"),
+            params: vec![Param {
+                name: sym("l"),
+                ty: ParamTy::Latest(sym("Nav")),
+                span: span(12, 30),
+            }],
+            aggregates: Vec::new(),
+            states: Vec::new(),
+            locals: Vec::new(),
+            body: vec![
+                Stmt::Bind {
+                    name: sym("x"),
+                    ty: RichTy::Value,
+                    value: Rich::OrReturn(Box::new(Rich::Get { param: 0 })),
+                    span: span(40, 60),
+                },
+                Stmt::Branch {
+                    cond,
+                    then: vec![Stmt::Return { span: span(70, 77) }],
+                    els: Vec::new(),
+                    span: span(61, 100),
+                },
+            ],
+            span: span(1, 120),
+        }
+    }
+
+    fn lower(cond: Rich, consts: &[quartzite_front::ConstItem]) -> Result<String, MidFailure> {
+        let b = LatestBind {
+            param: 0,
+            object: sym("nav"),
+            sym: sym("@rt.shared.nav"),
+            bytes: 4,
+            fields: vec![
+                field_bind("vel", None, 0, -32768, 32767),
+                field_bind("alt", Some("V"), 4, -32768, 32767),
+                field_bind("big", None, 0, 0, 4_294_967_295),
+            ],
+            preempted: false,
+            raise: quartzite_mid::body::Raise::Unneeded,
+            cost: quartzite_mid::body::Cost::none(),
+        };
+        let unit = sym("ctx.phase");
+        let space = sym("data");
+        let t = task(cond);
+        let u = task_unit(&BodyInput {
+            unit: &unit,
+            task: &t,
+            outputs: &[],
+            pwms: &[],
+            sensors: &[],
+            fns: &[],
+            counts: &[],
+            latest_binds: std::slice::from_ref(&b),
+            consts,
+            space: (&space, 32),
+            period_s: None,
+        })?;
+        let units = [u];
+        Ok(String::from_utf8(print_unit(&units[0])).expect("text"))
+    }
+
+    fn vel() -> Rich {
+        sensor::field("x", "vel")
+    }
+
+    #[test]
+    fn a_field_against_an_integer_is_one_signed_compare() {
+        for (op, want) in [(">", "slt"), ("<=", "sle"), ("==", "eq"), ("!=", "ne")] {
+            let text = lower(sensor::cmp(op, vel(), Rich::Int(100)), &[]).expect("lowers");
+            assert!(text.contains(want), "{op}: {text}");
+        }
+        // the integer on the left
+        let text = lower(sensor::cmp("<", Rich::Int(100), vel()), &[]).expect("lowers");
+        assert!(text.contains("slt"), "{text}");
+    }
+
+    #[test]
+    fn a_field_against_a_named_int_const_is_one_compare() {
+        let n = quartzite_front::ConstItem {
+            name: sym("v_max"),
+            ty: None,
+            value: Some(quartzite_front::ConstVal::Int(100)),
+            span: span(1, 5),
+        };
+        let text = lower(sensor::cmp(">", vel(), quantity_name("v_max")), &[n]).expect("lowers");
+        assert!(text.contains("slt"), "{text}");
+    }
+
+    #[test]
+    fn a_field_in_a_unit_against_a_quantity_is_one_compare() {
+        let text = lower(
+            sensor::cmp(">", sensor::field("x", "alt"), sensor::volts("1.5")),
+            &[],
+        )
+        .expect("lowers");
+        assert!(text.contains("slt"), "{text}");
+    }
+
+    #[test]
+    fn a_field_against_a_field_of_one_type_is_one_compare() {
+        let text = lower(sensor::cmp("<", vel(), sensor::field("x", "vel")), &[]).expect("lowers");
+        assert!(text.contains("slt"), "{text}");
+    }
+
+    #[test]
+    fn operands_that_are_not_exact_words_are_refused_by_name() {
+        let cases = [
+            (
+                sensor::cmp(">", vel(), sensor::volts("1")),
+                "a plain number",
+            ),
+            (
+                sensor::cmp(">", sensor::field("x", "alt"), Rich::Int(3)),
+                "a quantity in `V`",
+            ),
+            (
+                sensor::cmp(">", sensor::field("x", "alt"), sensor::volts("0.01")),
+                "exact multiple",
+            ),
+            (
+                sensor::cmp(">", sensor::field("x", "big"), Rich::Int(3)),
+                "32-bit unsigned",
+            ),
+            (
+                sensor::cmp(">", vel(), sensor::field("x", "alt")),
+                "differ in unit or scale",
+            ),
+            (
+                sensor::cmp(">", vel(), Rich::Int(1 << 40)),
+                "outside 32 bits",
+            ),
+            (
+                sensor::cmp(">", Rich::Int(1), Rich::Int(2)),
+                "two constants",
+            ),
+            (
+                sensor::cmp(">", vel(), quantity_name("zz")),
+                "not a `const`",
+            ),
+        ];
+        for (cond, words) in cases {
+            let Err(MidFailure::Defect(MidDefect::Unsupported(what))) = lower(cond, &[]) else {
+                panic!("{words} must be refused");
+            };
+            assert!(what.contains(words), "{what}");
+        }
+    }
 }

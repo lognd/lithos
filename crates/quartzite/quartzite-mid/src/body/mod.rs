@@ -34,6 +34,7 @@ use regolith_diag::Span;
 use crate::types::{MidDefect, MidFailure};
 
 mod call;
+mod compare;
 mod cost;
 mod count;
 mod duty;
@@ -1079,6 +1080,11 @@ impl FnBuilder<'_> {
                 Stmt::Bind {
                     name, value, span, ..
                 } => self.bind(name, value, env, task, &source(span))?,
+                Stmt::Return { span } => {
+                    // the code after a `return;` is unreachable: it goes to a block nothing enters
+                    self.end(Terminator::Ret(None), &source(span));
+                    self.cur = self.new_block();
+                }
                 Stmt::BoardPath { path, .. } => {
                     return Err(internal(format!(
                         "task `{}`: `{path}` reached stage 4 (stage 3 raises Q34018)",
@@ -1221,7 +1227,10 @@ impl FnBuilder<'_> {
         at: &SpanPos,
     ) -> Result<Value, MidFailure> {
         let refuse = |why: String| unsupported(format!("task `{}`: {why}", task.name));
-        let cmp = face_cmp(cond).map_err(&refuse)?;
+        if compare::is_plain(cond) {
+            return self.plain_condition(cond, env, task.name.as_str(), at);
+        }
+        let cmp = face_cmp(cond, env.consts).map_err(&refuse)?;
         let (_, ix, counts) = self
             .reads
             .iter()
