@@ -4,9 +4,10 @@ title = "cuprite: C50302 message is its cause alone, no unfilled placeholders"
 type = "bug"
 category = "todo"
 priority = "medium"
+points = 1
 reporter = "logandapp"
 created = "2026-12-17T18:11:38Z"
-updated = "2026-12-17T18:11:38Z"
+updated = "2026-12-17T18:11:44Z"
 scope = ["crates/cuprite/cuprite-board/tests/pull_path.rs"]
 
 [[acceptance]]
