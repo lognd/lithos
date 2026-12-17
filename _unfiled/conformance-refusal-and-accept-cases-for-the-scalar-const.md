@@ -2,12 +2,12 @@
 id = "01MA1G5GYHNP8SM0VQV5F2BBQ2"
 title = "conformance: refusal and accept cases for the scalar const operand (N14-L480)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T07:58:46Z"
-updated = "2026-12-17T07:58:46Z"
+updated = "2026-12-17T07:58:48Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
 
 [[acceptance]]
