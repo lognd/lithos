@@ -11,7 +11,7 @@ use super::{Kind, R, Rd, Stop};
 use crate::board::timer_function;
 use crate::types::{
     FrontDefect, FrontFailure, Let, LetValue, PeripheralFact, Pwm3, PwmCap, PwmChannel, PwmPin,
-    PwmTake,
+    PwmTake, TimeCap,
 };
 
 /// The `let` value of a PWM form; `None` when `v` is no PWM form.
@@ -252,11 +252,23 @@ fn distance(a: &Exact, b: &Exact) -> Result<Exact, NumError> {
     }
 }
 
+/// The bits of the counter a timer's `time_source:` states; 16 when it states none (RM0440 30.3).
+fn counter_bits(p: &PeripheralFact) -> u8 {
+    p.time_source
+        .iter()
+        .find_map(|c| match c {
+            TimeCap::Counter { width } => Some((*width).clamp(1, 32)),
+            _ => None,
+        })
+        .unwrap_or(16)
+}
+
 /// Prescaler register, reload register and frequency of the representable rate inside
 /// `[lo, hi]` nearest the midpoint, ties to the larger rate, then the smaller prescaler.
 fn solve_rate(
     clock: &Exact,
     center: bool,
+    bits: u8,
     lo: &Exact,
     hi: &Exact,
 ) -> Result<Option<(u32, u32, Exact)>, NumError> {
@@ -265,11 +277,8 @@ fn solve_rate(
         return Ok(None);
     }
     // Counts per period: `2 * ARR` center aligned, `ARR + 1` edge aligned.
-    let (step, n_min, n_max) = if center {
-        (2, 1, 65_535)
-    } else {
-        (1, 2, 65_536)
-    };
+    let top = 1_i64 << bits;
+    let (step, n_min, n_max) = if center { (2, 1, top - 1) } else { (1, 2, top) };
     let mut best: Option<(Exact, u32, u32, Exact)> = None;
     for psc in 0..=65_535_i64 {
         let tick = clock.checked_div(&Exact::from_int(step * (psc + 1)))?;
@@ -451,7 +460,8 @@ fn timer_take(
     }
     let (lo, hi) = interval(rd, &at.val, Kind::Freq)?;
     let clock = kernel_clock(rd, p, at.val.span)?;
-    let Some((psc, arr, hz)) = solve_rate(&clock, center, &lo, &hi).map_err(|e| internal(&e))?
+    let Some((psc, arr, hz)) =
+        solve_rate(&clock, center, counter_bits(p), &lo, &hi).map_err(|e| internal(&e))?
     else {
         let text = at.val.span.text(rd.src).to_owned();
         return Err(rd.user(
