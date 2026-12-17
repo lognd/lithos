@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:12:11Z"
-updated = "2026-12-17T04:20:22Z"
-scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "docs/spec/CODES.md"]
+updated = "2026-12-17T04:37:59Z"
+scope = ["crates/cuprite/cuprite-front/**", "crates/cuprite/cuprite-board/**", "crates/cuprite/cup/**", "conformance/cuprite/**", "docs/spec/cuprite/7_5_erc_obligations.md", "changelog.d/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "arbitrated_by_contention: two push-pull drivers on a push_pull net are refused as C50301 driver_contention and an arbitrated_by clause on the net accepts them"
