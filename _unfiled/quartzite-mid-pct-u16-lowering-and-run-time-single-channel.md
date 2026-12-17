@@ -2,7 +2,7 @@
 id = "01MA2H5ES13HSG9X42WCH6XBXB"
 title = "quartzite-mid: pct<u16> lowering and run-time single-channel duty (N14-L492 queued part)"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
