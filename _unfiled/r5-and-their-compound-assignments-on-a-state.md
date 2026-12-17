@@ -2,7 +2,8 @@
 id = "01MA1YE5RTQ9YB6W1587BTVWEG"
 title = "R5: +| -| +% -% and their compound assignments on a state"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
