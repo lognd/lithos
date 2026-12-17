@@ -895,7 +895,7 @@ fn pct_widths_are_refused_by_name() {
 
 /// The scale denominator `2^frac * 10^dec` of a table type.
 fn scale_den(t: &T) -> u128 {
-    (1u128 << t.3) * 10u128.pow(u32::from(t.4))
+    (1u128 << t.3) * 10u128.pow(t.4)
 }
 
 /// Q11, the standing hard rule: every store between a decimal (`pct`) type and any other number
@@ -911,16 +911,11 @@ fn every_store_pair_with_a_ranged_pct_is_exact_or_refused_by_name() {
                 continue;
             }
             let (da, db) = (scale_den(a), scale_den(b));
-            let want = if da == db {
-                if b.1 <= a.1 && a.2 <= b.2 {
-                    Out::Ok
-                } else {
-                    Out::Code("R25001".to_owned())
-                }
-            } else if da > db {
-                Out::Code("R25009".to_owned())
-            } else {
-                Out::Code("Q25505".to_owned())
+            let want = match da.cmp(&db) {
+                std::cmp::Ordering::Equal if b.1 <= a.1 && a.2 <= b.2 => Out::Ok,
+                std::cmp::Ordering::Equal => Out::Code("R25001".to_owned()),
+                std::cmp::Ordering::Greater => Out::Code("R25009".to_owned()),
+                std::cmp::Ordering::Less => Out::Code("Q25505".to_owned()),
             };
             let store = format!(
                 "task blink(led: Output) {{ state a: {} = {}; state on: bool = false; \
