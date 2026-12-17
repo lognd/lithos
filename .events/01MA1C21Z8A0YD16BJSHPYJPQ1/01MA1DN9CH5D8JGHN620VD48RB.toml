@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T07:14:56Z"
+digest = "fccd0f2701780809018da8d638183949b559ac5128571b9ea3ed51b361c0879b"
+exit_code = 0
+head = "5fb95125246f7d6b06d7e7143932363fd57136db"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 38efd7cb-06e0-4964-a526-d43a371e990a with nextest profile: default
+    Starting 2 tests across 8 binaries (90 tests skipped)
+        PASS [   0.103s] cuprite-board::rail_output rail_output_accepts_a_board_with_no_output_on_a_rail
+        PASS [   0.222s] cuprite-board::rail_output rail_output_accepts_an_input_row_and_a_pin_with_no_function
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.223s] 2 tests run: 2 passed, 90 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_output_accepts/)"
+size = 684
+status = "measured"
+test_count = 2
+tests_digest = "bc5608582edddfe50fc46f3bf3326417f82b6883f76863f5b91c36a9767a5764"
+at = "2026-12-17T07:14:56Z"
+actor = "logandapp"
+rev = 1
