@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T14:10:49Z"
-updated = "2026-12-17T14:32:18Z"
+updated = "2026-12-17T14:32:19Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]

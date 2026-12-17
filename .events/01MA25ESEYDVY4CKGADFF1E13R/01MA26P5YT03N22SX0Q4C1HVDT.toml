@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T14:32:19Z"
+digest = "d1e0ad0f247c4d749cf24a14c1da25f2d20835789c1511cbe58753d2f6d9d869"
+exit_code = 0
+head = "9147455ded0698e77e73362680c4d21cff1f5833"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 68128f0b-fafb-45e1-a90c-0b52ef8ab546 with nextest profile: default
+    Starting 7 tests across 1 binary (9 binaries skipped)
+        PASS [   0.033s] cuprite-board::facet_elements elements_pairs_are_carried_in_source_order
+        PASS [   0.038s] cuprite-board::facet_elements elements_that_are_not_a_pair_list_are_not_carried
+        PASS [   0.045s] cuprite-board::facet_elements a_two_pin_diode_names_k_as_its_cathode
+        PASS [   0.051s] cuprite-board::facet_elements only_a_diode_class_has_cathodes
+        PASS [   0.071s] cuprite-board::facet_elements a_diode_names_the_second_pin_of_each_element_as_a_cathode
+        PASS [   0.132s] cuprite-board::facet_elements the_fixture_single_diode_has_no_elements_and_cathode_k
+        PASS [   0.138s] cuprite-board::facet_elements the_fixture_dual_diode_reads_its_elements_and_one_cathode
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.138s] 7 tests run: 7 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(facet_elements)'"
+size = 1186
+status = "measured"
+test_count = 7
+tests_digest = "00847d55c05fbe33058db06a70fb8e981a9a9f05323f69fdc83858a086a00443"
+at = "2026-12-17T14:32:19Z"
+actor = "logandapp"
+rev = 1
