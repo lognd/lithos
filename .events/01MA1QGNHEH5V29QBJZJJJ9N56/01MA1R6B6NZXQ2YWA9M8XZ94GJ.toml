@@ -1,0 +1,48 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-17T10:18:56Z"
+digest = "6023c075a65891081ac98d6af215ee29462cc4cbdc38a6420c941c12cfd78532"
+exit_code = 0
+head = "966fa21e89bd7073e06ac85a61a4d43048cea9c8"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID dc66651a-f561-402b-9ad9-8e46b24abab5 with nextest profile: default
+    Starting 24 tests across 1 binary (20 binaries skipped)
+        PASS [   0.060s] qz::examples an_example_has_one_root_manifest_and_one_per_package
+        PASS [   0.422s] qz::examples a_chain_with_no_map_is_not_built_by_name
+        PASS [   0.368s] qz::examples check_refuses_a_chain_with_no_map_by_name_as_build_does
+        PASS [   0.653s] qz::examples a_regen_task_reading_the_bus_sensor_builds
+        PASS [   0.653s] qz::examples a_readable_revision_id_prints_no_board_only_line
+        PASS [   0.703s] qz::examples an_unreadable_revision_id_reports_board_only
+        PASS [   0.049s] qz::examples the_blinky_board_is_the_spec_listing
+        PASS [   0.104s] qz::examples qz_reads_the_esc_manifest_and_stops_at_the_missing_board_carry
+        PASS [   0.818s] qz::examples check_refuses_a_16_bit_shared_store_as_build_does
+        PASS [   0.829s] qz::examples an_apogee_fc_variant_with_a_unit_const_operand_is_refused
+        PASS [   0.039s] qz::examples the_esc_packages_equal_the_conformance_fixtures
+        PASS [   0.582s] qz::examples check_refuses_a_computed_duty_on_a_single_pwm_as_build_does
+        PASS [   0.670s] qz::examples check_reports_every_lowering_refusal_in_one_pass
+        PASS [   1.102s] qz::examples an_apogee_fc_variant_with_u32_state_copies_and_builds
+        PASS [   1.131s] qz::examples an_apogee_fc_variant_with_scalar_consts_builds
+        PASS [   1.133s] qz::examples an_apogee_fc_variant_with_u32_compares_builds
+        PASS [   0.741s] qz::examples the_quad_fc_example_checks_and_builds_as_its_readme_states
+        PASS [   0.800s] qz::examples the_grow_node_example_checks_and_builds_as_its_readme_states
+        PASS [   1.038s] qz::examples the_apogee_fc_example_checks_and_builds_as_its_readme_states
+        PASS [   0.996s] qz::examples the_esc_firmware_is_bound_to_the_netlist_of_its_board
+        PASS [   1.294s] qz::examples the_core_clock_is_read_from_the_run_state_rows
+        PASS [   1.323s] qz::examples u32_outside_a_task_state_and_let_stays_refused
+        PASS [   3.189s] qz::examples an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused
+        PASS [   3.858s] qz::examples a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   3.858s] 24 tests run: 24 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(examples)'"
+size = 2645
+status = "measured"
+test_count = 24
+tests_digest = "13d9a593f04f568da9f8dcd4ae36e107d7b581171ca4a117dcaf323e709f9a13"
+at = "2026-12-17T10:18:56Z"
+actor = "logandapp"
+rev = 1
