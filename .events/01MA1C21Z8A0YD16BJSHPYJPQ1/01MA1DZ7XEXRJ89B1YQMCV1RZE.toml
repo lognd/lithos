@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T07:20:22Z"
+digest = "dbe3823c2f9243dbcb610c48d46f83e1a8d9be37aab1a8768f9700176244bd8a"
+exit_code = 0
+head = "3a6700549a9191c28617518af0b6798c23861452"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID a87b5e63-48ca-4e2e-9d1b-39efb80f596c with nextest profile: default
+    Starting 1 test across 8 binaries (91 tests skipped)
+        PASS [   0.105s] cuprite-board::rail_output ground_output_contention_refuses_an_enabled_output_on_a_ground
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.105s] 1 test run: 1 passed, 91 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/ground_output_contention/)"
+size = 580
+status = "measured"
+test_count = 1
+tests_digest = "cd5b598bb80285a0c8c84424b54b3f468b35f16e549de10890f9471e66589145"
+at = "2026-12-17T07:20:22Z"
+actor = "logandapp"
+rev = 1
