@@ -89,8 +89,10 @@ fn arbitrated_by_contention_reads_the_clause_of_its_own_net_only() {
 #[test]
 fn arbitrated_by_contention_leaves_open_drain_nets_alone() {
     let od = "part a: fx_od;\n  part b: fx_od;\n  net n: open_drain { a.o, b.o }";
-    // wire-OR of open-drain outputs is C50302 territory, no E3 refusal here
-    assert!(compile(&board(od)).is_ok());
+    // wire-OR of open-drain outputs is C50302 territory: no contention, and (N14-C168) a net
+    // with no pull is refused as such
+    let (code, _, _) = refusal(compile(&board(od)));
+    assert_eq!(code, "C50302");
 }
 
 #[test]

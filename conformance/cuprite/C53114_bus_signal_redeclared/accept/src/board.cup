@@ -9,5 +9,5 @@ board t rev a {
     controller: m.i2c1(..),
     target: s.i2c(..)
   } except [sda];
-  net sda_raw: open_drain { m.sda, s.sda }
+  net sda_raw: open_drain { m.sda pull(up), s.sda }
 }
