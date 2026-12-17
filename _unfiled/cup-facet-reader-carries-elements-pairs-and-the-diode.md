@@ -2,7 +2,8 @@
 id = "01MA25ESEYDVY4CKGADFF1E13R"
 title = "cup: facet reader carries elements pairs and the diode cathodes"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
