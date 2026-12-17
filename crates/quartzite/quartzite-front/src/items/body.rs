@@ -992,8 +992,8 @@ impl Cx<'_> {
     ) -> R<Opd> {
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
         let (left, right) = (left?, right?);
-        if op == "and" {
-            return Self::conjunction(rd, (left, right), (lhs.span, rhs.span));
+        if op == "and" || op == "or" {
+            return Self::logic(rd, op, (left, right), (lhs.span, rhs.span));
         }
         if let Some(kind) = DivKind::of(op) {
             return Self::quotient(rd, kind, at, (lhs.span, rhs.span, whole), (left, right));
@@ -1168,11 +1168,23 @@ impl Cx<'_> {
         ))
     }
 
-    /// `a and b`: two `bool` operands (a number is `R25301`), both pure.
-    fn conjunction(rd: &mut Rd<'_>, (left, right): (Opd, Opd), (ls, rs): (Span, Span)) -> R<Opd> {
-        let a = store(rd, left, Ty::Bool, ls)?;
-        let b = store(rd, right, Ty::Bool, rs)?;
-        Ok(Opd::Typed(Expr::And(Box::new(a), Box::new(b)), Ty::Bool))
+    /// `a and b`, `a or b`: two `bool` operands (a number is `R25301`), both pure.
+    fn logic(
+        rd: &mut Rd<'_>,
+        op: &str,
+        (left, right): (Opd, Opd),
+        (ls, rs): (Span, Span),
+    ) -> R<Opd> {
+        let (a, b) = (
+            Box::new(store(rd, left, Ty::Bool, ls)?),
+            Box::new(store(rd, right, Ty::Bool, rs)?),
+        );
+        let e = if op == "or" {
+            Expr::Or(a, b)
+        } else {
+            Expr::And(a, b)
+        };
+        Ok(Opd::Typed(e, Ty::Bool))
     }
 
     /// `a /_ b`, `a /^ b`, `a /~ b`, `a % b`, and the bare `/` that is `Q25304`.

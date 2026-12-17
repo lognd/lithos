@@ -1187,9 +1187,11 @@ fn reads(e: &quartzite_front::Expr, param: u32, tainted: &[u32]) -> bool {
         Expr::Local(l) => tainted.contains(l),
         Expr::Not(x) | Expr::Neg(x) | Expr::Kernel(_, x) => reads(x, param, tainted),
         Expr::Conv { value, .. } => reads(value, param, tainted),
-        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Rem(a, b) | Expr::And(a, b) => {
-            reads(a, param, tainted) || reads(b, param, tainted)
-        }
+        Expr::Bin(_, a, b)
+        | Expr::Cmp(_, a, b)
+        | Expr::Rem(a, b)
+        | Expr::And(a, b)
+        | Expr::Or(a, b) => reads(a, param, tainted) || reads(b, param, tainted),
         Expr::Div { num, den, .. } => reads(num, param, tainted) || reads(den, param, tainted),
         _ => false,
     }

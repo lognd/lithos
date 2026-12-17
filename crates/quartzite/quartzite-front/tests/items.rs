@@ -75,7 +75,7 @@ fn exact(num: i64, den: i64) -> Exact {
 #[test]
 fn each_form_outside_the_subset_is_unsupported_naming_it() {
     let cases = [
-        ("expr_or.qz", "or"),
+        ("stmt_loop.qz", "loop"),
         ("item_const.qz", "const"),
         ("item_fn.qz", "fn"),
         ("item_shared.qz", "shared"),

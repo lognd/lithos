@@ -691,12 +691,13 @@ fn check_refuses_a_chain_with_no_map_by_name_as_build_does() {
     assert!(out.contains("sense_chain.v_bus.map"), "{out}");
 }
 
-/// A variant of `examples/apogee_fc` (N14-L476): the `flight` task keeps a `bool` that is set once
-/// `ticks` has counted past a threshold and a fix was read, written with `and`. It checks and
-/// builds like the shipped example; `or` in the same place stays refused by name (exit 3).
+/// A variant of `examples/apogee_fc` (N14-L476, N14-L477): the `flight` task keeps a `bool` that is
+/// set once `ticks` has counted past a threshold and a fix was read, written with `and` or with
+/// `or`. Each checks and builds like the shipped example; `and` mixed with `or` is the existing
+/// `R10205`, and a form still outside the subset (`hyst`) stays refused by name (exit 3).
 #[test]
-fn an_apogee_fc_variant_with_and_builds_and_or_stays_refused() {
-    let edit = |ws: &Path, op: &str| {
+fn an_apogee_fc_variant_with_and_or_builds_and_mixing_or_hyst_stay_refused() {
+    let edit = |ws: &Path, tail: &str| {
         edit_source(
             ws,
             "firmware/apogee.qz",
@@ -707,21 +708,37 @@ fn an_apogee_fc_variant_with_and_builds_and_or_stays_refused() {
             ws,
             "firmware/apogee.qz",
             "    ticks = (ticks + 1).to(u16, .sat);",
-            &format!("    ticks = (ticks + 1).to(u16, .sat);\n    live = ticks > 100 {op} live;"),
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n    {tail}"),
         );
     };
-    let ws = stress_copy_as("apogee_fc", "apogee_and");
-    edit(&ws, "and");
+    for (name, op) in [("apogee_and", "and"), ("apogee_or", "or")] {
+        let ws = stress_copy_as("apogee_fc", name);
+        edit(&ws, &format!("live = ticks > 100 {op} live;"));
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(0), "{op}: {out}");
+        let (code, out) = qz_build(&ws);
+        assert_eq!(code, Some(0), "{op}: {out}");
+        assert!(
+            out.contains("build: 0 error, 0 report; exit 0"),
+            "{op}: {out}"
+        );
+        clear_dir(&ws);
+    }
+    let ws = stress_copy_as("apogee_fc", "apogee_mixed");
+    edit(&ws, "live = live and live or live;");
     let (code, out) = qz_check(&ws);
-    assert_eq!(code, Some(0), "{out}");
-    let (code, out) = qz_build(&ws);
-    assert_eq!(code, Some(0), "{out}");
-    assert!(out.contains("build: 0 error, 0 report; exit 0"), "{out}");
+    assert!(code != Some(0) && out.contains("R10205"), "{code:?}\n{out}");
     clear_dir(&ws);
-    let ws = stress_copy_as("apogee_fc", "apogee_or");
-    edit(&ws, "or");
+    let ws = stress_copy_as("apogee_fc", "apogee_hyst");
+    edit(&ws, "live = live;");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state live: bool = false;",
+        "    state live: bool = false;\n    state m: bool hyst(on: 1 < 2, off: 1 > 2) = false;",
+    );
     let (code, out) = qz_check(&ws);
     assert_eq!(code, Some(3), "{out}");
-    assert!(out.contains("`or`"), "{out}");
+    assert!(out.contains("hyst"), "{out}");
     clear_dir(&ws);
 }

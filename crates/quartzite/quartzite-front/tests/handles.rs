@@ -575,16 +575,52 @@ fn and_joins_two_bool_operands_in_an_initialiser_a_store_and_a_condition() {
 }
 
 #[test]
-fn and_on_a_number_is_r25301_and_or_stays_refused_by_name() {
+fn and_on_a_number_is_r25301_and_mixing_with_or_stays_r10205() {
     assert_eq!(codes(program("on = 1 and on;", "")), ["R25301"]);
-    let why = refused(program("on = on or on;", ""));
-    assert!(why.contains("or"), "{why}");
     // `a and b or c` has no precedence relation: the existing precedence rule answers first.
     assert_eq!(codes(program("on = on and on or on;", "")), ["R10205"]);
 }
 
 #[test]
-fn enum_hyst_within_orelse_and_const_writes_stay_refused_by_name() {
+fn or_joins_two_bool_operands_in_an_initialiser_a_store_and_a_condition() {
+    // N14-L477: `or` on `bool`s is ordinary logic (precedence table, boolean-or group).
+    let items = program(
+        "let either = on or not on; on = either or on; if on or either { return; }",
+        "",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    let body = &items.tasks[0].body;
+    let Some(Stmt::Let { value, .. }) = body.first() else {
+        panic!("want a let, got {body:?}");
+    };
+    assert!(matches!(value, Expr::Or(..)), "{value:?}");
+    let Some(Stmt::Assign { value, .. }) = body.get(1) else {
+        panic!("want an assign, got {body:?}");
+    };
+    assert!(matches!(value, Expr::Or(..)), "{value:?}");
+    let Some(Stmt::If { cond, .. }) = body.get(2) else {
+        panic!("want an if, got {body:?}");
+    };
+    assert!(matches!(cond, Expr::Or(..)), "{cond:?}");
+}
+
+#[test]
+fn or_chains_left_to_right_and_a_number_operand_is_r25301() {
+    let items = program("on = on or on or not on;", "").unwrap_or_else(|e| panic!("{e:?}"));
+    let Some(Stmt::Assign { value, .. }) = items.tasks[0].body.first() else {
+        panic!("want an assign");
+    };
+    let Expr::Or(left, _) = value else {
+        panic!("want an or, got {value:?}");
+    };
+    assert!(matches!(**left, Expr::Or(..)), "{left:?}");
+    assert_eq!(codes(program("on = 1 or on;", "")), ["R25301"]);
+    // `a or b and c` has no precedence relation either.
+    assert_eq!(codes(program("on = on or on and on;", "")), ["R10205"]);
+}
+
+#[test]
+fn hyst_within_orelse_and_const_writes_stay_refused_by_name() {
     for (body, word) in [
         ("state m: bool hyst(on: 1 < 2, off: 1 > 2) = false;", "hyst"),
         ("let v = l.get() within 2ms orelse return;", "within"),

@@ -688,18 +688,21 @@ impl FnBuilder<'_> {
         self.select(below, neg, v, at)
     }
 
-    /// `not e` (xor with 1) and `a and b` (bit-and of the two 0/1 words), both as an `i8`.
+    /// `not e` (xor with 1), `a and b` and `a or b` (bit-and, bit-or of the two 0/1 words), both as an `i8`.
     fn logic(&mut self, e: &Expr, env: &Env<'_>, at: &SpanPos) -> Result<Value, MidFailure> {
         let (op, a, b) = match e {
             Expr::Not(inner) => {
                 let (v, one) = (self.expr(inner, env, at)?, self.iconst(LirTy::I8, 1, at));
                 (ShiftBitOp::Xor, v, one)
             }
-            Expr::And(a, b) => (
-                ShiftBitOp::And,
-                self.expr(a, env, at)?,
-                self.expr(b, env, at)?,
-            ),
+            Expr::And(a, b) | Expr::Or(a, b) => {
+                let op = if matches!(e, Expr::Or(..)) {
+                    ShiftBitOp::Or
+                } else {
+                    ShiftBitOp::And
+                };
+                (op, self.expr(a, env, at)?, self.expr(b, env, at)?)
+            }
             _ => return Err(internal("a logic operator expected".to_owned())),
         };
         Ok(self.def(LirTy::I8, Op::Bits { op, a, b }, at))
@@ -720,7 +723,7 @@ impl FnBuilder<'_> {
                 .ok()
                 .and_then(|i| self.locals.get(i).copied().flatten())
                 .ok_or_else(|| internal(format!("local {i} read before its `let`")))?,
-            Expr::Not(_) | Expr::And(..) => self.logic(e, env, at)?,
+            Expr::Not(_) | Expr::And(..) | Expr::Or(..) => self.logic(e, env, at)?,
             Expr::Bin(op, a, b) => {
                 let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
                 let op = match op {

@@ -1464,6 +1464,9 @@ pub enum Expr {
     /// `a and b` on two `bool`s (IC-QZ bump N14-L476, additive): both operands are pure, so there is
     /// no short circuit to keep; the result is `bool`.
     And(Box<Expr>, Box<Expr>),
+    /// `a or b` on two `bool`s (IC-QZ bump N14-L477, additive): pure operands as for `And`; the result
+    /// is `bool`.
+    Or(Box<Expr>, Box<Expr>),
     /// A number: its mantissa at the scale of its type.
     Const(i64),
     /// A `let`, by index in [`Task::locals`].

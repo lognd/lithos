@@ -1580,3 +1580,18 @@ fn and_of_two_bools_lowers_to_their_conjunction() {
         [(0x4800_0018, 32, 0x20_0000), (0x4800_0018, 32, 0x20_0000)]
     );
 }
+
+// N14-L477: `Expr::Or` on two `bool` operands lowers to one bit-or of the two 0/1 words.
+#[test]
+fn or_of_two_bools_lowers_to_their_disjunction() {
+    let not_on = || Box::new(Expr::Not(Box::new(Expr::State(0))));
+    // `not on or false` is `not on`: blink again.
+    let blink = and_stores(Expr::Or(not_on(), Box::new(Expr::Bool(false))), 2);
+    assert_eq!(
+        blink,
+        [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20_0000)]
+    );
+    // `not on or true` is true: the pin is driven on every release.
+    let always = and_stores(Expr::Or(not_on(), Box::new(Expr::Bool(true))), 2);
+    assert_eq!(always, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20)]);
+}

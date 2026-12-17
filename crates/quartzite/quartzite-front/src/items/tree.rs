@@ -239,7 +239,7 @@ const LEVELS: [&[&str]; 5] = [
 
 /// Parse the whole of `ts` as one value.
 pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
-    let (v, used) = conjunction(ts, src)?;
+    let (v, used) = disjunction(ts, src)?;
     let rest = &ts[used..];
     if rest.is_empty() {
         return Ok(v);
@@ -272,18 +272,38 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
     Err(unsupported_at(rest, src, "the end of the value"))
 }
 
+/// `<v> or <v> ..`: the boolean-or group, looser than the boolean-and group (grammar rule 19) and
+/// than every infix level, joined left to right. The two groups are unrelated: the grammar refuses
+/// `a and b or c` (`R10205`) before this reads it.
+fn disjunction(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
+    logic_chain(ts, src, "or", conjunction)
+}
+
 /// `<v> and <v> ..`: the boolean-and group, looser than every infix level (grammar rule 19), joined
-/// left to right. `or` is not read, so `a and b or c` ends at `or`.
+/// left to right.
 fn conjunction(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
-    let (mut lhs, mut used) = infix(ts, src, 0)?;
+    logic_chain(ts, src, "and", |ts, src| infix(ts, src, 0))
+}
+
+/// A reader of one operand: the value and the tokens it used.
+type Operand = fn(&[Tt<'_>], &str) -> Result<(Val, usize), Unsup>;
+
+/// The operands of one boolean group (`op`), each read by `operand`, joined left to right.
+fn logic_chain(
+    ts: &[Tt<'_>],
+    src: &str,
+    op: &str,
+    operand: Operand,
+) -> Result<(Val, usize), Unsup> {
+    let (mut lhs, mut used) = operand(ts, src)?;
     while let Some(t) = ts.get(used)
-        && word(t, src) == Some("and")
+        && word(t, src) == Some(op)
     {
-        let (rhs, more) = infix(&ts[used + 1..], src, 0)?;
+        let (rhs, more) = operand(&ts[used + 1..], src)?;
         used += 1 + more;
         let span = join(lhs.span, rhs.span);
         lhs = Val {
-            v: V::Binary("and".to_owned(), t.span(), Box::new(lhs), Box::new(rhs)),
+            v: V::Binary(op.to_owned(), t.span(), Box::new(lhs), Box::new(rhs)),
             span,
         };
     }
