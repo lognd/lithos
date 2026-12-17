@@ -1,0 +1,11 @@
+kind = "create"
+title = "R2 spi: board.spiN.take() clock gate"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 3
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["spi take parses and lowers to the clock gate, the Spi handle value is frozen", "every argument and every use of the handle is refused by name, undeclared spi is Q07009, a second take is Q43001", "startup S4 writes the peripheral gate for the spi take, example output unchanged"]
+at = "2026-12-17T04:37:58Z"
+actor = "logandapp"
+rev = 1
