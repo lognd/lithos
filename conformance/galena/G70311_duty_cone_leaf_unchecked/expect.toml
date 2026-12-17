@@ -1,0 +1,9 @@
+schema = 1
+code = "G70311"
+slug = "duty_cone_leaf_unchecked"
+status = "stub"
+emitter = "galena"
+stage = 7
+tier = "v0"
+section = "galena/6_9_build_report_and_ledger.md"
+message_contains = ["duty_cone_leaf_unchecked", "no_model"]

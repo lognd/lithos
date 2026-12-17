@@ -1,0 +1,11 @@
+schema = 1
+code = "G70307"
+slug = "enable_not_reset_on_trip"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:5:26"
+message_contains = ["enable_not_reset_on_trip", "enable", "reset_on"]
+witness = {}
+[accept]
+allow = []

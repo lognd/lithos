@@ -1,0 +1,11 @@
+schema = 1
+code = "G70308"
+slug = "kill_not_trip"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:8:98"
+message_contains = ["kill_not_trip", "kill", "wd.trip"]
+witness = {}
+[accept]
+allow = []

@@ -1,0 +1,11 @@
+schema = 1
+code = "G90112"
+slug = "pll_ref_set_unsupported"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:3:47"
+message_contains = ["pll_ref_set_unsupported"]
+witness = {}
+[accept]
+allow = []

@@ -578,6 +578,29 @@ Numbers proposed by the r4 packages P-Q, P-L and P-H and confirmed here against 
 - `Q10003 runtime_key_missing` has no trigger left (N14-Q264): a missing `runtime` entry is `Q34401 runtime_entry_missing` at stage 3. Successor `Q34401 runtime_entry_missing`; until the retirement is applied (the row to the retired table, the case to `archive/`) it stays active with its case, and its message says that no trigger remains.
 - No new cuprite, hematite, fluorite, galena or regolith code: `C51301 facet_mismatch` gains a trigger (N14-C152), `R25414 operand_outside_domain` gains the ladder-exhaustion position (N14-L401).
 
+## r5 galena splits (decision GA-66, owner ruling O1, 2026-12-17)
+
+K30 rule 7 (one fix rule per code) applied to galena codes that carried a closed word list with different fix-its. Rule R23-6: the first cause keeps the number, the next free sequence numbers the others (family 703 after `G70303`, family 301 after `G30111`, family 901 after `G90107`; numbers checked unused in CODES.md and this file).
+
+| Code | Slug | Owner | Tier | From |
+|---|---|---|---|---|
+| G70304 | off_level_literal | galena | v0 | cause of `G70301 safe_off_unproved` (GA-62) |
+| G70305 | idle_level_literal | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70306 | enable_field_missing | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70307 | enable_not_reset_on_trip | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70308 | kill_not_trip | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70309 | heartbeat_ports | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70310 | beat_source | galena | v0 | cause of `G70301 safe_off_unproved` |
+| G70311 | duty_cone_leaf_unchecked | galena | v0 | new (GA-67, owner ruling O2: a model-free duty-cone leaf blocks a release) |
+| G30112 | reset_entry_count | galena | v0 | second alternative of `G30102 reset_domain_crossing` |
+| G90108 | gate_outputs_split_banks | galena | v0 | note `t_co_skew` of `G90101 target_cannot_honor` |
+| G90109 | block_kit_param | galena | v0 | note `block_param` of `G90101 target_cannot_honor` |
+| G90110 | part_not_in_kit | galena | v0 | note `part_family` of `G90101 target_cannot_honor` |
+| G90111 | clock_source_unknown | galena | v0 | note `clock_source` of `G90101 target_cannot_honor` |
+| G90112 | pll_ref_set_unsupported | galena | v0 | note `pll_ref_set` of `G90101 target_cannot_honor` |
+
+`G70301 safe_off_unproved` keeps the two off-proof outcomes `off_check_refuted` and `off_check_unproved` (K30 rule 8); `G30102 reset_domain_crossing` keeps the reset-in-another-domain trigger; `G90101 target_cannot_honor` keeps the base cause (kit lacks a primitive or feature). The vacant list of R23-8 is unchanged (owner ruling O3, GA-61): `G20101`, `G22104`, `G30301`.
+
 ## Not codes (unchanged from v22)
 
 `std.heartbeat_watchdog`, `std.spi_adc`, `std.pwm3`, `std.Enable`, `wd.t_trip`, `reset_on`, `hold_off`, `t_hb_hold_off`, `named_carries`, `fidelity`, `t_pd`, `t_pd_margin_ratio`, `Interface@1`, `DriverConfig@1`, `LoweringManifest@1`, `root.heartbeat`, `board.<bridge>.t_dead_ctl`, `board.t_after_valley`, `<subject>.fit`, `derived(dead_time)`, `pin_roles`, `t_acq`, `t_conv`, `.center`, `.outputs_disabled`, `.idle_levels`, `pct<u16>`, the `Obligation@1` keywords `part_temp` and `pump_share`, the `bounds` keys `heat`, `ambient`, `ref`, `theta_jp`, `limit`, the `Conductances@1` fields, the backend spellings `host(<producer>)`, `measured(<instrument set>)`, `cfd(<pack>)`, `fea(<pack>)`, `moc(<pack>)`; witness notes `carrier_mismatch`, `bound_mismatch`, `locked_input`, `iwdg_option_bytes`, `no_supervision_root`, `missing_fact`; spec item ids (`CU-B5`, `H14`, `E25`, `K37`); decision ids (`Q798`).

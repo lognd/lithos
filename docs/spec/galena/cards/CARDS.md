@@ -388,7 +388,7 @@ witness = {}
 allow = []
 ```
 
-### A12. `G70301 safe_off_unproved`
+### A12. `G70306 enable_field_missing`
 - Bug class: A power-stage output with no proved off state (no `enable` field reset by the watchdog trip).
 - Evidence: [A] stnolting/neorv32@7645363 (a disabled channel drove `'0'` regardless of polarity, so an active-low output was asserted while "disabled").
 - Naive galena (`refuse/src/main.gln`):
@@ -403,7 +403,7 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
 }
 ```
 - Fixtures: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
-- Expected: `G70301 safe_off_unproved`, layer galena stage 7 (safe-off, CANON K37), emitter `galena`, at `src/main.gln:6:113`.
+- Expected: `G70306 enable_field_missing`, layer galena stage 7 (safe-off, CANON K37), emitter `galena`, at `src/main.gln:6:113`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.power_modes as modes;
@@ -418,11 +418,11 @@ module bridge(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out 
 }
 ```
 - Why better: Duty 0 is not an off state; an `enable` that resets to `.disabled` and is returned there by the trip gives one proved off condition for reset, disable and heartbeat loss.
-- Test stanza (`conformance/galena/G70301_safe_off_unproved/expect.toml`):
+- Test stanza (`conformance/galena/G70306_enable_field_missing/expect.toml`):
 ```toml
 schema = 1
-code = "G70301"
-slug = "safe_off_unproved"
+code = "G70306"
+slug = "enable_field_missing"
 emitter = "galena"
 stage = 7
 [[refuse]]
@@ -449,7 +449,7 @@ module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out b
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
-- Fixtures: as `G70301 safe_off_unproved`.
+- Fixtures: as `G70306 enable_field_missing` (A12).
 - Expected: `G70302 trip_reset_missing`, layer galena stage 7 (safe-off, trip reset cone), emitter `galena`, at `src/main.gln:7:13`; the refuse run also emits `G70303 state_runs_while_off` for `integ` (allowed), and the accept source applies both fix-its (`reset_on` for `G70302 trip_reset_missing`, the `hold` action for `G70303 state_runs_while_off`).
 - Correct galena (`accept/src/main.gln`):
 ```galena
@@ -1643,7 +1643,7 @@ witness = {}
 allow = []
 ```
 
-### A52. `G30102 reset_domain_crossing`
+### A52. `G30112 reset_entry_count`
 - Bug class: A clock domain with two reset entries, so its registers have no single reset.
 - Evidence: (no mined commit; rule from 6.2, Domains are types, Domain binding row)
 - Naive galena (`refuse/src/main.gln`):
@@ -1656,7 +1656,7 @@ fabric {
     target: lattice.ecp5@0,
 }
 ```
-- Expected: `G30102 reset_domain_crossing`, layer galena stage 3 (resets), emitter `galena`, at `src/main.gln:5:14`.
+- Expected: `G30112 reset_entry_count`, layer galena stage 3 (resets), emitter `galena`, at `src/main.gln:5:14`. (Split from `G30102 reset_domain_crossing`, decision GA-66; the card was A52 of that code.)
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
@@ -1667,11 +1667,11 @@ fabric {
 }
 ```
 - Why better: A domain is the pair (clock, reset); one reset entry per clock makes the reset every `state` returns to unambiguous.
-- Test stanza (`conformance/galena/G30102_reset_domain_crossing/expect.toml`):
+- Test stanza (`conformance/galena/G30112_reset_entry_count/expect.toml`):
 ```toml
 schema = 1
-code = "G30102"
-slug = "reset_domain_crossing"
+code = "G30112"
+slug = "reset_entry_count"
 emitter = "galena"
 stage = 3
 [[refuse]]
@@ -2887,7 +2887,7 @@ witness = {}
 allow = []
 ```
 
-### A84b. `G90101 target_cannot_honor` (second case, note `part_family`)
+### A84b. `G90110 part_not_in_kit`
 - Bug class: A `target:` kit for a family other than the board's FPGA part, so the flow would build a bitstream for a die the board does not mount.
 - Evidence: (no mined commit; rule from 6.7, Target kit, kit fact `parts`, decision GA-37)
 - Naive galena (`refuse/src/main.gln`):
@@ -2899,7 +2899,7 @@ fabric {
     target: lattice.ice40up@0,                                       // esc_f mounts an ECP5 part
 }
 ```
-- Expected: `G90101 target_cannot_honor` note `part_family`, layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:5:13`.
+- Expected: `G90110 part_not_in_kit` (formerly `G90101 target_cannot_honor` note `part_family`, decision GA-66), layer galena stage 9 (target kit), emitter `galena`, at `src/main.gln:5:13`.
 - Correct galena (`accept/src/main.gln`):
 ```galena
 use cuprite:esc_f@r1.board_netlist as board;
@@ -2910,16 +2910,16 @@ fabric {
 }
 ```
 - Why better: the part comes from the board carry (Q413) and `target:` names only the family kit, so a kit that cannot build that part is refused before any flow runs.
-- Test stanza (`conformance/galena/G90101_target_cannot_honor__part_family/expect.toml`; a qualified case, not listed in `CODES.md`):
+- Test stanza (`conformance/galena/G90110_part_not_in_kit/expect.toml`):
 ```toml
 schema = 1
-code = "G90101"
-slug = "target_cannot_honor"
+code = "G90110"
+slug = "part_not_in_kit"
 emitter = "galena"
 stage = 9
 [[refuse]]
 at = "src/main.gln:5:13"
-message_contains = ["part_family", "lattice.ice40up@0"]
+message_contains = ["part_not_in_kit", "lattice.ice40up@0"]
 witness = {}
 [accept]
 allow = []

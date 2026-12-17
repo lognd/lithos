@@ -1,0 +1,11 @@
+schema = 1
+code = "G70310"
+slug = "beat_source"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:7:72"
+message_contains = ["beat_source", "beat", "hb"]
+witness = {}
+[accept]
+allow = []

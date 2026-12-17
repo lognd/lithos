@@ -19,7 +19,7 @@ module loop1(bus: Apb3, hb: bool at async(hb) { role: .heartbeat }, gates: out b
     gates = br.lo.as_bits() ++ br.hi.as_bits();
 }
 ```
-- Fixtures: as `G70301 safe_off_unproved`.
+- Fixtures: as `G70306 enable_field_missing`.
 - Expected: `G70302 trip_reset_missing`, layer galena stage 7 (safe-off, trip reset cone), emitter `galena`, at `src/main.gln:7:13`; the refuse run also emits `G70303 state_runs_while_off` for `integ` (allowed), and the accept source applies both fix-its (`reset_on` for `G70302 trip_reset_missing`, the `hold` action for `G70303 state_runs_while_off`).
 - Correct galena (`accept/src/main.gln`):
 ```galena

@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25009_fixed_precision_lost__decimal_product_stored/
+schema = 1
+code = "R25009"
+slug = "fixed_precision_lost"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:69"
+message_contains = ["0.1", ".round"]
+witness = {}
+[accept]
+allow = []

@@ -1,11 +1,9 @@
 schema = 1
 code = "G30102"
 slug = "reset_domain_crossing"
+status = "stub"
 emitter = "galena"
 stage = 3
-[[refuse]]
-at = "src/main.gln:5:14"
-message_contains = ["sys", "aux_rst", "sys_rst"]
-witness = {}
-[accept]
-allow = []
+tier = "v0"
+section = "galena/6_13_diagnostics.md"
+message_contains = ["reset_sync"]
