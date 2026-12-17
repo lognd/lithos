@@ -153,9 +153,16 @@ pub struct PinAttr {
     pub drive: String,
     /// `reset:` (`low`, `high`, `high_z`, ..).
     pub reset: String,
-    /// `vol_max:` as written (`0.4V`), empty when the row states none.
+    /// The sink facts of the row.
+    pub sink: SinkAttr,
+}
+
+/// `vol_max:` and `iol:` of a pin row as written, empty when the row states none.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SinkAttr {
+    /// `vol_max:` (`0.4V`).
     pub vol_max: String,
-    /// `iol:` as written (`3mA`), the current `vol_max` holds at (E8); empty when not stated.
+    /// `iol:` (`3mA`), the current `vol_max` holds at (E8).
     pub iol: String,
 }
 
@@ -311,9 +318,9 @@ fn pin_rows(
                         c.skip_until(&[",", "}"]);
                         let text = c.slice(from);
                         if key == "iol" {
-                            attr.iol = text;
+                            attr.sink.iol = text;
                         } else {
-                            attr.vol_max = text;
+                            attr.sink.vol_max = text;
                         }
                         return Ok(());
                     }

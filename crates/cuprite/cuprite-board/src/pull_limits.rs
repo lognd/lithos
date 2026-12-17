@@ -107,7 +107,10 @@ fn driver_levels(m: &Member, pins: &Pins) -> Option<Result<(Exact, Exact), Strin
             .map(|b| b.nom)
             .ok_or_else(|| format!("driver `{}` states no `{key}`", label(m)))
     };
-    Some(one("vol_max", &attr.vol_max, "V").and_then(|v| Ok((v, one("iol", &attr.iol, "A")?))))
+    Some(
+        one("vol_max", &attr.sink.vol_max, "V")
+            .and_then(|v| Ok((v, one("iol", &attr.sink.iol, "A")?))),
+    )
 }
 
 fn checked(x: Result<Exact, regolith_num::NumError>, what: &str) -> Result<Exact, String> {
