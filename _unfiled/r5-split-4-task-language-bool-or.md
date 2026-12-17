@@ -2,12 +2,12 @@
 id = "01MA12KP1W5WABA26M5JK682K0"
 title = "R5 split 4: task language bool or"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T04:01:50Z"
-updated = "2026-12-17T04:01:50Z"
+updated = "2026-12-17T04:01:54Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/*/README.md", "changelog.d/**"]
 
 [[acceptance]]
