@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T06:22:17Z"
-updated = "2026-12-17T06:22:45Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T06:40:13Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "A GP timer take builds from source, startup writes the clock gate, PSC and ARR and the channel compare, nothing else"
