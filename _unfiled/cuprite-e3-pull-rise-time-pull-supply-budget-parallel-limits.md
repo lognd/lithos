@@ -6,5 +6,6 @@ category = "todo"
 priority = "medium"
 reporter = "logandapp"
 created = "2026-12-17T22:22:43Z"
-updated = "2026-12-17T22:22:43Z"
+updated = "2026-12-17T22:22:47Z"
+scope = ["crates/cuprite/**", "conformance/cuprite/**", "docs/spec/cuprite/**"]
 +++
