@@ -7,8 +7,8 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T19:14:01Z"
-updated = "2026-12-17T19:14:09Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md"]
+updated = "2026-12-17T19:22:52Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/quartzite/**", "changelog.d/**", "docs/using_qz.md", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "the divisor is the least entry of the block divide table with kernel/d <= sck, exact arithmetic, never nearest"
