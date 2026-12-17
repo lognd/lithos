@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T14:32:11Z"
+digest = "2b7719ae781b4e4b24cc84a301de638721b8febbf6dbf14e9541d42ad450bfaf"
+exit_code = 0
+head = "9147455ded0698e77e73362680c4d21cff1f5833"
+inline = '''
+   Compiling regolith-num v0.1.0 (<worktree>\crates\regolith\regolith-num)
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-hash v0.1.0 (<worktree>\crates\regolith\regolith-hash)
+   Compiling regolith-units v0.1.0 (<worktree>\crates\regolith\regolith-units)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.22s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 764f03bd-258b-42a5-8763-11b408d337be with nextest profile: default
+    Starting 7 tests across 1 binary (9 binaries skipped)
+        PASS [   0.074s] cuprite-board::facet_elements elements_that_are_not_a_pair_list_are_not_carried
+        PASS [   0.076s] cuprite-board::facet_elements elements_pairs_are_carried_in_source_order
+        PASS [   0.087s] cuprite-board::facet_elements only_a_diode_class_has_cathodes
+        PASS [   0.088s] cuprite-board::facet_elements a_diode_names_the_second_pin_of_each_element_as_a_cathode
+        PASS [   0.105s] cuprite-board::facet_elements a_two_pin_diode_names_k_as_its_cathode
+        PASS [   0.219s] cuprite-board::facet_elements the_fixture_single_diode_has_no_elements_and_cathode_k
+        PASS [   0.230s] cuprite-board::facet_elements the_fixture_dual_diode_reads_its_elements_and_one_cathode
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.230s] 7 tests run: 7 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(facet_elements)'"
+size = 1885
+status = "measured"
+test_count = 7
+tests_digest = "c2067ef9a484b5f06d9872ac1a19592c0b94ba914e0cab1a621b5665e50c599a"
+at = "2026-12-17T14:32:11Z"
+actor = "logandapp"
+rev = 1
