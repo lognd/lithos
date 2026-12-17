@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T07:04:05Z"
-updated = "2026-12-17T07:04:07Z"
-scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T07:25:41Z"
+scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a dimensionless int or fixed const, and a bool const, read as an operand of a task-body write, let, state init, call argument and arithmetic"
