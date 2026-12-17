@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T07:58:46Z"
-updated = "2026-12-17T07:58:48Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "changelog.d/**"]
+updated = "2026-12-17T08:17:21Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "a const of the wrong kind or too wide for its target is refused with R25301 / R25001 at the operand, an accept twin builds"
