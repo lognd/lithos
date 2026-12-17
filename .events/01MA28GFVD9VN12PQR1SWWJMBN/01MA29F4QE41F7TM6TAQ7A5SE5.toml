@@ -1,0 +1,41 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T15:20:54Z"
+digest = "7d5312a212e7c8447ad717ff5d9a5645ae58693c8fb44553daf029e2659b6e02"
+exit_code = 0
+head = "a3e336d16fe9c081005f32912c972bbb71e659cb"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 0c9f09f6-d5f4-4d58-882c-26650813d356 with nextest profile: default
+    Starting 17 tests across 1 binary (9 binaries skipped)
+        PASS [   0.092s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+        PASS [   0.115s] cuprite-board::rail_source member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source
+        PASS [   0.115s] cuprite-board::rail_source common_cathode_with_one_anode_on_a_rail_is_one_source
+        PASS [   0.129s] cuprite-board::rail_source inductor_behind_a_net_with_a_rail_anode_diode_is_no_source
+        PASS [   0.130s] cuprite-board::rail_source rail_list_entry_that_is_no_diode_is_refused_with_its_note
+        PASS [   0.145s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.149s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.154s] cuprite-board::rail_source common_cathode_in_a_list_is_the_diode_or
+        PASS [   0.155s] cuprite-board::rail_source inductor_behind_a_catch_diode_on_a_ground_stays_unchecked
+        PASS [   0.155s] cuprite-board::rail_source common_cathode_named_without_a_list_is_refused_with_its_count
+        PASS [   0.093s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+        PASS [   0.202s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+        PASS [   0.090s] cuprite-board::rail_source rail_list_of_diode_cathodes_is_not_refused
+        PASS [   0.100s] cuprite-board::rail_source rail_list_with_arbitrated_by_names_any_entry
+        PASS [   0.216s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+        PASS [   0.095s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.105s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_diode_anode_is_on_no_rail
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.235s] 17 tests run: 17 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(rail_source)'"
+size = 2314
+status = "measured"
+test_count = 17
+tests_digest = "0b890a77257ee814132ad8e69208a40a262b1ba2b896c0f099ec79c60602d9bc"
+at = "2026-12-17T15:20:54Z"
+actor = "logandapp"
+rev = 1
