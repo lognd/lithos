@@ -429,10 +429,14 @@ fn one_pull_over_the_supply_allowance_is_refused() {
 }
 
 #[test]
-fn a_port_with_no_allowance_passes_one_pull_and_refuses_two_by_name() {
+fn a_port_with_no_allowance_passes_one_pull_and_names_it() {
     let one = compile(&budget(", i: 0mA..=0mA", &[R34]).replace(", , i: 0mA..=0mA", ""));
     let out = one.expect("one pull passes");
     assert!(out.skipped.iter().any(|s| s == "pull_supply_budget"));
+}
+
+#[test]
+fn a_port_with_no_allowance_refuses_two_pulls_by_name() {
     let two = budget("i: 0mA..=200mA", &[R34, R34]).replace(", i: 0mA..=200mA", "");
     let (code, message, _) = refusal(compile(&two));
     assert_eq!(code, "C50302");
