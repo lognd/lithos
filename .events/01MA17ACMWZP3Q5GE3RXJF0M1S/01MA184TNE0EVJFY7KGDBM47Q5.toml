@@ -1,0 +1,47 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T05:38:33Z"
+digest = "cc6f1b360a65bd4afd1b215e92151be977c457aacb2e297514ef2152df7376be"
+exit_code = 100
+failed_tests = ["rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source"]
+head = "dc597c3fe00f7a8b0fd8adf1d0db93141f417184"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID de304ac1-2526-405e-990d-d336be98e866 with nextest profile: default
+    Starting 2 tests across 7 binaries (86 tests skipped)
+        PASS [   0.087s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        FAIL [   0.090s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source' (28356) panicked at crates\cuprite\cuprite-board\tests\rail_source.rs:139:5:
+    []
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source ... FAILED
+
+    failures:
+
+    failures:
+        rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.07s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.091s] 2 tests run: 1 passed, 1 failed, 86 skipped
+        FAIL [   0.090s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_source_unread/)"
+size = 1477
+status = "measured"
+test_count = 2
+tests_digest = "bec1f4e18af667098b65e8282913e42051a56373d0abccc4f43e2784b3a1d34a"
+at = "2026-12-17T05:38:33Z"
+actor = "logandapp"
+rev = 1
