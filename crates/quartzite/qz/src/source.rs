@@ -722,12 +722,7 @@ pub(crate) fn check_reporting(
     ceilings: Option<&Ceilings>,
 ) -> Result<(Graphed, Vec<Diagnostic>), ProgramFailure> {
     let (facts, board, checked, graph, tests) = front_half(input, ceilings)?;
-    let graphed = Graphed {
-        ledger_line: graph.ledger_line(),
-        taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
-        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
-    };
+    let graphed = graphed_of(&graph, &board, &checked, &facts, tests);
     Ok((graphed, expired_waivers(&checked, today)))
 }
 
@@ -779,13 +774,25 @@ pub(crate) fn check_all_reporting(
         }
         return Err(all);
     }
-    let graphed = Graphed {
-        ledger_line: graph.ledger_line(),
-        taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
-        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
-    };
+    let graphed = graphed_of(&graph, &board, &checked, &facts, tests);
     Ok((graphed, expired_waivers(&checked, today)))
+}
+
+/// What a program that passed stage 3 reports: the ledger, the takes, the checks not run and the
+/// `unchecked claims:` line.
+fn graphed_of(
+    graph: &quartzite_mid::Graph,
+    board: &quartzite_front::Board,
+    checked: &Checked,
+    facts: &FactDb,
+    tests: bool,
+) -> Graphed {
+    Graphed {
+        ledger_line: graph.ledger_line(),
+        taken: taken_of(graph),
+        unchecked: unchecked_of(graph, board, &checked.items, tests),
+        claims_line: crate::claims::claims_line(&checked.items, board, facts),
+    }
 }
 
 /// The instruction rows of the architecture file, as the backend reads them.
@@ -886,15 +893,16 @@ pub(crate) fn build_reporting(
         .chain(lowered.regions)
         .collect::<Vec<_>>()
         .join("\n");
+    let g = graphed_of(&graph, &board, &checked, &facts, tests);
     let built = Built {
         units,
         foreign: lowered.foreign,
         regions,
         linked,
         ledger_line,
-        taken: taken_of(&graph),
-        unchecked: unchecked_of(&graph, &board, &checked.items, tests),
-        claims_line: crate::claims::claims_line(&checked.items, &board, &facts),
+        taken: g.taken,
+        unchecked: g.unchecked,
+        claims_line: g.claims_line,
     };
     Ok((built, reports))
 }

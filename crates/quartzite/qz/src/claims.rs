@@ -28,6 +28,23 @@ fn declared(items: &Items, board: &Board) -> BTreeSet<String> {
     out
 }
 
+/// The count of observed names and those of them that resolve to nothing, sorted.
+fn unresolved_names(items: &Items, board: &Board, facts: &FactDb) -> (usize, BTreeSet<String>) {
+    let known = declared(items, board);
+    let observed: Vec<&Symbol> = items
+        .requires
+        .iter()
+        .flat_map(|c| &c.observe)
+        .chain(items.progress.iter().map(|c| &c.observable))
+        .collect();
+    let unresolved = observed
+        .iter()
+        .map(ToString::to_string)
+        .filter(|n| !known.contains(n) && facts.peripheral(&Symbol::new(n)).is_none())
+        .collect();
+    (observed.len(), unresolved)
+}
+
 /// The `unchecked claims:` line for the claims of `items`, or `None` when it writes no
 /// `require`, `progress` or `variant`. Fixed words; the exit code is not touched.
 // frob:tests crates/quartzite/qz/tests/claims_line.rs::claims_are_counted_and_unresolved_names_are_listed_without_changing_the_exit
@@ -40,18 +57,7 @@ pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Optio
     if r + p + v == 0 {
         return None;
     }
-    let known = declared(items, board);
-    let observed: Vec<&Symbol> = items
-        .requires
-        .iter()
-        .flat_map(|c| &c.observe)
-        .chain(items.progress.iter().map(|c| &c.observable))
-        .collect();
-    let unresolved: BTreeSet<String> = observed
-        .iter()
-        .map(ToString::to_string)
-        .filter(|n| !known.contains(n) && facts.peripheral(&Symbol::new(n)).is_none())
-        .collect();
+    let (observed, unresolved) = unresolved_names(items, board, facts);
     let evidence = items
         .requires
         .iter()
@@ -61,7 +67,7 @@ pub(crate) fn claims_line(items: &Items, board: &Board, facts: &FactDb) -> Optio
         "unchecked claims: {r} require, {p} progress, {v} variant claims are read, not proved; \
          {} observed names, {} resolve to nothing in the program or the board (no Plant@1 carry \
          is read, so none is refused)",
-        observed.len(),
+        observed,
         unresolved.len()
     );
     if !unresolved.is_empty() {
