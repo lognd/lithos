@@ -2,12 +2,12 @@
 id = "01MA1V4D7S7GBBYJBMV6MF15HN"
 title = "u32 split 2b-ii: .to(u32|i32, w) between the two"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T11:10:23Z"
-updated = "2026-12-17T11:10:23Z"
+updated = "2026-12-17T11:10:26Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
