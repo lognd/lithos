@@ -29,7 +29,7 @@ const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let
 /// The state form, for a message.
 const STATE: &str = "`state <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32 (`u32` for a `state` or `let` only)";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32 (`u32` and `int<a..=b>` for a `state` or `let`)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -222,6 +222,19 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     Some(Ty::Num(Num { lo, hi, frac }))
 }
 
+/// `int<a..=b>` with two whole literals, `a <= b`, inside `i32` or inside `0..=u32::MAX` (N14-L488).
+fn int_range(text: &str) -> Option<Num> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let (lo, hi) = t
+        .strip_prefix("int<")?
+        .strip_suffix('>')?
+        .split_once("..=")?;
+    let whole = |s: &str| s.replace('_', "").parse::<i64>().ok();
+    let (lo, hi) = (whole(lo)?, whole(hi)?);
+    let inside = (lo >= I32_LO && hi <= I32_HI) || (lo >= 0 && hi <= U32.hi);
+    (lo <= hi && inside).then_some(Num { lo, hi, frac: 0 })
+}
+
 /// The type written in `ts`, or a refusal naming it.
 fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
@@ -237,6 +250,9 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     // computed use is refused by `u32_operand`, because the body computes in 32 signed bits
     if text.trim() == "u32" {
         return Ok(Ty::Num(U32));
+    }
+    if let Some(n) = int_range(text) {
+        return Ok(Ty::Num(n));
     }
     ty_of_text(text).ok_or_else(|| {
         let form = word(first, rd.src).unwrap_or(text);
@@ -1300,7 +1316,11 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
     let target = if text == "u32" {
         Some(Ty::Num(U32))
     } else {
-        ty_of_text(&text)
+        // a `.to(int<a..=b>, ..)` target stays inside `i32`: the wide intervals are `u32` alone
+        int_range(&text)
+            .filter(|n| n.hi <= I32_HI)
+            .map(Ty::Num)
+            .or_else(|| ty_of_text(&text))
     };
     let Some(Ty::Num(to)) = target else {
         return Err(Unsup::new(

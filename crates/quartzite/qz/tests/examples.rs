@@ -1008,3 +1008,61 @@ fn a_u32_conversion_beyond_the_two_words_is_refused() {
         clear_dir(&ws);
     }
 }
+
+/// A `state` of `int<a..=b>` holds that interval, and `.to(int<a..=b>, .sat)` stores into it (N14-L488).
+#[test]
+fn an_apogee_fc_variant_with_an_int_range_state_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_intr");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state lvl: int<0..=9> = 3;\n    state off: int<-5..=5> = -2;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    lvl = (lvl + 1).to(int<0..=9>, .sat);\n    off = lvl - 4;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// An `int<a..=b>` that is not whole literals in order, or past 32 bits, is refused by name, and a
+/// value outside the interval needs a word.
+#[test]
+fn a_bad_int_range_is_refused() {
+    for (tag, decl, stmt, want, text) in [
+        ("init", "int<0..=9> = 12", "", 1, "R25001"),
+        ("store", "int<0..=9> = 3", "lvl = ticks;", 1, "R25001"),
+        ("empty", "int<5..=2> = 3", "", 3, "not built"),
+        ("named", "int<0..=top> = 3", "", 3, "not built"),
+        ("wide", "int<0..=5000000000> = 3", "", 3, "not built"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_intb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            &format!("    state ticks: u16 = 0;\n    state lvl: {decl};"),
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n    {stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        assert_eq!(code, Some(want), "{tag}: {out}");
+        assert!(
+            format!("{out}{built}").contains(text),
+            "{tag}: {out}{built}"
+        );
+        clear_dir(&ws);
+    }
+}

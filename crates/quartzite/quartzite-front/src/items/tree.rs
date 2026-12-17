@@ -194,7 +194,7 @@ pub(crate) enum V {
     Neg(Box<Val>),
     /// `<l> <op> <r>`: the operator, its bytes and its operands.
     Binary(String, Span, Box<Val>, Box<Val>),
-    /// A `fixed<iN, f>` type written as a call argument, as its text.
+    /// A `fixed<iN, f>` or `int<a..=b>` type written as a call argument, as its text.
     Ty(String),
     /// `<v> orelse return`: the error or `none` ends the release (15.5).
     OrReturn(Box<Val>),
@@ -372,7 +372,10 @@ fn prefix(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
 pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
     let mut out = Vec::new();
     for part in split_commas(ts, src) {
-        if part.len() > 3 && word(&part[0], src) == Some("fixed") && is_punct(&part[1], src, "<") {
+        if part.len() > 3
+            && matches!(word(&part[0], src), Some("fixed" | "int"))
+            && is_punct(&part[1], src, "<")
+        {
             let span = join(part[0].span(), part[part.len() - 1].span());
             out.push(Arg {
                 name: None,
