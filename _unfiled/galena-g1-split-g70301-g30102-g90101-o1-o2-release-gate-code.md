@@ -7,7 +7,7 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-17T19:24:46Z"
-updated = "2026-12-17T19:51:36Z"
+updated = "2026-12-17T19:51:38Z"
 scope = ["conformance/galena/**", "conformance/lithos/R25009*/**", "conformance/cuprite/C53722*/**", "conformance/cuprite/C53808*/**", "docs/spec/galena/**", "docs/spec/lithos/**", "docs/spec/cuprite/7_18_diagnostics.md", "docs/spec/cuprite/7_19_complete_example.md", "docs/spec/cuprite/7_21_v0_cut_and_tiers.md", "design/galena_requirements.grmb", "crates/lithos/lithos-conformance/**", "docs/spec_review/**", "docs/spec/DECISIONS.md", "docs/spec/CODES.md"]
 
 [[acceptance]]
