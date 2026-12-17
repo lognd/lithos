@@ -1,0 +1,38 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T16:48:16Z"
+digest = "d050013acd4f077bd643e74546f16d71c0bd862fbf63789b5615f41e1372f66b"
+exit_code = 0
+head = "142db5ac7665825e0e181e588535744a3057871f"
+inline = '''
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 49ac2391-46ae-4e18-be87-2e3ab62c6ac3 with nextest profile: default
+    Starting 13 tests across 1 binary
+        PASS [   0.130s] quartzite-mid::duty3 a_compare_that_leaves_a_word_or_the_register_is_refused_by_name
+        PASS [   0.161s] quartzite-mid::duty3 a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar
+        PASS [   0.173s] quartzite-mid::duty3 a_value_that_is_no_call_result_is_refused
+        PASS [   0.186s] quartzite-mid::duty3 a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name
+        PASS [   0.204s] quartzite-mid::duty3 a_full_scale_bound_stores_the_reload_plus_one_for_a_hundred_percent
+        PASS [   0.214s] quartzite-mid::duty3 a_group_of_other_than_three_channels_is_refused
+        PASS [   0.226s] quartzite-mid::duty3 a_duty3_call_written_directly_equals_the_one_written_by_name
+        PASS [   0.224s] quartzite-mid::duty3 a_pwm_parameter_without_a_face_stores_no_face
+        PASS [   0.118s] quartzite-mid::duty3 the_face_is_two_one_byte_items_per_saturating_parameter
+        PASS [   0.332s] quartzite-mid::duty3 a_sixteen_bit_compare_register_gets_a_narrowed_store
+        PASS [   0.328s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_without_max_clamps_at_a_hundred_percent
+        PASS [   0.337s] quartzite-mid::duty3 a_duty3_result_is_stored_clamped_and_converted_with_the_face_set
+        PASS [   0.396s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_is_stored_clamped_and_converted
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.415s] 13 tests run: 13 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid --test duty3"
+size = 1902
+status = "measured"
+test_count = 13
+tests_digest = "f50c8dc7c1e0fc749d02aaa914019c2eb4f76ac6c0ae34c03f1c0a5ad0e282da"
+at = "2026-12-17T16:48:16Z"
+actor = "logandapp"
+rev = 1
