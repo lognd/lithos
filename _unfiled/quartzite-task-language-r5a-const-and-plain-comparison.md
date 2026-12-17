@@ -2,7 +2,8 @@
 id = "01MA0KF8H58W19VF651Z4T6KT6"
 title = "quartzite task language R5a: const and plain comparison operands, return;"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
