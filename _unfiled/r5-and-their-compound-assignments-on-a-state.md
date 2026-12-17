@@ -2,12 +2,12 @@
 id = "01MA1YE5RTQ9YB6W1587BTVWEG"
 title = "R5: +| -| +% -% and their compound assignments on a state"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T12:08:09Z"
-updated = "2026-12-17T12:08:09Z"
+updated = "2026-12-17T12:08:18Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
