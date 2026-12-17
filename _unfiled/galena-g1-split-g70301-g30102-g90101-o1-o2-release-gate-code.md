@@ -2,7 +2,8 @@
 id = "01MA2QDMJP2F779JJD7HXGJ95E"
 title = "galena G1: split G70301/G30102/G90101 (O1), O2 release gate code, O3 vacant, N4 report line, N8 exact decimals cases, PID D13 kept"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
