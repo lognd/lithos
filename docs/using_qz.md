@@ -22,9 +22,12 @@ much more than is built.
 
 Write a flag's value as the next argument: `--format json`, not `--format=json`. There is no
 `--help`. The other verbs and flags of the specification (`flash`, `--release` and the rest) are
-refused by name. `qz test` is not built: it checks the names the test files use (the same check as
-`qz check`, which refuses an unknown task, parameter, board net, world or `expect` name with
-`R20201 name_unresolved` or `Q18212 expect_not_probe`) and then exits 3.
+refused by name. `qz test` reads the test items and executes none yet: it first checks the names the test files use
+(the same check as `qz check`, which refuses an unknown task, parameter, board net, world or `expect`
+name with `R20201 name_unresolved` or `Q18212 expect_not_probe`), refuses a `skip` without `assumed(..)`
+as `T10101 skip_unwaived`, then prints `tests: executed N (passed P, failed F), waived W, refused R,
+not executed X` and one line per test it did not execute, naming the file, the test and the reason.
+A test it did not execute is never counted as passed; while any is not executed the exit is 3.
 
 ## The example workspace
 

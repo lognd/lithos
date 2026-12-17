@@ -10,12 +10,14 @@ use std::path::Path;
 
 mod cli;
 mod report;
+mod runner;
 mod select;
 mod source;
 mod workspace;
 
 pub use cli::{ArgFailure, Args, Format, Verb, parse_args};
 pub use report::{Defect, Rendered, RunOutcome, artifacts, render};
+pub use runner::{TestRun, TestTally, Verdict, execute, judge};
 pub use select::{Selected, select_program};
 pub use source::{
     Built, Graphed, ProgramFailure, ProgramInput, build_program, check_program_graph, region_table,
@@ -189,6 +191,8 @@ fn outcome(verb: &'static str, selector: Option<String>) -> RunOutcome {
         written: Vec::new(),
         ledger_line: None,
         unchecked: Vec::new(),
+        tests: None,
+        waivers: Vec::new(),
     }
 }
 
@@ -272,22 +276,44 @@ fn program_failed(mut o: RunOutcome, f: ProgramFailure) -> RunOutcome {
     o
 }
 
+/// What reading the workspace of a `qz test` found.
+enum TestInputs {
+    /// Stages 0 to 3 refused the design, the name checks of the test files included.
+    Findings(Vec<ProgramFailure>),
+    /// The test items of the selected program's test sources.
+    Rows(Vec<quartzite_front::TestRow>),
+    /// The selection of the program refused (a missing board carry, two programs).
+    Load(LoadFailure),
+    /// The command line or the workspace cannot be read (the verb is then refused as not built).
+    Unreadable,
+}
+
 /// The refusals of stages 0 to 3 for `qz test`, which includes the name checks of the test files
-/// (quartzite 28.4); `None` when the command line or the workspace cannot be read (the verb is then
-/// refused as not built, as before) or when nothing is refused.
-fn test_name_findings(argv: &[String], cwd: &Path) -> Option<Vec<ProgramFailure>> {
+/// (quartzite 28.4), else the test items to judge.
+fn test_inputs(argv: &[String], cwd: &Path) -> TestInputs {
     // The verb is read as `check` to find `--workspace`; `test` takes the same flags.
     let mut swapped = argv.to_vec();
-    let at = swapped.iter().position(|a| a == "test")?;
+    let Some(at) = swapped.iter().position(|a| a == "test") else {
+        return TestInputs::Unreadable;
+    };
     "check".clone_into(&mut swapped[at]);
-    let parsed = parse_args(&swapped).ok()?;
+    let Ok(parsed) = parse_args(&swapped) else {
+        return TestInputs::Unreadable;
+    };
     let start = parsed
         .workspace
         .as_deref()
         .map_or_else(|| cwd.to_path_buf(), |w| cwd.join(w));
-    let root = find_root(&start).ok()?;
-    let loaded = load_workspace(&root).ok()?;
-    let sel = select_program(&loaded, None).ok()?;
+    let Ok(root) = find_root(&start) else {
+        return TestInputs::Unreadable;
+    };
+    let Ok(loaded) = load_workspace(&root) else {
+        return TestInputs::Unreadable;
+    };
+    let sel = match select_program(&loaded, None) {
+        Ok(s) => s,
+        Err(e) => return TestInputs::Load(e),
+    };
     let policy = &loaded.manifest.policy;
     let ceilings = quartzite_front::Ceilings {
         waivers: policy.waivers,
@@ -296,20 +322,40 @@ fn test_name_findings(argv: &[String], cwd: &Path) -> Option<Vec<ProgramFailure>
         min_serials: policy.min_serials,
         retire_age_report_days: policy.retire_age_report_days,
     };
-    check_reporting(&sel.input(), &today_utc(), Some(&ceilings))
-        .err()
-        .map(|e| vec![e])
+    let input = sel.input();
+    match check_reporting(&input, &today_utc(), Some(&ceilings)) {
+        Err(e) => TestInputs::Findings(vec![e]),
+        Ok(_) => TestInputs::Rows(quartzite_front::read_tests(&source::test_sources(
+            input.sources,
+        ))),
+    }
 }
 
 /// The outcome of a verb that is not built. `qz test` first refuses the names its test files use
-/// (quartzite 28.4) when the design has any unresolved.
+/// (quartzite 28.4) when the design has any unresolved, then judges each test: the ones it cannot
+/// execute are named and counted apart from the ones it ran (decision N14-L474).
 fn unsupported_outcome(o: RunOutcome, form: String, argv: &[String], cwd: &Path) -> RunOutcome {
-    let names = (form == "test")
-        .then(|| test_name_findings(argv, cwd))
-        .flatten();
-    match names {
-        Some(failures) => failures.into_iter().fold(o, program_failed),
-        None => RunOutcome {
+    let inputs = if form == "test" {
+        test_inputs(argv, cwd)
+    } else {
+        TestInputs::Unreadable
+    };
+    match inputs {
+        TestInputs::Load(e) => load_failed(o, e),
+        TestInputs::Findings(failures) => failures.into_iter().fold(o, program_failed),
+        TestInputs::Rows(rows) => {
+            let run = judge(&rows);
+            let mut defects = run.defects.into_iter();
+            RunOutcome {
+                diagnostics: run.diagnostics,
+                defect: defects.next(),
+                more_defects: defects.collect(),
+                tests: Some(run.tally),
+                waivers: run.waivers,
+                ..o
+            }
+        }
+        TestInputs::Unreadable => RunOutcome {
             defect: Some(Defect::Unsupported {
                 form,
                 at: None,

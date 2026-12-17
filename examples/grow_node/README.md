@@ -16,7 +16,7 @@ check: 0 error, 0 report; exit 0
 `qz check` binds the firmware to that netlist and ends `carried, not lowered: layout` /
 `check: 0 error, 0 report; exit 0`. `qz build` ends `build: 0 error, 0 report; exit 0` /
 `not a release input: 34 checks not run` and writes `derived/quartzite/firmware/@default.elf` (10500 bytes).
-`qz test` ends `qz: not built: `test` is not built by this toolchain` (exit 3).
+`qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model).
 
 ## What the board has (cuprite, board/grow_node.cup)
 
@@ -48,7 +48,7 @@ Not built (written in firmware/not_built/*.draft, which qz does not read; each r
   thermostat band. (F13)
 - Button interrupt, locks, modes, sleep and wake sources, the versioned configuration record (`layout .. version ..
   store two_slot`), identity and fault records. (F8, F9)
-- Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` is not built, so it
+- Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` does not execute it (counted as not executed, exit 3), so it
   proves nothing. (F10)
 - In cuprite: `carry`, `correlated`, `erc`, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
   budget, safe-state or thermal claim in the board has been verified; the heater `require progress` line names a claim

@@ -41,6 +41,6 @@ file under `derived/quartzite/blinky/` (not committed).
 - `cup check` forms the netlist and runs no electrical rule check: it names the rows it did not
   check (`require`, `test`, `mech` and others).
 - The part facets under `pkgs/` are fixtures with illustrative values, not vendor data.
-- The test is parsed, never run: `qz test` is not built (exit 3). A wrong expectation passes.
+- The test is parsed, never run: `qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model). It is counted as not executed, never as passed.
 - `build` prints the checks it does not run, among them timing analysis, stack bounds, the lock
   file and package hashes. The build hash in `lithos.toml` is a placeholder.

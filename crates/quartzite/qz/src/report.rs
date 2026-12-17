@@ -12,6 +12,7 @@ use regolith_diag::{
 };
 
 use crate::cli::Format;
+use crate::runner::TestTally;
 use crate::source::Built;
 
 /// Every class 3 cause of a run without a code (N14-L426): a form not built, printed as a plain
@@ -53,6 +54,10 @@ pub struct RunOutcome {
     pub ledger_line: Option<String>,
     /// The checks not run (N14-L423); printed on stderr when an image is written.
     pub unchecked: Vec<&'static str>,
+    /// The counts of a `qz test` run that read its tests (decision N14-L474).
+    pub tests: Option<TestTally>,
+    /// One stderr line per waived test of a `qz test` run.
+    pub waivers: Vec<String>,
 }
 
 /// The bytes of a run and its exit class.
@@ -139,6 +144,7 @@ fn defect_text(d: &Defect) -> (String, &'static str) {
 // frob:tests crates/quartzite/qz/tests/report.rs::the_exit_is_the_highest_class_raised
 // frob:tests crates/quartzite/qz/tests/report.rs::a_tool_defect_names_the_form_and_its_line_and_is_no_user_diagnostic
 // frob:tests crates/quartzite/qz/tests/report.rs::a_written_image_always_prints_the_unchecked_list
+#[allow(clippy::too_many_lines)] // one pass over the outcome: diagnostics, defects, summary
 pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
     let mut stdout = String::new();
     let mut stderr = String::new();
@@ -177,6 +183,10 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         stderr.push_str(note);
         stderr.push('\n');
     }
+    for w in &o.waivers {
+        stderr.push_str(w);
+        stderr.push('\n');
+    }
     if let Some((path, host)) = &o.io {
         exit = exit.max(ExitClass::Infrastructure);
         let _ = writeln!(stderr, "qz: io: {path}: {host}");
@@ -194,6 +204,9 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
                 stdout.push_str(l);
                 stdout.push('\n');
             }
+            if let Some(t) = &o.tests {
+                let _ = writeln!(stdout, "{}", t.line());
+            }
             let _ = writeln!(
                 stdout,
                 "{}{sel}: {errors} error, {reports} report; exit {}",
@@ -203,9 +216,14 @@ pub fn render(o: &RunOutcome, f: Format, r: &Registry) -> Rendered {
         }
         Format::Json => {
             let sel = o.selector.as_deref().map_or("null".to_owned(), json_str);
+            let tests = o
+                .tests
+                .as_ref()
+                .map(|t| format!(",\"tests\":{}", t.json()))
+                .unwrap_or_default();
             let _ = writeln!(
                 stdout,
-                "{{\"v\":1,\"summary\":true,\"verb\":{},\"selector\":{sel},\"counts\":{{\"error\":{errors},\"report\":{reports},\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}},\"exit\":{}}}",
+                "{{\"v\":1,\"summary\":true,\"verb\":{},\"selector\":{sel},\"counts\":{{\"error\":{errors},\"report\":{reports},\"proved\":0,\"graded\":0,\"unproved\":0,\"open_obligations\":0}}{tests},\"exit\":{}}}",
                 json_str(o.verb),
                 exit.code()
             );

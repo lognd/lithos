@@ -1,0 +1,13 @@
+# case: conformance/quartzite/T10101_skip_unwaived/
+schema = 1
+code = "T10101"
+slug = "skip_unwaived"
+emitter = "quartzite"
+stage = 1
+verb = "test"
+[[refuse]]
+at = "src/main.qz:1:1"
+message_contains = ["idle"]
+witness = {}
+[accept]
+allow = []

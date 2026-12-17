@@ -321,6 +321,29 @@ fn the_test_name_check_signatures_are_the_frozen_ones() {
 }
 
 #[test]
+fn the_test_plan_signature_is_the_frozen_one() {
+    use quartzite_front::{SkipKind, TestRow, read_tests};
+    // Additive to IC-QZ (decision N14-L474): the reader of the `test` items of a member's test
+    // sources, for the `qz test` runner.
+    let _: fn(&[File<'_>]) -> Vec<TestRow> = read_tests;
+    let _ = [SkipKind::No, SkipKind::Waived, SkipKind::Unwaived];
+    let _ = |r: TestRow| {
+        let TestRow {
+            file: _,
+            line: _,
+            col: _,
+            name: _,
+            levels: _,
+            skip: _,
+            fixture: _,
+            expects: _,
+            uses: _,
+        } = r;
+    };
+    assert!(std::any::type_name_of_val(&read_tests).ends_with("read_tests"));
+}
+
+#[test]
 fn the_serial_port_takes_are_the_frozen_ones() {
     use quartzite_front::{LetValue, UartParity, UsartTake};
     // IC-QZ bump ~WFBPH7Q (additive): `LetValue::Usart` and its types, a serial port take (19.1).

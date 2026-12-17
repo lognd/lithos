@@ -484,6 +484,16 @@ fn is_test_source(member: &[String], path: &str) -> bool {
         && c[member.len()] == "tests"
 }
 
+/// The sources of a member that lie under its own `tests/` directory, in input order.
+pub(crate) fn test_sources<'a>(sources: &[File<'a>]) -> Vec<File<'a>> {
+    let member = member_dir(sources);
+    sources
+        .iter()
+        .filter(|f| is_test_source(&member, f.path))
+        .copied()
+        .collect()
+}
+
 /// The lexical errors of a program source (`R10101 lexical_invalid`): a byte that is not UTF-8,
 /// or one outside the lexical table of lithos 3.2 (a BOM among them). Raised before the `use`
 /// line is read, so such a source is the user's error, never a refusal of the `use` line

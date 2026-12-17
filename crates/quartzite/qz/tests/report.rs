@@ -63,6 +63,8 @@ fn outcome(verb: &'static str) -> RunOutcome {
         written: Vec::new(),
         ledger_line: None,
         unchecked: Vec::new(),
+        tests: None,
+        waivers: Vec::new(),
     }
 }
 

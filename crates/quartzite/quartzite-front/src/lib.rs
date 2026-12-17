@@ -15,12 +15,14 @@ pub mod check;
 pub mod facts;
 pub mod items;
 mod testnames;
+mod testplan;
 mod types;
 
 pub use board::{Board, ChainBand, ChainMap, ChainTransfer, Identity, SenseChain, bind_board};
 pub use check::{check_program, check_program_under};
 pub use facts::{FactDb, compile_facts};
 pub use testnames::check_test_names;
+pub use testplan::{SkipKind, TestRow, read_tests};
 pub use types::{
     Access, AdcMode, AdcTake, AggState, ArchFacts, Band, BinOp, BodyBound, BodyField, BodySite,
     CacheFact, Ceilings, Checked, ClockPlan, CmpOp, ConstItem, ConstVal, CountTake, DeadSegment,

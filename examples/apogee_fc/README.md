@@ -26,7 +26,7 @@ build: 0 error, 0 report; exit 0
 not a release input: 37 checks not run
 ```
 
-`qz test` ends `qz: not built: `test` is not built by this toolchain` (exit 3).
+`qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model).
 
 ## Layout
 
