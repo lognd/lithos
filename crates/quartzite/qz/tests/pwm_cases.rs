@@ -711,3 +711,17 @@ fn the_and_and_or_cases_refuse_and_accept() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     clean(&ws);
 }
+
+/// The scalar `const` operand cases (N14-L480): a const keeps its kind and its exact value.
+const CONST_CASES: [&str; 2] = [
+    "lithos/R25301_kind_mismatch__const_operand_kind",
+    "lithos/R25001_narrowing_without_mode__const_wider_than_target",
+];
+
+#[test]
+fn the_const_operand_cases_refuse_and_accept() {
+    let ws = workspace("const_cases");
+    let failures = run_cases(&ws, &CONST_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}
