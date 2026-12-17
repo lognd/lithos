@@ -7,9 +7,9 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T22:40:20Z"
-updated = "2026-12-17T22:50:46Z"
+updated = "2026-12-17T22:52:19Z"
 
 [[acceptance]]
 text = "given a differential workspace, when b/ or the golden differs or the golden is missing, then the runner fails closed"
-bound = false
+bound = true
 +++
