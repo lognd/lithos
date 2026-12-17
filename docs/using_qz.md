@@ -13,6 +13,7 @@ much more than is built.
 |---|---|
 | `qz check` | reads and checks the program, runs every refusal a build makes and lists them all; writes no file |
 | `qz build` | checks, then writes the ELF image and two companion files |
+| `qz test` | checks the names of the test files and judges each `test` item; executes none yet (below) |
 | `qz --version` | prints the version |
 
 | Flag | Meaning |
@@ -102,11 +103,32 @@ The toolchain builds what the example needs and a little around it: tasks that t
 It has no profile, so the `#![profile(..)]` line that opens the programs of
 [First programs](spec/quartzite/00_front/01_first_programs.md) is refused.
 
+Peripheral takes that lower, each from the part facet and the clock rows, and what each refuses by name:
+
+- `board.usart<n>.take(..)` reads `baud:`, `frame:` (`.8n1`, `.8e2`, `.7o1`; 7 to 9 data bits, parity `n`, `e` or `o`, 1 or 2 stop bits, and a word of at most 9 bits counting the parity bit, so `.9e1` is refused), `tx_queue:` and the pins; a baud over the 2% error limit is `Q06101 clock_baud_unreachable`.
+- `board.i2c<n>.take()` without `speed:` is `Q07207 decision_i2c_speed_missing`; with `speed:` it is refused as not built, because the timing register rule is an open gap.
+- `board.spi<n>.take()` with no argument enables the clock and writes nothing else (`spi <name>: clock gate only`); any argument is refused naming it.
+- `board.tim<n>.take(..)` as a PWM take; what it does not build is refused by name as `qz: not built:`, for example PWM on the reset clock, `.idle_levels`, `dead_time:` without `out_n:`, a pair across two bridges and channels of two timers.
+- A peripheral the part facet has no row for is `Q07009 hardware_absent`.
+
 A task body may end a release with `return;` (no value). A branch compares a held reference's
 field, or a sense face (`.hi`, `.lo`), with a literal or a named `const` quantity, and a plain
 integer field with an integer literal, a `const` integer, a quantity of the same unit and scale,
 or another field, in 32 signed bits. A face against a field read at run time, a 32-bit unsigned
 field, a comparison of two constants and operands of mixed unit or scale are refused by name.
+
+Two `bool` operands join with `and` or with `or`, both pure and both lowered as one bit operation;
+a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 precedence_undefined_between_groups`.
+
+A task `state` or `let` may have type `u32`; it is copied (`seen = big;`, `let m: u32 = big;`) and compared
+(`<`, `<=`, `>`, `>=`, `==`, `!=` are unsigned when an operand may exceed `i32::MAX`; the other side must
+lie in `0..=4294967295`, so `big > -1` and `big > n` for an `i32` `n` are refused). `+ - *` are exact and built where the result interval lies inside `i32` or inside `u32` (`ticks * ticks` of two
+`u16` is `0..=4294836225`); a result in neither, unary `-`, division and a kernel on a `u32` are refused as
+`qz: not built:`, because the body has no 64-bit intermediate. `.to(u32, .sat)`, `.to(u32, .wrap)`, `.to(i32, .sat)` and `.to(i32, .wrap)`
+convert between the two 32-bit words (`.sat` clamps, `.wrap` copies the bits); any other `.to(..)` of a `u32`, and `.check` or `.trap`, stay refused by name. `a +| b`, `a -| b`, `a *| b` (saturating) and `a +% b`, `a -% b` (wrapping) yield the type of `a`, and a `state` takes `x +|= e;`, `x -|= e;`, `x *|= e;`, `x +%= e;`, `x -%= e;`; `a` must be a typed number, a wrap needs `i8 i16 i32 u8 u16 u32`, and the exact result must still fit 32 bits (`*%` is not in the grammar; a product past 63 bits is refused). A `state` or `let` may also be `int<a..=b>` (two whole literals, `a <= b`, inside `i32` or `0..=4294967295`); it holds exactly that
+interval, so a wider store is `R25001 narrowing_without_mode` and `.to(int<a..=b>, .sat)` stores it clamped (`.wrap` only into a machine width). A `u32`
+stored into a narrower state without a mode is `R25001 narrowing_without_mode`. `u32` is not read as a `shared`,
+`fixed` or unit type.
 
 A plain `const` of an integer or `fixed<iN, f>` type with no unit, or of type `bool`, is an operand
 of a write and of a comparison, arithmetic or `and` expression in a task body, read as

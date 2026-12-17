@@ -796,3 +796,387 @@ fn an_apogee_fc_variant_with_a_unit_const_operand_is_refused() {
     assert!(out.contains("span_t"), "{out}");
     clear_dir(&ws);
 }
+
+/// A `u32` task `state` and `let` (split 1 of the `u32` work, N14-L484): declared, initialised past
+/// `i32::MAX` and copied. Nothing is computed on it yet.
+#[test]
+fn an_apogee_fc_variant_with_u32_state_copies_and_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    let m: u32 = big;\n    seen = m;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    // 4_000_000_000 is 0xEE6B2800: the initialised word of `big`, little endian
+    let image =
+        std::fs::read(ws.join("derived/quartzite/firmware/@default.elf")).expect("the image");
+    assert!(
+        image.windows(4).any(|w| w == [0x00, 0x28, 0x6b, 0xee]),
+        "the word of `big` is not in the image"
+    );
+    clear_dir(&ws);
+}
+
+/// A conversion of a `u32`, `-`, and a compare it cannot make, are refused by name.
+#[test]
+fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
+    for (tag, stmt) in [
+        ("cmp_neg", "    live = big > -1;"),
+        ("cmp_i32", "    let n: i32 = 0;\n    live = big > n;"),
+        ("neg", "    seen = -big;"),
+        ("conv", "    ticks = big.to(u16, .sat);"),
+        ("lit", "    live = ticks > 5_000_000_000;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(3), "{tag}: {out}");
+        assert!(out.contains("not built"), "{tag}: {out}");
+        assert!(
+            out.contains("u32") || tag == "lit" || tag.starts_with("cmp"),
+            "{tag}: {out}"
+        );
+        clear_dir(&ws);
+    }
+}
+
+/// A compare of `u32` values is unsigned (N14-L485): states, a `let` and literals past `i32::MAX`.
+#[test]
+fn an_apogee_fc_variant_with_u32_compares_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_cmp");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    let m: u32 = big;\n    live = big > seen and m >= 3_000_000_000 and ticks < big and seen != 5;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// `u32` is read for a task `state` and `let` only: `shared`, `fixed` and a unit still refuse it.
+#[test]
+fn u32_outside_a_task_state_and_let_stays_refused() {
+    for (tag, decl) in [
+        ("fixed", "    state big: fixed<u32, 4> = 0.0;"),
+        ("pct", "    state big: pct<u32> = 0;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32o_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            &format!("    state ticks: u16 = 0;\n{decl}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_ne!(code, Some(0), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}
+
+/// A sum or product whose exact interval fits `u32` is built and stored (N14-L486); one beyond
+/// `i32` and `u32` stays refused by name.
+#[test]
+fn an_apogee_fc_variant_with_an_exact_u32_product_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_mul");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state area: u32 = 0;\n    state hot: bool = false;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    area = ticks * ticks;\n    hot = ticks * ticks > 4_000_000_000;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A result outside both `i32` and `u32` is refused by name: no 64-bit intermediate.
+#[test]
+fn a_u32_result_beyond_32_bits_is_refused_by_name() {
+    for (tag, stmt) in [
+        ("sum", "    seen = big + big;"),
+        ("mul", "    seen = big * 2;"),
+        ("sub", "    seen = big - 1;"),
+        ("wide", "    seen = ticks * big;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32w_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(3), "{tag}: {out}");
+        assert!(out.contains("not built"), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}
+
+/// `.to(u32|i32, .sat|.wrap)` between the two 32-bit words builds (N14-L487).
+#[test]
+fn an_apogee_fc_variant_with_u32_i32_conversions_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32_conv");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state sgn: i32 = -7;\n    state back: i32 = 0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    seen = sgn.to(u32, .sat);\n    seen = sgn.to(u32, .wrap);\n    back = big.to(i32, .sat);\n    back = big.to(i32, .wrap);",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// Every other conversion of a `u32` is refused by name, and a narrowing one needs a word.
+#[test]
+fn a_u32_conversion_beyond_the_two_words_is_refused() {
+    for (tag, stmt, want) in [
+        ("u16", "    ticks = big.to(u16, .sat);", 3),
+        ("check", "    back = big.to(i32, .check);", 3),
+        ("scale", "    back = big.to(fixed<i32, -4>, .sat);", 3),
+        ("nomode", "    back = big.to(i32);", 1),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32cv_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state back: i32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(want), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}
+
+/// A `state` of `int<a..=b>` holds that interval, and `.to(int<a..=b>, .sat)` stores into it (N14-L488).
+#[test]
+fn an_apogee_fc_variant_with_an_int_range_state_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_intr");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state lvl: int<0..=9> = 3;\n    state off: int<-5..=5> = -2;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    lvl = (lvl + 1).to(int<0..=9>, .sat);\n    off = lvl - 4;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// An `int<a..=b>` that is not whole literals in order, or past 32 bits, is refused by name, and a
+/// value outside the interval needs a word.
+#[test]
+fn a_bad_int_range_is_refused() {
+    for (tag, decl, stmt, want, text) in [
+        ("init", "int<0..=9> = 12", "", 1, "R25001"),
+        ("store", "int<0..=9> = 3", "lvl = ticks;", 1, "R25001"),
+        ("empty", "int<5..=2> = 3", "", 3, "not built"),
+        ("named", "int<0..=top> = 3", "", 3, "not built"),
+        ("wide", "int<0..=5000000000> = 3", "", 3, "not built"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_intb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            &format!("    state ticks: u16 = 0;\n    state lvl: {decl};"),
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n    {stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        assert_eq!(code, Some(want), "{tag}: {out}");
+        assert!(
+            format!("{out}{built}").contains(text),
+            "{tag}: {out}{built}"
+        );
+        clear_dir(&ws);
+    }
+}
+
+/// `+| -| +% -%` and their compound assignments on a state yield the left operand's type (N14-L489).
+#[test]
+fn an_apogee_fc_variant_with_saturating_and_wrapping_operators_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_satwrap");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 65535;\n    state low: i8 = -100;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    pos = pos +| 10;\n    pos +|= 3;\n    lap = lap +% ticks;\n    lap +%= 1;\n    low -|= 100;\n    low = low -% 100;\n    pos = ticks.to(u8, .sat) -| pos;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A literal left operand, a wrap into a non-machine width and a result past 32 bits are refused
+/// by name.
+#[test]
+fn a_bad_saturating_or_wrapping_operator_is_refused() {
+    for (tag, stmt) in [
+        ("lit", "    lap = 5 +| lap;"),
+        ("width", "    lvl +%= 1;"),
+        ("wide", "    big +|= big;"),
+        ("store", "    pos = lap +| 1;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_swb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state pos: u8 = 250;\n    state lap: u16 = 0;\n    state lvl: int<0..=9> = 0;\n    state big: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        let all = format!("{out}{built}");
+        if tag == "store" {
+            assert_eq!(code, Some(1), "{tag}: {all}");
+            assert!(all.contains("R25001"), "{tag}: {all}");
+        } else {
+            assert_eq!(code, Some(3), "{tag}: {all}");
+            assert!(all.contains("not built"), "{tag}: {all}");
+        }
+        clear_dir(&ws);
+    }
+}
+
+/// `*|` and `*|=` saturate the exact product into the type of the left operand (N14-L490).
+#[test]
+fn an_apogee_fc_variant_with_a_saturating_multiply_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_satmul");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state gain: u8 = 200;\n    state low: i8 = -100;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    gain = gain *| 3;\n    gain *|= 2;\n    low = low *| 2 +| 1;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    clear_dir(&ws);
+}
+
+/// A `*|` product past 32 bits, a literal left operand and the ungrammared `*%` are refused by name.
+#[test]
+fn a_bad_saturating_multiply_is_refused() {
+    for (tag, stmt) in [
+        ("wide", "    big *|= big;"),
+        ("lit", "    lap = 5 *| lap;"),
+        ("narrow", "    lap = lap *| lap;"),
+        ("wrap", "    lap = lap *% 2;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_smb_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state lap: u16 = 0;\n    state big: u32 = 0;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        let (_, built) = qz_build(&ws);
+        let all = format!("{out}{built}");
+        assert_eq!(code, Some(3), "{tag}: {all}");
+        assert!(all.contains("not built"), "{tag}: {all}");
+        clear_dir(&ws);
+    }
+}

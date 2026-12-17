@@ -192,12 +192,12 @@ reason = "read each declaration: the match is in shape only, or the function cha
 identity = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 symref = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 sig = "55d2180c17bd7762810c44c149b83675c5a2c8f57671b354d2a696059f3de854"
-body = "7183f4cf29673cca26d5841e40f705b481f3783377482e97b2e1ca3e3b30aed8"
+body = "895d024dff9e278d3288befd8132dc2ccd11bec93c248e495c637af83c68efcd"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "3157d6564a4c5f39d085cfd2aace3356bcf9965958e74c518a32cd52f7cfc52b"
 contract = "51816a5ce6912130c17cc563e2367728586c9bdf5512ff90f7ef347b187f1827"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T04:19:44.6737064Z"
+acked_at = "2026-12-17T12:55:21.7140407Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/claims.rs::read_set"
@@ -1323,11 +1323,11 @@ doc = "64cbbbf271ab4ccd3737b0e568b0d3599e34982197643d5ff84951f7dc3d4248"
 attr = "718899588405411efa60286b437630977fcff638f489bfec46b8daf5f9f7bdb7"
 contract = "95d94450691e6680475665ef09238ba076b8f7143ba83bc4e463cf5659ccf54b"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T02:22:10.3709018Z"
+acked_at = "2026-12-17T08:58:36.8409462Z"
 
 [[symbol.targets]]
 ref = "docs/using_qz.md#verbs-and-flags"
-digest = "fdc4b984f95c1b752c2946f7ac9f45fb55ec363507644bb37d5ad4604e68d03c"
+digest = "ea735b73de7b19368fd3d0f56b9833cc552ae64290e0c5ac1b63d288485cdcd9"
 
 [[symbol]]
 identity = "crates/quartzite/qz/src/lib.rs::run"

@@ -231,6 +231,7 @@ fn reads(e: &crate::body::Expr) -> usize {
         Expr::Conv { value, .. } => reads(value),
         Expr::Bin(_, a, b)
         | Expr::Cmp(_, a, b)
+        | Expr::CmpU(_, a, b)
         | Expr::Rem(a, b)
         | Expr::And(a, b)
         | Expr::Or(a, b) => reads(a) + reads(b),

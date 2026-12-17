@@ -47,9 +47,9 @@ pub enum ArgFailure {
     Unsupported(String),
 }
 
-/// The verbs this slice builds.
+/// The verbs `parse_args` builds; `test` is read by the runner in `lib.rs`, which swaps it for `check`.
 const VERBS: [&str; 2] = ["check", "build"];
-/// The verbs of the 10.1 `qz` grammar this slice does not build (rule 1: refused by name).
+/// The verbs of the 10.1 `qz` grammar `parse_args` refuses by name (`test` is then routed to the runner).
 const UNBUILT_VERBS: [&str; 8] = [
     "flash", "test", "pin", "show", "explain", "profile", "accept", "bind",
 ];

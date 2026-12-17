@@ -713,9 +713,15 @@ fn the_and_and_or_cases_refuse_and_accept() {
 }
 
 /// The scalar `const` operand cases (N14-L480): a const keeps its kind and its exact value.
-const CONST_CASES: [&str; 2] = [
+const CONST_CASES: [&str; 8] = [
     "lithos/R25301_kind_mismatch__const_operand_kind",
     "lithos/R25001_narrowing_without_mode__const_wider_than_target",
+    "lithos/R25001_narrowing_without_mode__u32_into_u16",
+    "lithos/R25001_narrowing_without_mode__u16_product_into_u16",
+    "lithos/R25001_narrowing_without_mode__u32_to_i32",
+    "lithos/R25001_narrowing_without_mode__int_range_state",
+    "lithos/R25001_narrowing_without_mode__sat_add_keeps_left_type",
+    "lithos/R25001_narrowing_without_mode__sat_mul_keeps_left_type",
 ];
 
 #[test]
@@ -724,4 +730,26 @@ fn the_const_operand_cases_refuse_and_accept() {
     let failures = run_cases(&ws, &CONST_CASES.map(str::to_owned));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     clean(&ws);
+}
+
+/// The page `docs/using_qz.md` names what is built (ticket ~1W044E6): the `qz test` verb, each take that
+/// lowers and the two boolean forms; a name below is a thing a decision row says is built.
+#[test]
+fn the_using_page_names_what_is_built() {
+    let page = read(&repo_root().join("docs/using_qz.md"));
+    for name in [
+        "| `qz test` |",
+        "usart<n>",
+        "i2c<n>",
+        "spi<n>",
+        "tim<n>",
+        "word of at most 9 bits",
+        "`.idle_levels`",
+        "A task `state` or `let` may have type `u32`",
+        "`and`",
+        "`or`",
+        "`lock",
+    ] {
+        assert!(page.contains(name), "docs/using_qz.md does not name {name}");
+    }
 }

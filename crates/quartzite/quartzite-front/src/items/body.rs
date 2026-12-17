@@ -29,7 +29,7 @@ const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let
 /// The state form, for a message.
 const STATE: &str = "`state <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32 (`u32` and `int<a..=b>` for a `state` or `let`)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -222,6 +222,19 @@ pub(super) fn ty_of_text(text: &str) -> Option<Ty> {
     Some(Ty::Num(Num { lo, hi, frac }))
 }
 
+/// `int<a..=b>` with two whole literals, `a <= b`, inside `i32` or inside `0..=u32::MAX` (N14-L488).
+fn int_range(text: &str) -> Option<Num> {
+    let t: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let (lo, hi) = t
+        .strip_prefix("int<")?
+        .strip_suffix('>')?
+        .split_once("..=")?;
+    let whole = |s: &str| s.replace('_', "").parse::<i64>().ok();
+    let (lo, hi) = (whole(lo)?, whole(hi)?);
+    let inside = (lo >= I32_LO && hi <= I32_HI) || (lo >= 0 && hi <= U32.hi);
+    (lo <= hi && inside).then_some(Num { lo, hi, frac: 0 })
+}
+
 /// The type written in `ts`, or a refusal naming it.
 fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     let (Some(first), Some(last)) = (ts.first(), ts.last()) else {
@@ -233,6 +246,14 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     };
     let at = Span::new(first.span().start, last.span().end);
     let text = at.text(rd.src);
+    // `u32` is read here only: a `state` or `let` holds it and copies it (split 1, N14-L484); every
+    // computed use is refused by `u32_operand`, because the body computes in 32 signed bits
+    if text.trim() == "u32" {
+        return Ok(Ty::Num(U32));
+    }
+    if let Some(n) = int_range(text) {
+        return Ok(Ty::Num(n));
+    }
     ty_of_text(text).ok_or_else(|| {
         let form = word(first, rd.src).unwrap_or(text);
         Unsup::new(
@@ -412,9 +433,24 @@ fn stmt(cx: &mut Cx<'_>, rd: &mut Rd<'_>, ets: &[Tt<'_>], span: Span) -> R<Stmt>
             "`return;` with no value: a task has no return value",
         )
         .into()),
-        [n, eq, rest @ ..] if is_punct(eq, rd.src, "=") && word(n, rd.src).is_some() => {
+        [n, eq, rest @ ..]
+            if word(n, rd.src).is_some()
+                && (is_punct(eq, rd.src, "=") || compound_infix(eq, rd.src).is_some()) =>
+        {
             let name = word(n, rd.src).unwrap_or_default();
-            let v = value(rest, rd.src)?;
+            let mut v = value(rest, rd.src)?;
+            // `x +|= e;` is `x = x +| e;` (N14-L489)
+            if let Some(op) = compound_infix(eq, rd.src) {
+                let lhs = Val {
+                    v: V::Word(name.to_owned()),
+                    span: n.span(),
+                };
+                let span = Span::new(n.span().start, v.span.end);
+                v = Val {
+                    v: V::Binary(op.to_owned(), eq.span(), Box::new(lhs), Box::new(v)),
+                    span,
+                };
+            }
             let Some(i) = cx.states.iter().position(|s| s.name.as_str() == name) else {
                 return Err(rd.unresolved(name, n.span()));
             };
@@ -503,6 +539,13 @@ fn shared_stmt(
         .into()),
         _ => Err(outside(rd)),
     }
+}
+
+/// The infix operator of `+|= -|= +%= -%=`, the compound assignments of a `state` (N14-L489).
+fn compound_infix(t: &Tt<'_>, src: &str) -> Option<&'static str> {
+    ["+|", "-|", "*|", "+%", "-%"]
+        .into_iter()
+        .find(|op| is_punct(t, src, &format!("{op}=")))
 }
 
 /// The assignment operator a tree is: `=`, `+|=` or `-|=` (a saturating sum or difference).
@@ -936,6 +979,7 @@ impl Cx<'_> {
             V::Neg(inner) => match self.operand(rd, inner)? {
                 Opd::Lit(l) => Ok(Opd::Lit(Lit { mant: -l.mant, ..l })),
                 Opd::Typed(e, Ty::Num(n)) => {
+                    u32_operand(rd, n, inner.span)?;
                     let r = Num {
                         lo: -n.hi,
                         hi: -n.lo,
@@ -997,6 +1041,9 @@ impl Cx<'_> {
         rhs: &Val,
         whole: Span,
     ) -> R<Opd> {
+        if matches!(op, "+|" | "-|" | "*|" | "+%" | "-%") {
+            return self.clamped(rd, op, at, (lhs, rhs), whole);
+        }
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
         let (left, right) = (left?, right?);
         if op == "and" || op == "or" {
@@ -1040,15 +1087,12 @@ impl Cx<'_> {
             return Err(Unsup::new(op, at, "a comparison of two literals").into());
         }
         let mul = bin == Some(BinOp::Mul);
-        let (ea, na, eb, nb) = pair(rd, left, right, mul, (lhs.span, rhs.span))?;
+        let (ea, na, eb, nb) = pair_typed(rd, left, right, mul, (lhs.span, rhs.span))?;
         if let Some(cmp_op) = cmp {
             if na.frac != nb.frac {
                 return Err(mixed(rd, whole, na, nb));
             }
-            return Ok(Opd::Typed(
-                Expr::Cmp(cmp_op, Box::new(ea), Box::new(eb)),
-                Ty::Bool,
-            ));
+            return compare(rd, cmp_op, (ea, na), (eb, nb), whole);
         }
         let kind = bin.unwrap_or(BinOp::Add);
         let res = match kind {
@@ -1064,7 +1108,21 @@ impl Cx<'_> {
                 frac: na.frac,
             },
             BinOp::Mul => {
-                let corners = [na.lo * nb.lo, na.lo * nb.hi, na.hi * nb.lo, na.hi * nb.hi];
+                let corners = [
+                    (na.lo, nb.lo),
+                    (na.lo, nb.hi),
+                    (na.hi, nb.lo),
+                    (na.hi, nb.hi),
+                ]
+                .map(|(x, y)| x.checked_mul(y));
+                let Some(corners) = corners.into_iter().collect::<Option<Vec<i64>>>() else {
+                    return Err(Unsup::new(
+                        whole.text(rd.src),
+                        whole,
+                        "a product past 63 bits; this toolchain computes in 32 bits",
+                    )
+                    .into());
+                };
                 let frac = na.frac + nb.frac;
                 if frac > 30 {
                     return Err(Unsup::new(
@@ -1075,14 +1133,62 @@ impl Cx<'_> {
                     .into());
                 }
                 Num {
-                    lo: corners.into_iter().min().unwrap_or(0),
-                    hi: corners.into_iter().max().unwrap_or(0),
+                    lo: corners.iter().copied().min().unwrap_or(0),
+                    hi: corners.iter().copied().max().unwrap_or(0),
                     frac,
                 }
             }
         };
-        let ty = checked_num(rd, res, whole)?;
+        let ty = exact_num(rd, res, whole)?;
         Ok(Opd::Typed(Expr::Bin(kind, Box::new(ea), Box::new(eb)), ty))
+    }
+
+    /// `a +| b`, `a -| b` (saturating) and `a +% b`, `a -% b` (wrapping): the exact sum or difference
+    /// converted into the type of `a` (3.1 rule 8, N14-L489). `a` must be typed, and a wrap needs a
+    /// machine width.
+    fn clamped(
+        &self,
+        rd: &mut Rd<'_>,
+        op: &str,
+        at: Span,
+        (lhs, rhs): (&Val, &Val),
+        whole: Span,
+    ) -> R<Opd> {
+        let Opd::Typed(_, Ty::Num(to)) = self.operand(rd, lhs)? else {
+            return Err(Unsup::new(
+                op,
+                at,
+                format!(
+                    "`{op}` with a literal or `bool` left operand; its result has the type of the left operand, so this toolchain reads a typed number there"
+                ),
+            )
+            .into());
+        };
+        let wrapping = op.ends_with('%');
+        if wrapping && !machine_width(to) {
+            return Err(Unsup::new(
+                op,
+                at,
+                format!(
+                    "`{op}` into {}..={}; this toolchain wraps into `i8 i16 i32 u8 u16 u32` only",
+                    to.lo, to.hi
+                ),
+            )
+            .into());
+        }
+        let Opd::Typed(e, Ty::Num(from)) = self.binary(rd, &op[..1], at, lhs, rhs, whole)? else {
+            return Err(Unsup::new(op, at, format!("`{op}` of two literals")).into());
+        };
+        let cv = Conv {
+            to,
+            round: None,
+            range: Some(if wrapping {
+                RangeMode::Wrap
+            } else {
+                RangeMode::Sat
+            }),
+        };
+        conv_num(rd, e, from, whole, whole.text(rd.src), cv)
     }
 
     /// `sqrt(x)`, `sin(t)`, `cos(t)`: integer kernels with a stated error (lithos 14.5.4).
@@ -1109,7 +1215,10 @@ impl Cx<'_> {
                 )
                 .into());
             }
-            Opd::Typed(e, Ty::Num(n)) => (e, n),
+            Opd::Typed(e, Ty::Num(n)) => {
+                u32_operand(rd, n, arg.val.span)?;
+                (e, n)
+            }
             Opd::Typed(..) => {
                 return Err(rd.user_note(
                     "R25301",
@@ -1290,7 +1399,17 @@ fn conv_target(rd: &mut Rd<'_>, args: &[super::Arg], v: &Val) -> R<Conv> {
         V::Word(w) | V::Ty(w) => w.clone(),
         _ => first.val.span.text(rd.src).to_owned(),
     };
-    let Some(Ty::Num(to)) = ty_of_text(&text) else {
+    // `u32` is a conversion target only here (N14-L487); `ty_of_text` still refuses it elsewhere
+    let target = if text == "u32" {
+        Some(Ty::Num(U32))
+    } else {
+        // a `.to(int<a..=b>, ..)` target stays inside `i32`: the wide intervals are `u32` alone
+        int_range(&text)
+            .filter(|n| n.hi <= I32_HI)
+            .map(Ty::Num)
+            .or_else(|| ty_of_text(&text))
+    };
+    let Some(Ty::Num(to)) = target else {
         return Err(Unsup::new(
             text.clone(),
             first.val.span,
@@ -1367,6 +1486,32 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
     let Conv { to, round, range } = cv;
+    let wide = from.hi > I32_HI || to.hi > I32_HI;
+    if wide && (from.frac != 0 || to.frac != 0) {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            "a `u32` conversion that also changes the scale; this toolchain converts `i32` and `u32` at scale 2^0 only"
+                .to_owned(),
+        )
+        .into());
+    }
+    if wide && from.hi > I32_HI {
+        // the one wide source is a whole `u32`, and the only targets are `i32` and `u32`
+        if from.lo < 0 || !(to == U32 || (to.lo == I32_LO && to.hi == I32_HI)) {
+            return Err(Unsup::new(
+                at.text(rd.src),
+                at,
+                format!(
+                    "a `u32` value ({}..={}) converted to {}..={}; this toolchain converts it to `i32` or `u32` only",
+                    from.lo, from.hi, to.lo, to.hi
+                ),
+            )
+            .into());
+        }
+    } else {
+        u32_operand(rd, from, at)?;
+    }
     let coarser = to.frac < from.frac;
     if coarser && round.is_none() {
         return Err(rd.user_note(
@@ -1385,7 +1530,7 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
         (shift_right(from.lo, d, mode), shift_right(from.hi, d, mode))
     } else {
         let d = to.frac - from.frac;
-        checked_num(
+        exact_num(
             rd,
             Num {
                 lo: from.lo << d,
@@ -1428,6 +1573,15 @@ fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: C
     ))
 }
 
+/// Whether `n` is a whole 8, 16 or 32 bit type, signed or not (the intervals a wrap is built for).
+fn machine_width(n: Num) -> bool {
+    n.frac == 0
+        && [8_u32, 16, 32].into_iter().any(|w| {
+            (n.lo == -(1_i64 << (w - 1)) && n.hi == (1_i64 << (w - 1)) - 1)
+                || (n.lo == 0 && n.hi == (1_i64 << w) - 1)
+        })
+}
+
 /// `m` wrapped into the interval of `t` (a power-of-two width, signed or not).
 fn wrap(m: i64, t: Num) -> i64 {
     let span = t.hi - t.lo + 1;
@@ -1463,6 +1617,19 @@ fn mixed(rd: &mut Rd<'_>, whole: Span, a: Num, b: Num) -> Stop {
 /// Two operands as typed numbers: a literal takes the scale of its partner (the least exact scale
 /// of its own for `*`), `bool` is `R25301`.
 fn pair(
+    rd: &mut Rd<'_>,
+    a: Opd,
+    b: Opd,
+    mul: bool,
+    spans: (Span, Span),
+) -> R<(Expr, Num, Expr, Num)> {
+    let (ea, na, eb, nb) = pair_typed(rd, a, b, mul, spans)?;
+    u32_operand(rd, na, spans.0)?;
+    u32_operand(rd, nb, spans.1)?;
+    Ok((ea, na, eb, nb))
+}
+
+fn pair_typed(
     rd: &mut Rd<'_>,
     a: Opd,
     b: Opd,
@@ -1512,6 +1679,71 @@ fn pair(
         }
         (Opd::Lit(_), Opd::Lit(_)) => Err(Unsup::new("literal", spans.0, "two literals").into()),
     }
+}
+
+/// The interval of a `u32` `state` or `let`.
+const U32: Num = Num {
+    lo: 0,
+    hi: 4_294_967_295,
+    frac: 0,
+};
+
+/// A value beyond 32 signed bits is no operand of a computation: the body engine compares, adds and
+/// converts in 32 signed bits, so a `u32` that may exceed `i32::MAX` is refused by name (N14-L484) until the unsigned lowering exists.
+fn u32_operand(rd: &Rd<'_>, n: Num, at: Span) -> R<()> {
+    if n.hi > I32_HI || n.lo < I32_LO {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            format!(
+                "a `u32` value ({}..={}) in a comparison, arithmetic or conversion; this toolchain \
+                 computes in 32 signed bits and only copies a `u32` between `state`, `let` and a literal",
+                n.lo, n.hi
+            ),
+        )
+        .into());
+    }
+    Ok(())
+}
+
+/// `a <op> b` on two numbers of one scale: signed in 32 bits, or unsigned when an operand is a `u32`
+/// that may exceed `i32::MAX` (N14-L485). Two words of one kind are the only ones that compare: a
+/// negative value against such a `u32`, or a value beyond 32 bits, is refused by name.
+fn compare(
+    rd: &Rd<'_>,
+    op: CmpOp,
+    (ea, na): (Expr, Num),
+    (eb, nb): (Expr, Num),
+    whole: Span,
+) -> R<Opd> {
+    let unsigned = na.hi > I32_HI || nb.hi > I32_HI;
+    let (ea, eb) = (Box::new(ea), Box::new(eb));
+    if !unsigned {
+        return Ok(Opd::Typed(Expr::Cmp(op, ea, eb), Ty::Bool));
+    }
+    if na.lo < 0 || nb.lo < 0 || na.hi > U32.hi || nb.hi > U32.hi {
+        return Err(Unsup::new(
+            whole.text(rd.src),
+            whole,
+            format!(
+                "a comparison of {}..={} with {}..={}; a `u32` compares only with values in \
+                 0..=4294967295 (this toolchain compares in 32 signed or 32 unsigned bits)",
+                na.lo, na.hi, nb.lo, nb.hi
+            ),
+        )
+        .into());
+    }
+    Ok(Opd::Typed(Expr::CmpU(op, ea, eb), Ty::Bool))
+}
+
+/// The result of `+ - *`: exact, so it must lie inside `i32` or inside `u32` (N14-L486). The 32-bit
+/// wrapping add, subtract and multiply of the engine give those exact bits either way; an interval
+/// in neither is refused by name, since there is no wider intermediate.
+fn exact_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
+    if n.lo >= 0 && n.hi <= U32.hi {
+        return Ok(Ty::Num(n));
+    }
+    checked_num(rd, n, at)
 }
 
 fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {

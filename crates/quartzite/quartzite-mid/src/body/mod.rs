@@ -458,6 +458,11 @@ impl FnBuilder<'_> {
     }
 
     fn word(&mut self, n: i64, at: &SpanPos) -> Value {
+        // a `u32` literal past `i32::MAX` is the same 32 bits read as a signed word (N14-L484)
+        let n = match u32::try_from(n) {
+            Ok(u) if i32::try_from(u).is_err() => i64::from(i32::from_ne_bytes(u.to_ne_bytes())),
+            _ => n,
+        };
         self.def(LirTy::I32, Op::Iconst(i128::from(n)), at)
     }
 
@@ -764,15 +769,20 @@ impl FnBuilder<'_> {
                 let (v, zero) = (self.expr(inner, env, at)?, self.word(0, at));
                 self.arith(ArithOp::Sub, zero, v, at)
             }
-            Expr::Cmp(op, a, b) => {
+            Expr::Cmp(op, a, b) | Expr::CmpU(op, a, b) => {
                 let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                let (lt, le) = if matches!(e, Expr::CmpU(..)) {
+                    (IcmpPred::Ult, IcmpPred::Ule)
+                } else {
+                    (IcmpPred::Slt, IcmpPred::Sle)
+                };
                 let (pred, a, b) = match op {
                     CmpOp::Eq => (IcmpPred::Eq, a, b),
                     CmpOp::Ne => (IcmpPred::Ne, a, b),
-                    CmpOp::Lt => (IcmpPred::Slt, a, b),
-                    CmpOp::Le => (IcmpPred::Sle, a, b),
-                    CmpOp::Gt => (IcmpPred::Slt, b, a),
-                    CmpOp::Ge => (IcmpPred::Sle, b, a),
+                    CmpOp::Lt => (lt, a, b),
+                    CmpOp::Le => (le, a, b),
+                    CmpOp::Gt => (lt, b, a),
+                    CmpOp::Ge => (le, b, a),
                 };
                 let c = self.icmp(pred, a, b, at);
                 let (one, zero) = (self.iconst(LirTy::I8, 1, at), self.iconst(LirTy::I8, 0, at));
@@ -857,11 +867,24 @@ impl FnBuilder<'_> {
         };
         match range {
             RangeMode::Sat => {
+                // a word of 32 unsigned bits (`u32`) orders with `Ult`, and a bound it cannot cross
+                // is not tested: the signed test of `hi` as a word would read `u32::MAX` as -1
+                let unsigned = from.hi > i64::from(i32::MAX);
+                let wide = unsigned || to.hi > i64::from(i32::MAX);
+                let lt = if unsigned {
+                    IcmpPred::Ult
+                } else {
+                    IcmpPred::Slt
+                };
                 let (lo, hi) = (self.word(to.lo, at), self.word(to.hi, at));
-                let below = self.icmp(IcmpPred::Slt, v, lo, at);
-                v = self.select(below, lo, v, at);
-                let above = self.icmp(IcmpPred::Slt, hi, v, at);
-                v = self.select(above, hi, v, at);
+                if !wide || from.lo < to.lo {
+                    let below = self.icmp(lt, v, lo, at);
+                    v = self.select(below, lo, v, at);
+                }
+                if !wide || from.hi > to.hi {
+                    let above = self.icmp(lt, hi, v, at);
+                    v = self.select(above, hi, v, at);
+                }
             }
             RangeMode::Wrap => {
                 let width = [8_u32, 16, 32]

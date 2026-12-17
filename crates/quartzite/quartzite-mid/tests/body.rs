@@ -1595,3 +1595,173 @@ fn or_of_two_bools_lowers_to_their_disjunction() {
     let always = and_stores(Expr::Or(not_on(), Box::new(Expr::Bool(true))), 2);
     assert_eq!(always, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20)]);
 }
+
+/// `task cmp(led: Output) { state a: u32 = <a>; state b: u32 = <b>; led.set(a <op> b); }` with the
+/// compare `cmp` over the two states, run once; the LED write is on (`0x20`) or off (`0x20_0000`).
+fn u32_compare_drives_led(a: i64, b: i64, cmp: Expr) -> u64 {
+    let u32_ty = Ty::Num(quartzite_front::Num {
+        lo: 0,
+        hi: i64::from(u32::MAX),
+        frac: 0,
+    });
+    states_drive_led((u32_ty, a), (u32_ty, b), cmp)
+}
+
+/// The same task over two states of any type, `(type, initial value)` each.
+fn states_drive_led((ty_a, a): (Ty, i64), (ty_b, b): (Ty, i64), cmp: Expr) -> u64 {
+    let task = Task {
+        name: sym("blink"),
+        params: vec![Param {
+            name: sym("led"),
+            ty: ParamTy::Output,
+            span: span(12, 23),
+        }],
+        aggregates: Vec::new(),
+        states: vec![
+            State {
+                name: sym("a"),
+                ty: ty_a,
+                init: a,
+                span: span(27, 50),
+            },
+            State {
+                name: sym("b"),
+                ty: ty_b,
+                init: b,
+                span: span(27, 50),
+            },
+        ],
+        locals: Vec::new(),
+        body: vec![Stmt::PinSet {
+            param: 0,
+            value: cmp,
+            span: span(64, 75),
+        }],
+        span: span(1, 78),
+    };
+    let unit = sym("ctx.blink");
+    let space = sym("data");
+    let outputs = [led_ops(true)];
+    let lowered = task_unit(&BodyInput {
+        unit: &unit,
+        task: &task,
+        outputs: &outputs,
+        pwms: &[],
+        sensors: &[],
+        fns: &[],
+        counts: &[],
+        latest_binds: &[],
+        consts: &[],
+        space: (&space, 32),
+        period_s: None,
+    })
+    .expect("the compare lowers");
+    let units = [lowered];
+    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let mut map = map();
+    map.symbols
+        .insert(state_symbol(&unit, &sym("a")), 0x2000_0000);
+    map.symbols
+        .insert(state_symbol(&unit, &sym("b")), 0x2000_0004);
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    let stores = entry_stores(&build, &map, &mut mem);
+    assert_eq!(stores.len(), 1, "{stores:?}");
+    stores[0].2
+}
+
+#[test]
+fn an_unsigned_compare_of_u32_states_orders_past_i32_max() {
+    use quartzite_front::CmpOp;
+    let both = |op: CmpOp, unsigned: bool| {
+        let (x, y) = (Box::new(Expr::State(0)), Box::new(Expr::State(1)));
+        if unsigned {
+            Expr::CmpU(op, x, y)
+        } else {
+            Expr::Cmp(op, x, y)
+        }
+    };
+    // 4_000_000_000 > 5 as unsigned words; as signed words it is negative
+    let (on, off) = (0x20, 0x20_0000);
+    assert_eq!(
+        u32_compare_drives_led(4_000_000_000, 5, both(CmpOp::Gt, true)),
+        on
+    );
+    assert_eq!(
+        u32_compare_drives_led(4_000_000_000, 5, both(CmpOp::Gt, false)),
+        off
+    );
+    assert_eq!(
+        u32_compare_drives_led(5, 4_000_000_000, both(CmpOp::Lt, true)),
+        on
+    );
+    assert_eq!(
+        u32_compare_drives_led(4_000_000_000, 4_000_000_000, both(CmpOp::Le, true)),
+        on
+    );
+    assert_eq!(
+        u32_compare_drives_led(4_000_000_000, 4_000_000_001, both(CmpOp::Ge, true)),
+        off
+    );
+    assert_eq!(
+        u32_compare_drives_led(4_000_000_000, 4_000_000_000, both(CmpOp::Eq, true)),
+        on
+    );
+}
+
+#[test]
+fn an_exact_u32_product_compares_unsigned_in_32_bits() {
+    use quartzite_front::{BinOp, CmpOp};
+    // 65535 * 65535 = 4_294_836_225 is above 4_000_000_000 only as an unsigned word
+    let product = Expr::Bin(
+        BinOp::Mul,
+        Box::new(Expr::State(0)),
+        Box::new(Expr::State(1)),
+    );
+    let cmp = Expr::CmpU(
+        CmpOp::Gt,
+        Box::new(product),
+        Box::new(Expr::Const(4_000_000_000)),
+    );
+    assert_eq!(u32_compare_drives_led(65_535, 65_535, cmp), 0x20);
+}
+
+/// `.to(..)` between `i32` and `u32` on the interpreter: `a` is the state `a` (of type `from`),
+/// and the LED is on when the converted word equals `want` as a 32-bit word.
+fn conv_is(
+    from: (i64, i64),
+    a: i64,
+    to: (i64, i64),
+    mode: quartzite_front::RangeMode,
+    want: i64,
+) -> bool {
+    use quartzite_front::{CmpOp, Num};
+    let num = |(lo, hi)| Num { lo, hi, frac: 0 };
+    let conv = Expr::Conv {
+        value: Box::new(Expr::State(0)),
+        from: num(from),
+        to: num(to),
+        round: None,
+        range: Some(mode),
+    };
+    let eq = Expr::Cmp(CmpOp::Eq, Box::new(conv), Box::new(Expr::Const(want)));
+    let ty = Ty::Num(num(from));
+    states_drive_led((ty, a), (ty, 0), eq) == 0x20
+}
+
+#[test]
+fn a_conversion_between_i32_and_u32_clamps_or_copies_the_word() {
+    use quartzite_front::RangeMode::{Sat, Wrap};
+    let (i32t, u32t) = (
+        (i64::from(i32::MIN), i64::from(i32::MAX)),
+        (0, i64::from(u32::MAX)),
+    );
+    // i32 -> u32: sat clamps a negative to 0; wrap copies the bits
+    assert!(conv_is(i32t, -5, u32t, Sat, 0));
+    assert!(conv_is(i32t, 7, u32t, Sat, 7));
+    assert!(conv_is(i32t, -1, u32t, Wrap, 4_294_967_295));
+    // u32 -> i32: sat clamps past i32::MAX (unsigned compare); wrap copies the bits
+    assert!(conv_is(u32t, 4_000_000_000, i32t, Sat, i64::from(i32::MAX)));
+    assert!(conv_is(u32t, 9, i32t, Sat, 9));
+    assert!(conv_is(u32t, 4_294_967_295, i32t, Wrap, -1));
+    assert!(!conv_is(u32t, 4_000_000_000, i32t, Sat, -294_967_296));
+}

@@ -1484,6 +1484,10 @@ pub enum Expr {
     Bin(BinOp, Box<Expr>, Box<Expr>),
     /// `a < b` and the other comparisons; an operand pair of one scale.
     Cmp(CmpOp, Box<Expr>, Box<Expr>),
+    /// The same comparison on two words read as unsigned 32-bit (IC-QZ bump N14-L485, additive): the
+    /// reader emits it when an operand is a `u32` that may exceed `i32::MAX`, and has shown both
+    /// operands lie in `0..=4294967295`.
+    CmpU(CmpOp, Box<Expr>, Box<Expr>),
     /// `a /_ b`, `a /^ b`, `a /~ b`: `(num << shift) / den` rounded by `mode`, at the scale of `num`;
     /// `shift` is the scale of `den`. The reader has shown `den` is never zero.
     Div {

@@ -1,0 +1,9 @@
+shared big: u8 = 0;
+task tally(n: shared u8) {
+    state a: u32 = 4000000000;
+    state v: i32 = 0;
+    v = a.to(i32, .sat);
+    n.write(1);
+}
+run tally(big) every 10ms deadline 10ms budget 5us;
+supervise root: Watchdog(board.iwdg) every 250ms startup 1.5s window 50% { leaf tally; }
