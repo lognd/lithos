@@ -2,12 +2,12 @@
 id = "01MA1C21Z8A0YD16BJSHPYJPQ1"
 title = "cup: E3 C50301 for an enabled output on a rail or ground"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T06:46:58Z"
-updated = "2026-12-17T06:46:58Z"
+updated = "2026-12-17T06:47:01Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
