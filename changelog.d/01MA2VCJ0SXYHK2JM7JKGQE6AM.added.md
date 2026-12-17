@@ -1,0 +1,1 @@
+quartzite types an annotated let like return (R25009 on a decimal product stored), and adds the ranged pct<u16, lo%..=hi%> with the Duty alias, Q25514 pct_range_invalid, a run-time duty interval check on a plain Pwm (Q25513 duty_out_of_range), and the exhaustive mixed width, sign, scale and range tables.
