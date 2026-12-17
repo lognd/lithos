@@ -2,7 +2,8 @@
 id = "01MA2GDK7YJ4WP6RF8KNCZZTJC"
 title = "cup: C50103 exposed_pad_net for an exposed pad off the net its joins pin names"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
