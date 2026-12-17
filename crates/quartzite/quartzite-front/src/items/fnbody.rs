@@ -1935,9 +1935,22 @@ impl Ctx {
                         if let Val::N(nn) = &v {
                             ty.word(nn, e, "is bound by `let`")?;
                         }
-                        if ann.is_some() {
-                            return Err(Fail::Skip);
-                        }
+                        let v = match ann {
+                            None => v,
+                            Some(t) => {
+                                // An annotated `let` is typed like `return`: the scale, the range
+                                // and the bound form are checked against the written type.
+                                let (t, a) = auto_split(t);
+                                match (&v, tp(t)) {
+                                    (Val::N(nn), Some(Tp::Leaf(l))) => {
+                                        let mut c = ty.coerce(nn, &l, a, e)?;
+                                        c.pct = l.pct;
+                                        Val::N(c)
+                                    }
+                                    _ => return Err(Fail::Skip),
+                                }
+                            }
+                        };
                         ty.env.push((n.clone(), v));
                     }
                     St::Ret(e) | St::Tail(e) => {
@@ -2065,6 +2078,70 @@ impl ParamCx<'_> {
 }
 
 impl Ty<'_> {
+    /// `n` as a value of the leaf type `l`: the scale, then the range, then the bound form (D19).
+    /// One finding; shared by a result store and an annotated `let`.
+    fn coerce(&mut self, n: &Num, l: &Leaf, auto: bool, at: &S) -> R<Num> {
+        let tx = self.text(at);
+        if n.dim != l.dim {
+            return Err(self.dg(
+                "R25301",
+                at,
+                format!("`{tx}` does not have the dimension of the result type"),
+            ));
+        }
+        if l.pct && n.lit && n.konst {
+            return Err(self.bare_pct(at));
+        }
+        let n = if n.konst && n.s != l.s {
+            self.at_scale(n, l.s, at)?
+        } else {
+            n.clone()
+        };
+        if n.s != l.s {
+            return Err(if n.s.cmp(l.s) == Ordering::Less {
+                self.dg(
+                    "R25009",
+                    at,
+                    format!(
+                        "`{tx}` is at scale {} and the result type at {}: no rounding word \
+                             is written; end it with `.to(T, .round)` or another rounding word",
+                        scale_text(n.s),
+                        scale_text(l.s)
+                    ),
+                )
+            } else {
+                self.dg(
+                    "Q25505",
+                    at,
+                    format!("`{tx}` is coarser than the result type; end it with `.to(T)`"),
+                )
+            });
+        }
+        if n.lo < l.lo || n.hi > l.hi {
+            return Err(self.dg(
+                "R25001",
+                at,
+                format!(
+                    "`{tx}` is {}..={} and the result type holds {}..={}",
+                    n.lo, n.hi, l.lo, l.hi
+                ),
+            ));
+        }
+        if !auto && !n.bound_free() {
+            return Err(self.dg(
+                "R25401",
+                at,
+                format!(
+                    "`{tx}` carries `+/- auto` into a result with no `+/- auto`; declare \
+                         the result `+/- auto`, or write `.nominal`"
+                ),
+            ));
+        }
+        Ok(n)
+    }
+}
+
+impl Ty<'_> {
     /// Store `v` into a place of type `t` (D19: the scale, then the range; one finding).
     #[allow(clippy::too_many_arguments)] // one recursive walk over the result type
     fn store(
@@ -2088,62 +2165,7 @@ impl Ty<'_> {
                 Ok(())
             }
             (Val::N(n), Tp::Leaf(l)) => {
-                let tx = self.text(at);
-                if n.dim != l.dim {
-                    return Err(self.dg(
-                        "R25301",
-                        at,
-                        format!("`{tx}` does not have the dimension of the result type"),
-                    ));
-                }
-                if l.pct && n.lit && n.konst {
-                    return Err(self.bare_pct(at));
-                }
-                let n = if n.konst && n.s != l.s {
-                    self.at_scale(n, l.s, at)?
-                } else {
-                    n.clone()
-                };
-                if n.s != l.s {
-                    return Err(if n.s.cmp(l.s) == Ordering::Less {
-                        self.dg(
-                            "R25009",
-                            at,
-                            format!(
-                                "`{tx}` is at scale {} and the result type at {}: no rounding word \
-                                 is written; end it with `.to(T, .round)` or another rounding word",
-                                scale_text(n.s),
-                                scale_text(l.s)
-                            ),
-                        )
-                    } else {
-                        self.dg(
-                            "Q25505",
-                            at,
-                            format!("`{tx}` is coarser than the result type; end it with `.to(T)`"),
-                        )
-                    });
-                }
-                if n.lo < l.lo || n.hi > l.hi {
-                    return Err(self.dg(
-                        "R25001",
-                        at,
-                        format!(
-                            "`{tx}` is {}..={} and the result type holds {}..={}",
-                            n.lo, n.hi, l.lo, l.hi
-                        ),
-                    ));
-                }
-                if !auto && !n.bound_free() {
-                    return Err(self.dg(
-                        "R25401",
-                        at,
-                        format!(
-                            "`{tx}` carries `+/- auto` into a result with no `+/- auto`; declare \
-                             the result `+/- auto`, or write `.nominal`"
-                        ),
-                    ));
-                }
+                let n = self.coerce(n, l, auto, at)?;
                 let node = self.nid(&n);
                 self.res.push(node);
                 let bound = auto.then(|| BodyBound {

@@ -622,6 +622,14 @@ fn cases() -> Vec<Case> {
             program(&format!("{}\nfn small(x: pct<u5>) -> pct<u5> {{ x }}\n", blinky())),
         ),
         case(
+            "a ranged pct whose bound is off the 0.01% step",
+            "Q25514",
+            program(&format!(
+                "{}\nfn small(x: pct<u16, 0%..=100.005%>) -> pct<u16> {{ x }}\n",
+                blinky()
+            )),
+        ),
+        case(
             "a bare number where a pct value is expected",
             "Q25512",
             program(&blinky_with(

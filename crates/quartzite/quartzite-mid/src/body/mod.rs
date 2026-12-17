@@ -1032,10 +1032,11 @@ impl FnBuilder<'_> {
         value: &quartzite_front::Rich,
         env: &Env<'_>,
         at: &SpanPos,
+        span: &regolith_diag::Span,
         task: &Task,
     ) -> Result<(), MidFailure> {
         let (quartzite_front::Rich::Ratio(r), [w]) = (value, bind.writes.as_slice()) else {
-            return self.duty_group(bind, value, env, at, task);
+            return self.duty_group(bind, value, env, (at, span), task);
         };
         let cmp = quartzite_front::items::duty_compare(r, &bind.take)
             .map_err(|_| internal("a duty ratio outside the compare range"))?;
@@ -1101,7 +1102,7 @@ impl FnBuilder<'_> {
                     let bind = env.pwms.iter().find(|b| b.param == *param).ok_or_else(|| {
                         internal(format!("task `{}`: parameter {param} unbound", task.name))
                     })?;
-                    self.duty(bind, value, env, &source(span), task)?;
+                    self.duty(bind, value, env, &source(span), span, task)?;
                 }
                 Stmt::SharedWrite { param, value, span } => {
                     let l = latest::find(env, *param, task.name.as_str(), &Symbol::new("write"))?;

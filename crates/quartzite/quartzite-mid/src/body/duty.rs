@@ -20,6 +20,7 @@
 
 use quartzite_front::{ParamTy, Rich, Task};
 use quartzite_lir::{IcmpPred, LirTy, MemClass, Op, ShiftBitOp, SpanPos, Symbol, UnaryOp, Value};
+use regolith_diag::{Diagnostic, Span};
 use regolith_num::Exact;
 
 use super::call::parts;
@@ -54,7 +55,7 @@ impl FnBuilder<'_> {
         bind: &PwmBind,
         value: &Rich,
         env: &Env<'_>,
-        at: &SpanPos,
+        (at, span): (&SpanPos, &Span),
         task: &Task,
     ) -> Result<(), MidFailure> {
         let refuse =
@@ -80,6 +81,13 @@ impl FnBuilder<'_> {
             duty3_fields(&fields).map_err(&refuse)?.to_vec()
         };
         let plan = plan(bind, max, (fbs[0].frac, fbs[0].dec)).map_err(&refuse)?;
+        let saturating = usize::try_from(bind.param)
+            .ok()
+            .and_then(|i| task.params.get(i))
+            .is_some_and(|p| matches!(p.ty, ParamTy::Saturating(_)));
+        if !saturating && n == 1 {
+            check_interval(fbs[0], &plan, task, span)?;
+        }
         let width = bind.writes[0].bits;
         let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
         let top = plan.full.unwrap_or(0).max(compare(&plan, plan.hi));
@@ -280,6 +288,54 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
         return Err("the fields of a `Duty3` are not at one scale".to_owned());
     }
     Ok([a, b, c])
+}
+
+/// A run-time decimal duty (`pct<u16>`) on a plain `Pwm` channel must be proved inside `0%..=max`
+/// by the interval of its type or of the computation that made it (Q11, `Q25513`); `.to(Duty,
+/// .round, .sat)` proves it by construction. A `Saturating<..>` handle states the clamp and reports
+/// it on its face instead. The port clamp stays as the second defense (no row drops it yet).
+fn check_interval(f: &FieldBind, plan: &Plan, task: &Task, span: &Span) -> Result<(), MidFailure> {
+    if f.dec == 0 || (f.lo >= 0 && f.hi <= i128::from(plan.hi)) {
+        return Ok(());
+    }
+    let at = |m: i128| percent_text(m, plan.den);
+    let note = format!(
+        "task `{}`: the duty is {}..={} and a plain `Pwm` channel takes 0%..={}; write \
+         `.to(Duty, .round, .sat)`, narrow the interval, or pass a `Saturating<Pwm>` handle",
+        task.name,
+        at(f.lo),
+        at(f.hi),
+        at(i128::from(plan.hi)),
+    );
+    Err(MidFailure::User(vec![
+        Diagnostic::new(super::code("Q25513"))
+            .note(note)
+            .span(span.clone()),
+    ]))
+}
+
+/// `m / den` as a percent, exactly: `8800` over `10000` is `88%`, `65535` is `655.35%`.
+fn percent_text(m: i128, den: i64) -> String {
+    let den = i128::from(den);
+    let sign = if m < 0 { "-" } else { "" };
+    let a = m.abs() * 100;
+    let (whole, rest) = (a / den, a % den);
+    if rest == 0 {
+        return format!("{sign}{whole}%");
+    }
+    // the decimal expansion of rest/den terminates for a decimal den (10^k); a binary den is shown
+    // as the exact ratio instead
+    let mut digits = String::new();
+    let mut r = rest;
+    for _ in 0..12 {
+        r *= 10;
+        digits.push(char::from(b'0' + u8::try_from(r / den).unwrap_or(0)));
+        r %= den;
+        if r == 0 {
+            return format!("{sign}{whole}.{digits}%");
+        }
+    }
+    format!("{sign}{}/{}", m.abs(), den)
 }
 
 /// The integers of the clamp and the conversion; refused when one leaves a word.

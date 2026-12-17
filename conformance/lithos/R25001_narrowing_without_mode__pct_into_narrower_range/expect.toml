@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25001_narrowing_without_mode__pct_into_narrower_range/
+schema = 1
+code = "R25001"
+slug = "narrowing_without_mode"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:55"
+message_contains = ["holds"]
+witness = {}
+[accept]
+allow = []

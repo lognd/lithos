@@ -715,11 +715,10 @@ impl<'a> Reading<'a> {
             return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
         self.declare(rd, head, &ts)?;
-        if let Err((invalid, why)) = pct::check_item(n.span.text(rd.src)) {
-            return Err(if invalid {
-                rd.user_note("Q25511", n.span, why)
-            } else {
-                Unsup::new("pct", n.span, why).into()
+        if let Err((refuse, why)) = pct::check_item(n.span.text(rd.src)) {
+            return Err(match refuse {
+                pct::Refuse::Code(code) => rd.user_note(code, n.span, why),
+                pct::Refuse::NotBuilt => Unsup::new("pct", n.span, why).into(),
             });
         }
         match head {
