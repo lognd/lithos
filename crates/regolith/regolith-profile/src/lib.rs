@@ -14,8 +14,8 @@ mod constants;
 mod expm;
 mod fp_env;
 mod interp;
+mod iv;
 mod quantile;
-mod rnd;
 
 use std::fmt;
 

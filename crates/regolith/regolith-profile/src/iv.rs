@@ -1,9 +1,8 @@
-//! Private pi-free rational helpers and `p`-bit dyadic floor and ceiling for the profile members.
-//! Interval arithmetic itself is `regolith_num::Interval`.
+//! Private outward interval arithmetic over pi-free rationals, rounded to a working precision
+//! after every operation (lithos 4.7: a member rounds outward after every `+`, `-`, `*`, `/`).
 
 use regolith_num::{Dyadic, Exact, round_outward};
 
-// frob:accept DUP002 because="checked_op().expect(msg) wrappers; same shape as the band helpers in regolith-uncertain with different messages; moved here unchanged from iv.rs"
 pub(crate) fn add(a: &Exact, b: &Exact) -> Exact {
     a.checked_add(b).expect("pi-free sum")
 }
@@ -26,7 +25,6 @@ pub(crate) fn pow2(e: u32) -> Exact {
         .expect("2^e")
 }
 
-// frob:accept DUP004 because="floor_p and ceil_p are the two directions of one rounding; they differ in the bound taken and the ulp sign"
 /// The greatest dyadic with at most `p` mantissa bits that is `<= x` (`x` pi-free or not:
 /// for a pi power the bound is outward, not correctly rounded).
 pub(crate) fn floor_p(x: &Exact, p: u32) -> Dyadic {
@@ -71,7 +69,7 @@ mod tests {
     use super::{Exact, ceil_p, floor_p};
 
     #[test]
-    fn floor_and_ceil_bracket_within_p_bits() {
+    fn floor_and_ceil_at_p_bits() {
         let third = Exact::ratio(1, 3).unwrap();
         for p in [1u32, 2, 5, 24, 53, 64] {
             let lo = floor_p(&third, p);
@@ -80,11 +78,6 @@ mod tests {
             assert!(hi.mantissa_bits() <= u64::from(p));
             assert!(lo.to_exact() < third && third < hi.to_exact());
         }
-    }
-
-    #[test]
-    fn floor_and_ceil_known_values() {
-        let third = Exact::ratio(1, 3).unwrap();
         // 1/3 at 2 bits: 0.25 (0b0.01) and 0.375 (0b0.011)
         assert_eq!(floor_p(&third, 2).to_exact(), Exact::ratio(1, 4).unwrap());
         assert_eq!(ceil_p(&third, 2).to_exact(), Exact::ratio(3, 8).unwrap());

@@ -10,7 +10,7 @@ use regolith_num::{Dyadic, Exact, Interval};
 type Iv = Interval<Exact>;
 
 use crate::constants::constants;
-use crate::rnd::{add, ceil_p, div, floor_p, mul, pow2, sub};
+use crate::iv::{add, ceil_p, div, floor_p, mul, pow2, sub};
 use regolith_structured::Mat;
 
 /// The diagonal Pade `[13/13]` numerator coefficients of `exp`, normalised `b_0 = 1`:
