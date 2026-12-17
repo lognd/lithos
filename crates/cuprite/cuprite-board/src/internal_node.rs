@@ -5,8 +5,12 @@
 //! `ref`; a pin on none (`nc`, or unlisted) is skipped. The first pin of the set that is on a
 //! list names the node; the first later pin on a different list is the witness.
 //!
-//! Not read: an `exposed_pad` against the pin its `joins` names (note `exposed_pad_net`), and a
-//! pin held by a bus expansion or a series line.
+//! An `exposed_pad` row whose `joins` names a pin is read the same way (note `exposed_pad_net`,
+//! decisions N14-C89, N14-C98): the pad is the later pin, refused at its member when it is on a
+//! different list than the named pin. `joins: none` reads nothing; a row with no `joins` is not
+//! read (the ground-pin default is `unproved`, not built).
+//!
+//! Not read: a pin held by a bus expansion or a series line.
 
 use std::collections::BTreeMap;
 
@@ -47,6 +51,25 @@ fn listed<'a>(board: &'a Board, pins: &Pins) -> BTreeMap<(String, String), (&'a 
 pub(crate) fn check_internal_nodes(board: &Board, pins: &Pins) -> Result<(), Failure> {
     let held = listed(board, pins);
     for (part, resolved) in &pins.parts {
+        for (pad, attr) in &resolved.facet.pin_attrs {
+            if attr.kind != "exposed_pad" || attr.joins.is_empty() || attr.joins == "none" {
+                continue;
+            }
+            let at_pad = held.get(&(part.clone(), pad.clone()));
+            let at_pin = held.get(&(part.clone(), attr.joins.clone()));
+            if let (Some((n1, at)), Some((n2, _))) = (at_pad, at_pin)
+                && n1 != n2
+            {
+                let args = [
+                    ("a", pad.as_str()),
+                    ("b", attr.joins.as_str()),
+                    ("part", part.as_str()),
+                    ("n1", *n1),
+                    ("n2", *n2),
+                ];
+                return Err(Failure::user("C50103", at, &args));
+            }
+        }
         for row in resolved.facet.paths.iter().filter(|r| !r.join.is_empty()) {
             let mut on = row.join.iter().filter_map(|p| {
                 held.get(&(part.clone(), p.clone()))

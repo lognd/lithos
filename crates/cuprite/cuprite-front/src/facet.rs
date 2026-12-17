@@ -155,6 +155,8 @@ pub struct PinAttr {
     pub reset: String,
     /// The sink facts of the row.
     pub sink: SinkAttr,
+    /// `joins:` of an `exposed_pad` row: the pin whose net the pad must share, or `none`.
+    pub joins: String,
 }
 
 /// `vol_max:` and `iol:` of a pin row as written, empty when the row states none.
@@ -313,6 +315,7 @@ fn pin_rows(
                     "kind" => c.peek().clone_into(&mut attr.kind),
                     "drive" => c.peek().clone_into(&mut attr.drive),
                     "reset" => c.peek().clone_into(&mut attr.reset),
+                    "joins" => c.peek().clone_into(&mut attr.joins),
                     "vol_max" | "iol" => {
                         let from = c.mark();
                         c.skip_until(&[",", "}"]);
