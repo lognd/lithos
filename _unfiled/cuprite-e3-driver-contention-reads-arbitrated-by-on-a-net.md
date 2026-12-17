@@ -2,7 +2,7 @@
 id = "01MA136MJXZBWMVFTN7DKCKETZ"
 title = "cuprite: E3 driver_contention reads arbitrated_by on a net"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
