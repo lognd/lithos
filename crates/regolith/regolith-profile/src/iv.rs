@@ -2,6 +2,7 @@
 
 use regolith_num::Exact;
 
+// frob:accept DUP002 because="checked_op().expect(msg) wrappers; same shape as the band helpers in regolith-uncertain with different messages"
 pub(crate) fn add(a: &Exact, b: &Exact) -> Exact {
     a.checked_add(b).expect("pi-free sum")
 }

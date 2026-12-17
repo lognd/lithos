@@ -434,7 +434,7 @@ mod bits_tests {
     use super::{Exact, ceil_bits, floor_bits};
 
     #[test]
-    fn floor_and_ceil_at_p_bits() {
+    fn floor_and_ceil_bracket_within_p_bits() {
         let third = Exact::ratio(1, 3).unwrap();
         for p in [1u32, 2, 5, 24, 53, 64] {
             let lo = floor_bits(&third, p);
@@ -443,6 +443,11 @@ mod bits_tests {
             assert!(hi.mantissa_bits() <= u64::from(p));
             assert!(lo.to_exact() < third && third < hi.to_exact());
         }
+    }
+
+    #[test]
+    fn floor_and_ceil_known_values() {
+        let third = Exact::ratio(1, 3).unwrap();
         // 1/3 at 2 bits: 0.25 (0b0.01) and 0.375 (0b0.011)
         assert_eq!(
             floor_bits(&third, 2).to_exact(),
