@@ -73,7 +73,12 @@ fn ok(task: &str) -> Items {
 }
 
 fn num(lo: i64, hi: i64, frac: u8) -> Ty {
-    Ty::Num(Num { lo, hi, frac })
+    Ty::Num(Num {
+        lo,
+        hi,
+        frac,
+        dec: 0,
+    })
 }
 
 #[test]
@@ -489,4 +494,386 @@ fn sqrt_of_a_written_number_is_a_constant_at_2_pow_minus_24() {
     let items = ok("task blink(led: Output) { state on: bool = false; \
          let r = sqrt(3); led.set(on); }");
     assert_eq!(items.tasks[0].locals[0].ty, num(29_058_990, 29_058_990, 24));
+}
+
+// ---------------------------------------------------------------- pct (N14-L491, N14-L492)
+
+fn pct_ty() -> Ty {
+    Ty::Num(Num {
+        lo: 0,
+        hi: 65535,
+        frac: 0,
+        dec: 4,
+    })
+}
+
+fn body_of(stmts: &str) -> String {
+    format!(
+        "task blink(led: Output) {{ state p: pct<u16> = 10%; state on: bool = false; {stmts} led.set(on); }}"
+    )
+}
+
+#[test]
+fn pct_u16_is_a_decimal_scaled_state() {
+    let items = ok(&body_of(""));
+    let st = &items.tasks[0].states;
+    assert_eq!((st[0].ty, st[0].init), (pct_ty(), 1000));
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Out {
+    Ok,
+    Code(String),
+    /// Refused by name as not built (`FrontFailure::Defect(UnsupportedAt)`).
+    NotBuilt,
+}
+
+fn outcome(task: &str) -> Out {
+    match with_task(task) {
+        Ok(_) => Out::Ok,
+        Err(FrontFailure::User(ds)) => {
+            // R20201 (a name never read) follows any failed statement that reads it
+            let ds: Vec<_> = ds
+                .into_iter()
+                .filter(|d| d.code().to_string() != "R20201")
+                .collect();
+            assert_eq!(
+                ds.len(),
+                1,
+                "{task}: one finding, got {:?}",
+                ds.iter()
+                    .map(|d| format!("{} {:?}", d.code(), d))
+                    .collect::<Vec<_>>()
+            );
+            Out::Code(ds[0].code().to_string())
+        }
+        Err(FrontFailure::Defect(d)) => {
+            assert!(format!("{d:?}").contains("Unsupported"), "{task}: {d:?}");
+            Out::NotBuilt
+        }
+    }
+}
+
+/// A type of the table: its text, mantissa interval and scale `(frac, dec)`.
+struct T(&'static str, i64, i64, u32, u32);
+
+const TYPES: [T; 6] = [
+    T("u8", 0, 255, 0, 0),
+    T("i16", -32768, 32767, 0, 0),
+    T("fixed<i16, 13>", -32768, 32767, 13, 0),
+    T("fixed<i16, 15>", -32768, 32767, 15, 0),
+    T("fixed<i32, 31>", -(1 << 31), (1 << 31) - 1, 31, 0),
+    T("pct<u16>", 0, 65535, 0, 4),
+];
+
+fn den(t: &T) -> i128 {
+    (1_i128 << t.3) * 10_i128.pow(t.4)
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
+fn i32_has(lo: i128, hi: i128) -> bool {
+    lo >= -(1_i128 << 31) && hi < (1_i128 << 31)
+}
+
+/// The table of section 8 over every pair of the types, `+ - < == *` and `.to`, as the spec row
+/// of N14-L492 states it: same scale is exact, a different scale in `+ - compare` is `Q25505`, a
+/// product multiplies the scales, `.to` multiplies by `a` and divides by `b` of the ratio in lowest
+/// terms (`b` > 1 needs a rounding word, `R25009`), a range outside the target is `R25001`; no
+/// pair has an implementation default.
+#[test]
+fn pct_pairs_follow_the_section_8_table() {
+    let mut n = 0;
+    for a in &TYPES {
+        for b in &TYPES {
+            if a.4 == 0 && b.4 == 0 {
+                continue; // the pairs with no decimal scale are the existing section 8 tests
+            }
+            let init = |t: &str| if t.starts_with("pct") { "0%" } else { "0" };
+            let decl = |ta: &str, tb: &str| {
+                let (ia, ib) = (init(ta), init(tb));
+                format!(
+                    "task blink(led: Output) {{ state a: {ta} = {ia}; state b: {tb} = {ib}; \
+                     state on: bool = false; {{S}} led.set(on); }}"
+                )
+            };
+            let task = |s: &str| decl(a.0, b.0).replace("{S}", s);
+            let same = den(a) == den(b);
+            for op in ["+", "-"] {
+                let want = if same {
+                    Out::Ok
+                } else {
+                    Out::Code("Q25505".to_owned())
+                };
+                assert_eq!(
+                    outcome(&task(&format!("let r = a {op} b;"))),
+                    want,
+                    "{} {op} {}",
+                    a.0,
+                    b.0
+                );
+                n += 1;
+            }
+            for op in ["<", "=="] {
+                let want = if same {
+                    Out::Ok
+                } else {
+                    Out::Code("Q25505".to_owned())
+                };
+                assert_eq!(
+                    outcome(&task(&format!("on = a {op} b;"))),
+                    want,
+                    "{} {op} {}",
+                    a.0,
+                    b.0
+                );
+                n += 1;
+            }
+            // product: corners must fit i32, or u32 when not negative
+            let corners = [a.1, a.2].map(|x| [b.1, b.2].map(|y| i128::from(x) * i128::from(y)));
+            let flat: Vec<i128> = corners.iter().flatten().copied().collect();
+            let (plo, phi) = (
+                flat.iter().min().copied().unwrap_or(0),
+                flat.iter().max().copied().unwrap_or(0),
+            );
+            let fits = i32_has(plo, phi) || (plo >= 0 && phi <= i128::from(u32::MAX));
+            let want = if a.3 + b.3 > 30 || !fits {
+                Out::NotBuilt
+            } else {
+                Out::Ok
+            };
+            assert_eq!(outcome(&task("let r = a * b;")), want, "{} * {}", a.0, b.0);
+            n += 1;
+            // `.to(B)`: ratio st/sf in lowest terms is mul/div
+            let (sf, st) = (den(a), den(b));
+            let g = gcd(sf, st);
+            let (mul, div) = (st / g, sf / g);
+            let (ulo, uhi) = (i128::from(a.1) * mul, i128::from(a.2) * mul);
+            let wide = !i32_has(ulo, uhi);
+            let (lo, hi) = if div > 1 {
+                (ulo.div_euclid(div), uhi.div_euclid(div))
+            } else {
+                (ulo, uhi)
+            };
+            let contained = lo >= i128::from(b.1) && hi <= i128::from(b.2);
+            let ranged = |word: &str| {
+                if div > 1 && word.is_empty() {
+                    Out::Code("R25009".to_owned())
+                } else if wide {
+                    Out::NotBuilt
+                } else if !contained && !word.contains("sat") {
+                    Out::Code("R25001".to_owned())
+                } else {
+                    Out::Ok
+                }
+            };
+            if a.4 > 0 || b.4 > 0 {
+                for (word, text) in [
+                    ("", ""),
+                    ("round", ", .round"),
+                    ("round sat", ", .round, .sat"),
+                ] {
+                    let got = outcome(&task(&format!("let r = a.to({}{text});", b.0)));
+                    // a finer-to-coarser pair that is not whole-number exact is checked by `b` > 1
+                    assert_eq!(got, ranged(word), "{}.to({}{text})", a.0, b.0);
+                    n += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(n, 88, "the table ran {n} cases");
+}
+
+fn local_ty(stmts: &str) -> Vec<Ty> {
+    ok(&body_of(stmts)).tasks[0]
+        .locals
+        .iter()
+        .map(|l| l.ty)
+        .collect()
+}
+
+/// `69%`, `69.0%` and `69.00%` are one value at three written scales, three types (N14-L492).
+#[test]
+fn a_percent_literal_takes_its_written_scale() {
+    let at = |m: i64, dec: u8| {
+        Ty::Num(Num {
+            lo: m,
+            hi: m,
+            frac: 0,
+            dec,
+        })
+    };
+    assert_eq!(
+        local_ty("let a = 69%; let b = 69.0%; let c = 69.00%;"),
+        [at(69, 2), at(690, 3), at(6900, 4)]
+    );
+    assert_ne!(at(69, 2), at(690, 3));
+}
+
+#[test]
+fn percent_literals_into_pct_u16_are_exact_or_refused() {
+    let one = |s: &str| outcome(&body_of(s));
+    let code = |c: &str| Out::Code(c.to_owned());
+    // the table: written text into pct<u16> (one count = 0.01%)
+    for (text, want) in [
+        ("69%", Out::Ok),
+        ("69.0%", Out::Ok),
+        ("69.00%", Out::Ok),
+        ("69.005%", code("R25009")),
+        ("0.01%", Out::Ok),
+        ("0.001%", code("R25009")),
+        ("655.35%", Out::Ok),
+        ("655.36%", code("R25001")),
+        ("100%", Out::Ok),
+        ("69", code("Q25512")),
+        ("0", code("Q25512")),
+        ("0.69", code("Q25512")),
+    ] {
+        assert_eq!(
+            one(&format!("let r: pct<u16> = {text}; on = r == 1%;")),
+            want,
+            "{text}"
+        );
+    }
+    // `.to` with a rounding word takes the off-step constant to the nearest count (ties away)
+    assert_eq!(
+        one("let r = 69.005%.to(pct<u16>, .round); on = r == 69.01%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let r = 69.005%.to(pct<u16>); on = r == 1%;"),
+        code("R25009")
+    );
+    assert_eq!(
+        one("let r = 655.36%.to(pct<u16>, .round, .sat); on = r == 655.35%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let r = 655.36%.to(pct<u16>, .round); on = r == 1%;"),
+        code("R25001")
+    );
+}
+
+/// Written places are a type: a coarser `%` literal needs `.to`, a finer-or-equal one is exact.
+#[test]
+fn a_bound_percent_literal_converts_exactly_or_is_refused() {
+    let one = |s: &str| outcome(&body_of(s));
+    assert_eq!(
+        one("let a = 69.00%; let r: pct<u16> = a; on = r == 1%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let a = 69%; let r: pct<u16> = a; on = r == 1%;"),
+        Out::Code("Q25505".to_owned())
+    );
+    assert_eq!(
+        one("let a = 69%; let r = a.to(pct<u16>); on = r == 1%;"),
+        Out::Ok
+    );
+    assert_eq!(
+        one("let a = 69.005%; let r = a.to(pct<u16>); on = r == 1%;"),
+        Out::Code("R25009".to_owned())
+    );
+    assert_eq!(
+        one("let a = 69.005%; let r = a.to(pct<u16>, .round); on = r == 1%;"),
+        Out::Ok
+    );
+    // a literal beside a pct value adapts exactly; a product keeps the written scale
+    assert_eq!(one("let r = p + 69%; on = r == 1%;"), Out::Ok);
+    assert_eq!(
+        one("let r = p + 0.001%; on = r == 1%;"),
+        Out::Code("R25009".to_owned())
+    );
+    assert_eq!(one("let r = p * 50%; on = r == 1%;"), Out::Ok);
+    assert_eq!(
+        one("let r = p * 50%; on = r == p;"),
+        Out::Code("Q25505".to_owned())
+    );
+    assert_eq!(
+        one("let r = p + 5; on = r == 1%;"),
+        Out::Code("Q25512".to_owned())
+    );
+    assert_eq!(
+        one("let r = p + 10%; on = r < 5;"),
+        Out::Code("Q25512".to_owned())
+    );
+}
+
+/// pct to a binary fixed type and back goes through `.to` with a rounding word; a bare mix is
+/// `Q25505` (same rule as `fixed<i16, 13>` beside `fixed<i16, 15>`).
+#[test]
+fn pct_beside_fixed_follows_the_scale_rules() {
+    let task = |s: &str| {
+        outcome(&format!(
+            "task blink(led: Output) {{ state p: pct<u16> = 10%; state q: fixed<i16, 13> = 0.5; \
+             state on: bool = false; {s} led.set(on); }}"
+        ))
+    };
+    let code = |c: &str| Out::Code(c.to_owned());
+    assert_eq!(task("let r = p + q;"), code("Q25505"));
+    assert_eq!(task("on = p < q;"), code("Q25505"));
+    assert_eq!(task("let r = p.to(fixed<i16, 13>);"), code("R25009"));
+    assert_eq!(
+        task("let r = p.to(fixed<i16, 13>, .round);"),
+        code("R25001")
+    );
+    assert_eq!(
+        task("let r = p.to(fixed<i16, 13>, .round, .sat); on = r == q;"),
+        Out::Ok
+    );
+    assert_eq!(
+        task("let r = q.to(pct<u16>, .round, .sat); on = r == p;"),
+        Out::Ok
+    );
+    assert_eq!(task("let r: pct<u16> = q;"), code("Q25505"));
+}
+
+/// `pct` types refused by name or by code (N14-L492): widths that cannot hold 100%, junk widths
+/// (`Q25511`), a valid width that is not built, and the interval parameter.
+#[test]
+fn pct_widths_are_refused_by_name() {
+    let state = |t: &str| {
+        outcome(&format!(
+            "task blink(led: Output) {{ state p: {t} = 0%; state on: bool = false; led.set(on); }}"
+        ))
+    };
+    for n in 1..=6 {
+        assert_eq!(
+            state(&format!("pct<u{n}>")),
+            Out::Code("Q25511".to_owned()),
+            "u{n}"
+        );
+    }
+    for n in 1..=7 {
+        assert_eq!(
+            state(&format!("pct<i{n}>")),
+            Out::Code("Q25511".to_owned()),
+            "i{n}"
+        );
+    }
+    for t in [
+        "pct<u0>",
+        "pct<u1.5>",
+        "pct<f32>",
+        "pct<bool>",
+        "pct<f64>",
+        "pct<u65>",
+        "pct",
+    ] {
+        assert_eq!(state(t), Out::Code("Q25511".to_owned()), "{t}");
+    }
+    for t in [
+        "pct<u7>",
+        "pct<u8>",
+        "pct<i8>",
+        "pct<i16>",
+        "pct<u32>",
+        "pct<u64>",
+        "pct<u16, 0%..=100%>",
+    ] {
+        assert_eq!(state(t), Out::NotBuilt, "{t}");
+    }
+    assert_eq!(state("pct<u16>"), Out::Ok);
 }

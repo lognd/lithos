@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25009_fixed_precision_lost__pct_off_step/
+schema = 1
+code = "R25009"
+slug = "fixed_precision_lost"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:1:22"
+message_contains = ["exact"]
+witness = {}
+[accept]
+allow = []

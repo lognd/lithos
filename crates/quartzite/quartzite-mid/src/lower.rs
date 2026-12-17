@@ -584,6 +584,7 @@ pub fn lower_all(
                 .iter()
                 .find(|t| t.name == run.task)
                 .ok_or_else(|| internal(format!("run of an unknown task `{}`", run.task)))?;
+            decimal_scale_refused(task)?;
             let sensors = sensor_binds(&c.items, task, run, board, facts)?;
             let counts = count_binds(&c.items, task, run, facts)?;
             let objects = crate::shared::objects(&c.items, facts.arch().atomic_width)
@@ -738,6 +739,37 @@ fn cost_model(board: &Board, facts: &FactDb) -> Cost {
             .collect(),
         sysclk_hz: board.sysclk_hz().ok().flatten(),
     }
+}
+
+/// A `state` or `let` of a decimal scale (`pct<u16>`, `Num.dec` != 0, N14-L491) reaches the mid end
+/// only through the one place that is built, a single channel duty (`body/duty.rs`). Everywhere
+/// else the mid end reads `Num.frac` alone, so a decimal-scaled value is refused here by name and
+/// never lowered as an integer count (fail closed; the mid lowering is queued, N14-L492).
+fn decimal_scale_refused(task: &quartzite_front::Task) -> Result<(), MidFailure> {
+    use quartzite_front::Ty;
+    let tys = task
+        .states
+        .iter()
+        .map(|s| (&s.ty, s.span.clone()))
+        .chain(task.locals.iter().map(|l| (&l.ty, l.span.clone())));
+    for (ty, span) in tys {
+        if let Ty::Num(n) = ty {
+            #[allow(clippy::collapsible_if)] // keeps the refusal body one block
+            if n.dec != 0 {
+                return Err(MidFailure::Defect(MidDefect::UnsupportedAt(
+                    quartzite_front::Refusal {
+                        form: "pct".to_owned(),
+                        span,
+                        what: "a decimal-scaled value (`pct<u16>`, 1/100 percent per count, N14-L491) \
+                               reaches the mid end, which is not built for it (N14-L492); the front \
+                               checks it, the lowering is queued"
+                            .to_owned(),
+                    },
+                )));
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

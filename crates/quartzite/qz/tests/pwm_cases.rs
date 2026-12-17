@@ -117,7 +117,16 @@ fn strings(expect: &str, key: &str) -> Vec<String> {
 
 /// The `fn` body cases of the numerics rulings D16..D22 (quartzite 3.1, 7.1, 8.1; N14-Q295 to
 /// N14-Q301): each fragment is one `fn` item and follows the preamble beside the shipped prelude.
-const FN_CASES: [&str; 13] = [
+const FN_CASES: [&str; 22] = [
+    "quartzite/Q25511_pct_width_invalid",
+    "quartzite/Q25512_pct_literal_unitless",
+    "quartzite/Q25511_pct_width_invalid__zero_width",
+    "quartzite/Q25511_pct_width_invalid__float_width",
+    "quartzite/Q25511_pct_width_invalid__signed_i7",
+    "lithos/R25009_fixed_precision_lost__pct_off_step",
+    "lithos/R25001_narrowing_without_mode__pct_constant_over_range",
+    "quartzite/Q25505_fixed_scales_mixed__pct_beside_fixed",
+    "quartzite/Q25512_pct_literal_unitless__pct_into_constant",
     "quartzite/Q25304_int_runtime_slash__fixed_runtime_divisor",
     "lithos/R25009_fixed_precision_lost__inexact_constant_divisor",
     "lithos/R25301_kind_mismatch__body_sum_of_two_dimensions",

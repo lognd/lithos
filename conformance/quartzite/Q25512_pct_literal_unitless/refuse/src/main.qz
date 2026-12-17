@@ -1,0 +1,1 @@
+fn f(x: pct<u16>) -> pct<u16> { (x + 5).to(pct<u16>, .sat) }

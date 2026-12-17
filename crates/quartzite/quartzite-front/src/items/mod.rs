@@ -49,6 +49,7 @@ pub use decl::std_fn;
 pub use duty::duties;
 pub use pwm::compare as duty_compare;
 mod i2c;
+mod pct;
 mod policy;
 mod pwm;
 mod rat;
@@ -714,6 +715,13 @@ impl<'a> Reading<'a> {
             return Err(unsupported_at(&ts, rd.src, ITEMS).into());
         };
         self.declare(rd, head, &ts)?;
+        if let Err((invalid, why)) = pct::check_item(n.span.text(rd.src)) {
+            return Err(if invalid {
+                rd.user_note("Q25511", n.span, why)
+            } else {
+                Unsup::new("pct", n.span, why).into()
+            });
+        }
         match head {
             "const" | "layout" | "shared" | "plant" | "fn" => {
                 self.read_unbuilt(rd, head, &ts, n.span)

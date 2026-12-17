@@ -123,6 +123,8 @@ struct Num {
     konst: bool,
     /// An untyped literal.
     lit: bool,
+    /// A value of a `pct` type: a bare number beside it is `Q25512` (N14-L492).
+    pct: bool,
     /// The node of its mantissa; `NO_NODE` for an exact constant, which is made where it is used.
     v: u32,
 }
@@ -175,6 +177,7 @@ impl Num {
             f: Rat::ZERO,
             konst: true,
             lit,
+            pct: false,
             v: NO_NODE,
         }
     }
@@ -201,6 +204,8 @@ fn pmap(a: &[Rat], b: &[Rat], f: impl Fn(Rat, Rat) -> Option<Rat>) -> Option<Vec
 
 #[derive(Clone, Debug)]
 struct Leaf {
+    /// A `pct` type.
+    pct: bool,
     dim: Dim,
     s: Rat,
     lo: i128,
@@ -293,6 +298,7 @@ fn leaf(t: &str) -> Option<Leaf> {
         let (lo, hi) = int_range(w.trim())?;
         let f: i32 = f.trim().parse().ok()?;
         return Some(Leaf {
+            pct: false,
             dim: Dim::dimensionless(),
             s: Rat::pow2(-f)?,
             lo,
@@ -312,8 +318,18 @@ fn leaf(t: &str) -> Option<Leaf> {
             return Some(l);
         }
     }
+    if let super::pct::PctRead::Built(n) = super::pct::read(t) {
+        return Some(Leaf {
+            pct: true,
+            dim: Dim::dimensionless(),
+            s: Rat::new(1, 10_i128.pow(u32::from(n.dec)))?,
+            lo: i128::from(n.lo),
+            hi: i128::from(n.hi),
+        });
+    }
     if let Some((lo, hi)) = int_range(t) {
         return Some(Leaf {
+            pct: false,
             dim: Dim::dimensionless(),
             s: Rat::ONE,
             lo,
@@ -909,6 +925,8 @@ impl Ty<'_> {
                 volt().ok_or(Fail::Skip)?,
                 Rat::new(1, 1000).ok_or(Fail::Skip)?,
             ),
+            // `37.5%` is the exact constant 3/8 of one; its written places do not change its value
+            "%" => (Dim::dimensionless(), Rat::new(1, 100).ok_or(Fail::Skip)?),
             _ => return Err(Fail::Skip),
         };
         Ok(Val::N(Num::konst(
@@ -1089,6 +1107,9 @@ impl Ty<'_> {
                 )
             });
         }
+        if (a.pct && b.lit && b.konst) || (b.pct && a.lit && a.konst) {
+            return Err(self.bare_pct(s));
+        }
         let (a, b) = if a.konst && b.konst {
             let v = if sub {
                 a.value().and_then(|x| b.value().and_then(|y| x.minus(y)))
@@ -1131,6 +1152,7 @@ impl Ty<'_> {
             f: a.f.add(b.f).ok_or(Fail::Skip)?,
             konst: false,
             lit: false,
+            pct: a.pct || b.pct,
             v: NO_NODE,
         };
         let mut r = self.checked(r, s)?;
@@ -1145,6 +1167,16 @@ impl Ty<'_> {
     }
 
     /// The constant `c` read at scale `s0`: exact there, else `R25009`.
+    /// `Q25512 pct_literal_unitless`: a bare number beside a `pct` value.
+    fn bare_pct(&mut self, s: &S) -> Fail {
+        let t = self.text(s);
+        self.dg(
+            "Q25512",
+            s,
+            format!("`{t}` has a bare number beside a `pct` value; write it with `%` (for example `37.5%`)"),
+        )
+    }
+
     fn at_scale(&mut self, c: &Num, s0: Rat, s: &S) -> R<Num> {
         let m = c.value().and_then(|v| v.div(s0)).filter(|m| m.is_int());
         if let Some(m) = m {
@@ -1210,6 +1242,7 @@ impl Ty<'_> {
             f,
             konst: x.konst && y.konst,
             lit: x.lit && y.lit,
+            pct: false,
             v: NO_NODE,
         };
         let mut r = self.checked(r, s)?;
@@ -1268,6 +1301,7 @@ impl Ty<'_> {
             f: sc(x.f)?,
             konst: false,
             lit: false,
+            pct: false,
             v: x.v,
         };
         let mut r = self.checked(r, s)?;
@@ -1338,6 +1372,7 @@ impl Ty<'_> {
                     f: Rat::pow2(-14).ok_or(Fail::Skip)?,
                     konst: false,
                     lit: false,
+                    pct: false,
                     v,
                 }))
             }
@@ -1473,6 +1508,9 @@ impl Ty<'_> {
             }
             v => {
                 let n = self.num(v, x)?;
+                if tl.pct && n.lit && n.konst {
+                    return Err(self.bare_pct(x));
+                }
                 if n.dim != tl.dim {
                     let t = self.text(x);
                     return Err(self.dg(
@@ -1601,6 +1639,7 @@ impl Ty<'_> {
             dim: tl.dim,
             f,
             lit: false,
+            pct: tl.pct,
             v: node,
             ..base
         }))
@@ -1966,6 +2005,7 @@ impl Ctx {
                     f: Rat::ZERO,
                     konst: false,
                     lit: false,
+                    pct: l.pct,
                     v,
                 })
             }
@@ -2055,6 +2095,9 @@ impl Ty<'_> {
                         at,
                         format!("`{tx}` does not have the dimension of the result type"),
                     ));
+                }
+                if l.pct && n.lit && n.konst {
+                    return Err(self.bare_pct(at));
                 }
                 let n = if n.konst && n.s != l.s {
                     self.at_scale(n, l.s, at)?

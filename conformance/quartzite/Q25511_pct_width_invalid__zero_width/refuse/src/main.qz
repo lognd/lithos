@@ -1,0 +1,1 @@
+fn z(x: pct<u0>) -> pct<u0> { x }

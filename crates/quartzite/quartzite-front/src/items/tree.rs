@@ -373,7 +373,7 @@ pub(crate) fn args(ts: &[Tt<'_>], src: &str) -> Result<Vec<Arg>, Unsup> {
     let mut out = Vec::new();
     for part in split_commas(ts, src) {
         if part.len() > 3
-            && matches!(word(&part[0], src), Some("fixed" | "int"))
+            && matches!(word(&part[0], src), Some("fixed" | "int" | "pct"))
             && is_punct(&part[1], src, "<")
         {
             let span = join(part[0].span(), part[part.len() - 1].span());
