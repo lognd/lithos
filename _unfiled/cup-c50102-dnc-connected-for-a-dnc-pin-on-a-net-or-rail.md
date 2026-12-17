@@ -2,7 +2,8 @@
 id = "01MA2B2PQGSPM9HA2RTZGVAJ7R"
 title = "cup: C50102 dnc_connected for a dnc pin on a net or rail"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 1
 reporter = "logandapp"
