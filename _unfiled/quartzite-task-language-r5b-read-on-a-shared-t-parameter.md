@@ -8,7 +8,7 @@ class = "expedite"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T01:21:44Z"
-updated = "2026-12-17T01:37:49Z"
+updated = "2026-12-17T01:37:52Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "docs/spec/DECISIONS.md", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
@@ -21,5 +21,5 @@ bound = true
 
 [[acceptance]]
 text = "unbuilt shared read forms are refused by name"
-bound = false
+bound = true
 +++

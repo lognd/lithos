@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [3]
+captured_at = "2026-12-17T01:37:52Z"
+digest = "88e3b4ed858e59491bda16e5276712a1f3d9c541bcbbba77a679e5396d2eba66"
+exit_code = 0
+head = "60d1bbcdc28710a2717c186a63dbbe5e9dc7f445"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 7b6f1a1f-78ad-43bf-bd76-f835b4101b9e with nextest profile: default
+    Starting 1 test across 14 binaries (201 tests skipped)
+        PASS [   0.057s] quartzite-front::handles a_read_with_an_argument_or_as_a_statement_is_refused_by_name
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.058s] 1 test run: 1 passed, 201 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front -E test(/read_with_an_argument/)"
+size = 579
+status = "measured"
+test_count = 1
+tests_digest = "8259cc3a530a4c9027941a43974d72263cbcd2620c774f6c6fd5a3edca423646"
+at = "2026-12-17T01:37:52Z"
+actor = "logandapp"
+rev = 1
