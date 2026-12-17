@@ -2,7 +2,8 @@
 id = "01MA10BAHBX61NGE24VWK8604G"
 title = "R5 split 3: task language bool and"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
