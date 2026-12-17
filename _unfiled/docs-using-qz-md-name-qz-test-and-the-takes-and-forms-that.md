@@ -7,8 +7,8 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T08:36:27Z"
-updated = "2026-12-17T08:36:30Z"
-scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T08:38:07Z"
+scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md", "conformance/lithos/**"]
 
 [[acceptance]]
 text = "the verbs table lists qz test"
