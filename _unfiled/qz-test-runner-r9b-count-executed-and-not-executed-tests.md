@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T01:52:37Z"
-updated = "2026-12-17T02:16:25Z"
+updated = "2026-12-17T02:29:57Z"
 scope = ["crates/quartzite/**", "docs/spec/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "docs/spec/DECISIONS.md", "changelog.d/**", "docs/spec/CODES.md", "examples/*/README.md"]
 
 [[acceptance]]
 text = "qz test counts executed and not-executed tests separately and a not-executed test is never counted as passed"
-bound = true
+bound = false
 
 [[acceptance]]
 text = "a skip without assumed is refused as T10101 skip_unwaived and a waived skip is counted as waived, not passed"
