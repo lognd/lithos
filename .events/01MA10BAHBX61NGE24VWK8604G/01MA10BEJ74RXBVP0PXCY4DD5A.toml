@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["The bool operator 'and' reads in a task body (if conditions, let and state initialisers) as a new Expr::And over two bool operands, lowers to LIR, and a non-bool operand is refused R25301; Expr::And is frozen by a freeze test", "enum, bool hyst, within..orelse, scalar const writes, u32 and 'or' stay refused by name (exit 3) and are listed in the decision row"]
+moved = []
+at = "2026-12-17T03:22:23Z"
+actor = "logandapp"
+rev = 1
