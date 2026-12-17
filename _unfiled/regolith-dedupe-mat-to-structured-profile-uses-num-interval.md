@@ -2,7 +2,8 @@
 id = "01MA2RZFNR95KTJSJ9A6Z57PAR"
 title = "regolith dedupe: Mat to structured, profile uses num Interval, elem enclosures (math_kernels phase 0)"
 type = "chore"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
