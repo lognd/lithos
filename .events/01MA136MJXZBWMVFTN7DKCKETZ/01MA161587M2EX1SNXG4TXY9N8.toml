@@ -1,0 +1,26 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T05:01:36Z"
+digest = "6998f7479a24cbe9fa1112dc67afe3f041adae6c4e45bcdc87feb892aa7d1630"
+exit_code = 0
+head = "c61f2b76ec12232a13c6dcd4ead58ecffb5f0cee"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 5da57f52-4a19-4c8b-80fd-e40a9db33758 with nextest profile: default
+    Starting 2 tests across 6 binaries (73 tests skipped)
+        PASS [   0.089s] cuprite-board::contention contention_unread_names_push_pull_pins_that_rest_high_z
+        PASS [   0.179s] cuprite-board::contention contention_unread_names_a_net_with_an_unread_output_enable_and_never_refuses
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.180s] 2 tests run: 2 passed, 73 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/contention_unread/)'"
+size = 702
+status = "measured"
+test_count = 2
+tests_digest = "9032bce9f56dadd72644d34911e098f0e1d408c7adbe7bd9f16c852370165c21"
+at = "2026-12-17T05:01:36Z"
+actor = "logandapp"
+rev = 1
