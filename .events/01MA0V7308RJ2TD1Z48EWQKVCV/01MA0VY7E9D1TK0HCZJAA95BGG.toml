@@ -1,0 +1,25 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-17T02:05:14Z"
+digest = "5bd8e70db9c4ca304e27ae208d8925c39c232c7d04a718c6d4e1dada506c5853"
+exit_code = 0
+head = "a37d1b55ad278cb9e5a87fa440ed28e4babda1ae"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID d1a681a3-09eb-4584-a6e4-6d1e8b715879 with nextest profile: default
+    Starting 1 test across 18 binaries (152 tests skipped)
+        PASS [   0.134s] qz::test_runner the_json_summary_carries_the_tally
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.134s] 1 test run: 1 passed, 152 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'test(/the_json_summary_carries_the_tally/)'"
+size = 544
+status = "measured"
+test_count = 1
+tests_digest = "ff558472399d193831f5887a9c7dd95cd2c9b2e019c5c798d6cefaa9aa37fda1"
+at = "2026-12-17T02:05:14Z"
+actor = "logandapp"
+rev = 1
