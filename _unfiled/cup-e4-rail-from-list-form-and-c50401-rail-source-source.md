@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T05:24:08Z"
-updated = "2026-12-17T05:39:18Z"
-scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
+updated = "2026-12-17T06:10:10Z"
+scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "rail_list_form: a rail written from [a, b, ..] is read and its entries enter the netlist, a pin in two member lists still refused"
