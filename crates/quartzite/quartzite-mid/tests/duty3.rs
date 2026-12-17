@@ -601,26 +601,35 @@ fn every_pct_count_converts_as_the_front_converts_a_ratio() {
 }
 
 #[test]
-fn a_decimal_duty_refusals_name_what_is_not_built() {
+fn a_decimal_scale_beside_a_binary_one_on_a_duty_is_refused() {
     let b = bind(4250, 32, ratio(22, 25), 1);
-    // a decimal scale beside a binary one on one field
     let mut f = pct_one();
     f.fields[0].frac = 3;
     let w = refusal(lower(&single_task(true), &b, &f));
     assert!(w.contains("scalar duty") && w.contains("decimal"), "{w}");
-    // a quantity over a decimal scale is no ratio
+}
+
+#[test]
+fn a_quantity_over_a_decimal_scale_is_no_scalar_duty() {
+    let b = bind(4250, 32, ratio(22, 25), 1);
     let mut f = pct_one();
     f.fields[0].unit = Some(sym("V"));
     let w = refusal(lower(&single_task(true), &b, &f));
     assert!(w.contains("scalar duty") && w.contains("`V`"), "{w}");
-    // a Duty3 holds binary ratios: one decimal channel is refused
+}
+
+#[test]
+fn a_duty3_of_a_decimal_channel_is_refused() {
     let b3 = bind(4250, 32, ratio(22, 25), 3);
     let mut f = flat();
     f.fields[1].frac = 0;
     f.fields[1].dec = 4;
     let w = refusal(lower(&task(false, true), &b3, &f));
     assert!(w.contains("Duty3") && w.contains("decimal"), "{w}");
-    // a decimal scale whose compare leaves the register is refused like a binary one
+}
+
+#[test]
+fn a_decimal_compare_that_leaves_the_register_is_refused() {
     let narrow = bind(80_000, 16, ratio(22, 25), 1);
     let w = refusal(lower(&single_task(true), &narrow, &pct_one()));
     assert!(w.contains("16-bit") && w.contains("compare"), "{w}");
