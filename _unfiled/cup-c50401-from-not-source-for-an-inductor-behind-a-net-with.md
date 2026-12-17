@@ -7,12 +7,12 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T15:04:11Z"
-updated = "2026-12-17T15:04:12Z"
+updated = "2026-12-17T15:20:48Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "catch_diode: a single from entry that is an inductor pin whose other pin is on a net holding a diode cathode with its anode on a rail is refused C50401 note from_not_source"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "unread_named: any other from entry kind is not read and stays named rail_source"
