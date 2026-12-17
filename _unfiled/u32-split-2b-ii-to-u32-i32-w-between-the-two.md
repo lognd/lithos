@@ -7,8 +7,8 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T11:10:23Z"
-updated = "2026-12-17T11:10:26Z"
-scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
+updated = "2026-12-17T11:24:43Z"
+scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = ".to(u32, w) of an i32 and .to(i32, w) of a u32 build for wrap sat check trap"
