@@ -1,0 +1,92 @@
+kind = "evidence"
+captured_at = "2026-12-17T22:47:53Z"
+digest = "c6987888d5f6674f0aaa60bad8f04c0687cadc90a46e7d46d65f0aa596371871"
+exit_code = 0
+inline = '''
+   Compiling lithos-conformance v0.1.0 (<worktree>\crates\lithos\lithos-conformance)
+   Compiling quartzite-mid v0.1.0 (<worktree>\crates\quartzite\quartzite-mid)
+   Compiling qz v0.1.0 (<worktree>\crates\quartzite\qz)
+   Compiling quartzite-front v0.1.0 (<worktree>\crates\quartzite\quartzite-front)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 1fcbf0b3-20ff-4063-89f1-226ac1267545 with nextest profile: default
+    Starting 66 tests across 56 binaries (644 tests skipped)
+        PASS [   0.066s] lithos-conformance::differential a_golden_file_is_exact
+        PASS [   0.112s] lithos-conformance::differential an_image_that_is_not_loadable_is_refused_never_equal
+        PASS [   0.123s] lithos-conformance::differential a_build_that_no_longer_matches_the_golden_fails
+        PASS [   0.123s] lithos-conformance::differential a_build_that_writes_no_image_fails
+        PASS [   0.130s] lithos-conformance::differential a_check_or_build_that_does_not_exit_zero_fails
+        PASS [   0.147s] lithos-conformance::differential a_difference_between_a_and_b_fails_as_erasure_violated
+        PASS [   0.147s] lithos-conformance::differential a_missing_golden_fails_closed_before_anything_runs
+        PASS [   0.157s] lithos-conformance::differential only_the_loadable_bytes_are_compared
+        PASS [   0.167s] lithos-conformance::differential a_member_with_no_golden_line_and_a_bad_golden_file_fail
+        PASS [   0.105s] lithos-conformance::differential sha256_matches_the_standard_vectors
+        PASS [   0.175s] lithos-conformance::differential equal_images_matching_the_golden_pass
+        PASS [   0.193s] lithos-conformance::differential a_stub_differential_case_is_uncased_and_edit_e_is_not_run
+        PASS [   0.244s] lithos-conformance::differential run_case_runs_lithos_check_then_qz_build_per_quartzite_member
+        PASS [   0.624s] lithos-conformance::runner a_kind_the_runner_does_not_implement_is_not_run_never_passed
+        PASS [   0.682s] lithos-conformance::runner a_conforming_product_passes_and_is_invoked_as_the_spec_says
+        PASS [   0.675s] lithos-conformance::runner a_failing_build_line_fails_the_case_before_any_run
+        PASS [   0.641s] lithos-conformance::runner an_invalid_stanza_is_reported_and_not_run
+        PASS [   0.654s] lithos-conformance::runner a_stub_is_uncased_and_never_run
+        PASS [   0.701s] lithos-conformance::runner a_nonconforming_product_fails_with_reasons
+        PASS [   0.689s] lithos-conformance::runner a_short_carry_fixture_form_is_not_run_until_expansion_exists
+        PASS [   0.690s] lithos-conformance::runner unparsable_output_fails_the_case
+        PASS [   0.747s] lithos-conformance::runner the_build_line_runs_first_in_the_scratch_case_root
+        PASS [   0.835s] quartzite-front::facts the_g4_fact_files_answer_the_blinky_queries
+        PASS [   0.421s] quartzite-mid::graph a_nonzero_shared_object_is_a_data_item_of_its_mantissas_little_endian
+        PASS [   0.444s] quartzite-mid::graph a_plant_and_a_layout_are_carried_and_reported_not_lowered
+        PASS [   0.442s] quartzite-mid::graph a_program_with_no_shared_object_has_no_rt_shared_unit
+        PASS [   1.071s] quartzite-mid::graph a_body_call_of_a_built_fn_passes_the_scalars_and_one_result_block
+        PASS [   0.523s] quartzite-mid::graph a_list_and_a_nested_call_result_are_passed_element_and_field_by_field
+        PASS [   0.450s] quartzite-mid::graph a_reset_cause_parameter_is_held_and_the_report_says_it_is_not_latched
+        PASS [   0.547s] quartzite-mid::graph a_missing_runtime_entry_is_q34401
+        PASS [   0.513s] quartzite-mid::graph a_released_task_no_leaf_names_is_q37210
+        PASS [   0.512s] quartzite-mid::graph a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name
+        PASS [   1.167s] quartzite-mid::graph a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call
+        PASS [   0.499s] quartzite-mid::graph a_shared_initial_value_the_reader_does_not_evaluate_is_refused
+        PASS [   0.417s] quartzite-mid::graph a_shared_object_wider_than_atomic_width_is_refused_at_its_line
+        PASS [   0.366s] quartzite-mid::graph a_shared_object_within_atomic_width_is_built_and_reported
+        PASS [   0.366s] quartzite-mid::graph a_task_that_names_board_directly_is_q34018
+        PASS [   0.367s] quartzite-mid::graph an_evaluated_const_is_not_refused_by_the_mid
+        PASS [   0.457s] quartzite-mid::graph a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line
+        PASS [   0.397s] quartzite-mid::graph an_unbuilt_item_is_refused_by_the_mid_at_its_line
+        PASS [   0.531s] quartzite-mid::graph a_typed_fn_is_one_unit_of_the_image
+        PASS [   0.216s] qz::differential a_missing_golden_fails
+        PASS [   0.468s] quartzite-mid::graph an_unsupported_form_of_the_graph_carries_its_position
+        PASS [   0.081s] qz::freeze the_slice_3_command_line_signatures_are_the_frozen_ones
+        PASS [   0.488s] quartzite-mid::graph blinky_graph_has_its_contexts_levels_and_taken_resources
+        PASS [   0.567s] quartzite-mid::graph a_zero_shared_object_is_one_aligned_bss_item_of_the_rt_shared_unit
+        PASS [   0.493s] quartzite-mid::graph the_unchecked_list_is_exactly_this
+        PASS [   0.915s] quartzite-mid::graph every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template
+        PASS [   0.760s] qz::source a_task_with_a_reset_cause_parameter_builds_and_reports_the_cause_not_latched
+        PASS [   0.778s] qz::source a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic
+        PASS [   0.865s] qz::report the_artifacts_are_the_three_files_of_n14_l422
+        PASS [   1.071s] qz::source a_two_file_blinky_builds_the_same_image
+        PASS [   1.808s] qz::cli qz_build_on_the_example_writes_the_image_of_row_49
+        PASS [   2.891s] qz::source branches_and_a_persistent_state_run_to_the_stated_values
+        PASS [   2.831s] qz::source fixed_division_runs_to_the_stated_values
+        PASS [   3.167s] qz::differential a_wrong_golden_fails
+        PASS [   3.011s] qz::source a_long_body_runs_past_one_literal_pool_reach
+        PASS [   3.275s] qz::differential deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden
+        PASS [   3.372s] qz::differential an_edit_that_changes_the_image_fails_as_erasure_violated
+        PASS [   0.361s] qz::source the_baseline_without_a_cache_entry_is_q34401
+        PASS [   2.966s] qz::source fixed_products_and_range_words_run_to_the_stated_values
+        PASS [   2.727s] qz::source integer_arithmetic_and_comparisons_run_to_the_stated_values
+        PASS [   2.664s] qz::source rounding_words_run_to_the_stated_values
+        PASS [   2.936s] qz::source integer_division_and_modulo_run_to_the_stated_values
+        PASS [   3.027s] qz::source sin_and_cos_run_to_the_reference_models_values
+        PASS [   3.074s] qz::source sqrt_runs_to_the_stated_values
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   6.311s] 66 tests run: 66 passed, 644 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p lithos-conformance -p quartzite-front -p quartzite-mid -p qz -E '(package(=lithos-conformance) & (test(=a_build_that_no_longer_matches_the_golden_fails) | test(=a_build_that_writes_no_image_fails) | test(=a_check_or_build_that_does_not_exit_zero_fails) | test(=a_conforming_product_passes_and_is_invoked_as_the_spec_says) | test(=a_difference_between_a_and_b_fails_as_erasure_violated) | test(=a_failing_build_line_fails_the_case_before_any_run) | test(=a_golden_file_is_exact) | test(=a_kind_the_runner_does_not_implement_is_not_run_never_passed) | test(=a_member_with_no_golden_line_and_a_bad_golden_file_fail) | test(=a_missing_golden_fails_closed_before_anything_runs) | test(=a_nonconforming_product_fails_with_reasons) | test(=a_short_carry_fixture_form_is_not_run_until_expansion_exists) | test(=a_stub_differential_case_is_uncased_and_edit_e_is_not_run) | test(=a_stub_is_uncased_and_never_run) | test(=an_image_that_is_not_loadable_is_refused_never_equal) | test(=an_invalid_stanza_is_reported_and_not_run) | test(=equal_images_matching_the_golden_pass) | test(=only_the_loadable_bytes_are_compared) | test(=run_case_runs_lithos_check_then_qz_build_per_quartzite_member) | test(=sha256_matches_the_standard_vectors) | test(=the_build_line_runs_first_in_the_scratch_case_root) | test(=unparsable_output_fails_the_case))) | (package(=quartzite-front) & (test(=the_g4_fact_files_answer_the_blinky_queries))) | (package(=quartzite-mid) & (test(=a_body_call_of_a_built_fn_passes_the_scalars_and_one_result_block) | test(=a_call_argument_the_mid_cannot_scale_exactly_is_refused_at_the_call) | test(=a_list_and_a_nested_call_result_are_passed_element_and_field_by_field) | test(=a_missing_runtime_entry_is_q34401) | test(=a_nonzero_shared_object_is_a_data_item_of_its_mantissas_little_endian) | test(=a_plant_and_a_layout_are_carried_and_reported_not_lowered) | test(=a_program_with_no_shared_object_has_no_rt_shared_unit) | test(=a_released_task_no_leaf_names_is_q37210) | test(=a_reset_cause_parameter_bound_to_another_handle_is_refused_by_name) | test(=a_reset_cause_parameter_is_held_and_the_report_says_it_is_not_latched) | test(=a_shared_initial_value_the_reader_does_not_evaluate_is_refused) | test(=a_shared_object_wider_than_atomic_width_is_refused_at_its_line) | test(=a_shared_object_within_atomic_width_is_built_and_reported) | test(=a_task_that_names_board_directly_is_q34018) | test(=a_typed_fn_is_built_and_an_unbuilt_fn_is_refused_at_its_line) | test(=a_typed_fn_is_one_unit_of_the_image) | test(=a_zero_shared_object_is_one_aligned_bss_item_of_the_rt_shared_unit) | test(=an_evaluated_const_is_not_refused_by_the_mid) | test(=an_unbuilt_item_is_refused_by_the_mid_at_its_line) | test(=an_unsupported_form_of_the_graph_carries_its_position) | test(=blinky_graph_has_its_contexts_levels_and_taken_resources) | test(=every_user_diagnostic_of_the_graph_renders_with_a_span_and_a_filled_template) | test(=the_unchecked_list_is_exactly_this))) | (package(=qz) & (test(=a_front_or_mid_unsupported_is_a_tool_defect_never_a_user_diagnostic) | test(=a_long_body_runs_past_one_literal_pool_reach) | test(=a_missing_golden_fails) | test(=a_task_with_a_reset_cause_parameter_builds_and_reports_the_cause_not_latched) | test(=a_two_file_blinky_builds_the_same_image) | test(=a_wrong_golden_fails) | test(=an_edit_that_changes_the_image_fails_as_erasure_violated) | test(=branches_and_a_persistent_state_run_to_the_stated_values) | test(=deleting_the_claim_rows_leaves_the_image_and_it_equals_the_golden) | test(=fixed_division_runs_to_the_stated_values) | test(=fixed_products_and_range_words_run_to_the_stated_values) | test(=integer_arithmetic_and_comparisons_run_to_the_stated_values) | test(=integer_division_and_modulo_run_to_the_stated_values) | test(=qz_build_on_the_example_writes_the_image_of_row_49) | test(=rounding_words_run_to_the_stated_values) | test(=sin_and_cos_run_to_the_reference_models_values) | test(=sqrt_runs_to_the_stated_values) | test(=the_artifacts_are_the_three_files_of_n14_l422) | test(=the_baseline_without_a_cache_entry_is_q34401) | test(=the_slice_3_command_line_signatures_are_the_frozen_ones)))'"
+size = 7207
+status = "measured"
+test_count = 66
+tests_digest = "e93683720fd7353b73de3548611991a1f9aac0d1524b00d1d12a0a3d3663f745"
+at = "2026-12-17T22:47:53Z"
+actor = "logandapp"
+rev = 1
