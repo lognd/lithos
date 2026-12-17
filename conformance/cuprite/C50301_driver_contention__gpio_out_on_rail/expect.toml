@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50301_driver_contention__gpio_out_on_rail/
+schema = 1
+code = "C50301"
+slug = "driver_contention"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:11:35"
+message_contains = ["m.pb7", "rail `v3v3`"]
+witness = { a = "m.pb7", rail = "v3v3" }
+[accept]
+allow = []
