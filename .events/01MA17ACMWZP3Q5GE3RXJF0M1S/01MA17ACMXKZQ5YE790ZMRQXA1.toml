@@ -1,0 +1,9 @@
+kind = "create"
+title = "cup: E4 rail from [..] list form and C50401 rail_source source count; split C50301 message by cause"
+type = "task"
+category = "todo"
+priority = "medium"
+scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**", "docs/spec/cuprite/cards/**"]
+at = "2026-12-17T05:24:08Z"
+actor = "logandapp"
+rev = 1
