@@ -2,7 +2,8 @@
 id = "01MA0V7308RJ2TD1Z48EWQKVCV"
 title = "qz test runner R9b: count executed and not-executed tests, never green for an unrun test"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
