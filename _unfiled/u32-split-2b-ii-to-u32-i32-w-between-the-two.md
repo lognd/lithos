@@ -2,7 +2,8 @@
 id = "01MA1V4D7S7GBBYJBMV6MF15HN"
 title = "u32 split 2b-ii: .to(u32|i32, w) between the two"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 3
 reporter = "logandapp"
