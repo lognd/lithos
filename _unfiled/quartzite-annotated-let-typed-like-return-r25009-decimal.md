@@ -2,7 +2,8 @@
 id = "01MA2VCJ0SXYHK2JM7JKGQE6AM"
 title = "quartzite: annotated let typed like return (R25009 decimal product stored) and Q11 ranged pct<u16, 0%..=100%> with Duty and the exhaustive mixed-precision table"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
