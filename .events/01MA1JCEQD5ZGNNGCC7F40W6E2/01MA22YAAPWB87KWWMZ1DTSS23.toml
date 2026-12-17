@@ -1,0 +1,35 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T13:26:51Z"
+digest = "687b41ceeddae362957e0b153de61b13656ff0378124870d723d8b6a5b9ab9e1"
+exit_code = 0
+head = "6b92b1e0ed461cbba7248a1636fa4bb8b4281bae"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 54135a7d-dbac-48f1-bc1e-95ebd4bdb2f1 with nextest profile: default
+    Starting 11 tests across 1 binary (8 binaries skipped)
+        PASS [   0.109s] cuprite-board::rail_source rail_list_conduct_places_every_entry_once
+        PASS [   0.144s] cuprite-board::rail_source rail_list_with_arbitrated_by_names_any_entry
+        PASS [   0.146s] cuprite-board::rail_source rail_list_entry_that_is_no_diode_is_refused_with_its_note
+        PASS [   0.154s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.164s] cuprite-board::rail_source rail_source_unread_names_a_rail_whose_entry_is_not_a_counted_source
+        PASS [   0.171s] cuprite-board::rail_source rail_list_of_diode_cathodes_is_not_refused
+        PASS [   0.184s] cuprite-board::rail_source rail_source_unread_leaves_a_counted_rail_unnamed
+        PASS [   0.187s] cuprite-board::rail_source rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive
+        PASS [   0.201s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.207s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+        PASS [   0.337s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.338s] 11 tests run: 11 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(rail_source)'"
+size = 1665
+status = "measured"
+test_count = 11
+tests_digest = "ed8f76913a7bbdf450a09ac21502ee2b6bd79a15def523f52e8432efd9421067"
+at = "2026-12-17T13:26:51Z"
+actor = "logandapp"
+rev = 1

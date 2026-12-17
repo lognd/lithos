@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T08:37:30Z"
-updated = "2026-12-17T13:26:45Z"
+updated = "2026-12-17T13:26:51Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "diode_and_port_entries_accepted: diode-class entries and port-role entries are not refused; a rail with arbitrated_by is not read"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "corpus_case_passes: C50401_rail_source__or_entry_not_diode runs both sides"
