@@ -62,19 +62,50 @@ fn too_many(r: &Rail, extra: &[&Member]) -> Failure {
     let all: Vec<String> = r.feeds().chain(extra.iter().copied()).map(label).collect();
     let (n, m) = ((named + extra.len()).to_string(), named.to_string());
     let pins = all.join(", ");
-    let args = [
-        ("rail", r.name.as_str()),
-        ("n", n.as_str()),
-        ("pins", pins.as_str()),
-        ("m", m.as_str()),
-    ];
-    Failure::user("C50401", &r.name_at, &args)
+    refusal(
+        r,
+        &format!(
+            "rail `{}` is fed by {n} sources ({pins}) and names {m} after `from`; a rail has exactly one source unless `from [..]` lists each feed",
+            r.name
+        ),
+    )
+}
+
+/// `C50401` at the name of `r`, with `cause` as its message.
+fn refusal(r: &Rail, cause: &str) -> Failure {
+    Failure::user("C50401", &r.name_at, &[("cause", cause)])
 }
 
 /// Whether the source count of `r` rests on something not read: an entry that is not a counted
 /// kind, or a list whose entries are not shown exclusive.
 fn partly_read(r: &Rail, board: &Board, pins: &Pins) -> bool {
     !r.also.is_empty() || r.feeds().any(|m| source_of(m, board, pins).is_none())
+}
+
+/// The first entry of a `from [..]` list of more than one entry that is a pin of a part whose
+/// facet class is not `diode` (7.3 Objects, 7.5 E4, note `or_entry_not_diode`). A list that
+/// names an `arbitrated_by` party, an entry that is a port role and a part with no facet are not
+/// read; a list whose entries are diodes is not read further (the cathode and the anode rail of
+/// each stay unchecked).
+fn entry_not_diode<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Option<&'a Member> {
+    if r.arbitrated || r.also.is_empty() {
+        return None;
+    }
+    r.feeds().find(|m| {
+        let is_port = board.ports.iter().any(|p| p.name == m.part);
+        let class = pins.parts.get(&m.part).map(|p| p.facet.class.as_str());
+        !is_port && class.is_some_and(|c| c != "diode")
+    })
+}
+
+/// `C50401` for a `from` list entry that is no diode cathode; the span is the rail's name.
+fn not_a_diode(r: &Rail, m: &Member) -> Failure {
+    let cause = format!(
+        "rail `{}` `from [..]` entry `{}` is no diode cathode (note or_entry_not_diode); a list without `arbitrated_by` names only diode cathodes whose anodes are on rails",
+        r.name,
+        label(m)
+    );
+    refusal(r, &cause)
 }
 
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
@@ -85,6 +116,9 @@ fn partly_read(r: &Rail, board: &Board, pins: &Pins) -> bool {
 pub(crate) fn check_rail_sources(board: &mut Board, pins: &Pins) -> Result<(), Failure> {
     let mut unread = false;
     for r in &board.rails {
+        if let Some(m) = entry_not_diode(r, board, pins) {
+            return Err(not_a_diode(r, m));
+        }
         let extra = unnamed(r, board, pins);
         if !extra.is_empty() {
             return Err(too_many(r, &extra));

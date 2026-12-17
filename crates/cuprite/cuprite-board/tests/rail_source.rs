@@ -90,8 +90,10 @@ fn rail_extra_source_counts_a_power_out_pin_of_a_part() {
     assert_eq!(code, "C50401");
     assert_eq!(at, "15:8", "{message}");
     assert!(message.contains("u1.out"), "{message}");
-    let listed = format!("{part}{GROUNDS}rail v3v3 from [j1.vin, u1.out] {{ ld.vdd }}");
-    assert!(compile(&board(&listed)).is_ok());
+    let listed = format!("{part}{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ u1.out, ld.vdd }}");
+    let (code, message, _) = refusal(compile(&board(&listed)));
+    assert_eq!(code, "C50401");
+    assert!(message.contains('3'), "{message}");
     // the regulator output as the one source is the ordinary rail
     let own = format!("{part}{GROUNDS}rail v3v3 from u1.out {{ ld.vdd }}");
     assert!(compile(&board(&own)).is_ok());
@@ -152,4 +154,37 @@ fn rail_source_unread_leaves_a_counted_rail_unnamed() {
         "{:?}",
         out.skipped
     );
+}
+
+const DIODES: &str = "part d1: fx_diode_cc;\n  part d2: fx_diode_cc;\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }\n  rail va from j1.vin { d1.a1, d2.a1 }\n  rail vb from j2.vin { d1.a2, d2.a2 }\n  ";
+
+#[test]
+fn rail_list_entry_that_is_no_diode_is_refused_with_its_note() {
+    let part = "part u1: fx_reg50;\n  ";
+    let body = format!("{part}{DIODES}rail v5 from [u1.out, d1.k] {{ ld.vdd }}");
+    let (code, message, at) = refusal(compile(&board(&body)));
+    assert_eq!(code, "C50401");
+    assert_eq!(at, "19:8", "{message}");
+    for want in ["v5", "or_entry_not_diode", "u1.out", "is no diode cathode"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn rail_list_of_diode_cathodes_is_not_refused() {
+    let body = format!("{DIODES}rail v5 from [d1.k, d2.k] {{ ld.vdd }}");
+    let out = compile(&board(&body)).expect("a diode-OR list");
+    assert!(
+        out.skipped.iter().any(|s| s == "rail_source"),
+        "{:?}",
+        out.skipped
+    );
+}
+
+#[test]
+fn rail_list_with_arbitrated_by_names_any_entry() {
+    let part = "part u1: fx_reg50;\n  ";
+    let body =
+        format!("{part}{DIODES}rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}");
+    assert!(compile(&board(&body)).is_ok());
 }

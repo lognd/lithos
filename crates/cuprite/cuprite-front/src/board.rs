@@ -229,6 +229,8 @@ pub struct Rail {
     pub from: Member,
     /// The other entries of a `from [..]` list, in source order.
     pub also: Vec<Member>,
+    /// The rail names an `arbitrated_by` party (E3/E4, 7.11).
+    pub arbitrated: bool,
     /// Members.
     pub members: Vec<Member>,
     /// Where the rail line starts.
@@ -631,7 +633,8 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
     let from = feeds.next().expect("feeds reads at least one entry");
     let also = feeds.collect();
     // E4 reads a rail's clause, not E3: it stays named as not checked
-    if head_clauses(c, skipped)?.is_some() {
+    let arbitrated = head_clauses(c, skipped)?.is_some();
+    if arbitrated {
         skipped.push("arbitrated_by".to_owned());
     }
     let members = members(c)?;
@@ -640,6 +643,7 @@ fn rail(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Rail, 
         name,
         from,
         also,
+        arbitrated,
         members,
         at,
         name_at,

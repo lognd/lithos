@@ -29,12 +29,11 @@ const CHECKED: [&str; 16] = [
 /// for the `paths` rows of a diode on a rail (decision N14-C166); E3 reads only the zero case of
 /// `C50302` (decision N14-C168), and the case that refuses two pulls on one net states "exactly
 /// one pull", which the spec text ("at least one", two pulls legal) contradicts.
-const NOT_RUN: [&str; 6] = [
+const NOT_RUN: [&str; 5] = [
     "C50302_pull_path_count",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50401_rail_source__catch_diode",
     "C50401_rail_source__dual_diode_or",
-    "C50401_rail_source__or_entry_not_diode",
     "C50401_rail_source__undeclared_feed",
 ];
 
