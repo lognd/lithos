@@ -205,6 +205,34 @@ pub(crate) fn check_power_in_railed(board: &Board, pins: &Pins) -> Result<(), Fa
     Ok(())
 }
 
+/// E1 `C50102 dnc_connected` for the first `dnc` pin, in source order, that a net holds
+/// (cuprite 7.5 E1, decision N14-C174). A `dnc` pin floats; a pin on no net is not read here.
+///
+/// # Errors
+/// `C50102` at the pin.
+pub(crate) fn check_dnc_floats(board: &Board, pins: &Pins) -> Result<(), Failure> {
+    for n in &board.nets {
+        for m in &n.members {
+            let Ok((part, pin)) = pins.physical(m) else {
+                continue;
+            };
+            let kind = pins
+                .parts
+                .get(&part)
+                .and_then(|p| p.facet.pin_attrs.get(&pin));
+            if kind.is_some_and(|a| a.kind == "dnc") {
+                let args = [
+                    ("pin", pin.as_str()),
+                    ("part", part.as_str()),
+                    ("net", n.name.as_str()),
+                ];
+                return Err(Failure::user("C50102", &m.at, &args));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
 ///
 /// # Errors

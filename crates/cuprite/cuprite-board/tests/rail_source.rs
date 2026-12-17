@@ -273,3 +273,27 @@ fn power_in_pin_on_a_net_and_no_rail_is_refused_at_the_pin() {
 fn power_in_pin_on_a_rail_is_not_refused() {
     assert!(compile(&unrailed(UNRAILED_ACCEPT)).is_ok());
 }
+
+const DNC_REFUSE: &str =
+    include_str!("../../../../conformance/cuprite/C50102_dnc_connected/refuse/src/board.cup");
+
+/// The case board under the two `use` lines the corpus run adds.
+fn dnc(board: &str) -> String {
+    format!("use lib.fx.fx_dnc;\nuse lib.fx.fx_in;\n{board}")
+}
+
+#[test]
+fn dnc_pin_on_a_net_is_refused_at_the_pin_with_its_net() {
+    let (code, message, at) = refusal(compile(&dnc(DNC_REFUSE)));
+    assert_eq!(code, "C50102");
+    assert_eq!(at, "10:32", "{message}");
+    for want in ["dnc1", "u", "n", "Disconnect it"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn dnc_pin_left_off_every_net_is_not_refused() {
+    let board = DNC_REFUSE.replace(", u.dnc1 }", " }");
+    assert!(compile(&dnc(&board)).is_ok());
+}
