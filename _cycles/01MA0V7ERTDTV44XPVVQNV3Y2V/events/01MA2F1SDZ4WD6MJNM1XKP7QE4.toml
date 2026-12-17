@@ -1,0 +1,7 @@
+kind = "cycle"
+op = "over-commit"
+ticket = "01MA2EEQN9GDGHBYSW5M1VJFXW"
+text = "owner-adopted queued follow-up (ADOPTED_QUEUE Q1/pct)"
+at = "2026-12-17T16:58:29Z"
+actor = "logandapp"
+rev = 1
