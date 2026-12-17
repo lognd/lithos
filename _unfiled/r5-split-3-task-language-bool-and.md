@@ -7,12 +7,12 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T03:22:18Z"
-updated = "2026-12-17T03:22:23Z"
+updated = "2026-12-17T03:39:44Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "docs/using_qz.md", "examples/*/README.md", "changelog.d/**"]
 
 [[acceptance]]
 text = "The bool operator 'and' reads in a task body (if conditions, let and state initialisers) as a new Expr::And over two bool operands, lowers to LIR, and a non-bool operand is refused R25301; Expr::And is frozen by a freeze test"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "enum, bool hyst, within..orelse, scalar const writes, u32 and 'or' stay refused by name (exit 3) and are listed in the decision row"
