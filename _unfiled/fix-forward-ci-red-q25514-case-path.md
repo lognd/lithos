@@ -2,13 +2,13 @@
 id = "01MA32MCBSNS0VRVNJSHP6CHB6"
 title = "Fix-forward CI red: Q25514 case path"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "critical"
 class = "expedite"
 points = 1
 reporter = "logandapp"
 created = "2026-12-17T22:40:41Z"
-updated = "2026-12-17T22:40:41Z"
+updated = "2026-12-17T22:40:47Z"
 scope = ["docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/quartzite/Q25514_pct_range_invalid*/**", "crates/quartzite/qz/tests/pwm_cases.rs", "crates/quartzite/quartzite-front/**"]
 
 [[acceptance]]
