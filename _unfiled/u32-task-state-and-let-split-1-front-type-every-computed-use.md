@@ -7,18 +7,18 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T09:29:59Z"
-updated = "2026-12-17T09:33:49Z"
+updated = "2026-12-17T09:42:36Z"
 scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**", "docs/spec/DECISIONS.md"]
 
 [[acceptance]]
 text = "state and let accept u32, a copy between them builds with the right bytes"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "compare, arithmetic, conversion, kernel of a u32 are refused by name, never miscompiled"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "u32 elsewhere (shared, fixed, units, fn params) stays refused"
-bound = false
+bound = true
 +++
