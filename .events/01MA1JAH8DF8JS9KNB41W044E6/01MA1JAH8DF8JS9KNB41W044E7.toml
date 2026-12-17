@@ -1,0 +1,11 @@
+kind = "create"
+title = "docs/using_qz.md: name qz test and the takes and forms that build"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+scope = ["crates/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
+acceptance = ["the verbs table lists qz test", "the subset section names the usart, i2c, spi and timer pwm takes and and/or as built, with what each refuses", "a test pins the page against these names"]
+at = "2026-12-17T08:36:27Z"
+actor = "logandapp"
+rev = 1
