@@ -2,12 +2,12 @@
 id = "01MA1QGNHEH5V29QBJZJJJ9N56"
 title = "u32 split 2a: unsigned compare of u32 (front CmpU, mid Ult/Ule); arithmetic queued"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T10:07:11Z"
-updated = "2026-12-17T10:07:11Z"
+updated = "2026-12-17T10:07:21Z"
 scope = ["crates/quartzite/**", "conformance/lithos/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
