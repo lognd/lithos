@@ -4,9 +4,10 @@ title = "R2: general-purpose timer PWM take (tim2, tim3)"
 type = "task"
 category = "todo"
 priority = "medium"
+points = 3
 reporter = "logandapp"
 created = "2026-12-17T06:22:17Z"
-updated = "2026-12-17T06:22:17Z"
+updated = "2026-12-17T06:22:44Z"
 scope = ["crates/quartzite/**", "conformance/quartzite/**", "docs/using_qz.md", "changelog.d/**"]
 
 [[acceptance]]
