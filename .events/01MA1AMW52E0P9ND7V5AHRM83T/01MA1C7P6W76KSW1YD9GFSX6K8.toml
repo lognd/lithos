@@ -1,0 +1,28 @@
+kind = "evidence"
+accepts = [1, 2, 3]
+captured_at = "2026-12-17T06:49:39Z"
+digest = "54ac1e9bb0f6fc34539a5cd94e8310e322948db3daeeb084af98e68841d8ded5"
+exit_code = 0
+head = "b0499b41e01bd4d012cf9c618623190666557802"
+inline = '''
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.98s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 440e9f3e-8c61-4796-87a3-f7a6e686e367 with nextest profile: default
+    Starting 3 tests across 1 binary (20 binaries skipped)
+        PASS [   0.213s] qz::gp_timer a_gp_take_states_what_the_timer_does_not_have
+        PASS [   0.308s] qz::gp_timer a_gp32_take_reaches_a_rate_with_a_reload_a_16_bit_counter_cannot_hold
+        PASS [   0.375s] qz::gp_timer a_gp16_edge_take_writes_the_gate_the_rate_and_the_start
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.375s] 3 tests run: 3 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p qz -E 'binary(gp_timer)'"
+size = 808
+status = "measured"
+test_count = 3
+tests_digest = "3cb30460543a86a0bcc02d922c824507b3ea4e5f4583ac63595ee3d80d45a5d5"
+at = "2026-12-17T06:49:39Z"
+actor = "logandapp"
+rev = 1
