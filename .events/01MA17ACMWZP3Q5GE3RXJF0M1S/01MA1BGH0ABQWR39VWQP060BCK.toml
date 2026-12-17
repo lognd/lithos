@@ -1,0 +1,34 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T06:37:10Z"
+digest = "7460ebf90cd5bb4b54530e24d0c6d274b3a606bfc309b4ac832ae03605c68776"
+exit_code = 0
+head = "e113ba9a9e427f975139609d18dac9f6b84f97dd"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.41s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 44e5bb19-24fe-423b-a61d-817d50ddb1f0 with nextest profile: default
+    Starting 4 tests across 7 binaries (84 tests skipped)
+        PASS [   0.373s] cuprite-board::rail_source rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list
+        PASS [   0.436s] cuprite-board::rail_source rail_extra_source_refuses_a_port_source_role_that_from_does_not_list
+        PASS [   0.476s] cuprite-board::rail_source rail_extra_source_accepts_a_listed_source_and_a_single_source
+        PASS [   0.533s] cuprite-board::rail_source rail_extra_source_counts_a_power_out_pin_of_a_part
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.548s] 4 tests run: 4 passed, 84 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E test(/rail_extra_source/)"
+size = 1397
+status = "measured"
+test_count = 4
+tests_digest = "96d26fc7d4e734012f3b5529a3e4615cc01b777998f77b0ac7cd9348b9a7af4f"
+at = "2026-12-17T06:37:10Z"
+actor = "logandapp"
+rev = 1
