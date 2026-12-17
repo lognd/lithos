@@ -6,7 +6,7 @@
 //! directory of the install under test, then the runner's own `PATH`) and `LITHOS` (the path of
 //! that install's `lithos`). It executes nothing from the case directory itself.
 //!
-//! Implemented: diagnostic cases. Every other kind, a stub, and a case whose fixtures this
+//! Implemented: diagnostic and differential cases. Every other kind, a stub, and a case whose fixtures this
 //! runner cannot yet prepare (the short carry forms, which need `.lart` expansion; a store
 //! fixture, whose hand-over flag the spec does not name) are reported as not run, never passed.
 
@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::differential::{plan_for_case, run_differential};
 use crate::judge::{RunOutput, judge_diagnostic};
 use crate::stanza::{Build, Kind, Stanza, Status};
 use crate::stream::parse_stream;
@@ -158,7 +159,7 @@ fn list_tree(from: &Path) -> io::Result<(Vec<PathBuf>, Vec<PathBuf>)> {
 }
 
 /// Copy `from` into `to` recursively: list first, then create every directory, then copy.
-fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
+pub(crate) fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
     let (dirs, files) = list_tree(from)?;
     fs::create_dir_all(to)?;
     for d in &dirs {
@@ -253,6 +254,26 @@ pub fn lint_case(case: &Path) -> Outcome {
     }
 }
 
+/// The outcome of a `differential` case: the plan of the build, then the byte-compare.
+fn differential_outcome(
+    case: &Path,
+    stanza: &Stanza,
+    lithos: &Path,
+    invoker: &dyn Invoker,
+) -> Outcome {
+    let per_member = matches!(stanza.build, Some(Build::PerMember(_)));
+    plan_for_case(
+        case,
+        stanza.edit.as_deref(),
+        stanza.run.as_ref().map(|r| r.verb.as_str()),
+        per_member,
+        lithos,
+    )
+    .map_or_else(Outcome::NotRun, |plan| {
+        run_differential(case, &plan, &case_env(lithos), invoker)
+    })
+}
+
 /// Run one case directory against the install whose `lithos` binary is `lithos`.
 pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
     let text = match fs::read_to_string(case.join("expect.toml")) {
@@ -274,12 +295,37 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
             stanza.slug.as_deref().unwrap_or_default()
         ));
     }
-    if stanza.kind != Kind::Diagnostic {
-        return Outcome::NotRun(format!(
-            "kind `{}` is not implemented by this runner",
-            stanza.kind.as_str()
-        ));
-    }
+    let by_kind: KindRunner = match stanza.kind {
+        Kind::Differential => differential_outcome,
+        Kind::Diagnostic => diagnostic_outcome,
+        _ => unimplemented_outcome,
+    };
+    by_kind(case, &stanza, lithos, invoker)
+}
+
+/// A runner of one kind of case.
+type KindRunner = fn(&Path, &Stanza, &Path, &dyn Invoker) -> Outcome;
+
+/// A kind this runner does not implement.
+fn unimplemented_outcome(
+    _case: &Path,
+    stanza: &Stanza,
+    _lithos: &Path,
+    _invoker: &dyn Invoker,
+) -> Outcome {
+    Outcome::NotRun(format!(
+        "kind `{}` is not implemented by this runner",
+        stanza.kind.as_str()
+    ))
+}
+
+/// The outcome of a `diagnostic` case: the refuse side and the accept side.
+fn diagnostic_outcome(
+    case: &Path,
+    stanza: &Stanza,
+    lithos: &Path,
+    invoker: &dyn Invoker,
+) -> Outcome {
     for side in ["refuse", "accept"] {
         if let Some(why) = unsupported_fixture(&case.join(side)) {
             return Outcome::NotRun(format!("{side}: {why}"));
@@ -336,7 +382,7 @@ pub fn run_case(case: &Path, lithos: &Path, invoker: &dyn Invoker) -> Outcome {
     let accept = run_side(invoker, lithos, &args, root.join("accept"), &env);
     match (refuse, accept) {
         (Ok(r), Ok(a)) => {
-            let fails = judge_diagnostic(&stanza, &r, &a);
+            let fails = judge_diagnostic(stanza, &r, &a);
             if fails.is_empty() {
                 Outcome::Pass
             } else {

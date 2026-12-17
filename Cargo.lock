@@ -335,6 +335,7 @@ version = "0.1.0"
 dependencies = [
  "cuprite-board",
  "cuprite-front",
+ "lithos-conformance",
  "lithos-io",
  "lithos-protocol",
  "magnetite",

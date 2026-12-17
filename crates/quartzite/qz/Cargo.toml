@@ -34,6 +34,7 @@ magnetite = { path = "../../lithos/magnetite" }
 [dev-dependencies]
 cuprite-board = { path = "../../cuprite/cuprite-board" }
 cuprite-front = { path = "../../cuprite/cuprite-front" }
+lithos-conformance = { path = "../../lithos/lithos-conformance" }
 lithos-protocol = { path = "../../lithos/lithos-protocol" }
 quartzite-corpus = { path = "../quartzite-corpus" }
 quartzite-emu = { path = "../quartzite-emu" }
