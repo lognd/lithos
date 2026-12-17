@@ -1,0 +1,27 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T05:07:36Z"
+digest = "73a2babbbf5ff95c32816bce4b00c43960d83f4bcf0e0a3c08a0468c92c3b017"
+exit_code = 0
+head = "9412cc6f869b68d8ed14c2ed51c460d37e55cf3d"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID eff66538-b893-490a-929e-f93a1c9af8f4 with nextest profile: default
+    Starting 3 tests across 6 binaries (76 tests skipped)
+        PASS [   0.109s] cuprite-board::contention analog_contention_accepts_a_stated_arbiter
+        PASS [   0.114s] cuprite-board::contention analog_contention_counts_one_drive_model_per_net
+        PASS [   0.134s] cuprite-board::contention analog_contention_refuses_two_drive_models_on_one_net
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.135s] 3 tests run: 3 passed, 76 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'test(/analog_contention/)'"
+size = 766
+status = "measured"
+test_count = 3
+tests_digest = "a4be30c0151584dc259e6174c3e106fd17fd493bfc2afed4b2dcfbd833e0c3e7"
+at = "2026-12-17T05:07:36Z"
+actor = "logandapp"
+rev = 1
