@@ -110,3 +110,18 @@ fn the_serial_port_startup_input_is_the_frozen_one() {
     let _ = |i: quartzite_mid::rt::RtInput| i.usart;
     assert!(std::any::type_name::<quartzite_mid::rt::UsartIn>().ends_with("UsartIn"));
 }
+
+#[test]
+fn the_i2c_startup_input_is_the_frozen_one() {
+    // IC-QZ bump ~CSTMY1B (additive): `RtInput.i2c`, one `I2cIn` per I2C master take (19.1).
+    let _ = |u: quartzite_mid::rt::I2cIn| {
+        let quartzite_mid::rt::I2cIn {
+            peripheral: _,
+            timingr: _,
+            anfoff: _,
+            dnf: _,
+        } = u;
+    };
+    let _ = |i: quartzite_mid::rt::RtInput| i.i2c;
+    assert!(std::any::type_name::<quartzite_mid::rt::I2cIn>().ends_with("I2cIn"));
+}

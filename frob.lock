@@ -83,6 +83,61 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/board/mod.rs::Board.names"
+symref = "crates/quartzite/quartzite-front/src/board/mod.rs::Board.names"
+sig = "d1afd21b2125f7a8042955dba883310aa0c188b914481c9bfd05f217ebda92b4"
+body = "7fbc0ab3ba831ffaaebbe05fec82a080c6f4f9a65cfd4f34d1b1f481c242eb3e"
+doc = "6b00b1da058c549d8fa4befb0fd8e49e33a04baaff3c9e299a3e1b93cdbd7215"
+attr = "c03a6138a152ba2e53563029268c5fd404300599340395d0afbd952ae698e6be"
+contract = "27c19ffff5cb891b2ff9025f9d0bc52d9f999bac5c1351dee64a9c1e9e17d25e"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-front/src/board/mod.rs::channel_roles"
+symref = "crates/quartzite/quartzite-front/src/board/mod.rs::channel_roles"
+sig = "73e6a7e0aba2441403206d941b634dcdff695ebc25fc7d51b2e348d0902b631b"
+body = "f12466cb35163ac836600745f8a7eb99b9365cac4ae89843c793c41c45ee90e2"
+doc = "ff6d02606a259f42279705a068708d0dd9ed65f0eefe5623dd76a126cc6bf044"
+attr = "1c06bff2dd8dbca413c36bc1e270b1527e21f8fefd529e7c638160b42b6943b6"
+contract = "8b7f11ad76719071f6b8a382b8229ed7a6e9e598be41245e2c9aba77468fe4f5"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-front/src/board/mod.rs::names"
+symref = "crates/quartzite/quartzite-front/src/board/mod.rs::names"
+sig = "7c00c730827931250f77dc071f6568f2d81f7127d66200f17fb78b69c57c1468"
+body = "42c5f68f34e93674bad3a0244bef540fbcf3a115cebe92882fd0bb2053649b2e"
+doc = "23ab682ba663bdc032d4429b9dc0a15749e090484c28af6398c6d5ac7b4fc5a6"
+attr = "8e5752aa8602d699397771fa01f6106cf1e75a4a438c9bdcb6ab97f213cb1cd3"
+contract = "f9130efcd2a2b8e8f3fe78630b6def1db7148422c1ce29567c355f54307d2e26"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-front/src/board/mod.rs::seconds"
+symref = "crates/quartzite/quartzite-front/src/board/mod.rs::seconds"
+sig = "761dcec6d294d5535b93b2a019d00ff7381589abb08f7e2efa08d7773d13e4ce"
+body = "4bbaf7baa1b7cd516cdb02b739c3cac543532e5e51802b28c0e526fba495bf19"
+doc = "809124904f5d9682add35c0a8115867a325975e78c3fe0c22e323179e300a8a9"
+attr = "2944a107d6fe99766d27ed119e5dde9ac50a8c2ed8997aa9bc202770369326ba"
+contract = "ec5718a096f4c9845ea897386d29209259ed317ec35498a51739072f4a46a6bd"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-front/src/facts/build.rs::B.block"
+symref = "crates/quartzite/quartzite-front/src/facts/build.rs::B.block"
+sig = "db33f72f43125e6525c772ac34a6f4ce751de0070fbfdb76e3c0b032acc13541"
+body = "77d7b7611b2f0aaed5bf189041cdeb6192da01952a15725ad4fecc5b6fa005c0"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "4f2411efd6620c8da2e824eebf308cd25c40ec75ebd5add2927deb0331802e40"
+contract = "f79de3659f688b63386c85eb712cf82b9562ba923f20294eb0a756af2a8c7b85"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/build.rs::B.dead_time"
 symref = "crates/quartzite/quartzite-front/src/facts/build.rs::B.dead_time"
 sig = "d7e3a3688053ce1e6b225688d05b9948eeb6217d136333eabac1915ccbae8d71"
@@ -145,12 +200,12 @@ reason = "read each declaration: the DUP002 match is in shape only and there is 
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.empty"
 sig = "0edae867ef85b85994bd226de9aedfb43a489348e4a9ad0ffd2cae69a2bbbc98"
-body = "d8f2f160f71141cfc90a97720f36a9e8156c3046afd2096d7410e130ae08cfb4"
+body = "0b35985823df64a46758c5cef6f82288205f161e64240ddb68a409d547a37b97"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "84553cdfa0fb254246045ccad296348a7dc765b6621966fe8cb25ca711ec51fb"
 contract = "81370fbedb36b59a589c1e43ea630ff733e3e80f6a82e3cdc5c1d306e03ab72d"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-15T16:53:09.108951Z"
+acked_at = "2026-12-17T18:06:33.7443285Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.generator"
@@ -165,6 +220,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.image"
+symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.image"
+sig = "a2c058b6ec71cfe5093e2ef9a0558b3d184f6626bb8d6dc075b09fd61402090d"
+body = "2d0b824fce2e730736dc2983d910e124df7790e6e69c45a0560613c66b00b66e"
+doc = "fac24027cf06aae732a29b57e851688ce1cfea3f2f4af4267ab082f58cabb332"
+attr = "c8c2bb14d8cf80b69b93cd061eef5e0739fb31a702ff6b4a99a4c3ab6f0a6868"
+contract = "22ecef8a01d4d02bc03cb7492af0132b710b49c56056e7a7f7b8f345613b1f9c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.pin_af"
 symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.pin_af"
 sig = "e6d7f770bd86e02505cd1567c94b6da0ef0f46bbf4b2916299ff59429dcdb81e"
@@ -175,6 +241,17 @@ contract = "0b819d1f5129f37f81b0083026034e9af4fbf523fb73bedaaa3dd14d67548e24"
 acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.sequence"
+symref = "crates/quartzite/quartzite-front/src/facts/mod.rs::FactDb.sequence"
+sig = "c1b16bed636b7269a8668b760f2cfa1659f593ec6ea5d9c142d4e65b2387c5db"
+body = "98f16a1c9d71acb04d333a39b235148aa2ccbf2da4b74eb570adcf39a38cf69b"
+doc = "c8a3887bc76e739e90e87ab24c5bd539f5fdf1c18d9bab1237f6f8c0da0333c6"
+attr = "c76f1c46c7bcb55070fb645cd5d41e33b98d3582865917fc5932cd49969601eb"
+contract = "95f4b47e3791db187835e3a6c19f9e0694c7da3f9cb60918f68c08e2a45370be"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/adc.rs::read"
@@ -1258,15 +1335,48 @@ acked_by = "logandapp <logandapp@gmail.com>"
 acked_at = "2026-12-16T04:03:03.1576207Z"
 
 [[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/i2c.rs::takes"
+symref = "crates/quartzite/quartzite-mid/src/i2c.rs::takes"
+sig = "d248cb0b6a5a431fcabceaf5d893df8cb2f283d052fec8cbdc944c91d4ce5057"
+body = "fb3831b7daa5fed6b0cb7c1bd94e083361cab5b8d9add966c21faef58bca5b92"
+doc = "2a7ce539a51aa0570c8540d00d7dd6f78d612e1ea6c2d44d497488bab6d9fa92"
+attr = "5f0ac470a50249ea139de19cf30468db75910590e25fe8722b63137727d669fc"
+contract = "1c9d3941b181d140fa4da452951d32371a2053f71213da41df0f348d28a74b8b"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
 identity = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 symref = "crates/quartzite/quartzite-mid/src/rt/mod.rs::RtInput"
 sig = "acb088d18743cbec2943344a58bd2c85b224ccb56a0daf9fe0642c79c93778df"
-body = "e9b3f9d8b44786c8d7dbdadb35af61bdae2c9eb5376bc2688b6c8596e2e89bcf"
+body = "64859a314b43eecd8d769038426ade71d373c5d6f19b93e54b24e63670b27bfc"
 doc = "9c335439ef1fdfabe725e876b6899d76c62d621692da8eb962b954ba93a51c7c"
 attr = "f45c52dfadc60e1a4b0081095de532fd2a90c35a268425519db4c8e4b8425503"
 contract = "2220e535cf999f5e4cd964f91978b34eee065bb06ad9798f608f6584ed7843cc"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-16T22:42:12.1651611Z"
+acked_at = "2026-12-17T18:06:35.6912112Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.dispatch"
+symref = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.dispatch"
+sig = "331faa3807c80bec74336498429acb6978267f497ebc8f85237805eb0f5bc50c"
+body = "f160c49959725debec03f1942d4211070079b3d76c7d411c34469ef5670ad5dd"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "37825f083cdb75babe5cdf71bc3b3f84f123c17c6b8486891c4741918696b165"
+contract = "af5e53029e9edb8011319e51c3bafdfebe6522187afb470f726d38f6412ca89c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
+
+[[symbol]]
+identity = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.tick"
+symref = "crates/quartzite/quartzite-mid/src/rt/units.rs::Gen.tick"
+sig = "192e78b23ba0e57d0c7a29e48631aae7b250005f26bbf46f6645d3846b45472d"
+body = "b241dad5ae7e5944c2b18e308b2225ee13fb028e5d881c0874a06b99dd554d5b"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "37825f083cdb75babe5cdf71bc3b3f84f123c17c6b8486891c4741918696b165"
+contract = "af5e53029e9edb8011319e51c3bafdfebe6522187afb470f726d38f6412ca89c"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T18:30:11.8482188Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-native/src/thumb.rs::FnGen.ld"

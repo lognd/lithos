@@ -671,40 +671,109 @@ fn the_serial_take_cases_refuse_and_accept() {
     clean(&ws);
 }
 
-/// The `Q07207` case: the refuse side is refused at its place with its words. The accept side
-/// passes the stage-0 check (no `Q07207`) and is refused as not built, with the missing
-/// speed-to-timing rule named: the spec does not define it (19.1, 16.1b), so none is invented.
+/// The I2C take cases (quartzite 19.1, N14-L471). The ESC workspace gets the I2C timing fixtures
+/// laid over its part facet and an `i2c_bus` line in the board's values. The chip rows are
+/// fixtures, not verified against RM0440.
+/// This checkout, by the manifest of this crate: `repo_root` of the corpus crate is fixed at its build.
+fn here() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+fn i2c_workspace(tag: &str, bus: Option<&str>) -> PathBuf {
+    let ws = workspace(tag);
+    let fixture = here().join("conformance/quartzite/_fixtures/serial/rcc_g4.qzp");
+    std::fs::copy(&fixture, ws.join("pkgs/lib.st/rcc_g4.qzp")).expect("the fixture");
+    std::fs::copy(
+        here().join("conformance/quartzite/_fixtures/i2c/i2c_v2.qzp"),
+        ws.join("pkgs/lib.st/i2c_v2.qzp"),
+    )
+    .expect("the fixture");
+    let facet = ws.join(PART_FACET);
+    let text = read(&facet)
+        .replace("timer: 170MHz,", "timer: 170MHz, i2c: 170MHz,")
+        .replace(
+            "peripheral i2c1: I2C_V2 @ 0x4000_5400 { }",
+            "peripheral i2c1: I2C_V2 @ 0x4000_5400 { gate: rcc.APB1ENR1.I2C1EN; kernel: i2c; }",
+        );
+    std::fs::write(facet, text).expect("write");
+    if let Some(bus) = bus {
+        let net = ws.join(".lithos/run/board/cuprite/esc_a@r1.board_netlist.lart");
+        // The values gain the bus line and the carry is sealed again, so its hashes hold.
+        let mut carry = regolith_carry::parse(
+            read(&net).as_bytes(),
+            regolith_carry::KindRegistry::builtin(),
+            &[regolith_carry::PROFILE_V1],
+        )
+        .expect("the netlist");
+        let mut values = carry.values().expect("values").clone();
+        values.insert(
+            "i2c_bus",
+            regolith_carry::Value::parse(bus).expect("the bus"),
+        );
+        carry.set_section(regolith_carry::SectionName::Values, Some(values));
+        carry.seal();
+        std::fs::write(net, regolith_carry::print(&carry)).expect("write");
+    }
+    ws
+}
+
+/// (case, board bus on the refuse side, board bus on the accept side).
+const I2C_CASES: [(&str, Option<&str>, Option<&str>); 4] = [
+    (
+        "quartzite/Q07207_decision_i2c_speed_missing",
+        Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
+        Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
+    ),
+    (
+        "quartzite/Q03517_elec_bus_rise_time",
+        Some("{ i2c1: { fall: 80ns, rise: 400ns } }"),
+        Some("{ i2c1: { fall: 80ns, rise: 400ns } }"),
+    ),
+    (
+        "quartzite/Q07009_hardware_absent__i2c_pair_absent",
+        Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
+        Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
+    ),
+    (
+        "quartzite/Q07009_hardware_absent__i2c_bus_unstated",
+        None,
+        Some("{ i2c1: { fall: 80ns, rise: 250ns } }"),
+    ),
+];
+
 #[test]
-fn the_i2c_speed_case_refuses_and_accepts() {
-    let ws = workspace("i2c_speed_case");
-    let name = "quartzite/Q07207_decision_i2c_speed_missing";
-    let case = repo_root().join("conformance").join(name);
-    let expect = read(&case.join("expect.toml"));
-    let preamble = preamble(&read(&ws.join("firmware/esc.qz")));
-    let side = |s: &str| format!("{preamble}{}", read(&case.join(s).join("src/main.qz")));
-    let at = strings(&expect, "at").remove(0);
-    let col = at.rsplit(':').next().expect("a column").to_owned();
-    let place = format!(
-        "--> firmware/esc.qz:{}:{col}\n",
-        1 + preamble.lines().count()
-    );
-
-    let (status, out) = check(&ws, &side("refuse"));
-    let mut wanted = vec!["Q07207".to_owned(), place];
-    wanted.extend(strings(&expect, "message_contains"));
-    assert!(
-        status != Some(0) && wanted.iter().all(|w| out.contains(w.as_str())),
-        "refuse: want {wanted:?}, got {status:?}\n{out}"
-    );
-
-    let (status, out) = check(&ws, &side("accept"));
-    assert!(
-        status != Some(0)
-            && !out.contains("Q07207")
-            && out.contains("speed-to-timing rule is not defined by the spec"),
-        "accept: {status:?}\n{out}"
-    );
-    clean(&ws);
+fn the_i2c_cases_refuse_and_accept() {
+    let mut failures = Vec::new();
+    for (i, (name, refuse_bus, accept_bus)) in I2C_CASES.iter().enumerate() {
+        let case = here().join("conformance").join(name);
+        let expect = read(&case.join("expect.toml"));
+        let code = strings(&expect, "code").remove(0);
+        let at = strings(&expect, "at").remove(0);
+        let col = at.rsplit(':').next().expect("a column").to_owned();
+        for (side, bus) in [("refuse", refuse_bus), ("accept", accept_bus)] {
+            let ws = i2c_workspace(&format!("i2c_case_{i}_{side}"), *bus);
+            let preamble = preamble(&read(&ws.join("firmware/esc.qz")));
+            let src = format!("{preamble}{}", read(&case.join(side).join("src/main.qz")));
+            let (status, out) = check(&ws, &src);
+            if side == "refuse" {
+                let place = format!(
+                    "--> firmware/esc.qz:{}:{col}\n",
+                    1 + preamble.lines().count()
+                );
+                let mut wanted = vec![code.clone(), place];
+                wanted.extend(strings(&expect, "message_contains"));
+                if status == Some(0) || wanted.iter().any(|w| !out.contains(w.as_str())) {
+                    failures.push(format!(
+                        "{name} refuse: want {wanted:?}, got {status:?}\n{out}"
+                    ));
+                }
+            } else if status != Some(0) {
+                failures.push(format!("{name} accept: got {status:?}\n{out}"));
+            }
+            clean(&ws);
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// The `and` and `or` cases (N14-L476, N14-L477): two `bool` operands; a number operand is `R25301`.
@@ -747,7 +816,7 @@ fn the_const_operand_cases_refuse_and_accept() {
 /// lowers and the two boolean forms; a name below is a thing a decision row says is built.
 #[test]
 fn the_using_page_names_what_is_built() {
-    let page = read(&repo_root().join("docs/using_qz.md"));
+    let page = read(&here().join("docs/using_qz.md"));
     for name in [
         "| `qz test` |",
         "usart<n>",

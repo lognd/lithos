@@ -57,7 +57,21 @@ pub struct Board {
     roles: Vec<ChannelRole>,
     /// The sense chains of the board and the H rows each leaves unrun (cuprite 7.5, D8).
     chains: Vec<SenseChain>,
+    /// The bus edge times the carry states per I2C instance (`i2c_bus`, N14-L471 follow-up).
+    i2c_bus: Vec<I2cBus>,
     fact_base: FactBase,
+}
+
+/// The edge times of the bus wired to one I2C instance: the optional `i2c_bus.<name>` carry field.
+/// A time the carry does not state is `None`; the I2C take refuses it by name (fail closed).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct I2cBus {
+    /// The instance, `i2c1`.
+    pub name: Symbol,
+    /// `rise:` in seconds, as stated.
+    pub rise: Option<Exact>,
+    /// `fall:` in seconds, as stated.
+    pub fall: Option<Exact>,
 }
 
 /// The board identity source the carry states (quartzite 16.2, N14-L441).
@@ -166,6 +180,59 @@ fn word<'a>(v: &'a Value, what: &str) -> Result<&'a str, FrontFailure> {
 fn field<'a>(m: Fields<'a>, key: &str, what: &str) -> Result<&'a Value, FrontFailure> {
     m.get(key)
         .ok_or_else(|| unsupported(format!("board_netlist field {what}.{key} absent")))
+}
+
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
+// frob:accept DUP004 because="seconds and hz parse a unit suffix of one leaf; they differ in the suffix set and the divisor"
+/// A time leaf (`300ns`, `1us`, `1ms`, `1s`) in seconds.
+fn seconds(text: &str) -> Option<Exact> {
+    let (num, den) = if let Some(n) = text.strip_suffix("ns") {
+        (n, 1_000_000_000)
+    } else if let Some(n) = text.strip_suffix("us") {
+        (n, 1_000_000)
+    } else if let Some(n) = text.strip_suffix("ms") {
+        (n, 1_000)
+    } else {
+        (text.strip_suffix('s')?, 1)
+    };
+    Exact::from_decimal(num)
+        .ok()?
+        .checked_div(&Exact::from_int(den))
+        .ok()
+}
+
+/// `i2c_bus.<name>.{rise,fall}`: the optional bus edge times (absent on a carry that states none).
+/// Any key but `rise` and `fall`, and any time that is no `<n>ns|us|ms|s`, is `Unsupported`.
+fn i2c_buses(v: &BTreeMap<String, Value>) -> Result<Vec<I2cBus>, FrontFailure> {
+    let Some(buses) = v.get("i2c_bus") else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    for (name, b) in map(buses, "i2c_bus")? {
+        let b = map(b, "i2c_bus")?;
+        if let Some(k) = b.keys().find(|k| *k != "rise" && *k != "fall") {
+            return Err(unsupported(format!(
+                "board_netlist field i2c_bus.{name}.{k}"
+            )));
+        }
+        let time = |key: &str| -> Result<Option<Exact>, FrontFailure> {
+            let Some(x) = b.get(key) else {
+                return Ok(None);
+            };
+            let text = word(x, "i2c_bus")?;
+            seconds(text).map(Some).ok_or_else(|| {
+                unsupported(format!(
+                    "board_netlist field i2c_bus.{name}.{key} `{text}` (a time like 300ns)"
+                ))
+            })
+        };
+        out.push(I2cBus {
+            name: Symbol::new(name.as_str()),
+            rise: time("rise")?,
+            fall: time("fall")?,
+        });
+    }
+    Ok(out)
 }
 
 /// A frequency leaf (`170MHz`, `1kHz`, `32768Hz`) in Hz.
@@ -341,6 +408,7 @@ fn mcu_pin(net: &str, n: &Value, mcu: &str) -> Option<(Symbol, Symbol)> {
     })
 }
 
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
 /// A net name or a list of net names.
 fn names(v: &Value) -> Vec<Symbol> {
     match v {
@@ -356,6 +424,7 @@ fn names(v: &Value) -> Vec<Symbol> {
     }
 }
 
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
 /// `roles.<inst>.gate_hi[i]` / `gate_lo[i]` with the matching `pwm_hi[i]` / `pwm_lo[i]` net.
 fn channel_roles(v: &BTreeMap<String, Value>) -> Result<Vec<ChannelRole>, FrontFailure> {
     let Some(roles) = v.get("roles") else {
@@ -599,6 +668,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
     let sysclk = run_clocks(&v, mcu)?;
     let roles = channel_roles(&v)?;
     let chains = sense_chains(&v)?;
+    let i2c_bus = i2c_buses(&v)?;
     Ok(Board {
         alias: alias.clone(),
         mcu: Symbol::new(mcu),
@@ -617,6 +687,7 @@ pub fn bind_board(alias: &Symbol, carry: &Carry, facts: &FactDb) -> Result<Board
         other_names,
         roles,
         chains,
+        i2c_bus,
         fact_base,
     })
 }
@@ -736,6 +807,7 @@ impl Board {
             || self.chains.iter().any(|c| c.name == *name)
     }
 
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     /// Every name [`Board::has_name`] accepts, sorted and without repeats.
     pub fn names(&self) -> Vec<Symbol> {
         let mut v: Vec<Symbol> = self
@@ -748,6 +820,12 @@ impl Board {
         v.sort();
         v.dedup();
         v
+    }
+
+    /// The edge times the carry states for the bus of I2C instance `name`; `None` when it states no
+    /// `i2c_bus.<name>` (the I2C take refuses that by name).
+    pub fn i2c_bus(&self, name: &Symbol) -> Option<&I2cBus> {
+        self.i2c_bus.iter().find(|b| b.name == *name)
     }
 
     /// The sense chains of the board.

@@ -725,6 +725,7 @@ pub fn blinky() -> RtInput {
         adc: Vec::new(),
         count: Vec::new(),
         usart: Vec::new(),
+        i2c: Vec::new(),
         tick: Some(TickIn {
             timer: sym("tim6"),
             hz: Ratio::int(1000),
@@ -1939,4 +1940,72 @@ fn an_identity_with_no_solved_clock_cannot_count_the_settle() {
 fn a_matching_identity_lets_reset_run_to_idle() {
     let (end, _) = identity_run("reset", 0x1000, 0);
     assert_eq!(end, TraceEnd::Idle);
+}
+
+const I2C1: u64 = 0x4000_5400;
+
+/// Blinky with one I2C master on i2c1 and the sequence it calls (a fixture word; ticket ~CSTMY1B).
+fn i2c_build(word: u32, anfoff: bool, dnf: u8) -> RtOut {
+    use Access::Rw;
+    use quartzite_mid::rt::I2cIn;
+    let mut f = g474();
+    f.p("i2c1", "I2C_V2", I2C1, |_| {});
+    f.reg(
+        "I2C_V2",
+        "CR1",
+        0x00,
+        &[("PE", 0, 1, Rw), ("DNF", 8, 4, Rw), ("ANFOFF", 12, 1, Rw)],
+    );
+    f.whole("I2C_V2", "TIMINGR", 0x10, Rw);
+    f.seq(
+        "I2C_V2",
+        "start_i2c",
+        &["i", "timingr", "anfoff", "dnf"],
+        vec![
+            w(0, "CR1", Some("PE"), no()),
+            w(0, "TIMINGR", None, par(1)),
+            w(0, "CR1", Some("ANFOFF"), par(2)),
+            w(0, "CR1", Some("DNF"), par(3)),
+            w(0, "CR1", Some("PE"), yes()),
+        ],
+    );
+    let mut input = blinky();
+    input.i2c = vec![I2cIn {
+        peripheral: sym("i2c1"),
+        timingr: word,
+        anfoff,
+        dnf,
+    }];
+    quartzite_mid::rt::generate(&input, &f).expect("the runtime generates")
+}
+
+#[test]
+fn an_i2c_master_writes_the_row_word_between_disable_and_enable() {
+    let out = i2c_build(0x2000_0400, false, 0);
+    let units = build_units(&out);
+    let map = address_map(&units);
+    let build = verify_all(&units, &[]).expect("the build verifies");
+    let mut mem = LirMemory::new(&build, &map, RamMode::Reset);
+    let t = run(
+        &build,
+        &map,
+        &mut mem,
+        "reset",
+        &mut ResetWorld { waits: 0 },
+    );
+    assert_eq!(t.end, TraceEnd::Idle, "{t:?}");
+    let s = stores(&t);
+    let timing: Vec<usize> = (0..s.len())
+        .filter(|&i| s[i] == (I2C1 + 0x10, 0x2000_0400))
+        .collect();
+    assert_eq!(timing.len(), 1, "the word is written once: {s:x?}");
+    let cr1: Vec<usize> = (0..s.len()).filter(|&i| s[i].0 == I2C1).collect();
+    // PE low, ANFOFF, DNF, PE high: five stores to CR1 around the one TIMINGR store.
+    assert_eq!(cr1.len(), 4, "{s:x?}");
+    assert!(
+        cr1[0] < timing[0] && timing[0] < cr1[1] && cr1[3] > timing[0],
+        "{s:x?}"
+    );
+    // The first CR1 store clears PE (all ones read back, bit 0 low); the last sets it.
+    assert_eq!(s[cr1[0]].1, 0xffff_fffe, "{s:x?}");
 }

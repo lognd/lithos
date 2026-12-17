@@ -1,0 +1,12 @@
+# case: conformance/cuprite/C50401_rail_source__port_role_list/
+schema = 1
+code = "C50401"
+slug = "rail_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:8"
+message_contains = ["v5", "or_entry_not_diode", "j1.vin"]
+witness = { rail = "v5", note = "or_entry_not_diode" }
+[accept]
+allow = []

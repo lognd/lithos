@@ -325,6 +325,7 @@ fn resolve(c: &Checked, g: &Graph, board: &Board, facts: &FactDb) -> Result<RtIn
         adc: crate::adc::converters(items, facts)?,
         count: crate::count::counters(items),
         usart: crate::usart::ports(items),
+        i2c: crate::i2c::ports(items),
         tick,
         budget,
         runs,

@@ -372,10 +372,46 @@ fn the_serial_port_takes_are_the_frozen_ones() {
 }
 
 #[test]
-fn the_i2c_take_adds_no_let_value() {
-    use quartzite_front::LetValue;
-    // Ticket ~TC5ZHYY adds no IC-QZ type: an I2C take is checked (`Q07207`) and refused as not built, so
-    // it has no `LetValue`. This match lists every variant: adding one (an `I2c`) must touch this test.
+fn the_i2c_take_is_the_frozen_one() {
+    use quartzite_front::{I2cBus, I2cTake, LetValue, TimingFact};
+    // IC-QZ bump ~CSTMY1B (additive): `LetValue::I2c`, `I2cTake`, `TimingFact` and `I2cBus`: an I2C master take
+    // by a chip-data `timingr` table row (19.1, N14-L471 follow-up).
+    let _: fn(I2cTake) -> LetValue = LetValue::I2c;
+    let _ = |t: I2cTake| {
+        let I2cTake {
+            peripheral: _,
+            speed_hz: _,
+            kernel_hz: _,
+            row: _,
+            timingr: _,
+            rise: _,
+            fall: _,
+            anfoff: _,
+            dnf: _,
+        } = t;
+    };
+    let _ = |t: TimingFact| {
+        let TimingFact {
+            block: _,
+            name: _,
+            kernel_hz: _,
+            speed_hz: _,
+            word: _,
+            rise: _,
+            fall: _,
+            anfoff: _,
+            dnf: _,
+        } = t;
+    };
+    let _ = |b: I2cBus| {
+        let I2cBus {
+            name: _,
+            rise: _,
+            fall: _,
+        } = b;
+    };
+    assert!(std::any::type_name::<I2cTake>().ends_with("I2cTake"));
+    // This match lists every variant: adding one must touch this test.
     let name = |v: &LetValue| match v {
         LetValue::ResetCause => "reset_cause",
         LetValue::PwmTimer(_) => "pwm_timer",
@@ -386,6 +422,7 @@ fn the_i2c_take_adds_no_let_value() {
         LetValue::Count(_) => "count",
         LetValue::Usart(_) => "usart",
         LetValue::Spi(_) => "spi",
+        LetValue::I2c(_) => "i2c",
     };
     assert_eq!(name(&LetValue::ResetCause), "reset_cause");
 }

@@ -1162,7 +1162,7 @@ fn bus_take(rd: &mut Rd<'_>, v: &Val, lets: &[Let]) -> R<Option<LetValue>> {
     if let Some(value) = spi::read(rd, v, lets)? {
         return Ok(Some(value));
     }
-    i2c::read(rd, v)
+    i2c::read(rd, v, lets)
 }
 
 /// A refusal found after the items were read: every [`Unsup`] there carries its bytes.

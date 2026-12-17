@@ -277,6 +277,7 @@ pub fn context_graph(c: &Checked, board: &Board, facts: &FactDb) -> Result<Graph
         .chain(crate::adc::report(items, facts))
         .chain(crate::count::report(items))
         .chain(crate::usart::report(items))
+        .chain(crate::i2c::report(items))
         .chain(crate::spi::report(items))
         .chain(identity_report(items, facts))
         .chain(
@@ -968,6 +969,8 @@ fn ledger(
                 .collect(),
             // A spi take holds its peripheral: its row brings the clock gate in S4.
             LetValue::Spi(s) => vec![&s.peripheral],
+            // An I2C take holds its peripheral: `start_i2c` runs in S4.
+            LetValue::I2c(t) => vec![&t.peripheral],
             LetValue::PwmChannel(c) => std::iter::once(&c.out)
                 .chain(&c.out_n)
                 .map(|p| &p.port)

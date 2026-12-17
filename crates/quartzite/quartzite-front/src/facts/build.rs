@@ -13,7 +13,8 @@ use crate::types::{
     FieldRef, Fpu, FrontDefect, FrontFailure, GeneratorFact, IdleMode, ImageFact, Init,
     InstructionFact, KernelClock, Masking, Panic, PeripheralFact, PwmCap, RegionFact, RegisterFact,
     ResetCauseFact, ResultFact, RevisionId, RouteFact, Runtime, SampleFact, SeqRef, SeqStep,
-    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, VectorFact, WatchdogStart,
+    SeqTarget, SeqValue, SequenceFact, TaskLevel, TimeCap, Timing, TimingFact, VectorFact,
+    WatchdogStart,
 };
 
 type R<T> = Result<T, FrontFailure>;
@@ -155,7 +156,7 @@ fn qty(v: &V, want: &str, ctx: &str) -> R<Exact> {
     unsupported(format!("{ctx}: quantity `{}`", render(v)))
 }
 
-// frob:accept DUP002 because="field_ref shares only its closing unsupported arm with the time and PWM capability readers; drop when frob ~ZQQAAW6 ships"
+// frob:accept DUP002 because="field_ref shares only its closing unsupported arm with the time and PWM capability readers"
 fn field_ref(v: &V, ctx: &str) -> R<FieldRef> {
     match v {
         V::Dot(b, reg) => match &**b {
@@ -581,6 +582,7 @@ impl B {
         Ok(())
     }
 
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     fn block(&mut self, p: &Parsed, block: &Symbol) -> R<()> {
         if self.db.blocks.contains(block) {
             let at = p.forms.first().map_or(0, |f| f.at);
@@ -650,6 +652,7 @@ impl B {
                 // `search` lines feed the period search, which no stage of the slice runs.
                 Form::Search { .. } => {}
                 Form::Entry { key, val } if key == "divide" => self.divide(p, block, val)?,
+                Form::Entry { key, val } if key == "timingr" => self.timingr(block, val)?,
                 Form::Entry { key, val } if key == "dead_time" => self.dead_time(block, val)?,
                 Form::Entry { key, val } if key == "generators" => self.generators(block, val)?,
                 Form::Entry { key, val } if key == "sample" => self.sample(block, val)?,
@@ -662,7 +665,7 @@ impl B {
         Ok(())
     }
 
-    // frob:accept DUP002 because="dead_time, sample and divide each read one keyed fact record with its own fields and diagnostics; a shared reader would be longer than the three bodies; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="dead_time, sample and divide each read one keyed fact record with its own fields and diagnostics; a shared reader would be longer than the three bodies"
     /// The `dead_time` record of a block (16.1b).
     fn dead_time(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("dead_time of `{block}`");
@@ -693,7 +696,7 @@ impl B {
         }
     }
 
-    // frob:accept DUP002 because="generators, convert and part read different keyed records; the loops match in shape, the fields differ; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="generators, convert and part read different keyed records; the loops match in shape, the fields differ"
     /// The `generators` record of a block (16.1b).
     fn generators(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("generators of `{block}`");
@@ -844,6 +847,70 @@ impl B {
                     select,
                 });
             }
+        }
+        Ok(())
+    }
+
+    /// The `timingr` table of a block (N14-L471 follow-up): one row per (kernel, speed) pair, each
+    /// stating the word and the rise, fall and filter settings it was computed for. Every key is
+    /// required (an unstated assumption is `Unsupported`, never a default); a repeated pair or name
+    /// is `Unsupported`.
+    fn timingr(&mut self, block: &Symbol, val: &V) -> R<()> {
+        let ctx = format!("timingr of `{block}`");
+        for it in items(val, &ctx)? {
+            let (name, body) = keyed(it, &ctx)?;
+            let rctx = format!("{ctx} row `{name}`");
+            let (mut kernel, mut speed, mut wd) = (None, None, None);
+            let (mut rise, mut fall, mut anfoff, mut dnf) = (None, None, None, None);
+            for f in items(body, &rctx)? {
+                let (k, v) = keyed(f, &rctx)?;
+                let dup = match k.as_str() {
+                    "kernel" => kernel.replace(qty(v, "Hz", &rctx)?).is_some(),
+                    "speed" => speed.replace(qty(v, "Hz", &rctx)?).is_some(),
+                    "word" => wd.replace(small::<u32>(v, &rctx)?).is_some(),
+                    "rise" => rise.replace(qty(v, "s", &rctx)?).is_some(),
+                    "fall" => fall.replace(qty(v, "s", &rctx)?).is_some(),
+                    "anfoff" => anfoff.replace(boolean(v, &rctx)?).is_some(),
+                    "dnf" => dnf.replace(small::<u8>(v, &rctx)?).is_some(),
+                    _ => return unsupported(format!("{rctx}: `{k}`")),
+                };
+                if dup {
+                    return unsupported(format!("{rctx}: `{k}` twice"));
+                }
+            }
+            let (Some(kernel_hz), Some(speed_hz), Some(word), Some(rise), Some(fall)) =
+                (kernel, speed, wd, rise, fall)
+            else {
+                return unsupported(format!(
+                    "{rctx}: a row states `kernel`, `speed`, `word`, `rise` and `fall`"
+                ));
+            };
+            let (Some(anfoff), Some(dnf)) = (anfoff, dnf) else {
+                return unsupported(format!("{rctx}: a row states `anfoff` and `dnf`"));
+            };
+            if dnf > 15 {
+                return unsupported(format!("{rctx}: `dnf` is 0 to 15"));
+            }
+            if self.db.timings.iter().any(|t| {
+                t.block == *block
+                    && (t.name.as_str() == name
+                        || (t.kernel_hz == kernel_hz && t.speed_hz == speed_hz))
+            }) {
+                return unsupported(format!(
+                    "{rctx}: the name or the (kernel, speed) pair is repeated"
+                ));
+            }
+            self.db.timings.push(TimingFact {
+                block: block.clone(),
+                name: Symbol::new(name),
+                kernel_hz,
+                speed_hz,
+                word,
+                rise,
+                fall,
+                anfoff,
+                dnf,
+            });
         }
         Ok(())
     }
@@ -1530,7 +1597,7 @@ fn render_e(e: &E) -> String {
     }
 }
 
-// frob:accept DUP002 because="revision_id walks its keyed rows like reset_cause and clock; the match arms differ per fact, so a shared walker would take a closure per arm and not shorten them; drop when frob ~ZQQAAW6 ships"
+// frob:accept DUP002 because="revision_id walks its keyed rows like reset_cause and clock; the match arms differ per fact, so a shared walker would take a closure per arm and not shorten them"
 fn revision_id(val: &V, ctx: &str) -> R<RevisionId> {
     if let V::Call(name, args) = val
         && matches!(&**name, V::Word(w) if w == "unreadable")

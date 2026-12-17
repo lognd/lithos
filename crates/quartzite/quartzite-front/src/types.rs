@@ -383,6 +383,31 @@ pub struct SequenceFact {
     pub settle: Option<u64>,
 }
 
+/// One row of a block's `timingr { .. }` table (N14-L471 follow-up): the register word for a
+/// (kernel clock, bus speed) pair, with the edge times and filter settings it was computed for.
+/// The take compares the board's stated edge times with these; nothing is solved.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TimingFact {
+    /// The block.
+    pub block: Symbol,
+    /// The row name, `fm_400k`.
+    pub name: Symbol,
+    /// The kernel clock the word was computed for, in Hz.
+    pub kernel_hz: Exact,
+    /// The bus speed the word gives, in Hz.
+    pub speed_hz: Exact,
+    /// The `TIMINGR` word.
+    pub word: u32,
+    /// The rise time (30% to 70%) the word assumes, in seconds: the board's must not exceed it.
+    pub rise: Exact,
+    /// The fall time the word assumes, in seconds: the board's must not exceed it.
+    pub fall: Exact,
+    /// `ANFOFF`: the analog noise filter is off.
+    pub anfoff: bool,
+    /// `DNF`: the digital noise filter length, 0 to 15.
+    pub dnf: u8,
+}
+
 /// A `divide { <param>: { field: <REGISTER>.<FIELD>, by: [..] } }` entry of a block (N14-Q254).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DivideFact {
@@ -768,6 +793,31 @@ pub enum LetValue {
     Usart(UsartTake),
     /// `board.<spi>.take()`, a spi master take: the peripheral clock gate (quartzite 19.1; no bus parameter, R2).
     Spi(SpiTake),
+    /// `board.<i2c>.take(speed: ..)`, an I2C master take (quartzite 19.1; init only).
+    I2c(I2cTake),
+}
+
+/// A solved I2C master take: the registers `start_i2c` writes (quartzite 19.1, N14-L471 follow-up).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct I2cTake {
+    /// The I2C instance.
+    pub peripheral: Symbol,
+    /// `speed:`, in Hz.
+    pub speed_hz: u32,
+    /// The kernel clock of the table row, in Hz.
+    pub kernel_hz: u32,
+    /// The table row the word comes from.
+    pub row: Symbol,
+    /// The `TIMINGR` word of the row.
+    pub timingr: u32,
+    /// The rise time the row assumes, in seconds.
+    pub rise: Exact,
+    /// The fall time the row assumes, in seconds.
+    pub fall: Exact,
+    /// `ANFOFF` of the row.
+    pub anfoff: bool,
+    /// `DNF` of the row.
+    pub dnf: u8,
 }
 
 /// A spi master take: the peripheral whose clock the take enables (quartzite 19.1).

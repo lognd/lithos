@@ -1,0 +1,12 @@
+# case: conformance/quartzite/Q07009_hardware_absent__i2c_pair_absent/
+schema = 1
+code = "Q07009"
+slug = "hardware_absent"
+emitter = "quartzite"
+stage = 0
+[[refuse]]
+at = "src/main.qz:1:11"
+message_contains = ["i2c1", "350000 Hz", "timingr"]
+witness = {}
+[accept]
+allow = []

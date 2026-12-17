@@ -1,7 +1,7 @@
-# case: conformance/cuprite/C50101_unconnected_pin__exposed_pad_net/
+# case: conformance/cuprite/C50103_internal_node_split__exposed_pad_net/
 schema = 1
-code = "C50101"
-slug = "unconnected_pin"
+code = "C50103"
+slug = "internal_node_split"
 emitter = "cuprite"
 stage = 5
 [[refuse]]

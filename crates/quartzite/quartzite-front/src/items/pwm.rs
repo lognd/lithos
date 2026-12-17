@@ -324,8 +324,17 @@ fn solve_rate(
     Ok(best.map(|b| (b.1, b.2, b.3)))
 }
 
-/// The clock that feeds the counter of `p`, at the core clock of the board's `run` state.
+/// The clock that feeds the counter of `p`, at the core clock of the board's `run` state: the
+/// midpoint of its band.
 pub(super) fn kernel_clock(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<Exact> {
+    let (lo, hi) = kernel_band(rd, p, s)?;
+    lo.checked_add(&hi)
+        .and_then(|x| x.checked_div(&Exact::from_int(2)))
+        .map_err(|e| internal(&e))
+}
+
+/// The band `(lo, hi)` of the clock that feeds `p`, at the core clock of the board's `run` state.
+pub(super) fn kernel_band(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<(Exact, Exact)> {
     let hz = match rd.board.sysclk_hz() {
         Ok(Some(hz)) => hz,
         Ok(None) => return Err(unsup(s, "take", "PWM on the reset clock is not built")),
@@ -359,9 +368,7 @@ pub(super) fn kernel_clock(rd: &mut Rd<'_>, p: &PeripheralFact, s: Span) -> R<Ex
             "state the timer's `kernel:` clock in the `clock_solved` entry",
         ));
     };
-    lo.checked_add(&hi)
-        .and_then(|x| x.checked_div(&Exact::from_int(2)))
-        .map_err(|e| internal(&e))
+    Ok((lo, hi))
 }
 
 fn word_of<'v>(rd: &Rd<'_>, a: &'v Arg, words: &[&str]) -> R<&'v str> {

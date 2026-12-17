@@ -7,15 +7,21 @@
 //! the member states no function (the pull is present in the reset state). A member stating a
 //! function replaces the reset state, so `as gpio.in` pulls nothing.
 //!
+//! Several pulls are legal (7.5 E3, decision N14-C176): the number is no limit. The sink limit
+//! of the pulls in parallel is computed from declared facts (`pull_limits`); a net with two
+//! pulls or more whose limit is not computable is refused by name, a single pull names the
+//! limit unchecked. Named unchecked in `board.skipped`, once per board: `pull_rise_time` (the
+//! weakest pull against the bus capacitance, no row states it), `pull_supply_budget` (no
+//! declared supply-current budget is read), `pull_sink_limit` (one pull, limit not computable).
+//!
 //! Not read: the case axis (the net is read once, the case is named `any`), a series path to a
 //! pull, and a net with a member that is a port role or a connector position (the pull may be
 //! on the mated board): such a net is named `pull_path` in `board.skipped`, never refused.
-//! The count above one is not read either (the pull of a second board and an internal plus an
-//! external pull are legal, 7.5 E3).
 
 use cuprite_front::{Board, Failure, Member, Net};
 
 use crate::netlist::Pins;
+use crate::pull_limits::{Sink, sink_limit};
 
 /// What `m` is to the pull count of its net.
 #[derive(PartialEq, Eq)]
@@ -54,27 +60,74 @@ fn pull_of(m: &Member, board: &Board, pins: &Pins) -> Pull {
     if internal { Pull::Is } else { Pull::Not }
 }
 
-/// `C50302` for `net`: no member is a pull and every member is read.
-fn refusal(net: &Net) -> Failure {
-    Failure::user(
-        "C50302",
-        &net.name_at,
-        &[("net", net.name.as_str()), ("case", "any")],
+/// `C50302` at the name of `net` with `cause` as its message.
+fn refusal(net: &Net, cause: &str) -> Failure {
+    Failure::user("C50302", &net.name_at, &[("cause", cause)])
+}
+
+/// The cause of the zero case.
+fn none_cause(net: &Net) -> String {
+    format!(
+        "open-drain net `{}` has no pull path in case `any`. Add one pull-up resistor from the net to its rail.",
+        net.name
     )
 }
 
-/// E3 pull count over the first `hand_written` nets of `board` (the nets a `bus` derives follow
-/// them and are not read) of type `open_drain`; names `pull_path` in `board.skipped`
-/// when a net with no read pull has a member whose far side is not on the board.
+/// The cause of a net with several pulls whose combined limit cannot be computed.
+fn unknown_cause(net: &Net, pulls: &[&Member], why: &str) -> String {
+    let at: Vec<String> = pulls
+        .iter()
+        .map(|m| format!("{}.{}", m.part, m.pin))
+        .collect();
+    format!(
+        "open-drain net `{}` has {} pull paths ({}) and their combined resistance limit is not computable: {why} (note pull_sink_limit); state the missing fact or keep one pull",
+        net.name,
+        pulls.len(),
+        at.join(", ")
+    )
+}
+
+/// What the check names unchecked, once each per board.
+#[derive(Default)]
+#[allow(clippy::struct_excessive_bools)] // one flag per unchecked name; a set of names
+struct Unchecked {
+    /// A net with a pull passes with no rise-time bound.
+    rise_time: bool,
+    /// The same for a declared supply-current budget.
+    supply_budget: bool,
+    /// A single pull whose sink limit is not computable.
+    sink_limit: bool,
+    /// A net whose far side is not on this board.
+    pull_path: bool,
+}
+
+impl Unchecked {
+    fn names(self) -> impl Iterator<Item = &'static str> {
+        [
+            (self.rise_time, "pull_rise_time"),
+            (self.supply_budget, "pull_supply_budget"),
+            (self.sink_limit, "pull_sink_limit"),
+            (self.pull_path, "pull_path"),
+        ]
+        .into_iter()
+        .filter_map(|(on, name)| on.then_some(name))
+    }
+}
+
+/// E3 pull paths over the first `hand_written` nets of `board` (the nets a `bus` derives follow
+/// them and are not read) of type `open_drain`: at least one pull, and the sink limit of the pulls
+/// in parallel (decisions N14-C168, N14-C176). Names in `board.skipped` what it did not read.
 ///
 /// # Errors
-/// `C50302 pull_path_count` for the first open-drain net, in source order, with no pull.
+/// `C50302 pull_path_count` for the first open-drain net, in source order, that has no pull path,
+/// whose pulls exceed the sink ability of a driver, or (two pulls or more) whose limit is not
+/// computable from declared facts.
 pub(crate) fn check_pull_paths(
     board: &mut Board,
     pins: &Pins,
     hand_written: usize,
 ) -> Result<(), Failure> {
-    let mut unread_seen = false;
+    let mut left = Unchecked::default();
     for net in board
         .nets
         .iter()
@@ -86,17 +139,32 @@ pub(crate) fn check_pull_paths(
             .iter()
             .map(|m| pull_of(m, board, pins))
             .collect();
-        if roles.contains(&Pull::Is) {
-            continue;
+        let unread = roles.contains(&Pull::Unread);
+        let pulls: Vec<&Member> = net
+            .members
+            .iter()
+            .zip(&roles)
+            .filter_map(|(m, r)| (*r == Pull::Is).then_some(m))
+            .collect();
+        if pulls.is_empty() {
+            if unread {
+                left.pull_path = true;
+                continue;
+            }
+            return Err(refusal(net, &none_cause(net)));
         }
-        if roles.contains(&Pull::Unread) {
-            unread_seen = true;
-            continue;
+        left.rise_time = true;
+        left.supply_budget = true;
+        left.pull_path |= unread;
+        match sink_limit(net, &pulls, board, pins) {
+            Sink::Held => {}
+            Sink::Over(cause) => return Err(refusal(net, &cause)),
+            Sink::Unknown(why) if pulls.len() > 1 => {
+                return Err(refusal(net, &unknown_cause(net, &pulls, &why)));
+            }
+            Sink::Unknown(_) => left.sink_limit = true,
         }
-        return Err(refusal(net));
     }
-    if unread_seen {
-        board.skipped.push("pull_path".to_owned());
-    }
+    board.skipped.extend(left.names().map(str::to_owned));
     Ok(())
 }

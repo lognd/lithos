@@ -12,6 +12,7 @@ mod adc;
 pub mod body;
 mod count;
 pub mod graph;
+mod i2c;
 mod lower;
 mod pwm;
 pub mod rt;

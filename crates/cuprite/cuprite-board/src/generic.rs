@@ -135,6 +135,7 @@ pub(crate) fn generic(part: &Part) -> Result<Resolved, Failure> {
                     kind: "signal".to_owned(),
                     drive: "push_pull".to_owned(),
                     reset: "low".to_owned(),
+                    ..PinAttr::default()
                 },
             )])
         } else {

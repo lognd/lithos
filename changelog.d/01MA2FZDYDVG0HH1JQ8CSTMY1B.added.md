@@ -1,0 +1,1 @@
+The I2C master take reads its timing register from a chip-data timingr table (kernel clock, speed, word, rise, fall, filters), checks it against the board's i2c_bus edge times, and lowers to start_i2c.

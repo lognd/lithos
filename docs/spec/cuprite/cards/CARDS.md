@@ -106,6 +106,11 @@ facet fx_od {
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
     pins: { o: { pads: [1], kind: signal, drive: open_drain, vol_max: 0.4V, reset: high_z } },
 } source datasheet(page: 1, table: "fixture")
+facet fx_od_sink {
+    mpn: "FX-ODS", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
+    document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
+    pins: { o: { pads: [1], kind: signal, drive: open_drain, vol_max: 0.4V, iol: 3mA, reset: high_z } },
+} source datasheet(page: 1, table: "fixture")
 facet fx_in {
     mpn: "FX-IN", maker: "fixture", class: ic, package: "FX", origin: .vendor, author: "t43",
     document: { name: "docs/fx.pdf", rev: "1", sha256: generated }, reviewed: { by: "slice", on: "2026-11-15" },
@@ -1004,7 +1009,7 @@ board t rev a {
 
 ### C50302 pull_path_count (cuprite)
 
-Rule: E3: an open-drain net has exactly one pull path; zero pulls and two pulls are both refused.
+Rule: E3 (decision N14-C176, amending N14-C168): an open-drain net has at least one pull path; zero pulls are refused. Several pulls in parallel are legal while every limit that can be computed from declared facts holds: the strongest combined pull must not exceed any open-drain driver's `iol` at its `vol_max`. A net with two pulls or more whose limit is not computable from declared facts is refused by name (note `pull_sink_limit`). The rise-time and supply-budget limits are not computed yet; the check names `pull_rise_time` and `pull_supply_budget` as not checked.
 
 ```toml
 # case: conformance/cuprite/C50302_pull_path_count/
@@ -1014,9 +1019,9 @@ slug = "pull_path_count"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:7"
-message_contains = ["pull paths", "exactly one pull"]
-witness = { net = "n", n = "2" }
+at = "src/board.cup:11:7"
+message_contains = ["has no pull path", "`n`"]
+witness = { net = "n" }
 [accept]
 allow = []
 ```
@@ -1030,14 +1035,10 @@ board t rev a {
   power_mode run;
   part d: fx_od;
   part c: fx_in;
-  part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
-  part r_p2: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   ref gnd: ground { j1.gnd }
-  rail v3v3 from j1.vin { r_p1.p1, r_p2.p1 }
-  testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  net n: open_drain { d.o, c.i, r_p1.p2, r_p2.p2 }
+  net n: open_drain { d.o, c.i }
 }
 ```
 
@@ -1048,15 +1049,16 @@ board t rev a {
   derating: none;
   layout: none source "case fixture";
   power_mode run;
-  part d: fx_od;
+  part d: fx_od_sink;
   part c: fx_in;
   part r_p1: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
+  part r_p2: generic.resistor { r: 4.7kohm +/- 1% ~ norm(3sigma), size: 0402 }
   port j1: Power.dc.in { v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   ref gnd: ground { j1.gnd }
-  rail v3v3 from j1.vin { r_p1.p1 }
+  rail v3v3 from j1.vin { r_p1.p1, r_p2.p1 }
   testpoint tp_3v3: Probe { net: v3v3, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  net n: open_drain { d.o, c.i, r_p1.p2 }
+  net n: open_drain { d.o, c.i, r_p1.p2, r_p2.p2 }
 }
 ```
 
@@ -8691,6 +8693,64 @@ board t rev a {
 }
 ```
 
+### C50401 rail_source, port role list (cuprite) (cuprite)
+
+Rule: Diode-OR (7.3, decision N14-C177): a `from [..]` list without `arbitrated_by` names only diode cathodes whose anodes are on rails; a list of port roles is refused (note `or_entry_not_diode`), because two supplies tied with no diode backfeed one another.
+
+```toml
+# case: conformance/cuprite/C50401_rail_source__port_role_list/
+schema = 1
+code = "C50401"
+slug = "rail_source"
+emitter = "cuprite"
+stage = 5
+[[refuse]]
+at = "src/board.cup:12:8"
+message_contains = ["v5", "or_entry_not_diode", "j1.vin"]
+witness = { rail = "v5", note = "or_entry_not_diode" }
+[accept]
+allow = []
+```
+
+refuse/src/board.cup:
+```cuprite
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from [j1.vin, j2.vin] { u1.vdd }
+}
+```
+
+accept/src/board.cup:
+```cuprite
+board t rev a {
+  boundary { temp_amb: -20degC..=60degC source "case fixture" }
+  derating: none;
+  layout: none source "case fixture";
+  power_mode run;
+  part d1: fx_diode_cc;
+  part u1: fx_load5;
+  port j1: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  port j2: Power.dc.in { v_oc: 5.5Vdc..=5.7Vdc, i: 0mA..=500mA, transient: none(because: "bench supply, case fixture") }
+  ref gnd: ground { j1.gnd, j2.gnd, u1.gnd }
+  rail va from j1.vin { d1.a1 }
+  rail vb from j2.vin { d1.a2 }
+  testpoint tp_a: Probe { net: va, class: .pogo, side: .bottom }
+  testpoint tp_b: Probe { net: vb, class: .pogo, side: .bottom }
+  testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
+  testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
+  rail v5 from [d1.k] { u1.vdd }
+}
+```
+
 ### C53117 boot_incomplete (cuprite)
 
 Rule: `boot` fields (7.3, decision N14-C66): `mode`, `debug` and `reset` are all required; a part with no boot pin and no boot option word writes `mode: fixed -> .flash`, and an AVR programs over `.isp`.
@@ -8703,7 +8763,7 @@ slug = "boot_incomplete"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:19:3"
+at = "src/board.cup:18:3"
 message_contains = ["boot", "field_missing", "mode"]
 witness = { what = "field_missing", field = "mode" }
 [accept]
@@ -8718,15 +8778,14 @@ board t rev a {
   layout: none source "case fixture";
   power_mode run;
   part u3: fx_avr;
-  part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   part c: fx_rx;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   ref gnd: ground { j1.gnd, u3.gnd, c.gnd }
-  rail v5 from j1.vin { u3.vcc, r_rst.p1 }
+  rail v5 from j1.vin { u3.vcc }
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  net nrst: open_drain { u3.pb3, r_rst.p2 }
+  net nrst: open_drain { u3.pb3 }
   net rx: push_pull { u3.pa5 as usart1.rx, d.o }
   net tx: push_pull { u3.pa6 as usart1.tx, c.i }
   unused { u3.pa4 }: nc;
@@ -8742,15 +8801,14 @@ board t rev a {
   layout: none source "case fixture";
   power_mode run;
   part u3: fx_avr;
-  part r_rst: generic.resistor { r: 10kohm +/- 1%, size: 0402 } source "case fixture"
   part c: fx_rx;
   part d: fx_out;
   port j1: Power.dc.in { v_oc: 4.75Vdc..=5.25Vdc, i: 0mA..=200mA, transient: none(because: "bench supply, case fixture") }
   ref gnd: ground { j1.gnd, u3.gnd, c.gnd }
-  rail v5 from j1.vin { u3.vcc, r_rst.p1 }
+  rail v5 from j1.vin { u3.vcc }
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
-  net nrst: open_drain { u3.pb3, r_rst.p2 }
+  net nrst: open_drain { u3.pb3 }
   net rx: push_pull { u3.pa5 as usart1.rx, d.o }
   net tx: push_pull { u3.pa6 as usart1.tx, c.i }
   unused { u3.pa4 }: nc;

@@ -5,8 +5,8 @@ slug = "pull_path_count"
 emitter = "cuprite"
 stage = 5
 [[refuse]]
-at = "src/board.cup:15:7"
-message_contains = ["pull paths", "exactly one pull"]
-witness = { net = "n", n = "2" }
+at = "src/board.cup:11:7"
+message_contains = ["has no pull path", "`n`"]
+witness = { net = "n" }
 [accept]
 allow = []

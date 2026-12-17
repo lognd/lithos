@@ -167,6 +167,65 @@ fn serial_cases() -> Vec<Case> {
     ]
 }
 
+/// Blinky with one i2c take line appended, over the g4 facts with the I2C timing table (fixtures,
+/// not verified) and a carry that states `bus` as its `i2c_bus`.
+fn i2c_program(take: &str, bus: &str) -> (Got, Inputs) {
+    let i2c = |n: &str| read(&format!("conformance/quartzite/_fixtures/i2c/{n}"));
+    let mut files = serial_facts();
+    for (path, bytes) in &mut files {
+        if path.ends_with("i2c_v2.qzp") {
+            *bytes = i2c("i2c_v2.qzp");
+        } else if path.ends_with("stm32g474.qzf") {
+            let text = String::from_utf8(std::mem::take(bytes)).expect("ASCII");
+            *bytes = text
+                .replace("timer: 170MHz,", "timer: 170MHz, i2c: 170MHz,")
+                .replace(
+                    "peripheral i2c1: I2C_V2 @ 0x4000_5400 { }",
+                    "peripheral i2c1: I2C_V2 @ 0x4000_5400 { gate: rcc.APB1ENR1.I2C1EN; kernel: i2c; }",
+                )
+                .into_bytes();
+        }
+    }
+    let db = compile(&files).expect("the i2c facts");
+    let text = String::from_utf8(read(CARRY)).expect("ASCII");
+    let mut carry = common::with_pwm(carry(), &text);
+    let mut values = carry.values().expect("values").clone();
+    values.insert(
+        "i2c_bus",
+        regolith_carry::Value::parse(bus).expect("the bus"),
+    );
+    carry.set_section(regolith_carry::SectionName::Values, Some(values));
+    carry.seal();
+    let board =
+        bind_board(&Symbol::new("board"), &carry, &db).unwrap_or_else(|e| panic!("board: {e:?}"));
+    let src = format!("{}\n{take}\n", blinky()).into_bytes();
+    let input = [File {
+        path: BLINKY,
+        bytes: &src,
+    }];
+    let got = user(check_program(&Symbol::new("blinky"), &input, &board, &db));
+    (got, vec![(BLINKY.to_owned(), src.clone())])
+}
+
+fn i2c_cases() -> Vec<Case> {
+    let bus = "{ i2c1: { fall: 80ns, rise: 250ns } }";
+    vec![
+        case(
+            "an i2c bus slower than the timing row assumes",
+            "Q03517",
+            i2c_program(
+                "let bus = board.i2c1.take(speed: 400kHz);",
+                "{ i2c1: { fall: 80ns, rise: 400ns } }",
+            ),
+        ),
+        case(
+            "an i2c speed the timing table lacks",
+            "Q07009",
+            i2c_program("let bus = board.i2c1.take(speed: 350kHz);", bus),
+        ),
+    ]
+}
+
 fn pwm_cases() -> Vec<Case> {
     const T: &str = "let t = board.tim1.take(at: 20kHz +/- 0.5%, count: .center);\n";
     let after = |rest: &str| pwm_program(&format!("{T}{rest}\n"));
@@ -714,6 +773,7 @@ fn cases() -> Vec<Case> {
     };
     v.extend(pwm_cases());
     v.extend(serial_cases());
+    v.extend(i2c_cases());
 
     v.push(unlocated("a carry for another part", "Q07009", &|c| {
         let text = String::from_utf8(read(CARRY)).expect("ASCII");
