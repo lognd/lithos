@@ -7,7 +7,7 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T06:46:58Z"
-updated = "2026-12-17T07:00:27Z"
+updated = "2026-12-17T07:00:28Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
@@ -20,5 +20,5 @@ bound = true
 
 [[acceptance]]
 text = "rail_output_accepts: a rail or ground member with no enabled output, and an input function, is accepted and a rail output the reader cannot see (fpga_if direction) stays unchecked by name"
-bound = false
+bound = true
 +++
