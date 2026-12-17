@@ -1,0 +1,11 @@
+schema = 1
+code = "G90109"
+slug = "block_kit_param"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:6:29"
+message_contains = ["block_kit_param", "f_pwm"]
+witness = {}
+[accept]
+allow = []

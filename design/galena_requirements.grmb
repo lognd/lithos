@@ -36,9 +36,9 @@ vmodel r_galena_domain_crossing_refused {
   level requirement_spec;
   ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
   verified_by "conformance/galena/G30101_domain_crossing/expect.toml";
+  verified_by "conformance/galena/G30112_reset_entry_count/expect.toml";
+  verified_by "conformance/galena/G30112_reset_entry_count__no_reset_entry/expect.toml";
   verified_by "conformance/galena/G30102_reset_domain_crossing/expect.toml";
-  verified_by "conformance/galena/G30102_reset_domain_crossing__no_reset_entry/expect.toml";
-  verified_by "conformance/galena/G30102_reset_domain_crossing__other_domain/expect.toml";
   verified_by "conformance/galena/G30103_protocol_split_crossing/expect.toml";
   verified_by "conformance/galena/G30111_shared_second_writer/expect.toml";
   satisfies need_galena_crossings_written;
@@ -60,14 +60,15 @@ vmodel r_galena_safe_off_proved {
   kind artifact;
   level requirement_spec;
   ref "docs/spec/galena/6_10_imports_and_exports.md";
+  verified_by "conformance/galena/G70306_enable_field_missing/expect.toml";
+  verified_by "conformance/galena/G70304_off_level_literal/expect.toml";
+  verified_by "conformance/galena/G70307_enable_not_reset_on_trip/expect.toml";
+  verified_by "conformance/galena/G70309_heartbeat_ports/expect.toml";
+  verified_by "conformance/galena/G70305_idle_level_literal/expect.toml";
+  verified_by "conformance/galena/G70308_kill_not_trip/expect.toml";
+  verified_by "conformance/galena/G70310_beat_source/expect.toml";
   verified_by "conformance/galena/G70301_safe_off_unproved/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__off_level_literal/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__enable_not_reset_on_trip/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__heartbeat_ports/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__idle_level_literal/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__kill_not_trip/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__beat_source/expect.toml";
-  verified_by "conformance/galena/G70301_safe_off_unproved__off_check_refuted/expect.toml";
+  verified_by "conformance/galena/G70311_duty_cone_leaf_unchecked/expect.toml";
   satisfies need_galena_safe_off;
 }
 
@@ -113,10 +114,11 @@ vmodel r_galena_no_raw_constraints {
   ref "docs/spec/galena/6_7_clocks_resets_crossings.md";
   verified_by "conformance/galena/G90103_raw_constraint/expect.toml";
   verified_by "conformance/galena/G90101_target_cannot_honor/expect.toml";
-  verified_by "conformance/galena/G90101_target_cannot_honor__block_param/expect.toml";
-  verified_by "conformance/galena/G90101_target_cannot_honor__clock_source/expect.toml";
-  verified_by "conformance/galena/G90101_target_cannot_honor__pll_ref_set/expect.toml";
-  verified_by "conformance/galena/G90101_target_cannot_honor__t_co_skew/expect.toml";
+  verified_by "conformance/galena/G90109_block_kit_param/expect.toml";
+  verified_by "conformance/galena/G90111_clock_source_unknown/expect.toml";
+  verified_by "conformance/galena/G90112_pll_ref_set_unsupported/expect.toml";
+  verified_by "conformance/galena/G90108_gate_outputs_split_banks/expect.toml";
+  verified_by "conformance/galena/G90110_part_not_in_kit/expect.toml";
   satisfies need_galena_static_checks;
 }
 

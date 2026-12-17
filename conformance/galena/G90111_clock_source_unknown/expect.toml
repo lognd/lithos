@@ -1,0 +1,11 @@
+schema = 1
+code = "G90111"
+slug = "clock_source_unknown"
+emitter = "galena"
+stage = 9
+[[refuse]]
+at = "src/main.gln:3:28"
+message_contains = ["clock_source_unknown", "hfosc"]
+witness = {}
+[accept]
+allow = []

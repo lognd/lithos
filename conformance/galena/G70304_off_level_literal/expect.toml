@@ -1,0 +1,11 @@
+schema = 1
+code = "G70304"
+slug = "off_level_literal"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:8:64"
+message_contains = ["off_level_literal", "off_level"]
+witness = {}
+[accept]
+allow = []

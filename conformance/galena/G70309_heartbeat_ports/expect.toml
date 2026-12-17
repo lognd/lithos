@@ -1,0 +1,11 @@
+schema = 1
+code = "G70309"
+slug = "heartbeat_ports"
+emitter = "galena"
+stage = 7
+[[refuse]]
+at = "src/main.gln:3:70"
+message_contains = ["heartbeat_ports", "heartbeat"]
+witness = {}
+[accept]
+allow = []

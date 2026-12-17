@@ -96,8 +96,8 @@ The fabric fixture's `src/fabric.gln` is transcribed from 6.11.2; its `board_net
 - `G70102_action_uncovered`: the fabric fixture.
 - `G70103_model_required`: the fabric fixture.
 - `G70105_todo_at_release`: the case runs `lithos check --release --format json` (the code fires only in a release build).
-- `G70301_safe_off_unproved`: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
-- `G70302_trip_reset_missing`: as `G70301 safe_off_unproved`.
+- `G70306_enable_field_missing`: the fabric fixture; cuprite board with gate nets `off: low`, the `hb` net pulled low, an MCU pin on the `hb` net (row 2 due), cuprite `esc_f` CU-B2 rows (`t_bridge_off_max` 8 ms, `t_hb_max` 2.1 ms, `t_hb_hold_off` 20 ms), and `power_modes` `drive(f_pwm: 20kHz, align: .center)`; `refuse/carries/carries.toml` and `accept/carries/carries.toml` each hold `proofs = [{ id = "quartzite:esc_f.root.proof.heartbeat_ceases.heartbeat", proves = "cuprite:esc_f.heartbeat", outcome = "proved" }]` (row 2's prover is not in the workspace, lithos 11.11); row 1's `proved_by` names the case's own galena unit (`galena:bridge`; `galena:loop1` in A13).
+- `G70302_trip_reset_missing`: as `G70306 enable_field_missing`.
 - `G80101_impl_timing_failed`: the fabric fixture; `refuse/carries/impl_result.json` (`seed: 1`) with worst setup slack `-0.8ns` on path `acc -> y`; `accept/carries/impl_result.json` from the run of the accept source, in which the product `acc` is registered before `y`, with worst setup slack `+1.1ns` (above the kit's `timing_margin` of 0.5 ns).
 - `G80102_impl_result_stale`: the fabric fixture; `refuse/carries/impl_result.json` whose request hash names the previous source; `accept/carries/impl_result.json` from a rerun (`gln build`) of this source, which is otherwise unchanged.
 - `G80103_impl_flow_failed`: the fabric fixture; check verb `gln build` (the case runs the pinned flow of the kit version).
@@ -178,3 +178,16 @@ Their case paths are under `conformance/lithos/` or `conformance/cuprite/`, or t
 - Uncased word: `off_check_unproved` of `G70301 safe_off_unproved` has no source-only case (its reasons are a checker's `timeout` or a missing engine) until a checker exists.
 - `G40302_comb_path_unassigned` (A108): the second site moved to the port in the header (`1:20`, message `led`), GA-60.
 - Weak check, kept (U4): A52's `message_contains` holds `aux_rst` and `sys_rst`, which the template does not print.
+
+## After ticket HXGJ95E (decisions GA-66, GA-67; owner ruling O1 split, O2 fail closed)
+
+- Directories moved with their codes (git mv, card text updated, `witness = {}` where the cause word went):
+  `G70301_safe_off_unproved` (the enable-field case) -> `G70306_enable_field_missing`;
+  `G70301_..__off_level_literal`, `__idle_level_literal`, `__enable_not_reset_on_trip`, `__kill_not_trip`, `__heartbeat_ports`, `__beat_source` -> `G70304_off_level_literal`, `G70305_idle_level_literal`, `G70307_enable_not_reset_on_trip`, `G70308_kill_not_trip`, `G70309_heartbeat_ports`, `G70310_beat_source`;
+  `G70301_..__off_check_refuted` -> `G70301_safe_off_unproved` (the base case now; witness `cause = "off_check_refuted"`);
+  `G30102_reset_domain_crossing` and `__no_reset_entry` -> `G30112_reset_entry_count` and `G30112_reset_entry_count__no_reset_entry`; `G30102_..__other_domain` -> `G30102_reset_domain_crossing` (stub);
+  `G90101_..__t_co_skew`, `__block_param`, `__part_family`, `__clock_source`, `__pll_ref_set` -> `G90108_gate_outputs_split_banks` (stub), `G90109_block_kit_param`, `G90110_part_not_in_kit`, `G90111_clock_source_unknown`, `G90112_pll_ref_set_unsupported`.
+- New stub case: `G70311_duty_cone_leaf_unchecked` (release-build refusal of a model-free duty-cone leaf; needs the 6.9 cone walk).
+- Uncased word, unchanged: `off_check_unproved` of `G70301 safe_off_unproved`.
+- The weak check on A52 (`aux_rst`, `sys_rst`) is kept; the card now sits under `G30112 reset_entry_count`.
+- Not in this lane: `docs/spec/quartzite/.../00_17_registers_and_register_groups.md` line 70 still cites `G70301 safe_off_unproved` for the enable field; it is now `G70306 enable_field_missing` / `G70307 enable_not_reset_on_trip`.

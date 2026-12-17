@@ -71,7 +71,7 @@ No node kind is exempt: casts, slices, concatenation, calls, literals, record fi
 | Rule | Statement |
 |---|---|
 | Domain key | `(clock, reset_group)`; same clock with unrelated resets is `G30102 reset_domain_crossing` unless both resets sit in one `reset_group` |
-| Domain binding | a fabric `clocks:` name declares a domain; its reset is the one `reset:` entry with `sync: <that clock>` (none, or two, is `G30102 reset_domain_crossing`); `on sys` names the domain, so a state takes both its clock and its reset from it |
+| Domain binding | a fabric `clocks:` name declares a domain; its reset is the one `reset:` entry with `sync: <that clock>` (none, or two, is `G30112 reset_entry_count`); `on sys` names the domain, so a state takes both its clock and its reset from it |
 | Reset group | `reset_group g { a, b }` declares resets of different clocks that share one root source: they assert together, each releases synchronously to its own clock, and no release order is promised between clocks; a request that a crossing primitive's source side issues while its destination side is still in reset is held by the primitive until the destination leaves reset ([6.7](6_7_clocks_resets_crossings.md); decision Q745); members with different root sources are `G30107 reset_group_root_mismatch` |
 | Ports | every port states its domain, by `on d` for the module or `at d` per port; domains are inferred inside a body, never at a boundary |
 | State | written only under its own clock; read elsewhere it is an operand of the wrong domain |
