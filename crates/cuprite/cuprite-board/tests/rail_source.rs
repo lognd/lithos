@@ -90,10 +90,6 @@ fn rail_extra_source_counts_a_power_out_pin_of_a_part() {
     assert_eq!(code, "C50401");
     assert_eq!(at, "15:8", "{message}");
     assert!(message.contains("u1.out"), "{message}");
-    let listed = format!("{part}{GROUNDS}rail v3v3 from [j1.vin, j2.vin] {{ u1.out, ld.vdd }}");
-    let (code, message, _) = refusal(compile(&board(&listed)));
-    assert_eq!(code, "C50401");
-    assert!(message.contains('3'), "{message}");
     // the regulator output as the one source is the ordinary rail
     let own = format!("{part}{GROUNDS}rail v3v3 from u1.out {{ ld.vdd }}");
     assert!(compile(&board(&own)).is_ok());

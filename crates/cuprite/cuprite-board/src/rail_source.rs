@@ -56,18 +56,15 @@ fn unnamed<'a>(r: &'a Rail, board: &Board, pins: &Pins) -> Vec<&'a Member> {
     out
 }
 
-/// `C50401` for a rail fed by `extra` beyond its `from` entries; the span is the rail's name.
-fn too_many(r: &Rail, extra: &[&Member]) -> Failure {
+/// The message of a rail fed by `extra` beyond its `from` entries.
+fn count_cause(r: &Rail, extra: &[&Member]) -> String {
     let named = r.feeds().count();
     let all: Vec<String> = r.feeds().chain(extra.iter().copied()).map(label).collect();
     let (n, m) = ((named + extra.len()).to_string(), named.to_string());
     let pins = all.join(", ");
-    refusal(
-        r,
-        &format!(
-            "rail `{}` is fed by {n} sources ({pins}) and names {m} after `from`; a rail has exactly one source unless `from [..]` lists each feed",
-            r.name
-        ),
+    format!(
+        "rail `{}` is fed by {n} sources ({pins}) and names {m} after `from`; a rail has exactly one source unless `from [..]` lists each feed",
+        r.name
     )
 }
 
@@ -121,7 +118,7 @@ pub(crate) fn check_rail_sources(board: &mut Board, pins: &Pins) -> Result<(), F
         }
         let extra = unnamed(r, board, pins);
         if !extra.is_empty() {
-            return Err(too_many(r, &extra));
+            return Err(refusal(r, &count_cause(r, &extra)));
         }
         unread |= partly_read(r, board, pins);
     }
