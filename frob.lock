@@ -14,6 +14,17 @@ acked_at = "2026-12-15T05:21:28.0759151Z"
 reason = "read each declaration: the DUP002 match is in shape only and there is no shared behaviour to extract"
 
 [[symbol]]
+identity = "crates/cuprite/cuprite-front/src/board.rs::net"
+symref = "crates/cuprite/cuprite-front/src/board.rs::net"
+sig = "2316ccb434f6661150b6aaad1001e5ba7f98e3940540f54c0a784016d2837c27"
+body = "b711737f85d3f6a24b0bd07b64f99a556351f7abb883a588b94c4f7915b24d47"
+doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+attr = "750875221a2e70b3de28b98caac4a3610d4965e6e2d62106fc8a213961e16681"
+contract = "661b60dc3762b39a6d582cb76300a135bfce84e2ef7b3387ff67e83e5f0feaec"
+acked_by = "logandapp <logandapp@gmail.com>"
+acked_at = "2026-12-17T05:06:28.8064909Z"
+
+[[symbol]]
 identity = "crates/cuprite/cuprite-front/src/board.rs::rail"
 symref = "crates/cuprite/cuprite-front/src/board.rs::rail"
 sig = "a906857d058926b650767e6e2def05a73a9bd89f1b1cc6127a23fc19aedb6f55"
