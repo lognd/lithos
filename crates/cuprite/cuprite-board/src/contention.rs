@@ -1,12 +1,14 @@
 //! E3 on a net (cuprite 7.5, decisions N14-C92 and N14-C165): `C50301 driver_contention`, and
-//! the `arbitrated_by <party>` clause of a net that lifts it.
+//! the `arbitrated_by <party>` clause of a net that lifts it. A member of a rail or of a ground
+//! reference placed `as gpio.out` is an enabled output on a supply: the same refusal (N14-C62,
+//! N14-C167).
 //!
 //! Read: the nets of type `push_pull` (a driver is a member that enables a push-pull output)
 //! and `analog` (a driver is a member whose facet pin states a `drive` model). A net that
 //! states `arbitrated_by` is not refused; the party owes the proof, so the row is `unproved`
 //! (7.11) and is named in the notes. Not read: the enable of a driver (a `when`, a state, a
-//! program-driven level), open-drain nets (`C50302`), a driver on a rail or a ground, nets a
-//! `bus` derives. A net with a member whose direction is not read is named, never refused.
+//! program-driven level), open-drain nets (`C50302`), nets a `bus` derives, a rail or ground
+//! member whose output is a facet `drive` model rather than a stated `gpio.out` row. A net with a member whose direction is not read is named, never refused.
 
 use cuprite_front::{Board, Failure, Member, Net};
 
@@ -114,6 +116,33 @@ fn unread_note(net: &Net, unread: &[&Member]) -> String {
     )
 }
 
+/// `C50301` for the first member of a rail or a ground placed `as gpio.out`: an enabled output
+/// on a supply. `kind` is `rail` or `ground`.
+fn supply_output(kind: &str, name: &str, members: &[Member]) -> Option<Failure> {
+    let m = members
+        .iter()
+        .find(|m| m.function.as_deref() == Some("gpio.out"))?;
+    let why = format!(
+        "output `{}` is enabled on {kind} `{name}`, which is a supply and takes no driver",
+        label(m)
+    );
+    Some(Failure::user("C50301", &m.at, &[("cause", why.as_str())]))
+}
+
+/// The first enabled output on a rail or a ground of `board`, rails first, in source order.
+fn supply_contention(board: &Board) -> Option<Failure> {
+    let rails = board
+        .rails
+        .iter()
+        .filter_map(|r| supply_output("rail", &r.name, &r.members));
+    let refs = board
+        .refs
+        .iter()
+        .filter(|r| r.kind == "ground")
+        .filter_map(|r| supply_output("ground", &r.name, &r.members));
+    rails.chain(refs).next()
+}
+
 /// E3 over the hand-written nets of `board`. Names what it did not read in `board.skipped`
 /// and returns the notes.
 ///
@@ -121,6 +150,9 @@ fn unread_note(net: &Net, unread: &[&Member]) -> String {
 /// `C50301 driver_contention` for the first net, in source order, with two drivers and no
 /// `arbitrated_by`.
 pub(crate) fn check_contention(board: &mut Board, pins: &Pins) -> Result<Vec<String>, Failure> {
+    if let Some(refusal) = supply_contention(board) {
+        return Err(refusal);
+    }
     let mut notes = Vec::new();
     let mut unread_seen = false;
     for net in &board.nets {
