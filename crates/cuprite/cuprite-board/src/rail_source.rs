@@ -142,6 +142,38 @@ fn common_cathode_unlisted(r: &Rail, board: &Board, pins: &Pins) -> Option<Failu
     })
 }
 
+/// The cathode of a diode, on the net behind the inductor that `r` names in `from`, whose anode
+/// is on a rail: such a net is no switch node (decision N14-C77).
+fn rail_anode_cathode<'a>(r: &Rail, board: &'a Board, pins: &Pins) -> Option<&'a Member> {
+    let facet = &pins.parts.get(&r.from.part)?.facet;
+    if facet.class != "inductor" {
+        return None;
+    }
+    let far = facet.pins.iter().find(|p| **p != r.from.pin)?;
+    let behind = |m: &Member| m.part == r.from.part && m.pin == *far;
+    let net = board.nets.iter().find(|n| n.members.iter().any(behind))?;
+    net.members
+        .iter()
+        .find(|m| anodes_on_rails(m, r, board, pins) > 0)
+}
+
+/// `C50401` note `from_not_source` for a single `from` that is an inductor pin behind a net that
+/// holds a diode cathode whose anode is on a rail (7.3, decisions N14-C64, N14-C77); the span is
+/// the rail's name.
+fn inductor_from_not_source(r: &Rail, board: &Board, pins: &Pins) -> Option<Failure> {
+    if r.listed || r.arbitrated {
+        return None;
+    }
+    let d = rail_anode_cathode(r, board, pins)?;
+    let cause = format!(
+        "rail `{}` `from {}` names no source (note from_not_source): the net behind the inductor holds the cathode `{}` of a diode whose anode is on a rail, so it is no switch node",
+        r.name,
+        label(&r.from),
+        label(d)
+    );
+    Some(refusal(r, &cause))
+}
+
 /// E4 over the rails of `board`; names what it did not read in `board.skipped`.
 ///
 /// # Errors
@@ -154,6 +186,9 @@ pub(crate) fn check_rail_sources(board: &mut Board, pins: &Pins) -> Result<(), F
             return Err(not_a_diode(r, m));
         }
         if let Some(f) = common_cathode_unlisted(r, board, pins) {
+            return Err(f);
+        }
+        if let Some(f) = inductor_from_not_source(r, board, pins) {
             return Err(f);
         }
         let extra = unnamed(r, board, pins);

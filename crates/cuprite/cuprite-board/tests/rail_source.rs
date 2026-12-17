@@ -216,3 +216,35 @@ fn member_cathode_with_its_anode_on_another_rail_is_an_unnamed_source() {
         assert!(message.contains(want), "{message}");
     }
 }
+
+const CATCH_REFUSE: &str = include_str!(
+    "../../../../conformance/cuprite/C50401_rail_source__catch_diode/refuse/src/board.cup"
+);
+const CATCH_ACCEPT: &str = include_str!(
+    "../../../../conformance/cuprite/C50401_rail_source__catch_diode/accept/src/board.cup"
+);
+
+/// The case board under the three `use` lines the corpus run adds (three lines on top).
+fn catch(board: &str) -> String {
+    format!("use lib.fx.fx_buck_async;\nuse lib.fx.fx_diode;\nuse lib.fx.fx_load5;\n{board}")
+}
+
+#[test]
+fn inductor_behind_a_net_with_a_rail_anode_diode_is_no_source() {
+    let (code, message, at) = refusal(compile(&catch(CATCH_REFUSE)));
+    assert_eq!(code, "C50401");
+    assert_eq!(at, "17:8", "{message}");
+    for want in ["v5", "from_not_source", "l1.p2", "d1.k"] {
+        assert!(message.contains(want), "{message}");
+    }
+}
+
+#[test]
+fn inductor_behind_a_catch_diode_on_a_ground_stays_unchecked() {
+    let out = compile(&catch(CATCH_ACCEPT)).expect("a switch node with a catch diode");
+    assert!(
+        out.skipped.iter().any(|s| s == "rail_source"),
+        "{:?}",
+        out.skipped
+    );
+}
