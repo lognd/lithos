@@ -739,6 +739,7 @@ fn the_using_page_names_what_is_built() {
         "tim<n>",
         "word of at most 9 bits",
         "`.idle_levels`",
+        "A task `state` or `let` may have type `u32`",
         "`and`",
         "`or`",
         "`lock",

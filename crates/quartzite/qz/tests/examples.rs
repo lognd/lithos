@@ -796,3 +796,85 @@ fn an_apogee_fc_variant_with_a_unit_const_operand_is_refused() {
     assert!(out.contains("span_t"), "{out}");
     clear_dir(&ws);
 }
+
+/// A `u32` task `state` and `let` (split 1 of the `u32` work, N14-L484): declared, initialised past
+/// `i32::MAX` and copied. Nothing is computed on it yet.
+#[test]
+fn an_apogee_fc_variant_with_u32_state_copies_and_builds() {
+    let ws = stress_copy_as("apogee_fc", "apogee_u32");
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    state ticks: u16 = 0;",
+        "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;",
+    );
+    edit_source(
+        &ws,
+        "firmware/apogee.qz",
+        "    ticks = (ticks + 1).to(u16, .sat);",
+        "    ticks = (ticks + 1).to(u16, .sat);\n    let m: u32 = big;\n    seen = m;",
+    );
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    // 4_000_000_000 is 0xEE6B2800: the initialised word of `big`, little endian
+    let image =
+        std::fs::read(ws.join("derived/quartzite/firmware/@default.elf")).expect("the image");
+    assert!(
+        image.windows(4).any(|w| w == [0x00, 0x28, 0x6b, 0xee]),
+        "the word of `big` is not in the image"
+    );
+    clear_dir(&ws);
+}
+
+/// Every computed use of a `u32` is refused by name: the body computes in 32 signed bits.
+#[test]
+fn a_u32_in_a_compare_arithmetic_or_conversion_is_refused_by_name() {
+    for (tag, stmt) in [
+        ("cmp", "    live = big > 5;"),
+        ("add", "    seen = big + 1;"),
+        ("neg", "    seen = -big;"),
+        ("conv", "    ticks = big.to(u16, .sat);"),
+        ("lit", "    live = ticks > 5_000_000_000;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state big: u32 = 4_000_000_000;\n    state seen: u32 = 0;\n    state live: bool = false;",
+        );
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n{stmt}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_eq!(code, Some(3), "{tag}: {out}");
+        assert!(out.contains("not built"), "{tag}: {out}");
+        assert!(out.contains("u32") || tag == "lit", "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}
+
+/// `u32` is read for a task `state` and `let` only: `shared`, `fixed` and a unit still refuse it.
+#[test]
+fn u32_outside_a_task_state_and_let_stays_refused() {
+    for (tag, decl) in [
+        ("fixed", "    state big: fixed<u32, 4> = 0.0;"),
+        ("pct", "    state big: pct<u32> = 0;"),
+    ] {
+        let ws = stress_copy_as("apogee_fc", &format!("apogee_u32o_{tag}"));
+        edit_source(
+            &ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            &format!("    state ticks: u16 = 0;\n{decl}"),
+        );
+        let (code, out) = qz_check(&ws);
+        assert_ne!(code, Some(0), "{tag}: {out}");
+        clear_dir(&ws);
+    }
+}

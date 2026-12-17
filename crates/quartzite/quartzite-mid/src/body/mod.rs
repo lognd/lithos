@@ -458,6 +458,11 @@ impl FnBuilder<'_> {
     }
 
     fn word(&mut self, n: i64, at: &SpanPos) -> Value {
+        // a `u32` literal past `i32::MAX` is the same 32 bits read as a signed word (N14-L484)
+        let n = match u32::try_from(n) {
+            Ok(u) if i32::try_from(u).is_err() => i64::from(i32::from_ne_bytes(u.to_ne_bytes())),
+            _ => n,
+        };
         self.def(LirTy::I32, Op::Iconst(i128::from(n)), at)
     }
 

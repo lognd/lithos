@@ -120,6 +120,10 @@ field, a comparison of two constants and operands of mixed unit or scale are ref
 Two `bool` operands join with `and` or with `or`, both pure and both lowered as one bit operation;
 a number operand is `R25301 kind_mismatch`, and `a and b or c` is `R10205 precedence_undefined_between_groups`.
 
+A task `state` or `let` may have type `u32`; it is copied (`seen = big;`, `let m: u32 = big;`) and nothing
+else: a comparison, arithmetic, `-`, `.to(..)` or a kernel on a `u32` is refused as `qz: not built:`, because the
+body computes in 32 signed bits. `u32` is not read as a `shared`, `fixed` or unit type.
+
 A plain `const` of an integer or `fixed<iN, f>` type with no unit, or of type `bool`, is an operand
 of a write and of a comparison, arithmetic or `and` expression in a task body, read as
 its exact value; a `const` with a unit is not a scalar operand and is refused by name.

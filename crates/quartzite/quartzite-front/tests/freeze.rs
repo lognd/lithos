@@ -400,3 +400,17 @@ fn the_spi_take_is_the_frozen_one() {
     };
     assert!(std::any::type_name::<SpiTake>().ends_with("SpiTake"));
 }
+
+/// A `u32` task `state` is a `Ty::Num` over 0..=4294967295 (N14-L484): no new IC-QZ type, so `Num`
+/// keeps `i64` bounds wide enough for it.
+#[test]
+fn a_u32_is_a_num_over_the_unsigned_32_bit_range() {
+    use quartzite_front::{Num, Ty};
+    let u32_ty = Ty::Num(Num {
+        lo: 0,
+        hi: i64::from(u32::MAX),
+        frac: 0,
+    });
+    let Ty::Num(n) = u32_ty else { unreachable!() };
+    assert_eq!((n.lo, n.hi, n.frac), (0, 4_294_967_295, 0));
+}

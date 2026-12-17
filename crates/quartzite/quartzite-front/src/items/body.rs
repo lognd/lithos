@@ -29,7 +29,7 @@ const EXPR: &str = "an expression: a `bool` or number literal, a `state` or `let
 /// The state form, for a message.
 const STATE: &str = "`state <name>: <type> = <literal>;`";
 /// The types, for a message.
-const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32";
+const TYPES: &str = "`bool`, `i8 i16 i32 u8 u16` or `fixed<iN, f>` with N in 8, 16, 32 (`u32` for a `state` or `let` only)";
 
 const I32_LO: i64 = -(1 << 31);
 const I32_HI: i64 = (1 << 31) - 1;
@@ -233,6 +233,11 @@ fn read_ty(rd: &Rd<'_>, ts: &[Tt<'_>]) -> R<Ty> {
     };
     let at = Span::new(first.span().start, last.span().end);
     let text = at.text(rd.src);
+    // `u32` is read here only: a `state` or `let` holds it and copies it (split 1, N14-L484); every
+    // computed use is refused by `u32_operand`, because the body computes in 32 signed bits
+    if text.trim() == "u32" {
+        return Ok(Ty::Num(U32));
+    }
     ty_of_text(text).ok_or_else(|| {
         let form = word(first, rd.src).unwrap_or(text);
         Unsup::new(
@@ -936,6 +941,7 @@ impl Cx<'_> {
             V::Neg(inner) => match self.operand(rd, inner)? {
                 Opd::Lit(l) => Ok(Opd::Lit(Lit { mant: -l.mant, ..l })),
                 Opd::Typed(e, Ty::Num(n)) => {
+                    u32_operand(rd, n, inner.span)?;
                     let r = Num {
                         lo: -n.hi,
                         hi: -n.lo,
@@ -1109,7 +1115,10 @@ impl Cx<'_> {
                 )
                 .into());
             }
-            Opd::Typed(e, Ty::Num(n)) => (e, n),
+            Opd::Typed(e, Ty::Num(n)) => {
+                u32_operand(rd, n, arg.val.span)?;
+                (e, n)
+            }
             Opd::Typed(..) => {
                 return Err(rd.user_note(
                     "R25301",
@@ -1366,6 +1375,7 @@ fn conv_lit(rd: &mut Rd<'_>, l: Lit, at: Span, src_text: &str, cv: Conv) -> R<Op
 
 /// A typed number converted: the scale first, then the range word.
 fn conv_num(rd: &mut Rd<'_>, e: Expr, from: Num, at: Span, src_text: &str, cv: Conv) -> R<Opd> {
+    u32_operand(rd, from, at)?;
     let Conv { to, round, range } = cv;
     let coarser = to.frac < from.frac;
     if coarser && round.is_none() {
@@ -1469,6 +1479,19 @@ fn pair(
     mul: bool,
     spans: (Span, Span),
 ) -> R<(Expr, Num, Expr, Num)> {
+    let (ea, na, eb, nb) = pair_typed(rd, a, b, mul, spans)?;
+    u32_operand(rd, na, spans.0)?;
+    u32_operand(rd, nb, spans.1)?;
+    Ok((ea, na, eb, nb))
+}
+
+fn pair_typed(
+    rd: &mut Rd<'_>,
+    a: Opd,
+    b: Opd,
+    mul: bool,
+    spans: (Span, Span),
+) -> R<(Expr, Num, Expr, Num)> {
     let point = |rd: &mut Rd<'_>, l: Lit, frac: Option<u8>, at: Span| -> R<(Expr, Num)> {
         let f = frac.or_else(|| l.exact_frac());
         let Some(m) = f.and_then(|f| l.at(f)) else {
@@ -1512,6 +1535,31 @@ fn pair(
         }
         (Opd::Lit(_), Opd::Lit(_)) => Err(Unsup::new("literal", spans.0, "two literals").into()),
     }
+}
+
+/// The interval of a `u32` `state` or `let`.
+const U32: Num = Num {
+    lo: 0,
+    hi: 4_294_967_295,
+    frac: 0,
+};
+
+/// A value beyond 32 signed bits is no operand of a computation: the body engine compares, adds and
+/// converts in 32 signed bits, so a `u32` that may exceed `i32::MAX` is refused by name (N14-L484) until the unsigned lowering exists.
+fn u32_operand(rd: &Rd<'_>, n: Num, at: Span) -> R<()> {
+    if n.hi > I32_HI || n.lo < I32_LO {
+        return Err(Unsup::new(
+            at.text(rd.src),
+            at,
+            format!(
+                "a `u32` value ({}..={}) in a comparison, arithmetic or conversion; this toolchain \
+                 computes in 32 signed bits and only copies a `u32` between `state`, `let` and a literal",
+                n.lo, n.hi
+            ),
+        )
+        .into());
+    }
+    Ok(())
 }
 
 fn checked_num(rd: &mut Rd<'_>, n: Num, at: Span) -> R<Ty> {
