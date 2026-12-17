@@ -2,7 +2,8 @@
 id = "01MA2E0YD02469RRC0RP77R57G"
 title = "cup: C50302 pull_path_count at least one with computable limits; C50401 port-role list refused"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 5
 reporter = "logandapp"
