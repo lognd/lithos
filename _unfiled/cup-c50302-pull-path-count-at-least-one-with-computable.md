@@ -7,12 +7,12 @@ priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-17T16:40:33Z"
-updated = "2026-12-17T16:52:37Z"
+updated = "2026-12-17T16:52:42Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/cuprite/**", "docs/spec/CODES.md"]
 
 [[acceptance]]
 text = "pull_at_least_one: C50302 refuses zero pulls only; two pulls pass when the sink limit is provable, are refused by name when it is not computable"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "port_role_list_refused: from [j1.vin, j2.vin] is C50401 rail_source naming the rule"

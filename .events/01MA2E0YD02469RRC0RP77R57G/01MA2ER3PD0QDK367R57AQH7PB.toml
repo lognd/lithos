@@ -1,0 +1,40 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-17T16:52:42Z"
+digest = "d8a4a8851868c66301b07ce62f6521ef8c38adfac8b393e66e7dd6d96b241e22"
+exit_code = 0
+head = "9ad6e2894b3a2b9d527cf31fdaedf2974ff3a09e"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 270a0aa1-5c04-4fc1-bd7d-edb3f1607a2b with nextest profile: default
+    Starting 18 tests across 2 binaries
+        PASS [   0.177s] cuprite-board::pull_path pull_path_ignores_a_push_pull_net
+        PASS [   0.270s] cuprite-board::pull_path one_pull_too_strong_for_the_driver_is_refused
+        PASS [   0.278s] cuprite-board::pull_path one_pull_with_no_iol_passes_and_names_the_sink_limit
+        PASS [   0.306s] cuprite-board::pull_path pull_path_counts_an_external_resistor_to_a_rail
+        PASS [   0.313s] cuprite-board::pull_path a_driverless_check_names_each_unchecked_item_once
+        PASS [   0.321s] cuprite-board::pull_path pull_path_unread_member_is_named_not_refused
+        PASS [   0.333s] cuprite-board::pull_path pull_path_zero_refused_names_the_net_at_the_net
+        PASS [   0.342s] cuprite-board::pull_path pull_path_refuses_a_stated_input_row_that_pulls_nothing
+        PASS [   0.392s] cuprite-board::pull_path pull_path_counts_an_internal_pull_row_and_a_suffix
+        PASS [   0.319s] cuprite-board::pull_path two_pulls_one_of_them_internal_are_refused_by_name
+        PASS [   0.266s] cuprite-board::pull_path two_pulls_pass_when_the_sink_limit_is_provable
+        PASS [   0.264s] cuprite-board::pull_path two_pulls_to_a_rail_no_port_feeds_are_refused_by_name
+        PASS [   0.550s] cuprite-board::pull_path the_sink_limit_edge_is_exact
+        PASS [   0.229s] cuprite-board::pull_path two_pulls_with_a_resistance_that_has_no_tolerance_are_refused_by_name
+        PASS [   0.256s] cuprite-board::pull_path two_pulls_too_strong_for_the_driver_are_refused
+        PASS [   0.256s] cuprite-board::pull_path two_pulls_with_a_driver_that_states_no_iol_are_refused_by_name
+        PASS [   1.080s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  28.422s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  28.422s] 18 tests run: 18 passed, 0 skipped
+'''
+passed = true
+provider = "command"
+ref = "cargo nextest run -p cuprite-board --test pull_path --test corpus"
+size = 2225
+status = "measured"
+at = "2026-12-17T16:52:42Z"
+actor = "logandapp"
+rev = 1
