@@ -7,10 +7,10 @@ priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-17T18:36:33Z"
-updated = "2026-12-17T18:36:36Z"
+updated = "2026-12-17T18:48:22Z"
 scope = ["crates/cuprite/**", "conformance/cuprite/**"]
 
 [[acceptance]]
 text = "every cuprite corpus refuse message has no unfilled <placeholder>"
-bound = false
+bound = true
 +++
