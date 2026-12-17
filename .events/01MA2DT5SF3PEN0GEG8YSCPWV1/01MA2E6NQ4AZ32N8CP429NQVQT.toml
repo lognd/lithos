@@ -1,0 +1,6 @@
+kind = "field"
+field = "labels"
+new = ["creates:docs/spec/DECISIONS.md", "creates:conformance/lithos/R25001_narrowing_without_mode__scalar_duty_single_channel/**", "creates:crates/quartzite/qz/tests/**"]
+at = "2026-12-17T16:43:40Z"
+actor = "logandapp"
+rev = 1

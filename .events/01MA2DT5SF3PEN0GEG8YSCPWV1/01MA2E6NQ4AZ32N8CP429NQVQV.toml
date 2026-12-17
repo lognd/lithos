@@ -1,0 +1,7 @@
+kind = "field"
+field = "scope"
+old = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/quad_fc/**", "changelog.d/**"]
+new = ["crates/quartzite/quartzite-mid/**", "conformance/quartzite/**", "examples/quad_fc/**", "changelog.d/**", "docs/spec/DECISIONS.md", "conformance/lithos/R25001_narrowing_without_mode__scalar_duty_single_channel/**", "crates/quartzite/qz/tests/**"]
+at = "2026-12-17T16:43:40Z"
+actor = "logandapp"
+rev = 1
