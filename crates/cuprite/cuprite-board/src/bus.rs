@@ -150,6 +150,7 @@ fn derive(
                 safe: None,
                 arbitrated_by: None,
                 at: at.clone(),
+                name_at: at.clone(),
             })
         })
         .collect())

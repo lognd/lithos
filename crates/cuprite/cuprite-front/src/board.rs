@@ -216,6 +216,8 @@ pub struct Net {
     pub arbitrated_by: Option<String>,
     /// Where.
     pub at: Pos,
+    /// Where the net's name is.
+    pub name_at: Pos,
 }
 
 /// `rail <name> from <part>.<pin> { .. }` or `rail <name> from [<part>.<pin>, ..] { .. }`.
@@ -577,6 +579,7 @@ fn one_of<'a>(c: &mut Cursor<'a>, allowed: &[&str]) -> Result<&'a str, Failure> 
 
 // frob:accept DUP002 because="net, rail, reference, part and port each read one record's fields from a cursor; the tails match in shape while the fields and diagnostics differ; drop when frob ~ZQQAAW6 ships"
 fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let ty = one_of(c, &["push_pull", "open_drain", "analog", "strap"])?.to_owned();
@@ -598,6 +601,7 @@ fn net(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Net, Fa
         safe,
         arbitrated_by,
         at,
+        name_at,
     })
 }
 

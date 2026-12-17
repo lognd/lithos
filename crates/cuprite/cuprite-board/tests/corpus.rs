@@ -18,16 +18,19 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 15] = [
-    "C50301", "C50401", "C51301", "C52201", "C53108", "C53110", "C53113", "C53114", "C53117",
-    "C53118", "C53119", "C53120", "C53816", "C53817", "R20201",
+const CHECKED: [&str; 16] = [
+    "C50301", "C50302", "C50401", "C51301", "C52201", "C53108", "C53110", "C53113", "C53114",
+    "C53117", "C53118", "C53119", "C53120", "C53816", "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
 /// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165); E4 counts only
 /// the port source roles and `power_out` pins, so the four cases that count a diode cathode wait
-/// for the `paths` rows of a diode on a rail (decision N14-C166).
-const NOT_RUN: [&str; 5] = [
+/// for the `paths` rows of a diode on a rail (decision N14-C166); E3 reads only the zero case of
+/// `C50302` (decision N14-C168), and the case that refuses two pulls on one net states "exactly
+/// one pull", which the spec text ("at least one", two pulls legal) contradicts.
+const NOT_RUN: [&str; 6] = [
+    "C50302_pull_path_count",
     "C50301_driver_contention__fpga_ball_on_rail",
     "C50401_rail_source__catch_diode",
     "C50401_rail_source__dual_diode_or",
