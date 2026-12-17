@@ -7,8 +7,8 @@ priority = "medium"
 points = 8
 reporter = "logandapp"
 created = "2026-12-17T20:34:05Z"
-updated = "2026-12-17T22:08:29Z"
-scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**"]
+updated = "2026-12-17T22:19:10Z"
+scope = ["crates/quartzite/quartzite-front/**", "crates/quartzite/quartzite-mid/**", "crates/quartzite/qz/tests/**", "conformance/quartzite/**", "docs/spec/CODES.md", "docs/spec/DECISIONS.md", "docs/spec/quartzite/**", "conformance/lithos/R25001_narrowing_without_mode__pct_into_*/**"]
 
 [[acceptance]]
 text = "annotated let typed and refused like return; case R25009_fixed_precision_lost__decimal_product_stored in FN_CASES"
