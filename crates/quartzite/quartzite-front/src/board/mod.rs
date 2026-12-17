@@ -182,6 +182,8 @@ fn field<'a>(m: Fields<'a>, key: &str, what: &str) -> Result<&'a Value, FrontFai
         .ok_or_else(|| unsupported(format!("board_netlist field {what}.{key} absent")))
 }
 
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
+// frob:accept DUP004 because="seconds and hz parse a unit suffix of one leaf; they differ in the suffix set and the divisor"
 /// A time leaf (`300ns`, `1us`, `1ms`, `1s`) in seconds.
 fn seconds(text: &str) -> Option<Exact> {
     let (num, den) = if let Some(n) = text.strip_suffix("ns") {
@@ -406,6 +408,7 @@ fn mcu_pin(net: &str, n: &Value, mcu: &str) -> Option<(Symbol, Symbol)> {
     })
 }
 
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
 /// A net name or a list of net names.
 fn names(v: &Value) -> Vec<Symbol> {
     match v {
@@ -421,6 +424,7 @@ fn names(v: &Value) -> Vec<Symbol> {
     }
 }
 
+// frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
 /// `roles.<inst>.gate_hi[i]` / `gate_lo[i]` with the matching `pwm_hi[i]` / `pwm_lo[i]` net.
 fn channel_roles(v: &BTreeMap<String, Value>) -> Result<Vec<ChannelRole>, FrontFailure> {
     let Some(roles) = v.get("roles") else {
@@ -803,6 +807,7 @@ impl Board {
             || self.chains.iter().any(|c| c.name == *name)
     }
 
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     /// Every name [`Board::has_name`] accepts, sorted and without repeats.
     pub fn names(&self) -> Vec<Symbol> {
         let mut v: Vec<Symbol> = self

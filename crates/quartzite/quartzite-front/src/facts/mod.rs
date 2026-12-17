@@ -97,7 +97,7 @@ pub fn compile_facts(files: &[File<'_>]) -> Result<FactDb, FrontFailure> {
 }
 
 impl FactDb {
-    // frob:accept DUP002 because="FactDb empty lists one default per field; a list of initialisers has nothing to extract; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="FactDb empty lists one default per field; a list of initialisers has nothing to extract"
     fn empty() -> FactDb {
         FactDb {
             arch: ArchFacts {
@@ -178,7 +178,7 @@ impl FactDb {
     pub fn is_for(&self, identity: &Symbol) -> bool {
         self.parts.contains(identity)
     }
-    // frob:accept DUP002 because="pin_af is a one-line lookup by its own key; extraction would not shorten it; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="pin_af is a one-line lookup by its own key; extraction would not shorten it"
     /// The alternate function that puts `function` (`tim1.ch1`) on `pin`.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn pin_af(&self, pin: &Symbol, function: &Symbol) -> Option<u8> {
@@ -187,13 +187,13 @@ impl FactDb {
             .find(|(p, f, _)| p == pin && f == function)
             .map(|(_, _, af)| *af)
     }
-    // frob:accept DUP002 because="dead_time is a one-line lookup by block; a generic helper would not shorten it; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="dead_time is a one-line lookup by block; a generic helper would not shorten it"
     /// The dead-time grid of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn dead_time(&self, block: &Symbol) -> Option<&DeadTimeFact> {
         self.dead_times.iter().find(|d| d.block == *block)
     }
-    // frob:accept DUP002 because="generator is a one-line lookup by block and name over its own fact table; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="generator is a one-line lookup by block and name over its own fact table"
     /// A generator of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_pwm_timer_its_grid_and_its_pins_are_facts
     pub fn generator(&self, block: &Symbol, name: &Symbol) -> Option<&GeneratorFact> {
@@ -227,6 +227,7 @@ impl FactDb {
     }
     /// An image slot, `board.image.<name>`.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     pub fn image(&self, name: &Symbol) -> Option<&ImageFact> {
         self.images.iter().find(|r| r.name == *name)
     }
@@ -270,6 +271,7 @@ impl FactDb {
     }
     /// A sequence of a block.
     // frob:tests crates/quartzite/quartzite-front/tests/facts.rs::the_g4_fact_files_answer_the_blinky_queries
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     pub fn sequence(&self, block: &Symbol, name: &Symbol) -> Option<&SequenceFact> {
         self.sequences
             .iter()

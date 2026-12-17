@@ -927,6 +927,7 @@ impl Gen<'_> {
         at
     }
 
+    // frob:accept DUP002 because="one handler per context kind, step by step; the blocks match in shape and differ in names and literals"
     #[allow(clippy::too_many_lines, clippy::many_single_char_names)] // one handler, step by step
     fn tick(&mut self, c: &Context) -> Result<LirUnit, MidFailure> {
         let i = self.input;
@@ -1109,6 +1110,7 @@ impl Gen<'_> {
 
     // ---- rt.dispatch.<k> ----
 
+    // frob:accept DUP002 because="one handler per context kind, step by step; the blocks match in shape and differ in names and literals"
     #[allow(clippy::too_many_lines, clippy::many_single_char_names)] // one handler, step by step
     fn dispatch(&mut self, c: &Context) -> Result<LirUnit, MidFailure> {
         let i = self.input;

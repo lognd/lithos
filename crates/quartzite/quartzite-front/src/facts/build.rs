@@ -156,7 +156,7 @@ fn qty(v: &V, want: &str, ctx: &str) -> R<Exact> {
     unsupported(format!("{ctx}: quantity `{}`", render(v)))
 }
 
-// frob:accept DUP002 because="field_ref shares only its closing unsupported arm with the time and PWM capability readers; drop when frob ~ZQQAAW6 ships"
+// frob:accept DUP002 because="field_ref shares only its closing unsupported arm with the time and PWM capability readers"
 fn field_ref(v: &V, ctx: &str) -> R<FieldRef> {
     match v {
         V::Dot(b, reg) => match &**b {
@@ -582,6 +582,7 @@ impl B {
         Ok(())
     }
 
+    // frob:accept DUP002 because="shape-only match with sibling readers of one record or one match arm list; fields and diagnostics differ"
     fn block(&mut self, p: &Parsed, block: &Symbol) -> R<()> {
         if self.db.blocks.contains(block) {
             let at = p.forms.first().map_or(0, |f| f.at);
@@ -664,7 +665,7 @@ impl B {
         Ok(())
     }
 
-    // frob:accept DUP002 because="dead_time, sample and divide each read one keyed fact record with its own fields and diagnostics; a shared reader would be longer than the three bodies; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="dead_time, sample and divide each read one keyed fact record with its own fields and diagnostics; a shared reader would be longer than the three bodies"
     /// The `dead_time` record of a block (16.1b).
     fn dead_time(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("dead_time of `{block}`");
@@ -695,7 +696,7 @@ impl B {
         }
     }
 
-    // frob:accept DUP002 because="generators, convert and part read different keyed records; the loops match in shape, the fields differ; drop when frob ~ZQQAAW6 ships"
+    // frob:accept DUP002 because="generators, convert and part read different keyed records; the loops match in shape, the fields differ"
     /// The `generators` record of a block (16.1b).
     fn generators(&mut self, block: &Symbol, val: &V) -> R<()> {
         let ctx = format!("generators of `{block}`");
@@ -1596,7 +1597,7 @@ fn render_e(e: &E) -> String {
     }
 }
 
-// frob:accept DUP002 because="revision_id walks its keyed rows like reset_cause and clock; the match arms differ per fact, so a shared walker would take a closure per arm and not shorten them; drop when frob ~ZQQAAW6 ships"
+// frob:accept DUP002 because="revision_id walks its keyed rows like reset_cause and clock; the match arms differ per fact, so a shared walker would take a closure per arm and not shorten them"
 fn revision_id(val: &V, ctx: &str) -> R<RevisionId> {
     if let V::Call(name, args) = val
         && matches!(&**name, V::Word(w) if w == "unreadable")

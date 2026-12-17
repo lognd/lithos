@@ -7,6 +7,7 @@ use quartzite_front::{I2cTake, Items, LetValue};
 
 use crate::rt::I2cIn;
 
+// frob:accept DUP004 because="i2c and usart startup reports each filter their own take type; same shape, different types"
 /// Every I2C master take, in source order.
 fn takes(items: &Items) -> Vec<&I2cTake> {
     let mut out = Vec::new();
