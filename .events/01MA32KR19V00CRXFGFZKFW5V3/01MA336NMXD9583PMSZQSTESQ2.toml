@@ -1,0 +1,7 @@
+kind = "field"
+field = "acceptance"
+new = ["given a differential workspace, when b/ or the golden differs or the golden is missing, then the runner fails closed"]
+moved = []
+at = "2026-12-17T22:50:41Z"
+actor = "logandapp"
+rev = 1
