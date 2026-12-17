@@ -1541,3 +1541,39 @@ mod plain {
         }
     }
 }
+
+// N14-L476: `Expr::And` on two `bool` operands lowers to one bit-and of the two 0/1 words.
+fn blink_with(value: Expr) -> Task {
+    let mut t = blink();
+    t.body[0] = Stmt::Assign {
+        state: 0,
+        value,
+        span: span(51, 63),
+    };
+    t
+}
+
+fn and_stores(value: Expr, releases: usize) -> Vec<(u64, u8, u64)> {
+    let task = blink_with(value);
+    let units = [lower_task(&task).expect("lowers")];
+    let build = verify_all(&units, &[]).unwrap_or_else(|r| panic!("refused: {r:?}"));
+    let map = map();
+    let mut mem = LirMemory::new(&build, &map, RamMode::Initialised);
+    (0..releases)
+        .flat_map(|_| entry_stores(&build, &map, &mut mem))
+        .collect()
+}
+
+#[test]
+fn and_of_two_bools_lowers_to_their_conjunction() {
+    let not_on = || Box::new(Expr::Not(Box::new(Expr::State(0))));
+    // `not on and true` is `not on`: blink again.
+    let both = and_stores(Expr::And(not_on(), Box::new(Expr::Bool(true))), 2);
+    assert_eq!(both, [(0x4800_0018, 32, 0x20), (0x4800_0018, 32, 0x20_0000)]);
+    // `not on and false` is false: the pin is driven off every release.
+    let never = and_stores(Expr::And(not_on(), Box::new(Expr::Bool(false))), 2);
+    assert_eq!(
+        never,
+        [(0x4800_0018, 32, 0x20_0000), (0x4800_0018, 32, 0x20_0000)]
+    );
+}

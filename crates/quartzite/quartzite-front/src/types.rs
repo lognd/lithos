@@ -1461,6 +1461,9 @@ pub enum Expr {
     State(u32),
     /// `not e`.
     Not(Box<Expr>),
+    /// `a and b` on two `bool`s (IC-QZ bump N14-L476, additive): both operands are pure, so there is
+    /// no short circuit to keep; the result is `bool`.
+    And(Box<Expr>, Box<Expr>),
     /// A number: its mantissa at the scale of its type.
     Const(i64),
     /// A `let`, by index in [`Task::locals`].

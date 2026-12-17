@@ -697,3 +697,14 @@ fn the_i2c_speed_case_refuses_and_accepts() {
     );
     clean(&ws);
 }
+
+/// The `and` case (N14-L476): two `bool` operands; a number operand is `R25301`.
+const AND_CASES: [&str; 1] = ["lithos/R25301_kind_mismatch__and_number_operand"];
+
+#[test]
+fn the_and_case_refuses_and_accepts() {
+    let ws = workspace("and_cases");
+    let failures = run_cases(&ws, &AND_CASES.map(str::to_owned));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    clean(&ws);
+}

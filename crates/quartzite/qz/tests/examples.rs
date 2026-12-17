@@ -690,3 +690,38 @@ fn check_refuses_a_chain_with_no_map_by_name_as_build_does() {
     assert_eq!(code, Some(3), "{out}");
     assert!(out.contains("sense_chain.v_bus.map"), "{out}");
 }
+
+/// A variant of `examples/apogee_fc` (N14-L476): the `flight` task keeps a `bool` that is set once
+/// `ticks` has counted past a threshold and a fix was read, written with `and`. It checks and
+/// builds like the shipped example; `or` in the same place stays refused by name (exit 3).
+#[test]
+fn an_apogee_fc_variant_with_and_builds_and_or_stays_refused() {
+    let edit = |ws: &Path, op: &str| {
+        edit_source(
+            ws,
+            "firmware/apogee.qz",
+            "    state ticks: u16 = 0;",
+            "    state ticks: u16 = 0;\n    state live: bool = false;",
+        );
+        edit_source(
+            ws,
+            "firmware/apogee.qz",
+            "    ticks = (ticks + 1).to(u16, .sat);",
+            &format!("    ticks = (ticks + 1).to(u16, .sat);\n    live = ticks > 100 {op} live;"),
+        );
+    };
+    let ws = stress_copy_as("apogee_fc", "apogee_and");
+    edit(&ws, "and");
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    let (code, out) = qz_build(&ws);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("build: 0 error, 0 report; exit 0"), "{out}");
+    clear_dir(&ws);
+    let ws = stress_copy_as("apogee_fc", "apogee_or");
+    edit(&ws, "or");
+    let (code, out) = qz_check(&ws);
+    assert_eq!(code, Some(3), "{out}");
+    assert!(out.contains("`or`"), "{out}");
+    clear_dir(&ws);
+}

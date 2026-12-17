@@ -229,7 +229,9 @@ fn reads(e: &crate::body::Expr) -> usize {
         Expr::Shared { .. } => 1,
         Expr::Not(a) | Expr::Neg(a) | Expr::Kernel(_, a) => reads(a),
         Expr::Conv { value, .. } => reads(value),
-        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Rem(a, b) => reads(a) + reads(b),
+        Expr::Bin(_, a, b) | Expr::Cmp(_, a, b) | Expr::Rem(a, b) | Expr::And(a, b) => {
+            reads(a) + reads(b)
+        }
         Expr::Div { num, den, .. } => reads(num) + reads(den),
         Expr::Bool(_) | Expr::State(_) | Expr::Const(_) | Expr::Local(_) => 0,
     }

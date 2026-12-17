@@ -239,7 +239,7 @@ const LEVELS: [&[&str]; 5] = [
 
 /// Parse the whole of `ts` as one value.
 pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
-    let (v, used) = infix(ts, src, 0)?;
+    let (v, used) = conjunction(ts, src)?;
     let rest = &ts[used..];
     if rest.is_empty() {
         return Ok(v);
@@ -270,6 +270,24 @@ pub(crate) fn value(ts: &[Tt<'_>], src: &str) -> Result<Val, Unsup> {
         return Err(unsupported_at(&rest[used2..], src, "the end of the value"));
     }
     Err(unsupported_at(rest, src, "the end of the value"))
+}
+
+/// `<v> and <v> ..`: the boolean-and group, looser than every infix level (grammar rule 19), joined
+/// left to right. `or` is not read, so `a and b or c` ends at `or`.
+fn conjunction(ts: &[Tt<'_>], src: &str) -> Result<(Val, usize), Unsup> {
+    let (mut lhs, mut used) = infix(ts, src, 0)?;
+    while let Some(t) = ts.get(used)
+        && word(t, src) == Some("and")
+    {
+        let (rhs, more) = infix(&ts[used + 1..], src, 0)?;
+        used += 1 + more;
+        let span = join(lhs.span, rhs.span);
+        lhs = Val {
+            v: V::Binary("and".to_owned(), t.span(), Box::new(lhs), Box::new(rhs)),
+            span,
+        };
+    }
+    Ok((lhs, used))
 }
 
 /// The operands of level `level` and tighter, joined left to right.

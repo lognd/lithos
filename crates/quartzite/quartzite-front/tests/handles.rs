@@ -550,3 +550,46 @@ fn a_named_const_and_a_field_are_operands_of_a_comparison() {
         ["R20201"]
     );
 }
+
+#[test]
+fn and_joins_two_bool_operands_in_an_initialiser_a_store_and_a_condition() {
+    // N14-L476: `and` on `bool`s is ordinary logic (precedence table, boolean-and group).
+    let items = program(
+        "let both = on and not on; on = both and on; if on and both { return; }",
+        "",
+    )
+    .unwrap_or_else(|e| panic!("{e:?}"));
+    let body = &items.tasks[0].body;
+    let Some(Stmt::Let { value, .. }) = body.first() else {
+        panic!("want a let, got {body:?}");
+    };
+    assert!(matches!(value, Expr::And(..)), "{value:?}");
+    let Some(Stmt::Assign { value, .. }) = body.get(1) else {
+        panic!("want an assign, got {body:?}");
+    };
+    assert!(matches!(value, Expr::And(..)), "{value:?}");
+    let Some(Stmt::If { cond, .. }) = body.get(2) else {
+        panic!("want an if, got {body:?}");
+    };
+    assert!(matches!(cond, Expr::And(..)), "{cond:?}");
+}
+
+#[test]
+fn and_on_a_number_is_r25301_and_or_stays_refused_by_name() {
+    assert_eq!(codes(program("on = 1 and on;", "")), ["R25301"]);
+    let why = refused(program("on = on or on;", ""));
+    assert!(why.contains("or"), "{why}");
+    // `a and b or c` has no precedence relation: the existing precedence rule answers first.
+    assert_eq!(codes(program("on = on and on or on;", "")), ["R10205"]);
+}
+
+#[test]
+fn enum_hyst_within_orelse_and_const_writes_stay_refused_by_name() {
+    for (body, word) in [
+        ("state m: bool hyst(on: 1 < 2, off: 1 > 2) = false;", "hyst"),
+        ("let v = l.get() within 2ms orelse return;", "within"),
+    ] {
+        let why = refused(program(body, ""));
+        assert!(why.contains(word), "`{body}`: {why}");
+    }
+}

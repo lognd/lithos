@@ -1,0 +1,12 @@
+# case: conformance/lithos/R25301_kind_mismatch__and_number_operand/
+schema = 1
+code = "R25301"
+slug = "kind_mismatch"
+emitter = "kernel(type_spine)"
+stage = 2
+[[refuse]]
+at = "src/main.qz:4:10"
+message_contains = ["bool"]
+witness = {}
+[accept]
+allow = []

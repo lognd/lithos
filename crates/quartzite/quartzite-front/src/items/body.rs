@@ -992,6 +992,9 @@ impl Cx<'_> {
     ) -> R<Opd> {
         let (left, right) = (self.operand(rd, lhs), self.operand(rd, rhs));
         let (left, right) = (left?, right?);
+        if op == "and" {
+            return Self::conjunction(rd, (left, right), (lhs.span, rhs.span));
+        }
         if let Some(kind) = DivKind::of(op) {
             return Self::quotient(rd, kind, at, (lhs.span, rhs.span, whole), (left, right));
         }
@@ -1163,6 +1166,13 @@ impl Cx<'_> {
                 frac: 15,
             }),
         ))
+    }
+
+    /// `a and b`: two `bool` operands (a number is `R25301`), both pure.
+    fn conjunction(rd: &mut Rd<'_>, (left, right): (Opd, Opd), (ls, rs): (Span, Span)) -> R<Opd> {
+        let a = store(rd, left, Ty::Bool, ls)?;
+        let b = store(rd, right, Ty::Bool, rs)?;
+        Ok(Opd::Typed(Expr::And(Box::new(a), Box::new(b)), Ty::Bool))
     }
 
     /// `a /_ b`, `a /^ b`, `a /~ b`, `a % b`, and the bare `/` that is `Q25304`.

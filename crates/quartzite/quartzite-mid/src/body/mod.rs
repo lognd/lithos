@@ -716,6 +716,18 @@ impl FnBuilder<'_> {
                     at,
                 )
             }
+            Expr::And(a, b) => {
+                let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
+                self.def(
+                    LirTy::I8,
+                    Op::Bits {
+                        op: ShiftBitOp::And,
+                        a,
+                        b,
+                    },
+                    at,
+                )
+            }
             Expr::Bin(op, a, b) => {
                 let (a, b) = (self.expr(a, env, at)?, self.expr(b, env, at)?);
                 let op = match op {
