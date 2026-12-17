@@ -1,0 +1,31 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-17T07:39:22Z"
+digest = "fcdd2847b89f2c44df5fef41d7514094400c9f698abed8d2cb18de20ee6bb0d6"
+exit_code = 0
+head = "8999321e76f2a7518ad3a0168a2f6083991a67af"
+inline = '''
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.70s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 9611af4b-2c58-4bbc-8e6b-8e74c82fed1e with nextest profile: default
+    Starting 6 tests across 1 binary (8 binaries skipped)
+        PASS [   0.167s] cuprite-board::pull_path pull_path_ignores_a_push_pull_net
+        PASS [   0.170s] cuprite-board::pull_path pull_path_unread_member_is_named_not_refused
+        PASS [   0.188s] cuprite-board::pull_path pull_path_zero_refused_names_the_net_at_the_net
+        PASS [   0.191s] cuprite-board::pull_path pull_path_refuses_a_stated_input_row_that_pulls_nothing
+        PASS [   0.195s] cuprite-board::pull_path pull_path_counts_an_external_resistor_to_a_rail
+        PASS [   0.245s] cuprite-board::pull_path pull_path_counts_an_internal_pull_row_and_a_suffix
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.246s] 6 tests run: 6 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board -E 'binary(pull_path)'"
+size = 1124
+status = "measured"
+test_count = 6
+tests_digest = "273e9d01dc960394b5974e32dde7cfd5dbe578ae83e76857d911e29719c99b5b"
+at = "2026-12-17T07:39:22Z"
+actor = "logandapp"
+rev = 1

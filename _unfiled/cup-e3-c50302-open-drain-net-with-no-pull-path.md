@@ -7,7 +7,7 @@ priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-17T07:32:37Z"
-updated = "2026-12-17T07:39:17Z"
+updated = "2026-12-17T07:39:22Z"
 scope = ["crates/cuprite/**", "changelog.d/**", "conformance/cuprite/**", "docs/spec/CODES.md", "docs/spec/cuprite/**"]
 
 [[acceptance]]
@@ -16,7 +16,7 @@ bound = true
 
 [[acceptance]]
 text = "pull_path_counts_accepted: an external resistor, gpio.in_pu, a pull(up) suffix or a reset pull_up pin with no stated function each count as a pull path"
-bound = false
+bound = true
 
 [[acceptance]]
 text = "pull_path_unread_named: a connector or port-role member leaves the net unchecked by name pull_path, never refused"
