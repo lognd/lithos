@@ -675,7 +675,14 @@ fn solve_dead(
 pub(super) fn ratio(rd: &mut Rd<'_>, v: &Val) -> R<Exact> {
     let r = rd.qty(v, Kind::Ratio)?;
     if r.signum() < 0 || r > Exact::one() {
-        return Err(rd.unsupported_val_as(v, "a duty from 0% to 100%").into());
+        // Q25513 duty_out_of_range: a constant duty is a ratio of 0% to 100%, and no run-time
+        // clamp is written for a value known at compile time (N14-L491)
+        return Err(rd.user_note(
+            "Q25513",
+            v.span,
+            "a constant duty is outside 0% to 100%; a constant is refused, a run-time `pct<u16>` duty is clamped at the port"
+                .to_owned(),
+        ));
     }
     Ok(r)
 }

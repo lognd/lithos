@@ -64,6 +64,7 @@
 | `Q25510 b2b_ulp_on_recurrent_state` | `within n ulp` back-to-back compare on a recurrent observable | error | 2 THIR | 28 | B |
 | `Q25511 pct_width_invalid` | `pct<uN>` or `pct<iN>` whose width cannot hold 100 percent, or whose width is zero, non-integer, a float or bool | error | 2 THIR | 8.1 | row |
 | `Q25512 pct_literal_unitless` | a bare number where a `pct` value is expected (write it with `%`) | error | 2 THIR | 8.1 | row |
+| `Q25513 duty_out_of_range` | a constant duty outside 0% to 100% (a run-time pct duty is clamped at the port instead) | error | 2 THIR | 5.1a, 8.1 | row |
 | `Q25601 filter_unit_mismatch` | filter H units do not match the sample or binding | error | 2 THIR | 10.2, 34 | row |
 | `Q25602 hyst_filter_on_bool` | hyst with filter (bool has no filter) | error | 2 THIR | 10.2, 34 | row |
 | `Q25603 sensor_threshold_in_clipped_band` | threshold in a sensor's clipped band | error | 2 THIR | 12.2 | row |

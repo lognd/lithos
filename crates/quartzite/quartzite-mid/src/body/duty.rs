@@ -31,15 +31,19 @@ const CHANNELS: [&str; 3] = ["a", "b", "c"];
 
 /// The clamp bound and the compare conversion of one group, in integers.
 struct Plan {
-    /// The scale exponent `f` of the ratio.
+    /// The scale exponent `f` of the ratio (zero on a decimal scale).
     frac: u8,
-    /// `hi = floor(max 2^f)`.
+    /// The decimal exponent `d` of the ratio (`pct<u16>` is 4; N14-L491), zero on a binary scale.
+    dec: u8,
+    /// The scale denominator `2^f 10^d`: the mantissa of a whole duty.
+    den: i64,
+    /// `hi = floor(max den)`.
     hi: i64,
     /// The counts of the take: the reload, plus one in an edge count.
     counts: i64,
-    /// `2^(f-1)`, the tie.
+    /// `den / 2`, the tie.
     half: i64,
-    /// The compare of `2^f` when the bound is `100%`: the reload plus one.
+    /// The compare of `den` when the bound is `100%`: the reload plus one.
     full: Option<i64>,
 }
 
@@ -75,7 +79,7 @@ impl FnBuilder<'_> {
         } else {
             duty3_fields(&fields).map_err(&refuse)?.to_vec()
         };
-        let plan = plan(bind, max, fbs[0].frac).map_err(&refuse)?;
+        let plan = plan(bind, max, (fbs[0].frac, fbs[0].dec)).map_err(&refuse)?;
         let width = bind.writes[0].bits;
         let vty = int_ty(width).ok_or_else(|| refuse(format!("a {width}-bit compare register")))?;
         let top = plan.full.unwrap_or(0).max(compare(&plan, plan.hi));
@@ -201,11 +205,17 @@ impl FnBuilder<'_> {
         let prod = self.arith(super::ArithOp::Mul, m, counts, at);
         let half = self.word(plan.half, at);
         let sum = self.arith(super::ArithOp::Add, prod, half, at);
-        let cmp = self.bits(ShiftBitOp::Ashr, sum, i64::from(plan.frac), at);
+        // a decimal scale divides (the sum is not negative: the mantissa is clamped into 0..=hi)
+        let cmp = if plan.dec == 0 {
+            self.bits(ShiftBitOp::Ashr, sum, i64::from(plan.frac), at)
+        } else {
+            let den = self.word(plan.den, at);
+            self.trunc_div(sum, den, at).0
+        };
         let Some(full) = plan.full else {
             return cmp;
         };
-        let scale = self.word(1_i64 << plan.frac, at);
+        let scale = self.word(plan.den, at);
         let at_full = self.icmp(IcmpPred::Eq, m, scale, at);
         let reload = self.word(full, at);
         self.select(at_full, reload, cmp, at)
@@ -214,7 +224,7 @@ impl FnBuilder<'_> {
 
 /// The compare value of the mantissa `m` at the plan, as the front converts a ratio.
 const fn compare(plan: &Plan, m: i64) -> i64 {
-    (m * plan.counts + plan.half) >> plan.frac
+    (m * plan.counts + plan.half).div_euclid(plan.den)
 }
 
 /// The one field of a scalar duty written to a single channel, or why the value is none: a plain
@@ -228,14 +238,6 @@ fn scalar_field(fields: &[FieldBind]) -> Result<&FieldBind, String> {
             fields.len()
         ));
     };
-    if f.unit.as_ref().is_some_and(|u| u.as_str() == "pct") {
-        return Err(
-            "a scalar duty on a single channel: a run-time `pct<u16>` (1/100 percent per count, \
-             N14-L491) is not built on a single channel yet (queued, N14-L492; the front \
-             types `pct<u16>`); write a `fixed<i16, 13>` duty or a `pct` literal"
-                .to_owned(),
-        );
-    }
     if let Some(u) = &f.unit {
         return Err(format!(
             "a scalar duty on a single channel is a plain ratio, but the value is of unit `{u}`"
@@ -260,6 +262,12 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
                 "a `Duty3` holds a plain ratio, but field `{n}` is of unit `{u}`"
             ));
         }
+        if f.dec != 0 {
+            return Err(format!(
+                "a `Duty3` holds a binary ratio, but field `{n}` is of a decimal scale \
+                 (`pct<u16>`; a decimal `Duty3` is not built)"
+            ));
+        }
         if f.bytes != 4 {
             return Err(format!(
                 "field `{n}` of the `Duty3` is not stored in one word"
@@ -275,13 +283,20 @@ fn duty3_fields(fields: &[FieldBind]) -> Result<[&FieldBind; 3], String> {
 }
 
 /// The integers of the clamp and the conversion; refused when one leaves a word.
-fn plan(bind: &PwmBind, max: &Exact, frac: u8) -> Result<Plan, String> {
-    if frac == 0 || frac > 30 {
+fn plan(bind: &PwmBind, max: &Exact, (frac, dec): (u8, u8)) -> Result<Plan, String> {
+    if dec != 0 && (frac != 0 || dec > 9) {
+        return Err(format!(
+            "the scalar duty scale 2^-{frac} 10^-{dec} is a decimal scale beside a binary one \
+             (only `pct<u16>`, 10^-4, is built)"
+        ));
+    }
+    if dec == 0 && (frac == 0 || frac > 30) {
         return Err(format!(
             "the `Duty3` ratio scale 2^-{frac} is not between 2^-1 and 2^-30"
         ));
     }
-    let scale = 1_i64 << frac;
+    let scale = super::field::scale_den(frac, dec)
+        .ok_or_else(|| "the duty scale leaves 62 bits".to_owned())?;
     let (num, den) = parts(max).ok_or_else(|| "the bound `max` is not a rational".to_owned())?;
     let hi = i64::try_from((num * i128::from(scale)).div_euclid(den))
         .map_err(|_| "the bound `max` is past one word".to_owned())?
@@ -289,6 +304,8 @@ fn plan(bind: &PwmBind, max: &Exact, frac: u8) -> Result<Plan, String> {
     let counts = i64::from(bind.take.arr) + i64::from(!bind.take.center);
     let plan = Plan {
         frac,
+        dec,
+        den: scale,
         hi,
         counts,
         half: scale / 2,

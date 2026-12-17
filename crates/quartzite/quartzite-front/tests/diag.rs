@@ -308,6 +308,11 @@ fn pwm_cases() -> Vec<Case> {
             after("let a = t.ch(1).pwm(out: board.g_h, out_n: board.g_l);"),
         ),
         case(
+            "a constant startup duty outside 0% to 100%",
+            "Q25513",
+            after("let a = t.ch(1).pwm(out: board.g_h, duty: 150%);"),
+        ),
+        case(
             "an ADC trigger event the timer does not have",
             "Q03306",
             after("let a = board.adc1.take(trigger: t.nonsense, offset: 0ns, sample_time: 0.5us);"),

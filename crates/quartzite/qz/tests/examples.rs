@@ -1172,10 +1172,10 @@ fn a_bad_saturating_multiply_is_refused() {
     }
 }
 
-/// A `pct<u16>` state is typed by the front (N14-L491) and refused by name by the mid end until
-/// its lowering is built (N14-L492): never lowered as a plain count.
+/// A `pct<u16>` state is typed by the front (N14-L491) and lowered by the mid end as its mantissa,
+/// 1/100 percent per count (N14-L492): the build succeeds, never a plain count and never refused.
 #[test]
-fn a_pct_u16_state_is_refused_by_name_by_the_mid_end() {
+fn a_pct_u16_state_builds_as_its_decimal_mantissa() {
     let ws = stress_copy_as("apogee_fc", "apogee_pct_state");
     edit_source(
         &ws,
@@ -1184,7 +1184,6 @@ fn a_pct_u16_state_is_refused_by_name_by_the_mid_end() {
         "    state ticks: u16 = 0;\n    state duty: pct<u16> = 37.5%;",
     );
     let (code, out) = qz_build(&ws);
-    assert_ne!(code, Some(0), "{out}");
-    assert!(out.contains("pct") && out.contains("not built"), "{out}");
+    assert_eq!(code, Some(0), "{out}");
     clear_dir(&ws);
 }

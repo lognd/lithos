@@ -74,16 +74,18 @@ impl FnBuilder<'_> {
     /// The mantissa of a known number at the scale and unit of `f`.
     fn known_at(f: &FieldBind, what: &str, k: &Side) -> Result<i64, String> {
         let m = match (k, &f.unit) {
-            (Side::Int(n), None) if f.frac == 0 => i128::from(*n),
+            (Side::Int(n), None) if f.frac == 0 && f.dec == 0 => i128::from(*n),
             (Side::Int(_), None) => {
                 return Err(format!(
-                    "`{what}` has {} fraction bits; compare it with a quantity or a field of its own scale, not a plain integer",
-                    f.frac
+                    "`{what}` has {} fraction bits and a decimal scale of 10^-{}; compare it with a quantity or a field of its own scale, not a plain integer",
+                    f.frac, f.dec
                 ));
             }
             (Side::Quantity(v, u), Some(fu)) if u == fu => {
+                let den = super::field::scale_den(f.frac, f.dec)
+                    .ok_or_else(|| format!("the scale of `{what}` leaves 62 bits"))?;
                 let scaled = v
-                    .checked_mul(&Exact::from_int(1_i64 << f.frac))
+                    .checked_mul(&Exact::from_int(den))
                     .map_err(|e| e.to_string())?;
                 scaled
                     .to_shortest_decimal()
@@ -91,8 +93,8 @@ impl FnBuilder<'_> {
                     .and_then(|s| s.parse::<i128>().ok())
                     .ok_or_else(|| {
                         format!(
-                            "the constant is not an exact multiple of the scale of `{what}` (2^-{})",
-                            f.frac
+                            "the constant is not an exact multiple of the scale of `{what}` (2^-{} 10^-{})",
+                            f.frac, f.dec
                         )
                     })?
             }
@@ -135,7 +137,7 @@ impl FnBuilder<'_> {
         let rs = self.side(r, env, at).map_err(&refuse)?;
         let (a, b) = match (ls, rs) {
             (Side::Field(a, fa, na), Side::Field(b, fb, nb)) => {
-                if fa.unit != fb.unit || fa.frac != fb.frac {
+                if fa.unit != fb.unit || fa.frac != fb.frac || fa.dec != fb.dec {
                     return Err(refuse(format!(
                         "`{na}` and `{nb}` differ in unit or scale; compare fields of one type"
                     )));

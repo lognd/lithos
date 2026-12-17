@@ -22,7 +22,7 @@ use quartzite_lir::{
 };
 use regolith_num::Exact;
 
-use super::field::result_fields;
+use super::field::{result_fields, scale_den};
 use super::{Env, FieldBind, FnBuilder, SensorBind, unsupported};
 use crate::types::MidFailure;
 
@@ -31,8 +31,11 @@ use crate::types::MidFailure;
 pub struct ParamBind {
     /// The unit head of a quantity (`A`, `V`), `None` for a plain number.
     pub unit: Option<Symbol>,
-    /// The scale exponent: the mantissa is the value times `2^frac`.
+    /// The binary scale exponent: the mantissa is the value times `2^frac` (and `10^dec`).
     pub frac: u8,
+    /// The decimal scale exponent: the mantissa is the value times `10^dec` (and `2^frac`);
+    /// 4 for `pct<u16>` (IC-QZ bump ~M1VJFXW, additive).
+    pub dec: u8,
     /// The least mantissa the body is proved over.
     pub lo: i128,
     /// The greatest mantissa the body is proved over.
@@ -162,23 +165,25 @@ fn param_bind(ty: &DeclTy, angle: bool, lo: i128, hi: i128) -> Result<ParamBind,
         return Ok(ParamBind {
             unit: None,
             frac: 0,
+            dec: 0,
             lo,
             hi,
             angle,
         });
     }
-    let (unit, frac) = match ty {
-        DeclTy::Scalar(Ty::Num(Num { frac, .. })) => (None, *frac),
+    let (unit, frac, dec) = match ty {
+        DeclTy::Scalar(Ty::Num(Num { frac, dec, .. })) => (None, *frac, *dec),
         DeclTy::Quantity {
             unit,
-            repr: Ty::Num(Num { frac, .. }),
-        } => (Some(unit.clone()), *frac),
-        DeclTy::Range { .. } => (None, 0),
+            repr: Ty::Num(Num { frac, dec, .. }),
+        } => (Some(unit.clone()), *frac, *dec),
+        DeclTy::Range { .. } => (None, 0, 0),
         _ => return Err("a parameter that is not a number".to_owned()),
     };
     Ok(ParamBind {
         unit,
         frac,
+        dec,
         lo,
         hi,
         angle,
@@ -187,7 +192,10 @@ fn param_bind(ty: &DeclTy, angle: bool, lo: i128, hi: i128) -> Result<ParamBind,
 
 /// The mantissa of a literal argument at the scale of `p`.
 fn arg_mantissa(a: &Rich, p: &ParamBind) -> Result<i128, String> {
-    let scale = Exact::from_int(1i64 << p.frac);
+    let scale = Exact::from_int(
+        scale_den(p.frac, p.dec)
+            .ok_or_else(|| "the parameter's scale leaves 62 bits".to_owned())?,
+    );
     let scaled = match (a, &p.unit) {
         (Rich::Int(i), None) => Exact::from_int(*i).checked_mul(&scale).ok(),
         (Rich::Quantity { value, unit }, Some(u)) if unit == u => value.checked_mul(&scale).ok(),
@@ -210,8 +218,8 @@ fn arg_mantissa(a: &Rich, p: &ParamBind) -> Result<i128, String> {
     .ok_or_else(|| "the argument overflows its scale".to_owned())?;
     let m = scaled.to_canonical().parse::<i128>().map_err(|_| {
         format!(
-            "the argument is not a whole number of 2^-{} of its unit: the call would round it",
-            p.frac
+            "the argument is not a whole number of 2^-{} 10^-{} of its unit: the call would round it",
+            p.frac, p.dec
         )
     })?;
     if m < p.lo || m > p.hi {
@@ -531,7 +539,9 @@ fn plan_reading(bind: &SensorBind, p: &ParamBind) -> Result<Plan, String> {
             bind.chain, p.frac
         )
     };
-    let scale = Exact::from_int(1i64 << p.frac);
+    let scale = Exact::from_int(
+        scale_den(p.frac, p.dec).ok_or_else(|| words("a scale past 62 bits".to_owned()))?,
+    );
     let line = |x: &Exact| {
         x.checked_mul(&scale)
             .ok()
@@ -597,6 +607,7 @@ mod tests {
         ParamBind {
             unit: unit.map(Symbol::new),
             frac,
+            dec: 0,
             lo,
             hi,
             angle: false,
@@ -611,7 +622,7 @@ mod tests {
         let exact = sensor.value.a.checked_add(&step).expect("add");
         let scaled = exact
             .checked_mul(&Exact::from_int(1 << p.frac))
-            .expect("scale");
+            .expect("scale"); // the test params are binary
         let (num, den) = parts(&scaled).expect("a rational");
         round_even_i128(num, den).clamp(p.lo, p.hi)
     }
