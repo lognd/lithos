@@ -2,7 +2,8 @@
 id = "01MA2MNBDRKTKDCWXXKSX8P89J"
 title = "cuprite: no registered code renders an unfilled placeholder (audit C50301, C50401, ...)"
 type = "bug"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
