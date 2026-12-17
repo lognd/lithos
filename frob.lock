@@ -192,12 +192,12 @@ reason = "read each declaration: the match is in shape only, or the function cha
 identity = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 symref = "crates/quartzite/quartzite-front/src/items/body.rs::Cx.binary"
 sig = "55d2180c17bd7762810c44c149b83675c5a2c8f57671b354d2a696059f3de854"
-body = "8601fbc680166c5e8f778cefd27099c2bdb9e4771515b79f406a5f6a72b09e5a"
+body = "5df2df1e3493b5df354544fb2ce64a07afc0d0767e1da3f1ef754bb53982033c"
 doc = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
 attr = "3157d6564a4c5f39d085cfd2aace3356bcf9965958e74c518a32cd52f7cfc52b"
 contract = "51816a5ce6912130c17cc563e2367728586c9bdf5512ff90f7ef347b187f1827"
 acked_by = "logandapp <logandapp@gmail.com>"
-acked_at = "2026-12-17T10:24:08.0714703Z"
+acked_at = "2026-12-17T11:00:39.8251755Z"
 
 [[symbol]]
 identity = "crates/quartzite/quartzite-front/src/items/claims.rs::read_set"
