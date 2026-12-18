@@ -6,6 +6,8 @@
 //! of `--format json` (lithos 10.1, Machine output, decision Q160) that the conformance runner
 //! reads: [`Diagnostic`], [`Summary`], [`Verdict`].
 
+pub mod exit;
+
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
