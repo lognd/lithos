@@ -1,0 +1,37 @@
+kind = "evidence"
+captured_at = "2026-12-18T00:14:56Z"
+digest = "5cb129da7183e5077808efdd492cdae5f6bee6ff948318bf97143d6110f72b5d"
+exit_code = 0
+head = "2454ad4bd364e245bd6892de262b56031a4d2ec1"
+inline = '''
+   Compiling regolith-diag v0.1.0 (<worktree>\crates\regolith\regolith-diag)
+   Compiling regolith-store v0.1.0 (<worktree>\crates\regolith\regolith-store)
+   Compiling regolith-syntax v0.1.0 (<worktree>\crates\regolith\regolith-syntax)
+   Compiling regolith-carry v0.1.0 (<worktree>\crates\regolith\regolith-carry)
+   Compiling cuprite-front v0.1.0 (<worktree>\crates\cuprite\cuprite-front)
+   Compiling lithos-io v0.1.0 (<worktree>\crates\lithos\lithos-io)
+   Compiling magnetite v0.1.0 (<worktree>\crates\lithos\magnetite)
+   Compiling cuprite-board v0.1.0 (<worktree>\crates\cuprite\cuprite-board)
+   Compiling cuprite-interchange v0.1.0 (<worktree>\crates\cuprite\cuprite-interchange)
+   Compiling cup v0.1.0 (<worktree>\crates\cuprite\cup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.75s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 278fb64b-7732-4b1c-9860-d35e09e4b439 with nextest profile: default
+    Starting 4 tests across 2 binaries (9 tests skipped)
+        PASS [   1.194s] cup::cli without_the_flag_the_exit_and_the_published_netlist_are_unchanged
+        PASS [   1.260s] cup::cli deny_unchecked_names_each_unchecked_require_row
+        PASS [   1.533s] cup::cli deny_unchecked_refuses_the_erc_pass_it_never_runs_and_publishes_nothing
+        PASS [   1.680s] cup::cli the_flag_is_taken_before_or_after_the_board_and_never_twice
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   1.681s] 4 tests run: 4 passed, 9 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cup -E 'test(deny_unchecked) | test(the_flag_is_taken) | test(without_the_flag)'"
+size = 1593
+status = "measured"
+test_count = 4
+tests_digest = "f523b21e584e7b1ac79531fc4b7eaf328c2120f57a9a268d850f1df011c6ccce"
+at = "2026-12-18T00:14:56Z"
+actor = "logandapp"
+rev = 1
