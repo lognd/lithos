@@ -1,4 +1,4 @@
-use cuprite:sensor_board@b.board_netlist as board;   // the 7.19 board (a member of this workspace)
+use cuprite:sensor_board@b.board_netlist as board;   // the board in board/sensor_board.cup (a member of this workspace)
 probe tx_falls: board.uart_tx.fell();                // falling edges on the transmit line: the start bit of each byte, and every 1 to 0 data transition
 
 // Written for the design, not an exact byte check: the language has no probe that decodes a UART frame, so

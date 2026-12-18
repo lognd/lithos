@@ -5,7 +5,7 @@ A three-phase BLDC motor controller: the design of the first planned vertical sl
 
 `qz build` produces the firmware image; much of the design is carried but not checked or lowered.
 No claim of correctness or safety follows from a green build. The commands below were run on a
-copy of this directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
+copy of this directory. In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built. In the transcripts `N` also stands for the number of checks not run (it grows as checks are added); yours may differ.
 
 ```
 cup check
@@ -32,14 +32,14 @@ check: 0 error, 0 report; exit 0
 ```
 build: 0 error, 0 report; exit 0
 unchecked claims: 1 require, 1 progress, 1 variant claims are read, not proved; 4 observed names, 3 resolve to nothing in the program or the board (no Plant@1 carry is read, so none is refused): duty_abc, fault, i_dq; 1 evidence names are not checked; none of them changes the exit code
-not a release input: 42 checks not run
+not a release input: N checks not run
 ```
 
 `qz check` prints the same `unchecked claims` line on stderr; it does not change the exit code.
 
 Not checked or not lowered:
 
-- 42 checks are not run on 2026-12-18 (the count changes per build; among them `stack_bound`, `require`, `unmodelled`, `variant`, the
+- Some checks are not run (the count changes per build; among them `stack_bound`, `require`, `unmodelled`, `variant`, the
   `sense_chain.*` hazards, `lock`, `package_hash`), so the build is not a release input.
 - The board layout and the plant model are carried, not lowered.
 - The cycle rows for `smull` and `smlal` are not verified against the ARM technical reference
