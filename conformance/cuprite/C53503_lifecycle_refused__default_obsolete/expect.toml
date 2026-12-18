@@ -1,0 +1,13 @@
+# case: conformance/cuprite/C53503_lifecycle_refused__default_obsolete/
+schema = 1
+code = "C53503"
+slug = "lifecycle_refused"
+emitter = "cuprite"
+stage = 5
+verb = "check --release"
+[[refuse]]
+at = "src/board.cup:6:8"
+message_contains = ["u1", "obsolete", "release_refuses"]
+witness = { part = "u1", state = "obsolete" }
+[accept]
+allow = []
