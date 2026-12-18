@@ -2,11 +2,11 @@
 id = "01MA4JW4Z1XEDYKMH3AATATEAP"
 title = "grammar: accept = reset after a layout brace; tag second_equals refusal"
 type = "bug"
-category = "todo"
+category = "in-progress"
 priority = "high"
 reporter = "logandapp"
 created = "2026-12-18T12:43:47Z"
-updated = "2026-12-18T12:44:34Z"
+updated = "2026-12-18T12:44:36Z"
 scope = ["docs/spec/lithos/03_syntax/**", "conformance/quartzite/_fixtures/**", "conformance/quartzite/_toolchain/src/facts_reset*/**", "changelog.d/**"]
 
 [[acceptance]]
