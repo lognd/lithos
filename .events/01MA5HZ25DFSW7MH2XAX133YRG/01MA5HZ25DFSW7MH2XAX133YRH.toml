@@ -1,0 +1,10 @@
+kind = "create"
+title = "newbie spec path: first-page honesty (D1)"
+type = "docs"
+category = "todo"
+priority = "medium"
+scope = ["docs/spec/lithos/00_README.md"]
+acceptance = ["first-page docs name only runnable commands as runnable; S1 S2 S11-S20 S27 S28 text fixes applied; pre-land checklist green"]
+at = "2026-12-18T21:47:07Z"
+actor = "logandapp"
+rev = 1
