@@ -1,0 +1,8 @@
+kind = "create"
+title = "docs: apply simulation spec vet rulings R-A..R-F and lower findings"
+type = "docs"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T10:37:07Z"
+actor = "logandapp"
+rev = 1
