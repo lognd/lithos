@@ -8,7 +8,7 @@ points = 3
 reporter = "logandapp"
 created = "2026-12-18T14:27:32Z"
 updated = "2026-12-18T14:28:25Z"
-labels = ["creates:crates/quartzite/quartzite-mid/tests/shared*.rs", "creates:crates/quartzite/qz/tests/shared_pct.rs", "creates:conformance/quartzite/R25009_fixed_precision_lost__shared_pct*/**"]
+labels = ["creates:crates/quartzite/quartzite-mid/tests/shared*.rs", "creates:crates/quartzite/qz/tests/shared_pct.rs", "creates:conformance/quartzite/R25009_fixed_precision_lost__shared_pct*/**", "creates:conformance/quartzite/R25001_narrowing_without_mode__shared_pct*/**"]
 scope = ["crates/quartzite/quartzite-front/src/items/decl.rs", "crates/quartzite/quartzite-mid/src/shared.rs", "crates/quartzite/quartzite-front/tests/**", "crates/quartzite/quartzite-mid/tests/shared*.rs", "crates/quartzite/qz/tests/shared_pct.rs", "conformance/quartzite/Q25512_pct_literal_unitless__shared_pct*/**", "conformance/quartzite/R25009_fixed_precision_lost__shared_pct*/**", "conformance/quartzite/R25001_narrowing_without_mode__shared_pct*/**"]
 
 [[acceptance]]
