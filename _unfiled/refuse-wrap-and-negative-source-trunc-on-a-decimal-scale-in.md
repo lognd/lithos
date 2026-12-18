@@ -4,9 +4,10 @@ title = "Refuse .wrap and negative-source .trunc on a decimal scale in fn bodies
 type = "task"
 category = "todo"
 priority = "medium"
+points = 2
 reporter = "logandapp"
 created = "2026-12-18T19:16:57Z"
-updated = "2026-12-18T19:16:59Z"
+updated = "2026-12-18T19:17:55Z"
 labels = ["creates:crates/quartzite/quartzite-front/tests/fn_pct_refusals.rs"]
 scope = ["crates/quartzite/quartzite-front/src/items/fnbody.rs", "crates/quartzite/quartzite-front/tests/fn_pct_refusals.rs"]
 
