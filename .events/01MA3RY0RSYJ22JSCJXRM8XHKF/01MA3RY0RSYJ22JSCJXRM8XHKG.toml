@@ -1,0 +1,8 @@
+kind = "create"
+title = "ERC T1: E12 ground check (C51201 ground_reference)"
+type = "task"
+category = "todo"
+priority = "medium"
+at = "2026-12-18T05:10:26Z"
+actor = "logandapp"
+rev = 1
