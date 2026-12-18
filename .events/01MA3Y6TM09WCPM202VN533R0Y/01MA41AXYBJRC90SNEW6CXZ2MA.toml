@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at a214c2253b4a (ci required (failure) https://github.com/lognd/lithos/actions/runs/50241335503/job/154956133583; coverage (failure) https://github.com/lognd/lithos/actions/runs/50241335503/job/154954395658; rust (ubuntu-latest) (failure) https://github.com/lognd/lithos/actions/runs/50241335503/job/154954395518): grimble sibling check exceeds 120s sibling_timeout under machine load, see COMMS/frob_friction.md"
+at = "2026-12-18T07:21:34Z"
+actor = "logandapp"
+rev = 1
