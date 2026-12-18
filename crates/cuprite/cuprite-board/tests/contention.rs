@@ -97,7 +97,7 @@ fn arbitrated_by_contention_leaves_open_drain_nets_alone() {
 
 #[test]
 fn arbitrated_by_contention_leaves_a_single_driver_alone() {
-    let one = format!("{TWO_DRIVERS}net n: push_pull {{ a.o, c.i }}");
+    let one = format!("{TWO_DRIVERS}unused {{ b.o }}: nc;\n  net n: push_pull {{ a.o, c.i }}");
     assert!(compile(&board(&one)).is_ok());
 }
 
@@ -120,7 +120,7 @@ fn analog_contention_accepts_a_stated_arbiter() {
 #[test]
 fn analog_contention_counts_one_drive_model_per_net() {
     let one = format!(
-        "{TWO_OPAMPS}net aline: analog {{ u1.out, u3.i }}\n  net bline: analog {{ u2.out }}"
+        "{TWO_OPAMPS}net aline: analog {{ u1.out, u3.i }}\n  net bline: analog {{ u2.out }}\n  testpoint tp_b: Probe {{ net: bline, class: .pogo, side: .bottom }}"
     );
     assert!(compile(&board(&one)).is_ok());
 }
@@ -154,7 +154,7 @@ fn arbitrated_by_noted_is_unproved_in_notes_and_not_in_skipped() {
 #[test]
 fn arbitrated_by_noted_keeps_a_rail_clause_in_skipped() {
     // E4 (C50401 rail_source) reads the rail clause; E3 does not
-    let body = "port j: Power.dc.in { v_oc: 3.0Vdc..=3.6Vdc, i: 0mA..=100mA, transient: none(because: \"case fixture\") }\n  part a: fx_in;\n  rail v from j.vin arbitrated_by u9 { a.i }";
+    let body = "port j: Power.dc.in { v_oc: 3.0Vdc..=3.6Vdc, i: 0mA..=100mA, transient: none(because: \"case fixture\") }\n  part a: fx_in;\n  unused { j.gnd }: nc;\n  rail v from j.vin arbitrated_by u9 { a.i }";
     let out = compile(&board(body)).expect("accepted");
     assert!(
         out.skipped.iter().any(|s| s == "arbitrated_by"),
@@ -167,8 +167,7 @@ fn arbitrated_by_noted_keeps_a_rail_clause_in_skipped() {
 fn contention_unread_names_a_net_with_an_unread_output_enable_and_never_refuses() {
     // pa7 as spi1.mosi: a peripheral function of a pin with no `drive` row; its direction is
     // not read, so the net is named, not refused
-    let body =
-        "part m: fx_mcu_af;\n  part a: fx_out;\n  net n: push_pull { m.pa7 as spi1.mosi, a.o }";
+    let body = "part m: fx_mcu_af;\n  part a: fx_out;\n  unused { m.pb9, m.pb7 }: nc;\n  net n: push_pull { m.pa7 as spi1.mosi, a.o }";
     let out = compile(&board(body)).expect("not refused");
     assert!(
         out.skipped.iter().any(|s| s == "driver_contention"),

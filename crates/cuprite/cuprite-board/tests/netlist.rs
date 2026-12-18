@@ -84,11 +84,11 @@ fn rails_and_references_are_carried() {
     let v = values(&print(&compile(BOARD).expect("compiles").carry));
     assert_eq!(
         field(&v, &["rails"]),
-        "{ v3v3: { from: u9.o, members: [{ pin: u2.vdd }, { pin: u2.vdda }] } }"
+        "{ v3v3: { from: u9.o, members: [{ pin: u2.vdd }, { pin: u2.vdda }, { pin: u2.vref_p }, { pin: u2.vbat }] } }"
     );
     assert_eq!(
         field(&v, &["refs"]),
-        "{ gnd: { kind: ground, members: [{ pin: u2.vss }, { pin: r_ledpd.p2 }, { pin: d1.k }] } }"
+        "{ gnd: { kind: ground, members: [{ pin: u2.vss }, { pin: u2.ep }, { pin: r_ledpd.p2 }, { pin: d1.k }] } }"
     );
 }
 
@@ -109,7 +109,9 @@ fn connectivity_moves_h_phys_and_a_power_mode_does_not() {
         let v = values(&print(&compile(text).expect("compiles").carry));
         field(&v, &["h_phys"])
     };
-    let moved = BOARD.replace("r_ledpd.p2, d1.k", "r_ledpd.p2, d1.k, u2.ep");
+    let moved = BOARD
+        .replace("u2.vref_p, u2.vbat }", "u2.vref_p }")
+        .replace("r_ledpd.p2, d1.k", "r_ledpd.p2, d1.k, u2.vbat");
     assert_ne!(h(BOARD), h(&moved));
     assert_eq!(h(BOARD), h(&BOARD.replace("170MHz", "16MHz")));
 }
@@ -251,6 +253,10 @@ fn esc_shaped() -> String {
              net g_l: push_pull { q[1].g }\n\
              net id0: strap { u2.pc13, j1.2 }\n\
              identity: strap(u2.pc13, levels: [low]);\n\
+             unused { q[0].s, q[0].d, q[0].tab, q[1].s, q[1].d, q[1].tab }: nc;\n\
+             unused { r_b.p2, r_b.p3, r_b.p4, r_b.p5, r_b.p6, r_b.p7, r_b.p8 }: nc;\n\
+             unused { drv.o }: nc;\n\
+             testpoint tp_gl: Probe { net: g_l, class: .pogo, side: .bottom }\n\
              power_mode drive(f_pwm: 20kHz, align: .center) brake { u2: run(sysclk: 170MHz) }",
         )
         .replace("u2.vss,", "u2.vss, vin.gnd,")
@@ -283,6 +289,7 @@ fn a_chopper_derives_its_gate_net_roles() {
 fn gate_and_pwm_roles_follow_the_driver_through_a_series_resistor() {
     let text = esc_shaped()
         .replace("part drv: vsrc;", "part drv: hb;\n             part r_g: rg;")
+        .replace("unused { drv.o }: nc;", "unused { drv.vcc, drv.gnd }: nc;")
         .replace(
             "use lib.fx.vin_hdr as hdr;",
             "use lib.fx.vin_hdr as hdr;\nuse lib.example.gate_driver_hb_60v as hb;\nuse lib.example.r_10k_0603_0p1pct as rg;",
@@ -545,7 +552,10 @@ fn a_bus_expands_to_one_net_per_proto_signal() {
 
 #[test]
 fn a_pin_in_two_member_lists_names_both_lists_and_both_lines() {
-    let text = BOARD.replace("{ u2.vdd, u2.vdda }", "{ u2.vdd, u2.vdda, d1.k }");
+    let text = BOARD.replace(
+        "{ u2.vdd, u2.vdda, u2.vref_p, u2.vbat }",
+        "{ u2.vdd, u2.vdda, u2.vref_p, u2.vbat, d1.k }",
+    );
     let Err(Failure::NotBuilt { what, path, .. }) = compile(&text) else {
         panic!("a pin on a ground and a rail must be refused");
     };
@@ -572,8 +582,8 @@ fn edge_arbitrated_by_and_source_clauses_compile_and_are_named() {
             "net led_a: analog { r_led.p2, d1.a } source \"fixture\"",
         )
         .replace(
-            "rail v3v3 from u9.o { u2.vdd, u2.vdda };",
-            "rail v3v3 from u9.o arbitrated_by u9 { u2.vdd, u2.vdda } source \"fixture\";",
+            "rail v3v3 from u9.o { u2.vdd, u2.vdda, u2.vref_p, u2.vbat };",
+            "rail v3v3 from u9.o arbitrated_by u9 { u2.vdd, u2.vdda, u2.vref_p, u2.vbat } source \"fixture\";",
         );
     let out = compile(&text).expect("the forms of 7.3a compile");
     for what in ["arbitrated_by", "edge", "source"] {

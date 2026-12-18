@@ -111,7 +111,7 @@ fn a_pull_down_holds_the_channels_open_at_rest() {
 #[test]
 fn a_user_arm_switch_with_no_channel_facts_leaves_the_solve_unread() {
     let parts = "part d_fire: fx_out;";
-    let nets = "net g_f: push_pull { d_fire.o, q_fire.g }\n  net g_a: push_pull { q_arm.g }";
+    let nets = "net g_f: push_pull { d_fire.o, q_fire.g }\n  net g_a: push_pull { q_arm.g }\n  testpoint tp_a: Probe { net: g_a, class: .pogo, side: .bottom }";
     let out = compile(&board(parts, nets)).expect("accepted");
     // the arm gate has no driver: it floats, so both levels are possible, never a refusal
     assert!(out.skipped.iter().all(|s| !s.starts_with("one_shot_solve")));
@@ -209,7 +209,7 @@ fn a_switch_arm_with_no_resistance_is_named_in_the_note() {
 fn a_supply_that_is_no_port_is_named_in_the_note() {
     let text = board(
         "",
-        "net g_f: push_pull { q_fire.g }\n  net g_a: push_pull { q_arm.g }",
+        "net g_f: push_pull { q_fire.g }\n  net g_a: push_pull { q_arm.g }\n  testpoint tp_f: Probe { net: g_f, class: .pogo, side: .bottom }\n  testpoint tp_a: Probe { net: g_a, class: .pogo, side: .bottom }",
     )
     .replace(
         "port vp: Power.dc.in { v_oc: 4.5Vdc..=5.5Vdc,",

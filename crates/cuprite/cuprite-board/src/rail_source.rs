@@ -187,8 +187,8 @@ fn unrailed_power_in(m: &Member, board: &Board, pins: &Pins) -> Option<(String, 
 }
 
 /// E4 `C50402 power_in_unrailed` for the first `power_in` pin, in source order, that a net holds
-/// and no rail does (cuprite 7.5 E4). A pin on no member list is `C50101` (not read here), and a
-/// pin written `nc` is on no net.
+/// and no rail does (cuprite 7.5 E4). A pin on no member list is `C50101` (E1 refuses it before this runs),
+/// and a pin written `nc` is on no net.
 ///
 /// # Errors
 /// `C50402` at the pin.

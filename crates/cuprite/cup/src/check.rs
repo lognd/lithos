@@ -396,10 +396,20 @@ fn check(argv: &[String], cwd: &Path, out: &mut Run) -> Result<(), Stop> {
     Ok(())
 }
 
-/// The names a compiled board reports unchecked: the erc pass, which no build runs, and every
-/// skipped row, each once, sorted (the `not checked` line of stderr).
+/// The v0 rows of cuprite 7.5 with no running code, one `not checked` entry each (decision
+/// N14-L505). A row leaves this list when its code runs and either proves or refuses; a row
+/// that is only partly read (E10 reads the pull rise time of C51002 only, E13 the part
+/// resolution only) stays on it. E1, E3 and E4 run; E7, E9, E17, E18 and the bank half of E11
+/// are v0.5 and E21 to E24 are no rows (7.5).
+const ERC_NOT_RUN: [&str; 15] = [
+    "erc:E2", "erc:E5", "erc:E6", "erc:E8", "erc:E10", "erc:E11", "erc:E12", "erc:E13", "erc:E14",
+    "erc:E15", "erc:E16", "erc:E19", "erc:E20", "erc:E25", "erc:E26",
+];
+
+/// The names a compiled board reports unchecked: each erc row no build runs and every skipped
+/// row, each once, sorted (the `not checked` line of stderr).
 fn unchecked_names(c: &Compiled) -> Vec<&str> {
-    let mut names = vec!["erc"];
+    let mut names = ERC_NOT_RUN.to_vec();
     names.extend(c.skipped.iter().map(String::as_str));
     names.sort_unstable();
     names.dedup();
@@ -407,7 +417,8 @@ fn unchecked_names(c: &Compiled) -> Vec<&str> {
 }
 
 /// `M00129 unchecked_denied` for one compiled board under `--deny-unchecked` (N14-L502). The
-/// erc pass is always among the names, so a denied run always refuses: nothing is published.
+/// erc rows that have no code are among the names (N14-L505), so a denied run refuses until the
+/// last v0 row runs: nothing is published.
 fn denied(c: &Compiled) -> Diagnostic {
     diagnostic("M00129")
         .arg("subject", c.carry.subject())
@@ -439,9 +450,10 @@ fn push_not_checked(out: &mut Run, c: &Compiled) {
 fn push_unchecked_claims(out: &mut Run, c: &Compiled) {
     let requires = c.skipped.iter().filter(|w| *w == "require").count();
     let line = format!(
-        "{}: unchecked claims: {requires} require rows, {} other rows, and the erc pass; none of them changes the exit code\n",
+        "{}: unchecked claims: {requires} require rows, {} other rows, and {} erc rows; none of them changes the exit code\n",
         c.carry.subject(),
-        c.skipped.len() - requires
+        c.skipped.len() - requires,
+        ERC_NOT_RUN.len()
     );
     out.stderr.push_str(&line);
 }

@@ -12,6 +12,7 @@ board t rev a {
   testpoint tp_5: Probe { net: v5, class: .pogo, side: .bottom }
   testpoint tp_gnd: Probe { net: gnd, class: .pogo, side: .bottom }
   net nrst: open_drain { u3.pb3 }
+  testpoint tp_nrst: Probe { net: nrst, class: .pogo, side: .bottom }
   net rx: push_pull { u3.pa5 as usart1.rx, d.o }
   net tx: push_pull { u3.pa6 as usart1.tx, c.i }
   unused { u3.pa4 }: nc;

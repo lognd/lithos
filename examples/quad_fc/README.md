@@ -16,14 +16,14 @@ and debug (SWD), power modes, requirements, test points and a mechanical outline
 
 ```
 cup check
-cuprite:quad_fc@a: not checked: erc, mech, parasitic, require, testpoint
+cuprite:quad_fc@a: not checked: driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, parasitic, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
 cuprite:quad_fc@a -> .lithos/run/board/cuprite/quad_fc@a.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
 
 `cup check` forms the netlist and checks that every `pin as periph.sig` is an alternate function of
 that pin in the MCU facet (changing `mcu.pa5 as spi1.sck` to `spi1.mosi` gives
-`C52201 af_illegal ... --> board/quad_fc.cup:98:31`, exit 1). The electrical rules (`erc`), the
+`C52201 af_illegal ... --> board/quad_fc.cup:98:31`, exit 1). The electrical rules still without code (the `erc:E<n>` rows), the
 `require` rows (power budgets, I2C rise time, part temperature), test points, the mechanical
 outline and the parasitics are not run, so none of those lines is checked.
 

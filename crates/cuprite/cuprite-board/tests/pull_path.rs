@@ -12,6 +12,12 @@ const PORT: &str = "{ v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(bec
 /// One board: `parts` are extra `part` lines, `rail` the extra rail members, `net` the members
 /// of the open-drain net `n`; `d` is an open-drain driver.
 fn board(parts: &str, rail: &str, net: &str) -> String {
+    // `c.i` is left to `nc` unless the net uses it
+    let nc = if net.contains("c.i") {
+        ""
+    } else {
+        " unused { c.i }: nc;"
+    };
     format!(
         r#"use lib.fx.fx_od;
 use lib.fx.fx_in;
@@ -24,7 +30,7 @@ board t rev a {{
   layout: none source "case fixture";
   power_mode run;
   part d: fx_od;
-  part c: fx_in;
+  part c: fx_in;{nc}
   {parts}
   port j1: Power.dc.in {PORT}
   ref gnd: ground {{ j1.gnd }}
@@ -89,7 +95,7 @@ fn pull_path_counts_an_external_resistor_to_a_rail() {
 
 #[test]
 fn pull_path_counts_an_internal_pull_row_and_a_suffix() {
-    let in_pu = "part u: fx_mcu_pu;\n  part c2: fx_in;";
+    let in_pu = "part u: fx_mcu_pu;\n  part c2: fx_in;\n  unused { u.gnd, c2.i }: nc;";
     for member in ["u.pa0 as gpio.in_pu", "u.pa0 as gpio.in pull(up)"] {
         let text = board(in_pu, "u.vdd", member);
         let out = compile(&text).expect("an internal pull is a pull path");
@@ -107,7 +113,7 @@ fn pull_path_refuses_a_stated_input_row_that_pulls_nothing() {
 
 #[test]
 fn pull_path_unread_member_is_named_not_refused() {
-    let parts = "port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: \"bench supply, case fixture\"), pins { txd: 1, rxd: 2, gnd: 3 } }";
+    let parts = "port uart: Uart.dte on fx_hdr3.receptacle(3) { transient: none(because: \"bench supply, case fixture\"), pins { txd: 1, rxd: 2, gnd: 3 } }\n  unused { uart.rxd, uart.gnd }: nc;";
     let text = board(parts, "", "uart.txd");
     let out = compile(&text).expect("a connector may be pulled on the mated board");
     assert!(out.skipped.iter().any(|s| s == "pull_path"));
@@ -292,7 +298,7 @@ fn bus(rs: &[&str], cap: Option<&str>) -> String {
             "use lib.fx.fx_od;\n",
             "use lib.fx.fx_i2c_od;\nuse lib.fx.fx_i2c_odt;\n",
         )
-        .replace("part d: fx_od;\n  part c: fx_in;\n", "")
+        .replace("part d: fx_od;\n  part c: fx_in; unused { c.i }: nc;\n", "")
         .replace(
             "net n: open_drain { d.o, ",
             "net sda1: open_drain { u2.sda as i2c1.sda, u3.sda, ",

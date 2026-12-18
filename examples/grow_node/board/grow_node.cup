@@ -97,7 +97,7 @@ board grow_node rev r1 {
     ref gnd: ground { vin.gnd, u_buck.gnd, u_ldo.gnd, mcu.vss, mcu.ep, u_th.gnd, u_co2.gnd, u_lux.gnd, u_ee.gnd, u_step.gnd, u_led.gnd, u_rs.gnd, u_can.gnd,
                       q_heat.s, q_pump.s, c_in.p2, c_5v.p2, c_3v3.p2, c_d[0].p2, c_d[1].p2, c_d[2].p2, c_d[3].p2, r_boot.p2, r_addr.p2, r_ee_a0.p2, r_vb.p2,
                       r_de.p2, r_gh.p2, r_gp.p2, r_id[0].p2, r_id[1].p2, j_fan.1, j_servo.1, j_soil.1, r_sb.p2, th_heater.p2, j_enc.1, j_disp.1, j_485.3, j_led.2, j_swd.4,
-                      j_bat.2, c_x1.p2, c_x2.p2 }
+                      j_bat.2, c_x1.p2, c_x2.p2, can.gnd }
     rail v12 from vin.vin { u_buck.in, u_step.vm, u_led.vin, c_in.p1, r_vt.p1, j_heat.1, j_pump.1, j_fan.2, d_pump.k }
     rail v5 from u_buck.out { u_ldo.in, u_can.vcc, j_servo.2, c_5v.p1 }
     rail v3v3 from u_ldo.out { mcu.vdd, mcu.vdda, mcu.vref_p, u_th.vdd, u_co2.vdd, u_lux.vdd, u_ee.vcc, u_step.vio, u_rs.vcc,

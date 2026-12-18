@@ -151,6 +151,7 @@ board quad_fc rev a {
     net swclk: push_pull { mcu.pa14, j_swd.3 }
     net nrst: open_drain { mcu.nrst, j_swd.4 }
     net swo: push_pull { mcu.pb3, j_swd.5 }
+    unused { imu.nc1, imu.nc2, xcvr.nc, ldo.nc }: nc;
     unused mcu: analog;
     boot mcu { mode: strap(boot0) -> .flash, debug: swd, reset: mcu.nrst }
     identity: strap(mcu.pc10, mcu.pc11, levels: [low, high]);

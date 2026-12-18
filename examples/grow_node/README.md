@@ -8,7 +8,7 @@ copy of this directory.
 
 ```
 cup check
-cuprite:grow_node@r1: not checked: carry, correlated, erc, mech, require, testpoint
+cuprite:grow_node@r1: not checked: carry, correlated, driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, rail_source, require, testpoint
 cuprite:grow_node@r1 -> .lithos/run/board/cuprite/grow_node@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -50,7 +50,7 @@ Not built (written in firmware/not_built/*.draft, which qz does not read; each r
   store two_slot`), identity and fault records. (F8, F9)
 - Tests: firmware/tests/heater_trip.qz is parsed and its names are checked against the design, but `qz test` does not execute it (counted as not executed, exit 3), so it
   proves nothing. (F10)
-- In cuprite: `carry`, `correlated`, `erc`, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
+- In cuprite: `carry`, `correlated`, 15 `erc:E<n>` rows, `mech`, `require` and `testpoint` are not checked, so no pull-up, rail
   budget, safe-state or thermal claim in the board has been verified; the heater `require progress` line names a claim
   nothing proves; the NTC has no temperature curve in v0 (its facet `r:` row is its 25 degC value). (F6, F12)
 - Unverified chip and part data: every pin number, alternate function number, vector number, base address and

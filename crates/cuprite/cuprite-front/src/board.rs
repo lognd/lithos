@@ -384,8 +384,10 @@ pub struct Port {
     pub pins: Vec<(String, String)>,
     /// The other body fields.
     pub fields: Vec<PortField>,
-    /// Where.
+    /// Where the `port` line starts.
     pub at: Pos,
+    /// Where the port's name is.
+    pub name_at: Pos,
 }
 
 /// `<key>: <value> [source ".."]` of a port body.
@@ -1080,6 +1082,7 @@ fn port_field(c: &mut Cursor<'_>, key: String, at: Pos) -> Result<PortField, Fai
 }
 
 fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, Failure> {
+    let name_at = c.pos();
     let name = c.word()?.to_owned();
     c.expect(":")?;
     let proto = c.path()?.join(".");
@@ -1094,6 +1097,7 @@ fn port(c: &mut Cursor<'_>, at: Pos, skipped: &mut Vec<String>) -> Result<Port, 
         on,
         positions,
         at,
+        name_at,
         ..Port::default()
     };
     c.expect("{")?;

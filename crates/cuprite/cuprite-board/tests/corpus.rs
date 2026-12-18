@@ -18,17 +18,25 @@ use regolith_diag::{Registry, render_json};
 
 /// The codes `compile_board` raises today, with `R20201 name_unresolved` as the secondary of
 /// the stage-2 name check. Every full case of these codes must pass.
-const CHECKED: [&str; 20] = [
-    "C50102", "C50103", "C50301", "C50302", "C50401", "C50402", "C51002", "C51301", "C52201",
-    "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119", "C53120", "C53816",
-    "C53817", "R20201",
+const CHECKED: [&str; 21] = [
+    "C50101", "C50102", "C50103", "C50301", "C50302", "C50401", "C50402", "C51002", "C51301",
+    "C52201", "C53108", "C53110", "C53113", "C53114", "C53117", "C53118", "C53119", "C53120",
+    "C53816", "C53817", "R20201",
 ];
 
 /// Cases of a checked code that are not run, with the reason: E3 on a rail or a ground needs the
 /// direction of an `fpga_if` port, which no reader gives yet (decision N14-C165). E4 counts the
 /// port source roles, `power_out` pins and diode cathodes whose anodes are on rails (decisions
 /// N14-C166, N14-C171, N14-C172, N14-C177).
-const NOT_RUN: [&str; 1] = ["C50301_driver_contention__fpga_ball_on_rail"];
+///
+/// E1 (decision N14-L505): the module instance role case needs the ports of a module body, which
+/// is not read (`module` stays in `skipped`); the internal node case is the board of C50103
+/// `internal_node_split`, which refuses it under that code.
+const NOT_RUN: [&str; 3] = [
+    "C50301_driver_contention__fpga_ball_on_rail",
+    "C50101_unconnected_pin__module_signal_role",
+    "C50101_unconnected_pin__internal_node",
+];
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../conformance/cuprite")

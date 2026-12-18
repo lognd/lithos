@@ -12,7 +12,7 @@ directory.
 
 ```
 cup check
-cuprite:apogee_fc@r1: not checked: carry, erc, require, testpoint
+cuprite:apogee_fc@r1: not checked: carry, driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
 cuprite:apogee_fc@r1 -> .lithos/run/board/cuprite/apogee_fc@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
@@ -66,7 +66,7 @@ pkgs/lib.{st,ti,generic,arm,jst,tag_connect}   chip and part facets from the oth
 
 ## Not checked or not lowered
 
-- `cup check` does not run: `carry`, `erc`, `require`, `testpoint`. The one-shot rows
+- `cup check` does not run: `carry`, 15 `erc:E<n>` rows, `require`, `testpoint`. The one-shot rows
   `require one_shot ...` are therefore not evaluated as requirements.
 - `qz build`: 37 checks are not run; the build is not a release input. `layout` is carried, not lowered.
 - Not built by `qz` (each refused with `not built`): the OneShot handle (`board.pyro_a.one_shot()`), the

@@ -231,6 +231,25 @@ impl Pins {
         Ok(Rc::clone(&part.facet))
     }
 
+    /// Whether the pin `(part, pin)` is in a net, rail, ref or `nc` list (after `values`).
+    pub(crate) fn is_placed(&self, part: &str, pin: &str) -> bool {
+        self.placed.contains_key(&(part.to_owned(), pin.to_owned()))
+    }
+
+    /// Whether role `role` of port `port` is in a list (after `values`). A role of a
+    /// connector-less port is placed under the port's own name.
+    pub(crate) fn role_placed(&self, port: &str, role: &str) -> bool {
+        match self.ports.get(port) {
+            Some((connector, roles)) if connector.is_empty() => {
+                roles.contains_key(role) && self.is_placed(port, role)
+            }
+            Some((connector, roles)) => roles
+                .get(role)
+                .is_some_and(|position| self.is_placed(connector, position)),
+            None => false,
+        }
+    }
+
     /// The part pin `m` names: a port member `<port>.<role>` is its connector's position.
     pub(crate) fn physical(&self, m: &Member) -> Result<(String, String), Failure> {
         match self.ports.get(&m.part) {
@@ -474,6 +493,7 @@ fn bind_ports(
             let names: &[&str] = match p.proto.as_str() {
                 "Power.dc.in" => &["vin", "gnd"],
                 "OneShot.out" => &["fire", "rtn"],
+                "Usb.device" | "Usb.host" => &["vbus", "gnd", "dp", "dn"],
                 _ => &[],
             };
             if names.is_empty() || !p.pins.is_empty() {
@@ -973,6 +993,7 @@ pub fn compile_board(
     crate::bus::expand_buses(&mut board, &pins)?;
     crate::pull_path::check_pull_paths(&mut board, &pins, hand_written)?;
     let values = values(&board, &mut pins)?;
+    crate::unconnected::check_unconnected(&mut board, &pins, hand_written)?;
     let mut slots = BTreeMap::new();
     for part in board.parts.iter().filter(|p| !p.alternates.is_empty()) {
         slots.insert(part.name.clone(), members(part, &board, &facets)?);

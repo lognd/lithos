@@ -11,6 +11,12 @@ const PORT: &str = "{ v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(bec
 
 /// One board of the fixture parts. Body line `k` is line `12 + k` of the source.
 fn board(body: &str) -> String {
+    // the second port's `vin` is a required role: left to `nc` unless the body uses it
+    let nc = if body.contains("j2.vin") {
+        ""
+    } else {
+        " unused { j2.vin }: nc;"
+    };
     format!(
         r#"use lib.fx.fx_load;
 use lib.fx.fx_reg50;
@@ -23,7 +29,7 @@ board t rev a {{
   power_mode run;
   port j1: Power.dc.in {PORT}
   port j2: Power.dc.in {PORT}
-  part ld: fx_load;
+  part ld: fx_load;{nc}
   {body}
 }}
 "#
@@ -103,20 +109,21 @@ fn rail_single_entry_port_list_is_not_a_list_of_roles() {
 
 #[test]
 fn rail_extra_source_counts_a_power_out_pin_of_a_part() {
-    let part = "part u1: fx_reg50;\n  ";
+    let part = "part u1: fx_reg50; unused { u1.in, u1.gnd }: nc;\n  ";
     let bare = format!("{part}{GROUNDS}rail v3v3 from j1.vin {{ u1.out, ld.vdd }}");
     let (code, message, at) = refusal(compile(&board(&bare)));
     assert_eq!(code, "C50401");
     assert_eq!(at, "15:8", "{message}");
     assert!(message.contains("u1.out"), "{message}");
     // the regulator output as the one source is the ordinary rail
-    let own = format!("{part}{GROUNDS}rail v3v3 from u1.out {{ ld.vdd }}");
+    let own =
+        format!("{part}{GROUNDS}unused {{ j1.vin }}: nc;\n  rail v3v3 from u1.out {{ ld.vdd }}");
     assert!(compile(&board(&own)).is_ok());
 }
 
 #[test]
 fn rail_extra_source_counts_a_source_that_is_not_the_first_entry_of_a_list() {
-    let part = "part u1: fx_reg50;\n  ";
+    let part = "part u1: fx_reg50; unused { u1.in, u1.gnd }: nc;\n  ";
     let body = format!(
         "{part}{GROUNDS}rail v3v3 from [j1.vin, j2.vin] arbitrated_by ld {{ u1.out, ld.vdd }}"
     );
@@ -153,7 +160,7 @@ fn rail_list_form_is_noted_when_the_entries_are_not_shown_exclusive() {
 #[test]
 fn rail_source_unread_names_a_rail_whose_diode_anode_is_on_no_rail() {
     let body = "rail v5 from [d1.k] { ld.vdd }\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }";
-    let body = format!("part d1: fx_diode_cc;\n  {body}");
+    let body = format!("part d1: fx_diode_cc;\n  unused {{ d1.a1, d1.a2, j1.vin }}: nc;\n  {body}");
     let out = compile(&board(&body)).expect("a diode-OR is not refused here");
     assert!(
         out.skipped.iter().any(|s| s == "rail_source"),
@@ -177,7 +184,7 @@ const DIODES: &str = "part d1: fx_diode_cc;\n  part d2: fx_diode_cc;\n  ref gnd:
 
 #[test]
 fn rail_list_entry_that_is_no_diode_is_refused_with_its_note() {
-    let part = "part u1: fx_reg50;\n  ";
+    let part = "part u1: fx_reg50; unused { u1.in, u1.gnd }: nc;\n  ";
     let body = format!("{part}{DIODES}rail v5 from [u1.out, d1.k] {{ ld.vdd }}");
     let (code, message, at) = refusal(compile(&board(&body)));
     assert_eq!(code, "C50401");
@@ -200,8 +207,10 @@ fn rail_list_of_diode_cathodes_is_not_refused() {
 
 #[test]
 fn rail_list_with_arbitrated_by_names_any_entry() {
-    let part = "part u1: fx_reg50;\n  ";
-    let body = format!("{part}{DIODES}rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}");
+    let part = "part u1: fx_reg50; unused { u1.in, u1.gnd }: nc;\n  ";
+    let body = format!(
+        "{part}{DIODES}unused {{ d2.k }}: nc;\n  rail v5 from [u1.out, d1.k] arbitrated_by u1 {{ ld.vdd }}"
+    );
     assert!(compile(&board(&body)).is_ok());
 }
 
@@ -218,13 +227,13 @@ fn common_cathode_named_without_a_list_is_refused_with_its_count() {
 
 #[test]
 fn common_cathode_in_a_list_is_the_diode_or() {
-    let body = format!("{DIODES}rail v5 from [d1.k] {{ ld.vdd }}");
+    let body = format!("{DIODES}unused {{ d2.k }}: nc;\n  rail v5 from [d1.k] {{ ld.vdd }}");
     assert!(compile(&board(&body)).is_ok());
 }
 
 #[test]
 fn common_cathode_with_one_anode_on_a_rail_is_one_source() {
-    let body = "part d1: fx_diode_cc;\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }\n  rail va from j1.vin { d1.a1 }\n  rail v5 from d1.k { ld.vdd }";
+    let body = "part d1: fx_diode_cc;\n  unused { d1.a2 }: nc;\n  ref gnd: ground { j1.gnd, j2.gnd, ld.gnd }\n  rail va from j1.vin { d1.a1 }\n  rail v5 from d1.k { ld.vdd }";
     assert!(compile(&board(body)).is_ok());
 }
 

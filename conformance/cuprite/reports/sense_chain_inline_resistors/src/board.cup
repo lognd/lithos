@@ -16,8 +16,8 @@ board adc_divider rev a {
     part r_x: generic.resistor { r: 10kohm, size: 0603 }
     part r_y: generic.resistor { r: 10kohm +/- 1%, size: 0603 }
 
-    ref gnd: ground { u2.vss, r_b.p2, r_y.p2 }
-    rail v3v3 from u9.o { u2.vdd, u2.vdda }
+    ref gnd: ground { u2.vss, u2.ep, r_b.p2, r_y.p2 }
+    rail v3v3 from u9.o { u2.vdd, u2.vdda, u2.vref_p, u2.vbat }
     net vin: analog { r_t.p1, r_x.p1 }
     net v_mid: analog { r_t.p2, r_b.p1, u2.pa0 as adc1.in1 }
     net v_open_mid: analog { r_x.p2, r_y.p1, u2.pa1 as adc1.in2 }

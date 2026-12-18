@@ -12,6 +12,11 @@ const PORT: &str = "{ v_oc: 3.2Vdc..=3.4Vdc, i: 0mA..=200mA, transient: none(bec
 /// One board: a port, a part `m` with the output row `pb7` and `rail`, `ground` as the members
 /// of the rail and of the ground reference.
 fn board(rail: &str, ground: &str) -> String {
+    let nc = if rail.contains("m.pb7") || ground.contains("m.pb7") {
+        ""
+    } else {
+        " m.pb7,"
+    };
     format!(
         r#"use lib.fx.fx_mcu_af;
 use lib.fx.fx_load;
@@ -23,7 +28,7 @@ board t rev a {{
   port j1: Power.dc.in {PORT}
   part m: fx_mcu_af;
   part ld: fx_load;
-  unused {{ m.pb9, m.pa7 }}: nc;
+  unused {{{nc} m.pb9, m.pa7 }}: nc;
   ref gnd: ground {{ j1.gnd, ld.gnd{ground} }}
   rail v3v3 from j1.vin {{ ld.vdd{rail} }}
 }}

@@ -7,6 +7,7 @@ use lib.example.cap_470u_35v;         // bus bank, 470 uF -20%..+20%, 35 V, ESR 
 use lib.example.bldc_24v;                 // motor facet section: l_phase 30uH, r_phase 90mohm, ke, omega_max (7.3)
 use lib.example.vin_hdr;                   // 24 V input header facet
 use lib.example.enc_hdr;                   // 4-position motor encoder header facet: 1 A, 2 B, 3 5V, 4 GND
+use lib.example.swd_hdr;                   // 4-position SWD header facet: 1 SWDIO, 2 SWCLK, 3 NRST, 4 GND
 
 board esc_a rev r1 {
     boundary { temp_amb: -20degC..=50degC source "product spec 4.2" }   // bounds.ambient of every part_temp row (CU-B4); not a carry (CANON K61)
@@ -29,20 +30,26 @@ board esc_a rev r1 {
     inst bridge_a = std.half_bridges(driver: drv, high: [q[0], q[2], q[4]], low: [q[1], q[3], q[5]], recovery: .spi_clear)
         source "drv8323rs facet: a latched fault clears by the CLR_FLT register write";   // row cuprite:esc_a.bridge_a.dead_time; the recovery of every latched fault class (C53717)
     connector j_vin: vin_hdr { side: .bottom }
+    connector j_swd: swd_hdr { side: .top }
     connector j_enc: enc_hdr { side: .bottom }               // quadrature encoder of motor_a, read by quartzite G.1 `board.tim3.count(per_rev: ..)`
     part r_id[2]: lib.example.r_10k_0402_1pct;   // revision straps: r1 reads low, low
     part mh1: lib.generic.mounting_hole_m3;               // the four mech { } holes are parts (H1 .. H4 in KiCad, 7.20)
     part mh2: lib.generic.mounting_hole_m3;
     part mh3: lib.generic.mounting_hole_m3;
     part mh4: lib.generic.mounting_hole_m3;
+    part r_nflt: lib.example.r_10k_0402_1pct;            // pulls the open-drain nFAULT up
+    part c_cp: generic.capacitor { c: 47nF +/- 10%, dielectric: .x7r, size: 0603 }      // charge pump flying capacitor, CPH to CPL
+    part c_vcp: generic.capacitor { c: 1uF +/- 10%, dielectric: .x7r, size: 0603 }      // charge pump reservoir, VCP to the bus
+    part c_vgls: generic.capacitor { c: 1uF +/- 10%, dielectric: .x7r, size: 0603 }     // low-side gate supply, VGLS to ground
     part r_boot: lib.example.r_10k_0402_1pct;            // holds BOOT0 (PB8) low through `net boot0`
     // power stage nets (member sets, v0). The chopper's FETs are netted by their own pins.
     rail vin_raw from vin.vin { q_rev.in }
-    rail vbus from q_rev.out { c_bus.p1, drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d, r_vt.p1, r_brake.p1, q_br[0].d, drv_b.vcc }
-    ref gnd: ground { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, q_br[1].s, drv_b.gnd, mcu.vss, j_enc.4, r_id[0].p2, r_id[1].p2, r_boot.p2 }
-    net ph_a: analog { q[0].s, q[1].d, drv.sha, motor_a.a }
-    net ph_b: analog { q[2].s, q[3].d, drv.shb, motor_a.b }
-    net ph_c: analog { q[4].s, q[5].d, drv.shc, motor_a.c }
+    rail vbus from q_rev.out { c_bus.p1, drv.vm, drv.vdrain, q[0].d, q[2].d, q[4].d, r_vt.p1, r_brake.p1, q_br[0].d, drv_b.vcc, q[0].tab, q[2].tab, q[4].tab, q_br[0].tab, c_vcp.p2 }
+    rail v3v3 from drv.dvdd { mcu.vdd, mcu.vdda, mcu.vref_p, mcu.vbat, drv.vref, r_nflt.p2 }   // the driver's DVDD output is the logic rail in this slice
+    ref gnd: ground { vin.gnd, q_rev.gnd, c_bus.p2, rs[0].p2, rs[1].p2, rs[2].p2, drv.pgnd, drv.agnd, r_vb.p2, q_br[1].s, drv_b.gnd, mcu.vss, mcu.ep, drv.ep, j_swd.4, c_vgls.p2, j_enc.4, r_id[0].p2, r_id[1].p2, r_boot.p2 }
+    net ph_a: analog { q[0].s, q[1].d, q[1].tab, drv.sha, motor_a.a }
+    net ph_b: analog { q[2].s, q[3].d, q[3].tab, drv.shb, motor_a.b }
+    net ph_c: analog { q[4].s, q[5].d, q[5].tab, drv.shc, motor_a.c }
     net ls_a: analog { q[1].s, rs[0].p1 }
     net ls_b: analog { q[3].s, rs[1].p1 }
     net ls_c: analog { q[5].s, rs[2].p1 }
@@ -67,11 +74,24 @@ board esc_a rev r1 {
     net so_a: analog { drv.soa, mcu.pa0 as adc1.in1 }
     net so_b: analog { drv.sob, mcu.pa1 as adc1.in2 }
     net vbus_div: analog { r_vt.p2, r_vb.p1, mcu.pa6 as adc2.in3 }
-    net brake_mid: analog { q_br[0].s, q_br[1].d, r_brake.p2 }
+    net brake_mid: analog { q_br[0].s, q_br[1].d, q_br[1].tab, r_brake.p2 }
     net g_brh: push_pull { drv_b.out_h, q_br[0].g }
     net g_brl: push_pull { drv_b.out_l, q_br[1].g }
     net pwm_brl: push_pull { mcu.pa11 as tim1.ch4, drv_b.in_l }      // tim1.ch4, the brake channel's main output, drives the low (sinking) switch: duty is its on-fraction (7.3 chopper row, decision N14-C28)
     net pwm_brh: push_pull { mcu.pc5 as tim1.ch4n, drv_b.in_h }      // the complement drives the high (bypass) switch across r_brake
+    net cp: analog { drv.cph, c_cp.p1 }
+    net cp_n: analog { drv.cpl, c_cp.p2 }
+    net vcp: analog { drv.vcp, c_vcp.p1 }
+    net vgls: analog { drv.vgls, c_vgls.p1 }
+    net drv_en: push_pull { mcu.pa5 as gpio.out, drv.enable } safe(off: low);
+    net drv_nscs: push_pull { mcu.pb1 as gpio.out, drv.nscs }
+    net drv_sclk: push_pull { mcu.pb3 as gpio.out, drv.sclk }
+    net drv_sdi: push_pull { mcu.pb7 as gpio.out, drv.sdi }
+    net drv_sdo: push_pull { drv.sdo, mcu.pb9 as gpio.in }
+    net drv_nfault: open_drain { drv.nfault, mcu.pa3 as gpio.in, r_nflt.p1 }
+    net swdio: push_pull { mcu.pa13, j_swd.1 }
+    net swclk: push_pull { mcu.pa14, j_swd.2 }
+    net nrst: open_drain { mcu.nrst, j_swd.3 }
     net enc_a: push_pull { j_enc.1, mcu.pb4 as tim3.ch1 }     // tim3 in encoder mode: quartzite's `enc` (I-8)
     net enc_b: push_pull { j_enc.2, mcu.pb5 as tim3.ch2 }
     net id0: strap { mcu.pc13, r_id[0].p1 }
@@ -84,8 +104,9 @@ board esc_a rev r1 {
     testpoint tp_gnd: Probe { net: gnd, class: .pad, side: .top }
     testpoint tp_id0: Probe { net: id0, class: .pad, side: .top }
     testpoint tp_id1: Probe { net: id1, class: .pad, side: .top }
-    // not in this listing yet: drv enable, nFAULT and SPI nets, drv charge pump, regulator and
-    // reference pins, the logic rail and its decoupling (with `j_enc.3`, the encoder's 5V), the remaining mcu pins (`unused mcu: analog;`) and SWD
+    // not in this listing yet: a regulator for the logic rail and its decoupling, the encoder's 5V
+    unused { drv.soc, drv.cal_in, j_enc.3 }: nc;   // soc: two-shunt sensing (phase c is reconstructed); cal_in: left to its internal pull-down; j_enc.3: the 5V comes from the motor harness
+    unused mcu: analog;
 
     port vin: Power.dc.in on j_vin {
         v_oc: 18Vdc..=30Vdc source "product spec 4.1", i: 0A..=35A source "product spec 4.1",

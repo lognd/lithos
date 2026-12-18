@@ -23,6 +23,7 @@ mod pull_rise;
 mod rail_source;
 mod rows;
 mod transfer;
+mod unconnected;
 
 pub use layout::{Component, Hole, Layout, NetPads, Outline, ThermalPad};
 pub use netlist::{Compiled, compile_board};

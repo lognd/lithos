@@ -79,10 +79,15 @@ fn check_publishes_the_netlist_and_names_what_it_did_not_check() {
     let carry = fs::read(root.join(OUT)).expect("published");
     assert!(carry.starts_with(b"lart 1\n"));
     assert!(text(&out.stdout).contains(OUT), "{}", text(&out.stdout));
-    assert!(text(&out.stderr).contains("not checked: erc"));
+    assert!(text(&out.stderr).contains("not checked: erc:E10, erc:E11, erc:E12"));
+    assert!(
+        !text(&out.stderr).contains("erc:E1,") && !text(&out.stderr).contains("erc:E3"),
+        "E1, E3 and E4 run: {}",
+        text(&out.stderr)
+    );
     assert!(
         text(&out.stderr)
-            .contains("unchecked claims: 0 require rows, 1 other rows, and the erc pass"),
+            .contains("unchecked claims: 0 require rows, 1 other rows, and 15 erc rows"),
         "{}",
         text(&out.stderr)
     );
@@ -279,7 +284,7 @@ fn unchecked_requires_are_counted_and_do_not_change_the_exit_code() {
 // Q7 (N14-L502): `--deny-unchecked` turns every item the run reports unchecked into a refusal.
 
 #[test]
-fn deny_unchecked_refuses_the_erc_pass_it_never_runs_and_publishes_nothing() {
+fn deny_unchecked_refuses_the_erc_rows_it_never_runs_and_publishes_nothing() {
     let root = workspace("deny_erc", BOARD);
     assert_eq!(cup(&root, &["check"]).status.code(), Some(0));
     assert!(root.join(OUT).exists(), "the plain check publishes");
@@ -288,7 +293,8 @@ fn deny_unchecked_refuses_the_erc_pass_it_never_runs_and_publishes_nothing() {
     let so = text(&out.stdout);
     assert!(so.contains("M00129 unchecked_denied"), "{so}");
     assert!(so.contains("sensor_board@b"), "{so}");
-    assert!(so.contains("erc"), "{so}");
+    assert!(so.contains("erc:E2"), "{so}");
+    assert!(so.contains("erc:E26"), "{so}");
     assert!(
         !root.join(OUT).exists(),
         "a denied run leaves no netlist, not even an earlier one"

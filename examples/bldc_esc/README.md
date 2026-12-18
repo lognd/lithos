@@ -9,7 +9,7 @@ copy of this directory.
 
 ```
 cup check
-cuprite:esc_a@r1: not checked: erc, mech, plant, require, testpoint
+cuprite:esc_a@r1: not checked: erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, plant, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, rail_source, require, testpoint
 cuprite:esc_a@r1 -> .lithos/run/board/cuprite/esc_a@r1.board_netlist.lart
 check: 0 error, 0 report; exit 0
 ```
