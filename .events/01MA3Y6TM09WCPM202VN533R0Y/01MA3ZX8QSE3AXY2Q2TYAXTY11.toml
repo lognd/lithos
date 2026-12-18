@@ -1,0 +1,48 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T07:12:13Z"
+digest = "d7e83e097502f6acb9aed32544dc8cb7da7f328848318c3b4b86f2d6d19b0c76"
+exit_code = 100
+failed_tests = ["the_unchecked_list_is_exactly_this"]
+head = "af2074841663b5bb78ea49d35d3b5054298c88b4"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID 8bf0d2ee-7c3d-4e6b-8ecd-c70c33f64c12 with nextest profile: default
+    Starting 1 test across 11 binaries (207 tests skipped)
+        FAIL [   0.214s] quartzite-mid::graph the_unchecked_list_is_exactly_this
+  output \u{2500}\u{2500}\u{2500}
+
+    running 1 test
+
+    thread 'the_unchecked_list_is_exactly_this' (12352) panicked at crates\quartzite\quartzite-mid\tests\graph.rs:290:5:
+    assertion `left == right` failed: 29.5.5 names twenty-two checks: ["lock_pins", "errata", "electrical", "clock_solve", "clock_tolerance", "effect_latency", "rta", "alive_bounds", "kick_window", "monitor_cover", "monitor_nesting", "stack_guard", "stack_bound", "image_vectors", "image_reset_path", "image_segments", "image_extents", "fpu_setup", "unbound_vector_trap", "blackbox", "startup_time", "budget_estimate", "build_report", "ledger_escape", "runtime_entry_unused", "waiver_expiry"]
+      left: 26
+     right: 22
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    test the_unchecked_list_is_exactly_this ... FAILED
+
+    failures:
+
+    failures:
+        the_unchecked_list_is_exactly_this
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.06s
+
+
+  Cancelling due to test failure: 
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   0.218s] 1 test run: 0 passed, 1 failed, 207 skipped
+        FAIL [   0.214s] quartzite-mid::graph the_unchecked_list_is_exactly_this
+error: test run failed
+'''
+passed = false
+provider = "nextest"
+ref = "-p quartzite-mid -E 'test(=the_unchecked_list_is_exactly_this)'"
+size = 1713
+status = "measured"
+test_count = 1
+tests_digest = "42ba2b663eafdd2a0aaf66f57b64fcc4075d315fcf5f9b401d6e376e516ba004"
+at = "2026-12-18T07:12:13Z"
+actor = "logandapp"
+rev = 1
