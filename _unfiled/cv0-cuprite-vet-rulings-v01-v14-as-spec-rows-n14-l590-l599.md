@@ -2,7 +2,8 @@
 id = "01MA3V2FPGZSTBQGGTA6RQB22H"
 title = "CV0: cuprite vet rulings V01-V14 as spec (rows N14-L590..L599, pull_path rows L560..L562, E12 L508), cases red first"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 8
 reporter = "logandapp"
