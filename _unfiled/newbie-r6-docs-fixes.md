@@ -2,12 +2,13 @@
 id = "01MA4VBECG8PY8DBBW857XY7WM"
 title = "Newbie R6 docs fixes"
 type = "docs"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
 created = "2026-12-18T15:11:57Z"
-updated = "2026-12-18T15:36:38Z"
+updated = "2026-12-18T16:24:55Z"
 scope = ["conformance/README.md", "docs/using_qz.md", "docs/build.md", "README.md", "examples/*/README.md", "examples/hello/hello/hello.qz", "examples/blinky/blinky/tests/blink_toggles.qz", "examples/hello/hello/tests/hello_prints.qz"]
 
 [[acceptance]]

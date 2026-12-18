@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "base CI of experimental is red from pre-existing checks unrelated to this docs-only ticket"
+at = "2026-12-18T16:24:55Z"
+actor = "logandapp"
+rev = 1
