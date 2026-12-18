@@ -26,8 +26,9 @@ From this directory, after `cargo build -p cup -p qz` at the repository root:
 ../../target/debug/qz build
 ```
 
-`qz check` and `qz build` end exit 0 (the empty task and the port setup were accepted); `build` prints
-`usart usart1: 8n1, baud 115200 asked, 115176 given (brr 1476), tx_queue 64 (not allocated: the transmit path is not built)`.
+`qz check` and `qz build` end exit 0 (the empty task and the port setup were accepted). Both print
+`usart usart1: 8n1, baud 115200 asked, 115176 given (brr 1476), tx_queue 64 (not allocated: the transmit path is not built)`;
+that line is the report of the port setup, not output of the program, which prints nothing.
 
 ## What works
 

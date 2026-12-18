@@ -481,7 +481,6 @@ fn sat_cases() -> Vec<Case> {
     )]
 }
 
-#[allow(clippy::too_many_lines)] // one case per code the front raises
 fn reset_cases() -> Vec<Case> {
     vec![
         case(
@@ -501,6 +500,7 @@ fn reset_cases() -> Vec<Case> {
     ]
 }
 
+#[allow(clippy::too_many_lines)] // one case per code the front raises
 fn cases() -> Vec<Case> {
     let policy_identity = r#"startup.identity: unchecked assumed(because: "the board states no identity to compare", expires: "2027-12-31"), waivers: 1"#;
     let mut v = vec![

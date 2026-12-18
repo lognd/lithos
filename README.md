@@ -18,6 +18,10 @@ board's netlist, and `qz`, the compiler of the firmware language quartzite, chec
 program and builds it into an ARM ELF image. Nothing it builds is verified for timing, stack or
 electrical rules, and the image is not for a device that matters.
 
+Terms: a netlist is the board's parts and connections as `cup` writes them; an ELF image is the
+firmware file `qz build` writes. More in the [glossary](docs/spec/GLOSSARY.md) and in "Words
+used here" in [Using qz](docs/using_qz.md).
+
 ## Why a type-checked hardware language
 
 In firmware written in C, a bare `500` may mean milliseconds, ticks or hertz, a pin is a number,
@@ -77,6 +81,12 @@ Check the exit code (`echo $?` in Git Bash, `$LASTEXITCODE` in PowerShell): 0 is
 means the tool refused something it has not built, even when the summary line says `0 error`.
 If `qz` says `R26003 subject_unresolved` and suggests `git checkout`, ignore that suggestion and
 run `cup check` (the wording of that fix-it is a known defect).
+
+`qz` reads the netlist that `cup check` wrote, so the order matters. A `cup check` that is
+refused, for example by `--deny-unchecked`, removes that netlist; `qz` then stops with
+`R26003 subject_unresolved` until `cup check` succeeds again. A `not built` message is followed
+by a summary line that still says `0 error`: the exit code (3) is what tells you the run did not
+succeed.
 
 There is no `--help`. `qz` has the verbs `check`, `build` and `test`; `cup` has `check`. See
 [Using qz](docs/using_qz.md) for the flags.
@@ -152,7 +162,7 @@ that is never run (`cup` lists nets with more than one output as notes and does 
 |---|---|
 | `crates/` | the Rust workspace: the shared kernel (`regolith`), the toolchain (`lithos`) and the products |
 | `docs/` | the specification and guides |
-| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built |
+| `examples/` | six example workspaces; all six pass `cup check`, `qz check` and `qz build` (exit 0) and `qz test` ends exit 3 (nothing is executed). Start with `blinky`; `hello`, `bldc_esc`, `apogee_fc`, `quad_fc` and `grow_node` are stress tests whose READMEs list what is not built (`hello` prints nothing on purpose: its README says why) |
 | `conformance/` | conformance cases ([about](conformance/README.md)) |
 | `design/` | grimble models of the toolchain's design |
 | `tools/` | repository scripts and specification gates ([about](tools/README.md)) |
