@@ -2,12 +2,12 @@
 id = "01MA44X3AR1HHFG93CJR892N2C"
 title = "LC1: corpus a/ b/ golden.txt for qz_g1_rename and qz_g1_noclaims"
 type = "task"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 3
 reporter = "logandapp"
 created = "2026-12-18T08:39:38Z"
-updated = "2026-12-18T12:34:18Z"
+updated = "2026-12-18T12:34:20Z"
 scope = ["conformance/lithos/differential/qz_g1_rename/**", "conformance/lithos/differential/qz_g1_noclaims/**", "crates/lithos/lithos-conformance/tests/differential.rs", "docs/notes/LC1_GAPS.md", "changelog.d/01MA44X3AR1HHFG93CJR892N2C.added.md"]
 
 [[acceptance]]
