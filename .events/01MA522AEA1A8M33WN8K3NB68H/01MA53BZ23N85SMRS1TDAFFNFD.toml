@@ -1,0 +1,53 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T17:31:54Z"
+digest = "076e368ba806a8235642b01c47582f6436219700c838cb97dcf27a5438bc5b11"
+exit_code = 0
+head = "8dac414f1d1566ad2e2df4d9c903fe76ee507e10"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID ea745b88-3fd7-4eeb-be70-283c1a8cc325 with nextest profile: default
+    Starting 29 tests across 1 binary
+        PASS [   0.084s] quartzite-mid::duty3 a_group_of_other_than_three_channels_is_refused
+        PASS [   0.119s] quartzite-mid::duty3 a_compare_that_leaves_a_word_or_the_register_is_refused_by_name
+        PASS [   0.119s] quartzite-mid::duty3 a_plain_pwm_refuses_one_count_past_full
+        PASS [   0.142s] quartzite-mid::duty3 a_duty3_that_is_not_a_ratio_of_three_fields_is_refused_by_name
+        PASS [   0.192s] quartzite-mid::duty3 a_full_scale_bound_stores_the_reload_plus_one_for_a_hundred_percent
+        PASS [   0.195s] quartzite-mid::duty3 a_plain_pwm_refuses_a_pct_u8_interval_past_full
+        PASS [   0.191s] quartzite-mid::duty3 a_decimal_compare_that_leaves_the_register_is_refused
+        PASS [   0.197s] quartzite-mid::duty3 a_plain_pwm_refuses_an_interval_past_its_max
+        PASS [   0.194s] quartzite-mid::duty3 a_plain_pwm_refuses_the_full_pct_width_interval
+        PASS [   0.208s] quartzite-mid::duty3 a_decimal_scale_beside_a_binary_one_on_a_duty_is_refused
+        PASS [   0.141s] quartzite-mid::duty3 a_plain_pwm_takes_a_decimal_duty_interval_inside_its_range
+        PASS [   0.273s] quartzite-mid::duty3 a_duty3_call_written_directly_equals_the_one_written_by_name
+        PASS [   0.156s] quartzite-mid::duty3 a_pwm_parameter_without_a_face_stores_no_face
+        PASS [   0.275s] quartzite-mid::duty3 a_duty3_result_is_stored_clamped_and_converted_with_the_face_set
+        PASS [   0.161s] quartzite-mid::duty3 a_quantity_over_a_decimal_scale_is_no_scalar_duty
+        PASS [   0.158s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_without_max_clamps_at_a_hundred_percent
+        PASS [   0.158s] quartzite-mid::duty3 a_saturating_handle_takes_any_decimal_duty_interval
+        PASS [   0.151s] quartzite-mid::duty3 a_single_channel_duty_that_is_no_scalar_is_refused_in_words_of_a_scalar
+        PASS [   0.252s] quartzite-mid::duty3 a_run_time_pct_u16_duty_is_stored_clamped_and_converted_exactly
+        PASS [   0.194s] quartzite-mid::duty3 a_scalar_duty_on_a_single_channel_is_stored_clamped_and_converted
+        PASS [   0.164s] quartzite-mid::duty3 a_sixteen_bit_compare_register_gets_a_narrowed_store
+        PASS [   0.140s] quartzite-mid::duty3 duty3_pct8_field_refused_q25517
+        PASS [   0.142s] quartzite-mid::duty3 duty3_binary_unchanged
+        PASS [   0.142s] quartzite-mid::duty3 a_value_that_is_no_call_result_is_refused
+        PASS [   0.160s] quartzite-mid::duty3 duty3_pct_field_refused_q25517
+        PASS [   0.238s] quartzite-mid::duty3 a_saturating_pwm_clamps_a_pct_u8_duty_and_sets_the_face
+        PASS [   0.189s] quartzite-mid::duty3 the_face_is_two_one_byte_items_per_saturating_parameter
+        PASS [   0.712s] quartzite-mid::duty3 a_run_time_pct_u8_duty_is_exact_or_refused_by_name
+        PASS [   5.298s] quartzite-mid::duty3 every_pct_count_converts_as_the_front_converts_a_ratio
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [   5.658s] 29 tests run: 29 passed, 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p quartzite-mid --test duty3"
+size = 3325
+status = "measured"
+test_count = 29
+tests_digest = "d89731f2b3d6cf0cea9f0d90937486a2278f4d1bc88c92b30113996a19408b14"
+at = "2026-12-18T17:31:54Z"
+actor = "logandapp"
+rev = 1
