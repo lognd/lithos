@@ -1,0 +1,12 @@
+kind = "create"
+title = "qz harness for the 17 full quartzite fn cases no test runs"
+type = "task"
+category = "todo"
+priority = "medium"
+points = 2
+labels = ["creates:crates/quartzite/qz/tests/fn_cases_full.rs"]
+scope = ["crates/quartzite/qz/tests/fn_cases_full.rs"]
+acceptance = ["each listed full case runs through qz check on both sides in a new test; those that pass are asserted, those whose emitter is not built are in an ignored red-until list with the code named; no conformance dir is edited."]
+at = "2026-12-18T17:37:13Z"
+actor = "logandapp"
+rev = 1
