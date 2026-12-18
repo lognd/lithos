@@ -4,8 +4,7 @@ A quadcopter flight controller, written as a stress test: one board (`board/`) a
 (`firmware/`). The design asks for far more than this toolchain build lowers. The board is complete
 to the level `cup check` reads; the firmware is the part `qz build` accepts, and everything else is
 written down in `firmware/gaps/` with the diagnostic it produced. No claim of correctness or safety
-follows from a green build. The commands below were run on a copy of this directory (never inside
-`examples/`).
+follows from a green build. The commands below were run on a copy of this directory (so that `.lithos/` and `derived/`, which git ignores, stay out of `examples/`). In the transcripts `N` stands for the count of `erc` rows and the `erc:E<n>` names listed may differ from yours: both change as electrical rules are built.
 
 What the board holds (`board/quad_fc.cup`): an STM32G4-class MCU (fixture), an SPI IMU with a
 data-ready line, an I2C barometer and magnetometer (address strap), an SPI NOR blackbox flash, a CAN
@@ -17,7 +16,7 @@ and debug (SWD), power modes, requirements, test points and a mechanical outline
 ```
 cup check
 cuprite:quad_fc@a: not checked: driver_contention, erc:E10, erc:E11, erc:E12, erc:E13, erc:E14, erc:E15, erc:E16, erc:E19, erc:E2, erc:E20, erc:E25, erc:E26, erc:E5, erc:E6, erc:E8, mech, parasitic, pull_path, pull_rise_time, pull_sink_limit, pull_supply_budget, require, testpoint
-cuprite:quad_fc@a: unchecked claims: 4 require rows, 16 other rows, and 15 erc rows; none of them changes the exit code
+cuprite:quad_fc@a: unchecked claims: 4 require rows, 16 other rows, and N erc rows; none of them changes the exit code
 cuprite:quad_fc@a: note: driver_contention: net spi1_miso: output of mcu.pa6, imu.sdo not read
 cuprite:quad_fc@a: note: driver_contention: net spi2_miso: output of mcu.pb14, flash.do not read
 cuprite:quad_fc@a: note: driver_contention: net can_rxd: output of mcu.pa11, xcvr.rxd not read
