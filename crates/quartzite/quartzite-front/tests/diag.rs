@@ -25,7 +25,14 @@ const BLINKY: &str = "examples/blinky/blinky/blinky.qz";
 const FACTS_UNSUPPORTED: &str = "conformance/quartzite/_toolchain/src/facts_unsupported";
 
 /// Template text a row prints as written, for the user to fill: not a placeholder of the printer.
-const LITERAL_IN_TEMPLATE: [&str; 3] = ["<yyyy-mm-dd>", "<rig scope>", "<dur>"];
+const LITERAL_IN_TEMPLATE: [&str; 6] = [
+    "<yyyy-mm-dd>",
+    "<rig scope>",
+    "<dur>",
+    "<u7>",
+    "<u32>",
+    "<u64>",
+];
 
 type Inputs = Vec<(String, Vec<u8>)>;
 
@@ -637,6 +644,14 @@ fn cases() -> Vec<Case> {
             program(&blinky_with(
                 "state on: bool = false;",
                 "state on: bool = false; state a: fixed<i16, 11> = 0; state b: fixed<i16, 15> = 0; a = b;",
+            )),
+        ),
+        case(
+            "a wrap over a decimal scale",
+            "Q25517",
+            program(&blinky_with(
+                "state on: bool = false;",
+                "state on: bool = false; state a: pct<u16> = 0%; state b: pct<u8> = 0%; b = a.to(pct<u8>, .wrap);",
             )),
         ),
         case(
