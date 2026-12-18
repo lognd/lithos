@@ -46,3 +46,7 @@ file under `derived/quartzite/blinky/` (not committed).
 - The test is parsed, never run: `qz test` reads the test, runs nothing and ends `tests: executed 0 (passed 0, failed 0), waived 0, refused 0, not executed 1`, with the test named and the reason, exit 3 (the emulator has no pin, timer, interrupt or plant model). It is counted as not executed, never as passed.
 - `build` prints the checks it does not run, among them timing analysis, stack bounds, the lock
   file and package hashes. The build hash in `lithos.toml` is a placeholder.
+
+A number in parentheses in a comment of `blinky.qz` or in a message, such as `(20.4)` or
+`(21.4)`, is a section of the quartzite specification under `docs/spec/quartzite/`; see
+"Diagnostics" in [Using qz](../../docs/using_qz.md).
