@@ -2,12 +2,12 @@
 id = "01MA5EPNESNGF35RE0D5JC8SC7"
 title = "cuprite corpus: C53123 facet_value_nonpositive case dir (audit B LB-C3 part, A3, N14-L645)"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 1
 reporter = "logandapp"
 created = "2026-12-18T20:50:08Z"
-updated = "2026-12-18T20:50:16Z"
+updated = "2026-12-18T20:52:28Z"
 labels = ["creates:conformance/cuprite/C53123_facet_value_nonpositive/**", "creates:changelog.d/01MA5EPNESNGF35RE0D5JC8SC7.changed.md"]
 scope = ["conformance/cuprite/C53123_facet_value_nonpositive/**", "changelog.d/01MA5EPNESNGF35RE0D5JC8SC7.changed.md"]
 
