@@ -1,0 +1,1 @@
+lithos 10 tools: galena reads [bench_scopes] for unmodelled terms; a v0 derived adapter call is R10213 construct_not_in_tier; test --level bench with no rig names bench run and bench import; lock, unlock and update exit rows include class 5; class 1 lists the producer and adapter codes; no delta wording (audit B LB-L4, N14-L708, N14-L717, N14-L718, N14-L719, N14-L733).
