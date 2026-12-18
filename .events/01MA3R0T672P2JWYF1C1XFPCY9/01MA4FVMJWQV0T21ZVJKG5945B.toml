@@ -1,0 +1,6 @@
+kind = "comment"
+subtype = "decision"
+body = "land overrode a red base CI at fcdf91d953a6 (ci required (failure) https://github.com/lognd/lithos/actions/runs/50277507582/job/155076712914; spec gates (failure) https://github.com/lognd/lithos/actions/runs/50277507582/job/155075057214): grimble sibling check slow (tool-side)"
+at = "2026-12-18T11:36:45Z"
+actor = "logandapp"
+rev = 1
