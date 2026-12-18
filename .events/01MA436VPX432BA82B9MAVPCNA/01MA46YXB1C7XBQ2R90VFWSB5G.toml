@@ -1,0 +1,33 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T09:14:14Z"
+digest = "b260ce37240c8b2b7eb07b509df1fa10f723b8a47e714671656f7ed433825117"
+exit_code = 0
+head = "a4233a62faf8708c947a2c71972cb7eb383b5c40"
+inline = '''
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+ Nextest run ID e889dbab-976c-4b5d-8ccf-752cb3e1e50a with nextest profile: default
+    Starting 8 tests across 2 binaries
+        PASS [   0.200s] cuprite-board::corpus the_placeholder_scan_finds_a_name_and_ignores_a_comparison
+        PASS [   0.328s] cuprite-board::facet_consistency the_order_the_pins_are_written_in_is_no_fact
+        PASS [   0.359s] cuprite-board::facet_consistency a_package_that_differs_between_two_loaded_facets_is_refused_naming_the_identity
+        PASS [   0.363s] cuprite-board::facet_consistency two_loaded_facets_that_agree_are_accepted
+        PASS [   0.402s] cuprite-board::facet_consistency a_pin_set_that_differs_between_two_loaded_facets_is_refused_naming_the_pin_set
+        PASS [   1.469s] cuprite-board::corpus a_wrong_expectation_fails_the_refuse_side
+        PASS [  50.641s] cuprite-board::corpus every_case_of_a_checked_code_passes_both_runs
+        SLOW [> 60.000s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+        PASS [  78.794s] cuprite-board::corpus no_rendered_message_has_an_unfilled_placeholder
+\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}\u{2500}
+     Summary [  78.806s] 8 tests run: 8 passed (1 slow), 0 skipped
+'''
+passed = true
+provider = "nextest"
+ref = "-p cuprite-board --test facet_consistency --test corpus"
+size = 1412
+status = "measured"
+test_count = 8
+tests_digest = "a7e91a15cc5d8e200001f96cda6584af1d77d285e3a5a02fbb7f8b08ebbe2f35"
+at = "2026-12-18T09:14:14Z"
+actor = "logandapp"
+rev = 1
