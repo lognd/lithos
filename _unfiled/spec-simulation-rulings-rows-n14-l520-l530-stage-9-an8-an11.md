@@ -2,12 +2,12 @@
 id = "01MA3KP557QKPGQVSBKZG6HQEE"
 title = "spec: simulation rulings rows N14-L520..L530, stage-9 AN8-AN11, facet reset spelling"
 type = "docs"
-category = "todo"
+category = "in-progress"
 priority = "medium"
 points = 5
 reporter = "logandapp"
 created = "2026-12-18T03:38:45Z"
-updated = "2026-12-18T03:38:45Z"
+updated = "2026-12-18T03:38:47Z"
 scope = ["docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/02_29_5_toolchain_contracts.md", "docs/spec/quartzite/05_build_policy_and_semantics/s29_compiler_pipeline_stages_what_each_ir_feels_like/00_29_compiler_pipeline_stages_what_each_ir_feels_l.md", "docs/spec/quartzite/03_functions_and_profiles/s16_profiles_parts_boards_programs/01_16_1_layers.md", "docs/spec/lithos/10_tools/10_3_lithos_sim.md", "docs/spec/lithos/14_implementation_plan/14_1_repo_and_crates.md", "changelog.d/**"]
 
 [[acceptance]]
