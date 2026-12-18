@@ -1,0 +1,7 @@
+kind = "transition"
+from = "in-progress"
+to = "todo"
+reason = "IC-QZ audit found non-additive Board::sysclk_hz change; bump not made, reported to dispatcher"
+at = "2026-12-18T01:29:33Z"
+actor = "logandapp"
+rev = 1
