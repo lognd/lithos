@@ -2,7 +2,8 @@
 id = "01MA41BADVQ7N2R1Q9615MD0D7"
 title = "T0 hello print: red conformance cases (stubs) for the hello path"
 type = "task"
-category = "in-progress"
+category = "done"
+outcome = "done"
 priority = "medium"
 points = 2
 reporter = "logandapp"
