@@ -1,0 +1,17 @@
+kind = "evidence"
+accepts = [1]
+captured_at = "2026-12-18T07:13:19Z"
+digest = "b18ae5bfb11f6579e546938bf892636636185b9e6b8a30f9bb809d1e03cbacb9"
+exit_code = 0
+head = "6d4166d82329239e4e216b462ec9c69fe3435014"
+passed = true
+provider = "nextest"
+ref = "-p quartzite-front"
+size = 26971
+status = "measured"
+test_count = 271
+tests_digest = "9007992f6c12568ff76a55f9e845337064767833b35dac33afe8e70c6d1dedd5"
+uri = "dir:.git/frob/artifacts/b18ae5bfb11f6579e546938bf892636636185b9e6b8a30f9bb809d1e03cbacb9"
+at = "2026-12-18T07:13:19Z"
+actor = "logandapp"
+rev = 1
