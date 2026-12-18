@@ -8,7 +8,7 @@ Status: current; red until the compiler checks it.
 layout Ctl: u8 { en: bool, _: u7 }
 module tx(bus: Apb3, q: out bool) on sys {
     regmap regs on bus { ctl: Ctl rw; }
-    regs.ctl._ = 1;                           // software-reserved bits are not writable from logic
+    regs.ctl = Ctl(en: true, _: 1);           // names the reserved field
     q = regs.ctl.en;
 }
 ```
