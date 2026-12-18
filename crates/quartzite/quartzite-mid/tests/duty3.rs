@@ -724,6 +724,13 @@ fn a_run_time_pct_u8_duty_is_exact_or_refused_by_name() {
         };
         assert_eq!(got.compares, [want], "compare at {m}");
     }
+}
+
+/// A plain `Pwm` refuses a `pct<u8>` interval past 100%, naming it; a `Saturating` handle clamps.
+#[test]
+fn a_plain_pwm_refuses_a_pct_u8_interval_past_full_and_a_saturating_one_clamps() {
+    let mut b = bind(4250, 32, Exact::one(), 1);
+    b.max = None;
     let (code, note) = user_refusal(lower(&single_task(false), &b, &pct8(255)));
     assert_eq!(code, "Q25513");
     assert!(note.contains("255%"), "{note}");
