@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [4]
+captured_at = "2026-12-18T19:46:09Z"
+digest = "edac96e9a5291e302f12d4a5662a8cb284ff5ab850cbd7be3d2f6afbf7f25f60"
+head = "bb33751798c0aefcd09b66e9574d011a717a81a1"
+provider = "file"
+ref = "conformance/quartzite/Q07120_region_capability_unknown__cores_reserved_v0/expect.toml"
+size = 285
+status = "measured"
+at = "2026-12-18T19:46:09Z"
+actor = "logandapp"
+rev = 1
