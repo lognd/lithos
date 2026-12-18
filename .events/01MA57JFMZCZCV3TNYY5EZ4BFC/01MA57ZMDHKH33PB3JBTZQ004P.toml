@@ -1,0 +1,12 @@
+kind = "evidence"
+accepts = [2]
+captured_at = "2026-12-18T18:52:40Z"
+digest = "66ba2d8d4c3be4a90162b2fbf4e210c4d2b608e162a8f8aad5e5a94ebbe93143"
+head = "2f9cf128427671dd4e2e633fdea638420731cdc2"
+provider = "file"
+ref = "docs/using_qz.md"
+size = 15873
+status = "measured"
+at = "2026-12-18T18:52:40Z"
+actor = "logandapp"
+rev = 1
